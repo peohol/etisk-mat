@@ -11,6 +11,11 @@ export const KEYS: Record<string, Caller> = {
     role: "kunnskap",
     label: "tråd A",
   },
+  [hashAgentKey("nokkel-kontroll-00000000")]: {
+    keyId: "k-kon",
+    role: "kontroll",
+    label: "kontroll",
+  },
   [hashAgentKey("nokkel-koordinator-000000")]: {
     keyId: "k-koo",
     role: "koordinator",
@@ -21,7 +26,7 @@ export const KEY_FOR: Record<AgentRole | "ukjent", string> = {
   les: "nokkel-les-0000000000000",
   kunnskap: "nokkel-kunnskap-000000000",
   koordinator: "nokkel-koordinator-000000",
-  kontroll: "nokkel-finnes-ikke-00000",
+  kontroll: "nokkel-kontroll-00000000",
   ukjent: "nokkel-finnes-ikke-00000",
 };
 

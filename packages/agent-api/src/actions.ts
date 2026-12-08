@@ -486,11 +486,13 @@ export const ACTIONS = [
       const gaps = gapPortOrFail(ports);
       if (isActionResult(gaps)) return gaps;
       const wanted = new Set<string>(input.dimensions);
-      const open = (await gaps.listOpenGaps())
-        .filter((gap) => wanted.has(gap.dimension))
-        .slice(0, input.limit);
+      const open = (await gaps.listOpenGaps()).filter((gap) => wanted.has(gap.dimension));
+      // Hull med en aktiv oppgave (også blokkerte) teller ikke mot grensen, så de ikke stenger for resten.
       let created = 0;
+      let considered = 0;
       for (const gap of open) {
+        if (created >= input.limit) break;
+        considered += 1;
         const result = await ports.queue.enqueue({
           kind: "fill_gap",
           subjectType: "ingredient",
@@ -502,7 +504,12 @@ export const ACTIONS = [
         });
         if (result.created) created += 1;
       }
-      return ok({ considered: open.length, created, alreadyQueued: open.length - created });
+      return ok({
+        considered,
+        created,
+        alreadyQueued: considered - created,
+        remaining: open.length - considered,
+      });
     },
   }),
   defineAction({
@@ -553,7 +560,28 @@ export const ACTIONS = [
         lookupKey: input.lookupKey,
         rationale: input.rationale,
       });
-      if (!filled.ok) return fail(filled.code, filled.message);
+      const orderReview = (payload: Record<string, unknown>) =>
+        ports.queue.enqueue({
+          kind: "quality_check",
+          subjectType: "ingredient",
+          subjectId: task.subjectId,
+          subjectDetail: dimension.data,
+          payload: { fillTaskId: task.id, filledBy: caller.label, ...payload },
+          priority: 0,
+          createdBy: caller.label,
+        });
+
+      if (!filled.ok) {
+        if (filled.code === "already_covered") {
+          // Et tidligere forsøk på denne oppgaven kan ha lagret uten å rekke å bestille kontroll.
+          // Bestillingen er idempotent per ingrediens og dimensjon, så vi sikrer den alltid her.
+          const review = await orderReview({
+            note: "Hullet var allerede fylt da oppgaven ble prøvd på nytt.",
+          });
+          return fail(filled.code, filled.message, { qualityCheckTaskId: review.task.id });
+        }
+        return fail(filled.code, filled.message);
+      }
 
       const fill = {
         dimension: dimension.data,
@@ -561,21 +589,14 @@ export const ACTIONS = [
         rationale: input.rationale,
         stored: filled.stored,
       };
+      // Bestill uavhengig kontroll FØR oppgaven leveres, så en feilet levering aldri etterlater en
+      // fylling uten kontroll.
+      const review = await orderReview(fill);
       const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
         summary: filled.summary,
         attempts: input.attempts,
         references: [],
         fill,
-      });
-      // Uavhengig kontroll av valget (rolle kontroll). Idempotent per ingrediens og dimensjon.
-      const review = await ports.queue.enqueue({
-        kind: "quality_check",
-        subjectType: "ingredient",
-        subjectId: task.subjectId,
-        subjectDetail: dimension.data,
-        payload: { fillTaskId: task.id, filledBy: caller.label, ...fill },
-        priority: 0,
-        createdBy: caller.label,
       });
       return ok({
         stored: filled.stored,
@@ -588,6 +609,85 @@ export const ACTIONS = [
                 QUEUE_REJECTION_MESSAGES[completed.code] ?? "Oppgaven kunne ikke leveres.",
             }),
         qualityCheckTaskId: review.task.id,
+      });
+    },
+  }),
+  defineAction({
+    name: "review_fill",
+    description:
+      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven.",
+    roles: ["kontroll"],
+    input: z
+      .object({
+        taskId: z.string().uuid(),
+        claimToken: z.string().uuid(),
+        verdict: z.enum(["approve", "reject"]),
+        reason: z.string().trim().min(10).max(2000),
+      })
+      .strict(),
+    handler: async (ports, caller, input) => {
+      const gaps = gapPortOrFail(ports);
+      if (isActionResult(gaps)) return gaps;
+      const task = await ports.queue.get(input.taskId);
+      if (!task)
+        return fail("not_found", QUEUE_REJECTION_MESSAGES.not_found ?? "Fant ikke oppgaven.");
+      const dimension = FillableGapDimension.safeParse(task.subjectDetail);
+      if (
+        task.kind !== "quality_check" ||
+        task.subjectType !== "ingredient" ||
+        !dimension.success
+      ) {
+        return fail("wrong_task", "Dette er ikke en kontrolloppgave for en agentfylling.");
+      }
+      const held = await ports.queue.heartbeat(
+        caller.keyId,
+        input.taskId,
+        input.claimToken,
+        GAP_LEASE_SECONDS,
+      );
+      if (!held.ok) return fromQueue(held, () => null);
+
+      let requeuedTaskId: string | null = null;
+      if (input.verdict === "reject") {
+        const reverted = await gaps.revertFill({
+          ingredientId: task.subjectId,
+          dimension: dimension.data,
+        });
+        if (!reverted.ok) return fail(reverted.code, reverted.message);
+        // Hullet er åpent igjen: ny fill_gap med kontrollørens begrunnelse, så neste forsøk velger annerledes.
+        const requeued = await ports.queue.enqueue({
+          kind: "fill_gap",
+          subjectType: "ingredient",
+          subjectId: task.subjectId,
+          subjectDetail: dimension.data,
+          payload: {
+            ...task.payload,
+            rejected: { lookupKey: task.payload.lookupKey ?? null, reason: input.reason },
+          },
+          priority: 20,
+          createdBy: caller.label,
+        });
+        requeuedTaskId = requeued.task.id;
+      }
+      const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
+        summary:
+          input.verdict === "approve"
+            ? "Kontrollert og godkjent."
+            : "Underkjent: fyllingen er fjernet og hullet lagt tilbake i køen.",
+        attempts: [],
+        references: [],
+        review: { verdict: input.verdict, reason: input.reason, requeuedTaskId },
+      });
+      return ok({
+        verdict: input.verdict,
+        requeuedTaskId,
+        completed: completed.ok,
+        ...(completed.ok
+          ? {}
+          : {
+              completionProblem:
+                QUEUE_REJECTION_MESSAGES[completed.code] ?? "Oppgaven kunne ikke leveres.",
+            }),
       });
     },
   }),

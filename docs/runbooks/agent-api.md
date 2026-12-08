@@ -77,11 +77,16 @@ pris og næring vises i `list_gaps` med `agentCanFill: false` og en forklaring.
 3. `fill_gap` med `taskId`, `claimToken`, `lookupKey` og en begrunnelse. Koden bekrefter uttaket, måler
    dekningen på nytt (et hull som er fylt i mellomtiden overskrives aldri), bygger tallene deterministisk
    fra snapshotet og lagrer dem med de samme vaktene som admin-godkjenningen (f.eks. aldri velferd for
-   planter eller utenlandsk meieri). Oppgaven leveres med valget i resultatet, og en `quality_check`
-   legges i køen for en uavhengig kontrollør.
+   planter eller utenlandsk meieri). En `quality_check` bestilles før oppgaven leveres med valget i
+   resultatet. Treffer et nytt forsøk et hull som alt er fylt, bestilles kontrollen likevel (idempotent).
 4. Avvises valget, beholder agenten oppgaven og kan prøve et annet oppslag eller gi den fra seg med
    `release_task` (`blocked` hvis det trengs en faglig avklaring).
 
-Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og
+5. En kontrollør (rolle `kontroll`) tar ut `quality_check`-oppgaven og kaller `review_fill` med
+   `approve` eller `reject` og en begrunnelse. `reject` fjerner fyllingen via samme vei som admin og
+   legger hullet tilbake i køen som ny `fill_gap` med begrunnelsen, slik at neste forsøk velger annerledes.
+
+Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning for piloten (ADR 0177,
+tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og
 hendelsesloggen.
 

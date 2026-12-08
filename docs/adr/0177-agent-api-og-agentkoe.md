@@ -93,6 +93,22 @@ appens domene, mens connectorer (MCP) nås uavhengig av miljøets nettverksregle
 den anbefalte veien fra Projects; CLI-en beholdes for miljøer med nettverkstilgang. Begge går gjennom
 samme `dispatch` og samme handlingsliste.
 
+## Tillegg 2026-12-08: «Fyll hull» skriver direkte i piloten
+
+Pkt. 6 sier at trinn 2 ikke publiserer. «Fyll hull» for klima/miljø og dyrevelferd er et bevisst og
+avgrenset unntak: `fill_gap` lagrer verdien direkte i de samme tabellene som admin-godkjenningen, så den
+vises med en gang. Begrunnelse:
+
+- Siden er stengt for andre enn admin (ADR 0166), så ingen utenforstående ser verdien før piloten er vurdert.
+- Det gjelder bare tomme hull. Dekningen måles på nytt rett før lagring, og eksisterende data overskrives aldri.
+- Tallene bygges deterministisk fra versjonerte snapshots i repoet; agenten velger bare oppslaget.
+- Hver fylling får en uavhengig kontrolloppgave bestilt før oppgaven leveres. Kontrolløren kan
+  underkjenne med `review_fill`, som fjerner fyllingen via samme vei som admin og legger hullet tilbake i
+  køen med begrunnelsen.
+
+Unntaket gjelder ikke oppskrifter, publiseringsstatus eller andre dimensjoner. Det revurderes før siden
+åpnes igjen.
+
 ## Bevisst ikke kopiert fra referanseprosjektene
 
 Git-gren-håndtrykk som kø (tregt og skjørt, slik dagens fil-håndtrykk også er), flerarkitekt-

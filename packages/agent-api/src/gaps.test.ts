@@ -7,6 +7,7 @@ import type { EnqueueInput, GapPort, OpenGap } from "./ports";
 const KUNNSKAP = "nokkel-kunnskap-000000000";
 const KOORDINATOR = "nokkel-koordinator-000000";
 const LESER = "nokkel-les-0000000000000";
+const KONTROLL = "nokkel-kontroll-00000000";
 const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
 
 const GAPS: OpenGap[] = [
@@ -47,23 +48,54 @@ const FILL_TASK: AgentTask = {
   completedAt: null,
 };
 
-function gapPorts(options: { heartbeatOk?: boolean } = {}) {
+const REVIEW_TASK: AgentTask = {
+  ...FILL_TASK,
+  id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+  kind: "quality_check",
+  claimedBy: "k-kon",
+  payload: { fillTaskId: FILL_TASK.id, lookupKey: "Root Vegetables", slug: "ingefaer" },
+};
+
+function gapPorts(
+  options: {
+    heartbeatOk?: boolean;
+    completeOk?: boolean;
+    failEnqueueOnce?: boolean;
+    extraGaps?: OpenGap[];
+  } = {},
+) {
+  let enqueueFailures = options.failEnqueueOnce ? 1 : 0;
+  let covered = false;
+  const active = new Set<string>();
   const base = fakePorts();
+  const steps: string[] = [];
+  const reverts: Array<Parameters<GapPort["revertFill"]>[0]> = [];
   const fills: Array<Parameters<GapPort["fillGap"]>[0]> = [];
   const enqueued: EnqueueInput[] = [];
   const completed: Array<Record<string, unknown>> = [];
   const ports = {
     ...base.ports,
     gaps: {
-      listOpenGaps: async () => GAPS,
+      listOpenGaps: async () => [...GAPS, ...(options.extraGaps ?? [])],
       fillGap: async (input: Parameters<GapPort["fillGap"]>[0]) => {
         fills.push(input);
+        steps.push("fill");
+        if (covered) {
+          return { ok: false as const, code: "already_covered" as const, message: "fylt" };
+        }
+        covered = true;
         return { ok: true as const, stored: 5, summary: "lagret" };
+      },
+      revertFill: async (input: Parameters<GapPort["revertFill"]>[0]) => {
+        reverts.push(input);
+        steps.push("revert");
+        return { ok: true as const };
       },
     },
     queue: {
       ...base.ports.queue,
-      get: async (id: string) => (id === FILL_TASK.id ? FILL_TASK : null),
+      get: async (id: string) =>
+        id === FILL_TASK.id ? FILL_TASK : id === REVIEW_TASK.id ? REVIEW_TASK : null,
       heartbeat: async () =>
         options.heartbeatOk === false
           ? { ok: false as const, code: "stale_claim" as const }
@@ -74,16 +106,27 @@ function gapPorts(options: { heartbeatOk?: boolean } = {}) {
         _token: string,
         result: Record<string, unknown>,
       ) => {
+        steps.push("complete");
+        if (options.completeOk === false)
+          return { ok: false as const, code: "lease_expired" as const };
         completed.push(result);
         return { ok: true as const, value: { alreadyRecorded: false, task: FILL_TASK } };
       },
       enqueue: async (input: EnqueueInput) => {
+        if (enqueueFailures > 0) {
+          enqueueFailures -= 1;
+          throw new Error("nettverksfeil");
+        }
         enqueued.push(input);
-        return { created: true, task: { ...TASK, id: "c0ffee00-0000-4000-8000-000000000000" } };
+        steps.push(`enqueue:${input.kind}`);
+        const key = `${input.kind}:${input.subjectId}:${input.subjectDetail}`;
+        const created = !active.has(key);
+        active.add(key);
+        return { created, task: { ...TASK, id: "c0ffee00-0000-4000-8000-000000000000" } };
       },
     },
   };
-  return { ports, fills, enqueued, completed };
+  return { ports, fills, enqueued, completed, steps, reverts };
 }
 
 describe("fyll hull via agent-API-et", () => {
@@ -183,5 +226,123 @@ describe("fyll hull via agent-API-et", () => {
       }),
     ).toMatchObject({ code: "stale_claim" });
     expect(stale.fills).toEqual([]);
+  });
+
+  it("kontrollen bestilles før levering, også når leveringen feiler", async () => {
+    const { ports, steps } = gapPorts({ completeOk: false });
+    const result = await dispatch(ports, KUNNSKAP, {
+      action: "fill_gap",
+      input: {
+        taskId: FILL_TASK.id,
+        claimToken: TOKEN,
+        lookupKey: "Root Vegetables",
+        rationale: "Ingefær er en rotstokk; nærmeste kategori i snapshotet.",
+      },
+    });
+    expect(result).toMatchObject({ ok: true, data: { completed: false } });
+    expect(steps).toEqual(["fill", "enqueue:quality_check", "complete"]);
+  });
+
+  it("review_fill: bare kontrollør; approve leverer uten å endre data", async () => {
+    const { ports, reverts, enqueued, completed } = gapPorts();
+    const input = {
+      taskId: REVIEW_TASK.id,
+      claimToken: TOKEN,
+      verdict: "approve",
+      reason: "Rotgrønnsaker er et rimelig valg.",
+    };
+    expect(await dispatch(ports, KUNNSKAP, { action: "review_fill", input })).toMatchObject({
+      code: "forbidden",
+    });
+    expect(await dispatch(ports, KONTROLL, { action: "review_fill", input })).toMatchObject({
+      ok: true,
+      data: { verdict: "approve", requeuedTaskId: null },
+    });
+    expect(reverts).toEqual([]);
+    expect(enqueued).toEqual([]);
+    expect(completed[0]).toMatchObject({ review: { verdict: "approve" } });
+  });
+
+  it("review_fill reject fjerner fyllingen, legger hullet tilbake med begrunnelsen og leverer", async () => {
+    const { ports, reverts, enqueued, steps } = gapPorts();
+    const result = await dispatch(ports, KONTROLL, {
+      action: "review_fill",
+      input: {
+        taskId: REVIEW_TASK.id,
+        claimToken: TOKEN,
+        verdict: "reject",
+        reason: "Ingefær er et krydder, ikke en rotgrønnsak.",
+      },
+    });
+    expect(result).toMatchObject({ ok: true, data: { verdict: "reject" } });
+    expect(reverts).toEqual([{ ingredientId: "ing-ingefaer", dimension: "environment" }]);
+    expect(enqueued).toEqual([
+      expect.objectContaining({
+        kind: "fill_gap",
+        subjectDetail: "environment",
+        payload: expect.objectContaining({
+          rejected: {
+            lookupKey: "Root Vegetables",
+            reason: "Ingefær er et krydder, ikke en rotgrønnsak.",
+          },
+        }),
+      }),
+    ]);
+    expect(steps).toEqual(["revert", "enqueue:fill_gap", "complete"]);
+  });
+
+  it("review_fill avviser en fill_gap-oppgave", async () => {
+    const { ports, reverts } = gapPorts();
+    expect(
+      await dispatch(ports, KONTROLL, {
+        action: "review_fill",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          verdict: "reject",
+          reason: "Feil valg her.",
+        },
+      }),
+    ).toMatchObject({ code: "wrong_task" });
+    expect(reverts).toEqual([]);
+  });
+
+  it("feiler bestillingen av kontroll, bestilles den ved neste forsøk selv om hullet er fylt", async () => {
+    const { ports, enqueued } = gapPorts({ failEnqueueOnce: true });
+    const input = {
+      taskId: FILL_TASK.id,
+      claimToken: TOKEN,
+      lookupKey: "Root Vegetables",
+      rationale: "Ingefær er en rotstokk; nærmeste kategori i snapshotet.",
+    };
+    expect(await dispatch(ports, KUNNSKAP, { action: "fill_gap", input })).toMatchObject({
+      code: "internal_error",
+    });
+    expect(enqueued).toEqual([]);
+    const retry = await dispatch(ports, KUNNSKAP, { action: "fill_gap", input });
+    expect(retry).toMatchObject({
+      code: "already_covered",
+      details: { qualityCheckTaskId: expect.any(String) },
+    });
+    expect(enqueued).toEqual([
+      expect.objectContaining({ kind: "quality_check", subjectId: "ing-ingefaer" }),
+    ]);
+  });
+
+  it("enqueue_gap_tasks lar ikke hull som alt er i køen spise opp grensen", async () => {
+    const extraGaps: OpenGap[] = [
+      { ...GAPS[0]!, ingredientId: "ing-kalkun", slug: "kalkun", name: "Kalkun" },
+    ];
+    const { ports, enqueued } = gapPorts({ extraGaps });
+    await dispatch(ports, KOORDINATOR, { action: "enqueue_gap_tasks", input: { limit: 2 } });
+    const second = await dispatch(ports, KOORDINATOR, {
+      action: "enqueue_gap_tasks",
+      input: { limit: 2 },
+    });
+    expect(second).toMatchObject({
+      ok: true,
+      data: { created: 1, alreadyQueued: 2, remaining: 0 },
+    });
+    expect(enqueued.map((task) => task.subjectId)).toContain("ing-kalkun");
   });
 });

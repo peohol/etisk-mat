@@ -142,6 +142,11 @@ export interface GapPort {
     lookupKey: string;
     rationale: string;
   }): Promise<GapFillOutcome>;
+  /** Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker. */
+  revertFill(input: {
+    ingredientId: string;
+    dimension: IngredientGapDimension;
+  }): Promise<{ ok: true } | { ok: false; code: GapFillRejection; message: string }>;
 }
 
 export interface AgentApiPorts {

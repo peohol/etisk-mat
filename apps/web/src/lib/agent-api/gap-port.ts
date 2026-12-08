@@ -9,6 +9,7 @@ import {
   loadIngredientGapHints,
 } from "@/lib/supabase/ingredient-gap-hint";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
+import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { storeWelfareSource } from "@/lib/welfare-source-store";
 
 /**
@@ -122,6 +123,32 @@ export function createWebGapPort(): GapPort {
         code: "not_fillable",
         message: "Denne typen hull kan ikke fylles av agenter ennå.",
       };
+    },
+
+    async revertFill({ ingredientId, dimension }) {
+      try {
+        if (dimension === "environment") {
+          const repo = getIngredientAdminEvidenceRepository();
+          if (!repo)
+            return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+          await repo.deleteFor(ingredientId, dimension);
+        } else if (dimension === "welfare") {
+          const repo = getIngredientWelfareSourceRepository();
+          if (!repo)
+            return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+          await repo.delete(ingredientId);
+        } else {
+          return {
+            ok: false,
+            code: "not_fillable",
+            message: "Denne typen hull fylles ikke av agenter.",
+          };
+        }
+      } catch {
+        return { ok: false, code: "error", message: "Klarte ikke å fjerne fyllingen. Prøv igjen." };
+      }
+      revalidatePath("/ingredienser", "layout");
+      return { ok: true };
     },
   };
 }
