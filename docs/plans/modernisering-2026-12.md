@@ -27,6 +27,20 @@ En kort dokumentgjennomgang viser at mye allerede er på plass: CLAUDE.md, auton
 - Arbeidskø, status, valideringsfeil og beslutningshistorikk skal være varige og tilgjengelige på tvers av agentøkter. Oppdater bare endret kunnskap og berørte beregninger.
 - Vurder egne, avgrensede MCP-verktøy for kildeoppdagelse, ekstraksjon, kunnskapshull og validerte leveranser (Antidep-modellen). Vurder nytte mot eksisterende Routine-/filflyt; ikke innfør ny infrastruktur eller eksterne tjenester uten begrunnet behov og gjeldende godkjenning. Minste nødvendige tilgang; ingen direkte ukontrollert publisering.
 
+### 2.1. Claude Code Projects som foretrukket modell for omfattende kunnskapsarbeid
+
+**Tillegg 2026-12-08:** Erfaringen fra Nanomol tilsier at en Claude Code-prosjektkoordinator med parallelle arbeidstråder kan gi langt høyere effektivitet enn dagens planlagte, sekvensielle agentkjøringer (tidligere Claude Code Routines). Dette er foretrukket retning for en pilot, ikke en beslutning om å avvikle Routines før ny løsning er verifisert.
+
+- Opprett et eget kunnskapsprosjekt, adskilt fra utviklingsprosjektet, med kort prosjektinstruks som peker til en autoritativ arbeidsinstruks i repoet. Koordinatoren prioriterer arbeid, fordeler avgrensede oppgavepakker parallelt, håndterer avhengigheter, omfordeler og følger opp resultatene. Den skal ikke selv måtte prosessere eller godkjenne hver leveranse.
+- Eksempel på oppgavepakker: finne nye oppskrifter fra godkjente kilder, ekstrahere og standardisere ulike oppskriftsgrupper, kanonisere ingredienser, fylle avgrensede kunnskapshull, uavhengig kontroll og korrigering. Paralleliser uavhengige objekter og grupper; behold nødvendig rekkefølge innen samme oppskrift og ved delte avhengigheter.
+- Bruk én varig, felles arbeidskø med oppgave-ID, status, ansvarlig kjøring, tidsbegrenset reservasjon, avhengigheter, resultat og feil. En oppgave skal kunne tas opp igjen etter avbrudd uten dobbeltarbeid. Gjenbruk eksisterende kø og pipeline der egnet; kartlegg særlig fil-håndtrykket, delte JSON-filer og Supabase før valg av løsning. Ikke innfør komplisert infrastruktur hvis enkel reservasjon og validering er tilstrekkelig.
+- Forebygg de reelle konfliktene ved parallellisering: unngå at flere agenter oppretter samme oppskrift/ingrediens eller samtidig overskriver delte data. Bruk kanoniske identiteter, deduplisering, samordning av delte ingrediensbehov og kontrollerte, gjentakbare innleveringer. Unngå samtidige ukontrollerte endringer av samme fil eller databaseobjekt. Agentene leverer strukturerte forslag; eksisterende maskinelle validerings-, kilde- og publiseringsregler håndheves uansett hvilken agentmodell som kjører.
+- Koordinatoren skal kunne se fremdrift, avvik, dekningshull, ferdigstilte oppgaver og hva som faktisk krever faglig vurdering. Arbeidsstatus skal overleve agentbytte, avbrudd og nye prosjektøkter. Ikke gjør samtalehistorikk til eneste arbeidskø.
+- Vurder begrensede MCP-verktøy eller eksisterende CLI for å hente/reservere oppgaver og levere validerte resultater; ingen agent skal trenge direkte, ubegrenset databasetilgang. Behold deterministiske beregninger, kildepolicy og gjeldende publiseringskontroll.
+- Planlagte kjøringer kan fortsatt være hensiktsmessige for periodisk kildeoppdatering, vedlikehold, dekningskontroll og oppfølging når ingen koordinatorøkt kjører. Ikke anta at Projects gir kontinuerlig bakgrunnsdrift. Samme kø og innleveringsregler skal brukes dersom begge modeller beholdes; unngå parallelle konkurrerende systemer.
+
+**Pilot og beslutningskriterier:** Kartlegg eksisterende Routine-pipeline (inkl. kostnad, gjennomstrømning, feil og manuelt arbeid). Kjør deretter et avgrenset representativt parti med flere koordinerte parallelle tråder, med eksisterende publiseringskontroller og uten å endre gjeldende tilgang til nettstedet. Sammenlign antall ferdige godkjente oppskrifter/ingredienser per time, agent-/abonnementsressursbruk, kildekvalitet, feil og dobbeltarbeid, kunnskapshull og behov for manuell oppfølging. Test også gjenopptakelse etter avbrudd og samtidige behov for samme ingrediens. Skaler gradvis hvis kvalitet og sporbarhet minst opprettholdes og effektiviteten bedres. Avvikle eller begrens overlappende rutiner først etter vellykket overgang; behold mulighet for tilbakeføring.
+
 ## 3. Epistemisk og normativ arkitektur
 
 Skill konsekvent mellom:
@@ -64,7 +78,7 @@ Mobil først: handling, matlaging og raske valg. Samordnet designsystem med delt
 
 ## 8. KI-kostnader og ressursbruk
 
-Skill utviklingsarbeid (Claude Code/Codex), avgrenset kunnskapsarbeid (spesialiserte agenter), ordinær funksjonalitet (konvensjonell kode) og brukerinitiert KI (eventuell import av kvitteringer, private oppskrifter eller bilder). Bevar og gjenbruk versjonerte resultater når kilde og metode er uendret; inkrementell oppdatering og målrettet reskåring. Kartlegg kostnad, tidsbruk og kvalitet per leveranse; bruk eksisterende abonnement/Routines der egnet og unngå unødvendige API-kall. Ikke send private brukerdata til modell uten nødvendig avklaring.
+Skill utviklingsarbeid (Claude Code/Codex), avgrenset kunnskapsarbeid (spesialiserte agenter), ordinær funksjonalitet (konvensjonell kode) og brukerinitiert KI (eventuell import av kvitteringer, private oppskrifter eller bilder). Bevar og gjenbruk versjonerte resultater når kilde og metode er uendret; inkrementell oppdatering og målrettet reskåring. Kartlegg kostnad, tidsbruk og kvalitet per leveranse; bruk eksisterende abonnement/Projects og Routines der egnet og unngå unødvendige API-kall. Ikke send private brukerdata til modell uten nødvendig avklaring.
 
 ## 9. Disiplinert produktutvikling
 
@@ -77,7 +91,7 @@ Prioriter faktisk nytte, pålitelighet og bruk. Gjør avgrensede områder helt f
 | 1. Kartlegging (først) | Les kode, ADR-er, planer, TODO, åpne PR-er/issues, CI, agentløype og driftsoppsett. Kartlegg faktisk funksjonalitet, datagrunnlag, sikkerhet, tester og dokumentasjonsavvik. Merk hvert tiltak som allerede implementert, delvis, mangler eller ikke relevant, med belegg. |
 | 2. Arbeidsflyt | Samordne instrukser, rollefordeling og autonom PR-flyt; oppdater dokumentasjon uten duplisering. |
 | 3. Teknisk opprydding | Risikoprioritert, konkret liste over testfeil, vedlikehold, sikkerhet, backup og ytelse. Reparasjoner i små PR-er, med verifisering. |
-| 4. Kunnskapsarkitektur | Gap-analyse mot Antidep-modellen; avklar faglige/normative beslutninger og behov for MCP før implementering. |
+| 4. Kunnskapsarkitektur | Gap-analyse mot Antidep-modellen; kartlegg og pilotér koordinerte parallelle Projects-tråder etter § 2.1; avklar faglige/normative beslutninger og behov for MCP før full overgang. |
 | 5. Produktaksept | Realistiske bruker- og adminoppgaver på mobil/desktop, med dokumenterte funn; ingen offentlig åpning uten beslutning. |
 | 6. Ny utviklingsplan | Ett samordnet og prioritert veikart (nytte, risiko, innsats, avhengighet, akseptansekriterier). Repo-eier tar kun stilling til reelle produkt- og verdivalg. |
 
