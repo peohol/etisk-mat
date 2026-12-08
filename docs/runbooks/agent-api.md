@@ -41,6 +41,16 @@ pnpm --filter @etisk-mat/agent-api run ny-nokkel -- --label "Kunnskap" --role ku
 Nøkkelen skrives bare til fila (rettigheter 600). SQL-en som skrives ut inneholder kun hashen og legges
 i en migrasjon, slik at utstedelsen er sporbar. Trekk tilbake ved å sette `revoked_at`.
 
+## Nøklene i piloten
+
+| Nøkkel | Rolle | Brukes til |
+|---|---|---|
+| Kunnskap – arbeid (connector) | `koordinator` | Legge hull i køen, ta ut og fylle oppgaver |
+| Kunnskap – kontroll (connector) | `kontroll` | Kontrollere fyllinger med `review_fill` |
+
+De to nøklene er to separate connectorer, så kontrollen er en annen identitet enn den som fyller.
+Nøklene ligger bare i `/mnt/project-files/.hemmelig/`, aldri i git eller i chat.
+
 ## Nettverk (CLI)
 
 Trådenes miljø må kunne nå web-appens domene. Er det blokkert av miljøets nettverksregler, feiler
