@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import {
+  agentEnvironmentEvidence,
+  isSameAgentEnvironmentFill,
+  isSameAgentWelfareFill,
+} from "./agent-fill";
+
+const RATIONALE = "Ingefær er en rotstokk; nærmeste kategori i snapshotet.";
+
+describe("agentfylling kjennes igjen før den fjernes", () => {
+  it("uendret miljøfylling kjennes igjen, også om navnet er endret", () => {
+    const stored = agentEnvironmentEvidence("ing-x", "Ingefær", "Root Vegetables", RATIONALE);
+    expect(stored.length).toBeGreaterThan(0);
+    expect(stored.every((item) => item.notes?.includes("Valgt av agent"))).toBe(true);
+    expect(isSameAgentEnvironmentFill(stored, "ing-x", "Root Vegetables", RATIONALE)).toBe(true);
+  });
+
+  it("endret eller annen miljøfylling kjennes ikke igjen", () => {
+    const stored = agentEnvironmentEvidence("ing-x", "Ingefær", "Root Vegetables", RATIONALE);
+    expect(isSameAgentEnvironmentFill(stored, "ing-x", "Potatoes", RATIONALE)).toBe(false);
+    expect(
+      isSameAgentEnvironmentFill(stored, "ing-x", "Root Vegetables", "Annen begrunnelse."),
+    ).toBe(false);
+    // En redaktør har endret ett tall eller fjernet ett bevis.
+    const edited = stored.map((item, index) => (index === 0 ? { ...item, value: 999 } : item));
+    expect(isSameAgentEnvironmentFill(edited, "ing-x", "Root Vegetables", RATIONALE)).toBe(false);
+    expect(isSameAgentEnvironmentFill(stored.slice(1), "ing-x", "Root Vegetables", RATIONALE)).toBe(
+      false,
+    );
+    // Admin-godkjent P&N uten agentmerknad.
+    const adminStored = stored.map((item) => ({ ...item, notes: "Admin" }));
+    expect(isSameAgentEnvironmentFill(adminStored, "ing-x", "Root Vegetables", RATIONALE)).toBe(
+      false,
+    );
+  });
+
+  it("kildedyr: bare samme dyr og begrunnelse regnes som agentens fylling", () => {
+    expect(
+      isSameAgentWelfareFill({ sourceAnimal: "and", rationale: RATIONALE }, "and", RATIONALE),
+    ).toBe(true);
+    expect(
+      isSameAgentWelfareFill(
+        { sourceAnimal: "and", rationale: "Redaktørens tekst." },
+        "and",
+        RATIONALE,
+      ),
+    ).toBe(false);
+    expect(
+      isSameAgentWelfareFill({ sourceAnimal: "gris", rationale: RATIONALE }, "and", RATIONALE),
+    ).toBe(false);
+    expect(isSameAgentWelfareFill(undefined, "and", RATIONALE)).toBe(false);
+  });
+});

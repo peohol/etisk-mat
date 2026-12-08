@@ -85,6 +85,9 @@ pris og næring vises i `list_gaps` med `agentCanFill: false` og en forklaring.
 5. En kontrollør (rolle `kontroll`) tar ut `quality_check`-oppgaven og kaller `review_fill` med
    `approve` eller `reject` og en begrunnelse. `reject` fjerner fyllingen via samme vei som admin og
    legger hullet tilbake i køen som ny `fill_gap` med begrunnelsen, slik at neste forsøk velger annerledes.
+   Den sletter bare når det som er lagret fortsatt er nøyaktig agentens fylling (samme oppslag og
+   begrunnelse); er det endret eller lagt inn av andre, svarer den `changed_since_fill`, og en
+   kontrolloppgave uten kjent valg avvises med `unknown_origin`. Da gis oppgaven fra seg med `blocked`.
 
 Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning for piloten (ADR 0177,
 tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og

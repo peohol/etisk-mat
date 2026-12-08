@@ -123,6 +123,7 @@ export type GapFillRejection =
   | "invalid_lookup"
   | "invalid_input"
   | "unavailable"
+  | "changed_since_fill"
   | "error";
 
 export type GapFillOutcome =
@@ -142,10 +143,16 @@ export interface GapPort {
     lookupKey: string;
     rationale: string;
   }): Promise<GapFillOutcome>;
-  /** Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker. */
+  /**
+   * Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker – men BARE når
+   * det som er lagret fortsatt er nøyaktig den fyllingen (samme oppslag og begrunnelse). Er det endret
+   * eller lagt inn av andre, svarer den `changed_since_fill` og sletter ingenting.
+   */
   revertFill(input: {
     ingredientId: string;
     dimension: IngredientGapDimension;
+    lookupKey: string;
+    rationale: string;
   }): Promise<{ ok: true } | { ok: false; code: GapFillRejection; message: string }>;
 }
 

@@ -649,9 +649,20 @@ export const ACTIONS = [
 
       let requeuedTaskId: string | null = null;
       if (input.verdict === "reject") {
+        const { lookupKey, rationale } = task.payload;
+        if (typeof lookupKey !== "string" || typeof rationale !== "string") {
+          // Ukjent opphav (f.eks. hullet var fylt av andre da agenten prøvde på nytt): vi sletter ikke
+          // noe vi ikke vet at en agent la inn.
+          return fail(
+            "unknown_origin",
+            "Kontrolloppgaven sier ikke hvilket valg agenten gjorde, så ingenting kan fjernes trygt. Gi fra deg oppgaven med release_task (blocked) og beskriv hva som er galt.",
+          );
+        }
         const reverted = await gaps.revertFill({
           ingredientId: task.subjectId,
           dimension: dimension.data,
+          lookupKey,
+          rationale,
         });
         if (!reverted.ok) return fail(reverted.code, reverted.message);
         // Hullet er åpent igjen: ny fill_gap med kontrollørens begrunnelse, så neste forsøk velger annerledes.

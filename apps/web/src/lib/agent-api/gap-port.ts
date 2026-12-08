@@ -1,8 +1,12 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import type { IngredientGapDimension } from "@etisk-mat/domain";
+import {
+  agentEnvironmentEvidence,
+  isSameAgentEnvironmentFill,
+  isSameAgentWelfareFill,
+} from "./agent-fill";
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
-import { buildPooreNemecekEvidence } from "@etisk-mat/impact";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
 import {
   getIngredientGapHintRepository,
@@ -76,12 +80,7 @@ export function createWebGapPort(): GapPort {
       if (dimension === "environment") {
         let items;
         try {
-          items = buildPooreNemecekEvidence({
-            ingredientId,
-            product: lookupKey,
-            label: gap.name,
-            rationale,
-          });
+          items = agentEnvironmentEvidence(ingredientId, gap.name, lookupKey, rationale);
         } catch {
           return { ok: false, code: "invalid_lookup", message: "Ukjent produktkategori." };
         }
@@ -125,17 +124,30 @@ export function createWebGapPort(): GapPort {
       };
     },
 
-    async revertFill({ ingredientId, dimension }) {
+    async revertFill({ ingredientId, dimension, lookupKey, rationale }) {
+      const changed = {
+        ok: false as const,
+        code: "changed_since_fill" as const,
+        message:
+          "Det som er lagret nå, er ikke agentens fylling (endret eller lagt inn av andre). Ingenting er fjernet; gi fra deg oppgaven med blocked.",
+      };
       try {
         if (dimension === "environment") {
           const repo = getIngredientAdminEvidenceRepository();
           if (!repo)
             return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+          const stored = (await repo.list()).filter(
+            (item) => item.subjectId === ingredientId && item.dimension === dimension,
+          );
+          if (!isSameAgentEnvironmentFill(stored, ingredientId, lookupKey, rationale))
+            return changed;
           await repo.deleteFor(ingredientId, dimension);
         } else if (dimension === "welfare") {
           const repo = getIngredientWelfareSourceRepository();
           if (!repo)
             return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+          const stored = (await repo.list()).find((source) => source.ingredientId === ingredientId);
+          if (!isSameAgentWelfareFill(stored, lookupKey, rationale)) return changed;
           await repo.delete(ingredientId);
         } else {
           return {

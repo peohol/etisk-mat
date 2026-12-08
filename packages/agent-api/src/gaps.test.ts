@@ -53,7 +53,18 @@ const REVIEW_TASK: AgentTask = {
   id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
   kind: "quality_check",
   claimedBy: "k-kon",
-  payload: { fillTaskId: FILL_TASK.id, lookupKey: "Root Vegetables", slug: "ingefaer" },
+  payload: {
+    fillTaskId: FILL_TASK.id,
+    lookupKey: "Root Vegetables",
+    rationale: "Ingefær er en rotstokk.",
+    slug: "ingefaer",
+  },
+};
+
+const UNKNOWN_ORIGIN_TASK: AgentTask = {
+  ...REVIEW_TASK,
+  id: "1f2e3d4c-5b6a-4978-8a1b-2c3d4e5f6a7b",
+  payload: { fillTaskId: FILL_TASK.id, note: "Hullet var allerede fylt." },
 };
 
 function gapPorts(
@@ -95,7 +106,7 @@ function gapPorts(
     queue: {
       ...base.ports.queue,
       get: async (id: string) =>
-        id === FILL_TASK.id ? FILL_TASK : id === REVIEW_TASK.id ? REVIEW_TASK : null,
+        [FILL_TASK, REVIEW_TASK, UNKNOWN_ORIGIN_TASK].find((task) => task.id === id) ?? null,
       heartbeat: async () =>
         options.heartbeatOk === false
           ? { ok: false as const, code: "stale_claim" as const }
@@ -275,7 +286,14 @@ describe("fyll hull via agent-API-et", () => {
       },
     });
     expect(result).toMatchObject({ ok: true, data: { verdict: "reject" } });
-    expect(reverts).toEqual([{ ingredientId: "ing-ingefaer", dimension: "environment" }]);
+    expect(reverts).toEqual([
+      {
+        ingredientId: "ing-ingefaer",
+        dimension: "environment",
+        lookupKey: "Root Vegetables",
+        rationale: "Ingefær er en rotstokk.",
+      },
+    ]);
     expect(enqueued).toEqual([
       expect.objectContaining({
         kind: "fill_gap",
@@ -344,5 +362,44 @@ describe("fyll hull via agent-API-et", () => {
       data: { created: 1, alreadyQueued: 2, remaining: 0 },
     });
     expect(enqueued.map((task) => task.subjectId)).toContain("ing-kalkun");
+  });
+
+  it("review_fill reject avvises når opphavet er ukjent, og ingenting fjernes", async () => {
+    const { ports, reverts, enqueued } = gapPorts();
+    expect(
+      await dispatch(ports, KONTROLL, {
+        action: "review_fill",
+        input: {
+          taskId: UNKNOWN_ORIGIN_TASK.id,
+          claimToken: TOKEN,
+          verdict: "reject",
+          reason: "Verdien ser feil ut.",
+        },
+      }),
+    ).toMatchObject({ code: "unknown_origin" });
+    expect(reverts).toEqual([]);
+    expect(enqueued).toEqual([]);
+  });
+
+  it("review_fill reject sletter ingenting når fyllingen er endret siden", async () => {
+    const { ports, enqueued, completed } = gapPorts();
+    ports.gaps.revertFill = async () => ({
+      ok: false as const,
+      code: "changed_since_fill" as const,
+      message: "endret",
+    });
+    expect(
+      await dispatch(ports, KONTROLL, {
+        action: "review_fill",
+        input: {
+          taskId: REVIEW_TASK.id,
+          claimToken: TOKEN,
+          verdict: "reject",
+          reason: "Verdien ser feil ut.",
+        },
+      }),
+    ).toMatchObject({ code: "changed_since_fill" });
+    expect(enqueued).toEqual([]);
+    expect(completed).toEqual([]);
   });
 });
