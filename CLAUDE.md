@@ -2,6 +2,21 @@
 
 Permanente instruksjoner for Claude Code-økter i dette repoet. Les hele filen før du gjør endringer.
 
+## Claude Code Projects
+
+Prosjektinnstillingen i Claude er bare én linje som peker til gjeldende instruks på main:
+
+- Etisk mat Dev: `Følg gjeldende instrukser i docs/prosjekter/dev.md på main i peohol/etisk-mat.`
+- Etisk mat Kunnskap: `Følg gjeldende instrukser i docs/prosjekter/kunnskap.md på main i peohol/etisk-mat.`
+
+Disse prosjektfilene presiserer ansvar, delegering og uavhengig kontroll. For arbeid i de to
+prosjektene betyr «autonom merge» nedenfor at prosjektets uavhengige PR-kontrollør, ikke
+arbeidstråden som skrev PR-en eller koordinatoren, merger kontrollert HEAD når vilkårene er
+oppfylt. Koordinatoren følger opp til ferdigstillelse. Ordinære innholdsleveranser gjennom
+godkjente verktøy er ikke kode-PR-er. De eksisterende Routines beholder dagens mandat og
+arbeidsflyt inntil en kontrollert overgang er gjennomført. Øvrige bindende fag-, sikkerhets-,
+test- og publiseringsregler i denne fila gjelder fortsatt.
+
 ## Hva dette er
 
 Et monorepo for en norsk, kildebelagt oppskriftsplattform drevet av KI-agenter.
