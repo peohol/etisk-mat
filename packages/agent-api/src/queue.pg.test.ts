@@ -251,6 +251,48 @@ describe.skipIf(!DATABASE_URL)("agentkø mot ephemeral Postgres", () => {
     });
   });
 
+  it("kall mot en ukjent oppgave gir not_found og logges uten fremmednøkkel", async () => {
+    const missing = "00000000-0000-4000-8000-000000000000";
+    const token = "00000000-0000-4000-8000-000000000001";
+    expect(await queue.heartbeat(workerA, missing, token, 900)).toEqual({
+      ok: false,
+      code: "not_found",
+    });
+    expect(await queue.release(workerA, missing, token, "out_of_time", null)).toEqual({
+      ok: false,
+      code: "not_found",
+    });
+    expect(await queue.complete(workerA, missing, token, { summary: "x" })).toEqual({
+      ok: false,
+      code: "not_found",
+    });
+    const { rows } = await pool.query<{ task_id: string | null; detail: { task_id?: string } }>(
+      "select task_id, detail from agent_task_events order by id",
+    );
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      expect(row.task_id).toBeNull();
+      expect(row.detail.task_id).toBe(missing);
+    }
+  });
+
+  it("vellykket forlengelse logges", async () => {
+    await enqueue("ing-1");
+    const claimed = await queue.claim(workerA, null, 900);
+    if (!claimed.ok || !claimed.value.task) throw new Error("forventet uttak");
+    const heartbeat = await queue.heartbeat(
+      workerA,
+      claimed.value.task.id,
+      claimed.value.task.claimToken as string,
+      600,
+    );
+    expect(heartbeat.ok).toBe(true);
+    const { rows } = await pool.query<{ action: string; outcome: string; task_id: string }>(
+      "select action, outcome, task_id from agent_task_events where action = 'heartbeat'",
+    );
+    expect(rows).toEqual([{ action: "heartbeat", outcome: "ok", task_id: claimed.value.task.id }]);
+  });
+
   it("hendelsesloggen er append-only og fylles i samme transaksjon", async () => {
     await enqueue("ing-1");
     await queue.claim(workerA, null, 900);

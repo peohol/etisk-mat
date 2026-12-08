@@ -89,13 +89,26 @@ language sql stable as $$
   select role from agent_keys where id = p_key_id and revoked_at is null
 $$;
 
--- Logg et kall som ikke endrer en oppgave (lese-handlinger, avvisninger i API-laget).
+-- Logg et kall (lese-handlinger, avvisninger, køhendelser). Peker kallet på en oppgave som
+-- ikke finnes (f.eks. not_found), lagres id-en i detail i stedet for som fremmednøkkel, slik
+-- at loggingen aldri feiler og gjør en avvisning om til en 500-feil.
 create or replace function agent_log_event(
   p_key_id uuid, p_task_id uuid, p_action text, p_outcome text, p_detail jsonb
 ) returns void
 language sql as $$
+  with known as (
+    select exists (select 1 from agent_tasks where id = p_task_id) as found
+  )
   insert into agent_task_events (task_id, key_id, action, outcome, detail)
-  values (p_task_id, p_key_id, p_action, p_outcome, coalesce(p_detail, '{}'::jsonb))
+  select
+    case when known.found then p_task_id end,
+    p_key_id, p_action, p_outcome,
+    case
+      when p_task_id is not null and not known.found
+        then coalesce(p_detail, '{}'::jsonb) || jsonb_build_object('task_id', p_task_id)
+      else coalesce(p_detail, '{}'::jsonb)
+    end
+  from known
 $$;
 
 -- Opprett oppgave (idempotent): finnes en aktiv oppgave på samme gjenstand, returneres den.
@@ -220,11 +233,15 @@ begin
   end if;
   update agent_tasks set lease_expires_at = now() + make_interval(secs => v_lease), updated_at = now()
   where id = p_task_id returning * into v_task;
+  perform agent_log_event(p_key_id, p_task_id, 'heartbeat', 'ok',
+    jsonb_build_object('lease_seconds', v_lease));
   return jsonb_build_object('ok', true, 'task', to_jsonb(v_task));
 end $$;
 
 -- Gi fra seg en oppgave med lukket grunn. `blocked` = venter på avklaring/avhengighet;
--- `could_not_complete` teller mot max_attempts; `out_of_time` legger den tilbake uten videre.
+-- `could_not_complete` og `out_of_time` legger den tilbake i køen.
+-- Hvert uttak teller som et forsøk, så etter siste forsøk blokkeres oppgaven (max_attempts)
+-- i stedet for å gå i ring.
 create or replace function agent_release_task(
   p_key_id uuid, p_task_id uuid, p_claim_token uuid, p_reason text, p_note text
 ) returns jsonb
