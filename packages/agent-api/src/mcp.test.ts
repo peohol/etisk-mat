@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { handleMcpRequest } from "./mcp";
-import { fakePorts } from "./dispatch.test";
+import { fakePorts } from "./testPorts";
 
 const KEY = "nokkel-kunnskap-000000000";
 const READER = "nokkel-les-0000000000000";

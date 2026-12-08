@@ -2,10 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import type { EvidenceItem, IngredientDataBorrow } from "@etisk-mat/domain";
-import { IngredientCategory, WelfareSourceAnimal, isFixtureId } from "@etisk-mat/domain";
-import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
+import { IngredientCategory, isFixtureId } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { SupabaseIngredientAdminStateRepository, SupabaseIngredientRepository } from "@etisk-mat/repository";
+import {
+  SupabaseIngredientAdminStateRepository,
+  SupabaseIngredientRepository,
+} from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
@@ -15,8 +17,8 @@ import {
 import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
 import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
+import { storeWelfareSource } from "@/lib/welfare-source-store";
 import { loadPipelineReference } from "@/data/published-recipes";
-import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { ingredientDeletability } from "@/lib/ingredient-deletability-core";
@@ -186,43 +188,8 @@ export async function saveIngredientWelfareSource(input: {
   rationale: string;
 }): Promise<IngredientAdminActionResult> {
   await assertAdminAction();
-
-  const ingredientId = input.ingredientId.trim();
-  const rationale = input.rationale.trim();
-
-  if (ingredientId.length === 0) {
-    return { ok: false, error: "Fant ikke ingrediensen." };
-  }
-  if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
-    return {
-      ok: false,
-      error:
-        "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.",
-    };
-  }
-  if (!eligibleWelfareIngredientIds().has(ingredientId)) {
-    return {
-      ok: false,
-      error: "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).",
-    };
-  }
-  const parsedAnimal = WelfareSourceAnimal.safeParse(input.sourceAnimal);
-  if (!parsedAnimal.success) {
-    return { ok: false, error: "Velg hvilket dyr ingrediensen kommer fra." };
-  }
-  if (rationale.length === 0) {
-    return { ok: false, error: "Skriv en kort begrunnelse for valget." };
-  }
-
-  const repo = getIngredientWelfareSourceRepository();
-  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
-
-  try {
-    await repo.upsert({ ingredientId, sourceAnimal: parsedAnimal.data, rationale });
-  } catch {
-    return { ok: false, error: "Klarte ikke å lagre valget. Prøv igjen." };
-  }
-
+  const result = await storeWelfareSource(input);
+  if (!result.ok) return { ok: false, error: result.error };
   revalidateIngredient(input.slug);
   return { ok: true };
 }

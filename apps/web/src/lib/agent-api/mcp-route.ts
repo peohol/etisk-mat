@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { createSupabaseAgentApiPorts, handleMcpRequest, PARSE_ERROR } from "@etisk-mat/agent-api";
+import { handleMcpRequest, PARSE_ERROR } from "@etisk-mat/agent-api";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createWebAgentApiPorts } from "./ports";
 
 /**
  * Felles håndtering for MCP-rutene (ADR 0177). Nøkkelen kommer enten fra `Authorization: Bearer` eller
@@ -29,7 +30,7 @@ export async function handleMcpPost(request: Request, agentKey: string | null): 
       { status: 400, headers: NO_STORE },
     );
   }
-  const outcome = await handleMcpRequest(createSupabaseAgentApiPorts(client), agentKey, message);
+  const outcome = await handleMcpRequest(createWebAgentApiPorts(client), agentKey, message);
   if (outcome.status === 202) return new Response(null, { status: 202, headers: NO_STORE });
   const headers =
     outcome.status === 401

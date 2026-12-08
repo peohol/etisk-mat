@@ -6,12 +6,16 @@ import {
   AgentTaskReleaseReason,
   AgentTaskStatus,
   AgentTaskSubjectType,
+  IngredientCategory,
+  IngredientGapDimension,
+  WelfareSourceAnimal,
   type AgentTask,
   type EvidenceItem,
   type Ingredient,
   type Recipe,
 } from "@etisk-mat/domain";
-import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
+import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
+import type { AgentApiPorts, Caller, GapPort, OpenGap, QueueOutcome } from "./ports";
 
 /**
  * Handlingslisten (ADR 0177): ÉN lukket liste, eksponert likt over HTTP/CLI og senere MCP.
@@ -139,6 +143,47 @@ function summarizeEvidence(evidence: EvidenceItem[]) {
       retrievedAt: item.retrievedAt,
     })),
   }));
+}
+
+/**
+ * Dimensjonene agenter kan fylle selv i piloten (ADR 0177, trinn A): oppslaget er et valg i et versjonert
+ * kildesnapshot i repoet, og tallene bygges deterministisk av koden. Pris krever ny innhenting (Kassalapp)
+ * og lagring som DB-snapshot først; næring går via datalån-sporet. Begge kommer senere.
+ */
+export const AGENT_FILLABLE_GAP_DIMENSIONS = ["environment", "welfare"] as const;
+const FillableGapDimension = z.enum(AGENT_FILLABLE_GAP_DIMENSIONS);
+type FillableGapDimension = z.infer<typeof FillableGapDimension>;
+
+const GAP_NOT_FILLABLE_REASON: Record<string, string> = {
+  price: "Pris krever ny innhenting fra Kassalapp og kan ikke fylles av agenter ennå.",
+  nutrition:
+    "Næring fylles via datalån fra en lignende ingrediens og kan ikke fylles av agenter ennå.",
+};
+
+const GAP_LEASE_SECONDS = 900;
+
+function gapPortOrFail(ports: AgentApiPorts): GapPort | ActionResult {
+  return ports.gaps ?? fail("unavailable", "Hull-oversikten er ikke tilgjengelig her.");
+}
+
+function isActionResult(value: unknown): value is ActionResult {
+  return typeof value === "object" && value !== null && "ok" in value;
+}
+
+function presentGap(gap: OpenGap) {
+  const fillable = (AGENT_FILLABLE_GAP_DIMENSIONS as readonly string[]).includes(gap.dimension);
+  return {
+    ...gap,
+    agentCanFill: fillable,
+    ...(fillable ? {} : { whyNot: GAP_NOT_FILLABLE_REASON[gap.dimension] ?? "Ikke støttet ennå." }),
+  };
+}
+
+/** Lovlige oppslag per dimensjon: produktkategorier i P&N-snapshotet eller kildedyr i velferdsregisteret. */
+function gapLookupOptions(dimension: FillableGapDimension): string[] {
+  return dimension === "environment"
+    ? pooreNemecekProducts.map((product) => product.product)
+    : [...WelfareSourceAnimal.options];
 }
 
 export const ACTIONS = [
@@ -377,6 +422,173 @@ export const ACTIONS = [
     handler: async (ports, caller, input) => {
       const { created, task } = await ports.queue.enqueue({ ...input, createdBy: caller.label });
       return ok({ created, task: presentTask(task, caller) });
+    },
+  }),
+  defineAction({
+    name: "list_gaps",
+    description:
+      "Åpne hull: ingredienser som mangler klima-/miljøtall, dyrevelferd, pris eller næring, målt likt med ingredienssiden. agentCanFill sier om du kan fylle hullet selv; hint er en redaktørs kommentar eller kildelenke (aldri noe å crawle).",
+    roles: ALL_ROLES,
+    input: z
+      .object({
+        dimension: IngredientGapDimension.optional(),
+        limit: z.number().int().min(1).max(500).default(100),
+      })
+      .strict(),
+    handler: async (ports, _caller, input) => {
+      const gaps = gapPortOrFail(ports);
+      if (isActionResult(gaps)) return gaps;
+      const open = (await gaps.listOpenGaps()).filter(
+        (gap) => !input.dimension || gap.dimension === input.dimension,
+      );
+      return ok({ total: open.length, gaps: open.slice(0, input.limit).map(presentGap) });
+    },
+  }),
+  defineAction({
+    name: "gap_options",
+    description:
+      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø) eller kildedyrene i velferdsregisteret (dyrevelferd). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
+    roles: ALL_ROLES,
+    input: z
+      .object({
+        dimension: FillableGapDimension,
+        ingredientName: z.string().trim().min(1).max(200).optional(),
+        category: IngredientCategory.optional(),
+      })
+      .strict(),
+    handler: async (_ports, _caller, input) => {
+      const suggested =
+        input.dimension === "environment" && input.ingredientName
+          ? (suggestPooreNemecekProduct(input.ingredientName, input.category) ?? null)
+          : null;
+      return ok({
+        dimension: input.dimension,
+        options: gapLookupOptions(input.dimension),
+        suggested,
+      });
+    },
+  }),
+  defineAction({
+    name: "enqueue_gap_tasks",
+    description:
+      "Legg åpne hull som agenten kan fylle inn i køen som fill_gap-oppgaver (kun koordinator). Idempotent: hull som alt har en aktiv oppgave, hoppes over. Hull med redaktørhint får høyere prioritet.",
+    roles: ["koordinator"],
+    input: z
+      .object({
+        dimensions: z
+          .array(FillableGapDimension)
+          .min(1)
+          .default([...AGENT_FILLABLE_GAP_DIMENSIONS]),
+        limit: z.number().int().min(1).max(200).default(50),
+      })
+      .strict(),
+    handler: async (ports, caller, input) => {
+      const gaps = gapPortOrFail(ports);
+      if (isActionResult(gaps)) return gaps;
+      const wanted = new Set<string>(input.dimensions);
+      const open = (await gaps.listOpenGaps())
+        .filter((gap) => wanted.has(gap.dimension))
+        .slice(0, input.limit);
+      let created = 0;
+      for (const gap of open) {
+        const result = await ports.queue.enqueue({
+          kind: "fill_gap",
+          subjectType: "ingredient",
+          subjectId: gap.ingredientId,
+          subjectDetail: gap.dimension,
+          payload: { name: gap.name, slug: gap.slug, category: gap.category, hint: gap.hint },
+          priority: gap.hint ? 10 : 0,
+          createdBy: caller.label,
+        });
+        if (result.created) created += 1;
+      }
+      return ok({ considered: open.length, created, alreadyQueued: open.length - created });
+    },
+  }),
+  defineAction({
+    name: "fill_gap",
+    description:
+      "Fyll hullet i en fill_gap-oppgave du har reservert: velg oppslag fra gap_options og begrunn valget. Koden bygger tallene fra kildesnapshotet, lagrer dem, leverer oppgaven og legger en kontrolloppgave til en uavhengig kontrollør. Avvises valget, beholder du oppgaven og kan prøve et annet oppslag eller gi den fra deg.",
+    roles: ["kunnskap", "koordinator"],
+    input: z
+      .object({
+        taskId: z.string().uuid(),
+        claimToken: z.string().uuid(),
+        lookupKey: z.string().trim().min(1).max(200),
+        rationale: z.string().trim().min(10).max(2000),
+        attempts: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
+      })
+      .strict(),
+    handler: async (ports, caller, input) => {
+      const gaps = gapPortOrFail(ports);
+      if (isActionResult(gaps)) return gaps;
+      const task = await ports.queue.get(input.taskId);
+      if (!task)
+        return fail("not_found", QUEUE_REJECTION_MESSAGES.not_found ?? "Fant ikke oppgaven.");
+      const dimension = FillableGapDimension.safeParse(task.subjectDetail);
+      if (task.kind !== "fill_gap" || task.subjectType !== "ingredient" || !dimension.success) {
+        return fail(
+          "wrong_task",
+          "Dette er ikke en fill_gap-oppgave for et hull agenter kan fylle.",
+        );
+      }
+      const options = gapLookupOptions(dimension.data);
+      if (!options.includes(input.lookupKey)) {
+        return fail("invalid_lookup", "Ukjent oppslag. Velg et av valgene fra gap_options.", {
+          dimension: dimension.data,
+        });
+      }
+      // Bekreft (og forleng) uttaket før noe skrives, så bare den som har oppgaven kan fylle hullet.
+      const held = await ports.queue.heartbeat(
+        caller.keyId,
+        input.taskId,
+        input.claimToken,
+        GAP_LEASE_SECONDS,
+      );
+      if (!held.ok) return fromQueue(held, () => null);
+
+      const filled = await gaps.fillGap({
+        ingredientId: task.subjectId,
+        dimension: dimension.data,
+        lookupKey: input.lookupKey,
+        rationale: input.rationale,
+      });
+      if (!filled.ok) return fail(filled.code, filled.message);
+
+      const fill = {
+        dimension: dimension.data,
+        lookupKey: input.lookupKey,
+        rationale: input.rationale,
+        stored: filled.stored,
+      };
+      const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
+        summary: filled.summary,
+        attempts: input.attempts,
+        references: [],
+        fill,
+      });
+      // Uavhengig kontroll av valget (rolle kontroll). Idempotent per ingrediens og dimensjon.
+      const review = await ports.queue.enqueue({
+        kind: "quality_check",
+        subjectType: "ingredient",
+        subjectId: task.subjectId,
+        subjectDetail: dimension.data,
+        payload: { fillTaskId: task.id, filledBy: caller.label, ...fill },
+        priority: 0,
+        createdBy: caller.label,
+      });
+      return ok({
+        stored: filled.stored,
+        summary: filled.summary,
+        completed: completed.ok,
+        ...(completed.ok
+          ? {}
+          : {
+              completionProblem:
+                QUEUE_REJECTION_MESSAGES[completed.code] ?? "Oppgaven kunne ikke leveres.",
+            }),
+        qualityCheckTaskId: review.task.id,
+      });
     },
   }),
 ] as const;
