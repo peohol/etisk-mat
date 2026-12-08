@@ -75,7 +75,8 @@ export default defineConfig({
         webServer: {
           command: "pnpm exec next start --hostname 127.0.0.1 --port 3000",
           url: "http://127.0.0.1:3000",
-          reuseExistingServer: !process.env.CI,
+          // En allerede kjørende app kjenner ikke den nye testadmin-e-posten – start alltid egen.
+          reuseExistingServer: !process.env.CI && adminMode.kind !== "ephemeral",
           timeout: 120_000,
           // Testadmin-en må være admin i appen testene starter – og bare der.
           env: { ADMIN_EMAILS: adminEmailsForTestServer(adminMode) },
