@@ -1,11 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  createSupabaseAgentApiPorts,
-  dispatch,
-  httpStatusFor,
-  parseBearer,
-} from "@etisk-mat/agent-api";
+import { dispatch, httpStatusFor, parseBearer } from "@etisk-mat/agent-api";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createWebAgentApiPorts } from "@/lib/agent-api/ports";
 
 /**
  * Agent-API-et over HTTP (ADR 0177). Brukes av CLI-en `pnpm kall` fra Claude Code-tråder.
@@ -46,7 +42,7 @@ export async function POST(request: NextRequest) {
     );
   }
   const result = await dispatch(
-    createSupabaseAgentApiPorts(client),
+    createWebAgentApiPorts(client),
     parseBearer(request.headers.get("authorization")),
     parsed,
   );

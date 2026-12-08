@@ -8,6 +8,7 @@ import type {
   AgentTaskSubjectType,
   EvidenceItem,
   Ingredient,
+  IngredientGapDimension,
   Recipe,
 } from "@etisk-mat/domain";
 
@@ -103,8 +104,62 @@ export interface AuditPort {
   }): Promise<void>;
 }
 
+/** Ett åpent hull: en ingrediens mangler data for én dimensjon (samme signal som ingredienssiden). */
+export interface OpenGap {
+  ingredientId: string;
+  slug: string;
+  name: string;
+  category: string;
+  dimension: IngredientGapDimension;
+  /** Kommentar/kildelenke en redaktør har lagt på hullet, hvis noen. Kildelenken er et hint, aldri noe å crawle. */
+  hint: { comment: string | null; sourceUrl: string | null } | null;
+}
+
+export type GapFillRejection =
+  | "not_found"
+  | "already_covered"
+  | "not_fillable"
+  | "ineligible"
+  | "invalid_lookup"
+  | "invalid_input"
+  | "unavailable"
+  | "changed_since_fill"
+  | "error";
+
+export type GapFillOutcome =
+  | { ok: true; stored: number; summary: string }
+  | { ok: false; code: GapFillRejection; message: string };
+
+/**
+ * «Fyll hull» (ADR 0177, adminavvikling trinn A). Agenten velger bare oppslaget (P&N-produktkategori
+ * eller kildedyr); tallene bygges deterministisk av koden fra versjonerte kildesnapshots (prinsipp 9).
+ * Implementeres i web-appen, der dekningsberegningen bor.
+ */
+export interface GapPort {
+  listOpenGaps(): Promise<OpenGap[]>;
+  fillGap(input: {
+    ingredientId: string;
+    dimension: IngredientGapDimension;
+    lookupKey: string;
+    rationale: string;
+  }): Promise<GapFillOutcome>;
+  /**
+   * Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker – men BARE når
+   * det som er lagret fortsatt er nøyaktig den fyllingen (samme oppslag og begrunnelse). Er det endret
+   * eller lagt inn av andre, svarer den `changed_since_fill` og sletter ingenting.
+   */
+  revertFill(input: {
+    ingredientId: string;
+    dimension: IngredientGapDimension;
+    lookupKey: string;
+    rationale: string;
+  }): Promise<{ ok: true } | { ok: false; code: GapFillRejection; message: string }>;
+}
+
 export interface AgentApiPorts {
   queue: QueuePort;
   content: ContentPort;
   audit: AuditPort;
+  /** Valgfri: bare der dekningsberegningen finnes (web-appen). Uten den svarer hull-handlingene «unavailable». */
+  gaps?: GapPort;
 }

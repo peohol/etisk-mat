@@ -63,3 +63,33 @@ forklaring, slik at agenten kan rette seg. Mangler nøkkelen, eller er den ukjen
 svarer endepunktet HTTP 401 (`WWW-Authenticate: Bearer`) på alle metoder, også `initialize`, så en
 connector med feil nøkkel feiler med en gang i stedet for å se ut til å virke. Connectorer når endepunktet uavhengig av miljøets
 nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.
+
+## «Fyll hull» (pilot, trinn A)
+
+Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø og dyrevelferd;
+pris og næring vises i `list_gaps` med `agentCanFill: false` og en forklaring.
+
+1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent; hull med redaktørhint får
+   høyere prioritet). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
+2. En kunnskapstråd tar ut en oppgave (`claim_task` med `kinds: ["fill_gap"]`), ser på ingrediensen
+   (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier eller kildedyr;
+   kodens forslag er bare et startpunkt).
+3. `fill_gap` med `taskId`, `claimToken`, `lookupKey` og en begrunnelse. Koden bekrefter uttaket, måler
+   dekningen på nytt (et hull som er fylt i mellomtiden overskrives aldri), bygger tallene deterministisk
+   fra snapshotet og lagrer dem med de samme vaktene som admin-godkjenningen (f.eks. aldri velferd for
+   planter eller utenlandsk meieri). En `quality_check` bestilles før oppgaven leveres med valget i
+   resultatet. Treffer et nytt forsøk et hull som alt er fylt, bestilles kontrollen likevel (idempotent).
+4. Avvises valget, beholder agenten oppgaven og kan prøve et annet oppslag eller gi den fra seg med
+   `release_task` (`blocked` hvis det trengs en faglig avklaring).
+
+5. En kontrollør (rolle `kontroll`) tar ut `quality_check`-oppgaven og kaller `review_fill` med
+   `approve` eller `reject` og en begrunnelse. `reject` fjerner fyllingen via samme vei som admin og
+   legger hullet tilbake i køen som ny `fill_gap` med begrunnelsen, slik at neste forsøk velger annerledes.
+   Den sletter bare når det som er lagret fortsatt er nøyaktig agentens fylling (samme oppslag og
+   begrunnelse); er det endret eller lagt inn av andre, svarer den `changed_since_fill`, og en
+   kontrolloppgave uten kjent valg avvises med `unknown_origin`. Da gis oppgaven fra seg med `blocked`.
+
+Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning for piloten (ADR 0177,
+tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og
+hendelsesloggen.
+

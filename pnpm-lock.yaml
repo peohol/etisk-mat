@@ -166,6 +166,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../domain
+      '@etisk-mat/impact':
+        specifier: workspace:*
+        version: link:../impact
       '@etisk-mat/repository':
         specifier: workspace:*
         version: link:../repository

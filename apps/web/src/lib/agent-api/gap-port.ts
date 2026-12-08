@@ -1,0 +1,166 @@
+import "server-only";
+import { revalidatePath } from "next/cache";
+import type { IngredientGapDimension } from "@etisk-mat/domain";
+import {
+  agentEnvironmentEvidence,
+  isSameAgentEnvironmentFill,
+  isSameAgentWelfareFill,
+} from "./agent-fill";
+import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
+import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import {
+  getIngredientGapHintRepository,
+  loadIngredientGapHints,
+} from "@/lib/supabase/ingredient-gap-hint";
+import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
+import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
+import { storeWelfareSource } from "@/lib/welfare-source-store";
+
+/**
+ * Web-appens implementasjon av agent-API-ets «fyll hull» (ADR 0177, adminavvikling trinn A). Bruker
+ * NØYAKTIG samme dekningsberegning som ingredienssiden og admin-oversikten (`computeIngredientGaps`), og
+ * samme lagring som admin-godkjenningen: miljø blir P&N-bevis i `ingredient_admin_evidence`, dyrevelferd
+ * blir kildedyr i registeret. Tallene bygges deterministisk fra versjonerte snapshots (prinsipp 9).
+ */
+
+function hintKey(ingredientId: string, dimension: string): string {
+  return `${ingredientId}::${dimension}`;
+}
+
+async function loadOpenGaps(): Promise<OpenGap[]> {
+  const [gaps, hints] = await Promise.all([computeIngredientGaps(), loadIngredientGapHints()]);
+  const hintByKey = new Map(
+    hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]),
+  );
+  const open: OpenGap[] = [];
+  for (const gap of gaps) {
+    for (const dimension of gap.missing) {
+      const hint = hintByKey.get(hintKey(gap.ingredientId, dimension));
+      // Et hull en redaktør har skjult som ikke relevant, er ikke arbeid for agentene.
+      if (hint?.status === "dismissed") continue;
+      open.push({
+        ingredientId: gap.ingredientId,
+        slug: gap.slug,
+        name: gap.name,
+        category: gap.category,
+        dimension,
+        hint: hint ? { comment: hint.comment ?? null, sourceUrl: hint.sourceUrl ?? null } : null,
+      });
+    }
+  }
+  return open;
+}
+
+async function closeHint(ingredientId: string, dimension: IngredientGapDimension): Promise<void> {
+  try {
+    await getIngredientGapHintRepository()?.delete(ingredientId, dimension);
+  } catch {
+    // Kosmetisk: dataen er lagret, så hullet forsvinner uansett fra oversikten.
+  }
+}
+
+export function createWebGapPort(): GapPort {
+  return {
+    listOpenGaps: loadOpenGaps,
+
+    async fillGap({ ingredientId, dimension, lookupKey, rationale }): Promise<GapFillOutcome> {
+      // Mål dekningen på nytt rett før skriving: et hull som er fylt i mellomtiden skal ikke overskrives.
+      const gap = (await loadOpenGaps()).find(
+        (candidate) => candidate.ingredientId === ingredientId && candidate.dimension === dimension,
+      );
+      if (!gap) {
+        return {
+          ok: false,
+          code: "already_covered",
+          message:
+            "Hullet finnes ikke lenger (dataen er på plass eller ingrediensen er borte). Lever oppgaven som løst.",
+        };
+      }
+
+      if (dimension === "environment") {
+        let items;
+        try {
+          items = agentEnvironmentEvidence(ingredientId, gap.name, lookupKey, rationale);
+        } catch {
+          return { ok: false, code: "invalid_lookup", message: "Ukjent produktkategori." };
+        }
+        const repo = getIngredientAdminEvidenceRepository();
+        if (!repo)
+          return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+        try {
+          await repo.replaceFor(ingredientId, dimension, items);
+        } catch {
+          return { ok: false, code: "error", message: "Klarte ikke å lagre. Prøv igjen." };
+        }
+        await closeHint(ingredientId, dimension);
+        revalidatePath(`/ingredienser/${gap.slug}`);
+        return {
+          ok: true,
+          stored: items.length,
+          summary: `Klima- og miljøtall for «${gap.name}» fra Poore & Nemecek-kategorien «${lookupKey}».`,
+        };
+      }
+
+      if (dimension === "welfare") {
+        const result = await storeWelfareSource({
+          ingredientId,
+          sourceAnimal: lookupKey,
+          rationale,
+        });
+        if (!result.ok) return { ok: false, code: result.code, message: result.error };
+        await closeHint(ingredientId, dimension);
+        revalidatePath(`/ingredienser/${gap.slug}`);
+        return {
+          ok: true,
+          stored: 1,
+          summary: `Dyrevelferd for «${gap.name}» vurdert ut fra kildedyret «${result.sourceAnimal}».`,
+        };
+      }
+
+      return {
+        ok: false,
+        code: "not_fillable",
+        message: "Denne typen hull kan ikke fylles av agenter ennå.",
+      };
+    },
+
+    async revertFill({ ingredientId, dimension, lookupKey, rationale }) {
+      const changed = {
+        ok: false as const,
+        code: "changed_since_fill" as const,
+        message:
+          "Det som er lagret nå, er ikke agentens fylling (endret eller lagt inn av andre). Ingenting er fjernet; gi fra deg oppgaven med blocked.",
+      };
+      try {
+        if (dimension === "environment") {
+          const repo = getIngredientAdminEvidenceRepository();
+          if (!repo)
+            return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+          const stored = (await repo.list()).filter(
+            (item) => item.subjectId === ingredientId && item.dimension === dimension,
+          );
+          if (!isSameAgentEnvironmentFill(stored, ingredientId, lookupKey, rationale))
+            return changed;
+          await repo.deleteFor(ingredientId, dimension);
+        } else if (dimension === "welfare") {
+          const repo = getIngredientWelfareSourceRepository();
+          if (!repo)
+            return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+          const stored = (await repo.list()).find((source) => source.ingredientId === ingredientId);
+          if (!isSameAgentWelfareFill(stored, lookupKey, rationale)) return changed;
+          await repo.delete(ingredientId);
+        } else {
+          return {
+            ok: false,
+            code: "not_fillable",
+            message: "Denne typen hull fylles ikke av agenter.",
+          };
+        }
+      } catch {
+        return { ok: false, code: "error", message: "Klarte ikke å fjerne fyllingen. Prøv igjen." };
+      }
+      revalidatePath("/ingredienser", "layout");
+      return { ok: true };
+    },
+  };
+}
