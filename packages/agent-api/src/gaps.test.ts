@@ -97,11 +97,11 @@ function gapPorts(
         covered = true;
         return { ok: true as const, stored: 5, summary: "lagret" };
       },
-      revertFill: async (input: Parameters<GapPort["revertFill"]>[0]) => {
+      revertFill: (async (input) => {
         reverts.push(input);
         steps.push("revert");
         return { ok: true as const };
-      },
+      }) as GapPort["revertFill"],
     },
     queue: {
       ...base.ports.queue,
