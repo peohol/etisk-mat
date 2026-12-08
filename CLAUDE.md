@@ -48,6 +48,8 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
   (ADR 0053, fil-håndtrykk + `pnpm pipeline`); den direkte Anthropic-adapteren (ADR 0050)
   ligger sovende til repo-eier ev. tar Console i bruk (nøkkel kun via env/GitHub-secrets).
   Inngest er fortsatt ikke koblet til.
+  Retningen videre er agent-API med agentkø i Supabase (ADR 0177); Routinen består uendret til
+  overgangen er verifisert.
 - Crawling KUN fra domener godkjent for `recipe` i kilderegisteret, etter reglene i ADR 0051
   (robots.txt respekteres, identifiserende User-Agent, rate limits, ingen systematisk tømming av
   enkeltdomener, kun strukturerte fakta – aldri prosa/bilder). All annen scraping er fortsatt forbudt.
