@@ -1,25 +1,37 @@
 /**
  * Brukerperspektivet U1–U8 fra testbatteriet (docs/plans/produksjonsklargjoring.md).
  *
+ * Siden er stengt for alle unntatt innloggede admins (ADR 0166), så innholdet testes slik admin
+ * ser det: prosjektet `innlogget-admin` kjører med admin-økten fra oppsettet (e2e/support/miljo.ts).
+ * At uinnloggede faktisk stenges ute, testes i uinnlogget/stengt-side.spec.ts.
+ *
  * Kjøres mot en levende app (live Supabase-data), så testene er ROBUSTE mot katalogstørrelsen:
  * en tom oppskriftskatalog (rett etter Fase 2-nullstillingen) gir en ærlig tomtilstand – ikke rødt.
  * Tester som KREVER minst én publisert oppskrift/ingrediens hopper over seg selv når katalogen er
  * tom (test.skip med begrunnelse), i stedet for å feile falskt.
  *
  * U9/U10 (registrering/innlogging, favoritter/handleliste) krever testbruker-legitimasjon og ligger
- * i konto.spec.ts (gated på E2E_USER_EMAIL/E2E_USER_PASSWORD).
+ * i uinnlogget/konto.spec.ts (gated på E2E_USER_EMAIL/E2E_USER_PASSWORD).
  */
 import { expect, test, type Page } from "@playwright/test";
 
-/** Slug-en til første oppskriftskort på /oppskrifter, eller undefined ved tom katalog. */
-async function firstRecipeSlug(page: Page): Promise<string | undefined> {
-  await page.goto("/oppskrifter");
-  const first = page.locator('a[href^="/oppskrifter/"]').first();
+/** Første lenke på `listPath` som peker til en detaljside under samme sti, eller undefined. */
+async function firstDetailHref(page: Page, listPath: string): Promise<string | undefined> {
+  await page.goto(listPath);
+  const first = page.locator(`a[href^="${listPath}/"]`).first();
   if ((await first.count()) === 0) return undefined;
   const href = await first.getAttribute("href");
-  const slug = href?.replace(/^\/oppskrifter\//, "").split(/[/?#]/)[0];
-  return slug && slug.length > 0 ? slug : undefined;
+  const slug = href?.slice(listPath.length + 1).split(/[/?#]/)[0];
+  return slug && slug.length > 0 ? `${listPath}/${slug}` : undefined;
 }
+
+// Vakt mot falskt grønt: havner en innholdstest på innloggingssiden, mangler admin-økten – og da
+// har testen ikke sett innholdet den skulle sjekke (slik det skjedde da siden ble stengt, ADR 0166).
+test.afterEach(async ({ page }) => {
+  expect(new URL(page.url()).pathname, "Innholdstesten havnet på innloggingssiden").not.toBe(
+    "/konto",
+  );
+});
 
 test.describe("U1 – forsiden", () => {
   test("laster uten feil og uten «under utvikling»-port", async ({ page }) => {
@@ -46,9 +58,9 @@ test.describe("U2 – oppskriftslisten", () => {
 
 test.describe("U3 – oppskriftssiden", () => {
   test("en publisert oppskrift viser ingredienser, steg og skår-seksjon", async ({ page }) => {
-    const slug = await firstRecipeSlug(page);
-    test.skip(slug === undefined, "Tom oppskriftskatalog – ingen oppskrift å åpne (ærlig hopp).");
-    const response = await page.goto(`/oppskrifter/${slug}`);
+    const href = await firstDetailHref(page, "/oppskrifter");
+    test.skip(href === undefined, "Tom oppskriftskatalog – ingen oppskrift å åpne (ærlig hopp).");
+    const response = await page.goto(href as string);
     expect(response?.ok()).toBe(true);
     await expect(page.getByRole("heading", { name: "Ingredienser" })).toBeVisible();
     await expect(page.getByText(/Fremgangsmåte|Forberedelser/).first()).toBeVisible();
@@ -61,12 +73,13 @@ test.describe("U6 – ingredienssidene", () => {
   test("/ingredienser laster og en ingrediensside har ren beskrivelse (ingen «testimport»)", async ({
     page,
   }) => {
-    const response = await page.goto("/ingredienser");
+    // Kortene ligger i sammenleggbare kategorier, så vi åpner detaljsiden via lenken i stedet
+    // for å klikke på et kort som kan ligge skjult i en lukket kategori.
+    const href = await firstDetailHref(page, "/ingredienser");
+    test.skip(href === undefined, "Ingen ingredienser i katalogen (ærlig hopp).");
+    const response = await page.goto(href as string);
     expect(response?.ok()).toBe(true);
-    const first = page.locator('a[href^="/ingredienser/"]').first();
-    test.skip((await first.count()) === 0, "Ingen ingredienser i katalogen (ærlig hopp).");
-    await first.click();
-    await page.waitForURL(/\/ingredienser\/.+/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // Fase 1-akseptansekriteriet: ingen «testimport»/reviewnotater i brukerrettet tekst.
     await expect(page.locator("body")).not.toContainText("testimport");
     await expect(page.locator("body")).not.toContainText("mapping bør reviewes");
