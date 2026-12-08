@@ -1,0 +1,391 @@
+import { z } from "zod";
+import {
+  AgentRole,
+  AgentTaskCompletion,
+  AgentTaskKind,
+  AgentTaskReleaseReason,
+  AgentTaskStatus,
+  AgentTaskSubjectType,
+  type AgentTask,
+  type EvidenceItem,
+  type Ingredient,
+  type Recipe,
+} from "@etisk-mat/domain";
+import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
+
+/**
+ * Handlingslisten (ADR 0177): ÉN lukket liste, eksponert likt over HTTP/CLI og senere MCP.
+ *
+ * Hver handling har et strengt Zod-skjema (ukjente felt avvises – et ukjent felt er en
+ * misforståelse, ikke noe å ignorere), en liste over roller som får bruke den, og en handler som er
+ * et tynt omslag rundt eksisterende kode. Køens tilstandsoverganger og rollekontroll håndheves i
+ * tillegg i databasen.
+ */
+
+export type ActionResult =
+  { ok: true; data: unknown } | { ok: false; code: string; message: string; details?: unknown };
+
+export interface ActionDefinition<S extends z.ZodTypeAny = z.ZodTypeAny> {
+  name: string;
+  /** Norsk beskrivelse for agenten: hva handlingen gjør og når den skal brukes. */
+  description: string;
+  roles: readonly AgentRole[];
+  input: S;
+  /** Køhandlinger logges i databasen i samme transaksjon; lesehandlinger logges av dispatch. */
+  loggedByQueue?: boolean;
+  handler: (ports: AgentApiPorts, caller: Caller, input: z.output<S>) => Promise<ActionResult>;
+}
+
+function defineAction<S extends z.ZodTypeAny>(
+  definition: ActionDefinition<S>,
+): ActionDefinition<S> {
+  return definition;
+}
+
+const ALL_ROLES = AgentRole.options;
+const WORKER_ROLES = [
+  "kunnskap",
+  "kontroll",
+  "koordinator",
+] as const satisfies readonly AgentRole[];
+
+const ok = (data: unknown): ActionResult => ({ ok: true, data });
+const fail = (code: string, message: string, details?: unknown): ActionResult => ({
+  ok: false,
+  code,
+  message,
+  details,
+});
+
+/** Norske forklaringer av køens avvisningskoder, så agenten vet hva den skal gjøre videre. */
+const QUEUE_REJECTION_MESSAGES: Record<string, string> = {
+  forbidden: "Nøkkelen din har ikke lov til dette.",
+  not_found: "Fant ingen oppgave med denne id-en.",
+  not_claimed: "Oppgaven er ikke reservert lenger. Hent en ny med claim_task.",
+  stale_claim: "Håndtaket er utdatert (oppgaven er tatt ut på nytt). Ikke lever på denne oppgaven.",
+  lease_expired: "Leien har gått ut. Ta oppgaven ut på nytt med claim_task før du leverer.",
+  invalid_reason: "Ugyldig grunn. Bruk blocked, could_not_complete eller out_of_time.",
+};
+
+function fromQueue<T>(outcome: QueueOutcome<T>, map: (value: T) => unknown): ActionResult {
+  if (!outcome.ok) {
+    return fail(outcome.code, QUEUE_REJECTION_MESSAGES[outcome.code] ?? "Avvist av køen.");
+  }
+  return ok(map(outcome.value));
+}
+
+/** Fjerner interne felt fra en oppgave før den sendes ut. */
+function presentTask(task: AgentTask): AgentTask {
+  if (!task.result || !("_claim_token" in task.result)) return task;
+  const { _claim_token: _omit, ...result } = task.result;
+  return { ...task, result };
+}
+
+/** Normaliserer tekst for enkel, forutsigbar søking (små bokstaver, NFKC, ett mellomrom). */
+export function normalizeSearchText(value: string): string {
+  return value.normalize("NFKC").toLocaleLowerCase("nb-NO").replace(/\s+/g, " ").trim();
+}
+
+const Lookup = z.string().trim().min(1).max(200);
+
+function findByIdOrSlug<T extends { id: string; slug: string }>(
+  items: T[],
+  key: string,
+): T | undefined {
+  return items.find((item) => item.id === key || item.slug === key);
+}
+
+function summarizeRecipe(recipe: Recipe) {
+  return { id: recipe.id, slug: recipe.slug, title: recipe.title, status: recipe.status };
+}
+
+function summarizeIngredient(ingredient: Ingredient, aliases: string[]) {
+  return {
+    id: ingredient.id,
+    slug: ingredient.slug,
+    name: ingredient.canonicalName,
+    category: ingredient.category,
+    aliases,
+  };
+}
+
+/** Grupperer bevis per dimensjon med kilde og confidence – det agenten trenger for å se hull. */
+function summarizeEvidence(evidence: EvidenceItem[]) {
+  const byDimension = new Map<string, EvidenceItem[]>();
+  for (const item of evidence) {
+    const key = item.dimension ?? "beskrivende";
+    byDimension.set(key, [...(byDimension.get(key) ?? []), item]);
+  }
+  return [...byDimension.entries()].map(([dimension, items]) => ({
+    dimension,
+    count: items.length,
+    sources: [...new Set(items.map((item) => item.source.title))],
+    minConfidence: Math.min(...items.map((item) => item.confidence)),
+    items: items.slice(0, 50).map((item) => ({
+      id: item.id,
+      claim: item.claim,
+      value: item.value,
+      valueUnit: item.valueUnit,
+      valueBasis: item.valueBasis,
+      confidence: item.confidence,
+      source: item.source.title,
+      retrievedAt: item.retrievedAt,
+    })),
+  }));
+}
+
+export const ACTIONS = [
+  defineAction({
+    name: "overview",
+    description:
+      "Kort oversikt: hvem du er (rolle), hvor mye som venter i agentkøen per type og status, og hvor mye innhold som finnes. Start hver økt med denne.",
+    roles: ALL_ROLES,
+    input: z.object({}).strict(),
+    handler: async (ports, caller) => {
+      const [counts, recipes, ingredients] = await Promise.all([
+        ports.queue.counts(),
+        ports.content.listRecipes(),
+        ports.content.listIngredients(),
+      ]);
+      return ok({
+        caller: { label: caller.label, role: caller.role },
+        queue: counts,
+        content: {
+          recipes: recipes.length,
+          publishedRecipes: recipes.filter((recipe) => recipe.status === "published").length,
+          ingredients: ingredients.length,
+        },
+      });
+    },
+  }),
+  defineAction({
+    name: "search",
+    description:
+      "Søk i oppskrifter (tittel/slug) og ingredienser (navn/slug/aliaser). Bruk før du oppretter noe nytt, så du ikke lager duplikater.",
+    roles: ALL_ROLES,
+    input: z
+      .object({
+        query: z.string().trim().min(1).max(200),
+        type: z.enum(["all", "recipe", "ingredient"]).default("all"),
+        limit: z.number().int().min(1).max(100).default(20),
+      })
+      .strict(),
+    handler: async (ports, _caller, input) => {
+      const needle = normalizeSearchText(input.query);
+      const matches = (values: string[]) =>
+        values.some((value) => normalizeSearchText(value).includes(needle));
+      const [recipes, ingredients, aliases] = await Promise.all([
+        input.type === "ingredient" ? Promise.resolve([]) : ports.content.listRecipes(),
+        input.type === "recipe" ? Promise.resolve([]) : ports.content.listIngredients(),
+        input.type === "recipe" ? Promise.resolve([]) : ports.content.listAliases(),
+      ]);
+      const aliasesByIngredient = groupAliases(aliases);
+      return ok({
+        recipes: recipes
+          .filter((recipe) => matches([recipe.title, recipe.slug]))
+          .slice(0, input.limit)
+          .map(summarizeRecipe),
+        ingredients: ingredients
+          .filter((ingredient) =>
+            matches([
+              ingredient.canonicalName,
+              ingredient.slug,
+              ...(aliasesByIngredient.get(ingredient.id) ?? []),
+            ]),
+          )
+          .slice(0, input.limit)
+          .map((ingredient) =>
+            summarizeIngredient(ingredient, aliasesByIngredient.get(ingredient.id) ?? []),
+          ),
+      });
+    },
+  }),
+  defineAction({
+    name: "get_recipe",
+    description: "Hent én oppskrift (id eller slug) med ingredienslinjer, steg, kilde og status.",
+    roles: ALL_ROLES,
+    input: z.object({ recipe: Lookup }).strict(),
+    handler: async (ports, _caller, input) => {
+      const recipe = findByIdOrSlug(await ports.content.listRecipes(), input.recipe);
+      if (!recipe) return fail("not_found", `Fant ingen oppskrift «${input.recipe}». Bruk search.`);
+      return ok(recipe);
+    },
+  }),
+  defineAction({
+    name: "get_ingredient",
+    description:
+      "Hent én ingrediens (id eller slug) med aliaser og bevis gruppert per dimensjon (kilde, confidence, verdier). Viser hva som faktisk finnes i databasen.",
+    roles: ALL_ROLES,
+    input: z.object({ ingredient: Lookup }).strict(),
+    handler: async (ports, _caller, input) => {
+      const ingredient = findByIdOrSlug(await ports.content.listIngredients(), input.ingredient);
+      if (!ingredient) {
+        return fail("not_found", `Fant ingen ingrediens «${input.ingredient}». Bruk search.`);
+      }
+      const [aliases, evidence] = await Promise.all([
+        ports.content.listAliases(),
+        ports.content.listEvidenceForSubject(ingredient.id),
+      ]);
+      return ok({
+        ingredient,
+        aliases: groupAliases(aliases).get(ingredient.id) ?? [],
+        evidence: summarizeEvidence(evidence),
+      });
+    },
+  }),
+  defineAction({
+    name: "list_tasks",
+    description:
+      "List oppgaver i agentkøen. Standard: ledige og blokkerte. Bruk claim_task for å ta en oppgave – list_tasks reserverer ingenting.",
+    roles: ALL_ROLES,
+    input: z
+      .object({
+        statuses: z.array(AgentTaskStatus).min(1).default(["pending", "blocked"]),
+        kinds: z.array(AgentTaskKind).min(1).optional(),
+        limit: z.number().int().min(1).max(200).default(50),
+      })
+      .strict(),
+    handler: async (ports, _caller, input) => ok((await ports.queue.list(input)).map(presentTask)),
+  }),
+  defineAction({
+    name: "get_task",
+    description: "Hent én oppgave med all kontekst (payload, forsøk, siste merknad, resultat).",
+    roles: ALL_ROLES,
+    input: z.object({ taskId: z.string().uuid() }).strict(),
+    handler: async (ports, _caller, input) => {
+      const task = await ports.queue.get(input.taskId);
+      return task
+        ? ok(presentTask(task))
+        : fail("not_found", QUEUE_REJECTION_MESSAGES.not_found ?? "");
+    },
+  }),
+  defineAction({
+    name: "claim_task",
+    description:
+      "Ta ut neste ledige oppgave med leie (standard 15 min). Du får et håndtak (claimToken) som må brukes ved forlengelse, frigivelse og levering. Ingen ledige: claimed=false.",
+    roles: WORKER_ROLES,
+    loggedByQueue: true,
+    input: z
+      .object({
+        kinds: z.array(AgentTaskKind).min(1).optional(),
+        leaseSeconds: z.number().int().min(60).max(7200).default(900),
+      })
+      .strict(),
+    handler: async (ports, caller, input) =>
+      fromQueue(
+        await ports.queue.claim(caller.keyId, input.kinds ?? null, input.leaseSeconds),
+        (value) => ({
+          claimed: value.claimed,
+          task: value.task ? presentTask(value.task) : undefined,
+        }),
+      ),
+  }),
+  defineAction({
+    name: "heartbeat_task",
+    description: "Forleng leien på en oppgave du jobber med.",
+    roles: WORKER_ROLES,
+    loggedByQueue: true,
+    input: z
+      .object({
+        taskId: z.string().uuid(),
+        claimToken: z.string().uuid(),
+        leaseSeconds: z.number().int().min(60).max(7200).default(900),
+      })
+      .strict(),
+    handler: async (ports, caller, input) =>
+      fromQueue(
+        await ports.queue.heartbeat(
+          caller.keyId,
+          input.taskId,
+          input.claimToken,
+          input.leaseSeconds,
+        ),
+        presentTask,
+      ),
+  }),
+  defineAction({
+    name: "release_task",
+    description:
+      "Gi fra deg en oppgave du ikke fullfører. Grunn: blocked (trenger avklaring/avhengighet), could_not_complete (prøvd uten hell; teller mot maks forsøk) eller out_of_time. Skriv i note hva du prøvde.",
+    roles: WORKER_ROLES,
+    loggedByQueue: true,
+    input: z
+      .object({
+        taskId: z.string().uuid(),
+        claimToken: z.string().uuid(),
+        reason: AgentTaskReleaseReason,
+        note: z.string().trim().min(1).max(2000),
+      })
+      .strict(),
+    handler: async (ports, caller, input) =>
+      fromQueue(
+        await ports.queue.release(
+          caller.keyId,
+          input.taskId,
+          input.claimToken,
+          input.reason,
+          input.note,
+        ),
+        presentTask,
+      ),
+  }),
+  defineAction({
+    name: "complete_task",
+    description:
+      "Lever en oppgave du har reservert, med oppsummering, forsøk og referanser. Idempotent: samme levering to ganger registreres bare én gang.",
+    roles: WORKER_ROLES,
+    loggedByQueue: true,
+    input: z
+      .object({
+        taskId: z.string().uuid(),
+        claimToken: z.string().uuid(),
+        result: AgentTaskCompletion,
+      })
+      .strict(),
+    handler: async (ports, caller, input) =>
+      fromQueue(
+        await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, input.result),
+        (value) => ({ alreadyRecorded: value.alreadyRecorded, task: presentTask(value.task) }),
+      ),
+  }),
+  defineAction({
+    name: "enqueue_task",
+    description:
+      "Legg en oppgave i køen (kun koordinator). Idempotent: finnes en aktiv oppgave av samme type på samme gjenstand, returneres den.",
+    roles: ["koordinator"],
+    input: z
+      .object({
+        kind: AgentTaskKind,
+        subjectType: AgentTaskSubjectType,
+        subjectId: z.string().trim().min(1).max(200),
+        subjectDetail: z.string().trim().max(200).default(""),
+        payload: z.record(z.string(), z.unknown()).default({}),
+        priority: z.number().int().min(-100).max(100).default(0),
+      })
+      .strict(),
+    handler: async (ports, caller, input) => {
+      const { created, task } = await ports.queue.enqueue({ ...input, createdBy: caller.label });
+      return ok({ created, task: presentTask(task) });
+    },
+  }),
+] as const;
+
+function groupAliases(
+  aliases: Array<{ ingredientId: string; alias: string }>,
+): Map<string, string[]> {
+  const grouped = new Map<string, string[]>();
+  for (const { ingredientId, alias } of aliases) {
+    grouped.set(ingredientId, [...(grouped.get(ingredientId) ?? []), alias]);
+  }
+  return grouped;
+}
+
+export type ActionName = (typeof ACTIONS)[number]["name"];
+
+const ACTIONS_BY_NAME = new Map<string, ActionDefinition>(
+  ACTIONS.map((action) => [action.name, action as unknown as ActionDefinition]),
+);
+
+export function findAction(name: string): ActionDefinition | undefined {
+  return ACTIONS_BY_NAME.get(name);
+}

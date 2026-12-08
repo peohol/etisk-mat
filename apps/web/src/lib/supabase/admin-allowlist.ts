@@ -27,6 +27,8 @@ export function isAdminEmail(email: string | null | undefined): boolean {
  *   - `/konto`  : innloggings-/kontosiden (og server actions som poster tilbake til den)
  *   - `/auth/*` : auth-flyten (bekreftelseslenke, tilbakekall, passord-reset)
  *   - `/robots.txt` : så søkeroboter får et rent «ikke indekser» i stedet for en redirect
+ *   - `/api/agent`  : agent-API-et (ADR 0177) har egen autentisering med agentnøkkel og avviser alt
+ *                     uten gyldig nøkkel; en redirect til innlogging ville bare ødelegge klienten
  * Alt annet krever innlogget admin. Ren funksjon (ingen next/*-avhengigheter) så den kan brukes i
  * Edge-middleware.
  */
@@ -36,6 +38,7 @@ export function isPublicWhenSiteClosed(pathname: string): boolean {
     pathname.startsWith("/konto/") ||
     pathname === "/auth" ||
     pathname.startsWith("/auth/") ||
-    pathname === "/robots.txt"
+    pathname === "/robots.txt" ||
+    pathname === "/api/agent"
   );
 }

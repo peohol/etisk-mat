@@ -5,7 +5,7 @@
 - [x] Dokumenter instruksene for [Dev](docs/prosjekter/dev.md) og [Kunnskap](docs/prosjekter/kunnskap.md), med énlinjehenvisning i CLAUDE.md; de gjelder etter sammenslåing. MCP, parallell kunnskapsflyt og avvikling av admin er fortsatt mål for kartlegging/pilot, ikke implementert ved denne dokumentendringen.
 
 - [x] Gjennomfør kartleggingen i moderniseringsplanen: [kartlegging](docs/architecture/kartlegging-2026-12.md), [funn fra Nanomol/Antidep](docs/architecture/referanser-nanomol-antidep-2026-12.md), retning vedtatt i [ADR 0177](docs/adr/0177-agent-api-og-agentkoe.md) og veikart i [planen](docs/plans/modernisering-2026-12.md#beslutninger-etter-kartleggingen-2026-12-08).
-- [ ] Agent-API steg 2 ([#519](https://github.com/peohol/etisk-mat/issues/519)): `packages/agent-api` med handlingsliste, lese-handlinger, agentkø med leie og hendelseslogg (migrasjon), HTTP-endepunkt og CLI.
+- [x] Agent-API steg 2 ([#519](https://github.com/peohol/etisk-mat/issues/519)): `packages/agent-api` med lukket handlingsliste (oversikt, søk, oppskrift, ingrediens med bevis, kø-handlinger), agentkø med leie, idempotent fullføring og append-only hendelseslogg (migrasjon `20261208150000_agent_queue.sql`), `POST /api/agent`, CLI `pnpm kall` og nøkkelutstedelse. Se [runbook](docs/runbooks/agent-api.md).
 - [ ] Repo-eier godkjenner utstedelse av agentnøkler (ny fullmakt), deretter pilot «fyll hull» som agentoppgave i Kunnskap (adminavvikling trinn A).
 - [ ] MCP-endepunkt med samme handlinger, avklaringskø, adminavvikling trinn B–E etter planen.
 - [ ] Verifiser sikkerhetskopi og gjenoppretting av databasen før agentene får publiseringsmyndighet (plan § 7).

@@ -10,6 +10,13 @@ describe("isPublicWhenSiteClosed", () => {
     expect(isPublicWhenSiteClosed("/robots.txt")).toBe(true);
   });
 
+  it("slipper agent-API-et gjennom (egen nøkkelautentisering, ADR 0177), men ingen andre API-stier", () => {
+    expect(isPublicWhenSiteClosed("/api/agent")).toBe(true);
+    expect(isPublicWhenSiteClosed("/api/agent/annet")).toBe(false);
+    expect(isPublicWhenSiteClosed("/api/agenter")).toBe(false);
+    expect(isPublicWhenSiteClosed("/api/sok/forhandsvisning")).toBe(false);
+  });
+
   it("stenger alt annet (krever innlogget admin)", () => {
     expect(isPublicWhenSiteClosed("/")).toBe(false);
     expect(isPublicWhenSiteClosed("/oppskrifter")).toBe(false);

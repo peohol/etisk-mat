@@ -13,6 +13,8 @@ import type { Repository } from "../types";
 import {
   fromEvidenceItemRow,
   toEvidenceItemRow,
+  type EvidenceItemQuery,
+  type EvidenceItemRow,
   type EvidenceItemRowStore,
 } from "./evidenceItemRow";
 import { createSupabaseEvidenceItemStore } from "./evidenceItemStore";
@@ -182,11 +184,25 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
   }
 
   async list(): Promise<EvidenceItem[]> {
-    const rows = await this.store.selectAll();
+    return this.toDomainRows(await this.store.selectAll());
+  }
+
+  /** Filtrert lesing (f.eks. alle bevis for én ingrediens) uten å hente hele tabellen. */
+  async listWhere(query: EvidenceItemQuery): Promise<EvidenceItem[]> {
+    return this.toDomainRows(await this.store.selectWhere(query));
+  }
+
+  /** Gjenoppbygger kilden per rad; hver snapshot slås opp bare én gang per kall. */
+  private async toDomainRows(rows: EvidenceItemRow[]): Promise<EvidenceItem[]> {
+    const sources = new Map<string, Promise<SourceMetadata>>();
     const items: EvidenceItem[] = [];
     for (const row of rows) {
-      const source = await this.resolveSource(row.source_snapshot_id);
-      items.push(fromEvidenceItemRow(row, source));
+      let source = sources.get(row.source_snapshot_id);
+      if (!source) {
+        source = this.resolveSource(row.source_snapshot_id);
+        sources.set(row.source_snapshot_id, source);
+      }
+      items.push(fromEvidenceItemRow(row, await source));
     }
     return items;
   }

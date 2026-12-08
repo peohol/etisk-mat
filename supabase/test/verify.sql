@@ -25,7 +25,8 @@ declare
     'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows',
     'recipe_overrides', 'ingredient_welfare_sources', 'recipe_override_audit',
     'ingredient_gap_hints', 'ingredient_admin_evidence', 'entity_images',
-    'recipe_submissions', 'recipe_admin_state'
+    'recipe_submissions', 'recipe_admin_state',
+    'agent_keys', 'agent_tasks', 'agent_task_events'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -54,7 +55,15 @@ declare
     'upsert_attribute_provenance(jsonb, uuid[], uuid[])',
     'jsonb_to_text_array(jsonb)',
     '_replace_provenance_children(uuid, jsonb, jsonb, uuid[], uuid[])',
-    '_replace_attribute_provenance_children(uuid, uuid[], uuid[])'
+    '_replace_attribute_provenance_children(uuid, uuid[], uuid[])',
+    'agent_key_role(uuid)',
+    'agent_log_event(uuid, uuid, text, text, jsonb)',
+    'agent_enqueue_task(text, text, text, text, jsonb, integer, text)',
+    'agent_claim_task(uuid, text[], integer)',
+    'agent_check_claim(agent_tasks, uuid, uuid)',
+    'agent_heartbeat_task(uuid, uuid, uuid, integer)',
+    'agent_release_task(uuid, uuid, uuid, text, text)',
+    'agent_complete_task(uuid, uuid, uuid, jsonb)'
   ];
 begin
   -- (1) + (2) tabeller finnes og har RLS aktivert.

@@ -1,0 +1,138 @@
+import { z } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
+import { ACTIONS, findAction, type ActionResult } from "./actions";
+import { hashAgentKey } from "./auth";
+import type { AgentApiPorts, Caller } from "./ports";
+
+/** Forespørselen som kommer inn over HTTP/CLI: `{ action, input }`. */
+export const AgentApiRequest = z
+  .object({
+    action: z.string().min(1).max(80),
+    input: z.unknown().optional(),
+  })
+  .strict();
+
+export type AgentApiResponse = ActionResult;
+
+/** HTTP-status per utfall; domeneavvisninger fra køen er 409, resten er 200. */
+export function httpStatusFor(response: AgentApiResponse): number {
+  if (response.ok) return 200;
+  switch (response.code) {
+    case "unauthorized":
+      return 401;
+    case "forbidden":
+      return 403;
+    case "invalid_request":
+    case "invalid_input":
+    case "unknown_action":
+      return 400;
+    case "not_found":
+      return 404;
+    case "internal_error":
+      return 500;
+    default:
+      return 409;
+  }
+}
+
+/** Katalogen agenten leser for å vite hvilke handlinger den har og hva de tar imot. */
+export function describeActions(role?: Caller["role"]) {
+  return ACTIONS.filter(
+    (action) => !role || (action.roles as readonly string[]).includes(role),
+  ).map((action) => ({
+    name: action.name,
+    description: action.description,
+    roles: action.roles,
+    input: zodToJsonSchema(action.input, { target: "jsonSchema7", $refStrategy: "none" }),
+  }));
+}
+
+async function safeLog(
+  ports: AgentApiPorts,
+  event: Parameters<AgentApiPorts["audit"]["logEvent"]>[0],
+) {
+  try {
+    await ports.audit.logEvent(event);
+  } catch {
+    // Logging skal aldri velte selve kallet; feilen synes i serverloggen via kalleren.
+  }
+}
+
+/**
+ * Kjører én handling for en nøkkel. Rekkefølge: nøkkel → handling finnes → rolle → strengt skjema →
+ * handler. Alle avvisninger etter at nøkkelen er kjent logges; nøkkelen selv logges aldri.
+ */
+export async function dispatch(
+  ports: AgentApiPorts,
+  agentKey: string | null,
+  rawRequest: unknown,
+): Promise<AgentApiResponse> {
+  if (!agentKey) return { ok: false, code: "unauthorized", message: "Mangler agentnøkkel." };
+  const caller = await ports.audit.findCallerByKeyHash(hashAgentKey(agentKey));
+  if (!caller)
+    return { ok: false, code: "unauthorized", message: "Ukjent eller tilbaketrukket agentnøkkel." };
+
+  const request = AgentApiRequest.safeParse(rawRequest);
+  if (!request.success) {
+    return {
+      ok: false,
+      code: "invalid_request",
+      message: "Forespørselen må være { action, input }.",
+      details: request.error.issues,
+    };
+  }
+  const { action: name, input: rawInput } = request.data;
+
+  if (name === "describe") {
+    return { ok: true, data: describeActions(caller.role) };
+  }
+
+  const action = findAction(name);
+  const base = { keyId: caller.keyId, taskId: null, action: name };
+  if (!action) {
+    await safeLog(ports, { ...base, outcome: "rejected", detail: { code: "unknown_action" } });
+    return {
+      ok: false,
+      code: "unknown_action",
+      message: `Ukjent handling «${name}». Kall describe for å se handlingene du har.`,
+    };
+  }
+  if (!(action.roles as readonly string[]).includes(caller.role)) {
+    await safeLog(ports, { ...base, outcome: "rejected", detail: { code: "forbidden" } });
+    return {
+      ok: false,
+      code: "forbidden",
+      message: "Nøkkelen din har ikke lov til denne handlingen.",
+    };
+  }
+
+  const input = action.input.safeParse(rawInput ?? {});
+  if (!input.success) {
+    await safeLog(ports, { ...base, outcome: "rejected", detail: { code: "invalid_input" } });
+    return {
+      ok: false,
+      code: "invalid_input",
+      message: "Ugyldig input. Kall describe for skjemaet.",
+      details: input.error.issues,
+    };
+  }
+
+  try {
+    const result = await action.handler(ports, caller, input.data);
+    if (!action.loggedByQueue) {
+      await safeLog(ports, {
+        ...base,
+        outcome: result.ok ? "ok" : "rejected",
+        detail: result.ok ? {} : { code: result.code },
+      });
+    }
+    return result;
+  } catch (error) {
+    await safeLog(ports, {
+      ...base,
+      outcome: "error",
+      detail: { message: error instanceof Error ? error.message.slice(0, 500) : "ukjent feil" },
+    });
+    return { ok: false, code: "internal_error", message: "Intern feil. Prøv igjen senere." };
+  }
+}

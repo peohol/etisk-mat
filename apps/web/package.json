@@ -14,6 +14,7 @@
     "sync:gap-fill-suggestions": "node scripts/sync-gap-fill-suggestions.mjs"
   },
   "dependencies": {
+    "@etisk-mat/agent-api": "workspace:*",
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/example-data": "workspace:*",
     "@etisk-mat/impact": "workspace:*",
