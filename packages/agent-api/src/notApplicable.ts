@@ -119,6 +119,31 @@ function reviewedDimension(task: AgentTask): IngredientGapDimension | null {
 
 const LEASE_SECONDS = 900;
 
+/** Bestiller (idempotent) uavhengig kontroll av en ventende merking. */
+function orderReview(
+  ports: AgentApiPorts,
+  createdBy: string,
+  mark: GapNotApplicableMark,
+  names: { name: string; slug: string },
+) {
+  return ports.queue.enqueue({
+    kind: "quality_check",
+    subjectType: "ingredient",
+    subjectId: mark.ingredientId,
+    subjectDetail: reviewDetail(mark.dimension),
+    payload: {
+      reviewWith: "review_not_applicable",
+      ...names,
+      dimension: mark.dimension,
+      reason: mark.reason,
+      rationale: mark.rationale,
+      markedBy: mark.markedBy,
+    },
+    priority: 0,
+    createdBy,
+  });
+}
+
 interface Kit {
   /** Samme regel som `list_gaps`: hvorfor agenter ikke kan fylle hullet, eller null. */
   blockedReason: (gap: OpenGap) => string | null;
@@ -195,22 +220,9 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
         });
       }
       // Kontroll bestilles også når merkingen fantes fra før (idempotent), så den aldri står ukontrollert.
-      const review = await ports.queue.enqueue({
-        kind: "quality_check",
-        subjectType: "ingredient",
-        subjectId: gap.ingredientId,
-        subjectDetail: reviewDetail(gap.dimension),
-        payload: {
-          reviewWith: "review_not_applicable",
-          name: gap.name,
-          slug: gap.slug,
-          dimension: gap.dimension,
-          reason: stored.reason,
-          rationale: stored.rationale,
-          markedBy: stored.markedBy,
-        },
-        priority: 0,
-        createdBy: caller.label,
+      const review = await orderReview(ports, caller.label, stored, {
+        name: gap.name,
+        slug: gap.slug,
       });
       return ok({
         created,
@@ -277,8 +289,27 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
         references: [],
         review: { verdict: input.verdict, reason: input.reason, notApplicable: true },
       });
+      // En ny merking kan ha kommet mellom fjerningen og leveringen; da ble kontrollbestillingen
+      // slått sammen med denne (fortsatt aktive) oppgaven. Nå som den er levert, bestilles en egen.
+      let followUpReviewTaskId: string | null = null;
+      if (completed.ok) {
+        const pending = (await ports.notApplicable.list()).find(
+          (candidate) =>
+            candidate.ingredientId === task.subjectId &&
+            candidate.dimension === dimension &&
+            candidate.status === "awaiting_review",
+        );
+        if (pending) {
+          const names = {
+            name: typeof task.payload.name === "string" ? task.payload.name : task.subjectId,
+            slug: typeof task.payload.slug === "string" ? task.payload.slug : task.subjectId,
+          };
+          followUpReviewTaskId = (await orderReview(ports, caller.label, pending, names)).task.id;
+        }
+      }
       return ok({
         verdict: input.verdict,
+        followUpReviewTaskId,
         completed: completed.ok,
         ...(completed.ok ? {} : { completionProblem: "Oppgaven kunne ikke leveres." }),
       });

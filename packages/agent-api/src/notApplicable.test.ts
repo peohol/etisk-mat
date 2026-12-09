@@ -353,4 +353,55 @@ describe("«ikke aktuelt» for hull (ADR 0178)", () => {
     const data = await listGaps(ports);
     expect(data.total).toBe(3);
   });
+
+  it("en ny merking mellom fjerning og levering får sin egen kontroll", async () => {
+    const { ports, marks, enqueued } = setup([mark()]);
+    const complete = ports.queue.complete;
+    ports.queue = {
+      ...ports.queue,
+      complete: async (...args) => {
+        // En annen tråd merker hullet på nytt mens kontrollen leveres.
+        marks.set(
+          "ing-salt::environment",
+          mark({ rationale: "Ny begrunnelse fra en annen tråd, lang nok." }),
+        );
+        return complete(...args);
+      },
+    };
+    const result = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_not_applicable",
+      input: {
+        taskId: REVIEW_TASK.id,
+        claimToken: TOKEN,
+        verdict: "reject",
+        reason: "Uenig i vurderingen.",
+      },
+    });
+    expect(result).toMatchObject({ ok: true, data: { verdict: "reject" } });
+    expect(
+      (result as { data: { followUpReviewTaskId: string | null } }).data.followUpReviewTaskId,
+    ).not.toBeNull();
+    expect(enqueued).toEqual([
+      expect.objectContaining({
+        subjectDetail: "environment:not_applicable",
+        payload: expect.objectContaining({
+          rationale: "Ny begrunnelse fra en annen tråd, lang nok.",
+        }),
+      }),
+    ]);
+  });
+
+  it("godkjenning bestiller ingen ny kontroll", async () => {
+    const { ports, enqueued } = setup([mark()]);
+    await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_not_applicable",
+      input: {
+        taskId: REVIEW_TASK.id,
+        claimToken: TOKEN,
+        verdict: "approve",
+        reason: "Enig, spormengde.",
+      },
+    });
+    expect(enqueued).toEqual([]);
+  });
 });
