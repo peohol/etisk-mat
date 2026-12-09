@@ -80,7 +80,13 @@ export interface ProposedRecipeResolution {
 }
 
 export type RecipeResolutionRejection =
-  "not_open" | "invalid" | "not_applied" | "already_resolved" | "awaiting_rerun" | "stale_proposal";
+  | "not_open"
+  | "invalid"
+  | "not_applied"
+  | "already_resolved"
+  | "awaiting_rerun"
+  | "stale_proposal"
+  | "rerun_in_progress";
 
 export interface RecipeIssuePort {
   /** Åpne problemer uten beslutning, bare for oppskrifter som venter på vurdering (`needs_review`). */
@@ -116,6 +122,13 @@ export interface RecipeIssuePort {
     candidateIds: string[],
     reason: string,
   ): Promise<{ outcome: "sent" | "skipped" | "failed" }>;
+  /**
+   * Oppskrifter med en pågående kjøring: bedt om, men filene er ikke endret ennå (kjørings-PR-en er
+   * ikke merget). De er låst – ingen løsninger lagres og ingen ny kjøring bes om for dem imens.
+   */
+  listRerunsInProgress(): Promise<
+    Array<{ candidateId: string; recipeTitle: string | null; requestedAt: string }>
+  >;
 }
 
 /**
@@ -543,6 +556,22 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
             completed: completed.ok,
           });
         }
+        if (!recorded.ok && recorded.code === "rerun_in_progress") {
+          // Oppskriften er sendt til en ny kjøring som lager problemlista på nytt. Lagres løsningen nå,
+          // blir den foreldreløs. Problemet legges i kø igjen etter kjøringen hvis det fortsatt finnes.
+          const completed = await ports.queue.complete(
+            caller.keyId,
+            input.taskId,
+            input.claimToken,
+            {
+              summary: "Ikke lagret: oppskriften er sendt til en ny kjøring som ikke er ferdig.",
+              attempts: [],
+              references: [],
+              review: { verdict: "stale", reason: recorded.message },
+            },
+          );
+          return ok({ verdict: "stale", message: recorded.message, completed: completed.ok });
+        }
         if (!recorded.ok) {
           return fail(
             recorded.code,
@@ -586,14 +615,19 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning, og ikke igjen før kjørings-PR-en fra forrige gang er merget (hver kjøring blir en egen PR).",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning, Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk.",
     roles: ["koordinator"],
     input: rerunInput,
     handler: async (ports) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const awaiting = await port.listAwaitingRerun();
-      if (awaiting.length === 0) return ok({ outcome: "nothing_to_run", recipes: [] });
+      const [awaiting, running] = await Promise.all([
+        port.listAwaitingRerun(),
+        port.listRerunsInProgress(),
+      ]);
+      if (awaiting.length === 0) {
+        return ok({ outcome: "nothing_to_run", recipes: [], runningRecipes: running });
+      }
       const checks = await activeReviews(ports);
       const result = await port.requestRerun(
         awaiting.map((item) => item.candidateId),
@@ -602,6 +636,8 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       return ok({
         outcome: result.outcome,
         recipes: awaiting,
+        // Oppskrifter med en kjøring som ikke er ferdig, er låst og kommer ikke med.
+        runningRecipes: running,
         // Forslag som fortsatt venter på kontroll, kommer ikke med i denne kjøringen.
         stillAwaitingReview: checks.length,
       });

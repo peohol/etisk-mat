@@ -27,6 +27,7 @@ import {
 import { buildResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { triggerPipelineRun } from "@/lib/pipeline-trigger";
+import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
@@ -41,8 +42,40 @@ async function loadResolutions(): Promise<ReviewResolution[]> {
   return (await getReviewResolutionRepository()?.list()) ?? [];
 }
 
-/** Åpne problemer (uten beslutning) for oppskrifter som venter på vurdering. Kaster ved lagringsfeil. */
-async function openIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue[]> {
+/** Hvor lenge en forespurt kjøring låser oppskriften hvis filene ikke endres (kjøringen feilet). */
+const RERUN_LOCK_HOURS = 12;
+
+/** Fingeravtrykk av oppskriftens filer i fil-køen: oppskriften og problemlista. */
+function candidateBaseline(candidateId: string): string {
+  return createHash("sha256")
+    .update(JSON.stringify(loadCandidateRecipe(candidateId) ?? null))
+    .update("|")
+    .update(JSON.stringify(loadReviewIssuesForCandidate(candidateId)))
+    .digest("hex");
+}
+
+/**
+ * Oppskrifter med en pågående kjøring (ADR 0181): en ny kjøring er bedt om, og oppskriftens filer er
+ * uendret siden (kjørings-PR-en er ikke merget). Kjøringen lager problemlista på nytt, så en løsning
+ * lagret imens ville verken blitt tatt med eller fanget opp etterpå. Kart fra kandidat til tidspunkt.
+ * Kaster ved lagringsfeil.
+ */
+async function rerunsInProgress(): Promise<Map<string, string>> {
+  const store = getRecipeRerunRequestStore();
+  if (!store) return new Map();
+  const since = new Date(Date.now() - RERUN_LOCK_HOURS * 3_600_000).toISOString();
+  const running = new Map<string, string>();
+  for (const request of await store.listSince(since)) {
+    if (running.has(request.candidateId)) continue;
+    if (request.baseline === candidateBaseline(request.candidateId)) {
+      running.set(request.candidateId, request.requestedAt);
+    }
+  }
+  return running;
+}
+
+/** Problemer uten beslutning for oppskrifter som venter på vurdering. Kaster ved lagringsfeil. */
+async function pendingIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue[]> {
   if (!getReviewResolutionRepository()) return [];
   return pendingReviewIssues(
     loadAllReviewIssues(),
@@ -50,6 +83,12 @@ async function openIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue
   ).filter(
     (issue) => issue.candidateId !== undefined && isCandidateAwaitingReview(issue.candidateId),
   );
+}
+
+/** Åpne problemer: uten beslutning, og uten en pågående kjøring for oppskriften. */
+async function openIssues(): Promise<ReviewIssue[]> {
+  const [issues, running] = await Promise.all([pendingIssues(), rerunsInProgress()]);
+  return issues.filter((issue) => !running.has(issue.candidateId ?? ""));
 }
 
 /** Beslutningene som er lagret for kandidatens problemer, men ennå ikke tatt i bruk av en ny kjøring. */
@@ -161,8 +200,9 @@ function describeRecipe(recipe: Recipe, names: CandidateIngredientNames): Recipe
 
 async function findOpen(issueId: string) {
   const resolutions = await loadResolutions();
-  const issue = (await openIssues(resolutions)).find((candidate) => candidate.id === issueId);
+  const issue = (await pendingIssues(resolutions)).find((candidate) => candidate.id === issueId);
   if (!issue?.candidateId) return null;
+  if ((await rerunsInProgress()).has(issue.candidateId)) return RUNNING;
   const recipe = loadCandidateRecipe(issue.candidateId);
   if (!recipe) return null;
   return {
@@ -207,6 +247,15 @@ const NOT_OPEN = {
   message: "Problemet er ikke åpent lenger (avgjort, eller oppskriften er kjørt på nytt).",
 };
 
+/** Markør fra `findOpen`: oppskriften har en pågående kjøring. */
+const RUNNING = "running" as const;
+const RERUN_IN_PROGRESS = {
+  ok: false as const,
+  code: "rerun_in_progress" as const,
+  message:
+    "Oppskriften er sendt til en ny kjøring som ikke er ferdig ennå. Ingenting lagres før kjøringen er tatt i bruk: problemet legges i kø igjen etterpå hvis det fortsatt finnes.",
+};
+
 export function createWebRecipeIssuePort(): RecipeIssuePort {
   return {
     async listOpenIssues() {
@@ -231,7 +280,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
 
     async getIssue(issueId) {
       const found = await findOpen(issueId);
-      if (!found) return null;
+      if (!found || found === RUNNING) return null;
       return {
         issue: view(found.issue, found.recipe, found.names),
         recipe: describeRecipe(found.recipe, found.names),
@@ -240,6 +289,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
 
     async preview(proposal) {
       const found = await findOpen(proposal.issueId);
+      if (found === RUNNING) return RERUN_IN_PROGRESS;
       if (!found) return NOT_OPEN;
       const normalized = normalize(proposal);
       if (!normalized) {
@@ -292,6 +342,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       const repo = getReviewResolutionRepository();
       if (!repo) return { ok: false, code: "invalid", message: "Databasen er ikke tilgjengelig." };
       const found = await findOpen(proposal.issueId);
+      if (found === RUNNING) return RERUN_IN_PROGRESS;
       if (!found) return NOT_OPEN;
       if (found.fingerprint !== proposal.fingerprint) {
         return {
@@ -333,7 +384,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     },
 
     async listAwaitingRerun() {
-      const resolutions = await loadResolutions();
+      const [resolutions, running] = await Promise.all([loadResolutions(), rerunsInProgress()]);
       const decided = new Set(resolutions.map((item) => item.issueId));
       const byCandidate = new Map<string, number>();
       for (const issue of loadAllReviewIssues()) {
@@ -341,7 +392,9 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
       }
       return [...byCandidate]
-        .filter(([candidateId]) => isCandidateAwaitingReview(candidateId))
+        .filter(
+          ([candidateId]) => isCandidateAwaitingReview(candidateId) && !running.has(candidateId),
+        )
         .map(([candidateId, count]) => ({
           candidateId,
           recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
@@ -349,14 +402,41 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         }));
     },
 
+    async listRerunsInProgress() {
+      return [...(await rerunsInProgress())].map(([candidateId, requestedAt]) => ({
+        candidateId,
+        recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+        requestedAt,
+      }));
+    },
+
     async requestRerun(candidateIds, reason) {
+      // Fingeravtrykket tas FØR kjøringen bes om: det er filene slik kjøringen finner dem.
+      const baselines = candidateIds.map((candidateId) => ({
+        candidateId,
+        baseline: candidateBaseline(candidateId),
+      }));
       const labels = candidateIds.map((candidateId) => {
         const title = loadCandidateRecipe(candidateId)?.title;
         return title ? `«${title}» (${candidateId})` : candidateId;
       });
-      return triggerPipelineRun(
+      const result = await triggerPipelineRun(
         `${reason} Kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
       );
+      if (result.outcome === "sent") {
+        try {
+          await getRecipeRerunRequestStore()?.insert(
+            baselines,
+            "Agentkøen (request_recipe_reruns)",
+          );
+        } catch (error) {
+          // Kjøringen er allerede bedt om; uten lås er det bare vernet mot løsninger imens som mangler.
+          console.warn(
+            `[recipe-issues] kjøringslåsen ble ikke lagret: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
+      return result;
     },
   };
 }

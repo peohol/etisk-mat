@@ -42,6 +42,7 @@ function setup(lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> =
   const recorded: Array<ProposedRecipeResolution & { reviewedBy: string }> = [];
   const reruns: string[][] = [];
   let fingerprint = "v1";
+  let running = false;
   const port: RecipeIssuePort = {
     listOpenIssues: async () => open,
     getIssue: async (issueId) => {
@@ -81,6 +82,7 @@ function setup(lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> =
         ? { ok: true, preview: { action: proposal.action, applied: true }, fingerprint }
         : { ok: false, code: "not_open", message: "Ikke åpent." },
     record: async (proposal) => {
+      if (running) return { ok: false, code: "rerun_in_progress", message: "Kjøring pågår." };
       if (proposal.fingerprint !== fingerprint) {
         return { ok: false, code: "stale_proposal", message: "Endret." };
       }
@@ -92,10 +94,15 @@ function setup(lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> =
       return { ok: true };
     },
     listAwaitingRerun: async () =>
-      recorded.length > 0
+      recorded.length > 0 && !running
         ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", resolutions: recorded.length }]
         : [],
+    listRerunsInProgress: async () =>
+      running
+        ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", requestedAt: "2026-12-09T16:00:00Z" }]
+        : [],
     requestRerun: async (candidateIds) => {
+      running = true;
       reruns.push(candidateIds);
       return { outcome: "sent" };
     },
@@ -224,6 +231,43 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     ).toMatchObject({ code: "forbidden" });
     const run = await dispatch(ports, KEY_FOR.koordinator, { action: "request_recipe_reruns" });
     expect(run).toMatchObject({ ok: true, data: { outcome: "sent" } });
+    expect(reruns).toEqual([[CANDIDATE]]);
+  });
+
+  it("en godkjenning mens kjøringen pågår, lagres ikke, og ingen ny kjøring bes om", async () => {
+    const { ports, claim, resolveOne, recorded, reruns, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const propose = async (issueId: string, resolution: Record<string, unknown>) => {
+      const task = resolveOne(issueId);
+      claim(task.id);
+      await dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: { taskId: task.id, claimToken: TOKEN, resolution, rationale: RATIONALE },
+      });
+      const check = [...tasks.values()].find(
+        (item) => item.kind === "quality_check" && item.subjectDetail === issueId,
+      )!;
+      claim(check.id);
+      return check;
+    };
+    const approve = (taskId: string) =>
+      dispatch(ports, KEY_FOR.kontroll, {
+        action: "review_recipe_issue",
+        input: { taskId, claimToken: TOKEN, verdict: "approve", reason: REASON },
+      });
+    const first = await propose("issue-q-line8", SET_QUANTITY);
+    const second = await propose("issue-kniv", { action: "remove" });
+    await approve(first.id);
+    await dispatch(ports, KEY_FOR.koordinator, { action: "request_recipe_reruns" });
+
+    expect(await approve(second.id)).toMatchObject({ ok: true, data: { verdict: "stale" } });
+    expect(recorded.map((item) => item.issueId)).toEqual(["issue-q-line8"]);
+    expect(
+      await dispatch(ports, KEY_FOR.koordinator, { action: "request_recipe_reruns" }),
+    ).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run", runningRecipes: [{ candidateId: CANDIDATE }] },
+    });
     expect(reruns).toEqual([[CANDIDATE]]);
   });
 

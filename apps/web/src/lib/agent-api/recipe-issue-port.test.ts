@@ -24,6 +24,15 @@ vi.mock("@/lib/supabase/review-resolution-audit", () => ({
     return true;
   },
 }));
+const rerunRequests: Array<{ candidateId: string; baseline: string; requestedAt: string }> = [];
+vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
+  getRecipeRerunRequestStore: () => ({
+    listSince: async () => [...rerunRequests].reverse(),
+    insert: async (rows: Array<{ candidateId: string; baseline: string }>) => {
+      for (const row of rows) rerunRequests.push({ ...row, requestedAt: "2026-12-09T16:05:00Z" });
+    },
+  }),
+}));
 vi.mock("@/lib/pipeline-trigger", () => ({
   triggerPipelineRun: async (reason: string) => {
     triggers.push(reason);
@@ -74,6 +83,7 @@ async function fingerprint(): Promise<string> {
 describe("oppskriftsproblemer for agentkøen (web)", () => {
   beforeEach(() => {
     stored.length = 0;
+    rerunRequests.length = 0;
     audit.length = 0;
     triggers.length = 0;
   });
@@ -198,5 +208,40 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       structuredPayload: { matchedIngredientId: "finnes-ikke-xyz" },
     });
     expect(result).toMatchObject({ ok: false, code: "invalid" });
+  });
+
+  it("låser oppskriften mens kjøringen pågår, til filene er endret", async () => {
+    const port = createWebRecipeIssuePort();
+    storeResolution(
+      "00000000-0000-4000-8000-0000000000e1",
+      issueId("optional_ingredient-line0"),
+      "set_quantity",
+    );
+    const proposal = { ...CHILI_QUANTITY };
+    const before = await port.preview(proposal);
+    expect(before).toMatchObject({ ok: true });
+
+    await port.requestRerun([CANDIDATE], "Runde ferdig.");
+    expect(rerunRequests).toHaveLength(1);
+    expect(await port.preview(proposal)).toMatchObject({ ok: false, code: "rerun_in_progress" });
+    expect(
+      await port.record({
+        ...proposal,
+        fingerprint: before.ok ? before.fingerprint : "",
+        reviewedBy: "kontroll",
+        notes: "Kontroll.",
+      }),
+    ).toMatchObject({ ok: false, code: "rerun_in_progress" });
+    expect(await port.getIssue(CHILI)).toBeNull();
+    expect((await port.listOpenIssues()).some((item) => item.issueId === CHILI)).toBe(false);
+    expect(await port.listAwaitingRerun()).toEqual([]);
+    expect(await port.listRerunsInProgress()).toEqual([
+      expect.objectContaining({ candidateId: CANDIDATE }),
+    ]);
+
+    // Kjørings-PR-en er merget: filene har et annet fingeravtrykk, og låsen gjelder ikke lenger.
+    rerunRequests[0]!.baseline = "0".repeat(64);
+    expect(await port.listRerunsInProgress()).toEqual([]);
+    expect(await port.preview(proposal)).toMatchObject({ ok: true });
   });
 });

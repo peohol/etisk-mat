@@ -49,6 +49,14 @@ tilfeller.
    like kjørings-PR-er. Koordinatoren ber i stedet om ÉN samlet kjøring for alle oppskrifter med
    godkjente, ubrukte løsninger med `request_recipe_reruns` når runden er ferdig. Underkjenning legger problemet tilbake i køen med
    begrunnelsen, eller i avklaringskøen med `block`.
+   **Kjøringslås (pilotfunn 2026-12-09):** kjøringen lager problemlista på nytt, så løsninger som ble
+   godkjent mens den pågikk, ble foreldreløse (verken tatt med eller fanget opp etterpå). Når en kjøring
+   bes om, lagres derfor én rad per oppskrift i `recipe_rerun_requests` med et SHA-256-fingeravtrykk av
+   oppskriften og problemlista i fil-køen. Så lenge filene har samme fingeravtrykk (kjørings-PR-en er
+   ikke merget) og forespørselen er yngre enn 12 timer, er oppskriften låst: problemene vises ikke i
+   køen, forslag og godkjenninger avvises med `rerun_in_progress` (kontrollen leveres som `stale`, uten
+   ny kø), og `request_recipe_reruns` ber ikke om en ny kjøring for den (`runningRecipes`). Låsen løses
+   av seg selv når PR-en er merget, eller etter 12 timer hvis kjøringen ikke endret noe.
 6. **Forslaget gjelder grunnlaget det ble laget mot.** Problem-id-ene sier hvor og hva, ikke hvilken
    versjon av oppskriften. Forhåndsvisningen får derfor et deterministisk fingeravtrykk (SHA-256 av
    kandidatens oppskrift og id-ene til de lagrede beslutningene for kandidaten som berører det samme:
