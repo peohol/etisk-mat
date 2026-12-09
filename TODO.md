@@ -14,6 +14,8 @@
 - [ ] Pilotfunn: «ikke aktuelt»-utvei for salt/vann/krydder i spormengder, så ærlige hull ikke står som åpne for alltid.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
 - [ ] Pilot del 2: pris (Kassalapp-innhenting lagret som versjonert DB-snapshot, ADR 0177) og næring (datalån) som agentfyllbare hull.
+- [x] Pilot del 2, næring: næringshull er agentfyllbare som datalån (`fill_gap` med en utlåner fra `gap_options`), lagret med samme vakter som datalånet på ingredienssiden og kontrollert med `review_fill`. Eksisterende lån overskrives aldri (ADR 0177, tillegg).
+- [ ] Næring for matvarer som ikke finnes i korpuset: ny Matvaretabellen-innhenting lagret som versjonert DB-snapshot (ADR 0177 pkt. 1), med DB-først-lesing i skåringen. Til da er slike hull ærlige hull eller datalån.
 - [x] Avvikling trinn A for dyrevelferd: «Godkjenn»-kortene for dyrevelferd i `/admin/gaps` er erstattet av innsynet «Fylles automatisk» (hva systemet la inn for klima og dyrevelferd, kontrollens utfall, og hva det ikke fant et trygt valg for). `approveGapFill` avviser dyrevelferd; redaktøren retter kildedyret på ingredienssiden. Klima, pris og næring beholder kortene.
 - [ ] Redaktørvei for klima på ingredienssiden («Fjern automatisk verdi» med samme vakt som `revertFill`, ev. «Velg annen kategori»); deretter avvikle «Godkjenn» også for klima (legg `environment` i `ADMIN_APPROVAL_RETIRED_DIMENSIONS`).
 - [ ] Avvikle de innebakte miljø-/velferdsforslagene fra Routinen (`*.generated.json`) når Routinen avvikles.

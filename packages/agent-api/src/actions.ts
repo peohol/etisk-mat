@@ -15,6 +15,7 @@ import {
   type Recipe,
 } from "@etisk-mat/domain";
 import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
+import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
 import type { AgentApiPorts, Caller, GapPort, OpenGap, QueueOutcome } from "./ports";
 
 /**
@@ -147,17 +148,16 @@ function summarizeEvidence(evidence: EvidenceItem[]) {
 
 /**
  * Dimensjonene agenter kan fylle selv i piloten (ADR 0177, trinn A): oppslaget er et valg i et versjonert
- * kildesnapshot i repoet, og tallene bygges deterministisk av koden. Pris krever ny innhenting (Kassalapp)
- * og lagring som DB-snapshot først; næring går via datalån-sporet. Begge kommer senere.
+ * kildesnapshot i repoet, og tallene bygges deterministisk av koden. Næring fylles som datalån fra en
+ * korpus-ingrediens med egne Matvaretabellen-tall. Pris krever ny innhenting (Kassalapp) og lagring som
+ * DB-snapshot først.
  */
-export const AGENT_FILLABLE_GAP_DIMENSIONS = ["environment", "welfare"] as const;
+export const AGENT_FILLABLE_GAP_DIMENSIONS = ["environment", "welfare", "nutrition"] as const;
 const FillableGapDimension = z.enum(AGENT_FILLABLE_GAP_DIMENSIONS);
 type FillableGapDimension = z.infer<typeof FillableGapDimension>;
 
 const GAP_NOT_FILLABLE_REASON: Record<string, string> = {
   price: "Pris krever ny innhenting fra Kassalapp og kan ikke fylles av agenter ennå.",
-  nutrition:
-    "Næring fylles via datalån fra en lignende ingrediens og kan ikke fylles av agenter ennå.",
 };
 
 const GAP_LEASE_SECONDS = 900;
@@ -184,11 +184,14 @@ function presentGap(gap: OpenGap) {
   return { ...rest, agentCanFill: whyNot === null, ...(whyNot === null ? {} : { whyNot }) };
 }
 
-/** Lovlige oppslag per dimensjon: produktkategorier i P&N-snapshotet eller kildedyr i velferdsregisteret. */
+/**
+ * Lovlige oppslag per dimensjon: produktkategorier i P&N-snapshotet (miljø), kildedyr i velferdsregisteret
+ * (dyrevelferd) eller id-en til en ingrediens med egne Matvaretabellen-tall å låne næring fra (næring).
+ */
 function gapLookupOptions(dimension: FillableGapDimension): string[] {
-  return dimension === "environment"
-    ? pooreNemecekProducts.map((product) => product.product)
-    : [...WelfareSourceAnimal.options];
+  if (dimension === "environment") return pooreNemecekProducts.map((product) => product.product);
+  if (dimension === "nutrition") return NUTRITION_LENDERS.map((lender) => lender.id);
+  return [...WelfareSourceAnimal.options];
 }
 
 export const ACTIONS = [
@@ -455,7 +458,7 @@ export const ACTIONS = [
   defineAction({
     name: "gap_options",
     description:
-      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø) eller kildedyrene i velferdsregisteret (dyrevelferd). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
+      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø), kildedyrene i velferdsregisteret (dyrevelferd) eller ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -472,6 +475,7 @@ export const ACTIONS = [
       return ok({
         dimension: input.dimension,
         options: gapLookupOptions(input.dimension),
+        ...(input.dimension === "nutrition" ? { lenders: NUTRITION_LENDERS } : {}),
         suggested,
       });
     },
