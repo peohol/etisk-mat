@@ -5,7 +5,7 @@ import { IngredientCategory } from "./ingredient";
 import { IngredientGapDimension } from "./ingredientGapHint";
 
 /**
- * Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0181). Et spørsmål som krever repo-eiers faglige eller
+ * Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0183). Et spørsmål som krever repo-eiers faglige eller
  * normative vurdering registreres med problemstilling, hva som er prøvd, anbefaling og 2–4 svarvalg.
  * Når det er avgjort, blir svaret en gjenbrukbar REGEL med et avgrenset virkeområde (hvilke ingredienser,
  * kategorier, dimensjoner eller oppgavetyper den gjelder for). Agentene får reglene som gjelder, med i
@@ -120,6 +120,24 @@ export function clarificationScopeMatches(
   );
 }
 
+/**
+ * Er `next` like smalt som eller smalere enn `original`? Hvert felt som var satt, må fortsatt være satt og
+ * være en delmengde; nye felt kan legges til, siden de bare avgrenser mer. Brukes når virkeområdet
+ * justeres ved avgjørelsen, så regelen aldri blir bredere enn spørsmålet repo-eier så.
+ */
+export function isScopeNarrowerOrEqual(
+  original: ClarificationScope,
+  next: ClarificationScope,
+): boolean {
+  const fields = ["ingredients", "categories", "dimensions", "taskKinds"] as const;
+  return fields.every((field) => {
+    const before = original[field] as readonly string[] | undefined;
+    if (!before) return true;
+    const after = next[field] as readonly string[] | undefined;
+    return !!after && after.every((value) => before.includes(value));
+  });
+}
+
 /** Gjeldende regler (avgjorte spørsmål) som treffer målet. */
 export function applicableClarificationRules(
   clarifications: readonly Clarification[],
@@ -129,6 +147,14 @@ export function applicableClarificationRules(
     (item) => item.status === "decided" && clarificationScopeMatches(item.scope, target),
   );
 }
+
+/** Lengste regeltekst databasen tar imot. */
+export const CLARIFICATION_ANSWER_MAX = 2000;
+/**
+ * Lengste merknad ved svar. Valgt svar (navn ≤ 80 + konsekvens ≤ 500) + «Merknad: » + merknaden holder seg
+ * da alltid under `CLARIFICATION_ANSWER_MAX`, så et gyldig svar aldri avvises av databasen.
+ */
+export const CLARIFICATION_COMMENT_MAX = 1400;
 
 /** Teksten regelen lagres med når et svarvalg velges, med eventuell merknad fra den som avgjør. */
 export function clarificationAnswerText(

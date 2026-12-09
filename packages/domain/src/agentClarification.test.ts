@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   applicableClarificationRules,
   clarificationAnswerText,
+  CLARIFICATION_ANSWER_MAX,
+  CLARIFICATION_COMMENT_MAX,
   clarificationScopeMatches,
+  isScopeNarrowerOrEqual,
   ClarificationScope,
   type Clarification,
 } from "./agentClarification";
@@ -69,6 +72,40 @@ describe("virkeområde for regler fra avklaringskøen", () => {
       clarificationScopeMatches(scope, { ingredientKeys: ["pepper"], category: "krydder_urter" }),
     ).toBe(true);
     expect(clarificationScopeMatches(scope, { ingredientKeys: ["pepper"] })).toBe(false);
+  });
+
+  it("virkeområdet kan bare snevres inn, aldri utvides", () => {
+    const original = { ingredients: ["oliven", "kapers"], dimensions: ["price" as const] };
+    expect(isScopeNarrowerOrEqual(original, original)).toBe(true);
+    expect(
+      isScopeNarrowerOrEqual(original, { ingredients: ["oliven"], dimensions: ["price"] }),
+    ).toBe(true);
+    expect(
+      isScopeNarrowerOrEqual(original, {
+        ingredients: ["oliven"],
+        dimensions: ["price"],
+        taskKinds: ["fill_gap"],
+      }),
+    ).toBe(true);
+    expect(isScopeNarrowerOrEqual(original, { dimensions: ["price"] })).toBe(false);
+    expect(
+      isScopeNarrowerOrEqual(original, { ingredients: ["oliven", "sild"], dimensions: ["price"] }),
+    ).toBe(false);
+    expect(
+      isScopeNarrowerOrEqual(original, {
+        ingredients: ["oliven"],
+        dimensions: ["price", "welfare"],
+      }),
+    ).toBe(false);
+  });
+
+  it("lengste svarvalg pluss lengste merknad får plass i databasen", () => {
+    const longest = [
+      { label: "x".repeat(80), consequence: "y".repeat(500) },
+      { label: "b", consequence: "kort svar" },
+    ];
+    const text = clarificationAnswerText(longest, 0, "z".repeat(CLARIFICATION_COMMENT_MAX));
+    expect(text.length).toBeLessThanOrEqual(CLARIFICATION_ANSWER_MAX);
   });
 
   it("bare avgjorte spørsmål er gjeldende regler", () => {

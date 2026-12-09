@@ -1,9 +1,13 @@
-import { createSupabaseClarificationPort, type ClarificationPort } from "@etisk-mat/agent-api";
+import {
+  createSupabaseClarificationPort,
+  listAllClarifications,
+  type ClarificationPort,
+} from "@etisk-mat/agent-api";
 import type { Clarification } from "@etisk-mat/domain";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
- * Server-only tilgang til avklaringskøen (ADR 0181): spørsmål agentene trenger repo-eiers faglige
+ * Server-only tilgang til avklaringskøen (ADR 0183): spørsmål agentene trenger repo-eiers faglige
  * avgjørelse på, og reglene svarene ble til. Tabellen har RLS uten policyer, så lesing og svar går via
  * service_role, og bare etter admin-sjekk (side-vakt og `assertAdminAction`). `null` uten Supabase.
  */
@@ -28,8 +32,8 @@ export async function loadAdminClarifications(): Promise<AdminClarifications> {
   if (!port) return UNAVAILABLE;
   try {
     const [open, decided] = await Promise.all([
-      port.list({ statuses: ["open"], limit: 200 }),
-      port.list({ statuses: ["decided"], limit: 200 }),
+      listAllClarifications(port, ["open"]),
+      listAllClarifications(port, ["decided"]),
     ]);
     const byRaised = (a: Clarification, b: Clarification) => a.raisedAt.localeCompare(b.raisedAt);
     return { available: true, open: [...open].sort(byRaised), decided };
@@ -43,7 +47,7 @@ export async function countOpenClarifications(): Promise<number> {
   const port = getClarificationPort();
   if (!port) return 0;
   try {
-    return (await port.list({ statuses: ["open"], limit: 200 })).length;
+    return (await listAllClarifications(port, ["open"])).length;
   } catch {
     return 0;
   }

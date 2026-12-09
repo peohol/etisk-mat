@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { Clarification } from "@etisk-mat/domain";
+import { CLARIFICATION_COMMENT_MAX, type Clarification } from "@etisk-mat/domain";
 import { ingredientNameById } from "@/lib/recipe-data";
 import { loadAdminClarifications } from "@/lib/supabase/clarifications";
 import { Banner, EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
@@ -97,7 +97,7 @@ function OpenQuestion({ item }: { item: Clarification }) {
           <textarea
             name="comment"
             rows={2}
-            maxLength={1500}
+            maxLength={CLARIFICATION_COMMENT_MAX}
             className="mt-1 block w-full rounded border border-gray-300 px-2 py-1 text-sm"
           />
         </label>
@@ -128,7 +128,7 @@ function DecidedRule({ item }: { item: Clarification }) {
 }
 
 /**
- * Spørsmål til deg (ADR 0181): faglige spørsmål agentene ikke kan avgjøre selv, med anbefaling og
+ * Spørsmål til deg (ADR 0183): faglige spørsmål agentene ikke kan avgjøre selv, med anbefaling og
  * svarvalg. Ett trykk gir svaret; det blir en avgjørelse agentene følger for de samme ingrediensene og
  * områdene senere, så spørsmålet ikke kommer igjen. Du kan også svare koordinatoren i Claude-prosjektet.
  */

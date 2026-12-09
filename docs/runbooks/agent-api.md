@@ -169,7 +169,7 @@ brukt opp forsøkene (`max_attempts`), eller når kontrolløren underkjenner og 
    `not_blocked`.
 
 Spørsmål som krever repo-eiers faglige eller normative vurdering, skal ikke besvares av koordinatoren
-på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir en regel (ADR 0181).
+på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir en regel (ADR 0183).
 
 ## Spørsmål til repo-eier og regler
 
@@ -183,7 +183,8 @@ på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir 
    `taskKinds`; minst ett må være satt. Samme åpne tittel samler oppgavene i ett spørsmål.
 3. Repo-eier svarer i appen (Admin → «Spørsmål til deg», ett trykk) eller til koordinatoren, som
    registrerer svaret med `decide_clarification` (`chosenOption` og/eller `comment` med repo-eiers ord,
-   `decidedBy` = hvem og hvor). Registrer bare svar repo-eier faktisk har gitt.
+   `decidedBy` = hvem og hvor). Registrer bare svar repo-eier faktisk har gitt. `scope` kan bare snevres
+   inn (ellers `scope_wider`), og en merknad kan være høyst 1400 tegn.
 4. Svaret blir en gjeldende regel. Tilknyttede oppgaver som fortsatt er blokkert, blir ledige med svaret i
    `payload.clarifications`. Regelen følger med `claim_task`, `get_task` og `get_ingredient` (`rules`)
    der virkeområdet treffer; agentene skal følge den.

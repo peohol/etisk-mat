@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { clarificationAnswerText } from "@etisk-mat/domain";
+import {
+  CLARIFICATION_ANSWER_MAX,
+  CLARIFICATION_COMMENT_MAX,
+  clarificationAnswerText,
+} from "@etisk-mat/domain";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getClarificationPort } from "@/lib/supabase/clarifications";
 
@@ -19,7 +23,7 @@ function finish(status: string, unblocked = 0): never {
 }
 
 /**
- * Svar på et faglig spørsmål fra agentene (ADR 0181). Admin trykker på ett av svarvalgene, eventuelt med
+ * Svar på et faglig spørsmål fra agentene (ADR 0183). Admin trykker på ett av svarvalgene, eventuelt med
  * en merknad, eller skriver svaret med egne ord. Svaret blir en avgjørelse agentene følger, og oppgaver
  * som ventet på svaret settes i gang igjen. Alt avgjøres og lagres i én databasefunksjon.
  */
@@ -35,7 +39,7 @@ export async function answerClarification(formData: FormData): Promise<void> {
 
   const chosenOption = optionRaw === "" ? null : Number(optionRaw);
   if (chosenOption === null && comment.length < 5) finish("empty");
-  if (comment.length > 1500) finish("toolong");
+  if (comment.length > CLARIFICATION_COMMENT_MAX) finish("toolong");
 
   let outcome = "error";
   let unblocked = 0;
@@ -48,6 +52,10 @@ export async function answerClarification(formData: FormData): Promise<void> {
       (!Number.isInteger(chosenOption) || chosenOption < 0 || chosenOption >= item.options.length)
     ) {
       outcome = "error";
+    } else if (
+      clarificationAnswerText(item.options, chosenOption, comment).length > CLARIFICATION_ANSWER_MAX
+    ) {
+      outcome = "toolong";
     } else {
       const decided = await port!.decide(null, {
         id,

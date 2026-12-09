@@ -48,7 +48,7 @@ export interface AdminTaskCounts {
   ingredientReview: number;
   /** Handlingskrevende punkter på «Mangler og forslag». */
   gaps: number;
-  /** Faglige spørsmål fra agentene som venter på svar (avklaringskøen, ADR 0181). */
+  /** Faglige spørsmål fra agentene som venter på svar (avklaringskøen, ADR 0183). */
   questions: number;
   total: number;
 }

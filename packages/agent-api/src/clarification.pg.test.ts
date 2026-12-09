@@ -1,4 +1,4 @@
-// Integrasjonstest av avklaringskøen del 2 (ADR 0181) mot en EPHEMERAL Postgres med det ekte skjemaet
+// Integrasjonstest av avklaringskøen del 2 (ADR 0183) mot en EPHEMERAL Postgres med det ekte skjemaet
 // (alle migrasjonene): spørsmål til repo-eier, svar som blir regel, og blokkerte oppgaver som settes i gang.
 //
 // Kjøres KUN når DATABASE_URL er satt (CI-jobben `supabase-import`, uten filparallellitet).
@@ -87,12 +87,12 @@ describe.skipIf(!DATABASE_URL)("avklaringskø del 2 mot ephemeral Postgres", () 
       list: async () => [],
       get: async () => null,
     });
-    clarifications = createClarificationPort(rpc, async ({ statuses, id, limit }) => {
+    clarifications = createClarificationPort(rpc, async ({ statuses, id, limit, offset = 0 }) => {
       const { rows } = await pool.query<Record<string, unknown>>(
         `select * from agent_clarifications
          where ($1::text[] is null or status = any($1)) and ($2::uuid is null or id = $2)
-         order by updated_at desc limit $3`,
-        [statuses ?? null, id ?? null, limit],
+         order by updated_at desc, id limit $3 offset $4`,
+        [statuses ?? null, id ?? null, limit, offset],
       );
       return rows;
     });

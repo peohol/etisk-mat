@@ -6,8 +6,11 @@ import {
   clarificationScopeMatches,
   ClarificationOptions,
   ClarificationScope,
+  CLARIFICATION_ANSWER_MAX,
+  CLARIFICATION_COMMENT_MAX,
   ClarificationStatus,
   IngredientGapDimension,
+  isScopeNarrowerOrEqual,
   type AgentTask,
   type Clarification,
   type ClarificationTarget,
@@ -24,7 +27,7 @@ import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
  */
 
 /**
- * Del 2 (ADR 0181): spørsmål som krever repo-eiers faglige/normative vurdering, med svarvalg og et
+ * Del 2 (ADR 0183): spørsmål som krever repo-eiers faglige/normative vurdering, med svarvalg og et
  * avgrenset virkeområde. Et avgjort spørsmål er en gjeldende regel; agentene får reglene som treffer, med
  * i oppgaver (`get_task`, `claim_task`) og ingrediensoppslag (`get_ingredient`).
  */
@@ -46,7 +49,12 @@ export interface RaiseClarificationInput {
 }
 
 export interface ClarificationPort {
-  list(filter: { statuses: ClarificationStatus[]; limit: number }): Promise<Clarification[]>;
+  /** Sist endret først; `offset` for å lese side for side (rekkefølgen er stabil). */
+  list(filter: {
+    statuses: ClarificationStatus[];
+    limit: number;
+    offset?: number;
+  }): Promise<Clarification[]>;
   get(id: string): Promise<Clarification | null>;
   /** Roller håndheves i databasen: koordinator eller kontroll. Samme åpne tittel → oppgavene knyttes til. */
   raise(
@@ -80,14 +88,24 @@ const CLARIFICATION_REJECTION_MESSAGES: Record<ClarificationRejection, string> =
   unknown_task: "En eller flere av oppgavene finnes ikke.",
 };
 
-/** Lesing av gjeldende regler skal aldri velte et oppslag (f.eks. før migrasjonen er kjørt). */
-export async function loadDecidedRules(ports: AgentApiPorts): Promise<Clarification[]> {
-  if (!ports.clarifications) return [];
-  try {
-    return await ports.clarifications.list({ statuses: ["decided"], limit: 500 });
-  } catch {
-    return [];
+const PAGE_SIZE = 200;
+
+/** Alle spørsmål med gitte statuser, side for side, så ingen faller bort før filtreringen. */
+export async function listAllClarifications(
+  port: ClarificationPort,
+  statuses: ClarificationStatus[],
+): Promise<Clarification[]> {
+  const all: Clarification[] = [];
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const page = await port.list({ statuses, limit: PAGE_SIZE, offset });
+    all.push(...page);
+    if (page.length < PAGE_SIZE) return all;
   }
+}
+
+/** Gjeldende regler. Kaster videre; kallerne avgjør hva som skjer når de ikke kan leses. */
+async function loadDecidedRules(ports: AgentApiPorts): Promise<Clarification[]> {
+  return ports.clarifications ? listAllClarifications(ports.clarifications, ["decided"]) : [];
 }
 
 /** Slik agenten ser en regel: hva den gjelder, regelen selv, og hvem som avgjorde når. */
@@ -146,20 +164,42 @@ export async function taskTarget(
   };
 }
 
+type PresentedRule = ReturnType<typeof presentRule>;
+
+/**
+ * Regler er tilleggsinformasjon: kan de ikke leses (f.eks. før migrasjonen er kjørt, eller ved en feil i
+ * oppslaget), skal selve kallet likevel lykkes – uten regler og med `rulesUnavailable: true`. Ellers kunne
+ * en feil etter et vellykket uttak få agenten til å miste oppgaven og håndtaket.
+ */
+async function safeRules(
+  load: () => Promise<PresentedRule[]>,
+): Promise<{ rules: PresentedRule[]; rulesUnavailable?: true }> {
+  try {
+    return { rules: await load() };
+  } catch {
+    return { rules: [], rulesUnavailable: true };
+  }
+}
+
 /** Gjeldende regler for en ingrediens (alle dimensjoner og oppgavetyper). */
-export async function applicableRulesForIngredient(
+export function applicableRulesForIngredient(
   ports: AgentApiPorts,
   ingredient: Pick<Ingredient, "id" | "slug" | "category">,
 ) {
-  const rules = await loadDecidedRules(ports);
-  return applicableClarificationRules(rules, ingredientTarget(ingredient)).map(presentRule);
+  return safeRules(async () =>
+    applicableClarificationRules(await loadDecidedRules(ports), ingredientTarget(ingredient)).map(
+      presentRule,
+    ),
+  );
 }
 
-/** Gjeldende regler for en oppgave (tom liste når ingen finnes eller de ikke kan leses). */
-export async function rulesForTask(ports: AgentApiPorts, task: AgentTask) {
-  const rules = await loadDecidedRules(ports);
-  if (rules.length === 0) return [];
-  return applicableClarificationRules(rules, await taskTarget(ports, task)).map(presentRule);
+/** Gjeldende regler for en oppgave (feiler aldri; se `safeRules`). */
+export function rulesForTask(ports: AgentApiPorts, task: AgentTask) {
+  return safeRules(async () => {
+    const rules = await loadDecidedRules(ports);
+    if (rules.length === 0) return [];
+    return applicableClarificationRules(rules, await taskTarget(ports, task)).map(presentRule);
+  });
 }
 
 /** Grunnen kontrolløren setter når en underkjent fylling ikke skal prøves på nytt før avklaring. */
@@ -282,7 +322,7 @@ export function clarificationActions(deps: {
       const [tasks, open] = await Promise.all([
         ports.queue.list({ statuses: ["blocked"], kinds: input.kinds, limit: input.limit }),
         ports.clarifications
-          ? ports.clarifications.list({ statuses: ["open"], limit: 200 }).catch(() => [])
+          ? listAllClarifications(ports.clarifications, ["open"]).catch(() => [])
           : Promise.resolve([]),
       ]);
       return ok({
@@ -328,7 +368,7 @@ export function clarificationActions(deps: {
     input: listClarificationsInput,
     handler: (ports, _caller, input) =>
       withPort(ports, async (port) => {
-        const items = await port.list({ statuses: input.statuses, limit: 200 });
+        const items = await listAllClarifications(port, input.statuses);
         let target: ClarificationTarget | null = null;
         if (input.ingredient) {
           const key = input.ingredient;
@@ -374,7 +414,7 @@ export function clarificationActions(deps: {
   const raise: ActionDefinition<typeof raiseInput> = {
     name: "raise_clarification",
     description:
-      "Still repo-eier et faglig/normativt spørsmål (koordinator eller kontroll) når agentene ikke kan avgjøre det selv. Skriv på hverdagsnorsk for en ikke-tekniker: title (kort spørsmål), question (problemstillingen), background (hva som er prøvd og hvilke kilder som finnes), recommendation (anbefaling med begrunnelse), 2–4 options (label + consequence: regelen agentene følger hvis valget tas) og scope (virkeområdet: ingredients, categories, dimensions og/eller taskKinds – så smalt som mulig, men bredt nok til at samme spørsmål ikke kommer igjen). Knytt blokkerte oppgaver som venter på svaret med taskIds. Finnes et åpent spørsmål med samme tittel, knyttes oppgavene til det. Sjekk list_clarifications først.",
+      "Still repo-eier et faglig/normativt spørsmål (koordinator eller kontroll) når agentene ikke kan avgjøre det selv. Skriv på hverdagsnorsk for en ikke-tekniker: title (kort spørsmål), question (problemstillingen), background (hva som er prøvd og hvilke kilder som finnes), recommendation (anbefaling med begrunnelse), 2–4 options (label + consequence: regelen agentene følger hvis valget tas) og scope (virkeområdet: ingredients (bruk slug), categories, dimensions og/eller taskKinds – så smalt som mulig, men bredt nok til at samme spørsmål ikke kommer igjen. NB: bare dimensions og/eller taskKinds gjelder i praksis for alle ingredienser, så velg det bevisst). Knytt blokkerte oppgaver som venter på svaret med taskIds. Finnes et åpent spørsmål med samme tittel, knyttes oppgavene til det. Sjekk list_clarifications først.",
     roles: ["koordinator", "kontroll"],
     loggedByQueue: true,
     input: raiseInput,
@@ -391,7 +431,7 @@ export function clarificationActions(deps: {
     .object({
       clarificationId: z.string().uuid(),
       chosenOption: z.number().int().min(0).max(3).nullable().default(null),
-      comment: z.string().trim().max(1500).default(""),
+      comment: z.string().trim().max(CLARIFICATION_COMMENT_MAX).default(""),
       decidedBy: z.string().trim().min(3).max(200),
       scope: ClarificationScope.optional(),
     })
@@ -415,10 +455,21 @@ export function clarificationActions(deps: {
         if (input.chosenOption !== null && input.chosenOption >= item.options.length) {
           return fail("invalid_option", CLARIFICATION_REJECTION_MESSAGES.invalid_option);
         }
+        if (input.scope && !isScopeNarrowerOrEqual(item.scope, input.scope)) {
+          return fail(
+            "scope_wider",
+            "Virkeområdet kan bare snevres inn: behold hvert felt som var satt, med en delmengde av verdiene (nye felt kan legges til).",
+            { original: item.scope },
+          );
+        }
+        const answer = clarificationAnswerText(item.options, input.chosenOption, input.comment);
+        if (answer.length > CLARIFICATION_ANSWER_MAX) {
+          return fail("invalid_answer", CLARIFICATION_REJECTION_MESSAGES.invalid_answer);
+        }
         return fromClarification(
           await port.decide(caller.keyId, {
             id: item.id,
-            answer: clarificationAnswerText(item.options, input.chosenOption, input.comment),
+            answer,
             chosenOption: input.chosenOption,
             decidedBy: input.decidedBy,
             scope: input.scope,

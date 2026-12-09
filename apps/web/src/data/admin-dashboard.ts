@@ -46,7 +46,7 @@ export interface AdminDashboard {
   inboxItems: number;
   /** Åpne review-problemer (ADR 0102) på tvers av oppskriftene, uten en beslutning ennå. */
   openReviewIssues: number;
-  /** Faglige spørsmål fra agentene som venter på svar (avklaringskøen, ADR 0181). */
+  /** Faglige spørsmål fra agentene som venter på svar (avklaringskøen, ADR 0183). */
   openQuestions: number;
   /** Publiserte oppskrifter (vises i appen). */
   publishedRecipes: number;

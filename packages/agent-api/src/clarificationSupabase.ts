@@ -5,7 +5,7 @@ import type { ClarificationOutcome, ClarificationPort } from "./clarification";
 import type { QueueRpc } from "./supabase";
 
 /**
- * Adapteren for avklaringskøen del 2 (`agent_clarifications`, ADR 0181). Alle endringer går gjennom
+ * Adapteren for avklaringskøen del 2 (`agent_clarifications`, ADR 0183). Alle endringer går gjennom
  * databasefunksjonene i `20261209900000_agent_clarifications.sql`, som håndhever rolle, tilstand og
  * logging i samme transaksjon; lesing er et vanlig utvalg. Bygd på en generisk RPC (Supabase i drift,
  * `pg` i integrasjonstesten), som køporten.
@@ -76,6 +76,7 @@ export type ClarificationReader = (filter: {
   statuses?: ClarificationStatus[];
   id?: string;
   limit: number;
+  offset?: number;
 }) => Promise<Array<Record<string, unknown>>>;
 
 export function createClarificationPort(
@@ -83,8 +84,8 @@ export function createClarificationPort(
   read: ClarificationReader,
 ): ClarificationPort {
   return {
-    list: async ({ statuses, limit }) =>
-      (await read({ statuses, limit })).map(fromClarificationRow),
+    list: async ({ statuses, limit, offset }) =>
+      (await read({ statuses, limit, offset })).map(fromClarificationRow),
     get: async (id) => {
       const [row] = await read({ id, limit: 1 });
       return row ? fromClarificationRow(row) : null;
@@ -137,12 +138,13 @@ export function createSupabaseClarificationPort(client: SupabaseClient): Clarifi
     if (error) throw new Error(`${fn} feilet: ${error.message}`);
     return data;
   };
-  return createClarificationPort(rpc, async ({ statuses, id, limit }) => {
+  return createClarificationPort(rpc, async ({ statuses, id, limit, offset = 0 }) => {
     let query = client
       .from(TABLE)
       .select("*")
       .order("updated_at", { ascending: false })
-      .limit(limit);
+      .order("id", { ascending: true })
+      .range(offset, offset + limit - 1);
     if (statuses) query = query.in("status", statuses);
     if (id) query = query.eq("id", id);
     const { data, error } = await query;

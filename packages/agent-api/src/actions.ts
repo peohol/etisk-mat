@@ -331,7 +331,7 @@ export const ACTIONS = [
         aliases: groupAliases(aliases).get(ingredient.id) ?? [],
         price,
         evidence: summarizeEvidence(evidence),
-        rules,
+        ...rules,
       });
     },
   }),
@@ -359,7 +359,7 @@ export const ACTIONS = [
     handler: async (ports, caller, input) => {
       const task = await ports.queue.get(input.taskId);
       return task
-        ? ok({ ...presentTask(task, caller), rules: await rulesForTask(ports, task) })
+        ? ok({ ...presentTask(task, caller), ...(await rulesForTask(ports, task)) })
         : fail("not_found", QUEUE_REJECTION_MESSAGES.not_found ?? "");
     },
   }),
@@ -382,11 +382,11 @@ export const ACTIONS = [
         input.leaseSeconds,
       );
       const rules =
-        outcome.ok && outcome.value.task ? await rulesForTask(ports, outcome.value.task) : [];
+        outcome.ok && outcome.value.task ? await rulesForTask(ports, outcome.value.task) : {};
       return fromQueue(outcome, (value) => ({
         claimed: value.claimed,
         task: value.task ? presentTask(value.task, caller) : undefined,
-        ...(value.task ? { rules } : {}),
+        ...(value.task ? rules : {}),
       }));
     },
   }),

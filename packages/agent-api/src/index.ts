@@ -79,6 +79,7 @@ export type {
   ClarificationRejection,
   RaiseClarificationInput,
 } from "./clarification";
+export { listAllClarifications } from "./clarification";
 export {
   createClarificationPort,
   createSupabaseClarificationPort,

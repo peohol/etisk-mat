@@ -141,7 +141,8 @@ function withClarifications(items: Clarification[]) {
   const base = clarificationPorts();
   const calls: Array<{ method: string; keyId: string | null; input: unknown }> = [];
   const port: ClarificationPort = {
-    list: async ({ statuses }) => items.filter((item) => statuses.includes(item.status)),
+    list: async ({ statuses, limit, offset = 0 }) =>
+      items.filter((item) => statuses.includes(item.status)).slice(offset, offset + limit),
     get: async (id) => items.find((item) => item.id === id) ?? null,
     raise: async (keyId, input) => {
       calls.push({ method: "raise", keyId, input });
@@ -233,6 +234,18 @@ describe("avklaringskøen del 2: spørsmål til repo-eier og regler", () => {
       }),
     ).toMatchObject({ ok: false, code: "invalid_input" });
     expect(
+      await dispatch(ports, KEY_FOR.koordinator, {
+        action: "decide_clarification",
+        input: { ...input, scope: { dimensions: ["price"] } },
+      }),
+    ).toMatchObject({ ok: false, code: "scope_wider" });
+    expect(
+      await dispatch(ports, KEY_FOR.koordinator, {
+        action: "decide_clarification",
+        input: { ...input, comment: "x".repeat(1401) },
+      }),
+    ).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(
       await dispatch(ports, KEY_FOR.koordinator, { action: "decide_clarification", input }),
     ).toMatchObject({ ok: true, data: { unblockedTaskIds: [BLOCKED.id] } });
     expect(calls).toEqual([
@@ -256,7 +269,20 @@ describe("avklaringskøen del 2: spørsmål til repo-eier og regler", () => {
       id: "7a2d2f5b-2e3c-4d4e-9fa0-1b2c3d4e5f60",
       scope: { ingredients: ["havregryn"] },
     });
-    const { ports } = withClarifications([DECIDED, other, clarification({ id: BLOCKED.id })]);
+    // Mange eldre regler foran: regelen som treffer, ligger utenfor første side og må likevel komme med.
+    const filler = Array.from({ length: 450 }, (_, index) =>
+      clarification({
+        ...DECIDED,
+        id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+        scope: { ingredients: ["noe-annet"] },
+      }),
+    );
+    const { ports } = withClarifications([
+      ...filler,
+      DECIDED,
+      other,
+      clarification({ id: BLOCKED.id }),
+    ]);
     // TASK gjelder ing-feta/pris; ingrediensen finnes som i1/feta, så slug-regelen treffer via innholdet.
     const task = { ...TASK, subjectId: "i1", subjectDetail: "price" };
     const taskPorts = {
@@ -297,6 +323,36 @@ describe("avklaringskøen del 2: spørsmål til repo-eier og regler", () => {
       ok: true,
       data: { count: 1, clarifications: [{ id: QUESTION_ID, rule: DECIDED.answer }] },
     });
+  });
+
+  it("feiler regeloppslaget, beholder agenten likevel oppgaven den tok ut", async () => {
+    const { ports } = withClarifications([DECIDED]);
+    const broken = {
+      ...ports,
+      clarifications: {
+        ...ports.clarifications,
+        list: async () => {
+          throw new Error("tabellen finnes ikke");
+        },
+      },
+      queue: {
+        ...ports.queue,
+        claim: async () => ({
+          ok: true as const,
+          value: { claimed: true, task: { ...TASK, status: "claimed" as const } },
+        }),
+      },
+    };
+    expect(await dispatch(broken, KEY_FOR.kunnskap, { action: "claim_task" })).toMatchObject({
+      ok: true,
+      data: { claimed: true, task: { id: TASK.id }, rules: [], rulesUnavailable: true },
+    });
+    expect(
+      await dispatch(broken, KEY_FOR.kunnskap, {
+        action: "get_ingredient",
+        input: { ingredient: "feta" },
+      }),
+    ).toMatchObject({ ok: true, data: { rules: [], rulesUnavailable: true } });
   });
 
   it("uten avklaringsport: handlingene svarer unavailable, og oppslag får tomme regler", async () => {

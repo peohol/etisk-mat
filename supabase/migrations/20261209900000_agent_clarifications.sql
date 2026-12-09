@@ -1,4 +1,4 @@
--- Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0181): spørsmål til repo-eier som blir gjenbrukbare regler.
+-- Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0183): spørsmål til repo-eier som blir gjenbrukbare regler.
 -- Kjøres MOT DEV via GitHub Actions (migrate-supabase-development.yml).
 --
 -- Et spørsmål som krever repo-eiers faglige/normative vurdering registreres med problemstilling, hva som
