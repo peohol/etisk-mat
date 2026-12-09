@@ -30,3 +30,30 @@ export function isRemovableAgentFillDimension(
 export function agentFillRemovalAnchor(dimension: RemovableAgentFillDimension): string {
   return `automatisk-${dimension}`;
 }
+
+/** Hva som skal skje når redaktøren fjerner en automatisk pris (ren logikk, testbar). */
+export type PriceRemovalDecision =
+  /** Versjonen redaktøren så, gjelder fortsatt og er agentens: trekk den tilbake. */
+  | "retract"
+  /** Versjonen redaktøren så, er allerede trukket tilbake (f.eks. et nytt trykk): ingenting å gjøre. */
+  | "already_removed"
+  /** En annen versjon gjelder nå: redaktøren må laste siden på nytt og se den. */
+  | "changed"
+  /** Prisen som gjelder, er ikke lagt inn automatisk. */
+  | "not_agent";
+
+/**
+ * Avgjør fjerning av pris mot versjonen redaktøren faktisk så (`expectedId`), aldri bare «den som
+ * gjelder nå». Ellers ville et nytt trykk – eller en agentoppdatering mens siden var åpen – trekke
+ * tilbake en annen versjon enn den redaktøren tok stilling til.
+ */
+export async function decidePriceRemoval(input: {
+  current: { id: string; origin: string } | undefined;
+  expectedId: string;
+  /** Om `expectedId` er trukket tilbake (`null` når raden ikke finnes). Leses bare når nødvendig. */
+  expectedRetracted: () => Promise<boolean | null>;
+}): Promise<PriceRemovalDecision> {
+  const { current, expectedId } = input;
+  if (current?.id === expectedId) return current.origin === "agent" ? "retract" : "not_agent";
+  return (await input.expectedRetracted()) ? "already_removed" : "changed";
+}

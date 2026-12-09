@@ -17,10 +17,13 @@ export function AgentFillRemovalModule({
   ingredientId,
   slug,
   dimension,
+  expected,
 }: {
   ingredientId: string;
   slug: string;
   dimension: RemovableAgentFillDimension;
+  /** Versjonen som vises (pris: prisradens id), så bare den kan fjernes. */
+  expected?: string;
 }) {
   const text = AGENT_FILL_REMOVAL_TEXT[dimension];
   const [open, setOpen] = useState(false);
@@ -37,6 +40,7 @@ export function AgentFillRemovalModule({
       ingredientId,
       slug,
       dimension,
+      ...(expected ? { expected } : {}),
       ...(comment.trim() ? { comment: comment.trim() } : {}),
     });
     setPending(false);

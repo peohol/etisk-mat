@@ -42,6 +42,7 @@ function memoryStore() {
     },
     retractSnapshot: async () => true,
     selectCurrent: async () => [ROW],
+    selectRetracted: async (id) => (id === ROW.id ? false : null),
   };
   return { store, inserted };
 }

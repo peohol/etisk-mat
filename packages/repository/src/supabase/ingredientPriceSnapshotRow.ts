@@ -37,6 +37,8 @@ export interface IngredientPriceSnapshotRowStore {
   retractSnapshot(id: string, reason: string): Promise<boolean>;
   /** Gjeldende rad per ingrediens (nyeste ikke-tilbaketrukne), alle sider hentet. */
   selectCurrent(): Promise<IngredientPriceSnapshotRow[]>;
+  /** Om raden er trukket tilbake: `true`/`false`, eller `null` når den ikke finnes. */
+  selectRetracted(id: string): Promise<boolean | null>;
 }
 
 const num = (value: number | string): number => (typeof value === "number" ? value : Number(value));

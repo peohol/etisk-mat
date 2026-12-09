@@ -13,6 +13,7 @@ import {
 import { isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
 import { cancelPendingFillReview } from "@/lib/agent-api/cancel-fill-review";
 import {
+  decidePriceRemoval,
   isRemovableAgentFillDimension,
   type RemovableAgentFillDimension,
 } from "./agent-fill-removal";
@@ -23,12 +24,13 @@ type RemoveOutcome = { ok: true } | { ok: false; error: string };
 
 /**
  * Fjerner agentens fylling for én dimensjon – BARE når det som gjelder nå er agentens egen fylling, så
- * data et menneske har lagt inn aldri fjernes herfra. Klima: bevisene slettes. Pris: gjeldende versjon
- * trekkes tilbake (historikken beholdes, ADR 0179), og forrige versjon eller det committede tallet gjelder.
+ * data et menneske har lagt inn aldri fjernes herfra. Klima: bevisene slettes. Pris: versjonen redaktøren
+ * så (`expected`), trekkes tilbake (historikken beholdes, ADR 0179), og forrige versjon eller det
+ * committede tallet gjelder. Begge er idempotente: et nytt trykk etter en delvis feil fjerner ikke mer.
  */
 const REMOVERS: Record<
   RemovableAgentFillDimension,
-  (ingredientId: string) => Promise<RemoveOutcome>
+  (ingredientId: string, expected: string | undefined) => Promise<RemoveOutcome>
 > = {
   async environment(ingredientId) {
     const repo = getIngredientAdminEvidenceRepository();
@@ -36,6 +38,8 @@ const REMOVERS: Record<
     const stored = (await repo.list()).filter(
       (item) => item.subjectId === ingredientId && item.dimension === "environment",
     );
+    // Allerede fjernet (f.eks. et nytt trykk etter at kommentaren feilet): ingenting å gjøre.
+    if (stored.length === 0) return { ok: true };
     if (!isAgentEnvironmentFill(stored)) {
       return {
         ok: false,
@@ -45,18 +49,33 @@ const REMOVERS: Record<
     await repo.deleteFor(ingredientId, "environment");
     return { ok: true };
   },
-  async price(ingredientId) {
+  async price(ingredientId, expected) {
+    if (!expected) return { ok: false, error: "Last siden på nytt og prøv igjen." };
     const repo = getIngredientPriceSnapshotRepository();
     if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig akkurat nå." };
-    const current = currentPriceSnapshots(await repo.listCurrent()).get(ingredientId);
-    if (current?.origin !== "agent") {
-      return {
-        ok: false,
-        error: "Prisen her er ikke lagt inn automatisk, så den kan ikke fjernes herfra.",
-      };
+    const decision = await decidePriceRemoval({
+      current: currentPriceSnapshots(await repo.listCurrent()).get(ingredientId),
+      expectedId: expected,
+      expectedRetracted: () => repo.isRetracted(expected),
+    });
+    switch (decision) {
+      case "retract":
+        // `false` betyr at noen andre trakk den tilbake i mellomtiden – like greit.
+        await repo.retract(expected, "Fjernet av redaktør.");
+        return { ok: true };
+      case "already_removed":
+        return { ok: true };
+      case "changed":
+        return {
+          ok: false,
+          error: "Prisen er endret siden du åpnet siden. Last siden på nytt og se den nye prisen.",
+        };
+      case "not_agent":
+        return {
+          ok: false,
+          error: "Prisen her er ikke lagt inn automatisk, så den kan ikke fjernes herfra.",
+        };
     }
-    await repo.retract(current.id, "Fjernet av redaktør.");
-    return { ok: true };
   },
 };
 
@@ -69,6 +88,8 @@ export async function removeAgentFill(input: {
   ingredientId: string;
   slug: string;
   dimension: RemovableAgentFillDimension;
+  /** Versjonen redaktøren så (pris: id-en til prisraden). */
+  expected?: string;
   comment?: string;
 }): Promise<AgentFillActionResult> {
   await assertAdminAction();
@@ -89,7 +110,7 @@ export async function removeAgentFill(input: {
   }
 
   try {
-    const removed = await remove(ingredientId);
+    const removed = await remove(ingredientId, input.expected?.trim() || undefined);
     if (!removed.ok) return removed;
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne verdien. Prøv igjen." };

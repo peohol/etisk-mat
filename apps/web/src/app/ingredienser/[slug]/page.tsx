@@ -538,10 +538,11 @@ export default async function IngredientDetailPage({
     );
 
   // Pris systemet la inn selv (ADR 0177/0179): redaktøren kan trekke den tilbake fra priskortet.
-  const priceFilledByAgent =
-    isAdmin &&
-    currentPriceSnapshots(await loadIngredientPriceSnapshots()).get(ingredient.id)?.origin ===
-      "agent";
+  // Id-en sendes med, så fjerningen bare treffer den versjonen redaktøren ser.
+  const currentPrice = isAdmin
+    ? currentPriceSnapshots(await loadIngredientPriceSnapshots()).get(ingredient.id)
+    : undefined;
+  const agentPriceSnapshotId = currentPrice?.origin === "agent" ? currentPrice.id : null;
 
   // Meta-raden (dekning + tetthet + favoritt) gjenbrukes i begge oppsettene (med/uten bilde).
   const metaChips = (
@@ -837,8 +838,13 @@ export default async function IngredientDetailPage({
               </p>
             )}
             {gapModuleFor("price", price == null)}
-            {priceFilledByAgent ? (
-              <AgentFillRemovalModule ingredientId={ingredient.id} slug={slug} dimension="price" />
+            {agentPriceSnapshotId ? (
+              <AgentFillRemovalModule
+                ingredientId={ingredient.id}
+                slug={slug}
+                dimension="price"
+                expected={agentPriceSnapshotId}
+              />
             ) : null}
           </Section>
 

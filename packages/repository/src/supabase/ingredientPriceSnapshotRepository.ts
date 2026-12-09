@@ -35,6 +35,11 @@ export class SupabaseIngredientPriceSnapshotRepository {
     return this.store.retractSnapshot(id, reason);
   }
 
+  /** Om en bestemt versjon er trukket tilbake (`null` når den ikke finnes). */
+  async isRetracted(id: string): Promise<boolean | null> {
+    return this.store.selectRetracted(id);
+  }
+
   /** Gjeldende prisversjon per ingrediens (nyeste som ikke er trukket tilbake). */
   async listCurrent(): Promise<IngredientPriceSnapshot[]> {
     return (await this.store.selectCurrent()).map(fromIngredientPriceSnapshotRow);
