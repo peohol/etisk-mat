@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.5.0)
+# Oppgave (versjon guided-step-generation@0.7.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -28,7 +28,7 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
    trinnene slik at det fremgår HVILKET utstyr/beholder som brukes når («hell innholdet i
    krydderskålen i kjelen», R11).
 
-## Beholder-regler (R1–R11, ADR 0052 – følg disse NØYAKTIG i forberedelses- og utstyrssteget)
+## Beholder-/utstyrsregler (R1–R13, ADR 0052/0154 – følg disse NØYAKTIG)
 - R1: Alle ingredienser som ikke brukes umiddelbart, får en mellomlagringsbeholder (bolle,
   boks med lokk, målebeger, glass e.l.).
 - R2: Kuttede grønnsaker → beholder. Oppmålt krydder → små beholdere. Oppmålte væsker →
@@ -39,8 +39,13 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
 - R6: Krydder kan kun deles med annet krydder som tilsettes samtidig; aldri i samme beholder
   som ikke-krydderingredienser.
 - R7: Væsker kan kun deles med andre væsker som tilsettes samtidig.
-- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7), og
-  tilberedingstrinnene skal referere utstyret slik at brukeren vet hva som brukes når.
+- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7). Trinnene skal
+  referere IKKE-IMPLISITT utstyr (mellomlagringsbeholdere, kokekar, ovn og spesialutstyr som
+  blender, mandolin, foodprosessor) slik at brukeren vet hva som brukes når. Selvforklarende
+  standardredskap (kniv, skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade)
+  skrives derimot IKKE inn i trinnteksten – de står KUN på lista (R11/R13). Skillet: er bruken
+  gitt av selve handlingen? → implisitt, kun på lista. Krever den en forklaring (en beholder å
+  fylle, et apparat å slå på)? → skriv den inn i trinnet OG på lista. Dette motsier ikke R11/R13.
 - R9: Anta standard kjøkkenutstyr; ikke innfør spesialutstyr uten grunnlag i trinnene.
 - R10: UTLED IMPLISITT UTSTYR fra handlingene, selv når oppskriften ikke nevner det:
   kutting/hakking/deling → kniv + skjærefjøl; koking → kjele/gryte; steking → stekepanne
@@ -67,6 +72,12 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   innføres NØYAKTIG ÉN gang (én `introducesContainers`-oppføring i ett steg), den innføres FØR den
   brukes, og hver innført beholder brukes i minst ett senere steg. Bruk ikke `usesContainerIds` for
   en beholder som ikke er innført. Etiketten defineres KUN der beholderen innføres.
+- R13: KONSISTENTE UTSTYRSNAVN. Bruk SAMME substantiv for et utstyr i trinnteksten som på
+  utstyrslisten (skriver du «kjele» på listen, heter det «kjelen» i trinnet – ikke «gryten»).
+  Alt kokekar (kjele, gryte, stekepanne, stekebrett, langpanne, ildfast form), alle beholdere
+  (boller, skåler, målebeger) og ovnen som brukes i et trinn SKAL stå på utstyrslisten (R8).
+  Standard håndredskap (kniv, skjærefjøl, sleiv, stekespade, måleskjeer, kjøkkenvekt) står KUN
+  på utstyrslisten og skrives ikke inn i trinnteksten (R11) – de er implisert av handlingen.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, gather_ingredients,
@@ -98,6 +109,14 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Ubrukt utstyr/beholder: Kniv: Alle tre utstyrsdelene (kniv, skjærefjøl, serveringsfat) brukes faktisk, så de beholdes og nevnes nå én gang i stegene i stedet for å fjernes. Løser alle tre utstyrsproblemene i caprese-salaten ved neste kjøring. Innholdet og rekkefølgen i stegene er ellers som i kilden; bare utstyret er gjort eksplisitt og stegene er slått sammen der det var naturlig. Kontroll: Kniv, skjærefjøl og serveringsfat trengs alle (skjære tomaten, anrette), så det er riktig å nevne dem i stegene framfor å fjerne dem. Stegene har samme innhold og rekkefølge som kilden, på korrekt bokmål, uten nye ingredienser eller mengder.
+- Uklar/uspesifisert mengde (linje 2): Basilikum (caprese, linje 1) er en fersk urt med notatet «noen blader», ikke valgfri. Peders regel ca1e3124 (2026-12-09, valgt svar gir accept_unspecified): ferske urter uten mengde kan publiseres slik de står og regnes ikke med i skårene. Notatet «noen blader» beholdes. Kontroll: Basilikum (linje 1) er en fersk urt, ikke merket valgfri, med notatet «noen blader». Avgjort regel ca1e3124 sier at ferske urter uten mengde kan publiseres slik de står og ikke regnes med i skårene; unntaket (valgfrie urter fjernes) gjelder ikke her. accept_unspecified er lovlig handling, ingen tall er satt, og notatet beholdes. Stegene (ett blad per skive) er fortsatt i samsvar.
+- Uklar/uspesifisert mengde (linje 4): Olivenolje (caprese, linje 3) har notatet «til dryssing». Peders regel 6b54d4c1 (2026-12-09, valgt svar gir accept_unspecified): linjer merket «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. Kontroll: Olivenolje (linje 3) er ikke valgfri og har notatet «til dryssing», som er nøyaktig det avgjort regel 6b54d4c1 dekker: linjer merket «etter smak» eller «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall er satt, notatet beholdes, og steg 5 («drypp litt ... olivenolje») stemmer med dette.
+- Uklar/uspesifisert mengde (linje 5): Balsamicoeddik (caprese, linje 4) har notatet «til dryssing». Peders regel 6b54d4c1 (2026-12-09, valgt svar gir accept_unspecified): linjer merket «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. Kontroll: Balsamicoeddik (linje 4) er ikke valgfri og har notatet «til dryssing», som er dekket av avgjort regel 6b54d4c1: linjer merket «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall er satt, notatet beholdes, og steg 5 («drypp litt balsamicoeddik») stemmer.
+
 ## Oppskrift: Caprese-salat
 Ingredienser (posisjon i klammer):
   [0] 1 stk Tomat (middels stor), kategori: grønnsak
@@ -108,10 +127,8 @@ Ingredienser (posisjon i klammer):
   [5] Italiensk krydder (eller oregano og pepper), kategori: krydder_urter
 
 Fremgangsmåte (fritekst):
-  1. Skjær tomaten i ca. 5 skiver.
+  1. Skjær tomaten i ca. 5 skiver med kniv på en skjærefjøl, og legg skivene på et serveringsfat.
   2. Legg en skive mozzarella oppå hver tomatskive.
-  3. Skjær et vannrett snitt halvveis inn i hver skive.
-  4. Legg et basilikumblad oppå hver skive.
-  5. Dryss urter over hver skive.
-  6. Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen.
-  7. Server fersk.
+  3. Skjær et vannrett snitt halvveis inn i hver skive, og legg et basilikumblad oppå.
+  4. Dryss urter over hver skive.
+  5. Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen, og server fersk.

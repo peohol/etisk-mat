@@ -7,6 +7,27 @@
       "instruction": "Alle tre utstyrsdelene (kniv, skjærefjøl, serveringsfat) brukes faktisk, så de beholdes og nevnes nå én gang i stegene i stedet for å fjernes. Løser alle tre utstyrsproblemene i caprese-salaten ved neste kjøring. Innholdet og rekkefølgen i stegene er ellers som i kilden; bare utstyret er gjort eksplisitt og stegene er slått sammen der det var naturlig. Kontroll: Kniv, skjærefjøl og serveringsfat trengs alle (skjære tomaten, anrette), så det er riktig å nevne dem i stegene framfor å fjerne dem. Stegene har samme innhold og rekkefølge som kilden, på korrekt bokmål, uten nye ingredienser eller mengder.",
       "context": "Ubrukt utstyr/beholder: Kniv",
       "recordedAt": "2026-12-09T14:35:59.133+00:00"
+    },
+    {
+      "issueId": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line1",
+      "action": "accept_unspecified",
+      "instruction": "Basilikum (caprese, linje 1) er en fersk urt med notatet «noen blader», ikke valgfri. Peders regel ca1e3124 (2026-12-09, valgt svar gir accept_unspecified): ferske urter uten mengde kan publiseres slik de står og regnes ikke med i skårene. Notatet «noen blader» beholdes. Kontroll: Basilikum (linje 1) er en fersk urt, ikke merket valgfri, med notatet «noen blader». Avgjort regel ca1e3124 sier at ferske urter uten mengde kan publiseres slik de står og ikke regnes med i skårene; unntaket (valgfrie urter fjernes) gjelder ikke her. accept_unspecified er lovlig handling, ingen tall er satt, og notatet beholdes. Stegene (ett blad per skive) er fortsatt i samsvar.",
+      "context": "Uklar/uspesifisert mengde (linje 2)",
+      "recordedAt": "2026-12-09T18:25:56.272+00:00"
+    },
+    {
+      "issueId": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line3",
+      "action": "accept_unspecified",
+      "instruction": "Olivenolje (caprese, linje 3) har notatet «til dryssing». Peders regel 6b54d4c1 (2026-12-09, valgt svar gir accept_unspecified): linjer merket «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. Kontroll: Olivenolje (linje 3) er ikke valgfri og har notatet «til dryssing», som er nøyaktig det avgjort regel 6b54d4c1 dekker: linjer merket «etter smak» eller «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall er satt, notatet beholdes, og steg 5 («drypp litt ... olivenolje») stemmer med dette.",
+      "context": "Uklar/uspesifisert mengde (linje 4)",
+      "recordedAt": "2026-12-09T18:26:02.537+00:00"
+    },
+    {
+      "issueId": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line4",
+      "action": "accept_unspecified",
+      "instruction": "Balsamicoeddik (caprese, linje 4) har notatet «til dryssing». Peders regel 6b54d4c1 (2026-12-09, valgt svar gir accept_unspecified): linjer merket «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. Kontroll: Balsamicoeddik (linje 4) er ikke valgfri og har notatet «til dryssing», som er dekket av avgjort regel 6b54d4c1: linjer merket «til dryssing» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall er satt, notatet beholdes, og steg 5 («drypp litt balsamicoeddik») stemmer.",
+      "context": "Uklar/uspesifisert mengde (linje 5)",
+      "recordedAt": "2026-12-09T18:26:07.904+00:00"
     }
   ]
 }

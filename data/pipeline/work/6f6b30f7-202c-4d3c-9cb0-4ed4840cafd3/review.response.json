@@ -2,18 +2,9 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Massedekning er bare 71 % (12 av 17 linjer fikk masse). Fem linjer uten mengde – blant dem koriander, salt og pepper (smak-til-ingredienser) – teller ikke med. Dette er ærlig fremstilt i forklaring og forbehold, og trekker riktig ned confidence (helse 57 %, miljø 46 %), men tallene bør leses som grovt estimat."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (74,4) har 46 % konfidens; norsk logistikk, sesong og kjølekjede er ikke vurdert. Rimelig for en rå grønnsaksrett, men bør vises som foreløpig."
-    },
-    {
-      "category": "enhetskonvertering",
-      "detail": "stk-linjene (hvitløk 1 stk, chili 0,25 stk) og garnityr-tomat (1 stk) løses via standardvekter; ss/ml-linjer (vineddik 1 ss, olivenolje 2 ss, vann 240 ml) er sporbare. Loffen til suppen (50 g) og chilien (0,25 stk) er beholdt som faste ingredienser med samme mengde, slik redaksjonens beskjeder krevde – ingen ny tallverdi innført."
-    }
+    { "category": "skjult_usikkerhet", "detail": "Massedekning 75 % (12 av 16 linjer fikk masse). Salt og pepper er «etter smak» og holdes utenfor skårene etter avgjort regel 6b54d4c1; dette er ærlig gjenspeilet i confidence (helse 61 %, miljø 46 %) og i forbeholdene. Ingen skjult oppjustering." },
+    { "category": "formell_inkonsistens", "detail": "Forrige vurderingsrunde påpekte at det gamle blender-steget fortsatt nevnte koriander etter at den valgfrie urten (uten mengde) ble fjernet etter regel ca1e3124. Koriander er ikke lenger en ingredienslinje, og de nye veiledede stegene nevner den ikke – avviket er dermed lukket i denne kjøringen." },
+    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd 100/100 (confidence 75 %) hviler utelukkende på at retten er helt plantebasert; ingen animalske ingredienser å vurdere. Konsistent med welfare-recipe@2.0.0 og formelen; ikke overtolket." }
   ],
   "requiredActions": [],
   "publishBlockers": []
