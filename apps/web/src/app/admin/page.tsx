@@ -94,6 +94,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default async function AdminLandingPage() {
   const d = await loadAdminDashboard();
   const nothingWaiting =
+    d.openQuestions === 0 &&
     d.pendingIngredientReviews === 0 &&
     d.needsReviewRecipes === 0 &&
     d.inboxItems === 0 &&
@@ -108,6 +109,18 @@ export default async function AdminLandingPage() {
       </p>
 
       <Section title="Trenger oppmerksomhet">
+        {d.openQuestions > 0 ? (
+          <div className="mb-3">
+            <AttentionCard
+              tone="action"
+              count={d.openQuestions}
+              title="Spørsmål til deg"
+              description="Faglige spørsmål agentene ikke kan avgjøre selv. Hvert spørsmål har en anbefaling, og du svarer med ett trykk."
+              href="/admin/sporsmal"
+              cta="Svar på dem"
+            />
+          </div>
+        ) : null}
         {!d.available ? (
           <p className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
             Fant ikke oppgavekøen i dette miljøet, så det er ingenting å vise her ennå.

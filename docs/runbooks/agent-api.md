@@ -169,8 +169,25 @@ brukt opp forsøkene (`max_attempts`), eller når kontrolløren underkjenner og 
    `not_blocked`.
 
 Spørsmål som krever repo-eiers faglige eller normative vurdering, skal ikke besvares av koordinatoren
-på egen hånd; de tas opp med repo-eier først (ADR 0177 pkt. 4). Gjenbrukbare regler med virkeområde
-kommer i en senere del av avklaringskøen.
+på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir en regel (ADR 0181).
+
+## Spørsmål til repo-eier og regler
+
+1. Sjekk først `list_clarifications` (standard: åpne; med `statuses: ["decided"]` gjeldende regler,
+   filtrer på `ingredient` og/eller `dimension`). Finnes svaret alt, følg regelen og svar oppgaven med
+   `answer_blocked_task`.
+2. `raise_clarification` (koordinator eller kontroll): `title`, `question`, `background` (hva er prøvd,
+   hvilke kilder finnes), `recommendation`, 2–4 `options` (`label` + `consequence`, dvs. regelen agentene
+   følger ved det valget), `recommendedOption`, `scope` og `taskIds` (blokkerte oppgaver som venter).
+   Skriv for en ikke-tekniker. `scope` har `ingredients` (bruk slug), `categories`, `dimensions` og/eller
+   `taskKinds`; minst ett må være satt. Samme åpne tittel samler oppgavene i ett spørsmål.
+3. Repo-eier svarer i appen (Admin → «Spørsmål til deg», ett trykk) eller til koordinatoren, som
+   registrerer svaret med `decide_clarification` (`chosenOption` og/eller `comment` med repo-eiers ord,
+   `decidedBy` = hvem og hvor). Registrer bare svar repo-eier faktisk har gitt.
+4. Svaret blir en gjeldende regel. Tilknyttede oppgaver som fortsatt er blokkert, blir ledige med svaret i
+   `payload.clarifications`. Regelen følger med `claim_task`, `get_task` og `get_ingredient` (`rules`)
+   der virkeområdet treffer; agentene skal følge den.
+5. `close_clarification` trekker et åpent spørsmål som ikke trengs lenger, eller avvikler en regel.
 
 ## «Ikke aktuelt» for hull
 

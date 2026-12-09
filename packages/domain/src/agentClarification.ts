@@ -1,0 +1,146 @@
+import { z } from "zod";
+import { IsoDateTime } from "./common";
+import { AgentTaskKind } from "./agentTask";
+import { IngredientCategory } from "./ingredient";
+import { IngredientGapDimension } from "./ingredientGapHint";
+
+/**
+ * Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0181). Et spørsmål som krever repo-eiers faglige eller
+ * normative vurdering registreres med problemstilling, hva som er prøvd, anbefaling og 2–4 svarvalg.
+ * Når det er avgjort, blir svaret en gjenbrukbar REGEL med et avgrenset virkeområde (hvilke ingredienser,
+ * kategorier, dimensjoner eller oppgavetyper den gjelder for). Agentene får reglene som gjelder, med i
+ * oppgaver og ingrediensoppslag, så samme spørsmål ikke stilles på nytt.
+ *
+ * Speiler tabellen `agent_clarifications` (migrasjon `20261209900000_agent_clarifications.sql`).
+ */
+
+/**
+ * - `open`: venter på repo-eier.
+ * - `decided`: avgjort; svaret er en gjeldende regel.
+ * - `withdrawn`: trukket før avgjørelse (f.eks. løst på annen måte).
+ * - `retired`: en avgjort regel som ikke gjelder lenger.
+ */
+export const ClarificationStatus = z.enum(["open", "decided", "withdrawn", "retired"]);
+export type ClarificationStatus = z.infer<typeof ClarificationStatus>;
+
+/** Ingrediens-id eller slug. Begge godtas, fordi oppgaver kan bruke korpus-id og databasen UUID. */
+const IngredientRef = z.string().trim().min(1).max(200);
+
+/**
+ * Virkeområdet: hvert felt som er satt, MÅ treffe (OG mellom feltene, ELLER innen et felt). Minst ett felt
+ * må være satt, så en regel aldri gjelder alt (unngår overgeneralisering).
+ */
+export const ClarificationScope = z
+  .object({
+    ingredients: z.array(IngredientRef).min(1).max(50).optional(),
+    categories: z.array(IngredientCategory).min(1).max(20).optional(),
+    dimensions: z.array(IngredientGapDimension).min(1).optional(),
+    taskKinds: z.array(AgentTaskKind).min(1).optional(),
+  })
+  .strict()
+  .refine(
+    (scope) => Object.values(scope).some((value) => Array.isArray(value) && value.length > 0),
+    {
+      message:
+        "Virkeområdet må avgrenses: oppgi minst én ingrediens, kategori, dimensjon eller oppgavetype.",
+    },
+  );
+export type ClarificationScope = z.infer<typeof ClarificationScope>;
+
+/** Ett svarvalg: kort navn og hva som skjer (regelen agentene følger) hvis det velges. */
+export const ClarificationOption = z
+  .object({
+    label: z.string().trim().min(1).max(80),
+    consequence: z.string().trim().min(5).max(500),
+  })
+  .strict();
+export type ClarificationOption = z.infer<typeof ClarificationOption>;
+
+export const ClarificationOptions = z.array(ClarificationOption).min(2).max(4);
+
+export const Clarification = z.object({
+  id: z.string().uuid(),
+  status: ClarificationStatus,
+  /** Kort overskrift i hverdagsspråk («Hvilken tetthet skal vaniljeekstrakt ha?»). */
+  title: z.string().min(5).max(200),
+  /** Problemstillingen, forklart for en ikke-tekniker. */
+  question: z.string().min(10).max(2000),
+  /** Hva agentene har prøvd, og hvilke kilder som finnes. */
+  background: z.string().max(4000),
+  /** Anbefalingen med begrunnelse. */
+  recommendation: z.string().max(2000),
+  options: ClarificationOptions,
+  recommendedOption: z.number().int().min(0).max(3).nullable(),
+  scope: ClarificationScope,
+  /** Blokkerte oppgaver som venter på svaret og settes i gang igjen når det kommer. */
+  taskIds: z.array(z.string().uuid()),
+  raisedBy: z.string().min(1),
+  raisedAt: IsoDateTime,
+  /** Regelen slik den gjelder etter avgjørelsen (valgt svar + eventuell merknad). */
+  answer: z.string().min(1).nullable(),
+  chosenOption: z.number().int().min(0).max(3).nullable(),
+  decidedBy: z.string().min(1).nullable(),
+  decidedAt: IsoDateTime.nullable(),
+  closedNote: z.string().nullable(),
+  closedAt: IsoDateTime.nullable(),
+  updatedAt: IsoDateTime,
+});
+export type Clarification = z.infer<typeof Clarification>;
+
+/** Det en regel sammenlignes mot: en oppgave eller en ingrediens. Ukjente felt treffer ikke et satt filter. */
+export interface ClarificationTarget {
+  /** Id og/eller slug for ingrediensen (korpus-id, UUID eller slug). */
+  ingredientKeys?: readonly string[];
+  category?: string | null;
+  dimension?: string | null;
+  taskKind?: string | null;
+}
+
+function fieldMatches(allowed: readonly string[] | undefined, values: readonly string[]): boolean {
+  if (!allowed || allowed.length === 0) return true;
+  return values.some((value) => allowed.includes(value));
+}
+
+/**
+ * Gjelder regelens virkeområde for målet? Et felt som ikke er satt i virkeområdet, avgrenser ikke. Et felt
+ * som ER satt, krever at målet har en verdi som treffer. `dimensions` er unntaket for ingrediensoppslag uten
+ * dimensjon (`dimension` ikke oppgitt): da vises regelen, fordi den gjelder en av ingrediensens dimensjoner.
+ */
+export function clarificationScopeMatches(
+  scope: ClarificationScope,
+  target: ClarificationTarget,
+): boolean {
+  const optional = (value: string | null | undefined) => (value ? [value] : []);
+  return (
+    fieldMatches(scope.ingredients, target.ingredientKeys ?? []) &&
+    fieldMatches(scope.categories, optional(target.category)) &&
+    (target.dimension === undefined ||
+      fieldMatches(scope.dimensions, optional(target.dimension))) &&
+    (target.taskKind === undefined || fieldMatches(scope.taskKinds, optional(target.taskKind)))
+  );
+}
+
+/** Gjeldende regler (avgjorte spørsmål) som treffer målet. */
+export function applicableClarificationRules(
+  clarifications: readonly Clarification[],
+  target: ClarificationTarget,
+): Clarification[] {
+  return clarifications.filter(
+    (item) => item.status === "decided" && clarificationScopeMatches(item.scope, target),
+  );
+}
+
+/** Teksten regelen lagres med når et svarvalg velges, med eventuell merknad fra den som avgjør. */
+export function clarificationAnswerText(
+  options: readonly ClarificationOption[],
+  chosenOption: number | null,
+  comment: string | null | undefined,
+): string {
+  const chosen = chosenOption === null ? undefined : options[chosenOption];
+  const note = comment?.trim() ?? "";
+  const parts = [
+    chosen ? `${chosen.label}: ${chosen.consequence}` : "",
+    note ? (chosen ? `Merknad: ${note}` : note) : "",
+  ].filter(Boolean);
+  return parts.join(" ");
+}

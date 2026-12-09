@@ -27,6 +27,7 @@ import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
+import { countOpenClarifications } from "@/lib/supabase/clarifications";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 
 /*
@@ -47,6 +48,8 @@ export interface AdminTaskCounts {
   ingredientReview: number;
   /** Handlingskrevende punkter på «Mangler og forslag». */
   gaps: number;
+  /** Faglige spørsmål fra agentene som venter på svar (avklaringskøen, ADR 0181). */
+  questions: number;
   total: number;
 }
 
@@ -76,6 +79,7 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
     computeCoveredDimensionKeys(),
     publishedRecipeViews(),
   ]);
+  const questions = await countOpenClarifications();
 
   const pipeline = loadPipelineAdminData();
 
@@ -179,5 +183,5 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   }
 
   const gaps = candidateCount + actionablePairs.size + suggestionCount;
-  return { ingredientReview, gaps, total: ingredientReview + gaps };
+  return { ingredientReview, gaps, questions, total: ingredientReview + gaps + questions };
 }

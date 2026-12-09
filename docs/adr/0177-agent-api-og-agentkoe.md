@@ -127,6 +127,10 @@ kan svare, og det håndheves i databasefunksjonen. Kontrolløren kan i tillegg u
 `fill_gap` med begrunnelsen i stedet for å legges ut på nytt, så samme feil ikke gjentas. Gjenbrukbare
 regler med virkeområde kommer i en senere del. Faglige/normative spørsmål avgjøres fortsatt av repo-eier.
 
+## Tillegg 2026-12-09: Avklaringskø, del 2
+
+Spørsmål til repo-eier og svar som gjenbrukbare regler med virkeområde er beskrevet i ADR 0181.
+
 ## Bevisst ikke kopiert fra referanseprosjektene
 
 Git-gren-håndtrykk som kø (tregt og skjørt, slik dagens fil-håndtrykk også er), flerarkitekt-

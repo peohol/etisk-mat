@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadAdminTaskCounts } from "@/data/admin-tasks";
+import { EMPTY_ADMIN_TASK_COUNTS } from "@/components/app-nav";
 
 /**
  * Antall ventende admin-oppgaver (ADR 0152) – for tallindikatorene i admin-menyen og «Admin»-punktet
@@ -25,7 +26,7 @@ export async function GET(): Promise<NextResponse> {
   } catch {
     // Tellinger er pynt – feiler de, viser menyen seg bare uten tall.
     return NextResponse.json(
-      { isAdmin: true, counts: { ingredientReview: 0, gaps: 0, total: 0 } },
+      { isAdmin: true, counts: EMPTY_ADMIN_TASK_COUNTS },
       { headers: { "Cache-Control": "no-store" } },
     );
   }

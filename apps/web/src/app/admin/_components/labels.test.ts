@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   candidateStatusLabel,
+  describeClarificationScope,
   INGREDIENT_DECISION_LABEL,
   RECIPE_DECISION_LABEL,
   SUBMISSION_STATUS_LABEL,
@@ -42,5 +43,26 @@ describe("beslutnings- og innsendings-etiketter", () => {
     expect(INGREDIENT_DECISION_LABEL.rejected).toBe("Avvist");
     expect(SUBMISSION_STATUS_LABEL.inbox).toBe("I innboks");
     expect(SUBMISSION_STATUS_LABEL.queued).toBe("Sendt til behandling");
+  });
+});
+
+describe("describeClarificationScope", () => {
+  it("beskriver virkeområdet i hverdagsspråk, uten interne koder", () => {
+    expect(
+      describeClarificationScope(
+        {
+          ingredients: ["ing-vanilje"],
+          categories: ["krydder_urter"],
+          dimensions: ["price", "welfare"],
+          taskKinds: ["fill_gap"],
+        },
+        (id) => (id === "ing-vanilje" ? "Vaniljeekstrakt" : id),
+      ),
+    ).toEqual([
+      "Ingredienser: Vaniljeekstrakt",
+      "Ingredienskategorier: krydder og urter",
+      "Område: pris, dyrevelferd",
+      "Arbeid: utfylling av manglende data",
+    ]);
   });
 });
