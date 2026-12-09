@@ -1,6 +1,6 @@
 {
   "id": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Red_Lentil_Soup",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:red_lentil_soup",
@@ -16,8 +16,12 @@
     "7b4f3794-245d-4d2a-a2b9-bbc371dcce94",
     "run-1782909495547-1",
     "run-1782909583609-1",
-    "run-1782909613772-1"
+    "run-1782909613772-1",
+    "54e069d7-7c22-4ff1-8374-131a64ada22f",
+    "run-1796827162214-1",
+    "run-1796827399072-1",
+    "run-1796827458138-1"
   ],
   "discoveredAt": "2026-07-01T12:06:07.994Z",
-  "statusChangedAt": "2026-07-01T12:40:13.797Z"
+  "statusChangedAt": "2026-12-09T14:44:18.222Z"
 }

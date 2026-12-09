@@ -2,9 +2,18 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (67/100) har bare 20 % konfidens. Den bør vises som foreløpig. Helseskåren (85/100, 73 % konfidens) er godt forankret i Matvaretabellen." },
-    { "category": "enhetskonvertering", "detail": "Oljemengden var oppgitt som «1–2 ss» i kilden og er standardisert til 2 ss (30 ml). Rimelig valg innenfor kildens spenn; ikke en feil, men et valg som bør noteres." },
-    { "category": "annet", "detail": "Laurbærbladet gir ikke massebidrag (ingen standardvekt) og fjernes uansett før servering, så det påvirker ikke skåren nevneverdig." }
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren har svært lav konfidens (20 %), i hovedsak drevet av at én av sju ingredienslinjer mangler masse (massedekning 86 %) og at delskårer som norsk logistikk/sesong/kjølekjede ikke er vurdert. Dette er eksplisitt merket i forbeholdene og miljøtallet presenteres ikke som sikkert, så det er en advarsel og ikke en publiseringsblokker."
+    },
+    {
+      "category": "overtolkning",
+      "detail": "Helseskåren (85/100) bygger på heuristisk nutrient profiling (health-recipe@1.3.0), ikke en validert medisinsk vurdering. Merket i forbeholdene; bør leses som et foreløpig estimat."
+    },
+    {
+      "category": "formell_inkonsistens",
+      "detail": "Dyrevelferd = 100 gjør velferdsleddet i etikkformelen til 1 (ingen velferds-cap), korrekt for en helt plantebasert rett. Etikkskåren hviler dermed på helse- og miljøleddet, og den lave miljøkonfidensen forplanter seg til etikk (49 %)."
+    }
   ],
   "requiredActions": [],
   "publishBlockers": []

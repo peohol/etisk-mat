@@ -29,7 +29,12 @@ Rød linsesuppe (4 porsjoner, 7 ulike ingredienser).
   Delskårer: Klimagassutslipp (bidrag 21.4, vekt 28 %); Arealbeslag (bidrag 8.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.0, vekt 11 %); Vannbruk (bidrag 3.6, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.3, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 7 linjer fikk masse; uløste linjer inngår ikke. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### ethics = 75.2/100 (confidence 39 %, ethics-recipe@1.1.0)
-  Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer.
-  Delskårer: Helse (rett) (bidrag 85.0, vekt 50 %); Miljø (rett) (bidrag 66.6, vekt 50 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 7 linjer fikk masse; uløste linjer inngår ikke. | Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt.
+### welfare = 100.0/100 (confidence 86 %, welfare-recipe@2.0.0)
+  Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.
+  Delskårer: Plantebasert rett (bidrag 100.0, vekt 100 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 7 linjer fikk masse; uløste linjer inngår ikke. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen.
+
+### ethics = 82.6/100 (confidence 49 %, ethics-recipe@2.0.0)
+  Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
+  Delskårer: Helse (rett) (bidrag 85.0, vekt 30 %); Miljø (rett) (bidrag 66.6, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 7 linjer fikk masse; uløste linjer inngår ikke. | Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).

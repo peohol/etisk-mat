@@ -5,16 +5,16 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "kildevalg",
-        "detail": "Vineddik-utkastet låner næring deklarativt fra eplecidereddik (ernæringsmessig nær identisk eddik, sporbart lån); chilipepperen (valgfri, uspesifisert) mangler egen næringskilde og bidrar ikke. Begge er ærlig oppgitt i forklaring og forbehold."
-      },
-      {
-        "category": "enhetskonvertering",
-        "detail": "Kildens enheter er omregnet sporbart: 2 oz → 50 g og 1 lb → 450 g (kilden oppgir selv gram), ⅓ pt → 240 ml (kilden oppgir 2,4 dl), ss → 15 ml. Halvpartsangivelser (½ agurk, ½ løk) er satt i gram med kildens brøk i notat."
-      },
-      {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (74,4; 46 % konfidens) og helseskåren (78,2; 57 %) er middels sikre; valgfrie/uspesifiserte linjer (chili, koriander, salt, pepper, garnityr-brød) bidrar ikke i massen. Retten er plantebasert, så manglende dyrevelferd er ikke et datahull."
+        "detail": "Massedekningen er bare 71 % (12 av 17 linjer fikk masse). Særlig miljøskåren har lav konfidens (46 %). Forbeholdene er imidlertid eksplisitte og tallene presenteres ikke som mer sikre enn dekningen tilsier, så dette er en advarsel og ikke en blokker."
+      },
+      {
+        "category": "overtolkning",
+        "detail": "Helseskåren bygger på heuristisk nutrient profiling (health-recipe@1.3.0) og ikke en validert medisinsk vurdering. Dette er merket i forbeholdene og gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten urimelig, men bør leses som et foreløpig estimat."
+      },
+      {
+        "category": "formell_inkonsistens",
+        "detail": "Dyrevelferd = 100 gjør velferdsleddet i etikkformelen til 1 (ingen velferds-cap). Dette er riktig for en helt plantebasert rett og konsistent med ethics-recipe@2.0.0, men verdt å merke seg at etikkskåren dermed hviler fullt på helse- og miljøleddet."
       }
     ],
     "requiredActions": [],
@@ -23,10 +23,6 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Valgfri ingrediens (linje 1)",
-      "Valgfri ingrediens (linje 9)",
-      "Uklar/uspesifisert mengde (linje 9)",
-      "Valgfri ingrediens (linje 10)",
       "Uklar/uspesifisert mengde (linje 10)",
       "Uklar/uspesifisert mengde (linje 12)",
       "Uklar/uspesifisert mengde (linje 13)",

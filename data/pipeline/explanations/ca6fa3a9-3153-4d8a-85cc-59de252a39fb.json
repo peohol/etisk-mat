@@ -2,13 +2,13 @@
   "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Rød linsesuppe er en plantebasert rett av røde linser, gulrot, løk, hvitløk og olivenolje kokt i vann. Den får en helseskår på 85/100, en miljøskår på 67/100 og en samlet etikkskår på 75/100. Linser og grønnsaker gir en god og fiberrik næringsprofil. Miljøtallet har lav sikkerhet.",
-    "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (full massedekning av de tallfestede linjene). Helse (85,0; konfidens 73 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen, dominert av røde linser. Miljø (66,6; konfidens 20 %) er massevektet intensitet fra Poore & Nemecek m.fl. Etikk (75,2; konfidens 39 %) er 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35; dyrevelferd er ikke aktuelt (ingen animalske ingredienser).",
+    "shortText": "Rød linsesuppe er en helt plantebasert rett. Den får høy helseskår (85/100), middels miljøskår (67/100), full score på dyrevelferd (100/100) fordi den ikke bruker animalske råvarer, og en samlet etikkskår på 83/100. Én av ingrediensene mangler mengde, så vi fikk regnet ut rundt 86 % av rettens vekt. Miljøtallet er spesielt usikkert (konfidens 20 %).",
+    "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.0.0 og ethics-recipe@2.0.0 over rettens masse-løste ingredienser (6 av 7 linjer fikk masse). Helse (85,0; konfidens 73 %) bygger på massevektet næringsprofil per 100 g med delskårene Gunstig næringstetthet (vekt 35 %), Uheldig næringsbelastning (vekt 35 %), Makroprofil/forholdstall (vekt 20 %) og Kostråd-samsvar matgruppe (vekt 10 %). Miljø (66,6; konfidens 20 %) er massevektet intensitet med delskårene Klimagassutslipp (28 %), Arealbeslag (17 %), Biodiversitet og avskoging (22 %), Pesticid-/økotoksisk belastning (11 %), Vannbruk (11 %) og Eutrofiering/forsuring (11 %). Dyrevelferd (100,0; konfidens 86 %) er en faktisk vurdert 100 fordi retten er helt plantebasert. Etikk (82,6; konfidens 49 %) er det geometriske middelet 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35; siden dyrevelferd = 100 blir velferdsleddet 1 (ingen velferds-cap). Tall og delskårer er uendret fra skåringssteget; forklaringen legger ikke til nye vurderinger.",
     "caveats": [
-      "Skårene er beregnet fra rå råvarer; koking endrer volum og konsentrasjon.",
-      "Miljøskåren har lav konfidens (20 %).",
-      "Laurbærbladet gir ikke massebidrag (ingen standardvekt) og fjernes uansett før servering.",
-      "Oljemengden var oppgitt som «1–2 ss» i kilden og er standardisert til 2 ss."
+      "Skårene er beregnet fra rå råvarer; den ferdige retten kan avvike noe fra de uprosesserte råvarene.",
+      "Ufullstendig masse: 6 av 7 ingredienslinjer fikk masse, og den uløste linjen inngår ikke i beregningen. Miljøskåren har lav konfidens (20 %).",
+      "Helsevurderingen er heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering, og tersklene er foreløpige.",
+      "Delskårer uten kildegrunnlag for noen oppskrift (helse: matrise/prosessering, biotilgjengelighet, utfallsdata; miljø: norsk logistikk, sesong og kjølekjede) er holdt utenfor og vises som ikke vurdert – de trekker ikke ned sikkerheten."
     ]
   }
 }

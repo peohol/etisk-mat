@@ -1,1 +1,10 @@
-{"suggestion":{"ingredientId":"ing-mvt-vann","dimension":"price","lookupKey":null,"rationale":"Admin vil ha 0 kr fordi det er springvann. Et Kassalapp-oppslag ville hentet pris på flaskevann, altså feil vare. Hullet overlates trygt til admin (springvann = 0 kr settes manuelt).","confidence":0.2},"status":"needs_review"}
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-vann",
+    "dimension": "price",
+    "lookupKey": null,
+    "rationale": "Admins hint sier at prisen skal være 0 kr fordi man bruker gratis springvann. Det peker ikke på noen Kassalapp-vare – et søk på «vann» ville gitt flaskevann med en gal, positiv kr/kg-pris. Siden hintet ikke gir en entydig vare å slå opp (og jeg ikke kan sette tallet 0 selv), settes lookupKey til null slik at hullet trygt går til admin for manuell verdi.",
+    "confidence": 0.9
+  },
+  "status": "needs_review"
+}
