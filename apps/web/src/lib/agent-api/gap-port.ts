@@ -16,6 +16,11 @@ import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
 import { storeWelfareSource, welfareSourceIneligibility } from "@/lib/welfare-source-store";
+import {
+  fillNutritionGap,
+  loadNutritionFillBlocker,
+  revertNutritionFill,
+} from "./gap-fill-nutrition";
 
 const ENVIRONMENT_HOLE_REASON =
   "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det ikke uten at en redaktør har bedt om det i en kommentar på hullet.";
@@ -30,12 +35,14 @@ function agentBlockedReason(
   name: string,
   dimension: IngredientGapDimension,
   editorComment: string | null | undefined,
+  nutritionBlocked: (ingredientId: string) => string | null,
 ): string | null {
   if (dimension === "environment") {
     const editorAsked = Boolean(editorComment?.trim());
     return isEnvironmentDocumentedHole(name) && !editorAsked ? ENVIRONMENT_HOLE_REASON : null;
   }
   if (dimension === "welfare") return welfareSourceIneligibility(ingredientId);
+  if (dimension === "nutrition") return nutritionBlocked(ingredientId);
   return null;
 }
 
@@ -51,7 +58,11 @@ function hintKey(ingredientId: string, dimension: string): string {
 }
 
 async function loadOpenGaps(): Promise<OpenGap[]> {
-  const [gaps, hints] = await Promise.all([computeIngredientGaps(), loadIngredientGapHints()]);
+  const [gaps, hints, nutritionBlocked] = await Promise.all([
+    computeIngredientGaps(),
+    loadIngredientGapHints(),
+    loadNutritionFillBlocker(),
+  ]);
   const hintByKey = new Map(
     hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]),
   );
@@ -73,6 +84,7 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
           gap.name,
           dimension,
           hint?.comment,
+          nutritionBlocked,
         ),
       });
     }
@@ -149,6 +161,17 @@ export function createWebGapPort(): GapPort {
         };
       }
 
+      if (dimension === "nutrition") {
+        const result = await fillNutritionGap({
+          ingredientId,
+          name: gap.name,
+          lenderId: lookupKey,
+          rationale,
+        });
+        if (result.ok) revalidatePath(`/ingredienser/${gap.slug}`);
+        return result;
+      }
+
       return {
         ok: false,
         code: "not_fillable",
@@ -181,6 +204,13 @@ export function createWebGapPort(): GapPort {
           const stored = (await repo.list()).find((source) => source.ingredientId === ingredientId);
           if (!isSameAgentWelfareFill(stored, lookupKey, rationale)) return changed;
           await repo.delete(ingredientId);
+        } else if (dimension === "nutrition") {
+          const reverted = await revertNutritionFill({
+            ingredientId,
+            lenderId: lookupKey,
+            rationale,
+          });
+          if (!reverted.ok) return reverted;
         } else {
           return {
             ok: false,
