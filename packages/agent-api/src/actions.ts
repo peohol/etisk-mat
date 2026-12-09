@@ -271,13 +271,16 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser og bevis gruppert per dimensjon (kilde, confidence, verdier). Viser hva som faktisk finnes i databasen.",
+      "Hent én ingrediens (id eller slug) med aliaser og bevis gruppert per dimensjon (kilde, confidence, verdier). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
       const ingredient = findByIdOrSlug(await ports.content.listIngredients(), input.ingredient);
       if (!ingredient) {
-        return fail("not_found", `Fant ingen ingrediens «${input.ingredient}». Bruk search.`);
+        return fail(
+          "not_found",
+          `Fant ingen ingrediens «${input.ingredient}». Bruk slug (står i hullet og i oppgavens payload) eller search.`,
+        );
       }
       const [aliases, evidence] = await Promise.all([
         ports.content.listAliases(),

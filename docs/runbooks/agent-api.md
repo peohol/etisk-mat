@@ -88,7 +88,10 @@ Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima
 pris og næring vises i `list_gaps` med `agentCanFill: false` og en forklaring. Det samme gjelder hull koden
 vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
 vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan). Slike hull legges aldri i køen, og
-`fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem.
+`fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem. Har en redaktør skrevet en
+kommentar på et ærlig miljøhull (f.eks. «bruk nærmeste overordnede kategori»), regnes det som en bevisst
+menneskelig overstyring, og agenten kan fylle det. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
+i en oppgave kan være en korpus-id som ikke finnes i databasen.
 
 1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent; hull med redaktørhint får
    høyere prioritet). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
