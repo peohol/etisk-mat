@@ -28,10 +28,14 @@ tilfeller.
    Ikke lov: `enter_data` og `borrow_data` (tall og datalån går gjennom trinn A med deterministiske
    kilder, prinsipp 9) og `incorporate_subrecipe` (ny oppskriftstekst). Et blokkerende problem kan ikke
    avvises av en agent; det skal rettes eller gå til avklaringskøen.
-4. **Mengder er tolkning av oppskriften.** En mengde i `set_quantity` er oppskriftens innhold, ikke et
-   faktatall om en ingrediens. Agenten skal hente den fra linjen, notatet eller kilden og begrunne den;
-   kontrolløren sjekker den mot oppskriften. Omregningen til gram/ml skjer deterministisk i pipelinen
-   som før.
+4. **En mengde må stå i oppskriften (prinsipp 9, ADR 0101).** Når agenten setter en mengde
+   (`set_quantity`), sjekker koden deterministisk (`quantityFoundInText`) at nøyaktig den mengden kan
+   leses ut av oppskriftens egen tekst for linjen: mengden linjen har fra før, notatet og tekstene i
+   problemets kontekst. Masse og volum sammenlignes etter omregning til gram/ml («0,3 dl» = 2 ss), og
+   `stk` som en ren telling («¼ chili» = 0,25 stk). Intervaller («1–2 ss»), «etter smak», relative
+   mengder og tall agenten finner på, gjenfinnes ikke, og forslaget avvises med
+   `quantity_not_in_source`. Da gir agenten fra seg oppgaven til avklaringskøen: et anslag uten tall i
+   oppskriften er et menneskelig valg.
 5. **Ingenting lagres før uavhengig kontroll.** Koden validerer forslaget med de samme reglene som
    admin-skjemaet (`ReviewResolution`-skjemaet, oppslag av valgt ingrediens) og legger den
    deterministiske forhåndsvisningen (ADR 0149) i en `quality_check`. Et forslag som ikke ville endret

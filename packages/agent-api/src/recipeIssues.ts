@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   DisplayUnit,
+  quantityFoundInText,
   resolutionActionsForIssueKind,
   type AgentTask,
   type ReviewIssueKind,
@@ -190,6 +191,32 @@ function toProposal(issueId: string, fields: ResolutionFields): ProposedRecipeRe
   return { issueId, action, structuredPayload: rest };
 }
 
+/**
+ * Oppskriftens egen tekst for linjen problemet gjelder: mengden linjen har, notatet og tekstverdiene i
+ * problemets kontekst (f.eks. notatet pipelinen fant mengden i). Ikke forklaringen eller agentforslaget, som er skrevet av
+ * systemet.
+ */
+function lineTexts(issue: RecipeIssueView, recipe: RecipeIssueRecipe): string[] {
+  const line =
+    issue.subject.linePosition === null
+      ? undefined
+      : recipe.ingredients.find((item) => item.position === issue.subject.linePosition);
+  const contextTexts = Object.values(issue.context ?? {}).filter(
+    (value): value is string => typeof value === "string",
+  );
+  // Mengden linjen allerede har (tolket av pipelinen og kryssjekket mot kilden, ADR 0101), f.eks. for
+  // en valgfri ingrediens som skal beholdes med samme mengde.
+  const current =
+    line?.displayQuantity != null && line.displayUnit
+      ? [`${line.displayQuantity} ${line.displayUnit}`]
+      : [];
+  return [...current, ...(line?.note ? [line.note] : []), ...contextTexts];
+}
+
+/**
+ * Agentens forslag slik kontrolloppgaven lagret det. `freeText` tas ikke med: ingen av handlingene
+ * agentene har lov til å bruke, har fritekst (se `ResolutionFields`).
+ */
 function proposalFromTask(task: AgentTask): ProposedRecipeResolution | null {
   const resolution = task.payload.resolution;
   if (!resolution || typeof resolution !== "object") return null;
@@ -252,9 +279,8 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       if (isActionResult(port)) return port;
       const [issues, reviews] = await Promise.all([port.listOpenIssues(), activeReviews(ports)]);
       const underReview = new Set(reviews.map((task) => task.subjectDetail));
-      const open = issues
-        .filter((issue) => AGENT_RECIPE_ISSUE_KINDS.includes(issue.kind))
-        .filter((issue) => !underReview.has(issue.issueId));
+      const handled = issues.filter((issue) => AGENT_RECIPE_ISSUE_KINDS.includes(issue.kind));
+      const open = handled.filter((issue) => !underReview.has(issue.issueId));
       let created = 0;
       let considered = 0;
       for (const issue of open) {
@@ -277,8 +303,8 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         if (result.created) created += 1;
       }
       return ok({
-        openIssues: open.length + underReview.size,
-        awaitingReview: underReview.size,
+        openIssues: handled.length,
+        awaitingReview: handled.length - open.length,
         considered,
         created,
         alreadyQueued: considered - created,
@@ -315,7 +341,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; mengden skal komme fra oppskriften eller kilden, ikke gjettes), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -343,6 +369,17 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         return fail(
           "invalid_action",
           `Handlingen ${input.resolution.action} er ikke lov for dette problemet. Lovlige: ${allowed.join(", ")}.`,
+        );
+      }
+      // Prinsipp 9 / ADR 0101: mengden må kunne leses deterministisk ut av oppskriftens egen tekst.
+      // Et anslag uten tall i oppskriften er et menneskelig valg.
+      if (
+        input.resolution.action === "set_quantity" &&
+        !quantityFoundInText(lineTexts(found.issue, found.recipe), input.resolution)
+      ) {
+        return fail(
+          "quantity_not_in_source",
+          "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig.",
         );
       }
       const reviews = await activeReviews(ports);

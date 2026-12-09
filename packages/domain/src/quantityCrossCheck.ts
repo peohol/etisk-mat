@@ -218,3 +218,62 @@ export function crossCheckIngredientQuantities(
   }
   return mismatches;
 }
+
+/** Visningsenhet → kanonisk mengde per enhet (`stk` er en ren telling og har ingen). */
+const DISPLAY_UNIT_TO_CANONICAL: Record<string, { factor: number; unit: CanonicalUnit }> = {
+  g: { factor: 1, unit: "g" },
+  ml: { factor: 1, unit: "ml" },
+  ts: { factor: ML_PER_TS, unit: "ml" },
+  ss: { factor: ML_PER_SS, unit: "ml" },
+};
+
+/**
+ * Posisjoner der et tall eller en unicode-brøk starter: ikke midt i et tall, og ikke som andre ledd i
+ * et intervall («1–2», «1 til 2»), som da ville blitt lest som en eksakt mengde.
+ */
+function numberStarts(text: string): number[] {
+  const starts: number[] = [];
+  const pattern = /(?<!\d[.,/]|[\d½⅓⅔¼¾⅛]|[–—-]\s*|\btil\s+)[\d½⅓⅔¼¾⅛]/g;
+  for (let match = pattern.exec(text); match !== null; match = pattern.exec(text)) {
+    starts.push(match.index);
+  }
+  return starts;
+}
+
+/**
+ * Finnes mengden igjen i teksten (ADR 0101, ADR 0181)? Når en agent setter en mengde på en
+ * oppskriftslinje, skal tallet kunne leses deterministisk ut av oppskriftens egen tekst (notat,
+ * rålinje) – ellers er det et anslag, og det er et menneskelig valg (prinsipp 9).
+ *
+ * - g/ml/ts/ss: et tall fulgt av en kjent masse-/volumenhet som gir samme kanoniske mengde
+ *   («2 ss» = 30 ml, «0,3 dl» = 30 ml).
+ * - stk: et tall som ikke er fulgt av en masse-/volumenhet, med nøyaktig samme verdi («¼ chili»).
+ *
+ * Intervaller («1–2 ss»), «ca.»-anslag uten tall og relative mengder gjenfinnes ikke. Ren funksjon.
+ */
+export function quantityFoundInText(
+  texts: readonly string[],
+  quantity: { displayQuantity: number; displayUnit: string },
+): boolean {
+  const target = DISPLAY_UNIT_TO_CANONICAL[quantity.displayUnit];
+  for (const text of texts) {
+    for (const start of numberStarts(text)) {
+      const tail = text.slice(start);
+      if (target) {
+        const parsed = parseSourceMassOrVolume(tail);
+        if (
+          parsed &&
+          parsed.unit === target.unit &&
+          quantitiesMatch(parsed.quantity, quantity.displayQuantity * target.factor)
+        ) {
+          return true;
+        }
+      } else if (quantity.displayUnit === "stk") {
+        if (parseSourceMassOrVolume(tail)) continue;
+        const leading = readLeadingNumber(tail);
+        if (leading && Math.abs(leading.value - quantity.displayQuantity) < 1e-9) return true;
+      }
+    }
+  }
+  return false;
+}

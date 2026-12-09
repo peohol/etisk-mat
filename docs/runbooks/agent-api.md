@@ -227,7 +227,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`
    g/ml/ts/ss/stk, valgfri `note`), `remove`, `edit_steps` (`steps`, valgfri `equipment`),
    `choose_match` (`matchedIngredientId`), `link_subrecipe` (`subRecipeId`), `dismiss` eller `requeue`,
-   pluss en `rationale`. Mengden skal komme fra oppskriften eller kilden, ikke gjettes. Blokkerende
+   pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
+   eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
+   seg som `blocked` (et anslag er et menneskelig valg). Blokkerende
    problemer kan ikke avvises. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
    admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
    `blocked`.

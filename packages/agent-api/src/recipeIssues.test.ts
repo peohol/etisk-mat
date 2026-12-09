@@ -51,7 +51,19 @@ function setup() {
               title: "Gazpacho",
               servings: 4,
               source: { title: "Kilde", url: null },
-              ingredients: [],
+              ingredients: [
+                {
+                  position: 8,
+                  ingredientId: "ing-chili",
+                  name: "Chili",
+                  displayQuantity: null,
+                  displayUnit: null,
+                  note: "¼ chili",
+                  optional: true,
+                  unspecifiedQuantity: true,
+                  section: null,
+                },
+              ],
               equipment: ["Kniv"],
               preparationSteps: [],
               cookingSteps: [],
@@ -208,6 +220,24 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         },
       }),
     ).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("en mengde som ikke står i oppskriftens tekst, er et anslag og avvises", async () => {
+    const { ports, claim, resolveOne, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    const guessed = await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: {
+        taskId: task.id,
+        claimToken: TOKEN,
+        resolution: { action: "set_quantity", displayQuantity: 1, displayUnit: "stk" },
+        rationale: "En hel chili er vanlig i gazpacho.",
+      },
+    });
+    expect(guessed).toMatchObject({ ok: false, code: "quantity_not_in_source" });
+    expect([...tasks.values()].some((item) => item.kind === "quality_check")).toBe(false);
   });
 
   it("underkjent forslag går tilbake i køen, eller i avklaringskøen med block", async () => {
