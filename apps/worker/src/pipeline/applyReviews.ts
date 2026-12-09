@@ -9,7 +9,8 @@ import type { IngredientReviewDecision } from "@etisk-mat/domain";
  *
  *   - approved_new   → utkastet beholdes som en ny kanonisk ingrediens (ingen filendring).
  *   - matched_existing → oppskriftslinjer som peker på utkastet, pekes om til match-målet, og utkastet
- *                        fjernes (slått sammen). Ugyldig/ukjent match-mål hoppes over (advarsel).
+ *                        fjernes (slått sammen). Målet er korpuset eller et utkast godkjent som nytt;
+ *                        ugyldig/ukjent match-mål hoppes over (advarsel).
  *   - rejected       → utkastet fjernes. Oppskrifter som fortsatt refererer det, flagges (advarsel) –
  *                        en avvist ingrediens skal ikke stillytisk forsvinne fra en oppskrift.
  *
@@ -58,6 +59,15 @@ export function planReviewApplication(input: PlanReviewApplicationInput): Review
   const skipped: { ingredientId: string; reason: string }[] = [];
   const warnings: string[] = [];
   const mergeById = new Map<string, string>();
+  // Et utkast godkjent som ny ingrediens er også et gyldig mål (ADR 0180): agentene kan slå et senere
+  // utkast med samme navn sammen med det.
+  const approvedDrafts = new Set(
+    input.decisions
+      .filter(
+        (decision) => decision.decision === "approved_new" && draftSet.has(decision.ingredientId),
+      )
+      .map((decision) => decision.ingredientId),
+  );
 
   for (const decision of input.decisions) {
     const id = decision.ingredientId;
@@ -75,7 +85,7 @@ export function planReviewApplication(input: PlanReviewApplicationInput): Review
     } else {
       // matched_existing
       const target = decision.matchedIngredientId;
-      if (!target || !input.canonicalIds.has(target)) {
+      if (!target || (!input.canonicalIds.has(target) && !approvedDrafts.has(target))) {
         skipped.push({ ingredientId: id, reason: `ukjent match-mål «${target ?? "(mangler)"}»` });
         warnings.push(
           `Sammenslåing av ${id} hoppet over: match-målet «${target ?? "(mangler)"}» finnes ikke i korpuset.`,
