@@ -1,3 +1,4 @@
+import { createSupabaseNewIngredientPort } from "./newIngredientsSupabase";
 import { z } from "zod";
 import {
   AgentQueueRejection,
@@ -274,5 +275,6 @@ export function createSupabaseAgentApiPorts(client: SupabaseClient): AgentApiPor
     queue: createSupabaseQueuePort(client),
     content: createSupabaseContentPort(client),
     audit: createSupabaseAuditPort(client),
+    newIngredients: createSupabaseNewIngredientPort(client),
   };
 }

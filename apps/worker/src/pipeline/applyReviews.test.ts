@@ -47,6 +47,23 @@ describe("planReviewApplication", () => {
     ]);
   });
 
+  it("matched_existing kan slå sammen med et utkast godkjent som nytt (ADR 0180)", () => {
+    const plan = planReviewApplication({
+      draftIds: ["ing-kylling", "ing-kylling-2"],
+      recipes: [{ id: "recipe-1", ingredientIds: ["ing-kylling-2"] }],
+      decisions: [
+        decision("ing-kylling", "approved_new"),
+        decision("ing-kylling-2", "matched_existing", "ing-kylling"),
+      ],
+      canonicalIds,
+    });
+    expect(plan.merges).toEqual([{ draftId: "ing-kylling-2", targetId: "ing-kylling" }]);
+    expect(plan.recipeRemap).toEqual([
+      { recipeId: "recipe-1", remap: { "ing-kylling-2": "ing-kylling" } },
+    ]);
+    expect(plan.removeDraftIds).toEqual(["ing-kylling-2"]);
+  });
+
   it("matched_existing med ukjent match-mål hoppes over med advarsel", () => {
     const plan = planReviewApplication({
       draftIds: ["ing-x"],

@@ -188,3 +188,26 @@ aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall ell
    `reject` fjerner merkingen. Er merkingen endret siden kontrollen ble bestilt, svarer den
    `changed_since_mark` og endrer ingenting; gi da fra deg oppgaven med `blocked`.
 
+
+## Nye ingredienser (trinn B)
+
+Nye ingrediensutkast fra pipelinen avgjøres i agentkøen i stedet for i `/admin/ingredients` (ADR 0180).
+Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godkjent.
+
+1. `enqueue_new_ingredient_tasks` (koordinator) legger utkast uten beslutning inn som
+   `review_ingredient`-oppgaver. Idempotent; utkast som venter på kontroll hoppes over.
+2. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["review_ingredient"]`) og ser på
+   `new_ingredient_candidates` (`ingredient` = slug eller id fra payload): `exactMatches` (samme navn,
+   da er `create_new` ulovlig), `nearMatches` (rangerte nære treff, til vurdering), `createNewAllowed` og
+   `canBeTarget` per kandidat. Søk gjerne videre med `search`.
+3. Avgjør med `decide_new_ingredient`: `choice` `merge` (med `target`), `alias` (med `target`, og
+   eventuelt `alias`; standard er utkastets navn) eller `create_new`, og en `rationale`. Avvist valg
+   (`duplicate_exists`, `duplicate_pending`, `invalid_target`, `alias_known`, `alias_taken`): du beholder
+   oppgaven og kan velge annerledes. Usikker, eller ikke en ekte ingrediens: `release_task` med `blocked`
+   og en forklaring; oppgaven havner i avklaringskøen.
+4. Valget blir en `quality_check` med `payload.reviewWith = "review_new_ingredient"`. Kontrolløren
+   avgjør med `review_new_ingredient` (`approve`/`reject`, `reason`, eventuelt `block: true`). `approve`
+   kjører dedup på nytt og lagrer beslutningen i `ingredient_review_decisions` (samme tabell som admin)
+   og aliaset i `ingredient_aliases`. Har en redaktør rukket å vurdere utkastet, svarer den
+   `already_decided` og endrer ingenting. `reject` legger utkastet tilbake i køen med begrunnelsen.
+5. `pnpm apply-reviews` realiserer beslutningene i fil-køen som før.

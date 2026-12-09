@@ -1,0 +1,406 @@
+import { describe, expect, it } from "vitest";
+import type { AgentTask, Ingredient, IngredientReviewDecision } from "@etisk-mat/domain";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
+import { dispatch } from "./dispatch";
+import {
+  buildIngredientIndex,
+  checkChoice,
+  dedupKey,
+  nameSimilarity,
+  nearMatches,
+  sameName,
+} from "./ingredientDedup";
+import type { NewIngredientPort } from "./newIngredients";
+import type { EnqueueInput } from "./ports";
+import { fakePorts, KEY_FOR, TASK } from "./testPorts";
+
+const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
+const mapId = createFixtureIdToUuidMapper();
+const RATIONALE = "Samme råvare, bare et annet navn i oppskriften.";
+
+function ingredient(fixtureId: string, name: string, status: string, slug?: string): Ingredient {
+  return {
+    id: mapId(fixtureId),
+    slug: slug ?? fixtureId.replace(/^ing-(mvt-)?/, ""),
+    canonicalName: name,
+    category: "annet",
+    status,
+    evidenceIds: [],
+    isExampleData: false,
+  } as unknown as Ingredient;
+}
+
+const INGREDIENTS = [
+  ingredient("ing-mvt-rapsolje", "Rapsolje", "needs_review"),
+  ingredient("ing-mvt-lok", "Løk", "needs_review"),
+  ingredient("ing-mvt-tofu", "Tofu", "needs_review"),
+  ingredient("ing-yoghurt", "Yoghurt naturell", "draft", "yoghurt-naturell"),
+  ingredient("ing-kylling", "Kylling", "draft"),
+  ingredient("ing-matolje", "Nøytral matolje", "draft"),
+  ingredient("ing-rodlok", "Rødløk", "draft"),
+  ingredient("ing-tofu-2", "tofu", "draft"),
+  ingredient("ing-kylling-2", "Kylling", "draft"),
+];
+const id = (fixtureId: string) => mapId(fixtureId);
+
+function decision(
+  ingredientId: string,
+  type: IngredientReviewDecision["decision"],
+): IngredientReviewDecision {
+  return {
+    id: "00000000-0000-4000-8000-000000000001",
+    ingredientId,
+    decision: type,
+    createdAt: "2026-07-01T00:00:00.000Z",
+    updatedAt: "2026-07-01T00:00:00.000Z",
+  };
+}
+
+describe("deterministisk dedup", () => {
+  it("normaliserer store bokstaver, æøå, aksenter, tegnsetting og ordrekkefølge", () => {
+    expect(dedupKey("Rødløk")).toBe("rodlok");
+    expect(dedupKey("Løk, rød")).toBe(dedupKey("rød løk"));
+    expect(dedupKey("Jalapeño")).toBe("jalapeno");
+    expect(nameSimilarity("Pak choi", "pakchoi")?.score).toBe(1);
+    expect(sameName("rød løk", "Rødløk")).toBe(true);
+    expect(nameSimilarity("Kyling", "Kylling")?.why).toBe("nesten lik stavemåte");
+    expect(nameSimilarity("Rapsolje", "Gulrot")).toBeNull();
+  });
+
+  const index = buildIngredientIndex({
+    ingredients: INGREDIENTS,
+    aliases: [{ ingredientId: id("ing-mvt-lok"), alias: "Kepaløk" }],
+    decisions: [decision("ing-kylling", "approved_new")],
+    corpusIds: ["ing-mvt-rapsolje", "ing-mvt-lok", "ing-mvt-tofu", "ing-yoghurt"],
+    mapId,
+  });
+  const entry = (fixtureId: string) => index.byLookup.get(fixtureId)!;
+
+  it("gir hver rad rolle og fil-id, også når slug og fil-id avviker", () => {
+    expect(entry("ing-yoghurt")).toMatchObject({ role: "corpus", slug: "yoghurt-naturell" });
+    expect(entry("ing-kylling")).toMatchObject({ role: "approved_draft", id: id("ing-kylling") });
+    expect(entry("ing-matolje").role).toBe("pending_draft");
+    expect(index.byLookup.get(id("ing-rodlok"))?.fixtureId).toBe("ing-rodlok");
+  });
+
+  it("create_new er ulovlig når navnet finnes (navn, slug eller alias)", () => {
+    const tofu = checkChoice(index, entry("ing-tofu-2"), { choice: "create_new" }, []);
+    expect(tofu).toMatchObject({ ok: false, code: "duplicate_exists" });
+    const kylling = checkChoice(index, entry("ing-kylling-2"), { choice: "create_new" }, []);
+    expect(kylling).toMatchObject({ ok: false, code: "duplicate_exists" });
+    expect(checkChoice(index, entry("ing-rodlok"), { choice: "create_new" }, [])).toMatchObject({
+      ok: true,
+      decision: "approved_new",
+    });
+  });
+
+  it("create_new stopper når en annen agent har samme navn til kontroll", () => {
+    const pending = [
+      {
+        taskId: "t",
+        ingredientId: "x",
+        choice: "create_new" as const,
+        name: "rød løk",
+        alias: null,
+      },
+    ];
+    expect(
+      checkChoice(index, entry("ing-rodlok"), { choice: "create_new" }, pending),
+    ).toMatchObject({ ok: false, code: "duplicate_pending" });
+  });
+
+  it("merge og alias krever et godkjent mål, og alias kan ikke være kjent fra før", () => {
+    const draft = entry("ing-matolje");
+    expect(checkChoice(index, draft, { choice: "merge" }, [])).toMatchObject({
+      code: "target_required",
+    });
+    expect(checkChoice(index, draft, { choice: "merge", target: "rodlok" }, [])).toMatchObject({
+      code: "invalid_target",
+    });
+    expect(checkChoice(index, draft, { choice: "merge", target: "rapsolje" }, [])).toMatchObject({
+      ok: true,
+      decision: "matched_existing",
+    });
+    expect(
+      checkChoice(index, draft, { choice: "alias", target: "ing-mvt-rapsolje" }, []),
+    ).toMatchObject({ ok: true, alias: "Nøytral matolje" });
+    expect(
+      checkChoice(index, draft, { choice: "alias", target: "lok", alias: "kepaløk" }, []),
+    ).toMatchObject({ code: "alias_known" });
+    expect(
+      checkChoice(index, draft, { choice: "alias", target: "rapsolje", alias: "Løk" }, []),
+    ).toMatchObject({ code: "alias_taken" });
+    // Et utkast godkjent som nytt er et gyldig mål.
+    expect(
+      checkChoice(index, entry("ing-kylling-2"), { choice: "merge", target: "kylling" }, []),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("nære treff rangeres og tar med alias", () => {
+    const near = nearMatches(index, "Rødløk");
+    expect(near[0]).toMatchObject({ slug: "lok", canBeTarget: true });
+  });
+});
+
+/** Køen og beslutningene i minnet, så hele flyten kan kjøres gjennom dispatch. */
+function setup(decisions: IngredientReviewDecision[] = []) {
+  const base = fakePorts();
+  const tasks = new Map<string, AgentTask>();
+  let counter = 0;
+  const stored = [...decisions];
+  const aliases: Array<{ ingredientId: string; alias: string }> = [];
+  const port: NewIngredientPort = {
+    listDecisions: async () => stored,
+    recordDecision: async (input) => {
+      const existing = stored.find((d) => d.ingredientId === input.ingredientId);
+      if (existing) return { ok: false, code: "already_decided", existing };
+      stored.push({
+        ...decision(input.ingredientId, input.decision),
+        ...(input.matchedIngredientId ? { matchedIngredientId: input.matchedIngredientId } : {}),
+        reviewedBy: input.reviewedBy,
+      });
+      return { ok: true };
+    },
+    addAlias: async (input) => {
+      if (aliases.some((a) => a.alias === input.alias && a.ingredientId === input.ingredientId)) {
+        return { ok: true, created: false };
+      }
+      aliases.push(input);
+      return { ok: true, created: true };
+    },
+  };
+  const active = (task: AgentTask) => ["pending", "claimed", "blocked"].includes(task.status);
+  const ports = {
+    ...base.ports,
+    newIngredients: port,
+    content: {
+      ...base.ports.content,
+      listIngredients: async () => INGREDIENTS,
+      listAliases: async () => aliases,
+    },
+    queue: {
+      ...base.ports.queue,
+      list: async (filter: { statuses: string[]; kinds?: string[] }) =>
+        [...tasks.values()].filter(
+          (task) =>
+            filter.statuses.includes(task.status) &&
+            (!filter.kinds || filter.kinds.includes(task.kind)),
+        ),
+      get: async (taskId: string) => tasks.get(taskId) ?? null,
+      heartbeat: async (_key: string, taskId: string) => {
+        const task = tasks.get(taskId);
+        return task?.status === "claimed"
+          ? { ok: true as const, value: task }
+          : { ok: false as const, code: "not_claimed" as const };
+      },
+      complete: async (_key: string, taskId: string, _token: string, result: object) => {
+        const task = tasks.get(taskId)!;
+        tasks.set(taskId, { ...task, status: "done", result: result as AgentTask["result"] });
+        return { ok: true as const, value: { alreadyRecorded: false, task } };
+      },
+      enqueue: async (input: EnqueueInput) => {
+        const existing = [...tasks.values()].find(
+          (task) =>
+            active(task) &&
+            task.kind === input.kind &&
+            task.subjectId === input.subjectId &&
+            task.subjectDetail === input.subjectDetail,
+        );
+        if (existing) return { created: false, task: existing };
+        counter += 1;
+        const task: AgentTask = {
+          ...TASK,
+          id: `00000000-0000-4000-8000-${String(counter).padStart(12, "0")}`,
+          kind: input.kind,
+          subjectType: input.subjectType,
+          subjectId: input.subjectId,
+          subjectDetail: input.subjectDetail,
+          payload: input.payload,
+          status: input.blocked ? "blocked" : "pending",
+          blockedReason: input.blocked?.reason ?? null,
+          result: null,
+        };
+        tasks.set(task.id, task);
+        return { created: true, task };
+      },
+    },
+  };
+  /** Simulerer claim_task for én oppgave. */
+  const claim = (taskId: string) => {
+    const task = tasks.get(taskId)!;
+    tasks.set(taskId, { ...task, status: "claimed" });
+  };
+  const find = (kind: string, subject: string) =>
+    [...tasks.values()].filter((task) => task.kind === kind && task.subjectId === subject);
+  return { ports, tasks, stored, aliases, claim, find };
+}
+
+describe("nye ingredienser gjennom agentkøen", () => {
+  it("koordinatoren legger bare utkast uten beslutning i køen, idempotent", async () => {
+    const { ports } = setup([decision("ing-kylling", "approved_new")]);
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, { action: "enqueue_new_ingredient_tasks" }),
+    ).toMatchObject({ code: "forbidden" });
+    const first = await dispatch(ports, KEY_FOR.koordinator, {
+      action: "enqueue_new_ingredient_tasks",
+    });
+    // Matolje, rødløk, tofu (2) og kylling (2): kylling (1) er godkjent, yoghurt er i korpuset.
+    expect(first).toMatchObject({ ok: true, data: { created: 4 } });
+    const again = await dispatch(ports, KEY_FOR.koordinator, {
+      action: "enqueue_new_ingredient_tasks",
+    });
+    expect(again).toMatchObject({ ok: true, data: { created: 0, alreadyQueued: 4 } });
+  });
+
+  it("alias: agent foreslår, ingenting lagres før kontrollen godkjenner", async () => {
+    const { ports, find, claim, stored, aliases, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-matolje"));
+    claim(task!.id);
+
+    const candidates = await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "new_ingredient_candidates",
+      input: { ingredient: "matolje" },
+    });
+    expect(candidates).toMatchObject({ ok: true, data: { createNewAllowed: true } });
+
+    const decided = await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "decide_new_ingredient",
+      input: {
+        taskId: task!.id,
+        claimToken: TOKEN,
+        choice: "alias",
+        target: "rapsolje",
+        rationale: RATIONALE,
+      },
+    });
+    expect(decided).toMatchObject({ ok: true, data: { alias: "Nøytral matolje" } });
+    expect(stored).toHaveLength(0);
+    expect(aliases).toHaveLength(0);
+    expect(tasks.get(task!.id)?.status).toBe("done");
+
+    const [check] = find("quality_check", id("ing-matolje"));
+    expect(check?.payload).toMatchObject({ reviewWith: "review_new_ingredient", choice: "alias" });
+    claim(check!.id);
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, {
+        action: "review_new_ingredient",
+        input: { taskId: check!.id, claimToken: TOKEN, verdict: "approve", reason: RATIONALE },
+      }),
+    ).toMatchObject({ code: "forbidden" });
+    const approved = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_new_ingredient",
+      input: { taskId: check!.id, claimToken: TOKEN, verdict: "approve", reason: RATIONALE },
+    });
+    expect(approved).toMatchObject({ ok: true, data: { decision: "matched_existing" } });
+    expect(stored).toEqual([
+      expect.objectContaining({
+        ingredientId: "ing-matolje",
+        decision: "matched_existing",
+        matchedIngredientId: "ing-mvt-rapsolje",
+      }),
+    ]);
+    expect(aliases).toEqual([{ ingredientId: id("ing-mvt-rapsolje"), alias: "Nøytral matolje" }]);
+  });
+
+  it("create_new av et eksisterende navn avvises, og agenten beholder oppgaven", async () => {
+    const { ports, find, claim, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-tofu-2"));
+    claim(task!.id);
+    const result = await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "decide_new_ingredient",
+      input: { taskId: task!.id, claimToken: TOKEN, choice: "create_new", rationale: RATIONALE },
+    });
+    expect(result).toMatchObject({ ok: false, code: "duplicate_exists" });
+    expect(tasks.get(task!.id)?.status).toBe("claimed");
+    expect(find("quality_check", id("ing-tofu-2"))).toHaveLength(0);
+  });
+
+  it("to like utkast samtidig: bare det første kan opprettes som nytt", async () => {
+    const { ports, find, claim } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [first] = find("review_ingredient", id("ing-kylling"));
+    const [second] = find("review_ingredient", id("ing-kylling-2"));
+    claim(first!.id);
+    claim(second!.id);
+    const decide = (taskId: string) =>
+      dispatch(ports, KEY_FOR.kunnskap, {
+        action: "decide_new_ingredient",
+        input: { taskId, claimToken: TOKEN, choice: "create_new", rationale: RATIONALE },
+      });
+    expect(await decide(first!.id)).toMatchObject({ ok: true });
+    expect(await decide(second!.id)).toMatchObject({ ok: false, code: "duplicate_pending" });
+  });
+
+  it("underkjent valg legges tilbake i køen, eller i avklaringskøen med block", async () => {
+    const { ports, find, claim, stored } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-rodlok"));
+    claim(task!.id);
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "decide_new_ingredient",
+      input: { taskId: task!.id, claimToken: TOKEN, choice: "create_new", rationale: RATIONALE },
+    });
+    const [check] = find("quality_check", id("ing-rodlok"));
+    claim(check!.id);
+    const rejected = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_new_ingredient",
+      input: {
+        taskId: check!.id,
+        claimToken: TOKEN,
+        verdict: "reject",
+        reason: "Rødløk er en variant av løk; avklar om den skal være egen.",
+        block: true,
+      },
+    });
+    expect(rejected).toMatchObject({ ok: true, data: { blocked: true } });
+    expect(stored).toHaveLength(0);
+    const again = find("review_ingredient", id("ing-rodlok")).find((t) => t.status === "blocked");
+    expect(again?.payload).toMatchObject({
+      name: "Rødløk",
+      rejected: { choice: "create_new" },
+    });
+    // Blokkert utkast legges ikke inn på nytt.
+    const enqueue = await dispatch(ports, KEY_FOR.koordinator, {
+      action: "enqueue_new_ingredient_tasks",
+    });
+    expect(enqueue).toMatchObject({ ok: true, data: { created: 0 } });
+  });
+
+  it("godkjenning kjører dedup på nytt og stopper hvis en redaktør har vurdert imens", async () => {
+    const { ports, find, claim, stored } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-rodlok"));
+    claim(task!.id);
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "decide_new_ingredient",
+      input: {
+        taskId: task!.id,
+        claimToken: TOKEN,
+        choice: "merge",
+        target: "lok",
+        rationale: RATIONALE,
+      },
+    });
+    stored.push(decision("ing-rodlok", "approved_new"));
+    const [check] = find("quality_check", id("ing-rodlok"));
+    claim(check!.id);
+    const result = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_new_ingredient",
+      input: { taskId: check!.id, claimToken: TOKEN, verdict: "approve", reason: RATIONALE },
+    });
+    expect(result).toMatchObject({ ok: false, code: "not_pending" });
+    expect(stored).toHaveLength(1);
+  });
+
+  it("uten port svarer handlingene unavailable", async () => {
+    const { ports } = fakePorts();
+    expect(
+      await dispatch(ports, KEY_FOR.les, {
+        action: "new_ingredient_candidates",
+        input: { ingredient: "x" },
+      }),
+    ).toMatchObject({ code: "unavailable" });
+  });
+});
