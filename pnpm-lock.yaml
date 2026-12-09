@@ -169,6 +169,9 @@ importers:
       '@etisk-mat/impact':
         specifier: workspace:*
         version: link:../impact
+      '@etisk-mat/matvaretabellen':
+        specifier: workspace:*
+        version: link:../matvaretabellen
       '@etisk-mat/repository':
         specifier: workspace:*
         version: link:../repository

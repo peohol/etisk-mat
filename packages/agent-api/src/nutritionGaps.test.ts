@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import type { AgentTask } from "@etisk-mat/domain";
+import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
+import { dispatch } from "./dispatch";
+import { fakePorts, TASK } from "./testPorts";
+import type { EnqueueInput, GapPort, OpenGap } from "./ports";
+
+const KUNNSKAP = "nokkel-kunnskap-000000000";
+const KOORDINATOR = "nokkel-koordinator-000000";
+const LESER = "nokkel-les-0000000000000";
+const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
+
+const NUTRITION_GAP: OpenGap = {
+  ingredientId: "ing-kjernemelk",
+  slug: "kjernemelk",
+  name: "Kjernemelk",
+  category: "meieri",
+  dimension: "nutrition",
+  hint: null,
+};
+
+const FILL_TASK: AgentTask = {
+  ...TASK,
+  subjectId: "ing-kjernemelk",
+  subjectDetail: "nutrition",
+  status: "claimed",
+  claimToken: TOKEN,
+  claimedBy: "k-kun",
+  result: null,
+  completedAt: null,
+};
+
+const LENDER = NUTRITION_LENDERS[0]!;
+
+function nutritionPorts(gaps: OpenGap[] = [NUTRITION_GAP]) {
+  const base = fakePorts();
+  const fills: Array<Parameters<GapPort["fillGap"]>[0]> = [];
+  const enqueued: EnqueueInput[] = [];
+  const ports = {
+    ...base.ports,
+    gaps: {
+      listOpenGaps: async () => gaps,
+      fillGap: async (input: Parameters<GapPort["fillGap"]>[0]) => {
+        fills.push(input);
+        return { ok: true as const, stored: 1, summary: "lånt" };
+      },
+      revertFill: (async () => ({ ok: true as const })) as GapPort["revertFill"],
+    },
+    queue: {
+      ...base.ports.queue,
+      get: async (id: string) => (id === FILL_TASK.id ? FILL_TASK : null),
+      heartbeat: async () => ({ ok: true as const, value: FILL_TASK }),
+      complete: async () => ({
+        ok: true as const,
+        value: { alreadyRecorded: false, task: FILL_TASK },
+      }),
+      enqueue: async (input: EnqueueInput) => {
+        enqueued.push(input);
+        return { created: true, task: { ...TASK, id: "c0ffee00-0000-4000-8000-000000000000" } };
+      },
+    },
+  };
+  return { ports, fills, enqueued };
+}
+
+describe("fyll hull for næring (datalån) via agent-API-et", () => {
+  it("næringshull er fyllbare med mindre koden sier nei", async () => {
+    const blocked = { ...NUTRITION_GAP, ingredientId: "ing-x", agentBlockedReason: "Har lån." };
+    const { ports } = nutritionPorts([NUTRITION_GAP, blocked]);
+    const result = await dispatch(ports, LESER, {
+      action: "list_gaps",
+      input: { dimension: "nutrition" },
+    });
+    const gaps = (result as { data: { gaps: Array<{ agentCanFill: boolean; whyNot?: string }> } })
+      .data.gaps;
+    expect(gaps.map((gap) => [gap.agentCanFill, gap.whyNot])).toEqual([
+      [true, undefined],
+      [false, "Har lån."],
+    ]);
+  });
+
+  it("gap_options lister utlånerne med navn, og id-ene er de lovlige valgene", async () => {
+    const { ports } = nutritionPorts();
+    const result = await dispatch(ports, LESER, {
+      action: "gap_options",
+      input: { dimension: "nutrition", ingredientName: "Kjernemelk" },
+    });
+    const data = (
+      result as { data: { options: string[]; lenders: Array<{ id: string; name: string }> } }
+    ).data;
+    expect(data.options.length).toBeGreaterThan(10);
+    expect(data.lenders.map((lender) => lender.id)).toEqual(data.options);
+    expect(data.lenders.every((lender) => lender.name.length > 0)).toBe(true);
+  });
+
+  it("enqueue_gap_tasks tar med næringshull", async () => {
+    const { ports, enqueued } = nutritionPorts();
+    await dispatch(ports, KOORDINATOR, { action: "enqueue_gap_tasks" });
+    expect(enqueued.map((task) => task.subjectDetail)).toEqual(["nutrition"]);
+  });
+
+  it("fill_gap lagrer lånet og bestiller kontroll; ukjent utlåner avvises uten skriving", async () => {
+    const good = nutritionPorts();
+    expect(
+      await dispatch(good.ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          lookupKey: LENDER.id,
+          rationale: "Nærmeste meieriprodukt med egne tall i Matvaretabellen.",
+        },
+      }),
+    ).toMatchObject({ ok: true, data: { completed: true } });
+    expect(good.fills).toEqual([
+      expect.objectContaining({ dimension: "nutrition", lookupKey: LENDER.id }),
+    ]);
+    expect(good.enqueued).toEqual([
+      expect.objectContaining({ kind: "quality_check", subjectDetail: "nutrition" }),
+    ]);
+
+    const bad = nutritionPorts();
+    expect(
+      await dispatch(bad.ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          lookupKey: "Kjernemelk",
+          rationale: "Navnet er ikke en utlåner-id.",
+        },
+      }),
+    ).toMatchObject({ code: "invalid_lookup" });
+    expect(bad.fills).toEqual([]);
+  });
+});
