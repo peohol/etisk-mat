@@ -36,7 +36,8 @@
 - [ ] La fil-pipelinens kanonisering (eller agentenes erstatning for den) bruke aliasene i databasen.
 - [x] Avklaringskø del 1: blokkerte agentoppgaver har en vei tilbake. `list_blocked_tasks` viser dem med grunn, og koordinatoren svarer med `answer_blocked_task` (svaret legges i `payload.clarifications`, forsøkene nullstilles, oppgaven blir ledig). `review_fill` har `block: true`: underkjent fylling fjernes og hullet får en blokkert `fill_gap` med kontrollørens begrunnelse i stedet for å legges i kø på nytt.
 - [ ] Avklaringskø del 2: svar som gjenbrukbare regler med virkeområde (ADR 0177 pkt. 4), og innsyn for repo-eier i spørsmål som trenger en faglig avgjørelse.
-- [ ] Verifiser sikkerhetskopi og gjenoppretting av databasen før agentene får publiseringsmyndighet (plan § 7).
+- [x] Sikkerhetskopi og gjenoppretting (plan § 7, ADR 0183): nattlig uavhengig kopi av database og bilder i GitHub (30 dager), automatisk gjenopprettingstest av hver kopi i en midlertidig database, og kopi før slette-workflows. Supabase sine egne daglige kopier (7 dager) er førstevalget. Se [runbook](docs/runbooks/sikkerhetskopi-og-gjenoppretting.md).
+- [ ] Øv gjenoppretting til et ekte nytt Supabase-prosjekt (vei C i runbooken) før det finnes verdifulle brukerdata, og vurder lengre lagring/kopi utenfor GitHub samtidig med dev/prod-skillet (plan § 7).
 - [x] Reparer de nattlige e2e-testene: de feilet fordi siden er stengt for ikke-admins (ADR 0166), så uinnloggede tester havnet på innloggingssiden – også de «grønne» så aldri innholdet. Ingen produktfeil funnet. Innholdstestene kjører nå som en kortlivet testadmin (opprettes og slettes per kjøring, admin kun i testappen), og egne tester sjekker at uinnloggede faktisk stenges ute (`apps/web/e2e/`).
 
 Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnmur.

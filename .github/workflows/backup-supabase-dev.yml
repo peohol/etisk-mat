@@ -1,0 +1,136 @@
+name: Sikkerhetskopi av databasen (nattlig)
+
+# Uavhengig sikkerhetskopi av Supabase-prosjektet etisk-mat-dev (eneste miljø, ADR 0047), i tillegg til
+# Supabase sine egne daglige kopier (Pro: 7 dager, slettes sammen med prosjektet og tar ikke med filer).
+# Se docs/runbooks/sikkerhetskopi-og-gjenoppretting.md.
+#
+# Hver kjøring:
+#   1. Tar kopi av databasen (roller, skjema, data) med `supabase db dump` – KUN LESING.
+#   2. Laster ned alle filer i Storage (bilder) med manifest – KUN LESING.
+#   3. Lagrer alt som et privat GitHub-artefakt (30 dager).
+#   4. Tester gjenoppretting: legger kopien inn i en LOKAL, midlertidig Supabase-database på
+#      runneren og kontrollerer at skjema, radtall og filer stemmer. Rører aldri det ekte prosjektet.
+#
+# Kjøres hver natt, manuelt, før destruktive workflows (workflow_call), og på PR-er som endrer selve
+# sikkerhetskopien (slik at endringen testes mot ekte data før merge).
+on:
+  schedule:
+    - cron: "17 2 * * *" # 03:17 norsk vintertid
+  workflow_dispatch: {}
+  workflow_call: {}
+  pull_request:
+    paths:
+      - .github/workflows/backup-supabase-dev.yml
+      - supabase/backup/**
+      - packages/repository/src/backup/**
+      - packages/repository/src/scripts/backupStorageObjects.ts
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SUPABASE_CLI_VERSION: 3.5.0
+  # Lokal testdatabase som `supabase start` lager på runneren (standard, ingen hemmelighet).
+  RESTORE_TEST_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-supabase-dev
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Ta og test sikkerhetskopi
+    # Ikke på PR-er fra forker (de har uansett ikke tilgang til hemmelighetene).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: development
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Forbered mappe
+        run: |
+          stamp="$(date -u +%Y-%m-%dT%H%MZ)"
+          echo "BACKUP_DIR=$RUNNER_TEMP/supabase-dev-backup-$stamp" >> "$GITHUB_ENV"
+          echo "BACKUP_NAME=supabase-dev-backup-$stamp" >> "$GITHUB_ENV"
+
+      # Session pooler-strengen (IPv4), se docs/runbooks/migrate-supabase-agent.md. Logges aldri.
+      - name: Kopier databasen (kun lesing)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p "$BACKUP_DIR/db"
+          cd "$BACKUP_DIR/db"
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only \
+            -x storage.buckets_vectors -x storage.vector_indexes
+          ls -la
+
+      - name: Kopier filer i Storage (kun lesing)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: pnpm backup:storage "$BACKUP_DIR/storage"
+
+      - name: Pakk kopien
+        run: |
+          {
+            echo "tatt=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "commit=$GITHUB_SHA"
+            echo "kjoring=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "supabase_cli=$SUPABASE_CLI_VERSION"
+          } > "$BACKUP_DIR/OM-KOPIEN.txt"
+          tar -czf "$RUNNER_TEMP/$BACKUP_NAME.tar.gz" -C "$RUNNER_TEMP" "$BACKUP_NAME"
+          ls -la "$RUNNER_TEMP/$BACKUP_NAME.tar.gz"
+
+      # Lagres FØR gjenopprettingstesten, slik at kopien finnes selv om testen skulle feile.
+      - name: Lagre kopien (privat artefakt, 30 dager)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: ${{ runner.temp }}/${{ env.BACKUP_NAME }}.tar.gz
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Start midlertidig testdatabase (lokalt på runneren)
+        run: |
+          mkdir -p "$RUNNER_TEMP/restore-test" && cd "$RUNNER_TEMP/restore-test"
+          supabase init --yes >/dev/null
+          supabase start -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor >/dev/null
+
+      - name: Test gjenoppretting
+        run: bash supabase/backup/restore.sh "$RESTORE_TEST_DB_URL" "$BACKUP_DIR"
+
+      - name: Kontroller den gjenopprettede kopien
+        run: |
+          set -o pipefail
+          bash supabase/backup/verify-restore.sh "$RESTORE_TEST_DB_URL" "$BACKUP_DIR" | tee "$RUNNER_TEMP/verify.txt"
+
+      - name: Oppsummering
+        if: always()
+        run: |
+          {
+            echo "## Sikkerhetskopi av databasen"
+            echo ""
+            echo "Kopi: \`$BACKUP_NAME\` (artefakt i denne kjøringen, slettes etter 30 dager)."
+            echo ""
+            if [ -f "$RUNNER_TEMP/verify.txt" ]; then
+              echo '```'
+              cat "$RUNNER_TEMP/verify.txt"
+              echo '```'
+            else
+              echo "Gjenopprettingstesten ble ikke fullført – se loggen."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
