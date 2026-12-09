@@ -3,6 +3,7 @@ import { dispatch } from "./dispatch";
 import {
   agentActionsForIssue,
   type ProposedRecipeResolution,
+  type RecipeIssueRecipe,
   type RecipeIssuePort,
   type RecipeIssueView,
 } from "./recipeIssues";
@@ -34,7 +35,7 @@ const QUANTITY = issue("issue-q-line8", "ill_defined_quantity");
 const EQUIPMENT = issue("issue-kniv", "unused_equipment", "warning");
 const DATA_GAP = issue("issue-miljo", "missing_environment", "warning");
 
-function setup() {
+function setup(lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> = {}) {
   const base = fakePorts();
   const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
   let open = [QUANTITY, EQUIPMENT, DATA_GAP];
@@ -64,6 +65,7 @@ function setup() {
                   optional: true,
                   unspecifiedQuantity: true,
                   section: null,
+                  ...lineOverride,
                 },
               ],
               equipment: ["Kniv"],
@@ -270,6 +272,32 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
     expect(guessed).toMatchObject({ ok: false, code: "quantity_not_in_source" });
     expect([...tasks.values()].some((item) => item.kind === "quality_check")).toBe(false);
+  });
+
+  it("linjens mengde teller ikke som kilde når oppskriften oppgir et intervall", async () => {
+    const proposeTwo = async (lineOverride: Parameters<typeof setup>[0]) => {
+      const { ports, claim, resolveOne } = setup(lineOverride);
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = resolveOne("issue-q-line8");
+      claim(task.id);
+      return dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_quantity", displayQuantity: 2, displayUnit: "ss" },
+          rationale: "Linjen har allerede 2 ss.",
+        },
+      });
+    };
+    // Pipelinen valgte øvre grense i «1–2 ss»: valget er ikke kilde.
+    expect(
+      await proposeTwo({ displayQuantity: 2, displayUnit: "ss", note: "1–2 ss" }),
+    ).toMatchObject({ ok: false, code: "quantity_not_in_source" });
+    // Uten intervall kan en valgfri linje beholde mengden den har.
+    expect(
+      await proposeTwo({ displayQuantity: 2, displayUnit: "ss", note: "valgfritt" }),
+    ).toMatchObject({ ok: true });
   });
 
   it("underkjent forslag går tilbake i køen, eller i avklaringskøen med block", async () => {
