@@ -219,26 +219,45 @@ export function isLiquidPacked(name: string | null | undefined): boolean {
 }
 
 const DRAINED_UNITS = "kg|g";
-const NUMBER = "(\\d+(?:[.,]\\d+)?)";
-const DRAINED_PATTERNS = [
-  // «Avrent vekt: 150 g», «avrent 150g», «avrent vekt ca. 150 g», «Drained weight 150 g»
-  new RegExp(
-    `(?:avrent|drained)(?:\\s+(?:vekt|weight))?\\s*[:=]?\\s*(?:ca\\.?\\s*)?${NUMBER}\\s*(${DRAINED_UNITS})\\b`,
-    "iu",
-  ),
-  // «150 g avrent», «150g (avrent vekt)»
-  new RegExp(`${NUMBER}\\s*(${DRAINED_UNITS})\\s*\\(?\\s*(?:avrent|drained)`, "iu"),
-];
+/** Mengde med valgfri flerpakning: «150», «1,2», «3 x 56» (samme tolkning som `parseWeightFromName`). */
+const AMOUNT = "(?<![\\d.,])(?:(\\d+)\\s*(?:stk\\.?)?\\s*[x×]\\s*)?(\\d+(?:[.,]\\d+)?)";
+const DRAINED_WORD = "(?:avrent|drained)";
+/** «Avrent vekt: 150 g», «avrent ca. 3 x 56 g», «Drained weight 90 g». */
+const DRAINED_FORWARD = new RegExp(
+  `${DRAINED_WORD}(?:\\s+(?:vekt|weight))?\\s*[:=]?\\s*(?:ca\\.?\\s*)?${AMOUNT}\\s*(${DRAINED_UNITS})\\b`,
+  "iu",
+);
+/** «150 g avrent», «3 x 56g (avrent vekt)». Bare i varenavn: i beskrivelser er dette ofte næringstekst. */
+const DRAINED_TRAILING = new RegExp(
+  `${AMOUNT}\\s*(${DRAINED_UNITS})\\s*\\(?\\s*${DRAINED_WORD}`,
+  "iu",
+);
+/** «per 100 g», «pr. 100 g»: en referansemengde (næringsinnhold), ikke pakningens vekt. */
+const PER_REFERENCE = /(?:^|[^\p{L}])(?:per|pr)\.?\s*$/iu;
 
-/** Avrent vekt oppgitt i en tekst (varenavn eller Kassalapp-beskrivelse), eller undefined. */
-export function parseDrainedWeight(text: string | null | undefined): ParsedWeight | undefined {
+/**
+ * Avrent vekt oppgitt i en tekst, eller undefined. `allowTrailing` tillater «150 g avrent» (varenavn);
+ * i Kassalapps beskrivelse godtas bare «avrent vekt: 150 g», fordi «per 100 g avrent vare» er næringstekst.
+ * En mengde rett etter «per»/«pr.» godtas aldri. Flerpakning («3 x 56 g») gir totalvekten.
+ */
+export function parseDrainedWeight(
+  text: string | null | undefined,
+  options: { allowTrailing?: boolean } = {},
+): ParsedWeight | undefined {
   if (!text) return undefined;
-  for (const pattern of DRAINED_PATTERNS) {
+  const patterns = options.allowTrailing ? [DRAINED_FORWARD, DRAINED_TRAILING] : [DRAINED_FORWARD];
+  for (const pattern of patterns) {
     const match = pattern.exec(text);
     if (!match) continue;
-    const size = Number(match[1]?.replace(",", "."));
-    const unit = match[2]?.toLowerCase();
-    if (unit && Number.isFinite(size) && size > 0) return { weight: size, unit };
+    // Mengden begynner der det første tallet i treffet står.
+    const amountStart = match.index + match[0].search(/\d/);
+    if (PER_REFERENCE.test(text.slice(0, amountStart))) continue;
+    const count = match[1] !== undefined ? Number(match[1]) : 1;
+    const size = Number(match[2]?.replace(",", "."));
+    const unit = match[3]?.toLowerCase();
+    if (unit && Number.isFinite(size) && size > 0 && Number.isFinite(count) && count > 0) {
+      return { weight: count * size, unit };
+    }
   }
   return undefined;
 }
@@ -324,7 +343,9 @@ export function productPricePerKg(
   product: PricedProductInput,
   ctx: PricePerKgContext = {},
 ): ProductPricePerKgResult {
-  const drained = parseDrainedWeight(product.name) ?? parseDrainedWeight(product.description);
+  const drained =
+    parseDrainedWeight(product.name, { allowTrailing: true }) ??
+    parseDrainedWeight(product.description);
   let pkg: ResolvedPackageWeight | undefined;
   if (drained) {
     pkg = { ...drained, source: "drained" };

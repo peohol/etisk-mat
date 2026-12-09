@@ -164,6 +164,16 @@ describe("productPricePerKg: varer i lake og bunter", () => {
     ).toMatchObject({ ok: true, nokPerKg: 300, package: { weight: 60, source: "drained" } });
   });
 
+  it("næringstekst «per 100 g avrent vare» i beskrivelsen gir ikke en falsk pakningsvekt", () => {
+    expect(
+      productPricePerKg({
+        name: "Grønne oliven 340g",
+        description: "Næringsinnhold per 100 g avrent vare: energi 600 kJ.",
+        currentPrice: 30,
+      }),
+    ).toEqual({ ok: false, reason: "drained_weight_unknown" });
+  });
+
   it("vare i lake uten oppgitt avrent vekt kan ikke regnes om", () => {
     expect(
       productPricePerKg({
@@ -195,9 +205,27 @@ describe("productPricePerKg: varer i lake og bunter", () => {
   it("tolker avrent vekt i vanlige skrivemåter", () => {
     expect(parseDrainedWeight("Avrent vekt: 150 g")).toEqual({ weight: 150, unit: "g" });
     expect(parseDrainedWeight("avrent ca. 1,2 kg")).toEqual({ weight: 1.2, unit: "kg" });
-    expect(parseDrainedWeight("230g avrent")).toEqual({ weight: 230, unit: "g" });
+    expect(parseDrainedWeight("230g avrent", { allowTrailing: true })).toEqual({
+      weight: 230,
+      unit: "g",
+    });
     expect(parseDrainedWeight("Drained weight 90 g")).toEqual({ weight: 90, unit: "g" });
     expect(parseDrainedWeight("Oliven 340g")).toBeUndefined();
+    // Flerpakning gir totalvekten, ikke én boks.
+    expect(parseDrainedWeight("Tunfisk 3 x 56g avrent", { allowTrailing: true })).toEqual({
+      weight: 168,
+      unit: "g",
+    });
+    expect(parseDrainedWeight("Avrent vekt: 3 x 56 g")).toEqual({ weight: 168, unit: "g" });
+    // «150 g avrent» godtas i navnet, ikke i beskrivelsen.
+    expect(parseDrainedWeight("230g avrent")).toBeUndefined();
+    // Referansemengde i næringstekst er ikke pakningens vekt.
+    expect(
+      parseDrainedWeight("Energi per 100 g avrent vare", { allowTrailing: true }),
+    ).toBeUndefined();
+    expect(
+      parseDrainedWeight("Næring pr. 100 g avrent vare", { allowTrailing: true }),
+    ).toBeUndefined();
   });
 
   it("en bunt, potte eller pakke regnes aldri som ett stykk", () => {

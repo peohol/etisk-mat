@@ -55,7 +55,9 @@ agentflyten, innhentingen og skriptene bruker:
   prises etter **avrent vekt** når varenavnet eller Kassalapps varebeskrivelse oppgir den. Ellers kan
   varen ikke regnes om, med grunnen «avrent vekt er ikke oppgitt». Prisraden lagrer `weightSource =
   'drained'` (migrasjon `20261209500000`). Om varen ligger i væske avgjøres bare av navnet, fordi
-  beskrivelser ofte har tilberedning («kokes i vann»).
+  beskrivelser ofte har tilberedning («kokes i vann»). «150 g avrent» godtas bare i varenavnet; i beskrivelsen kreves
+  «avrent vekt: 150 g», og en mengde etter «per»/«pr.» (næringstekst) godtas aldri. Flerpakning
+  («3 x 56 g avrent») gir totalvekten.
 - **Bunt, potte, pakke o.l.** regnes aldri som ett stykk: som enhet, eller når Kassalapp sier «1 stk» om en
   vare med et slikt ord i navnet. En bunt med oppgitt vekt i gram er en vanlig vektvare.
   Enhetene `pk` og `pakke` er flyttet fra stykk til bunt. Den committede prisfila har ingen slike rader i
