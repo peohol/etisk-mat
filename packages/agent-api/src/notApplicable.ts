@@ -69,7 +69,13 @@ export function gapKey(ingredientId: string, dimension: string): string {
 export async function loadMarksByGap(
   ports: AgentApiPorts,
 ): Promise<Map<string, GapNotApplicableMark>> {
-  const marks = ports.notApplicable ? await ports.notApplicable.list() : [];
+  let marks: GapNotApplicableMark[] = [];
+  try {
+    marks = ports.notApplicable ? await ports.notApplicable.list() : [];
+  } catch {
+    // Merkingene er tilleggsinformasjon: kan de ikke leses (f.eks. før migrasjonen er kjørt), vises
+    // hullene som før i stedet for at hele oversikten feiler. Merkede hull er aldri fyllbare uansett.
+  }
   return new Map(marks.map((mark) => [gapKey(mark.ingredientId, mark.dimension), mark]));
 }
 

@@ -343,4 +343,14 @@ describe("«ikke aktuelt» for hull (ADR 0178)", () => {
     expect(result).toMatchObject({ ok: true, data: { considered: 0, created: 0 } });
     expect(enqueued).toEqual([]);
   });
+
+  it("list_gaps virker når merkingene ikke kan leses (f.eks. før migrasjonen)", async () => {
+    const { ports } = setup();
+    ports.notApplicable = {
+      ...ports.notApplicable!,
+      list: async () => Promise.reject(new Error("mangler tabell")),
+    };
+    const data = await listGaps(ports);
+    expect(data.total).toBe(3);
+  });
 });
