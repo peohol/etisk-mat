@@ -62,16 +62,44 @@ function candidateResolutions(
 }
 
 /**
- * Deterministisk fingeravtrykk av grunnlaget et forslag ble vurdert mot: kandidatens oppskrift og
- * beslutningene som er lagret for kandidaten. Endres en av dem før kontrollen godkjenner (en ny kjøring,
- * eller en annen løsning lagret på samme oppskrift), er forhåndsvisningen utdatert.
+ * Hva i oppskriften et problem (og dermed løsningen på det) berører: én ingredienslinje, eller stegene
+ * og utstyret. Løsninger på ulike linjer påvirker ikke hverandre; å fjerne en linje flytter derimot
+ * posisjonene til alle linjene etter den.
+ */
+function issueScope(issue: ReviewIssue | undefined): string {
+  return issue?.subjectType === "recipe_line" && issue.linePosition !== undefined
+    ? `line:${issue.linePosition}`
+    : "steps";
+}
+
+function conflicts(
+  stored: ReviewResolution,
+  storedIssue: ReviewIssue | undefined,
+  scope: string,
+): boolean {
+  const storedScope = issueScope(storedIssue);
+  if (storedScope === scope) return true;
+  return storedScope.startsWith("line:") && scope.startsWith("line:") && stored.action === "remove";
+}
+
+/**
+ * Deterministisk fingeravtrykk av grunnlaget et forslag ble vurdert mot: kandidatens oppskrift og de
+ * lagrede beslutningene for kandidaten som berører det samme (samme linje, eller stegene/utstyret).
+ * Endres en av dem før kontrollen godkjenner (en ny kjøring, eller en løsning lagret på det samme imens),
+ * er forhåndsvisningen utdatert. Løsninger på andre linjer gjør den ikke utdatert.
  */
 function baselineFingerprint(
   recipe: Recipe,
-  candidateId: string,
+  issue: ReviewIssue,
   resolutions: readonly ReviewResolution[],
 ): string {
+  const candidateId = issue.candidateId ?? "";
+  const issuesById = new Map(
+    loadReviewIssuesForCandidate(candidateId).map((item) => [item.id, item] as const),
+  );
+  const scope = issueScope(issue);
   const stored = candidateResolutions(candidateId, resolutions)
+    .filter((resolution) => conflicts(resolution, issuesById.get(resolution.issueId), scope))
     .map((resolution) => resolution.id)
     .sort();
   return createHash("sha256")
@@ -143,7 +171,7 @@ async function findOpen(issueId: string) {
     recipe,
     names: loadCandidateIngredientNames(issue.candidateId),
     resolutions,
-    fingerprint: baselineFingerprint(recipe, issue.candidateId, resolutions),
+    fingerprint: baselineFingerprint(recipe, issue, resolutions),
   };
 }
 
@@ -304,11 +332,30 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       return { ok: true };
     },
 
-    async requestRerun(candidateId, reason) {
-      const title = loadCandidateRecipe(candidateId)?.title;
-      const label = title ? `«${title}» (${candidateId})` : candidateId;
+    async listAwaitingRerun() {
+      const resolutions = await loadResolutions();
+      const decided = new Set(resolutions.map((item) => item.issueId));
+      const byCandidate = new Map<string, number>();
+      for (const issue of loadAllReviewIssues()) {
+        if (!issue.candidateId || issue.status !== "open" || !decided.has(issue.id)) continue;
+        byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
+      }
+      return [...byCandidate]
+        .filter(([candidateId]) => isCandidateAwaitingReview(candidateId))
+        .map(([candidateId, count]) => ({
+          candidateId,
+          recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+          resolutions: count,
+        }));
+    },
+
+    async requestRerun(candidateIds, reason) {
+      const labels = candidateIds.map((candidateId) => {
+        const title = loadCandidateRecipe(candidateId)?.title;
+        return title ? `«${title}» (${candidateId})` : candidateId;
+      });
       return triggerPipelineRun(
-        `${reason} Kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for kandidaten ${label}.`,
+        `${reason} Kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
       );
     },
   };

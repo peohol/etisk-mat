@@ -39,7 +39,7 @@ function setup() {
   const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
   let open = [QUANTITY, EQUIPMENT, DATA_GAP];
   const recorded: Array<ProposedRecipeResolution & { reviewedBy: string }> = [];
-  const reruns: string[] = [];
+  const reruns: string[][] = [];
   let fingerprint = "v1";
   const port: RecipeIssuePort = {
     listOpenIssues: async () => open,
@@ -89,8 +89,12 @@ function setup() {
       open = open.filter((item) => item.issueId !== proposal.issueId);
       return { ok: true };
     },
-    requestRerun: async (candidateId) => {
-      reruns.push(candidateId);
+    listAwaitingRerun: async () =>
+      recorded.length > 0
+        ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", resolutions: recorded.length }]
+        : [],
+    requestRerun: async (candidateIds) => {
+      reruns.push(candidateIds);
       return { outcome: "sent" };
     },
   };
@@ -120,6 +124,16 @@ function setup() {
 
 const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
 const SET_QUANTITY = { action: "set_quantity", displayQuantity: 0.25, displayUnit: "stk" };
+
+describe("samlet ny kjøring", () => {
+  it("ingenting å kjøre gir ingen kjøring", async () => {
+    const { ports, reruns } = setup();
+    expect(
+      await dispatch(ports, KEY_FOR.koordinator, { action: "request_recipe_reruns" }),
+    ).toMatchObject({ ok: true, data: { outcome: "nothing_to_run" } });
+    expect(reruns).toEqual([]);
+  });
+});
 
 describe("lovlige handlinger for agenter", () => {
   it("datahull og tall-handlinger er ikke med, og blokkerende problemer kan ikke avvises", () => {
@@ -191,14 +205,24 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       action: "review_recipe_issue",
       input: { taskId: check.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
     });
-    expect(approved).toMatchObject({ ok: true, data: { verdict: "approve", rerun: "sent" } });
+    expect(approved).toMatchObject({
+      ok: true,
+      data: { verdict: "approve", awaitingRerun: true },
+    });
     expect(recorded).toHaveLength(1);
     expect(recorded[0]).toMatchObject({
       issueId: "issue-q-line8",
       action: "set_quantity",
       reviewedBy: "tråd A (kontrollert av kontroll)",
     });
-    expect(reruns).toEqual([CANDIDATE]);
+    // Godkjenningen starter ingen kjøring selv; koordinatoren ber om én samlet kjøring etter runden.
+    expect(reruns).toEqual([]);
+    expect(
+      await dispatch(ports, KEY_FOR.kontroll, { action: "request_recipe_reruns" }),
+    ).toMatchObject({ code: "forbidden" });
+    const run = await dispatch(ports, KEY_FOR.koordinator, { action: "request_recipe_reruns" });
+    expect(run).toMatchObject({ ok: true, data: { outcome: "sent" } });
+    expect(reruns).toEqual([[CANDIDATE]]);
   });
 
   it("avviser ulovlige handlinger: avvis på blokkerende problem, ukjente felt", async () => {

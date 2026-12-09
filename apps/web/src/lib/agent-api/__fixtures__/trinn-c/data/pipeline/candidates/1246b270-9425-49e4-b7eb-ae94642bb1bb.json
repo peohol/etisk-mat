@@ -1,0 +1,23 @@
+{
+  "id": "1246b270-9425-49e4-b7eb-ae94642bb1bb",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:vegetable_soup",
+  "recipeId": "recipe-gronnsaksuppe",
+  "sourceTitle": "Cookbook:Vegetable Soup",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1783026658833-1",
+    "run-1783026811306-1",
+    "run-1783026893040-1",
+    "run-1783027523752-1",
+    "3aeb4cbc-aeb9-4f28-a9b7-6c1ae93f72c6",
+    "d0c60372-0599-41f1-a1b5-016d25843d06",
+    "run-1783027554672-1",
+    "run-1783027579828-1",
+    "run-1783027619441-1"
+  ],
+  "discoveredAt": "2026-07-02T21:09:53.215Z",
+  "statusChangedAt": "2026-07-02T21:37:51.088Z"
+}
