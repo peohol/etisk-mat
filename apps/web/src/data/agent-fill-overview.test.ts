@@ -111,9 +111,29 @@ describe("buildAgentFillOverview", () => {
     ).toHaveLength(1);
   });
 
-  it("admin-godkjenningen er bare avviklet for klima og dyrevelferd, ikke pris og næring", () => {
-    expect([...ADMIN_APPROVAL_RETIRED_DIMENSIONS].sort()).toEqual(["environment", "welfare"]);
-    const nutrition = task({ subjectDetail: "nutrition", result: { fill: { lookupKey: "x" } } });
-    expect(buildAgentFillOverview([nutrition], AGENT_FILL_OVERVIEW_DIMENSIONS).filled).toEqual([]);
+  it("admin-godkjenningen er avviklet for klima, dyrevelferd og næring, ikke pris", () => {
+    expect([...ADMIN_APPROVAL_RETIRED_DIMENSIONS].sort()).toEqual([
+      "environment",
+      "nutrition",
+      "welfare",
+    ]);
+    const price = task({
+      subjectDetail: "price",
+      result: { fill: { lookupKey: "7038010000737" } },
+    });
+    expect(buildAgentFillOverview([price], AGENT_FILL_OVERVIEW_DIMENSIONS).filled).toEqual([]);
+  });
+
+  it("næringslån vises med utlånerens navn, aldri en rå id", () => {
+    const borrow = task({
+      subjectDetail: "nutrition",
+      result: { fill: { lookupKey: "ing-yoghurt" } },
+    });
+    const [row] = buildAgentFillOverview([borrow], AGENT_FILL_OVERVIEW_DIMENSIONS).filled;
+    expect(row?.choice).toBe("Næringsinnhold lånt fra «Yoghurt naturell».");
+    const unknown = task({ subjectDetail: "nutrition", result: { fill: { lookupKey: "ing-x" } } });
+    expect(
+      buildAgentFillOverview([unknown], AGENT_FILL_OVERVIEW_DIMENSIONS).filled[0]?.choice,
+    ).toBe("Næringsinnhold lånt fra en lignende ingrediens.");
   });
 });
