@@ -1,10 +1,10 @@
 {
-  "id": "d52d0eac-9a00-4bf0-897d-54fc6ee06cd6",
+  "id": "13c4b48a-67bb-460e-a451-5a214571af15",
   "runType": "gap_fill_suggestion",
   "status": "succeeded",
   "createdBy": "agent",
-  "startedAt": "2026-07-08T17:35:51.098Z",
-  "completedAt": "2026-07-08T17:35:51.099Z",
+  "startedAt": "2026-12-09T14:44:25.152Z",
+  "completedAt": "2026-12-09T14:44:25.154Z",
   "promptVersion": {
     "promptKey": "gap-fill-source-selection",
     "version": "0.1.0"
@@ -14,20 +14,20 @@
     "name": "claude-code-routine"
   },
   "inputHash": "fnv1a-66e9edba",
-  "outputHash": "fnv1a-6cda8227",
+  "outputHash": "fnv1a-07fede58",
   "steps": [
     {
-      "id": "d6a67dc5-2575-4b3d-b26f-96e7e97f3f15",
+      "id": "e7ecb3eb-e4e2-48bf-ab58-51080e99f697",
       "stepType": "extraction",
       "status": "succeeded",
-      "startedAt": "2026-07-08T17:35:51.098Z",
-      "completedAt": "2026-07-08T17:35:51.099Z",
+      "startedAt": "2026-12-09T14:44:25.152Z",
+      "completedAt": "2026-12-09T14:44:25.154Z",
       "output": {
         "schemaName": "GapFillSuggestionResult",
         "schemaVersion": "0.1.0",
         "validated": true,
         "validationErrors": [],
-        "outputHash": "fnv1a-6cda8227",
+        "outputHash": "fnv1a-07fede58",
         "storedEntityIds": []
       },
       "errors": [],
@@ -40,7 +40,7 @@
       "schemaVersion": "0.1.0",
       "validated": true,
       "validationErrors": [],
-      "outputHash": "fnv1a-6cda8227",
+      "outputHash": "fnv1a-07fede58",
       "storedEntityIds": []
     }
   ],
