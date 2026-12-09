@@ -1,6 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { rulesGranting, type Clarification, type IngredientGapDimension } from "@etisk-mat/domain";
+import type { Clarification, IngredientGapDimension } from "@etisk-mat/domain";
+import { ruleAllowsEnvironmentHole } from "./gap-rules";
 import { listAllClarifications } from "@etisk-mat/agent-api";
 import { getClarificationPort } from "@/lib/supabase/clarifications";
 import {
@@ -41,19 +42,6 @@ async function loadEnvironmentHoleRules(): Promise<Clarification[]> {
   } catch {
     return [];
   }
-}
-
-function ruleAllowsEnvironmentHole(
-  rules: readonly Clarification[],
-  gap: { ingredientId: string; slug: string; category: string },
-): boolean {
-  return (
-    rulesGranting(rules, "fill_environment_hole", {
-      ingredientKeys: [gap.ingredientId, gap.slug],
-      category: gap.category,
-      dimension: "environment",
-    }).length > 0
-  );
 }
 
 /**
