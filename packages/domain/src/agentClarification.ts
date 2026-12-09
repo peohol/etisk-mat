@@ -51,8 +51,10 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  * Handlinger et svarvalg eksplisitt gir agentene lov til når det velges (ADR 0184). Koden leser aldri
  * svarteksten for å avgjøre hva en regel tillater; bare denne listen på det valgte svaret teller.
  * - `accept_unspecified`: godta en linje uten mengde (oppskriftsproblem).
+ * - `fill_environment_hole`: fylle et dokumentert ærlig miljøhull (ADR 0074) med en stedfortreder-
+ *   kategori, slik redaksjonen har bestemt (f.eks. ferske urter som «andre grønnsaker»).
  */
-export const ClarificationGrant = z.enum(["accept_unspecified"]);
+export const ClarificationGrant = z.enum(["accept_unspecified", "fill_environment_hole"]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 
 /** Ett svarvalg: kort navn og hva som skjer (regelen agentene følger) hvis det velges. */
@@ -166,6 +168,20 @@ export function applicableClarificationRules(
 ): Clarification[] {
   return clarifications.filter(
     (item) => item.status === "decided" && clarificationScopeMatches(item.scope, target),
+  );
+}
+
+/**
+ * Avgjorte regler som gjelder målet OG eksplisitt gir lov til handlingen (`grants` på valgt svar,
+ * ADR 0184). Det er dette – aldri svarteksten – som gjør en ellers sperret handling lov. Ren funksjon.
+ */
+export function rulesGranting(
+  clarifications: readonly Clarification[],
+  grant: ClarificationGrant,
+  target: ClarificationTarget,
+): Clarification[] {
+  return applicableClarificationRules(clarifications, target).filter((rule) =>
+    clarificationGrants(rule).includes(grant),
   );
 }
 
