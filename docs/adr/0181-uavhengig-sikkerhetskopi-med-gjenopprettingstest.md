@@ -38,7 +38,7 @@ og gjenoppretting. Kartlegging 2026-12-09:
 
 ## Konsekvenser
 
-- Ingen ny tjeneste eller kostnad: GitHub Actions og artefaktlagring er allerede i bruk (ca. 40 MB per
+- Ingen ny tjeneste eller kostnad: GitHub Actions og artefaktlagring er allerede i bruk (ca. 23 MB per
   kopi). Kopien inneholder brukerkontoer (e-post og passord-hash); den ligger i det private repoet, som
   allerede har nøklene som gir full databasetilgang.
 - Kopien er ikke kryptert separat og lever 30 dager. Lengre lagring eller kopi utenfor GitHub
