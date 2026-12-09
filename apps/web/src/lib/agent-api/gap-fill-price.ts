@@ -164,7 +164,7 @@ async function storePriceVersion(
     fetchByEan: (ean) => productsByEan(ean),
   });
   if (!observed.ok) return observed;
-  const assumed = usesAssumedDensity(observed.observation, ctx);
+  const assumed = usesAssumedDensity(observed.counted, ctx);
   try {
     await repo.insert(
       agentPriceSnapshot(

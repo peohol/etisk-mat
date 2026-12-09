@@ -63,9 +63,15 @@ export const WATER_DENSITY_GRAM_PER_ML = 1;
 export const WATER_DENSITY_ASSUMPTION_NOTE =
   "Antakelse etter redaksjonens regel: tettheten er regnet som vann (1 g/ml) fordi ingen godkjent kilde har den.";
 
-/** Om en lagret pris bygger på antatt tetthet: bare når kr/kg faktisk er regnet fra volum. */
-export function usesAssumedDensity(observation: PriceObservation, ctx: PriceMassContext): boolean {
-  return ctx.densityAssumed === true && observation.basis === "volume";
+/**
+ * Om en lagret pris bygger på antatt tetthet: når hovedvaren eller en vare i «typisk spenn» faktisk er
+ * regnet fra volum.
+ */
+export function usesAssumedDensity(
+  counted: readonly PriceObservation[],
+  ctx: PriceMassContext,
+): boolean {
+  return ctx.densityAssumed === true && counted.some((row) => row.basis === "volume");
 }
 
 /**
@@ -111,7 +117,8 @@ export function toPriceCandidate(
 
 export type ObserveOutcome =
   /** `notes`: det agenten må vite om resultatet, f.eks. spennvarer som falt ut av «typisk spenn». */
-  | { ok: true; observation: PriceObservation; notes: string[] }
+  /** `counted`: varene tallene bygger på (hovedvaren og spennvarene som ble med i «typisk spenn»). */
+  | { ok: true; observation: PriceObservation; notes: string[]; counted: PriceObservation[] }
   | { ok: false; code: "invalid_lookup" | "error"; message: string };
 
 /**
@@ -165,6 +172,7 @@ export async function observeFromEans(input: {
   }
   const main = { ...typicalPerEan[0]! };
   const notes: string[] = [];
+  const counted: PriceObservation[] = [typicalPerEan[0]!];
   const bandRows = typicalPerEan.slice(1);
   if (bandRows.length > 0) {
     const band = computePriceBand(
@@ -172,8 +180,12 @@ export async function observeFromEans(input: {
       main.nokPerKg,
     );
     const { lo, hi } = priceBandLimits(main.nokPerKg);
+    const keptInBand: PriceObservation[] = [];
     for (const row of bandRows) {
-      if (row.nokPerKg >= lo && row.nokPerKg <= hi) continue;
+      if (row.nokPerKg >= lo && row.nokPerKg <= hi) {
+        keptInBand.push(row);
+        continue;
+      }
       notes.push(
         `Spennvaren «${row.productName}» (${row.ean ?? "uten strekkode"}, ${row.nokPerKg} kr/kg) er utelatt fra «typisk spenn» fordi prisen er under ${round2(lo)} eller over ${round2(hi)} kr/kg (for langt fra hovedvaren).`,
       );
@@ -182,13 +194,14 @@ export async function observeFromEans(input: {
       main.nokPerKgLow = band.low;
       main.nokPerKgHigh = band.high;
       main.bandSampleSize = band.sampleSize;
+      counted.push(...keptInBand);
     } else {
       notes.push(
         "Ingen «typisk spenn» ble lagret: for få sammenlignbare varer var igjen etter at ytterpunkter ble utelatt. Prisen gjelder bare hovedvaren.",
       );
     }
   }
-  return { ok: true, observation: main, notes };
+  return { ok: true, observation: main, notes, counted };
 }
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;

@@ -261,9 +261,33 @@ describe("tetthet og visning av gjeldende pris", () => {
 
   it("antakelsen gjelder bare priser regnet fra volum", () => {
     const ctx = { densityGramPerMl: 1, densityAssumed: true as const };
-    expect(usesAssumedDensity(OBSERVATION_FOR_ASSUMPTION, ctx)).toBe(true);
-    expect(usesAssumedDensity({ ...OBSERVATION_FOR_ASSUMPTION, basis: "weight" }, ctx)).toBe(false);
-    expect(usesAssumedDensity(OBSERVATION_FOR_ASSUMPTION, { densityGramPerMl: 1 })).toBe(false);
+    const byWeight = { ...OBSERVATION_FOR_ASSUMPTION, basis: "weight" as const };
+    expect(usesAssumedDensity([OBSERVATION_FOR_ASSUMPTION], ctx)).toBe(true);
+    expect(usesAssumedDensity([byWeight], ctx)).toBe(false);
+    expect(usesAssumedDensity([OBSERVATION_FOR_ASSUMPTION], { densityGramPerMl: 1 })).toBe(false);
+  });
+
+  it("antakelsen merkes også når bare en vare i «typisk spenn» er regnet fra volum", async () => {
+    const ctx = { densityGramPerMl: 1, densityAssumed: true as const };
+    const products: Record<string, KassalappProduct[]> = {
+      "7000000000001": [product("7000000000001", 50, 100, "g")],
+      "7000000000002": [product("7000000000002", 52, 100, "ml")],
+      "7000000000003": [product("7000000000003", 51, 100, "g")],
+    };
+    const result = await observeFromEans({
+      ingredientId: "ing-vaniljeekstrakt",
+      eans: Object.keys(products),
+      ctx,
+      retrievedAt: "2026-12-09T18:00:00.000Z",
+      fetchByEan: async (ean) => products[ean] ?? [],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.observation.basis).toBe("weight");
+    expect(result.observation.bandSampleSize).toBe(3);
+    expect(usesAssumedDensity(result.counted, ctx)).toBe(true);
+    // Uten volumvaren i spennet er det ingen antakelse å merke.
+    expect(usesAssumedDensity([result.counted[0]!], ctx)).toBe(false);
   });
 
   it("gjeldende pris viser hele oppslaget for DB-rader og hovedvaren for snapshotet", async () => {
