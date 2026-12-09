@@ -249,11 +249,7 @@ describe("review-kø-hjelpere", () => {
 
 describe("resolutionActionsForIssueKind", () => {
   it("tilbyr sett-mengde for mengde-linjeissues, med set_quantity som primærhandling", () => {
-    for (const kind of [
-      "optional_ingredient",
-      "ill_defined_quantity",
-      "quantity_in_note",
-    ] as const) {
+    for (const kind of ["optional_ingredient", "quantity_in_note"] as const) {
       expect(resolutionActionsForIssueKind(kind)).toEqual([
         "set_quantity",
         "remove",
@@ -261,6 +257,14 @@ describe("resolutionActionsForIssueKind", () => {
         "requeue",
       ]);
     }
+    // Uspesifisert mengde kan også godtas uten mengde etter en regel (ADR 0184).
+    expect(resolutionActionsForIssueKind("ill_defined_quantity")).toEqual([
+      "set_quantity",
+      "accept_unspecified",
+      "remove",
+      "dismiss",
+      "requeue",
+    ]);
   });
 
   it("tilbyr fjern (primær) for ubrukt ingrediens, men ikke sett-mengde", () => {

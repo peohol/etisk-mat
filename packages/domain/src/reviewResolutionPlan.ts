@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CanonicalUnit, DisplayUnit, displayToCanonical, hasDeterministicConversion } from "./units";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
-import { Recipe, RecipeIngredient } from "./recipe";
+import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
 import type { NewRecipeSubmissionInput } from "./recipeSubmission";
 import type {
@@ -78,6 +78,7 @@ export interface ReviewResolutionPlan {
 export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "requeue",
   "set_quantity",
+  "accept_unspecified",
   "choose_match",
   "enter_data",
   "borrow_data",
@@ -192,6 +193,7 @@ function buildQuantityLine(
 
   const next: Record<string, unknown> = { ...existing };
   delete next.unspecifiedQuantity;
+  delete next.unspecifiedAccepted;
   next.optional = false;
   next.displayQuantity = displayQuantity;
   next.displayUnit = displayUnit;
@@ -360,6 +362,44 @@ export function planReviewResolutions(
         // Kritisk for mal-uten-mengder-ruten (ADR 0163/0164): der har kandidaten ingen skårer i det hele
         // tatt (den gikk canonicalized → needs_review), så set_quantity + requeue er nettopp det som tar
         // den gjennom bevis → skåring → review for første gang.
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "accept_unspecified": {
+        // Redaksjonen har bestemt at linjen kan stå uten mengde (ADR 0184): markeres som godtatt, og
+        // notatet settes til en av de faste formuleringene når det er oppgitt. requeue ⇒ gaten vurderer
+        // retten på nytt uten blokkeren.
+        const linePosition = requireLine(issue);
+        const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        if (linePosition === undefined || existing === undefined) {
+          skip(
+            issueId,
+            action,
+            "accept_unspecified krever et åpent recipe_line-issue med gyldig linje.",
+          );
+          break;
+        }
+        if (!existing.unspecifiedQuantity) {
+          skip(issueId, action, "accept_unspecified gjelder bare en linje uten mengde.");
+          break;
+        }
+        const note = UnspecifiedQuantityNote.safeParse(resolution.structuredPayload?.["note"]);
+        if (resolution.structuredPayload?.["note"] !== undefined && !note.success) {
+          skip(
+            issueId,
+            action,
+            `accept_unspecified: notatet må være en av ${UnspecifiedQuantityNote.options.map((item) => `«${item}»`).join(", ")}.`,
+          );
+          break;
+        }
+        nextIngredients[linePosition] = RecipeIngredient.parse({
+          ...existing,
+          unspecifiedAccepted: true,
+          ...(note.success ? { note: note.data } : {}),
+        });
+        recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);
         outcomes.push({ issueId, action, applied: true });

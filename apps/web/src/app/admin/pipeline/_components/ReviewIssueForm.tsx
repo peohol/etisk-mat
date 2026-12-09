@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import {
+  UnspecifiedQuantityNote,
   valueBasesForDimension,
   valueUnitsForDimension,
   type ReviewIssue,
@@ -21,6 +22,7 @@ const DISPLAY_UNITS = ["g", "ml", "ts", "ss", "stk"] as const;
 /** Brukerrettede etiketter for handlingene admin kan velge (dagligdags norsk, ingen sjargong). */
 const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
   set_quantity: "Sett riktig mengde",
+  accept_unspecified: "Godta uten mengde (f.eks. «etter smak»)",
   remove: "Fjern den fra oppskriften",
   dismiss: "Ikke et problem – avvis",
   requeue: "La systemet ordne det (settes opp på nytt)",
@@ -39,6 +41,8 @@ const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
 const ACTION_EFFECT_HINT: Record<ReviewResolutionAction, string> = {
   set_quantity:
     "Mengden legges inn i oppskriften ved neste gjennomkjøring – visningen øverst oppdateres med en gang du lagrer.",
+  accept_unspecified:
+    "Ingrediensen står i oppskriften uten mengde, med teksten du velger, og regnes ikke med i skårene. Gjelder fra neste gjennomkjøring.",
   remove:
     "Dette fjernes fra oppskriften ved neste gjennomkjøring – visningen øverst oppdateres med en gang du lagrer.",
   dismiss: "Endrer ikke oppskriften – bekrefter bare at punktet er vurdert og ikke er et problem.",
@@ -175,9 +179,7 @@ function PreviewPanel({ state, pending }: { state: PreviewActionState; pending: 
       ) : null}
 
       {preview.equipmentRemoved.length > 0 ? (
-        <p className="mt-2 text-gray-800">
-          Utstyr fjernes: {preview.equipmentRemoved.join(", ")}
-        </p>
+        <p className="mt-2 text-gray-800">Utstyr fjernes: {preview.equipmentRemoved.join(", ")}</p>
       ) : null}
       {preview.equipmentAdded.length > 0 ? (
         <p className="mt-2 text-gray-800">Utstyr legges til: {preview.equipmentAdded.join(", ")}</p>
@@ -289,6 +291,24 @@ export function ReviewIssueForm({
       </select>
       {/* Ærlig «hva gjør dette?»-hint (repo-eier-tilbakemelding): et notat alene endrer aldri noe. */}
       <p className="mt-1 text-xs text-gray-500">{ACTION_EFFECT_HINT[selectedAction]}</p>
+
+      {selectedAction === "accept_unspecified" ? (
+        <label className="mt-3 block text-xs text-gray-600">
+          Vis som
+          <select
+            name="unspecifiedNote"
+            defaultValue={previousString(prefillFor("accept_unspecified"), "note")}
+            className="ml-2 rounded border border-gray-300 px-2 py-1 text-sm"
+          >
+            <option value="">Som den står</option>
+            {UnspecifiedQuantityNote.options.map((note) => (
+              <option key={note} value={note}>
+                {note}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
 
       {selectedAction === "set_quantity" ? (
         <fieldset className="mt-3 rounded border border-gray-200 bg-white/60 p-3">
@@ -429,7 +449,8 @@ export function ReviewIssueForm({
             />
           </div>
           <p className="text-xs text-gray-500">
-            Tallet kryssjekkes mot kildeutdraget; avviker de, lagres beviset med en tydelig advarsel.
+            Tallet kryssjekkes mot kildeutdraget; avviker de, lagres beviset med en tydelig
+            advarsel.
           </p>
         </fieldset>
       ) : null}
@@ -469,9 +490,9 @@ export function ReviewIssueForm({
             ))}
           </datalist>
           <p className="mt-1 text-xs text-gray-500">
-            Begynn å skrive for å søke i ingrediens-korpuset (Matvaretabellen + utkast), eller lim inn
-            en id direkte. Linjen knyttes til den valgte kanoniske ingrediensen, og kandidaten re-skåres
-            mot dens næring/miljø/pris/velferd.
+            Begynn å skrive for å søke i ingrediens-korpuset (Matvaretabellen + utkast), eller lim
+            inn en id direkte. Linjen knyttes til den valgte kanoniske ingrediensen, og kandidaten
+            re-skåres mot dens næring/miljø/pris/velferd.
           </p>
         </fieldset>
       ) : null}
@@ -509,8 +530,8 @@ export function ReviewIssueForm({
             {matchedRecipeId
               ? "Forhåndsfylt med oppskriften linjens navn matcher. Bekreft, eller lim inn en annen oppskrifts-id."
               : "Lim inn id-en til den publiserte underoppskriften."}{" "}
-            Linjen kobles til underoppskriften, og kandidaten re-skåres fra dens underliggende råvarer
-            (massevektet).
+            Linjen kobles til underoppskriften, og kandidaten re-skåres fra dens underliggende
+            råvarer (massevektet).
           </p>
         </fieldset>
       ) : null}

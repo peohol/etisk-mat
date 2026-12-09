@@ -29,6 +29,18 @@ import { RecipeStep } from "./recipeStep";
  * fravær betyr at mengde+enhet er påkrevd, slik at en agent ikke kan «glemme» mengden og få
  * linjen godkjent som uspesifisert.
  */
+/**
+ * De faste formuleringene en linje som er godtatt uten mengde kan vises med (ADR 0184). Fast liste, så
+ * notatet aldri blir fritekst fra en agent.
+ */
+export const UnspecifiedQuantityNote = z.enum([
+  "etter smak",
+  "til dryssing",
+  "til servering",
+  "til pynt",
+]);
+export type UnspecifiedQuantityNote = z.infer<typeof UnspecifiedQuantityNote>;
+
 export const RecipeIngredient = z
   .object({
     ingredientId: Id,
@@ -38,6 +50,12 @@ export const RecipeIngredient = z
     displayUnit: DisplayUnit.optional(),
     /** Eksplisitt markør for uspesifisert mengde (ADR 0054). Se skjemakommentaren. */
     unspecifiedQuantity: z.literal(true).optional(),
+    /**
+     * Uspesifisert mengde er GODTATT av redaksjonen (ADR 0184): linjen publiseres uten mengde, vises
+     * med notatet («etter smak»), porsjonsskaleres ikke og teller ikke i skårene. Bare gyldig sammen med
+     * `unspecifiedQuantity`. Uten denne markøren er en uspesifisert mengde en blokkerende mangel.
+     */
+    unspecifiedAccepted: z.literal(true).optional(),
     /** Kanonisk mengde (g/ml). Påkrevd for g/ml/ts/ss; valgfri for `stk` (ADR 0029). */
     canonicalQuantity: z.number().positive().optional(),
     /** Kanonisk enhet (g/ml). Oppgis sammen med `canonicalQuantity`. */
@@ -90,6 +108,14 @@ export const RecipeIngredient = z
         code: z.ZodIssueCode.custom,
         path: ["countedUnit"],
         message: 'countedUnit kan bare brukes når visningsenheten er "stk".',
+      });
+    }
+
+    if (ingredient.unspecifiedAccepted && !ingredient.unspecifiedQuantity) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["unspecifiedAccepted"],
+        message: "unspecifiedAccepted kan bare settes sammen med unspecifiedQuantity (ADR 0184).",
       });
     }
 

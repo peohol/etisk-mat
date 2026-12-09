@@ -150,18 +150,58 @@ export async function taskTarget(
     dimension: dimension.success ? dimension.data : null,
     taskKind: task.kind,
   };
+  if (task.kind === "resolve_recipe_issue" && ports.recipeIssues) {
+    // Et oppskriftsproblem på en ingredienslinje: regelen gjelder linjens ingrediens.
+    const found = await ports.recipeIssues.getIssue(task.subjectDetail);
+    const line =
+      found && "issue" in found
+        ? found.recipe.ingredients.find(
+            (item) => item.position === found.issue.subject.linePosition,
+          )
+        : undefined;
+    if (line) return { ...base, ...(await ingredientKeysFor(ports, [line.ingredientId])) };
+  }
   if (task.subjectType !== "ingredient") return { ...base, ingredientKeys: [] };
   const keys = [task.subjectId, stringField(task.payload, "slug")].filter(
     (key): key is string => key !== null,
   );
+  const found = await ingredientKeysFor(ports, keys);
+  return { ...base, ...found, category: found.category ?? stringField(task.payload, "category") };
+}
+
+/** Alle nøkler (id, slug) og kategorien til ingrediensen som en av `keys` peker på. */
+async function ingredientKeysFor(
+  ports: AgentApiPorts,
+  keys: readonly string[],
+): Promise<{ ingredientKeys: string[]; category: string | null }> {
   const ingredient = (await ports.content.listIngredients()).find(
     (item) => keys.includes(item.id) || keys.includes(item.slug),
   );
   return {
-    ...base,
-    ingredientKeys: ingredient ? [...new Set([...keys, ingredient.id, ingredient.slug])] : keys,
-    category: ingredient?.category ?? stringField(task.payload, "category"),
+    ingredientKeys: ingredient
+      ? [...new Set([...keys, ingredient.id, ingredient.slug])]
+      : [...keys],
+    category: ingredient?.category ?? null,
   };
+}
+
+/**
+ * Avgjorte regler som gjelder en ingrediens for en oppgavetype. Brukes der en regel er det som gjør en
+ * handling lov (f.eks. å godta en linje uten mengde, ADR 0184). Kaster ved lagringsfeil.
+ */
+export async function decidedRulesFor(
+  ports: AgentApiPorts,
+  ingredientId: string,
+  taskKind: AgentTask["kind"],
+): Promise<Clarification[]> {
+  const rules = await loadDecidedRules(ports);
+  if (rules.length === 0) return [];
+  return applicableClarificationRules(rules, {
+    ...(await ingredientKeysFor(ports, [ingredientId])),
+    // Ingen dimensjon: en regel som er avgrenset til en dimensjon (pris, klima …), gjelder ikke her.
+    dimension: null,
+    taskKind,
+  });
 }
 
 type PresentedRule = ReturnType<typeof presentRule>;

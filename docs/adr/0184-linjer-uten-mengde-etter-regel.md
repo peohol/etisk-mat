@@ -1,0 +1,40 @@
+# ADR 0184: Linjer uten mengde kan godtas etter en regel fra redaksjonen
+
+- Status: Vedtatt
+- Dato: 2026-12-09
+- Endrer: ADR 0173 (uklar mengde er den eneste linjeblokkeren). Bygger på ADR 0054, 0181 og 0182.
+
+## Kontekst
+
+Etter ADR 0173 er en linje med uspesifisert mengde (`unspecifiedQuantity`) alltid en blokkerende mangel
+(`ill_defined_quantity`). Den eneste veien videre var å sette en mengde (som må stå i oppskriften,
+ADR 0181) eller fjerne linjen. I pilot trinn C stoppet derfor «salt og pepper etter smak», olje «til
+dryssing», ferske urter uten mengde og valgfritt krydder. Repo-eier svarte 2026-12-09 i «Spørsmål til
+deg» (avklaringskøen, ADR 0182) at slike linjer kan publiseres uten mengde, vises slik de står, og ikke
+regnes med i skårene.
+
+## Beslutning
+
+1. Ny løsning `accept_unspecified` («Godta uten mengde») for `ill_defined_quantity`. Linjen beholdes
+   uten mengde og får markøren `unspecifiedAccepted: true` (bare gyldig sammen med
+   `unspecifiedQuantity`). Notatet kan settes til en fast formulering (`UnspecifiedQuantityNote`:
+   «etter smak», «til dryssing», «til servering», «til pynt»), aldri fritekst.
+2. Detektoren flagger ikke en godtatt linje igjen, så den blir ikke en blokker ved neste kjøring. Linjen
+   gir ikke massebidrag (som før, `unspecified_quantity`) og teller derfor ikke i skårene.
+3. Handlingen er requeue-drevet: gaten vurderer retten på nytt uten blokkeren.
+4. **Agenter** kan bare bruke den når en avgjort regel fra redaksjonen gjelder linjens ingrediens
+   (virkeområdet treffer ingrediensen, ingen dimensjon, og oppgavetypen hvis den er satt). Ellers
+   avvises forslaget med `no_rule`, og spørsmålet går til redaksjonen. Forslaget går som før til
+   uavhengig kontroll. Regler for oppskriftsproblemer vises nå også i `claim_task` og `get_task`, fordi
+   målet for en `resolve_recipe_issue`-oppgave er ingrediensen på linjen.
+5. **Redaktøren** får samme valg i oppskriftsvurderingen («Godta uten mengde»).
+
+## Konsekvenser
+
+- En oppskrift kan publiseres med linjer uten mengde når redaksjonen har bestemt det. Prinsipp 9 holder:
+  ingen tall settes.
+- Markøren ligger i oppskriften i fil-køen, der problemene oppdages. I den publiserte lesemodellen i
+  Supabase er en mengdeløs linje som før bare NULL-paret (ADR 0054); den trenger ikke markøren, fordi
+  publiserte oppskrifter ikke vurderes på nytt derfra.
+- Mengder som skal regnes ut (relative mengder, frityrolje, avrent vekt) og standardporsjoner for
+  tilbehør er egne kodeendringer.

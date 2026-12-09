@@ -4,13 +4,14 @@ import {
   containsQuantityRange,
   quantityFoundInText,
   resolutionActionsForIssueKind,
+  UnspecifiedQuantityNote,
   type AgentTask,
   type ReviewIssueKind,
   type ReviewIssueSeverity,
   type ReviewResolutionAction,
 } from "@etisk-mat/domain";
 import type { ActionDefinition, ActionResult } from "./actions";
-import { BLOCKED_BY_REVIEW } from "./clarification";
+import { BLOCKED_BY_REVIEW, decidedRulesFor } from "./clarification";
 import type { AgentApiPorts } from "./ports";
 import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers } from "./taskHold";
 
@@ -175,6 +176,7 @@ export const AGENT_RECIPE_ISSUE_KINDS: readonly ReviewIssueKind[] = [
  */
 const AGENT_RESOLUTION_ACTIONS: readonly ReviewResolutionAction[] = [
   "set_quantity",
+  "accept_unspecified",
   "remove",
   "edit_steps",
   "choose_match",
@@ -206,6 +208,12 @@ const text = z.string().trim().min(1);
 
 /** Strukturerte felt per handling, samme form som admin-skjemaet bygger. */
 const ResolutionFields = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("accept_unspecified"),
+      note: UnspecifiedQuantityNote.optional(),
+    })
+    .strict(),
   z
     .object({
       action: z.literal("set_quantity"),
@@ -418,7 +426,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt»; bare når en avgjort regel fra redaksjonen gjelder ingrediensen, ellers no_rule), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -461,6 +469,20 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
           "quantity_not_in_source",
           "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification).",
         );
+      }
+      // ADR 0184: en linje kan bare godtas uten mengde når en avgjort regel fra redaksjonen gjelder
+      // linjens ingrediens. Ellers er det et nytt spørsmål til redaksjonen.
+      if (input.resolution.action === "accept_unspecified") {
+        const line = found.recipe.ingredients.find(
+          (item) => item.position === found.issue.subject.linePosition,
+        );
+        const rules = line ? await decidedRulesFor(ports, line.ingredientId, task.kind) : [];
+        if (rules.length === 0) {
+          return fail(
+            "no_rule",
+            "Ingen avgjort regel fra redaksjonen gjelder denne ingrediensen, så linjen kan ikke godtas uten mengde. Still spørsmålet med raise_clarification og gi fra deg oppgaven med release_task (blocked).",
+          );
+        }
       }
       const reviews = await activeReviews(ports);
       if (reviews.some((review) => review.subjectDetail === task.subjectDetail)) {
