@@ -16,6 +16,7 @@ import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
 import { storeWelfareSource, welfareSourceIneligibility } from "@/lib/welfare-source-store";
+import { fillPriceGap, priceGapBlockedReason, revertPriceFill } from "./gap-fill-price";
 import {
   fillNutritionGap,
   loadNutritionFillBlocker,
@@ -42,6 +43,7 @@ function agentBlockedReason(
     return isEnvironmentDocumentedHole(name) && !editorAsked ? ENVIRONMENT_HOLE_REASON : null;
   }
   if (dimension === "welfare") return welfareSourceIneligibility(ingredientId);
+  if (dimension === "price") return priceGapBlockedReason(ingredientId);
   if (dimension === "nutrition") return nutritionBlocked(ingredientId);
   return null;
 }
@@ -104,7 +106,13 @@ export function createWebGapPort(): GapPort {
   return {
     listOpenGaps: loadOpenGaps,
 
-    async fillGap({ ingredientId, dimension, lookupKey, rationale }): Promise<GapFillOutcome> {
+    async fillGap({
+      ingredientId,
+      dimension,
+      lookupKey,
+      rationale,
+      filledBy,
+    }): Promise<GapFillOutcome> {
       // Mål dekningen på nytt rett før skriving: et hull som er fylt i mellomtiden skal ikke overskrives.
       const gap = (await loadOpenGaps()).find(
         (candidate) => candidate.ingredientId === ingredientId && candidate.dimension === dimension,
@@ -172,6 +180,15 @@ export function createWebGapPort(): GapPort {
         return result;
       }
 
+      if (dimension === "price") {
+        if (gap.agentBlockedReason) {
+          return { ok: false, code: "ineligible", message: gap.agentBlockedReason };
+        }
+        const filled = await fillPriceGap({ ingredientId, lookupKey, rationale, filledBy });
+        if (filled.ok) await closeHint(ingredientId, dimension);
+        return filled;
+      }
+
       return {
         ok: false,
         code: "not_fillable",
@@ -215,6 +232,9 @@ export function createWebGapPort(): GapPort {
             lenderId: lookupKey,
             rationale,
           });
+          if (!reverted.ok) return reverted;
+        } else if (dimension === "price") {
+          const reverted = await revertPriceFill({ ingredientId, lookupKey, rationale });
           if (!reverted.ok) return reverted;
         } else {
           return {

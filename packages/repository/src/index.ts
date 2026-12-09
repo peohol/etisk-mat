@@ -383,3 +383,12 @@ export {
   DEV_SEED_UUID_NAMESPACE,
 } from "./import/idMapping";
 export type { IdMapper } from "./import/idMapping";
+
+// Versjonerte, uforanderlige prisrader per ingrediens (ADR 0177, pris).
+export { SupabaseIngredientPriceSnapshotRepository } from "./supabase/ingredientPriceSnapshotRepository";
+export { createSupabaseIngredientPriceSnapshotStore } from "./supabase/ingredientPriceSnapshotStore";
+export { fromIngredientPriceSnapshotRow } from "./supabase/ingredientPriceSnapshotRow";
+export type {
+  IngredientPriceSnapshotRow,
+  IngredientPriceSnapshotRowStore,
+} from "./supabase/ingredientPriceSnapshotRow";

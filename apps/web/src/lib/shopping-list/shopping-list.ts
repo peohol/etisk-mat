@@ -13,6 +13,8 @@ import {
 } from "@etisk-mat/domain";
 import { SupabaseShoppingListRepository } from "@etisk-mat/repository";
 import { ingredientPriceView } from "@/data/ingredient-price";
+import type { PriceExpansion } from "@/data/ingredient-price-expansion";
+import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { publishedIngredients } from "@/data/published-ingredients";
 import type { RecipeView } from "@/lib/recipe-data";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
@@ -24,22 +26,27 @@ import {
   type ShoppingListView,
 } from "./aggregate";
 
-/** Navn/kategori/kilopris per ingrediens-id, bygget én gang fra katalogen + Kassalapp-prisene. */
-const INGREDIENT_META: ReadonlyMap<string, ShoppingIngredientMeta> = new Map(
-  publishedIngredients.map((ingredient) => {
-    const price = ingredientPriceView(ingredient.id);
-    return [
-      ingredient.id,
-      {
-        name: ingredient.canonicalName,
-        category: ingredient.category,
-        nokPerKg: price?.nokPerKg,
-        nokPerKgLow: price?.nokPerKgLow,
-        nokPerKgHigh: price?.nokPerKgHigh,
-      } satisfies ShoppingIngredientMeta,
-    ];
-  }),
-);
+/**
+ * Navn/kategori/kilopris per ingrediens-id fra katalogen + Kassalapp-prisene. Prisene leses per
+ * forespørsel (versjonerte DB-rader foran det committede snapshotet, ADR 0177).
+ */
+function ingredientMeta(prices: PriceExpansion): ReadonlyMap<string, ShoppingIngredientMeta> {
+  return new Map(
+    publishedIngredients.map((ingredient) => {
+      const price = ingredientPriceView(ingredient.id, [], prices);
+      return [
+        ingredient.id,
+        {
+          name: ingredient.canonicalName,
+          category: ingredient.category,
+          nokPerKg: price?.nokPerKg,
+          nokPerKgLow: price?.nokPerKgLow,
+          nokPerKgHigh: price?.nokPerKgHigh,
+        } satisfies ShoppingIngredientMeta,
+      ];
+    }),
+  );
+}
 
 /** Én planlagt rett som vist på konto-siden (med lenke når oppskriften fortsatt finnes). */
 export interface PlannedRecipeView {
@@ -102,7 +109,7 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
   const stored = await getMyShoppingList();
   if (stored === null) return null;
 
-  const views = await loadVisibleRecipeViews();
+  const [views, prices] = await Promise.all([loadVisibleRecipeViews(), loadActivePriceExpansion()]);
   const viewById = new Map(views.map((view) => [view.id, view]));
 
   const contributions: ShoppingContribution[] = [];
@@ -127,7 +134,7 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
 
   const list = aggregateShoppingList({
     contributions,
-    metaById: INGREDIENT_META,
+    metaById: ingredientMeta(prices),
     checkedIngredientIds: new Set(stored.checkedIngredientIds),
     categoryOrder: IngredientCategory.options,
     categoryLabels: INGREDIENT_CATEGORY_LABELS_NB,

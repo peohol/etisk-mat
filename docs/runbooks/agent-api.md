@@ -84,11 +84,11 @@ nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.
 
 ## «Fyll hull» (pilot, trinn A)
 
-Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø, dyrevelferd og
-næring (som datalån fra en ingrediens med egne Matvaretabellen-tall, se under); pris vises i `list_gaps`
-med `agentCanFill: false` og en forklaring. Det samme gjelder hull koden
-vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
-vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan). Slike hull legges aldri i køen, og
+Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø, dyrevelferd,
+næring (som datalån fra en ingrediens med egne Matvaretabellen-tall, se under) og pris (se «Pris» under).
+Hull koden vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
+vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan), vises med `agentCanFill: false` og en
+forklaring. Slike hull legges aldri i køen, og
 `fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem. Har en redaktør skrevet en
 kommentar på et ærlig miljøhull (f.eks. «bruk nærmeste overordnede kategori»), regnes det som en bevisst
 menneskelig overstyring, og agenten kan fylle det. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
@@ -128,6 +128,26 @@ begrunnelse, ikke utvidet med vekt).
 Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning for piloten (ADR 0177,
 tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og
 hendelsesloggen.
+
+## Pris (ADR 0179)
+
+Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fast liste:
+
+1. `price_candidates` med ingrediens (id eller slug) og et søkeord. Prøv synonymer, stavemåter,
+   produktnavn og pakningsstørrelser. Svaret viser strekkode, pakning, pakkepris, kodens kr/kg og flagg for
+   varer som ikke er vanlige hverdagsvarer (økologisk, barnemat …).
+2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
+   strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
+   «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
+   `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
+   avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
+   `price_candidates` er begrenset til 20 søk i minuttet for å skåne Kassalapp-kvoten.
+3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
+   `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den
+   committede fila) gjelder igjen. En underkjent `update_price` legger ikke noe nytt hull i køen.
+
+Krever `KASSALAPP_API_TOKEN` i nettappens miljø (Vercel). Uten den viser `list_gaps` prishull med
+`agentCanFill: false`, og `price_candidates` svarer `unavailable`. Vann prises aldri (ADR 0139).
 
 ## «Ikke aktuelt» for hull
 

@@ -14,7 +14,10 @@
 - [x] Pilotfunn: «ikke aktuelt»-utvei for salt/vann/krydder i spormengder (ADR 0178): `mark_not_applicable` med grunn og begrunnelse for hull agenter ikke kan fylle, uavhengig kontroll med `review_not_applicable`, og `list_gaps` skiller `fillable`, `needs_human`, `awaiting_review` og `not_applicable`. Endrer ingen tall. Migrasjon `20261209300000_ingredient_gap_not_applicable.sql`.
 - [ ] Kunnskap: avgjør om godkjent «ikke aktuelt» skal påvirke dekningsvisningen på ingredienssiden (ADR 0178 punkt 5), og om redaktørens «skjul som ikke relevant» skal slås sammen med den.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
-- [ ] Pilot del 2: pris (Kassalapp-innhenting lagret som versjonert DB-snapshot, ADR 0177) og næring (datalån) som agentfyllbare hull.
+- [x] Pilot del 2, pris: versjonerte, uforanderlige prisrader i `ingredient_price_snapshots`; skåring, ingrediensside,
+  hull og handleliste leser DB først med den committede fila som reserve; agentene søker i Kassalapp
+  (`price_candidates`) og fyller/oppdaterer pris med strekkoder (`fill_gap`/`update_price`) med uavhengig kontroll (ADR 0179).
+- [ ] Pris: legg `KASSALAPP_API_TOKEN` inn i Vercel-miljøet (repo-eier), og kjør en pilot på prishull med kontroll.
 - [x] Pilot del 2, næring: næringshull er agentfyllbare som datalån (`fill_gap` med en utlåner fra `gap_options`), lagret med samme vakter som datalånet på ingredienssiden og kontrollert med `review_fill`. Eksisterende lån overskrives aldri (ADR 0177, tillegg).
 - [ ] Næring for matvarer som ikke finnes i korpuset: ny Matvaretabellen-innhenting lagret som versjonert DB-snapshot (ADR 0177 pkt. 1), med DB-først-lesing i skåringen. Til da er slike hull ærlige hull eller datalån.
 - [x] Avvikling trinn A for dyrevelferd: «Godkjenn»-kortene for dyrevelferd i `/admin/gaps` er erstattet av innsynet «Fylles automatisk» (hva systemet la inn for klima og dyrevelferd, kontrollens utfall, og hva det ikke fant et trygt valg for). `approveGapFill` avviser dyrevelferd; redaktøren retter kildedyret på ingredienssiden. Klima, pris og næring beholder kortene.
