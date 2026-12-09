@@ -17,6 +17,15 @@ import {
 import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
 import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
 import type { AgentApiPorts, Caller, GapPort, OpenGap, QueueOutcome } from "./ports";
+import {
+  DEFAULT_LISTED_GAP_STATES,
+  describeGapState,
+  gapKey,
+  GapState,
+  loadMarksByGap,
+  notApplicableActions,
+} from "./notApplicable";
+import type { GapNotApplicableMark } from "@etisk-mat/domain";
 
 /**
  * Handlingslisten (ADR 0177): ÉN lukket liste, eksponert likt over HTTP/CLI og senere MCP.
@@ -178,10 +187,9 @@ function gapBlockedReason(gap: OpenGap): string | null {
   return gap.agentBlockedReason ?? null;
 }
 
-function presentGap(gap: OpenGap) {
+function presentGap(gap: OpenGap, mark: GapNotApplicableMark | undefined) {
   const { agentBlockedReason: _omit, ...rest } = gap;
-  const whyNot = gapBlockedReason(gap);
-  return { ...rest, agentCanFill: whyNot === null, ...(whyNot === null ? {} : { whyNot }) };
+  return { ...rest, ...describeGapState(gapBlockedReason(gap), mark) };
 }
 
 /**
@@ -438,21 +446,34 @@ export const ACTIONS = [
   defineAction({
     name: "list_gaps",
     description:
-      "Åpne hull: ingredienser som mangler klima-/miljøtall, dyrevelferd, pris eller næring, målt likt med ingredienssiden. agentCanFill sier om du kan fylle hullet selv; hint er en redaktørs kommentar eller kildelenke (aldri noe å crawle).",
+      "Åpne hull: ingredienser som mangler klima-/miljøtall, dyrevelferd, pris eller næring, målt likt med ingredienssiden. state skiller hullene: fillable (du kan fylle det selv), needs_human (agenter kan ikke fylle det; whyNot forklarer), awaiting_review (merket «ikke aktuelt», venter på kontroll) og not_applicable (godkjent som ikke aktuelt, vises bare når du ber om det med states). counts teller alle tilstandene. hint er en redaktørs kommentar eller kildelenke (aldri noe å crawle).",
     roles: ALL_ROLES,
     input: z
       .object({
         dimension: IngredientGapDimension.optional(),
+        states: z
+          .array(GapState)
+          .min(1)
+          .default([...DEFAULT_LISTED_GAP_STATES]),
         limit: z.number().int().min(1).max(500).default(100),
       })
       .strict(),
     handler: async (ports, _caller, input) => {
       const gaps = gapPortOrFail(ports);
       if (isActionResult(gaps)) return gaps;
-      const open = (await gaps.listOpenGaps()).filter(
-        (gap) => !input.dimension || gap.dimension === input.dimension,
+      const [all, marks] = await Promise.all([gaps.listOpenGaps(), loadMarksByGap(ports)]);
+      const presented = all
+        .filter((gap) => !input.dimension || gap.dimension === input.dimension)
+        .map((gap) => presentGap(gap, marks.get(gapKey(gap.ingredientId, gap.dimension))));
+      const counts = Object.fromEntries(
+        GapState.options.map((state) => [
+          state,
+          presented.filter((gap) => gap.state === state).length,
+        ]),
       );
-      return ok({ total: open.length, gaps: open.slice(0, input.limit).map(presentGap) });
+      const wanted = new Set<string>(input.states);
+      const listed = presented.filter((gap) => wanted.has(gap.state));
+      return ok({ total: listed.length, counts, gaps: listed.slice(0, input.limit) });
     },
   }),
   defineAction({
@@ -499,8 +520,12 @@ export const ACTIONS = [
       if (isActionResult(gaps)) return gaps;
       const wanted = new Set<string>(input.dimensions);
       // Bare hull agenten faktisk kan fylle; ærlige hull og ikke-kvalifiserte ingredienser blir hos mennesker.
-      const open = (await gaps.listOpenGaps()).filter(
-        (gap) => wanted.has(gap.dimension) && gapBlockedReason(gap) === null,
+      const [all, marks] = await Promise.all([gaps.listOpenGaps(), loadMarksByGap(ports)]);
+      const open = all.filter(
+        (gap) =>
+          wanted.has(gap.dimension) &&
+          gapBlockedReason(gap) === null &&
+          !marks.has(gapKey(gap.ingredientId, gap.dimension)),
       );
       // Hull med en aktiv oppgave (også blokkerte) teller ikke mot grensen, så de ikke stenger for resten.
       let created = 0;
@@ -717,6 +742,7 @@ export const ACTIONS = [
       });
     },
   }),
+  ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
 ] as const;
 
 function groupAliases(

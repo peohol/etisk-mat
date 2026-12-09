@@ -1,0 +1,320 @@
+import { z } from "zod";
+import {
+  GapNotApplicableRationale,
+  GapNotApplicableReason,
+  IngredientGapDimension,
+  type AgentTask,
+  type GapNotApplicableMark,
+} from "@etisk-mat/domain";
+import type { ActionDefinition, ActionResult } from "./actions";
+import type { AgentApiPorts, OpenGap, QueueOutcome } from "./ports";
+
+/**
+ * «Ikke aktuelt» for datahull (ADR 0178). Et hull agenter ikke kan fylle (ærlig hull, ikke-kvalifisert
+ * ingrediens eller en dimensjon agenter ikke fyller ennå) kan merkes som «ikke aktuelt» med begrunnelse.
+ * Merkingen venter på uavhengig kontroll (`review_not_applicable`), og `list_gaps` skiller den fra hull
+ * som fortsatt venter. Den endrer aldri tall eller skårer.
+ */
+
+export type NotApplicableChangeOutcome =
+  | { ok: true; mark: GapNotApplicableMark | null }
+  | { ok: false; code: "changed_since_mark" | "unavailable" | "error"; message: string };
+
+export interface NotApplicablePort {
+  list(): Promise<GapNotApplicableMark[]>;
+  /** Oppretter merkingen (venter på kontroll). Finnes en fra før, returneres den uendret. */
+  mark(input: {
+    ingredientId: string;
+    dimension: IngredientGapDimension;
+    reason: GapNotApplicableReason;
+    rationale: string;
+    markedBy: string;
+    markedByKeyId: string;
+  }): Promise<{ created: boolean; mark: GapNotApplicableMark }>;
+  /** Godkjenner – bare når merkingen fortsatt venter og har samme begrunnelse som ble kontrollert. */
+  approve(input: {
+    ingredientId: string;
+    dimension: IngredientGapDimension;
+    rationale: string;
+    reviewedBy: string;
+    reviewNote: string;
+  }): Promise<NotApplicableChangeOutcome>;
+  /** Fjerner – bare når merkingen fortsatt venter og har samme begrunnelse som ble kontrollert. */
+  remove(input: {
+    ingredientId: string;
+    dimension: IngredientGapDimension;
+    rationale: string;
+  }): Promise<NotApplicableChangeOutcome>;
+}
+
+/**
+ * Hullets tilstand slik agentene ser den:
+ * - `fillable`: en agent kan fylle det (`fill_gap`).
+ * - `needs_human`: agenter kan ikke fylle det; et menneske avgjør, eller det kan merkes «ikke aktuelt».
+ * - `awaiting_review`: merket «ikke aktuelt», venter på kontroll.
+ * - `not_applicable`: merkingen er godkjent; hullet er ikke arbeid som venter.
+ */
+export const GapState = z.enum(["fillable", "needs_human", "awaiting_review", "not_applicable"]);
+export type GapState = z.infer<typeof GapState>;
+export const DEFAULT_LISTED_GAP_STATES: readonly GapState[] = [
+  "fillable",
+  "needs_human",
+  "awaiting_review",
+];
+
+export function gapKey(ingredientId: string, dimension: string): string {
+  return `${ingredientId}::${dimension}`;
+}
+
+export async function loadMarksByGap(
+  ports: AgentApiPorts,
+): Promise<Map<string, GapNotApplicableMark>> {
+  let marks: GapNotApplicableMark[] = [];
+  try {
+    marks = ports.notApplicable ? await ports.notApplicable.list() : [];
+  } catch {
+    // Merkingene er tilleggsinformasjon: kan de ikke leses (f.eks. før migrasjonen er kjørt), vises
+    // hullene som før i stedet for at hele oversikten feiler. Merkede hull er aldri fyllbare uansett.
+  }
+  return new Map(marks.map((mark) => [gapKey(mark.ingredientId, mark.dimension), mark]));
+}
+
+/** Tilstand + forklaring for ett hull. En merking går foran alt annet, så hullet ikke tas opp igjen. */
+export function describeGapState(whyNot: string | null, mark: GapNotApplicableMark | undefined) {
+  if (mark) {
+    const approved = mark.status === "approved";
+    return {
+      state: (approved ? "not_applicable" : "awaiting_review") satisfies GapState,
+      agentCanFill: false,
+      whyNot: approved
+        ? "Godkjent som ikke aktuelt."
+        : "Merket som ikke aktuelt; venter på kontroll.",
+      notApplicable: {
+        reason: mark.reason,
+        rationale: mark.rationale,
+        status: mark.status,
+        markedBy: mark.markedBy,
+        markedAt: mark.markedAt,
+        reviewedBy: mark.reviewedBy,
+        reviewedAt: mark.reviewedAt,
+      },
+    };
+  }
+  return whyNot === null
+    ? { state: "fillable" satisfies GapState, agentCanFill: true }
+    : { state: "needs_human" satisfies GapState, agentCanFill: false, whyNot };
+}
+
+/** Kontrolloppgavene for merkinger skilles fra fyllkontroller på `subjectDetail`. */
+const REVIEW_DETAIL_SUFFIX = ":not_applicable";
+const reviewDetail = (dimension: string) => `${dimension}${REVIEW_DETAIL_SUFFIX}`;
+function reviewedDimension(task: AgentTask): IngredientGapDimension | null {
+  if (task.kind !== "quality_check" || task.subjectType !== "ingredient") return null;
+  if (!task.subjectDetail.endsWith(REVIEW_DETAIL_SUFFIX)) return null;
+  const parsed = IngredientGapDimension.safeParse(
+    task.subjectDetail.slice(0, -REVIEW_DETAIL_SUFFIX.length),
+  );
+  return parsed.success ? parsed.data : null;
+}
+
+const LEASE_SECONDS = 900;
+
+/** Bestiller (idempotent) uavhengig kontroll av en ventende merking. */
+function orderReview(
+  ports: AgentApiPorts,
+  createdBy: string,
+  mark: GapNotApplicableMark,
+  names: { name: string; slug: string },
+) {
+  return ports.queue.enqueue({
+    kind: "quality_check",
+    subjectType: "ingredient",
+    subjectId: mark.ingredientId,
+    subjectDetail: reviewDetail(mark.dimension),
+    payload: {
+      reviewWith: "review_not_applicable",
+      ...names,
+      dimension: mark.dimension,
+      reason: mark.reason,
+      rationale: mark.rationale,
+      markedBy: mark.markedBy,
+    },
+    priority: 0,
+    createdBy,
+  });
+}
+
+interface Kit {
+  /** Samme regel som `list_gaps`: hvorfor agenter ikke kan fylle hullet, eller null. */
+  blockedReason: (gap: OpenGap) => string | null;
+  fail: (code: string, message: string, details?: unknown) => ActionResult;
+  ok: (data: unknown) => ActionResult;
+  fromQueue: <T>(outcome: QueueOutcome<T>, map: (value: T) => unknown) => ActionResult;
+}
+
+/**
+ * Handlingene, bygd med handlingslistens egne hjelpere (injisert for å unngå en sirkulær import).
+ * Typet løst her; `ACTIONS` validerer input med skjemaene før handleren kalles.
+ */
+export function notApplicableActions(kit: Kit): ActionDefinition[] {
+  const { fail, ok } = kit;
+
+  const markInput = z
+    .object({
+      ingredient: z.string().trim().min(1).max(200),
+      dimension: IngredientGapDimension,
+      reason: GapNotApplicableReason,
+      rationale: GapNotApplicableRationale,
+    })
+    .strict();
+
+  const reviewInput = z
+    .object({
+      taskId: z.string().uuid(),
+      claimToken: z.string().uuid(),
+      verdict: z.enum(["approve", "reject"]),
+      reason: z.string().trim().min(10).max(2000),
+    })
+    .strict();
+
+  const mark: ActionDefinition<typeof markInput> = {
+    name: "mark_not_applicable",
+    description:
+      "Merk et åpent hull som «ikke aktuelt» når dataen aldri vil finnes eller ikke betyr noe (f.eks. dyrevelferd for vann, klima for salt i spormengder). Bare for hull med agentCanFill=false; kan hullet fylles, fyll det i stedet. reason: not_relevant (dimensjonen gjelder ikke) eller negligible (brukes bare i ubetydelige mengder). Begrunn konkret. Merkingen endrer ingen tall; en uavhengig kontrollør godkjenner eller forkaster den.",
+    roles: ["kunnskap", "koordinator"],
+    input: markInput,
+    handler: async (ports, caller, input) => {
+      if (!ports.gaps || !ports.notApplicable) {
+        return fail("unavailable", "Hull-oversikten er ikke tilgjengelig her.");
+      }
+      const gap = (await ports.gaps.listOpenGaps()).find(
+        (candidate) =>
+          candidate.dimension === input.dimension &&
+          (candidate.ingredientId === input.ingredient || candidate.slug === input.ingredient),
+      );
+      if (!gap) {
+        return fail(
+          "not_found",
+          "Fant ikke dette hullet blant de åpne. Bruk slug og dimensjon fra list_gaps; et hull som alt er fylt, trenger ingen merking.",
+        );
+      }
+      if (kit.blockedReason(gap) === null) {
+        return fail(
+          "fillable",
+          "Dette hullet kan fylles av agenter. Fyll det med fill_gap i stedet for å merke det som ikke aktuelt.",
+        );
+      }
+      const { created, mark: stored } = await ports.notApplicable.mark({
+        ingredientId: gap.ingredientId,
+        dimension: gap.dimension,
+        reason: input.reason,
+        rationale: input.rationale,
+        markedBy: caller.label,
+        markedByKeyId: caller.keyId,
+      });
+      if (!created && stored.status === "approved") {
+        return ok({
+          created: false,
+          mark: stored,
+          note: "Hullet er alt godkjent som ikke aktuelt.",
+        });
+      }
+      // Kontroll bestilles også når merkingen fantes fra før (idempotent), så den aldri står ukontrollert.
+      const review = await orderReview(ports, caller.label, stored, {
+        name: gap.name,
+        slug: gap.slug,
+      });
+      return ok({
+        created,
+        mark: stored,
+        qualityCheckTaskId: review.task.id,
+        ...(created
+          ? {}
+          : { note: "Hullet var alt merket; den eksisterende merkingen venter på kontroll." }),
+      });
+    },
+  };
+
+  const review: ActionDefinition<typeof reviewInput> = {
+    name: "review_not_applicable",
+    description:
+      "Uavhengig kontroll av en «ikke aktuelt»-merking (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_not_applicable). approve godkjenner, så hullet ikke lenger regnes som ventende arbeid. reject fjerner merkingen, så hullet står åpent igjen. Begrunn i reason. Leverer kontrolloppgaven.",
+    roles: ["kontroll"],
+    input: reviewInput,
+    handler: async (ports, caller, input) => {
+      if (!ports.notApplicable) {
+        return fail("unavailable", "Merkingene er ikke tilgjengelige her.");
+      }
+      const task = await ports.queue.get(input.taskId);
+      if (!task) return fail("not_found", "Fant ingen oppgave med denne id-en.");
+      const dimension = reviewedDimension(task);
+      if (!dimension) {
+        return fail(
+          "wrong_task",
+          "Dette er ikke en kontrolloppgave for en «ikke aktuelt»-merking. Bruk review_fill for fyllinger.",
+        );
+      }
+      const rationale = task.payload.rationale;
+      if (typeof rationale !== "string") {
+        return fail(
+          "unknown_origin",
+          "Kontrolloppgaven mangler begrunnelsen som ble merket. Gi fra deg oppgaven med release_task (blocked).",
+        );
+      }
+      const held = await ports.queue.heartbeat(
+        caller.keyId,
+        input.taskId,
+        input.claimToken,
+        LEASE_SECONDS,
+      );
+      if (!held.ok) return kit.fromQueue(held, () => null);
+
+      const target = { ingredientId: task.subjectId, dimension, rationale };
+      const changed =
+        input.verdict === "approve"
+          ? await ports.notApplicable.approve({
+              ...target,
+              reviewedBy: caller.label,
+              reviewNote: input.reason,
+            })
+          : await ports.notApplicable.remove(target);
+      if (!changed.ok) return fail(changed.code, changed.message);
+
+      const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
+        summary:
+          input.verdict === "approve"
+            ? "Kontrollert: godkjent som ikke aktuelt."
+            : "Underkjent: merkingen er fjernet, og hullet står åpent igjen.",
+        attempts: [],
+        references: [],
+        review: { verdict: input.verdict, reason: input.reason, notApplicable: true },
+      });
+      // En ny merking kan ha kommet mellom fjerningen og leveringen; da ble kontrollbestillingen
+      // slått sammen med denne (fortsatt aktive) oppgaven. Nå som den er levert, bestilles en egen.
+      let followUpReviewTaskId: string | null = null;
+      if (completed.ok) {
+        const pending = (await ports.notApplicable.list()).find(
+          (candidate) =>
+            candidate.ingredientId === task.subjectId &&
+            candidate.dimension === dimension &&
+            candidate.status === "awaiting_review",
+        );
+        if (pending) {
+          const names = {
+            name: typeof task.payload.name === "string" ? task.payload.name : task.subjectId,
+            slug: typeof task.payload.slug === "string" ? task.payload.slug : task.subjectId,
+          };
+          followUpReviewTaskId = (await orderReview(ports, caller.label, pending, names)).task.id;
+        }
+      }
+      return ok({
+        verdict: input.verdict,
+        followUpReviewTaskId,
+        completed: completed.ok,
+        ...(completed.ok ? {} : { completionProblem: "Oppgaven kunne ikke leveres." }),
+      });
+    },
+  };
+
+  return [mark, review] as unknown as ActionDefinition[];
+}
