@@ -3,6 +3,7 @@ import {
   AGENT_FILL_REMOVAL_TEXT,
   agentFillRemovalAnchor,
   decidePriceRemoval,
+  executeAgentFillRemoval,
   isRemovableAgentFillDimension,
 } from "./agent-fill-removal";
 
@@ -79,6 +80,55 @@ describe("agent-fill-removal", () => {
           expectedRetracted: async () => null,
         }),
       ).toBe("changed");
+    });
+  });
+
+  describe("executeAgentFillRemoval", () => {
+    function spies(cancelOk = true) {
+      const calls: string[] = [];
+      return {
+        calls,
+        cancel: async () => {
+          calls.push("cancel");
+          return cancelOk;
+        },
+        apply: async () => {
+          calls.push("apply");
+        },
+      };
+    }
+
+    it("en avvist fjerning (f.eks. endret pris) avbryter ingen kontroll", async () => {
+      const { calls, cancel } = spies();
+      const result = await executeAgentFillRemoval(
+        { kind: "refused", error: "Prisen er endret." },
+        cancel,
+      );
+      expect(result).toEqual({ ok: false, error: "Prisen er endret." });
+      expect(calls).toEqual([]);
+    });
+
+    it("allerede fjernet: ok uten å avbryte noe", async () => {
+      const { calls, cancel } = spies();
+      expect(await executeAgentFillRemoval({ kind: "nothing_to_do" }, cancel)).toEqual({
+        ok: true,
+      });
+      expect(calls).toEqual([]);
+    });
+
+    it("avbryter kontrollen før verdien fjernes", async () => {
+      const { calls, cancel, apply } = spies();
+      expect(await executeAgentFillRemoval({ kind: "remove", apply }, cancel)).toEqual({
+        ok: true,
+      });
+      expect(calls).toEqual(["cancel", "apply"]);
+    });
+
+    it("fjerner ingenting når avbrytingen feiler", async () => {
+      const { calls, cancel, apply } = spies(false);
+      const result = await executeAgentFillRemoval({ kind: "remove", apply }, cancel);
+      expect(result.ok).toBe(false);
+      expect(calls).toEqual(["cancel"]);
     });
   });
 });

@@ -57,3 +57,40 @@ export async function decidePriceRemoval(input: {
   if (current?.id === expectedId) return current.origin === "agent" ? "retract" : "not_agent";
   return (await input.expectedRetracted()) ? "already_removed" : "changed";
 }
+
+/**
+ * Resultatet av sjekken før en fjerning. Sjekken gjøres FØR noe endres, så en avvist fjerning aldri
+ * avbryter kontrollen av en verdi som blir stående.
+ */
+export type AgentFillRemovalPlan =
+  | { kind: "remove"; apply: () => Promise<void> }
+  | { kind: "nothing_to_do" }
+  | { kind: "refused"; error: string };
+
+export type AgentFillRemovalResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Utfører en sjekket fjerning: bare når noe faktisk skal fjernes, avbrytes den ventende kontrollen
+ * FØRST og verdien fjernes etterpå. Feiler avbrytingen, er ingenting fjernet (et nytt trykk er trygt).
+ * «Ingenting å gjøre» (allerede fjernet) avbryter ingenting – det ble gjort ved første trykk, og en ny
+ * fylling har sin egen kontroll.
+ */
+export async function executeAgentFillRemoval(
+  plan: AgentFillRemovalPlan,
+  cancelPendingReview: () => Promise<boolean>,
+): Promise<AgentFillRemovalResult> {
+  if (plan.kind === "refused") return { ok: false, error: plan.error };
+  if (plan.kind === "nothing_to_do") return { ok: true };
+  if (!(await cancelPendingReview())) {
+    return {
+      ok: false,
+      error: "Systemet er opptatt akkurat nå, så ingenting ble fjernet. Prøv igjen om litt.",
+    };
+  }
+  try {
+    await plan.apply();
+  } catch {
+    return { ok: false, error: "Klarte ikke å fjerne verdien. Prøv igjen." };
+  }
+  return { ok: true };
+}
