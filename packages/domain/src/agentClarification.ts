@@ -5,7 +5,7 @@ import { IngredientCategory } from "./ingredient";
 import { IngredientGapDimension } from "./ingredientGapHint";
 
 /**
- * Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0183). Et spørsmål som krever repo-eiers faglige eller
+ * Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0182). Et spørsmål som krever repo-eiers faglige eller
  * normative vurdering registreres med problemstilling, hva som er prøvd, anbefaling og 2–4 svarvalg.
  * Når det er avgjort, blir svaret en gjenbrukbar REGEL med et avgrenset virkeområde (hvilke ingredienser,
  * kategorier, dimensjoner eller oppgavetyper den gjelder for). Agentene får reglene som gjelder, med i

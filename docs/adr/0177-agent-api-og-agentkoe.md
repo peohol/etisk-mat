@@ -129,7 +129,7 @@ regler med virkeområde kommer i en senere del. Faglige/normative spørsmål avg
 
 ## Tillegg 2026-12-09: Avklaringskø, del 2
 
-Spørsmål til repo-eier og svar som gjenbrukbare regler med virkeområde er beskrevet i ADR 0183.
+Spørsmål til repo-eier og svar som gjenbrukbare regler med virkeområde er beskrevet i ADR 0182.
 
 ## Bevisst ikke kopiert fra referanseprosjektene
 

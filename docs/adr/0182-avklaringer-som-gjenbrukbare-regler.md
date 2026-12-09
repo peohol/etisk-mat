@@ -1,4 +1,4 @@
-# ADR 0183: Avklaringer som gjenbrukbare regler med virkeområde (avklaringskø del 2)
+# ADR 0182: Avklaringer som gjenbrukbare regler med virkeområde (avklaringskø del 2)
 
 - Status: Akseptert
 - Dato: 2026-12-09

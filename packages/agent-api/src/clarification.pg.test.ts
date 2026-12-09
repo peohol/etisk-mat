@@ -1,4 +1,4 @@
-// Integrasjonstest av avklaringskøen del 2 (ADR 0183) mot en EPHEMERAL Postgres med det ekte skjemaet
+// Integrasjonstest av avklaringskøen del 2 (ADR 0182) mot en EPHEMERAL Postgres med det ekte skjemaet
 // (alle migrasjonene): spørsmål til repo-eier, svar som blir regel, og blokkerte oppgaver som settes i gang.
 //
 // Kjøres KUN når DATABASE_URL er satt (CI-jobben `supabase-import`, uten filparallellitet).

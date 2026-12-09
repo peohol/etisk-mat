@@ -7,7 +7,7 @@ import type { Clarification } from "@etisk-mat/domain";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
- * Server-only tilgang til avklaringskøen (ADR 0183): spørsmål agentene trenger repo-eiers faglige
+ * Server-only tilgang til avklaringskøen (ADR 0182): spørsmål agentene trenger repo-eiers faglige
  * avgjørelse på, og reglene svarene ble til. Tabellen har RLS uten policyer, så lesing og svar går via
  * service_role, og bare etter admin-sjekk (side-vakt og `assertAdminAction`). `null` uten Supabase.
  */

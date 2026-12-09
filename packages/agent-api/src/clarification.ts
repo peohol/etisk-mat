@@ -27,7 +27,7 @@ import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
  */
 
 /**
- * Del 2 (ADR 0183): spørsmål som krever repo-eiers faglige/normative vurdering, med svarvalg og et
+ * Del 2 (ADR 0182): spørsmål som krever repo-eiers faglige/normative vurdering, med svarvalg og et
  * avgrenset virkeområde. Et avgjort spørsmål er en gjeldende regel; agentene får reglene som treffer, med
  * i oppgaver (`get_task`, `claim_task`) og ingrediensoppslag (`get_ingredient`).
  */

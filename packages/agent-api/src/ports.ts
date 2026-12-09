@@ -195,6 +195,6 @@ export interface AgentApiPorts {
   notApplicable?: NotApplicablePort;
   /** Valgfri: beslutninger og aliaser for nye ingrediensutkast (ADR 0180, `newIngredients.ts`). */
   newIngredients?: NewIngredientPort;
-  /** Valgfri: spørsmål til repo-eier og gjeldende regler (ADR 0183, `clarification.ts`). */
+  /** Valgfri: spørsmål til repo-eier og gjeldende regler (ADR 0182, `clarification.ts`). */
   clarifications?: ClarificationPort;
 }

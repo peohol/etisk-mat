@@ -169,7 +169,7 @@ brukt opp forsøkene (`max_attempts`), eller når kontrolløren underkjenner og 
    `not_blocked`.
 
 Spørsmål som krever repo-eiers faglige eller normative vurdering, skal ikke besvares av koordinatoren
-på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir en regel (ADR 0183).
+på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir en regel (ADR 0182).
 
 ## Spørsmål til repo-eier og regler
 

@@ -128,7 +128,7 @@ function DecidedRule({ item }: { item: Clarification }) {
 }
 
 /**
- * Spørsmål til deg (ADR 0183): faglige spørsmål agentene ikke kan avgjøre selv, med anbefaling og
+ * Spørsmål til deg (ADR 0182): faglige spørsmål agentene ikke kan avgjøre selv, med anbefaling og
  * svarvalg. Ett trykk gir svaret; det blir en avgjørelse agentene følger for de samme ingrediensene og
  * områdene senere, så spørsmålet ikke kommer igjen. Du kan også svare koordinatoren i Claude-prosjektet.
  */

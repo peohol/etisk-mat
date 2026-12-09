@@ -5,7 +5,7 @@ import type { ClarificationOutcome, ClarificationPort } from "./clarification";
 import type { QueueRpc } from "./supabase";
 
 /**
- * Adapteren for avklaringskøen del 2 (`agent_clarifications`, ADR 0183). Alle endringer går gjennom
+ * Adapteren for avklaringskøen del 2 (`agent_clarifications`, ADR 0182). Alle endringer går gjennom
  * databasefunksjonene i `20261209900000_agent_clarifications.sql`, som håndhever rolle, tilstand og
  * logging i samme transaksjon; lesing er et vanlig utvalg. Bygd på en generisk RPC (Supabase i drift,
  * `pg` i integrasjonstesten), som køporten.

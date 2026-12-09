@@ -23,7 +23,7 @@ function finish(status: string, unblocked = 0): never {
 }
 
 /**
- * Svar på et faglig spørsmål fra agentene (ADR 0183). Admin trykker på ett av svarvalgene, eventuelt med
+ * Svar på et faglig spørsmål fra agentene (ADR 0182). Admin trykker på ett av svarvalgene, eventuelt med
  * en merknad, eller skriver svaret med egne ord. Svaret blir en avgjørelse agentene følger, og oppgaver
  * som ventet på svaret settes i gang igjen. Alt avgjøres og lagres i én databasefunksjon.
  */
