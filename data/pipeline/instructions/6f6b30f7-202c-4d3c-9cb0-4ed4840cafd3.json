@@ -1,0 +1,19 @@
+{
+  "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
+  "instructions": [
+    {
+      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-optional_ingredient-line0",
+      "action": "set_quantity",
+      "instruction": "Loff i selve suppen er tradisjonell i gazpacho og står med 50 g i den tolkede linjen; kilden merker den bare som valgfri («kan sløyfes for en tynnere suppe»). Riktigst er å beholde den som fast ingrediens med samme mengde (ingen ny tallverdi), og bytte notatet til «til suppen» så det skiller linjen fra loffen til garnityr. Fjerning ville gitt en annen rett enn kilden beskriver som standard. Kontroll: Mengden 50 g står allerede på linjen (tolket fra kilden), så ingen ny tallverdi innføres; forslaget gjør bare loffen til fast ingrediens, slik den brukes i blender-steget og i kildens standardversjon av gazpacho. Notatet «til suppen» skiller linjen tydelig fra loffen til garnityr. Merk: forberedelsessteget sier fortsatt «(kan sløyfes for en tynnere suppe)», som kan ryddes ved en senere stegretting.",
+      "context": "Valgfri ingrediens (linje 1)",
+      "recordedAt": "2026-12-09T14:35:04.938+00:00"
+    },
+    {
+      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-optional_ingredient-line8",
+      "action": "set_quantity",
+      "instruction": "Nytt forslag etter at forrige ble utdatert (loff-rettingen i samme oppskrift ble lagret først). Uendret faglig: notatet «¼ chili» gir 0,25 stk direkte fra linjens tekst, og chili brukes i blender-steget, så linjen gjøres fast i stedet for valgfri. Kontroll: Riktig handling: linjens egen tekst («¼ chili») gir mengden 0,25 stk direkte, uten anslag. Chili brukes eksplisitt i blender-steget, så det er riktig å gjøre linjen fast i stedet for å fjerne den. Forhåndsvisningen endrer bare denne linjen og ingen steg eller utstyr.",
+      "context": "Valgfri ingrediens (linje 9)",
+      "recordedAt": "2026-12-09T14:36:59.991+00:00"
+    }
+  ]
+}

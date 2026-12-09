@@ -224,6 +224,8 @@ describe("isEnvironmentDocumentedHole (ADR 0091)", () => {
     expect(isEnvironmentDocumentedHole("urter")).toBe(true); // bøyning av «urt»
     expect(isEnvironmentDocumentedHole("urten")).toBe(true);
     expect(isEnvironmentDocumentedHole("basilikum")).toBe(true);
+    expect(isEnvironmentDocumentedHole("Laurbærblad")).toBe(true); // tørket krydderblad
+    expect(isEnvironmentDocumentedHole("laurbaerblad")).toBe(true); // ASCII-slug (folding)
     expect(isEnvironmentDocumentedHole("muskatnøtt")).toBe(true); // stamme «muskat»
     expect(isEnvironmentDocumentedHole("smør")).toBe(true);
     expect(isEnvironmentDocumentedHole("smor")).toBe(true); // ASCII-slug (folding)

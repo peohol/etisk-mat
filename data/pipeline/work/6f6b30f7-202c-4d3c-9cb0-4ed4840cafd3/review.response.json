@@ -2,9 +2,18 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "kildevalg", "detail": "Vineddik-utkastet låner næring deklarativt fra eplecidereddik (ernæringsmessig nær identisk eddik, sporbart lån); chilipepperen (valgfri, uspesifisert) mangler egen næringskilde og bidrar ikke. Begge er ærlig oppgitt i forklaring og forbehold." },
-    { "category": "enhetskonvertering", "detail": "Kildens enheter er omregnet sporbart: 2 oz → 50 g og 1 lb → 450 g (kilden oppgir selv gram), ⅓ pt → 240 ml (kilden oppgir 2,4 dl), ss → 15 ml. Halvpartsangivelser (½ agurk, ½ løk) er satt i gram med kildens brøk i notat." },
-    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (74,4; 46 % konfidens) og helseskåren (78,2; 57 %) er middels sikre; valgfrie/uspesifiserte linjer (chili, koriander, salt, pepper, garnityr-brød) bidrar ikke i massen. Retten er plantebasert, så manglende dyrevelferd er ikke et datahull." }
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Massedekning er bare 71 % (12 av 17 linjer fikk masse). Fem linjer uten mengde – blant dem koriander, salt og pepper (smak-til-ingredienser) – teller ikke med. Dette er ærlig fremstilt i forklaring og forbehold, og trekker riktig ned confidence (helse 57 %, miljø 46 %), men tallene bør leses som grovt estimat."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren (74,4) har 46 % konfidens; norsk logistikk, sesong og kjølekjede er ikke vurdert. Rimelig for en rå grønnsaksrett, men bør vises som foreløpig."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "stk-linjene (hvitløk 1 stk, chili 0,25 stk) og garnityr-tomat (1 stk) løses via standardvekter; ss/ml-linjer (vineddik 1 ss, olivenolje 2 ss, vann 240 ml) er sporbare. Loffen til suppen (50 g) og chilien (0,25 stk) er beholdt som faste ingredienser med samme mengde, slik redaksjonens beskjeder krevde – ingen ny tallverdi innført."
+    }
   ],
   "requiredActions": [],
   "publishBlockers": []

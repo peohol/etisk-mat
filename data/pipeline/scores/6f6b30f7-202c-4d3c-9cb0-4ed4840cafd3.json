@@ -10,7 +10,7 @@
       "confidence": 0.5739691225327318,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-07-02T21:28:15.409Z",
+      "computedAt": "2026-12-09T16:06:48.039Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -672,7 +672,7 @@
       "confidence": 0.46316858237547864,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-07-02T21:28:15.409Z",
+      "computedAt": "2026-12-09T16:06:48.039Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -864,39 +864,79 @@
     {
       "subjectType": "recipe",
       "subjectId": "recipe-gazpacho",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 100,
+      "confidence": 0.7058823529411765,
+      "formulaVersion": "welfare-recipe@2.0.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
+      "computedAt": "2026-12-09T16:06:48.039Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
+        "factors": [
+          {
+            "label": "Plantebasert rett",
+            "contribution": 100,
+            "value": 100,
+            "weight": 1,
+            "evidenceIds": [],
+            "note": "Ingen animalske ingredienser – ingen direkte dyrevelferdsbelastning (100/100)."
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 12 av 17 linjer fikk masse; uløste linjer inngår ikke.",
+          "Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-gazpacho",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 76.29589138552788,
-      "confidence": 0.5156010713825009,
-      "formulaVersion": "ethics-recipe@1.1.0",
-      "dataVersion": "ethics-recipe-composition@1.1.0",
-      "computedAt": "2026-07-02T21:28:15.409Z",
+      "value": 83.7707826333889,
+      "confidence": 0.5724420850797809,
+      "formulaVersion": "ethics-recipe@2.0.0",
+      "dataVersion": "ethics-recipe-composition@2.0.0",
+      "computedAt": "2026-12-09T16:06:48.039Z",
       "explanation": {
-        "summary": "Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer.",
+        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
             "contribution": 78.19242126802563,
             "value": 78.19242126802563,
-            "weight": 0.5,
+            "weight": 0.3,
             "evidenceIds": [],
-            "note": "78.2/100 (health-recipe@1.3.0)"
+            "note": "78.2/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
             "contribution": 74.44536117329075,
             "value": 74.44536117329075,
-            "weight": 0.5,
+            "weight": 0.35,
             "evidenceIds": [],
-            "note": "74.4/100 (environment-recipe@1.1.0)"
+            "note": "74.4/100 (environment-recipe@1.1.0), eksponent 0.35"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 100,
+            "value": 100,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "100.0/100 (welfare-recipe@2.0.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
         "caveats": [
-          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
           "Ufullstendig masse: 12 av 17 linjer fikk masse; uløste linjer inngår ikke.",
-          "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+          "Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
         ]
       },
       "isExampleData": false
