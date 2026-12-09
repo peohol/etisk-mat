@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import type { AgentTask } from "@etisk-mat/domain";
+import { buildAgentFillOverview } from "./agent-fill-overview";
+
+const BASE: AgentTask = {
+  id: "00000000-0000-4000-8000-000000000001",
+  kind: "fill_gap",
+  subjectType: "ingredient",
+  subjectId: "ing-dill",
+  subjectDetail: "environment",
+  payload: { name: "Dill", slug: "dill" },
+  status: "done",
+  priority: 0,
+  attempts: 1,
+  maxAttempts: 3,
+  claimToken: null,
+  claimedBy: null,
+  leaseExpiresAt: null,
+  blockedReason: null,
+  result: { fill: { lookupKey: "Other Vegetables" } },
+  lastNote: null,
+  createdBy: "arbeid",
+  createdAt: "2026-12-09T02:00:00.000Z",
+  updatedAt: "2026-12-09T02:00:00.000Z",
+  completedAt: "2026-12-09T02:10:00.000Z",
+};
+
+function task(overrides: Partial<AgentTask>): AgentTask {
+  return { ...BASE, ...overrides };
+}
+
+describe("buildAgentFillOverview", () => {
+  it("kobler fyllinger til kontrollens utfall og skiller ut fastlåste og pågående", () => {
+    const dill = task({});
+    const basil = task({
+      id: "00000000-0000-4000-8000-000000000002",
+      subjectId: "ing-basilikum",
+      payload: { name: "Basilikum", slug: "basilikum" },
+      completedAt: "2026-12-09T02:20:00.000Z",
+    });
+    const milk = task({
+      id: "00000000-0000-4000-8000-000000000003",
+      subjectId: "ing-kjernemelk",
+      subjectDetail: "welfare",
+      payload: { name: "Kjernemelk", slug: "kjernemelk" },
+      result: { fill: { lookupKey: "melkeku" } },
+      completedAt: "2026-12-09T02:05:00.000Z",
+    });
+    const review = (
+      id: string,
+      fillTaskId: string,
+      verdict: string | null,
+      detail = "environment",
+    ) =>
+      task({
+        id,
+        kind: "quality_check",
+        subjectDetail: detail,
+        payload: { fillTaskId },
+        status: verdict ? "done" : "pending",
+        result: verdict ? { review: { verdict, reason: "Urter er ærlige hull." } } : null,
+      });
+    const overview = buildAgentFillOverview(
+      [
+        dill,
+        basil,
+        milk,
+        review("00000000-0000-4000-8000-000000000011", dill.id, "approve"),
+        review("00000000-0000-4000-8000-000000000012", basil.id, "reject"),
+        review("00000000-0000-4000-8000-000000000013", milk.id, null, "welfare"),
+        task({ id: "00000000-0000-4000-8000-000000000021", status: "blocked", result: null }),
+        task({ id: "00000000-0000-4000-8000-000000000022", status: "pending", result: null }),
+        task({ id: "00000000-0000-4000-8000-000000000023", subjectDetail: "price" }),
+      ],
+      ["environment", "welfare"],
+    );
+
+    expect(overview.filled.map((row) => [row.name, row.choice, row.review])).toEqual([
+      ["Basilikum", "Other Vegetables", "rejected"],
+      ["Dill", "Other Vegetables", "approved"],
+      ["Kjernemelk", "melkeku", "awaiting_review"],
+    ]);
+    expect(overview.filled[0]?.reviewReason).toBe("Urter er ærlige hull.");
+    expect(overview.filled[1]?.reviewReason).toBeNull();
+    expect(overview.stuck).toHaveLength(1);
+    expect(overview.inProgress).toBe(1);
+  });
+
+  it("begrenser antall viste fyllinger", () => {
+    const tasks = Array.from({ length: 5 }, (_, index) =>
+      task({ id: `00000000-0000-4000-8000-00000000010${index}` }),
+    );
+    expect(buildAgentFillOverview(tasks, ["environment"], 2).filled).toHaveLength(2);
+  });
+});
