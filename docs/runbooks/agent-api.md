@@ -148,3 +148,20 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 
 Krever `KASSALAPP_API_TOKEN` i nettappens miljø (Vercel). Uten den viser `list_gaps` prishull med
 `agentCanFill: false`, og `price_candidates` svarer `unavailable`. Vann prises aldri (ADR 0139).
+
+## «Ikke aktuelt» for hull
+
+Hull som aldri vil bli fylt (klima for salt i spormengder, dyrevelferd eller pris for vann) merkes «ikke
+aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall eller skårer.
+
+1. `list_gaps` gir hvert hull en `state`: `fillable` (fyll med `fill_gap`), `needs_human` (agenter kan
+   ikke fylle; `whyNot` forklarer), `awaiting_review` (merket, venter på kontroll) og `not_applicable`
+   (godkjent; vises bare med `states: ["not_applicable"]`). `counts` teller alle.
+2. En kunnskapstråd merker et `needs_human`-hull med `mark_not_applicable` (`ingredient` = slug,
+   `dimension`, `reason` `not_relevant` eller `negligible`, og en konkret `rationale`). Fyllbare hull
+   avvises med `fillable`. Gjentatt merking er idempotent og beholder den første begrunnelsen.
+3. Merkingen bestiller en `quality_check` med `payload.reviewWith = "review_not_applicable"`. En
+   kontrollør avgjør den med `review_not_applicable` (`approve` eller `reject` og en begrunnelse).
+   `reject` fjerner merkingen. Er merkingen endret siden kontrollen ble bestilt, svarer den
+   `changed_since_mark` og endrer ingenting; gi da fra deg oppgaven med `blocked`.
+

@@ -50,6 +50,7 @@ export * from "./substitutionSuggestion";
 export * from "./recipeMatching";
 export * from "./globalSubstitutions";
 export * from "./ingredientGapHint";
+export * from "./ingredientGapNotApplicable";
 export * from "./gapFillSuggestion";
 export * from "./entityImage";
 export * from "./userAccount";
