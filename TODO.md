@@ -14,6 +14,7 @@
 - [x] Pilotfunn: «ikke aktuelt»-utvei for salt/vann/krydder i spormengder (ADR 0178): `mark_not_applicable` med grunn og begrunnelse for hull agenter ikke kan fylle, uavhengig kontroll med `review_not_applicable`, og `list_gaps` skiller `fillable`, `needs_human`, `awaiting_review` og `not_applicable`. Endrer ingen tall. Migrasjon `20261209300000_ingredient_gap_not_applicable.sql`.
 - [ ] Kunnskap: avgjør om godkjent «ikke aktuelt» skal påvirke dekningsvisningen på ingredienssiden (ADR 0178 punkt 5), og om redaktørens «skjul som ikke relevant» skal slås sammen med den.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
+- [x] Laurbærblad (tørket krydderblad) er dokumentert miljø-hull som de andre tørkede krydderne/urtene, slik at Rød linsesuppe kan publiseres uten at miljø-dekningstesten feiler. Kan erstattes av AGRIBALYSE-data når punktet over er gjort.
 - [x] Pilot del 2, pris: versjonerte, uforanderlige prisrader i `ingredient_price_snapshots`; skåring, ingrediensside,
   hull og handleliste leser DB først med den committede fila som reserve; agentene søker i Kassalapp
   (`price_candidates`) og fyller/oppdaterer pris med strekkoder (`fill_gap`/`update_price`) med uavhengig kontroll (ADR 0179).
