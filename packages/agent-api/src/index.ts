@@ -58,3 +58,18 @@ export type {
   PriceSearchOutcome,
   PriceUpdateOutcome,
 } from "./priceActions";
+export {
+  buildIngredientIndex,
+  checkChoice,
+  dedupKey,
+  dedupTokens,
+  exactMatches,
+  nameSimilarity,
+  nearMatches,
+  NEW_INGREDIENT_CHOICES,
+  sameName,
+} from "./ingredientDedup";
+export type { NewIngredientChoice } from "./ingredientDedup";
+export { NEW_INGREDIENT_REVIEW_DETAIL } from "./newIngredients";
+export type { NewIngredientPort } from "./newIngredients";
+export { createSupabaseNewIngredientPort } from "./newIngredientsSupabase";

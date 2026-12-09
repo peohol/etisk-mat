@@ -35,6 +35,7 @@ import {
 } from "./notApplicable";
 import type { GapNotApplicableMark } from "@etisk-mat/domain";
 import { BLOCKED_BY_REVIEW, clarificationActions } from "./clarification";
+import { newIngredientActions } from "./newIngredients";
 
 /**
  * Handlingslisten (ADR 0177): ÉN lukket liste, eksponert likt over HTTP/CLI og senere MCP.
@@ -815,6 +816,7 @@ export const ACTIONS = [
   ...PRICE_ACTIONS,
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
   ...clarificationActions({ ok, fromQueue, presentTask }),
+  ...newIngredientActions({ ok, fail, fromQueue }),
 ] as const;
 
 /** Om en agent har reservert en fill_gap for hullet akkurat nå (få samtidig, så én side er nok). */

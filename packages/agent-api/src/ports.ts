@@ -13,6 +13,7 @@ import type {
 } from "@etisk-mat/domain";
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
+import type { NewIngredientPort } from "./newIngredients";
 
 /**
  * Portene handlingene bruker (ADR 0177). Kjernen kjenner ikke Supabase eller HTTP; adapterne
@@ -59,7 +60,11 @@ export interface QueuePort {
   list(filter: {
     statuses: AgentTaskStatus[];
     kinds?: AgentTaskKind[];
+    /** Bare oppgaver med en av disse `subjectDetail`-verdiene (filtreres i databasen). */
+    subjectDetails?: string[];
     limit: number;
+    /** Hopp over så mange (for å lese side for side; rekkefølgen er stabil). */
+    offset?: number;
   }): Promise<AgentTask[]>;
   get(taskId: string): Promise<AgentTask | null>;
   enqueue(input: EnqueueInput): Promise<{ created: boolean; task: AgentTask }>;
@@ -187,4 +192,6 @@ export interface AgentApiPorts {
   prices?: PricePort;
   /** Valgfri: «ikke aktuelt»-merkinger for hull (ADR 0178). Uten den finnes ingen merkinger. */
   notApplicable?: NotApplicablePort;
+  /** Valgfri: beslutninger og aliaser for nye ingrediensutkast (ADR 0180, `newIngredients.ts`). */
+  newIngredients?: NewIngredientPort;
 }
