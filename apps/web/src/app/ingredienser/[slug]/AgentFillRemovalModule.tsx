@@ -3,18 +3,26 @@
 import { useState } from "react";
 import { CaveatBox } from "@etisk-mat/ui";
 import { useActionLoading } from "@/components/NavigationLoader";
-import { removeAgentEnvironmentFill } from "./agent-fill-actions";
+import { removeAgentFill } from "./agent-fill-actions";
+import {
+  AGENT_FILL_REMOVAL_TEXT,
+  agentFillRemovalAnchor,
+  type RemovableAgentFillDimension,
+} from "./agent-fill-removal";
 
-/* Admin-modul i klimakortet når tallene er lagt inn automatisk av systemet (ADR 0177). Redaktøren kan
-   fjerne dem med ett klikk og skrive hva som er galt; da står kortet som et åpent hull igjen. */
+/* Admin-modul i et dimensjonskort (klima, pris) når verdien er lagt inn automatisk av systemet
+   (ADR 0177). Redaktøren kan fjerne den med ett klikk og skrive hva som er galt. */
 
-export function AgentEnvironmentFillModule({
+export function AgentFillRemovalModule({
   ingredientId,
   slug,
+  dimension,
 }: {
   ingredientId: string;
   slug: string;
+  dimension: RemovableAgentFillDimension;
 }) {
+  const text = AGENT_FILL_REMOVAL_TEXT[dimension];
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState("");
   const [pending, setPending] = useState(false);
@@ -25,9 +33,10 @@ export function AgentEnvironmentFillModule({
   const remove = async () => {
     setPending(true);
     setError(null);
-    const result = await removeAgentEnvironmentFill({
+    const result = await removeAgentFill({
       ingredientId,
       slug,
+      dimension,
       ...(comment.trim() ? { comment: comment.trim() } : {}),
     });
     setPending(false);
@@ -37,6 +46,7 @@ export function AgentEnvironmentFillModule({
 
   return (
     <div
+      id={agentFillRemovalAnchor(dimension)}
       style={{
         marginTop: 12,
         paddingTop: 12,
@@ -49,13 +59,12 @@ export function AgentEnvironmentFillModule({
       <div className="em-eyebrow">Admin: lagt inn automatisk</div>
       {done ? (
         <p style={{ fontSize: 13.5, margin: 0 }}>
-          Tallene er fjernet. Systemet tar det opp igjen ved neste runde, med kommentaren din.
+          Fjernet. Systemet tar det opp igjen ved neste runde, med kommentaren din.
         </p>
       ) : (
         <>
           <p className="em-faint" style={{ fontSize: 12.5, margin: 0 }}>
-            Disse klima- og miljøtallene la systemet inn selv fra en godkjent kilde, og en uavhengig
-            kontroll sjekker valget. Er du uenig, kan du fjerne dem.
+            {text.explanation}
           </p>
           {open ? (
             <>
@@ -74,7 +83,7 @@ export function AgentEnvironmentFillModule({
                   disabled={pending}
                   onClick={remove}
                 >
-                  Fjern tallene
+                  {text.confirm}
                 </button>
                 <button
                   type="button"
@@ -93,7 +102,7 @@ export function AgentEnvironmentFillModule({
               style={{ alignSelf: "flex-start" }}
               onClick={() => setOpen(true)}
             >
-              Fjern de automatiske tallene
+              {text.button}
             </button>
           )}
         </>

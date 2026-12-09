@@ -36,7 +36,7 @@ export async function approveGapFill(input: {
   await assertAdminAction();
   const dimension = IngredientGapDimension.safeParse(input.dimension);
   if (!dimension.success) return { ok: false, error: "Ukjent kategori." };
-  // Klima og dyrevelferd fylles av systemet selv og kontrolleres uavhengig (ADR 0177, trinn A).
+  // Klima, dyrevelferd, næring og pris fylles av systemet selv og kontrolleres uavhengig (ADR 0177).
   if (ADMIN_APPROVAL_RETIRED_DIMENSIONS.includes(dimension.data)) {
     return {
       ok: false,

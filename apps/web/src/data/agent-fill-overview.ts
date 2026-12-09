@@ -11,23 +11,25 @@ import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
 
 /**
  * Dimensjonene der admin-«Godkjenn» er avviklet etter verifisert pilot (ADR 0177, trinn A). Bevisst
- * egen liste, ikke `AGENT_FILLABLE_GAP_DIMENSIONS`: en ny agentfyllbar dimensjon (pris, næring) beholder
- * admin-godkjenningen til dens egen pilot er verifisert.
+ * egen liste, ikke `AGENT_FILLABLE_GAP_DIMENSIONS`: en ny agentfyllbar dimensjon beholder
+ * admin-godkjenningen til dens egen pilot er verifisert. Pris ble avviklet etter prispiloten 2026-12-09.
  */
 export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = [
   "environment",
   "welfare",
   "nutrition",
+  "price",
 ];
 
 /**
  * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot. Redaktøren
- * retter kildedyr og datalån på ingredienssiden og kan fjerne automatiske klimatall fra klimakortet der.
+ * retter kildedyr og datalån på ingredienssiden og kan fjerne automatiske klimatall og priser der.
  */
 export const AGENT_FILL_OVERVIEW_DIMENSIONS: readonly string[] = [
   "environment",
   "welfare",
   "nutrition",
+  "price",
 ];
 
 const LENDER_NAME = new Map(NUTRITION_LENDERS.map((lender) => [lender.id, lender.name]));
@@ -94,6 +96,8 @@ export function describeAgentChoice(dimension: string, lookupKey: string): strin
       ? `Næringsinnhold lånt fra «${lender}».`
       : "Næringsinnhold lånt fra en lignende ingrediens.";
   }
+  // Oppslagsnøkkelen for pris er strekkoder; de vises aldri for redaktøren.
+  if (dimension === "price") return "Pris lagt inn fra butikkpriser.";
   return "Verdien er lagt inn fra en godkjent kilde.";
 }
 

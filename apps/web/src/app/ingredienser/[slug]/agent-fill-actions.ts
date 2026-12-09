@@ -1,38 +1,39 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { currentPriceSnapshots } from "@etisk-mat/domain";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
+import { getIngredientPriceSnapshotRepository } from "@/lib/supabase/ingredient-price-snapshot";
 import {
   getIngredientGapHintRepository,
   loadGapHintsForIngredient,
 } from "@/lib/supabase/ingredient-gap-hint";
 import { isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
 import { cancelPendingFillReview } from "@/lib/agent-api/cancel-fill-review";
+import {
+  isRemovableAgentFillDimension,
+  type RemovableAgentFillDimension,
+} from "./agent-fill-removal";
 
 export type AgentFillActionResult = { ok: true } | { ok: false; error: string };
 
+type RemoveOutcome = { ok: true } | { ok: false; error: string };
+
 /**
- * Redaktøren fjerner klimatall systemet la inn automatisk (ADR 0177, adminavvikling trinn A). ADMIN-only.
- * Fjerner BARE når alt som er lagret er agentens fylling, så data et menneske har lagt inn aldri slettes
- * herfra. En ev. kommentar lagres på hullet, så neste automatiske forsøk tar hensyn til den (og den
- * uavhengige kontrollen ser den).
+ * Fjerner agentens fylling for én dimensjon – BARE når det som gjelder nå er agentens egen fylling, så
+ * data et menneske har lagt inn aldri fjernes herfra. Klima: bevisene slettes. Pris: gjeldende versjon
+ * trekkes tilbake (historikken beholdes, ADR 0179), og forrige versjon eller det committede tallet gjelder.
  */
-export async function removeAgentEnvironmentFill(input: {
-  ingredientId: string;
-  slug: string;
-  comment?: string;
-}): Promise<AgentFillActionResult> {
-  await assertAdminAction();
-  const ingredientId = input.ingredientId.trim();
-  if (ingredientId.length === 0) return { ok: false, error: "Mangler ingrediens." };
-
-  const evidenceRepo = getIngredientAdminEvidenceRepository();
-  if (!evidenceRepo) return { ok: false, error: "Databasen er ikke tilgjengelig akkurat nå." };
-
-  try {
-    const stored = (await evidenceRepo.list()).filter(
+const REMOVERS: Record<
+  RemovableAgentFillDimension,
+  (ingredientId: string) => Promise<RemoveOutcome>
+> = {
+  async environment(ingredientId) {
+    const repo = getIngredientAdminEvidenceRepository();
+    if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig akkurat nå." };
+    const stored = (await repo.list()).filter(
       (item) => item.subjectId === ingredientId && item.dimension === "environment",
     );
     if (!isAgentEnvironmentFill(stored)) {
@@ -41,46 +42,87 @@ export async function removeAgentEnvironmentFill(input: {
         error: "Klimatallene her er ikke lagt inn automatisk, så de kan ikke fjernes herfra.",
       };
     }
-    await evidenceRepo.deleteFor(ingredientId, "environment");
-  } catch {
-    return { ok: false, error: "Klarte ikke å fjerne tallene. Prøv igjen." };
-  }
+    await repo.deleteFor(ingredientId, "environment");
+    return { ok: true };
+  },
+  async price(ingredientId) {
+    const repo = getIngredientPriceSnapshotRepository();
+    if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig akkurat nå." };
+    const current = currentPriceSnapshots(await repo.listCurrent()).get(ingredientId);
+    if (current?.origin !== "agent") {
+      return {
+        ok: false,
+        error: "Prisen her er ikke lagt inn automatisk, så den kan ikke fjernes herfra.",
+      };
+    }
+    await repo.retract(current.id, "Fjernet av redaktør.");
+    return { ok: true };
+  },
+};
 
-  // En ventende kontroll gjelder nå tall som ikke finnes; avbryt den, så en ny fylling får sin egen.
-  if (!(await cancelPendingFillReview(ingredientId, "environment", "Fylling fjernet av redaktør."))) {
-    revalidatePath(`/ingredienser/${input.slug}`);
+/**
+ * Redaktøren fjerner en verdi systemet la inn automatisk (ADR 0177, adminavvikling trinn A). ADMIN-only.
+ * En ev. kommentar lagres på hullet, så neste automatiske forsøk tar hensyn til den (og den uavhengige
+ * kontrollen ser den). En ventende kontroll av fyllingen avbrytes, så en ny fylling får sin egen.
+ */
+export async function removeAgentFill(input: {
+  ingredientId: string;
+  slug: string;
+  dimension: RemovableAgentFillDimension;
+  comment?: string;
+}): Promise<AgentFillActionResult> {
+  await assertAdminAction();
+  const ingredientId = input.ingredientId.trim();
+  if (ingredientId.length === 0) return { ok: false, error: "Mangler ingrediens." };
+  // Inndata fra klienten er ikke til å stole på: bare kjente områder (aldri arvede objektnøkler).
+  if (!isRemovableAgentFillDimension(input.dimension)) return { ok: false, error: "Ukjent område." };
+  const remove = REMOVERS[input.dimension];
+
+  // Avbryt den ventende kontrollen FØR verdien fjernes. Da er et nytt trykk alltid trygt: feiler
+  // avbrytingen, er ingenting fjernet; feiler fjerningen, er bare kontrollen avbrutt. Motsatt rekkefølge
+  // ville latt et nytt trykk trekke tilbake enda en (eldre) automatisk pris.
+  if (!(await cancelPendingFillReview(ingredientId, input.dimension, "Fylling fjernet av redaktør."))) {
     return {
       ok: false,
-      error:
-        "Tallene er fjernet, men systemet fikk ikke ryddet opp i kontrollen. Prøv å trykke på nytt om litt.",
+      error: "Systemet er opptatt akkurat nå, så ingenting ble fjernet. Prøv igjen om litt.",
     };
   }
+
+  try {
+    const removed = await remove(ingredientId);
+    if (!removed.ok) return removed;
+  } catch {
+    return { ok: false, error: "Klarte ikke å fjerne verdien. Prøv igjen." };
+  }
+
+  const revalidate = () => {
+    revalidatePath(`/ingredienser/${input.slug}`);
+    revalidatePath("/admin/gaps");
+  };
 
   const comment = input.comment?.trim();
   if (comment) {
     const user = await getAuthenticatedUser();
     try {
       // Behold en ev. kildelenke som alt ligger på hullet (upsert ville ellers satt den til NULL).
-      const existing = (await loadGapHintsForIngredient(ingredientId)).get("environment");
+      const existing = (await loadGapHintsForIngredient(ingredientId)).get(input.dimension);
       await getIngredientGapHintRepository()?.upsert({
         ingredientId,
-        dimension: "environment",
+        dimension: input.dimension,
         status: "submitted",
         comment,
         ...(existing?.sourceUrl ? { sourceUrl: existing.sourceUrl } : {}),
         ...(user?.email ? { submittedBy: user.email } : {}),
       });
     } catch {
-      // Tallene er fjernet; kommentaren kan skrives på nytt i kortet.
-      revalidatePath(`/ingredienser/${input.slug}`);
+      revalidate();
       return {
         ok: false,
-        error: "Tallene er fjernet, men kommentaren ble ikke lagret. Skriv den på nytt i kortet.",
+        error: "Verdien er fjernet, men kommentaren ble ikke lagret. Skriv den på nytt i kortet.",
       };
     }
   }
 
-  revalidatePath(`/ingredienser/${input.slug}`);
-  revalidatePath("/admin/gaps");
+  revalidate();
   return { ok: true };
 }

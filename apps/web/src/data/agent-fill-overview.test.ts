@@ -111,17 +111,23 @@ describe("buildAgentFillOverview", () => {
     ).toHaveLength(1);
   });
 
-  it("admin-godkjenningen er avviklet for klima, dyrevelferd og næring, ikke pris", () => {
+  it("admin-godkjenningen er avviklet for klima, dyrevelferd, næring og pris", () => {
     expect([...ADMIN_APPROVAL_RETIRED_DIMENSIONS].sort()).toEqual([
       "environment",
       "nutrition",
+      "price",
       "welfare",
     ]);
+  });
+
+  it("automatisk pris vises uten strekkoder", () => {
     const price = task({
       subjectDetail: "price",
       result: { fill: { lookupKey: "7038010000737" } },
     });
-    expect(buildAgentFillOverview([price], AGENT_FILL_OVERVIEW_DIMENSIONS).filled).toEqual([]);
+    const [row] = buildAgentFillOverview([price], AGENT_FILL_OVERVIEW_DIMENSIONS).filled;
+    expect(row?.choice).toBe("Pris lagt inn fra butikkpriser.");
+    expect(row?.choice).not.toMatch(/\d{8,}/);
   });
 
   it("næringslån vises med utlånerens navn, aldri en rå id", () => {

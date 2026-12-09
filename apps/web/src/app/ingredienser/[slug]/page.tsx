@@ -56,7 +56,9 @@ import {
 } from "./IngredientAdminModules";
 import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import { GapFillModule, type GapHintView } from "./GapFillModule";
-import { AgentEnvironmentFillModule } from "./AgentEnvironmentFillModule";
+import { AgentFillRemovalModule } from "./AgentFillRemovalModule";
+import { currentPriceSnapshots } from "@etisk-mat/domain";
+import { loadIngredientPriceSnapshots } from "@/lib/supabase/ingredient-price-snapshot";
 import { isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
 
 export const metadata: Metadata = {
@@ -535,6 +537,12 @@ export default async function IngredientDetailPage({
       (adminEvidence.get(ingredient.id) ?? []).filter((item) => item.dimension === "environment"),
     );
 
+  // Pris systemet la inn selv (ADR 0177/0179): redaktøren kan trekke den tilbake fra priskortet.
+  const priceFilledByAgent =
+    isAdmin &&
+    currentPriceSnapshots(await loadIngredientPriceSnapshots()).get(ingredient.id)?.origin ===
+      "agent";
+
   // Meta-raden (dekning + tetthet + favoritt) gjenbrukes i begge oppsettene (med/uten bilde).
   const metaChips = (
     <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
@@ -722,7 +730,11 @@ export default async function IngredientDetailPage({
               <>
                 {gapModuleFor("environment", environmentScore === null)}
                 {environmentFilledByAgent ? (
-                  <AgentEnvironmentFillModule ingredientId={ingredient.id} slug={slug} />
+                  <AgentFillRemovalModule
+                    ingredientId={ingredient.id}
+                    slug={slug}
+                    dimension="environment"
+                  />
                 ) : null}
               </>
             }
@@ -825,6 +837,9 @@ export default async function IngredientDetailPage({
               </p>
             )}
             {gapModuleFor("price", price == null)}
+            {priceFilledByAgent ? (
+              <AgentFillRemovalModule ingredientId={ingredient.id} slug={slug} dimension="price" />
+            ) : null}
           </Section>
 
           {/* Admin (ADR 0152): når vekt-/tetthetsdata mangler helt, finnes ikke «Volum og vekt»-
