@@ -84,10 +84,11 @@ nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.
 
 ## «Fyll hull» (pilot, trinn A)
 
-Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø, dyrevelferd og pris
-(se «Pris» under); næring vises i `list_gaps` med `agentCanFill: false` og en forklaring. Det samme gjelder hull koden
-vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
-vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan). Slike hull legges aldri i køen, og
+Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø, dyrevelferd,
+næring (som datalån fra en ingrediens med egne Matvaretabellen-tall, se under) og pris (se «Pris» under).
+Hull koden vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
+vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan), vises med `agentCanFill: false` og en
+forklaring. Slike hull legges aldri i køen, og
 `fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem. Har en redaktør skrevet en
 kommentar på et ærlig miljøhull (f.eks. «bruk nærmeste overordnede kategori»), regnes det som en bevisst
 menneskelig overstyring, og agenten kan fylle det. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
@@ -96,8 +97,8 @@ i en oppgave kan være en korpus-id som ikke finnes i databasen.
 1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent; hull med redaktørhint får
    høyere prioritet). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
 2. En kunnskapstråd tar ut en oppgave (`claim_task` med `kinds: ["fill_gap"]`), ser på ingrediensen
-   (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier eller kildedyr;
-   kodens forslag er bare et startpunkt).
+   (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier, kildedyr eller
+   utlånere for næring; kodens forslag er bare et startpunkt).
 3. `fill_gap` med `taskId`, `claimToken`, `lookupKey` og en begrunnelse. Koden bekrefter uttaket, måler
    dekningen på nytt (et hull som er fylt i mellomtiden overskrives aldri), bygger tallene deterministisk
    fra snapshotet og lagrer dem med de samme vaktene som admin-godkjenningen (f.eks. aldri velferd for
@@ -112,6 +113,17 @@ i en oppgave kan være en korpus-id som ikke finnes i databasen.
    Den sletter bare når det som er lagret fortsatt er nøyaktig agentens fylling (samme oppslag og
    begrunnelse); er det endret eller lagt inn av andre, svarer den `changed_since_fill`, og en
    kontrolloppgave uten kjent valg avvises med `unknown_origin`. Da gis oppgaven fra seg med `blocked`.
+
+**Næring som datalån.** For næring er `lookupKey` id-en til en korpus-ingrediens med egne
+Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer et næringslån i
+`ingredient_data_borrows` med nøyaktig de samme vaktene som datalånet på ingredienssiden (`storeDataBorrow`),
+og tallene kopieres deterministisk fra utlånerens bevis i snapshotet i repoet; ingen ny kildedata hentes, så
+det trengs ikke noe nytt DB-snapshot. Oppskriftsskåringen leser lånene fra databasen, så de virker uten
+deploy. Har ingrediensen allerede et lån (f.eks. for vekt, lagt inn av en redaktør), er hullet
+`agentCanFill: false`: et nytt lån ville erstattet raden. Velg bare en utlåner som er lik nok i
+næringsinnhold; finnes ingen, gi fra deg oppgaven med `blocked` og forklar hvorfor (et ærlig hull er bedre
+enn feil tall). En underkjenning fjerner lånet bare hvis det fortsatt er agentens (samme utlåner og
+begrunnelse, ikke utvidet med vekt).
 
 Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning for piloten (ADR 0177,
 tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og

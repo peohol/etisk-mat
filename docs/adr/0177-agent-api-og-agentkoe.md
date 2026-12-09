@@ -109,6 +109,14 @@ vises med en gang. Begrunnelse:
 Unntaket gjelder ikke oppskrifter, publiseringsstatus eller andre dimensjoner. Det revurderes før siden
 åpnes igjen.
 
+**Utvidet 2026-12-09 til næring som datalån.** Et næringshull fylles ved at agenten velger en
+korpus-ingrediens å låne næringsinnhold fra (ADR 0130/0131); lånet lagres i den samme DB-tabellen og med
+de samme vaktene som admin-datalånet, og tallene kopieres deterministisk fra Matvaretabellen-snapshotet i
+repoet. Ingen ny kildedata hentes, så kravet om DB-snapshot for nyinnhentede kildedata (pkt. 1) utløses
+ikke; oppskriftsskåringen leser allerede lånene fra databasen («DB vinner»). Et eksisterende lån
+overskrives aldri av en agent. Næring for en matvare som ikke finnes i korpuset (ny innhenting fra
+Matvaretabellen) er fortsatt utenfor unntaket til den lagres som DB-snapshot.
+
 ## Bevisst ikke kopiert fra referanseprosjektene
 
 Git-gren-håndtrykk som kø (tregt og skjørt, slik dagens fil-håndtrykk også er), flerarkitekt-

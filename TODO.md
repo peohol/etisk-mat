@@ -17,7 +17,8 @@
   hull og handleliste leser DB først med den committede fila som reserve; agentene søker i Kassalapp
   (`price_candidates`) og fyller/oppdaterer pris med strekkoder (`fill_gap`/`update_price`) med uavhengig kontroll (ADR 0178).
 - [ ] Pris: legg `KASSALAPP_API_TOKEN` inn i Vercel-miljøet (repo-eier), og kjør en pilot på prishull med kontroll.
-- [ ] Pilot del 2: næring (datalån) som agentfyllbart hull.
+- [x] Pilot del 2, næring: næringshull er agentfyllbare som datalån (`fill_gap` med en utlåner fra `gap_options`), lagret med samme vakter som datalånet på ingredienssiden og kontrollert med `review_fill`. Eksisterende lån overskrives aldri (ADR 0177, tillegg).
+- [ ] Næring for matvarer som ikke finnes i korpuset: ny Matvaretabellen-innhenting lagret som versjonert DB-snapshot (ADR 0177 pkt. 1), med DB-først-lesing i skåringen. Til da er slike hull ærlige hull eller datalån.
 - [ ] Når piloten har løst ventende hull uten Peder: fjern «Godkjenn»-kortene for miljø/dyrevelferd i `/admin/gaps` (avvikling trinn A).
 - [x] MCP-endepunkt med samme handlinger: `POST /api/mcp` (Bearer) og `/api/mcp/<nøkkel>` for Claude-connectorer (uten tilstand; initialize, tools/list, tools/call, ping). Se [runbook](docs/runbooks/agent-api.md#mcp-for-claude-connectorer-og-andre-mcp-klienter).
 - [ ] Avklaringskø og adminavvikling trinn B–E etter planen.
