@@ -49,7 +49,7 @@ export function AgentEnvironmentFillModule({
       <div className="em-eyebrow">Admin: lagt inn automatisk</div>
       {done ? (
         <p style={{ fontSize: 13.5, margin: 0 }}>
-          Tallene er fjernet. Systemet prøver på nytt og tar hensyn til kommentaren din.
+          Tallene er fjernet. Systemet tar det opp igjen ved neste runde, med kommentaren din.
         </p>
       ) : (
         <>

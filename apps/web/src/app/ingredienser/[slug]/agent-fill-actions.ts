@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
-import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
+import {
+  getIngredientGapHintRepository,
+  loadGapHintsForIngredient,
+} from "@/lib/supabase/ingredient-gap-hint";
 import { isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
 
 export type AgentFillActionResult = { ok: true } | { ok: false; error: string };
@@ -46,11 +49,14 @@ export async function removeAgentEnvironmentFill(input: {
   if (comment) {
     const user = await getAuthenticatedUser();
     try {
+      // Behold en ev. kildelenke som alt ligger på hullet (upsert ville ellers satt den til NULL).
+      const existing = (await loadGapHintsForIngredient(ingredientId)).get("environment");
       await getIngredientGapHintRepository()?.upsert({
         ingredientId,
         dimension: "environment",
         status: "submitted",
         comment,
+        ...(existing?.sourceUrl ? { sourceUrl: existing.sourceUrl } : {}),
         ...(user?.email ? { submittedBy: user.email } : {}),
       });
     } catch {

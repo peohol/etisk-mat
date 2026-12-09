@@ -153,7 +153,8 @@ export interface GapPort {
   /**
    * Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker – men BARE når
    * det som er lagret fortsatt er nøyaktig den fyllingen (samme oppslag og begrunnelse). Er det endret
-   * eller lagt inn av andre, svarer den `changed_since_fill` og sletter ingenting.
+   * eller lagt inn av andre, svarer den `changed_since_fill` og sletter ingenting. Er ingenting lagret
+   * (allerede fjernet, f.eks. av redaktøren), regnes fjerningen som gjort.
    */
   revertFill(input: {
     ingredientId: string;
