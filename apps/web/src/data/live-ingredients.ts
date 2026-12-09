@@ -21,6 +21,7 @@ import {
   type IngredientImpactScores,
 } from "@/data/ingredient-impact";
 import { priceViewFromEvidence, type IngredientPriceView } from "@/data/ingredient-price";
+import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import type { IngredientDimensionCoverage } from "@/data/ingredient-gaps-core";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
@@ -115,9 +116,10 @@ export const loadLiveIngredientCoverage = cache(
 
     try {
       const client = createSupabaseServerClient();
-      const [adminEvidenceByIngredientId, rows] = await Promise.all([
+      const [adminEvidenceByIngredientId, rows, prices] = await Promise.all([
         loadActiveAdminEvidenceByIngredientId(),
         createSupabaseEvidenceItemStore(client).selectWhere({ subjectType: "ingredient" }),
+        loadActivePriceExpansion(),
       ]);
 
       // Grupper hovedbevisene per ingrediens (kun bevis med oppløselig kilde-snapshot, jf. detaljstien).
@@ -150,7 +152,8 @@ export const loadLiveIngredientCoverage = cache(
           hasEnvironment: impact.environmentScore !== null,
           welfareApplicable: impact.welfareApplicable,
           hasWelfare: impact.welfareScore !== null,
-          hasPrice: priceView !== null,
+          // Versjonerte prisrader (ADR 0177) teller også for live-ingredienser, som på detaljsiden.
+          hasPrice: priceView !== null || prices.observationByIngredientId.has(ingredient.id),
         });
       }
       return coverage;

@@ -113,8 +113,11 @@ function readSelection(path: string): KassalappPriceSelectionRow[] {
   return KassalappPriceSelection.parse(JSON.parse(readFileSync(path, "utf8")));
 }
 
-/** Regner ett produkt om til en kandidat-rad (NOK/kg), eller undefined hvis det ikke lar seg gjøre. */
-function toRow(
+/**
+ * Regner ett produkt om til en kandidat-rad (NOK/kg), eller undefined hvis det ikke lar seg gjøre.
+ * Eksportert så agentflyten (ADR 0177) regner ut pris med nøyaktig samme kode som innhentingen.
+ */
+export function kassalappProductToObservation(
   ingredientId: string,
   fallbackEan: string | undefined,
   product: KassalappProduct,
@@ -221,7 +224,7 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     if (mapping) {
       // 1) Pinnet EAN – stabil produktidentitet, flere butikker.
       for (const product of await productsByEan(mapping.ean, client)) {
-        const row = toRow(ingredientId, mapping.ean, product, ctx, retrievedAt);
+        const row = kassalappProductToObservation(ingredientId, mapping.ean, product, ctx, retrievedAt);
         if (row) candidates.push(row);
       }
       // 2) Reserve: navne-søk filtrert på `match`, kun hvis EAN-oppslaget ikke ga noe konverterbart.
@@ -229,7 +232,7 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
         const needle = mapping.match.toLowerCase();
         for (const product of await searchProducts(mapping.search, client)) {
           if (!product.name.toLowerCase().includes(needle)) continue;
-          const row = toRow(ingredientId, mapping.ean, product, ctx, retrievedAt);
+          const row = kassalappProductToObservation(ingredientId, mapping.ean, product, ctx, retrievedAt);
           if (row) candidates.push(row);
         }
       }
@@ -243,7 +246,7 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
       for (const product of await searchProducts(opts.name, client)) {
         const productName = product.name.toLowerCase();
         if (excludes.some((marker) => productName.includes(marker))) continue;
-        const row = toRow(ingredientId, undefined, product, ctx, retrievedAt);
+        const row = kassalappProductToObservation(ingredientId, undefined, product, ctx, retrievedAt);
         if (row) candidates.push(row);
       }
       // Alle de konverterbare, hverdagsvare-filtrerte treffene er grunnlaget for «typisk spenn».

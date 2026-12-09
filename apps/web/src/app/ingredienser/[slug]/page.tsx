@@ -29,6 +29,7 @@ import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
+import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
@@ -335,14 +336,22 @@ export default async function IngredientDetailPage({
   // Aktive datalån (DB∪seed, ADR 0131): brukes både til lånt næring/«lånt fra X»-banner og til å sette
   // lånt tetthet på katalog-ingrediensen, så admin-innlagte lån slår ut her uten ny deploy.
   // Katalog-ingrediensen (DB∪seed: lånt tetthet satt + DB-utlånere har en side), ellers en live-rad.
-  const [borrowExpansion, welfareExpansion, adminEvidence, published, live, displayOverrides] =
-    await Promise.all([
+  const [
+    borrowExpansion,
+    welfareExpansion,
+    adminEvidence,
+    published,
+    live,
+    displayOverrides,
+    priceExpansion,
+  ] = await Promise.all([
       loadActiveBorrowExpansion(),
       loadActiveWelfareExpansion(),
       loadActiveAdminEvidenceByIngredientId(),
       loadPublishedIngredientBySlug(slug),
       getLiveIngredientDetail(slug),
       loadActiveDisplayOverrides(),
+      loadActivePriceExpansion(),
     ]);
 
   const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
@@ -458,8 +467,11 @@ export default async function IngredientDetailPage({
   // sine `price`-bevis i Supabase (samme korpus-uavhengige mønster som miljø/velferd over, Fase 5).
   const price =
     !published && liveDetail
-      ? liveDetail.priceView
-      : ingredientPriceView(ingredient.id, adminEvidence.get(ingredient.id) ?? []);
+      ? // Versjonert prisrad (ADR 0177) foran live-ingrediensens egne prisbevis.
+        (priceExpansion.observationByIngredientId.has(ingredient.id)
+          ? ingredientPriceView(ingredient.id, [], priceExpansion)
+          : liveDetail.priceView)
+      : ingredientPriceView(ingredient.id, adminEvidence.get(ingredient.id) ?? [], priceExpansion);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
   // oppskriftene (lang tankestrek, avrunding, «per», ingen konkrete varenavn).
   const priceKgLabel = price

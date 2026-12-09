@@ -13,7 +13,11 @@
 - [ ] Pilotfunn: hull og oppgaver bruker korpus-id (f.eks. `ing-mvt-dill`) og korpuskategori, mens databasen har UUID og en annen kategori (dill: «annet»). Samkjør id og kategori mellom korpus og DB.
 - [ ] Pilotfunn: «ikke aktuelt»-utvei for salt/vann/krydder i spormengder, så ærlige hull ikke står som åpne for alltid.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
-- [ ] Pilot del 2: pris (Kassalapp-innhenting lagret som versjonert DB-snapshot, ADR 0177) og næring (datalån) som agentfyllbare hull.
+- [x] Pilot del 2, pris: versjonerte, uforanderlige prisrader i `ingredient_price_snapshots`; skåring, ingrediensside,
+  hull og handleliste leser DB først med den committede fila som reserve; agentene søker i Kassalapp
+  (`price_candidates`) og fyller/oppdaterer pris med strekkoder (`fill_gap`/`update_price`) med uavhengig kontroll (ADR 0178).
+- [ ] Pris: legg `KASSALAPP_API_TOKEN` inn i Vercel-miljøet (repo-eier), og kjør en pilot på prishull med kontroll.
+- [ ] Pilot del 2: næring (datalån) som agentfyllbart hull.
 - [ ] Når piloten har løst ventende hull uten Peder: fjern «Godkjenn»-kortene for miljø/dyrevelferd i `/admin/gaps` (avvikling trinn A).
 - [x] MCP-endepunkt med samme handlinger: `POST /api/mcp` (Bearer) og `/api/mcp/<nøkkel>` for Claude-connectorer (uten tilstand; initialize, tools/list, tools/call, ping). Se [runbook](docs/runbooks/agent-api.md#mcp-for-claude-connectorer-og-andre-mcp-klienter).
 - [ ] Avklaringskø og adminavvikling trinn B–E etter planen.

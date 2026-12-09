@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { EvidenceItem } from "@etisk-mat/domain";
+import { PriceObservation, type EvidenceItem } from "@etisk-mat/domain";
 import { buildKassalappPriceEvidenceCore } from "./evidence";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
 import selectionJson from "./fixtures/kassalapp-price-selection.json";
@@ -13,39 +13,11 @@ import selectionJson from "./fixtures/kassalapp-price-selection.json";
  * Denne fila gjør INGEN nettverkskall: den leser bare den committede JSON-en og validerer den.
  */
 
-/** Én rad i prisliste-snapshotet: ett representativt produkt → NOK/kg for én ingrediens. */
-export const KassalappPriceSelectionRow = z.object({
-  /** Matvaretabellen-ingrediens-id. */
-  ingredientId: z.string().min(1),
-  /** Pinnet strekkode (kan være null for løsvekt-/butikk-koder uten ekte EAN). */
-  ean: z.string().nullable().optional(),
-  /** Det valgte produktets navn. */
-  productName: z.string().min(1),
-  /** Butikken prisen ble observert i. */
-  store: z.string().nullable().optional(),
-  /** Pris per kilo i NOK (faktatall) – HOVEDTALLET (det kuraterte, representative produktet). */
-  nokPerKg: z.number().positive(),
-  /** Nedre «typisk» kr/kg (trimmet bånd fra sammenlignbare hverdagsvarer, ekskl. økologisk/premium). */
-  nokPerKgLow: z.number().positive().optional(),
-  /** Øvre «typisk» kr/kg. */
-  nokPerKgHigh: z.number().positive().optional(),
-  /** Antall sammenlignbare varer båndet bygger på. */
-  bandSampleSize: z.number().int().nonnegative().optional(),
-  currency: z.literal("NOK"),
-  /** Pakkeprisen (NOK) prisen ble regnet fra. */
-  sourcePrice: z.number().nullable().optional(),
-  /** Pakkestørrelse + enhet (etter omregning til vekt/volum/stykk-basis). */
-  packageWeight: z.number().positive(),
-  packageUnit: z.string().min(1),
-  /** Om pakkestørrelsen kom fra de strukturerte feltene eller ble tolket fra navnet. */
-  weightSource: z.enum(["field", "name"]),
-  /** Hva NOK/kg-omregningen bygde på. */
-  basis: z.enum(["weight", "volume", "piece"]),
-  /** Produkt-URL (kildelenke). */
-  url: z.string().nullable().optional(),
-  /** Hentetidspunkt (ISO). */
-  retrievedAt: z.string().min(1),
-});
+/**
+ * Én rad i prisliste-snapshotet: ett representativt produkt → NOK/kg for én ingrediens. Samme form som
+ * domenets `PriceObservation`, som også DB-radene bruker (ADR 0177), så fixturen og databasen leses likt.
+ */
+export const KassalappPriceSelectionRow = PriceObservation;
 export type KassalappPriceSelectionRow = z.infer<typeof KassalappPriceSelectionRow>;
 
 export const KassalappPriceSelection = z.array(KassalappPriceSelectionRow);

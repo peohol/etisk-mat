@@ -35,12 +35,7 @@ import type {
   RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
 import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
-import {
-  kassalappPriceEvidenceByIngredientId,
-  kassalappPriceSelection,
-  KASSALAPP_LICENSE,
-  KASSALAPP_TITLE,
-} from "@etisk-mat/public-data";
+import { KASSALAPP_LICENSE, KASSALAPP_TITLE } from "@etisk-mat/public-data";
 import { scoreState } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
@@ -57,6 +52,8 @@ import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-d
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
+import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@/data/ingredient-price-expansion";
+import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { applyRecipeOverrideIfAny } from "@/data/recipe-override";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
@@ -301,6 +298,7 @@ function contributionForLine(
   line: RecipeIngredient,
   ingredientsById: ReadonlyMap<string, Ingredient>,
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
+  prices: PriceExpansion,
   energyKcalFactor = 1,
 ): IngredientContribution {
   const ingredient = ingredientsById.get(line.ingredientId);
@@ -330,7 +328,7 @@ function contributionForLine(
   const perGramPrice = findPricePerGram(evidence, line.ingredientId);
   if (perGramPrice !== undefined) {
     const central = grams * perGramPrice;
-    const sel = kassalappSelectionByIngredientId.get(line.ingredientId);
+    const sel = prices.observationByIngredientId.get(line.ingredientId);
     const lowRatio =
       sel?.nokPerKgLow != null && sel.nokPerKg > 0 ? sel.nokPerKgLow / sel.nokPerKg : 1;
     const highRatio =
@@ -356,6 +354,7 @@ function buildIngredientContributions(
   lineOrigins: readonly number[],
   ingredientsById: ReadonlyMap<string, Ingredient>,
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
+  prices: PriceExpansion,
   energyKcalFactor = 1,
 ): IngredientContribution[] {
   const aligned: IngredientContribution[] = recipe.ingredients.map((line) => {
@@ -375,6 +374,7 @@ function buildIngredientContributions(
       effLine,
       ingredientsById,
       evidenceByIngredientId,
+      prices,
       energyKcalFactor,
     );
     if (c.grams !== undefined) target.grams = (target.grams ?? 0) + c.grams;
@@ -616,10 +616,6 @@ for (const evidence of loadPipelineReference().adminEvidence) {
   adminEvidenceByIngredientId.set(evidence.subjectId, list);
 }
 
-/** Kassalapp-produktvalget (navn + butikk) per ingrediens-id, for proveniens i prisoppdelingen. */
-const kassalappSelectionByIngredientId = new Map(
-  kassalappPriceSelection.map((row) => [row.ingredientId, row] as const),
-);
 
 /** Helse-bevis (Matvaretabellen) per ingrediens-id, for skåring i visningen. */
 const mvtHealthEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -737,6 +733,10 @@ export function pipelineRecipeView(
   // (plan.evidenceToWrite) så et fylt datahull vises som en faktisk skårendring FØR lagring. Default =
   // tomt kart (no-op) – ingen eksisterende kaller påvirkes.
   extraEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = EMPTY_EVIDENCE_MAP,
+  // Prisgrunnlaget (ADR 0177): gjeldende versjonerte DB-prisrad per ingrediens foran det committede
+  // Kassalapp-snapshotet. Default = bare snapshotet (statiske stier/tester); `publishedRecipeViews()`
+  // sender inn DB-utvidelsen per forespørsel så en ny agentpris slår ut uten deploy.
+  prices: PriceExpansion = SEED_PRICE_EXPANSION,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
@@ -760,7 +760,7 @@ export function pipelineRecipeView(
       // web-visningen, selv om pipelinen beregnet dem. DB∪seed-kildedyr (ADR 0131-speil) slår ut her
       // når `publishedRecipeViews()` sender inn det per-forespørsel-utvidede kartet.
       ...(welfareEvidenceByIngredientId.get(id) ?? []),
-      ...(kassalappPriceEvidenceByIngredientId.get(id) ?? []),
+      ...(prices.evidenceByIngredientId.get(id) ?? []),
       // Admin-innlagte bevis (enter_data, ADR 0113) – fylte datahull teller i web-skåringen (Codex P1).
       ...(adminEvidenceByIngredientId.get(id) ?? []),
       // Deklarativt datalån (ADR 0130/0131): lånte næringsbevis (seed eller DB∪seed) for ingredienser
@@ -853,7 +853,7 @@ export function pipelineRecipeView(
           costPerServingNok: li.costPerServingNok,
         })),
         priceResult.lineItems.map((li) => {
-          const sel = kassalappSelectionByIngredientId.get(li.ingredientId);
+          const sel = prices.observationByIngredientId.get(li.ingredientId);
           return { nokPerKgLow: sel?.nokPerKgLow, nokPerKgHigh: sel?.nokPerKgHigh };
         }),
       )
@@ -866,7 +866,7 @@ export function pipelineRecipeView(
   const priceBreakdown: RecipePriceLineView[] | undefined = hasPrice
     ? priceResult.lineItems
         .map((li) => {
-          const sel = kassalappSelectionByIngredientId.get(li.ingredientId);
+          const sel = prices.observationByIngredientId.get(li.ingredientId);
           const hasBand = sel?.nokPerKgLow != null && sel?.nokPerKgHigh != null && li.nokPerKg > 0;
           return {
             ingredientId: li.ingredientId,
@@ -1001,6 +1001,7 @@ export function pipelineRecipeView(
       lineOrigins,
       ingredientsById,
       evidenceByIngredientId,
+      prices,
       energyKcalDisplayFactor,
     ),
   };
@@ -1125,11 +1126,12 @@ function activeBorrowViews(
   recipesById: ReadonlyMap<string, Recipe>,
   expansion: BorrowExpansion,
   welfare: WelfareEvidenceExpansion,
+  prices: PriceExpansion,
 ): {
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const key = `${expansion.signature}#${welfare.signature}#${recipesContentSignature(
+  const key = `${expansion.signature}#${welfare.signature}#${prices.signature}#${recipesContentSignature(
     data.recipes,
   )}#${recipesContentSignature(data.reviewable.map((entry) => entry.recipe))}`;
   const cached = activeBorrowViewsCache.get(key);
@@ -1137,14 +1139,21 @@ function activeBorrowViews(
   const welfareEvidence = welfare.welfareEvidenceByIngredientId;
   const result = {
     embedded: data.recipes.map((recipe) =>
-      pipelineRecipeView(recipe, expansion, recipesById, welfareEvidence),
+      pipelineRecipeView(recipe, expansion, recipesById, welfareEvidence, undefined, prices),
     ),
     reviewable: new Map(
       data.reviewable.map(
         (entry) =>
           [
             entry.candidateId,
-            pipelineRecipeView(entry.recipe, expansion, recipesById, welfareEvidence),
+            pipelineRecipeView(
+              entry.recipe,
+              expansion,
+              recipesById,
+              welfareEvidence,
+              undefined,
+              prices,
+            ),
           ] as const,
       ),
     ),
@@ -1168,12 +1177,13 @@ function activeBorrowViews(
  * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  const [data, expansion, welfare, approved, overrides] = await Promise.all([
+  const [data, expansion, welfare, approved, overrides, prices] = await Promise.all([
     loadPublishedPipelineData(),
     loadActiveBorrowExpansion(),
     loadActiveWelfareExpansion(),
     approvedCandidateIds(),
     loadActiveRecipeOverrides(),
+    loadActivePriceExpansion(),
   ]);
   // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0141).
   const recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe] as const));
@@ -1189,6 +1199,8 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
         expansion,
         recipesById,
         welfareEvidence,
+        undefined,
+        prices,
       ),
     );
     const reviewable = new Map(
@@ -1201,13 +1213,15 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
               expansion,
               recipesById,
               welfareEvidence,
+              undefined,
+              prices,
             ),
           ] as const,
       ),
     );
     return mergeApprovedReviewableViews(embedded, reviewable, approved);
   }
-  const { embedded, reviewable } = activeBorrowViews(data, recipesById, expansion, welfare);
+  const { embedded, reviewable } = activeBorrowViews(data, recipesById, expansion, welfare, prices);
   return mergeApprovedReviewableViews(embedded, reviewable, approved);
 }
 

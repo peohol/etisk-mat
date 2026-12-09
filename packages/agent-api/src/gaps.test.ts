@@ -34,6 +34,7 @@ const GAPS: OpenGap[] = [
     category: "grønnsak",
     dimension: "price",
     hint: null,
+    agentBlockedReason: "Prisoppslag er ikke koblet til (testoppsett).",
   },
 ];
 

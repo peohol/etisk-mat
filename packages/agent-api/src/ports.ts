@@ -11,6 +11,7 @@ import type {
   IngredientGapDimension,
   Recipe,
 } from "@etisk-mat/domain";
+import type { PricePort } from "./priceActions";
 
 /**
  * Portene handlingene bruker (ADR 0177). Kjernen kjenner ikke Supabase eller HTTP; adapterne
@@ -168,4 +169,6 @@ export interface AgentApiPorts {
   audit: AuditPort;
   /** Valgfri: bare der dekningsberegningen finnes (web-appen). Uten den svarer hull-handlingene «unavailable». */
   gaps?: GapPort;
+  /** Valgfri: prisoppslag i Kassalapp og nye prisversjoner (`priceActions.ts`), bare i web-appen. */
+  prices?: PricePort;
 }

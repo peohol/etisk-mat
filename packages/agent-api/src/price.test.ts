@@ -1,0 +1,230 @@
+import { describe, expect, it } from "vitest";
+import type { AgentTask } from "@etisk-mat/domain";
+import { dispatch } from "./dispatch";
+import { fakePorts, TASK } from "./testPorts";
+import type { EnqueueInput, GapPort } from "./ports";
+import { parsePriceLookupKey, type PricePort } from "./priceActions";
+
+const KUNNSKAP = "nokkel-kunnskap-000000000";
+const LESER = "nokkel-les-0000000000000";
+const KONTROLL = "nokkel-kontroll-00000000";
+const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
+
+const FILL_TASK: AgentTask = {
+  ...TASK,
+  subjectId: "ing-bulgur",
+  subjectDetail: "price",
+  status: "claimed",
+  claimToken: TOKEN,
+  claimedBy: "k-kun",
+  result: null,
+  completedAt: null,
+};
+
+const UPDATE_REVIEW: AgentTask = {
+  ...FILL_TASK,
+  id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+  kind: "quality_check",
+  claimedBy: "k-kon",
+  payload: { lookupKey: "7038010000737", rationale: "Vanlig hverdagsbulgur.", update: true },
+};
+
+function pricePorts() {
+  const base = fakePorts();
+  const fills: Array<Parameters<GapPort["fillGap"]>[0]> = [];
+  const reverts: Array<Parameters<GapPort["revertFill"]>[0]> = [];
+  const enqueued: EnqueueInput[] = [];
+  const stored: Array<Parameters<PricePort["storeNewVersion"]>[0]> = [];
+  const ports = {
+    ...base.ports,
+    gaps: {
+      listOpenGaps: async () => [
+        {
+          ingredientId: "ing-bulgur",
+          slug: "bulgur",
+          name: "Bulgur",
+          category: "grain",
+          dimension: "price" as const,
+          hint: null,
+        },
+      ],
+      fillGap: async (input: Parameters<GapPort["fillGap"]>[0]) => {
+        fills.push(input);
+        return { ok: true as const, stored: 1, summary: "Pris for «Bulgur»: 40 kr/kg" };
+      },
+      revertFill: (async (input) => {
+        reverts.push(input);
+        return { ok: true as const };
+      }) as GapPort["revertFill"],
+    },
+    prices: {
+      searchCandidates: async ({ ingredient }) =>
+        ingredient === "bulgur"
+          ? {
+              ok: true as const,
+              ingredient: { id: "ing-bulgur", slug: "bulgur", name: "Bulgur" },
+              candidates: [],
+            }
+          : { ok: false as const, code: "not_found" as const, message: "Fant ikke ingrediensen." },
+      storeNewVersion: async (input) => {
+        stored.push(input);
+        return { ok: true as const, stored: 1, summary: "ny versjon", ingredientId: "ing-bulgur" };
+      },
+    } satisfies PricePort,
+    queue: {
+      ...base.ports.queue,
+      get: async (id: string) => [FILL_TASK, UPDATE_REVIEW].find((task) => task.id === id) ?? null,
+      heartbeat: async () => ({ ok: true as const, value: FILL_TASK }),
+      complete: async () => ({
+        ok: true as const,
+        value: { alreadyRecorded: false, task: FILL_TASK },
+      }),
+      enqueue: async (input: EnqueueInput) => {
+        enqueued.push(input);
+        return { created: true, task: { ...TASK, id: "c0ffee00-0000-4000-8000-000000000000" } };
+      },
+    },
+  };
+  return { ports, fills, reverts, enqueued, stored };
+}
+
+describe("prisoppslag (lookupKey)", () => {
+  it("godtar 1–10 ulike strekkoder skilt med komma", () => {
+    expect(parsePriceLookupKey("7038010000737")).toEqual(["7038010000737"]);
+    expect(parsePriceLookupKey(" 7038010000737 , 73110410 ")).toEqual([
+      "7038010000737",
+      "73110410",
+    ]);
+  });
+
+  it("avviser tall som ikke er strekkoder, duplikater og for mange", () => {
+    expect(parsePriceLookupKey("39,90")).toBeNull();
+    expect(parsePriceLookupKey("Cheese")).toBeNull();
+    expect(parsePriceLookupKey("7038010000737,7038010000737")).toBeNull();
+    expect(
+      parsePriceLookupKey(Array.from({ length: 11 }, (_, i) => `7038010000${700 + i}`).join(",")),
+    ).toBeNull();
+  });
+});
+
+describe("pris i agentflyten", () => {
+  it("list_gaps viser pris som fyllbar, og gap_options forklarer hvordan", async () => {
+    const { ports } = pricePorts();
+    const listed = await dispatch(ports, LESER, { action: "list_gaps" });
+    expect(listed).toMatchObject({
+      ok: true,
+      data: { gaps: [{ dimension: "price", agentCanFill: true }] },
+    });
+    const options = await dispatch(ports, LESER, {
+      action: "gap_options",
+      input: { dimension: "price" },
+    });
+    expect(options).toMatchObject({ ok: true, data: { options: [] } });
+    expect((options as { data: { howTo: string } }).data.howTo).toContain("price_candidates");
+  });
+
+  it("price_candidates søker via prisporten og videreformidler avvisninger (ikke for leser)", async () => {
+    const { ports } = pricePorts();
+    expect(
+      await dispatch(ports, LESER, {
+        action: "price_candidates",
+        input: { ingredient: "bulgur", query: "bulgur" },
+      }),
+    ).toMatchObject({ code: "forbidden" });
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "price_candidates",
+        input: { ingredient: "bulgur", query: "bulgur" },
+      }),
+    ).toMatchObject({ ok: true, data: { ingredient: { id: "ing-bulgur" }, query: "bulgur" } });
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "price_candidates",
+        input: { ingredient: "finnes-ikke", query: "x y" },
+      }),
+    ).toMatchObject({ ok: false, code: "not_found" });
+  });
+
+  it("uten prisport svarer price_candidates unavailable", async () => {
+    const { ports } = fakePorts();
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "price_candidates",
+        input: { ingredient: "bulgur", query: "bulgur" },
+      }),
+    ).toMatchObject({ code: "unavailable" });
+  });
+
+  it("fill_gap for pris krever strekkoder, ikke tall", async () => {
+    const { ports, fills } = pricePorts();
+    const bad = await dispatch(ports, KUNNSKAP, {
+      action: "fill_gap",
+      input: {
+        taskId: FILL_TASK.id,
+        claimToken: TOKEN,
+        lookupKey: "39.90",
+        rationale: "Prisen jeg så i butikken.",
+      },
+    });
+    expect(bad).toMatchObject({ ok: false, code: "invalid_lookup" });
+    expect(fills).toHaveLength(0);
+  });
+
+  it("fill_gap for pris lagrer via hull-porten og bestiller kontroll", async () => {
+    const { ports, fills, enqueued } = pricePorts();
+    const result = await dispatch(ports, KUNNSKAP, {
+      action: "fill_gap",
+      input: {
+        taskId: FILL_TASK.id,
+        claimToken: TOKEN,
+        lookupKey: "7038010000737,7311041013663",
+        rationale: "Vanlig hverdagsbulgur, pluss ett sammenlignbart merke.",
+      },
+    });
+    expect(result).toMatchObject({ ok: true, data: { stored: 1, completed: true } });
+    expect(fills[0]).toMatchObject({
+      dimension: "price",
+      lookupKey: "7038010000737,7311041013663",
+    });
+    expect(enqueued.map((task) => [task.kind, task.subjectDetail])).toEqual([
+      ["quality_check", "price"],
+    ]);
+  });
+
+  it("update_price legger inn ny versjon med kallerens navn og bestiller kontroll (ikke for leser)", async () => {
+    const { ports, stored, enqueued } = pricePorts();
+    const input = {
+      ingredient: "bulgur",
+      lookupKey: "7038010000737",
+      rationale: "Forrige vare er utgått; dette er vanlig hverdagsbulgur.",
+    };
+    expect(await dispatch(ports, LESER, { action: "update_price", input })).toMatchObject({
+      code: "forbidden",
+    });
+    const result = await dispatch(ports, KUNNSKAP, { action: "update_price", input });
+    expect(result).toMatchObject({ ok: true, data: { stored: 1 } });
+    expect(stored[0]).toMatchObject({ createdBy: "tråd A", lookupKey: "7038010000737" });
+    expect(enqueued[0]).toMatchObject({
+      kind: "quality_check",
+      subjectId: "ing-bulgur",
+      subjectDetail: "price",
+      payload: { update: true, lookupKey: "7038010000737" },
+    });
+  });
+
+  it("underkjent prisoppdatering trekkes tilbake uten å legge et nytt hull i køen", async () => {
+    const { ports, reverts, enqueued } = pricePorts();
+    const result = await dispatch(ports, KONTROLL, {
+      action: "review_fill",
+      input: {
+        taskId: UPDATE_REVIEW.id,
+        claimToken: TOKEN,
+        verdict: "reject",
+        reason: "Feil vare: dette er fullkornsbulgur i småpakning.",
+      },
+    });
+    expect(result).toMatchObject({ ok: true, data: { verdict: "reject", requeuedTaskId: null } });
+    expect(reverts[0]).toMatchObject({ dimension: "price", lookupKey: "7038010000737" });
+    expect(enqueued).toHaveLength(0);
+  });
+});

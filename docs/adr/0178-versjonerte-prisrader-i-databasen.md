@@ -1,0 +1,37 @@
+# ADR 0178: Versjonerte prisrader i databasen og pris som agentoppgave
+
+- **Status:** Vedtatt (gjennomfører ADR 0177 for dimensjonen pris)
+- **Dato:** 2026-12-09
+- **Relatert:** ADR 0078/0079/0090 (Kassalapp-pris), ADR 0080 (typisk spenn), ADR 0139 (prisdenyliste),
+  ADR 0177 (agent-API, agentkø og «fyll hull»)
+
+## Kontekst
+
+ADR 0177 krever at nyinnhentede kildedata lagres som uforanderlige, versjonerte rader i databasen, og at
+skåringen leser fra databasen dimensjon for dimensjon, med fixturene i repoet som reserve. For pris lå alt
+i den committede fila `kassalapp-price-selection.json`, og en ny pris krevde en commit. Agentene kunne
+heller ikke fylle prishull, fordi pris krever et nytt oppslag i Kassalapp.
+
+## Beslutning
+
+1. **Tabell `ingredient_price_snapshots`.** Én rad er én observert pris (kr/kg, typisk spenn, vare,
+   butikk, pakning, kildelenke, hentetidspunkt) med opphav (`agent`/`import`), oppslag, begrunnelse og
+   hvem som la den inn. Databasen nekter endring og sletting; en rad kan bare trekkes tilbake én gang
+   (f.eks. når kontrollen underkjenner). Gjeldende pris er nyeste rad som ikke er trukket tilbake.
+2. **Lesing.** Skåring av oppskrifter, ingredienssiden, hull-oversikten og handlelisten leser gjeldende
+   DB-rad per ingrediens per forespørsel. Finnes ingen, brukes den committede fila som før. Prisdenylisten
+   (vann) gjelder også DB-rader.
+3. **Agentflyt.** `price_candidates` søker i Kassalapp med agentens søkeord og viser kodens kr/kg per vare.
+   Agenten velger varer med strekkode: `fill_gap` (hull) eller `update_price` (ny versjon av eksisterende
+   pris) tar 1–10 strekkoder, der den første er hovedvaren og resten gir typisk spenn. Koden henter varene
+   på nytt fra Kassalapp og regner ut tallene; agenten oppgir aldri tall (prinsipp 9). Begge bestiller en
+   uavhengig kontroll, og `review_fill` kan trekke tilbake nettopp agentens versjon.
+4. **Kassalapp-nøkkelen i nettappen.** Oppslaget skjer på serveren med `KASSALAPP_API_TOKEN`. Mangler den,
+   vises prishull som ikke fyllbare med en forklaring, og ingenting hentes.
+
+## Konsekvenser
+
+- En ny pris vises uten commit eller deploy, og historikken bevares.
+- Den committede fila og innhentingsskriptene (Routine) står uendret til overgangen er verifisert; de er
+  reserve og testgrunnlag.
+- Admin-innlagte priser (`ingredient_admin_evidence`) virker som før.

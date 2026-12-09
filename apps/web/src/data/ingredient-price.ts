@@ -1,13 +1,13 @@
-// Pris per ingrediens (kr/kg) for ingrediens­sidene. Hovedkilden er det committede Kassalapp-
-// snapshotet; for ingredienser Kassalapp ikke dekker faller vi tilbake til admin-innlagt pris
+// Pris per ingrediens (kr/kg) for ingrediens­sidene. Hovedkilden er Kassalapp-prisen (versjonert DB-rad,
+// ellers committet snapshot, ADR 0177); for ingredienser Kassalapp ikke dekker faller vi tilbake til admin-innlagt pris
 // (enter_data, ADR 0113) – samme union-/fallback-mønster som miljø/velferd på ingredienssiden
 // (`ingredient-impact.ts`), så et manuelt fylt prishull faktisk vises. Faktatall med «Sist sjekket»-
 // dato og kildeattribusjon – ingen skår. Selve kr/porsjon-estimatet for oppskrifter bygges av
 // estimateRecipePricePerServing (recipe-data.ts) fra de samme prisbevisene.
-import type { EvidenceItem } from "@etisk-mat/domain";
-import { kassalappPriceSelection } from "@etisk-mat/public-data";
+import type { EvidenceItem, PriceObservation } from "@etisk-mat/domain";
 import type { SourceLike } from "@etisk-mat/ui";
 import { loadPipelineReference } from "@/data/published-recipes";
+import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@/data/ingredient-price-expansion";
 
 export interface IngredientPriceView {
   /** Hovedtall: representativ hverdagspris (kr/kg). */
@@ -30,20 +30,17 @@ export interface IngredientPriceView {
   source?: SourceLike;
 }
 
-const priceByIngredientId = new Map<string, IngredientPriceView>(
-  kassalappPriceSelection.map((row) => [
-    row.ingredientId,
-    {
-      nokPerKg: row.nokPerKg,
-      nokPerKgLow: row.nokPerKgLow,
-      nokPerKgHigh: row.nokPerKgHigh,
-      bandSampleSize: row.bandSampleSize,
-      productName: row.productName,
-      store: row.store ?? undefined,
-      retrievedAt: row.retrievedAt,
-    },
-  ]),
-);
+function viewFromObservation(row: PriceObservation): IngredientPriceView {
+  return {
+    nokPerKg: row.nokPerKg,
+    nokPerKgLow: row.nokPerKgLow,
+    nokPerKgHigh: row.nokPerKgHigh,
+    bandSampleSize: row.bandSampleSize,
+    productName: row.productName,
+    store: row.store ?? undefined,
+    retrievedAt: row.retrievedAt,
+  };
+}
 
 /**
  * Ren kjerne: utled en kr/kg-prisvisning fra admin-innlagte prisbevis (enter_data). Bruker det første
@@ -51,15 +48,16 @@ const priceByIngredientId = new Map<string, IngredientPriceView>(
  * scoringen) og bevarer kilden for korrekt attribusjon. Returnerer `null` når ingen brukbar prisrad
  * finnes. Ingen database/nettverk.
  */
-export function priceViewFromEvidence(evidence: readonly EvidenceItem[]): IngredientPriceView | null {
+export function priceViewFromEvidence(
+  evidence: readonly EvidenceItem[],
+): IngredientPriceView | null {
   for (const ev of evidence) {
     if (ev.subjectType !== "ingredient") continue;
     if (ev.dimension !== "price") continue;
     if (ev.valueUnit !== "nok") continue;
     if (ev.value === undefined) continue;
     const value = Math.max(0, ev.value);
-    const toKg = (n: number): number =>
-      ev.valueBasis === "per_100g" ? n * 10 : n; // per_kg uendret; per_100g → per_kg
+    const toKg = (n: number): number => (ev.valueBasis === "per_100g" ? n * 10 : n); // per_kg uendret; per_100g → per_kg
     let nokPerKg: number | undefined;
     if (ev.valueBasis === "per_kg") nokPerKg = value;
     else if (ev.valueBasis === "per_100g") nokPerKg = value * 10;
@@ -100,7 +98,7 @@ const adminPriceEvidenceByIngredientId = (() => {
 })();
 
 /**
- * Pris for én ingrediens. Foretrekker det committede Kassalapp-snapshotet (rikere: bånd, produkt,
+ * Pris for én ingrediens. Foretrekker Kassalapp-prisen (DB-versjon, ellers committet snapshot) (rikere: bånd, produkt,
  * butikk); faller tilbake til admin-innlagt pris (enter_data) for ingredienser Kassalapp ikke dekker.
  * Returnerer `null` når vi verken har Kassalapp- eller admin-pris for ingrediensen.
  */
@@ -110,9 +108,12 @@ export function ingredientPriceView(
   // etter det committede bundlet, så en godkjent pris i admin-flaten vises UMIDDELBART (uten deploy).
   // Default tom liste – statiske stier/tester upåvirket.
   liveAdminEvidence: readonly EvidenceItem[] = [],
+  // Prisgrunnlaget (ADR 0177): gjeldende DB-prisrad foran det committede snapshotet. Default = bare
+  // snapshotet (statiske stier/tester).
+  prices: PriceExpansion = SEED_PRICE_EXPANSION,
 ): IngredientPriceView | null {
-  const snapshot = priceByIngredientId.get(ingredientId);
-  if (snapshot) return snapshot;
+  const observation = prices.observationByIngredientId.get(ingredientId);
+  if (observation) return viewFromObservation(observation);
   return priceViewFromEvidence([
     ...(adminPriceEvidenceByIngredientId.get(ingredientId) ?? []),
     ...liveAdminEvidence.filter((ev) => ev.dimension === "price" && ev.subjectId === ingredientId),
