@@ -54,7 +54,11 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  * - `fill_environment_hole`: fylle et dokumentert ærlig miljøhull (ADR 0074) med en stedfortreder-
  *   kategori, slik redaksjonen har bestemt (f.eks. ferske urter som «andre grønnsaker»).
  */
-export const ClarificationGrant = z.enum(["accept_unspecified", "fill_environment_hole"]);
+export const ClarificationGrant = z.enum([
+  "accept_unspecified",
+  "fill_environment_hole",
+  "assume_water_density",
+]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 
 /** Ett svarvalg: kort navn og hva som skjer (regelen agentene følger) hvis det velges. */

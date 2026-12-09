@@ -52,3 +52,17 @@ export async function countOpenClarifications(): Promise<number> {
     return 0;
   }
 }
+
+/**
+ * Alle avgjorte regler, for sperrer som bare en regel med eksplisitt `grants` kan løfte (ADR 0184).
+ * Kan de ikke leses, gis ingen lov (lukket): da returneres en tom liste.
+ */
+export async function loadDecidedClarificationRules(): Promise<Clarification[]> {
+  const port = getClarificationPort();
+  if (!port) return [];
+  try {
+    return await listAllClarifications(port, ["decided"]);
+  } catch {
+    return [];
+  }
+}

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Clarification, ClarificationScope } from "@etisk-mat/domain";
-import { ruleAllowsEnvironmentHole } from "./gap-rules";
+import type { Clarification, ClarificationGrant, ClarificationScope } from "@etisk-mat/domain";
+import { ruleAllowsEnvironmentHole, ruleAllowsWaterDensity } from "./gap-rules";
 
-function herbRule(scope: ClarificationScope, grants?: ["fill_environment_hole"]): Clarification {
+function herbRule(scope: ClarificationScope, grants?: [ClarificationGrant]): Clarification {
   return {
     id: "2ee2b97e-0000-4000-8000-000000000001",
     status: "decided",
@@ -54,5 +54,35 @@ describe("regel som gir lov til å fylle et ærlig miljøhull", () => {
       ["fill_environment_hole"],
     );
     expect(ruleAllowsEnvironmentHole([rule], DILL)).toBe(false);
+  });
+});
+
+describe("regel som gir lov til å regne en væske som vann", () => {
+  const VANILLA = {
+    ingredientId: "ing-vaniljeekstrakt",
+    slug: "vaniljeekstrakt",
+    category: "annet",
+  };
+
+  it("gir lov bare med eksplisitt tillatelse og for ingrediensen i virkeområdet", () => {
+    const granted = herbRule({ ingredients: ["vaniljeekstrakt"] }, ["assume_water_density"]);
+    expect(ruleAllowsWaterDensity([granted], VANILLA)).toBe(true);
+    expect(ruleAllowsWaterDensity([granted], DILL)).toBe(false);
+    expect(ruleAllowsWaterDensity([herbRule({ ingredients: ["vaniljeekstrakt"] })], VANILLA)).toBe(
+      false,
+    );
+  });
+
+  it("en tillatelse til et annet formål gir ikke lov", () => {
+    const other = herbRule({ ingredients: ["vaniljeekstrakt"] }, ["fill_environment_hole"]);
+    expect(ruleAllowsWaterDensity([other], VANILLA)).toBe(false);
+  });
+
+  it("en regel avgrenset til klima gjelder ikke pris", () => {
+    const environment = herbRule(
+      { ingredients: ["vaniljeekstrakt"], dimensions: ["environment"] },
+      ["assume_water_density"],
+    );
+    expect(ruleAllowsWaterDensity([environment], VANILLA)).toBe(false);
   });
 });

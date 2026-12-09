@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IngredientPriceSnapshot } from "@etisk-mat/domain";
+import type { IngredientPriceSnapshot, PriceObservation } from "@etisk-mat/domain";
 import type { KassalappProduct } from "@etisk-mat/public-data";
 import {
   agentPriceSnapshot,
@@ -10,7 +10,11 @@ import {
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
+  storedPriceRationale,
   toPriceCandidate,
+  usesAssumedDensity,
+  WATER_DENSITY_ASSUMPTION_NOTE,
+  WATER_DENSITY_GRAM_PER_ML,
 } from "./price-fill-core";
 
 function product(
@@ -198,6 +202,22 @@ describe("hvem agenten kan skrive over", () => {
   });
 });
 
+const OBSERVATION_FOR_ASSUMPTION: PriceObservation = {
+  ingredientId: "ing-vaniljeekstrakt",
+  ean: "7038010000737",
+  productName: "Vaniljeekstrakt 50 ml",
+  store: "Meny",
+  nokPerKg: 1200,
+  currency: "NOK",
+  sourcePrice: 60,
+  packageWeight: 50,
+  packageUnit: "ml",
+  weightSource: "field",
+  basis: "volume",
+  url: null,
+  retrievedAt: "2026-12-09T18:00:00.000Z",
+};
+
 describe("tetthet og visning av gjeldende pris", () => {
   it("volumvarer uten egen tetthet får den fra en godkjent kilde (kjernemelk via FAO)", () => {
     expect(priceMassContext({ id: "x", canonicalName: "Kjernemelk" })).toMatchObject({
@@ -209,6 +229,65 @@ describe("tetthet og visning av gjeldende pris", () => {
     ).toMatchObject({ densityGramPerMl: 1.03 });
     // Ingen godkjent kilde: ingen tetthet (ingen gjetting).
     expect(priceMassContext({ id: "x", canonicalName: "Vaniljeekstrakt" })).toEqual({});
+  });
+
+  it("redaksjonens regel gir vannets tetthet bare når ingen kilde har den, og merker antakelsen", () => {
+    const vanilla = priceMassContext(
+      { id: "x", canonicalName: "Vaniljeekstrakt" },
+      { assumeWaterDensity: true },
+    );
+    expect(vanilla).toEqual({ densityGramPerMl: WATER_DENSITY_GRAM_PER_ML, densityAssumed: true });
+    // En kildebelagt tetthet går alltid foran antakelsen.
+    expect(
+      priceMassContext({ id: "x", canonicalName: "Kjernemelk" }, { assumeWaterDensity: true }),
+    ).toEqual({ densityGramPerMl: 1.022 });
+  });
+
+  it("begrunnelsen får fast merknad om antakelsen, og underkjenning kjenner den igjen", () => {
+    const stored = storedPriceRationale("Vanlig vaniljeekstrakt.", true);
+    expect(stored).toBe(`Vanlig vaniljeekstrakt. ${WATER_DENSITY_ASSUMPTION_NOTE}`);
+    expect(storedPriceRationale("Vanlig vaniljeekstrakt.", false)).toBe("Vanlig vaniljeekstrakt.");
+    expect(storedPriceRationale("x".repeat(2000), true)).toHaveLength(2000);
+    const snapshot = {
+      ...agentPriceSnapshot(OBSERVATION_FOR_ASSUMPTION, "7038010000737", stored, "arbeid"),
+      id: "6f1c1e4a-1d2b-4c3d-8e9f-0a1b2c3d4e5f",
+      createdAt: "2026-12-09T18:00:00.000Z",
+      retractedAt: null,
+      retractedReason: null,
+    };
+    expect(isSameAgentPriceFill(snapshot, "7038010000737", "Vanlig vaniljeekstrakt.")).toBe(true);
+    expect(isSameAgentPriceFill(snapshot, "7038010000737", "Annen begrunnelse.")).toBe(false);
+  });
+
+  it("antakelsen gjelder bare priser regnet fra volum", () => {
+    const ctx = { densityGramPerMl: 1, densityAssumed: true as const };
+    const byWeight = { ...OBSERVATION_FOR_ASSUMPTION, basis: "weight" as const };
+    expect(usesAssumedDensity([OBSERVATION_FOR_ASSUMPTION], ctx)).toBe(true);
+    expect(usesAssumedDensity([byWeight], ctx)).toBe(false);
+    expect(usesAssumedDensity([OBSERVATION_FOR_ASSUMPTION], { densityGramPerMl: 1 })).toBe(false);
+  });
+
+  it("antakelsen merkes også når bare en vare i «typisk spenn» er regnet fra volum", async () => {
+    const ctx = { densityGramPerMl: 1, densityAssumed: true as const };
+    const products: Record<string, KassalappProduct[]> = {
+      "7000000000001": [product("7000000000001", 50, 100, "g")],
+      "7000000000002": [product("7000000000002", 52, 100, "ml")],
+      "7000000000003": [product("7000000000003", 51, 100, "g")],
+    };
+    const result = await observeFromEans({
+      ingredientId: "ing-vaniljeekstrakt",
+      eans: Object.keys(products),
+      ctx,
+      retrievedAt: "2026-12-09T18:00:00.000Z",
+      fetchByEan: async (ean) => products[ean] ?? [],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.observation.basis).toBe("weight");
+    expect(result.observation.bandSampleSize).toBe(3);
+    expect(usesAssumedDensity(result.counted, ctx)).toBe(true);
+    // Uten volumvaren i spennet er det ingen antakelse å merke.
+    expect(usesAssumedDensity([result.counted[0]!], ctx)).toBe(false);
   });
 
   it("gjeldende pris viser hele oppslaget for DB-rader og hovedvaren for snapshotet", async () => {
