@@ -1,11 +1,12 @@
 // Ren kjerne for pris i agentflyten (ADR 0177): kandidatvisning, utregning av en prisversjon fra
 // strekkodene agenten valgte, og gjenkjenning av agentens egen versjon ved underkjenning. Ingen database
 // eller nettverk her (Kassalapp-kallet injiseres), så alt kan enhetstestes.
-import type {
-  Ingredient,
-  IngredientPriceSnapshot,
-  NewIngredientPriceSnapshot,
-  PriceObservation,
+import {
+  PRICE_RATIONALE_MAX,
+  type Ingredient,
+  type IngredientPriceSnapshot,
+  type NewIngredientPriceSnapshot,
+  type PriceObservation,
 } from "@etisk-mat/domain";
 import {
   parsePriceLookupKey,
@@ -32,17 +33,50 @@ import {
  */
 export function priceMassContext(
   ingredient: Pick<Ingredient, "id" | "canonicalName" | "densityGramPerMl" | "gramPerPiece">,
-): PricePerKgContext {
+  options: { assumeWaterDensity?: boolean } = {},
+): PriceMassContext {
   const sourced =
     ingredient.densityGramPerMl === undefined || ingredient.gramPerPiece === undefined
       ? resolveIngredientMassFacts(ingredient.id, ingredient.canonicalName, MASS_FACTS_RETRIEVED_AT)
       : undefined;
-  const densityGramPerMl = ingredient.densityGramPerMl ?? sourced?.densityGramPerMl;
+  const knownDensity = ingredient.densityGramPerMl ?? sourced?.densityGramPerMl;
+  // Redaksjonens regel (ADR 0184, `assume_water_density`) gjelder bare når ingen kilde har tettheten.
+  const densityAssumed = knownDensity === undefined && options.assumeWaterDensity === true;
+  const densityGramPerMl = densityAssumed ? WATER_DENSITY_GRAM_PER_ML : knownDensity;
   const gramPerPiece = ingredient.gramPerPiece ?? sourced?.gramPerPiece;
   return {
     ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
     ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+    ...(densityAssumed ? { densityAssumed: true as const } : {}),
   };
+}
+
+/** Tettheten og vekten prisen regnes om med, og om tettheten er redaksjonens antakelse (vann). */
+export interface PriceMassContext extends PricePerKgContext {
+  densityAssumed?: true;
+}
+
+/** Vannets tetthet (g/ml) ved romtemperatur, avrundet; brukes bare som merket antakelse. */
+export const WATER_DENSITY_GRAM_PER_ML = 1;
+
+/** Fast merknad på en pris som bygger på antatt tetthet, så antakelsen alltid er sporbar. */
+export const WATER_DENSITY_ASSUMPTION_NOTE =
+  "Antakelse etter redaksjonens regel: tettheten er regnet som vann (1 g/ml) fordi ingen godkjent kilde har den.";
+
+/** Om en lagret pris bygger på antatt tetthet: bare når kr/kg faktisk er regnet fra volum. */
+export function usesAssumedDensity(observation: PriceObservation, ctx: PriceMassContext): boolean {
+  return ctx.densityAssumed === true && observation.basis === "volume";
+}
+
+/**
+ * Begrunnelsen som lagres: agentens egen, pluss den faste merknaden når prisen bygger på antatt tetthet.
+ * Agentens tekst kortes ved behov så summen holder seg innenfor databasens grense.
+ */
+export function storedPriceRationale(rationale: string, densityAssumed: boolean): string {
+  const own = rationale.trim();
+  if (!densityAssumed) return own;
+  const room = PRICE_RATIONALE_MAX - WATER_DENSITY_ASSUMPTION_NOTE.length - 1;
+  return `${own.slice(0, room).trimEnd()} ${WATER_DENSITY_ASSUMPTION_NOTE}`;
 }
 /** Brukes bare i bevisene oppslaget bygger; tallene er de samme uansett tidspunkt. */
 const MASS_FACTS_RETRIEVED_AT = "2026-06-15T00:00:00.000Z";
@@ -189,7 +223,9 @@ export function isSameAgentPriceFill(
     current !== undefined &&
     current.origin === "agent" &&
     current.lookupKey === lookupKey.trim() &&
-    current.rationale.trim() === rationale.trim()
+    [storedPriceRationale(rationale, false), storedPriceRationale(rationale, true)].includes(
+      current.rationale.trim(),
+    )
   );
 }
 

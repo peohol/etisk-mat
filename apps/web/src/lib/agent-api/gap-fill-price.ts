@@ -31,8 +31,13 @@ import {
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
+  storedPriceRationale,
   toPriceCandidate,
+  usesAssumedDensity,
+  WATER_DENSITY_ASSUMPTION_NOTE,
 } from "./price-fill-core";
+import { ruleAllowsWaterDensity } from "./gap-rules";
+import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 
 /**
  * Pris i agentflyten, web-appens del (ADR 0177). Søker og henter varer i Kassalapp med nøkkelen i
@@ -76,6 +81,21 @@ async function findIngredient(key: string): Promise<Ingredient | undefined> {
   return (await allIngredients()).find(
     (ingredient) => ingredient.id === key || ingredient.slug === key,
   );
+}
+
+/**
+ * Tetthet og vekt prisen regnes om med, inkludert redaksjonens regel om å regne ingrediensen som vann
+ * når ingen kilde har tettheten (ADR 0184). Reglene leses per kall; kan de ikke leses, antas ingenting.
+ */
+async function massContextFor(ingredient: Ingredient) {
+  const rules = await loadDecidedClarificationRules();
+  return priceMassContext(ingredient, {
+    assumeWaterDensity: ruleAllowsWaterDensity(rules, {
+      ingredientId: ingredient.id,
+      slug: ingredient.slug,
+      category: ingredient.category,
+    }),
+  });
 }
 
 /** Gjeldende prisgrunnlag (DB-rader foran committet snapshot) for lesing; kaster aldri. */
@@ -135,16 +155,25 @@ async function storePriceVersion(
   const blocker = priceWriteBlocker(mode, current);
   if (blocker) return blocker;
 
+  const ctx = await massContextFor(ingredient);
   const observed = await observeFromEans({
     ingredientId: ingredient.id,
     eans,
-    ctx: priceMassContext(ingredient),
+    ctx,
     retrievedAt: new Date().toISOString(),
     fetchByEan: (ean) => productsByEan(ean),
   });
   if (!observed.ok) return observed;
+  const assumed = usesAssumedDensity(observed.observation, ctx);
   try {
-    await repo.insert(agentPriceSnapshot(observed.observation, lookupKey, rationale, createdBy));
+    await repo.insert(
+      agentPriceSnapshot(
+        observed.observation,
+        lookupKey,
+        storedPriceRationale(rationale, assumed),
+        createdBy,
+      ),
+    );
   } catch {
     return { ok: false, code: "error", message: "Klarte ikke å lagre prisen. Prøv igjen." };
   }
@@ -156,7 +185,7 @@ async function storePriceVersion(
     summary: describePriceObservation(
       ingredient.canonicalName,
       observed.observation,
-      observed.notes,
+      assumed ? [...observed.notes, WATER_DENSITY_ASSUMPTION_NOTE] : observed.notes,
     ),
   };
 }
@@ -238,7 +267,7 @@ export function createWebPricePort(): PricePort {
       } catch {
         return { ok: false, code: "error", message: "Kassalapp svarte ikke. Prøv igjen om litt." };
       }
-      const ctx = priceMassContext(ingredient);
+      const ctx = await massContextFor(ingredient);
       return {
         ok: true,
         ingredient: { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName },

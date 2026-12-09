@@ -49,6 +49,9 @@ export type PriceObservation = z.infer<typeof PriceObservation>;
 export const PriceSnapshotOrigin = z.enum(["agent", "import"]);
 export type PriceSnapshotOrigin = z.infer<typeof PriceSnapshotOrigin>;
 
+/** Lengste begrunnelse en prisversjon kan lagres med. */
+export const PRICE_RATIONALE_MAX = 2000;
+
 /** Det som skrives når en ny prisversjon legges inn (id/tidsstempler settes av databasen). */
 export const NewIngredientPriceSnapshot = PriceObservation.extend({
   /** Kilderegister-id; i dag bare Kassalapp. */
@@ -57,7 +60,7 @@ export const NewIngredientPriceSnapshot = PriceObservation.extend({
   /** Oppslaget som ga raden (f.eks. strekkodene agenten valgte), for sporbarhet og kontroll. */
   lookupKey: z.string().min(1).max(500),
   /** Begrunnelsen for valget (agentens eller importens). */
-  rationale: z.string().min(1).max(2000),
+  rationale: z.string().min(1).max(PRICE_RATIONALE_MAX),
   /** Hvem som la inn raden (agentnøkkelens navn eller importjobben). */
   createdBy: z.string().min(1).max(200),
 });

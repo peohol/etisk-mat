@@ -40,7 +40,16 @@ regnes med i skårene.
    ingrediensene i regelens virkeområde, på samme måte som en redaktørkommentar på hullet. Kategorien
    (her «andre grønnsaker» som stedfortreder) velger agenten etter regelen, og kontrolløren kontrollerer
    fyllingen som før. Regelen om ferske urter (2ee2b97e) fikk `grants` med migrasjon 20261209970000.
-   Felles funksjon: `rulesGranting(regler, handling, mål)` i domenet.
+   Felles funksjon: `rulesGranting(regler, handling, mål)` i domenet. Målet er hullet som
+   `fill_gap`-oppgave, så en regel avgrenset til andre oppgavetyper gir ikke lov.
+7. **Antatt tetthet for væsker uten kilde (tillegg 2026-12-09).** `grants: ["assume_water_density"]`
+   gir prisutregningen lov til å regne ingrediensen som vann (1 g/ml) når verken ingrediensen selv,
+   Matvaretabellen eller FAO har tettheten. Tallet står i koden (`WATER_DENSITY_GRAM_PER_ML`), aldri i
+   regelen. En kildebelagt tetthet går alltid foran. Når prisen faktisk er regnet fra volum, får den
+   lagrede prisversjonen en fast merknad om antakelsen i begrunnelsen, så den er sporbar på
+   ingredienssiden og for kontrolløren. Regelen om vaniljeekstrakt (c2f57179) fikk `grants` med
+   migrasjon 20261209980000. Gjelder foreløpig bare pris; omregning av volum i oppskrifter
+   (pipelinen) bruker ikke regelen ennå.
 
 ## Konsekvenser
 

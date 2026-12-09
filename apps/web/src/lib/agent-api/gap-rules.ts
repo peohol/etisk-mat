@@ -1,6 +1,31 @@
 // Ren sjekk av redaksjonens regler for hull (ADR 0184). Ingen database her, så den kan enhetstestes.
 import { rulesGranting, type Clarification } from "@etisk-mat/domain";
 
+/** Ingrediensen en regel vurderes mot: id og slug gjelder begge, kategorien kan avgrense. */
+interface RuleSubject {
+  ingredientId: string;
+  slug: string;
+  category: string;
+}
+
+/**
+ * Gir en avgjort regel eksplisitt lov (`grants: ["assume_water_density"]` på valgt svar) til å regne
+ * ingrediensen som vann (1 g/ml) i prisutregningen når ingen godkjent kilde har tettheten? Tettheten er
+ * en egenskap ved ingrediensen, ikke ved oppgaven, så målet er prisen uansett oppgavetype.
+ */
+export function ruleAllowsWaterDensity(
+  rules: readonly Clarification[],
+  subject: RuleSubject,
+): boolean {
+  return (
+    rulesGranting(rules, "assume_water_density", {
+      ingredientKeys: [subject.ingredientId, subject.slug],
+      category: subject.category,
+      dimension: "price",
+    }).length > 0
+  );
+}
+
 /**
  * Gir en avgjort regel eksplisitt lov (`grants: ["fill_environment_hole"]` på det valgte svaret) til at
  * agenter fyller dette ærlige miljøhullet? Målet er hullet som `fill_gap`-oppgave, så en regel avgrenset
@@ -8,7 +33,7 @@ import { rulesGranting, type Clarification } from "@etisk-mat/domain";
  */
 export function ruleAllowsEnvironmentHole(
   rules: readonly Clarification[],
-  gap: { ingredientId: string; slug: string; category: string },
+  gap: RuleSubject,
 ): boolean {
   return (
     rulesGranting(rules, "fill_environment_hole", {
