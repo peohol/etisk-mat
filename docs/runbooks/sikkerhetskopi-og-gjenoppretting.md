@@ -1,7 +1,7 @@
 # Sikkerhetskopi og gjenoppretting av databasen
 
 Gjelder Supabase-prosjektet `etisk-mat-dev` (`ipufkltrhthhakkyncnw`), som er eneste miljø og det
-appen kjører mot. Beslutning: [ADR 0181](../adr/0181-uavhengig-sikkerhetskopi-med-gjenopprettingstest.md).
+appen kjører mot. Beslutning: [ADR 0183](../adr/0183-uavhengig-sikkerhetskopi-med-gjenopprettingstest.md).
 
 ## Hva som tas vare på
 
@@ -21,11 +21,14 @@ kontrollerer med `supabase/backup/verify-restore.sh` at:
 
 1. skjemaet er identisk med kopien (tabeller, funksjoner, rettigheter, RLS),
 2. hver tabell har like mange rader som i kopien,
-3. antall filer og bytes stemmer med `storage.objects`.
+3. hver fil (bøtte, sti, størrelse) stemmer med `storage.objects`.
 
 Det ekte prosjektet røres aldri. En rød kjøring betyr at kopien ikke kan stoles på: se loggen, rett og
 kjør på nytt. Steg 3 kan i sjeldne tilfeller feile fordi et bilde ble lastet opp mens kopien ble tatt;
 kjør da på nytt.
+
+Bare én kopi tas om gangen. Venter flere kjøringer samtidig, avbryter GitHub den eldste ventende. Er
+det kopien før en sletting som ble avbrutt, stopper slettingen uten å ha gjort noe: kjør den på nytt.
 
 **Kjøre manuelt (agent):** `gh api -X POST repos/peohol/etisk-mat/actions/workflows/backup-supabase-dev.yml/dispatches -f ref=main`.
 Kjøringen og artefaktene kan leses med `gh api repos/peohol/etisk-mat/actions/runs/<id>` og `.../artifacts`.

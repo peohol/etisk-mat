@@ -2,7 +2,7 @@
 # Kontrollerer at en gjenopprettet database er en tro kopi av sikkerhetskopien:
 #   1. Skjemaet (tabeller, funksjoner, rettigheter, RLS) er identisk med db/schema.sql.
 #   2. Hver tabell i db/data.sql har nøyaktig like mange rader i måldatabasen.
-#   3. Hvis storage/manifest.tsv finnes: antall filer og bytes stemmer med storage.objects.
+#   3. Hvis storage/manifest.tsv finnes: hver fil (bøtte, sti, størrelse) stemmer med storage.objects.
 # Kun lesing mot måldatabasen. Krever psql og Supabase CLI (for skjemadump).
 #
 # Bruk:  bash supabase/backup/verify-restore.sh <mål-database-url> <backup-mappe>
@@ -44,14 +44,20 @@ fi
 echo "==> 3/3 Filer (Storage)"
 manifest="$BACKUP_DIR/storage/manifest.tsv"
 if [ -f "$manifest" ]; then
-  files="$(grep -c . "$manifest" || true)"
-  bytes="$(awk -F'\t' '{s += $3} END {print s + 0}' "$manifest")"
-  db="$(psql "$TARGET_URL" -At --no-psqlrc -c \
-    "select count(*) || '|' || coalesce(sum((metadata->>'size')::bigint), 0) from storage.objects")"
-  if [ "$db" = "$files|$bytes" ]; then
-    echo "    $files filer ($bytes bytes) stemmer med storage.objects."
+  # Hver fil sammenlignes for seg (bøtte, sti, størrelse), ikke bare totalsummer: et bilde som ble
+  # byttet mens kopien ble tatt, gir ny sti og skal få kontrollen til å feile.
+  cut -f1-3 "$manifest" | sort > "$WORK/files-backup.tsv"
+  psql "$TARGET_URL" -At --no-psqlrc -F $'\t' -c \
+    "select bucket_id, name, coalesce(metadata->>'size', '?') from storage.objects" \
+    | sort > "$WORK/files-db.tsv"
+  files="$(grep -c . "$WORK/files-backup.tsv" || true)"
+  bytes="$(awk -F'\t' '{s += $3} END {print s + 0}' "$WORK/files-backup.tsv")"
+  if diff -q "$WORK/files-backup.tsv" "$WORK/files-db.tsv" >/dev/null; then
+    echo "    Alle $files filer ($bytes bytes) stemmer fil for fil med storage.objects."
   else
-    echo "::error::Filene stemmer ikke: nedlastet $files|$bytes, storage.objects $db (antall|bytes)."
+    echo "::error::Filene stemmer ikke med storage.objects (< bare i kopien, > bare i databasen):"
+    diff "$WORK/files-backup.tsv" "$WORK/files-db.tsv" | grep '^[<>]' | head -20
+    echo "Skjedde det en bildeendring mens kopien ble tatt? Kjør kopien på nytt."
     status=1
   fi
 else

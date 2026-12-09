@@ -1,4 +1,4 @@
-# ADR 0181: Uavhengig nattlig sikkerhetskopi med automatisk gjenopprettingstest
+# ADR 0183: Uavhengig nattlig sikkerhetskopi med automatisk gjenopprettingstest
 
 - **Status:** Vedtatt
 - **Dato:** 2026-12-09

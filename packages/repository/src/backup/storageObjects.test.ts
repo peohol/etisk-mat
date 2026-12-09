@@ -63,6 +63,12 @@ describe("backupStorageObjects", () => {
     expect(manifestToTsv(manifest).split("\n")[0]).toMatch(/^andre\t2\.png\t2\t[0-9a-f]{64}$/);
   });
 
+  it("lager målmappen også når Storage er tom", async () => {
+    const root = join(await mkdtemp(join(tmpdir(), "sb-")), "storage");
+    expect(await backupStorageObjects(fakeStorage({}), root)).toEqual([]);
+    await expect(readFile(join(root, "..", "storage"), "utf8")).rejects.toThrow(/EISDIR/);
+  });
+
   it("feiler høyt hvis en fil ikke kan lastes ned", async () => {
     const reader = fakeStorage({ "b/a.jpg": "1" });
     const broken: StorageReader = {

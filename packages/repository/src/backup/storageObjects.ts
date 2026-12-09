@@ -82,6 +82,8 @@ export async function backupStorageObjects(
   const { data: buckets, error } = await reader.listBuckets();
   if (error) fail("liste bøtter", error);
 
+  // Mappen lages alltid, så manifestet kan skrives også når Storage er tom.
+  await mkdir(root, { recursive: true });
   const manifest: BackedUpObject[] = [];
   for (const { name: bucket } of buckets ?? []) {
     for (const path of await listAllObjectPaths(reader, bucket)) {
