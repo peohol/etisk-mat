@@ -11,6 +11,7 @@ import type {
   IngredientGapDimension,
   Recipe,
 } from "@etisk-mat/domain";
+import type { NotApplicablePort } from "./notApplicable";
 
 /**
  * Portene handlingene bruker (ADR 0177). Kjernen kjenner ikke Supabase eller HTTP; adapterne
@@ -168,4 +169,6 @@ export interface AgentApiPorts {
   audit: AuditPort;
   /** Valgfri: bare der dekningsberegningen finnes (web-appen). Uten den svarer hull-handlingene «unavailable». */
   gaps?: GapPort;
+  /** Valgfri: «ikke aktuelt»-merkinger for hull (ADR 0178). Uten den finnes ingen merkinger. */
+  notApplicable?: NotApplicablePort;
 }
