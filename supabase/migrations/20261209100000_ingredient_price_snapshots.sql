@@ -52,6 +52,18 @@ create index if not exists ingredient_price_snapshots_current_idx
   on ingredient_price_snapshots (ingredient_id, created_at desc)
   where retracted_at is null;
 
+-- Gjeldende pris per ingrediens: nyeste rad som ikke er trukket tilbake (likt tidspunkt avgjøres på id).
+-- Lesing går hit i stedet for gjennom hele historikken, som vokser for alltid og ellers ville blitt kuttet
+-- av PostgREST-grensen. security_invoker gjør at tabellens RLS også gjelder viewet.
+create or replace view ingredient_price_snapshots_current
+  with (security_invoker = true) as
+  select distinct on (ingredient_id) *
+    from ingredient_price_snapshots
+   where retracted_at is null
+   order by ingredient_id, created_at desc, id desc;
+revoke all on ingredient_price_snapshots_current from public, anon, authenticated;
+grant select on ingredient_price_snapshots_current to service_role;
+
 -- Uforanderlighet håndheves i databasen, ikke bare i koden.
 create or replace function ingredient_price_snapshots_guard()
 returns trigger

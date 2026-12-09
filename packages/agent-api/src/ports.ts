@@ -149,6 +149,8 @@ export interface GapPort {
     dimension: IngredientGapDimension;
     lookupKey: string;
     rationale: string;
+    /** Navnet på nøkkelen som fyller (sporbarhet i lagringen der den støttes). */
+    filledBy?: string;
   }): Promise<GapFillOutcome>;
   /**
    * Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker – men BARE når

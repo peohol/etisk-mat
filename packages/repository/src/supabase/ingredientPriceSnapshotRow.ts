@@ -35,8 +35,8 @@ export interface IngredientPriceSnapshotRowStore {
   insertSnapshot(snapshot: unknown): Promise<string>;
   /** Trekker én rad tilbake. `false` når den ikke fantes eller allerede var trukket tilbake. */
   retractSnapshot(id: string, reason: string): Promise<boolean>;
-  /** Alle rader (også tilbaketrukne), eldste først. */
-  selectAll(): Promise<IngredientPriceSnapshotRow[]>;
+  /** Gjeldende rad per ingrediens (nyeste ikke-tilbaketrukne), alle sider hentet. */
+  selectCurrent(): Promise<IngredientPriceSnapshotRow[]>;
 }
 
 const num = (value: number | string): number => (typeof value === "number" ? value : Number(value));

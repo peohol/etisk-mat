@@ -41,7 +41,7 @@ function memoryStore() {
       return ROW.id;
     },
     retractSnapshot: async () => true,
-    selectAll: async () => [ROW],
+    selectCurrent: async () => [ROW],
   };
   return { store, inserted };
 }
@@ -49,7 +49,7 @@ function memoryStore() {
 describe("SupabaseIngredientPriceSnapshotRepository", () => {
   it("leser rader og gjør numeric-strenger om til tall", async () => {
     const repo = new SupabaseIngredientPriceSnapshotRepository(memoryStore().store);
-    const [snapshot] = await repo.list();
+    const [snapshot] = await repo.listCurrent();
     expect(snapshot).toMatchObject({
       ingredientId: "ing-mvt-bulgur",
       nokPerKg: 36,

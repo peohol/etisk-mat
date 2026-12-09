@@ -106,7 +106,13 @@ export function createWebGapPort(): GapPort {
   return {
     listOpenGaps: loadOpenGaps,
 
-    async fillGap({ ingredientId, dimension, lookupKey, rationale }): Promise<GapFillOutcome> {
+    async fillGap({
+      ingredientId,
+      dimension,
+      lookupKey,
+      rationale,
+      filledBy,
+    }): Promise<GapFillOutcome> {
       // Mål dekningen på nytt rett før skriving: et hull som er fylt i mellomtiden skal ikke overskrives.
       const gap = (await loadOpenGaps()).find(
         (candidate) => candidate.ingredientId === ingredientId && candidate.dimension === dimension,
@@ -178,7 +184,7 @@ export function createWebGapPort(): GapPort {
         if (gap.agentBlockedReason) {
           return { ok: false, code: "ineligible", message: gap.agentBlockedReason };
         }
-        const filled = await fillPriceGap({ ingredientId, lookupKey, rationale });
+        const filled = await fillPriceGap({ ingredientId, lookupKey, rationale, filledBy });
         if (filled.ok) await closeHint(ingredientId, dimension);
         return filled;
       }

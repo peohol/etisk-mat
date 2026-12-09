@@ -129,7 +129,7 @@ Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning 
 tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og
 hendelsesloggen.
 
-## Pris (ADR 0178)
+## Pris (ADR 0179)
 
 Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fast liste:
 
@@ -139,6 +139,9 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
    «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
+   `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
+   avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
+   `price_candidates` er begrenset til 20 søk i minuttet for å skåne Kassalapp-kvoten.
 3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
    `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den
    committede fila) gjelder igjen. En underkjent `update_price` legger ikke noe nytt hull i køen.

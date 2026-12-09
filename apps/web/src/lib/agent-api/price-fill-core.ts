@@ -173,3 +173,30 @@ export function describePriceObservation(name: string, observation: PriceObserva
     observation.store ? ` (${observation.store})` : ""
   } i Kassalapp.`;
 }
+
+/**
+ * Om en agent kan skrive en ny prisversjon, gitt hvor gjeldende Kassalapp-pris kommer fra (`db`, `seed`
+ * eller ingen). `fill` (fill_gap) bare uten Kassalapp-pris; `update` (update_price) bare med, så en
+ * agent aldri legger seg over en pris en redaktør har lagt inn. `null` = lov.
+ */
+export function priceWriteBlocker(
+  mode: "fill" | "update",
+  current: "db" | "seed" | null,
+): { ok: false; code: "already_covered" | "ineligible"; message: string } | null {
+  if (mode === "fill" && current !== null) {
+    return {
+      ok: false,
+      code: "already_covered",
+      message: "Ingrediensen har allerede pris. Lever oppgaven som løst, eller bruk update_price.",
+    };
+  }
+  if (mode === "update" && current === null) {
+    return {
+      ok: false,
+      code: "ineligible",
+      message:
+        "Ingrediensen har ingen Kassalapp-pris å oppdatere. Et prishull fylles med fill_gap; en pris en redaktør har lagt inn, endres ikke av agenter.",
+    };
+  }
+  return null;
+}

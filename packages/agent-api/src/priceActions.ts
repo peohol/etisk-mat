@@ -62,23 +62,26 @@ export type PriceUpdateOutcome =
   | { ok: true; stored: number; summary: string }
   | {
       ok: false;
-      code: "not_found" | "unavailable" | "ineligible" | "invalid_lookup" | "error";
+      code:
+        "not_found" | "already_covered" | "unavailable" | "ineligible" | "invalid_lookup" | "error";
       message: string;
     };
 
 /** Prisoppslag og ny prisversjon. Implementeres i web-appen, der Kassalapp-nøkkelen og databasen er. */
 export interface PricePort {
+  /** Slår opp ingrediensen (id eller slug) som prisarbeidet gjelder. */
+  findIngredient(key: string): Promise<{ id: string; slug: string; name: string } | null>;
   searchCandidates(input: { ingredient: string; query: string }): Promise<PriceSearchOutcome>;
   /**
    * Legger inn en ny prisversjon for en ingrediens som allerede har pris (oppdatering). Hull fylles med
    * fill_gap; begge går gjennom samme utregning og lagring.
    */
   storeNewVersion(input: {
-    ingredient: string;
+    ingredientId: string;
     lookupKey: string;
     rationale: string;
     createdBy: string;
-  }): Promise<PriceUpdateOutcome & { ingredientId?: string }>;
+  }): Promise<PriceUpdateOutcome>;
 }
 
 const ok = (data: unknown): ActionResult => ({ ok: true, data });
@@ -138,22 +141,35 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
           "lookupKey må være 1–10 ulike strekkoder (8–14 sifre) skilt med komma. Den første er hovedvaren.",
         );
       }
+      const target = await port.findIngredient(ingredient);
+      if (!target) return fail("not_found", "Fant ikke ingrediensen.");
+      // Én prisendring til kontroll om gangen: kontrolloppgaven deles per ingrediens og dimensjon, så en
+      // ny versjon før forrige er kontrollert ville ellers stått ukontrollert.
+      const activeReviews = await ports.queue.list({
+        statuses: ["pending", "claimed", "blocked"],
+        kinds: ["quality_check"],
+        limit: 200,
+      });
+      if (
+        activeReviews.some((task) => task.subjectId === target.id && task.subjectDetail === "price")
+      ) {
+        return fail(
+          "review_pending",
+          "Forrige prisendring for denne ingrediensen venter på kontroll. Vent til kontrollen er ferdig, og prøv igjen.",
+        );
+      }
       const stored = await port.storeNewVersion({
-        ingredient,
+        ingredientId: target.id,
         lookupKey,
         rationale,
         createdBy: caller.label,
       });
-      if (!stored.ok || !stored.ingredientId) {
-        return stored.ok
-          ? fail("error", "Prisen ble lagret uten ingrediens-id.")
-          : fail(stored.code, stored.message);
-      }
+      if (!stored.ok) return fail(stored.code, stored.message);
       // Samme uavhengige kontroll som fill_gap: review_fill kan trekke tilbake nettopp denne versjonen.
       const review = await ports.queue.enqueue({
         kind: "quality_check",
         subjectType: "ingredient",
-        subjectId: stored.ingredientId,
+        subjectId: target.id,
         subjectDetail: "price",
         payload: { filledBy: caller.label, dimension: "price", lookupKey, rationale, update: true },
         priority: 0,

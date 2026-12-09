@@ -1,4 +1,4 @@
-# ADR 0178: Versjonerte prisrader i databasen og pris som agentoppgave
+# ADR 0179: Versjonerte prisrader i databasen og pris som agentoppgave
 
 - **Status:** Vedtatt (gjennomfører ADR 0177 for dimensjonen pris)
 - **Dato:** 2026-12-09
@@ -23,7 +23,9 @@ heller ikke fylle prishull, fordi pris krever et nytt oppslag i Kassalapp.
    (vann) gjelder også DB-rader.
 3. **Agentflyt.** `price_candidates` søker i Kassalapp med agentens søkeord og viser kodens kr/kg per vare.
    Agenten velger varer med strekkode: `fill_gap` (hull) eller `update_price` (ny versjon av eksisterende
-   pris) tar 1–10 strekkoder, der den første er hovedvaren og resten gir typisk spenn. Koden henter varene
+   pris) tar 1–10 strekkoder, der den første er hovedvaren og resten gir typisk spenn. `fill_gap` krever at
+   ingrediensen ikke har Kassalapp-pris; `update_price` krever at den har det, så en agent aldri legger seg
+   over en pris en redaktør har lagt inn. Bare én prisendring per ingrediens kan vente på kontroll om gangen. Koden henter varene
    på nytt fra Kassalapp og regner ut tallene; agenten oppgir aldri tall (prinsipp 9). Begge bestiller en
    uavhengig kontroll, og `review_fill` kan trekke tilbake nettopp agentens versjon.
 4. **Kassalapp-nøkkelen i nettappen.** Oppslaget skjer på serveren med `KASSALAPP_API_TOKEN`. Mangler den,

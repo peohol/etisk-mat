@@ -35,8 +35,8 @@ export class SupabaseIngredientPriceSnapshotRepository {
     return this.store.retractSnapshot(id, reason);
   }
 
-  /** Alle rader, også tilbaketrukne, eldste først. */
-  async list(): Promise<IngredientPriceSnapshot[]> {
-    return (await this.store.selectAll()).map(fromIngredientPriceSnapshotRow);
+  /** Gjeldende prisversjon per ingrediens (nyeste som ikke er trukket tilbake). */
+  async listCurrent(): Promise<IngredientPriceSnapshot[]> {
+    return (await this.store.selectCurrent()).map(fromIngredientPriceSnapshotRow);
   }
 }

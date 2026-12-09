@@ -18,12 +18,12 @@ export function getIngredientPriceSnapshotRepository(): SupabaseIngredientPriceS
   return client ? SupabaseIngredientPriceSnapshotRepository.fromSupabaseClient(client) : null;
 }
 
-/** Alle prisrader. Tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
+/** Gjeldende prisrad per ingrediens. Tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
 export async function loadIngredientPriceSnapshots(): Promise<IngredientPriceSnapshot[]> {
   const repo = getIngredientPriceSnapshotRepository();
   if (!repo) return [];
   try {
-    return await repo.list();
+    return await repo.listCurrent();
   } catch {
     return [];
   }

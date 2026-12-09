@@ -5,10 +5,13 @@ import type {
   IngredientPriceSnapshotRowStore,
 } from "./ingredientPriceSnapshotRow";
 
+const PAGE_SIZE = 500;
+
 /**
  * Supabase-adapter for `ingredient_price_snapshots` (ADR 0177). Skriving går via RPC-ene
  * `insert_ingredient_price_snapshot` / `retract_ingredient_price_snapshot` (service_role); databasen
- * selv nekter endring og sletting av rader.
+ * selv nekter endring og sletting av rader. Lesing går via viewet
+ * `ingredient_price_snapshots_current` (gjeldende rad per ingrediens).
  */
 export function createSupabaseIngredientPriceSnapshotStore(
   client: SupabaseClient,
@@ -37,18 +40,24 @@ export function createSupabaseIngredientPriceSnapshotStore(
       return data === true;
     },
 
-    async selectAll(): Promise<IngredientPriceSnapshotRow[]> {
-      const { data, error } = await client
-        .from("ingredient_price_snapshots")
-        .select("*")
-        .order("created_at")
-        .order("id");
-      if (error) {
-        throw new RepositoryError(
-          `Supabase select (ingredient_price_snapshots) feilet: ${error.message}`,
-        );
+    async selectCurrent(): Promise<IngredientPriceSnapshotRow[]> {
+      // Én rad per ingrediens, hentet side for side så ingenting kuttes av PostgREST-grensen.
+      const rows: IngredientPriceSnapshotRow[] = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await client
+          .from("ingredient_price_snapshots_current")
+          .select("*")
+          .order("ingredient_id")
+          .range(from, from + PAGE_SIZE - 1);
+        if (error) {
+          throw new RepositoryError(
+            `Supabase select (ingredient_price_snapshots_current) feilet: ${error.message}`,
+          );
+        }
+        const page = (data ?? []) as IngredientPriceSnapshotRow[];
+        rows.push(...page);
+        if (page.length < PAGE_SIZE) return rows;
       }
-      return (data ?? []) as IngredientPriceSnapshotRow[];
     },
   };
 }

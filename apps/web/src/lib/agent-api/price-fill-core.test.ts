@@ -5,6 +5,7 @@ import {
   agentPriceSnapshot,
   isSameAgentPriceFill,
   observeFromEans,
+  priceWriteBlocker,
   toPriceCandidate,
 } from "./price-fill-core";
 
@@ -116,5 +117,17 @@ describe("kandidater og underkjenning", () => {
       isSameAgentPriceFill({ ...stored, origin: "import" }, "7038010000737", "Vanlig bulgur."),
     ).toBe(false);
     expect(isSameAgentPriceFill(undefined, "7038010000737", "Vanlig bulgur.")).toBe(false);
+  });
+});
+
+describe("hvem agenten kan skrive over", () => {
+  it("fill_gap bare uten Kassalapp-pris, update_price bare med", () => {
+    expect(priceWriteBlocker("fill", null)).toBeNull();
+    expect(priceWriteBlocker("fill", "seed")).toMatchObject({ code: "already_covered" });
+    expect(priceWriteBlocker("fill", "db")).toMatchObject({ code: "already_covered" });
+    expect(priceWriteBlocker("update", "db")).toBeNull();
+    expect(priceWriteBlocker("update", "seed")).toBeNull();
+    // Bare redaktør-pris (ingen Kassalapp-pris): agenten får ikke legge seg over den.
+    expect(priceWriteBlocker("update", null)).toMatchObject({ code: "ineligible" });
   });
 });

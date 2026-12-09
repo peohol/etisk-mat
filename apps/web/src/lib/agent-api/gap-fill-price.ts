@@ -17,9 +17,12 @@ import {
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { getIngredientPriceSnapshotRepository } from "@/lib/supabase/ingredient-price-snapshot";
+import { SEED_PRICE_EXPANSION } from "@/data/ingredient-price-expansion";
+import type { SupabaseIngredientPriceSnapshotRepository } from "@etisk-mat/repository";
 import {
   agentPriceSnapshot,
   describePriceObservation,
+  priceWriteBlocker,
   isSameAgentPriceFill,
   observeFromEans,
   toPriceCandidate,
@@ -32,6 +35,16 @@ import {
  */
 
 const MAX_CANDIDATES = 30;
+/** Skåner Kassalapp-kvoten (gratis-tilgangen): enkel grense per serverinstans. */
+const SEARCH_LIMIT_PER_MINUTE = 20;
+const recentSearches: number[] = [];
+
+function takeSearchSlot(now = Date.now()): boolean {
+  while (recentSearches.length > 0 && now - recentSearches[0]! > 60_000) recentSearches.shift();
+  if (recentSearches.length >= SEARCH_LIMIT_PER_MINUTE) return false;
+  recentSearches.push(now);
+  return true;
+}
 const AGENT_CREATED_BY_FALLBACK = "agent-api";
 
 const NO_TOKEN_REASON =
@@ -66,12 +79,34 @@ function massContext(ingredient: Ingredient): PricePerKgContext {
   };
 }
 
-/** Regner ut og lagrer en ny prisversjon. Felles for fill_gap (hull) og update_price (oppdatering). */
+/**
+ * Gjeldende Kassalapp-pris for ingrediensen lest direkte fra databasen (ikke den forespørsels-cachede
+ * utvidelsen), så en skriving aldri bygger på en reserve etter en lesefeil. `null` = ingen pris;
+ * `"error"` = databasen kunne ikke leses (skrivingen avvises da: feil lukket).
+ */
+async function currentKassalappPrice(
+  repo: SupabaseIngredientPriceSnapshotRepository,
+  ingredientId: string,
+): Promise<"db" | "seed" | null | "error"> {
+  try {
+    if (currentPriceSnapshots(await repo.listCurrent()).has(ingredientId)) return "db";
+  } catch {
+    return "error";
+  }
+  return SEED_PRICE_EXPANSION.observationByIngredientId.has(ingredientId) ? "seed" : null;
+}
+
+/**
+ * Regner ut og lagrer en ny prisversjon. `fill` (fill_gap) krever at ingrediensen ikke har Kassalapp-pris;
+ * `update` (update_price) krever at den har det, så en agent aldri legger seg over en pris en redaktør
+ * har lagt inn (ADR 0177, tillegg: agenter skriver bare i tomme hull eller i sin egen kilde).
+ */
 async function storePriceVersion(
   ingredient: Ingredient,
   lookupKey: string,
   rationale: string,
   createdBy: string,
+  mode: "fill" | "update",
 ): Promise<PriceUpdateOutcome> {
   const blocked = priceGapBlockedReason(ingredient.id);
   if (blocked) return { ok: false, code: "ineligible", message: blocked };
@@ -85,6 +120,12 @@ async function storePriceVersion(
   }
   const repo = getIngredientPriceSnapshotRepository();
   if (!repo) return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
+  const current = await currentKassalappPrice(repo, ingredient.id);
+  if (current === "error") {
+    return { ok: false, code: "unavailable", message: "Klarte ikke å lese prisene. Prøv igjen." };
+  }
+  const blocker = priceWriteBlocker(mode, current);
+  if (blocker) return blocker;
 
   const observed = await observeFromEans({
     ingredientId: ingredient.id,
@@ -113,10 +154,17 @@ export async function fillPriceGap(input: {
   ingredientId: string;
   lookupKey: string;
   rationale: string;
+  filledBy?: string;
 }): Promise<GapFillOutcome> {
   const ingredient = await findIngredient(input.ingredientId);
   if (!ingredient) return { ok: false, code: "not_found", message: "Fant ikke ingrediensen." };
-  return storePriceVersion(ingredient, input.lookupKey, input.rationale, AGENT_CREATED_BY_FALLBACK);
+  return storePriceVersion(
+    ingredient,
+    input.lookupKey,
+    input.rationale,
+    input.filledBy ?? AGENT_CREATED_BY_FALLBACK,
+    "fill",
+  );
 }
 
 /**
@@ -132,7 +180,7 @@ export async function revertPriceFill(input: {
 > {
   const repo = getIngredientPriceSnapshotRepository();
   if (!repo) return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
-  const current = currentPriceSnapshots(await repo.list()).get(input.ingredientId);
+  const current = currentPriceSnapshots(await repo.listCurrent()).get(input.ingredientId);
   if (!isSameAgentPriceFill(current, input.lookupKey, input.rationale)) {
     return {
       ok: false,
@@ -155,6 +203,13 @@ export async function revertPriceFill(input: {
 export function createWebPricePort(): PricePort {
   return {
     async searchCandidates({ ingredient: key, query }) {
+      if (!takeSearchSlot()) {
+        return {
+          ok: false,
+          code: "unavailable",
+          message: `For mange prissøk akkurat nå (maks ${SEARCH_LIMIT_PER_MINUTE} i minuttet). Vent litt og prøv igjen.`,
+        };
+      }
       const ingredient = await findIngredient(key);
       if (!ingredient) return { ok: false, code: "not_found", message: "Fant ikke ingrediensen." };
       const blocked = priceGapBlockedReason(ingredient.id);
@@ -181,11 +236,17 @@ export function createWebPricePort(): PricePort {
       };
     },
 
-    async storeNewVersion({ ingredient: key, lookupKey, rationale, createdBy }) {
+    async findIngredient(key) {
       const ingredient = await findIngredient(key);
+      return ingredient
+        ? { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName }
+        : null;
+    },
+
+    async storeNewVersion({ ingredientId, lookupKey, rationale, createdBy }) {
+      const ingredient = await findIngredient(ingredientId);
       if (!ingredient) return { ok: false, code: "not_found", message: "Fant ikke ingrediensen." };
-      const stored = await storePriceVersion(ingredient, lookupKey, rationale, createdBy);
-      return stored.ok ? { ...stored, ingredientId: ingredient.id } : stored;
+      return storePriceVersion(ingredient, lookupKey, rationale, createdBy, "update");
     },
   };
 }

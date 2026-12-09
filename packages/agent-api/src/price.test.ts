@@ -29,7 +29,7 @@ const UPDATE_REVIEW: AgentTask = {
   payload: { lookupKey: "7038010000737", rationale: "Vanlig hverdagsbulgur.", update: true },
 };
 
-function pricePorts() {
+function pricePorts(activeTasks: AgentTask[] = []) {
   const base = fakePorts();
   const fills: Array<Parameters<GapPort["fillGap"]>[0]> = [];
   const reverts: Array<Parameters<GapPort["revertFill"]>[0]> = [];
@@ -58,6 +58,10 @@ function pricePorts() {
       }) as GapPort["revertFill"],
     },
     prices: {
+      findIngredient: async (key) =>
+        key === "bulgur" || key === "ing-bulgur"
+          ? { id: "ing-bulgur", slug: "bulgur", name: "Bulgur" }
+          : null,
       searchCandidates: async ({ ingredient }) =>
         ingredient === "bulgur"
           ? {
@@ -68,12 +72,13 @@ function pricePorts() {
           : { ok: false as const, code: "not_found" as const, message: "Fant ikke ingrediensen." },
       storeNewVersion: async (input) => {
         stored.push(input);
-        return { ok: true as const, stored: 1, summary: "ny versjon", ingredientId: "ing-bulgur" };
+        return { ok: true as const, stored: 1, summary: "ny versjon" };
       },
     } satisfies PricePort,
     queue: {
       ...base.ports.queue,
       get: async (id: string) => [FILL_TASK, UPDATE_REVIEW].find((task) => task.id === id) ?? null,
+      list: async () => activeTasks,
       heartbeat: async () => ({ ok: true as const, value: FILL_TASK }),
       complete: async () => ({
         ok: true as const,
@@ -203,13 +208,47 @@ describe("pris i agentflyten", () => {
     });
     const result = await dispatch(ports, KUNNSKAP, { action: "update_price", input });
     expect(result).toMatchObject({ ok: true, data: { stored: 1 } });
-    expect(stored[0]).toMatchObject({ createdBy: "tråd A", lookupKey: "7038010000737" });
+    expect(stored[0]).toMatchObject({
+      ingredientId: "ing-bulgur",
+      createdBy: "tråd A",
+      lookupKey: "7038010000737",
+    });
     expect(enqueued[0]).toMatchObject({
       kind: "quality_check",
       subjectId: "ing-bulgur",
       subjectDetail: "price",
       payload: { update: true, lookupKey: "7038010000737" },
     });
+  });
+
+  it("update_price avvises mens forrige prisendring venter på kontroll", async () => {
+    const pending: AgentTask = { ...UPDATE_REVIEW, status: "pending", claimedBy: null };
+    const { ports, stored, enqueued } = pricePorts([pending]);
+    const result = await dispatch(ports, KUNNSKAP, {
+      action: "update_price",
+      input: {
+        ingredient: "bulgur",
+        lookupKey: "7311041013663",
+        rationale: "Enda en ny vare før kontrollen er ferdig.",
+      },
+    });
+    expect(result).toMatchObject({ ok: false, code: "review_pending" });
+    expect(stored).toHaveLength(0);
+    expect(enqueued).toHaveLength(0);
+  });
+
+  it("fill_gap sender nøkkelens navn videre til lagringen", async () => {
+    const { ports, fills } = pricePorts();
+    await dispatch(ports, KUNNSKAP, {
+      action: "fill_gap",
+      input: {
+        taskId: FILL_TASK.id,
+        claimToken: TOKEN,
+        lookupKey: "7038010000737",
+        rationale: "Vanlig hverdagsbulgur fra Kassalapp.",
+      },
+    });
+    expect(fills[0]).toMatchObject({ filledBy: "tråd A" });
   });
 
   it("underkjent prisoppdatering trekkes tilbake uten å legge et nytt hull i køen", async () => {
