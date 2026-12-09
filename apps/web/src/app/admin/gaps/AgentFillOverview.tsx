@@ -51,7 +51,7 @@ export function AgentFillOverviewList({
                 </span>
                 <Pill tone={REVIEW_LABEL[row.review].tone}>{REVIEW_LABEL[row.review].label}</Pill>
               </div>
-              <p className="mt-1 text-sm text-gray-700">Valgt fra kilden: {row.choice}</p>
+              <p className="mt-1 text-sm text-gray-700">{row.choice}</p>
               {row.review === "rejected" && row.reviewReason ? (
                 <p className="mt-1 text-sm text-gray-600">
                   Hvorfor det ble fjernet: {row.reviewReason}
@@ -59,7 +59,7 @@ export function AgentFillOverviewList({
               ) : null}
               <p className="mt-2 text-sm">
                 <Link href={hrefFor(row)} className="font-medium text-green-800 hover:underline">
-                  Se eller endre på ingredienssiden →
+                  Se på ingredienssiden →
                 </Link>
               </p>
             </li>

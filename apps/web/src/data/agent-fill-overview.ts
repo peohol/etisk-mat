@@ -1,4 +1,5 @@
 import type { AgentTask } from "@etisk-mat/domain";
+import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
 
 /**
  * Redaktørens innsyn i «fyll hull» som agentene gjør selv (ADR 0177, adminavvikling trinn A). Når klima
@@ -12,7 +13,13 @@ import type { AgentTask } from "@etisk-mat/domain";
  * egen liste, ikke `AGENT_FILLABLE_GAP_DIMENSIONS`: en ny agentfyllbar dimensjon (pris, næring) beholder
  * admin-godkjenningen til dens egen pilot er verifisert.
  */
-export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = ["environment", "welfare"];
+export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = ["welfare"];
+
+/**
+ * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot del 1. Klima
+ * beholder admin-godkjenningen inntil redaktøren kan rette en automatisk klimaverdi på ingredienssiden.
+ */
+export const AGENT_FILL_OVERVIEW_DIMENSIONS: readonly string[] = ["environment", "welfare"];
 
 export type AgentFillReviewState = "approved" | "rejected" | "awaiting_review";
 
@@ -23,7 +30,7 @@ export interface AgentFillRow {
   name: string;
   slug: string | null;
   dimension: string;
-  /** Det agenten valgte (produktkategori eller kildedyr), som tekst. */
+  /** Det agenten valgte, i dagligdags norsk (aldri en rå oppslagsnøkkel). */
   choice: string;
   review: AgentFillReviewState;
   /** Kontrollørens begrunnelse ved underkjenning. */
@@ -57,6 +64,26 @@ function record(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
+/**
+ * Agentens valg i dagligdags norsk for redaktøren. Kildedyr vises med de samme etikettene som de gamle
+ * godkjenningskortene; for klima viste kortene aldri den engelske kildekategorien, så vi gjør det heller
+ * ikke her. Detaljene står på ingredienssiden.
+ */
+export function describeAgentChoice(dimension: string, lookupKey: string): string {
+  if (dimension === "welfare") {
+    const animal = welfareAnimalLabel(lookupKey);
+    return animal
+      ? `Dyret ingrediensen kommer fra: ${animal}.`
+      : "Dyret ingrediensen kommer fra er lagt inn.";
+  }
+  if (dimension === "environment") return "Klima- og miljøtall er lagt inn fra en godkjent kilde.";
+  return "Verdien er lagt inn fra en godkjent kilde.";
+}
+
+function gapKey(ingredientId: string, dimension: string): string {
+  return `${ingredientId}::${dimension}`;
+}
+
 function identity(task: AgentTask) {
   return {
     taskId: task.id,
@@ -70,8 +97,16 @@ function identity(task: AgentTask) {
 export function buildAgentFillOverview(
   tasks: readonly AgentTask[],
   dimensions: readonly string[],
-  limit = 20,
+  options: {
+    limit?: number;
+    /**
+     * Hull som fortsatt er åpne (`ingrediensId::dimensjon`). Når satt, vises en fastlåst oppgave bare
+     * hvis hullet fortsatt er åpent – har en redaktør fylt det senere, er det ikke lenger noe å vise.
+     */
+    openGapKeys?: ReadonlySet<string>;
+  } = {},
 ): AgentFillOverview {
+  const { limit = 20, openGapKeys } = options;
   const wanted = new Set(dimensions);
   const relevant = tasks.filter(
     (task) => task.subjectType === "ingredient" && wanted.has(task.subjectDetail),
@@ -109,16 +144,18 @@ export function buildAgentFillOverview(
       continue;
     }
     if (task.status === "blocked") {
-      stuck.push(identity(task));
+      if (!openGapKeys || openGapKeys.has(gapKey(task.subjectId, task.subjectDetail))) {
+        stuck.push(identity(task));
+      }
       continue;
     }
     const fill = record(task.result?.fill);
-    const choice = text(fill?.lookupKey);
-    if (task.status !== "done" || !choice) continue;
+    const lookupKey = text(fill?.lookupKey);
+    if (task.status !== "done" || !lookupKey) continue;
     const review = reviewByFillTask.get(task.id);
     filled.push({
       ...identity(task),
-      choice,
+      choice: describeAgentChoice(task.subjectDetail, lookupKey),
       review: review?.state ?? "awaiting_review",
       reviewReason: review?.reason ?? null,
       completedAt: task.completedAt,

@@ -577,7 +577,15 @@ export const ACTIONS = [
           subjectType: "ingredient",
           subjectId: task.subjectId,
           subjectDetail: dimension.data,
-          payload: { fillTaskId: task.id, filledBy: caller.label, ...payload },
+          // Navn og slug følger med, så en underkjent fylling som legges i kø på nytt fortsatt kan vises
+          // og lenkes for redaktøren.
+          payload: {
+            fillTaskId: task.id,
+            filledBy: caller.label,
+            name: task.payload.name ?? null,
+            slug: task.payload.slug ?? null,
+            ...payload,
+          },
           priority: 0,
           createdBy: caller.label,
         });

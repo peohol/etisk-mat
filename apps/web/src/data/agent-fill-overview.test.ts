@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { AgentTask } from "@etisk-mat/domain";
-import { buildAgentFillOverview } from "./agent-fill-overview";
+import {
+  ADMIN_APPROVAL_RETIRED_DIMENSIONS,
+  AGENT_FILL_OVERVIEW_DIMENSIONS,
+  buildAgentFillOverview,
+} from "./agent-fill-overview";
 
 const BASE: AgentTask = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -76,10 +80,12 @@ describe("buildAgentFillOverview", () => {
     );
 
     expect(overview.filled.map((row) => [row.name, row.choice, row.review])).toEqual([
-      ["Basilikum", "Other Vegetables", "rejected"],
-      ["Dill", "Other Vegetables", "approved"],
-      ["Kjernemelk", "melkeku", "awaiting_review"],
+      ["Basilikum", "Klima- og miljøtall er lagt inn fra en godkjent kilde.", "rejected"],
+      ["Dill", "Klima- og miljøtall er lagt inn fra en godkjent kilde.", "approved"],
+      ["Kjernemelk", "Dyret ingrediensen kommer fra: ku (kumelk).", "awaiting_review"],
     ]);
+    // Aldri rå oppslagsnøkler i admin.
+    expect(overview.filled.some((row) => /Other Vegetables|melkeku/.test(row.choice))).toBe(false);
     expect(overview.filled[0]?.reviewReason).toBe("Urter er ærlige hull.");
     expect(overview.filled[1]?.reviewReason).toBeNull();
     expect(overview.stuck).toHaveLength(1);
@@ -90,6 +96,24 @@ describe("buildAgentFillOverview", () => {
     const tasks = Array.from({ length: 5 }, (_, index) =>
       task({ id: `00000000-0000-4000-8000-00000000010${index}` }),
     );
-    expect(buildAgentFillOverview(tasks, ["environment"], 2).filled).toHaveLength(2);
+    expect(buildAgentFillOverview(tasks, ["environment"], { limit: 2 }).filled).toHaveLength(2);
+  });
+
+  it("viser ikke fastlåste oppgaver for hull som er fylt senere", () => {
+    const stuck = task({ status: "blocked", result: null });
+    expect(
+      buildAgentFillOverview([stuck], ["environment"], { openGapKeys: new Set() }).stuck,
+    ).toEqual([]);
+    expect(
+      buildAgentFillOverview([stuck], ["environment"], {
+        openGapKeys: new Set(["ing-dill::environment"]),
+      }).stuck,
+    ).toHaveLength(1);
+  });
+
+  it("admin-godkjenningen er bare avviklet for dyrevelferd, ikke klima, pris og næring", () => {
+    expect([...ADMIN_APPROVAL_RETIRED_DIMENSIONS]).toEqual(["welfare"]);
+    const nutrition = task({ subjectDetail: "nutrition", result: { fill: { lookupKey: "x" } } });
+    expect(buildAgentFillOverview([nutrition], AGENT_FILL_OVERVIEW_DIMENSIONS).filled).toEqual([]);
   });
 });
