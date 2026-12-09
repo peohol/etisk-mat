@@ -22,6 +22,16 @@ export function agentEnvironmentEvidence(
   }));
 }
 
+/**
+ * Er klimatallene som er lagret for ingrediensen en agentfylling? Sant bare når det finnes bevis og ALLE
+ * bærer agentmerknaden, så en redaktør aldri fjerner data et menneske har lagt inn via denne veien.
+ */
+export function isAgentEnvironmentFill(stored: readonly EvidenceItem[]): boolean {
+  return (
+    stored.length > 0 && stored.every((item) => (item.notes ?? "").includes(AGENT_FILL_NOTE_PREFIX))
+  );
+}
+
 /** Samme fylling: nøyaktig de samme bevisene (id, tall, enhet og agentmerknad). Navnet kan ha endret seg. */
 export function isSameAgentEnvironmentFill(
   stored: readonly EvidenceItem[],

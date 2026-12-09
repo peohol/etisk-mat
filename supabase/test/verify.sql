@@ -63,7 +63,8 @@ declare
     'agent_check_claim(agent_tasks, uuid, uuid)',
     'agent_heartbeat_task(uuid, uuid, uuid, integer)',
     'agent_release_task(uuid, uuid, uuid, text, text)',
-    'agent_complete_task(uuid, uuid, uuid, jsonb)'
+    'agent_complete_task(uuid, uuid, uuid, jsonb)',
+    'agent_cancel_subject_tasks(text, text, text, text, text)'
   ];
 begin
   -- (1) + (2) tabeller finnes og har RLS aktivert.

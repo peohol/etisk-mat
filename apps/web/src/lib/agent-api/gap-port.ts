@@ -211,16 +211,21 @@ export function createWebGapPort(): GapPort {
           const stored = (await repo.list()).filter(
             (item) => item.subjectId === ingredientId && item.dimension === dimension,
           );
-          if (!isSameAgentEnvironmentFill(stored, ingredientId, lookupKey, rationale))
-            return changed;
-          await repo.deleteFor(ingredientId, dimension);
+          // Ingenting lagret: allerede fjernet (f.eks. av redaktøren), så underkjenningen kan fullføres.
+          if (stored.length > 0) {
+            if (!isSameAgentEnvironmentFill(stored, ingredientId, lookupKey, rationale))
+              return changed;
+            await repo.deleteFor(ingredientId, dimension);
+          }
         } else if (dimension === "welfare") {
           const repo = getIngredientWelfareSourceRepository();
           if (!repo)
             return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
           const stored = (await repo.list()).find((source) => source.ingredientId === ingredientId);
-          if (!isSameAgentWelfareFill(stored, lookupKey, rationale)) return changed;
-          await repo.delete(ingredientId);
+          if (stored) {
+            if (!isSameAgentWelfareFill(stored, lookupKey, rationale)) return changed;
+            await repo.delete(ingredientId);
+          }
         } else if (dimension === "nutrition") {
           const reverted = await revertNutritionFill({
             ingredientId,

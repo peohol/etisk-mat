@@ -73,6 +73,27 @@ describe.skipIf(!DATABASE_URL)("agentkø mot ephemeral Postgres", () => {
     controller = await addKey("kontrollør", "kontroll");
   });
 
+  it("avbrudd av aktive oppgaver for en gjenstand gir plass til en ny med ny payload", async () => {
+    const first = await enqueue("ing-dill", "quality_check", "environment");
+    const { rows } = await pool.query<{ result: number }>(
+      "select agent_cancel_subject_tasks('quality_check', 'ingredient', 'ing-dill', 'environment', 'Fylling fjernet av redaktør.') as result",
+    );
+    expect(rows[0]!.result).toBe(1);
+    const again = await enqueue("ing-dill", "quality_check", "environment");
+    expect(again.created).toBe(true);
+    expect(again.task.id).not.toBe(first.task.id);
+    const events = await pool.query<{ action: string }>(
+      "select action from agent_task_events where task_id = $1 order by id",
+      [first.task.id],
+    );
+    expect(events.rows.map((row) => row.action)).toContain("cancel");
+    // Idempotent: ingenting aktivt å avbryte for en annen dimensjon.
+    const none = await pool.query<{ result: number }>(
+      "select agent_cancel_subject_tasks('quality_check', 'ingredient', 'ing-dill', 'welfare', 'x') as result",
+    );
+    expect(none.rows[0]!.result).toBe(0);
+  });
+
   it("enqueue er idempotent per aktiv gjenstand", async () => {
     const first = await enqueue("ing-feta");
     const second = await enqueue("ing-feta");

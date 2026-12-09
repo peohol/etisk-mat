@@ -208,9 +208,9 @@ export default async function AdminGapsPage() {
   // (`reopenedKeys`) er unntaket – da vil admin se resultatet av den nye kjøringen selv om data finnes.
   const coveredKeys = await computeCoveredDimensionKeys(ingredientById.values());
   const effectiveCoveredKeys = new Set([...coveredKeys].filter((key) => !reopenedKeys.has(key)));
-  // Dyrevelferd fylles nå av systemet selv og kontrolleres uavhengig (ADR 0177, trinn A), så redaktøren
-  // får ikke lenger «Godkjenn»-kort for den – bare innsyn i «Fylles automatisk» under. Klima beholder
-  // kortene til redaktøren kan rette en automatisk klimaverdi på ingredienssiden.
+  // Klima og dyrevelferd fylles nå av systemet selv og kontrolleres uavhengig (ADR 0177, trinn A), så
+  // redaktøren får ikke lenger «Godkjenn»-kort for dem – bare innsyn i «Fylles automatisk» under, og kan
+  // rette valget på ingredienssiden (kildedyr, eller fjerne automatiske klimatall).
   const agentFilledDimensions = new Set(ADMIN_APPROVAL_RETIRED_DIMENSIONS);
   const gapFillItems = buildGapFillReviewItems(
     entries,
@@ -402,7 +402,7 @@ export default async function AdminGapsPage() {
       <Section
         title="Forslag du kan godkjenne"
         count={gapFillItems.length}
-        description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler pris eller klima- og miljøtall. Godkjenn med ett klikk – verdien vises umiddelbart."
+        description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler pris. Godkjenn med ett klikk – verdien vises umiddelbart."
       >
         <GapFillReview items={gapFillItems} previews={gapFillPreviews} />
       </Section>
@@ -410,7 +410,7 @@ export default async function AdminGapsPage() {
       <Section
         title="Fylles automatisk"
         count={agentFillOverview.filled.length}
-        description="Klima- og miljøtall og dyrevelferd legger systemet nå inn selv fra godkjente kilder, og en uavhengig kontroll sjekker hvert valg. Du trenger ikke gjøre noe her. Er du uenig i hvilket dyr en ingrediens kommer fra, kan du endre det på ingredienssiden."
+        description="Klima- og miljøtall og dyrevelferd legger systemet nå inn selv fra godkjente kilder, og en uavhengig kontroll sjekker hvert valg. Du trenger ikke gjøre noe her. Er du uenig i et valg, kan du rette det på ingredienssiden."
       >
         <AgentFillOverviewList
           overview={agentFillOverview}

@@ -16,6 +16,7 @@ import {
 import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { storeWelfareSource } from "@/lib/welfare-source-store";
+import { cancelPendingFillReviewOrLog } from "@/lib/agent-api/cancel-fill-review";
 import { LENDER_CORPUS_IDS, storeDataBorrow } from "@/lib/data-borrow-store";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
@@ -56,6 +57,8 @@ export async function saveIngredientDataBorrow(input: {
   await assertAdminAction();
   const result = await storeDataBorrow(input);
   if (!result.ok) return { ok: false, error: result.error };
+  // Redaktøren har endret verdien selv: en ventende kontroll av en agentfylling gjelder ikke lenger.
+  await cancelPendingFillReviewOrLog(input.ingredientId.trim(), "nutrition", "Datalån endret av redaktør.");
   revalidateIngredient(input.slug);
   return { ok: true };
 }
@@ -73,6 +76,8 @@ export async function deleteIngredientDataBorrow(input: {
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne lånet. Prøv igjen." };
   }
+  // Redaktøren har endret verdien selv: en ventende kontroll av en agentfylling gjelder ikke lenger.
+  await cancelPendingFillReviewOrLog(input.ingredientId.trim(), "nutrition", "Datalån fjernet av redaktør.");
   revalidateIngredient(input.slug);
   return { ok: true };
 }
@@ -92,6 +97,8 @@ export async function saveIngredientWelfareSource(input: {
   await assertAdminAction();
   const result = await storeWelfareSource(input);
   if (!result.ok) return { ok: false, error: result.error };
+  // Redaktøren har endret verdien selv: en ventende kontroll av en agentfylling gjelder ikke lenger.
+  await cancelPendingFillReviewOrLog(input.ingredientId.trim(), "welfare", "Kildedyr endret av redaktør.");
   revalidateIngredient(input.slug);
   return { ok: true };
 }
@@ -109,6 +116,8 @@ export async function deleteIngredientWelfareSource(input: {
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne valget. Prøv igjen." };
   }
+  // Redaktøren har endret verdien selv: en ventende kontroll av en agentfylling gjelder ikke lenger.
+  await cancelPendingFillReviewOrLog(input.ingredientId.trim(), "welfare", "Kildedyr fjernet av redaktør.");
   revalidateIngredient(input.slug);
   return { ok: true };
 }
