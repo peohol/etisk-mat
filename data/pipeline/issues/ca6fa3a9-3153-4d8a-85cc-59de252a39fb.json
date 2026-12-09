@@ -2,98 +2,6 @@
   "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
   "issues": [
     {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-quantity_in_note-line0",
-      "kind": "quantity_in_note",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "ingredientId": "ing-mvt-olivenolje",
-      "linePosition": 0,
-      "explanation": "Notatet inneholder mengde/volum/vekt. Flytt mengden til de strukturerte mengdefeltene.",
-      "context": {
-        "note": "1–2 ss"
-      },
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-unused_equipment-kniv",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "equipmentName": "Kniv",
-      "explanation": "Utstyret «Kniv» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-unused_equipment-skjaerefjol",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "equipmentName": "Skjærefjøl",
-      "explanation": "Utstyret «Skjærefjøl» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-unused_equipment-sil-eller-dorslag",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "equipmentName": "Sil eller dørslag",
-      "explanation": "Utstyret «Sil eller dørslag» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-unused_equipment-bolle",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "equipmentName": "Bolle",
-      "explanation": "Utstyret «Bolle» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-unused_equipment-liten-skal",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "equipmentName": "Liten skål",
-      "explanation": "Utstyret «Liten skål» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-unused_equipment-malebeger",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "equipmentName": "Målebeger",
-      "explanation": "Utstyret «Målebeger» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
-      "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-unused_equipment-sleiv",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
-      "equipmentName": "Sleiv",
-      "explanation": "Utstyret «Sleiv» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
-    },
-    {
       "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-missing_environment-line5",
       "kind": "missing_environment",
       "severity": "warning",
@@ -103,7 +11,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
+      "detectedAt": "2026-12-09T16:11:23.591Z"
     },
     {
       "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-missing_environment-line6",
@@ -115,7 +23,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
+      "detectedAt": "2026-12-09T16:11:23.591Z"
     },
     {
       "id": "issue-ca6fa3a9-3153-4d8a-85cc-59de252a39fb-missing_kcal_scaling",
@@ -130,7 +38,7 @@
         "unresolvedMassLines": 1
       },
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:13.772Z"
+      "detectedAt": "2026-12-09T16:11:23.591Z"
     }
   ]
 }

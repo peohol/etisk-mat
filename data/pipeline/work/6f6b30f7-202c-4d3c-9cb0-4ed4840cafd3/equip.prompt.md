@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.6.0)
+# Oppgave (versjon guided-step-generation@0.7.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -39,8 +39,13 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
 - R6: Krydder kan kun deles med annet krydder som tilsettes samtidig; aldri i samme beholder
   som ikke-krydderingredienser.
 - R7: Væsker kan kun deles med andre væsker som tilsettes samtidig.
-- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7), og
-  tilberedingstrinnene skal referere utstyret slik at brukeren vet hva som brukes når.
+- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7). Trinnene skal
+  referere IKKE-IMPLISITT utstyr (mellomlagringsbeholdere, kokekar, ovn og spesialutstyr som
+  blender, mandolin, foodprosessor) slik at brukeren vet hva som brukes når. Selvforklarende
+  standardredskap (kniv, skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade)
+  skrives derimot IKKE inn i trinnteksten – de står KUN på lista (R11/R13). Skillet: er bruken
+  gitt av selve handlingen? → implisitt, kun på lista. Krever den en forklaring (en beholder å
+  fylle, et apparat å slå på)? → skriv den inn i trinnet OG på lista. Dette motsier ikke R11/R13.
 - R9: Anta standard kjøkkenutstyr; ikke innfør spesialutstyr uten grunnlag i trinnene.
 - R10: UTLED IMPLISITT UTSTYR fra handlingene, selv når oppskriften ikke nevner det:
   kutting/hakking/deling → kniv + skjærefjøl; koking → kjele/gryte; steking → stekepanne
@@ -104,9 +109,15 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Valgfri ingrediens (linje 1): Loff i selve suppen er tradisjonell i gazpacho og står med 50 g i den tolkede linjen; kilden merker den bare som valgfri («kan sløyfes for en tynnere suppe»). Riktigst er å beholde den som fast ingrediens med samme mengde (ingen ny tallverdi), og bytte notatet til «til suppen» så det skiller linjen fra loffen til garnityr. Fjerning ville gitt en annen rett enn kilden beskriver som standard. Kontroll: Mengden 50 g står allerede på linjen (tolket fra kilden), så ingen ny tallverdi innføres; forslaget gjør bare loffen til fast ingrediens, slik den brukes i blender-steget og i kildens standardversjon av gazpacho. Notatet «til suppen» skiller linjen tydelig fra loffen til garnityr. Merk: forberedelsessteget sier fortsatt «(kan sløyfes for en tynnere suppe)», som kan ryddes ved en senere stegretting.
+- Valgfri ingrediens (linje 9): Nytt forslag etter at forrige ble utdatert (loff-rettingen i samme oppskrift ble lagret først). Uendret faglig: notatet «¼ chili» gir 0,25 stk direkte fra linjens tekst, og chili brukes i blender-steget, så linjen gjøres fast i stedet for valgfri. Kontroll: Riktig handling: linjens egen tekst («¼ chili») gir mengden 0,25 stk direkte, uten anslag. Chili brukes eksplisitt i blender-steget, så det er riktig å gjøre linjen fast i stedet for å fjerne den. Forhåndsvisningen endrer bare denne linjen og ingen steg eller utstyr.
+
 ## Oppskrift: Gazpacho
 Ingredienser (posisjon i klammer):
-  [0] 50 g Loff (sløyfes for en tynnere suppe), kategori: korn
+  [0] 50 g Loff (til suppen), kategori: korn
   [1] 450 g Tomat, kategori: grønnsak
   [2] 225 g Paprika, grønn, kategori: grønnsak
   [3] 150 g Agurk (½ agurk), kategori: grønnsak
@@ -114,7 +125,7 @@ Ingredienser (posisjon i klammer):
   [5] 60 g Løk (½ mild løk), kategori: grønnsak
   [6] 1 ss Vineddik (hvit eller rød), kategori: annet
   [7] 2 ss Olivenolje, kategori: fett_olje
-  [8] Chilipepper (¼ chili), kategori: grønnsak
+  [8] 0.25 stk Chilipepper (¼ chili), kategori: grønnsak
   [9] Koriander, kategori: krydder_urter
   [10] 240 ml Vann, kategori: annet
   [11] Salt (havsalt, etter smak), kategori: krydder_urter

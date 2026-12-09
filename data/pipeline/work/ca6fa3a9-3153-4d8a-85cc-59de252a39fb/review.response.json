@@ -2,9 +2,14 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (67/100) har bare 20 % konfidens. Den bør vises som foreløpig. Helseskåren (85/100, 73 % konfidens) er godt forankret i Matvaretabellen." },
-    { "category": "enhetskonvertering", "detail": "Oljemengden var oppgitt som «1–2 ss» i kilden og er standardisert til 2 ss (30 ml). Rimelig valg innenfor kildens spenn; ikke en feil, men et valg som bør noteres." },
-    { "category": "annet", "detail": "Laurbærbladet gir ikke massebidrag (ingen standardvekt) og fjernes uansett før servering, så det påvirker ikke skåren nevneverdig." }
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren (66,6) har svært lav konfidens (20 %). Én av sju linjer (laurbærblad) fikk ikke masse, og norsk logistikk/sesong/kjølekjede er ikke vurdert. Ærlig fremstilt i forklaring og forbehold, men tallet bør vises som foreløpig."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "stk-linjene (løk 1 stk, gulrot 2 stk, hvitløk 2 stk) løses via standardvekter; g/ml/ss-linjene (linser 225 g, vann 1440 ml, olivenolje 2 ss) er sporbare. Redaksjonens beskjed om linje 1 er fulgt: olivenolje står med 2 ss (øvre verdi i kildens «1–2 tbsp»-intervall) i de strukturerte feltene uten dublert mengdenotat – ingen ny tallverdi."
+    }
   ],
   "requiredActions": [],
   "publishBlockers": []
