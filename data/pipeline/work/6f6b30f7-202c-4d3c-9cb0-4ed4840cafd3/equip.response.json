@@ -58,7 +58,10 @@
           "recipeIngredientPosition": 16
         }
       ],
-      "equipment": []
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
       "id": "s-utstyr",
@@ -78,7 +81,10 @@
         "kjøkkenvekt",
         "kniv",
         "skjærefjøl"
-      ]
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
       "id": "s-brod",
@@ -93,17 +99,19 @@
         }
       ],
       "equipment": [],
+      "timer": {
+        "durationSeconds": 1800,
+        "label": "Bløtlegging av brød",
+        "optional": true
+      },
       "introducesContainers": [
         {
           "id": "blotebolle",
           "label": "bløtleggingsbollen"
         }
       ],
-      "timer": {
-        "durationSeconds": 1800,
-        "label": "Bløtlegging av brød",
-        "optional": true
-      }
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
       "id": "s-gront",
@@ -138,7 +146,9 @@
           "id": "gronnsaksbolle",
           "label": "grønnsaksbollen"
         }
-      ]
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
       "id": "s-vaesker",
@@ -165,7 +175,10 @@
       "equipment": [
         "målebeger",
         "måleskjeer"
-      ]
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
       "id": "s-blend",
@@ -210,6 +223,7 @@
       "equipment": [
         "blender"
       ],
+      "introducesContainers": [],
       "usesContainerIds": [
         "blotebolle",
         "gronnsaksbolle"
@@ -241,6 +255,7 @@
           "label": "suppebollen"
         }
       ],
+      "usesContainerIds": [],
       "dependsOn": [
         "s-blend"
       ]
@@ -258,6 +273,9 @@
       "equipment": [
         "stekepanne"
       ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
       "sensoryCue": "Brødterningene skal være gyllne og sprø."
     },
     {
@@ -288,7 +306,9 @@
           "id": "garnityrskaler",
           "label": "garnityrskålene"
         }
-      ]
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
       "id": "s-server",
@@ -297,6 +317,7 @@
       "text": "Server gazpachoen iskald fra suppebollen, og la hver enkelt strø over sitt eget garnityr fra garnityrskålene.",
       "ingredientRefs": [],
       "equipment": [],
+      "introducesContainers": [],
       "usesContainerIds": [
         "suppebolle",
         "garnityrskaler"

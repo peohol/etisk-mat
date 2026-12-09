@@ -6,25 +6,23 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (67/100) har bare 20 % konfidens. Den bør vises som foreløpig. Helseskåren (85/100, 73 % konfidens) er godt forankret i Matvaretabellen."
+        "detail": "Miljøskåren (66,6/100) oppgis med lav konfidens (20 %), og det er korrekt fremstilt: tallet bygger på massevektet intensitet fra internasjonale LCA-snitt, og forbeholdet om norsk produksjon/logistikk/sesong er eksplisitt. Skåren presenteres ikke som mer sikker enn grunnlaget tilsier."
       },
       {
-        "category": "enhetskonvertering",
-        "detail": "Oljemengden var oppgitt som «1–2 ss» i kilden og er standardisert til 2 ss (30 ml). Rimelig valg innenfor kildens spenn; ikke en feil, men et valg som bør noteres."
+        "category": "skjult_usikkerhet",
+        "detail": "Massedekningen er 86 % (6 av 7 ingredienslinjer fikk løst masse). Den uløste linjen inngår ikke i beregningen; dette er ærlig merket i både forklaring og forbehold og trekker ned confidence der det er relevant. Siden den uløste linjen etter all sannsynlighet er et enkelt laurbærblad med neglisjerbar masse, er den reelle effekten på skårene liten."
       },
       {
-        "category": "annet",
-        "detail": "Laurbærbladet gir ikke massebidrag (ingen standardvekt) og fjernes uansett før servering, så det påvirker ikke skåren nevneverdig."
+        "category": "overtolkning",
+        "detail": "Helseskåren (85/100, konfidens 73 %) er heuristisk nutrient profiling og ikke en validert medisinsk helsevurdering. Dette er korrekt merket som forbehold, og det gjelder alle oppskrifter likt, så det trekker ikke selektivt ned sikkerheten."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Mengde i fritekstnotat (linje 1)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.20458728585586877 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

@@ -2,6 +2,7 @@
   "description": "Oppskrifter godkjent for den OFFENTLIGE katalogen (live). Kun oppskrifter oppført her projiseres til databasen av seed:published-corpus (ADR 0157). Den committede pipeline-køen (data/pipeline/) er samtidig test-fixtures + kilde + provenans og er permanent – derfor styrer denne listen hva som faktisk er live, uten å slette noe fra køen. Pipelinen legger selv til en oppskrift her når den publiseres; eldre spøkelses-oppskrifter (publisert før nullstillingen 2026-07-03) står bevisst IKKE her og kommer derfor aldri tilbake. Tom liste = tom offentlig katalog.",
   "recipeIds": [
     "recipe-gresk-salat",
+    "recipe-rod-linsesuppe",
     "recipe-speilegg",
     "recipe-tzatziki"
   ]

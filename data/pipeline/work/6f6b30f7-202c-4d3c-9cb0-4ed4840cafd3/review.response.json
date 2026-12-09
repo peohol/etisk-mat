@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     { "category": "kildevalg", "detail": "Vineddik-utkastet låner næring deklarativt fra eplecidereddik (ernæringsmessig nær identisk eddik, sporbart lån); chilipepperen (valgfri, uspesifisert) mangler egen næringskilde og bidrar ikke. Begge er ærlig oppgitt i forklaring og forbehold." },
     { "category": "enhetskonvertering", "detail": "Kildens enheter er omregnet sporbart: 2 oz → 50 g og 1 lb → 450 g (kilden oppgir selv gram), ⅓ pt → 240 ml (kilden oppgir 2,4 dl), ss → 15 ml. Halvpartsangivelser (½ agurk, ½ løk) er satt i gram med kildens brøk i notat." },
-    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (74,4; 46 % konfidens) og helseskåren (78,2; 57 %) er middels sikre; valgfrie/uspesifiserte linjer (chili, koriander, salt, pepper, garnityr-brød) bidrar ikke i massen. Retten er plantebasert, så manglende dyrevelferd er ikke et datahull." }
+    { "category": "skjult_usikkerhet", "detail": "Massedekningen er 71 % (12 av 17 linjer fikk masse). Miljøskåren (74,4; 46 % konfidens) og helseskåren (78,2; 57 %) er middels sikre; valgfrie/uspesifiserte linjer (chili, koriander, salt, pepper, garnityr) bidrar ikke i massen. Retten er plantebasert, så manglende dyrevelferd er ikke et datahull. Alt er ærlig merket." }
   ],
   "requiredActions": [],
   "publishBlockers": []

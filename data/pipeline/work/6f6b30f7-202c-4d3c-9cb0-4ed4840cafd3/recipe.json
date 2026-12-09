@@ -12,9 +12,9 @@
       "displayUnit": "g",
       "canonicalQuantity": 50,
       "canonicalUnit": "g",
-      "note": "sløyfes for en tynnere suppe",
+      "note": "til suppen",
       "section": "Suppe",
-      "optional": true,
+      "optional": false,
       "condition": "et par dager gammelt"
     },
     {
@@ -552,5 +552,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-07-02T21:13:32.808Z",
-  "updatedAt": "2026-07-02T21:29:48.727Z"
+  "updatedAt": "2026-12-09T14:40:33.844Z"
 }

@@ -1,1 +1,10 @@
-{"suggestion":{"ingredientId":"ing-yoghurt","dimension":"environment","lookupKey":"yoghurt","rationale":"Admin ber om å sjekke om en overordnet kategori dekker yoghurt. Yoghurt er meieri og faller til P&N-kategorien «Milk» via meieri-fallbacken.","confidence":0.8},"status":"needs_review"}
+{
+  "suggestion": {
+    "ingredientId": "ing-yoghurt",
+    "dimension": "environment",
+    "lookupKey": "yoghurt",
+    "rationale": "Yoghurt naturell er et meieriprodukt av melk. Poore & Nemecek har ingen egen yoghurt-kategori, så den overordnede meieri-kategorien ruter yoghurt til P&N-produktet «Milk» – akkurat det admin ber om (yoghurt eller en mer overordnet kategori som omfatter yoghurt).",
+    "confidence": 0.8
+  },
+  "status": "needs_review"
+}
