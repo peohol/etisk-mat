@@ -1613,3 +1613,5 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       kandidater – så tallet har alltid en vei videre til detaljsiden der de løses (lukker blindveien
       Codex fant i #275). GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter
       (overstyr/forkast/rediger) + redigering av ferdige oppskrifter.
+- [x] Prispilot (2026-12-09): 9 av 14 pris- og næringshull godkjent av kontrollen. Rettet: tom vare-URL fra REMA ga ugyldig bevis (intern feil), pris velger nå butikken i midten i stedet for laveste (ADR 0179, tillegg), og en tydelig feilmelding for ugyldige strekkoder (PLU-koder).
+- [ ] Prispilot, gjenstår: varer med lake eller annen vektbasis (oliven), «bunt» regnet som 1 stk (neper), volumvarer uten tetthet (kjernemelk, vaniljeekstrakt), spennvarer som forsvinner uten beskjed, pris i `get_ingredient`, strekkodesøk i `search`, og at kontrolløren kan sette en underkjent fylling som blokkert i stedet for å legge den i kø på nytt.

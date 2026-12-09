@@ -147,7 +147,7 @@ export function kassalappProductToObservation(
     packageUnit: rw.unit,
     weightSource: rw.source,
     basis: price.basis,
-    url: product.url ?? null,
+    url: product.url?.trim() || null,
     retrievedAt,
   };
 }
