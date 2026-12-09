@@ -103,9 +103,16 @@ export interface RecipeIssuePort {
   record(
     proposal: ProposedRecipeResolution & { reviewedBy: string; notes: string; fingerprint: string },
   ): Promise<{ ok: true } | { ok: false; code: RecipeResolutionRejection; message: string }>;
-  /** Ber om en ny pipelinekjøring for oppskriften, så lagrede løsninger tas i bruk (best-effort). */
+  /** Oppskrifter med lagrede løsninger som ennå ikke er tatt i bruk av en ny kjøring. */
+  listAwaitingRerun(): Promise<
+    Array<{ candidateId: string; recipeTitle: string | null; resolutions: number }>
+  >;
+  /**
+   * Ber om ÉN ny pipelinekjøring for oppskriftene, så de lagrede løsningene tas i bruk (best-effort).
+   * Hver forespørsel starter en egen kjøring, så den skal samles: én etter en runde, ikke én per løsning.
+   */
   requestRerun(
-    candidateId: string,
+    candidateIds: string[],
     reason: string,
   ): Promise<{ outcome: "sent" | "skipped" | "failed" }>;
 }
@@ -478,7 +485,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const review: ActionDefinition<typeof reviewInput> = {
     name: REVIEW_WITH,
     description:
-      "Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. approve lagrer løsningen (bare hvis problemet fortsatt er åpent) og ber om en ny kjøring av oppskriften. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
+      "Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. approve lagrer løsningen (bare hvis problemet fortsatt er åpent); koordinatoren ber om ny kjøring med request_recipe_reruns etter runden. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
     roles: ["kontroll"],
     input: reviewInput,
     handler: async (ports, caller, input) => {
@@ -536,11 +543,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
             `${recorded.message} Ingenting ble lagret. Underkjenn med reject hvis forslaget ikke holder, eller lever oppgaven med complete_task hvis problemet er avgjort.`,
           );
         }
-        const rerun = await port.requestRerun(
-          task.subjectId,
-          `En agent har løst problemet ${task.subjectDetail} i oppskriften${task.payload.recipeTitle ? ` «${String(task.payload.recipeTitle)}»` : ""}, og kontrollen godkjente løsningen.`,
-        );
-        outcome = { verdict: "approve", action: proposal.action, rerun: rerun.outcome };
+        // Ingen ny kjøring her: hver kjøring blir en egen PR, så koordinatoren ber om én samlet kjøring
+        // med request_recipe_reruns når runden er ferdig.
+        outcome = { verdict: "approve", action: proposal.action, awaitingRerun: true };
       } else if (!(await port.getIssue(task.subjectDetail))) {
         // Avgjort av en redaktør imens (eller oppskriften er kjørt på nytt): ingenting å legge i kø igjen.
         outcome = { verdict: "reject", requeued: false };
@@ -571,5 +576,31 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
     },
   };
 
-  return [list, enqueue, get, resolve, review] as unknown as ActionDefinition[];
+  const rerunInput = z.object({}).strict();
+  const rerun: ActionDefinition<typeof rerunInput> = {
+    name: "request_recipe_reruns",
+    description:
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning, og ikke igjen før kjørings-PR-en fra forrige gang er merget (hver kjøring blir en egen PR).",
+    roles: ["koordinator"],
+    input: rerunInput,
+    handler: async (ports) => {
+      const port = portOrFail(ports);
+      if (isActionResult(port)) return port;
+      const awaiting = await port.listAwaitingRerun();
+      if (awaiting.length === 0) return ok({ outcome: "nothing_to_run", recipes: [] });
+      const checks = await activeReviews(ports);
+      const result = await port.requestRerun(
+        awaiting.map((item) => item.candidateId),
+        `Agentene har løst problemer i ${awaiting.length} oppskrift(er), og den uavhengige kontrollen har godkjent løsningene.`,
+      );
+      return ok({
+        outcome: result.outcome,
+        recipes: awaiting,
+        // Forslag som fortsatt venter på kontroll, kommer ikke med i denne kjøringen.
+        stillAwaitingReview: checks.length,
+      });
+    },
+  };
+
+  return [list, enqueue, get, resolve, review, rerun] as unknown as ActionDefinition[];
 }

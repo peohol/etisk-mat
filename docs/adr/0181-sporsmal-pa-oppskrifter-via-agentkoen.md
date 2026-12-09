@@ -41,15 +41,18 @@ tilfeller.
    deterministiske forhåndsvisningen (ADR 0149) i en `quality_check`. Et forslag som ikke ville endret
    oppskriften avvises. Kontrolløren godkjenner eller underkjenner med `review_recipe_issue`.
    Godkjenning lagrer løsningen i `review_resolutions` bare når problemet er uten beslutning
-   (`insertIfAbsent`; en redaktørs beslutning overskrives aldri), skriver revisjonsloggen og ber om en
-   ny kjøring (samme varsel som admins knapp). Underkjenning legger problemet tilbake i køen med
+   (`insertIfAbsent`; en redaktørs beslutning overskrives aldri) og skriver revisjonsloggen. Den ber
+   ikke om ny kjøring: hver kjøring blir en egen PR, og i piloten ga fem godkjenninger fire parallelle,
+   like kjørings-PR-er. Koordinatoren ber i stedet om ÉN samlet kjøring for alle oppskrifter med
+   godkjente, ubrukte løsninger med `request_recipe_reruns` når runden er ferdig. Underkjenning legger problemet tilbake i køen med
    begrunnelsen, eller i avklaringskøen med `block`.
 6. **Forslaget gjelder grunnlaget det ble laget mot.** Problem-id-ene sier hvor og hva, ikke hvilken
    versjon av oppskriften. Forhåndsvisningen får derfor et deterministisk fingeravtrykk (SHA-256 av
-   kandidatens oppskrift og id-ene til beslutningene som er lagret for kandidaten), som følger med
-   kontrolloppgaven. Ved godkjenning regnes det ut på nytt. Avviker det (ny kjøring, eller en annen
-   løsning lagret på samme oppskrift imens), lagres ingenting (`stale_proposal`), og problemet legges
-   tilbake i køen for et nytt forslag. To fulle steglister (`edit_steps`) på samme oppskrift ville
+   kandidatens oppskrift og id-ene til de lagrede beslutningene for kandidaten som berører det samme:
+   samme ingredienslinje, eller stegene og utstyret; en fjernet linje berører alle linjer fordi
+   posisjonene flyttes), som følger med kontrolloppgaven. Ved godkjenning regnes det ut på nytt. Avviker
+   det, lagres ingenting (`stale_proposal`), og problemet legges tilbake i køen for et nytt forslag.
+   Løsninger på andre linjer gjør ikke et forslag utdatert (pilotfunn 2026-12-09). To fulle steglister (`edit_steps`) på samme oppskrift ville
    overskrevet hverandre, så et nytt `edit_steps` avvises (`awaiting_rerun`) mens et lagret venter på
    ny kjøring. Delenheter på en stk-linje («fedd») vises for agenten og beholdes ved ny mengde.
 7. **Samme gate som før.** `apply-review-issues` og pipelinen tar løsningen i bruk og kjører oppskriften

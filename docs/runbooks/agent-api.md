@@ -257,6 +257,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    (fingeravtrykket i `payload.fingerprint`), svarer `approve` med `verdict: "stale"`, lagrer ingenting og
    legger problemet tilbake i køen. Ellers lagrer `approve` løsningen i `review_resolutions` (samme tabell som admin,
    bare hvis problemet ikke er avgjort fra før: ellers `already_resolved` eller `not_open`), skriver
-   revisjonsloggen og ber om en ny kjøring av oppskriften. `reject` legger problemet tilbake i køen.
-5. Den nye kjøringen (`apply-review-issues` og pipelinen) tar løsningen i bruk og kjører oppskriften
-   gjennom gaten som før.
+   revisjonsloggen. `reject` legger problemet tilbake i køen.
+5. Når runden er ferdig, ber koordinatoren om ÉN samlet kjøring med `request_recipe_reruns` (alle
+   oppskrifter med godkjente løsninger som ikke er tatt i bruk). Ikke kall den per løsning, og ikke igjen
+   før kjørings-PR-en fra forrige gang er merget: hver kjøring blir en egen PR. Kjøringen
+   (`apply-review-issues` og pipelinen) tar løsningene i bruk og kjører oppskriftene gjennom gaten.
