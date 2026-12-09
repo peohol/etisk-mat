@@ -1,4 +1,5 @@
 import type { AgentTask } from "@etisk-mat/domain";
+import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
 import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
 
 /**
@@ -13,13 +14,23 @@ import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
  * egen liste, ikke `AGENT_FILLABLE_GAP_DIMENSIONS`: en ny agentfyllbar dimensjon (pris, næring) beholder
  * admin-godkjenningen til dens egen pilot er verifisert.
  */
-export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = ["environment", "welfare"];
+export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = [
+  "environment",
+  "welfare",
+  "nutrition",
+];
 
 /**
- * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot del 1. Redaktøren
- * retter kildedyret på ingredienssiden og kan fjerne automatiske klimatall fra klimakortet der.
+ * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot. Redaktøren
+ * retter kildedyr og datalån på ingredienssiden og kan fjerne automatiske klimatall fra klimakortet der.
  */
-export const AGENT_FILL_OVERVIEW_DIMENSIONS: readonly string[] = ["environment", "welfare"];
+export const AGENT_FILL_OVERVIEW_DIMENSIONS: readonly string[] = [
+  "environment",
+  "welfare",
+  "nutrition",
+];
+
+const LENDER_NAME = new Map(NUTRITION_LENDERS.map((lender) => [lender.id, lender.name]));
 
 export type AgentFillReviewState = "approved" | "rejected" | "awaiting_review";
 
@@ -77,6 +88,12 @@ export function describeAgentChoice(dimension: string, lookupKey: string): strin
       : "Dyret ingrediensen kommer fra er lagt inn.";
   }
   if (dimension === "environment") return "Klima- og miljøtall er lagt inn fra en godkjent kilde.";
+  if (dimension === "nutrition") {
+    const lender = LENDER_NAME.get(lookupKey);
+    return lender
+      ? `Næringsinnhold lånt fra «${lender}».`
+      : "Næringsinnhold lånt fra en lignende ingrediens.";
+  }
   return "Verdien er lagt inn fra en godkjent kilde.";
 }
 
