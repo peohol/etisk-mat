@@ -117,6 +117,16 @@ ikke; oppskriftsskåringen leser allerede lånene fra databasen («DB vinner»).
 overskrives aldri av en agent. Næring for en matvare som ikke finnes i korpuset (ny innhenting fra
 Matvaretabellen) er fortsatt utenfor unntaket til den lagres som DB-snapshot.
 
+## Tillegg 2026-12-09: Avklaringskø, del 1
+
+Første del av pkt. 4: blokkerte oppgaver får en vei tilbake. Koordinatoren lister dem
+(`list_blocked_tasks`) og svarer (`answer_blocked_task`); svaret legges til i oppgavens
+`payload.clarifications`, forsøkene nullstilles og oppgaven blir ledig igjen. Bare rollen `koordinator`
+kan svare, og det håndheves i databasefunksjonen. Kontrolløren kan i tillegg underkjenne og blokkere
+(`review_fill` med `block`): fyllingen fjernes som ved vanlig underkjenning, men hullet får en blokkert
+`fill_gap` med begrunnelsen i stedet for å legges ut på nytt, så samme feil ikke gjentas. Gjenbrukbare
+regler med virkeområde kommer i en senere del. Faglige/normative spørsmål avgjøres fortsatt av repo-eier.
+
 ## Bevisst ikke kopiert fra referanseprosjektene
 
 Git-gren-håndtrykk som kø (tregt og skjørt, slik dagens fil-håndtrykk også er), flerarkitekt-

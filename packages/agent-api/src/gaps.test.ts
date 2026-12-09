@@ -310,6 +310,49 @@ describe("fyll hull via agent-API-et", () => {
     expect(steps).toEqual(["revert", "enqueue:fill_gap", "complete"]);
   });
 
+  it("review_fill reject med block fjerner fyllingen og gir en blokkert fill_gap i stedet for ny kø", async () => {
+    const { ports, reverts, enqueued, completed, steps } = gapPorts();
+    const reason = "Ingefær er et krydder; dette trenger en faglig avklaring.";
+    const result = await dispatch(ports, KONTROLL, {
+      action: "review_fill",
+      input: { taskId: REVIEW_TASK.id, claimToken: TOKEN, verdict: "reject", reason, block: true },
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      data: { verdict: "reject", requeuedTaskId: null, blocked: true },
+    });
+    expect((result as { data: { blockedTaskId: string } }).data.blockedTaskId).toBeTruthy();
+    expect(reverts).toHaveLength(1);
+    expect(enqueued).toEqual([
+      expect.objectContaining({
+        kind: "fill_gap",
+        subjectDetail: "environment",
+        blocked: { reason: "rejected_by_review", note: reason },
+        payload: expect.objectContaining({ rejected: { lookupKey: "Root Vegetables", reason } }),
+      }),
+    ]);
+    expect(steps).toEqual(["revert", "enqueue:fill_gap", "complete"]);
+    expect(completed[0]).toMatchObject({ review: { verdict: "reject", blocked: true } });
+  });
+
+  it("review_fill avviser block sammen med approve, og endrer ingenting", async () => {
+    const { ports, reverts, enqueued } = gapPorts();
+    expect(
+      await dispatch(ports, KONTROLL, {
+        action: "review_fill",
+        input: {
+          taskId: REVIEW_TASK.id,
+          claimToken: TOKEN,
+          verdict: "approve",
+          reason: "Rotgrønnsaker er et rimelig valg.",
+          block: true,
+        },
+      }),
+    ).toMatchObject({ ok: false });
+    expect(reverts).toEqual([]);
+    expect(enqueued).toEqual([]);
+  });
+
   it("review_fill avviser en fill_gap-oppgave", async () => {
     const { ports, reverts } = gapPorts();
     expect(
@@ -363,9 +406,9 @@ describe("fyll hull via agent-API-et", () => {
     ];
     const { ports, enqueued } = gapPorts({ extraGaps });
     const listed = await dispatch(ports, LESER, { action: "list_gaps" });
-    const salt = (
-      listed as { data: { gaps: Array<Record<string, unknown>> } }
-    ).data.gaps.find((gap) => gap.ingredientId === "ing-salt");
+    const salt = (listed as { data: { gaps: Array<Record<string, unknown>> } }).data.gaps.find(
+      (gap) => gap.ingredientId === "ing-salt",
+    );
     expect(salt).toMatchObject({ agentCanFill: false, whyNot: reason });
     expect(salt).not.toHaveProperty("agentBlockedReason");
 

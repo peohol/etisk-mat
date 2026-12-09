@@ -25,7 +25,8 @@
 - [ ] Avvikle de innebakte miljø-/velferdsforslagene fra Routinen (`*.generated.json`) når Routinen avvikles.
 - [x] MCP-endepunkt med samme handlinger: `POST /api/mcp` (Bearer) og `/api/mcp/<nøkkel>` for Claude-connectorer (uten tilstand; initialize, tools/list, tools/call, ping). Se [runbook](docs/runbooks/agent-api.md#mcp-for-claude-connectorer-og-andre-mcp-klienter).
 - [ ] Avklaringskø og adminavvikling trinn B–E etter planen.
-- [ ] Blokkerte agentoppgaver (`blocked`: avklaring eller brukt opp forsøk) mangler en vei tilbake til køen; den hører til avklaringskøen (svar → oppgaven settes ledig igjen med svaret i payload).
+- [x] Avklaringskø del 1: blokkerte agentoppgaver har en vei tilbake. `list_blocked_tasks` viser dem med grunn, og koordinatoren svarer med `answer_blocked_task` (svaret legges i `payload.clarifications`, forsøkene nullstilles, oppgaven blir ledig). `review_fill` har `block: true`: underkjent fylling fjernes og hullet får en blokkert `fill_gap` med kontrollørens begrunnelse i stedet for å legges i kø på nytt.
+- [ ] Avklaringskø del 2: svar som gjenbrukbare regler med virkeområde (ADR 0177 pkt. 4), og innsyn for repo-eier i spørsmål som trenger en faglig avgjørelse.
 - [ ] Verifiser sikkerhetskopi og gjenoppretting av databasen før agentene får publiseringsmyndighet (plan § 7).
 - [x] Reparer de nattlige e2e-testene: de feilet fordi siden er stengt for ikke-admins (ADR 0166), så uinnloggede tester havnet på innloggingssiden – også de «grønne» så aldri innholdet. Ingen produktfeil funnet. Innholdstestene kjører nå som en kortlivet testadmin (opprettes og slettes per kjøring, admin kun i testappen), og egne tester sjekker at uinnloggede faktisk stenges ute (`apps/web/e2e/`).
 

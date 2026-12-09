@@ -314,6 +314,118 @@ describe.skipIf(!DATABASE_URL)("agentkø mot ephemeral Postgres", () => {
     expect(rows).toEqual([{ action: "heartbeat", outcome: "ok", task_id: claimed.value.task.id }]);
   });
 
+  it("en oppgave kan opprettes direkte som blokkert, og blokkerer en ledig på samme gjenstand", async () => {
+    const blocked = await queue.enqueue({
+      kind: "fill_gap",
+      subjectType: "ingredient",
+      subjectId: "ing-ingefaer",
+      subjectDetail: "environment",
+      payload: { rejected: { reason: "Krydder." } },
+      priority: 20,
+      createdBy: "kontroll",
+      blocked: { reason: "rejected_by_review", note: "Krydder, trenger avklaring." },
+    });
+    expect(blocked).toMatchObject({
+      created: true,
+      task: {
+        status: "blocked",
+        blockedReason: "rejected_by_review",
+        lastNote: "Krydder, trenger avklaring.",
+      },
+    });
+    // En blokkert oppgave tas aldri ut, og en vanlig enqueue gjenbruker den (hullet fylles ikke på nytt).
+    expect(await queue.claim(workerA, null, 900)).toMatchObject({
+      ok: true,
+      value: { claimed: false },
+    });
+    expect(await enqueue("ing-ingefaer", "fill_gap", "environment")).toMatchObject({
+      created: false,
+      task: { id: blocked.task.id, status: "blocked" },
+    });
+
+    const pending = await enqueue("ing-dill", "fill_gap", "environment");
+    const blockedExisting = await queue.enqueue({
+      kind: "fill_gap",
+      subjectType: "ingredient",
+      subjectId: "ing-dill",
+      subjectDetail: "environment",
+      payload: { rejected: { reason: "Feil." } },
+      priority: 20,
+      createdBy: "kontroll",
+      blocked: { reason: "rejected_by_review", note: "Feil kategori." },
+    });
+    expect(blockedExisting).toMatchObject({
+      created: false,
+      task: {
+        id: pending.task.id,
+        status: "blocked",
+        blockedReason: "rejected_by_review",
+        payload: { hint: "test", rejected: { reason: "Feil." } },
+      },
+    });
+    const events = await pool.query<{ action: string }>(
+      "select action from agent_task_events where task_id = $1 order by id",
+      [pending.task.id],
+    );
+    expect(events.rows.map((row) => row.action)).toEqual(["enqueue", "block"]);
+  });
+
+  it("koordinatoren svarer på en blokkert oppgave: ledig igjen med svaret og nullstilte forsøk", async () => {
+    const coordinator = await addKey("koordinator", "koordinator");
+    await enqueue("ing-1");
+    await pool.query("update agent_tasks set max_attempts = 1");
+    const claimed = await queue.claim(workerA, null, 900);
+    if (!claimed.ok || !claimed.value.task) throw new Error("forventet uttak");
+    const { id } = claimed.value.task;
+    await queue.release(
+      workerA,
+      id,
+      claimed.value.task.claimToken as string,
+      "could_not_complete",
+      "Fant ikke noe.",
+    );
+
+    for (const key of [workerA, controller, reader]) {
+      expect(await queue.answerBlocked(key, id, "Prøv kategorien for krydder.")).toEqual({
+        ok: false,
+        code: "forbidden",
+      });
+    }
+    expect(await queue.answerBlocked(coordinator, id, "   ")).toEqual({
+      ok: false,
+      code: "invalid_answer",
+    });
+
+    const answered = await queue.answerBlocked(coordinator, id, "Prøv kategorien for krydder.");
+    expect(answered).toMatchObject({
+      ok: true,
+      value: {
+        status: "pending",
+        blockedReason: null,
+        attempts: 0,
+        lastNote: "Avklart: Prøv kategorien for krydder.",
+        payload: {
+          hint: "test",
+          clarifications: [
+            {
+              answer: "Prøv kategorien for krydder.",
+              answeredBy: "koordinator",
+              blockedReason: "max_attempts",
+              blockedNote: "Fant ikke noe.",
+              attemptsBefore: 1,
+            },
+          ],
+        },
+      },
+    });
+    expect(await queue.answerBlocked(coordinator, id, "Igjen.")).toEqual({
+      ok: false,
+      code: "not_blocked",
+    });
+    const again = await queue.claim(workerB, null, 900);
+    expect(again).toMatchObject({ ok: true, value: { claimed: true, task: { id, attempts: 1 } } });
+  });
+
   it("hendelsesloggen er append-only og fylles i samme transaksjon", async () => {
     await enqueue("ing-1");
     await queue.claim(workerA, null, 900);

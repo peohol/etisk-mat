@@ -27,6 +27,7 @@ import {
   notApplicableActions,
 } from "./notApplicable";
 import type { GapNotApplicableMark } from "@etisk-mat/domain";
+import { BLOCKED_BY_REVIEW, clarificationActions } from "./clarification";
 
 /**
  * Handlingslisten (ADR 0177): ÉN lukket liste, eksponert likt over HTTP/CLI og senere MCP.
@@ -80,6 +81,8 @@ const QUEUE_REJECTION_MESSAGES: Record<string, string> = {
   stale_claim: "Håndtaket er utdatert (oppgaven er tatt ut på nytt). Ikke lever på denne oppgaven.",
   lease_expired: "Leien har gått ut. Ta oppgaven ut på nytt med claim_task før du leverer.",
   invalid_reason: "Ugyldig grunn. Bruk blocked, could_not_complete eller out_of_time.",
+  not_blocked: "Oppgaven er ikke blokkert lenger, så det er ingenting å svare på.",
+  invalid_answer: "Svaret må ha tekst (høyst 2000 tegn).",
 };
 
 function fromQueue<T>(outcome: QueueOutcome<T>, map: (value: T) => unknown): ActionResult {
@@ -162,12 +165,16 @@ function summarizeEvidence(evidence: EvidenceItem[]) {
  * korpus-ingrediens med egne Matvaretabellen-tall. For pris velger agenten varer i Kassalapp
  * (strekkoder), og koden henter dem på nytt og lagrer en versjonert prisrad (`priceActions.ts`).
  */
-export const AGENT_FILLABLE_GAP_DIMENSIONS = ["environment", "welfare", "nutrition", "price"] as const;
+export const AGENT_FILLABLE_GAP_DIMENSIONS = [
+  "environment",
+  "welfare",
+  "nutrition",
+  "price",
+] as const;
 const FillableGapDimension = z.enum(AGENT_FILLABLE_GAP_DIMENSIONS);
 type FillableGapDimension = z.infer<typeof FillableGapDimension>;
 
-const GAP_NOT_FILLABLE_REASON: Record<string, string> = {
-};
+const GAP_NOT_FILLABLE_REASON: Record<string, string> = {};
 
 const GAP_LEASE_SECONDS = 900;
 
@@ -672,7 +679,7 @@ export const ACTIONS = [
   defineAction({
     name: "review_fill",
     description:
-      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven.",
+      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
     roles: ["kontroll"],
     input: z
       .object({
@@ -680,8 +687,13 @@ export const ACTIONS = [
         claimToken: z.string().uuid(),
         verdict: z.enum(["approve", "reject"]),
         reason: z.string().trim().min(10).max(2000),
+        block: z.boolean().default(false),
       })
-      .strict(),
+      .strict()
+      .refine((input) => !input.block || input.verdict === "reject", {
+        message: "block kan bare brukes sammen med reject.",
+        path: ["block"],
+      }),
     handler: async (ports, caller, input) => {
       const gaps = gapPortOrFail(ports);
       if (isActionResult(gaps)) return gaps;
@@ -705,6 +717,7 @@ export const ACTIONS = [
       if (!held.ok) return fromQueue(held, () => null);
 
       let requeuedTaskId: string | null = null;
+      let blockedTaskId: string | null = null;
       if (input.verdict === "reject") {
         const { lookupKey, rationale } = task.payload;
         if (typeof lookupKey !== "string" || typeof rationale !== "string") {
@@ -723,35 +736,46 @@ export const ACTIONS = [
         });
         if (!reverted.ok) return fail(reverted.code, reverted.message);
         // Hullet er åpent igjen: ny fill_gap med kontrollørens begrunnelse, så neste forsøk velger annerledes.
+        // Med block venter den blokkert på avklaring i stedet for å bli tatt ut av en agent med en gang.
         // En underkjent prisoppdatering (update_price) lar forrige versjon gjelde igjen: ingen ny fill_gap.
         if (task.payload.update !== true) {
-        const requeued = await ports.queue.enqueue({
-          kind: "fill_gap",
-          subjectType: "ingredient",
-          subjectId: task.subjectId,
-          subjectDetail: dimension.data,
-          payload: {
-            ...task.payload,
-            rejected: { lookupKey: task.payload.lookupKey ?? null, reason: input.reason },
-          },
-          priority: 20,
-          createdBy: caller.label,
-        });
-        requeuedTaskId = requeued.task.id;
+          const next = await ports.queue.enqueue({
+            kind: "fill_gap",
+            subjectType: "ingredient",
+            subjectId: task.subjectId,
+            subjectDetail: dimension.data,
+            payload: {
+              ...task.payload,
+              rejected: { lookupKey: task.payload.lookupKey ?? null, reason: input.reason },
+            },
+            priority: 20,
+            createdBy: caller.label,
+            ...(input.block ? { blocked: { reason: BLOCKED_BY_REVIEW, note: input.reason } } : {}),
+          });
+          if (input.block) blockedTaskId = next.task.id;
+          else requeuedTaskId = next.task.id;
         }
       }
       const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
         summary:
           input.verdict === "approve"
             ? "Kontrollert og godkjent."
-            : "Underkjent: fyllingen er fjernet og hullet lagt tilbake i køen.",
+            : blockedTaskId
+              ? "Underkjent og blokkert: fyllingen er fjernet, og hullet venter på avklaring."
+              : "Underkjent: fyllingen er fjernet og hullet lagt tilbake i køen.",
         attempts: [],
         references: [],
-        review: { verdict: input.verdict, reason: input.reason, requeuedTaskId },
+        review: {
+          verdict: input.verdict,
+          reason: input.reason,
+          requeuedTaskId,
+          ...(blockedTaskId ? { blocked: true, blockedTaskId } : {}),
+        },
       });
       return ok({
         verdict: input.verdict,
         requeuedTaskId,
+        ...(blockedTaskId ? { blocked: true, blockedTaskId } : {}),
         completed: completed.ok,
         ...(completed.ok
           ? {}
@@ -764,6 +788,7 @@ export const ACTIONS = [
   }),
   ...PRICE_ACTIONS,
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
+  ...clarificationActions({ ok, fromQueue, presentTask }),
 ] as const;
 
 function groupAliases(

@@ -41,6 +41,8 @@ export const AgentQueueRejection = z.enum([
   "stale_claim",
   "lease_expired",
   "invalid_reason",
+  "not_blocked",
+  "invalid_answer",
 ]);
 export type AgentQueueRejection = z.infer<typeof AgentQueueRejection>;
 
