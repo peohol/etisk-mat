@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Clarification } from "@etisk-mat/domain";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ClarificationPort } from "./clarification";
 import { dispatch } from "./dispatch";
 import {
@@ -375,6 +376,55 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       ok: true,
       data: { action: "accept_unspecified" },
     });
+  });
+
+  it("finner regelen når den er avgrenset med slug og linjen bærer fil-id-en (ADR 0184)", async () => {
+    const { ports, claim, resolveOne } = setup();
+    const withRules = {
+      ...ports,
+      content: {
+        ...ports.content,
+        // Databasen har UUID-en importen ga fil-id-en `ing-chili`, ikke fil-id-en selv.
+        listIngredients: async () => [
+          {
+            id: createFixtureIdToUuidMapper()("ing-chili"),
+            slug: "chili",
+            canonicalName: "Chili",
+            category: "annet",
+          },
+        ],
+      } as unknown as typeof ports.content,
+      clarifications: {
+        list: async ({ statuses }: { statuses: string[] }) =>
+          [
+            {
+              id: "6f1c1e4a-1d2b-4c3d-8e9f-0a1b2c3d4e5f",
+              status: "decided",
+              title: "Krydder etter smak",
+              answer: "Tillat uten mengde.",
+              options: [
+                { label: "Uten mengde", consequence: "Står.", grants: ["accept_unspecified"] },
+              ],
+              chosenOption: 0,
+              scope: { ingredients: ["chili"], taskKinds: ["resolve_recipe_issue"] },
+            } as unknown as Clarification,
+          ].filter((rule) => statuses.includes(rule.status)),
+      } as unknown as ClarificationPort,
+    };
+    await dispatch(withRules, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    expect(
+      await dispatch(withRules, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "accept_unspecified" },
+          rationale: "Regelen for chili etter smak gir lov til å stå uten mengde.",
+        },
+      }),
+    ).toMatchObject({ ok: true, data: { action: "accept_unspecified" } });
   });
 
   it("avviser ulovlige handlinger: avvis på blokkerende problem, ukjente felt", async () => {

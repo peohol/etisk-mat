@@ -18,6 +18,7 @@ import {
   type ClarificationTarget,
   type Ingredient,
 } from "@etisk-mat/domain";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ActionDefinition, ActionResult } from "./actions";
 import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
 
@@ -173,13 +174,21 @@ export async function taskTarget(
   return { ...base, ...found, category: found.category ?? stringField(task.payload, "category") };
 }
 
-/** Alle nøkler (id, slug) og kategorien til ingrediensen som en av `keys` peker på. */
+/** Samme deterministiske fil-id → lagrings-id som importen bruker (ADR 0025/0049). */
+const toStorageId = createFixtureIdToUuidMapper();
+
+/**
+ * Alle nøkler (id, slug) og kategorien til ingrediensen som en av `keys` peker på. En oppskriftslinje
+ * i fil-køen bærer fil-id-en (`ing-mvt-salt`), mens innholdet i databasen har UUID-en importen ga den;
+ * begge sammenlignes, ellers treffer aldri en regel som er avgrenset med slug («salt») linjen.
+ */
 async function ingredientKeysFor(
   ports: AgentApiPorts,
   keys: readonly string[],
 ): Promise<{ ingredientKeys: string[]; category: string | null }> {
+  const candidates = new Set(keys.flatMap((key) => [key, toStorageId(key)]));
   const ingredient = (await ports.content.listIngredients()).find(
-    (item) => keys.includes(item.id) || keys.includes(item.slug),
+    (item) => candidates.has(item.id) || candidates.has(item.slug),
   );
   return {
     ingredientKeys: ingredient
