@@ -45,3 +45,30 @@ utsalgsbutikk eller på en avvikende pakning, og da blir prisen urealistisk lav.
 derfor nedre median av kr/kg på tvers av butikkene for hver strekkode. Det er fortsatt en ekte
 observasjon fra én navngitt butikk, og den tåler én avviker i hver retning. Den eldre fil-innhentingen
 (Routinen) bruker fortsatt laveste pris, og avvikles sammen med Routinen.
+
+## Tillegg 2026-12-09: avrent vekt, bunter, tetthet og merknader
+
+Etter prispiloten regnes kr/kg om på én felles vei (`productPricePerKg` i `@etisk-mat/public-data`), som
+agentflyten, innhentingen og skriptene bruker:
+
+- **Varer i lake, olje eller vann** (oliven, kapers, sylteagurk, «i lake», «i vann» o.l. i varenavnet)
+  prises etter **avrent vekt** når varenavnet eller Kassalapps varebeskrivelse oppgir den. Ellers kan
+  varen ikke regnes om, med grunnen «avrent vekt er ikke oppgitt». Prisraden lagrer `weightSource =
+  'drained'` (migrasjon `20261209500000`). Om varen ligger i væske avgjøres bare av navnet, fordi
+  beskrivelser ofte har tilberedning («kokes i vann»). «150 g avrent» godtas bare i varenavnet; i beskrivelsen kreves
+  «avrent vekt: 150 g», og en mengde etter «per»/«pr.» (næringstekst) godtas aldri. Flerpakning
+  («3 x 56 g avrent») gir totalvekten.
+- **Bunt, potte, pakke o.l.** regnes aldri som ett stykk: som enhet, eller når Kassalapp sier «1 stk» om en
+  vare med et slikt ord i navnet. En bunt med oppgitt vekt i gram er en vanlig vektvare.
+  Enhetene `pk` og `pakke` er flyttet fra stykk til bunt. Den committede prisfila har ingen slike rader i
+  dag, men Routine-innhentingen og skriptene bruker samme omregning og kan gi andre utfall ved neste
+  kjøring (en «pk»-vare blir da ikke priset i stedet for å ganges med vekt per stykk).
+- **Tetthet for volumvarer** som mangler den på ingrediensen, hentes deterministisk fra godkjente kilder
+  med samme oppslag som kildekortet for volum og vekt (Matvaretabellen, ellers FAO/INFOODS-alias).
+  Kjernemelk er lagt til som FAO-alias («Milk, buttermilk»). Vaniljeekstrakt har ingen godkjent kilde
+  og forblir et ærlig hull til en faglig beslutning om proxy foreligger.
+- **Spennvarer** som faller utenfor typisk spenn (0,4–2,5 × hovedvarens kr/kg), eller et spenn som ikke
+  kan lagres, nevnes i svaret til agenten i stedet for å forsvinne stille.
+- `get_ingredient` viser gjeldende pris (kr/kg, spenn, vare, strekkoder, opphav), og `search` finner en
+  ingrediens på strekkoden til en vare prisen bygger på. Feilmeldingen for ugyldig `lookupKey` bygges
+  fra grensene i koden.

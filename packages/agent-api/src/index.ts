@@ -45,8 +45,14 @@ export type {
   QueueOutcome,
   QueuePort,
 } from "./ports";
-export { parsePriceLookupKey, PRICE_LOOKUP_MAX_EANS } from "./priceActions";
+export {
+  isEan,
+  parsePriceLookupKey,
+  PRICE_LOOKUP_KEY_RULE,
+  PRICE_LOOKUP_MAX_EANS,
+} from "./priceActions";
 export type {
+  IngredientCurrentPrice,
   PriceCandidate,
   PricePort,
   PriceSearchOutcome,

@@ -3,7 +3,29 @@ import type { AgentTask } from "@etisk-mat/domain";
 import { dispatch } from "./dispatch";
 import { fakePorts, TASK } from "./testPorts";
 import type { EnqueueInput, GapPort } from "./ports";
-import { parsePriceLookupKey, type PricePort } from "./priceActions";
+import {
+  parsePriceLookupKey,
+  PRICE_GAP_OPTIONS_NOTE,
+  PRICE_LOOKUP_KEY_RULE,
+  PRICE_LOOKUP_MAX_EANS,
+  type IngredientCurrentPrice,
+  type PricePort,
+} from "./priceActions";
+
+const FETA_PRICE: IngredientCurrentPrice = {
+  nokPerKg: 120,
+  nokPerKgLow: 110,
+  nokPerKgHigh: 140,
+  bandSampleSize: 3,
+  productName: "Fetaost 200g",
+  store: "Meny",
+  eans: ["7038010000737", "73110410"],
+  packageWeight: 200,
+  packageUnit: "g",
+  weightSource: "field",
+  retrievedAt: "2026-12-09T08:00:00.000Z",
+  origin: "database",
+};
 
 const KUNNSKAP = "nokkel-kunnskap-000000000";
 const LESER = "nokkel-les-0000000000000";
@@ -74,6 +96,9 @@ function pricePorts(activeTasks: AgentTask[] = []) {
         stored.push(input);
         return { ok: true as const, stored: 1, summary: "ny versjon" };
       },
+      currentPrice: async ({ slug }) => (slug === "feta" ? FETA_PRICE : null),
+      ingredientKeysForBarcode: async (ean) =>
+        new Set(FETA_PRICE.eans.includes(ean) ? ["feta"] : []),
     } satisfies PricePort,
     queue: {
       ...base.ports.queue,
@@ -100,6 +125,12 @@ describe("prisoppslag (lookupKey)", () => {
       "7038010000737",
       "73110410",
     ]);
+  });
+
+  it("regelen i feilmeldinger og veiledning er bygd fra grensene, ikke skrevet inn for hånd", () => {
+    expect(PRICE_LOOKUP_KEY_RULE).toContain(`1–${PRICE_LOOKUP_MAX_EANS} ulike strekkoder`);
+    expect(PRICE_LOOKUP_KEY_RULE).toContain("8–14 sifre");
+    expect(PRICE_GAP_OPTIONS_NOTE.howTo).toContain(`opptil ${PRICE_LOOKUP_MAX_EANS - 1}`);
   });
 
   it("avviser tall som ikke er strekkoder, duplikater og for mange", () => {
@@ -171,8 +202,58 @@ describe("pris i agentflyten", () => {
         rationale: "Prisen jeg så i butikken.",
       },
     });
-    expect(bad).toMatchObject({ ok: false, code: "invalid_lookup" });
+    expect(bad).toMatchObject({
+      ok: false,
+      code: "invalid_lookup",
+      message: PRICE_LOOKUP_KEY_RULE,
+    });
     expect(fills).toHaveLength(0);
+  });
+
+  it("get_ingredient viser gjeldende pris, og null når ingrediensen mangler pris", async () => {
+    const { ports } = pricePorts();
+    const feta = await dispatch(ports, LESER, {
+      action: "get_ingredient",
+      input: { ingredient: "feta" },
+    });
+    expect(feta).toMatchObject({ ok: true, data: { price: FETA_PRICE } });
+    const oats = await dispatch(ports, LESER, {
+      action: "get_ingredient",
+      input: { ingredient: "havregryn" },
+    });
+    expect(oats).toMatchObject({ ok: true, data: { price: null } });
+  });
+
+  it("get_ingredient tåler at prisoppslaget feiler", async () => {
+    const { ports } = pricePorts();
+    const failing = {
+      ...ports,
+      prices: {
+        ...ports.prices,
+        currentPrice: async () => {
+          throw new Error("nede");
+        },
+      },
+    };
+    const result = await dispatch(failing, LESER, {
+      action: "get_ingredient",
+      input: { ingredient: "feta" },
+    });
+    expect(result).toMatchObject({ ok: true, data: { price: null } });
+  });
+
+  it("search finner ingrediensen på strekkoden til en vare prisen bygger på", async () => {
+    const { ports } = pricePorts();
+    const hit = await dispatch(ports, LESER, {
+      action: "search",
+      input: { query: "73110410", type: "ingredient" },
+    });
+    expect(hit).toMatchObject({ ok: true, data: { ingredients: [{ slug: "feta" }] } });
+    const miss = await dispatch(ports, LESER, {
+      action: "search",
+      input: { query: "7000000000000", type: "ingredient" },
+    });
+    expect(miss).toMatchObject({ ok: true, data: { ingredients: [] } });
   });
 
   it("fill_gap for pris lagrer via hull-porten og bestiller kontroll", async () => {

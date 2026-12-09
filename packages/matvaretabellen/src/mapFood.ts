@@ -74,6 +74,9 @@ export const NORWEGIAN_TO_FAO: Readonly<Record<string, string>> = {
   //   - jalapeño → «Chili, red» (0,5 g/ml): jalapeño er en chili; låser opp ml-målt jalapeño.
   // (limesaft låner nå tetthet fra sitronsaft via det deklarative datalånet, ADR 0130 – ikke FAO.)
   jalapeño: "Chili, red",
+  // Pris (ADR 0179): kjernemelk selges i liter og trenger tetthet for kr/kg. Matvaretabellen-snapshotet
+  // har ikke kjernemelk; FAO har den samme varen direkte («Milk, buttermilk», 1,022 g/ml).
+  kjernemelk: "Milk, buttermilk",
 };
 
 /**

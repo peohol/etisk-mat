@@ -14,7 +14,18 @@ import type { AgentApiPorts, Caller } from "./ports";
  */
 
 export const PRICE_LOOKUP_MAX_EANS = 10;
-const EAN_PATTERN = /^\d{8,14}$/;
+/** En strekkode (EAN/GTIN) har 8–14 sifre; kortere butikkoder (PLU) identifiserer ikke en vare. */
+export const EAN_MIN_DIGITS = 8;
+export const EAN_MAX_DIGITS = 14;
+const EAN_PATTERN = new RegExp(`^\\d{${EAN_MIN_DIGITS},${EAN_MAX_DIGITS}}$`);
+
+/** Er teksten en gyldig strekkode (bare sifre, riktig lengde)? */
+export function isEan(value: string): boolean {
+  return EAN_PATTERN.test(value.trim());
+}
+
+/** Regelen for lookupKey i pris, bygd fra grensene over (brukes i alle feilmeldinger). */
+export const PRICE_LOOKUP_KEY_RULE = `lookupKey må være 1–${PRICE_LOOKUP_MAX_EANS} ulike strekkoder (${EAN_MIN_DIGITS}–${EAN_MAX_DIGITS} sifre) skilt med komma; PLU-koder og andre korte koder kan ikke brukes. Den første er hovedvaren.`;
 
 /** Tolker et prisoppslag til strekkoder, eller null når formatet er ugyldig. */
 export function parsePriceLookupKey(lookupKey: string): string[] | null {
@@ -23,15 +34,14 @@ export function parsePriceLookupKey(lookupKey: string): string[] | null {
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
   if (eans.length === 0 || eans.length > PRICE_LOOKUP_MAX_EANS) return null;
-  if (!eans.every((ean) => EAN_PATTERN.test(ean))) return null;
+  if (!eans.every(isEan)) return null;
   if (new Set(eans).size !== eans.length) return null;
   return eans;
 }
 
 /** Forklaring til gap_options for pris, der valgene ikke er en fast liste. */
 export const PRICE_GAP_OPTIONS_NOTE = {
-  howTo:
-    "Pris har ingen fast liste. Søk med price_candidates (prøv synonymer, stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. Legg gjerne til opptil 9 sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737,7311041013663». Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.",
+  howTo: `Pris har ingen fast liste. Søk med price_candidates (prøv synonymer, stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. Legg gjerne til opptil ${PRICE_LOOKUP_MAX_EANS - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737,7311041013663». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
 };
 
 export interface PriceCandidate {
@@ -41,6 +51,8 @@ export interface PriceCandidate {
   store: string | null;
   packageWeight: number | null;
   packageUnit: string | null;
+  /** Pakningen er avrent vekt (varen ligger i lake/olje), ikke nettovekt med væske. */
+  drainedWeight: boolean;
   packagePriceNok: number | null;
   /** Utregnet av koden; null når varen ikke kan regnes om til kr/kg (se `notConvertibleReason`). */
   nokPerKg: number | null;
@@ -67,10 +79,32 @@ export type PriceUpdateOutcome =
       message: string;
     };
 
+/** Gjeldende pris for en ingrediens slik agenter ser den (fra databasen eller det committede snapshotet). */
+export interface IngredientCurrentPrice {
+  nokPerKg: number;
+  nokPerKgLow: number | null;
+  nokPerKgHigh: number | null;
+  bandSampleSize: number | null;
+  productName: string;
+  store: string | null;
+  /** Strekkodene prisen bygger på (hovedvaren først). */
+  eans: string[];
+  packageWeight: number;
+  packageUnit: string;
+  weightSource: string;
+  retrievedAt: string;
+  /** «database» = versjonert prisrad (agent eller import); «snapshot» = committet reserve. */
+  origin: "database" | "snapshot";
+}
+
 /** Prisoppslag og ny prisversjon. Implementeres i web-appen, der Kassalapp-nøkkelen og databasen er. */
 export interface PricePort {
   /** Slår opp ingrediensen (id eller slug) som prisarbeidet gjelder. */
   findIngredient(key: string): Promise<{ id: string; slug: string; name: string } | null>;
+  /** Gjeldende pris for ingrediensen (id eller slug), eller null når den ikke har pris. */
+  currentPrice(ingredient: { id: string; slug: string }): Promise<IngredientCurrentPrice | null>;
+  /** Id-er og slugs for ingredienser der en strekkode inngår i gjeldende pris (for search). */
+  ingredientKeysForBarcode(ean: string): Promise<ReadonlySet<string>>;
   searchCandidates(input: { ingredient: string; query: string }): Promise<PriceSearchOutcome>;
   /**
    * Legger inn en ny prisversjon for en ingrediens som allerede har pris (oppdatering). Hull fylles med
@@ -96,6 +130,34 @@ function isPort(value: PricePort | ActionResult): value is PricePort {
 }
 
 const Ingredient = z.string().trim().min(1).max(200);
+
+/**
+ * Gjeldende pris til get_ingredient: null når ingrediensen ikke har pris eller prisoppslag ikke finnes
+ * her. En lesefeil skal ikke velte hele ingrediensoppslaget, så den gir også null.
+ */
+export async function ingredientPriceForAgent(
+  ports: AgentApiPorts,
+  ingredient: { id: string; slug: string },
+): Promise<IngredientCurrentPrice | null> {
+  if (!ports.prices) return null;
+  try {
+    return await ports.prices.currentPrice(ingredient);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * For search: når søket er en strekkode, id-er og slugs for ingrediensene den gir pris til. Tom mengde
+ * når søket ikke er en strekkode eller prisoppslag ikke finnes her.
+ */
+export async function ingredientKeysForBarcodeQuery(
+  ports: AgentApiPorts,
+  query: string,
+): Promise<ReadonlySet<string>> {
+  if (!ports.prices || !isEan(query)) return new Set();
+  return ports.prices.ingredientKeysForBarcode(query.trim());
+}
 
 export const PRICE_ACTIONS: ActionDefinition[] = [
   {
@@ -136,10 +198,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
         rationale: string;
       };
       if (!parsePriceLookupKey(lookupKey)) {
-        return fail(
-          "invalid_lookup",
-          "lookupKey må være 1–10 ulike strekkoder (8–14 sifre) skilt med komma. Den første er hovedvaren.",
-        );
+        return fail("invalid_lookup", PRICE_LOOKUP_KEY_RULE);
       }
       const target = await port.findIngredient(ingredient);
       if (!target) return fail("not_found", "Fant ikke ingrediensen.");

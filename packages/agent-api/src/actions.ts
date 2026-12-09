@@ -17,7 +17,14 @@ import {
 import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
 import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
 import type { AgentApiPorts, Caller, GapPort, OpenGap, QueueOutcome } from "./ports";
-import { parsePriceLookupKey, PRICE_ACTIONS, PRICE_GAP_OPTIONS_NOTE } from "./priceActions";
+import {
+  ingredientKeysForBarcodeQuery,
+  ingredientPriceForAgent,
+  parsePriceLookupKey,
+  PRICE_ACTIONS,
+  PRICE_GAP_OPTIONS_NOTE,
+  PRICE_LOOKUP_KEY_RULE,
+} from "./priceActions";
 import {
   DEFAULT_LISTED_GAP_STATES,
   describeGapState,
@@ -237,7 +244,7 @@ export const ACTIONS = [
   defineAction({
     name: "search",
     description:
-      "Søk i oppskrifter (tittel/slug) og ingredienser (navn/slug/aliaser). Bruk før du oppretter noe nytt, så du ikke lager duplikater.",
+      "Søk i oppskrifter (tittel/slug) og ingredienser (navn/slug/aliaser, eller strekkode på en vare prisen bygger på). Bruk før du oppretter noe nytt, så du ikke lager duplikater.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -250,10 +257,13 @@ export const ACTIONS = [
       const needle = normalizeSearchText(input.query);
       const matches = (values: string[]) =>
         values.some((value) => normalizeSearchText(value).includes(needle));
-      const [recipes, ingredients, aliases] = await Promise.all([
+      const [recipes, ingredients, aliases, barcodeKeys] = await Promise.all([
         input.type === "ingredient" ? Promise.resolve([]) : ports.content.listRecipes(),
         input.type === "recipe" ? Promise.resolve([]) : ports.content.listIngredients(),
         input.type === "recipe" ? Promise.resolve([]) : ports.content.listAliases(),
+        input.type === "recipe"
+          ? Promise.resolve(new Set<string>())
+          : ingredientKeysForBarcodeQuery(ports, input.query),
       ]);
       const aliasesByIngredient = groupAliases(aliases);
       return ok({
@@ -262,12 +272,15 @@ export const ACTIONS = [
           .slice(0, input.limit)
           .map(summarizeRecipe),
         ingredients: ingredients
-          .filter((ingredient) =>
-            matches([
-              ingredient.canonicalName,
-              ingredient.slug,
-              ...(aliasesByIngredient.get(ingredient.id) ?? []),
-            ]),
+          .filter(
+            (ingredient) =>
+              barcodeKeys.has(ingredient.id) ||
+              barcodeKeys.has(ingredient.slug) ||
+              matches([
+                ingredient.canonicalName,
+                ingredient.slug,
+                ...(aliasesByIngredient.get(ingredient.id) ?? []),
+              ]),
           )
           .slice(0, input.limit)
           .map((ingredient) =>
@@ -290,7 +303,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser og bevis gruppert per dimensjon (kilde, confidence, verdier). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
+      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder) og bevis gruppert per dimensjon (kilde, confidence, verdier). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -301,13 +314,15 @@ export const ACTIONS = [
           `Fant ingen ingrediens «${input.ingredient}». Bruk slug (står i hullet og i oppgavens payload) eller search.`,
         );
       }
-      const [aliases, evidence] = await Promise.all([
+      const [aliases, evidence, price] = await Promise.all([
         ports.content.listAliases(),
         ports.content.listEvidenceForSubject(ingredient.id),
+        ingredientPriceForAgent(ports, ingredient),
       ]);
       return ok({
         ingredient,
         aliases: groupAliases(aliases).get(ingredient.id) ?? [],
+        price,
         evidence: summarizeEvidence(evidence),
       });
     },
@@ -596,7 +611,7 @@ export const ACTIONS = [
       if (!validLookup) {
         const message =
           dimension.data === "price"
-            ? "lookupKey må være 1–10 ulike strekkoder (8–14 sifre) skilt med komma; PLU-koder og andre korte koder kan ikke brukes. Den første er hovedvaren."
+            ? PRICE_LOOKUP_KEY_RULE
             : "Ukjent oppslag. Velg et av valgene fra gap_options.";
         return fail("invalid_lookup", message, { dimension: dimension.data });
       }

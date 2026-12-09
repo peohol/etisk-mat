@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { currentPriceSnapshots, type Ingredient } from "@etisk-mat/domain";
 import {
   parsePriceLookupKey,
+  PRICE_LOOKUP_KEY_RULE,
   type GapFillOutcome,
   type PricePort,
   type PriceUpdateOutcome,
@@ -12,19 +13,24 @@ import {
   productsByEan,
   readApiToken,
   searchProducts,
-  type PricePerKgContext,
 } from "@etisk-mat/public-data";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
-import { getIngredientPriceSnapshotRepository } from "@/lib/supabase/ingredient-price-snapshot";
-import { SEED_PRICE_EXPANSION } from "@/data/ingredient-price-expansion";
+import {
+  getIngredientPriceSnapshotRepository,
+  loadIngredientPriceSnapshots,
+} from "@/lib/supabase/ingredient-price-snapshot";
+import { expandPriceSnapshots, SEED_PRICE_EXPANSION } from "@/data/ingredient-price-expansion";
 import type { SupabaseIngredientPriceSnapshotRepository } from "@etisk-mat/repository";
 import {
   agentPriceSnapshot,
   describePriceObservation,
-  priceWriteBlocker,
+  ingredientIdsForBarcode,
   isSameAgentPriceFill,
   observeFromEans,
+  presentCurrentPrice,
+  priceMassContext,
+  priceWriteBlocker,
   toPriceCandidate,
 } from "./price-fill-core";
 
@@ -61,21 +67,23 @@ export function priceGapBlockedReason(ingredientId: string): string | null {
   return readApiToken() === undefined ? NO_TOKEN_REASON : null;
 }
 
-async function findIngredient(key: string): Promise<Ingredient | undefined> {
+async function allIngredients(): Promise<Ingredient[]> {
   const [corpus, live] = await Promise.all([loadPublishedIngredients(), getLiveIngredients()]);
-  const all = [
-    ...corpus,
-    ...(live.status === "ok" ? live.items.map((item) => item.ingredient) : []),
-  ];
-  return all.find((ingredient) => ingredient.id === key || ingredient.slug === key);
+  return [...corpus, ...(live.status === "ok" ? live.items.map((item) => item.ingredient) : [])];
 }
 
-function massContext(ingredient: Ingredient): PricePerKgContext {
+async function findIngredient(key: string): Promise<Ingredient | undefined> {
+  return (await allIngredients()).find(
+    (ingredient) => ingredient.id === key || ingredient.slug === key,
+  );
+}
+
+/** Gjeldende prisgrunnlag (DB-rader foran committet snapshot) for lesing; kaster aldri. */
+async function loadPriceState() {
+  const snapshots = await loadIngredientPriceSnapshots();
   return {
-    ...(ingredient.densityGramPerMl !== undefined
-      ? { densityGramPerMl: ingredient.densityGramPerMl }
-      : {}),
-    ...(ingredient.gramPerPiece !== undefined ? { gramPerPiece: ingredient.gramPerPiece } : {}),
+    observations: expandPriceSnapshots(snapshots).observationByIngredientId,
+    snapshots: currentPriceSnapshots(snapshots),
   };
 }
 
@@ -115,7 +123,7 @@ async function storePriceVersion(
     return {
       ok: false,
       code: "invalid_lookup",
-      message: "lookupKey må være 1–10 ulike strekkoder skilt med komma.",
+      message: PRICE_LOOKUP_KEY_RULE,
     };
   }
   const repo = getIngredientPriceSnapshotRepository();
@@ -130,7 +138,7 @@ async function storePriceVersion(
   const observed = await observeFromEans({
     ingredientId: ingredient.id,
     eans,
-    ctx: massContext(ingredient),
+    ctx: priceMassContext(ingredient),
     retrievedAt: new Date().toISOString(),
     fetchByEan: (ean) => productsByEan(ean),
   });
@@ -145,7 +153,11 @@ async function storePriceVersion(
   return {
     ok: true,
     stored: 1,
-    summary: describePriceObservation(ingredient.canonicalName, observed.observation),
+    summary: describePriceObservation(
+      ingredient.canonicalName,
+      observed.observation,
+      observed.notes,
+    ),
   };
 }
 
@@ -226,7 +238,7 @@ export function createWebPricePort(): PricePort {
       } catch {
         return { ok: false, code: "error", message: "Kassalapp svarte ikke. Prøv igjen om litt." };
       }
-      const ctx = massContext(ingredient);
+      const ctx = priceMassContext(ingredient);
       return {
         ok: true,
         ingredient: { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName },
@@ -241,6 +253,28 @@ export function createWebPricePort(): PricePort {
       return ingredient
         ? { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName }
         : null;
+    },
+
+    async currentPrice({ id, slug }) {
+      const { observations, snapshots } = await loadPriceState();
+      // Agent-API-et ser databasens ingrediens-id; prisen kan stå på korpus-id-en med samme slug.
+      const candidates = observations.has(id) ? [id] : [(await findIngredient(slug))?.id];
+      const key = candidates.find((k): k is string => k !== undefined && observations.has(k));
+      const observation = key !== undefined ? observations.get(key) : undefined;
+      return key !== undefined && observation
+        ? presentCurrentPrice(observation, snapshots.get(key))
+        : null;
+    },
+
+    async ingredientKeysForBarcode(ean) {
+      const { observations, snapshots } = await loadPriceState();
+      const ids = new Set(ingredientIdsForBarcode(ean, observations, snapshots));
+      if (ids.size === 0) return ids;
+      const keys = new Set(ids);
+      for (const ingredient of await allIngredients()) {
+        if (ids.has(ingredient.id)) keys.add(ingredient.slug);
+      }
+      return keys;
     },
 
     async storeNewVersion({ ingredientId, lookupKey, rationale, createdBy }) {

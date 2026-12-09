@@ -3,8 +3,12 @@ import type { IngredientPriceSnapshot } from "@etisk-mat/domain";
 import type { KassalappProduct } from "@etisk-mat/public-data";
 import {
   agentPriceSnapshot,
+  describePriceObservation,
+  ingredientIdsForBarcode,
   isSameAgentPriceFill,
   observeFromEans,
+  presentCurrentPrice,
+  priceMassContext,
   priceWriteBlocker,
   toPriceCandidate,
 } from "./price-fill-core";
@@ -33,6 +37,11 @@ const CATALOGUE: Record<string, KassalappProduct[]> = {
   ],
   "7311041013663": [product("7311041013663", 30, 500)],
   "7000000000001": [product("7000000000001", 25, 1, "l")],
+  // Gourmetvare: 300 kr/kg, langt over hovedvaren (36 kr/kg).
+  "7000000000002": [product("7000000000002", 30, 100)],
+  "7000000000003": [
+    { ...product("7000000000003", 30, 340), name: "Grønne oliven uten stein 340g" },
+  ],
 };
 
 const observe = (eans: string[], ctx = {}) =>
@@ -69,6 +78,31 @@ describe("prisversjon fra agentens strekkoder", () => {
       ok: true,
       observation: { nokPerKg: 36, nokPerKgLow: 36, nokPerKgHigh: 60, bandSampleSize: 2 },
     });
+  });
+
+  it("spennvarer som faller utenfor typisk spenn, nevnes i svaret", async () => {
+    const result = await observe(["7038010000737", "7311041013663", "7000000000002"]);
+    if (!result.ok) throw new Error("forventet pris");
+    expect(result.observation).toMatchObject({ nokPerKgHigh: 60, bandSampleSize: 2 });
+    expect(result.notes).toHaveLength(1);
+    expect(result.notes[0]).toContain("7000000000002");
+    expect(result.notes[0]).toContain("utelatt");
+    const summary = describePriceObservation("Bulgur", result.observation, result.notes);
+    expect(summary).toContain("Merk:");
+
+    const noBand = await observe(["7038010000737", "7000000000002"]);
+    if (!noBand.ok) throw new Error("forventet pris");
+    expect(noBand.observation.nokPerKgLow).toBeUndefined();
+    expect(noBand.notes.join(" ")).toContain("Ingen «typisk spenn»");
+
+    const plain = await observe(["7038010000737", "7311041013663"]);
+    expect(plain).toMatchObject({ ok: true, notes: [] });
+  });
+
+  it("vare i lake uten avrent vekt avvises med grunnen", async () => {
+    const result = await observe(["7000000000003"]);
+    expect(result).toMatchObject({ ok: false, code: "invalid_lookup" });
+    if (!result.ok) expect(result.message).toContain("avrent vekt");
   });
 
   it("ukjent strekkode eller vare som ikke kan regnes om avvises", async () => {
@@ -111,6 +145,26 @@ describe("kandidater og underkjenning", () => {
       nokPerKg: null,
       notConvertibleReason: "mangler pakningsstørrelse",
     });
+    const olives = toPriceCandidate(
+      {
+        ...product("7000000000004", 30, 340),
+        name: "Kalamata oliven 340g",
+        description: "Avrent vekt: 200 g.",
+      } as KassalappProduct,
+      {},
+    );
+    expect(olives).toMatchObject({
+      nokPerKg: 150,
+      packageWeight: 200,
+      packageUnit: "g",
+      drainedWeight: true,
+    });
+    const bunch = toPriceCandidate(
+      { ...product("7000000000005", 25, 1, "stk"), name: "Dill bunt" } as KassalappProduct,
+      { gramPerPiece: 5 },
+    );
+    expect(bunch.nokPerKg).toBeNull();
+    expect(bunch.notConvertibleReason).toContain("bunt");
   });
 
   it("bare agentens egen, uendrede versjon kan trekkes tilbake", async () => {
@@ -141,5 +195,51 @@ describe("hvem agenten kan skrive over", () => {
     expect(priceWriteBlocker("update", "seed")).toBeNull();
     // Bare redaktør-pris (ingen Kassalapp-pris): agenten får ikke legge seg over den.
     expect(priceWriteBlocker("update", null)).toMatchObject({ code: "ineligible" });
+  });
+});
+
+describe("tetthet og visning av gjeldende pris", () => {
+  it("volumvarer uten egen tetthet får den fra en godkjent kilde (kjernemelk via FAO)", () => {
+    expect(priceMassContext({ id: "x", canonicalName: "Kjernemelk" })).toMatchObject({
+      densityGramPerMl: 1.022,
+    });
+    // Ingrediensens egne tall går foran kilden.
+    expect(
+      priceMassContext({ id: "x", canonicalName: "Kjernemelk", densityGramPerMl: 1.03 }),
+    ).toMatchObject({ densityGramPerMl: 1.03 });
+    // Ingen godkjent kilde: ingen tetthet (ingen gjetting).
+    expect(priceMassContext({ id: "x", canonicalName: "Vaniljeekstrakt" })).toEqual({});
+  });
+
+  it("gjeldende pris viser hele oppslaget for DB-rader og hovedvaren for snapshotet", async () => {
+    const result = await observe(["7038010000737", "7311041013663"]);
+    if (!result.ok) throw new Error("forventet pris");
+    const stored: IngredientPriceSnapshot = {
+      ...agentPriceSnapshot(
+        result.observation,
+        "7038010000737,7311041013663",
+        "Vanlig bulgur.",
+        "agent-api",
+      ),
+      id: "00000000-0000-4000-8000-000000000001",
+      createdAt: "2026-12-09T03:00:00.000Z",
+      retractedAt: null,
+      retractedReason: null,
+    };
+    expect(presentCurrentPrice(stored, stored)).toMatchObject({
+      nokPerKg: 36,
+      eans: ["7038010000737", "7311041013663"],
+      origin: "database",
+    });
+    expect(presentCurrentPrice(result.observation, undefined)).toMatchObject({
+      eans: ["7038010000737"],
+      origin: "snapshot",
+    });
+    const observations = new Map([["ing-mvt-bulgur", stored]]);
+    const snapshots = new Map([["ing-mvt-bulgur", stored]]);
+    expect(ingredientIdsForBarcode("7311041013663", observations, snapshots)).toEqual([
+      "ing-mvt-bulgur",
+    ]);
+    expect(ingredientIdsForBarcode("7000000000009", observations, snapshots)).toEqual([]);
   });
 });

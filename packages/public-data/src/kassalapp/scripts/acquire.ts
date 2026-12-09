@@ -19,7 +19,7 @@ import {
   currentPriceNok,
   type KassalappProduct,
 } from "../api";
-import { productToPricePerKg, resolveProductWeight, type PricePerKgContext } from "../price";
+import { productPricePerKg, type PricePerKgContext } from "../price";
 import { buildKassalappPriceEvidence } from "../evidence";
 import { KASSALAPP_PRICE_DENYLIST } from "../priceDenylist";
 
@@ -88,16 +88,7 @@ async function main(): Promise<number> {
 
   let chosen: { product: KassalappProduct; nokPerKg: number; packageKg: number } | undefined;
   for (const product of products) {
-    const rw = resolveProductWeight({
-      weight: product.weight,
-      weightUnit: product.weight_unit,
-      name: product.name,
-    });
-    if (!rw) continue;
-    const price = productToPricePerKg(
-      { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
-      ctx,
-    );
+    const price = productPricePerKg({ ...product, currentPrice: currentPriceNok(product) }, ctx);
     if (price.ok) {
       chosen = { product, nokPerKg: price.nokPerKg, packageKg: price.packageKg };
       const retrievedAt = new Date().toISOString();
@@ -121,9 +112,9 @@ async function main(): Promise<number> {
           nokPerKg: Math.round(price.nokPerKg * 100) / 100,
           currency: "NOK",
           sourcePrice: currentPriceNok(product) ?? null,
-          packageWeight: rw.weight,
-          packageUnit: rw.unit,
-          weightSource: rw.source,
+          packageWeight: price.package.weight,
+          packageUnit: price.package.unit,
+          weightSource: price.package.source,
           basis: price.basis,
           url: product.url ?? null,
           retrievedAt,

@@ -24,7 +24,7 @@ import {
   type KassalappClientOptions,
   type KassalappProduct,
 } from "./api";
-import { productToPricePerKg, resolveProductWeight, type PricePerKgContext } from "./price";
+import { productPricePerKg, type PricePerKgContext } from "./price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ingredientMap";
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
@@ -124,17 +124,9 @@ export function kassalappProductToObservation(
   ctx: PricePerKgContext,
   retrievedAt: string,
 ): KassalappPriceSelectionRow | undefined {
-  const rw = resolveProductWeight({
-    weight: product.weight,
-    weightUnit: product.weight_unit,
-    name: product.name,
-  });
-  if (!rw) return undefined;
-  const price = productToPricePerKg(
-    { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
-    ctx,
-  );
+  const price = productPricePerKg({ ...product, currentPrice: currentPriceNok(product) }, ctx);
   if (!price.ok) return undefined;
+  const rw = price.package;
   return {
     ingredientId,
     ean: product.ean ?? fallbackEan ?? null,
@@ -224,7 +216,13 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     if (mapping) {
       // 1) Pinnet EAN – stabil produktidentitet, flere butikker.
       for (const product of await productsByEan(mapping.ean, client)) {
-        const row = kassalappProductToObservation(ingredientId, mapping.ean, product, ctx, retrievedAt);
+        const row = kassalappProductToObservation(
+          ingredientId,
+          mapping.ean,
+          product,
+          ctx,
+          retrievedAt,
+        );
         if (row) candidates.push(row);
       }
       // 2) Reserve: navne-søk filtrert på `match`, kun hvis EAN-oppslaget ikke ga noe konverterbart.
@@ -232,7 +230,13 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
         const needle = mapping.match.toLowerCase();
         for (const product of await searchProducts(mapping.search, client)) {
           if (!product.name.toLowerCase().includes(needle)) continue;
-          const row = kassalappProductToObservation(ingredientId, mapping.ean, product, ctx, retrievedAt);
+          const row = kassalappProductToObservation(
+            ingredientId,
+            mapping.ean,
+            product,
+            ctx,
+            retrievedAt,
+          );
           if (row) candidates.push(row);
         }
       }
@@ -246,7 +250,13 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
       for (const product of await searchProducts(opts.name, client)) {
         const productName = product.name.toLowerCase();
         if (excludes.some((marker) => productName.includes(marker))) continue;
-        const row = kassalappProductToObservation(ingredientId, undefined, product, ctx, retrievedAt);
+        const row = kassalappProductToObservation(
+          ingredientId,
+          undefined,
+          product,
+          ctx,
+          retrievedAt,
+        );
         if (row) candidates.push(row);
       }
       // Alle de konverterbare, hverdagsvare-filtrerte treffene er grunnlaget for «typisk spenn».

@@ -34,6 +34,19 @@ export interface PriceBandOptions {
   minSamples?: number;
 }
 
+/** Standard trimfaktor: verdier utenfor 0,4×–2,5× ankeret regnes som ytterpunkter. */
+export const PRICE_BAND_TRIM_FACTOR = 2.5;
+/** Standard minste antall varer for at et bånd skal vises. */
+export const PRICE_BAND_MIN_SAMPLES = 2;
+
+/** Grensene en verdi må ligge innenfor for å telle med i båndet rundt `anchor`. */
+export function priceBandLimits(
+  anchor: number,
+  trimFactor: number = PRICE_BAND_TRIM_FACTOR,
+): { lo: number; hi: number } {
+  return { lo: anchor / trimFactor, hi: anchor * trimFactor };
+}
+
 /**
  * Beregner et trimmet kr/kg-bånd forankret i `central` (hovedtallet), som alltid inkluderes.
  * Returnerer `undefined` når grunnlaget er for tynt til å være meningsfullt (da vises kun hovedtallet,
@@ -44,15 +57,14 @@ export function computePriceBand(
   central: number,
   options: PriceBandOptions = {},
 ): PriceBand | undefined {
-  const trimFactor = options.trimFactor ?? 2.5;
-  const minSamples = options.minSamples ?? 2;
+  const trimFactor = options.trimFactor ?? PRICE_BAND_TRIM_FACTOR;
+  const minSamples = options.minSamples ?? PRICE_BAND_MIN_SAMPLES;
 
   const clean = values.filter((v) => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
   if (clean.length < minSamples) return undefined;
 
   const anchor = Number.isFinite(central) && central > 0 ? central : median(clean);
-  const lo = anchor / trimFactor;
-  const hi = anchor * trimFactor;
+  const { lo, hi } = priceBandLimits(anchor, trimFactor);
   const kept = clean.filter((v) => v >= lo && v <= hi);
   if (kept.length < minSamples) return undefined;
 

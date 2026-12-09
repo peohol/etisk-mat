@@ -6,10 +6,13 @@
  * konsumerer prisbevis på `per_kg`-basis, så vi normaliserer alltid til NOK/kg her:
  *   - vektvarer (g/hg/kg)  → direkte
  *   - volumvarer (ml/dl/l) → via tetthet (densityGramPerMl = kg/l)
- *   - stykkvarer (stk/pk)  → via gram-per-stykk
+ *   - stykkvarer (stk)     → via gram-per-stykk (aldri en bunt, potte eller pakke med ukjent innhold)
+ *   - varer i lake/olje    → avrent vekt når den er oppgitt, ellers ingen pris
  * Mangler tettheten/gram-per-stykk for en volum-/stykkvare, returneres en forklarende `reason` i
  * stedet for å gjette (kvalitetsgate, samme ånd som masse-/innhentingslagene ellers).
  */
+
+import type { PriceObservation } from "@etisk-mat/domain";
 
 /** Hvorfor en pris ikke kunne regnes om til NOK/kg. */
 export type PricePerKgReason =
@@ -17,7 +20,25 @@ export type PricePerKgReason =
   | "missing_weight"
   | "unknown_unit"
   | "missing_density"
-  | "missing_gram_per_piece";
+  | "missing_gram_per_piece"
+  /** Varen ligger i lake/olje/vann, og verken Kassalapp eller varenavnet oppgir avrent vekt. */
+  | "drained_weight_unknown"
+  /** Pakningen er en bunt/potte/pakke o.l. med ukjent innhold – ikke ett stykk. */
+  | "bundle_not_piece";
+
+/** Forklaring på norsk for hver grunn (vises til agenter og i innhentingsrapporter). */
+export const PRICE_PER_KG_REASON_TEXT: Readonly<Record<PricePerKgReason, string>> = {
+  missing_price: "mangler pris",
+  missing_weight: "mangler pakningsstørrelse",
+  unknown_unit: "ukjent enhet på pakningen",
+  missing_density:
+    "volumvare, men ingen godkjent kilde (Matvaretabellen eller FAO/INFOODS) har tetthet for ingrediensen",
+  missing_gram_per_piece: "stykkvare, men ingrediensen mangler vekt per stykk",
+  drained_weight_unknown:
+    "varen ligger i lake, olje eller vann, og avrent vekt er ikke oppgitt (prisen ville gjelde væsken også)",
+  bundle_not_piece:
+    "selges som bunt, potte, pakke e.l. med ukjent innhold, så den kan ikke regnes som ett stykk",
+};
 
 export interface PricePerKgOk {
   ok: true;
@@ -49,6 +70,9 @@ export interface KassalappPriceInput {
   /** Enhet for pakkestørrelsen (`weight_unit`), f.eks. "g", "kg", "l", "stk". */
   weightUnit?: string | null;
 }
+
+/** Hvor pakkestørrelsen kom fra: strukturerte felt, varenavnet, eller oppgitt avrent vekt. */
+export type PackageWeightSource = PriceObservation["weightSource"];
 
 /** Pakkestørrelse utledet fra et produktnavn. */
 export interface ParsedWeight {
@@ -139,18 +163,104 @@ const VOLUME_UNIT_TO_LITER: Record<string, number> = {
   liter: 1,
 };
 /** Enheter som betyr «stykk» – inkl. Kassalapps engelske `piece` og norske aliaser. */
-const PIECE_UNITS = new Set([
-  "piece",
-  "pieces",
-  "pcs",
-  "stk",
-  "stk.",
-  "stykk",
-  "stykker",
+const PIECE_UNITS = new Set(["piece", "pieces", "pcs", "stk", "stk.", "stykk", "stykker", "stuks"]);
+
+/**
+ * Pakninger med ukjent innhold (bunt dill, potte basilikum, pakke egg): ett «stykk» av disse er ikke ett
+ * stykk av ingrediensen, så vekt per stykk kan ikke brukes. Ordene gjelder både som enhet og i varenavnet
+ * (når Kassalapp sier «1 stk» om en bunt).
+ */
+const BUNDLE_WORDS = [
+  "bunt",
+  "bunter",
+  "knippe",
+  "bunke",
+  "potte",
   "pk",
   "pakke",
-  "stuks",
-]);
+  "pakning",
+  "nett",
+  "kurv",
+  "brett",
+];
+const BUNDLE_UNITS = new Set(BUNDLE_WORDS);
+
+/** Ord eller uttrykk i varenavn/-beskrivelse som betyr at varen ligger i væske (avrent vekt gjelder). */
+const LIQUID_PACKED_WORDS = [
+  "lake",
+  "saltlake",
+  "eddiklake",
+  "i olje",
+  "i vann",
+  "oliven",
+  "kapers",
+  "sylteagurk",
+  "sylteagurker",
+  "drained",
+  "avrent",
+];
+
+/** Treffer hele ord (også med æøå), aldri en del av et lengre ord («olivenolje» er ikke «oliven»). */
+function wordPattern(words: readonly string[]): RegExp {
+  const escaped = words.map((word) =>
+    word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+"),
+  );
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join("|")})(?![\\p{L}])`, "iu");
+}
+const LIQUID_PACKED_PATTERN = wordPattern(LIQUID_PACKED_WORDS);
+const BUNDLE_PATTERN = wordPattern(BUNDLE_WORDS);
+
+/**
+ * Ligger varen i lake, olje eller vann? Leses bare fra varenavnet: beskrivelser har ofte tilberedning
+ * («kokes i vann») og ville gitt falske treff.
+ */
+export function isLiquidPacked(name: string | null | undefined): boolean {
+  return !!name && LIQUID_PACKED_PATTERN.test(name);
+}
+
+const DRAINED_UNITS = "kg|g";
+/** Mengde med valgfri flerpakning: «150», «1,2», «3 x 56» (samme tolkning som `parseWeightFromName`). */
+const AMOUNT = "(?<![\\d.,])(?:(\\d+)\\s*(?:stk\\.?)?\\s*[x×]\\s*)?(\\d+(?:[.,]\\d+)?)";
+const DRAINED_WORD = "(?:avrent|drained)";
+/** «Avrent vekt: 150 g», «avrent ca. 3 x 56 g», «Drained weight 90 g». */
+const DRAINED_FORWARD = new RegExp(
+  `${DRAINED_WORD}(?:\\s+(?:vekt|weight))?\\s*[:=]?\\s*(?:ca\\.?\\s*)?${AMOUNT}\\s*(${DRAINED_UNITS})\\b`,
+  "iu",
+);
+/** «150 g avrent», «3 x 56g (avrent vekt)». Bare i varenavn: i beskrivelser er dette ofte næringstekst. */
+const DRAINED_TRAILING = new RegExp(
+  `${AMOUNT}\\s*(${DRAINED_UNITS})\\s*\\(?\\s*${DRAINED_WORD}`,
+  "iu",
+);
+/** «per 100 g», «pr. 100 g»: en referansemengde (næringsinnhold), ikke pakningens vekt. */
+const PER_REFERENCE = /(?:^|[^\p{L}])(?:per|pr)\.?\s*$/iu;
+
+/**
+ * Avrent vekt oppgitt i en tekst, eller undefined. `allowTrailing` tillater «150 g avrent» (varenavn);
+ * i Kassalapps beskrivelse godtas bare «avrent vekt: 150 g», fordi «per 100 g avrent vare» er næringstekst.
+ * En mengde rett etter «per»/«pr.» godtas aldri. Flerpakning («3 x 56 g») gir totalvekten.
+ */
+export function parseDrainedWeight(
+  text: string | null | undefined,
+  options: { allowTrailing?: boolean } = {},
+): ParsedWeight | undefined {
+  if (!text) return undefined;
+  const patterns = options.allowTrailing ? [DRAINED_FORWARD, DRAINED_TRAILING] : [DRAINED_FORWARD];
+  for (const pattern of patterns) {
+    const match = pattern.exec(text);
+    if (!match) continue;
+    // Mengden begynner der det første tallet i treffet står.
+    const amountStart = match.index + match[0].search(/\d/);
+    if (PER_REFERENCE.test(text.slice(0, amountStart))) continue;
+    const count = match[1] !== undefined ? Number(match[1]) : 1;
+    const size = Number(match[2]?.replace(",", "."));
+    const unit = match[3]?.toLowerCase();
+    if (unit && Number.isFinite(size) && size > 0 && Number.isFinite(count) && count > 0) {
+      return { weight: count * size, unit };
+    }
+  }
+  return undefined;
+}
 
 /**
  * Regner et Kassalapp-produkt om til NOK/kg. Kaster aldri – returnerer `{ ok: false, reason }` når
@@ -187,6 +297,8 @@ export function productToPricePerKg(
     return { ok: true, nokPerKg: price / packageKg, basis: "volume", packageKg };
   }
 
+  if (BUNDLE_UNITS.has(unit)) return { ok: false, reason: "bundle_not_piece" };
+
   if (PIECE_UNITS.has(unit)) {
     const gpp = ctx.gramPerPiece;
     if (gpp === undefined || !Number.isFinite(gpp) || gpp <= 0) {
@@ -197,4 +309,67 @@ export function productToPricePerKg(
   }
 
   return { ok: false, reason: "unknown_unit" };
+}
+
+/** Det en Kassalapp-vare trenger for å regnes om (felt fra `KassalappProduct`). */
+export interface PricedProductInput {
+  name: string;
+  description?: string | null;
+  weight?: number | null;
+  weight_unit?: string | null;
+  /** Pakkeprisen i NOK, allerede hentet ut (`currentPriceNok`). */
+  currentPrice?: number | null;
+}
+
+/** Pakkestørrelsen prisen ble delt på, og hvor den kom fra. */
+export interface ResolvedPackageWeight {
+  weight: number;
+  unit: string;
+  source: PackageWeightSource;
+}
+
+export type ProductPricePerKgResult =
+  | (PricePerKgOk & { package: ResolvedPackageWeight })
+  | (PricePerKgFailure & { package?: ResolvedPackageWeight });
+
+/**
+ * Én felles vei fra en Kassalapp-vare til kr/kg, brukt av agentflyten, innhentingen og skriptene:
+ *  1. Avrent vekt (navn, ellers Kassalapps beskrivelse) går foran nettovekten, fordi lake/olje ikke spises.
+ *  2. Ligger varen i væske uten oppgitt avrent vekt, avvises den (`drained_weight_unknown`).
+ *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk.
+ * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet.
+ */
+export function productPricePerKg(
+  product: PricedProductInput,
+  ctx: PricePerKgContext = {},
+): ProductPricePerKgResult {
+  const drained =
+    parseDrainedWeight(product.name, { allowTrailing: true }) ??
+    parseDrainedWeight(product.description);
+  let pkg: ResolvedPackageWeight | undefined;
+  if (drained) {
+    pkg = { ...drained, source: "drained" };
+  } else if (isLiquidPacked(product.name)) {
+    return { ok: false, reason: "drained_weight_unknown" };
+  } else {
+    pkg = resolveProductWeight({
+      weight: product.weight,
+      weightUnit: product.weight_unit,
+      name: product.name,
+    });
+  }
+  if (!pkg) return { ok: false, reason: "missing_weight" };
+  // «1 stk» som egentlig er én bunt/potte/pakke: antallet sier ingenting om hvor mange stykk som er i.
+  if (
+    pkg.weight === 1 &&
+    PIECE_UNITS.has(pkg.unit.trim().toLowerCase()) &&
+    BUNDLE_PATTERN.test(product.name)
+  ) {
+    return { ok: false, reason: "bundle_not_piece", package: pkg };
+  }
+  const price = productToPricePerKg(
+    { currentPrice: product.currentPrice, weight: pkg.weight, weightUnit: pkg.unit },
+    ctx,
+  );
+  return { ...price, package: pkg };
 }
