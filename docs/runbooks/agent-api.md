@@ -85,7 +85,10 @@ nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.
 ## «Fyll hull» (pilot, trinn A)
 
 Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø og dyrevelferd;
-pris og næring vises i `list_gaps` med `agentCanFill: false` og en forklaring.
+pris og næring vises i `list_gaps` med `agentCanFill: false` og en forklaring. Det samme gjelder hull koden
+vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
+vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan). Slike hull legges aldri i køen, og
+`fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem.
 
 1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent; hull med redaktørhint får
    høyere prioritet). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.

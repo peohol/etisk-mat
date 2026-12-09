@@ -347,6 +347,32 @@ describe("fyll hull via agent-API-et", () => {
     ]);
   });
 
+  it("hull koden vet ikke kan fylles, vises med agentCanFill false og legges ikke i køen", async () => {
+    const reason = "Ærlig hull: ingen forsvarlig kategori.";
+    const extraGaps: OpenGap[] = [
+      {
+        ingredientId: "ing-salt",
+        slug: "salt",
+        name: "Salt",
+        category: "annet",
+        dimension: "environment",
+        hint: null,
+        agentBlockedReason: reason,
+      },
+    ];
+    const { ports, enqueued } = gapPorts({ extraGaps });
+    const listed = await dispatch(ports, LESER, { action: "list_gaps" });
+    const salt = (
+      listed as { data: { gaps: Array<Record<string, unknown>> } }
+    ).data.gaps.find((gap) => gap.ingredientId === "ing-salt");
+    expect(salt).toMatchObject({ agentCanFill: false, whyNot: reason });
+    expect(salt).not.toHaveProperty("agentBlockedReason");
+
+    const result = await dispatch(ports, KOORDINATOR, { action: "enqueue_gap_tasks" });
+    expect(result).toMatchObject({ ok: true, data: { created: 2, remaining: 0 } });
+    expect(enqueued.map((task) => task.subjectId)).not.toContain("ing-salt");
+  });
+
   it("enqueue_gap_tasks lar ikke hull som alt er i køen spise opp grensen", async () => {
     const extraGaps: OpenGap[] = [
       { ...GAPS[0]!, ingredientId: "ing-kalkun", slug: "kalkun", name: "Kalkun" },

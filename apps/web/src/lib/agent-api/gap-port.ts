@@ -14,7 +14,24 @@ import {
 } from "@/lib/supabase/ingredient-gap-hint";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
-import { storeWelfareSource } from "@/lib/welfare-source-store";
+import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
+import { storeWelfareSource, welfareSourceIneligibility } from "@/lib/welfare-source-store";
+
+const ENVIRONMENT_HOLE_REASON =
+  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det ikke; en redaktør kan avgjøre det.";
+
+/** Hvorfor agenter ikke kan fylle dette hullet, eller null. Deterministisk, samme regler som lagringen. */
+function agentBlockedReason(
+  ingredientId: string,
+  name: string,
+  dimension: IngredientGapDimension,
+): string | null {
+  if (dimension === "environment") {
+    return isEnvironmentDocumentedHole(name) ? ENVIRONMENT_HOLE_REASON : null;
+  }
+  if (dimension === "welfare") return welfareSourceIneligibility(ingredientId);
+  return null;
+}
 
 /**
  * Web-appens implementasjon av agent-API-ets «fyll hull» (ADR 0177, adminavvikling trinn A). Bruker
@@ -45,6 +62,7 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
         category: gap.category,
         dimension,
         hint: hint ? { comment: hint.comment ?? null, sourceUrl: hint.sourceUrl ?? null } : null,
+        agentBlockedReason: agentBlockedReason(gap.ingredientId, gap.name, dimension),
       });
     }
   }
@@ -78,6 +96,9 @@ export function createWebGapPort(): GapPort {
       }
 
       if (dimension === "environment") {
+        if (isEnvironmentDocumentedHole(gap.name)) {
+          return { ok: false, code: "ineligible", message: ENVIRONMENT_HOLE_REASON };
+        }
         let items;
         try {
           items = agentEnvironmentEvidence(ingredientId, gap.name, lookupKey, rationale);

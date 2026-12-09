@@ -170,13 +170,18 @@ function isActionResult(value: unknown): value is ActionResult {
   return typeof value === "object" && value !== null && "ok" in value;
 }
 
+/** Hvorfor en agent ikke kan fylle hullet, eller null når den kan. Én regel for list_gaps og enqueue. */
+function gapBlockedReason(gap: OpenGap): string | null {
+  if (!(AGENT_FILLABLE_GAP_DIMENSIONS as readonly string[]).includes(gap.dimension)) {
+    return GAP_NOT_FILLABLE_REASON[gap.dimension] ?? "Ikke støttet ennå.";
+  }
+  return gap.agentBlockedReason ?? null;
+}
+
 function presentGap(gap: OpenGap) {
-  const fillable = (AGENT_FILLABLE_GAP_DIMENSIONS as readonly string[]).includes(gap.dimension);
-  return {
-    ...gap,
-    agentCanFill: fillable,
-    ...(fillable ? {} : { whyNot: GAP_NOT_FILLABLE_REASON[gap.dimension] ?? "Ikke støttet ennå." }),
-  };
+  const { agentBlockedReason: _omit, ...rest } = gap;
+  const whyNot = gapBlockedReason(gap);
+  return { ...rest, agentCanFill: whyNot === null, ...(whyNot === null ? {} : { whyNot }) };
 }
 
 /** Lovlige oppslag per dimensjon: produktkategorier i P&N-snapshotet eller kildedyr i velferdsregisteret. */
@@ -471,7 +476,7 @@ export const ACTIONS = [
   defineAction({
     name: "enqueue_gap_tasks",
     description:
-      "Legg åpne hull som agenten kan fylle inn i køen som fill_gap-oppgaver (kun koordinator). Idempotent: hull som alt har en aktiv oppgave, hoppes over. Hull med redaktørhint får høyere prioritet.",
+      "Legg åpne hull som agenten kan fylle (agentCanFill) inn i køen som fill_gap-oppgaver (kun koordinator). Idempotent: hull som alt har en aktiv oppgave, hoppes over. Hull med redaktørhint får høyere prioritet.",
     roles: ["koordinator"],
     input: z
       .object({
@@ -486,7 +491,10 @@ export const ACTIONS = [
       const gaps = gapPortOrFail(ports);
       if (isActionResult(gaps)) return gaps;
       const wanted = new Set<string>(input.dimensions);
-      const open = (await gaps.listOpenGaps()).filter((gap) => wanted.has(gap.dimension));
+      // Bare hull agenten faktisk kan fylle; ærlige hull og ikke-kvalifiserte ingredienser blir hos mennesker.
+      const open = (await gaps.listOpenGaps()).filter(
+        (gap) => wanted.has(gap.dimension) && gapBlockedReason(gap) === null,
+      );
       // Hull med en aktiv oppgave (også blokkerte) teller ikke mot grensen, så de ikke stenger for resten.
       let created = 0;
       let considered = 0;
