@@ -2,9 +2,10 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (67/100) har bare 20 % konfidens. Den bør vises som foreløpig. Helseskåren (85/100, 73 % konfidens) er godt forankret i Matvaretabellen." },
-    { "category": "enhetskonvertering", "detail": "Oljemengden var oppgitt som «1–2 ss» i kilden og er standardisert til 2 ss (30 ml). Rimelig valg innenfor kildens spenn; ikke en feil, men et valg som bør noteres." },
-    { "category": "annet", "detail": "Laurbærbladet gir ikke massebidrag (ingen standardvekt) og fjernes uansett før servering, så det påvirker ikke skåren nevneverdig." }
+    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (66,6) har lav konfidens (20 %) fordi flere ingredienser bare har delvis miljødata. Ærlig fremstilt og bør vises som moderat/foreløpig sikker." },
+    { "category": "skjult_usikkerhet", "detail": "Massedekning 6 av 7 linjer; den uløste linjen inngår ikke i skårene. Helse (85,0; 73 %) og dyrevelferd (100; 86 %) er godt dekket." },
+    { "category": "formell_inkonsistens", "detail": "Redaksjonens beskjed om olivenolje (linje 1) er fulgt: mengden står nå kun i de strukturerte feltene (2 ss, øvre verdi i kildens «1–2 tbsp»-intervall), og mengdenotatet er fjernet. Ingen ny tallverdi innført." },
+    { "category": "enhetskonvertering", "detail": "Vann oppgitt direkte i ml (1440 ml) og linser i gram (225 g); stk-linjer (løk/gulrot/hvitløk/laurbærblad) løses via standardvekter. Dyrevelferd = 100 er korrekt for en helt plantebasert rett." }
   ],
   "requiredActions": [],
   "publishBlockers": []

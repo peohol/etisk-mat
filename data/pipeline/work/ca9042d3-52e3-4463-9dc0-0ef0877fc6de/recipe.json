@@ -49,195 +49,14 @@
     "Skjærefjøl",
     "Serveringsfat"
   ],
-  "preparationSteps": [
-    "Skjær tomaten i ca. 5 skiver."
-  ],
-  "cookingSteps": [
-    "Legg en skive mozzarella oppå hver tomatskive.",
-    "Skjær et vannrett snitt halvveis inn i hver skive.",
-    "Legg et basilikumblad oppå hver skive.",
-    "Dryss urter over hver skive.",
-    "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen.",
-    "Server fersk."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
-    "Skjær tomaten i ca. 5 skiver, og legg en skive mozzarella oppå hver.",
+    "Skjær tomaten i ca. 5 skiver med kniv på en skjærefjøl, og legg skivene på et serveringsfat.",
+    "Legg en skive mozzarella oppå hver tomatskive.",
     "Skjær et vannrett snitt halvveis inn i hver skive, og legg et basilikumblad oppå.",
     "Dryss urter over hver skive.",
     "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen, og server fersk."
-  ],
-  "structuredSteps": [
-    {
-      "id": "s-0",
-      "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem tomat, mozzarella, basilikum, olivenolje, balsamicoeddik og italiensk krydder (eller oregano og pepper).",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        },
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
-        },
-        {
-          "recipeIngredientPosition": 3
-        },
-        {
-          "recipeIngredientPosition": 4
-        },
-        {
-          "recipeIngredientPosition": 5
-        }
-      ],
-      "equipment": [],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-1",
-      "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem en kniv, en skjærefjøl og et serveringsfat.",
-      "ingredientRefs": [],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Serveringsfat"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-2",
-      "order": 2,
-      "kind": "prep",
-      "text": "Skjær tomaten i ca. 5 skiver, og legg skivene utover serveringsfatet.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl"
-      ],
-      "introducesContainers": [
-        {
-          "id": "serveringsfat",
-          "label": "serveringsfat"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Skjær mozzarellaen i skiver, og legg en skive oppå hver tomatskive på serveringsfatet.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 2,
-          "note": "i skiver"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "serveringsfat"
-      ],
-      "dependsOn": []
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "prep",
-      "text": "Skjær et vannrett snitt halvveis inn i hver tomat- og mozzarellaskive på fatet.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        },
-        {
-          "recipeIngredientPosition": 2
-        }
-      ],
-      "equipment": [
-        "Kniv"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "serveringsfat"
-      ],
-      "dependsOn": []
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "combine",
-      "text": "Legg et basilikumblad oppå hver skive på fatet.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1
-        }
-      ],
-      "equipment": [],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "serveringsfat"
-      ],
-      "dependsOn": []
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "combine",
-      "text": "Dryss italiensk krydder (eller oregano og pepper) over hver skive.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 5
-        }
-      ],
-      "equipment": [],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "serveringsfat"
-      ],
-      "dependsOn": []
-    },
-    {
-      "id": "s-7",
-      "order": 7,
-      "kind": "serve",
-      "text": "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen, og server fersk.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 4
-        },
-        {
-          "recipeIngredientPosition": 3
-        }
-      ],
-      "equipment": [],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "serveringsfat"
-      ],
-      "dependsOn": []
-    }
   ],
   "source": {
     "id": "srcmeta-caprese-salat",
@@ -256,5 +75,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-07-02T12:42:07.056Z",
-  "updatedAt": "2026-07-02T12:50:51.210Z"
+  "updatedAt": "2026-12-09T14:36:43.436Z"
 }

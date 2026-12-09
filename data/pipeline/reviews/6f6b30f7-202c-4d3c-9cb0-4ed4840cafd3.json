@@ -5,16 +5,20 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "kildevalg",
-        "detail": "Vineddik-utkastet låner næring deklarativt fra eplecidereddik (ernæringsmessig nær identisk eddik, sporbart lån); chilipepperen (valgfri, uspesifisert) mangler egen næringskilde og bidrar ikke. Begge er ærlig oppgitt i forklaring og forbehold."
-      },
-      {
-        "category": "enhetskonvertering",
-        "detail": "Kildens enheter er omregnet sporbart: 2 oz → 50 g og 1 lb → 450 g (kilden oppgir selv gram), ⅓ pt → 240 ml (kilden oppgir 2,4 dl), ss → 15 ml. Halvpartsangivelser (½ agurk, ½ løk) er satt i gram med kildens brøk i notat."
+        "category": "skjult_usikkerhet",
+        "detail": "Massedekning 71 % (12 av 17 linjer fikk masse). Uspesifiserte linjer (chili, koriander, salt, pepper etter smak) inngår ikke; confidence (helse 57 %, miljø 46 %) er ærlig fremstilt og bør vises som moderat sikker."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (74,4; 46 % konfidens) og helseskåren (78,2; 57 %) er middels sikre; valgfrie/uspesifiserte linjer (chili, koriander, salt, pepper, garnityr-brød) bidrar ikke i massen. Retten er plantebasert, så manglende dyrevelferd er ikke et datahull."
+        "detail": "Miljøskåren (74,4; 46 %) tar ennå ikke hensyn til norsk logistikk, sesong og kjølekjede. Korrekt merket i forbeholdene."
+      },
+      {
+        "category": "formell_inkonsistens",
+        "detail": "Redaksjonens beskjed om loff (linje 1) er fulgt: loffen til suppen er beholdt som fast ingrediens med uendret mengde (50 g) og notatet «til suppen», og brukes i blender-steget. Forberedelsessteget nevner ikke lenger «kan sløyfes» – ryddet ved stegrettingen."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Vann er oppgitt direkte i ml (240 ml); øvrige masse-løste linjer er veid i gram. Ingen tvilsomme omregninger. Dyrevelferd = 100 er korrekt for en helt plantebasert rett (ingen velferds-cap i etikkformelen)."
       }
     ],
     "requiredActions": [],
@@ -23,10 +27,7 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Valgfri ingrediens (linje 1)",
-      "Valgfri ingrediens (linje 9)",
       "Uklar/uspesifisert mengde (linje 9)",
-      "Valgfri ingrediens (linje 10)",
       "Uklar/uspesifisert mengde (linje 10)",
       "Uklar/uspesifisert mengde (linje 12)",
       "Uklar/uspesifisert mengde (linje 13)",

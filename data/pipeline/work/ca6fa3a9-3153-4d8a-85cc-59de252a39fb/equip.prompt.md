@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.5.0)
+# Oppgave (versjon guided-step-generation@0.7.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -28,7 +28,7 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
    trinnene slik at det fremgår HVILKET utstyr/beholder som brukes når («hell innholdet i
    krydderskålen i kjelen», R11).
 
-## Beholder-regler (R1–R11, ADR 0052 – følg disse NØYAKTIG i forberedelses- og utstyrssteget)
+## Beholder-/utstyrsregler (R1–R13, ADR 0052/0154 – følg disse NØYAKTIG)
 - R1: Alle ingredienser som ikke brukes umiddelbart, får en mellomlagringsbeholder (bolle,
   boks med lokk, målebeger, glass e.l.).
 - R2: Kuttede grønnsaker → beholder. Oppmålt krydder → små beholdere. Oppmålte væsker →
@@ -39,8 +39,13 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
 - R6: Krydder kan kun deles med annet krydder som tilsettes samtidig; aldri i samme beholder
   som ikke-krydderingredienser.
 - R7: Væsker kan kun deles med andre væsker som tilsettes samtidig.
-- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7), og
-  tilberedingstrinnene skal referere utstyret slik at brukeren vet hva som brukes når.
+- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7). Trinnene skal
+  referere IKKE-IMPLISITT utstyr (mellomlagringsbeholdere, kokekar, ovn og spesialutstyr som
+  blender, mandolin, foodprosessor) slik at brukeren vet hva som brukes når. Selvforklarende
+  standardredskap (kniv, skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade)
+  skrives derimot IKKE inn i trinnteksten – de står KUN på lista (R11/R13). Skillet: er bruken
+  gitt av selve handlingen? → implisitt, kun på lista. Krever den en forklaring (en beholder å
+  fylle, et apparat å slå på)? → skriv den inn i trinnet OG på lista. Dette motsier ikke R11/R13.
 - R9: Anta standard kjøkkenutstyr; ikke innfør spesialutstyr uten grunnlag i trinnene.
 - R10: UTLED IMPLISITT UTSTYR fra handlingene, selv når oppskriften ikke nevner det:
   kutting/hakking/deling → kniv + skjærefjøl; koking → kjele/gryte; steking → stekepanne
@@ -67,6 +72,12 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   innføres NØYAKTIG ÉN gang (én `introducesContainers`-oppføring i ett steg), den innføres FØR den
   brukes, og hver innført beholder brukes i minst ett senere steg. Bruk ikke `usesContainerIds` for
   en beholder som ikke er innført. Etiketten defineres KUN der beholderen innføres.
+- R13: KONSISTENTE UTSTYRSNAVN. Bruk SAMME substantiv for et utstyr i trinnteksten som på
+  utstyrslisten (skriver du «kjele» på listen, heter det «kjelen» i trinnet – ikke «gryten»).
+  Alt kokekar (kjele, gryte, stekepanne, stekebrett, langpanne, ildfast form), alle beholdere
+  (boller, skåler, målebeger) og ovnen som brukes i et trinn SKAL stå på utstyrslisten (R8).
+  Standard håndredskap (kniv, skjærefjøl, sleiv, stekespade, måleskjeer, kjøkkenvekt) står KUN
+  på utstyrslisten og skrives ikke inn i trinnteksten (R11) – de er implisert av handlingen.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, gather_ingredients,
@@ -98,9 +109,14 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Mengde i fritekstnotat (linje 1): Linjen har allerede 2 ss i de strukturerte feltene (tolket fra kildens «1–2 tbsp»), og notatet «1–2 ss» gjentar bare mengden. Beholder 2 ss (øvre verdi i kildens intervall, som pipelinen allerede valgte og kryssjekket) og fjerner mengdenotatet, slik at mengden bare står i de strukturerte feltene. Ingen ny tallverdi. Kontroll: Linjen har allerede 2 ss i de strukturerte feltene, og 2 står i linjens egen tekst («1–2 ss», kildens intervall). Forslaget innfører ingen ny tallverdi, men fjerner bare mengdenotatet slik at mengden står ett sted. Endringen er minimal og riktig for problemet.
+
 ## Oppskrift: Rød linsesuppe
 Ingredienser (posisjon i klammer):
-  [0] 2 ss Olivenolje (1–2 ss), kategori: fett_olje
+  [0] 2 ss Olivenolje, kategori: fett_olje
   [1] 1 stk Løk, kategori: grønnsak
   [2] 2 stk Gulrot, kategori: grønnsak
   [3] 2 stk Hvitløk, kategori: grønnsak

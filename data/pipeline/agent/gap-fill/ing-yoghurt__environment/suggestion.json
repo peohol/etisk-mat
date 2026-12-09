@@ -3,8 +3,8 @@
     "ingredientId": "ing-yoghurt",
     "dimension": "environment",
     "lookupKey": "yoghurt",
-    "rationale": "Admin ber om å sjekke om en overordnet kategori dekker yoghurt. Yoghurt er meieri og faller til P&N-kategorien «Milk» via meieri-fallbacken.",
-    "confidence": 0.8
+    "rationale": "Admin ber om å sjekke om kildene har yoghurt eller en overordnet kategori. Yoghurt naturell er syrnet kumelk; miljø-innhentingen matcher det norske råvarenavnet «yoghurt» mot Poore & Nemecek sin meieri-/melkekategori («Milk»), som er den riktige overordnede kategorien for et kumelksprodukt.",
+    "confidence": 0.85
   },
   "status": "needs_review",
   "acquisition": {

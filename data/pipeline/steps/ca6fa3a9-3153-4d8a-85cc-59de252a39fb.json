@@ -3,45 +3,31 @@
   "result": {
     "steps": [
       {
-        "id": "s-0",
+        "id": "s-ingredienser",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: olivenolje, løk, gulrot, hvitløk, røde linser, vann og laurbærblad.",
+        "text": "Finn frem alt du trenger: olivenolje, løk, gulrot, hvitløk, røde linser, vann (eller kraft) og laurbærblad.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 2,
-            "displayUnit": "ss"
+            "recipeIngredientPosition": 0
           },
           {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 2,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 2
           },
           {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 2,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 3
           },
           {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 225,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 4
           },
           {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 1440,
-            "displayUnit": "ml"
+            "recipeIngredientPosition": 5
           },
           {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 6
           }
         ],
         "equipment": [],
@@ -50,30 +36,32 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "s-utstyr",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: en stor kjele, kniv, skjærefjøl, en sil eller dørslag, en bolle til grønnsakene, en liten skål til hvitløken, målebeger og en sleiv.",
+        "text": "Finn frem utstyret: en stor kjele, et dørslag til å skylle linsene, en bolle til linsene, en bolle til grønnsakene, en liten skål til hvitløken, et målebeger, suppeboller til servering, samt kniv, skjærefjøl, potetskreller og sleiv.",
         "ingredientRefs": [],
         "equipment": [
-          "Stor kjele",
-          "Kniv",
-          "Skjærefjøl",
-          "Sil eller dørslag",
-          "Bolle",
-          "Liten skål",
-          "Målebeger",
-          "Sleiv"
+          "stor kjele",
+          "dørslag",
+          "bolle",
+          "liten skål",
+          "målebeger",
+          "suppeboller",
+          "kniv",
+          "skjærefjøl",
+          "potetskreller",
+          "sleiv"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-skyll-linser",
         "order": 2,
         "kind": "prep",
-        "text": "Skyll de røde linsene godt i en sil, fjern eventuelt smårusk, og sett dem til side i en bolle.",
+        "text": "Skyll de røde linsene godt i dørslaget og fjern eventuelt smårusk. Ha de skylte linsene i en bolle (linsebollen).",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 4,
@@ -82,8 +70,7 @@
           }
         ],
         "equipment": [
-          "Sil eller dørslag",
-          "Bolle"
+          "dørslag"
         ],
         "introducesContainers": [
           {
@@ -95,43 +82,44 @@
         "dependsOn": []
       },
       {
-        "id": "s-3",
+        "id": "s-prep-gront",
         "order": 3,
         "kind": "prep",
-        "text": "Skrell og terning løk og gulrøtter og ha dem i grønnsaksbollen. Finhakk hvitløken og ha den i en liten skål.",
+        "text": "Skrell og terning løk og gulrøtter, og ha dem i en bolle (grønnsaksbollen).",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "i terninger"
+            "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 2,
-            "displayUnit": "stk",
-            "note": "i terninger"
-          },
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 2,
-            "displayUnit": "stk",
-            "note": "finhakket"
+            "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Bolle",
-          "Liten skål"
+          "potetskreller"
         ],
         "introducesContainers": [
           {
             "id": "gronnsaksbolle",
             "label": "grønnsaksbollen"
-          },
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-prep-hvitlok",
+        "order": 4,
+        "kind": "prep",
+        "text": "Finhakk hvitløken og ha den i en liten skål (hvitløksskålen).",
+        "ingredientRefs": [
           {
-            "id": "hvitloksskal",
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [
+          {
+            "id": "hvitloksskaal",
             "label": "hvitløksskålen"
           }
         ],
@@ -139,8 +127,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 4,
+        "id": "s-varm-olje",
+        "order": 5,
         "kind": "cook",
         "text": "Varm olivenoljen i den store kjelen på middels varme.",
         "ingredientRefs": [
@@ -151,17 +139,17 @@
           }
         ],
         "equipment": [
-          "Stor kjele"
+          "stor kjele"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 5,
+        "id": "s-surr-gront",
+        "order": 6,
         "kind": "cook",
-        "text": "Ha løk og gulrot fra grønnsaksbollen i kjelen og surr noen minutter til de mykner. Ha så i hvitløken fra den lille skålen.",
+        "text": "Ha innholdet i grønnsaksbollen i kjelen, og surr noen minutter til løk og gulrot mykner. Ha så i hvitløken fra hvitløksskålen og surr videre et lite minutt.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
@@ -174,30 +162,31 @@
           }
         ],
         "equipment": [
-          "Stor kjele",
-          "Sleiv"
+          "stor kjele"
         ],
         "introducesContainers": [],
         "usesContainerIds": [
           "gronnsaksbolle",
-          "hvitloksskal"
+          "hvitloksskaal"
         ],
-        "dependsOn": [],
-        "sensoryCue": "til grønnsakene begynner å mykne"
+        "dependsOn": [
+          "s-varm-olje",
+          "s-prep-gront",
+          "s-prep-hvitlok"
+        ],
+        "sensoryCue": "Løken skal være blank og myk, og hvitløken skal dufte – ikke bli brun."
       },
       {
-        "id": "s-6",
-        "order": 6,
+        "id": "s-smaakok",
+        "order": 7,
         "kind": "cook",
-        "text": "Tilsett linsene fra linsebollen, laurbærbladet og vannet, og la det småkoke på lav til middels varme til linsene er møre.",
+        "text": "Tilsett linsene fra linsebollen, laurbærbladet og vannet i kjelen, og la det småkoke på lav til middels varme i 20–30 minutter til linsene er møre.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 4
           },
           {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 6
           },
           {
             "recipeIngredientPosition": 5,
@@ -206,37 +195,45 @@
           }
         ],
         "equipment": [
-          "Stor kjele",
-          "Målebeger",
-          "Sleiv"
+          "stor kjele",
+          "målebeger"
         ],
         "timer": {
           "durationSeconds": 1500,
-          "label": "Småkok suppen (20–30 min)",
-          "optional": false
+          "label": "Småkoking av suppen",
+          "optional": true
         },
         "introducesContainers": [],
         "usesContainerIds": [
           "linsebolle"
         ],
-        "dependsOn": [],
-        "sensoryCue": "til linsene er møre"
+        "dependsOn": [
+          "s-surr-gront",
+          "s-skyll-linser"
+        ],
+        "sensoryCue": "Linsene skal være helt møre og suppen tyknet."
       },
       {
-        "id": "s-7",
-        "order": 7,
+        "id": "s-server",
+        "order": 8,
         "kind": "serve",
-        "text": "Server suppen varm.",
-        "ingredientRefs": [],
+        "text": "Fjern laurbærbladet, og server suppen varm i suppeboller.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
         "equipment": [
-          "Sleiv"
+          "suppeboller"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-smaakok"
+        ]
       }
     ],
-    "confidence": 0.65,
+    "confidence": 0.9,
     "status": "needs_review"
   }
 }

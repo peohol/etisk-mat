@@ -12,9 +12,9 @@
       "displayUnit": "g",
       "canonicalQuantity": 50,
       "canonicalUnit": "g",
-      "note": "sløyfes for en tynnere suppe",
+      "note": "til suppen",
       "section": "Suppe",
-      "optional": true,
+      "optional": false,
       "condition": "et par dager gammelt"
     },
     {
@@ -171,16 +171,17 @@
   ],
   "equipment": [
     "blender",
-    "stor bolle",
-    "bolle til bløtlegging",
-    "bolle til grønnsaker",
-    "små skåler",
-    "stekepanne",
+    "bolle",
+    "liten skål",
+    "lite glass",
     "målebeger",
-    "måleskjeer",
-    "kjøkkenvekt",
+    "stor bolle",
+    "stekepanne",
+    "små skåler",
+    "suppeboller",
     "kniv",
-    "skjærefjøl"
+    "skjærefjøl",
+    "potetskreller"
   ],
   "preparationSteps": [
     "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt (kan sløyfes for en tynnere suppe).",
@@ -205,7 +206,7 @@
       "id": "s-ingredienser",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt du trenger: grønnsaker (tomat, grønn paprika, agurk, hvitløk, løk, chili), brød, væsker (vineddik, olivenolje, iskaldt vann), fersk koriander, salt, pepper og isbiter.",
+      "text": "Finn frem alt du trenger: loff til suppen og loff til garnityr, grønnsaker (tomat, grønn paprika, agurk, hvitløk, løk, chili), koriander, vineddik, olivenolje, vann, og salt og pepper.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -268,80 +269,79 @@
       "id": "s-utstyr",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyret: en blender, en stor bolle til suppen, en bolle til bløtlegging av brødet, en stor bolle til de rensede grønnsakene, små skåler til garnityret, en stekepanne, et målebeger, måleskjeer, kjøkkenvekt, kniv og skjærefjøl.",
+      "text": "Finn frem utstyret: en blender, en bolle til bløtlegging av brødet, en bolle til grønnsakene, en liten skål til koriander, et lite glass til eddik og olje, et målebeger, en stor bolle til ferdig suppe, en stekepanne til brødterningene, noen små skåler til garnityr, suppeboller til servering, samt kniv, skjærefjøl og potetskreller.",
       "ingredientRefs": [],
       "equipment": [
         "blender",
-        "stor bolle",
-        "bolle til bløtlegging",
-        "bolle til grønnsaker",
-        "små skåler",
-        "stekepanne",
+        "bolle",
+        "liten skål",
+        "lite glass",
         "målebeger",
-        "måleskjeer",
-        "kjøkkenvekt",
+        "stor bolle",
+        "stekepanne",
+        "små skåler",
+        "suppeboller",
         "kniv",
-        "skjærefjøl"
+        "skjærefjøl",
+        "potetskreller"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
       "dependsOn": []
     },
     {
-      "id": "s-brod",
+      "id": "s-blot-brod",
       "order": 2,
       "kind": "prep",
-      "text": "Riv brødet i biter, legg det i bløtleggingsbollen med vann i 30 minutter, og klem det tørt.",
+      "text": "Riv loffen til suppen i biter og ha dem i en bolle (brødbollen). Hell vann over så brødet dekkes, og la det bløtlegge i 30 minutter. Klem deretter brødet tørt.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 50,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 0
         }
       ],
       "equipment": [],
       "timer": {
         "durationSeconds": 1800,
         "label": "Bløtlegging av brød",
-        "optional": true
+        "optional": false
       },
       "introducesContainers": [
         {
-          "id": "blotebolle",
-          "label": "bløtleggingsbollen"
+          "id": "brodbolle",
+          "label": "brødbollen"
         }
       ],
       "usesContainerIds": [],
       "dependsOn": []
     },
     {
-      "id": "s-gront",
+      "id": "s-prep-gront",
       "order": 3,
       "kind": "prep",
-      "text": "Vei opp og gjør klar grønnsakene: flå tomatene og del dem i båter, rens paprikaen, skrell agurken og del den i biter, og hakk løken. Ha alt i grønnsaksbollen.",
+      "text": "Flå tomatene og del dem i båter. Rens paprikaen, skrell agurken, hakk løken og del hvitløk og chili. Ha alle grønnsakene i en bolle (grønnsaksbollen).",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 450,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 1
         },
         {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 225,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 2
         },
         {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 150,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 3
         },
         {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 60,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 8
         }
       ],
-      "equipment": [],
+      "equipment": [
+        "potetskreller"
+      ],
       "introducesContainers": [
         {
           "id": "gronnsaksbolle",
@@ -352,21 +352,54 @@
       "dependsOn": []
     },
     {
-      "id": "s-vaesker",
+      "id": "s-prep-koriander",
       "order": 4,
-      "kind": "measure",
-      "text": "Mål opp vineddik og olivenolje med måleskjeene, og det iskalde vannet i målebegeret.",
+      "kind": "prep",
+      "text": "Hakk korianderen og ha den i en liten skål (korianderskålen).",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [
+        {
+          "id": "korianderskaal",
+          "label": "korianderskålen"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-maal-vaeske",
+      "order": 5,
+      "kind": "measure",
+      "text": "Mål opp vineddik og olivenolje og ha dem i et lite glass (væskeglasset). Sett litt olivenolje til side til steking av brødterningene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
         },
         {
-          "recipeIngredientPosition": 7,
-          "displayQuantity": 2,
-          "displayUnit": "ss"
-        },
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [
+        {
+          "id": "vaeskeglass",
+          "label": "væskeglasset"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-maal-vann",
+      "order": 6,
+      "kind": "measure",
+      "text": "Mål opp vannet i målebegeret.",
+      "ingredientRefs": [
         {
           "recipeIngredientPosition": 10,
           "displayQuantity": 240,
@@ -374,8 +407,7 @@
         }
       ],
       "equipment": [
-        "målebeger",
-        "måleskjeer"
+        "målebeger"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -383,9 +415,9 @@
     },
     {
       "id": "s-blend",
-      "order": 5,
+      "order": 7,
       "kind": "combine",
-      "text": "Kjør brødet fra bløtleggingsbollen, innholdet i grønnsaksbollen, hvitløk, eventuell chili og koriander, eddiken, oljen og vannet grovt i blenderen – suppen skal ha tydelige grønnsaksbiter.",
+      "text": "Ha innholdet i brødbollen, grønnsaksbollen, korianderskålen og væskeglasset i blenderen sammen med vannet fra målebegeret. Kjør alt grovt – suppen skal ha tydelige grønnsaksbiter.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -422,25 +454,30 @@
         }
       ],
       "equipment": [
-        "blender"
+        "blender",
+        "målebeger"
       ],
       "introducesContainers": [],
       "usesContainerIds": [
-        "blotebolle",
-        "gronnsaksbolle"
+        "brodbolle",
+        "gronnsaksbolle",
+        "korianderskaal",
+        "vaeskeglass"
       ],
       "dependsOn": [
-        "s-brod",
-        "s-gront",
-        "s-vaesker"
+        "s-blot-brod",
+        "s-prep-gront",
+        "s-prep-koriander",
+        "s-maal-vaeske",
+        "s-maal-vann"
       ],
-      "sensoryCue": "Suppen skal være grovkornet med synlige grønnsaksbiter – ikke helt glatt."
+      "sensoryCue": "Suppen skal fortsatt ha tydelige, små grønnsaksbiter – ikke kjøres helt glatt."
     },
     {
-      "id": "s-avkjol",
-      "order": 6,
+      "id": "s-smak-til",
+      "order": 8,
       "kind": "combine",
-      "text": "Hell suppen fra blenderen over i den store bollen (suppebollen) sammen med isbitene, og smak til med salt og pepper.",
+      "text": "Hell suppen i en stor bolle (suppebollen) med litt is, og smak til med salt og pepper.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 11
@@ -449,7 +486,9 @@
           "recipeIngredientPosition": 12
         }
       ],
-      "equipment": [],
+      "equipment": [
+        "stor bolle"
+      ],
       "introducesContainers": [
         {
           "id": "suppebolle",
@@ -463,42 +502,44 @@
     },
     {
       "id": "s-garnityr-brod",
-      "order": 7,
+      "order": 9,
       "kind": "cook",
-      "text": "Skjær garnityr-brødet i terninger og stek dem sprø i litt olivenolje i stekepannen.",
+      "text": "Skjær loffen til garnityr i terninger og stek dem sprø i litt olivenolje i stekepannen. Ha de sprø terningene i en liten skål (crouton-skålen).",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 16
+        },
+        {
+          "recipeIngredientPosition": 7
         }
       ],
       "equipment": [
         "stekepanne"
       ],
-      "introducesContainers": [],
+      "introducesContainers": [
+        {
+          "id": "croutonskaal",
+          "label": "crouton-skålen"
+        }
+      ],
       "usesContainerIds": [],
       "dependsOn": [],
-      "sensoryCue": "Brødterningene skal være gyllne og sprø."
+      "sensoryCue": "Terningene skal være gyllne og sprø."
     },
     {
       "id": "s-garnityr-gront",
-      "order": 8,
+      "order": 10,
       "kind": "prep",
-      "text": "Finhakk garnityr-grønnsakene (tomat, grønn paprika og agurk), og fordel alt garnityret i små skåler på bordet.",
+      "text": "Finhakk tomat, paprika og agurk til garnityr, og fordel dem i små skåler (garnityrskålene) på bordet.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 13,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
+          "recipeIngredientPosition": 13
         },
         {
-          "recipeIngredientPosition": 14,
-          "displayQuantity": 60,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 14
         },
         {
-          "recipeIngredientPosition": 15,
-          "displayQuantity": 75,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 15
         }
       ],
       "equipment": [],
@@ -513,18 +554,21 @@
     },
     {
       "id": "s-server",
-      "order": 9,
+      "order": 11,
       "kind": "serve",
-      "text": "Server gazpachoen iskald fra suppebollen, og la hver enkelt strø over sitt eget garnityr fra garnityrskålene.",
+      "text": "Øs den iskalde suppen fra suppebollen over i suppeboller, og la hver enkelt strø over sitt eget garnityr fra crouton-skålen og garnityrskålene.",
       "ingredientRefs": [],
-      "equipment": [],
+      "equipment": [
+        "suppeboller"
+      ],
       "introducesContainers": [],
       "usesContainerIds": [
         "suppebolle",
+        "croutonskaal",
         "garnityrskaler"
       ],
       "dependsOn": [
-        "s-avkjol",
+        "s-smak-til",
         "s-garnityr-brod",
         "s-garnityr-gront"
       ]
@@ -552,5 +596,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-07-02T21:13:32.808Z",
-  "updatedAt": "2026-07-02T21:29:48.727Z"
+  "updatedAt": "2026-12-09T14:39:57.776Z"
 }

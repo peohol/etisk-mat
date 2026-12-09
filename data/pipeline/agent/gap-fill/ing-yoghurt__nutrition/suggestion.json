@@ -3,7 +3,7 @@
     "ingredientId": "ing-yoghurt",
     "dimension": "nutrition",
     "lookupKey": "yoghurt naturell",
-    "rationale": "Admin ber om å hente fra Matvaretabellen; søkenavn er «yoghurt naturell».",
+    "rationale": "Admin ber om å hente næring fra Matvaretabellen. Ingrediensen heter «Yoghurt naturell», som er et entydig matvarenavn i Matvaretabellen; næringstallene hentes deterministisk derfra.",
     "confidence": 0.9
   },
   "status": "needs_review",
