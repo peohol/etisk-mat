@@ -12,4 +12,4 @@ alter table review_resolutions
       'choose_match', 'enter_data', 'borrow_data', 'set_quantity', 'accept_unspecified',
       'incorporate_subrecipe', 'link_subrecipe', 'edit_steps', 'remove', 'requeue', 'dismiss'
     )
-  );
+  ) not valid;

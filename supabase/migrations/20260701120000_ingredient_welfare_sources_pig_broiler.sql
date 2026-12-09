@@ -18,4 +18,4 @@ alter table ingredient_welfare_sources
   add constraint ingredient_welfare_sources_source_animal_vocab
   check (source_animal in (
     'melkeku', 'verpehøne', 'oppdrettslaks', 'sau', 'lam', 'geit', 'gris', 'slaktekylling'
-  ));
+  )) not valid;
