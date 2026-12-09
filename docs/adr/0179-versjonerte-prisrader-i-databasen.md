@@ -37,3 +37,11 @@ heller ikke fylle prishull, fordi pris krever et nytt oppslag i Kassalapp.
 - Den committede fila og innhentingsskriptene (Routine) står uendret til overgangen er verifisert; de er
   reserve og testgrunnlag.
 - Admin-innlagte priser (`ingredient_admin_evidence`) virker som før.
+
+## Tillegg 2026-12-09: butikken i midten, ikke laveste pris
+
+Prispiloten viste at laveste kr/kg på tvers av butikker for samme strekkode ofte lander hos en
+utsalgsbutikk eller på en avvikende pakning, og da blir prisen urealistisk lav. Agentflyten bruker
+derfor nedre median av kr/kg på tvers av butikkene for hver strekkode. Det er fortsatt en ekte
+observasjon fra én navngitt butikk, og den tåler én avviker i hver retning. Den eldre fil-innhentingen
+(Routinen) bruker fortsatt laveste pris, og avvikles sammen med Routinen.

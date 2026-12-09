@@ -587,9 +587,11 @@ export const ACTIONS = [
           ? parsePriceLookupKey(input.lookupKey) !== null
           : options.includes(input.lookupKey);
       if (!validLookup) {
-        return fail("invalid_lookup", "Ukjent oppslag. Velg et av valgene fra gap_options.", {
-          dimension: dimension.data,
-        });
+        const message =
+          dimension.data === "price"
+            ? "lookupKey må være 1–10 ulike strekkoder (8–14 sifre) skilt med komma; PLU-koder og andre korte koder kan ikke brukes. Den første er hovedvaren."
+            : "Ukjent oppslag. Velg et av valgene fra gap_options.";
+        return fail("invalid_lookup", message, { dimension: dimension.data });
       }
       // Bekreft (og forleng) uttaket før noe skrives, så bare den som har oppgaven kan fylle hullet.
       const held = await ports.queue.heartbeat(

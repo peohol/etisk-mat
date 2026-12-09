@@ -45,6 +45,23 @@ describe("buildKassalappPriceEvidence", () => {
     expect(ev.confidence).toBeGreaterThan(0);
     expect(ev.confidence).toBeLessThan(1);
   });
+
+  it("tom vare-URL (f.eks. fra REMA) gir Kassalapp som kildeadresse, ikke ugyldig bevis", () => {
+    const product = { ...FLOUR, url: "" };
+    const price = productToPricePerKg({
+      currentPrice: currentPriceNok(product),
+      weight: product.weight,
+      weightUnit: product.weight_unit,
+    });
+    if (!price.ok) throw new Error("forventet pris");
+    const ev = buildKassalappPriceEvidence({
+      ingredientId: "ing-test-mel",
+      product,
+      price,
+      retrievedAt: TS,
+    });
+    expect(ev.source.url).toBe("https://kassal.app");
+  });
 });
 
 describe("ende-til-ende: Kassalapp-pris → prisbevis → estimateRecipePricePerServing", () => {

@@ -45,10 +45,22 @@ const observe = (eans: string[], ctx = {}) =>
   });
 
 describe("prisversjon fra agentens strekkoder", () => {
-  it("hovedvaren gir laveste kr/kg på tvers av butikker", async () => {
+  it("hovedvaren gir butikken i midten (nedre median), ikke en enkelt utsalgsbutikk", async () => {
     const result = await observe(["7038010000737"]);
     expect(result).toMatchObject({ ok: true, observation: { nokPerKg: 36, store: "Rema" } });
     if (result.ok) expect(result.observation.nokPerKgLow).toBeUndefined();
+    const withOutlet = await observeFromEans({
+      ingredientId: "ing-mvt-bulgur",
+      eans: ["7038010000737"],
+      ctx: {},
+      retrievedAt: "2026-12-09T03:00:00.000Z",
+      fetchByEan: async () => [
+        product("7038010000737", 10, 1000, "g", "Utsalg"),
+        product("7038010000737", 36, 1000, "g", "Rema"),
+        product("7038010000737", 40, 1000, "g", "Meny"),
+      ],
+    });
+    expect(withOutlet).toMatchObject({ ok: true, observation: { nokPerKg: 36, store: "Rema" } });
   });
 
   it("sammenlignbare varer gir typisk spenn rundt hovedtallet", async () => {

@@ -75,7 +75,8 @@ export function buildKassalappPriceEvidenceCore(
       sourceRecordId: KASSALAPP_SOURCE_RECORD_ID,
       sourceType: "database",
       title: KASSALAPP_TITLE,
-      url: input.url ?? "https://kassal.app",
+      // Tom streng (f.eks. fra REMA) er ingen adresse; fall tilbake til Kassalapp.
+      url: input.url?.trim() || "https://kassal.app",
       retrievedAt: input.retrievedAt,
       retrievalMethod: "api",
       reliabilityTier: "medium",

@@ -61,7 +61,7 @@ export function toPriceCandidate(
         : REASON_TEXT[price.reason]
       : REASON_TEXT.missing_package,
     flags: KASSALAPP_NONREPRESENTATIVE_MARKERS.filter((marker) => lowerName.includes(marker)),
-    url: product.url ?? null,
+    url: product.url?.trim() || null,
   };
 }
 
@@ -71,8 +71,10 @@ export type ObserveOutcome =
 
 /**
  * Regner ut en prisversjon fra strekkodene agenten valgte. Hver strekkode hentes på nytt fra Kassalapp
- * (`fetchByEan`), og laveste kr/kg på tvers av butikkene gjelder for varen – samme regel som
- * innhentingen. Første strekkode er hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
+ * (`fetchByEan`), og butikken i midten (nedre median av kr/kg) gjelder for varen. Laveste pris lot en
+ * enkelt utsalgsbutikk eller avvikende pakning styre tallet (pilotfunn 2026-12-09); midten er robust mot
+ * én avviker i hver retning og er fortsatt en ekte observasjon fra én butikk. Første strekkode er
+ * hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
  */
 export async function observeFromEans(input: {
   ingredientId: string;
@@ -81,7 +83,7 @@ export async function observeFromEans(input: {
   retrievedAt: string;
   fetchByEan: (ean: string) => Promise<KassalappProduct[]>;
 }): Promise<ObserveOutcome> {
-  const cheapestPerEan: PriceObservation[] = [];
+  const typicalPerEan: PriceObservation[] = [];
   for (const ean of input.eans) {
     let products: KassalappProduct[];
     try {
@@ -101,8 +103,8 @@ export async function observeFromEans(input: {
       )
       .filter((row): row is PriceObservation => row !== undefined)
       .sort((a, b) => a.nokPerKg - b.nokPerKg);
-    const cheapest = rows[0];
-    if (!cheapest) {
+    const typical = rows[Math.floor((rows.length - 1) / 2)];
+    if (!typical) {
       return {
         ok: false,
         code: "invalid_lookup",
@@ -112,12 +114,12 @@ export async function observeFromEans(input: {
             : `Varen med strekkode ${ean} kan ikke regnes om til kr/kg (se notConvertibleReason i price_candidates). Velg en annen vare.`,
       };
     }
-    cheapestPerEan.push(cheapest);
+    typicalPerEan.push(typical);
   }
-  const main = { ...cheapestPerEan[0]! };
-  if (cheapestPerEan.length > 1) {
+  const main = { ...typicalPerEan[0]! };
+  if (typicalPerEan.length > 1) {
     const band = computePriceBand(
-      cheapestPerEan.map((row) => row.nokPerKg),
+      typicalPerEan.map((row) => row.nokPerKg),
       main.nokPerKg,
     );
     if (band) {
