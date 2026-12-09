@@ -41,7 +41,10 @@ import { NutritionGapNotice, type NutritionGapPointerWithSlug } from "./Nutritio
 import { AgentSuggestionsReview } from "./AgentSuggestionsReview";
 import { AgentFillOverviewList } from "./AgentFillOverview";
 import { AGENT_FILLABLE_GAP_DIMENSIONS } from "@etisk-mat/agent-api";
-import { buildAgentFillOverview } from "@/data/agent-fill-overview";
+import {
+  ADMIN_APPROVAL_RETIRED_DIMENSIONS,
+  buildAgentFillOverview,
+} from "@/data/agent-fill-overview";
 import { loadRecentAgentFillTasks } from "@/lib/supabase/agent-fill-tasks";
 
 export const metadata: Metadata = {
@@ -207,7 +210,7 @@ export default async function AdminGapsPage() {
   const effectiveCoveredKeys = new Set([...coveredKeys].filter((key) => !reopenedKeys.has(key)));
   // Klima og dyrevelferd fylles nå av systemet selv og kontrolleres uavhengig (ADR 0177, trinn A), så
   // redaktøren får ikke lenger «Godkjenn»-kort for dem – bare innsyn i «Fylles automatisk» under.
-  const agentFilledDimensions = new Set<string>(AGENT_FILLABLE_GAP_DIMENSIONS);
+  const agentFilledDimensions = new Set(ADMIN_APPROVAL_RETIRED_DIMENSIONS);
   const gapFillItems = buildGapFillReviewItems(
     entries,
     effectiveApprovedKeys,

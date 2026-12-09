@@ -7,6 +7,13 @@ import type { AgentTask } from "@etisk-mat/domain";
  * den kan enhetstestes; siden henter oppgavene og viser resultatet i dagligdags språk.
  */
 
+/**
+ * Dimensjonene der admin-«Godkjenn» er avviklet etter verifisert pilot (ADR 0177, trinn A). Bevisst
+ * egen liste, ikke `AGENT_FILLABLE_GAP_DIMENSIONS`: en ny agentfyllbar dimensjon (pris, næring) beholder
+ * admin-godkjenningen til dens egen pilot er verifisert.
+ */
+export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = ["environment", "welfare"];
+
 export type AgentFillReviewState = "approved" | "rejected" | "awaiting_review";
 
 export interface AgentFillRow {

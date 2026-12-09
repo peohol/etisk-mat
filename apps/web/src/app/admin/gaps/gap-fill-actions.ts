@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { IngredientGapDimension } from "@etisk-mat/domain";
-import { AGENT_FILLABLE_GAP_DIMENSIONS } from "@etisk-mat/agent-api";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import {
   getIngredientGapHintRepository,
@@ -11,6 +10,7 @@ import {
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadAgentGapFillEntries } from "@/data/agent-gap-fill-suggestions";
 import { buildGapFillEvidence } from "@/data/gap-fill-evidence";
+import { ADMIN_APPROVAL_RETIRED_DIMENSIONS } from "@/data/agent-fill-overview";
 import { saveIngredientWelfareSource } from "@/app/ingredienser/[slug]/admin-data-actions";
 
 /**
@@ -37,7 +37,7 @@ export async function approveGapFill(input: {
   const dimension = IngredientGapDimension.safeParse(input.dimension);
   if (!dimension.success) return { ok: false, error: "Ukjent kategori." };
   // Klima og dyrevelferd fylles av systemet selv og kontrolleres uavhengig (ADR 0177, trinn A).
-  if ((AGENT_FILLABLE_GAP_DIMENSIONS as readonly string[]).includes(dimension.data)) {
+  if (ADMIN_APPROVAL_RETIRED_DIMENSIONS.includes(dimension.data)) {
     return {
       ok: false,
       error: "Dette fylles nå automatisk av systemet. Du kan endre verdien på ingredienssiden.",
