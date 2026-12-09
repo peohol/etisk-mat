@@ -39,6 +39,13 @@ import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
 import { GapFillReview } from "./GapFillReview";
 import { NutritionGapNotice, type NutritionGapPointerWithSlug } from "./NutritionGapNotice";
 import { AgentSuggestionsReview } from "./AgentSuggestionsReview";
+import { AgentFillOverviewList } from "./AgentFillOverview";
+import {
+  ADMIN_APPROVAL_RETIRED_DIMENSIONS,
+  AGENT_FILL_OVERVIEW_DIMENSIONS,
+  buildAgentFillOverview,
+} from "@/data/agent-fill-overview";
+import { loadRecentAgentFillTasks } from "@/lib/supabase/agent-fill-tasks";
 
 export const metadata: Metadata = {
   title: "Mangler (admin) – Etisk mat",
@@ -78,6 +85,7 @@ export default async function AdminGapsPage() {
     publishedIngredients,
     liveIngredients,
     views,
+    agentFillTasks,
   ] = await Promise.all([
     computeIngredientGaps(),
     loadIngredientGapHints(),
@@ -89,6 +97,7 @@ export default async function AdminGapsPage() {
     loadPublishedIngredients(),
     getLiveIngredients(),
     publishedRecipeViews(),
+    loadRecentAgentFillTasks(),
   ]);
 
   // LIVE, admin-opprettede ingredienser (UUID-id) ligger kun i Supabase, ikke i det publiserte
@@ -199,13 +208,22 @@ export default async function AdminGapsPage() {
   // (`reopenedKeys`) er unntaket – da vil admin se resultatet av den nye kjøringen selv om data finnes.
   const coveredKeys = await computeCoveredDimensionKeys(ingredientById.values());
   const effectiveCoveredKeys = new Set([...coveredKeys].filter((key) => !reopenedKeys.has(key)));
+  // Dyrevelferd fylles nå av systemet selv og kontrolleres uavhengig (ADR 0177, trinn A), så redaktøren
+  // får ikke lenger «Godkjenn»-kort for den – bare innsyn i «Fylles automatisk» under. Klima beholder
+  // kortene til redaktøren kan rette en automatisk klimaverdi på ingredienssiden.
+  const agentFilledDimensions = new Set(ADMIN_APPROVAL_RETIRED_DIMENSIONS);
   const gapFillItems = buildGapFillReviewItems(
     entries,
     effectiveApprovedKeys,
     dismissedKeys,
     eligibleWelfareIngredientIds(),
     effectiveCoveredKeys,
-  );
+  ).filter((item) => !agentFilledDimensions.has(item.dimension));
+  const agentFillOverview = buildAgentFillOverview(agentFillTasks, AGENT_FILL_OVERVIEW_DIMENSIONS, {
+    openGapKeys: new Set(
+      gaps.flatMap((gap) => gap.missing.map((dimension) => `${gap.ingredientId}::${dimension}`)),
+    ),
+  });
   // Forhåndsvisning per forslag (ADR 0147-oppfølging): hvilke konkrete verdier godkjenningen legger inn,
   // om det gir en skår, og hva som fortsatt mangler. Miljø-utfallet regnes med den ekte skåringsformelen,
   // så vi trenger selve ingrediensen – `ingredientById` (korpus ∪ live) er bygd over.
@@ -384,9 +402,30 @@ export default async function AdminGapsPage() {
       <Section
         title="Forslag du kan godkjenne"
         count={gapFillItems.length}
-        description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler pris, klima- og miljøtall eller dyrevelferd. Godkjenn med ett klikk – verdien vises umiddelbart."
+        description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler pris eller klima- og miljøtall. Godkjenn med ett klikk – verdien vises umiddelbart."
       >
         <GapFillReview items={gapFillItems} previews={gapFillPreviews} />
+      </Section>
+
+      <Section
+        title="Fylles automatisk"
+        count={agentFillOverview.filled.length}
+        description="Klima- og miljøtall og dyrevelferd legger systemet nå inn selv fra godkjente kilder, og en uavhengig kontroll sjekker hvert valg. Du trenger ikke gjøre noe her. Er du uenig i hvilket dyr en ingrediens kommer fra, kan du endre det på ingredienssiden."
+      >
+        <AgentFillOverviewList
+          overview={agentFillOverview}
+          dimensionLabel={(dimension) =>
+            DIMENSION_LABELS[dimension as IngredientGapDimension] ?? dimension
+          }
+          nameFor={(ingredientId, fallback) =>
+            ingredientById.get(ingredientId)?.canonicalName ?? fallback
+          }
+          hrefFor={(row) => {
+            const slug = row.slug ?? slugByIngredientId.get(row.ingredientId);
+            const anchor = anchorFor(row.ingredientId, row.dimension as IngredientGapDimension);
+            return slug ? `/ingredienser/${slug}#${anchor}` : "/admin/ingredients";
+          }}
+        />
       </Section>
 
       {agentSuggestions.length > 0 ? (

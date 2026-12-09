@@ -96,7 +96,7 @@ const WELFARE_ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
 };
 
 /** Er oppslagsnøkkelen et kjent kildedyr vi kan vise/godkjenne? (Filtrerer bort «usikker»/ugyldig.) */
-function welfareAnimalLabel(lookupKey: string): string | undefined {
+export function welfareAnimalLabel(lookupKey: string): string | undefined {
   return WelfareSourceAnimal.safeParse(lookupKey).success
     ? WELFARE_ANIMAL_LABELS[lookupKey as WelfareSourceAnimal]
     : undefined;

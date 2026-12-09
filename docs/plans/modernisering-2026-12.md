@@ -69,8 +69,8 @@ får til i første forsøk havner hos Peder. Resultat i juli: ti agentkjøringer
 |---|---|---|
 | 1 | Kartlegging, ADR 0177, oppdatert plan | Ferdig (#518) |
 | 2 | `packages/agent-api`: handlingsliste, lese-handlinger, kø-tabeller med leie og hendelseslogg (migrasjon), HTTP-endepunkt, CLI, tester ([#519](https://github.com/peohol/etisk-mat/issues/519)) | Ferdig (#521) |
-| 3 | Peder godkjenner utstedelse av agentnøkler (ny fullmakt) | Venter på Peder |
-| 4 | Første skrivetype: «fyll hull» som agentoppgave (trinn A), inkludert lagring av nyinnhentede kildedata som versjonerte DB-snapshots og DB-først-lesing i skåringen for den dimensjonen; pilot i Kunnskap | Del 1 (miljø og dyrevelferd fra snapshots i repoet, med uavhengig kontroll som kan underkjenne) bygd; agentene skriver direkte i piloten etter uttrykkelig beslutning (ADR 0177, tillegg); del 2 (pris med DB-snapshot, næring) gjenstår; piloten venter på nøkler |
+| 3 | Peder godkjenner utstedelse av agentnøkler (ny fullmakt) | Ferdig (godkjent 2026-12-08; #524, #525) |
+| 4 | Første skrivetype: «fyll hull» som agentoppgave (trinn A), inkludert lagring av nyinnhentede kildedata som versjonerte DB-snapshots og DB-først-lesing i skåringen for den dimensjonen; pilot i Kunnskap | Del 1 (miljø og dyrevelferd fra snapshots i repoet, med uavhengig kontroll som kan underkjenne) bygd; agentene skriver direkte i piloten etter uttrykkelig beslutning (ADR 0177, tillegg); pilot del 1 kjørt 2026-12-09 (4 fylt, 1 underkjent og fjernet av kontrollen, ærlige hull riktig stoppet; funn rettet i #526); admin-«Godkjenn» for dyrevelferd erstattet av innsyn «Fylles automatisk» i `/admin/gaps` (klima følger når redaktøren kan rette klimaverdien på ingredienssiden); del 2 (pris med DB-snapshot, næring) pågår |
 | 5 | MCP-endepunkt med samme handlinger (ferdig, #522); avklaringskø; trinn B–C | Avklaringskø og B–C etter pilot |
 | 6 | Avvikling av Routine-trigger og admin-køer trinnvis; verifisert sikkerhetskopi før trinn D | Etter pilot |
 

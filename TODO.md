@@ -17,7 +17,9 @@
 - [ ] Pilot del 2: pris (Kassalapp-innhenting lagret som versjonert DB-snapshot, ADR 0177) og næring (datalån) som agentfyllbare hull.
 - [x] Pilot del 2, næring: næringshull er agentfyllbare som datalån (`fill_gap` med en utlåner fra `gap_options`), lagret med samme vakter som datalånet på ingredienssiden og kontrollert med `review_fill`. Eksisterende lån overskrives aldri (ADR 0177, tillegg).
 - [ ] Næring for matvarer som ikke finnes i korpuset: ny Matvaretabellen-innhenting lagret som versjonert DB-snapshot (ADR 0177 pkt. 1), med DB-først-lesing i skåringen. Til da er slike hull ærlige hull eller datalån.
-- [ ] Når piloten har løst ventende hull uten Peder: fjern «Godkjenn»-kortene for miljø/dyrevelferd i `/admin/gaps` (avvikling trinn A).
+- [x] Avvikling trinn A for dyrevelferd: «Godkjenn»-kortene for dyrevelferd i `/admin/gaps` er erstattet av innsynet «Fylles automatisk» (hva systemet la inn for klima og dyrevelferd, kontrollens utfall, og hva det ikke fant et trygt valg for). `approveGapFill` avviser dyrevelferd; redaktøren retter kildedyret på ingredienssiden. Klima, pris og næring beholder kortene.
+- [ ] Redaktørvei for klima på ingredienssiden («Fjern automatisk verdi» med samme vakt som `revertFill`, ev. «Velg annen kategori»); deretter avvikle «Godkjenn» også for klima (legg `environment` i `ADMIN_APPROVAL_RETIRED_DIMENSIONS`).
+- [ ] Avvikle de innebakte miljø-/velferdsforslagene fra Routinen (`*.generated.json`) når Routinen avvikles.
 - [x] MCP-endepunkt med samme handlinger: `POST /api/mcp` (Bearer) og `/api/mcp/<nøkkel>` for Claude-connectorer (uten tilstand; initialize, tools/list, tools/call, ping). Se [runbook](docs/runbooks/agent-api.md#mcp-for-claude-connectorer-og-andre-mcp-klienter).
 - [ ] Avklaringskø og adminavvikling trinn B–E etter planen.
 - [ ] Blokkerte agentoppgaver (`blocked`: avklaring eller brukt opp forsøk) mangler en vei tilbake til køen; den hører til avklaringskøen (svar → oppgaven settes ledig igjen med svaret i payload).
