@@ -134,7 +134,14 @@ function gapPorts(
         const key = `${input.kind}:${input.subjectId}:${input.subjectDetail}`;
         const created = !active.has(key);
         active.add(key);
-        return { created, task: { ...TASK, id: "c0ffee00-0000-4000-8000-000000000000" } };
+        return {
+          created,
+          task: {
+            ...TASK,
+            id: "c0ffee00-0000-4000-8000-000000000000",
+            ...(input.blocked ? { status: "blocked" as const } : {}),
+          },
+        };
       },
     },
   };
@@ -333,6 +340,58 @@ describe("fyll hull via agent-API-et", () => {
     ]);
     expect(steps).toEqual(["revert", "enqueue:fill_gap", "complete"]);
     expect(completed[0]).toMatchObject({ review: { verdict: "reject", blocked: true } });
+  });
+
+  it("review_fill med block avvises uten endringer når en agent har reservert hullet", async () => {
+    const { ports, reverts, enqueued, completed } = gapPorts();
+    ports.queue.list = async () => [
+      { ...FILL_TASK, status: "claimed" as const, subjectId: "ing-ingefaer" },
+    ];
+    expect(
+      await dispatch(ports, KONTROLL, {
+        action: "review_fill",
+        input: {
+          taskId: REVIEW_TASK.id,
+          claimToken: TOKEN,
+          verdict: "reject",
+          reason: "Ingefær er et krydder; trenger avklaring.",
+          block: true,
+        },
+      }),
+    ).toMatchObject({ ok: false, code: "fill_in_progress" });
+    expect(reverts).toEqual([]);
+    expect(enqueued).toEqual([]);
+    expect(completed).toEqual([]);
+  });
+
+  it("review_fill med block melder ikke blokkert når køen ga tilbake en oppgave i arbeid", async () => {
+    const { ports, completed } = gapPorts();
+    ports.queue.list = async () => [];
+    ports.queue.enqueue = async () => ({
+      created: false,
+      task: {
+        ...FILL_TASK,
+        id: "c0ffee00-0000-4000-8000-000000000001",
+        status: "claimed" as const,
+      },
+    });
+    const result = await dispatch(ports, KONTROLL, {
+      action: "review_fill",
+      input: {
+        taskId: REVIEW_TASK.id,
+        claimToken: TOKEN,
+        verdict: "reject",
+        reason: "Ingefær er et krydder; trenger avklaring.",
+        block: true,
+      },
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      data: { requeuedTaskId: "c0ffee00-0000-4000-8000-000000000001" },
+    });
+    expect((result as { data: Record<string, unknown> }).data.blocked).toBeUndefined();
+    expect(completed[0]).toMatchObject({ review: { verdict: "reject" } });
+    expect((completed[0] as { review: Record<string, unknown> }).review.blocked).toBeUndefined();
   });
 
   it("review_fill avviser block sammen med approve, og endrer ingenting", async () => {

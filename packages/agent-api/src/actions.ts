@@ -728,6 +728,15 @@ export const ACTIONS = [
             "Kontrolloppgaven sier ikke hvilket valg agenten gjorde, så ingenting kan fjernes trygt. Gi fra deg oppgaven med release_task (blocked) og beskriv hva som er galt.",
           );
         }
+        const blockGap = input.block && task.payload.update !== true;
+        // En agent som allerede har reservert hullet, ville fylt det på nytt uten å se begrunnelsen, og en
+        // reservert oppgave kan ikke blokkeres. Avvis før noe fjernes, så kontrolloppgaven kan tas igjen.
+        if (blockGap && (await hasClaimedFillTask(ports, task.subjectId, dimension.data))) {
+          return fail(
+            "fill_in_progress",
+            "En agent jobber med dette hullet akkurat nå, så det kan ikke blokkeres. Ingenting er endret. Gi fra deg kontrolloppgaven med release_task (out_of_time) og prøv igjen senere.",
+          );
+        }
         const reverted = await gaps.revertFill({
           ingredientId: task.subjectId,
           dimension: dimension.data,
@@ -750,9 +759,11 @@ export const ACTIONS = [
             },
             priority: 20,
             createdBy: caller.label,
-            ...(input.block ? { blocked: { reason: BLOCKED_BY_REVIEW, note: input.reason } } : {}),
+            ...(blockGap ? { blocked: { reason: BLOCKED_BY_REVIEW, note: input.reason } } : {}),
           });
-          if (input.block) blockedTaskId = next.task.id;
+          // Rapporter bare blokkert når oppgaven faktisk står blokkert (en agent kan ha reservert hullet
+          // mellom sjekken over og nå; da er den en vanlig oppgave i arbeid).
+          if (next.task.status === "blocked" && blockGap) blockedTaskId = next.task.id;
           else requeuedTaskId = next.task.id;
         }
       }
@@ -790,6 +801,22 @@ export const ACTIONS = [
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
   ...clarificationActions({ ok, fromQueue, presentTask }),
 ] as const;
+
+/** Om en agent har reservert en fill_gap for hullet akkurat nå (få samtidig, så én side er nok). */
+async function hasClaimedFillTask(
+  ports: AgentApiPorts,
+  ingredientId: string,
+  dimension: string,
+): Promise<boolean> {
+  const claimed = await ports.queue.list({
+    statuses: ["claimed"],
+    kinds: ["fill_gap"],
+    limit: 200,
+  });
+  return claimed.some(
+    (item) => item.subjectId === ingredientId && item.subjectDetail === dimension,
+  );
+}
 
 function groupAliases(
   aliases: Array<{ ingredientId: string; alias: string }>,

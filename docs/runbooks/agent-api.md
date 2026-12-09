@@ -117,7 +117,8 @@ i en oppgave kan være en korpus-id som ikke finnes i databasen.
    samme måte, men oppretter en **blokkert** `fill_gap` (`blockedReason: rejected_by_review`) med
    begrunnelsen. Bruk det når et nytt forsøk trolig gjør samme feil, eller spørsmålet trenger en faglig
    avgjørelse. Hullet venter da i avklaringskøen (se under). Står det allerede en ledig `fill_gap` på
-   hullet, blokkeres den.
+   hullet, blokkeres den. Har en agent reservert hullet akkurat nå, avvises kallet med `fill_in_progress`
+   før noe fjernes; gi da fra deg kontrolloppgaven (`out_of_time`) og prøv igjen senere.
 
 **Næring som datalån.** For næring er `lookupKey` id-en til en korpus-ingrediens med egne
 Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer et næringslån i
