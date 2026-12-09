@@ -15,6 +15,8 @@
 - [ ] Kunnskap: avgjør om godkjent «ikke aktuelt» skal påvirke dekningsvisningen på ingredienssiden (ADR 0178 punkt 5), og om redaktørens «skjul som ikke relevant» skal slås sammen med den.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
 - [ ] Pilot del 2: pris (Kassalapp-innhenting lagret som versjonert DB-snapshot, ADR 0177) og næring (datalån) som agentfyllbare hull.
+- [x] Pilot del 2, næring: næringshull er agentfyllbare som datalån (`fill_gap` med en utlåner fra `gap_options`), lagret med samme vakter som datalånet på ingredienssiden og kontrollert med `review_fill`. Eksisterende lån overskrives aldri (ADR 0177, tillegg).
+- [ ] Næring for matvarer som ikke finnes i korpuset: ny Matvaretabellen-innhenting lagret som versjonert DB-snapshot (ADR 0177 pkt. 1), med DB-først-lesing i skåringen. Til da er slike hull ærlige hull eller datalån.
 - [ ] Når piloten har løst ventende hull uten Peder: fjern «Godkjenn»-kortene for miljø/dyrevelferd i `/admin/gaps` (avvikling trinn A).
 - [x] MCP-endepunkt med samme handlinger: `POST /api/mcp` (Bearer) og `/api/mcp/<nøkkel>` for Claude-connectorer (uten tilstand; initialize, tools/list, tools/call, ping). Se [runbook](docs/runbooks/agent-api.md#mcp-for-claude-connectorer-og-andre-mcp-klienter).
 - [ ] Avklaringskø og adminavvikling trinn B–E etter planen.
