@@ -374,9 +374,9 @@
       "ingredientName": "Parmesan",
       "dimension": "welfare",
       "lookupKey": "melkeku",
-      "confidence": 0.9,
-      "rationale": "Admin opplyser at parmesan er laget av kumelk; kildedyret for velferdsrubrikken er melkeku.",
-      "provenanceRunId": "d744c21a-d74f-4707-8209-d6f8c84921ca",
+      "confidence": 0.95,
+      "rationale": "Admin opplyser at parmesan er laget av kumelk, så kildedyret er melkeku; velferdsrubrikken for melkeku gir velferdstallene.",
+      "provenanceRunId": "44eddeb1-c976-456c-aedd-573b0f3c898b",
       "acquisition": {
         "dimension": "welfare",
         "source": "welfare-rubric",
@@ -414,16 +414,16 @@
       "ingredientId": "ing-yoghurt",
       "ingredientName": "Yoghurt naturell",
       "dimension": "nutrition",
-      "lookupKey": "yoghurt naturell",
+      "lookupKey": "Yoghurt naturell",
       "confidence": 0.9,
-      "rationale": "Admin ber om å hente fra Matvaretabellen; søkenavn er «yoghurt naturell».",
-      "provenanceRunId": "d083cde4-1e19-40bd-873f-9e9bf001c5a7",
+      "rationale": "Admin ber om å hente næringsinnhold fra Matvaretabellen. Ingrediensen heter «Yoghurt naturell», som er et standard matvarenavn i Matvaretabellen, så næringsoppslaget gjøres på det navnet.",
+      "provenanceRunId": "eab8d3e5-5188-4be6-9c12-759df5227189",
       "acquisition": {
         "dimension": "nutrition",
         "source": "matvaretabellen",
         "status": "ambiguous",
-        "lookupKey": "yoghurt naturell",
-        "message": "Usikkert treff for «yoghurt naturell» – bør reviewes (kjør acquire --food-id <kode>)."
+        "lookupKey": "Yoghurt naturell",
+        "message": "Usikkert treff for «Yoghurt naturell» – bør reviewes (kjør acquire --food-id <kode>)."
       },
       "category": "meieri",
       "adminComment": "Hent fra Matvaretabellen"

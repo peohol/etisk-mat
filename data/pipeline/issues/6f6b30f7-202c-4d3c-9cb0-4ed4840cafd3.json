@@ -2,30 +2,6 @@
   "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
   "issues": [
     {
-      "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-optional_ingredient-line0",
-      "kind": "optional_ingredient",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
-      "ingredientId": "ing-mvt-loff",
-      "linePosition": 0,
-      "explanation": "Valgfrie ingredienser er ikke tillatt i publiserte oppskrifter. Sett en tydelig mengde, eller fjern linjen.",
-      "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
-    },
-    {
-      "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-optional_ingredient-line8",
-      "kind": "optional_ingredient",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
-      "ingredientId": "ing-chili",
-      "linePosition": 8,
-      "explanation": "Valgfrie ingredienser er ikke tillatt i publiserte oppskrifter. Sett en tydelig mengde, eller fjern linjen.",
-      "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
-    },
-    {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line8",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -35,19 +11,7 @@
       "linePosition": 8,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
-    },
-    {
-      "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-optional_ingredient-line9",
-      "kind": "optional_ingredient",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
-      "ingredientId": "ing-mvt-koriander",
-      "linePosition": 9,
-      "explanation": "Valgfrie ingredienser er ikke tillatt i publiserte oppskrifter. Sett en tydelig mengde, eller fjern linjen.",
-      "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line9",
@@ -59,7 +23,7 @@
       "linePosition": 9,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line11",
@@ -71,7 +35,7 @@
       "linePosition": 11,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line12",
@@ -83,7 +47,7 @@
       "linePosition": 12,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line16",
@@ -95,24 +59,7 @@
       "linePosition": 16,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
-    },
-    {
-      "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-prep_cook_inconsistency-step8",
-      "kind": "prep_cook_inconsistency",
-      "severity": "warning",
-      "subjectType": "recipe_step",
-      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
-      "stepOrder": 8,
-      "explanation": "Steget «Finhakk garnityr-grønnsakene (tomat, grønn paprika og agurk), og fordel alt garnityret i små skåler på bordet.» hører til «Forberedelser», men står etter at «Tilbereding» allerede har begynt. Flytt forberedelsen før tilberedingen, eller bekreft at rekkefølgen er riktig.",
-      "context": {
-        "stepText": "Finhakk garnityr-grønnsakene (tomat, grønn paprika og agurk), og fordel alt garnityret i små skåler på bordet.",
-        "stepKind": "prep",
-        "stepPhase": "Forberedelser",
-        "afterPhase": "Tilbereding"
-      },
-      "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_nutrition-line8",
@@ -124,7 +71,7 @@
       "linePosition": 8,
       "explanation": "Ingrediensen på linje 9 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line6",
@@ -136,7 +83,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line8",
@@ -148,7 +95,7 @@
       "linePosition": 8,
       "explanation": "Ingrediensen på linje 9 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line10",
@@ -160,7 +107,7 @@
       "linePosition": 10,
       "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line11",
@@ -172,7 +119,7 @@
       "linePosition": 11,
       "explanation": "Ingrediensen på linje 12 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line12",
@@ -184,7 +131,7 @@
       "linePosition": 12,
       "explanation": "Ingrediensen på linje 13 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_kcal_scaling",
@@ -199,7 +146,7 @@
         "unresolvedMassLines": 6
       },
       "status": "open",
-      "detectedAt": "2026-07-02T21:30:09.666Z"
+      "detectedAt": "2026-12-09T14:40:05.986Z"
     }
   ]
 }

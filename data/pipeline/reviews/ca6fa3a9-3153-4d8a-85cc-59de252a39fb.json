@@ -6,25 +6,23 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (67/100) har bare 20 % konfidens. Den bør vises som foreløpig. Helseskåren (85/100, 73 % konfidens) er godt forankret i Matvaretabellen."
+        "detail": "Miljøskåren (66,6) har bare 20 % konfidens, og etikkskåren (82,6) har 49 %. Flere ingredienser mangler full miljømapping, og massedekningen er delvis (6 av 7 linjer fikk masse). Tallene bør leses som moderat/lavt sikre, ikke presise – noe forklaringen og forbeholdene fremstiller ærlig."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Oljemengden var oppgitt som «1–2 ss» i kilden og er standardisert til 2 ss (30 ml). Rimelig valg innenfor kildens spenn; ikke en feil, men et valg som bør noteres."
+        "detail": "Stk-linjene (løk 1 stk, gulrot 2 stk, hvitløk 2 stk) og ss-linjen (olivenolje 2 ss) løses via standardvekter/omregning. Rimelig og sporbart; vannlinjen (1440 ml) og linsene (225 g) er oppgitt direkte i masse/volum."
       },
       {
         "category": "annet",
-        "detail": "Laurbærbladet gir ikke massebidrag (ingen standardvekt) og fjernes uansett før servering, så det påvirker ikke skåren nevneverdig."
+        "detail": "Redaksjonens beskjed er fulgt: olivenoljelinjen (linje 1) står med 2 ss i de strukturerte feltene (øvre verdi i kildens intervall «1–2 tbsp»), og mengdenotatet er fjernet så mengden bare står ett sted. Ingen ny tallverdi er innført."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Mengde i fritekstnotat (linje 1)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.20458728585586877 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

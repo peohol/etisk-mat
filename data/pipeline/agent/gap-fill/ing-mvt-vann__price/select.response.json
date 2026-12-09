@@ -1,1 +1,10 @@
-{"suggestion":{"ingredientId":"ing-mvt-vann","dimension":"price","lookupKey":null,"rationale":"Admin vil ha 0 kr fordi det er springvann. Et Kassalapp-oppslag ville hentet pris på flaskevann, altså feil vare. Hullet overlates trygt til admin (springvann = 0 kr settes manuelt).","confidence":0.2},"status":"needs_review"}
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-vann",
+    "dimension": "price",
+    "lookupKey": null,
+    "rationale": "Admin ønsker pris 0 kr fordi vann vanligvis tappes fra springen. Priskilden er Kassalapp (butikkpriser), og et oppslag der ville treffe flaskevann – ikke gratis springvann. Ingen Kassalapp-vare gir admins tiltenkte 0 kr, så oppslaget settes usikkert (null) og hullet går til manuell vurdering, der admin selv kan fastsette 0 kr.",
+    "confidence": 0.2
+  },
+  "status": "needs_review"
+}
