@@ -37,6 +37,10 @@ import { nameByIngredientId } from "@/data/recipe-edit-facts";
 import { candidateStatusLabel } from "../_components/labels";
 import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
 import { GapFillReview } from "./GapFillReview";
+import {
+  agentFillRemovalAnchor,
+  isRemovableAgentFillDimension,
+} from "@/app/ingredienser/[slug]/agent-fill-removal";
 import { NutritionGapNotice, type NutritionGapPointerWithSlug } from "./NutritionGapNotice";
 import { AgentSuggestionsReview } from "./AgentSuggestionsReview";
 import { AgentFillOverviewList } from "./AgentFillOverview";
@@ -208,9 +212,10 @@ export default async function AdminGapsPage() {
   // (`reopenedKeys`) er unntaket – da vil admin se resultatet av den nye kjøringen selv om data finnes.
   const coveredKeys = await computeCoveredDimensionKeys(ingredientById.values());
   const effectiveCoveredKeys = new Set([...coveredKeys].filter((key) => !reopenedKeys.has(key)));
-  // Klima og dyrevelferd fylles nå av systemet selv og kontrolleres uavhengig (ADR 0177, trinn A), så
-  // redaktøren får ikke lenger «Godkjenn»-kort for dem – bare innsyn i «Fylles automatisk» under, og kan
-  // rette valget på ingredienssiden (kildedyr, eller fjerne automatiske klimatall).
+  // Klima, dyrevelferd, næring og pris fylles nå av systemet selv og kontrolleres uavhengig (ADR 0177,
+  // trinn A), så redaktøren får ikke lenger «Godkjenn»-kort for dem – bare innsyn i «Fylles automatisk»
+  // under, og kan rette valget på ingredienssiden (kildedyr, datalån, eller fjerne automatiske klimatall
+  // og priser).
   const agentFilledDimensions = new Set(ADMIN_APPROVAL_RETIRED_DIMENSIONS);
   const gapFillItems = buildGapFillReviewItems(
     entries,
@@ -219,10 +224,11 @@ export default async function AdminGapsPage() {
     eligibleWelfareIngredientIds(),
     effectiveCoveredKeys,
   ).filter((item) => !agentFilledDimensions.has(item.dimension));
+  const openGapKeys = new Set(
+    gaps.flatMap((gap) => gap.missing.map((dimension) => `${gap.ingredientId}::${dimension}`)),
+  );
   const agentFillOverview = buildAgentFillOverview(agentFillTasks, AGENT_FILL_OVERVIEW_DIMENSIONS, {
-    openGapKeys: new Set(
-      gaps.flatMap((gap) => gap.missing.map((dimension) => `${gap.ingredientId}::${dimension}`)),
-    ),
+    openGapKeys,
   });
   // Forhåndsvisning per forslag (ADR 0147-oppfølging): hvilke konkrete verdier godkjenningen legger inn,
   // om det gir en skår, og hva som fortsatt mangler. Miljø-utfallet regnes med den ekte skåringsformelen,
@@ -399,18 +405,20 @@ export default async function AdminGapsPage() {
         </p>
       ) : null}
 
-      <Section
-        title="Forslag du kan godkjenne"
-        count={gapFillItems.length}
-        description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler pris. Godkjenn med ett klikk – verdien vises umiddelbart."
-      >
-        <GapFillReview items={gapFillItems} previews={gapFillPreviews} />
-      </Section>
+      {gapFillItems.length > 0 ? (
+        <Section
+          title="Forslag du kan godkjenne"
+          count={gapFillItems.length}
+          description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler data. Godkjenn med ett klikk – verdien vises umiddelbart."
+        >
+          <GapFillReview items={gapFillItems} previews={gapFillPreviews} />
+        </Section>
+      ) : null}
 
       <Section
         title="Fylles automatisk"
         count={agentFillOverview.filled.length}
-        description="Klima- og miljøtall, dyrevelferd og næringsinnhold legger systemet nå inn selv fra godkjente kilder, og en uavhengig kontroll sjekker hvert valg. Du trenger ikke gjøre noe her. Er du uenig i et valg, kan du rette det på ingredienssiden."
+        description="Pris, klima- og miljøtall, dyrevelferd og næringsinnhold legger systemet nå inn selv fra godkjente kilder, og en uavhengig kontroll sjekker hvert valg. Du trenger ikke gjøre noe her. Er du uenig i et valg, kan du rette eller fjerne det på ingredienssiden."
       >
         <AgentFillOverviewList
           overview={agentFillOverview}
@@ -422,7 +430,12 @@ export default async function AdminGapsPage() {
           }
           hrefFor={(row) => {
             const slug = row.slug ?? slugByIngredientId.get(row.ingredientId);
-            const anchor = anchorFor(row.ingredientId, row.dimension as IngredientGapDimension);
+            // Står fyllingen fortsatt, ligger «fjern»-modulen i kortet; ellers lenker vi til hullet.
+            const stillFilled = !openGapKeys.has(`${row.ingredientId}::${row.dimension}`);
+            const anchor =
+              stillFilled && isRemovableAgentFillDimension(row.dimension)
+                ? agentFillRemovalAnchor(row.dimension)
+                : anchorFor(row.ingredientId, row.dimension as IngredientGapDimension);
             return slug ? `/ingredienser/${slug}#${anchor}` : "/admin/ingredients";
           }}
         />

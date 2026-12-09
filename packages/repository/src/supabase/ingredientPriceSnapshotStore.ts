@@ -40,6 +40,21 @@ export function createSupabaseIngredientPriceSnapshotStore(
       return data === true;
     },
 
+    async selectRetracted(id: string): Promise<boolean | null> {
+      const { data, error } = await client
+        .from("ingredient_price_snapshots")
+        .select("retracted_at")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) {
+        throw new RepositoryError(
+          `Supabase select (ingredient_price_snapshots) feilet: ${error.message}`,
+        );
+      }
+      if (!data) return null;
+      return (data as { retracted_at: string | null }).retracted_at !== null;
+    },
+
     async selectCurrent(): Promise<IngredientPriceSnapshotRow[]> {
       // Én rad per ingrediens, hentet side for side så ingenting kuttes av PostgREST-grensen.
       const rows: IngredientPriceSnapshotRow[] = [];
