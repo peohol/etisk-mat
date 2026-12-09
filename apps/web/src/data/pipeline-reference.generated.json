@@ -304,33 +304,23 @@
           "Skjærefjøl",
           "Serveringsfat"
         ],
-        "preparationSteps": [],
-        "cookingSteps": [],
-        "steps": [
-          "Skjær tomaten i ca. 5 skiver med kniv på en skjærefjøl, og legg skivene på et serveringsfat.",
+        "preparationSteps": [
+          "Skjær tomaten i ca. 5 skiver."
+        ],
+        "cookingSteps": [
           "Legg en skive mozzarella oppå hver tomatskive.",
+          "Skjær et vannrett snitt halvveis inn i hver skive.",
+          "Legg et basilikumblad oppå hver skive.",
+          "Dryss urter over hver skive.",
+          "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen.",
+          "Server fersk."
+        ],
+        "steps": [
+          "Skjær tomaten i ca. 5 skiver, og legg en skive mozzarella oppå hver.",
           "Skjær et vannrett snitt halvveis inn i hver skive, og legg et basilikumblad oppå.",
           "Dryss urter over hver skive.",
           "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen, og server fersk."
         ],
-        "source": {
-          "id": "srcmeta-caprese-salat",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Caprese Salad",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Caprese_Salad",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2026-07-01T12:06:07.947Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2026-07-02T12:42:07.056Z",
-        "updatedAt": "2026-12-09T14:36:39.583Z",
         "structuredSteps": [
           {
             "id": "s-0",
@@ -503,7 +493,25 @@
             ],
             "dependsOn": []
           }
-        ]
+        ],
+        "source": {
+          "id": "srcmeta-caprese-salat",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Caprese Salad",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Caprese_Salad",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-07-01T12:06:07.947Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [],
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-07-02T12:42:07.056Z",
+        "updatedAt": "2026-07-02T12:50:51.210Z"
       }
     },
     {
@@ -611,40 +619,33 @@
           "Foodprosessor eller blender",
           "Kniv",
           "Skjærefjøl",
+          "Kjøkkenvekt",
+          "Måleskjeer",
+          "Liten skål",
           "Stekepanne",
           "Stekespade",
           "Tallerken med husholdningspapir"
         ],
-        "preparationSteps": [],
-        "cookingSteps": [],
-        "steps": [
+        "preparationSteps": [
           "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle. Hell av, skyll og tørk dem før bruk.",
-          "Skjær hvitløken i skiver, del løken i biter og hakk persillen med kniv på en skjærefjøl.",
+          "Skjær hvitløken i skiver, del løken i biter og hakk persillen."
+        ],
+        "cookingSteps": [
           "Kjør kikertene til en puré i en foodprosessor eller blender.",
           "Tilsett resten av ingrediensene unntatt oljen, og kjør til alt er godt blandet.",
           "Form massen til baller på omtrent 1 ss hver.",
-          "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider. Snu dem med en stekespade.",
-          "La ballene renne av på en tallerken med husholdningspapir.",
+          "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.",
           "Server med pitabrød."
         ],
-        "source": {
-          "id": "srcmeta-falafel",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Falafel",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Falafel",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2026-07-01T12:06:07.964Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2026-07-01T12:14:05.321Z",
-        "updatedAt": "2026-12-09T14:36:39.578Z",
+        "steps": [
+          "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle. Hell av, skyll og tørk dem før bruk.",
+          "Skjær hvitløken i skiver, del løken i biter og hakk persillen.",
+          "Kjør kikertene til en puré i en foodprosessor eller blender.",
+          "Tilsett resten av ingrediensene unntatt oljen, og kjør til alt er godt blandet.",
+          "Form massen til baller på omtrent 1 ss hver.",
+          "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.",
+          "Server med pitabrød."
+        ],
         "structuredSteps": [
           {
             "id": "s-0",
@@ -947,7 +948,25 @@
             "usesContainerIds": [],
             "dependsOn": []
           }
-        ]
+        ],
+        "source": {
+          "id": "srcmeta-falafel",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Falafel",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Falafel",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-07-01T12:06:07.964Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [],
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-07-01T12:14:05.321Z",
+        "updatedAt": "2026-07-01T13:00:56.286Z"
       }
     },
     {
