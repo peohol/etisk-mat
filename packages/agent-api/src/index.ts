@@ -85,3 +85,12 @@ export {
   createSupabaseClarificationPort,
   fromClarificationRow,
 } from "./clarificationSupabase";
+export {
+  AGENT_RECIPE_ISSUE_KINDS,
+  agentActionsForIssue,
+  type ProposedRecipeResolution,
+  type RecipeIssuePort,
+  type RecipeIssueRecipe,
+  type RecipeIssueView,
+  type RecipeResolutionRejection,
+} from "./recipeIssues";

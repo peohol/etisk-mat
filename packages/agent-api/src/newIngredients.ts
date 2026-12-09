@@ -16,7 +16,8 @@ import {
   isEarlier,
   type PendingProposal,
 } from "./ingredientDedup";
-import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
+import type { AgentApiPorts } from "./ports";
+import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers } from "./taskHold";
 
 /**
  * Nye ingredienser som agentoppgave (ADR 0180, adminavvikling trinn B).
@@ -53,14 +54,6 @@ export interface NewIngredientPort {
 /** Kontrolloppgavene for nye ingredienser skilles fra fyllkontroller på `subjectDetail`. */
 export const NEW_INGREDIENT_REVIEW_DETAIL = "new_ingredient";
 const REVIEW_WITH = "review_new_ingredient";
-const LEASE_SECONDS = 900;
-const ACTIVE_STATUSES = ["pending", "claimed", "blocked"] as const;
-
-interface Helpers {
-  ok: (data: unknown) => ActionResult;
-  fail: (code: string, message: string, details?: unknown) => ActionResult;
-  fromQueue: <T>(outcome: QueueOutcome<T>, map: (value: T) => unknown) => ActionResult;
-}
 
 const mapId = createFixtureIdToUuidMapper();
 let corpusIdsCache: string[] | null = null;
@@ -82,21 +75,8 @@ async function loadIndex(ports: AgentApiPorts, port: NewIngredientPort): Promise
  * ALLE aktive kontrolloppgaver for nye ingredienser (avgjort av en agent, ikke kontrollert ennå).
  * Filtreres på `subjectDetail` i databasen og leses side for side, så dedup aldri overser et forslag.
  */
-async function activeReviews(ports: AgentApiPorts): Promise<AgentTask[]> {
-  const pageSize = 200;
-  const all: AgentTask[] = [];
-  for (let offset = 0; ; offset += pageSize) {
-    const page = await ports.queue.list({
-      statuses: [...ACTIVE_STATUSES],
-      kinds: ["quality_check"],
-      subjectDetails: [NEW_INGREDIENT_REVIEW_DETAIL],
-      limit: pageSize,
-      offset,
-    });
-    all.push(...page);
-    if (page.length < pageSize) break;
-  }
-  return all.filter((task) => task.payload.reviewWith === REVIEW_WITH);
+function activeReviews(ports: AgentApiPorts): Promise<AgentTask[]> {
+  return listActiveReviews(ports, [NEW_INGREDIENT_REVIEW_DETAIL], REVIEW_WITH);
 }
 
 function toProposal(task: AgentTask): PendingProposal | null {
@@ -131,35 +111,14 @@ function describeTarget(entry: IndexedIngredient | null) {
 
 const Choice = z.enum(NEW_INGREDIENT_CHOICES);
 
-export function newIngredientActions(helpers: Helpers): ActionDefinition[] {
-  const { ok, fail, fromQueue } = helpers;
+export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
+  const { ok, fail } = helpers;
 
   const portOrFail = (ports: AgentApiPorts): NewIngredientPort | ActionResult =>
     ports.newIngredients ??
     fail("unavailable", "Vurdering av nye ingredienser er ikke tilgjengelig her.");
-  const isResult = (value: unknown): value is ActionResult =>
-    typeof value === "object" && value !== null && "ok" in value;
-
-  /** Laster oppgaven, sjekker type og bekrefter uttaket før noe skrives. */
-  async function holdTask(
-    ports: AgentApiPorts,
-    caller: Caller,
-    input: { taskId: string; claimToken: string },
-    expected: (task: AgentTask) => boolean,
-    wrongMessage: string,
-  ): Promise<AgentTask | ActionResult> {
-    const task = await ports.queue.get(input.taskId);
-    if (!task) return fail("not_found", "Fant ingen oppgave med denne id-en.");
-    if (!expected(task)) return fail("wrong_task", wrongMessage);
-    const held = await ports.queue.heartbeat(
-      caller.keyId,
-      input.taskId,
-      input.claimToken,
-      LEASE_SECONDS,
-    );
-    if (!held.ok) return fromQueue(held, () => null);
-    return task;
-  }
+  const isResult = isActionResult;
+  const holdTask = createTaskHolder(helpers);
 
   const enqueueInput = z.object({ limit: z.number().int().min(1).max(200).default(50) }).strict();
   const enqueue: ActionDefinition<typeof enqueueInput> = {

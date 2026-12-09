@@ -31,7 +31,16 @@ permissions:
   contents: read
 
 jobs:
+  # Sikkerhetskopi (med gjenopprettingstest) før enhver faktisk sletting. Feiler den, stopper alt.
+  backup:
+    name: Sikkerhetskopi før sletting
+    if: ${{ !inputs.dry_run && inputs.allow_write }}
+    uses: ./.github/workflows/backup-supabase-dev.yml
+    secrets: inherit
+
   reset-and-seed:
+    needs: backup
+    if: ${{ !cancelled() && (needs.backup.result == 'success' || needs.backup.result == 'skipped') }}
     name: Nullstill + seed (publisert korpus)
     runs-on: ubuntu-latest
     environment: development

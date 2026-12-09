@@ -41,6 +41,7 @@ import {
   rulesForTask,
 } from "./clarification";
 import { newIngredientActions } from "./newIngredients";
+import { recipeIssueActions } from "./recipeIssues";
 
 /**
  * Handlingslisten (ADR 0177): ÉN lukket liste, eksponert likt over HTTP/CLI og senere MCP.
@@ -831,6 +832,7 @@ export const ACTIONS = [
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
   ...clarificationActions({ ok, fail, fromQueue, presentTask }),
   ...newIngredientActions({ ok, fail, fromQueue }),
+  ...recipeIssueActions({ ok, fail, fromQueue }),
 ] as const;
 
 /** Om en agent har reservert en fill_gap for hullet akkurat nå (få samtidig, så én side er nok). */

@@ -1,6 +1,6 @@
 import type { AgentRole, AgentTask, Ingredient, Recipe } from "@etisk-mat/domain";
 import { hashAgentKey } from "./auth";
-import type { AgentApiPorts, Caller } from "./ports";
+import type { AgentApiPorts, Caller, EnqueueInput, QueuePort } from "./ports";
 
 /** Delte testfiksturer for agent-API-et: kjente nøkler, en ferdig oppgave og falske porter. */
 
@@ -97,4 +97,79 @@ export function fakePorts() {
     },
   };
   return { ports, events, claims };
+}
+
+/**
+ * Køen i minnet med samme semantikk som databasen for det testene trenger: dedup på aktive oppgaver,
+ * blokkering ved opprettelse, heartbeat bare for reserverte og levering. Brukes av flyttestene.
+ */
+export function memoryQueue(base: QueuePort) {
+  const tasks = new Map<string, AgentTask>();
+  let counter = 0;
+  const active = (task: AgentTask) => ["pending", "claimed", "blocked"].includes(task.status);
+  const queue: QueuePort = {
+    ...base,
+    list: async (filter: {
+      statuses: string[];
+      kinds?: string[];
+      subjectDetails?: string[];
+      limit: number;
+      offset?: number;
+    }) =>
+      [...tasks.values()]
+        .filter(
+          (task) =>
+            filter.statuses.includes(task.status) &&
+            (!filter.kinds || filter.kinds.includes(task.kind)) &&
+            (!filter.subjectDetails || filter.subjectDetails.includes(task.subjectDetail)),
+        )
+        .slice(filter.offset ?? 0, (filter.offset ?? 0) + filter.limit),
+    get: async (taskId: string) => tasks.get(taskId) ?? null,
+    heartbeat: async (_key: string, taskId: string) => {
+      const task = tasks.get(taskId);
+      return task?.status === "claimed"
+        ? { ok: true as const, value: task }
+        : { ok: false as const, code: "not_claimed" as const };
+    },
+    complete: async (_key: string, taskId: string, _token: string, result: object) => {
+      const task = tasks.get(taskId)!;
+      tasks.set(taskId, { ...task, status: "done", result: result as AgentTask["result"] });
+      return { ok: true as const, value: { alreadyRecorded: false, task } };
+    },
+    enqueue: async (input: EnqueueInput) => {
+      const existing = [...tasks.values()].find(
+        (task) =>
+          active(task) &&
+          task.kind === input.kind &&
+          task.subjectId === input.subjectId &&
+          task.subjectDetail === input.subjectDetail,
+      );
+      if (existing) return { created: false, task: existing };
+      counter += 1;
+      const task: AgentTask = {
+        ...TASK,
+        id: `00000000-0000-4000-8000-${String(counter).padStart(12, "0")}`,
+        kind: input.kind,
+        subjectType: input.subjectType,
+        subjectId: input.subjectId,
+        subjectDetail: input.subjectDetail,
+        payload: input.payload,
+        priority: input.priority,
+        status: input.blocked ? "blocked" : "pending",
+        createdAt: new Date(Date.UTC(2026, 11, 9, 13, 0, counter)).toISOString(),
+        blockedReason: input.blocked?.reason ?? null,
+        result: null,
+      };
+      tasks.set(task.id, task);
+      return { created: true, task };
+    },
+  };
+  /** Simulerer claim_task for én oppgave. */
+  const claim = (taskId: string) => {
+    const task = tasks.get(taskId)!;
+    tasks.set(taskId, { ...task, status: "claimed" });
+  };
+  const find = (kind: string, subject: string) =>
+    [...tasks.values()].filter((task) => task.kind === kind && task.subjectId === subject);
+  return { queue, tasks, claim, find };
 }

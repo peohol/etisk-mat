@@ -15,6 +15,7 @@ import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
 import type { ClarificationPort } from "./clarification";
+import type { RecipeIssuePort } from "./recipeIssues";
 
 /**
  * Portene handlingene bruker (ADR 0177). Kjernen kjenner ikke Supabase eller HTTP; adapterne
@@ -197,4 +198,6 @@ export interface AgentApiPorts {
   newIngredients?: NewIngredientPort;
   /** Valgfri: spørsmål til repo-eier og gjeldende regler (ADR 0182, `clarification.ts`). */
   clarifications?: ClarificationPort;
+  /** Valgfri: problemer i oppskrifter som venter på vurdering (ADR 0181, `recipeIssues.ts`), bare i web-appen. */
+  recipeIssues?: RecipeIssuePort;
 }
