@@ -7,7 +7,7 @@
  * Matvaretabellen-ingrediensen (én kilde til sannhet), og henter pris pr ingrediens:
  *   1. `productsByEan(pinnet EAN)` – stabil produktidentitet, ferske priser fra flere butikker.
  *   2. fallback `searchProducts(search)` filtrert på `match` hvis EAN-oppslaget ikke gir treff.
- * Hvert konverterbart treff regnes om til NOK/kg (`productToPricePerKg` + `resolveProductWeight`);
+ * Hvert konverterbart treff regnes om til NOK/kg (`productPricePerKg`);
  * vi velger DETERMINISTISK den laveste gyldige NOK/kg (beste tilgjengelige pris) og skriver en
  * snapshot-rad. Rate-limit-vennlig (pause mellom ingredienser; gratis-tier = 60 req/min).
  *
@@ -25,7 +25,7 @@ import {
   currentPriceNok,
   type KassalappProduct,
 } from "../api";
-import { productToPricePerKg, resolveProductWeight } from "../price";
+import { productPricePerKg } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
 import { KASSALAPP_NONREPRESENTATIVE_MARKERS } from "../nameSearchExclusions";
 import { computePriceBand, type PriceBand } from "../priceBand";
@@ -72,17 +72,12 @@ function toCandidate(
   gpp: number | undefined,
   retrievedAt: string,
 ): Candidate | undefined {
-  const rw = resolveProductWeight({
-    weight: product.weight,
-    weightUnit: product.weight_unit,
-    name: product.name,
-  });
-  if (!rw) return undefined;
-  const price = productToPricePerKg(
-    { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
+  const price = productPricePerKg(
+    { ...product, currentPrice: currentPriceNok(product) },
     { densityGramPerMl: density, gramPerPiece: gpp },
   );
   if (!price.ok) return undefined;
+  const rw = price.package;
   return {
     row: {
       ingredientId: m.ingredientId,
@@ -141,14 +136,8 @@ async function collectBandValues(m: KassalappIngredientMapping): Promise<number[
     const name = product.name.toLowerCase();
     if (!name.includes(needle)) continue;
     if (excludes.some((ex) => name.includes(ex))) continue;
-    const rw = resolveProductWeight({
-      weight: product.weight,
-      weightUnit: product.weight_unit,
-      name: product.name,
-    });
-    if (!rw) continue;
-    const price = productToPricePerKg(
-      { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
+    const price = productPricePerKg(
+      { ...product, currentPrice: currentPriceNok(product) },
       { densityGramPerMl: density, gramPerPiece: gpp },
     );
     if (price.ok) values.push(round2(price.nokPerKg));

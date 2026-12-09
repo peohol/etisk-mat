@@ -2,71 +2,82 @@
 // strekkodene agenten valgte, og gjenkjenning av agentens egen versjon ved underkjenning. Ingen database
 // eller nettverk her (Kassalapp-kallet injiseres), så alt kan enhetstestes.
 import type {
+  Ingredient,
   IngredientPriceSnapshot,
   NewIngredientPriceSnapshot,
   PriceObservation,
 } from "@etisk-mat/domain";
-import type { PriceCandidate } from "@etisk-mat/agent-api";
+import {
+  parsePriceLookupKey,
+  type IngredientCurrentPrice,
+  type PriceCandidate,
+} from "@etisk-mat/agent-api";
+import { resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
 import {
   computePriceBand,
   currentPriceNok,
   KASSALAPP_NONREPRESENTATIVE_MARKERS,
   kassalappProductToObservation,
-  productToPricePerKg,
-  resolveProductWeight,
+  PRICE_PER_KG_REASON_TEXT,
+  priceBandLimits,
+  productPricePerKg,
   type KassalappProduct,
   type PricePerKgContext,
-  type PricePerKgReason,
 } from "@etisk-mat/public-data";
 
-const REASON_TEXT: Record<PricePerKgReason | "missing_package", string> = {
-  missing_price: "mangler pris",
-  missing_weight: "mangler pakningsstørrelse",
-  missing_package: "mangler pakningsstørrelse",
-  unknown_unit: "ukjent enhet på pakningen",
-  missing_density: "volumvare, men ingrediensen mangler tetthet",
-  missing_gram_per_piece: "stykkvare, men ingrediensen mangler vekt per stykk",
-};
+/**
+ * Tetthet og vekt per stykk prisen regnes om med. Ingrediensens egne tall går først; mangler de, hentes
+ * de deterministisk fra godkjente kilder (Matvaretabellen, ellers FAO/INFOODS) med samme oppslag som
+ * kildekortet for volum og vekt bruker. Aldri fra en LLM (prinsipp 9).
+ */
+export function priceMassContext(
+  ingredient: Pick<Ingredient, "id" | "canonicalName" | "densityGramPerMl" | "gramPerPiece">,
+): PricePerKgContext {
+  const sourced =
+    ingredient.densityGramPerMl === undefined || ingredient.gramPerPiece === undefined
+      ? resolveIngredientMassFacts(ingredient.id, ingredient.canonicalName, MASS_FACTS_RETRIEVED_AT)
+      : undefined;
+  const densityGramPerMl = ingredient.densityGramPerMl ?? sourced?.densityGramPerMl;
+  const gramPerPiece = ingredient.gramPerPiece ?? sourced?.gramPerPiece;
+  return {
+    ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+    ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+  };
+}
+/** Brukes bare i bevisene oppslaget bygger; tallene er de samme uansett tidspunkt. */
+const MASS_FACTS_RETRIEVED_AT = "2026-06-15T00:00:00.000Z";
+
+/** Kodens kr/kg for én Kassalapp-vare, eller hvorfor den ikke kan regnes om. */
+function priceOf(product: KassalappProduct, ctx: PricePerKgContext) {
+  return productPricePerKg({ ...product, currentPrice: currentPriceNok(product) ?? null }, ctx);
+}
 
 /** Viser én Kassalapp-vare slik agenten trenger den: hva den er, og kodens kr/kg (eller hvorfor ikke). */
 export function toPriceCandidate(
   product: KassalappProduct,
   ctx: PricePerKgContext,
 ): PriceCandidate {
-  const weight = resolveProductWeight({
-    weight: product.weight,
-    weightUnit: product.weight_unit,
-    name: product.name,
-  });
-  const packagePrice = currentPriceNok(product) ?? null;
-  const price = weight
-    ? productToPricePerKg(
-        { currentPrice: packagePrice, weight: weight.weight, weightUnit: weight.unit },
-        ctx,
-      )
-    : null;
+  const price = priceOf(product, ctx);
   const lowerName = product.name.toLowerCase();
   return {
     ean: product.ean ?? null,
     name: product.name,
     brand: product.brand ?? null,
     store: product.store?.name ?? null,
-    packageWeight: weight?.weight ?? null,
-    packageUnit: weight?.unit ?? null,
-    packagePriceNok: packagePrice,
-    nokPerKg: price?.ok ? Math.round(price.nokPerKg * 100) / 100 : null,
-    notConvertibleReason: price
-      ? price.ok
-        ? null
-        : REASON_TEXT[price.reason]
-      : REASON_TEXT.missing_package,
+    packageWeight: price.package?.weight ?? null,
+    packageUnit: price.package?.unit ?? null,
+    drainedWeight: price.package?.source === "drained",
+    packagePriceNok: currentPriceNok(product) ?? null,
+    nokPerKg: price.ok ? Math.round(price.nokPerKg * 100) / 100 : null,
+    notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
     flags: KASSALAPP_NONREPRESENTATIVE_MARKERS.filter((marker) => lowerName.includes(marker)),
     url: product.url?.trim() || null,
   };
 }
 
 export type ObserveOutcome =
-  | { ok: true; observation: PriceObservation }
+  /** `notes`: det agenten må vite om resultatet, f.eks. spennvarer som falt ut av «typisk spenn». */
+  | { ok: true; observation: PriceObservation; notes: string[] }
   | { ok: false; code: "invalid_lookup" | "error"; message: string };
 
 /**
@@ -105,31 +116,48 @@ export async function observeFromEans(input: {
       .sort((a, b) => a.nokPerKg - b.nokPerKg);
     const typical = rows[Math.floor((rows.length - 1) / 2)];
     if (!typical) {
+      const first = products[0];
+      const failed = first ? priceOf(first, input.ctx) : undefined;
+      const reason = failed && !failed.ok ? `: ${PRICE_PER_KG_REASON_TEXT[failed.reason]}` : "";
       return {
         ok: false,
         code: "invalid_lookup",
-        message:
-          products.length === 0
-            ? `Fant ingen vare med strekkode ${ean} i Kassalapp.`
-            : `Varen med strekkode ${ean} kan ikke regnes om til kr/kg (se notConvertibleReason i price_candidates). Velg en annen vare.`,
+        message: first
+          ? `Varen med strekkode ${ean} («${first.name}») kan ikke regnes om til kr/kg${reason}. Velg en annen vare, eller fjern den fra lookupKey.`
+          : `Fant ingen vare med strekkode ${ean} i Kassalapp.`,
       };
     }
     typicalPerEan.push(typical);
   }
   const main = { ...typicalPerEan[0]! };
-  if (typicalPerEan.length > 1) {
+  const notes: string[] = [];
+  const bandRows = typicalPerEan.slice(1);
+  if (bandRows.length > 0) {
     const band = computePriceBand(
       typicalPerEan.map((row) => row.nokPerKg),
       main.nokPerKg,
     );
+    const { lo, hi } = priceBandLimits(main.nokPerKg);
+    for (const row of bandRows) {
+      if (row.nokPerKg >= lo && row.nokPerKg <= hi) continue;
+      notes.push(
+        `Spennvaren «${row.productName}» (${row.ean ?? "uten strekkode"}, ${row.nokPerKg} kr/kg) er utelatt fra «typisk spenn» fordi prisen er under ${round2(lo)} eller over ${round2(hi)} kr/kg (for langt fra hovedvaren).`,
+      );
+    }
     if (band) {
       main.nokPerKgLow = band.low;
       main.nokPerKgHigh = band.high;
       main.bandSampleSize = band.sampleSize;
+    } else {
+      notes.push(
+        "Ingen «typisk spenn» ble lagret: for få sammenlignbare varer var igjen etter at ytterpunkter ble utelatt. Prisen gjelder bare hovedvaren.",
+      );
     }
   }
-  return { ok: true, observation: main };
+  return { ok: true, observation: main, notes };
 }
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
 
 /** Bygger raden som lagres for en agents valg. */
 export function agentPriceSnapshot(
@@ -165,15 +193,21 @@ export function isSameAgentPriceFill(
   );
 }
 
-/** Kort, lesbar oppsummering av en lagret prisversjon. */
-export function describePriceObservation(name: string, observation: PriceObservation): string {
+/** Kort, lesbar oppsummering av en lagret prisversjon, med eventuelle merknader til slutt. */
+export function describePriceObservation(
+  name: string,
+  observation: PriceObservation,
+  notes: readonly string[] = [],
+): string {
   const band =
     observation.nokPerKgLow !== undefined && observation.nokPerKgHigh !== undefined
       ? ` (typisk ${observation.nokPerKgLow}–${observation.nokPerKgHigh} kr/kg, ${observation.bandSampleSize} varer)`
       : "";
-  return `Pris for «${name}»: ${observation.nokPerKg} kr/kg${band}, fra «${observation.productName}»${
+  const drained = observation.weightSource === "drained" ? " Regnet ut fra avrent vekt." : "";
+  const summary = `Pris for «${name}»: ${observation.nokPerKg} kr/kg${band}, fra «${observation.productName}»${
     observation.store ? ` (${observation.store})` : ""
-  } i Kassalapp.`;
+  } i Kassalapp.${drained}`;
+  return notes.length > 0 ? `${summary} Merk: ${notes.join(" ")}` : summary;
 }
 
 /**
@@ -201,4 +235,48 @@ export function priceWriteBlocker(
     };
   }
   return null;
+}
+
+/** Strekkodene en prisrad bygger på: hele oppslaget for DB-rader, ellers hovedvarens strekkode. */
+function eansOf(
+  observation: PriceObservation,
+  snapshot: IngredientPriceSnapshot | undefined,
+): string[] {
+  const fromLookup = snapshot ? parsePriceLookupKey(snapshot.lookupKey) : null;
+  if (fromLookup) return fromLookup;
+  return observation.ean ? [observation.ean] : [];
+}
+
+/** Gjeldende pris slik get_ingredient viser den. */
+export function presentCurrentPrice(
+  observation: PriceObservation,
+  snapshot: IngredientPriceSnapshot | undefined,
+): IngredientCurrentPrice {
+  return {
+    nokPerKg: observation.nokPerKg,
+    nokPerKgLow: observation.nokPerKgLow ?? null,
+    nokPerKgHigh: observation.nokPerKgHigh ?? null,
+    bandSampleSize: observation.bandSampleSize ?? null,
+    productName: observation.productName,
+    store: observation.store ?? null,
+    eans: eansOf(observation, snapshot),
+    packageWeight: observation.packageWeight,
+    packageUnit: observation.packageUnit,
+    weightSource: observation.weightSource,
+    retrievedAt: observation.retrievedAt,
+    origin: snapshot ? "database" : "snapshot",
+  };
+}
+
+/** Ingrediens-id-ene der strekkoden inngår i gjeldende pris (hovedvare eller spennvare). */
+export function ingredientIdsForBarcode(
+  ean: string,
+  observations: ReadonlyMap<string, PriceObservation>,
+  snapshots: ReadonlyMap<string, IngredientPriceSnapshot>,
+): string[] {
+  const ids: string[] = [];
+  for (const [ingredientId, observation] of observations) {
+    if (eansOf(observation, snapshots.get(ingredientId)).includes(ean)) ids.push(ingredientId);
+  }
+  return ids;
 }

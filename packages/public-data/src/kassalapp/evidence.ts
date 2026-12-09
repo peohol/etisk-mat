@@ -1,6 +1,6 @@
 import { EvidenceItem } from "@etisk-mat/domain";
 import { currentPriceNok, type KassalappProduct } from "./api";
-import type { PricePerKgOk } from "./price";
+import type { PricePerKgOk, ResolvedPackageWeight } from "./price";
 
 /**
  * Bygger et `price`-bevis (NOK per kg) for en ingrediens fra et Kassalapp-produkt + den rene
@@ -91,8 +91,8 @@ export function buildKassalappPriceEvidenceCore(
 export interface BuildKassalappPriceEvidenceInput {
   ingredientId: string;
   product: KassalappProduct;
-  /** Resultatet av productToPricePerKg (må være ok). */
-  price: PricePerKgOk;
+  /** Resultatet av productPricePerKg/productToPricePerKg (må være ok). */
+  price: PricePerKgOk & { package?: ResolvedPackageWeight };
   /** Hentetidspunkt (ISO). */
   retrievedAt: string;
   /** Overstyr confidence (default 0.5). */
@@ -105,8 +105,10 @@ export interface BuildKassalappPriceEvidenceInput {
  */
 export function buildKassalappPriceEvidence(input: BuildKassalappPriceEvidenceInput): EvidenceItem {
   const { ingredientId, product, price, retrievedAt } = input;
-  const pkg =
-    product.weight !== undefined && product.weight !== null && product.weight_unit
+  // Pakningen prisen faktisk ble delt på (avrent vekt for varer i lake), ellers feltene eller kg.
+  const pkg = price.package
+    ? { weight: price.package.weight, unit: price.package.unit }
+    : product.weight !== undefined && product.weight !== null && product.weight_unit
       ? { weight: product.weight, unit: product.weight_unit }
       : { weight: round2(price.packageKg), unit: "kg" };
 

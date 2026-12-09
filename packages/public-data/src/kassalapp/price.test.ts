@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseWeightFromName, productToPricePerKg, resolveProductWeight } from "./price";
+import {
+  isLiquidPacked,
+  parseDrainedWeight,
+  parseWeightFromName,
+  productPricePerKg,
+  productToPricePerKg,
+  resolveProductWeight,
+} from "./price";
 
 describe("productToPricePerKg", () => {
   it("vektvarer: regner direkte til kr/kg (g, kg, hg)", () => {
@@ -138,5 +145,94 @@ describe("resolveProductWeight", () => {
     expect(
       resolveProductWeight({ weight: null, weightUnit: null, name: "Hvitløk" }),
     ).toBeUndefined();
+  });
+});
+
+describe("productPricePerKg: varer i lake og bunter", () => {
+  it("bruker avrent vekt fra navnet eller beskrivelsen", () => {
+    expect(
+      productPricePerKg({ name: "Oliven grønne 340g (avrent vekt 200 g)", currentPrice: 30 }),
+    ).toMatchObject({ ok: true, nokPerKg: 150, package: { weight: 200, source: "drained" } });
+    expect(
+      productPricePerKg({
+        name: "Kapers 100g",
+        description: "Kapers i lake. Avrent vekt: 60 g.",
+        weight: 100,
+        weight_unit: "g",
+        currentPrice: 18,
+      }),
+    ).toMatchObject({ ok: true, nokPerKg: 300, package: { weight: 60, source: "drained" } });
+  });
+
+  it("vare i lake uten oppgitt avrent vekt kan ikke regnes om", () => {
+    expect(
+      productPricePerKg({
+        name: "Grønne oliven uten stein",
+        weight: 340,
+        weight_unit: "g",
+        currentPrice: 30,
+      }),
+    ).toEqual({ ok: false, reason: "drained_weight_unknown" });
+    expect(productPricePerKg({ name: "Mozzarella i vann 125g", currentPrice: 20 })).toEqual({
+      ok: false,
+      reason: "drained_weight_unknown",
+    });
+  });
+
+  it("olivenolje og tilberedningstekst er ikke «i lake»", () => {
+    expect(isLiquidPacked("Olivenolje 1l First Price")).toBe(false);
+    expect(isLiquidPacked("Grønne oliven")).toBe(true);
+    expect(isLiquidPacked("Sylteagurk i lake")).toBe(true);
+    expect(
+      productPricePerKg({
+        name: "Basmatiris 1kg",
+        description: "Kokes i vann i 12 minutter.",
+        currentPrice: 40,
+      }),
+    ).toMatchObject({ ok: true, nokPerKg: 40, package: { source: "name" } });
+  });
+
+  it("tolker avrent vekt i vanlige skrivemåter", () => {
+    expect(parseDrainedWeight("Avrent vekt: 150 g")).toEqual({ weight: 150, unit: "g" });
+    expect(parseDrainedWeight("avrent ca. 1,2 kg")).toEqual({ weight: 1.2, unit: "kg" });
+    expect(parseDrainedWeight("230g avrent")).toEqual({ weight: 230, unit: "g" });
+    expect(parseDrainedWeight("Drained weight 90 g")).toEqual({ weight: 90, unit: "g" });
+    expect(parseDrainedWeight("Oliven 340g")).toBeUndefined();
+  });
+
+  it("en bunt, potte eller pakke regnes aldri som ett stykk", () => {
+    const ctx = { gramPerPiece: 5 };
+    expect(
+      productPricePerKg(
+        { name: "Dill bunt", weight: 1, weight_unit: "stk", currentPrice: 25 },
+        ctx,
+      ),
+    ).toMatchObject({ ok: false, reason: "bundle_not_piece" });
+    expect(
+      productPricePerKg(
+        { name: "Basilikum i potte", weight: 1, weight_unit: "stk", currentPrice: 30 },
+        ctx,
+      ),
+    ).toMatchObject({ ok: false, reason: "bundle_not_piece" });
+    expect(productToPricePerKg({ currentPrice: 25, weight: 1, weightUnit: "bunt" }, ctx)).toEqual({
+      ok: false,
+      reason: "bundle_not_piece",
+    });
+    expect(productToPricePerKg({ currentPrice: 40, weight: 1, weightUnit: "pk" }, ctx)).toEqual({
+      ok: false,
+      reason: "bundle_not_piece",
+    });
+    // Kjent antall i et nett er fortsatt stykk.
+    expect(
+      productPricePerKg(
+        { name: "Sitroner nett", weight: 4, weight_unit: "stk", currentPrice: 20 },
+        { gramPerPiece: 100 },
+      ),
+    ).toMatchObject({ ok: true, nokPerKg: 50, basis: "piece" });
+    // En bunt med oppgitt vekt i gram er en vanlig vektvare.
+    expect(productPricePerKg({ name: "Dill bunt 20g", currentPrice: 25 }, ctx)).toMatchObject({
+      ok: true,
+      nokPerKg: 1250,
+    });
   });
 });

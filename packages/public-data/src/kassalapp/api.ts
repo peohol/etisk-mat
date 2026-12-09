@@ -32,6 +32,8 @@ export const KassalappProduct = z
     brand: z.string().nullable().optional(),
     vendor: z.string().nullable().optional(),
     ean: z.string().nullable().optional(),
+    /** Varebeskrivelsen; kan oppgi avrent vekt for varer i lake/olje. */
+    description: z.string().nullable().optional(),
     url: z.string().optional(),
     current_price: PriceValue.nullable().optional(),
     current_unit_price: PriceValue.nullable().optional(),
