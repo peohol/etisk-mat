@@ -14,7 +14,30 @@ import {
 } from "@/lib/supabase/ingredient-gap-hint";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
-import { storeWelfareSource } from "@/lib/welfare-source-store";
+import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
+import { storeWelfareSource, welfareSourceIneligibility } from "@/lib/welfare-source-store";
+
+const ENVIRONMENT_HOLE_REASON =
+  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det ikke uten at en redaktør har bedt om det i en kommentar på hullet.";
+
+/**
+ * Hvorfor agenter ikke kan fylle dette hullet, eller null. Deterministisk, samme regler som lagringen.
+ * Et ærlig miljøhull kan bare overstyres bevisst av et menneske (ADR 0074): har en redaktør lagt en
+ * kommentar på hullet, er det redaktørens bestilling, og agenten kan følge den (kontrolløren vurderer).
+ */
+function agentBlockedReason(
+  ingredientId: string,
+  name: string,
+  dimension: IngredientGapDimension,
+  editorComment: string | null | undefined,
+): string | null {
+  if (dimension === "environment") {
+    const editorAsked = Boolean(editorComment?.trim());
+    return isEnvironmentDocumentedHole(name) && !editorAsked ? ENVIRONMENT_HOLE_REASON : null;
+  }
+  if (dimension === "welfare") return welfareSourceIneligibility(ingredientId);
+  return null;
+}
 
 /**
  * Web-appens implementasjon av agent-API-ets «fyll hull» (ADR 0177, adminavvikling trinn A). Bruker
@@ -45,6 +68,12 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
         category: gap.category,
         dimension,
         hint: hint ? { comment: hint.comment ?? null, sourceUrl: hint.sourceUrl ?? null } : null,
+        agentBlockedReason: agentBlockedReason(
+          gap.ingredientId,
+          gap.name,
+          dimension,
+          hint?.comment,
+        ),
       });
     }
   }
@@ -78,6 +107,9 @@ export function createWebGapPort(): GapPort {
       }
 
       if (dimension === "environment") {
+        if (gap.agentBlockedReason) {
+          return { ok: false, code: "ineligible", message: gap.agentBlockedReason };
+        }
         let items;
         try {
           items = agentEnvironmentEvidence(ingredientId, gap.name, lookupKey, rationale);

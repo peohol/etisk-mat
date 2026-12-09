@@ -18,6 +18,20 @@ export type WelfareSourceStoreResult =
   | { ok: true; sourceAnimal: WelfareSourceAnimal }
   | { ok: false; code: WelfareSourceStoreCode; error: string };
 
+/**
+ * Hvorfor ingrediensen ikke kan få et kildedyr, eller null når den kan. Delt av lagringen og agent-API-ets
+ * hulloversikt, så et hull som ikke kan fylles aldri vises som fyllbart.
+ */
+export function welfareSourceIneligibility(ingredientId: string): string | null {
+  if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
+    return "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.";
+  }
+  if (!eligibleWelfareIngredientIds().has(ingredientId)) {
+    return "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).";
+  }
+  return null;
+}
+
 export async function storeWelfareSource(input: {
   ingredientId: string;
   sourceAnimal: string;
@@ -29,21 +43,8 @@ export async function storeWelfareSource(input: {
   if (ingredientId.length === 0) {
     return { ok: false, code: "invalid_input", error: "Fant ikke ingrediensen." };
   }
-  if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
-    return {
-      ok: false,
-      code: "ineligible",
-      error:
-        "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.",
-    };
-  }
-  if (!eligibleWelfareIngredientIds().has(ingredientId)) {
-    return {
-      ok: false,
-      code: "ineligible",
-      error: "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).",
-    };
-  }
+  const ineligible = welfareSourceIneligibility(ingredientId);
+  if (ineligible) return { ok: false, code: "ineligible", error: ineligible };
   const parsedAnimal = WelfareSourceAnimal.safeParse(input.sourceAnimal);
   if (!parsedAnimal.success) {
     return {

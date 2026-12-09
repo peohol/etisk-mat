@@ -113,6 +113,12 @@ export interface OpenGap {
   dimension: IngredientGapDimension;
   /** Kommentar/kildelenke en redaktør har lagt på hullet, hvis noen. Kildelenken er et hint, aldri noe å crawle. */
   hint: { comment: string | null; sourceUrl: string | null } | null;
+  /**
+   * Satt når koden vet at agenter IKKE kan fylle hullet forsvarlig (f.eks. et dokumentert ærlig miljøhull
+   * etter ADR 0074, eller et utenlandsk meieriprodukt for dyrevelferd). Hullet vises da med
+   * `agentCanFill: false` og denne forklaringen, og legges aldri i køen. Et menneske kan fortsatt avgjøre det.
+   */
+  agentBlockedReason?: string | null;
 }
 
 export type GapFillRejection =
