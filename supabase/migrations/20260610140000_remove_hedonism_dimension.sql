@@ -11,10 +11,10 @@ alter table evidence_items drop constraint if exists evidence_items_dimension_ch
 
 alter table evidence_items add constraint evidence_items_dimension_check check (
   dimension in ('health','environment','welfare','ethics','price','availability')
-);
+) not valid;
 
 alter table scores drop constraint if exists scores_dimension_check;
 
 alter table scores add constraint scores_dimension_check check (
   dimension in ('health','environment','welfare','ethics','price','availability')
-);
+) not valid;

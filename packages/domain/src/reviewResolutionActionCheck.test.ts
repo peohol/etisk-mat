@@ -25,6 +25,37 @@ function latestActionCheck(): string[] {
   return [];
 }
 
+/** Alle `add constraint … check (…)` i migrasjonene: navn, fil og om den er `not valid`. */
+function checkConstraintAdds(): { name: string; file: string; notValid: boolean }[] {
+  const adds: { name: string; file: string; notValid: boolean }[] = [];
+  for (const file of readdirSync(MIGRATIONS).filter((name) => name.endsWith(".sql"))) {
+    const sql = readFileSync(path.join(MIGRATIONS, file), "utf8");
+    for (const match of sql.matchAll(
+      /add constraint\s+(\w+)\s+check\s*\(([\s\S]*?)\)\s*(not valid)?\s*;/gi,
+    )) {
+      adds.push({ name: match[1]!, file, notValid: match[3] !== undefined });
+    }
+  }
+  return adds;
+}
+
+describe("CHECK-er som byttes i flere migrasjoner", () => {
+  // Migreringen kjører ALLE migrasjoner på nytt mot DEV. En eldre, smalere CHECK som valideres mot
+  // eksisterende rader feiler da på verdier en nyere migrasjon har tillatt (run 48374457142). Med
+  // `not valid` sjekkes bare nye rader, og den siste migrasjonen bestemmer listen.
+  it("legges alltid til med not valid", () => {
+    const adds = checkConstraintAdds();
+    const repeated = new Set(
+      adds.map((add) => add.name).filter((name, i, all) => all.indexOf(name) !== i),
+    );
+    expect(repeated.has("review_resolutions_action_check")).toBe(true);
+    const missing = adds
+      .filter((add) => repeated.has(add.name) && !add.notValid)
+      .map((add) => `${add.file}: ${add.name}`);
+    expect(missing).toEqual([]);
+  });
+});
+
 describe("review_resolutions.action-CHECK", () => {
   // En ny handling i domeneskjemaet uten migrasjon gir CHECK-violation ved lagring (ADR 0121, ADR 0184).
   it("tillater nøyaktig handlingene i ReviewResolutionAction", () => {

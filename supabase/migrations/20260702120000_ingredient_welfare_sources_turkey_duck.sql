@@ -20,4 +20,4 @@ alter table ingredient_welfare_sources
   check (source_animal in (
     'melkeku', 'verpehøne', 'oppdrettslaks', 'sau', 'lam', 'geit', 'gris', 'slaktekylling',
     'kalkun', 'and'
-  ));
+  )) not valid;
