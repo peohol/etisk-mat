@@ -211,3 +211,30 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
    og aliaset i `ingredient_aliases`. Har en redaktør rukket å vurdere utkastet, svarer den
    `already_decided` og endrer ingenting. `reject` legger utkastet tilbake i køen med begrunnelsen.
 5. `pnpm apply-reviews` realiserer beslutningene i fil-køen som før.
+
+## Spørsmål på oppskrifter (trinn C)
+
+Problemer pipelinen fant i oppskrifter som venter på vurdering (uklar mengde, valgfri ingrediens, ubrukt
+utstyr, feilplassert steg …) løses i agentkøen i stedet for i `/admin/pipeline/[id]` (ADR 0181).
+Ingenting lagres før en uavhengig kontrollør har godkjent.
+
+1. `list_recipe_issues` viser åpne problemer med lovlige handlinger (`allowedActions`). Datahull
+   (miljø, pris, dyrevelferd, næring) står ikke her; de fylles med `fill_gap`.
+2. `enqueue_recipe_issue_tasks` (koordinator) legger dem inn som `resolve_recipe_issue`-oppgaver
+   (`subjectId` = kandidat, `subjectDetail` = problemets id). Blokkerende problemer får prioritet 10.
+3. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["resolve_recipe_issue"]`), leser
+   `get_recipe_issue` (hele oppskriften med linjeposisjoner, utstyr og steg) og foreslår med
+   `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`
+   g/ml/ts/ss/stk, valgfri `note`), `remove`, `edit_steps` (`steps`, valgfri `equipment`),
+   `choose_match` (`matchedIngredientId`), `link_subrecipe` (`subRecipeId`), `dismiss` eller `requeue`,
+   pluss en `rationale`. Mengden skal komme fra oppskriften eller kilden, ikke gjettes. Blokkerende
+   problemer kan ikke avvises. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
+   admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
+   `blocked`.
+4. Forslaget blir en `quality_check` med `payload.reviewWith = "review_recipe_issue"` og forhåndsvisningen
+   i `payload.preview`. Kontrolløren avgjør med `review_recipe_issue` (`approve`/`reject`, `reason`,
+   eventuelt `block: true`). `approve` lagrer løsningen i `review_resolutions` (samme tabell som admin,
+   bare hvis problemet ikke er avgjort fra før: ellers `already_resolved` eller `not_open`), skriver
+   revisjonsloggen og ber om en ny kjøring av oppskriften. `reject` legger problemet tilbake i køen.
+5. Den nye kjøringen (`apply-review-issues` og pipelinen) tar løsningen i bruk og kjører oppskriften
+   gjennom gaten som før.

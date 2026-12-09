@@ -17,6 +17,8 @@ export interface ReviewResolutionRow {
 export interface ReviewResolutionRowStore {
   /** Upsert på `issue_id`: en ny beslutning ERSTATTER den forrige for samme issue. */
   upsertByIssue(row: ReviewResolutionRow): Promise<void>;
+  /** Setter inn bare når issuet ikke har en beslutning. `false` når det allerede hadde en. */
+  insertIfAbsent(row: ReviewResolutionRow): Promise<boolean>;
   selectById(id: string): Promise<ReviewResolutionRow | null>;
   selectByIssue(issueId: string): Promise<ReviewResolutionRow | null>;
   selectAll(): Promise<ReviewResolutionRow[]>;

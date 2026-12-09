@@ -13,6 +13,11 @@ class FakeStore implements ReviewResolutionRowStore {
   async upsertByIssue(row: ReviewResolutionRow): Promise<void> {
     this.rows.set(row.issue_id, row);
   }
+  async insertIfAbsent(row: ReviewResolutionRow): Promise<boolean> {
+    if (this.rows.has(row.issue_id)) return false;
+    this.rows.set(row.issue_id, row);
+    return true;
+  }
   async selectById(id: string): Promise<ReviewResolutionRow | null> {
     return [...this.rows.values()].find((r) => r.id === id) ?? null;
   }
@@ -71,6 +76,14 @@ describe("SupabaseReviewResolutionRepository", () => {
     });
     expect(store.rows.size).toBe(1);
     expect((await r.findByIssue("issue-1"))?.action).toBe("remove");
+  });
+
+  it("insertIfAbsent overskriver aldri en eksisterende beslutning", async () => {
+    const { repo: r } = repo();
+    const base = { issueId: "issue-2", createdAt: TS, updatedAt: TS };
+    expect(await r.insertIfAbsent({ ...base, id: UUID_A, action: "dismiss" })).toBe(true);
+    expect(await r.insertIfAbsent({ ...base, id: UUID_B, action: "remove" })).toBe(false);
+    expect((await r.findByIssue("issue-2"))?.action).toBe("dismiss");
   });
 
   it("avviser en handling som mangler påkrevd input (enter_data uten freeText)", async () => {

@@ -77,6 +77,15 @@ export class SupabaseReviewResolutionRepository {
     return resolution;
   }
 
+  /**
+   * Lagrer en beslutning bare når issuet ikke har en fra før (agentkøen, ADR 0181): en redaktørs
+   * beslutning overskrives aldri. `false` når issuet allerede var avgjort.
+   */
+  async insertIfAbsent(input: unknown): Promise<boolean> {
+    const resolution = this.validateAndCheck(input);
+    return this.store.insertIfAbsent(toReviewResolutionRow(resolution));
+  }
+
   async findById(id: string): Promise<ReviewResolution | null> {
     if (!idMeetsPolicy(id, this.policy)) {
       return null;

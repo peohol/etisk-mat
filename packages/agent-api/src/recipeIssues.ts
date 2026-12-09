@@ -1,0 +1,496 @@
+import { z } from "zod";
+import {
+  DisplayUnit,
+  resolutionActionsForIssueKind,
+  type AgentTask,
+  type ReviewIssueKind,
+  type ReviewIssueSeverity,
+  type ReviewResolutionAction,
+} from "@etisk-mat/domain";
+import type { ActionDefinition, ActionResult } from "./actions";
+import { BLOCKED_BY_REVIEW } from "./clarification";
+import type { AgentApiPorts } from "./ports";
+import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers } from "./taskHold";
+
+/**
+ * Spørsmål på oppskrifter som agentoppgave (ADR 0181, adminavvikling trinn C).
+ *
+ * Pipelinen finner konkrete problemer i oppskrifter som venter på vurdering (uklar mengde, valgfri
+ * ingrediens, ubrukt utstyr, feilplassert steg …). I stedet for at en redaktør svarer i
+ * `/admin/pipeline/[id]`, tar en agent en `resolve_recipe_issue`-oppgave, leser oppskriften og foreslår
+ * en løsning med de samme handlingene som admin har. Koden validerer forslaget og viser deterministisk
+ * hva det gjør med oppskriften (samme forhåndsvisning som admin), og ingenting lagres før en uavhengig
+ * kontrollør har godkjent det med `review_recipe_issue`. Da skrives løsningen til samme tabell som admin
+ * bruker (`review_resolutions`), bare hvis problemet ikke er avgjort fra før, og pipelinen gjør resten
+ * som før (ny kjøring gjennom gaten).
+ */
+
+/** Ett åpent problem i en oppskrift som venter på vurdering. */
+export interface RecipeIssueView {
+  issueId: string;
+  candidateId: string;
+  recipeTitle: string | null;
+  kind: ReviewIssueKind;
+  severity: ReviewIssueSeverity;
+  explanation: string;
+  agentSuggestion: string | null;
+  /** Hva problemet peker på i oppskriften. */
+  subject: {
+    linePosition: number | null;
+    /** Ingrediensnavnet på linjen eller ingrediensen problemet gjelder, når det finnes. */
+    ingredientName: string | null;
+    stepOrder: number | null;
+    equipmentName: string | null;
+  };
+  context: Record<string, unknown> | null;
+}
+
+/** Oppskriften slik agenten trenger den for å vurdere et problem. */
+export interface RecipeIssueRecipe {
+  title: string;
+  servings: number;
+  source: { title: string; url: string | null };
+  ingredients: Array<{
+    position: number;
+    ingredientId: string;
+    name: string;
+    displayQuantity: number | null;
+    displayUnit: string | null;
+    note: string | null;
+    optional: boolean;
+    unspecifiedQuantity: boolean;
+    section: string | null;
+  }>;
+  equipment: string[];
+  preparationSteps: string[];
+  cookingSteps: string[];
+  steps: string[];
+}
+
+/** Agentens foreslåtte løsning, i samme form som admin-skjemaet lagrer. */
+export interface ProposedRecipeResolution {
+  issueId: string;
+  action: ReviewResolutionAction;
+  freeText?: string;
+  structuredPayload?: Record<string, unknown>;
+}
+
+export type RecipeResolutionRejection = "not_open" | "invalid" | "not_applied" | "already_resolved";
+
+export interface RecipeIssuePort {
+  /** Åpne problemer uten beslutning, bare for oppskrifter som venter på vurdering (`needs_review`). */
+  listOpenIssues(): Promise<RecipeIssueView[]>;
+  getIssue(issueId: string): Promise<{ issue: RecipeIssueView; recipe: RecipeIssueRecipe } | null>;
+  /**
+   * Validerer løsningen (samme regler som admin) og viser deterministisk hva den gjør med oppskriften.
+   * Lagrer ingenting.
+   */
+  preview(
+    proposal: ProposedRecipeResolution,
+  ): Promise<
+    | { ok: true; preview: Record<string, unknown> }
+    | { ok: false; code: RecipeResolutionRejection; message: string }
+  >;
+  /**
+   * Lagrer løsningen etter godkjent kontroll – bare når problemet fortsatt er åpent og uten beslutning
+   * (en redaktørs beslutning overskrives aldri). Skriver også revisjonsloggen.
+   */
+  record(
+    proposal: ProposedRecipeResolution & { reviewedBy: string; notes: string },
+  ): Promise<{ ok: true } | { ok: false; code: RecipeResolutionRejection; message: string }>;
+  /** Ber om en ny pipelinekjøring for oppskriften, så lagrede løsninger tas i bruk (best-effort). */
+  requestRerun(
+    candidateId: string,
+    reason: string,
+  ): Promise<{ outcome: "sent" | "skipped" | "failed" }>;
+}
+
+/**
+ * Problemtypene agentene tar. Datahull (miljø, pris, dyrevelferd, næring) fylles på ingrediensnivå
+ * (trinn A) og tas ikke her; ren informasjon (f.eks. manglende kcal-skalering) heller ikke.
+ */
+export const AGENT_RECIPE_ISSUE_KINDS: readonly ReviewIssueKind[] = [
+  "ill_defined_quantity",
+  "optional_ingredient",
+  "quantity_in_note",
+  "unused_equipment",
+  "missing_equipment",
+  "unused_ingredient",
+  "prep_cook_inconsistency",
+  "container_inconsistency",
+  "uncertain_ingredient_match",
+  "composite_ingredient",
+];
+
+/**
+ * Handlingene agentene kan bruke. Ikke `enter_data`/`borrow_data` (tall og datalån går gjennom trinn A
+ * med deterministiske kilder, prinsipp 9) og ikke `incorporate_subrecipe` (ny oppskriftstekst).
+ */
+const AGENT_RESOLUTION_ACTIONS: readonly ReviewResolutionAction[] = [
+  "set_quantity",
+  "remove",
+  "edit_steps",
+  "choose_match",
+  "link_subrecipe",
+  "dismiss",
+  "requeue",
+];
+
+/**
+ * Lovlige handlinger for et problem, i admins rekkefølge (den første er den vanlige). Et blokkerende
+ * problem kan ikke avvises (`dismiss`) av en agent: det skal rettes, eller gå til avklaringskøen.
+ */
+export function agentActionsForIssue(issue: {
+  kind: ReviewIssueKind;
+  severity: ReviewIssueSeverity;
+}): ReviewResolutionAction[] {
+  if (!AGENT_RECIPE_ISSUE_KINDS.includes(issue.kind)) return [];
+  return resolutionActionsForIssueKind(issue.kind).filter(
+    (action) =>
+      AGENT_RESOLUTION_ACTIONS.includes(action) &&
+      !(action === "dismiss" && issue.severity === "blocker"),
+  );
+}
+
+/** Kontrolloppgavene for oppskriftsproblemer skilles fra andre kontroller på `reviewWith`. */
+const REVIEW_WITH = "review_recipe_issue";
+
+const text = z.string().trim().min(1);
+
+/** Strukturerte felt per handling, samme form som admin-skjemaet bygger. */
+const ResolutionFields = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("set_quantity"),
+      displayQuantity: z.number().positive().finite(),
+      displayUnit: DisplayUnit,
+      note: text.max(200).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("edit_steps"),
+      steps: z.array(text.max(1000)).min(1).max(60),
+      equipment: z.array(text.max(200)).max(40).optional(),
+    })
+    .strict(),
+  z.object({ action: z.literal("choose_match"), matchedIngredientId: text.max(200) }).strict(),
+  z.object({ action: z.literal("link_subrecipe"), subRecipeId: text.max(200) }).strict(),
+  z.object({ action: z.literal("remove") }).strict(),
+  z.object({ action: z.literal("dismiss") }).strict(),
+  z.object({ action: z.literal("requeue") }).strict(),
+]);
+type ResolutionFields = z.infer<typeof ResolutionFields>;
+
+function toProposal(issueId: string, fields: ResolutionFields): ProposedRecipeResolution {
+  const { action, ...rest } = fields;
+  if (action === "remove" || action === "dismiss" || action === "requeue") {
+    return { issueId, action };
+  }
+  return { issueId, action, structuredPayload: rest };
+}
+
+function proposalFromTask(task: AgentTask): ProposedRecipeResolution | null {
+  const resolution = task.payload.resolution;
+  if (!resolution || typeof resolution !== "object") return null;
+  const { action, structuredPayload } = resolution as Record<string, unknown>;
+  if (typeof action !== "string") return null;
+  return {
+    issueId: task.subjectDetail,
+    action: action as ReviewResolutionAction,
+    ...(structuredPayload && typeof structuredPayload === "object"
+      ? { structuredPayload: structuredPayload as Record<string, unknown> }
+      : {}),
+  };
+}
+
+function describeIssue(issue: RecipeIssueView) {
+  return { ...issue, allowedActions: agentActionsForIssue(issue) };
+}
+
+export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
+  const { ok, fail } = helpers;
+  const holdTask = createTaskHolder(helpers);
+
+  const portOrFail = (ports: AgentApiPorts): RecipeIssuePort | ActionResult =>
+    ports.recipeIssues ?? fail("unavailable", "Spørsmål på oppskrifter er ikke tilgjengelig her.");
+
+  const activeReviews = (ports: AgentApiPorts) => listActiveReviews(ports, undefined, REVIEW_WITH);
+
+  const listInput = z.object({}).strict();
+  const list: ActionDefinition<typeof listInput> = {
+    name: "list_recipe_issues",
+    description:
+      "Åpne problemer i oppskrifter som venter på vurdering (uklar mengde, valgfri ingrediens, ubrukt utstyr, feilplassert steg …), med lovlige handlinger og om et forslag alt venter på kontroll. Datahull (miljø, pris, dyrevelferd, næring) står ikke her; de fylles med fill_gap.",
+    roles: ["les", "kunnskap", "kontroll", "koordinator"],
+    input: listInput,
+    handler: async (ports) => {
+      const port = portOrFail(ports);
+      if (isActionResult(port)) return port;
+      const [issues, reviews] = await Promise.all([port.listOpenIssues(), activeReviews(ports)]);
+      const underReview = new Set(reviews.map((task) => task.subjectDetail));
+      const handled = issues.filter((issue) => AGENT_RECIPE_ISSUE_KINDS.includes(issue.kind));
+      return ok({
+        issues: handled.map((issue) => ({
+          ...describeIssue(issue),
+          awaitingReview: underReview.has(issue.issueId),
+        })),
+        notHandledHere: issues.length - handled.length,
+      });
+    },
+  };
+
+  const enqueueInput = z.object({ limit: z.number().int().min(1).max(200).default(50) }).strict();
+  const enqueue: ActionDefinition<typeof enqueueInput> = {
+    name: "enqueue_recipe_issue_tasks",
+    description:
+      "Legg åpne oppskriftsproblemer inn i køen som resolve_recipe_issue-oppgaver (kun koordinator). Blokkerende problemer får høyere prioritet. Idempotent: problemer som alt har en aktiv oppgave eller et forslag som venter på kontroll, hoppes over.",
+    roles: ["koordinator"],
+    input: enqueueInput,
+    handler: async (ports, caller, input) => {
+      const port = portOrFail(ports);
+      if (isActionResult(port)) return port;
+      const [issues, reviews] = await Promise.all([port.listOpenIssues(), activeReviews(ports)]);
+      const underReview = new Set(reviews.map((task) => task.subjectDetail));
+      const open = issues
+        .filter((issue) => AGENT_RECIPE_ISSUE_KINDS.includes(issue.kind))
+        .filter((issue) => !underReview.has(issue.issueId));
+      let created = 0;
+      let considered = 0;
+      for (const issue of open) {
+        if (created >= input.limit) break;
+        considered += 1;
+        const result = await ports.queue.enqueue({
+          kind: "resolve_recipe_issue",
+          subjectType: "candidate",
+          subjectId: issue.candidateId,
+          subjectDetail: issue.issueId,
+          payload: {
+            recipeTitle: issue.recipeTitle,
+            issueKind: issue.kind,
+            severity: issue.severity,
+            explanation: issue.explanation,
+          },
+          priority: issue.severity === "blocker" ? 10 : 0,
+          createdBy: caller.label,
+        });
+        if (result.created) created += 1;
+      }
+      return ok({
+        openIssues: open.length + underReview.size,
+        awaitingReview: underReview.size,
+        considered,
+        created,
+        alreadyQueued: considered - created,
+        remaining: open.length - considered,
+      });
+    },
+  };
+
+  const getInput = z.object({ issueId: text.max(300) }).strict();
+  const get: ActionDefinition<typeof getInput> = {
+    name: "get_recipe_issue",
+    description:
+      "Ett oppskriftsproblem med hele oppskriften (ingredienslinjer med posisjon, mengde og notat, utstyr og steg), kilden og de lovlige handlingene. Bruk den før du foreslår en løsning.",
+    roles: ["les", "kunnskap", "kontroll", "koordinator"],
+    input: getInput,
+    handler: async (ports, _caller, input) => {
+      const port = portOrFail(ports);
+      if (isActionResult(port)) return port;
+      const found = await port.getIssue(input.issueId);
+      if (!found) return fail("not_found", "Fant ikke et åpent problem med denne id-en.");
+      return ok({ issue: describeIssue(found.issue), recipe: found.recipe });
+    },
+  };
+
+  const resolveInput = z
+    .object({
+      taskId: z.string().uuid(),
+      claimToken: z.string().uuid(),
+      resolution: ResolutionFields,
+      rationale: z.string().trim().min(10).max(2000),
+      attempts: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
+    })
+    .strict();
+  const resolve: ActionDefinition<typeof resolveInput> = {
+    name: "resolve_recipe_issue",
+    description:
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; mengden skal komme fra oppskriften eller kilden, ikke gjettes), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+    roles: ["kunnskap", "koordinator"],
+    input: resolveInput,
+    handler: async (ports, caller, input) => {
+      const port = portOrFail(ports);
+      if (isActionResult(port)) return port;
+      const task = await holdTask(
+        ports,
+        caller,
+        input,
+        (candidate) =>
+          candidate.kind === "resolve_recipe_issue" && candidate.subjectType === "candidate",
+        "Dette er ikke en resolve_recipe_issue-oppgave.",
+      );
+      if (isActionResult(task)) return task;
+
+      const found = await port.getIssue(task.subjectDetail);
+      if (!found) {
+        return fail(
+          "not_open",
+          "Problemet er ikke åpent lenger (avgjort av en redaktør, eller oppskriften er kjørt på nytt). Lever oppgaven med complete_task.",
+        );
+      }
+      const allowed = agentActionsForIssue(found.issue);
+      if (!allowed.includes(input.resolution.action)) {
+        return fail(
+          "invalid_action",
+          `Handlingen ${input.resolution.action} er ikke lov for dette problemet. Lovlige: ${allowed.join(", ")}.`,
+        );
+      }
+      const reviews = await activeReviews(ports);
+      if (reviews.some((review) => review.subjectDetail === task.subjectDetail)) {
+        return fail(
+          "proposal_pending",
+          "Et forslag for dette problemet venter allerede på kontroll. Lever oppgaven med complete_task.",
+        );
+      }
+      const proposal = toProposal(task.subjectDetail, input.resolution);
+      const preview = await port.preview(proposal);
+      if (!preview.ok) return fail(preview.code, preview.message);
+
+      const review = await ports.queue.enqueue({
+        kind: "quality_check",
+        subjectType: "candidate",
+        subjectId: task.subjectId,
+        subjectDetail: task.subjectDetail,
+        payload: {
+          reviewWith: REVIEW_WITH,
+          resolveTaskId: task.id,
+          proposedBy: caller.label,
+          recipeTitle: found.issue.recipeTitle,
+          issue: {
+            kind: found.issue.kind,
+            severity: found.issue.severity,
+            explanation: found.issue.explanation,
+            subject: found.issue.subject,
+          },
+          resolution: {
+            action: proposal.action,
+            structuredPayload: proposal.structuredPayload ?? null,
+          },
+          rationale: input.rationale,
+          preview: preview.preview,
+        },
+        priority: found.issue.severity === "blocker" ? 10 : 0,
+        createdBy: caller.label,
+      });
+      const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
+        summary: `Foreslått ${proposal.action}; venter på kontroll.`,
+        attempts: input.attempts,
+        references: [],
+        decision: { resolution: input.resolution, rationale: input.rationale },
+      });
+      return ok({
+        action: proposal.action,
+        preview: preview.preview,
+        qualityCheckTaskId: review.task.id,
+        completed: completed.ok,
+      });
+    },
+  };
+
+  const reviewInput = z
+    .object({
+      taskId: z.string().uuid(),
+      claimToken: z.string().uuid(),
+      verdict: z.enum(["approve", "reject"]),
+      reason: z.string().trim().min(10).max(2000),
+      block: z.boolean().default(false),
+    })
+    .strict()
+    .refine((input) => !input.block || input.verdict === "reject", {
+      message: "block kan bare brukes sammen med reject.",
+      path: ["block"],
+    });
+  const review: ActionDefinition<typeof reviewInput> = {
+    name: REVIEW_WITH,
+    description:
+      "Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. approve lagrer løsningen (bare hvis problemet fortsatt er åpent) og ber om en ny kjøring av oppskriften. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
+    roles: ["kontroll"],
+    input: reviewInput,
+    handler: async (ports, caller, input) => {
+      const port = portOrFail(ports);
+      if (isActionResult(port)) return port;
+      const task = await holdTask(
+        ports,
+        caller,
+        input,
+        (candidate) =>
+          candidate.kind === "quality_check" &&
+          candidate.subjectType === "candidate" &&
+          candidate.payload.reviewWith === REVIEW_WITH,
+        "Dette er ikke en kontrolloppgave for et oppskriftsproblem.",
+      );
+      if (isActionResult(task)) return task;
+      const proposal = proposalFromTask(task);
+      if (!proposal) return fail("wrong_task", "Kontrolloppgaven mangler agentens forslag.");
+
+      let outcome: Record<string, unknown>;
+      if (input.verdict === "approve") {
+        const rationale = typeof task.payload.rationale === "string" ? task.payload.rationale : "";
+        const recorded = await port.record({
+          ...proposal,
+          reviewedBy: `${String(task.payload.proposedBy ?? "agent")} (kontrollert av ${caller.label})`,
+          notes: `${rationale} Kontroll: ${input.reason}`.slice(0, 4000),
+        });
+        if (!recorded.ok) {
+          return fail(
+            recorded.code,
+            `${recorded.message} Ingenting ble lagret. Underkjenn med reject hvis forslaget ikke holder, eller lever oppgaven med complete_task hvis problemet er avgjort.`,
+          );
+        }
+        const rerun = await port.requestRerun(
+          task.subjectId,
+          `En agent har løst problemet ${task.subjectDetail} i oppskriften${task.payload.recipeTitle ? ` «${String(task.payload.recipeTitle)}»` : ""}, og kontrollen godkjente løsningen.`,
+        );
+        outcome = { verdict: "approve", action: proposal.action, rerun: rerun.outcome };
+      } else if (!(await port.getIssue(task.subjectDetail))) {
+        // Avgjort av en redaktør imens (eller oppskriften er kjørt på nytt): ingenting å legge i kø igjen.
+        outcome = { verdict: "reject", requeued: false };
+      } else {
+        const next = await ports.queue.enqueue({
+          kind: "resolve_recipe_issue",
+          subjectType: "candidate",
+          subjectId: task.subjectId,
+          subjectDetail: task.subjectDetail,
+          payload: {
+            recipeTitle: task.payload.recipeTitle ?? null,
+            issueKind: (task.payload.issue as { kind?: unknown } | undefined)?.kind ?? null,
+            rejected: { resolution: task.payload.resolution ?? null, reason: input.reason },
+          },
+          priority: 20,
+          createdBy: caller.label,
+          ...(input.block ? { blocked: { reason: BLOCKED_BY_REVIEW, note: input.reason } } : {}),
+        });
+        const blocked = input.block && next.task.status === "blocked";
+        outcome = {
+          verdict: "reject",
+          ...(blocked ? { blocked: true, blockedTaskId: next.task.id } : {}),
+          ...(blocked ? {} : { requeuedTaskId: next.task.id }),
+        };
+      }
+      const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
+        summary:
+          input.verdict === "approve"
+            ? "Kontrollert og godkjent; løsningen er lagret."
+            : outcome.blocked
+              ? "Underkjent og blokkert: problemet venter på avklaring."
+              : "Underkjent: problemet er lagt tilbake i køen.",
+        attempts: [],
+        references: [],
+        review: { ...outcome, reason: input.reason },
+      });
+      return ok({ ...outcome, completed: completed.ok });
+    },
+  };
+
+  return [list, enqueue, get, resolve, review] as unknown as ActionDefinition[];
+}
