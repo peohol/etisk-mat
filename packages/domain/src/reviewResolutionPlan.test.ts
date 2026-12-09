@@ -126,6 +126,26 @@ describe("planReviewResolutions", () => {
       NOW,
     );
     expect(quantity.recipe.ingredients[0]?.unspecifiedAccepted).toBeUndefined();
+
+    // Et eksisterende tilberedningsnotat beholdes.
+    const chopped = makeRecipe([
+      line({ ingredientId: "ing-persille", unspecifiedQuantity: true, note: "finhakket" }),
+    ]);
+    const [choppedIssue] = detectRecipeShapeReviewIssues("cand-1", chopped.ingredients, TS);
+    const kept = planReviewResolutions(
+      chopped,
+      [choppedIssue!],
+      [
+        resolution(choppedIssue!.id, "accept_unspecified", {
+          structuredPayload: { note: "til pynt" },
+        }),
+      ],
+      NOW,
+    );
+    expect(kept.recipe.ingredients[0]).toMatchObject({
+      note: "finhakket",
+      unspecifiedAccepted: true,
+    });
     expect(() =>
       makeRecipe([
         line({

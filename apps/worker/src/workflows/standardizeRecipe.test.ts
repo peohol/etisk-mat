@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createStubModelClient } from "@etisk-mat/agents";
+import { detectRecipeShapeReviewIssues } from "@etisk-mat/domain";
 import { standardizeRecipe } from "./standardizeRecipe";
 
 const TS = "2026-06-09T00:00:00.000Z";
@@ -46,6 +47,31 @@ const validRecipe = {
 };
 
 describe("standardizeRecipe (frakoblet)", () => {
+  it("modellen kan ikke godta sin egen mengdeløse linje (ADR 0184)", async () => {
+    const withMarker = {
+      ...validRecipe,
+      ingredients: [
+        ...validRecipe.ingredients,
+        {
+          ingredientId: "ing-salt",
+          unspecifiedQuantity: true,
+          unspecifiedAccepted: true,
+          note: "etter smak",
+        },
+      ],
+    };
+    const client = createStubModelClient(() => JSON.stringify(withMarker));
+    const result = await standardizeRecipe(input, client, { now: fixedNow, createId: seqId });
+    const salt = result.data?.ingredients[2];
+    expect(salt).toMatchObject({ ingredientId: "ing-salt", unspecifiedQuantity: true });
+    expect(salt?.unspecifiedAccepted).toBeUndefined();
+    expect(
+      detectRecipeShapeReviewIssues("cand-1", result.data!.ingredients, TS).map(
+        (issue) => issue.kind,
+      ),
+    ).toEqual(["ill_defined_quantity"]);
+  });
+
   it("gyldig modell-output → succeeded med validert Recipe", async () => {
     const client = createStubModelClient(() => JSON.stringify(validRecipe));
     const result = await standardizeRecipe(input, client, {

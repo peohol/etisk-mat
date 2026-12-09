@@ -252,3 +252,20 @@ export const Recipe = z
     path: ["status"],
   });
 export type Recipe = z.infer<typeof Recipe>;
+
+/**
+ * Fjerner redaksjonelle markører som bare en kontrollert beslutning kan sette (ADR 0184):
+ * `unspecifiedAccepted` settes kun av `planReviewResolutions` etter en regel og uavhengig kontroll. En
+ * modell som standardiserer en oppskrift, kan ikke godta sin egen mengdeløse linje. Ren funksjon.
+ */
+export function withoutEditorialMarkers(recipe: Recipe): Recipe {
+  if (!recipe.ingredients.some((line) => line.unspecifiedAccepted)) return recipe;
+  return {
+    ...recipe,
+    ingredients: recipe.ingredients.map((line) => {
+      if (!line.unspecifiedAccepted) return line;
+      const { unspecifiedAccepted: _dropped, ...rest } = line;
+      return rest;
+    }),
+  };
+}

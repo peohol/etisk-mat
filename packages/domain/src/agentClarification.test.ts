@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  clarificationGrants,
   applicableClarificationRules,
   clarificationAnswerText,
   CLARIFICATION_ANSWER_MAX,
@@ -124,5 +125,24 @@ describe("virkeområde for regler fra avklaringskøen", () => {
       "Vent: Hullet står åpent til en kilde finnes. Merknad: Sjekk igjen i mars.",
     );
     expect(clarificationAnswerText(OPTIONS, null, "Bruk 1,1 g per ml.")).toBe("Bruk 1,1 g per ml.");
+  });
+});
+
+describe("clarificationGrants (ADR 0184)", () => {
+  const options = [
+    {
+      label: "Uten mengde",
+      consequence: "Står uten mengde.",
+      grants: ["accept_unspecified" as const],
+    },
+    { label: "Anslå", consequence: "Agentene anslår." },
+  ];
+  it("gir bare handlingene på det valgte svaret i en avgjort regel", () => {
+    expect(clarificationGrants({ status: "decided", options, chosenOption: 0 })).toEqual([
+      "accept_unspecified",
+    ]);
+    expect(clarificationGrants({ status: "decided", options, chosenOption: 1 })).toEqual([]);
+    expect(clarificationGrants({ status: "decided", options, chosenOption: null })).toEqual([]);
+    expect(clarificationGrants({ status: "retired", options, chosenOption: 0 })).toEqual([]);
   });
 });

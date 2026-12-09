@@ -3,6 +3,7 @@ import {
   AgentTaskKind,
   applicableClarificationRules,
   clarificationAnswerText,
+  clarificationGrants,
   clarificationScopeMatches,
   ClarificationOptions,
   ClarificationScope,
@@ -13,6 +14,7 @@ import {
   isScopeNarrowerOrEqual,
   type AgentTask,
   type Clarification,
+  type ClarificationGrant,
   type ClarificationTarget,
   type Ingredient,
 } from "@etisk-mat/domain";
@@ -115,6 +117,8 @@ export function presentRule(rule: Clarification) {
     title: rule.title,
     rule: rule.answer,
     scope: rule.scope,
+    // Handlinger regelen eksplisitt gir lov til (ADR 0184).
+    grants: clarificationGrants(rule),
     decidedBy: rule.decidedBy,
     decidedAt: rule.decidedAt,
   };
@@ -186,15 +190,18 @@ async function ingredientKeysFor(
 }
 
 /**
- * Avgjorte regler som gjelder en ingrediens for en oppgavetype. Brukes der en regel er det som gjør en
- * handling lov (f.eks. å godta en linje uten mengde, ADR 0184). Kaster ved lagringsfeil.
+ * Avgjorte regler som gjelder en ingrediens for en oppgavetype OG eksplisitt gir lov til handlingen
+ * (`grants` på det valgte svaret, ADR 0184). Svarteksten tolkes aldri. Kaster ved lagringsfeil.
  */
-export async function decidedRulesFor(
+export async function decidedRulesGranting(
   ports: AgentApiPorts,
+  grant: ClarificationGrant,
   ingredientId: string,
   taskKind: AgentTask["kind"],
 ): Promise<Clarification[]> {
-  const rules = await loadDecidedRules(ports);
+  const rules = (await loadDecidedRules(ports)).filter((rule) =>
+    clarificationGrants(rule).includes(grant),
+  );
   if (rules.length === 0) return [];
   return applicableClarificationRules(rules, {
     ...(await ingredientKeysFor(ports, [ingredientId])),
@@ -454,7 +461,7 @@ export function clarificationActions(deps: {
   const raise: ActionDefinition<typeof raiseInput> = {
     name: "raise_clarification",
     description:
-      "Still repo-eier et faglig/normativt spørsmål (koordinator eller kontroll) når agentene ikke kan avgjøre det selv. Skriv på hverdagsnorsk for en ikke-tekniker: title (kort spørsmål), question (problemstillingen), background (hva som er prøvd og hvilke kilder som finnes), recommendation (anbefaling med begrunnelse), 2–4 options (label + consequence: regelen agentene følger hvis valget tas) og scope (virkeområdet: ingredients (bruk slug), categories, dimensions og/eller taskKinds – så smalt som mulig, men bredt nok til at samme spørsmål ikke kommer igjen. NB: bare dimensions og/eller taskKinds gjelder i praksis for alle ingredienser, så velg det bevisst). Knytt blokkerte oppgaver som venter på svaret med taskIds. Finnes et åpent spørsmål med samme tittel, knyttes oppgavene til det. Sjekk list_clarifications først.",
+      "Still repo-eier et faglig/normativt spørsmål (koordinator eller kontroll) når agentene ikke kan avgjøre det selv. Skriv på hverdagsnorsk for en ikke-tekniker: title (kort spørsmål), question (problemstillingen), background (hva som er prøvd og hvilke kilder som finnes), recommendation (anbefaling med begrunnelse), 2–4 options (label + consequence: regelen agentene følger hvis valget tas; grants: handlinger valget eksplisitt gir lov til, i dag bare [\"accept_unspecified\"] for å godta en oppskriftslinje uten mengde) og scope (virkeområdet: ingredients (bruk slug), categories, dimensions og/eller taskKinds – så smalt som mulig, men bredt nok til at samme spørsmål ikke kommer igjen. NB: bare dimensions og/eller taskKinds gjelder i praksis for alle ingredienser, så velg det bevisst). Knytt blokkerte oppgaver som venter på svaret med taskIds. Finnes et åpent spørsmål med samme tittel, knyttes oppgavene til det. Sjekk list_clarifications først.",
     roles: ["koordinator", "kontroll"],
     loggedByQueue: true,
     input: raiseInput,

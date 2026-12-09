@@ -350,9 +350,23 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       status: "decided",
       title: "Krydder etter smak",
       answer: "Tillat uten mengde.",
+      options: [
+        { label: "Uten mengde", consequence: "Står uten mengde.", grants: ["accept_unspecified"] },
+        { label: "Anslå", consequence: "Agentene anslår." },
+      ],
+      chosenOption: 0,
       scope: { ingredients: ["ing-chili"], taskKinds: ["resolve_recipe_issue"] },
     } as unknown as Clarification;
     expect(await propose([])).toMatchObject({ ok: false, code: "no_rule" });
+    // En regel som gjelder ingrediensen, men der det valgte svaret ikke gir lov, holder ikke.
+    expect(await propose([{ ...rule, chosenOption: 1 }])).toMatchObject({
+      ok: false,
+      code: "no_rule",
+    });
+    expect(await propose([{ ...rule, chosenOption: null }])).toMatchObject({
+      ok: false,
+      code: "no_rule",
+    });
     // En regel for en annen dimensjon (pris) gir ikke lov.
     expect(
       await propose([{ ...rule, scope: { ingredients: ["ing-chili"], dimensions: ["price"] } }]),

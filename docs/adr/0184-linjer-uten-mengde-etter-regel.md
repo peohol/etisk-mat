@@ -18,14 +18,21 @@ regnes med i skårene.
 1. Ny løsning `accept_unspecified` («Godta uten mengde») for `ill_defined_quantity`. Linjen beholdes
    uten mengde og får markøren `unspecifiedAccepted: true` (bare gyldig sammen med
    `unspecifiedQuantity`). Notatet kan settes til en fast formulering (`UnspecifiedQuantityNote`:
-   «etter smak», «til dryssing», «til servering», «til pynt»), aldri fritekst.
+   «etter smak», «til dryssing», «til servering», «til pynt»), aldri fritekst, og bare når linjen ikke
+   har et tilberedningsnotat fra før. Markøren settes KUN av `planReviewResolutions`: den fjernes fra
+   modellsvaret i `standardizeRecipe` (`withoutEditorialMarkers`), så en modell aldri kan godta sin
+   egen mengdeløse linje.
 2. Detektoren flagger ikke en godtatt linje igjen, så den blir ikke en blokker ved neste kjøring. Linjen
    gir ikke massebidrag (som før, `unspecified_quantity`) og teller derfor ikke i skårene.
 3. Handlingen er requeue-drevet: gaten vurderer retten på nytt uten blokkeren.
-4. **Agenter** kan bare bruke den når en avgjort regel fra redaksjonen gjelder linjens ingrediens
-   (virkeområdet treffer ingrediensen, ingen dimensjon, og oppgavetypen hvis den er satt). Ellers
-   avvises forslaget med `no_rule`, og spørsmålet går til redaksjonen. Forslaget går som før til
-   uavhengig kontroll. Regler for oppskriftsproblemer vises nå også i `claim_task` og `get_task`, fordi
+4. **Agenter** kan bare bruke den når en avgjort regel gjelder linjens ingrediens (virkeområdet treffer
+   ingrediensen, ingen dimensjon, og oppgavetypen hvis den er satt) OG regelen eksplisitt gir lov til
+   det: det valgte svaret har `grants: ["accept_unspecified"]`. Koden tolker aldri svarteksten; at en
+   regel finnes, er ikke nok (en regel kan si «anslå» eller «regn ut»). Et fritekstsvar gir ingen
+   tillatelse. Den som stiller spørsmålet, setter `grants` på svarvalgene, og redaksjonen velger.
+   Ellers avvises forslaget med `no_rule`. Forslaget går som før til uavhengig kontroll, med regelen
+   (id, tittel, svar) i kontrolloppgaven. De tre reglene fra 2026-12-09 som sier «uten mengde», fikk
+   `grants` med en dataoppdatering bundet til id og valgt svar (migrasjon 20261209960000). Regler for oppskriftsproblemer vises nå også i `claim_task` og `get_task`, fordi
    målet for en `resolve_recipe_issue`-oppgave er ingrediensen på linjen.
 5. **Redaktøren** får samme valg i oppskriftsvurderingen («Godta uten mengde»).
 

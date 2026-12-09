@@ -394,10 +394,15 @@ export function planReviewResolutions(
           );
           break;
         }
+        // Et eksisterende tilberedningsnotat («finhakket») beholdes; den faste formuleringen settes bare
+        // når linjen ikke har notat, eller notatet allerede er en fast formulering.
+        const replaceNote =
+          note.success &&
+          (existing.note === undefined || UnspecifiedQuantityNote.safeParse(existing.note).success);
         nextIngredients[linePosition] = RecipeIngredient.parse({
           ...existing,
           unspecifiedAccepted: true,
-          ...(note.success ? { note: note.data } : {}),
+          ...(replaceNote ? { note: note.data } : {}),
         });
         recipeChanged = true;
         requeue = true;
