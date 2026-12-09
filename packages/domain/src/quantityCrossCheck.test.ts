@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   crossCheckIngredientQuantities,
   parseSourceMassOrVolume,
+  containsQuantityRange,
   quantityFoundInText,
 } from "./quantityCrossCheck";
 import type { RecipeIngredient } from "./recipe";
@@ -131,5 +132,23 @@ describe("quantityFoundInText (ADR 0181)", () => {
     );
     // Et tall med masseenhet er ikke en telling.
     expect(quantityFoundInText(["2 g"], { displayQuantity: 2, displayUnit: "stk" })).toBe(false);
+  });
+});
+
+describe("containsQuantityRange", () => {
+  it("kjenner igjen intervaller, men ikke enkeltmengder", () => {
+    for (const text of ["1–2 ss", "1-2 fedd", "1 til 2 ts", "½–1 chili", "2 - 3 dl"]) {
+      expect(containsQuantityRange(text)).toBe(true);
+    }
+    for (const text of [
+      "2 ss",
+      "ca. 2 ss",
+      "1,5 dl",
+      "etter smak",
+      "1 stk - hakket",
+      "til steking",
+    ]) {
+      expect(containsQuantityRange(text)).toBe(false);
+    }
   });
 });

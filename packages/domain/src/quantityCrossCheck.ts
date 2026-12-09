@@ -277,3 +277,11 @@ export function quantityFoundInText(
   }
   return false;
 }
+
+/**
+ * Inneholder teksten et mengdeintervall («1–2 ss», «1-2», «1 til 2», «½–1»)? Da er en eksakt mengde
+ * et valg innenfor intervallet, ikke noe som står i kilden (prinsipp 9, ADR 0101/0181). Ren funksjon.
+ */
+export function containsQuantityRange(text: string): boolean {
+  return /[\d½⅓⅔¼¾⅛]\s*(?:[–—-]|\btil\b)\s*[\d½⅓⅔¼¾⅛]/.test(text);
+}

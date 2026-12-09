@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   DisplayUnit,
+  containsQuantityRange,
   quantityFoundInText,
   resolutionActionsForIssueKind,
   type AgentTask,
@@ -215,13 +216,18 @@ function lineTexts(issue: RecipeIssueView, recipe: RecipeIssueRecipe): string[] 
   const contextTexts = Object.values(issue.context ?? {}).filter(
     (value): value is string => typeof value === "string",
   );
+  const sourceTexts = [...(line?.note ? [line.note] : []), ...contextTexts];
   // Mengden linjen allerede har (tolket av pipelinen og kryssjekket mot kilden, ADR 0101), f.eks. for
-  // en valgfri ingrediens som skal beholdes med samme mengde.
+  // en valgfri ingrediens som skal beholdes med samme mengde. Står det et intervall i kilden («1–2 ss»),
+  // er linjens mengde pipelinens valg i intervallet og teller ikke som kilde: valget er et
+  // menneskelig spørsmål (raise_clarification).
   const current =
-    line?.displayQuantity != null && line.displayUnit
+    line?.displayQuantity != null &&
+    line.displayUnit &&
+    !sourceTexts.some((text) => containsQuantityRange(text))
       ? [`${line.displayQuantity} ${line.displayUnit}`]
       : [];
-  return [...current, ...(line?.note ? [line.note] : []), ...contextTexts];
+  return [...current, ...sourceTexts];
 }
 
 /**
@@ -413,7 +419,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       ) {
         return fail(
           "quantity_not_in_source",
-          "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig.",
+          "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification).",
         );
       }
       const reviews = await activeReviews(ports);

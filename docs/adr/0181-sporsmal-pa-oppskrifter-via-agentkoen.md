@@ -35,7 +35,10 @@ tilfeller.
    `stk` som en ren telling («¼ chili» = 0,25 stk). Intervaller («1–2 ss»), «etter smak», relative
    mengder og tall agenten finner på, gjenfinnes ikke, og forslaget avvises med
    `quantity_not_in_source`. Da gir agenten fra seg oppgaven til avklaringskøen: et anslag uten tall i
-   oppskriften er et menneskelig valg.
+   oppskriften er et menneskelig valg. Står det et intervall i notatet eller konteksten
+   (`containsQuantityRange`), teller ikke mengden linjen har fra før: den er pipelinens valg i
+   intervallet (pilotfunn: «1–2 ss» ble 2 ss), og valget er et spørsmål til redaksjonen
+   (`raise_clarification`).
 5. **Ingenting lagres før uavhengig kontroll.** Koden validerer forslaget med de samme reglene som
    admin-skjemaet (`ReviewResolution`-skjemaet, oppslag av valgt ingrediens) og legger den
    deterministiske forhåndsvisningen (ADR 0149) i en `quality_check`. Et forslag som ikke ville endret
