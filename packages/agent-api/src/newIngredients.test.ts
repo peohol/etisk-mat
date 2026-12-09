@@ -98,6 +98,7 @@ describe("deterministisk dedup", () => {
     const pending = [
       {
         taskId: "t",
+        createdAt: "2026-12-09T13:00:00.000Z",
         ingredientId: "x",
         choice: "create_new" as const,
         name: "rød løk",
@@ -180,12 +181,21 @@ function setup(decisions: IngredientReviewDecision[] = []) {
     },
     queue: {
       ...base.ports.queue,
-      list: async (filter: { statuses: string[]; kinds?: string[] }) =>
-        [...tasks.values()].filter(
-          (task) =>
-            filter.statuses.includes(task.status) &&
-            (!filter.kinds || filter.kinds.includes(task.kind)),
-        ),
+      list: async (filter: {
+        statuses: string[];
+        kinds?: string[];
+        subjectDetails?: string[];
+        limit: number;
+        offset?: number;
+      }) =>
+        [...tasks.values()]
+          .filter(
+            (task) =>
+              filter.statuses.includes(task.status) &&
+              (!filter.kinds || filter.kinds.includes(task.kind)) &&
+              (!filter.subjectDetails || filter.subjectDetails.includes(task.subjectDetail)),
+          )
+          .slice(filter.offset ?? 0, (filter.offset ?? 0) + filter.limit),
       get: async (taskId: string) => tasks.get(taskId) ?? null,
       heartbeat: async (_key: string, taskId: string) => {
         const task = tasks.get(taskId);
@@ -217,6 +227,7 @@ function setup(decisions: IngredientReviewDecision[] = []) {
           subjectDetail: input.subjectDetail,
           payload: input.payload,
           status: input.blocked ? "blocked" : "pending",
+          createdAt: new Date(Date.UTC(2026, 11, 9, 13, 0, counter)).toISOString(),
           blockedReason: input.blocked?.reason ?? null,
           result: null,
         };
@@ -331,6 +342,39 @@ describe("nye ingredienser gjennom agentkøen", () => {
       });
     expect(await decide(first!.id)).toMatchObject({ ok: true });
     expect(await decide(second!.id)).toMatchObject({ ok: false, code: "duplicate_pending" });
+  });
+
+  it("samtidige create_new for samme navn: det eldste forslaget vinner ved kontroll", async () => {
+    const { ports, find, claim, stored } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [first] = find("review_ingredient", id("ing-kylling"));
+    const [second] = find("review_ingredient", id("ing-kylling-2"));
+    claim(first!.id);
+    claim(second!.id);
+    const decide = (taskId: string) =>
+      dispatch(ports, KEY_FOR.kunnskap, {
+        action: "decide_new_ingredient",
+        input: { taskId, claimToken: TOKEN, choice: "create_new", rationale: RATIONALE },
+      });
+    // Begge kallene startes før noen av dem er ferdige, så begge passerer dedup.
+    const results = await Promise.all([decide(first!.id), decide(second!.id)]);
+    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    const [checkFirst] = find("quality_check", id("ing-kylling"));
+    const [checkSecond] = find("quality_check", id("ing-kylling-2"));
+    const approve = (taskId: string) => {
+      claim(taskId);
+      return dispatch(ports, KEY_FOR.kontroll, {
+        action: "review_new_ingredient",
+        input: { taskId, claimToken: TOKEN, verdict: "approve", reason: RATIONALE },
+      });
+    };
+    // Det senere forslaget kan ikke godkjennes mens det eldre venter …
+    expect(await approve(checkSecond!.id)).toMatchObject({ code: "duplicate_pending" });
+    // … det eldre kan, uavhengig av rekkefølgen kontrolløren tar dem i …
+    expect(await approve(checkFirst!.id)).toMatchObject({ ok: true });
+    // … og deretter stoppes det senere av at navnet finnes.
+    expect(await approve(checkSecond!.id)).toMatchObject({ code: "duplicate_exists" });
+    expect(stored.map((d) => d.ingredientId)).toEqual(["ing-kylling"]);
   });
 
   it("underkjent valg legges tilbake i køen, eller i avklaringskøen med block", async () => {

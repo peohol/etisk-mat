@@ -60,7 +60,11 @@ export interface QueuePort {
   list(filter: {
     statuses: AgentTaskStatus[];
     kinds?: AgentTaskKind[];
+    /** Bare oppgaver med en av disse `subjectDetail`-verdiene (filtreres i databasen). */
+    subjectDetails?: string[];
     limit: number;
+    /** Hopp over så mange (for å lese side for side; rekkefølgen er stabil). */
+    offset?: number;
   }): Promise<AgentTask[]>;
   get(taskId: string): Promise<AgentTask | null>;
   enqueue(input: EnqueueInput): Promise<{ created: boolean; task: AgentTask }>;

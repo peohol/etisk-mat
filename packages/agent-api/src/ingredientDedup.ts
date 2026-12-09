@@ -135,10 +135,18 @@ export interface IndexedIngredient {
 /** En ventende `create_new`-avgjørelse fra en annen agent (kontrollen er ikke ferdig ennå). */
 export interface PendingProposal {
   taskId: string;
+  /** Når forslaget ble lagt i kø; avgjør hvilket av to samtidige forslag som vinner. */
+  createdAt: string;
   ingredientId: string;
   choice: NewIngredientChoice;
   name: string;
   alias: string | null;
+}
+
+/** Om forslag `a` kom før `b` (tidspunkt, deretter id): en total, deterministisk rekkefølge. */
+export function isEarlier(a: PendingProposal, b: PendingProposal): boolean {
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt;
+  return a.taskId < b.taskId;
 }
 
 export const NEW_INGREDIENT_CHOICES = ["merge", "alias", "create_new"] as const;

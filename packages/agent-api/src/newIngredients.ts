@@ -13,6 +13,7 @@ import {
   type IndexedIngredient,
   type IngredientIndex,
   type NewIngredientChoice,
+  isEarlier,
   type PendingProposal,
 } from "./ingredientDedup";
 import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
@@ -77,14 +78,25 @@ async function loadIndex(ports: AgentApiPorts, port: NewIngredientPort): Promise
   return buildIngredientIndex({ ingredients, aliases, decisions, corpusIds: corpusIds(), mapId });
 }
 
-/** Aktive kontrolloppgaver for nye ingredienser (avgjort av en agent, ikke kontrollert ennå). */
+/**
+ * ALLE aktive kontrolloppgaver for nye ingredienser (avgjort av en agent, ikke kontrollert ennå).
+ * Filtreres på `subjectDetail` i databasen og leses side for side, så dedup aldri overser et forslag.
+ */
 async function activeReviews(ports: AgentApiPorts): Promise<AgentTask[]> {
-  const tasks = await ports.queue.list({
-    statuses: [...ACTIVE_STATUSES],
-    kinds: ["quality_check"],
-    limit: 200,
-  });
-  return tasks.filter((task) => task.payload.reviewWith === REVIEW_WITH);
+  const pageSize = 200;
+  const all: AgentTask[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const page = await ports.queue.list({
+      statuses: [...ACTIVE_STATUSES],
+      kinds: ["quality_check"],
+      subjectDetails: [NEW_INGREDIENT_REVIEW_DETAIL],
+      limit: pageSize,
+      offset,
+    });
+    all.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return all.filter((task) => task.payload.reviewWith === REVIEW_WITH);
 }
 
 function toProposal(task: AgentTask): PendingProposal | null {
@@ -92,6 +104,7 @@ function toProposal(task: AgentTask): PendingProposal | null {
   if (!(NEW_INGREDIENT_CHOICES as readonly unknown[]).includes(choice)) return null;
   return {
     taskId: task.id,
+    createdAt: task.createdAt,
     ingredientId: task.subjectId,
     choice: choice as NewIngredientChoice,
     name: typeof task.payload.name === "string" ? task.payload.name : "",
@@ -364,9 +377,12 @@ export function newIngredientActions(helpers: Helpers): ActionDefinition[] {
           draft.decision.decision === expected &&
           (draft.decision.matchedIngredientId ?? null) === (targetEntry?.fixtureId ?? null);
         if (!alreadyRecorded) {
+          // Deterministisk vinner ved samtidige forslag: bare forslag lagt inn FØR dette teller. Det
+          // eldste godkjennes først; deretter stoppes de senere av at navnet finnes (duplicate_exists).
           const others = reviews
             .filter((other) => other.id !== task.id)
-            .flatMap((other) => toProposal(other) ?? []);
+            .flatMap((other) => toProposal(other) ?? [])
+            .filter((other) => isEarlier(other, proposal));
           const check = checkChoice(
             index,
             draft,

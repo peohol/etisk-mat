@@ -201,15 +201,17 @@ function createSupabaseQueuePort(client: SupabaseClient): QueuePort {
       }
       return [...counts.values()];
     },
-    list: async ({ statuses, kinds, limit }) => {
+    list: async ({ statuses, kinds, subjectDetails, limit, offset = 0 }) => {
       let query = client
         .from("agent_tasks")
         .select("*")
         .in("status", statuses)
         .order("priority", { ascending: false })
         .order("created_at", { ascending: true })
-        .limit(limit);
+        .order("id", { ascending: true })
+        .range(offset, offset + limit - 1);
       if (kinds) query = query.in("kind", kinds);
+      if (subjectDetails) query = query.in("subject_detail", subjectDetails);
       const rows = throwOnError(await query, "Liste agentoppgaver") as Record<string, unknown>[];
       return rows.map(fromAgentTaskRow);
     },
