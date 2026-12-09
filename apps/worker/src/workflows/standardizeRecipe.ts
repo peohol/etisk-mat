@@ -1,4 +1,4 @@
-import { Recipe } from "@etisk-mat/domain";
+import { Recipe, withoutEditorialMarkers } from "@etisk-mat/domain";
 import { PROMPT_VERSIONS, recipeStandardizationPrompt } from "@etisk-mat/prompts";
 import { runAgent, type ModelClient, type RunAgentResult } from "@etisk-mat/agents";
 import type { PlannedWorkflow } from "./types";
@@ -42,13 +42,13 @@ function promptVersionRef(value: string): { promptKey: string; version: string }
  * Standardiserer rå oppskriftstekst til en validert `Recipe` via en injisert `ModelClient`.
  * Returnerer en `ProvenanceRun` (succeeded/needs_review/failed) og – ved suksess – den validerte oppskriften.
  */
-export function standardizeRecipe(
+export async function standardizeRecipe(
   input: StandardizeRecipeInput,
   client: ModelClient,
   options: StandardizeRecipeOptions = {},
 ): Promise<RunAgentResult<Recipe>> {
   const promptVersion = promptVersionRef(PROMPT_VERSIONS.recipeStandardization);
-  return runAgent({
+  const result = await runAgent({
     runType: "recipe_standardization",
     stepType: "extraction",
     promptVersion,
@@ -62,6 +62,9 @@ export function standardizeRecipe(
     now: options.now,
     createId: options.createId,
   });
+  // Modellen kan ikke godta sin egen mengdeløse linje (ADR 0184): markøren settes bare av en
+  // kontrollert beslutning, så den fjernes fra modellsvaret, og linjen flagges som før.
+  return result.data ? { ...result, data: withoutEditorialMarkers(result.data) } : result;
 }
 
 export const standardizeRecipeWorkflow: PlannedWorkflow = {

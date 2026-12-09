@@ -214,6 +214,10 @@ function parseResolutionForm(formData: FormData): ParsedResolutionForm {
     }
     const note = String(formData.get("note") ?? "").trim();
     structuredPayload = { displayQuantity, displayUnit, ...(note ? { note } : {}) };
+  } else if (action.data === "accept_unspecified") {
+    // Godta uten mengde (ADR 0184): valgfri fast formulering («etter smak» osv.).
+    const note = String(formData.get("unspecifiedNote") ?? "").trim();
+    structuredPayload = note ? { note } : undefined;
   } else if (action.data === "edit_steps") {
     // Steg-retting: admin skriver den korrigerte fremgangsmåten med ETT steg per linje. Tomme linjer
     // hoppes over; en tom liste avvises (apply-laget krever ≥ 1 steg).

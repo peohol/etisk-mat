@@ -16,6 +16,7 @@ export interface DecisionInputView {
 /** Kort etikett per handling (grønt kort + gjenåpne-forhåndsvalg). Dagligdags norsk. */
 export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   set_quantity: "Mengde satt",
+  accept_unspecified: "Godtatt uten mengde",
   remove: "Fjernet",
   dismiss: "Avvist – ikke et problem",
   requeue: "Sendes til ny gjennomkjøring",

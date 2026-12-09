@@ -222,6 +222,7 @@ export const ReviewResolutionAction = z.enum([
   "enter_data", // admin la inn data via fritekst (manual_nutrition, missing_environment/welfare/price)
   "borrow_data", // lån næring fra en lignende ingrediens (borrowed_nutrition)
   "set_quantity", // tildel en tydelig mengde (ill_defined_quantity, quantity_in_note, optional_ingredient)
+  "accept_unspecified", // godta linjen uten mengde etter en redaksjonell regel (ill_defined_quantity, ADR 0184)
   "incorporate_subrecipe", // admin oppga en underoppskrift som skal flettes inn (composite_ingredient)
   "link_subrecipe", // admin koblet linjen til en publisert underoppskrift (composite_ingredient, ADR 0121)
   "edit_steps", // admin rettet steg/utstyr (unused_equipment, prep_cook_inconsistency)
@@ -310,8 +311,9 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "uncertain_ingredient_match":
       // Admin velger riktig kanonisk ingrediens (re-nøkler linjen) ELLER avviser/kjører på nytt.
       return ["choose_match", "dismiss", "requeue"];
-    case "optional_ingredient":
     case "ill_defined_quantity":
+      return ["set_quantity", "accept_unspecified", "remove", "dismiss", "requeue"];
+    case "optional_ingredient":
     case "quantity_in_note":
       return ["set_quantity", "remove", "dismiss", "requeue"];
     case "prep_cook_inconsistency":

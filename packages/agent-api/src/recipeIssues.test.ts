@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { Clarification } from "@etisk-mat/domain";
+import type { ClarificationPort } from "./clarification";
 import { dispatch } from "./dispatch";
 import {
   agentActionsForIssue,
@@ -147,7 +149,12 @@ describe("samlet ny kjøring", () => {
 
 describe("lovlige handlinger for agenter", () => {
   it("datahull og tall-handlinger er ikke med, og blokkerende problemer kan ikke avvises", () => {
-    expect(agentActionsForIssue(QUANTITY)).toEqual(["set_quantity", "remove", "requeue"]);
+    expect(agentActionsForIssue(QUANTITY)).toEqual([
+      "set_quantity",
+      "accept_unspecified",
+      "remove",
+      "requeue",
+    ]);
     expect(agentActionsForIssue(EQUIPMENT)).toEqual(["edit_steps", "remove", "dismiss", "requeue"]);
     expect(agentActionsForIssue(DATA_GAP)).toEqual([]);
     expect(agentActionsForIssue(issue("x", "composite_ingredient"))).toEqual([
@@ -313,6 +320,61 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         },
       }),
     ).toMatchObject({ ok: false, code: "rerun_in_progress" });
+  });
+
+  it("godtar en linje uten mengde bare når en regel fra redaksjonen gjelder (ADR 0184)", async () => {
+    const propose = async (rules: Clarification[]) => {
+      const { ports, claim, resolveOne } = setup();
+      const withRules = {
+        ...ports,
+        clarifications: {
+          list: async ({ statuses }: { statuses: string[] }) =>
+            rules.filter((rule) => statuses.includes(rule.status)),
+        } as unknown as ClarificationPort,
+      };
+      await dispatch(withRules, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = resolveOne("issue-q-line8");
+      claim(task.id);
+      return dispatch(withRules, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "accept_unspecified", note: "etter smak" },
+          rationale: "Regelen sier at chili etter smak kan stå uten mengde.",
+        },
+      });
+    };
+    const rule = {
+      id: "6f1c1e4a-1d2b-4c3d-8e9f-0a1b2c3d4e5f",
+      status: "decided",
+      title: "Krydder etter smak",
+      answer: "Tillat uten mengde.",
+      options: [
+        { label: "Uten mengde", consequence: "Står uten mengde.", grants: ["accept_unspecified"] },
+        { label: "Anslå", consequence: "Agentene anslår." },
+      ],
+      chosenOption: 0,
+      scope: { ingredients: ["ing-chili"], taskKinds: ["resolve_recipe_issue"] },
+    } as unknown as Clarification;
+    expect(await propose([])).toMatchObject({ ok: false, code: "no_rule" });
+    // En regel som gjelder ingrediensen, men der det valgte svaret ikke gir lov, holder ikke.
+    expect(await propose([{ ...rule, chosenOption: 1 }])).toMatchObject({
+      ok: false,
+      code: "no_rule",
+    });
+    expect(await propose([{ ...rule, chosenOption: null }])).toMatchObject({
+      ok: false,
+      code: "no_rule",
+    });
+    // En regel for en annen dimensjon (pris) gir ikke lov.
+    expect(
+      await propose([{ ...rule, scope: { ingredients: ["ing-chili"], dimensions: ["price"] } }]),
+    ).toMatchObject({ ok: false, code: "no_rule" });
+    expect(await propose([rule])).toMatchObject({
+      ok: true,
+      data: { action: "accept_unspecified" },
+    });
   });
 
   it("avviser ulovlige handlinger: avvis på blokkerende problem, ukjente felt", async () => {

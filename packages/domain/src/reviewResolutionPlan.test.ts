@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Recipe, type RecipeIngredient } from "./recipe";
 import { ReviewIssue, ReviewResolution, type ReviewResolutionAction } from "./reviewIssue";
-import {
-  detectEquipmentReviewIssues,
-  detectRecipeShapeReviewIssues,
-} from "./reviewIssueDetection";
+import { detectEquipmentReviewIssues, detectRecipeShapeReviewIssues } from "./reviewIssueDetection";
 import { isRequeueDrivenAction, planReviewResolutions } from "./reviewResolutionPlan";
 
 const TS = "2026-06-25T00:00:00.000Z";
@@ -90,6 +87,79 @@ function uncertainMatchIssue(linePosition: number, ingredientId: string): Review
 }
 
 describe("planReviewResolutions", () => {
+  it("accept_unspecified godtar en linje uten mengde, og den flagges ikke igjen (ADR 0184)", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const plan = planReviewResolutions(
+      recipe,
+      [issue!],
+      [resolution(issue!.id, "accept_unspecified", { structuredPayload: { note: "etter smak" } })],
+      NOW,
+    );
+    const updated = plan.recipe.ingredients[0]!;
+    expect(updated).toMatchObject({
+      unspecifiedQuantity: true,
+      unspecifiedAccepted: true,
+      note: "etter smak",
+    });
+    expect(updated.displayQuantity).toBeUndefined();
+    expect(plan.resolvedIssueIds).toEqual([issue!.id]);
+    expect(plan.requeue).toBe(true);
+    expect(detectRecipeShapeReviewIssues("cand-1", plan.recipe.ingredients, TS)).toEqual([]);
+
+    // Fritekst i notatet godtas ikke, og en ny mengde fjerner markøren.
+    const freeText = planReviewResolutions(
+      recipe,
+      [issue!],
+      [resolution(issue!.id, "accept_unspecified", { structuredPayload: { note: "en klype" } })],
+      NOW,
+    );
+    expect(freeText.outcomes[0]?.applied).toBe(false);
+    const quantity = planReviewResolutions(
+      plan.recipe,
+      [issue!],
+      [
+        resolution(issue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 2, displayUnit: "g" },
+        }),
+      ],
+      NOW,
+    );
+    expect(quantity.recipe.ingredients[0]?.unspecifiedAccepted).toBeUndefined();
+
+    // Et eksisterende tilberedningsnotat beholdes.
+    const chopped = makeRecipe([
+      line({ ingredientId: "ing-persille", unspecifiedQuantity: true, note: "finhakket" }),
+    ]);
+    const [choppedIssue] = detectRecipeShapeReviewIssues("cand-1", chopped.ingredients, TS);
+    const kept = planReviewResolutions(
+      chopped,
+      [choppedIssue!],
+      [
+        resolution(choppedIssue!.id, "accept_unspecified", {
+          structuredPayload: { note: "til pynt" },
+        }),
+      ],
+      NOW,
+    );
+    expect(kept.recipe.ingredients[0]).toMatchObject({
+      note: "finhakket",
+      unspecifiedAccepted: true,
+    });
+    expect(() =>
+      makeRecipe([
+        line({
+          ingredientId: "ing-salt",
+          unspecifiedAccepted: true,
+          displayQuantity: 1,
+          displayUnit: "g",
+          canonicalQuantity: 1,
+          canonicalUnit: "g",
+        }),
+      ]),
+    ).toThrow();
+  });
+
   it("set_quantity gir uspesifisert linje en strukturert mengde + deterministisk kanonisk", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
@@ -465,9 +535,15 @@ describe("planReviewResolutions", () => {
       line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
     ]);
     const optionalIssue = shapeIssue("optional_ingredient", 1, "ing-lok");
-    const plan = planReviewResolutions(recipe, [optionalIssue], [resolution(optionalIssue.id, "dismiss")], NOW, {
-      canRequeue: false,
-    });
+    const plan = planReviewResolutions(
+      recipe,
+      [optionalIssue],
+      [resolution(optionalIssue.id, "dismiss")],
+      NOW,
+      {
+        canRequeue: false,
+      },
+    );
     expect(plan.dismissedIssueIds).toEqual([optionalIssue.id]);
     expect(plan.outcomes[0]?.applied).toBe(true);
   });

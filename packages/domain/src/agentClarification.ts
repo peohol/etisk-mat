@@ -47,11 +47,21 @@ export const ClarificationScope = z
   );
 export type ClarificationScope = z.infer<typeof ClarificationScope>;
 
+/**
+ * Handlinger et svarvalg eksplisitt gir agentene lov til når det velges (ADR 0184). Koden leser aldri
+ * svarteksten for å avgjøre hva en regel tillater; bare denne listen på det valgte svaret teller.
+ * - `accept_unspecified`: godta en linje uten mengde (oppskriftsproblem).
+ */
+export const ClarificationGrant = z.enum(["accept_unspecified"]);
+export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
+
 /** Ett svarvalg: kort navn og hva som skjer (regelen agentene følger) hvis det velges. */
 export const ClarificationOption = z
   .object({
     label: z.string().trim().min(1).max(80),
     consequence: z.string().trim().min(5).max(500),
+    /** Handlinger valget gir lov til når det velges (ADR 0184). Fritekstsvar gir ingen. */
+    grants: z.array(ClarificationGrant).min(1).max(5).optional(),
   })
   .strict();
 export type ClarificationOption = z.infer<typeof ClarificationOption>;
@@ -86,6 +96,17 @@ export const Clarification = z.object({
   updatedAt: IsoDateTime,
 });
 export type Clarification = z.infer<typeof Clarification>;
+
+/**
+ * Handlingene en avgjort regel gir lov til: `grants` på det valgte svaret. Et fritekstsvar (ingen valgt
+ * svar) eller en regel som ikke er avgjort, gir ingen. Ren funksjon.
+ */
+export function clarificationGrants(
+  rule: Pick<Clarification, "status" | "options" | "chosenOption">,
+): ClarificationGrant[] {
+  if (rule.status !== "decided" || rule.chosenOption === null) return [];
+  return rule.options[rule.chosenOption]?.grants ?? [];
+}
 
 /** Det en regel sammenlignes mot: en oppgave eller en ingrediens. Ukjente felt treffer ikke et satt filter. */
 export interface ClarificationTarget {

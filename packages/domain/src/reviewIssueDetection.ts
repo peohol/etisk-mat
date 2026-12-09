@@ -106,7 +106,8 @@ export function detectRecipeShapeReviewIssues(
 ): ReviewIssue[] {
   const issues: ReviewIssue[] = [];
   ingredients.forEach((line, linePosition) => {
-    if (line.unspecifiedQuantity) {
+    // Godtatt uten mengde av redaksjonen (ADR 0184): ikke lenger en mangel.
+    if (line.unspecifiedQuantity && !line.unspecifiedAccepted) {
       issues.push(
         buildLineIssue({
           candidateId,

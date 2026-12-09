@@ -98,6 +98,7 @@ describe("availableResolutionActions", () => {
     // den (ADR 0170). Den filtreres derfor bort sammen med requeue – kun remove/dismiss står igjen.
     expect(availableResolutionActions("ill_defined_quantity", true)).toEqual([
       "set_quantity",
+      "accept_unspecified",
       "remove",
       "dismiss",
       "requeue",
