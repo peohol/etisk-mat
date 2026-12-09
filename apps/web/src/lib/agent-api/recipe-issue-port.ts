@@ -45,6 +45,11 @@ async function loadResolutions(): Promise<ReviewResolution[]> {
 /** Hvor lenge en forespurt kjøring låser oppskriften hvis filene ikke endres (kjøringen feilet). */
 const RERUN_LOCK_HOURS = 12;
 
+/** Eldste tidspunkt en forespurt kjøring fortsatt låser fra. */
+function rerunLockSince(): string {
+  return new Date(Date.now() - RERUN_LOCK_HOURS * 3_600_000).toISOString();
+}
+
 /** Fingeravtrykk av oppskriftens filer i fil-køen: oppskriften og problemlista. */
 function candidateBaseline(candidateId: string): string {
   return createHash("sha256")
@@ -63,10 +68,13 @@ function candidateBaseline(candidateId: string): string {
 async function rerunsInProgress(): Promise<Map<string, string>> {
   const store = getRecipeRerunRequestStore();
   if (!store) return new Map();
-  const since = new Date(Date.now() - RERUN_LOCK_HOURS * 3_600_000).toISOString();
   const running = new Map<string, string>();
-  for (const request of await store.listSince(since)) {
-    if (running.has(request.candidateId)) continue;
+  // Bare den nyeste forespørselen per oppskrift teller (listen er nyeste først): en eldre rad skal ikke
+  // låse igjen hvis filene skulle gå tilbake til et tidligere fingeravtrykk.
+  const seen = new Set<string>();
+  for (const request of await store.listSince(rerunLockSince())) {
+    if (seen.has(request.candidateId)) continue;
+    seen.add(request.candidateId);
     if (request.baseline === candidateBaseline(request.candidateId)) {
       running.set(request.candidateId, request.requestedAt);
     }
@@ -280,7 +288,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
 
     async getIssue(issueId) {
       const found = await findOpen(issueId);
-      if (!found || found === RUNNING) return null;
+      if (found === RUNNING) return { rerunInProgress: true };
+      if (!found) return null;
       return {
         issue: view(found.issue, found.recipe, found.names),
         recipe: describeRecipe(found.recipe, found.names),
@@ -411,32 +420,39 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     },
 
     async requestRerun(candidateIds, reason) {
-      // Fingeravtrykket tas FØR kjøringen bes om: det er filene slik kjøringen finner dem.
+      const store = getRecipeRerunRequestStore();
+      // Fingeravtrykket tas FØR kjøringen bes om: det er filene slik kjøringen finner dem. Låsen tas
+      // atomisk før kjøringen sendes, så en samtidig forespørsel for de samme filene ikke får den.
       const baselines = candidateIds.map((candidateId) => ({
         candidateId,
         baseline: candidateBaseline(candidateId),
       }));
-      const labels = candidateIds.map((candidateId) => {
+      const claimed = store
+        ? await store.claim(baselines, "Agentkøen (request_recipe_reruns)", rerunLockSince())
+        : baselines.map(({ candidateId }) => ({ id: "", candidateId }));
+      const claimedIds = new Set(claimed.map((row) => row.candidateId));
+      const toRun = candidateIds.filter((candidateId) => claimedIds.has(candidateId));
+      const alreadyRunning = candidateIds.filter((candidateId) => !claimedIds.has(candidateId));
+      if (toRun.length === 0) return { outcome: "already_running", alreadyRunning };
+
+      const labels = toRun.map((candidateId) => {
         const title = loadCandidateRecipe(candidateId)?.title;
         return title ? `«${title}» (${candidateId})` : candidateId;
       });
       const result = await triggerPipelineRun(
         `${reason} Kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
       );
-      if (result.outcome === "sent") {
+      if (result.outcome !== "sent" && store) {
+        // Ingen kjøring ble sendt: slipp egne låser, ellers ville oppskriftene vært låst i 12 timer.
         try {
-          await getRecipeRerunRequestStore()?.insert(
-            baselines,
-            "Agentkøen (request_recipe_reruns)",
-          );
+          await store.release(claimed.map((row) => row.id));
         } catch (error) {
-          // Kjøringen er allerede bedt om; uten lås er det bare vernet mot løsninger imens som mangler.
           console.warn(
-            `[recipe-issues] kjøringslåsen ble ikke lagret: ${error instanceof Error ? error.message : String(error)}`,
+            `[recipe-issues] kjøringslåsen ble ikke sluppet: ${error instanceof Error ? error.message : String(error)}`,
           );
         }
       }
-      return result;
+      return alreadyRunning.length > 0 ? { ...result, alreadyRunning } : result;
     },
   };
 }

@@ -56,7 +56,10 @@ tilfeller.
    ikke merget) og forespørselen er yngre enn 12 timer, er oppskriften låst: problemene vises ikke i
    køen, forslag og godkjenninger avvises med `rerun_in_progress` (kontrollen leveres som `stale`, uten
    ny kø), og `request_recipe_reruns` ber ikke om en ny kjøring for den (`runningRecipes`). Låsen løses
-   av seg selv når PR-en er merget, eller etter 12 timer hvis kjøringen ikke endret noe.
+   av seg selv når PR-en er merget, eller etter 12 timer hvis kjøringen ikke endret noe. Låsen tas
+   atomisk FØR kjøringen sendes (unik på oppskrift + fingeravtrykk): en samtidig forespørsel for de
+   samme filene får den ikke og sender ingen kjøring (`already_running`). Blir kjøringen likevel ikke
+   sendt, slippes egne låser igjen. Utløpte rader for oppskriften ryddes før en ny lås tas.
 6. **Forslaget gjelder grunnlaget det ble laget mot.** Problem-id-ene sier hvor og hva, ikke hvilken
    versjon av oppskriften. Forhåndsvisningen får derfor et deterministisk fingeravtrykk (SHA-256 av
    kandidatens oppskrift og id-ene til de lagrede beslutningene for kandidaten som berører det samme:

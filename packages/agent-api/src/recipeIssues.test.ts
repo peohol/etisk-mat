@@ -47,6 +47,7 @@ function setup(lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> =
     listOpenIssues: async () => open,
     getIssue: async (issueId) => {
       const found = open.find((item) => item.issueId === issueId);
+      if (found && running) return { rerunInProgress: true };
       return found
         ? {
             issue: found,
@@ -269,6 +270,49 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       data: { outcome: "nothing_to_run", runningRecipes: [{ candidateId: CANDIDATE }] },
     });
     expect(reruns).toEqual([[CANDIDATE]]);
+
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, {
+        action: "get_recipe_issue",
+        input: { issueId: "issue-kniv" },
+      }),
+    ).toMatchObject({ ok: false, code: "rerun_in_progress" });
+  });
+
+  it("en reservert oppgave får beskjed om kjøringen, ikke «ikke åpent»", async () => {
+    const { ports, claim, resolveOne, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const first = resolveOne("issue-q-line8");
+    claim(first.id);
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: {
+        taskId: first.id,
+        claimToken: TOKEN,
+        resolution: SET_QUANTITY,
+        rationale: RATIONALE,
+      },
+    });
+    const check = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    claim(check.id);
+    await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_recipe_issue",
+      input: { taskId: check.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+    });
+    const late = resolveOne("issue-kniv");
+    claim(late.id);
+    await dispatch(ports, KEY_FOR.koordinator, { action: "request_recipe_reruns" });
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: late.id,
+          claimToken: TOKEN,
+          resolution: { action: "remove" },
+          rationale: RATIONALE,
+        },
+      }),
+    ).toMatchObject({ ok: false, code: "rerun_in_progress" });
   });
 
   it("avviser ulovlige handlinger: avvis på blokkerende problem, ukjente felt", async () => {

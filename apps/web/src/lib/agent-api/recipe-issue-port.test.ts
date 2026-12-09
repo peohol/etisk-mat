@@ -24,19 +24,41 @@ vi.mock("@/lib/supabase/review-resolution-audit", () => ({
     return true;
   },
 }));
-const rerunRequests: Array<{ candidateId: string; baseline: string; requestedAt: string }> = [];
+const rerunRequests: Array<{
+  id: string;
+  candidateId: string;
+  baseline: string;
+  requestedAt: string;
+}> = [];
 vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
   getRecipeRerunRequestStore: () => ({
     listSince: async () => [...rerunRequests].reverse(),
-    insert: async (rows: Array<{ candidateId: string; baseline: string }>) => {
-      for (const row of rows) rerunRequests.push({ ...row, requestedAt: "2026-12-09T16:05:00Z" });
+    claim: async (rows: Array<{ candidateId: string; baseline: string }>) => {
+      const claimed: Array<{ id: string; candidateId: string }> = [];
+      for (const row of rows) {
+        const taken = rerunRequests.some(
+          (item) => item.candidateId === row.candidateId && item.baseline === row.baseline,
+        );
+        if (taken) continue;
+        const id = `lock-${rerunRequests.length + 1}`;
+        rerunRequests.push({ id, ...row, requestedAt: "2026-12-09T16:05:00Z" });
+        claimed.push({ id, candidateId: row.candidateId });
+      }
+      return claimed;
+    },
+    release: async (ids: string[]) => {
+      for (const id of ids) {
+        const at = rerunRequests.findIndex((item) => item.id === id);
+        if (at !== -1) rerunRequests.splice(at, 1);
+      }
     },
   }),
 }));
+let triggerOutcome: "sent" | "failed" = "sent";
 vi.mock("@/lib/pipeline-trigger", () => ({
   triggerPipelineRun: async (reason: string) => {
     triggers.push(reason);
-    return { outcome: "sent" };
+    return { outcome: triggerOutcome };
   },
 }));
 
@@ -221,8 +243,14 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     const before = await port.preview(proposal);
     expect(before).toMatchObject({ ok: true });
 
-    await port.requestRerun([CANDIDATE], "Runde ferdig.");
+    expect(await port.requestRerun([CANDIDATE], "Runde ferdig.")).toEqual({ outcome: "sent" });
     expect(rerunRequests).toHaveLength(1);
+    // En samtidig forespørsel for de samme filene får ikke låsen og sender ingen kjøring.
+    expect(await port.requestRerun([CANDIDATE], "Samtidig.")).toEqual({
+      outcome: "already_running",
+      alreadyRunning: [CANDIDATE],
+    });
+    expect(triggers).toHaveLength(1);
     expect(await port.preview(proposal)).toMatchObject({ ok: false, code: "rerun_in_progress" });
     expect(
       await port.record({
@@ -232,7 +260,7 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
         notes: "Kontroll.",
       }),
     ).toMatchObject({ ok: false, code: "rerun_in_progress" });
-    expect(await port.getIssue(CHILI)).toBeNull();
+    expect(await port.getIssue(CHILI)).toEqual({ rerunInProgress: true });
     expect((await port.listOpenIssues()).some((item) => item.issueId === CHILI)).toBe(false);
     expect(await port.listAwaitingRerun()).toEqual([]);
     expect(await port.listRerunsInProgress()).toEqual([
@@ -243,5 +271,17 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     rerunRequests[0]!.baseline = "0".repeat(64);
     expect(await port.listRerunsInProgress()).toEqual([]);
     expect(await port.preview(proposal)).toMatchObject({ ok: true });
+  });
+
+  it("slipper låsen når kjøringen ikke ble sendt", async () => {
+    triggerOutcome = "failed";
+    try {
+      expect(await createWebRecipeIssuePort().requestRerun([CANDIDATE], "Runde ferdig.")).toEqual({
+        outcome: "failed",
+      });
+      expect(rerunRequests).toEqual([]);
+    } finally {
+      triggerOutcome = "sent";
+    }
   });
 });
