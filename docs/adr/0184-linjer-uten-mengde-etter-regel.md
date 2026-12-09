@@ -35,6 +35,12 @@ regnes med i skårene.
    `grants` med en dataoppdatering bundet til id og valgt svar (migrasjon 20261209960000). Regler for oppskriftsproblemer vises nå også i `claim_task` og `get_task`, fordi
    målet for en `resolve_recipe_issue`-oppgave er ingrediensen på linjen.
 5. **Redaktøren** får samme valg i oppskriftsvurderingen («Godta uten mengde»).
+6. **Samme mekanisme for ærlige miljøhull (tillegg 2026-12-09).** `grants: ["fill_environment_hole"]`
+   på det valgte svaret gir agentene lov til å fylle et dokumentert ærlig miljøhull (ADR 0074) for
+   ingrediensene i regelens virkeområde, på samme måte som en redaktørkommentar på hullet. Kategorien
+   (her «andre grønnsaker» som stedfortreder) velger agenten etter regelen, og kontrolløren kontrollerer
+   fyllingen som før. Regelen om ferske urter (2ee2b97e) fikk `grants` med migrasjon 20261209970000.
+   Felles funksjon: `rulesGranting(regler, handling, mål)` i domenet.
 
 ## Konsekvenser
 

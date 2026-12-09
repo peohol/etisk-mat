@@ -1,6 +1,8 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import type { IngredientGapDimension } from "@etisk-mat/domain";
+import { rulesGranting, type Clarification, type IngredientGapDimension } from "@etisk-mat/domain";
+import { listAllClarifications } from "@etisk-mat/agent-api";
+import { getClarificationPort } from "@/lib/supabase/clarifications";
 import {
   agentEnvironmentEvidence,
   isSameAgentEnvironmentFill,
@@ -24,7 +26,35 @@ import {
 } from "./gap-fill-nutrition";
 
 const ENVIRONMENT_HOLE_REASON =
-  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det ikke uten at en redaktør har bedt om det i en kommentar på hullet.";
+  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det ikke uten at en redaktør har bedt om det i en kommentar på hullet, eller en regel fra redaksjonen eksplisitt gir lov.";
+
+/**
+ * Avgjorte regler; bare de som eksplisitt gir lov til å fylle et ærlig miljøhull
+ * (`grants: ["fill_environment_hole"]` på det valgte svaret, ADR 0184) brukes. Svarteksten tolkes ikke.
+ * Kan de ikke leses, gir de ingen lov (lukket).
+ */
+async function loadEnvironmentHoleRules(): Promise<Clarification[]> {
+  const port = getClarificationPort();
+  if (!port) return [];
+  try {
+    return await listAllClarifications(port, ["decided"]);
+  } catch {
+    return [];
+  }
+}
+
+function ruleAllowsEnvironmentHole(
+  rules: readonly Clarification[],
+  gap: { ingredientId: string; slug: string; category: string },
+): boolean {
+  return (
+    rulesGranting(rules, "fill_environment_hole", {
+      ingredientKeys: [gap.ingredientId, gap.slug],
+      category: gap.category,
+      dimension: "environment",
+    }).length > 0
+  );
+}
 
 /**
  * Hvorfor agenter ikke kan fylle dette hullet, eller null. Deterministisk, samme regler som lagringen.
@@ -37,10 +67,13 @@ function agentBlockedReason(
   dimension: IngredientGapDimension,
   editorComment: string | null | undefined,
   nutritionBlocked: (ingredientId: string) => string | null,
+  ruleAllowsHole: boolean,
 ): string | null {
   if (dimension === "environment") {
     const editorAsked = Boolean(editorComment?.trim());
-    return isEnvironmentDocumentedHole(name) && !editorAsked ? ENVIRONMENT_HOLE_REASON : null;
+    return isEnvironmentDocumentedHole(name) && !editorAsked && !ruleAllowsHole
+      ? ENVIRONMENT_HOLE_REASON
+      : null;
   }
   if (dimension === "welfare") return welfareSourceIneligibility(ingredientId);
   if (dimension === "price") return priceGapBlockedReason(ingredientId);
@@ -60,10 +93,11 @@ function hintKey(ingredientId: string, dimension: string): string {
 }
 
 async function loadOpenGaps(): Promise<OpenGap[]> {
-  const [gaps, hints, nutritionBlocked] = await Promise.all([
+  const [gaps, hints, nutritionBlocked, holeRules] = await Promise.all([
     computeIngredientGaps(),
     loadIngredientGapHints(),
     loadNutritionFillBlocker(),
+    loadEnvironmentHoleRules(),
   ]);
   const hintByKey = new Map(
     hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]),
@@ -87,6 +121,7 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
           dimension,
           hint?.comment,
           nutritionBlocked,
+          dimension === "environment" && ruleAllowsEnvironmentHole(holeRules, gap),
         ),
       });
     }

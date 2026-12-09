@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clarificationGrants,
+  rulesGranting,
   applicableClarificationRules,
   clarificationAnswerText,
   CLARIFICATION_ANSWER_MAX,
@@ -144,5 +145,32 @@ describe("clarificationGrants (ADR 0184)", () => {
     expect(clarificationGrants({ status: "decided", options, chosenOption: 1 })).toEqual([]);
     expect(clarificationGrants({ status: "decided", options, chosenOption: null })).toEqual([]);
     expect(clarificationGrants({ status: "retired", options, chosenOption: 0 })).toEqual([]);
+  });
+});
+
+describe("rulesGranting (ADR 0184)", () => {
+  const herbs = {
+    status: "decided" as const,
+    options: [
+      {
+        label: "Andre grønnsaker",
+        consequence: "Ferske urter får klimatall fra «andre grønnsaker».",
+        grants: ["fill_environment_hole" as const],
+      },
+      { label: "Ærlig hull", consequence: "Hullet står." },
+    ],
+    chosenOption: 0,
+    scope: { ingredients: ["basilikum"], dimensions: ["environment" as const] },
+  } as unknown as Clarification;
+  it("gir lov bare for handlingen, ingrediensen og dimensjonen regelen gjelder", () => {
+    const target = { ingredientKeys: ["ing-mvt-basilikum", "basilikum"], dimension: "environment" };
+    expect(rulesGranting([herbs], "fill_environment_hole", target)).toHaveLength(1);
+    expect(rulesGranting([herbs], "accept_unspecified", target)).toHaveLength(0);
+    expect(
+      rulesGranting([herbs], "fill_environment_hole", { ...target, dimension: "price" }),
+    ).toHaveLength(0);
+    expect(
+      rulesGranting([herbs], "fill_environment_hole", { ...target, ingredientKeys: ["dill"] }),
+    ).toHaveLength(0);
   });
 });
