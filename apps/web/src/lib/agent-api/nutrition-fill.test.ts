@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isSameAgentNutritionFill,
   nutritionFillBlockedReason,
+  NUTRITION_BORROWS_UNVERIFIED_REASON,
   NUTRITION_EXISTING_BORROW_REASON,
   NUTRITION_UNKNOWN_BORROWER_REASON,
 } from "./nutrition-fill";
@@ -16,6 +17,12 @@ describe("agentens næringslån", () => {
       NUTRITION_EXISTING_BORROW_REASON,
     );
     expect(nutritionFillBlockedReason("ing-c", true, existing)).toBeNull();
+  });
+
+  it("blokkeres (fail closed) når lånene ikke kunne leses", () => {
+    expect(nutritionFillBlockedReason("ing-c", true, null)).toBe(
+      NUTRITION_BORROWS_UNVERIFIED_REASON,
+    );
   });
 
   it("bare et uendret agentlån kjennes igjen og kan fjernes", () => {

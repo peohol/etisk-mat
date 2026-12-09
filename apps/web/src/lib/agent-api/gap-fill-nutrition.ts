@@ -1,13 +1,15 @@
 import "server-only";
+import type { IngredientDataBorrow } from "@etisk-mat/domain";
 import { INGREDIENT_DATA_BORROWS, NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
 import type { GapFillOutcome, GapFillRejection } from "@etisk-mat/agent-api";
 import { isKnownBorrower, storeDataBorrow } from "@/lib/data-borrow-store";
-import {
-  getIngredientDataBorrowRepository,
-  loadIngredientDataBorrows,
-} from "@/lib/supabase/ingredient-data-borrow";
+import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
-import { isSameAgentNutritionFill, nutritionFillBlockedReason } from "./nutrition-fill";
+import {
+  isSameAgentNutritionFill,
+  NUTRITION_BORROWS_UNVERIFIED_REASON,
+  nutritionFillBlockedReason,
+} from "./nutrition-fill";
 
 /**
  * Web-appens del av «fyll hull» for næring (ADR 0177): lagrer et næringslån via nøyaktig samme vei og vakter
@@ -17,10 +19,24 @@ import { isSameAgentNutritionFill, nutritionFillBlockedReason } from "./nutritio
 
 type Rejection = { ok: false; code: GapFillRejection; message: string };
 
-/** Lager en blokkeringsregel for listing av hull: alle lån (DB ∪ seed) lastes én gang per forespørsel. */
+/**
+ * Alle lån (DB ∪ seed), lest strengt: `null` når databasen ikke kan leses. Den vanlige lesehjelperen
+ * svelger feil og gir tom liste, som her ville sett ut som «ingen lån» og latt agenten overskrive et
+ * redaktørlån. Derfor fail closed.
+ */
+async function loadExistingBorrowsStrict(): Promise<IngredientDataBorrow[] | null> {
+  const repo = getIngredientDataBorrowRepository();
+  if (!repo) return null;
+  try {
+    return [...INGREDIENT_DATA_BORROWS, ...(await repo.list())];
+  } catch {
+    return null;
+  }
+}
+
+/** Lager en blokkeringsregel for hull: alle lån (DB ∪ seed) lastes én gang per forespørsel. */
 export async function loadNutritionFillBlocker(): Promise<(ingredientId: string) => string | null> {
-  const fromDb = await loadIngredientDataBorrows();
-  const existing = [...INGREDIENT_DATA_BORROWS, ...fromDb];
+  const existing = await loadExistingBorrowsStrict();
   return (ingredientId) =>
     nutritionFillBlockedReason(ingredientId, isKnownBorrower(ingredientId), existing);
 }
@@ -36,6 +52,9 @@ export async function fillNutritionGap(input: {
     loadDeletedIngredientKeys(),
   ]);
   const reason = blocked(input.ingredientId);
+  if (reason === NUTRITION_BORROWS_UNVERIFIED_REASON) {
+    return { ok: false, code: "unavailable", message: reason };
+  }
   if (reason) return { ok: false, code: "ineligible", message: reason };
   if (deleted.has(input.lenderId)) {
     return {
