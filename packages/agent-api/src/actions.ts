@@ -34,7 +34,12 @@ import {
   notApplicableActions,
 } from "./notApplicable";
 import type { GapNotApplicableMark } from "@etisk-mat/domain";
-import { BLOCKED_BY_REVIEW, clarificationActions } from "./clarification";
+import {
+  applicableRulesForIngredient,
+  BLOCKED_BY_REVIEW,
+  clarificationActions,
+  rulesForTask,
+} from "./clarification";
 import { newIngredientActions } from "./newIngredients";
 import { recipeIssueActions } from "./recipeIssues";
 
@@ -305,7 +310,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder) og bevis gruppert per dimensjon (kilde, confidence, verdier). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
+      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -316,16 +321,18 @@ export const ACTIONS = [
           `Fant ingen ingrediens «${input.ingredient}». Bruk slug (står i hullet og i oppgavens payload) eller search.`,
         );
       }
-      const [aliases, evidence, price] = await Promise.all([
+      const [aliases, evidence, price, rules] = await Promise.all([
         ports.content.listAliases(),
         ports.content.listEvidenceForSubject(ingredient.id),
         ingredientPriceForAgent(ports, ingredient),
+        applicableRulesForIngredient(ports, ingredient),
       ]);
       return ok({
         ingredient,
         aliases: groupAliases(aliases).get(ingredient.id) ?? [],
         price,
         evidence: summarizeEvidence(evidence),
+        ...rules,
       });
     },
   }),
@@ -346,20 +353,21 @@ export const ACTIONS = [
   }),
   defineAction({
     name: "get_task",
-    description: "Hent én oppgave med all kontekst (payload, forsøk, siste merknad, resultat).",
+    description:
+      "Hent én oppgave med all kontekst (payload, forsøk, siste merknad, resultat) og rules: repo-eiers avgjørelser som gjelder oppgaven (følg dem).",
     roles: ALL_ROLES,
     input: z.object({ taskId: z.string().uuid() }).strict(),
     handler: async (ports, caller, input) => {
       const task = await ports.queue.get(input.taskId);
       return task
-        ? ok(presentTask(task, caller))
+        ? ok({ ...presentTask(task, caller), ...(await rulesForTask(ports, task)) })
         : fail("not_found", QUEUE_REJECTION_MESSAGES.not_found ?? "");
     },
   }),
   defineAction({
     name: "claim_task",
     description:
-      "Ta ut neste ledige oppgave med leie (standard 15 min). Du får et håndtak (claimToken) som må brukes ved forlengelse, frigivelse og levering. Ingen ledige: claimed=false.",
+      "Ta ut neste ledige oppgave med leie (standard 15 min). Du får et håndtak (claimToken) som må brukes ved forlengelse, frigivelse og levering, og rules: repo-eiers avgjørelser som gjelder oppgaven (følg dem). Ingen ledige: claimed=false.",
     roles: WORKER_ROLES,
     loggedByQueue: true,
     input: z
@@ -368,14 +376,20 @@ export const ACTIONS = [
         leaseSeconds: z.number().int().min(60).max(7200).default(900),
       })
       .strict(),
-    handler: async (ports, caller, input) =>
-      fromQueue(
-        await ports.queue.claim(caller.keyId, input.kinds ?? null, input.leaseSeconds),
-        (value) => ({
-          claimed: value.claimed,
-          task: value.task ? presentTask(value.task, caller) : undefined,
-        }),
-      ),
+    handler: async (ports, caller, input) => {
+      const outcome = await ports.queue.claim(
+        caller.keyId,
+        input.kinds ?? null,
+        input.leaseSeconds,
+      );
+      const rules =
+        outcome.ok && outcome.value.task ? await rulesForTask(ports, outcome.value.task) : {};
+      return fromQueue(outcome, (value) => ({
+        claimed: value.claimed,
+        task: value.task ? presentTask(value.task, caller) : undefined,
+        ...(value.task ? rules : {}),
+      }));
+    },
   }),
   defineAction({
     name: "heartbeat_task",
@@ -816,7 +830,7 @@ export const ACTIONS = [
   }),
   ...PRICE_ACTIONS,
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
-  ...clarificationActions({ ok, fromQueue, presentTask }),
+  ...clarificationActions({ ok, fail, fromQueue, presentTask }),
   ...newIngredientActions({ ok, fail, fromQueue }),
   ...recipeIssueActions({ ok, fail, fromQueue }),
 ] as const;

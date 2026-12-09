@@ -62,11 +62,12 @@ describe("buildNav", () => {
 });
 
 describe("badgeCountForHref", () => {
-  const counts = { ingredientReview: 3, gaps: 7, total: 10 };
+  const counts = { ingredientReview: 3, gaps: 7, questions: 2, total: 12 };
 
   it("gir riktig tall for seksjonene med indikator", () => {
     expect(badgeCountForHref("/admin/ingredients", counts)).toBe(3);
     expect(badgeCountForHref("/admin/gaps", counts)).toBe(7);
+    expect(badgeCountForHref("/admin/sporsmal", counts)).toBe(2);
   });
 
   it("gir 0 for seksjoner uten indikator og ukjente stier", () => {

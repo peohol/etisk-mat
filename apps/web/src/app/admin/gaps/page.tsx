@@ -34,7 +34,7 @@ import { publishedRecipeViews } from "@/lib/recipe-data";
 import { selectPublishedNotLive } from "@/data/live-catalog-status";
 import { findPipelineDir } from "@/data/pipeline-admin";
 import { nameByIngredientId } from "@/data/recipe-edit-facts";
-import { candidateStatusLabel } from "../_components/labels";
+import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../_components/labels";
 import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
 import { GapFillReview } from "./GapFillReview";
 import {
@@ -59,12 +59,7 @@ export const metadata: Metadata = {
 // Beregner hull + leser forslag/beslutninger per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
-const DIMENSION_LABELS: Record<IngredientGapDimension, string> = {
-  nutrition: "Næring",
-  environment: "Miljø",
-  welfare: "Dyrevelferd",
-  price: "Pris",
-};
+const DIMENSION_LABELS = GAP_DIMENSION_LABEL;
 
 function hintKey(ingredientId: string, dimension: string): string {
   return `${ingredientId}::${dimension}`;

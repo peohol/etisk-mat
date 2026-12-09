@@ -4,6 +4,13 @@
  * slik at sidene aldri viser interne strenger som «needs_review» eller «evidence_gathered».
  */
 
+import {
+  INGREDIENT_CATEGORY_LABELS_NB,
+  type AgentTaskKind,
+  type ClarificationScope,
+  type IngredientGapDimension,
+} from "@etisk-mat/domain";
+
 export type PillTone = "neutral" | "info" | "success" | "warning" | "danger";
 
 interface LabelWithTone {
@@ -51,3 +58,43 @@ export const SUBMISSION_STATUS_LABEL: Record<string, string> = {
   queued: "Sendt til behandling",
   discarded: "Forkastet",
 };
+
+/** Datadimensjonene for en ingrediens, i hverdagsspråk. */
+export const GAP_DIMENSION_LABEL: Record<IngredientGapDimension, string> = {
+  nutrition: "Næring",
+  environment: "Miljø",
+  welfare: "Dyrevelferd",
+  price: "Pris",
+};
+
+/** Hva slags arbeid en avgjørelse gjelder for (agentoppgavetyper i hverdagsspråk). */
+const TASK_KIND_LABEL: Record<AgentTaskKind, string> = {
+  fill_gap: "utfylling av manglende data",
+  review_ingredient: "vurdering av nye ingredienser",
+  resolve_recipe_issue: "spørsmål i oppskrifter",
+  import_recipe: "nye oppskrifter",
+  quality_check: "kontroll",
+};
+
+/**
+ * Hva en avgjørelse gjelder for, som korte linjer i hverdagsspråk («Ingredienser: vaniljeekstrakt»,
+ * «Område: pris»). `nameFor` gir et lesbart navn for en ingrediens-id eller slug.
+ */
+export function describeClarificationScope(
+  scope: ClarificationScope,
+  nameFor: (ingredient: string) => string = (ingredient) => ingredient,
+): string[] {
+  const join = (values: string[]) => values.join(", ");
+  return [
+    scope.ingredients ? `Ingredienser: ${join(scope.ingredients.map(nameFor))}` : null,
+    scope.categories
+      ? `Ingredienskategorier: ${join(scope.categories.map((category) => INGREDIENT_CATEGORY_LABELS_NB[category].toLowerCase()))}`
+      : null,
+    scope.dimensions
+      ? `Område: ${join(scope.dimensions.map((dimension) => GAP_DIMENSION_LABEL[dimension].toLowerCase()))}`
+      : null,
+    scope.taskKinds
+      ? `Arbeid: ${join(scope.taskKinds.map((kind) => TASK_KIND_LABEL[kind]))}`
+      : null,
+  ].filter((line): line is string => line !== null);
+}

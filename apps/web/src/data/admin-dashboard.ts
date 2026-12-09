@@ -11,6 +11,7 @@ import { publishedRecipes } from "@/lib/recipe-data";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
+import { countOpenClarifications } from "@/lib/supabase/clarifications";
 
 /**
  * Samler tallene admin-forsiden trenger for å vise HVA SOM VENTER (handlingsorientert), i klartekst.
@@ -45,6 +46,8 @@ export interface AdminDashboard {
   inboxItems: number;
   /** Åpne review-problemer (ADR 0102) på tvers av oppskriftene, uten en beslutning ennå. */
   openReviewIssues: number;
+  /** Faglige spørsmål fra agentene som venter på svar (avklaringskøen, ADR 0182). */
+  openQuestions: number;
   /** Publiserte oppskrifter (vises i appen). */
   publishedRecipes: number;
   /** Kandidater under arbeid i pipelinen. */
@@ -101,6 +104,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
     needsReviewRecipes: pendingNeedsReviewRecipes,
     inboxItems: pipeline.inbox.length,
     openReviewIssues,
+    openQuestions: await countOpenClarifications(),
     publishedRecipes: liveRecipes.length,
     inProgressCandidates: counts.inProgress,
     rejectedCandidates: counts.rejected,

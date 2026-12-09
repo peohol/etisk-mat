@@ -73,6 +73,18 @@ export type { NewIngredientChoice } from "./ingredientDedup";
 export { NEW_INGREDIENT_REVIEW_DETAIL } from "./newIngredients";
 export type { NewIngredientPort } from "./newIngredients";
 export { createSupabaseNewIngredientPort } from "./newIngredientsSupabase";
+export type {
+  ClarificationOutcome,
+  ClarificationPort,
+  ClarificationRejection,
+  RaiseClarificationInput,
+} from "./clarification";
+export { listAllClarifications } from "./clarification";
+export {
+  createClarificationPort,
+  createSupabaseClarificationPort,
+  fromClarificationRow,
+} from "./clarificationSupabase";
 export {
   AGENT_RECIPE_ISSUE_KINDS,
   agentActionsForIssue,
