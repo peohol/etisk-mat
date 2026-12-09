@@ -2,18 +2,25 @@
   "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
   "instructions": [
     {
-      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-optional_ingredient-line0",
-      "action": "set_quantity",
-      "instruction": "Loff i selve suppen er tradisjonell i gazpacho og står med 50 g i den tolkede linjen; kilden merker den bare som valgfri («kan sløyfes for en tynnere suppe»). Riktigst er å beholde den som fast ingrediens med samme mengde (ingen ny tallverdi), og bytte notatet til «til suppen» så det skiller linjen fra loffen til garnityr. Fjerning ville gitt en annen rett enn kilden beskriver som standard. Kontroll: Mengden 50 g står allerede på linjen (tolket fra kilden), så ingen ny tallverdi innføres; forslaget gjør bare loffen til fast ingrediens, slik den brukes i blender-steget og i kildens standardversjon av gazpacho. Notatet «til suppen» skiller linjen tydelig fra loffen til garnityr. Merk: forberedelsessteget sier fortsatt «(kan sløyfes for en tynnere suppe)», som kan ryddes ved en senere stegretting.",
-      "context": "Valgfri ingrediens (linje 1)",
-      "recordedAt": "2026-12-09T14:35:04.938+00:00"
+      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line9",
+      "action": "remove",
+      "instruction": "Koriander (gazpacho, linje 9) er merket valgfri og står uten mengde og uten notat. Peders regel (avklaring ca1e3124, 2026-12-09): «Ferske urter uten mengde kan publiseres slik de står … Valgfrie urter uten mengde fjernes.» Linjen er valgfri, så den fjernes. Koriander nevnes også i blender-steget og bør tas ut av steget ved neste stegretting (meldt som oppfølging). Kontroll: Godkjent. Koriander (gazpacho, linje 9) er merket valgfri og står uten mengde og uten notat. Regel ca1e3124 sier at valgfrie urter uten mengde skal fjernes, så det riktige er å fjerne linjen. Ingen tall er satt, og skårene endres ikke. Merk: Det første kokesteget («Kjør … chili, koriander og vann … i en blender») og det samlede steget nevner fortsatt koriander, og forhåndsvisningen viser at stegene ikke endres. Dette må rettes med en egen stegretting (edit_steps) ved neste kjøring, før oppskriften regnes som ferdig.",
+      "context": "Uklar/uspesifisert mengde (linje 10)",
+      "recordedAt": "2026-12-09T18:05:22.577+00:00"
     },
     {
-      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-optional_ingredient-line8",
-      "action": "set_quantity",
-      "instruction": "Nytt forslag etter at forrige ble utdatert (loff-rettingen i samme oppskrift ble lagret først). Uendret faglig: notatet «¼ chili» gir 0,25 stk direkte fra linjens tekst, og chili brukes i blender-steget, så linjen gjøres fast i stedet for valgfri. Kontroll: Riktig handling: linjens egen tekst («¼ chili») gir mengden 0,25 stk direkte, uten anslag. Chili brukes eksplisitt i blender-steget, så det er riktig å gjøre linjen fast i stedet for å fjerne den. Forhåndsvisningen endrer bare denne linjen og ingen steg eller utstyr.",
-      "context": "Valgfri ingrediens (linje 9)",
-      "recordedAt": "2026-12-09T14:36:59.991+00:00"
+      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line11",
+      "action": "accept_unspecified",
+      "instruction": "Nytt forslag etter at koriander ble fjernet (forrige ble utdatert). Salt (gazpacho, linje 11) har notatet «havsalt, etter smak», ikke valgfri. Regel 6b54d4c1 (grants accept_unspecified): linjer «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. Notatet beholdes. Kontroll: Salt (linje 11) er ikke valgfri og har notatet «havsalt, etter smak», som er dekket av avgjort regel 6b54d4c1: linjer merket «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall settes, notatet beholdes, og steget «smak til med salt og pepper» stemmer. Merknad til koordinator: begrunnelsen sier at koriander er fjernet, men linje 9 (koriander, valgfri, uten mengde) står fortsatt i oppskriften slik jeg ser den – den må fjernes etter regel ca1e3124 (valgfrie urter uten mengde fjernes, og steget som nevner koriander rettes). Loff til garnityr (linje 16) står også fortsatt uten mengde.",
+      "context": "Uklar/uspesifisert mengde (linje 12)",
+      "recordedAt": "2026-12-09T18:26:18.333+00:00"
+    },
+    {
+      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line12",
+      "action": "accept_unspecified",
+      "instruction": "Nytt forslag etter at koriander ble fjernet (forrige ble utdatert). Pepper (gazpacho, linje 12) har notatet «sort, etter smak», ikke valgfri. Regel 6b54d4c1 (grants accept_unspecified): linjer «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. Notatet beholdes. Kontroll: Pepper (linje 12) er ikke valgfri og har notatet «sort, etter smak», som er dekket av avgjort regel 6b54d4c1: linjer merket «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall settes, notatet beholdes, og steget «smak til med salt og pepper» stemmer. Merknad: koriander (linje 9, valgfri, uten mengde) står fortsatt i oppskriften selv om begrunnelsen sier den er fjernet; den må fjernes etter regel ca1e3124.",
+      "context": "Uklar/uspesifisert mengde (linje 13)",
+      "recordedAt": "2026-12-09T18:26:23.881+00:00"
     }
   ]
 }

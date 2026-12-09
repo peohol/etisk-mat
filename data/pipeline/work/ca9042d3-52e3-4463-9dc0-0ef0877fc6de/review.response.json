@@ -2,9 +2,10 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Massedekning kun 17 % (bare tomaten har oppgitt mengde). Confidence-tallene (14–53 %) reflekterer dette ærlig og er ikke satt kunstig høyt." },
-    { "category": "kildevalg", "detail": "Mozzarella og italiensk krydder er nye ingrediensutkast uten Matvaretabellen-treff ennå, så helseskåren for retten hviler på 4 av 6 ingredienser. Dette er tydelig oppgitt i forbeholdene." },
-    { "category": "annet", "detail": "Miljøskåren mangler pesticid-/økotoksisitetsbevis og biodiversitetsbevis for flere ingredienser (30 av 90 vektpoeng udekket); bidraget er satt til 0 i stedet for gjettet, og confidence er redusert tilsvarende." }
+    { "category": "skjult_usikkerhet", "detail": "Svært lav massedekning (17 %: bare 1 av 6 linjer har mengde). Basilikum, olivenolje og balsamico er «noen blader»/«til dryssing» og holdes utenfor skårene etter avgjorte regler ca1e3124 og 6b54d4c1. Dette er ærlig gjenspeilet i de lave confidence-tallene (helse 14 %, velferd 17 %, etikk 24 %) og i forbeholdene – ingen skjult oppjustering." },
+    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd 100/100 skyldes at mozzarellaen (meieri) er oppgitt uten mengde («ca. ¾ av tomatens vekt» er relativt, ikke absolutt) og derfor regnes som neglisjerbart garnityr og utelates. En caprese-salat inneholder reelt meieri; velferdsskåren bør leses med dette forbeholdet, som er eksplisitt opplyst i forbehold og forklaring. Confidence 17 % reflekterer det. Får mozzarellaen en absolutt mengde ved senere redigering, vil velferds- og etikktallene kunne endres." },
+    { "category": "skjult_usikkerhet", "detail": "Miljø (73,1; confidence 53 %): pesticid-/økotoksisitet (CTUe) og biodiversitet/avskoging bidrar 0 fordi bevis mangler. Dette senker ikke skåren kunstig – de inngår som manglende dekning og er opplyst i forbeholdene." },
+    { "category": "formell_inkonsistens", "detail": "Forrige runde flagget ubrukt utstyr (kniv, skjærefjøl, serveringsfat). De nye veiledede stegene gjør serveringsfatet eksplisitt i trinnteksten, mens kniv og skjærefjøl står på utstyrslista som selvforklarende håndredskap (R8/R11). Kildeinnhold og rekkefølge er beholdt; avviket er dermed lukket." }
   ],
   "requiredActions": [],
   "publishBlockers": []

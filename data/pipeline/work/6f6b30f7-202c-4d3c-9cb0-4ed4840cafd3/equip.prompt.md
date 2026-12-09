@@ -112,8 +112,9 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Valgfri ingrediens (linje 1): Loff i selve suppen er tradisjonell i gazpacho og står med 50 g i den tolkede linjen; kilden merker den bare som valgfri («kan sløyfes for en tynnere suppe»). Riktigst er å beholde den som fast ingrediens med samme mengde (ingen ny tallverdi), og bytte notatet til «til suppen» så det skiller linjen fra loffen til garnityr. Fjerning ville gitt en annen rett enn kilden beskriver som standard. Kontroll: Mengden 50 g står allerede på linjen (tolket fra kilden), så ingen ny tallverdi innføres; forslaget gjør bare loffen til fast ingrediens, slik den brukes i blender-steget og i kildens standardversjon av gazpacho. Notatet «til suppen» skiller linjen tydelig fra loffen til garnityr. Merk: forberedelsessteget sier fortsatt «(kan sløyfes for en tynnere suppe)», som kan ryddes ved en senere stegretting.
-- Valgfri ingrediens (linje 9): Nytt forslag etter at forrige ble utdatert (loff-rettingen i samme oppskrift ble lagret først). Uendret faglig: notatet «¼ chili» gir 0,25 stk direkte fra linjens tekst, og chili brukes i blender-steget, så linjen gjøres fast i stedet for valgfri. Kontroll: Riktig handling: linjens egen tekst («¼ chili») gir mengden 0,25 stk direkte, uten anslag. Chili brukes eksplisitt i blender-steget, så det er riktig å gjøre linjen fast i stedet for å fjerne den. Forhåndsvisningen endrer bare denne linjen og ingen steg eller utstyr.
+- Uklar/uspesifisert mengde (linje 10): Koriander (gazpacho, linje 9) er merket valgfri og står uten mengde og uten notat. Peders regel (avklaring ca1e3124, 2026-12-09): «Ferske urter uten mengde kan publiseres slik de står … Valgfrie urter uten mengde fjernes.» Linjen er valgfri, så den fjernes. Koriander nevnes også i blender-steget og bør tas ut av steget ved neste stegretting (meldt som oppfølging). Kontroll: Godkjent. Koriander (gazpacho, linje 9) er merket valgfri og står uten mengde og uten notat. Regel ca1e3124 sier at valgfrie urter uten mengde skal fjernes, så det riktige er å fjerne linjen. Ingen tall er satt, og skårene endres ikke. Merk: Det første kokesteget («Kjør … chili, koriander og vann … i en blender») og det samlede steget nevner fortsatt koriander, og forhåndsvisningen viser at stegene ikke endres. Dette må rettes med en egen stegretting (edit_steps) ved neste kjøring, før oppskriften regnes som ferdig.
+- Uklar/uspesifisert mengde (linje 12): Nytt forslag etter at koriander ble fjernet (forrige ble utdatert). Salt (gazpacho, linje 11) har notatet «havsalt, etter smak», ikke valgfri. Regel 6b54d4c1 (grants accept_unspecified): linjer «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. Notatet beholdes. Kontroll: Salt (linje 11) er ikke valgfri og har notatet «havsalt, etter smak», som er dekket av avgjort regel 6b54d4c1: linjer merket «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall settes, notatet beholdes, og steget «smak til med salt og pepper» stemmer. Merknad til koordinator: begrunnelsen sier at koriander er fjernet, men linje 9 (koriander, valgfri, uten mengde) står fortsatt i oppskriften slik jeg ser den – den må fjernes etter regel ca1e3124 (valgfrie urter uten mengde fjernes, og steget som nevner koriander rettes). Loff til garnityr (linje 16) står også fortsatt uten mengde.
+- Uklar/uspesifisert mengde (linje 13): Nytt forslag etter at koriander ble fjernet (forrige ble utdatert). Pepper (gazpacho, linje 12) har notatet «sort, etter smak», ikke valgfri. Regel 6b54d4c1 (grants accept_unspecified): linjer «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. Notatet beholdes. Kontroll: Pepper (linje 12) er ikke valgfri og har notatet «sort, etter smak», som er dekket av avgjort regel 6b54d4c1: linjer merket «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall settes, notatet beholdes, og steget «smak til med salt og pepper» stemmer. Merknad: koriander (linje 9, valgfri, uten mengde) står fortsatt i oppskriften selv om begrunnelsen sier den er fjernet; den må fjernes etter regel ca1e3124.
 
 ## Oppskrift: Gazpacho
 Ingredienser (posisjon i klammer):
@@ -126,14 +127,13 @@ Ingredienser (posisjon i klammer):
   [6] 1 ss Vineddik (hvit eller rød), kategori: annet
   [7] 2 ss Olivenolje, kategori: fett_olje
   [8] 0.25 stk Chilipepper (¼ chili), kategori: grønnsak
-  [9] Koriander, kategori: krydder_urter
-  [10] 240 ml Vann, kategori: annet
-  [11] Salt (havsalt, etter smak), kategori: krydder_urter
-  [12] Pepper (sort, etter smak), kategori: krydder_urter
-  [13] 1 stk Tomat, kategori: grønnsak
-  [14] 60 g Paprika, grønn (½ paprika), kategori: grønnsak
-  [15] 75 g Agurk (¼ agurk), kategori: grønnsak
-  [16] Loff, kategori: korn
+  [9] 240 ml Vann, kategori: annet
+  [10] Salt (havsalt, etter smak), kategori: krydder_urter
+  [11] Pepper (sort, etter smak), kategori: krydder_urter
+  [12] 1 stk Tomat, kategori: grønnsak
+  [13] 60 g Paprika, grønn (½ paprika), kategori: grønnsak
+  [14] 75 g Agurk (¼ agurk), kategori: grønnsak
+  [15] Loff, kategori: korn
 
 Fremgangsmåte (fritekst):
   1. Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt (kan sløyfes for en tynnere suppe).

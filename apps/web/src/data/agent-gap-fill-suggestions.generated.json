@@ -376,7 +376,7 @@
       "lookupKey": "melkeku",
       "confidence": 0.95,
       "rationale": "Admin bekrefter at parmesan er laget av kumelk; ost av kumelk henter velferd fra melkeku-rubrikken.",
-      "provenanceRunId": "63ad77ef-0d76-4f8f-b244-14296e097727",
+      "provenanceRunId": "7810f4f7-88e1-4292-a23d-036ed3104656",
       "acquisition": {
         "dimension": "welfare",
         "source": "welfare-rubric",
@@ -417,7 +417,7 @@
       "lookupKey": "Yoghurt naturell",
       "confidence": 0.9,
       "rationale": "Admin ber om henting fra Matvaretabellen; ingrediensen heter «Yoghurt naturell», som matcher Matvaretabellens matvarenavn direkte.",
-      "provenanceRunId": "16f5b3cc-c06e-4363-894a-d4675da5ced6",
+      "provenanceRunId": "bc06056d-8051-4d34-90ab-c717c115b822",
       "acquisition": {
         "dimension": "nutrition",
         "source": "matvaretabellen",
