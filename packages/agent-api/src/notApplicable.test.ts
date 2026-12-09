@@ -28,8 +28,14 @@ const GAPS: OpenGap[] = [
   }),
   // Fyllbart miljøhull.
   gap({ ingredientId: "ing-ingefaer", slug: "ingefaer", name: "Ingefær" }),
-  // Pris kan ikke fylles av agenter ennå.
-  gap({ ingredientId: "ing-vann", slug: "vann", name: "Vann", dimension: "price" }),
+  // Vann prises aldri (ADR 0139), så prishullet trenger et menneske.
+  gap({
+    ingredientId: "ing-vann",
+    slug: "vann",
+    name: "Vann",
+    dimension: "price",
+    agentBlockedReason: "Prises ikke (ADR 0139).",
+  }),
 ];
 
 const REVIEW_TASK: AgentTask = {

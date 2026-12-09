@@ -9,6 +9,8 @@ import { getLiveIngredients, loadLiveIngredientCoverage } from "@/data/live-ingr
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { ingredientPriceView } from "@/data/ingredient-price";
+import type { PriceExpansion } from "@/data/ingredient-price-expansion";
+import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import type { BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { gapKey } from "@/data/agent-gap-fill-suggestions";
 import { missingGapDimensions, type IngredientDimensionCoverage } from "@/data/ingredient-gaps-core";
@@ -42,18 +44,21 @@ interface CoverageInputs {
   borrowExpansion: BorrowExpansion;
   welfareEvidence: ReadonlyMap<string, EvidenceItem[]>;
   adminEvidence: ReadonlyMap<string, EvidenceItem[]>;
+  prices: PriceExpansion;
 }
 
 async function loadCoverageInputs(): Promise<CoverageInputs> {
-  const [borrowExpansion, welfareExpansion, adminEvidence] = await Promise.all([
+  const [borrowExpansion, welfareExpansion, adminEvidence, prices] = await Promise.all([
     loadActiveBorrowExpansion(),
     loadActiveWelfareExpansion(),
     loadActiveAdminEvidenceByIngredientId(),
+    loadActivePriceExpansion(),
   ]);
   return {
     borrowExpansion,
     welfareEvidence: welfareExpansion.welfareEvidenceByIngredientId,
     adminEvidence,
+    prices,
   };
 }
 
@@ -73,7 +78,11 @@ function ingredientDimensionCoverage(
     inputs.welfareEvidence,
   );
   const impact = ingredientImpactScores(ingredient, inputs.welfareEvidence, inputs.adminEvidence);
-  const price = ingredientPriceView(ingredient.id, inputs.adminEvidence.get(ingredient.id) ?? []);
+  const price = ingredientPriceView(
+    ingredient.id,
+    inputs.adminEvidence.get(ingredient.id) ?? [],
+    inputs.prices,
+  );
   return {
     hasNutrition: nutrition.evidence.length > 0,
     hasEnvironment: impact.environmentScore !== null,

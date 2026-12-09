@@ -17,6 +17,7 @@ import {
 import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
 import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
 import type { AgentApiPorts, Caller, GapPort, OpenGap, QueueOutcome } from "./ports";
+import { parsePriceLookupKey, PRICE_ACTIONS, PRICE_GAP_OPTIONS_NOTE } from "./priceActions";
 import {
   DEFAULT_LISTED_GAP_STATES,
   describeGapState,
@@ -158,15 +159,14 @@ function summarizeEvidence(evidence: EvidenceItem[]) {
 /**
  * Dimensjonene agenter kan fylle selv i piloten (ADR 0177, trinn A): oppslaget er et valg i et versjonert
  * kildesnapshot i repoet, og tallene bygges deterministisk av koden. Næring fylles som datalån fra en
- * korpus-ingrediens med egne Matvaretabellen-tall. Pris krever ny innhenting (Kassalapp) og lagring som
- * DB-snapshot først.
+ * korpus-ingrediens med egne Matvaretabellen-tall. For pris velger agenten varer i Kassalapp
+ * (strekkoder), og koden henter dem på nytt og lagrer en versjonert prisrad (`priceActions.ts`).
  */
-export const AGENT_FILLABLE_GAP_DIMENSIONS = ["environment", "welfare", "nutrition"] as const;
+export const AGENT_FILLABLE_GAP_DIMENSIONS = ["environment", "welfare", "nutrition", "price"] as const;
 const FillableGapDimension = z.enum(AGENT_FILLABLE_GAP_DIMENSIONS);
 type FillableGapDimension = z.infer<typeof FillableGapDimension>;
 
 const GAP_NOT_FILLABLE_REASON: Record<string, string> = {
-  price: "Pris krever ny innhenting fra Kassalapp og kan ikke fylles av agenter ennå.",
 };
 
 const GAP_LEASE_SECONDS = 900;
@@ -197,6 +197,7 @@ function presentGap(gap: OpenGap, mark: GapNotApplicableMark | undefined) {
  * (dyrevelferd) eller id-en til en ingrediens med egne Matvaretabellen-tall å låne næring fra (næring).
  */
 function gapLookupOptions(dimension: FillableGapDimension): string[] {
+  if (dimension === "price") return []; // Ingen fast liste: strekkoder fra price_candidates.
   if (dimension === "environment") return pooreNemecekProducts.map((product) => product.product);
   if (dimension === "nutrition") return NUTRITION_LENDERS.map((lender) => lender.id);
   return [...WelfareSourceAnimal.options];
@@ -479,7 +480,7 @@ export const ACTIONS = [
   defineAction({
     name: "gap_options",
     description:
-      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø), kildedyrene i velferdsregisteret (dyrevelferd) eller ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
+      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders) eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -498,6 +499,7 @@ export const ACTIONS = [
         options: gapLookupOptions(input.dimension),
         ...(input.dimension === "nutrition" ? { lenders: NUTRITION_LENDERS } : {}),
         suggested,
+        ...(input.dimension === "price" ? PRICE_GAP_OPTIONS_NOTE : {}),
       });
     },
   }),
@@ -580,7 +582,11 @@ export const ACTIONS = [
         );
       }
       const options = gapLookupOptions(dimension.data);
-      if (!options.includes(input.lookupKey)) {
+      const validLookup =
+        dimension.data === "price"
+          ? parsePriceLookupKey(input.lookupKey) !== null
+          : options.includes(input.lookupKey);
+      if (!validLookup) {
         return fail("invalid_lookup", "Ukjent oppslag. Velg et av valgene fra gap_options.", {
           dimension: dimension.data,
         });
@@ -599,6 +605,7 @@ export const ACTIONS = [
         dimension: dimension.data,
         lookupKey: input.lookupKey,
         rationale: input.rationale,
+        filledBy: caller.label,
       });
       const orderReview = (payload: Record<string, unknown>) =>
         ports.queue.enqueue({
@@ -714,6 +721,8 @@ export const ACTIONS = [
         });
         if (!reverted.ok) return fail(reverted.code, reverted.message);
         // Hullet er åpent igjen: ny fill_gap med kontrollørens begrunnelse, så neste forsøk velger annerledes.
+        // En underkjent prisoppdatering (update_price) lar forrige versjon gjelde igjen: ingen ny fill_gap.
+        if (task.payload.update !== true) {
         const requeued = await ports.queue.enqueue({
           kind: "fill_gap",
           subjectType: "ingredient",
@@ -727,6 +736,7 @@ export const ACTIONS = [
           createdBy: caller.label,
         });
         requeuedTaskId = requeued.task.id;
+        }
       }
       const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
         summary:
@@ -750,6 +760,7 @@ export const ACTIONS = [
       });
     },
   }),
+  ...PRICE_ACTIONS,
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
 ] as const;
 

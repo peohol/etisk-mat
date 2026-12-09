@@ -24,6 +24,7 @@ export * from "./ingredientDataBorrow";
 export * from "./ingredientDisplayOverride";
 export * from "./foodCategory";
 export * from "./welfareSource";
+export * from "./priceSnapshot";
 export * from "./welfareSourceSuggestion";
 export * from "./skepticReview";
 export * from "./publicationGate";

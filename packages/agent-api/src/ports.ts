@@ -11,6 +11,7 @@ import type {
   IngredientGapDimension,
   Recipe,
 } from "@etisk-mat/domain";
+import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 
 /**
@@ -149,6 +150,8 @@ export interface GapPort {
     dimension: IngredientGapDimension;
     lookupKey: string;
     rationale: string;
+    /** Navnet på nøkkelen som fyller (sporbarhet i lagringen der den støttes). */
+    filledBy?: string;
   }): Promise<GapFillOutcome>;
   /**
    * Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker – men BARE når
@@ -169,6 +172,8 @@ export interface AgentApiPorts {
   audit: AuditPort;
   /** Valgfri: bare der dekningsberegningen finnes (web-appen). Uten den svarer hull-handlingene «unavailable». */
   gaps?: GapPort;
+  /** Valgfri: prisoppslag i Kassalapp og nye prisversjoner (`priceActions.ts`), bare i web-appen. */
+  prices?: PricePort;
   /** Valgfri: «ikke aktuelt»-merkinger for hull (ADR 0178). Uten den finnes ingen merkinger. */
   notApplicable?: NotApplicablePort;
 }

@@ -1,0 +1,97 @@
+import { z } from "zod";
+
+/**
+ * Prisobservasjon og versjonerte prissnapshot-rader (ADR 0177, pris).
+ *
+ * `PriceObservation` er ÉN observert, representativ hverdagspris (kr/kg) for én ingrediens, regnet ut av
+ * kode fra verifiserte Kassalapp-produktdata (prinsipp 9). Samme form brukes av det committede
+ * prisliste-snapshotet i `@etisk-mat/public-data` (fallback) og av radene i databasen.
+ *
+ * `IngredientPriceSnapshot` er en uforanderlig DB-rad: observasjonen + hvem som la den inn, hvorfor og
+ * når. En ny pris er alltid en NY rad (ny versjon); gjeldende pris er den nyeste rader som ikke er
+ * trukket tilbake. En rad kan bare trekkes tilbake (kontroll underkjente), aldri endres eller slettes.
+ */
+export const PriceObservation = z.object({
+  /** Ingrediens-id (korpus-id som `ing-mvt-melk` eller UUID for live-ingredienser). */
+  ingredientId: z.string().min(1),
+  /** Strekkode (kan være null for løsvekt-/butikk-koder uten ekte EAN). */
+  ean: z.string().nullable().optional(),
+  /** Det valgte produktets navn. */
+  productName: z.string().min(1),
+  /** Butikken prisen ble observert i. */
+  store: z.string().nullable().optional(),
+  /** Pris per kilo i NOK (faktatall) – hovedtallet. */
+  nokPerKg: z.number().positive(),
+  /** Nedre «typisk» kr/kg (trimmet bånd fra sammenlignbare hverdagsvarer). */
+  nokPerKgLow: z.number().positive().optional(),
+  /** Øvre «typisk» kr/kg. */
+  nokPerKgHigh: z.number().positive().optional(),
+  /** Antall sammenlignbare varer båndet bygger på. */
+  bandSampleSize: z.number().int().nonnegative().optional(),
+  currency: z.literal("NOK"),
+  /** Pakkeprisen (NOK) prisen ble regnet fra. */
+  sourcePrice: z.number().nullable().optional(),
+  /** Pakkestørrelse + enhet. */
+  packageWeight: z.number().positive(),
+  packageUnit: z.string().min(1),
+  /** Om pakkestørrelsen kom fra de strukturerte feltene eller ble tolket fra navnet. */
+  weightSource: z.enum(["field", "name"]),
+  /** Hva kr/kg-omregningen bygde på. */
+  basis: z.enum(["weight", "volume", "piece"]),
+  /** Produkt-URL (kildelenke). */
+  url: z.string().nullable().optional(),
+  /** Hentetidspunkt (ISO). */
+  retrievedAt: z.string().min(1),
+});
+export type PriceObservation = z.infer<typeof PriceObservation>;
+
+/** Hvordan en prissnapshot-rad kom inn i databasen. */
+export const PriceSnapshotOrigin = z.enum(["agent", "import"]);
+export type PriceSnapshotOrigin = z.infer<typeof PriceSnapshotOrigin>;
+
+/** Det som skrives når en ny prisversjon legges inn (id/tidsstempler settes av databasen). */
+export const NewIngredientPriceSnapshot = PriceObservation.extend({
+  /** Kilderegister-id; i dag bare Kassalapp. */
+  sourceRecordId: z.literal("src-kassalapp"),
+  origin: PriceSnapshotOrigin,
+  /** Oppslaget som ga raden (f.eks. strekkodene agenten valgte), for sporbarhet og kontroll. */
+  lookupKey: z.string().min(1).max(500),
+  /** Begrunnelsen for valget (agentens eller importens). */
+  rationale: z.string().min(1).max(2000),
+  /** Hvem som la inn raden (agentnøkkelens navn eller importjobben). */
+  createdBy: z.string().min(1).max(200),
+});
+export type NewIngredientPriceSnapshot = z.infer<typeof NewIngredientPriceSnapshot>;
+
+/** En lagret, uforanderlig prisversjon. */
+export const IngredientPriceSnapshot = NewIngredientPriceSnapshot.extend({
+  id: z.string().uuid(),
+  createdAt: z.string().min(1),
+  /** Satt når raden er trukket tilbake (f.eks. underkjent i kontroll). Da teller den ikke lenger. */
+  retractedAt: z.string().nullable(),
+  retractedReason: z.string().nullable(),
+});
+export type IngredientPriceSnapshot = z.infer<typeof IngredientPriceSnapshot>;
+
+/**
+ * Gjeldende pris per ingrediens: den nyeste raden som ikke er trukket tilbake. Ren funksjon; lik
+ * `createdAt` avgjøres på id så resultatet er deterministisk.
+ */
+export function currentPriceSnapshots(
+  snapshots: readonly IngredientPriceSnapshot[],
+): Map<string, IngredientPriceSnapshot> {
+  const current = new Map<string, IngredientPriceSnapshot>();
+  for (const snapshot of snapshots) {
+    if (snapshot.retractedAt !== null) continue;
+    const existing = current.get(snapshot.ingredientId);
+    if (!existing || isNewer(snapshot, existing)) current.set(snapshot.ingredientId, snapshot);
+  }
+  return current;
+}
+
+function isNewer(a: IngredientPriceSnapshot, b: IngredientPriceSnapshot): boolean {
+  const at = Date.parse(a.createdAt);
+  const bt = Date.parse(b.createdAt);
+  if (at !== bt) return at > bt;
+  return a.id > b.id;
+}

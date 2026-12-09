@@ -74,7 +74,7 @@ avslått, ikke krasjende):
 | `ANTHROPIC_API_KEY` | Direkte modell-tilkobling for agent-laget (ADR 0050) – IKKE nødvendig i dag, agentene kjøres via Claude Code Routines. La stå tom inntil videre. |
 | `OPENAI_API_KEY` | KI-generering av bilder (ADR 0150) – sovende inntil du evt. slår den på. |
 | `HELSEDIR_SUBSCRIPTION_KEY` | Helsedirektoratets Innholdstjeneste-API (kun brukt i innhentingsskript, ikke web-runtime). |
-| `KASSALAPP_API_TOKEN` | Kassalapp-priser (kun innhentingsskript, ikke web-runtime). |
+| `KASSALAPP_API_TOKEN` | Kassalapp-priser: innhentingsskript og agentenes prisoppslag i nettappen (ADR 0179). Uten den kan agentene ikke fylle prishull. |
 
 ## 4. Tillat innlogging fra produksjons-domenet (Supabase Auth)
 
