@@ -9,6 +9,7 @@ import {
   loadGapHintsForIngredient,
 } from "@/lib/supabase/ingredient-gap-hint";
 import { isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
+import { cancelPendingFillReview } from "@/lib/agent-api/cancel-fill-review";
 
 export type AgentFillActionResult = { ok: true } | { ok: false; error: string };
 
@@ -43,6 +44,16 @@ export async function removeAgentEnvironmentFill(input: {
     await evidenceRepo.deleteFor(ingredientId, "environment");
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne tallene. Prøv igjen." };
+  }
+
+  // En ventende kontroll gjelder nå tall som ikke finnes; avbryt den, så en ny fylling får sin egen.
+  if (!(await cancelPendingFillReview(ingredientId, "environment", "Fylling fjernet av redaktør."))) {
+    revalidatePath(`/ingredienser/${input.slug}`);
+    return {
+      ok: false,
+      error:
+        "Tallene er fjernet, men systemet fikk ikke ryddet opp i kontrollen. Prøv å trykke på nytt om litt.",
+    };
   }
 
   const comment = input.comment?.trim();
