@@ -141,7 +141,10 @@ export const EvidenceItem = z
     (evidence) =>
       (evidence.valueLow === undefined && evidence.valueHigh === undefined) ||
       evidence.value !== undefined,
-    { message: "Et «typisk spenn» (valueLow/valueHigh) krever en hovedverdi (value).", path: ["value"] },
+    {
+      message: "Et «typisk spenn» (valueLow/valueHigh) krever en hovedverdi (value).",
+      path: ["value"],
+    },
   )
   .refine(
     (evidence) =>

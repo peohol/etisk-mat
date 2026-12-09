@@ -68,7 +68,12 @@ describe("detectRecipeShapeReviewIssues (ADR 0173: kun uklar mengde)", () => {
         // Valgfri MED tydelig mengde → ikke flagget (fullt publiserbar).
         line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
         // Notat med mengde-token, men linjen har en tydelig mengde → notat er ren info, ikke flagget.
-        line({ ingredientId: "ing-tomat", displayQuantity: 2, displayUnit: "stk", note: "ca. 2 kopper" }),
+        line({
+          ingredientId: "ing-tomat",
+          displayQuantity: 2,
+          displayUnit: "stk",
+          note: "ca. 2 kopper",
+        }),
       ],
       TS,
     );
@@ -80,7 +85,14 @@ describe("detectRecipeShapeReviewIssues (ADR 0173: kun uklar mengde)", () => {
     expect(
       detectRecipeShapeReviewIssues(
         "cand-1",
-        [line({ ingredientId: "ing-sitronsaft", optional: true, displayQuantity: 4, displayUnit: "ss" })],
+        [
+          line({
+            ingredientId: "ing-sitronsaft",
+            optional: true,
+            displayQuantity: 4,
+            displayUnit: "ss",
+          }),
+        ],
         TS,
       ),
     ).toEqual([]);
@@ -453,7 +465,11 @@ describe("detectContainerInconsistencyReviewIssues", () => {
 
   it("gir ingen issues for en konsistent kobling", () => {
     const steps = [
-      step({ order: 0, kind: "prep", introducesContainers: [{ id: "lokbolle", label: "løkbolle" }] }),
+      step({
+        order: 0,
+        kind: "prep",
+        introducesContainers: [{ id: "lokbolle", label: "løkbolle" }],
+      }),
       step({ order: 1, kind: "cook", usesContainerIds: ["lokbolle"] }),
     ];
     expect(detectContainerInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
@@ -461,7 +477,12 @@ describe("detectContainerInconsistencyReviewIssues", () => {
 
   it("flagger en ukjent beholder som recipe_step-warning med stegtekst", () => {
     const steps = [
-      step({ order: 0, kind: "cook", text: "Ha innholdet i sausskålen i gryta.", usesContainerIds: ["saus"] }),
+      step({
+        order: 0,
+        kind: "cook",
+        text: "Ha innholdet i sausskålen i gryta.",
+        usesContainerIds: ["saus"],
+      }),
     ];
     const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
     expect(issues).toHaveLength(1);
@@ -470,7 +491,10 @@ describe("detectContainerInconsistencyReviewIssues", () => {
     expect(issues[0]?.subjectType).toBe("recipe_step");
     expect(issues[0]?.stepOrder).toBe(0);
     expect(issues[0]?.explanation).toContain("Ha innholdet i sausskålen i gryta.");
-    expect(issues[0]?.context).toMatchObject({ problemKind: "unknown_container", containerId: "saus" });
+    expect(issues[0]?.context).toMatchObject({
+      problemKind: "unknown_container",
+      containerId: "saus",
+    });
   });
 
   it("gir distinkte id-er for to feilende beholdere på samme steg", () => {
@@ -503,7 +527,10 @@ describe("detectContainerInconsistencyReviewIssues", () => {
     const steps = [step({ order: 0, kind: "cook", usesContainerIds: ["saus", "saus"] })];
     const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
     expect(issues).toHaveLength(1);
-    expect(issues[0]?.context).toMatchObject({ problemKind: "unknown_container", containerId: "saus" });
+    expect(issues[0]?.context).toMatchObject({
+      problemKind: "unknown_container",
+      containerId: "saus",
+    });
   });
 
   it("flagger en ubrukt beholder", () => {

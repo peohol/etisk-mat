@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDateTime } from "./common";
-import {
-  ReviewResolutionAction,
-  type ReviewIssue,
-  type ReviewResolution,
-} from "./reviewIssue";
+import { ReviewResolutionAction, type ReviewIssue, type ReviewResolution } from "./reviewIssue";
 import { reviewIssueGateLabel } from "./reviewIssueDetection";
 
 /**

@@ -103,9 +103,9 @@ describe("noRecipeFoundReason (nødutgang, ADR 0134)", () => {
   });
 
   it("tolererer trivielle varianter av den dokumenterte meldingen (whitespace/store bokstaver)", () => {
-    expect(noRecipeFoundReason(JSON.stringify({ error: "  Ingen komplett oppskrift funnet " }))).toBe(
-      "  Ingen komplett oppskrift funnet ",
-    );
+    expect(
+      noRecipeFoundReason(JSON.stringify({ error: "  Ingen komplett oppskrift funnet " })),
+    ).toBe("  Ingen komplett oppskrift funnet ");
   });
 
   it("returnerer undefined for ugyldig JSON eller tomt error-felt", () => {

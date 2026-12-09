@@ -13,7 +13,7 @@ import {
   type IngredientCurrentPrice,
   type PriceCandidate,
 } from "@etisk-mat/agent-api";
-import { resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
+import { lookupMassFacts } from "./mass-facts";
 import {
   computePriceBand,
   currentPriceNok,
@@ -37,7 +37,7 @@ export function priceMassContext(
 ): PriceMassContext {
   const sourced =
     ingredient.densityGramPerMl === undefined || ingredient.gramPerPiece === undefined
-      ? resolveIngredientMassFacts(ingredient.id, ingredient.canonicalName, MASS_FACTS_RETRIEVED_AT)
+      ? lookupMassFacts(ingredient.id, ingredient.canonicalName)
       : undefined;
   const knownDensity = ingredient.densityGramPerMl ?? sourced?.densityGramPerMl;
   // Redaksjonens regel (ADR 0184, `assume_water_density`) gjelder bare når ingen kilde har tettheten.
@@ -84,8 +84,6 @@ export function storedPriceRationale(rationale: string, densityAssumed: boolean)
   const room = PRICE_RATIONALE_MAX - WATER_DENSITY_ASSUMPTION_NOTE.length - 1;
   return `${own.slice(0, room).trimEnd()} ${WATER_DENSITY_ASSUMPTION_NOTE}`;
 }
-/** Brukes bare i bevisene oppslaget bygger; tallene er de samme uansett tidspunkt. */
-const MASS_FACTS_RETRIEVED_AT = "2026-06-15T00:00:00.000Z";
 
 /** Kodens kr/kg for én Kassalapp-vare, eller hvorfor den ikke kan regnes om. */
 function priceOf(product: KassalappProduct, ctx: PricePerKgContext) {

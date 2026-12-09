@@ -35,9 +35,7 @@ describe("RecipeEditChange-skjema", () => {
   });
 
   it("avviser negativ linjeposisjon", () => {
-    expect(() =>
-      RecipeEditChange.parse({ type: "remove_ingredient", linePosition: -1 }),
-    ).toThrow();
+    expect(() => RecipeEditChange.parse({ type: "remove_ingredient", linePosition: -1 })).toThrow();
   });
 
   it("godtar countedUnit sammen med stk (ADR 0099)", () => {
@@ -102,7 +100,14 @@ describe("classifyRecipeEdit – umiddelbart spor", () => {
 
   it("tillegg av en ingrediens som finnes i databasen er umiddelbar", () => {
     const result = classifyRecipeEdit(
-      [{ type: "add_ingredient", ingredientId: "ing-mvt-lok", displayQuantity: 100, displayUnit: "g" }],
+      [
+        {
+          type: "add_ingredient",
+          ingredientId: "ing-mvt-lok",
+          displayQuantity: 100,
+          displayUnit: "g",
+        },
+      ],
       context(),
     );
     expect(result.mode).toBe("immediate");
@@ -130,7 +135,14 @@ describe("classifyRecipeEdit – umiddelbart spor", () => {
 describe("classifyRecipeEdit – agent-spor", () => {
   it("ny ingrediens utenfor databasen krever agent", () => {
     const result = classifyRecipeEdit(
-      [{ type: "add_ingredient", ingredientId: "ing-ukjent", displayQuantity: 1, displayUnit: "stk" }],
+      [
+        {
+          type: "add_ingredient",
+          ingredientId: "ing-ukjent",
+          displayQuantity: 1,
+          displayUnit: "stk",
+        },
+      ],
       context({ isKnownIngredient: () => false }),
     );
     expect(result.mode).toBe("agent");

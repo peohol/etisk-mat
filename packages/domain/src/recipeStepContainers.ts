@@ -20,10 +20,7 @@ import type { RecipeStep } from "./recipeStep";
  * beholder-felter ⇒ ingen funn (bakoverkompatibelt).
  */
 export type ContainerConsistencyProblemKind =
-  | "unknown_container"
-  | "used_before_introduced"
-  | "duplicate_introduction"
-  | "unused_container";
+  "unknown_container" | "used_before_introduced" | "duplicate_introduction" | "unused_container";
 
 export interface ContainerConsistencyProblem {
   kind: ContainerConsistencyProblemKind;

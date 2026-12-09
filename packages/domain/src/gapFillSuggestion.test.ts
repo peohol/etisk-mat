@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  GapFillSuggestionResult,
-  gapFillSuggestionSchemaFor,
-} from "./gapFillSuggestion";
+import { GapFillSuggestionResult, gapFillSuggestionSchemaFor } from "./gapFillSuggestion";
 
 const baseSuggestion = {
   ingredientId: "ing-mvt-kremflote",
@@ -32,7 +29,8 @@ describe("GapFillSuggestionResult (ADR 0147)", () => {
 
   it("avviser en tom oppslagsnøkkel (bruk null, ikke tom streng)", () => {
     expect(
-      GapFillSuggestionResult.safeParse({ suggestion: { ...baseSuggestion, lookupKey: "" } }).success,
+      GapFillSuggestionResult.safeParse({ suggestion: { ...baseSuggestion, lookupKey: "" } })
+        .success,
     ).toBe(false);
   });
 
@@ -46,13 +44,15 @@ describe("GapFillSuggestionResult (ADR 0147)", () => {
 
   it("krever en begrunnelse", () => {
     expect(
-      GapFillSuggestionResult.safeParse({ suggestion: { ...baseSuggestion, rationale: "" } }).success,
+      GapFillSuggestionResult.safeParse({ suggestion: { ...baseSuggestion, rationale: "" } })
+        .success,
     ).toBe(false);
   });
 
   it("kan ikke ha status 'published' direkte (agent-vurdering)", () => {
     expect(
-      GapFillSuggestionResult.safeParse({ suggestion: baseSuggestion, status: "published" }).success,
+      GapFillSuggestionResult.safeParse({ suggestion: baseSuggestion, status: "published" })
+        .success,
     ).toBe(false);
   });
 });
@@ -66,7 +66,8 @@ describe("gapFillSuggestionSchemaFor (bundet til hullet)", () => {
   it("avviser et forslag for en annen ingrediens enn den vi spurte om", () => {
     const schema = gapFillSuggestionSchemaFor("ing-mvt-kremflote", "nutrition");
     expect(
-      schema.safeParse({ suggestion: { ...baseSuggestion, ingredientId: "ing-mvt-annet" } }).success,
+      schema.safeParse({ suggestion: { ...baseSuggestion, ingredientId: "ing-mvt-annet" } })
+        .success,
     ).toBe(false);
   });
 

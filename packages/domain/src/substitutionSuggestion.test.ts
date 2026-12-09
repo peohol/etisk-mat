@@ -45,7 +45,10 @@ describe("SubstitutionSuggestionResult", () => {
   });
 
   it("avviser status 'published' (agent-vurdering)", () => {
-    const result = SubstitutionSuggestionResult.safeParse({ ...validResult(), status: "published" });
+    const result = SubstitutionSuggestionResult.safeParse({
+      ...validResult(),
+      status: "published",
+    });
     expect(result.success).toBe(false);
   });
 

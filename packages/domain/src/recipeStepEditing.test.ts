@@ -11,7 +11,9 @@ import {
 } from "./recipeStepEditing";
 
 /** Et komplett steg med defaults (som etter Zod-parse) for testene. */
-function step(partial: Partial<RecipeStep> & Pick<RecipeStep, "id" | "order" | "kind">): RecipeStep {
+function step(
+  partial: Partial<RecipeStep> & Pick<RecipeStep, "id" | "order" | "kind">,
+): RecipeStep {
   return {
     text: `Tekst for ${partial.id}`,
     ingredientRefs: [],

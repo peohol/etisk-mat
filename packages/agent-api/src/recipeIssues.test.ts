@@ -456,6 +456,76 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     ).toMatchObject({ ok: false, code: "invalid_input" });
   });
 
+  it("standardporsjon etter regel: koden regner ut mengden fra kilden (ADR 0184 pkt. 8)", async () => {
+    const { ports, claim, resolveOne, tasks } = setup({
+      ingredientId: "ing-loff",
+      name: "Loff",
+      note: "til servering",
+      optional: false,
+    });
+    const rule = {
+      id: "de91d7cf-0b93-4d6b-8b90-d6e2e870ae71",
+      status: "decided",
+      title: "Tilbehør til servering",
+      answer: "Fast mengde per porsjon.",
+      options: [
+        { label: "Forslag", consequence: "Fjernes." },
+        {
+          label: "Fast mengde",
+          consequence: "Én porsjon per person.",
+          grants: ["standard_portion"],
+        },
+      ],
+      chosenOption: 1,
+      scope: { ingredients: ["ing-loff"], taskKinds: ["resolve_recipe_issue"] },
+    } as unknown as Clarification;
+    const withPortion = (rules: Clarification[], facts: boolean) => ({
+      ...ports,
+      recipeIssues: {
+        ...ports.recipeIssues,
+        portionMassFacts: async () =>
+          facts ? { gramPerCountedUnit: { skive: 40 }, sourceFoodName: "Loff, kjøpt" } : null,
+      },
+      clarifications: {
+        list: async ({ statuses }: { statuses: string[] }) =>
+          rules.filter((item) => statuses.includes(item.status)),
+      } as unknown as ClarificationPort,
+    });
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    const propose = (target: ReturnType<typeof withPortion>, grams: number) =>
+      dispatch(target, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_quantity", displayQuantity: grams, displayUnit: "g" },
+          rationale: "Regelen gir én skive loff per person.",
+        },
+      });
+    // Uten regel, uten tillatelse på valgt svar, eller uten kilde: fortsatt et anslag.
+    expect(await propose(withPortion([], true), 160)).toMatchObject({
+      code: "quantity_not_in_source",
+    });
+    expect(await propose(withPortion([{ ...rule, chosenOption: 0 }], true), 160)).toMatchObject({
+      code: "quantity_not_in_source",
+    });
+    expect(await propose(withPortion([rule], false), 160)).toMatchObject({
+      code: "quantity_not_in_source",
+    });
+    // Et annet tall enn kodens avvises, og meldingen oppgir kodens tall.
+    const wrong = await propose(withPortion([rule], true), 200);
+    expect(wrong).toMatchObject({ ok: false, code: "not_standard_portion" });
+    expect(JSON.stringify(wrong)).toContain("160 g");
+    expect(await propose(withPortion([rule], true), 160)).toMatchObject({ ok: true });
+    const review = [...tasks.values()].find((item) => item.kind === "quality_check");
+    expect(review?.payload).toMatchObject({
+      grantingRule: { id: rule.id },
+      standardPortion: { grams: 160, unitLabel: "skive", sourceFoodName: "Loff, kjøpt" },
+    });
+  });
+
   it("en mengde som ikke står i oppskriftens tekst, er et anslag og avvises", async () => {
     const { ports, claim, resolveOne, tasks } = setup();
     await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });

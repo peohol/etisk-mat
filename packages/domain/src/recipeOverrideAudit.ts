@@ -76,7 +76,9 @@ export function buildRecipeOverrideAuditEntry(
       ? { previousIngredients: snapshot.previousIngredients }
       : {}),
     ...(snapshot.presentation ? { presentation: snapshot.presentation } : {}),
-    ...(snapshot.previousPresentation ? { previousPresentation: snapshot.previousPresentation } : {}),
+    ...(snapshot.previousPresentation
+      ? { previousPresentation: snapshot.previousPresentation }
+      : {}),
     ...(updatedBy ? { updatedBy } : {}),
     recordedAt: opts.now,
   });
