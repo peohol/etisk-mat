@@ -21,7 +21,10 @@ export interface StorageReader {
     data: { name: string; id: string | null; metadata: Record<string, unknown> | null }[] | null;
     error: { message: string } | null;
   }>;
-  download(bucket: string, path: string): Promise<{ data: Blob | null; error: { message: string } | null }>;
+  download(
+    bucket: string,
+    path: string,
+  ): Promise<{ data: Blob | null; error: { message: string } | null }>;
 }
 
 export interface BackedUpObject {
@@ -98,9 +101,7 @@ export async function backupStorageObjects(
       });
     }
   }
-  return manifest.sort((a, b) =>
-    `${a.bucket}/${a.path}` < `${b.bucket}/${b.path}` ? -1 : 1,
-  );
+  return manifest.sort((a, b) => (`${a.bucket}/${a.path}` < `${b.bucket}/${b.path}` ? -1 : 1));
 }
 
 /** Manifest som TSV: bøtte, sti, bytes, sha256 – lett å sammenligne i shell. */

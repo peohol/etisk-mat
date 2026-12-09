@@ -14,7 +14,8 @@ import {
 function fakeStorage(files: Record<string, string>, pageSize = 1000): StorageReader {
   const ok = <T>(data: T) => Promise.resolve({ data, error: null });
   return {
-    listBuckets: () => ok([...new Set(Object.keys(files).map((k) => k.split("/")[0]!))].map((name) => ({ name }))),
+    listBuckets: () =>
+      ok([...new Set(Object.keys(files).map((k) => k.split("/")[0]!))].map((name) => ({ name }))),
     list: (bucket, prefix, { offset }) => {
       const start = prefix ? `${bucket}/${prefix}/` : `${bucket}/`;
       const children = new Map<string, boolean>();
@@ -40,7 +41,11 @@ function fakeStorage(files: Record<string, string>, pageSize = 1000): StorageRea
 describe("listAllObjectPaths", () => {
   it("går rekursivt gjennom mapper", async () => {
     const reader = fakeStorage({ "b/a.jpg": "1", "b/x/y/z.png": "2", "b/x/w.jpg": "3" });
-    expect((await listAllObjectPaths(reader, "b")).sort()).toEqual(["a.jpg", "x/w.jpg", "x/y/z.png"]);
+    expect((await listAllObjectPaths(reader, "b")).sort()).toEqual([
+      "a.jpg",
+      "x/w.jpg",
+      "x/y/z.png",
+    ]);
   });
 });
 
@@ -60,8 +65,13 @@ describe("backupStorageObjects", () => {
 
   it("feiler høyt hvis en fil ikke kan lastes ned", async () => {
     const reader = fakeStorage({ "b/a.jpg": "1" });
-    const broken: StorageReader = { ...reader, download: () => Promise.resolve({ data: null, error: { message: "nede" } }) };
-    await expect(backupStorageObjects(broken, await mkdtemp(join(tmpdir(), "sb-")))).rejects.toThrow(/nede/);
+    const broken: StorageReader = {
+      ...reader,
+      download: () => Promise.resolve({ data: null, error: { message: "nede" } }),
+    };
+    await expect(
+      backupStorageObjects(broken, await mkdtemp(join(tmpdir(), "sb-"))),
+    ).rejects.toThrow(/nede/);
   });
 });
 
