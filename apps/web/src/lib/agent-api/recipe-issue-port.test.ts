@@ -24,10 +24,41 @@ vi.mock("@/lib/supabase/review-resolution-audit", () => ({
     return true;
   },
 }));
+const rerunRequests: Array<{
+  id: string;
+  candidateId: string;
+  baseline: string;
+  requestedAt: string;
+}> = [];
+vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
+  getRecipeRerunRequestStore: () => ({
+    listSince: async () => [...rerunRequests].reverse(),
+    claim: async (rows: Array<{ candidateId: string; baseline: string }>) => {
+      const claimed: Array<{ id: string; candidateId: string }> = [];
+      for (const row of rows) {
+        const taken = rerunRequests.some(
+          (item) => item.candidateId === row.candidateId && item.baseline === row.baseline,
+        );
+        if (taken) continue;
+        const id = `lock-${rerunRequests.length + 1}`;
+        rerunRequests.push({ id, ...row, requestedAt: "2026-12-09T16:05:00Z" });
+        claimed.push({ id, candidateId: row.candidateId });
+      }
+      return claimed;
+    },
+    release: async (ids: string[]) => {
+      for (const id of ids) {
+        const at = rerunRequests.findIndex((item) => item.id === id);
+        if (at !== -1) rerunRequests.splice(at, 1);
+      }
+    },
+  }),
+}));
+let triggerOutcome: "sent" | "failed" = "sent";
 vi.mock("@/lib/pipeline-trigger", () => ({
   triggerPipelineRun: async (reason: string) => {
     triggers.push(reason);
-    return { outcome: "sent" };
+    return { outcome: triggerOutcome };
   },
 }));
 
@@ -74,6 +105,7 @@ async function fingerprint(): Promise<string> {
 describe("oppskriftsproblemer for agentkøen (web)", () => {
   beforeEach(() => {
     stored.length = 0;
+    rerunRequests.length = 0;
     audit.length = 0;
     triggers.length = 0;
   });
@@ -198,5 +230,58 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       structuredPayload: { matchedIngredientId: "finnes-ikke-xyz" },
     });
     expect(result).toMatchObject({ ok: false, code: "invalid" });
+  });
+
+  it("låser oppskriften mens kjøringen pågår, til filene er endret", async () => {
+    const port = createWebRecipeIssuePort();
+    storeResolution(
+      "00000000-0000-4000-8000-0000000000e1",
+      issueId("optional_ingredient-line0"),
+      "set_quantity",
+    );
+    const proposal = { ...CHILI_QUANTITY };
+    const before = await port.preview(proposal);
+    expect(before).toMatchObject({ ok: true });
+
+    expect(await port.requestRerun([CANDIDATE], "Runde ferdig.")).toEqual({ outcome: "sent" });
+    expect(rerunRequests).toHaveLength(1);
+    // En samtidig forespørsel for de samme filene får ikke låsen og sender ingen kjøring.
+    expect(await port.requestRerun([CANDIDATE], "Samtidig.")).toEqual({
+      outcome: "already_running",
+      alreadyRunning: [CANDIDATE],
+    });
+    expect(triggers).toHaveLength(1);
+    expect(await port.preview(proposal)).toMatchObject({ ok: false, code: "rerun_in_progress" });
+    expect(
+      await port.record({
+        ...proposal,
+        fingerprint: before.ok ? before.fingerprint : "",
+        reviewedBy: "kontroll",
+        notes: "Kontroll.",
+      }),
+    ).toMatchObject({ ok: false, code: "rerun_in_progress" });
+    expect(await port.getIssue(CHILI)).toEqual({ rerunInProgress: true });
+    expect((await port.listOpenIssues()).some((item) => item.issueId === CHILI)).toBe(false);
+    expect(await port.listAwaitingRerun()).toEqual([]);
+    expect(await port.listRerunsInProgress()).toEqual([
+      expect.objectContaining({ candidateId: CANDIDATE }),
+    ]);
+
+    // Kjørings-PR-en er merget: filene har et annet fingeravtrykk, og låsen gjelder ikke lenger.
+    rerunRequests[0]!.baseline = "0".repeat(64);
+    expect(await port.listRerunsInProgress()).toEqual([]);
+    expect(await port.preview(proposal)).toMatchObject({ ok: true });
+  });
+
+  it("slipper låsen når kjøringen ikke ble sendt", async () => {
+    triggerOutcome = "failed";
+    try {
+      expect(await createWebRecipeIssuePort().requestRerun([CANDIDATE], "Runde ferdig.")).toEqual({
+        outcome: "failed",
+      });
+      expect(rerunRequests).toEqual([]);
+    } finally {
+      triggerOutcome = "sent";
+    }
   });
 });

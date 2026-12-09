@@ -80,12 +80,35 @@ export interface ProposedRecipeResolution {
 }
 
 export type RecipeResolutionRejection =
-  "not_open" | "invalid" | "not_applied" | "already_resolved" | "awaiting_rerun" | "stale_proposal";
+  | "not_open"
+  | "invalid"
+  | "not_applied"
+  | "already_resolved"
+  | "awaiting_rerun"
+  | "stale_proposal"
+  | "rerun_in_progress";
+
+export type RecipeIssueLookup =
+  { issue: RecipeIssueView; recipe: RecipeIssueRecipe } | { rerunInProgress: true } | null;
+
+/** Oppskriften er sendt til en ny kjøring som ikke er ferdig (kjøringslås, ADR 0181). */
+const RERUN_IN_PROGRESS_MESSAGE =
+  "Oppskriften er sendt til en ny kjøring som ikke er ferdig ennå, så ingenting lagres for den nå. Gi fra deg oppgaven med release_task; problemet legges i kø igjen etter kjøringen hvis det fortsatt finnes.";
+
+function isOpenIssue(
+  lookup: RecipeIssueLookup,
+): lookup is { issue: RecipeIssueView; recipe: RecipeIssueRecipe } {
+  return lookup !== null && "issue" in lookup;
+}
 
 export interface RecipeIssuePort {
   /** Åpne problemer uten beslutning, bare for oppskrifter som venter på vurdering (`needs_review`). */
   listOpenIssues(): Promise<RecipeIssueView[]>;
-  getIssue(issueId: string): Promise<{ issue: RecipeIssueView; recipe: RecipeIssueRecipe } | null>;
+  /**
+   * Et åpent problem, `{ rerunInProgress: true }` når oppskriften er låst av en pågående kjøring, eller
+   * `null` når problemet ikke er åpent.
+   */
+  getIssue(issueId: string): Promise<RecipeIssueLookup>;
   /**
    * Validerer løsningen (samme regler som admin) og viser deterministisk hva den gjør med oppskriften.
    * Lagrer ingenting.
@@ -115,7 +138,18 @@ export interface RecipeIssuePort {
   requestRerun(
     candidateIds: string[],
     reason: string,
-  ): Promise<{ outcome: "sent" | "skipped" | "failed" }>;
+  ): Promise<{
+    outcome: "sent" | "skipped" | "failed" | "already_running";
+    /** Oppskrifter en samtidig forespørsel alt har sendt til kjøring; de er ikke med i denne. */
+    alreadyRunning?: string[];
+  }>;
+  /**
+   * Oppskrifter med en pågående kjøring: bedt om, men filene er ikke endret ennå (kjørings-PR-en er
+   * ikke merget). De er låst – ingen løsninger lagres og ingen ny kjøring bes om for dem imens.
+   */
+  listRerunsInProgress(): Promise<
+    Array<{ candidateId: string; recipeTitle: string | null; requestedAt: string }>
+  >;
 }
 
 /**
@@ -364,6 +398,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
       const found = await port.getIssue(input.issueId);
+      if (found && "rerunInProgress" in found) {
+        return fail("rerun_in_progress", RERUN_IN_PROGRESS_MESSAGE);
+      }
       if (!found) return fail("not_found", "Fant ikke et åpent problem med denne id-en.");
       return ok({ issue: describeIssue(found.issue), recipe: found.recipe });
     },
@@ -398,6 +435,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       if (isActionResult(task)) return task;
 
       const found = await port.getIssue(task.subjectDetail);
+      if (found && "rerunInProgress" in found) {
+        return fail("rerun_in_progress", RERUN_IN_PROGRESS_MESSAGE);
+      }
       if (!found) {
         return fail(
           "not_open",
@@ -543,6 +583,22 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
             completed: completed.ok,
           });
         }
+        if (!recorded.ok && recorded.code === "rerun_in_progress") {
+          // Oppskriften er sendt til en ny kjøring som lager problemlista på nytt. Lagres løsningen nå,
+          // blir den foreldreløs. Problemet legges i kø igjen etter kjøringen hvis det fortsatt finnes.
+          const completed = await ports.queue.complete(
+            caller.keyId,
+            input.taskId,
+            input.claimToken,
+            {
+              summary: "Ikke lagret: oppskriften er sendt til en ny kjøring som ikke er ferdig.",
+              attempts: [],
+              references: [],
+              review: { verdict: "stale", reason: recorded.message },
+            },
+          );
+          return ok({ verdict: "stale", message: recorded.message, completed: completed.ok });
+        }
         if (!recorded.ok) {
           return fail(
             recorded.code,
@@ -552,8 +608,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         // Ingen ny kjøring her: hver kjøring blir en egen PR, så koordinatoren ber om én samlet kjøring
         // med request_recipe_reruns når runden er ferdig.
         outcome = { verdict: "approve", action: proposal.action, awaitingRerun: true };
-      } else if (!(await port.getIssue(task.subjectDetail))) {
-        // Avgjort av en redaktør imens (eller oppskriften er kjørt på nytt): ingenting å legge i kø igjen.
+      } else if (!isOpenIssue(await port.getIssue(task.subjectDetail))) {
+        // Avgjort av en redaktør imens (eller oppskriften er kjørt på nytt), eller kjøringen pågår (da
+        // legges problemet i kø igjen etter kjøringen hvis det fortsatt finnes): ingenting å legge i kø.
         outcome = { verdict: "reject", requeued: false };
       } else {
         const next = await requeueResolve(ports, caller.label, task, {
@@ -586,14 +643,19 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning, og ikke igjen før kjørings-PR-en fra forrige gang er merget (hver kjøring blir en egen PR).",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk.",
     roles: ["koordinator"],
     input: rerunInput,
     handler: async (ports) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const awaiting = await port.listAwaitingRerun();
-      if (awaiting.length === 0) return ok({ outcome: "nothing_to_run", recipes: [] });
+      const [awaiting, running] = await Promise.all([
+        port.listAwaitingRerun(),
+        port.listRerunsInProgress(),
+      ]);
+      if (awaiting.length === 0) {
+        return ok({ outcome: "nothing_to_run", recipes: [], runningRecipes: running });
+      }
       const checks = await activeReviews(ports);
       const result = await port.requestRerun(
         awaiting.map((item) => item.candidateId),
@@ -601,7 +663,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       );
       return ok({
         outcome: result.outcome,
-        recipes: awaiting,
+        recipes: awaiting.filter((item) => !result.alreadyRunning?.includes(item.candidateId)),
+        // Oppskrifter med en kjøring som ikke er ferdig, er låst og kommer ikke med.
+        runningRecipes: running,
         // Forslag som fortsatt venter på kontroll, kommer ikke med i denne kjøringen.
         stillAwaitingReview: checks.length,
       });

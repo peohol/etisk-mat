@@ -259,6 +259,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    bare hvis problemet ikke er avgjort fra før: ellers `already_resolved` eller `not_open`), skriver
    revisjonsloggen. `reject` legger problemet tilbake i køen.
 5. Når runden er ferdig, ber koordinatoren om ÉN samlet kjøring med `request_recipe_reruns` (alle
-   oppskrifter med godkjente løsninger som ikke er tatt i bruk). Ikke kall den per løsning, og ikke igjen
-   før kjørings-PR-en fra forrige gang er merget: hver kjøring blir en egen PR. Kjøringen
+   oppskrifter med godkjente løsninger som ikke er tatt i bruk). Ikke kall den per løsning: hver kjøring
+   blir en egen PR. Oppskrifter med en kjøring som ikke er ferdig, er låst til kjørings-PR-en er merget
+   (eller i 12 timer): de kommer ikke med (`runningRecipes`), problemene deres vises ikke i køen, og en
+   godkjenning imens lagres ikke (`stale`, `rerun_in_progress`). Kjøringen
    (`apply-review-issues` og pipelinen) tar løsningene i bruk og kjører oppskriftene gjennom gaten.
