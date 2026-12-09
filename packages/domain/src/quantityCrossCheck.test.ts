@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { crossCheckIngredientQuantities, parseSourceMassOrVolume } from "./quantityCrossCheck";
+import {
+  crossCheckIngredientQuantities,
+  parseSourceMassOrVolume,
+  quantityFoundInText,
+} from "./quantityCrossCheck";
 import type { RecipeIngredient } from "./recipe";
 
 describe("parseSourceMassOrVolume", () => {
@@ -94,5 +98,38 @@ describe("crossCheckIngredientQuantities", () => {
     const lines = ["1,000 g flour"];
     const ingredients = [ingredient({ canonicalQuantity: 1000, canonicalUnit: "g" })];
     expect(crossCheckIngredientQuantities(lines, ingredients)).toEqual([]);
+  });
+});
+
+describe("quantityFoundInText (ADR 0181)", () => {
+  it("gjenfinner tellinger og masse-/volummengder i teksten", () => {
+    expect(quantityFoundInText(["¼ chili"], { displayQuantity: 0.25, displayUnit: "stk" })).toBe(
+      true,
+    );
+    expect(quantityFoundInText(["½ agurk"], { displayQuantity: 0.5, displayUnit: "stk" })).toBe(
+      true,
+    );
+    expect(quantityFoundInText(["ca. 2 ss"], { displayQuantity: 2, displayUnit: "ss" })).toBe(true);
+    expect(quantityFoundInText(["0,3 dl"], { displayQuantity: 2, displayUnit: "ss" })).toBe(true);
+    expect(
+      quantityFoundInText(["100 g, i terninger"], { displayQuantity: 100, displayUnit: "g" }),
+    ).toBe(true);
+  });
+
+  it("gjenfinner ikke anslag, intervaller, relative mengder eller feil tall", () => {
+    expect(quantityFoundInText([], { displayQuantity: 1, displayUnit: "ts" })).toBe(false);
+    expect(quantityFoundInText(["etter smak"], { displayQuantity: 1, displayUnit: "ts" })).toBe(
+      false,
+    );
+    expect(quantityFoundInText(["1–2 ss"], { displayQuantity: 1, displayUnit: "ss" })).toBe(false);
+    expect(quantityFoundInText(["1–2 ss"], { displayQuantity: 2, displayUnit: "ss" })).toBe(false);
+    expect(
+      quantityFoundInText(["ca. ¾ av tomatens vekt"], { displayQuantity: 0.75, displayUnit: "g" }),
+    ).toBe(false);
+    expect(quantityFoundInText(["¼ chili"], { displayQuantity: 1, displayUnit: "stk" })).toBe(
+      false,
+    );
+    // Et tall med masseenhet er ikke en telling.
+    expect(quantityFoundInText(["2 g"], { displayQuantity: 2, displayUnit: "stk" })).toBe(false);
   });
 });

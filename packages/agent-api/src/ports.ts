@@ -14,6 +14,7 @@ import type {
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
+import type { RecipeIssuePort } from "./recipeIssues";
 
 /**
  * Portene handlingene bruker (ADR 0177). Kjernen kjenner ikke Supabase eller HTTP; adapterne
@@ -194,4 +195,6 @@ export interface AgentApiPorts {
   notApplicable?: NotApplicablePort;
   /** Valgfri: beslutninger og aliaser for nye ingrediensutkast (ADR 0180, `newIngredients.ts`). */
   newIngredients?: NewIngredientPort;
+  /** Valgfri: problemer i oppskrifter som venter på vurdering (ADR 0181, `recipeIssues.ts`), bare i web-appen. */
+  recipeIssues?: RecipeIssuePort;
 }

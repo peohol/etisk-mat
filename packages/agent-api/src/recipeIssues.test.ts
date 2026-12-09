@@ -1,0 +1,334 @@
+import { describe, expect, it } from "vitest";
+import { dispatch } from "./dispatch";
+import {
+  agentActionsForIssue,
+  type ProposedRecipeResolution,
+  type RecipeIssuePort,
+  type RecipeIssueView,
+} from "./recipeIssues";
+import { fakePorts, KEY_FOR, memoryQueue } from "./testPorts";
+
+const CANDIDATE = "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3";
+const RATIONALE = "Kilden sier ¼ chili, så mengden er en kvart stk.";
+const REASON = "Mengden står i notatet på linjen og stemmer med kilden.";
+
+function issue(
+  id: string,
+  kind: RecipeIssueView["kind"],
+  severity: RecipeIssueView["severity"] = "blocker",
+): RecipeIssueView {
+  return {
+    issueId: id,
+    candidateId: CANDIDATE,
+    recipeTitle: "Gazpacho",
+    kind,
+    severity,
+    explanation: "Forklaring.",
+    agentSuggestion: null,
+    subject: { linePosition: 8, ingredientName: "Chili", stepOrder: null, equipmentName: null },
+    context: null,
+  };
+}
+
+const QUANTITY = issue("issue-q-line8", "ill_defined_quantity");
+const EQUIPMENT = issue("issue-kniv", "unused_equipment", "warning");
+const DATA_GAP = issue("issue-miljo", "missing_environment", "warning");
+
+function setup() {
+  const base = fakePorts();
+  const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
+  let open = [QUANTITY, EQUIPMENT, DATA_GAP];
+  const recorded: Array<ProposedRecipeResolution & { reviewedBy: string }> = [];
+  const reruns: string[] = [];
+  let fingerprint = "v1";
+  const port: RecipeIssuePort = {
+    listOpenIssues: async () => open,
+    getIssue: async (issueId) => {
+      const found = open.find((item) => item.issueId === issueId);
+      return found
+        ? {
+            issue: found,
+            recipe: {
+              title: "Gazpacho",
+              servings: 4,
+              source: { title: "Kilde", url: null },
+              ingredients: [
+                {
+                  position: 8,
+                  ingredientId: "ing-chili",
+                  name: "Chili",
+                  displayQuantity: null,
+                  displayUnit: null,
+                  countedUnit: null,
+                  note: "¼ chili",
+                  optional: true,
+                  unspecifiedQuantity: true,
+                  section: null,
+                },
+              ],
+              equipment: ["Kniv"],
+              preparationSteps: [],
+              cookingSteps: [],
+              steps: ["Bland alt."],
+            },
+          }
+        : null;
+    },
+    preview: async (proposal) =>
+      open.some((item) => item.issueId === proposal.issueId)
+        ? { ok: true, preview: { action: proposal.action, applied: true }, fingerprint }
+        : { ok: false, code: "not_open", message: "Ikke åpent." },
+    record: async (proposal) => {
+      if (proposal.fingerprint !== fingerprint) {
+        return { ok: false, code: "stale_proposal", message: "Endret." };
+      }
+      if (recorded.some((item) => item.issueId === proposal.issueId)) {
+        return { ok: false, code: "already_resolved", message: "Avgjort." };
+      }
+      recorded.push(proposal);
+      open = open.filter((item) => item.issueId !== proposal.issueId);
+      return { ok: true };
+    },
+    requestRerun: async (candidateId) => {
+      reruns.push(candidateId);
+      return { outcome: "sent" };
+    },
+  };
+  const ports = { ...base.ports, queue, recipeIssues: port };
+  const resolveOne = (issueId: string) => {
+    const [task] = [...tasks.values()].filter(
+      (item) => item.kind === "resolve_recipe_issue" && item.subjectDetail === issueId,
+    );
+    return task!;
+  };
+  return {
+    ports,
+    tasks,
+    claim,
+    find,
+    recorded,
+    reruns,
+    resolveOne,
+    changeRecipe: () => {
+      fingerprint = "v2";
+    },
+    closeByEditor: (issueId: string) => {
+      open = open.filter((item) => item.issueId !== issueId);
+    },
+  };
+}
+
+const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
+const SET_QUANTITY = { action: "set_quantity", displayQuantity: 0.25, displayUnit: "stk" };
+
+describe("lovlige handlinger for agenter", () => {
+  it("datahull og tall-handlinger er ikke med, og blokkerende problemer kan ikke avvises", () => {
+    expect(agentActionsForIssue(QUANTITY)).toEqual(["set_quantity", "remove", "requeue"]);
+    expect(agentActionsForIssue(EQUIPMENT)).toEqual(["edit_steps", "remove", "dismiss", "requeue"]);
+    expect(agentActionsForIssue(DATA_GAP)).toEqual([]);
+    expect(agentActionsForIssue(issue("x", "composite_ingredient"))).toEqual([
+      "link_subrecipe",
+      "requeue",
+    ]);
+  });
+});
+
+describe("spørsmål på oppskrifter gjennom agentkøen", () => {
+  it("koordinatoren legger bare oppskriftsproblemer i køen, idempotent og blokkere først", async () => {
+    const { ports, tasks } = setup();
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, { action: "enqueue_recipe_issue_tasks" }),
+    ).toMatchObject({ code: "forbidden" });
+    const first = await dispatch(ports, KEY_FOR.koordinator, {
+      action: "enqueue_recipe_issue_tasks",
+    });
+    expect(first).toMatchObject({ ok: true, data: { created: 2 } });
+    const queued = [...tasks.values()];
+    expect(queued.map((task) => task.subjectDetail).sort()).toEqual([
+      "issue-kniv",
+      "issue-q-line8",
+    ]);
+    expect(queued.find((task) => task.subjectDetail === "issue-q-line8")?.priority).toBe(10);
+    const again = await dispatch(ports, KEY_FOR.koordinator, {
+      action: "enqueue_recipe_issue_tasks",
+    });
+    expect(again).toMatchObject({ ok: true, data: { created: 0, alreadyQueued: 2 } });
+  });
+
+  it("forslag lagres først når kontrollen godkjenner, og ber om ny kjøring", async () => {
+    const { ports, claim, resolveOne, recorded, reruns, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+
+    const proposed = await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: { taskId: task.id, claimToken: TOKEN, resolution: SET_QUANTITY, rationale: RATIONALE },
+    });
+    expect(proposed).toMatchObject({ ok: true, data: { action: "set_quantity", completed: true } });
+    expect(recorded).toEqual([]);
+
+    const check = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    expect(check.payload).toMatchObject({
+      reviewWith: "review_recipe_issue",
+      resolution: {
+        action: "set_quantity",
+        structuredPayload: { displayQuantity: 0.25, displayUnit: "stk" },
+      },
+    });
+    // Et nytt forslag mens det første venter på kontroll, avvises.
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    expect([...tasks.values()].filter((t) => t.kind === "resolve_recipe_issue")).toHaveLength(2);
+
+    claim(check.id);
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, {
+        action: "review_recipe_issue",
+        input: { taskId: check.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+      }),
+    ).toMatchObject({ code: "forbidden" });
+    const approved = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_recipe_issue",
+      input: { taskId: check.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+    });
+    expect(approved).toMatchObject({ ok: true, data: { verdict: "approve", rerun: "sent" } });
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]).toMatchObject({
+      issueId: "issue-q-line8",
+      action: "set_quantity",
+      reviewedBy: "tråd A (kontrollert av kontroll)",
+    });
+    expect(reruns).toEqual([CANDIDATE]);
+  });
+
+  it("avviser ulovlige handlinger: avvis på blokkerende problem, ukjente felt", async () => {
+    const { ports, claim, resolveOne } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "dismiss" },
+          rationale: RATIONALE,
+        },
+      }),
+    ).toMatchObject({ ok: false, code: "invalid_action" });
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "enter_data", value: 3 },
+          rationale: RATIONALE,
+        },
+      }),
+    ).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("en mengde som ikke står i oppskriftens tekst, er et anslag og avvises", async () => {
+    const { ports, claim, resolveOne, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    const guessed = await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: {
+        taskId: task.id,
+        claimToken: TOKEN,
+        resolution: { action: "set_quantity", displayQuantity: 1, displayUnit: "stk" },
+        rationale: "En hel chili er vanlig i gazpacho.",
+      },
+    });
+    expect(guessed).toMatchObject({ ok: false, code: "quantity_not_in_source" });
+    expect([...tasks.values()].some((item) => item.kind === "quality_check")).toBe(false);
+  });
+
+  it("underkjent forslag går tilbake i køen, eller i avklaringskøen med block", async () => {
+    const { ports, claim, resolveOne, tasks, recorded } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-kniv");
+    claim(task.id);
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: {
+        taskId: task.id,
+        claimToken: TOKEN,
+        resolution: { action: "remove" },
+        rationale: "Kniven trengs ikke i noen av stegene.",
+      },
+    });
+    const check = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    claim(check.id);
+    const rejected = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_recipe_issue",
+      input: {
+        taskId: check.id,
+        claimToken: TOKEN,
+        verdict: "reject",
+        reason: "Steg 2 sier «hakk», så kniven trengs.",
+        block: true,
+      },
+    });
+    expect(rejected).toMatchObject({ ok: true, data: { verdict: "reject", blocked: true } });
+    expect(recorded).toEqual([]);
+    const blocked = [...tasks.values()].find(
+      (item) => item.kind === "resolve_recipe_issue" && item.status === "blocked",
+    );
+    expect(blocked?.payload).toMatchObject({
+      rejected: { reason: "Steg 2 sier «hakk», så kniven trengs." },
+    });
+  });
+
+  it("et utdatert forslag lagres ikke, og problemet legges tilbake i køen", async () => {
+    const { ports, claim, resolveOne, tasks, recorded, changeRecipe } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: { taskId: task.id, claimToken: TOKEN, resolution: SET_QUANTITY, rationale: RATIONALE },
+    });
+    const check = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    expect(check.payload.fingerprint).toBe("v1");
+    changeRecipe();
+    claim(check.id);
+    const result = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_recipe_issue",
+      input: { taskId: check.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+    });
+    expect(result).toMatchObject({ ok: true, data: { verdict: "stale" } });
+    expect(recorded).toEqual([]);
+    const again = [...tasks.values()].filter(
+      (item) =>
+        item.kind === "resolve_recipe_issue" &&
+        item.status === "pending" &&
+        item.subjectDetail === "issue-q-line8",
+    );
+    expect(again).toHaveLength(1);
+  });
+
+  it("en redaktør som avgjør problemet imens, vinner: ingenting lagres, ingenting legges i kø", async () => {
+    const { ports, claim, resolveOne, tasks, recorded, closeByEditor } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: { taskId: task.id, claimToken: TOKEN, resolution: SET_QUANTITY, rationale: RATIONALE },
+    });
+    closeByEditor("issue-q-line8");
+    const check = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    claim(check.id);
+    const rejected = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_recipe_issue",
+      input: { taskId: check.id, claimToken: TOKEN, verdict: "reject", reason: REASON },
+    });
+    expect(rejected).toMatchObject({ ok: true, data: { verdict: "reject", requeued: false } });
+    expect(recorded).toEqual([]);
+  });
+});
