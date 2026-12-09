@@ -16,6 +16,7 @@
     "seed:example-recipes": "tsx src/scripts/seedExampleRecipes.ts",
     "seed:published-corpus": "tsx src/scripts/seedPublishedCorpus.ts",
     "inspect:dev-corpus": "tsx src/scripts/inspectDevCorpus.ts",
+    "backup:storage": "tsx src/scripts/backupStorageObjects.ts",
     "reset:dev-corpus": "tsx src/scripts/resetDevCorpus.ts",
     "reset:recipe-catalog": "tsx src/scripts/resetRecipeCatalog.ts",
     "migrate:supabase:development": "tsx src/scripts/migrateSupabaseDevelopment.ts"
