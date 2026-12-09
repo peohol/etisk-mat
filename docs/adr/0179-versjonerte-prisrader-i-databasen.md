@@ -58,6 +58,9 @@ agentflyten, innhentingen og skriptene bruker:
   beskrivelser ofte har tilberedning («kokes i vann»).
 - **Bunt, potte, pakke o.l.** regnes aldri som ett stykk: som enhet, eller når Kassalapp sier «1 stk» om en
   vare med et slikt ord i navnet. En bunt med oppgitt vekt i gram er en vanlig vektvare.
+  Enhetene `pk` og `pakke` er flyttet fra stykk til bunt. Den committede prisfila har ingen slike rader i
+  dag, men Routine-innhentingen og skriptene bruker samme omregning og kan gi andre utfall ved neste
+  kjøring (en «pk»-vare blir da ikke priset i stedet for å ganges med vekt per stykk).
 - **Tetthet for volumvarer** som mangler den på ingrediensen, hentes deterministisk fra godkjente kilder
   med samme oppslag som kildekortet for volum og vekt (Matvaretabellen, ellers FAO/INFOODS-alias).
   Kjernemelk er lagt til som FAO-alias («Milk, buttermilk»). Vaniljeekstrakt har ingen godkjent kilde

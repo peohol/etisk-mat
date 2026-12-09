@@ -316,7 +316,7 @@ export default async function AdminGapsPage() {
     publishedNotLive.length === 0 &&
     gapFillItems.length === 0 &&
     agentSuggestions.length === 0 &&
-    nutritionPointers.length === 0 &&
+    (nutritionPointers.length === 0 || agentFilledDimensions.has("nutrition")) &&
     rows.length === 0;
 
   return (
@@ -410,7 +410,7 @@ export default async function AdminGapsPage() {
       <Section
         title="Fylles automatisk"
         count={agentFillOverview.filled.length}
-        description="Klima- og miljøtall og dyrevelferd legger systemet nå inn selv fra godkjente kilder, og en uavhengig kontroll sjekker hvert valg. Du trenger ikke gjøre noe her. Er du uenig i et valg, kan du rette det på ingredienssiden."
+        description="Klima- og miljøtall, dyrevelferd og næringsinnhold legger systemet nå inn selv fra godkjente kilder, og en uavhengig kontroll sjekker hvert valg. Du trenger ikke gjøre noe her. Er du uenig i et valg, kan du rette det på ingredienssiden."
       >
         <AgentFillOverviewList
           overview={agentFillOverview}
@@ -438,7 +438,7 @@ export default async function AdminGapsPage() {
         </Section>
       ) : null}
 
-      {nutritionPointers.length > 0 ? (
+      {nutritionPointers.length > 0 && !agentFilledDimensions.has("nutrition") ? (
         <Section
           title="Mangler næringsinnhold"
           count={nutritionPointers.length}

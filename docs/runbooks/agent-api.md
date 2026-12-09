@@ -113,6 +113,12 @@ i en oppgave kan være en korpus-id som ikke finnes i databasen.
    Den sletter bare når det som er lagret fortsatt er nøyaktig agentens fylling (samme oppslag og
    begrunnelse); er det endret eller lagt inn av andre, svarer den `changed_since_fill`, og en
    kontrolloppgave uten kjent valg avvises med `unknown_origin`. Da gis oppgaven fra seg med `blocked`.
+   Med `block: true` (bare sammen med `reject`) legges hullet ikke ut på nytt: koden fjerner fyllingen på
+   samme måte, men oppretter en **blokkert** `fill_gap` (`blockedReason: rejected_by_review`) med
+   begrunnelsen. Bruk det når et nytt forsøk trolig gjør samme feil, eller spørsmålet trenger en faglig
+   avgjørelse. Hullet venter da i avklaringskøen (se under). Står det allerede en ledig `fill_gap` på
+   hullet, blokkeres den. Har en agent reservert hullet akkurat nå, avvises kallet med `fill_in_progress`
+   før noe fjernes; gi da fra deg kontrolloppgaven (`out_of_time`) og prøv igjen senere.
 
 **Næring som datalån.** For næring er `lookupKey` id-en til en korpus-ingrediens med egne
 Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer et næringslån i
@@ -148,6 +154,23 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 
 Krever `KASSALAPP_API_TOKEN` i nettappens miljø (Vercel). Uten den viser `list_gaps` prishull med
 `agentCanFill: false`, og `price_candidates` svarer `unavailable`. Vann prises aldri (ADR 0139).
+
+## Avklaringskøen (blokkerte oppgaver)
+
+En oppgave blir blokkert når en agent gir den fra seg med `blocked` (`needs_clarification`), når den har
+brukt opp forsøkene (`max_attempts`), eller når kontrolløren underkjenner og blokkerer en fylling
+(`rejected_by_review`). En blokkert oppgave tas aldri ut, og hullet legges ikke i kø på nytt mens den står.
+
+1. `list_blocked_tasks` (koordinator, kontroll, les) viser de blokkerte oppgavene med hvorfor de står
+   (`why`), siste merknad og en eventuell underkjenning (`rejected`).
+2. `answer_blocked_task` (bare koordinator) med `taskId` og et konkret `answer`. Svaret legges til i
+   `payload.clarifications` (med hvem, når, forrige grunn og merknad), forsøkene nullstilles og oppgaven
+   blir ledig igjen. Neste agent leser svaret i payload. Er oppgaven ikke blokkert lenger, svarer den
+   `not_blocked`.
+
+Spørsmål som krever repo-eiers faglige eller normative vurdering, skal ikke besvares av koordinatoren
+på egen hånd; de tas opp med repo-eier først (ADR 0177 pkt. 4). Gjenbrukbare regler med virkeområde
+kommer i en senere del av avklaringskøen.
 
 ## «Ikke aktuelt» for hull
 

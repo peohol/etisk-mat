@@ -47,6 +47,11 @@ export interface EnqueueInput {
   payload: Record<string, unknown>;
   priority: number;
   createdBy: string;
+  /**
+   * Opprett oppgaven direkte som blokkert (venter på avklaring) i stedet for ledig. Finnes en ledig
+   * oppgave på samme gjenstand, blokkeres den; en reservert eller blokkert oppgave røres ikke.
+   */
+  blocked?: { reason: string; note: string };
 }
 
 export interface QueuePort {
@@ -82,6 +87,11 @@ export interface QueuePort {
     claimToken: string,
     result: Record<string, unknown>,
   ): Promise<QueueOutcome<CompleteOutcome>>;
+  /**
+   * Svar på en blokkert oppgave (kun koordinator, håndheves i databasen): svaret legges i
+   * `payload.clarifications`, forsøkene nullstilles og oppgaven blir ledig igjen.
+   */
+  answerBlocked(keyId: string, taskId: string, answer: string): Promise<QueueOutcome<AgentTask>>;
 }
 
 export interface ContentPort {

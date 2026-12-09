@@ -90,16 +90,23 @@ export function createQueuePort(
   return {
     ...reads,
     enqueue: async (input) => {
+      const args = {
+        p_kind: input.kind,
+        p_subject_type: input.subjectType,
+        p_subject_id: input.subjectId,
+        p_subject_detail: input.subjectDetail,
+        p_payload: input.payload,
+        p_priority: input.priority,
+        p_created_by: input.createdBy,
+      };
       const outcome = interpretQueueEnvelope(
-        await rpc("agent_enqueue_task", {
-          p_kind: input.kind,
-          p_subject_type: input.subjectType,
-          p_subject_id: input.subjectId,
-          p_subject_detail: input.subjectDetail,
-          p_payload: input.payload,
-          p_priority: input.priority,
-          p_created_by: input.createdBy,
-        }),
+        await (input.blocked
+          ? rpc("agent_enqueue_blocked_task", {
+              ...args,
+              p_blocked_reason: input.blocked.reason,
+              p_note: input.blocked.note,
+            })
+          : rpc("agent_enqueue_task", args)),
         (envelope) => ({ created: envelope.created === true, task: requireTask(envelope) }),
       );
       if (!outcome.ok) throw new Error(`Kunne ikke opprette oppgave: ${outcome.code}`);
@@ -148,6 +155,15 @@ export function createQueuePort(
           alreadyRecorded: envelope.already_recorded === true,
           task: requireTask(envelope),
         }),
+      ),
+    answerBlocked: async (keyId, taskId, answer) =>
+      interpretQueueEnvelope(
+        await rpc("agent_answer_blocked_task", {
+          p_key_id: keyId,
+          p_task_id: taskId,
+          p_answer: answer,
+        }),
+        requireTask,
       ),
   };
 }

@@ -93,6 +93,7 @@ export function fakePorts() {
       heartbeat: async () => ({ ok: false, code: "lease_expired" }),
       release: async () => ({ ok: true, value: TASK }),
       complete: async () => ({ ok: true, value: { alreadyRecorded: false, task: TASK } }),
+      answerBlocked: async () => ({ ok: false, code: "not_blocked" }),
     },
   };
   return { ports, events, claims };
