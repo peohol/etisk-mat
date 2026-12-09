@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   agentEnvironmentEvidence,
+  isAgentEnvironmentFill,
   isSameAgentEnvironmentFill,
   isSameAgentWelfareFill,
 } from "./agent-fill";
@@ -13,6 +14,16 @@ describe("agentfylling kjennes igjen før den fjernes", () => {
     expect(stored.length).toBeGreaterThan(0);
     expect(stored.every((item) => item.notes?.includes("Valgt av agent"))).toBe(true);
     expect(isSameAgentEnvironmentFill(stored, "ing-x", "Root Vegetables", RATIONALE)).toBe(true);
+  });
+
+  it("redaktøren kan bare fjerne klimatall som alle er lagt inn av en agent", () => {
+    const stored = agentEnvironmentEvidence("ing-x", "Ingefær", "Root Vegetables", RATIONALE);
+    expect(isAgentEnvironmentFill(stored)).toBe(true);
+    expect(isAgentEnvironmentFill([])).toBe(false);
+    const edited = stored.map((item, index) =>
+      index === 0 ? { ...item, notes: "Lagt inn av redaktør." } : item,
+    );
+    expect(isAgentEnvironmentFill(edited)).toBe(false);
   });
 
   it("endret eller annen miljøfylling kjennes ikke igjen", () => {

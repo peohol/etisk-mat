@@ -13,11 +13,11 @@ import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
  * egen liste, ikke `AGENT_FILLABLE_GAP_DIMENSIONS`: en ny agentfyllbar dimensjon (pris, næring) beholder
  * admin-godkjenningen til dens egen pilot er verifisert.
  */
-export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = ["welfare"];
+export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = ["environment", "welfare"];
 
 /**
- * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot del 1. Klima
- * beholder admin-godkjenningen inntil redaktøren kan rette en automatisk klimaverdi på ingredienssiden.
+ * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot del 1. Redaktøren
+ * retter kildedyret på ingredienssiden og kan fjerne automatiske klimatall fra klimakortet der.
  */
 export const AGENT_FILL_OVERVIEW_DIMENSIONS: readonly string[] = ["environment", "welfare"];
 

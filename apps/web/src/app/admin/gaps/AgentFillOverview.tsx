@@ -59,7 +59,7 @@ export function AgentFillOverviewList({
               ) : null}
               <p className="mt-2 text-sm">
                 <Link href={hrefFor(row)} className="font-medium text-green-800 hover:underline">
-                  Se på ingredienssiden →
+                  Se eller rett på ingredienssiden →
                 </Link>
               </p>
             </li>

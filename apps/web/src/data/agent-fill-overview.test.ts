@@ -111,8 +111,8 @@ describe("buildAgentFillOverview", () => {
     ).toHaveLength(1);
   });
 
-  it("admin-godkjenningen er bare avviklet for dyrevelferd, ikke klima, pris og næring", () => {
-    expect([...ADMIN_APPROVAL_RETIRED_DIMENSIONS]).toEqual(["welfare"]);
+  it("admin-godkjenningen er bare avviklet for klima og dyrevelferd, ikke pris og næring", () => {
+    expect([...ADMIN_APPROVAL_RETIRED_DIMENSIONS].sort()).toEqual(["environment", "welfare"]);
     const nutrition = task({ subjectDetail: "nutrition", result: { fill: { lookupKey: "x" } } });
     expect(buildAgentFillOverview([nutrition], AGENT_FILL_OVERVIEW_DIMENSIONS).filled).toEqual([]);
   });

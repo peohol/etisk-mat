@@ -55,6 +55,8 @@ import {
 } from "./IngredientAdminModules";
 import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import { GapFillModule, type GapHintView } from "./GapFillModule";
+import { AgentEnvironmentFillModule } from "./AgentEnvironmentFillModule";
+import { isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
 
 export const metadata: Metadata = {
   title: "Ingrediensdetalj – Etisk mat",
@@ -514,6 +516,13 @@ export default async function IngredientDetailPage({
     );
   };
 
+  // Klimatall systemet la inn selv (ADR 0177): redaktøren kan fjerne dem fra klimakortet.
+  const environmentFilledByAgent =
+    isAdmin &&
+    isAgentEnvironmentFill(
+      (adminEvidence.get(ingredient.id) ?? []).filter((item) => item.dimension === "environment"),
+    );
+
   // Meta-raden (dekning + tetthet + favoritt) gjenbrukes i begge oppsettene (med/uten bilde).
   const metaChips = (
     <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
@@ -697,7 +706,14 @@ export default async function IngredientDetailPage({
             sources={environmentSources}
             footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
             missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
-            footer={gapModuleFor("environment", environmentScore === null)}
+            footer={
+              <>
+                {gapModuleFor("environment", environmentScore === null)}
+                {environmentFilledByAgent ? (
+                  <AgentEnvironmentFillModule ingredientId={ingredient.id} slug={slug} />
+                ) : null}
+              </>
+            }
           />
 
           {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. Admin får
