@@ -21,11 +21,7 @@ describe("WelfareSourceSuggestionResult (ADR 0138)", () => {
 
   it("godtar «usikker» (sourceAnimal = null)", () => {
     const parsed = WelfareSourceSuggestionResult.parse({
-      suggestion: {
-        ...baseSuggestion,
-        sourceAnimal: null,
-        rationale: "Ost uten oppgitt dyreslag.",
-      },
+      suggestion: { ...baseSuggestion, sourceAnimal: null, rationale: "Ost uten oppgitt dyreslag." },
     });
     expect(parsed.suggestion.sourceAnimal).toBeNull();
   });
@@ -51,8 +47,7 @@ describe("welfareSourceSuggestionSchemaFor (bundet til ingrediensen)", () => {
     const schema = welfareSourceSuggestionSchemaFor("ing-mvt-geitost");
     expect(schema.safeParse({ suggestion: baseSuggestion }).success).toBe(true);
     expect(
-      schema.safeParse({ suggestion: { ...baseSuggestion, ingredientId: "ing-mvt-annet" } })
-        .success,
+      schema.safeParse({ suggestion: { ...baseSuggestion, ingredientId: "ing-mvt-annet" } }).success,
     ).toBe(false);
   });
 });

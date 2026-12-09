@@ -22,77 +22,75 @@ import { DisplayUnit } from "./units";
  */
 
 /** Én konkret redigering admin gjør på en oppskrift. Diskriminert på `type`. */
-export const RecipeEditChange = z
-  .discriminatedUnion("type", [
-    /** Endre mengde og/eller visningsenhet på en eksisterende ingredienslinje. */
-    z.object({
-      type: z.literal("set_quantity"),
-      /** 0-basert indeks i `Recipe.ingredients`. */
-      linePosition: z.number().int().nonnegative(),
-      displayQuantity: z.number().positive(),
-      displayUnit: DisplayUnit,
-      /** Telt delenhet («fedd»/«skive»/«båt»); kun sammen med `stk` (ADR 0099). */
-      countedUnit: z.string().min(1).optional(),
-      note: z.string().min(1).optional(),
-    }),
-    /** Slett en eksisterende ingredienslinje. */
-    z.object({
-      type: z.literal("remove_ingredient"),
-      linePosition: z.number().int().nonnegative(),
-    }),
-    /** Legg til en ingredienslinje (ingrediensen identifiseres med en kanonisk id). */
-    z.object({
-      type: z.literal("add_ingredient"),
-      ingredientId: Id,
-      displayQuantity: z.number().positive(),
-      displayUnit: DisplayUnit,
-      countedUnit: z.string().min(1).optional(),
-      note: z.string().min(1).optional(),
-    }),
-    /**
-     * Legg til en HELT NY ingrediens som IKKE finnes i korpuset ennå, identifisert med fritekst-navn.
-     * Alltid agent-sporet: ingrediensen må hentes inn kildebelagt (`acquire-gaps` → kanonisering → bevis)
-     * før den kan telle i skåring. Mengde/enhet er valgfrie (agenten standardiserer/parser dem).
-     */
-    z.object({
-      type: z.literal("add_new_ingredient"),
-      name: z.string().min(1),
-      displayQuantity: z.number().positive().optional(),
-      displayUnit: DisplayUnit.optional(),
-      note: z.string().min(1).optional(),
-    }),
-    /** Legg til et utstyr i utstyrslista. */
-    z.object({
-      type: z.literal("add_equipment"),
-      name: z.string().min(1),
-    }),
-    /** Fjern et utstyr fra utstyrslista. */
-    z.object({
-      type: z.literal("remove_equipment"),
-      name: z.string().min(1),
-    }),
-    /** Skriv om hele fremgangsmåten (ett steg per element, i rekkefølge). */
-    z.object({
-      type: z.literal("edit_steps"),
-      steps: z.array(z.string().min(1)).min(1),
-    }),
-  ])
-  .superRefine((change, ctx) => {
-    // Speil `RecipeIngredient`-invarianten (ADR 0099): `countedUnit` (telt delenhet) gir bare mening for
-    // `stk`. Uten dette kunne en mengde-/tillegg-endring slippe gjennom en linje som det senere apply-/
-    // override-steget (som bygger en ekte `RecipeIngredient`) ville avvist eller persistert inkonsistent.
-    if (
-      (change.type === "set_quantity" || change.type === "add_ingredient") &&
-      change.countedUnit !== undefined &&
-      change.displayUnit !== "stk"
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["countedUnit"],
-        message: 'countedUnit kan bare brukes når visningsenheten er "stk" (ADR 0099).',
-      });
-    }
-  });
+export const RecipeEditChange = z.discriminatedUnion("type", [
+  /** Endre mengde og/eller visningsenhet på en eksisterende ingredienslinje. */
+  z.object({
+    type: z.literal("set_quantity"),
+    /** 0-basert indeks i `Recipe.ingredients`. */
+    linePosition: z.number().int().nonnegative(),
+    displayQuantity: z.number().positive(),
+    displayUnit: DisplayUnit,
+    /** Telt delenhet («fedd»/«skive»/«båt»); kun sammen med `stk` (ADR 0099). */
+    countedUnit: z.string().min(1).optional(),
+    note: z.string().min(1).optional(),
+  }),
+  /** Slett en eksisterende ingredienslinje. */
+  z.object({
+    type: z.literal("remove_ingredient"),
+    linePosition: z.number().int().nonnegative(),
+  }),
+  /** Legg til en ingredienslinje (ingrediensen identifiseres med en kanonisk id). */
+  z.object({
+    type: z.literal("add_ingredient"),
+    ingredientId: Id,
+    displayQuantity: z.number().positive(),
+    displayUnit: DisplayUnit,
+    countedUnit: z.string().min(1).optional(),
+    note: z.string().min(1).optional(),
+  }),
+  /**
+   * Legg til en HELT NY ingrediens som IKKE finnes i korpuset ennå, identifisert med fritekst-navn.
+   * Alltid agent-sporet: ingrediensen må hentes inn kildebelagt (`acquire-gaps` → kanonisering → bevis)
+   * før den kan telle i skåring. Mengde/enhet er valgfrie (agenten standardiserer/parser dem).
+   */
+  z.object({
+    type: z.literal("add_new_ingredient"),
+    name: z.string().min(1),
+    displayQuantity: z.number().positive().optional(),
+    displayUnit: DisplayUnit.optional(),
+    note: z.string().min(1).optional(),
+  }),
+  /** Legg til et utstyr i utstyrslista. */
+  z.object({
+    type: z.literal("add_equipment"),
+    name: z.string().min(1),
+  }),
+  /** Fjern et utstyr fra utstyrslista. */
+  z.object({
+    type: z.literal("remove_equipment"),
+    name: z.string().min(1),
+  }),
+  /** Skriv om hele fremgangsmåten (ett steg per element, i rekkefølge). */
+  z.object({
+    type: z.literal("edit_steps"),
+    steps: z.array(z.string().min(1)).min(1),
+  }),
+]).superRefine((change, ctx) => {
+  // Speil `RecipeIngredient`-invarianten (ADR 0099): `countedUnit` (telt delenhet) gir bare mening for
+  // `stk`. Uten dette kunne en mengde-/tillegg-endring slippe gjennom en linje som det senere apply-/
+  // override-steget (som bygger en ekte `RecipeIngredient`) ville avvist eller persistert inkonsistent.
+  if (
+    (change.type === "set_quantity" || change.type === "add_ingredient") &&
+    change.countedUnit !== undefined &&
+    change.displayUnit !== "stk"
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["countedUnit"],
+      message: 'countedUnit kan bare brukes når visningsenheten er "stk" (ADR 0099).',
+    });
+  }
+});
 export type RecipeEditChange = z.infer<typeof RecipeEditChange>;
 
 /** Et helt redigeringssett for ÉN oppskrift (det admin har endret før «lagre»). */
@@ -196,10 +194,7 @@ function classifyChange(change: RecipeEditChange, ctx: RecipeEditContext): Class
       const usable =
         ingredientId !== undefined &&
         ctx.isUnitUsable(ingredientId, change.displayUnit, change.countedUnit);
-      return classified(
-        change,
-        usable ? "set_quantity_deterministic" : "unit_needs_conversion_data",
-      );
+      return classified(change, usable ? "set_quantity_deterministic" : "unit_needs_conversion_data");
     }
     case "remove_ingredient":
       return classified(

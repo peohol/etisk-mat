@@ -225,11 +225,7 @@ export function detectEquipmentReviewIssues(
     if (!entry.requireListed || listedCanonicalIds.has(entry.id)) continue;
     issues.push(
       ReviewIssue.parse({
-        id: deriveReviewIssueId({
-          kind: "missing_equipment",
-          candidateId,
-          equipmentName: entry.label,
-        }),
+        id: deriveReviewIssueId({ kind: "missing_equipment", candidateId, equipmentName: entry.label }),
         kind: "missing_equipment",
         severity: "blocker",
         subjectType: "equipment",

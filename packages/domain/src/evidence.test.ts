@@ -130,7 +130,9 @@ describe("EvidenceItem", () => {
   });
 
   it("avviser et spenn uten hovedverdi (value)", () => {
-    expect(() => EvidenceItem.parse({ ...base, valueLow: 10, valueHigh: 20 })).toThrow();
+    expect(() =>
+      EvidenceItem.parse({ ...base, valueLow: 10, valueHigh: 20 }),
+    ).toThrow();
   });
 
   it("avviser valueLow > valueHigh", () => {
