@@ -235,7 +235,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `blocked`.
 4. Forslaget blir en `quality_check` med `payload.reviewWith = "review_recipe_issue"` og forhåndsvisningen
    i `payload.preview`. Kontrolløren avgjør med `review_recipe_issue` (`approve`/`reject`, `reason`,
-   eventuelt `block: true`). `approve` lagrer løsningen i `review_resolutions` (samme tabell som admin,
+   eventuelt `block: true`). Er oppskriften eller de lagrede løsningene for den endret siden forslaget
+   (fingeravtrykket i `payload.fingerprint`), svarer `approve` med `verdict: "stale"`, lagrer ingenting og
+   legger problemet tilbake i køen. Ellers lagrer `approve` løsningen i `review_resolutions` (samme tabell som admin,
    bare hvis problemet ikke er avgjort fra før: ellers `already_resolved` eller `not_open`), skriver
    revisjonsloggen og ber om en ny kjøring av oppskriften. `reject` legger problemet tilbake i køen.
 5. Den nye kjøringen (`apply-review-issues` og pipelinen) tar løsningen i bruk og kjører oppskriften

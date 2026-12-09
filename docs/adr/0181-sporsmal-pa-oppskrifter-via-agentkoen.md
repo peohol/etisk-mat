@@ -44,7 +44,15 @@ tilfeller.
    (`insertIfAbsent`; en redaktørs beslutning overskrives aldri), skriver revisjonsloggen og ber om en
    ny kjøring (samme varsel som admins knapp). Underkjenning legger problemet tilbake i køen med
    begrunnelsen, eller i avklaringskøen med `block`.
-6. **Samme gate som før.** `apply-review-issues` og pipelinen tar løsningen i bruk og kjører oppskriften
+6. **Forslaget gjelder grunnlaget det ble laget mot.** Problem-id-ene sier hvor og hva, ikke hvilken
+   versjon av oppskriften. Forhåndsvisningen får derfor et deterministisk fingeravtrykk (SHA-256 av
+   kandidatens oppskrift og id-ene til beslutningene som er lagret for kandidaten), som følger med
+   kontrolloppgaven. Ved godkjenning regnes det ut på nytt. Avviker det (ny kjøring, eller en annen
+   løsning lagret på samme oppskrift imens), lagres ingenting (`stale_proposal`), og problemet legges
+   tilbake i køen for et nytt forslag. To fulle steglister (`edit_steps`) på samme oppskrift ville
+   overskrevet hverandre, så et nytt `edit_steps` avvises (`awaiting_rerun`) mens et lagret venter på
+   ny kjøring. Delenheter på en stk-linje («fedd») vises for agenten og beholdes ved ny mengde.
+7. **Samme gate som før.** `apply-review-issues` og pipelinen tar løsningen i bruk og kjører oppskriften
    gjennom gaten uendret. `/admin/pipeline/[id]` røres ikke før piloten er verifisert.
 
 ## Konsekvenser

@@ -57,6 +57,8 @@ export interface RecipeIssueRecipe {
     name: string;
     displayQuantity: number | null;
     displayUnit: string | null;
+    /** Telt delenhet for en stk-linje («fedd» av en hvitløk); da teller mengden delene, ikke hele varer. */
+    countedUnit: string | null;
     note: string | null;
     optional: boolean;
     unspecifiedQuantity: boolean;
@@ -76,7 +78,8 @@ export interface ProposedRecipeResolution {
   structuredPayload?: Record<string, unknown>;
 }
 
-export type RecipeResolutionRejection = "not_open" | "invalid" | "not_applied" | "already_resolved";
+export type RecipeResolutionRejection =
+  "not_open" | "invalid" | "not_applied" | "already_resolved" | "awaiting_rerun" | "stale_proposal";
 
 export interface RecipeIssuePort {
   /** Åpne problemer uten beslutning, bare for oppskrifter som venter på vurdering (`needs_review`). */
@@ -89,15 +92,16 @@ export interface RecipeIssuePort {
   preview(
     proposal: ProposedRecipeResolution,
   ): Promise<
-    | { ok: true; preview: Record<string, unknown> }
+    | { ok: true; preview: Record<string, unknown>; fingerprint: string }
     | { ok: false; code: RecipeResolutionRejection; message: string }
   >;
   /**
    * Lagrer løsningen etter godkjent kontroll – bare når problemet fortsatt er åpent og uten beslutning
-   * (en redaktørs beslutning overskrives aldri). Skriver også revisjonsloggen.
+   * (en redaktørs beslutning overskrives aldri), og bare når grunnlaget (`fingerprint` fra `preview`) er
+   * uendret: ellers `stale_proposal`. Skriver også revisjonsloggen.
    */
   record(
-    proposal: ProposedRecipeResolution & { reviewedBy: string; notes: string },
+    proposal: ProposedRecipeResolution & { reviewedBy: string; notes: string; fingerprint: string },
   ): Promise<{ ok: true } | { ok: false; code: RecipeResolutionRejection; message: string }>;
   /** Ber om en ny pipelinekjøring for oppskriften, så lagrede løsninger tas i bruk (best-effort). */
   requestRerun(
@@ -235,6 +239,29 @@ function describeIssue(issue: RecipeIssueView) {
   return { ...issue, allowedActions: agentActionsForIssue(issue) };
 }
 
+/** Legger problemet tilbake i køen (eller i avklaringskøen) med kontrollens begrunnelse. */
+function requeueResolve(
+  ports: AgentApiPorts,
+  createdBy: string,
+  check: AgentTask,
+  options: { reason: string; block?: boolean },
+) {
+  return ports.queue.enqueue({
+    kind: "resolve_recipe_issue",
+    subjectType: "candidate",
+    subjectId: check.subjectId,
+    subjectDetail: check.subjectDetail,
+    payload: {
+      recipeTitle: check.payload.recipeTitle ?? null,
+      issueKind: (check.payload.issue as { kind?: unknown } | undefined)?.kind ?? null,
+      rejected: { resolution: check.payload.resolution ?? null, reason: options.reason },
+    },
+    priority: 20,
+    createdBy,
+    ...(options.block ? { blocked: { reason: BLOCKED_BY_REVIEW, note: options.reason } } : {}),
+  });
+}
+
 export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const { ok, fail } = helpers;
   const holdTask = createTaskHolder(helpers);
@@ -341,7 +368,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -415,6 +442,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
           },
           rationale: input.rationale,
           preview: preview.preview,
+          fingerprint: preview.fingerprint,
         },
         priority: found.issue.severity === "blocker" ? 10 : 0,
         createdBy: caller.label,
@@ -477,7 +505,31 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
           ...proposal,
           reviewedBy: `${String(task.payload.proposedBy ?? "agent")} (kontrollert av ${caller.label})`,
           notes: `${rationale} Kontroll: ${input.reason}`.slice(0, 4000),
+          fingerprint: typeof task.payload.fingerprint === "string" ? task.payload.fingerprint : "",
         });
+        if (!recorded.ok && recorded.code === "stale_proposal") {
+          // Grunnlaget er endret: forslaget er ikke nødvendigvis galt, bare utdatert. Nytt forslag i køen.
+          const next = await requeueResolve(ports, caller.label, task, {
+            reason: recorded.message,
+          });
+          const completed = await ports.queue.complete(
+            caller.keyId,
+            input.taskId,
+            input.claimToken,
+            {
+              summary: "Utdatert: oppskriften er endret, så problemet er lagt tilbake i køen.",
+              attempts: [],
+              references: [],
+              review: { verdict: "stale", reason: recorded.message },
+            },
+          );
+          return ok({
+            verdict: "stale",
+            requeuedTaskId: next.task.id,
+            message: recorded.message,
+            completed: completed.ok,
+          });
+        }
         if (!recorded.ok) {
           return fail(
             recorded.code,
@@ -493,19 +545,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         // Avgjort av en redaktør imens (eller oppskriften er kjørt på nytt): ingenting å legge i kø igjen.
         outcome = { verdict: "reject", requeued: false };
       } else {
-        const next = await ports.queue.enqueue({
-          kind: "resolve_recipe_issue",
-          subjectType: "candidate",
-          subjectId: task.subjectId,
-          subjectDetail: task.subjectDetail,
-          payload: {
-            recipeTitle: task.payload.recipeTitle ?? null,
-            issueKind: (task.payload.issue as { kind?: unknown } | undefined)?.kind ?? null,
-            rejected: { resolution: task.payload.resolution ?? null, reason: input.reason },
-          },
-          priority: 20,
-          createdBy: caller.label,
-          ...(input.block ? { blocked: { reason: BLOCKED_BY_REVIEW, note: input.reason } } : {}),
+        const next = await requeueResolve(ports, caller.label, task, {
+          reason: input.reason,
+          block: input.block,
         });
         const blocked = input.block && next.task.status === "blocked";
         outcome = {

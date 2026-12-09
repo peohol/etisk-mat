@@ -1,6 +1,11 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
-import { pendingReviewIssues, type Recipe, type ReviewIssue } from "@etisk-mat/domain";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  pendingReviewIssues,
+  type Recipe,
+  type ReviewIssue,
+  type ReviewResolution,
+} from "@etisk-mat/domain";
 import type {
   ProposedRecipeResolution,
   RecipeIssuePort,
@@ -16,6 +21,7 @@ import {
 import {
   buildReviewResolution,
   loadAllReviewIssues,
+  loadReviewIssuesForCandidate,
   reviewResolutionSnapshot,
 } from "@/data/review-issue";
 import { buildResolutionPreview } from "@/data/review-preview";
@@ -30,14 +36,49 @@ import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
  * samme deterministiske som admin ser, og en ny kjøring bes om på samme måte som admins knapp.
  */
 
+/** Alle lagrede beslutninger (tom uten lager). Kaster ved lagringsfeil. */
+async function loadResolutions(): Promise<ReviewResolution[]> {
+  return (await getReviewResolutionRepository()?.list()) ?? [];
+}
+
 /** Åpne problemer (uten beslutning) for oppskrifter som venter på vurdering. Kaster ved lagringsfeil. */
-async function openIssues(): Promise<ReviewIssue[]> {
-  const repo = getReviewResolutionRepository();
-  if (!repo) return [];
-  const resolutions = await repo.list();
-  return pendingReviewIssues(loadAllReviewIssues(), resolutions).filter(
+async function openIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue[]> {
+  if (!getReviewResolutionRepository()) return [];
+  return pendingReviewIssues(
+    loadAllReviewIssues(),
+    resolutions ?? (await loadResolutions()),
+  ).filter(
     (issue) => issue.candidateId !== undefined && isCandidateAwaitingReview(issue.candidateId),
   );
+}
+
+/** Beslutningene som er lagret for kandidatens problemer, men ennå ikke tatt i bruk av en ny kjøring. */
+function candidateResolutions(
+  candidateId: string,
+  resolutions: readonly ReviewResolution[],
+): ReviewResolution[] {
+  const issueIds = new Set(loadReviewIssuesForCandidate(candidateId).map((issue) => issue.id));
+  return resolutions.filter((resolution) => issueIds.has(resolution.issueId));
+}
+
+/**
+ * Deterministisk fingeravtrykk av grunnlaget et forslag ble vurdert mot: kandidatens oppskrift og
+ * beslutningene som er lagret for kandidaten. Endres en av dem før kontrollen godkjenner (en ny kjøring,
+ * eller en annen løsning lagret på samme oppskrift), er forhåndsvisningen utdatert.
+ */
+function baselineFingerprint(
+  recipe: Recipe,
+  candidateId: string,
+  resolutions: readonly ReviewResolution[],
+): string {
+  const stored = candidateResolutions(candidateId, resolutions)
+    .map((resolution) => resolution.id)
+    .sort();
+  return createHash("sha256")
+    .update(JSON.stringify(recipe))
+    .update("|")
+    .update(stored.join(","))
+    .digest("hex");
 }
 
 function view(
@@ -77,6 +118,7 @@ function describeRecipe(recipe: Recipe, names: CandidateIngredientNames): Recipe
       name: names.byLinePosition.get(position) ?? line.ingredientId,
       displayQuantity: line.displayQuantity ?? null,
       displayUnit: line.displayUnit ?? null,
+      countedUnit: line.countedUnit ?? null,
       note: line.note ?? null,
       optional: line.optional,
       unspecifiedQuantity: line.unspecifiedQuantity === true,
@@ -90,11 +132,19 @@ function describeRecipe(recipe: Recipe, names: CandidateIngredientNames): Recipe
 }
 
 async function findOpen(issueId: string) {
-  const issue = (await openIssues()).find((candidate) => candidate.id === issueId);
+  const resolutions = await loadResolutions();
+  const issue = (await openIssues(resolutions)).find((candidate) => candidate.id === issueId);
   if (!issue?.candidateId) return null;
   const recipe = loadCandidateRecipe(issue.candidateId);
   if (!recipe) return null;
-  return { issue, recipe, names: loadCandidateIngredientNames(issue.candidateId) };
+  return {
+    issue,
+    candidateId: issue.candidateId,
+    recipe,
+    names: loadCandidateIngredientNames(issue.candidateId),
+    resolutions,
+    fingerprint: baselineFingerprint(recipe, issue.candidateId, resolutions),
+  };
 }
 
 /**
@@ -171,6 +221,21 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
           message: "Fant ikke ingrediensen du valgte. Bruk id-en fra search.",
         };
       }
+      // To fulle steglister på samme oppskrift ville overskrevet hverandre: vent til den lagrede er
+      // tatt i bruk av en ny kjøring.
+      if (
+        normalized.action === "edit_steps" &&
+        candidateResolutions(found.candidateId, found.resolutions).some(
+          (resolution) => resolution.action === "edit_steps",
+        )
+      ) {
+        return {
+          ok: false,
+          code: "awaiting_rerun",
+          message:
+            "Stegene i denne oppskriften er alt rettet, og rettelsen er ikke tatt i bruk ennå. Gi fra deg oppgaven med release_task (out_of_time) og prøv igjen etter neste kjøring.",
+        };
+      }
       try {
         const preview = buildResolutionPreview({
           recipe: found.recipe,
@@ -185,7 +250,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
             message: `Løsningen ville ikke endret oppskriften: ${preview.reason ?? "ukjent grunn"}.`,
           };
         }
-        return { ok: true, preview: { ...preview } };
+        return { ok: true, preview: { ...preview }, fingerprint: found.fingerprint };
       } catch {
         return {
           ok: false,
@@ -199,7 +264,15 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       const repo = getReviewResolutionRepository();
       if (!repo) return { ok: false, code: "invalid", message: "Databasen er ikke tilgjengelig." };
       const found = await findOpen(proposal.issueId);
-      if (!found?.issue.candidateId) return NOT_OPEN;
+      if (!found) return NOT_OPEN;
+      if (found.fingerprint !== proposal.fingerprint) {
+        return {
+          ok: false,
+          code: "stale_proposal",
+          message:
+            "Oppskriften eller de lagrede løsningene for den er endret siden forslaget ble laget, så forhåndsvisningen gjelder ikke lenger.",
+        };
+      }
       const normalized = normalize(proposal);
       if (!normalized)
         return { ok: false, code: "invalid", message: "Fant ikke den valgte ingrediensen." };
@@ -223,7 +296,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }
       await recordReviewAuditEvent(
         {
-          ...reviewResolutionSnapshot(resolution, found.issue.candidateId),
+          ...reviewResolutionSnapshot(resolution, found.candidateId),
           reviewedBy: proposal.reviewedBy,
         },
         "applied",

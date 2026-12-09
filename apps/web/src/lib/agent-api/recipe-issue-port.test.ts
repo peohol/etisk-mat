@@ -56,21 +56,65 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     };
     const preview = await port.preview(proposal);
     expect(preview).toMatchObject({ ok: true, preview: { applied: true } });
+    const fingerprint = preview.ok ? preview.fingerprint : "";
 
+    expect(
+      await port.record({ ...proposal, reviewedBy: "agent", notes: "x", fingerprint: "annet" }),
+    ).toMatchObject({ ok: false, code: "stale_proposal" });
     const first = await port.record({
       ...proposal,
       reviewedBy: "agent",
       notes: "Kilden: ¼ chili.",
+      fingerprint,
     });
     expect(first).toEqual({ ok: true });
     expect(stored).toHaveLength(1);
     expect(audit).toHaveLength(1);
     // Nå er problemet avgjort og ikke åpent lenger.
     expect(await port.getIssue(CHILI)).toBeNull();
-    expect(await port.record({ ...proposal, reviewedBy: "agent", notes: "igjen" })).toMatchObject({
+    expect(
+      await port.record({ ...proposal, reviewedBy: "agent", notes: "igjen", fingerprint }),
+    ).toMatchObject({
       ok: false,
       code: "not_open",
     });
+  });
+
+  it("en lagret løsning på samme oppskrift endrer grunnlaget, og to steglister venter på ny kjøring", async () => {
+    const port = createWebRecipeIssuePort();
+    const issues = await port.listOpenIssues();
+    const steps = issues.filter(
+      (issue) => issue.candidateId === CANDIDATE && issue.kind === "prep_cook_inconsistency",
+    );
+    const first = await port.preview({
+      issueId: CHILI,
+      action: "set_quantity",
+      structuredPayload: { displayQuantity: 0.25, displayUnit: "stk" },
+    });
+    expect(first.ok).toBe(true);
+    stored.push({
+      id: "00000000-0000-4000-8000-0000000000aa",
+      issueId: `issue-${CANDIDATE}-optional_ingredient-line0`,
+      action: "edit_steps",
+      structuredPayload: { steps: ["Bland alt."] },
+      createdAt: "2026-12-09T00:00:00.000Z",
+      updatedAt: "2026-12-09T00:00:00.000Z",
+    });
+    const second = await port.preview({
+      issueId: CHILI,
+      action: "set_quantity",
+      structuredPayload: { displayQuantity: 0.25, displayUnit: "stk" },
+    });
+    expect(second.ok && first.ok && second.fingerprint !== first.fingerprint).toBe(true);
+    if (steps[0]) {
+      expect(
+        await port.preview({
+          issueId: steps[0].issueId,
+          action: "edit_steps",
+          structuredPayload: { steps: ["Hakk alt.", "Bland alt."] },
+        }),
+      ).toMatchObject({ ok: false, code: "awaiting_rerun" });
+    }
   });
 
   it("avviser et ingrediensvalg som ikke finnes", async () => {

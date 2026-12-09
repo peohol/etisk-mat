@@ -40,6 +40,7 @@ function setup() {
   let open = [QUANTITY, EQUIPMENT, DATA_GAP];
   const recorded: Array<ProposedRecipeResolution & { reviewedBy: string }> = [];
   const reruns: string[] = [];
+  let fingerprint = "v1";
   const port: RecipeIssuePort = {
     listOpenIssues: async () => open,
     getIssue: async (issueId) => {
@@ -58,6 +59,7 @@ function setup() {
                   name: "Chili",
                   displayQuantity: null,
                   displayUnit: null,
+                  countedUnit: null,
                   note: "¼ chili",
                   optional: true,
                   unspecifiedQuantity: true,
@@ -74,9 +76,12 @@ function setup() {
     },
     preview: async (proposal) =>
       open.some((item) => item.issueId === proposal.issueId)
-        ? { ok: true, preview: { action: proposal.action, applied: true } }
+        ? { ok: true, preview: { action: proposal.action, applied: true }, fingerprint }
         : { ok: false, code: "not_open", message: "Ikke åpent." },
     record: async (proposal) => {
+      if (proposal.fingerprint !== fingerprint) {
+        return { ok: false, code: "stale_proposal", message: "Endret." };
+      }
       if (recorded.some((item) => item.issueId === proposal.issueId)) {
         return { ok: false, code: "already_resolved", message: "Avgjort." };
       }
@@ -104,6 +109,9 @@ function setup() {
     recorded,
     reruns,
     resolveOne,
+    changeRecipe: () => {
+      fingerprint = "v2";
+    },
     closeByEditor: (issueId: string) => {
       open = open.filter((item) => item.issueId !== issueId);
     },
@@ -274,6 +282,34 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     expect(blocked?.payload).toMatchObject({
       rejected: { reason: "Steg 2 sier «hakk», så kniven trengs." },
     });
+  });
+
+  it("et utdatert forslag lagres ikke, og problemet legges tilbake i køen", async () => {
+    const { ports, claim, resolveOne, tasks, recorded, changeRecipe } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "resolve_recipe_issue",
+      input: { taskId: task.id, claimToken: TOKEN, resolution: SET_QUANTITY, rationale: RATIONALE },
+    });
+    const check = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    expect(check.payload.fingerprint).toBe("v1");
+    changeRecipe();
+    claim(check.id);
+    const result = await dispatch(ports, KEY_FOR.kontroll, {
+      action: "review_recipe_issue",
+      input: { taskId: check.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+    });
+    expect(result).toMatchObject({ ok: true, data: { verdict: "stale" } });
+    expect(recorded).toEqual([]);
+    const again = [...tasks.values()].filter(
+      (item) =>
+        item.kind === "resolve_recipe_issue" &&
+        item.status === "pending" &&
+        item.subjectDetail === "issue-q-line8",
+    );
+    expect(again).toHaveLength(1);
   });
 
   it("en redaktør som avgjør problemet imens, vinner: ingenting lagres, ingenting legges i kø", async () => {
