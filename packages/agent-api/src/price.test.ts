@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AgentTask } from "@etisk-mat/domain";
 import { dispatch } from "./dispatch";
+import { NUTRITION_UNAVAILABLE } from "./actions";
 import { fakePorts, TASK } from "./testPorts";
 import type { EnqueueInput, GapPort } from "./ports";
 import {
@@ -222,6 +223,46 @@ describe("pris i agentflyten", () => {
       input: { ingredient: "havregryn" },
     });
     expect(oats).toMatchObject({ ok: true, data: { price: null } });
+  });
+
+  it("get_ingredient viser lagrede næringstall, og null uten næringsoppslag eller ved feil", async () => {
+    const { ports } = pricePorts();
+    const nutrition = {
+      origin: "matvaretabellen_rad" as const,
+      source: "Matvaretabellen: «Feta» (matvarekode 01.100)",
+      foodId: "01.100",
+      lenderId: null,
+      values: [{ claim: "Energi (kcal): 264", value: 264, unit: "kcal", basis: "per_100g" }],
+    };
+    const withNutrition = {
+      ...ports,
+      gaps: {
+        ...ports.gaps,
+        currentNutrition: async ({ slug }: { id: string; slug: string }) =>
+          slug === "feta" ? nutrition : null,
+      },
+    };
+    expect(
+      await dispatch(withNutrition, LESER, {
+        action: "get_ingredient",
+        input: { ingredient: "feta" },
+      }),
+    ).toMatchObject({ ok: true, data: { nutrition } });
+    expect(
+      await dispatch(ports, LESER, { action: "get_ingredient", input: { ingredient: "feta" } }),
+    ).toMatchObject({ ok: true, data: { nutrition: null } });
+    const failing = {
+      ...ports,
+      gaps: {
+        ...ports.gaps,
+        currentNutrition: async () => {
+          throw new Error("nede");
+        },
+      },
+    };
+    expect(
+      await dispatch(failing, LESER, { action: "get_ingredient", input: { ingredient: "feta" } }),
+    ).toMatchObject({ ok: true, data: { nutrition: NUTRITION_UNAVAILABLE } });
   });
 
   it("get_ingredient tåler at prisoppslaget feiler", async () => {

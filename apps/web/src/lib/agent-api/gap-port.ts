@@ -16,6 +16,7 @@ import {
 } from "./agent-fill";
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { currentNutritionFor } from "./current-nutrition";
 import {
   getIngredientGapHintRepository,
   loadIngredientGapHints,
@@ -125,6 +126,8 @@ const lenderIdByFoodId = new Map(
 export function createWebGapPort(): GapPort {
   return {
     listOpenGaps: loadOpenGaps,
+
+    currentNutrition: currentNutritionFor,
 
     async nutritionCandidates(query) {
       const result = await nutritionCandidates(query);
