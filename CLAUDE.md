@@ -88,6 +88,9 @@ CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
   **Autonom merge er standard:** når CI er grønt og reviews er adressert, merger du selv uten
   signal fra repo-eier. Eneste unntak: hvis endringen bør testes i UI av repo-eier før merge – da
   ber du repo-eier teste og venter på klarsignal. Merge aldri uten at CI/review-status er verifisert.
+- **Vercel-bygg (ADR 0186):** Vercel bygger bare `main` (produksjon) og grener under
+  `forhandsvisning/`, ikke arbeidsgrenene (`claude/…`), heller ikke med åpen PR. En forhåndsvisning
+  for UI-test lages ved å skyve samme commit til en gren under `forhandsvisning/`.
 - **`TODO.md` MÅ alltid oppdateres som del av arbeidet – i SAMME PR, aldri i en egen oppfølgings-PR.**
   Oppdater `TODO.md` i samme commit/PR som selve endringen (kryss av/fjern fullførte oppgaver og før
   inn nye som dukket opp), slik at `TODO.md` til enhver tid gir et sant bilde av hva som er gjort og
