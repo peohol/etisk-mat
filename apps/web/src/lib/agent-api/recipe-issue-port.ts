@@ -16,6 +16,7 @@ import {
   isCandidateAwaitingReview,
   loadCandidateIngredientNames,
   loadCandidateRecipe,
+  loadCandidateSourceIngredientLines,
   type CandidateIngredientNames,
 } from "@/data/recipe-review";
 import {
@@ -393,6 +394,10 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         "applied",
       );
       return { ok: true };
+    },
+
+    async sourceIngredientLines(candidateId) {
+      return loadCandidateSourceIngredientLines(candidateId) ?? null;
     },
 
     async portionMassFacts(line) {

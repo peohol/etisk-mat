@@ -93,6 +93,14 @@ regnes med i skårene.
     stekt vekt ≈ rå vekt. Antakelsen følger ordrett med i forslaget. Andre retter trenger egen
     godkjent kilde.
 
+    **Kildens mengde går foran (tillegg 2026-12-10).** Opptaket kan ikke være større enn oljen
+    oppskriften bruker. Oppgir kildens egen ingrediensliste (uthentingen før standardisering) en mengde
+    fett til steking, f.eks. «½ cup vegetable oil … for frying», avvises utregningen med
+    `source_states_quantity` (`sourceStatesFryingFatQuantity`). Kan kildelinjene ikke leses, gir koden
+    ingen mengde. Falafel var et slikt tilfelle: standardiseringen mistet «½ cup» og skrev «til
+    frityrsteking», så 173 g ble godkjent. Beslutningen er rettet til kildens 118 ml i migrasjon
+    20261210050000.
+
 ## Konsekvenser
 
 - En oppskrift kan publiseres med linjer uten mengde når redaksjonen har bestemt det. Prinsipp 9 holder:

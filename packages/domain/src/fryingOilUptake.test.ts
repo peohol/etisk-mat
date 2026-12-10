@@ -5,6 +5,7 @@ import {
   fryingOilGrams,
   fryingOilUptakeStudy,
   mentionsDeepFrying,
+  sourceStatesFryingFatQuantity,
 } from "./fryingOilUptake";
 
 const line = (
@@ -60,5 +61,23 @@ describe("olje til frityr (ADR 0184 pkt. 11)", () => {
   it("ser «frityr» i linjens tekst", () => {
     expect(mentionsDeepFrying(["til frityrsteking (solsikke- eller maisolje)"])).toBe(true);
     expect(mentionsDeepFrying(["til steking"])).toBe(false);
+  });
+});
+
+describe("kildens egen mengde fett til steking", () => {
+  it("kjenner igjen en oppgitt mengde, også i ikke-metriske mål", () => {
+    expect(
+      sourceStatesFryingFatQuantity([
+        "2 cups (480 g) chickpeas, drained",
+        "½ cup vegetable oil (sunflower or corn oil) for frying",
+      ]),
+    ).toBe(true);
+    expect(sourceStatesFryingFatQuantity(["2 dl rapsolje til steking"])).toBe(true);
+  });
+
+  it("gir false når kilden bare sier olje til frityr uten mengde", () => {
+    expect(sourceStatesFryingFatQuantity(["Vegetable oil, for deep frying"])).toBe(false);
+    expect(sourceStatesFryingFatQuantity(["Olje til frityrsteking"])).toBe(false);
+    expect(sourceStatesFryingFatQuantity(["2 ss olivenolje", "1 løk"])).toBe(false);
   });
 });
