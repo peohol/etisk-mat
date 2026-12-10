@@ -241,9 +241,11 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 // Stammer (ikke ferdige bøyninger): matchingen er bøynings-tolerant (ADR 0091), så «urt» dekker
 // «urter»/«urten», «muskat» dekker «muskatnøtt». MÅ IKKE bli for vid: de avgrensede suffiksene gjør
 // at ekte matvarer IKKE blir hull (f.eks. «bønner» fanges ALDRI av et hull-ord). Foldes for
-// ASCII-slugger (smor→smør).
+// ASCII-slugger (smor→smør). Tørket krydder i pulverform (chilipulver, kajennepepper) og
+// vaniljeekstrakt er med etter redaksjonens regel a76136bb (2026-12-10: klima for salt, vann og tørket
+// krydder er «ikke aktuelt»); fersk chili («Chilipepper») er en grønnsak og treffes ikke.
 const NO_POORE_NEMECEK_MATCH_STEMS =
-  "salt|havsalt|sjøsalt|pepper|muskat|muskatnøtt|kanel|krydder|urt|basilikum|persille|oregano|timian|dill|laurbær|laurbærblad|korianderfrø|spisskummen|smør|margarin|vann";
+  "salt|havsalt|sjøsalt|pepper|muskat|muskatnøtt|kanel|krydder|urt|basilikum|persille|oregano|timian|dill|laurbær|laurbærblad|korianderfrø|spisskummen|chilipulver|paprikapulver|kajennepepper|cayennepepper|vaniljeekstrakt|smør|margarin|vann";
 
 /**
  * Foreslår en P&N-produktkategori for en ingrediens ut fra navn (nøkkelord) og evt. kategori

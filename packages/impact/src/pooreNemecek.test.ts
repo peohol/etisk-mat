@@ -230,6 +230,11 @@ describe("isEnvironmentDocumentedHole (ADR 0091)", () => {
     expect(isEnvironmentDocumentedHole("Korianderfrø")).toBe(true); // tørket krydder (falafel)
     expect(isEnvironmentDocumentedHole("korianderfro")).toBe(true); // ASCII-slug
     expect(isEnvironmentDocumentedHole("Spisskummen")).toBe(true);
+    // Tørket krydder i pulverform og vaniljeekstrakt (regel a76136bb), men ikke fersk chili.
+    expect(isEnvironmentDocumentedHole("Chilipulver")).toBe(true);
+    expect(isEnvironmentDocumentedHole("Kajennepepper")).toBe(true);
+    expect(isEnvironmentDocumentedHole("Vaniljeekstrakt")).toBe(true);
+    expect(isEnvironmentDocumentedHole("Chilipepper")).toBe(false);
     // Fersk koriander er en urt med egen regel (ferske urter → «andre grønnsaker»), ikke frø-hullet.
     expect(isEnvironmentDocumentedHole("Koriander")).toBe(false);
     expect(isEnvironmentDocumentedHole("smør")).toBe(true);
