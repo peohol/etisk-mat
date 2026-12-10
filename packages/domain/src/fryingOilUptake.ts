@@ -68,11 +68,13 @@ export function fryingOilUptakeStudy(
 /**
  * Linjene som stekes: alle andre linjer enn oljen, unntatt valgfrie linjer og tilbehør med en fast
  * formulering («til servering», «etter smak» …), som ikke er en del av det som stekes.
+ * Konservativt: har oppskriften mer enn én seksjon (f.eks. en egen saus), kan koden ikke vite hva som
+ * stekes, og funksjonen gir `null` (et menneske avgjør). Ingen seksjon teller som en egen verdi.
  */
-export function friedLines<T extends { position: number; optional: boolean; note: string | null }>(
-  lines: readonly T[],
-  oilPosition: number,
-): T[] {
+export function friedLines<
+  T extends { position: number; optional: boolean; note: string | null; section: string | null },
+>(lines: readonly T[], oilPosition: number): T[] | null {
+  if (new Set(lines.map((line) => line.section ?? null)).size > 1) return null;
   const fixedPhrases = UnspecifiedQuantityNote.options;
   return lines.filter(
     (line) =>

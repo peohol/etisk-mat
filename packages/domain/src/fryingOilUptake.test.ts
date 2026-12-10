@@ -7,11 +7,12 @@ import {
   mentionsDeepFrying,
 } from "./fryingOilUptake";
 
-const line = (position: number, note: string | null = null, optional = false) => ({
-  position,
-  note,
-  optional,
-});
+const line = (
+  position: number,
+  note: string | null = null,
+  optional = false,
+  section: string | null = null,
+) => ({ position, note, optional, section });
 
 describe("olje til frityr (ADR 0184 pkt. 11)", () => {
   it("finner studien bare for retten den gjelder", () => {
@@ -34,7 +35,19 @@ describe("olje til frityr (ADR 0184 pkt. 11)", () => {
       line(4, "til servering"),
       line(5, "Etter smak"),
     ];
-    expect(friedLines(lines, 3).map((item) => item.position)).toEqual([0, 1]);
+    expect(friedLines(lines, 3)?.map((item) => item.position)).toEqual([0, 1]);
+  });
+
+  it("gir ingen linjer når oppskriften har flere seksjoner (f.eks. egen saus)", () => {
+    const lines = [
+      line(0, null, false, "Falafel"),
+      line(1, null, false, "Tahinisaus"),
+      line(2, "til frityr", false, "Falafel"),
+    ];
+    expect(friedLines(lines, 2)).toBeNull();
+    expect(
+      friedLines([line(0), line(1, null, false, "Saus"), line(2, "til frityr")], 2),
+    ).toBeNull();
   });
 
   it("regner oljen som andel av rå vekt, i hele gram", () => {

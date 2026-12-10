@@ -356,6 +356,12 @@ async function deriveFryingOil(
     );
   }
   const fried = friedLines(recipe.ingredients, line.position);
+  if (!fried) {
+    return fail(
+      "quantity_not_in_source",
+      "Oppskriften har flere deler (f.eks. en egen saus), så koden kan ikke avgjøre hvilke ingredienser som stekes. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske oljemengden.",
+    );
+  }
   const unsettled = await referenceLineUnsettled(
     port,
     issue.candidateId,

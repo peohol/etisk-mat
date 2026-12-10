@@ -736,6 +736,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     };
     const base = ports.recipeIssues!;
     let title = "Falafel";
+    let sauce = false;
     let lineIssues: Array<{
       issueId: string;
       linePosition: number;
@@ -754,7 +755,15 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
                 recipe: {
                   ...found.recipe,
                   title,
-                  ingredients: [chickpeas, flour, pita, ...found.recipe.ingredients],
+                  ingredients: [
+                    chickpeas,
+                    flour,
+                    pita,
+                    ...found.recipe.ingredients,
+                    ...(sauce
+                      ? [{ ...chickpeas, position: 9, name: "Tahini", section: "Tahinisaus" }]
+                      : []),
+                  ],
                 },
               }
             : found;
@@ -794,6 +803,10 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     title = "Pommes frites";
     expect(await propose(127)).toMatchObject({ code: "quantity_not_in_source" });
     title = "Falafel";
+    // En egen sausseksjon: koden kan ikke vite hva som stekes.
+    sauce = true;
+    expect(await propose(127)).toMatchObject({ code: "quantity_not_in_source" });
+    sauce = false;
     // En linje som stekes, har selv et åpent mengdeproblem: vent.
     lineIssues = [
       { issueId: "issue-mel", linePosition: 1, kind: "ill_defined_quantity", decidedAction: null },
