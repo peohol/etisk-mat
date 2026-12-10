@@ -285,3 +285,18 @@ export function quantityFoundInText(
 export function containsQuantityRange(text: string): boolean {
   return /[\d½⅓⅔¼¾⅛]\s*(?:[–—-]|\btil\b)\s*[\d½⅓⅔¼¾⅛]/.test(text);
 }
+
+/**
+ * Faktoren i en relativ mengde i oppskriftens tekst («ca. ¾ av tomatens vekt», «1/2 av»): et tall fulgt
+ * av «av» (ADR 0184 pkt. 9). Gir `null` når teksten har ingen eller flere ulike faktorer, eller et
+ * intervall – da er valget et menneskelig spørsmål. Tallet leses av koden, aldri av en LLM. Ren funksjon.
+ */
+export function relativeQuantityFactor(text: string): number | null {
+  if (containsQuantityRange(text)) return null;
+  const factors = new Set<number>();
+  for (const start of numberStarts(text)) {
+    const leading = readLeadingNumber(text.slice(start));
+    if (leading && /^\s*av\b/i.test(leading.rest) && leading.value > 0) factors.add(leading.value);
+  }
+  return factors.size === 1 ? [...factors][0]! : null;
+}

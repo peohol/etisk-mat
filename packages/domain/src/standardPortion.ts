@@ -1,3 +1,5 @@
+import { displayToCanonical } from "./units";
+
 /**
  * Standardporsjon for tilbehør «til servering» (ADR 0184 pkt. 8). Når redaksjonen har bestemt at
  * tilbehør uten mengde skal få én kildebelagt standardporsjon per person, regner koden ut mengden i gram
@@ -9,6 +11,7 @@
 export interface PortionMassFacts {
   gramPerPiece?: number;
   gramPerCountedUnit?: Record<string, number>;
+  densityGramPerMl?: number;
 }
 
 export interface StandardServingPortion {
@@ -41,4 +44,36 @@ export function standardServingPortion(
   if (!unit) return null;
   const [unitLabel, gramPerServing] = unit;
   return { grams: Math.round(gramPerServing * servings), gramPerServing, unitLabel };
+}
+
+/**
+ * Vekten i gram av en oppskriftslinje med mengde, regnet ut av koden: gram direkte, volum via
+ * kildebelagt tetthet, stykk via stykkvekt og telt del («skive») via delvekten. `null` når linjen
+ * mangler mengde eller ingen kildebelagt vekt dekker enheten. Ren funksjon (ADR 0184 pkt. 9).
+ */
+export function lineGrams(
+  line: { displayQuantity: number | null; displayUnit: string | null; countedUnit: string | null },
+  facts: PortionMassFacts | null | undefined,
+): number | null {
+  const quantity = line.displayQuantity;
+  if (quantity === null || !(quantity > 0)) return null;
+  switch (line.displayUnit) {
+    case "g":
+      return quantity;
+    case "ml":
+    case "ts":
+    case "ss": {
+      const ml = displayToCanonical(quantity, line.displayUnit).quantity;
+      return facts?.densityGramPerMl ? ml * facts.densityGramPerMl : null;
+    }
+    case "stk": {
+      const perUnit =
+        line.countedUnit !== null
+          ? facts?.gramPerCountedUnit?.[line.countedUnit]
+          : facts?.gramPerPiece;
+      return perUnit !== undefined && perUnit > 0 ? quantity * perUnit : null;
+    }
+    default:
+      return null;
+  }
 }

@@ -397,10 +397,15 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     async portionMassFacts(line) {
       // Samme deterministiske oppslag som pipelinen bruker for masse (Matvaretabellen, ellers FAO).
       const facts = lookupMassFacts(line.ingredientId, line.name);
-      if (!facts || (facts.gramPerPiece === undefined && !facts.gramPerCountedUnit)) return null;
+      if (!facts) return null;
+      const { gramPerPiece, gramPerCountedUnit, densityGramPerMl } = facts;
+      if (gramPerPiece === undefined && !gramPerCountedUnit && densityGramPerMl === undefined) {
+        return null;
+      }
       return {
-        ...(facts.gramPerPiece !== undefined ? { gramPerPiece: facts.gramPerPiece } : {}),
-        ...(facts.gramPerCountedUnit ? { gramPerCountedUnit: facts.gramPerCountedUnit } : {}),
+        ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+        ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
+        ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
         sourceFoodName: facts.matchedFoodName,
       };
     },

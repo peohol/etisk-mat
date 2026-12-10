@@ -516,14 +516,111 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
     // Et annet tall enn kodens avvises, og meldingen oppgir kodens tall.
     const wrong = await propose(withPortion([rule], true), 200);
-    expect(wrong).toMatchObject({ ok: false, code: "not_standard_portion" });
+    expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
     expect(JSON.stringify(wrong)).toContain("160 g");
     expect(await propose(withPortion([rule], true), 160)).toMatchObject({ ok: true });
     const review = [...tasks.values()].find((item) => item.kind === "quality_check");
     expect(review?.payload).toMatchObject({
       grantingRule: { id: rule.id },
-      standardPortion: { grams: 160, unitLabel: "skive", sourceFoodName: "Loff, kjøpt" },
+      derivedQuantity: {
+        method: "standard_portion",
+        grams: 160,
+        unitLabel: "skive",
+        sourceFoodName: "Loff, kjøpt",
+      },
     });
+  });
+
+  it("relativ mengde etter regel: koden regner ut fra den andre linjens vekt (ADR 0184 pkt. 9)", async () => {
+    const { ports, claim, resolveOne, tasks } = setup({
+      ingredientId: "ing-mozzarella",
+      name: "Mozzarella",
+      note: "ca. ¾ av tomatens vekt",
+      optional: false,
+    });
+    const rule = {
+      id: "52df4004-7bdd-4aa5-8b19-b84d60671f14",
+      status: "decided",
+      title: "Relative mengder",
+      answer: "La systemet regne ut.",
+      options: [
+        { label: "Regn ut", consequence: "Systemet regner ut.", grants: ["relative_quantity"] },
+        { label: "Redaktør", consequence: "Redaktøren setter." },
+      ],
+      chosenOption: 0,
+      scope: { ingredients: ["ing-mozzarella"], taskKinds: ["resolve_recipe_issue"] },
+    } as unknown as Clarification;
+    const tomato = {
+      position: 1,
+      ingredientId: "ing-mvt-tomat",
+      name: "Tomat",
+      displayQuantity: 1,
+      displayUnit: "stk",
+      countedUnit: null,
+      note: "middels stor",
+      optional: false,
+      unspecifiedQuantity: false,
+      section: null,
+    };
+    const base = ports.recipeIssues!;
+    const withRules = (rules: Clarification[]) => ({
+      ...ports,
+      recipeIssues: {
+        ...base,
+        getIssue: async (issueId: string) => {
+          const found = await base.getIssue(issueId);
+          return found && "issue" in found
+            ? {
+                ...found,
+                recipe: { ...found.recipe, ingredients: [tomato, ...found.recipe.ingredients] },
+              }
+            : found;
+        },
+        portionMassFacts: async (line: { ingredientId: string }) =>
+          line.ingredientId === "ing-mvt-tomat"
+            ? { gramPerPiece: 95, sourceFoodName: "Tomat, rå" }
+            : null,
+      },
+      clarifications: {
+        list: async ({ statuses }: { statuses: string[] }) =>
+          rules.filter((item) => statuses.includes(item.status)),
+      } as unknown as ClarificationPort,
+    });
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    const propose = (target: ReturnType<typeof withRules>, grams: number, relativeTo?: number) =>
+      dispatch(target, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: {
+            action: "set_quantity",
+            displayQuantity: grams,
+            displayUnit: "g",
+            ...(relativeTo !== undefined ? { relativeToPosition: relativeTo } : {}),
+          },
+          rationale: "Mozzarella er ¾ av tomatens vekt.",
+        },
+      });
+    expect(await propose(withRules([]), 71, 1)).toMatchObject({ code: "quantity_not_in_source" });
+    // Linjen kan ikke være relativ til seg selv.
+    expect(await propose(withRules([rule]), 71, 8)).toMatchObject({
+      code: "quantity_not_in_source",
+    });
+    const wrong = await propose(withRules([rule]), 80, 1);
+    expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+    expect(JSON.stringify(wrong)).toContain("71 g");
+    expect(await propose(withRules([rule]), 71, 1)).toMatchObject({ ok: true });
+    const review = [...tasks.values()].find((item) => item.kind === "quality_check");
+    expect(review?.payload).toMatchObject({
+      grantingRule: { id: rule.id },
+      derivedQuantity: { method: "relative_quantity", grams: 71, factor: 0.75, referenceGrams: 95 },
+      // Hvilken linje mengden er regnet fra, lagres ikke på linjen.
+      resolution: { structuredPayload: { displayQuantity: 71, displayUnit: "g" } },
+    });
+    expect(JSON.stringify(review?.payload)).not.toContain('relativeToPosition":1,"displayQuantity');
   });
 
   it("en mengde som ikke står i oppskriftens tekst, er et anslag og avvises", async () => {
