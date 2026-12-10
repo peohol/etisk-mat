@@ -2,18 +2,6 @@
   "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
   "issues": [
     {
-      "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line15",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
-      "ingredientId": "ing-mvt-loff",
-      "linePosition": 15,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
-    },
-    {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_nutrition-line8",
       "kind": "missing_nutrition",
       "severity": "warning",
@@ -23,7 +11,7 @@
       "linePosition": 8,
       "explanation": "Ingrediensen på linje 9 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
+      "detectedAt": "2026-12-10T04:05:26.180Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line6",
@@ -35,7 +23,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
+      "detectedAt": "2026-12-10T04:05:26.180Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line8",
@@ -47,7 +35,7 @@
       "linePosition": 8,
       "explanation": "Ingrediensen på linje 9 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
+      "detectedAt": "2026-12-10T04:05:26.180Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line9",
@@ -59,7 +47,7 @@
       "linePosition": 9,
       "explanation": "Ingrediensen på linje 10 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
+      "detectedAt": "2026-12-10T04:05:26.180Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line10",
@@ -71,7 +59,7 @@
       "linePosition": 10,
       "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
+      "detectedAt": "2026-12-10T04:05:26.180Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_environment-line11",
@@ -83,7 +71,7 @@
       "linePosition": 11,
       "explanation": "Ingrediensen på linje 12 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
+      "detectedAt": "2026-12-10T04:05:26.180Z"
     },
     {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_kcal_scaling",
@@ -91,14 +79,14 @@
       "severity": "warning",
       "subjectType": "recipe_candidate",
       "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 5 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 4 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
       "context": {
-        "contributingLines": 11,
-        "resolvedLines": 11,
-        "unresolvedMassLines": 5
+        "contributingLines": 12,
+        "resolvedLines": 12,
+        "unresolvedMassLines": 4
       },
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:35.811Z"
+      "detectedAt": "2026-12-10T04:05:26.180Z"
     }
   ]
 }

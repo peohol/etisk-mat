@@ -2,9 +2,11 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Massedekning 75 % (12 av 16 linjer fikk masse). Salt og pepper er «etter smak» og holdes utenfor skårene etter avgjort regel 6b54d4c1; dette er ærlig gjenspeilet i confidence (helse 61 %, miljø 46 %) og i forbeholdene. Ingen skjult oppjustering." },
-    { "category": "formell_inkonsistens", "detail": "Forrige vurderingsrunde påpekte at det gamle blender-steget fortsatt nevnte koriander etter at den valgfrie urten (uten mengde) ble fjernet etter regel ca1e3124. Koriander er ikke lenger en ingredienslinje, og de nye veiledede stegene nevner den ikke – avviket er dermed lukket i denne kjøringen." },
-    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd 100/100 (confidence 75 %) hviler utelukkende på at retten er helt plantebasert; ingen animalske ingredienser å vurdere. Konsistent med welfare-recipe@2.0.0 og formelen; ikke overtolket." }
+    { "category": "skjult_usikkerhet", "detail": "Massedekning er 81 % (13 av 16 linjer fikk masse). De uløste linjene er salt og pepper «etter smak» (uspesifisert) samt garnityr-tomaten oppgitt i stk uten standardvekt. Dette er ærlig gjenspeilet i confidence-tallene, særlig miljø (47 %), og i forbeholdene – ingen skjult oppjustering." },
+    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (73,3) har lav confidence (47 %) fordi flere grønnsakslinjer ikke er fullt løst. Skåren bør leses som et grovt estimat; den lave confidencen er korrekt opplyst." },
+    { "category": "oversettelse", "detail": "Kildens fremgangsmåte (steg 4) nevner «koriander» i blandingen, men det finnes ingen korianderlinje i ingredienslista (sannsynlig utelatelse i ekstraksjonen). Ingen koriander er derfor tatt med i skårene, og ingen fakta er diktet opp. Dette er en kilde-/oversettelsesuklarhet som bør bekreftes manuelt, men den påvirker ikke de beregnede tallene." },
+    { "category": "formell_inkonsistens", "detail": "Garnityr-loffen (linje 16) er tallfestet til 160 g via avgjort regel de91d7cf (standard_portion: 40 g/skive × 4 porsjoner), en kildebelagt utregning fra Matvaretabellen (05.060), ikke et skjønnsmessig anslag. Loffen til selve suppen (linje 1, 50 g) er uendret. Redaksjonens beskjed er fulgt." },
+    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd 100/100 er en faktisk vurdert verdi fordi retten er helt plantebasert; velferdsleddet i etikkformelen blir 1 uten cap. Dette er riktig og eksplisitt opplyst." }
   ],
   "requiredActions": [],
   "publishBlockers": []

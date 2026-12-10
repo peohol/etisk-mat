@@ -7,6 +7,13 @@
       "instruction": "Én samlet retting av stegene og utstyrslista som løser alle åtte utstyrsproblemene i falafelen ved neste kjøring: Kjøkkenvekt, Måleskjeer og Liten skål fjernes (ikke brukt; mengdene måles i stegene uten egen skål). Kniv, Skjærefjøl, Stekespade og Tallerken med husholdningspapir beholdes fordi de faktisk trengs (hakking, snu ballene, avrenning etter frityr), og nevnes nå én gang i stegene. Stegene er ellers uendret fra kilden; avrenningssteget gjør bare tallerkenens bruk eksplisitt. «Form massen til baller» må komme etter at massen er laget, så rekkefølgen beholdes (problemet om feilplassert steg er en falsk alarm). Kontroll: Stegene er de samme som kildens, på korrekt bokmål; endringene gjør bare bruken av kniv og skjærefjøl (hakking), stekespade (snu ballene) og tallerken med husholdningspapir (avrenning) eksplisitt, uten nye ingredienser eller mengder. Kjøkkenvekt, måleskjeer og liten skål brukes ikke i noe steg og er overflødige, så det er riktig å fjerne dem. Rekkefølgen er fornuftig og uendret.",
       "context": "Ubrukt utstyr/beholder: Kniv",
       "recordedAt": "2026-12-09T14:35:37.681+00:00"
+    },
+    {
+      "issueId": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-ill_defined_quantity-line10",
+      "action": "set_quantity",
+      "instruction": "Pitabrød «til servering» i falafel. Regel de91d7cf (svar 1, tillatelse standard_portion): én kildebelagt standardporsjon per person, regnet ut av koden fra Matvaretabellen (pitabrød 75 g per stk). Tallet er kodens utregning, ikke et anslag. Kontroll: Godkjent. Linjen (pitabrød «til servering», uten mengde) er dekket av avgjort regel de91d7cf (valg 1, tillatelse standard_portion, scope pitabrod). Tallet er ikke satt etter skjønn: payload.standardPortion er kodens utregning, 75 g per stk × 4 porsjoner = 300 g. Porsjonsvekten stemmer med ingrediensens gramPerPiece 75 og beviset «Standardvekt per stykk 75 g/stk» fra Matvaretabellen (05.188 «Pitabrød, fint, kjøpt»), og oppskriften har servings = 4. Notatet «til servering» beholdes, og forhåndsvisningen viser bare endringen på linje 10.",
+      "context": "Uklar/uspesifisert mengde (linje 11)",
+      "recordedAt": "2026-12-10T03:55:11.894+00:00"
     }
   ]
 }

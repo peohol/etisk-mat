@@ -3,8 +3,8 @@
     "ingredientId": "ing-yoghurt",
     "dimension": "environment",
     "lookupKey": "melk",
-    "rationale": "Poore & Nemecek har ingen egen yoghurt-kategori; yoghurt er syrnet kumelk, så melk er den nærmeste overordnede P&N-kategorien som omfatter varen.",
-    "confidence": 0.6
+    "rationale": "Yoghurt naturell er syrnet kumelk. P&N har ingen egen yoghurt-kategori, men «Milk» er den overordnede meierikategorien som dekker yoghurt – akkurat det admins hint peker på. Det norske oppslaget «melk» matcher P&N-produktet «Milk».",
+    "confidence": 0.85
   },
   "status": "needs_review"
 }

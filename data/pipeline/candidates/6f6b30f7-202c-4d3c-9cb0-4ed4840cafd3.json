@@ -1,6 +1,6 @@
 {
   "id": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Gazpacho",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:gazpacho",
@@ -24,8 +24,12 @@
     "49c65a1b-6b67-4501-a92d-1dddc66e5efc",
     "run-1796840941318-1",
     "run-1796841141470-1",
-    "run-1796841335811-1"
+    "run-1796841335811-1",
+    "86627ba8-a655-408a-b9d1-ef64e72c0045",
+    "run-1796875107545-1",
+    "run-1796875496856-1",
+    "run-1796875526180-1"
   ],
   "discoveredAt": "2026-07-02T21:09:53.193Z",
-  "statusChangedAt": "2026-12-09T18:35:35.892Z"
+  "statusChangedAt": "2026-12-10T04:05:26.303Z"
 }
