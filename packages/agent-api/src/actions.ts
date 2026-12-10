@@ -21,6 +21,7 @@ import type {
   Caller,
   GapPort,
   IngredientCurrentNutrition,
+  NutritionUnavailable,
   OpenGap,
   QueueOutcome,
 } from "./ports";
@@ -317,7 +318,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
+      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -865,18 +866,26 @@ export const ACTIONS = [
   ...recipeIssueActions({ ok, fail, fromQueue }),
 ] as const;
 
-/** Gjeldende næringstall for get_ingredient. Null når de ikke finnes eller ikke kan leses her. */
+/** Gjeldende næringstall for get_ingredient. Null når oppslaget ikke finnes her eller ingrediensen
+ * ikke har næring; `unavailable` når tallene ikke kunne leses. */
 async function ingredientNutritionForAgent(
   ports: AgentApiPorts,
   ingredient: { id: string; slug: string },
-): Promise<IngredientCurrentNutrition | null> {
+): Promise<IngredientCurrentNutrition | NutritionUnavailable | null> {
   if (!ports.gaps?.currentNutrition) return null;
   try {
     return await ports.gaps.currentNutrition(ingredient);
   } catch {
-    return null;
+    return NUTRITION_UNAVAILABLE;
   }
 }
+
+/** Svaret når næringstallene ikke kunne leses (felles for agent-API-et og web-porten). */
+export const NUTRITION_UNAVAILABLE: NutritionUnavailable = {
+  unavailable: true,
+  message:
+    "Næringstallene kunne ikke leses nå. Kontrollerer du en næringsfylling: gi fra deg oppgaven med release_task og prøv senere, ikke underkjenn.",
+};
 
 /** Om en agent har reservert en fill_gap for hullet akkurat nå (få samtidig, så én side er nok). */
 async function hasClaimedFillTask(

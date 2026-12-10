@@ -183,13 +183,22 @@ export interface IngredientCurrentNutrition {
   values: NutritionValue[];
 }
 
+/** Næringstallene kunne ikke leses nå (databasen svarte ikke). Ikke det samme som «har ikke næring». */
+export interface NutritionUnavailable {
+  unavailable: true;
+  message: string;
+}
+
 export interface GapPort {
   listOpenGaps(): Promise<OpenGap[]>;
-  /** Gjeldende næringstall for ingrediensen (id eller slug), eller null når den ikke har næring. */
+  /**
+   * Gjeldende næringstall for ingrediensen (id eller slug), null når den ikke har næring, eller
+   * `{ unavailable: true }` når tallene ikke kunne leses.
+   */
   currentNutrition?(ingredient: {
     id: string;
     slug: string;
-  }): Promise<IngredientCurrentNutrition | null>;
+  }): Promise<IngredientCurrentNutrition | NutritionUnavailable | null>;
   fillGap(input: {
     ingredientId: string;
     dimension: IngredientGapDimension;

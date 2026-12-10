@@ -33,9 +33,16 @@ export async function loadCurrentNutritionSnapshotsStrict(): Promise<
  * Gjeldende rader ferdig mappet til næringsbevis, for én forespørsel. Tom liste når databasen mangler
  * eller feiler (da gjelder korpuset og lånene alene). En rad som ikke kan mappes, hoppes over.
  */
-export const loadActiveNutritionSnapshots = cache(async (): Promise<NutritionSnapshotEntry[]> => {
+export const loadActiveNutritionSnapshots = cache(async (): Promise<NutritionSnapshotEntry[]> =>
+  toNutritionSnapshotEntries((await loadCurrentNutritionSnapshotsStrict()) ?? []),
+);
+
+/** Mapper lagrede rader til næringsbevis. En rad som ikke kan mappes, hoppes over. */
+export function toNutritionSnapshotEntries(
+  snapshots: readonly IngredientNutritionSnapshot[],
+): NutritionSnapshotEntry[] {
   const entries: NutritionSnapshotEntry[] = [];
-  for (const snapshot of (await loadCurrentNutritionSnapshotsStrict()) ?? []) {
+  for (const snapshot of snapshots) {
     try {
       entries.push({
         id: snapshot.id,
@@ -47,4 +54,4 @@ export const loadActiveNutritionSnapshots = cache(async (): Promise<NutritionSna
     }
   }
   return entries;
-});
+}

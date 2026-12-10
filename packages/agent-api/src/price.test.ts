@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AgentTask } from "@etisk-mat/domain";
 import { dispatch } from "./dispatch";
+import { NUTRITION_UNAVAILABLE } from "./actions";
 import { fakePorts, TASK } from "./testPorts";
 import type { EnqueueInput, GapPort } from "./ports";
 import {
@@ -261,7 +262,7 @@ describe("pris i agentflyten", () => {
     };
     expect(
       await dispatch(failing, LESER, { action: "get_ingredient", input: { ingredient: "feta" } }),
-    ).toMatchObject({ ok: true, data: { nutrition: null } });
+    ).toMatchObject({ ok: true, data: { nutrition: NUTRITION_UNAVAILABLE } });
   });
 
   it("get_ingredient tåler at prisoppslaget feiler", async () => {

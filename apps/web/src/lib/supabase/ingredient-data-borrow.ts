@@ -11,7 +11,11 @@ import {
 } from "@/data/ingredient-data-borrow";
 import { createSupabaseAdminClient } from "./admin";
 import { loadDeletedIngredientKeys } from "./ingredient-admin-state";
-import { loadActiveNutritionSnapshots } from "./ingredient-nutrition-snapshots";
+import {
+  loadActiveNutritionSnapshots,
+  loadCurrentNutritionSnapshotsStrict,
+  toNutritionSnapshotEntries,
+} from "./ingredient-nutrition-snapshots";
 
 /**
  * Factory + lesehjelper for deklarative datalån (ADR 0130/0131), backet av Supabase via service-role
@@ -69,3 +73,23 @@ export const loadActiveBorrowExpansion = cache(async (): Promise<BorrowExpansion
     nutritionSnapshots,
   );
 });
+
+/**
+ * Samme utvidelse som {@link loadActiveBorrowExpansion}, men streng: `null` når lånene eller
+ * Matvaretabellen-radene ikke kan leses, i stedet for å falle tilbake til seedet. Brukes der en
+ * lesefeil må skilles fra «har ikke data» (kontrollørens visning av lagrede næringstall).
+ */
+export async function loadBorrowExpansionStrict(): Promise<BorrowExpansion | null> {
+  const repo = getIngredientDataBorrowRepository();
+  if (!repo) return null;
+  const [fromDb, snapshots, deletedLenderIds] = await Promise.all([
+    repo.list().catch(() => null),
+    loadCurrentNutritionSnapshotsStrict(),
+    loadDeletedIngredientKeys(),
+  ]);
+  if (fromDb === null || snapshots === null) return null;
+  return expandBorrowsFor(
+    dropBorrowsFromDeletedLenders(unionBorrows(INGREDIENT_DATA_BORROWS, fromDb), deletedLenderIds),
+    toNutritionSnapshotEntries(snapshots),
+  );
+}

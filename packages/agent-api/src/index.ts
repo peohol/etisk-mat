@@ -1,7 +1,13 @@
 // Agent-API (ADR 0177): én lukket handlingsliste for agentenes arbeid med innholdet, eksponert over
 // HTTP/CLI nå og MCP senere. Kjernen er transportuavhengig; adapterne ligger i `supabase.ts`.
 
-export { ACTIONS, AGENT_FILLABLE_GAP_DIMENSIONS, findAction, normalizeSearchText } from "./actions";
+export {
+  ACTIONS,
+  AGENT_FILLABLE_GAP_DIMENSIONS,
+  findAction,
+  normalizeSearchText,
+  NUTRITION_UNAVAILABLE,
+} from "./actions";
 export type { ActionDefinition, ActionName, ActionResult } from "./actions";
 export {
   AgentApiRequest,
@@ -42,6 +48,7 @@ export type {
   GapFillRejection,
   GapPort,
   IngredientCurrentNutrition,
+  NutritionUnavailable,
   NutritionValue,
   OpenGap,
   QueueOutcome,
