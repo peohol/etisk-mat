@@ -180,31 +180,57 @@ describe("resolveCanonicalIngredientId (choose_match navn→id-validering)", () 
 });
 
 describe("hull måles også for oppskrifter som venter på vurdering", () => {
-  const reviewableIds = new Set(
-    loadPipelineReference().reviewable.flatMap(({ recipe }) =>
-      recipe.ingredients.map((line) => line.ingredientId),
+  const reference = loadPipelineReference();
+  const draftIds = new Set(reference.ingredientDrafts.map((draft) => draft.id));
+  const catalogueIds = new Set(publishedIngredients.map((ingredient) => ingredient.id));
+  const reviewableIds = [
+    ...new Set(
+      reference.reviewable.flatMap(({ recipe }) =>
+        recipe.ingredients.map((line) => line.ingredientId),
+      ),
     ),
-  );
-  const extended = withReviewableRecipeIngredients(publishedIngredients, SEED_BORROW_EXPANSION);
-  const extendedIds = new Set(extended.map((ingredient) => ingredient.id));
+  ];
+  const newCorpusIds = reviewableIds.filter((id) => !catalogueIds.has(id) && !draftIds.has(id));
+  const newDraftIds = reviewableIds.filter((id) => !catalogueIds.has(id) && draftIds.has(id));
+  const ids = (list: readonly { id: string }[]) => new Set(list.map((item) => item.id));
 
-  it("beholder hele katalogen og legger til ingrediensene i oppskriftene til vurdering", () => {
-    for (const ingredient of publishedIngredients) expect(extendedIds.has(ingredient.id)).toBe(true);
-    const draftIds = new Set(loadPipelineReference().ingredientDrafts.map((draft) => draft.id));
-    for (const id of reviewableIds) {
-      if (draftIds.has(id) || id.startsWith("ing-mvt-")) expect(extendedIds.has(id)).toBe(true);
-    }
-  });
-
-  it("har ingen duplikater og utelater slettede ingredienser", () => {
-    expect(extendedIds.size).toBe(extended.length);
-    const [first] = [...reviewableIds].filter((id) => !publishedIngredients.some((i) => i.id === id));
-    if (first === undefined) return;
-    const withoutDeleted = withReviewableRecipeIngredients(
+  it("beholder hele katalogen og tar med nye korpus-ingredienser uten duplikater", () => {
+    const extended = withReviewableRecipeIngredients(
       publishedIngredients,
       SEED_BORROW_EXPANSION,
-      new Set([first]),
+      new Set(),
     );
-    expect(withoutDeleted.some((ingredient) => ingredient.id === first)).toBe(false);
+    const extendedIds = ids(extended);
+    expect(extendedIds.size).toBe(extended.length);
+    for (const id of catalogueIds) expect(extendedIds.has(id)).toBe(true);
+    for (const id of newCorpusIds) expect(extendedIds.has(id)).toBe(true);
+  });
+
+  it("tar bare med utkast som er godkjent som ny ingrediens", () => {
+    expect(newDraftIds.length).toBeGreaterThan(0);
+    const [approved, ...undecided] = newDraftIds as [string, ...string[]];
+    const extendedIds = ids(
+      withReviewableRecipeIngredients(
+        publishedIngredients,
+        SEED_BORROW_EXPANSION,
+        new Set([approved]),
+      ),
+    );
+    expect(extendedIds.has(approved)).toBe(true);
+    for (const id of undecided) expect(extendedIds.has(id)).toBe(false);
+  });
+
+  it("utelater slettede ingredienser", () => {
+    const [draft] = newDraftIds;
+    if (draft === undefined) return;
+    const extendedIds = ids(
+      withReviewableRecipeIngredients(
+        publishedIngredients,
+        SEED_BORROW_EXPANSION,
+        new Set([draft]),
+        new Set([draft]),
+      ),
+    );
+    expect(extendedIds.has(draft)).toBe(false);
   });
 });

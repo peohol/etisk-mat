@@ -26,6 +26,7 @@ import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-d
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
+import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 
 /** Matvaretabellen-korpuset (id → ingrediens) – kildebelagte ingredienser med næringsdata. */
 const corpusIngredientById = new Map<string, Ingredient>(
@@ -72,11 +73,16 @@ function addResolvedIngredients(
   byId: Map<string, Ingredient>,
   ingredientIds: Iterable<string>,
   borrowExpansion: BorrowExpansion,
+  allowDraft: (draftId: string) => boolean = () => true,
 ): void {
-  const draftById = new Map(loadPipelineReference().ingredientDrafts.map((draft) => [draft.id, draft]));
+  const draftById = new Map(
+    loadPipelineReference().ingredientDrafts.map((draft) => [draft.id, draft]),
+  );
   for (const ingredientId of ingredientIds) {
     if (byId.has(ingredientId)) continue;
-    const resolved = corpusIngredientById.get(ingredientId) ?? draftById.get(ingredientId);
+    const resolved =
+      corpusIngredientById.get(ingredientId) ??
+      (allowDraft(ingredientId) ? draftById.get(ingredientId) : undefined);
     if (resolved) byId.set(ingredientId, borrowExpansion.applyBorrowedDensity(resolved));
   }
 }
@@ -85,10 +91,15 @@ function addResolvedIngredients(
  * Katalogen UTVIDET med ingrediensene i oppskrifter som venter på vurdering (needs_review). Ren funksjon
  * (testbar uten Supabase). Brukes til å måle hull, så agentene kan skaffe data for en ny ingrediens
  * (f.eks. mozzarella i caprese) FØR oppskriften publiseres, i stedet for at den publiseres uten tall.
+ *
+ * Korpus-ingredienser tas alltid med. Et pipeline-utkast tas bare med når det er godkjent som NY
+ * ingrediens (`approvedNewDraftIds`): et uavgjort utkast kan senere slås sammen med en eksisterende
+ * ingrediens, og da ville fyllingene blitt foreldreløse eller gitt avvikende data.
  */
 export function withReviewableRecipeIngredients(
   catalogue: readonly Ingredient[],
   borrowExpansion: BorrowExpansion,
+  approvedNewDraftIds: ReadonlySet<string>,
   deletedKeys: ReadonlySet<string> = new Set(),
 ): Ingredient[] {
   const byId = new Map(catalogue.map((ingredient) => [ingredient.id, ingredient]));
@@ -96,7 +107,7 @@ export function withReviewableRecipeIngredients(
   const reviewableIds = loadPipelineReference().reviewable.flatMap(({ recipe }) =>
     recipe.ingredients.map((line) => line.ingredientId),
   );
-  addResolvedIngredients(byId, reviewableIds, borrowExpansion);
+  addResolvedIngredients(byId, reviewableIds, borrowExpansion, (id) => approvedNewDraftIds.has(id));
   if (byId.size === before) return catalogue as Ingredient[];
   return excludeDeletedIngredients([...byId.values()], deletedKeys).sort(
     compareIngredientsForCatalogue,
@@ -258,10 +269,22 @@ export function resolveCanonicalIngredientId(input: string): string | undefined 
  * pluss ingrediensene i oppskrifter som venter på vurdering. Slettede ingredienser er alltid utelatt.
  */
 export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
-  const [catalogue, borrowExpansion, deletedKeys] = await Promise.all([
+  const [catalogue, borrowExpansion, deletedKeys, decisions] = await Promise.all([
     loadPublishedIngredients(),
     loadActiveBorrowExpansion(),
     loadDeletedIngredientKeys(),
+    // Tom liste ved feil: da tas ingen utkast med (konservativt), bare korpus-ingredienser.
+    loadIngredientReviewDecisions(),
   ]);
-  return withReviewableRecipeIngredients(catalogue, borrowExpansion, deletedKeys);
+  const approvedNewDraftIds = new Set(
+    decisions
+      .filter((decision) => decision.decision === "approved_new")
+      .map((decision) => decision.ingredientId),
+  );
+  return withReviewableRecipeIngredients(
+    catalogue,
+    borrowExpansion,
+    approvedNewDraftIds,
+    deletedKeys,
+  );
 }
