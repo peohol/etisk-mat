@@ -29,6 +29,7 @@ import { buildResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { triggerPipelineRun } from "@/lib/pipeline-trigger";
+import { SUBMISSION_LOCK_PREFIX } from "./recipe-import-port";
 import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
@@ -79,6 +80,8 @@ export async function rerunsInProgress(): Promise<Map<string, string>> {
   // låse igjen hvis filene skulle gå tilbake til et tidligere fingeravtrykk.
   const seen = new Set<string>();
   for (const request of await store.listSince(rerunLockSince())) {
+    // Låser for innsendinger (trinn E, ADR 0188) deler tabellen, men gjelder ingen oppskrift.
+    if (request.candidateId.startsWith(SUBMISSION_LOCK_PREFIX)) continue;
     if (seen.has(request.candidateId)) continue;
     seen.add(request.candidateId);
     if (request.baseline === candidateBaseline(request.candidateId)) {

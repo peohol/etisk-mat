@@ -90,3 +90,40 @@ export function buildRecipeSubmission(
     updatedAt: ctx.now,
   });
 }
+
+/** Verten admin-kilden (`src-admin-manual-entry`) ligger på – manuelle innsendinger må være «på huset». */
+export const ADMIN_HOST = "etiskmat.no";
+
+/** Synket, on-domain kilde-URL for en admin-innsending – samme domene som `src-admin-manual-entry`. */
+export function submissionSourceUrl(id: string): string {
+  return `https://www.${ADMIN_HOST}/admin/innsendinger/${id}`;
+}
+
+/** Hostnavn uten ledende «www.» (lower-case), eller `undefined` for en ugyldig URL. */
+function comparableHost(url: string): string | undefined {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Bærer innsendingen en EKSTERN kilde-URL (en ekte tredjepartskilde, ikke på etiskmat.no)? Da er den
+ * ikke et manuelt originalbidrag, og skal IKKE importeres under den godkjente manuelle kilden
+ * (`src-admin-manual-entry`) – det ville hvitvaske en ekstern kilde forbi crawle-policy-gaten
+ * (CLAUDE.md-prinsipp 2). En tom/etiskmat.no-URL er «på huset» og greit.
+ */
+export function hasExternalSourceUrl(submission: Pick<RecipeSubmission, "sourceUrl">): boolean {
+  if (submission.sourceUrl === undefined) return false;
+  const host = comparableHost(submission.sourceUrl);
+  return host !== undefined && host !== ADMIN_HOST;
+}
+
+/** Innsendings-id-en en pipeline-kandidat kom fra (kandidatens `sourceUrl`), eller `null`. */
+export function submissionIdFromSourceUrl(sourceUrl: string): string | null {
+  const prefix = submissionSourceUrl("");
+  return sourceUrl.startsWith(prefix) && sourceUrl.length > prefix.length
+    ? sourceUrl.slice(prefix.length)
+    : null;
+}

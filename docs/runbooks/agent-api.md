@@ -282,3 +282,17 @@ Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kj
    beslutning finnes og oppskriften er uendret; `reject`/`block` legger den tilbake).
 4. Koordinatoren: én `request_recipe_reruns` etter runden. Routinen kjører `apply-recipe-reviews`,
    som forkaster oppskriften og arkiverer den.
+
+## Nye oppskrifter fra admin (trinn E)
+
+ADR 0188. Routinen importerer fortsatt; agentkøen passer på at innsendingen ikke blir stående.
+
+1. `/admin/recipes/new` legger selv inn en `import_recipe`-oppgave. Koordinatoren kjører
+   `enqueue_recipe_import_tasks` hver runde; den fanger opp eldre innsendinger og legger inn igjen dem som
+   fortsatt venter. `list_recipe_imports` viser tilstanden
+   (`waiting_for_intake`, `external_source`, `taken_in`, `in_pipeline`, `discarded`).
+2. Kunnskap (eller koordinator): `claim_task` (`import_recipe`) → `follow_up_import`. Svaret sier hva
+   som skjedde: ferdig (i pipelinen eller forkastet), venter fortsatt, ny kjøring bestilt (etter
+   30 minutter; én per innsending per 2 timer), eller blokkert (ekstern kilde, eller fast i over 24 timer).
+3. Blokkerte oppgaver tas av koordinatoren med `list_blocked_tasks` og eventuelt et spørsmål til
+   redaksjonen (`raise_clarification`).

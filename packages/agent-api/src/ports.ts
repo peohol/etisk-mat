@@ -16,6 +16,7 @@ import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
 import type { ClarificationPort } from "./clarification";
 import type { RecipeDecisionPort } from "./recipeDecisions";
+import type { RecipeImportPort } from "./recipeImports";
 import type { RecipeIssuePort } from "./recipeIssues";
 
 /**
@@ -251,4 +252,6 @@ export interface AgentApiPorts {
   recipeIssues?: RecipeIssuePort;
   /** Valgfri: agentkontroll av oppskrifter som venter på vurdering (ADR 0187, `recipeDecisions.ts`). */
   recipeDecisions?: RecipeDecisionPort;
+  /** Valgfri: nye oppskrifter fra admin og oppfølgingen av dem (ADR 0188, `recipeImports.ts`). */
+  recipeImports?: RecipeImportPort;
 }

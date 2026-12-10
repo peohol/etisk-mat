@@ -1,0 +1,149 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dispatch } from "./dispatch";
+import type { RecipeImportPort, RecipeImportView } from "./recipeImports";
+import { fakePorts, KEY_FOR, memoryQueue } from "./testPorts";
+
+const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
+const NOW = new Date("2026-12-10T12:00:00Z");
+const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
+
+function view(id: string, overrides: Partial<RecipeImportView>): RecipeImportView {
+  return {
+    submissionId: id,
+    sourceTitle: `Oppskrift ${id}`,
+    submittedAt: minutesAgo(45),
+    state: "waiting_for_intake",
+    candidate: null,
+    runRequestedAt: null,
+    ...overrides,
+  };
+}
+
+function setup(views: RecipeImportView[]) {
+  const base = fakePorts();
+  const { queue, tasks, claim } = memoryQueue(base.ports.queue);
+  const imports = new Map(views.map((item) => [item.submissionId, item]));
+  const runs: string[][] = [];
+  const released: Array<{ taskId: string; reason: string; note: string | null }> = [];
+  const port: RecipeImportPort = {
+    list: async () => [...imports.values()],
+    get: async (id) => imports.get(id) ?? null,
+    requestRun: async (ids) => {
+      runs.push(ids);
+      for (const id of ids) {
+        imports.set(id, { ...imports.get(id)!, runRequestedAt: NOW.toISOString() });
+      }
+      return { outcome: "sent" };
+    },
+  };
+  const ports = {
+    ...base.ports,
+    queue: {
+      ...queue,
+      release: async (
+        _key: string,
+        taskId: string,
+        _token: string,
+        reason: string,
+        note: string | null,
+      ) => {
+        released.push({ taskId, reason, note });
+        tasks.set(taskId, { ...tasks.get(taskId)!, status: "blocked" });
+        return { ok: true as const, value: tasks.get(taskId)! };
+      },
+    },
+    recipeImports: port,
+  };
+  const follow = async (id: string) => {
+    const task = [...tasks.values()].find(
+      (item) => item.kind === "import_recipe" && item.subjectId === id && item.status === "pending",
+    )!;
+    claim(task.id);
+    return dispatch(ports, KEY_FOR.kunnskap, {
+      action: "follow_up_import",
+      input: { taskId: task.id, claimToken: TOKEN },
+    });
+  };
+  const enqueue = () =>
+    dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_import_tasks" });
+  return { ports, tasks, runs, released, imports, follow, enqueue };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("nye oppskrifter fra admin i agentkøen (ADR 0188)", () => {
+  it("koordinatoren legger bare innsendinger som ikke er i pipelinen, i kø, idempotent", async () => {
+    const { ports, tasks, enqueue } = setup([
+      view("a", {}),
+      view("b", {
+        state: "in_pipeline",
+        candidate: { candidateId: "c", status: "published", recipeTitle: "B" },
+      }),
+      view("c", { state: "taken_in" }),
+    ]);
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, { action: "enqueue_recipe_import_tasks" }),
+    ).toMatchObject({ code: "forbidden" });
+    expect(await enqueue()).toMatchObject({ ok: true, data: { unresolved: 2, created: 2 } });
+    expect(
+      [...tasks.values()].map((task) => [task.kind, task.subjectType, task.subjectId]),
+    ).toEqual([
+      ["import_recipe", "submission", "a"],
+      ["import_recipe", "submission", "c"],
+    ]);
+    expect(await enqueue()).toMatchObject({ ok: true, data: { created: 0, alreadyQueued: 2 } });
+  });
+
+  it("en innsending som ikke er tatt inn etter 30 minutter, får én ny kjøring", async () => {
+    const { runs, follow, enqueue } = setup([view("a", {})]);
+    await enqueue();
+    expect(await follow("a")).toMatchObject({
+      ok: true,
+      data: { state: "waiting_for_intake", runRequested: "sent", completed: true },
+    });
+    expect(runs).toEqual([["a"]]);
+    // Neste runde: kjøringen er bedt om nylig, så ingen ny.
+    await enqueue();
+    expect(await follow("a")).toMatchObject({ ok: true, data: { runRequested: null } });
+    expect(runs).toHaveLength(1);
+  });
+
+  it("en fersk innsending får ingen ekstra kjøring (Routinen er alt varslet)", async () => {
+    const { runs, follow, enqueue } = setup([view("a", { submittedAt: minutesAgo(5) })]);
+    await enqueue();
+    expect(await follow("a")).toMatchObject({ ok: true, data: { runRequested: null } });
+    expect(runs).toEqual([]);
+  });
+
+  it("ekstern kilde og innsendinger som står fast, blokkeres med forklaring", async () => {
+    const { released, follow, enqueue } = setup([
+      view("ekstern", { state: "external_source" }),
+      view("fast", { state: "taken_in", submittedAt: minutesAgo(25 * 60) }),
+    ]);
+    await enqueue();
+    expect(await follow("ekstern")).toMatchObject({ ok: true, data: { blocked: true } });
+    expect(await follow("fast")).toMatchObject({ ok: true, data: { stuck: true, blocked: true } });
+    expect(released.map((item) => item.reason)).toEqual(["blocked", "blocked"]);
+    expect(released[0]!.note).toContain("ekstern kilde-URL");
+  });
+
+  it("en innsending i pipelinen leveres, og trinn C/D tar over", async () => {
+    const { imports, follow, enqueue } = setup([view("a", {})]);
+    await enqueue();
+    imports.set("a", {
+      ...imports.get("a")!,
+      state: "in_pipeline",
+      candidate: { candidateId: "cand-1", status: "needs_review", recipeTitle: "Suppe" },
+    });
+    expect(await follow("a")).toMatchObject({
+      ok: true,
+      data: { state: "in_pipeline", candidate: { candidateId: "cand-1" }, completed: true },
+    });
+  });
+});
