@@ -18,6 +18,8 @@
 - [x] Pilot del 2, pris: versjonerte, uforanderlige prisrader i `ingredient_price_snapshots`; skåring, ingrediensside,
   hull og handleliste leser DB først med den committede fila som reserve; agentene søker i Kassalapp
   (`price_candidates`) og fyller/oppdaterer pris med strekkoder (`fill_gap`/`update_price`) med uavhengig kontroll (ADR 0179).
+- [x] Færre Vercel-bygg (ADR 0186): Vercel bygger bare `main` og `forhandsvisning/**`, ikke agentenes arbeidsgrener (om lag 77 av 110 bygg døgnet 9.–10.12 var slike forhåndsvisninger).
+- [ ] Verifiser byggtallene et døgn etter ADR 0186 (mål: ingen forhåndsvisninger fra `claude/…`, produksjon uendret).
 - [x] Pris: `KASSALAPP_API_TOKEN` er lagt inn i Vercel (repo-eier), og prispiloten er kjørt med kontroll (2026-12-09): 10 priser godkjent, deriblant sukker og ekte kjernemelk etter robust prisutregning.
 - [x] Avvikling trinn A for pris: redaktøren kan fjerne en automatisk pris på ingredienssiden («Fjern den automatiske prisen», med valgfri kommentar). Prisraden trekkes tilbake (aldri slettet), forrige pris gjelder igjen, og en ventende kontroll avbrytes. «Godkjenn» for pris er avviklet i `/admin/gaps`, og automatiske priser vises i «Fylles automatisk» uten strekkoder. «Forslag du kan godkjenne» vises bare når det finnes forslag.
 - [ ] Pris: oliven er blokkert fordi ingen Kassalapp-vare oppgir avrent vekt, og «i skiver» gjenkjennes ikke som lake. Finn en kilde for avrent vekt eller en faglig regel.
