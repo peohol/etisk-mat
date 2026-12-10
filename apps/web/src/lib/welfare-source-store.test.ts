@@ -41,7 +41,11 @@ describe("importert meieri og stedfortreder-regelen (ADR 0190 pkt. 7)", () => {
 
   it("med regel lagres melkeku med fast stedfortreder-merknad foran begrunnelsen", async () => {
     const result = await storeWelfareSource(
-      { ingredientId: PARMESAN, sourceAnimal: "melkeku", rationale: "Parmesan er laget av kumelk." },
+      {
+        ingredientId: PARMESAN,
+        sourceAnimal: "melkeku",
+        rationale: "Parmesan er laget av kumelk.",
+      },
       { foreignDairyProxyAllowed: true },
     );
     expect(result).toEqual({ ok: true, sourceAnimal: "melkeku" });
