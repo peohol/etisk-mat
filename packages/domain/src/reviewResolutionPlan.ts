@@ -394,15 +394,22 @@ export function planReviewResolutions(
           );
           break;
         }
-        // Et eksisterende tilberedningsnotat («finhakket») beholdes; den faste formuleringen settes bare
-        // når linjen ikke har notat, eller notatet allerede er en fast formulering.
-        const replaceNote =
-          note.success &&
-          (existing.note === undefined || UnspecifiedQuantityNote.safeParse(existing.note).success);
+        // Et eksisterende notat («finhakket», «eller oregano og pepper») overskrives aldri: den faste
+        // formuleringen erstatter bare et tomt notat eller en annen fast formulering, og settes ellers
+        // foran («etter smak, eller oregano og pepper»). Godtatt betyr at linjen hører til oppskriften,
+        // så en valgfri linje blir ikke-valgfri (valgfrie linjer kan ikke publiseres).
+        const nextNote = !note.success
+          ? existing.note
+          : existing.note === undefined || UnspecifiedQuantityNote.safeParse(existing.note).success
+            ? note.data
+            : existing.note.startsWith(note.data)
+              ? existing.note
+              : `${note.data}, ${existing.note}`;
         nextIngredients[linePosition] = RecipeIngredient.parse({
           ...existing,
           unspecifiedAccepted: true,
-          ...(replaceNote ? { note: note.data } : {}),
+          optional: false,
+          ...(nextNote !== undefined ? { note: nextNote } : {}),
         });
         recipeChanged = true;
         requeue = true;

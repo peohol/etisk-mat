@@ -72,6 +72,12 @@ regnes med i skårene.
    mellomrom gir ingen andel. Har referanselinjen selv et åpent mengde- eller koblingsproblem, eller en
    vedtatt løsning som ikke er innført ennå, avvises forslaget med `reference_unsettled`, og kontrollen
    sjekker det samme på nytt før godkjenning (ellers blir forslaget utdatert og legges i kø igjen).
+10. **Godtatt linje er ikke valgfri (tillegg 2026-12-10).** Kontrollen avviste caprese-forslaget for
+    «italiensk krydder (eller oregano og pepper)», fordi linjen ble stående som valgfri og uten
+    «etter smak». `accept_unspecified` betyr at linjen hører til oppskriften, så den settes nå til
+    ikke-valgfri. Et eksisterende notat overskrives fortsatt aldri. Den faste formuleringen erstatter et
+    tomt notat eller en annen fast formulering, og ellers settes den foran
+    («etter smak, eller oregano og pepper»).
 
 ## Konsekvenser
 

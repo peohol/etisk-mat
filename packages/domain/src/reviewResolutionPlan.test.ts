@@ -127,7 +127,7 @@ describe("planReviewResolutions", () => {
     );
     expect(quantity.recipe.ingredients[0]?.unspecifiedAccepted).toBeUndefined();
 
-    // Et eksisterende tilberedningsnotat beholdes.
+    // Et eksisterende notat overskrives ikke; den faste formuleringen settes foran.
     const chopped = makeRecipe([
       line({ ingredientId: "ing-persille", unspecifiedQuantity: true, note: "finhakket" }),
     ]);
@@ -143,9 +143,37 @@ describe("planReviewResolutions", () => {
       NOW,
     );
     expect(kept.recipe.ingredients[0]).toMatchObject({
-      note: "finhakket",
+      note: "til pynt, finhakket",
       unspecifiedAccepted: true,
     });
+
+    // Valgfritt krydder med alternativ i notatet (caprese): blir ikke-valgfritt, alternativet beholdes.
+    const herbs = makeRecipe([
+      line({
+        ingredientId: "ing-italiensk-krydder",
+        unspecifiedQuantity: true,
+        optional: true,
+        note: "eller oregano og pepper",
+      }),
+    ]);
+    const herbIssues = detectRecipeShapeReviewIssues("cand-1", herbs.ingredients, TS);
+    const herbIssue = herbIssues.find((item) => item.kind === "ill_defined_quantity");
+    const accepted = planReviewResolutions(
+      herbs,
+      herbIssues,
+      [
+        resolution(herbIssue!.id, "accept_unspecified", {
+          structuredPayload: { note: "etter smak" },
+        }),
+      ],
+      NOW,
+    );
+    expect(accepted.recipe.ingredients[0]).toMatchObject({
+      note: "etter smak, eller oregano og pepper",
+      optional: false,
+      unspecifiedAccepted: true,
+    });
+    expect(detectRecipeShapeReviewIssues("cand-1", accepted.recipe.ingredients, TS)).toEqual([]);
     expect(() =>
       makeRecipe([
         line({
