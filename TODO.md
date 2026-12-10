@@ -14,6 +14,9 @@
 - [x] Pilotfunn: «ikke aktuelt»-utvei for salt/vann/krydder i spormengder (ADR 0178): `mark_not_applicable` med grunn og begrunnelse for hull agenter ikke kan fylle, uavhengig kontroll med `review_not_applicable`, og `list_gaps` skiller `fillable`, `needs_human`, `awaiting_review` og `not_applicable`. Endrer ingen tall. Migrasjon `20261209300000_ingredient_gap_not_applicable.sql`.
 - [ ] Kunnskap: avgjør om godkjent «ikke aktuelt» skal påvirke dekningsvisningen på ingredienssiden (ADR 0178 punkt 5), og om redaktørens «skjul som ikke relevant» skal slås sammen med den.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
+- [x] Vineddik får miljøtall fra samme AGRIBALYSE-eddikproxy som balsamico- og eplesidereddik («Vinaigre de cidre», ADR 0107), slik at alle eddiker vurderes likt. Kontrolløren underkjente P&N «Wine» (ga vineddik dobbelt så høyt klimaavtrykk som balsamico).
+- [ ] Oliven-pris: fast, kildebelagt avrent andel for varer i lake (redaksjonens regel 11c5fc94). Ingen olivenvare i Kassalapp oppgir avrent vekt, så hullet står til koden og kilden finnes.
+- [ ] Basilikum-pris bygger på «Basilikum 12cm Stor Potte» med 425 g (trolig vekt med potte og jord), så kr/kg blir for lav. Bør prises på nytt (`update_price`) med en vare der vekten gjelder urten.
 - [x] Laurbærblad (tørket krydderblad) er dokumentert miljø-hull som de andre tørkede krydderne/urtene, slik at Rød linsesuppe kan publiseres uten at miljø-dekningstesten feiler. Kan erstattes av AGRIBALYSE-data når punktet over er gjort.
 - [x] Pilot del 2, pris: versjonerte, uforanderlige prisrader i `ingredient_price_snapshots`; skåring, ingrediensside,
   hull og handleliste leser DB først med den committede fila som reserve; agentene søker i Kassalapp
