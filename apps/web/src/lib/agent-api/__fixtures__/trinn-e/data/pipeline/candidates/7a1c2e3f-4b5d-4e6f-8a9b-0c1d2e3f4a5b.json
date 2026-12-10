@@ -1,0 +1,22 @@
+{
+  "id": "7a1c2e3f-4b5d-4e6f-8a9b-0c1d2e3f4a5b",
+  "status": "needs_review",
+  "sourceRecordId": "src-admin-manual-entry",
+  "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/sub-inn",
+  "fingerprint": "url:www.etiskmat.no/admin/innsendinger/sub-inn",
+  "sourceTitle": "Mormors suppe",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1783026658833-1",
+    "run-1783026811306-1",
+    "run-1783026893040-1",
+    "run-1783027523752-1",
+    "3aeb4cbc-aeb9-4f28-a9b7-6c1ae93f72c6",
+    "d0c60372-0599-41f1-a1b5-016d25843d06",
+    "run-1783027554672-1",
+    "run-1783027579828-1",
+    "run-1783027619441-1"
+  ],
+  "discoveredAt": "2026-07-02T21:09:53.215Z",
+  "statusChangedAt": "2026-07-02T21:37:51.088Z"
+}

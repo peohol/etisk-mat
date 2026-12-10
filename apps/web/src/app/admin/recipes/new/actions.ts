@@ -4,7 +4,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buildRecipeSubmission, type RecipeSubmission } from "@etisk-mat/domain";
+import { createSupabaseAgentApiPorts, importFollowUpTask } from "@etisk-mat/agent-api";
 import { triggerPipelineRun } from "@/lib/pipeline-trigger";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
 
@@ -57,6 +59,7 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
   // avvente det her får vi også vite UTFALLET og kan vise admin i klartekst om varslingen virket –
   // uten at admin må lese serverlogger. Tidsplan-triggeren er uansett fallback (ingenting går tapt).
   const trigger = await triggerPipelineRun(`Ny oppskrift i innboksen (${submission.id})`);
+  await enqueueImportFollowUp(submission);
   finish(
     trigger.outcome === "sent"
       ? "ok_sent"
@@ -64,4 +67,26 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
         ? "ok_failed"
         : "ok_unconfigured",
   );
+}
+
+/**
+ * Oppfølging i agentkøen (ADR 0188, trinn E): en `import_recipe`-oppgave følger med på at innsendingen
+ * kommer inn i pipelinen, og ber om en ny kjøring hvis varselet til Routinen ikke virket. Routinen er
+ * fortsatt den som importerer. Best-effort: innsendingen er lagret, så en feil her stopper ikke admin.
+ */
+async function enqueueImportFollowUp(submission: RecipeSubmission): Promise<void> {
+  const client = createSupabaseAdminClient();
+  if (!client) return;
+  try {
+    await createSupabaseAgentApiPorts(client).queue.enqueue(
+      importFollowUpTask(
+        { submissionId: submission.id, sourceTitle: submission.sourceTitle ?? null },
+        "Administrator i appen (ny oppskrift)",
+      ),
+    );
+  } catch (error) {
+    console.warn(
+      `[recipe-imports] oppfølgingsoppgaven ble ikke opprettet: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
 }
