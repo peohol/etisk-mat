@@ -1,12 +1,11 @@
 import {
   pendingReviewCandidateIds,
   pendingReviewIngredientIds,
-  pendingReviewIssues,
   type ReviewIssue,
   type ReviewResolution,
 } from "@etisk-mat/domain";
 import { loadPipelineAdminData } from "./pipeline-admin";
-import { loadAllReviewIssues } from "./review-issue";
+import { loadAllReviewIssues, pendingEditorIssues } from "./review-issue";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
@@ -114,7 +113,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
 /**
  * Teller åpne review-problemer, men KUN på kandidatene i `candidateIds` (de admin faktisk kan åpne og
  * løse – jf. needs_review). Issues uten `candidateId`, eller på andre kandidater, telles ikke: de ville
- * gitt et tall uten en vei til å fjerne dem. «Åpne» = uten en resolusjon (`pendingReviewIssues`). Ren funksjon.
+ * gitt et tall uten en vei til å fjerne dem. «Åpne» = uten en resolusjon, og ikke et datahull systemet løser selv (`pendingEditorIssues`). Ren funksjon.
  */
 export function countOpenReviewIssuesForCandidates(
   issues: readonly ReviewIssue[],
@@ -125,7 +124,7 @@ export function countOpenReviewIssuesForCandidates(
   const scoped = issues.filter(
     (issue) => issue.candidateId !== undefined && allow.has(issue.candidateId),
   );
-  return pendingReviewIssues(scoped, resolutions).length;
+  return pendingEditorIssues(scoped, resolutions).length;
 }
 
 /** Teller kandidat-statuser i grupper (til vurdering / under arbeid / forkastet) – ren funksjon. */

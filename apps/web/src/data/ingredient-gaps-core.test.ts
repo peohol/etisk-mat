@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import {
+  gapDimensionKey,
+  groupRecipeDataGaps,
+  missingGapDimensions,
+  recipeOpenDataGaps,
+  withoutClosedGaps,
+  type GapLike,
+} from "./ingredient-gaps-core";
+
+const gaps: GapLike[] = [
+  { ingredientId: "ing-vann", name: "Vann", missing: ["environment", "price"] },
+  { ingredientId: "ing-laurbaer", name: "Laurbærblad", missing: ["environment"] },
+  { ingredientId: "ing-ost", name: "Parmesan", missing: ["welfare"] },
+];
+
+describe("missingGapDimensions", () => {
+  it("tar bare med dyrevelferd når den er relevant", () => {
+    expect(
+      missingGapDimensions({
+        hasNutrition: true,
+        hasEnvironment: false,
+        welfareApplicable: false,
+        hasWelfare: false,
+        hasPrice: true,
+      }),
+    ).toEqual(["environment"]);
+  });
+});
+
+describe("withoutClosedGaps (ADR 0190)", () => {
+  it("fjerner hull som er godkjent som «ikke aktuelt» og dropper ingredienser uten hull", () => {
+    const closed = new Set([
+      gapDimensionKey("ing-vann", "environment"),
+      gapDimensionKey("ing-laurbaer", "environment"),
+    ]);
+    expect(withoutClosedGaps(gaps, closed)).toEqual([
+      { ingredientId: "ing-vann", name: "Vann", missing: ["price"] },
+      { ingredientId: "ing-ost", name: "Parmesan", missing: ["welfare"] },
+    ]);
+  });
+
+  it("endrer ingenting uten lukkede hull", () => {
+    expect(withoutClosedGaps(gaps, new Set())).toEqual(gaps);
+  });
+});
+
+describe("recipeOpenDataGaps (ADR 0190)", () => {
+  it("gir hullene for oppskriftens ingredienser i oppskriftens rekkefølge, én gang hver", () => {
+    expect(
+      recipeOpenDataGaps(["ing-laurbaer", "ing-linser", "ing-vann", "ing-laurbaer"], gaps),
+    ).toEqual([
+      { ingredientId: "ing-laurbaer", name: "Laurbærblad", dimension: "environment" },
+      { ingredientId: "ing-vann", name: "Vann", dimension: "environment" },
+      { ingredientId: "ing-vann", name: "Vann", dimension: "price" },
+    ]);
+  });
+
+  it("er tom når ingen ingredienser har hull (publiseringsklar)", () => {
+    expect(recipeOpenDataGaps(["ing-linser", "ing-gulrot"], gaps)).toEqual([]);
+  });
+});
+
+describe("groupRecipeDataGaps", () => {
+  it("grupperer per område i fast rekkefølge", () => {
+    const recipeGaps = recipeOpenDataGaps(["ing-ost", "ing-vann", "ing-laurbaer"], gaps);
+    expect(groupRecipeDataGaps(recipeGaps)).toEqual([
+      { dimension: "environment", names: ["Vann", "Laurbærblad"] },
+      { dimension: "welfare", names: ["Parmesan"] },
+      { dimension: "price", names: ["Vann"] },
+    ]);
+  });
+});

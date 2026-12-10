@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { loadRecipeDataGaps } from "@/data/recipe-readiness";
 import {
   EvidenceValueBasis,
   EvidenceValueUnit,
@@ -445,6 +446,12 @@ export async function makeRecipeLive(formData: FormData): Promise<void> {
 
   const recipe = loadCandidateRecipe(candidateId);
   if (!recipe) finish(candidateId, "live_error", { anchor: "synlighet" });
+
+  // Publiseringsklar (ADR 0190): alle ingrediensene må ha data på plass (eller være avklart som «ikke
+  // aktuelt») før oppskriften vises. Siden skjuler knappen da, men handlingen sjekker selv også.
+  if ((await loadRecipeDataGaps(candidateId)).length > 0) {
+    finish(candidateId, "live_waiting_data", { anchor: "synlighet" });
+  }
 
   const guard = evaluateLiveProjectionGuard({
     SUPABASE_URL: process.env.SUPABASE_URL,

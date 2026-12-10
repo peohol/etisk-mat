@@ -106,6 +106,8 @@ persisteres deterministisk; et «usikker»-svar auto-innhentes ALDRI – det gå
 
 ## Fyll hull (pris/klima/næring/dyrevelferd) – steg for steg
 
+> Avviklet (ADR 0190): knappen «Send til agentene» finnes ikke lenger. Datahull fylles av agentkøen (ADR 0177).
+
 Køen fylles fra admin-flaten: på en ingrediensside trykker admin «Send til agentene» på et manglende
 dimensjons-kort, som lagrer et hint i `ingredient_gap_hints` (Supabase). Routinen tømmer køen slik:
 

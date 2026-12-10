@@ -1,0 +1,55 @@
+# ADR 0190: Publiseringsklar betyr alt på plass, og datahull er ikke redaktørens oppgave
+
+- Status: Akseptert
+- Dato: 2026-12-10
+- Relaterte: ADR 0172 (gjør oppskrift synlig med ett klikk), ADR 0177 (agentkø, fyll hull),
+  ADR 0178 («ikke aktuelt» for datahull), ADR 0182 (avklaringer som gjenbrukbare regler),
+  ADR 0189 (admin-innsyn i oppskriftsvurderingen), ADR 0074 (ærlige miljøhull).
+
+## Kontekst
+
+Repo-eier (2026-12-10): «Mangler og forslag» viste 35 punkter, 29 av dem ingredienser som mangler
+data, med skjemaer for å rette dem («Fyll dette hullet», «Lån data», kildedyr). Repo-eier vil ikke ha
+det grensesnittet. Når en oppskrift som sto som klar ble åpnet, kom det i tillegg problemkort som
+«Vann – mangler miljødata» og «Manglende kcal-skalering» med «Hva vil du gjøre?». Ønsket er at en
+publiseringsklar oppskrift har alt på plass, bortsett fra bildet, og at avgjørelser som tas én gang
+(for eksempel at vann ikke trenger miljødata) gjelder for alle ingredienser og oppskrifter.
+
+Datahullene fylles allerede av agentkøen med uavhengig kontroll (ADR 0177), og hull som aldri kan
+fylles kan avklares som «ikke aktuelt» (ADR 0178). Det manglet at admin-flaten og publiseringen
+brukte dette.
+
+## Beslutning
+
+1. **Ingen retteskjemaer for datahull i admin.** «Fyll dette hullet»-modulen (redaktørkommentar til
+   agentene) og «Forslag du kan godkjenne» er fjernet. Datalån og kildedyr vises på ingredienssiden
+   bare når et valg allerede står (for å endre eller fjerne det), sammen med den eksisterende
+   «fjern automatisk verdi»-modulen. Manglende data fyller systemet selv.
+2. **Datahull er ikke spørsmål til redaktøren.** Problemtypene `missing_nutrition`,
+   `missing_micronutrients`, `missing_environment`, `missing_welfare`, `missing_price` og
+   `missing_kcal_scaling` er bare speil av ingredienshull. Som advarsler (`warning`) vises de ikke
+   lenger som kort på oppskriftens vurderingsside og telles ikke i admin-indikatorene
+   (`isSystemHandledDataGapIssue`, `pendingEditorIssues`). Blokkere vises alltid. I stedet viser siden
+   en rolig oversikt over de levende hullene i oppskriftens ingredienser («Data systemet fyller inn»).
+3. **Åpne hull = arbeid som gjenstår.** `computeOpenIngredientGaps` er hullene målt som på
+   ingredienssiden, minus hull som er avklart som «ikke aktuelt» og godkjent av kontrollen. Dette er
+   grunnlaget for admin-oversikten og for publiseringsklar. Kan merkingene ikke leses, regnes hullene
+   som åpne (trygt utfall).
+4. **Publiseringsklar.** En publisert oppskrift tilbys «Gjør synlig» bare når ingen av ingrediensene
+   har åpne hull. Ellers viser siden «Nesten klar – systemet fyller inn det siste» med hullene, og
+   handlingen `makeRecipeLive` avviser selv (`live_waiting_data`). «Mangler og forslag» og
+   admin-indikatoren teller bare publiseringsklare oppskrifter.
+5. **Avgjørelser gjelder globalt.** Når et spørsmål til repo-eier gjelder en type ingrediens (salt,
+   vann, tørket krydder, importert ost), stilles det med bredest forsvarlige virkeområde (kategori og
+   område, ikke én ingrediens), og agentene bruker regelen på alle ingredienser den treffer, også nye.
+   En redaktørkommentar på et ærlig miljøhull (ADR 0074) er ikke lenger veien til overstyring; det er
+   en avgjort regel.
+
+## Konsekvenser
+
+- Repo-eier ser bare det som faktisk venter på et valg: spørsmål i «Spørsmål til deg», oppskrifter
+  som kan gjøres synlige, og byttealternativer.
+- En oppskrift kan ikke gjøres synlig før datagrunnlaget er komplett eller avklart. Står et hull fast,
+  må det løses med data eller en avgjort regel, ikke med en knapp.
+- De gamle problemkortene i fil-køen ligger der fortsatt (historikk og pipelinens egne regler), men
+  styrer ikke lenger admin-flaten.

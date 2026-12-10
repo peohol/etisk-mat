@@ -1,16 +1,12 @@
 import "server-only";
 import { pendingReviewCandidateIds } from "@etisk-mat/domain";
-import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-import { computeCoveredDimensionKeys, computeIngredientGaps } from "@/data/ingredient-gaps";
+import { createFixtureIdToUuidMapper, loadLiveCatalogAllowlist } from "@etisk-mat/repository";
+import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
 import { splitReviewQueue } from "@/data/ingredient-review";
-import { loadPipelineAdminData } from "@/data/pipeline-admin";
+import { selectPublishedNotLive } from "@/data/live-catalog-status";
+import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
+import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
 import { loadAllReviewIssues, openIssueCountByCandidate } from "@/data/review-issue";
-import {
-  buildGapFillReviewItems,
-  buildNutritionGapPointers,
-  gapKey,
-  loadAgentGapFillEntries,
-} from "@/data/agent-gap-fill-suggestions";
 import {
   appliedSuggestionKey,
   loadAgentSubstitutionEntries,
@@ -18,12 +14,7 @@ import {
   type DisplayRecipeLines,
 } from "@/data/agent-substitution-suggestions";
 import { nameByIngredientId } from "@/data/recipe-edit-facts";
-import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
-import { loadIngredientGapHints } from "@/lib/supabase/ingredient-gap-hint";
-import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
-import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
-import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
@@ -32,15 +23,13 @@ import { publishedRecipeViews } from "@/lib/recipe-data";
 
 /*
  * Antall ventende admin-oppgaver per seksjon (ADR 0152) – grunnlaget for tallindikatorene i
- * admin-menyen og «Admin»-punktet i hovedmenyen. Teller KUN ting admin må ta stilling til:
+ * admin-menyen og «Admin»-punktet i hovedmenyen. Teller KUN ting admin må ta stilling til, og
+ * nøyaktig det «Mangler og forslag»-siden viser:
  *
  *  - Ingrediens-review: nye ingredienser som venter på godkjenn/slå sammen/avvis.
- *  - Mangler og forslag: oppskrifter som venter på vurdering (eller har åpne spørsmål),
- *    ett-klikks-forslag, byttealternativ-forslag, og datamangler ingen har håndtert ennå.
- *    Mangler som alt er «sendt til systemet» teller IKKE (admin venter bare).
- *
- * Overlapp telles én gang: et forslag for en manglende dimensjon og selve mangelen er samme oppgave
- * (samme ingrediens + område).
+ *  - Mangler og forslag: oppskrifter som venter på vurdering (eller har spørsmål til redaktøren),
+ *    publiseringsklare oppskrifter som kan gjøres synlige, og byttealternativ-forslag.
+ *    Datahull i ingrediensene teller IKKE: dem fyller systemet selv (ADR 0190).
  */
 
 export interface AdminTaskCounts {
@@ -56,30 +45,15 @@ export interface AdminTaskCounts {
 const mapRecipeId = createFixtureIdToUuidMapper();
 
 export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
-  const [
-    ingredientDecisions,
-    recipeDecisions,
-    reviewResolutions,
-    hints,
-    adminEvidence,
-    welfareSources,
-    borrows,
-    gapsRows,
-    coveredKeys,
-    views,
-  ] = await Promise.all([
-    loadIngredientReviewDecisions(),
-    loadRecipeReviewDecisions(),
-    loadReviewResolutions(),
-    loadIngredientGapHints(),
-    loadActiveAdminEvidenceByIngredientId(),
-    loadIngredientWelfareSources(),
-    loadIngredientDataBorrows(),
-    computeIngredientGaps(),
-    computeCoveredDimensionKeys(),
-    publishedRecipeViews(),
-  ]);
-  const questions = await countOpenClarifications();
+  const [ingredientDecisions, recipeDecisions, reviewResolutions, openGaps, views, questions] =
+    await Promise.all([
+      loadIngredientReviewDecisions(),
+      loadRecipeReviewDecisions(),
+      loadReviewResolutions(),
+      computeOpenIngredientGaps(),
+      publishedRecipeViews(),
+      countOpenClarifications(),
+    ]);
 
   const pipeline = loadPipelineAdminData();
 
@@ -87,7 +61,8 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   const { pending } = splitReviewQueue(pipeline.ingredientDrafts, ingredientDecisions);
   const ingredientReview = pending.length;
 
-  // 2a) Oppskrifter som venter: needs_review uten beslutning, eller med åpne spørsmål.
+  // 2a) Oppskrifter som venter: needs_review uten beslutning, eller med spørsmål til redaktøren.
+  // Samme utvalg som siden: en `published` kandidat teller bare når den faktisk er live (ADR 0156).
   const pendingCandidates = new Set(
     pendingReviewCandidateIds(
       pipeline.candidates
@@ -97,58 +72,28 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
     ),
   );
   const openIssues = openIssueCountByCandidate(loadAllReviewIssues(), reviewResolutions);
+  const liveRecipeIds = new Set(views.map((view) => view.id));
   const candidateCount = pipeline.candidates.filter(
     (candidate) =>
       candidate.status !== "rejected" &&
+      (candidate.status !== "published" ||
+        (candidate.recipeId !== undefined && liveRecipeIds.has(candidate.recipeId))) &&
       (pendingCandidates.has(candidate.id) || (openIssues.get(candidate.id) ?? 0) > 0),
   ).length;
 
-  // 2b) Handlingskrevende (ingrediens, område)-par: mangler som ikke er sendt til systemet, pluss
-  // forslag (ett-klikks + nærings-pekere). Union, så samme hull ikke telles to ganger.
-  const approvedKeys = new Set<string>();
-  for (const [ingredientId, evidence] of adminEvidence) {
-    for (const item of evidence) {
-      if (item.dimension) approvedKeys.add(gapKey(ingredientId, item.dimension));
-    }
-  }
-  for (const source of welfareSources) approvedKeys.add(gapKey(source.ingredientId, "welfare"));
-  for (const borrow of borrows) {
-    if (borrow.nutritionFromId) approvedKeys.add(gapKey(borrow.ingredientId, "nutrition"));
-  }
-  const dismissedKeys = new Set<string>();
-  const submittedKeys = new Set<string>();
-  for (const hint of hints) {
-    const key = gapKey(hint.ingredientId, hint.dimension);
-    if (hint.status === "dismissed") dismissedKeys.add(key);
-    if (hint.status === "submitted") submittedKeys.add(key);
-  }
-  const entries = loadAgentGapFillEntries();
-  const actionablePairs = new Set<string>();
-  // `coveredKeys` (ADR 0176): luk bort forslag for data som ALLEREDE finnes live, så indikatoren ikke
-  // teller et «mangler …» admin ikke har (samme autoritative dekningssignal som selve «Mangler»-siden).
-  for (const item of buildGapFillReviewItems(
-    entries,
-    approvedKeys,
-    dismissedKeys,
-    eligibleWelfareIngredientIds(),
-    coveredKeys,
-  )) {
-    actionablePairs.add(gapKey(item.ingredientId, item.dimension));
-  }
-  for (const pointer of buildNutritionGapPointers(
-    entries,
-    approvedKeys,
-    dismissedKeys,
-    coveredKeys,
-  )) {
-    actionablePairs.add(gapKey(pointer.ingredientId, "nutrition"));
-  }
-  for (const row of gapsRows) {
-    for (const dimension of row.missing) {
-      const key = gapKey(row.ingredientId, dimension);
-      if (!dismissedKeys.has(key) && !submittedKeys.has(key)) actionablePairs.add(key);
-    }
-  }
+  // 2b) Publiseringsklare oppskrifter som kan gjøres synlige (alle datahull lukket, ADR 0190).
+  const publishedNotLive = selectPublishedNotLive(
+    pipeline.candidates,
+    loadLiveCatalogAllowlist(findPipelineDir()),
+    liveRecipeIds,
+  );
+  const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
+    publishedNotLive.map((recipe) => recipe.candidateId),
+    openGaps,
+  );
+  const readyCount = publishedNotLive.filter(
+    (recipe) => (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
+  ).length;
 
   // 2c) Byttealternativ-forslag som kan godkjennes.
   const suggestionEntries = loadAgentSubstitutionEntries();
@@ -182,6 +127,6 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
     ).filter((suggestion) => suggestion.valid && !suggestion.alreadyApplied).length;
   }
 
-  const gaps = candidateCount + actionablePairs.size + suggestionCount;
+  const gaps = candidateCount + readyCount + suggestionCount;
   return { ingredientReview, gaps, questions, total: ingredientReview + gaps + questions };
 }

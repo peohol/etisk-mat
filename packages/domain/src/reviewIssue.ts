@@ -42,6 +42,33 @@ export const ReviewIssueKind = z.enum([
 ]);
 export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
 
+/**
+ * Problemtyper som bare speiler et datahull i en ingrediens (næring, klima, dyrevelferd, pris) eller
+ * følgene av et slikt hull (kcal-skalering). De løses av systemet i agentkøen per ingrediens, ikke per
+ * oppskrift, og er derfor aldri et spørsmål til redaktøren (ADR 0190). Om oppskriften er publiserings-
+ * klar, avgjøres av de levende ingredienshullene, ikke av disse (ofte foreldede) kortene.
+ */
+export const DATA_GAP_ISSUE_KINDS: ReadonlySet<ReviewIssueKind> = new Set<ReviewIssueKind>([
+  "missing_nutrition",
+  "missing_micronutrients",
+  "missing_environment",
+  "missing_welfare",
+  "missing_price",
+  "missing_kcal_scaling",
+]);
+
+/**
+ * Er dette et datahull systemet løser selv (ADR 0190), og ikke et spørsmål til redaktøren? Bare
+ * advarsler: en blokker av en slik type (finnes ikke i dag) vises fortsatt, så ingenting som stopper
+ * publisering kan skjules.
+ */
+export function isSystemHandledDataGapIssue(issue: {
+  kind: ReviewIssueKind;
+  severity: "blocker" | "warning";
+}): boolean {
+  return issue.severity === "warning" && DATA_GAP_ISSUE_KINDS.has(issue.kind);
+}
+
 /** `blocker` stopper publisering; `warning` er rådgivende og stopper ikke alene. */
 export const ReviewIssueSeverity = z.enum(["blocker", "warning"]);
 export type ReviewIssueSeverity = z.infer<typeof ReviewIssueSeverity>;

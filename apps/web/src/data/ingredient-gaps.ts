@@ -15,8 +15,10 @@ import type { BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { gapKey } from "@/data/agent-gap-fill-suggestions";
 import {
   missingGapDimensions,
+  withoutClosedGaps,
   type IngredientDimensionCoverage,
 } from "@/data/ingredient-gaps-core";
+import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
 
 /*
  * Fase 5 (omdefinert): systemet KJENNER hullene automatisk. Denne modulen beregner hvilke dimensjoner
@@ -122,6 +124,16 @@ export async function computeIngredientGaps(): Promise<IngredientGap[]> {
     }
   }
   return gaps.sort((a, b) => a.name.localeCompare(b.name, "nb"));
+}
+
+/**
+ * Hullene som fortsatt er arbeid (ADR 0190): `computeIngredientGaps` uten hull som er avklart som
+ * «ikke aktuelt» og godkjent av kontrollen (ADR 0178). Dette er grunnlaget både for admin-oversikten og
+ * for om en oppskrift er publiseringsklar.
+ */
+export async function computeOpenIngredientGaps(): Promise<IngredientGap[]> {
+  const [gaps, closedKeys] = await Promise.all([computeIngredientGaps(), loadClosedGapKeys()]);
+  return withoutClosedGaps(gaps, closedKeys);
 }
 
 /** Ingrediensene vi kan måle dekning for: korpuset (DB∪seed, inkl. oppskrifter til vurdering) ∪ de live admin-opprettede radene. */
