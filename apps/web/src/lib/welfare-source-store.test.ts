@@ -7,9 +7,8 @@ vi.mock("@/lib/supabase/ingredient-welfare-source", () => ({
   getIngredientWelfareSourceRepository: () => ({ upsert }),
 }));
 
-const { FOREIGN_DAIRY_PROXY_NOTE, storeWelfareSource, welfareSourceIneligibility } = await import(
-  "./welfare-source-store"
-);
+const { storeWelfareSource, welfareSourceIneligibility } = await import("./welfare-source-store");
+const { FOREIGN_DAIRY_PROXY_NOTE, isSameAgentWelfareFill } = await import("./agent-api/agent-fill");
 
 const PARMESAN = "ing-mvt-parmesan";
 
@@ -51,5 +50,9 @@ describe("importert meieri og stedfortreder-regelen (ADR 0190 pkt. 7)", () => {
       sourceAnimal: "melkeku",
       rationale: `${FOREIGN_DAIRY_PROXY_NOTE} Parmesan er laget av kumelk.`,
     });
+    // Kontrollen må kunne kjenne igjen og fjerne fyllingen ut fra agentens opprinnelige begrunnelse.
+    const stored = upsert.mock.calls[0]?.[0];
+    expect(isSameAgentWelfareFill(stored, "melkeku", "Parmesan er laget av kumelk.")).toBe(true);
+    expect(isSameAgentWelfareFill(stored, "melkeku", "En annen begrunnelse.")).toBe(false);
   });
 });

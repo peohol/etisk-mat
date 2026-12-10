@@ -3,6 +3,7 @@ import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
+import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
 
 /**
  * Lagrer kildedyret for én animalsk ingrediens (ADR 0136/0138) med alle vaktene: ikke utenlandsk meieri,
@@ -17,10 +18,6 @@ export type WelfareSourceStoreCode =
 export type WelfareSourceStoreResult =
   | { ok: true; sourceAnimal: WelfareSourceAnimal }
   | { ok: false; code: WelfareSourceStoreCode; error: string };
-
-/** Fast merknad på et kildedyr som er satt som stedfortreder for importert meieri (ADR 0190 pkt. 7). */
-export const FOREIGN_DAIRY_PROXY_NOTE =
-  "Stedfortreder: importert meieri av kumelk vurdert som norsk melkeku etter regel fra redaksjonen.";
 
 export interface WelfareSourceOptions {
   /**
@@ -61,9 +58,7 @@ export async function storeWelfareSource(
   const proxy = NON_NORWEGIAN_DAIRY_IDS.has(ingredientId) && options.foreignDairyProxyAllowed;
   const givenRationale = input.rationale.trim();
   const rationale =
-    proxy && givenRationale.length > 0
-      ? `${FOREIGN_DAIRY_PROXY_NOTE} ${givenRationale}`
-      : givenRationale;
+    proxy && givenRationale.length > 0 ? withForeignDairyProxyNote(givenRationale) : givenRationale;
 
   if (ingredientId.length === 0) {
     return { ok: false, code: "invalid_input", error: "Fant ikke ingrediensen." };

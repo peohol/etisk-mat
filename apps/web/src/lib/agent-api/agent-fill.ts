@@ -53,14 +53,27 @@ export function isSameAgentEnvironmentFill(
   return stored.length === expected.length && signature(stored) === signature(expected);
 }
 
+/** Fast merknad på et kildedyr som er satt som stedfortreder for importert meieri (ADR 0190 pkt. 7). */
+export const FOREIGN_DAIRY_PROXY_NOTE =
+  "Stedfortreder: importert meieri av kumelk vurdert som norsk melkeku etter regel fra redaksjonen.";
+
+/** Begrunnelsen slik den lagres når kildedyret er en stedfortreder for importert meieri. */
+export function withForeignDairyProxyNote(rationale: string): string {
+  return `${FOREIGN_DAIRY_PROXY_NOTE} ${rationale.trim()}`;
+}
+
+/**
+ * Samme kildedyr og samme begrunnelse som agenten leverte. Begrunnelsen kan være lagret med den faste
+ * stedfortreder-merknaden foran (importert meieri), så begge variantene kjennes igjen.
+ */
 export function isSameAgentWelfareFill(
   stored: Pick<IngredientWelfareSource, "sourceAnimal" | "rationale"> | undefined,
   sourceAnimal: string,
   rationale: string,
 ): boolean {
+  if (stored === undefined || stored.sourceAnimal !== sourceAnimal) return false;
+  const storedRationale = stored.rationale.trim();
   return (
-    stored !== undefined &&
-    stored.sourceAnimal === sourceAnimal &&
-    stored.rationale.trim() === rationale.trim()
+    storedRationale === rationale.trim() || storedRationale === withForeignDairyProxyNote(rationale)
   );
 }
