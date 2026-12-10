@@ -103,9 +103,9 @@ describe("regel som gir importert meieri norsk melkeku som stedfortreder", () =>
 
   it("gir ikke lov uten tillatelse, med en annen tillatelse eller utenfor kategorien", () => {
     expect(ruleAllowsForeignDairyProxy([herbRule(scope)], PARMESAN)).toBe(false);
-    expect(ruleAllowsForeignDairyProxy([herbRule(scope, ["fill_environment_hole"])], PARMESAN)).toBe(
-      false,
-    );
+    expect(
+      ruleAllowsForeignDairyProxy([herbRule(scope, ["fill_environment_hole"])], PARMESAN),
+    ).toBe(false);
     expect(ruleAllowsForeignDairyProxy([herbRule(scope, ["foreign_dairy_proxy"])], DILL)).toBe(
       false,
     );
