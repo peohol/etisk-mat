@@ -947,6 +947,14 @@ const AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
       "Proxy: AGRIBALYSE har ingen egen balsamico-rad; eddik-proxyen «Vinaigre de cidre» (samme som " +
       "eplesidereddik) gir et kildebelagt, lavere-confidence miljøestimat for en eddik.",
   },
+  {
+    ingredientId: "ing-vineddik",
+    product: "Vinaigre de cidre",
+    label: "Vineddik",
+    rationale:
+      "Proxy: AGRIBALYSE-snapshotet har ingen vineddik-rad; samme eddik-proxy som balsamico- og " +
+      "eplesidereddik, så alle eddiker vurderes likt (næring lånes også fra eplesidereddik).",
+  },
   { ingredientId: "ing-mvt-hvitlokspulver", product: "Ail séché, poudre", label: "Hvitløkspulver" },
   {
     ingredientId: "ing-mvt-bakepulver",
@@ -1013,7 +1021,11 @@ export const agribalyseFallbackEnvironmentEvidence: EvidenceItem[] =
  * registrert eksplisitt i økotoks-/biodiversitetsradene over (f.eks. rødløk, som deler løks profil).
  * Uten denne ville `ing-mvt-*`-porten filtrert dem bort, og linjen fått en falsk «mangler miljødata».
  */
-const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set(["ing-rodlok", "ing-yoghurt"]);
+const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set([
+  "ing-rodlok",
+  "ing-yoghurt",
+  "ing-vineddik",
+]);
 
 /**
  * Alt kildebelagt MILJØbevis per ingrediens-id (P&N + AGRIBALYSE-økotoks + DeDuCE + AGRIBALYSE-fallback),
