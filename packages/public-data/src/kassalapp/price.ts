@@ -7,12 +7,14 @@
  *   - vektvarer (g/hg/kg)  → direkte
  *   - volumvarer (ml/dl/l) → via tetthet (densityGramPerMl = kg/l)
  *   - stykkvarer (stk)     → via gram-per-stykk (aldri en bunt, potte eller pakke med ukjent innhold)
- *   - varer i lake/olje    → avrent vekt når den er oppgitt, ellers ingen pris
+ *   - varer i lake/olje    → avrent vekt når den er oppgitt; ellers en kildebelagt andel når en regel
+ *                            gir lov (ADR 0191); ellers ingen pris
  * Mangler tettheten/gram-per-stykk for en volum-/stykkvare, returneres en forklarende `reason` i
  * stedet for å gjette (kvalitetsgate, samme ånd som masse-/innhentingslagene ellers).
  */
 
 import type { PriceObservation } from "@etisk-mat/domain";
+import { drainedFractionFor } from "./drainedFraction";
 
 /** Hvorfor en pris ikke kunne regnes om til NOK/kg. */
 export type PricePerKgReason =
@@ -60,6 +62,11 @@ export interface PricePerKgContext {
   densityGramPerMl?: number;
   /** Gram per stykk for stykk→masse. Fra ingrediensen (Matvaretabellen). */
   gramPerPiece?: number;
+  /**
+   * En avgjort regel (`grants: ["drained_fraction"]`) lar en vare i lake uten oppgitt avrent vekt
+   * regnes om med standardens kildebelagte andel (ADR 0191, `drainedFractionFor`).
+   */
+  allowDrainedFraction?: boolean;
 }
 
 export interface KassalappPriceInput {
@@ -333,9 +340,30 @@ export type ProductPricePerKgResult =
   | (PricePerKgFailure & { package?: ResolvedPackageWeight });
 
 /**
+ * Avrent vekt anslått fra pakningens vekt og standardens kildebelagte andel. Bare vektenheter: en vare i
+ * lake oppgitt i liter kan ikke deles opp i fast stoff og væske.
+ */
+function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWeight | undefined {
+  const fraction = drainedFractionFor(product.name);
+  if (!fraction) return undefined;
+  const net = resolveProductWeight({
+    weight: product.weight,
+    weightUnit: product.weight_unit,
+    name: product.name,
+  });
+  if (!net || MASS_UNIT_TO_KG[net.unit.trim().toLowerCase()] === undefined) return undefined;
+  return {
+    weight: net.weight * fraction.fraction,
+    unit: net.unit,
+    source: "drained_estimated",
+  };
+}
+
+/**
  * Én felles vei fra en Kassalapp-vare til kr/kg, brukt av agentflyten, innhentingen og skriptene:
  *  1. Avrent vekt (navn, ellers Kassalapps beskrivelse) går foran nettovekten, fordi lake/olje ikke spises.
- *  2. Ligger varen i væske uten oppgitt avrent vekt, avvises den (`drained_weight_unknown`).
+ *  2. Ligger varen i væske uten oppgitt avrent vekt, avvises den (`drained_weight_unknown`), med mindre en
+ *     regel gir lov til standardens kildebelagte andel (ADR 0191).
  *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk.
  * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet.
  */
@@ -350,7 +378,9 @@ export function productPricePerKg(
   if (drained) {
     pkg = { ...drained, source: "drained" };
   } else if (isLiquidPacked(product.name)) {
-    return { ok: false, reason: "drained_weight_unknown" };
+    const estimated = ctx.allowDrainedFraction ? estimatedDrainedWeight(product) : undefined;
+    if (!estimated) return { ok: false, reason: "drained_weight_unknown" };
+    pkg = estimated;
   } else {
     pkg = resolveProductWeight({
       weight: product.weight,

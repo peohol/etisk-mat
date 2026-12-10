@@ -60,7 +60,8 @@ function stemPattern(stems: readonly string[]): RegExp {
 }
 
 /** Kuttehandlinger → kniv + skjærefjøl (R10). */
-const CUTTING_ACTIONS = /(?<![\p{L}])(hakk|finhakk|grovhakk|kutt|skjær|del|snitt|skiv|tern|strimle)/iu;
+const CUTTING_ACTIONS =
+  /(?<![\p{L}])(hakk|finhakk|grovhakk|kutt|skjær|del|snitt|skiv|tern|strimle)/iu;
 /** Røre-/blandehandlinger → sleiv/slikkepott. */
 const STIRRING_ACTIONS = /(?<![\p{L}])(rør|bland|vend)/iu;
 /**
@@ -118,7 +119,13 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     stems: ["stekebrett", "bakebrett"],
     requireListed: true,
   },
-  { id: "langpanne", label: "langpanne", kind: "cookware", stems: ["langpanne"], requireListed: true },
+  {
+    id: "langpanne",
+    label: "langpanne",
+    kind: "cookware",
+    stems: ["langpanne"],
+    requireListed: true,
+  },
   {
     id: "ildfast-form",
     label: "ildfast form",
@@ -166,7 +173,8 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     label: "kjøkkenvekt",
     kind: "tool",
     stems: ["kjøkkenvekt", "vekt"],
-    impliedByActions: /(?<![\p{L}])(vei)(?![\p{L}])|(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:g|gram|kg)(?![\p{L}])/iu,
+    impliedByActions:
+      /(?<![\p{L}])(vei)(?![\p{L}])|(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:g|gram|kg)(?![\p{L}])/iu,
   },
   {
     id: "dorslag",
@@ -177,9 +185,27 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     requireListed: true,
   },
   { id: "sil", label: "sil", kind: "tool", stems: ["sil"], impliedByActions: /(?<![\p{L}])sil/iu },
-  { id: "rivjern", label: "rivjern", kind: "tool", stems: ["rivjern"], impliedByActions: /(?<![\p{L}])riv/iu },
-  { id: "visp", label: "visp", kind: "tool", stems: ["visp"], impliedByActions: /(?<![\p{L}])visp/iu },
-  { id: "sleiv", label: "sleiv", kind: "tool", stems: ["sleiv"], impliedByActions: STIRRING_ACTIONS },
+  {
+    id: "rivjern",
+    label: "rivjern",
+    kind: "tool",
+    stems: ["rivjern"],
+    impliedByActions: /(?<![\p{L}])riv/iu,
+  },
+  {
+    id: "visp",
+    label: "visp",
+    kind: "tool",
+    stems: ["visp"],
+    impliedByActions: /(?<![\p{L}])visp/iu,
+  },
+  {
+    id: "sleiv",
+    label: "sleiv",
+    kind: "tool",
+    stems: ["sleiv"],
+    impliedByActions: STIRRING_ACTIONS,
+  },
   {
     id: "slikkepott",
     label: "slikkepott",
@@ -226,7 +252,13 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     stems: ["mandolin", "mandolinjern"],
     requireListed: true,
   },
-  { id: "kjevle", label: "kjevle", kind: "tool", stems: ["kjevle"], impliedByActions: /(?<![\p{L}])kjevl/iu },
+  {
+    id: "kjevle",
+    label: "kjevle",
+    kind: "tool",
+    stems: ["kjevle"],
+    impliedByActions: /(?<![\p{L}])kjevl/iu,
+  },
   {
     id: "serveringsfat",
     label: "serveringsfat",
@@ -261,7 +293,12 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
   { id: "ose", label: "øse", kind: "tool", stems: ["øse", "ause", "suppeøse"] },
   { id: "gaffel", label: "gaffel", kind: "tool", stems: ["gaffel"] },
   { id: "lokk", label: "lokk", kind: "tool", stems: ["lokk"] },
-  { id: "steketermometer", label: "steketermometer", kind: "tool", stems: ["steketermometer", "termometer"] },
+  {
+    id: "steketermometer",
+    label: "steketermometer",
+    kind: "tool",
+    stems: ["steketermometer", "termometer"],
+  },
 ];
 
 /** Forhåndskompilerte tekstmønstre per vokabular-oppføring (navne-/stegtekst-matching). */
@@ -276,7 +313,10 @@ const PURPOSE_SPLIT = /\s+(?:til|med|for)\s+/u;
  * formålshale («… til krydder») fjernet, ledende antall/størrelse strippet («2 små skåler» → «skåler»).
  */
 export function equipmentHeadPhrase(name: string): string {
-  let phrase = name.toLowerCase().normalize("NFC").replace(/\([^)]*\)/gu, " ");
+  let phrase = name
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/\([^)]*\)/gu, " ");
   phrase = phrase.split(PURPOSE_SPLIT)[0] ?? phrase;
   const tokens = phrase.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const SKIP = new Set([

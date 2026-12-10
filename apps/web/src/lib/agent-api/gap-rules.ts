@@ -27,6 +27,23 @@ export function ruleAllowsWaterDensity(
 }
 
 /**
+ * Gir en avgjort regel eksplisitt lov (`grants: ["drained_fraction"]` på valgt svar) til å prise en vare i
+ * lake uten oppgitt avrent vekt med standardens kildebelagte andel (ADR 0191)? Gjelder pris.
+ */
+export function ruleAllowsDrainedFraction(
+  rules: readonly Clarification[],
+  subject: RuleSubject,
+): boolean {
+  return (
+    rulesGranting(rules, "drained_fraction", {
+      ingredientKeys: [subject.ingredientId, subject.slug],
+      category: subject.category,
+      dimension: "price",
+    }).length > 0
+  );
+}
+
+/**
  * Gir en avgjort regel eksplisitt lov (`grants: ["foreign_dairy_proxy"]` på det valgte svaret) til at
  * importert meieri får vurderingen for norsk melkeku som stedfortreder (ADR 0190 pkt. 7)? Målet er
  * velferdshullet som `fill_gap`-oppgave. Svarteksten tolkes aldri.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { drainedFractionFor } from "./drainedFraction";
 import {
   isLiquidPacked,
   parseDrainedWeight,
@@ -187,6 +188,50 @@ describe("productPricePerKg: varer i lake og bunter", () => {
       ok: false,
       reason: "drained_weight_unknown",
     });
+  });
+
+  it("med regel prises oliven i lake med standardens minste avrente andel (ADR 0191)", () => {
+    const ctx = { allowDrainedFraction: true };
+    // Uten stein: 40 % av 340 g = 136 g → 30 kr / 0,136 kg.
+    const pitted = productPricePerKg(
+      { name: "Grønne oliven uten stein", weight: 340, weight_unit: "g", currentPrice: 30 },
+      ctx,
+    );
+    expect(pitted).toMatchObject({
+      ok: true,
+      package: { weight: 136, source: "drained_estimated" },
+    });
+    if (pitted.ok) expect(pitted.nokPerKg).toBeCloseTo(30 / 0.136);
+    // Hele oliven: 50 %.
+    expect(
+      productPricePerKg({ name: "Kalamata oliven 300g", currentPrice: 40 }, ctx),
+    ).toMatchObject({ ok: true, package: { weight: 150, source: "drained_estimated" } });
+    // Oppgitt avrent vekt går alltid foran andelen.
+    expect(
+      productPricePerKg({ name: "Oliven 340g (170 g avrent)", currentPrice: 30 }, ctx),
+    ).toMatchObject({ package: { weight: 170, source: "drained" } });
+  });
+
+  it("andelen gjelder bare varer standarden dekker, og bare i vektenheter", () => {
+    const ctx = { allowDrainedFraction: true };
+    expect(productPricePerKg({ name: "Mozzarella i vann 125g", currentPrice: 20 }, ctx)).toEqual({
+      ok: false,
+      reason: "drained_weight_unknown",
+    });
+    expect(
+      productPricePerKg(
+        { name: "Oliven i lake", weight: 0.5, weight_unit: "l", currentPrice: 40 },
+        ctx,
+      ),
+    ).toEqual({ ok: false, reason: "drained_weight_unknown" });
+  });
+
+  it("andel avrent vekt velges fra varenavnet", () => {
+    expect(drainedFractionFor("OLIVEN GRØNN U/STEN 340G")?.fraction).toBe(0.4);
+    expect(drainedFractionFor("Fylte oliven med paprika")?.fraction).toBe(0.4);
+    expect(drainedFractionFor("Kalamata oliven 300g")?.fraction).toBe(0.5);
+    expect(drainedFractionFor("Olivenolje extra virgin")).toBeUndefined();
+    expect(drainedFractionFor("Kapers i lake")).toBeUndefined();
   });
 
   it("olivenolje og tilberedningstekst er ikke «i lake»", () => {

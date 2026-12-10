@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Clarification, ClarificationGrant, ClarificationScope } from "@etisk-mat/domain";
 import {
+  ruleAllowsDrainedFraction,
   ruleAllowsEnvironmentHole,
   ruleAllowsForeignDairyProxy,
   ruleAllowsWaterDensity,
@@ -116,5 +117,16 @@ describe("regel som gir importert meieri norsk melkeku som stedfortreder", () =>
       "foreign_dairy_proxy",
     ]);
     expect(ruleAllowsForeignDairyProxy([environment], PARMESAN)).toBe(false);
+  });
+});
+
+describe("regel som gir lov til å anslå avrent vekt", () => {
+  const OLIVES = { ingredientId: "ing-mvt-oliven", slug: "oliven", category: "grønnsak" };
+  const scope: ClarificationScope = { ingredients: ["oliven"], dimensions: ["price"] };
+
+  it("gir lov bare med tillatelsen og for ingrediensen i virkeområdet", () => {
+    expect(ruleAllowsDrainedFraction([herbRule(scope, ["drained_fraction"])], OLIVES)).toBe(true);
+    expect(ruleAllowsDrainedFraction([herbRule(scope)], OLIVES)).toBe(false);
+    expect(ruleAllowsDrainedFraction([herbRule(scope, ["drained_fraction"])], DILL)).toBe(false);
   });
 });

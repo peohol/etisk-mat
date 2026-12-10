@@ -74,7 +74,8 @@ export function indexCategoryPlacements(
   placements: readonly IngredientCategoryPlacement[],
 ): Map<string, string> {
   const byIngredient = new Map<string, string>();
-  for (const placement of placements) byIngredient.set(placement.ingredientId, placement.foodCategoryId);
+  for (const placement of placements)
+    byIngredient.set(placement.ingredientId, placement.foodCategoryId);
   return byIngredient;
 }
 
@@ -137,7 +138,8 @@ export function groupByFoodCategory<T>(
     );
     // Alltid en bøtte som faktisk rendres: oppløst kategori, ellers fallback («Annet»). Aldri en
     // fremmed id (som ville droppet elementet fra utdata). Tom `ordered` → ingenting å gruppere i.
-    const bucket = byCategory.get(categoryId) ?? (fallbackId ? byCategory.get(fallbackId) : undefined);
+    const bucket =
+      byCategory.get(categoryId) ?? (fallbackId ? byCategory.get(fallbackId) : undefined);
     if (bucket) bucket.push(item);
   }
   return ordered.map((category) => ({

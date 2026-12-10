@@ -20,7 +20,12 @@ describe("applyGlobalSubstitutions", () => {
     });
     const result = applyGlobalSubstitutions({ lines, substitutions: prefs.substitutions });
     expect(result).toEqual([
-      { lineIndex: 0, fromIngredientId: "ing-kjott", toIngredientId: "ing-tofu", viaCategory: true },
+      {
+        lineIndex: 0,
+        fromIngredientId: "ing-kjott",
+        toIngredientId: "ing-tofu",
+        viaCategory: true,
+      },
     ]);
   });
 
@@ -59,7 +64,9 @@ describe("applyGlobalSubstitutions", () => {
 
   it("velger første alternativ som er forskjellig fra kilden (ingen no-op-bytte)", () => {
     const prefs = IngredientPreferences.parse({
-      substitutions: [{ fromIngredientId: "ing-melk", toIngredientIds: ["ing-melk", "ing-soyamelk"] }],
+      substitutions: [
+        { fromIngredientId: "ing-melk", toIngredientIds: ["ing-melk", "ing-soyamelk"] },
+      ],
     });
     const result = applyGlobalSubstitutions({ lines, substitutions: prefs.substitutions });
     expect(result).toEqual([

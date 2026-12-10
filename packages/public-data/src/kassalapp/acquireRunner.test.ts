@@ -272,20 +272,18 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
   });
 
   it("ukuratert navne-søk: KUN falske sammensetninger gir ærlig no_match – aldri feil pris", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValue(
-        searchResponse([
-          {
-            name: "Kikerter 380g",
-            ean: "222",
-            current_price: 10,
-            weight: 380,
-            weight_unit: "g",
-            store: { name: "KIWI" },
-          },
-        ]),
-      ) as unknown as typeof fetch;
+    const fetchImpl = vi.fn().mockResolvedValue(
+      searchResponse([
+        {
+          name: "Kikerter 380g",
+          ean: "222",
+          current_price: 10,
+          weight: 380,
+          weight_unit: "g",
+          store: { name: "KIWI" },
+        },
+      ]),
+    ) as unknown as typeof fetch;
     const result = await runPriceAcquire({
       ingredientId: "ing-mvt-erter",
       name: "erter",
@@ -336,10 +334,38 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     // Admin pekte på flere bulgur-varer; agenten skal bruke ALLE til et prisspenn, ikke bare den ene.
     const fetchImpl = vi.fn().mockResolvedValue(
       searchResponse([
-        { name: "Bulgur 500g Jasmin", ean: "1", current_price: 15, weight: 500, weight_unit: "g", store: { name: "KIWI" } },
-        { name: "Hasat Bulgur 1kg", ean: "2", current_price: 21.9, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
-        { name: "Sunrise Bulgur Grov 1kg", ean: "3", current_price: 28, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
-        { name: "Hasat Bulgur Fin 1kg", ean: "4", current_price: 25, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+        {
+          name: "Bulgur 500g Jasmin",
+          ean: "1",
+          current_price: 15,
+          weight: 500,
+          weight_unit: "g",
+          store: { name: "KIWI" },
+        },
+        {
+          name: "Hasat Bulgur 1kg",
+          ean: "2",
+          current_price: 21.9,
+          weight: 1,
+          weight_unit: "kg",
+          store: { name: "Coop" },
+        },
+        {
+          name: "Sunrise Bulgur Grov 1kg",
+          ean: "3",
+          current_price: 28,
+          weight: 1,
+          weight_unit: "kg",
+          store: { name: "MENY" },
+        },
+        {
+          name: "Hasat Bulgur Fin 1kg",
+          ean: "4",
+          current_price: 25,
+          weight: 1,
+          weight_unit: "kg",
+          store: { name: "Coop" },
+        },
       ]),
     ) as unknown as typeof fetch;
     const result = await runPriceAcquire({
@@ -372,8 +398,22 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
           data: {
             ean: "111",
             products: [
-              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 20, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
-              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 24, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
+              {
+                name: "Møllerens Hvetemel 1kg",
+                ean: "111",
+                current_price: 20,
+                weight: 1,
+                weight_unit: "kg",
+                store: { name: "KIWI" },
+              },
+              {
+                name: "Møllerens Hvetemel 1kg",
+                ean: "111",
+                current_price: 24,
+                weight: 1,
+                weight_unit: "kg",
+                store: { name: "MENY" },
+              },
             ],
           },
         }),
@@ -399,7 +439,14 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
       .fn()
       .mockResolvedValue(
         searchResponse([
-          { name: "Hasat Bulgur 1kg", ean: "2", current_price: 21.9, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+          {
+            name: "Hasat Bulgur 1kg",
+            ean: "2",
+            current_price: 21.9,
+            weight: 1,
+            weight_unit: "kg",
+            store: { name: "Coop" },
+          },
         ]),
       ) as unknown as typeof fetch;
     const result = await runPriceAcquire({
@@ -417,20 +464,18 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
   });
 
   it("ukuratert navne-søk bevarer lovlig sammensetnings-matching («melk» → «Lettmelk»)", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValue(
-        searchResponse([
-          {
-            name: "Tine Lettmelk 1 l",
-            ean: "666",
-            current_price: 20.6,
-            weight: 1,
-            weight_unit: "l",
-            store: { name: "KIWI" },
-          },
-        ]),
-      ) as unknown as typeof fetch;
+    const fetchImpl = vi.fn().mockResolvedValue(
+      searchResponse([
+        {
+          name: "Tine Lettmelk 1 l",
+          ean: "666",
+          current_price: 20.6,
+          weight: 1,
+          weight_unit: "l",
+          store: { name: "KIWI" },
+        },
+      ]),
+    ) as unknown as typeof fetch;
     const result = await runPriceAcquire({
       ingredientId: "ing-mvt-melk",
       name: "melk",

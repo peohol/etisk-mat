@@ -24,7 +24,11 @@ vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
       return claimed;
     },
     release: async (ids: string[]) => {
-      for (const id of ids) locks.splice(locks.findIndex((item) => item.id === id), 1);
+      for (const id of ids)
+        locks.splice(
+          locks.findIndex((item) => item.id === id),
+          1,
+        );
     },
   }),
 }));
