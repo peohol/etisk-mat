@@ -71,4 +71,16 @@ describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () =>
       expandAdminEvidence([], [a, b]).signature,
     );
   });
+
+  it("tar med klimabevis lagret på en kjent ingrediens' database-id, på fil-id-en", () => {
+    const toDbId = (id: string) => (id === "ing-bonnespirer" ? "e13bf2bf-uuid" : id);
+    const db = [item("u-env", "e13bf2bf-uuid", "environment", 1.79)];
+    const withBridge = expandAdminEvidence([], db, { fileIds: ["ing-bonnespirer"], toDbId });
+    expect(
+      withBridge.evidenceByIngredientId.get("ing-bonnespirer")?.map((e) => [e.id, e.subjectId]),
+    ).toEqual([["u-env", "ing-bonnespirer"]]);
+    expect(
+      expandAdminEvidence([], db).evidenceByIngredientId.get("ing-bonnespirer"),
+    ).toBeUndefined();
+  });
 });

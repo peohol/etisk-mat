@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import {
   INGREDIENT_DATA_BORROWS,
@@ -120,6 +121,18 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     expect((await stores.evidence.environmentFor("ing-tomat")).map((e) => e.id)).toEqual([
       "file-env-annen",
     ]);
+  });
+
+  it("klimabevis lagret på ingrediensens database-id teller på fil-id-en", async () => {
+    const dbId = createFixtureIdToUuidMapper()("ing-bonnespirer");
+    const overlay = buildPipelineDbOverlay({
+      ...EMPTY,
+      adminEvidence: [evidence("u-env", dbId, "environment", 1.79)],
+    });
+    const stores = withDbOverlay(fileStores({}), overlay);
+    expect(
+      (await stores.evidence.environmentFor("ing-bonnespirer")).map((e) => [e.id, e.subjectId]),
+    ).toEqual([["u-env", "ing-bonnespirer"]]);
   });
 
   it("en versjonert Matvaretabellen-rad gir næring og tetthet når filene mangler dem", async () => {

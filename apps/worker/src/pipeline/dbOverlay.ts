@@ -3,11 +3,13 @@
 // fullstendighetsporten, selv om nettsiden viste den. Denne modulen leser DB-dataene ÉN gang per kjøring
 // og legger dem over fil-storene med samme regler som nettsiden:
 //  - kildedyr og datalån: DB foran kode-seedet (portene `welfareSources`/`dataBorrows` i steps.ts),
-//  - klimabevis fra «fyll hull»: DB erstatter filbevis for samme ingrediens og dimensjon,
+//  - klimabevis fra «fyll hull»: DB erstatter filbevis for samme ingrediens og dimensjon (også bevis
+//    lagret på databasens UUID for ingrediensen),
 //  - versjonerte Matvaretabellen-rader (ADR 0185): ingrediensens egne næringstall og tetthet når
 //    korpuset/filene ikke har dem og et datalån ikke allerede dekker dem (lånet er et bevisst valg).
 // Uten databasen (lokalt/CI) eller ved lesefeil gjelder filene alene, som før.
 import {
+  dbEvidenceForIngredient,
   groupEvidenceByIngredient,
   preferDbEvidence,
   relevantDbAdminEvidence,
@@ -22,6 +24,7 @@ import {
   type IngredientNutritionSnapshot,
 } from "@etisk-mat/matvaretabellen";
 import {
+  createFixtureIdToUuidMapper,
   createSupabaseServerClient,
   SupabaseIngredientAdminEvidenceRepository,
   SupabaseIngredientDataBorrowRepository,
@@ -29,6 +32,9 @@ import {
   SupabaseIngredientWelfareSourceRepository,
 } from "@etisk-mat/repository";
 import type { PipelineStores } from "./steps";
+
+/** Id-broen fil-id → database-id (samme uuidv5 som importen), for bevis lagret på databasens id. */
+const toDbId = createFixtureIdToUuidMapper();
 
 /** Rådataene fra databasen som pipelinen bruker. Alle lister kan være tomme. */
 export interface PipelineDbData {
@@ -119,7 +125,7 @@ export function withDbOverlay(
       environmentFor: async (ingredientId) =>
         preferDbEvidence(
           await fileEvidence.environmentFor(ingredientId),
-          overlay.adminEvidenceByIngredientId.get(ingredientId) ?? [],
+          dbEvidenceForIngredient(overlay.adminEvidenceByIngredientId, ingredientId, toDbId),
         ),
     },
     welfareSources: { list: async () => overlay.welfareSources },
