@@ -165,7 +165,13 @@ export interface RecipeIssuePort {
   >;
   /** Oppskrifter med lagrede løsninger som ennå ikke er tatt i bruk av en ny kjøring. */
   listAwaitingRerun(): Promise<
-    Array<{ candidateId: string; recipeTitle: string | null; resolutions: number }>
+    Array<{
+      candidateId: string;
+      recipeTitle: string | null;
+      resolutions: number;
+      /** Beslutning om hele oppskriften (ADR 0187) som ikke er tatt i bruk ennå. */
+      decision?: "approved" | "rejected";
+    }>
   >;
   /**
    * Ber om ÉN ny pipelinekjøring for oppskriftene, så de lagrede løsningene tas i bruk (best-effort).
@@ -1003,7 +1009,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk.",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk.",
     roles: ["koordinator"],
     input: rerunInput,
     handler: async (ports) => {
@@ -1019,7 +1025,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       const checks = await activeReviews(ports);
       const result = await port.requestRerun(
         awaiting.map((item) => item.candidateId),
-        `Agentene har løst problemer i ${awaiting.length} oppskrift(er), og den uavhengige kontrollen har godkjent løsningene.`,
+        `Agentene har løst problemer i eller avgjort ${awaiting.length} oppskrift(er), og den uavhengige kontrollen har godkjent det.`,
       );
       return ok({
         outcome: result.outcome,

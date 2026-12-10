@@ -284,7 +284,7 @@ export async function handleApplyRecipeReviews(
     await advanceCandidate(reviewed, "published", {}, stores);
   }
 
-  // Forkast: needs_review → rejected, arkivert (manual) slik at kilden ikke vurderes på nytt.
+  // Forkast: needs_review/blocked_on_ingredients → rejected, arkivert (manual) slik at kilden ikke vurderes på nytt.
   for (const { candidateId, notes } of plan.reject) {
     const candidate = candidateById.get(candidateId);
     if (!candidate) continue;

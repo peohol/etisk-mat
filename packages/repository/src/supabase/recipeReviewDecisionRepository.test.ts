@@ -16,6 +16,11 @@ class FakeStore implements RecipeReviewDecisionRowStore {
   async upsertByCandidate(row: RecipeReviewDecisionRow): Promise<void> {
     this.rows.set(row.candidate_id, row);
   }
+  async insertIfAbsent(row: RecipeReviewDecisionRow): Promise<boolean> {
+    if (this.rows.has(row.candidate_id)) return false;
+    this.rows.set(row.candidate_id, row);
+    return true;
+  }
   async selectById(id: string): Promise<RecipeReviewDecisionRow | null> {
     return [...this.rows.values()].find((r) => r.id === id) ?? null;
   }
@@ -67,6 +72,14 @@ describe("SupabaseRecipeReviewDecisionRepository", () => {
     });
     expect(store.rows.size).toBe(1);
     expect((await r.findByCandidate("cand-1"))?.decision).toBe("rejected");
+  });
+
+  it("insertIfAbsent overskriver aldri en beslutning som finnes", async () => {
+    const { repo: r } = repo();
+    const base = { candidateId: "cand-1", createdAt: TS, updatedAt: TS };
+    expect(await r.insertIfAbsent({ ...base, id: UUID_A, decision: "approved" })).toBe(true);
+    expect(await r.insertIfAbsent({ ...base, id: UUID_B, decision: "rejected" })).toBe(false);
+    expect((await r.findByCandidate("cand-1"))?.decision).toBe("approved");
   });
 
   it("avviser ugyldig avgjørelse", async () => {

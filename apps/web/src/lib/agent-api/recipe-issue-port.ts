@@ -27,8 +27,10 @@ import {
 } from "@/data/review-issue";
 import { buildResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
+import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { triggerPipelineRun } from "@/lib/pipeline-trigger";
 import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
+import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
@@ -55,7 +57,7 @@ function rerunLockSince(): string {
 }
 
 /** Fingeravtrykk av oppskriftens filer i fil-køen: oppskriften og problemlista. */
-function candidateBaseline(candidateId: string): string {
+export function candidateBaseline(candidateId: string): string {
   return createHash("sha256")
     .update(JSON.stringify(loadCandidateRecipe(candidateId) ?? null))
     .update("|")
@@ -69,7 +71,7 @@ function candidateBaseline(candidateId: string): string {
  * lagret imens ville verken blitt tatt med eller fanget opp etterpå. Kart fra kandidat til tidspunkt.
  * Kaster ved lagringsfeil.
  */
-async function rerunsInProgress(): Promise<Map<string, string>> {
+export async function rerunsInProgress(): Promise<Map<string, string>> {
   const store = getRecipeRerunRequestStore();
   if (!store) return new Map();
   const running = new Map<string, string>();
@@ -87,7 +89,7 @@ async function rerunsInProgress(): Promise<Map<string, string>> {
 }
 
 /** Problemer uten beslutning for oppskrifter som venter på vurdering. Kaster ved lagringsfeil. */
-async function pendingIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue[]> {
+export async function pendingIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue[]> {
   if (!getReviewResolutionRepository()) return [];
   return pendingReviewIssues(
     loadAllReviewIssues(),
@@ -186,7 +188,7 @@ function view(
   };
 }
 
-function describeRecipe(recipe: Recipe, names: CandidateIngredientNames): RecipeIssueRecipe {
+export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames): RecipeIssueRecipe {
   return {
     title: recipe.title,
     servings: recipe.servings,
@@ -444,22 +446,48 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     },
 
     async listAwaitingRerun() {
-      const [resolutions, running] = await Promise.all([loadResolutions(), rerunsInProgress()]);
+      const [resolutions, running, decisions] = await Promise.all([
+        loadResolutions(),
+        rerunsInProgress(),
+        getRecipeReviewRepository()?.list() ?? [],
+      ]);
       const decided = new Set(resolutions.map((item) => item.issueId));
       const byCandidate = new Map<string, number>();
       for (const issue of loadAllReviewIssues()) {
         if (!issue.candidateId || issue.status !== "open" || !decided.has(issue.id)) continue;
         byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
       }
-      return [...byCandidate]
-        .filter(
-          ([candidateId]) => isCandidateAwaitingReview(candidateId) && !running.has(candidateId),
-        )
-        .map(([candidateId, count]) => ({
-          candidateId,
-          recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
-          resolutions: count,
-        }));
+      // Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i
+      // bruk ennå: oppskriften står fortsatt til vurdering, eller er holdt tilbake og forkastet.
+      const statusById = new Map(
+        loadPipelineAdminData().candidates.map((candidate) => [candidate.id, candidate.status]),
+      );
+      const decisionByCandidate = new Map(
+        decisions
+          .filter((decision) => {
+            const status = statusById.get(decision.candidateId);
+            return (
+              status === "needs_review" ||
+              (status === "blocked_on_ingredients" && decision.decision === "rejected")
+            );
+          })
+          .map((decision) => [decision.candidateId, decision.decision] as const),
+      );
+      const candidateIds = new Set([
+        ...[...byCandidate.keys()].filter((candidateId) => isCandidateAwaitingReview(candidateId)),
+        ...decisionByCandidate.keys(),
+      ]);
+      return [...candidateIds]
+        .filter((candidateId) => !running.has(candidateId))
+        .map((candidateId) => {
+          const decision = decisionByCandidate.get(candidateId);
+          return {
+            candidateId,
+            recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+            resolutions: byCandidate.get(candidateId) ?? 0,
+            ...(decision ? { decision } : {}),
+          };
+        });
     },
 
     async listRerunsInProgress() {
@@ -491,7 +519,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         return title ? `«${title}» (${candidateId})` : candidateId;
       });
       const result = await triggerPipelineRun(
-        `${reason} Kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
+        `${reason} Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter), og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
       );
       if (result.outcome !== "sent" && store) {
         // Ingen kjøring ble sendt: slipp egne låser, ellers ville oppskriftene vært låst i 12 timer.

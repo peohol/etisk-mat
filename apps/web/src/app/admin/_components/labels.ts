@@ -74,6 +74,7 @@ const TASK_KIND_LABEL: Record<AgentTaskKind, string> = {
   resolve_recipe_issue: "spørsmål i oppskrifter",
   import_recipe: "nye oppskrifter",
   quality_check: "kontroll",
+  review_recipe: "vurdering av oppskrifter",
 };
 
 /**

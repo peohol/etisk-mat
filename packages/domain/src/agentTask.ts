@@ -17,6 +17,8 @@ export const AgentTaskKind = z.enum([
   "resolve_recipe_issue",
   "import_recipe",
   "quality_check",
+  /** Agentkontroll av en oppskrift som venter på vurdering (ADR 0187, trinn D). */
+  "review_recipe",
 ]);
 export type AgentTaskKind = z.infer<typeof AgentTaskKind>;
 

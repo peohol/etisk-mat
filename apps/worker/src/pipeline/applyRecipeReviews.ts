@@ -9,7 +9,8 @@ import type { RecipeReviewDecision } from "@etisk-mat/domain";
  *
  *   - approved → kandidaten publiseres: needs_review → reviewed → published, og oppskriftsutkastet
  *                får status `published` med skårene påført (samme som auto-publiseringen i review-steget).
- *   - rejected → kandidaten forkastes: needs_review → rejected, arkivert som RejectedCandidate (manual).
+ *   - rejected → kandidaten forkastes: needs_review (eller holdt tilbake, blocked_on_ingredients) →
+ *                rejected, arkivert som RejectedCandidate (manual). ADR 0187.
  *
  * Beslutninger for kandidater som IKKE lenger står til vurdering (allerede anvendt, forkastet eller
  * ukjent id) hoppes over, så jobben er idempotent.
@@ -65,7 +66,11 @@ export function planRecipeReviewApplication(
       });
       continue;
     }
-    if (candidate.status !== "needs_review") {
+    // En tilbakeholdt kandidat (for tynt grunnlag, ADR 0093) kan forkastes, men ikke publiseres
+    // (ADR 0187): den har ingen skår å publisere.
+    const rejectableHeldBack =
+      candidate.status === "blocked_on_ingredients" && decision.decision === "rejected";
+    if (candidate.status !== "needs_review" && !rejectableHeldBack) {
       skipped.push({
         candidateId: decision.candidateId,
         reason: `står ikke til vurdering (status «${candidate.status}»)`,
