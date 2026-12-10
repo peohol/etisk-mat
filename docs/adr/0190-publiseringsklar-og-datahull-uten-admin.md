@@ -39,7 +39,10 @@ brukte dette.
    har åpne hull. Ellers viser siden «Nesten klar – systemet fyller inn det siste» med hullene, og
    handlingen `makeRecipeLive` avviser selv (`live_waiting_data`). «Mangler og forslag» og
    admin-indikatoren teller bare publiseringsklare oppskrifter.
-5. **Avgjørelser gjelder globalt.** Når et spørsmål til repo-eier gjelder en type ingrediens (salt,
+5. **Vekt hører med (tillegg, issue #582).** En linje med mengde som ikke kan regnes om til gram (ukjent
+   vekt per stykk eller tetthet, målt som i skåringen) gjør også oppskriften «nesten klar». Bevisst
+   mengdeløse linjer («etter smak», ADR 0184) teller ikke. Siden viser det som «Vekt».
+6. **Avgjørelser gjelder globalt.** Når et spørsmål til repo-eier gjelder en type ingrediens (salt,
    vann, tørket krydder, importert ost), stilles det med bredest forsvarlige virkeområde (kategori og
    område, ikke én ingrediens), og agentene bruker regelen på alle ingredienser den treffer, også nye.
    En redaktørkommentar på et ærlig miljøhull (ADR 0074) er ikke lenger veien til overstyring; det er

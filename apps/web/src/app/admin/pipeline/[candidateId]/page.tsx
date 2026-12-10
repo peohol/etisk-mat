@@ -49,7 +49,7 @@ import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-audit";
 import { BackLink, Pill } from "../../_components/admin-ui";
-import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../../_components/labels";
+import { candidateStatusLabel, READINESS_GAP_LABEL } from "../../_components/labels";
 import {
   decideRecipe,
   makeRecipeLive,
@@ -220,7 +220,7 @@ function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
     <ul className="mt-2 list-disc space-y-0.5 pl-6 text-sm text-gray-700">
       {groups.map((group) => (
         <li key={group.dimension}>
-          {GAP_DIMENSION_LABEL[group.dimension]}: {group.names.join(", ")}
+          {READINESS_GAP_LABEL[group.dimension]}: {group.names.join(", ")}
         </li>
       ))}
     </ul>

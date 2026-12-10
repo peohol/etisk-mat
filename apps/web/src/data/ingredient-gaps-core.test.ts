@@ -56,6 +56,15 @@ describe("recipeOpenDataGaps (ADR 0190)", () => {
     ]);
   });
 
+  it("tar med linjer uten vekt som eget punkt, én gang per ingrediens (#582)", () => {
+    expect(
+      recipeOpenDataGaps(["ing-linser"], gaps, [
+        { ingredientId: "ing-laurbaer", name: "Laurbærblad" },
+        { ingredientId: "ing-laurbaer", name: "Laurbærblad" },
+      ]),
+    ).toEqual([{ ingredientId: "ing-laurbaer", name: "Laurbærblad", dimension: "weight" }]);
+  });
+
   it("er tom når ingen ingredienser har hull (publiseringsklar)", () => {
     expect(recipeOpenDataGaps(["ing-linser", "ing-gulrot"], gaps)).toEqual([]);
   });

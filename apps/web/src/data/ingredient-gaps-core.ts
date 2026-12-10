@@ -59,21 +59,29 @@ export function withoutClosedGaps<T extends GapLike>(
   return open;
 }
 
+/**
+ * Hva som mangler for at en oppskrift er publiseringsklar: et ingredienshull (næring, klima, dyrevelferd,
+ * pris) eller `weight` – en linje der mengden ikke kan regnes om til gram (ukjent vekt per stykk eller
+ * tetthet). Bevisst mengdeløse linjer («etter smak», ADR 0184) teller ikke.
+ */
+export type RecipeReadinessDimension = IngredientGapDimension | "weight";
+
 /** Ett åpent datahull i en bestemt oppskrift. */
 export interface RecipeDataGap {
   ingredientId: string;
   name: string;
-  dimension: IngredientGapDimension;
+  dimension: RecipeReadinessDimension;
 }
 
 /**
  * De åpne datahullene for ingrediensene i én oppskrift (ADR 0190): en oppskrift er publiseringsklar
  * først når lista er tom. Hver ingrediens og hvert område tas med én gang, i oppskriftens rekkefølge.
- * Ren funksjon.
+ * `unresolvedWeight` er linjene (ingrediens-id, navn) uten beregnbar masse; de gir `weight`. Ren funksjon.
  */
 export function recipeOpenDataGaps(
   ingredientIds: readonly string[],
   openGaps: readonly GapLike[],
+  unresolvedWeight: readonly { ingredientId: string; name: string }[] = [],
 ): RecipeDataGap[] {
   const byId = new Map(openGaps.map((gap) => [gap.ingredientId, gap] as const));
   const seen = new Set<string>();
@@ -87,18 +95,30 @@ export function recipeOpenDataGaps(
       result.push({ ingredientId, name: gap.name, dimension });
     }
   }
+  const seenWeight = new Set<string>();
+  for (const line of unresolvedWeight) {
+    if (seenWeight.has(line.ingredientId)) continue;
+    seenWeight.add(line.ingredientId);
+    result.push({ ingredientId: line.ingredientId, name: line.name, dimension: "weight" });
+  }
   return result;
 }
 
 /** Åpne datahull i en oppskrift, gruppert per område (for en kort, lesbar oppsummering). */
 export interface RecipeDataGapGroup {
-  dimension: IngredientGapDimension;
+  dimension: RecipeReadinessDimension;
   names: string[];
 }
 
 /** Grupperer oppskriftens åpne datahull per område, i fast rekkefølge. Ren funksjon. */
 export function groupRecipeDataGaps(gaps: readonly RecipeDataGap[]): RecipeDataGapGroup[] {
-  const order: IngredientGapDimension[] = ["environment", "nutrition", "welfare", "price"];
+  const order: RecipeReadinessDimension[] = [
+    "environment",
+    "nutrition",
+    "welfare",
+    "price",
+    "weight",
+  ];
   return order
     .map((dimension) => ({
       dimension,

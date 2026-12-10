@@ -23,6 +23,7 @@ import {
   findPricePerGram,
   recipeScoresV2,
   resolveIngredientMassGrams,
+  resolveRecipeMassLines,
   buildEffectiveRecipe,
 } from "@etisk-mat/scoring";
 import type {
@@ -710,6 +711,31 @@ function toSourceLike(source: {
  * Matvaretabellen-korpuset; skårene beregnes på nytt med `recipeScoresV2` (ADR 0175) over helse-
  * (Matvaretabellen), miljø- (Poore & Nemecek m.fl.) og dyrevelferdsbevis, nøyaktig som pipelinen gjorde det.
  */
+/**
+ * Linjene i en oppskrift der mengden ikke kan regnes om til gram (ukjent vekt per stykk eller tetthet),
+ * målt med samme ingrediensdata som skåringen (inkl. lånt tetthet, ADR 0131). Bevisst mengdeløse linjer
+ * («etter smak», ADR 0184) er utelatt: de skal ikke ha en mengde. Brukes av publiseringsklar (ADR 0190).
+ */
+export function recipeUnresolvedWeightLines(
+  recipe: Recipe,
+  borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+): { ingredientId: string; name: string }[] {
+  const ingredientById = ingredientByIdFor(borrowExpansion);
+  // Underoppskrifter flates ut først, som i skåringen (ADR 0120).
+  const { effectiveRecipe } = buildEffectiveRecipe(recipe, {
+    recipesById: pipelineRecipesById,
+    ingredientsById: ingredientById,
+  });
+  return resolveRecipeMassLines(effectiveRecipe, ingredientById)
+    .unresolvedMassLines.filter((line) => line.reason !== "unspecified_quantity")
+    .map((line) => ({
+      ingredientId: line.ingredientId,
+      name:
+        ingredientById.get(line.ingredientId)?.canonicalName ??
+        ingredientNameById(line.ingredientId),
+    }));
+}
+
 export function pipelineRecipeView(
   recipe: Recipe,
   // Datalån-utvidelsen som skal anvendes (ADR 0131). Default = seed (statiske `recipeViews`/tester);
