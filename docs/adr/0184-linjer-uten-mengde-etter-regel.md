@@ -78,6 +78,20 @@ regnes med i skårene.
     ikke-valgfri. Et eksisterende notat overskrives fortsatt aldri. Den faste formuleringen erstatter et
     tomt notat eller en annen fast formulering, og ellers settes den foran
     («etter smak, eller oregano og pepper»).
+11. **Olje til frityr (tillegg 2026-12-10).** Regel fe7a3524 («Hvor mye olje regner vi med når noe
+    stekes i frityr?») er avgjort med «Kildebelagt opptak», og repo-eier valgte kilden Angor 2023 på et
+    beslutningskort. Svaret får `grants: ["frying_oil_uptake"]` (migrasjon 20261210020000), og kilden er
+    lagt i kilderegisteret som `src-angor-2023-falafel` (CC BY, `density`). For en linje der teksten
+    sier «frityr», regner koden ut oljen som det kildebelagte oljeinnholdet i den stekte retten
+    (`FRYING_OIL_UPTAKE_STUDIES`, 23,96 % for falafel) ganget med rå vekt av linjene som stekes
+    (`friedLines`: alle andre linjer enn oljen, unntatt valgfrie linjer og tilbehør med fast formulering
+    som «til servering»; har oppskriften flere seksjoner, f.eks. en egen saus, gir koden ingen mengde).
+    Studien må treffe oppskriftens tittel. Hver linje som stekes, må ha kildebelagt vekt (også godkjente
+    datalån for tetthet), og ALLE andre linjer må være avklart, også de som ikke telles, fordi et vedtak
+    kan gjøre en valgfri linje til noe som stekes (ellers `reference_unsettled`, og kontrollen sjekker
+    det samme). Studien oppgir ikke vekt før og etter steking, så koden antar at
+    stekt vekt ≈ rå vekt. Antakelsen følger ordrett med i forslaget. Andre retter trenger egen
+    godkjent kilde.
 
 ## Konsekvenser
 

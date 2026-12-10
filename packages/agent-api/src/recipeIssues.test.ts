@@ -678,6 +678,175 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     ).toMatchObject({ ok: true, data: { verdict: "stale" } });
   });
 
+  it("olje til frityr etter regel: koden regner ut opptaket fra studien for retten (ADR 0184 pkt. 11)", async () => {
+    const { ports, claim, resolveOne, tasks } = setup({
+      ingredientId: "ing-mvt-solsikkeolje",
+      name: "Solsikkeolje",
+      note: "til frityrsteking (solsikke- eller maisolje)",
+      optional: false,
+    });
+    const rule = {
+      id: "fe7a3524-19d2-4e9d-a076-b52bd40a2bff",
+      status: "decided",
+      title: "Hvor mye olje regner vi med når noe stekes i frityr?",
+      answer: "Kildebelagt opptak.",
+      options: [
+        {
+          label: "Kildebelagt opptak",
+          consequence: "Koden regner ut.",
+          grants: ["frying_oil_uptake"],
+        },
+        { label: "Tillat uten mengde", consequence: "Ingen mengde." },
+      ],
+      chosenOption: 0,
+      scope: { ingredients: ["ing-mvt-solsikkeolje"], taskKinds: ["resolve_recipe_issue"] },
+    } as unknown as Clarification;
+    const other = {
+      displayUnit: "g",
+      countedUnit: null,
+      note: null,
+      optional: false,
+      unspecifiedQuantity: false,
+      section: null,
+    };
+    const chickpeas = {
+      ...other,
+      position: 0,
+      ingredientId: "ing-mvt-kikerter",
+      name: "Kikerter",
+      displayQuantity: 480,
+    };
+    const flour = {
+      ...other,
+      position: 1,
+      ingredientId: "ing-mvt-hvetemel",
+      name: "Hvetemel",
+      displayQuantity: 6,
+      displayUnit: "ss",
+    };
+    const pita = {
+      ...other,
+      position: 2,
+      ingredientId: "ing-mvt-pitabrod",
+      name: "Pitabrød",
+      displayQuantity: null,
+      displayUnit: null,
+      note: "til servering",
+      unspecifiedQuantity: true,
+    };
+    const sesame = {
+      ...pita,
+      position: 3,
+      ingredientId: "ing-sesamfro",
+      name: "Sesamfrø",
+      note: null,
+      optional: true,
+    };
+    const base = ports.recipeIssues!;
+    let title = "Falafel";
+    let sauce = false;
+    let lineIssues: Array<{
+      issueId: string;
+      linePosition: number;
+      kind: "ill_defined_quantity" | "optional_ingredient";
+      decidedAction: null;
+    }> = [];
+    const target = {
+      ...ports,
+      recipeIssues: {
+        ...base,
+        getIssue: async (issueId: string) => {
+          const found = await base.getIssue(issueId);
+          return found && "issue" in found
+            ? {
+                ...found,
+                recipe: {
+                  ...found.recipe,
+                  title,
+                  ingredients: [
+                    chickpeas,
+                    flour,
+                    pita,
+                    sesame,
+                    ...found.recipe.ingredients,
+                    ...(sauce
+                      ? [{ ...chickpeas, position: 9, name: "Tahini", section: "Tahinisaus" }]
+                      : []),
+                  ],
+                },
+              }
+            : found;
+        },
+        // 6 ss hvetemel = 90 ml × 0,55 g/ml = 49,5 g → 50 g; pitabrød telles ikke (til servering).
+        portionMassFacts: async (line: { ingredientId: string }) =>
+          line.ingredientId === "ing-mvt-hvetemel"
+            ? { densityGramPerMl: 0.55, sourceFoodName: "Hvetemel, siktet" }
+            : line.ingredientId === "ing-mvt-kikerter"
+              ? { densityGramPerMl: 0.8, sourceFoodName: "Kikerter, tørre" }
+              : null,
+        openLineIssues: async () => lineIssues,
+      },
+      clarifications: {
+        list: async ({ statuses }: { statuses: string[] }) =>
+          [rule].filter((item) => statuses.includes(item.status)),
+      } as unknown as ClarificationPort,
+    };
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    const propose = (grams: number) =>
+      dispatch(target, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_quantity", displayQuantity: grams, displayUnit: "g" },
+          rationale: "Olje tatt opp ved frityrsteking, etter regelen.",
+        },
+      });
+    // 0,2396 × (480 + 50) g = 127 g.
+    const wrong = await propose(150);
+    expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+    expect(JSON.stringify(wrong)).toContain("127 g");
+    // Ingen godkjent studie for retten: ingen mengde.
+    title = "Pommes frites";
+    expect(await propose(127)).toMatchObject({ code: "quantity_not_in_source" });
+    title = "Falafel";
+    // En egen sausseksjon: koden kan ikke vite hva som stekes.
+    sauce = true;
+    expect(await propose(127)).toMatchObject({ code: "quantity_not_in_source" });
+    sauce = false;
+    // En linje som stekes, har selv et åpent mengdeproblem: vent.
+    lineIssues = [
+      { issueId: "issue-mel", linePosition: 1, kind: "ill_defined_quantity", decidedAction: null },
+    ];
+    expect(await propose(127)).toMatchObject({ code: "reference_unsettled" });
+    // En valgfri linje teller ikke, men et åpent problem der kan gjøre den til noe som stekes: vent.
+    lineIssues = [
+      { issueId: "issue-sesam", linePosition: 3, kind: "optional_ingredient", decidedAction: null },
+    ];
+    expect(await propose(127)).toMatchObject({ code: "reference_unsettled" });
+    // Pitabrød til servering teller ikke, men et åpent problem der kan endre hva som stekes: vent.
+    lineIssues = [
+      { issueId: "issue-pita", linePosition: 2, kind: "ill_defined_quantity", decidedAction: null },
+    ];
+    expect(await propose(127)).toMatchObject({ code: "reference_unsettled" });
+    lineIssues = [];
+    expect(await propose(127)).toMatchObject({ ok: true });
+    const review = [...tasks.values()].find((item) => item.kind === "quality_check");
+    expect(review?.payload).toMatchObject({
+      grantingRule: { id: rule.id },
+      derivedQuantity: {
+        method: "frying_oil_uptake",
+        grams: 127,
+        friedGrams: 530,
+        oilFractionOfFried: 0.2396,
+        sourceId: "src-angor-2023-falafel",
+        dependsOnPositions: [0, 1, 2, 3],
+      },
+    });
+  });
+
   it("en mengde som ikke står i oppskriftens tekst, er et anslag og avvises", async () => {
     const { ports, claim, resolveOne, tasks } = setup();
     await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });

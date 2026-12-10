@@ -2,6 +2,11 @@ import { z } from "zod";
 import {
   DisplayUnit,
   containsQuantityRange,
+  FRIED_MASS_ASSUMPTION_NOTE,
+  friedLines,
+  fryingOilGrams,
+  fryingOilUptakeStudy,
+  mentionsDeepFrying,
   quantityFoundInText,
   resolutionActionsForIssueKind,
   lineGrams,
@@ -295,7 +300,7 @@ const LINE_CHANGING_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
 async function referenceLineUnsettled(
   port: RecipeIssuePort,
   candidateId: string,
-  position: number,
+  positions: readonly number[],
   ownIssueId: string,
 ): Promise<string | null> {
   const issues = port.openLineIssues ? await port.openLineIssues(candidateId) : null;
@@ -304,7 +309,7 @@ async function referenceLineUnsettled(
   const unsettled = issues.some(
     (item) =>
       item.issueId !== ownIssueId &&
-      item.linePosition === position &&
+      positions.includes(item.linePosition) &&
       (item.decidedAction !== null
         ? LINE_CHANGING_ACTIONS.has(item.decidedAction)
         : resolutionActionsForIssueKind(item.kind).some((action) =>
@@ -312,7 +317,7 @@ async function referenceLineUnsettled(
           )),
   );
   return unsettled
-    ? "Linjen mengden regnes fra, har et åpent problem eller en løsning som ennå ikke er innført, og kan endres før neste kjøring. Vent til den er avgjort og innført, og prøv da på nytt."
+    ? "En linje mengden regnes fra, har et åpent problem eller en løsning som ennå ikke er innført, og kan endres før neste kjøring. Vent til den er avgjort og innført, og prøv da på nytt."
     : null;
 }
 
@@ -321,10 +326,90 @@ const NOT_IN_SOURCE_MESSAGE =
 
 type RuleRef = { id: string; title: string; answer: string | null };
 /** En mengde koden har regnet ut etter en regel, med grunnlaget kontrolløren trenger. */
-type DerivedQuantity = { method: "standard_portion" | "relative_quantity"; grams: number } & Record<
-  string,
-  unknown
->;
+type DerivedQuantity = {
+  method: "standard_portion" | "relative_quantity" | "frying_oil_uptake";
+  grams: number;
+  /** Linjene mengden er regnet fra; de må fortsatt være avklart når kontrollen godkjenner. */
+  dependsOnPositions?: number[];
+} & Record<string, unknown>;
+
+/**
+ * Olje til frityr etter regel (ADR 0184 pkt. 11): det kildebelagte oljeinnholdet i den stekte retten
+ * (studien som treffer oppskriftens tittel) ganget med rå vekt av linjene som stekes. Hver av dem må ha
+ * en kildebelagt vekt, og alle andre linjer må være avklart. Ellers kan oljen ikke regnes ut ennå.
+ */
+async function deriveFryingOil(
+  fail: TaskHelpers["fail"],
+  port: RecipeIssuePort,
+  issue: RecipeIssueView,
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number],
+  rule: RuleRef,
+  expectGrams: (rule: RuleRef, grams: number, how: string) => ActionResult | null,
+): Promise<ActionResult | { rule: RuleRef; derived: DerivedQuantity }> {
+  const ruleRef = { id: rule.id, title: rule.title, answer: rule.answer };
+  const study = fryingOilUptakeStudy(recipe.title);
+  if (!study) {
+    return fail(
+      "quantity_not_in_source",
+      `Det finnes ikke noe godkjent oljeopptak for «${recipe.title}» (kilden må gjelde nettopp denne retten). Gi fra deg oppgaven med release_task (blocked) og forklar; da må redaksjonen godkjenne en kilde for retten.`,
+    );
+  }
+  const fried = friedLines(recipe.ingredients, line.position);
+  if (!fried) {
+    return fail(
+      "quantity_not_in_source",
+      "Oppskriften har flere deler (f.eks. en egen saus), så koden kan ikke avgjøre hvilke ingredienser som stekes. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske oljemengden.",
+    );
+  }
+  // Alle andre linjer må være avklart, også de som ikke telles nå: et vedtak kan gjøre en valgfri linje
+  // eller tilbehør til noe som stekes, og da ville oljen blitt regnet fra for liten masse.
+  const otherPositions = recipe.ingredients
+    .filter((item) => item.position !== line.position)
+    .map((item) => item.position);
+  const unsettled = await referenceLineUnsettled(
+    port,
+    issue.candidateId,
+    otherPositions,
+    issue.issueId,
+  );
+  if (unsettled) return fail("reference_unsettled", unsettled);
+  const counted: Array<{ position: number; name: string; grams: number }> = [];
+  const missing: string[] = [];
+  for (const item of fried) {
+    const grams = lineGrams(item, port.portionMassFacts ? await port.portionMassFacts(item) : null);
+    if (grams === null) missing.push(item.name);
+    else counted.push({ position: item.position, name: item.name, grams: Math.round(grams) });
+  }
+  const friedGrams = counted.reduce((sum, item) => sum + item.grams, 0);
+  const grams = missing.length === 0 ? fryingOilGrams(study, friedGrams) : null;
+  if (grams === null) {
+    return fail(
+      "quantity_not_in_source",
+      `Koden finner ingen kildebelagt vekt for ${missing.length > 0 ? missing.map((name) => `«${name}»`).join(", ") : "det som stekes"}, så oljen kan ikke regnes ut. Gi fra deg oppgaven med release_task (blocked) og forklar.`,
+    );
+  }
+  const wrong = expectGrams(
+    ruleRef,
+    grams,
+    `${study.oilFractionOfFried * 100} % olje i stekt ${study.product} × ${friedGrams} g som stekes; ${study.citation} ${FRIED_MASS_ASSUMPTION_NOTE}`,
+  );
+  if (wrong) return wrong;
+  return {
+    rule: ruleRef,
+    derived: {
+      method: "frying_oil_uptake",
+      grams,
+      dependsOnPositions: otherPositions,
+      studyId: study.id,
+      sourceId: study.sourceId,
+      oilFractionOfFried: study.oilFractionOfFried,
+      friedGrams,
+      friedLines: counted,
+      assumption: FRIED_MASS_ASSUMPTION_NOTE,
+    },
+  };
+}
 
 /**
  * Mengde som ikke står i teksten, men som koden kan regne ut etter en avgjort regel (ADR 0184 pkt. 8–9):
@@ -377,7 +462,7 @@ async function deriveQuantity(
     const unsettled = await referenceLineUnsettled(
       port,
       issue.candidateId,
-      reference.position,
+      [reference.position],
       issue.issueId,
     );
     if (unsettled) return fail("reference_unsettled", unsettled);
@@ -404,11 +489,23 @@ async function deriveQuantity(
         grams,
         factor,
         relativeToPosition: reference.position,
+        dependsOnPositions: [reference.position],
         referenceName: reference.name,
         referenceGrams: Math.round(referenceGrams),
         ...(facts ? { sourceFoodName: facts.sourceFoodName } : {}),
       },
     };
+  }
+
+  if (mentionsDeepFrying(lineTexts(issue, recipe))) {
+    const [fryingRule] = await decidedRulesGranting(
+      ports,
+      "frying_oil_uptake",
+      line.ingredientId,
+      taskKind,
+    );
+    if (fryingRule)
+      return deriveFryingOil(fail, port, issue, recipe, line, fryingRule, expectGrams);
   }
 
   const [rule] = await decidedRulesGranting(ports, "standard_portion", line.ingredientId, taskKind);
@@ -609,7 +706,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion eller relative_quantity for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -778,18 +875,18 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       let outcome: Record<string, unknown>;
       if (input.verdict === "approve") {
         const rationale = typeof task.payload.rationale === "string" ? task.payload.rationale : "";
-        // En relativ mengde lagres bare når linjen den er regnet fra, fortsatt er stabil, uansett
+        // En utregnet mengde lagres bare når linjene den er regnet fra, fortsatt er stabile, uansett
         // rekkefølgen forslagene kontrolleres i. Ellers er forslaget utdatert og legges i kø igjen.
         const derived = task.payload.derivedQuantity as
-          { method?: unknown; relativeToPosition?: unknown } | undefined;
+          { dependsOnPositions?: unknown; relativeToPosition?: unknown } | undefined;
+        const dependsOn = Array.isArray(derived?.dependsOnPositions)
+          ? derived.dependsOnPositions.filter((item): item is number => typeof item === "number")
+          : typeof derived?.relativeToPosition === "number"
+            ? [derived.relativeToPosition]
+            : [];
         const unsettled =
-          derived?.method === "relative_quantity" && typeof derived.relativeToPosition === "number"
-            ? await referenceLineUnsettled(
-                port,
-                task.subjectId,
-                derived.relativeToPosition,
-                task.subjectDetail,
-              )
+          dependsOn.length > 0
+            ? await referenceLineUnsettled(port, task.subjectId, dependsOn, task.subjectDetail)
             : null;
         const recorded = unsettled
           ? { ok: false as const, code: "stale_proposal" as const, message: unsettled }
