@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { standardServingPortion } from "./standardPortion";
+import { lineGrams, standardServingPortion } from "./standardPortion";
+import { relativeQuantityReference } from "./quantityCrossCheck";
 
 describe("standardporsjon for tilbehør til servering", () => {
   it("én skive loff per person fra Matvaretabellens porsjonsmål", () => {
@@ -30,5 +31,61 @@ describe("standardporsjon for tilbehør til servering", () => {
     expect(standardServingPortion({}, 4)).toBeNull();
     expect(standardServingPortion({ gramPerCountedUnit: { skive: 40, båt: 30 } }, 4)).toBeNull();
     expect(standardServingPortion({ gramPerPiece: 75 }, 0)).toBeNull();
+  });
+});
+
+describe("relative mengder (ADR 0184 pkt. 9)", () => {
+  const LINES = [
+    { position: 0, name: "Tomat" },
+    { position: 1, name: "Basilikum" },
+    { position: 3, name: "Olivenolje" },
+  ];
+
+  it("leser andelen og finner linjen teksten viser til", () => {
+    expect(relativeQuantityReference("ca. ¾ av tomatens vekt", LINES)).toEqual({
+      factor: 0.75,
+      position: 0,
+    });
+    expect(relativeQuantityReference("1/2 av olivenoljen", LINES)).toEqual({
+      factor: 0.5,
+      position: 3,
+    });
+  });
+
+  it("gir null uten andel, med flere andeler, intervall eller andel over 1", () => {
+    expect(relativeQuantityReference("i skiver", LINES)).toBeNull();
+    expect(relativeQuantityReference("½ av tomaten eller ¾ av basilikumen", LINES)).toBeNull();
+    expect(relativeQuantityReference("½–¾ av tomatens vekt", LINES)).toBeNull();
+    // Et antall er ikke en andel av vekten.
+    expect(relativeQuantityReference("2 av tomatene", LINES)).toBeNull();
+    // Hele tallutrykket leses: blandede tall og brøk med mellomrom tolkes ikke.
+    expect(relativeQuantityReference("1 ¼ av tomatens vekt", LINES)).toBeNull();
+    expect(relativeQuantityReference("1 / 2 av tomatens vekt", LINES)).toBeNull();
+    expect(relativeQuantityReference("1½ av tomatens vekt", LINES)).toBeNull();
+    expect(relativeQuantityReference("3/4 av tomatens vekt", LINES)).toEqual({
+      factor: 0.75,
+      position: 0,
+    });
+  });
+
+  it("gir null når ingen eller flere linjer passer", () => {
+    expect(relativeQuantityReference("¾ av agurkens vekt", LINES)).toBeNull();
+    expect(
+      relativeQuantityReference("¾ av tomatens vekt", [
+        ...LINES,
+        { position: 5, name: "Tomat, hermetisk" },
+      ]),
+    ).toBeNull();
+  });
+
+  it("regner linjens vekt fra kildebelagte vekter", () => {
+    const tomato = { gramPerPiece: 95, gramPerCountedUnit: { skive: 13 } };
+    const line = { displayQuantity: 1, displayUnit: "stk", countedUnit: null };
+    expect(lineGrams(line, tomato)).toBe(95);
+    expect(lineGrams({ ...line, displayQuantity: 3, countedUnit: "skive" }, tomato)).toBe(39);
+    expect(lineGrams({ ...line, displayQuantity: 200, displayUnit: "g" }, null)).toBe(200);
+    expect(lineGrams({ ...line, displayUnit: "ss" }, { densityGramPerMl: 0.9 })).toBeCloseTo(13.5);
+    expect(lineGrams({ ...line, displayUnit: "ss" }, {})).toBeNull();
+    expect(lineGrams({ ...line, displayQuantity: null }, tomato)).toBeNull();
   });
 });

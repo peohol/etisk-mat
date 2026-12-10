@@ -59,6 +59,7 @@ export const ClarificationGrant = z.enum([
   "fill_environment_hole",
   "assume_water_density",
   "standard_portion",
+  "relative_quantity",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 

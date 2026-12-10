@@ -55,10 +55,23 @@ regnes med i skårene.
    `set_quantity` uten tall i oppskriftsteksten, men bare med nøyaktig mengden koden regner ut:
    `standardServingPortion` (domenet) tar én porsjonsenhet per person fra Matvaretabellens porsjonsmål
    (en telt del som «skive» foran et helt stykke; tvetydig eller manglende vekt gir ingen mengde), og
-   mengden settes i gram. Et annet tall avvises med `not_standard_portion`, som oppgir kodens tall.
-   Kontrolløren får regelen og utregningen (`standardPortion`) i kontrolloppgaven. Regel de91d7cf, som
+   mengden settes i gram. Et annet tall avvises med `not_derived_quantity` (opprinnelig `not_standard_portion`), som oppgir kodens tall.
+   Kontrolløren får regelen og utregningen (`derivedQuantity`) i kontrolloppgaven. Regel de91d7cf, som
    var avgjort med fritekst uten valgt svar, fikk valgt svar 1 og tillatelsen med migrasjon
    20261209985000.
+9. **Relative mengder (tillegg 2026-12-10).** Svaret «La systemet regne ut» på regel 52df4004 gir
+   `grants: ["relative_quantity"]` (migrasjon 20261210010000). Agenten foreslår `set_quantity` i gram med
+   `relativeToPosition` (linjen mengden er regnet fra; lagres ikke på linjen). Koden leser selv både
+   andelen (én verdi mellom 0 og 1 foran «av») og linjen teksten viser til (ingrediensnavnet etter «av»,
+   med bøyning: «tomatens» treffer «Tomat») med `relativeQuantityReference`. Ingen eller flere andeler,
+   et intervall, eller ingen eller flere linjer som passer, gir ingen mengde, og agentens linje må være
+   den samme som kodens. Deretter regner den andre linjens vekt fra kildebelagte vekter (`lineGrams`: gram, tetthet, stykkvekt eller
+   delvekt) og krever nøyaktig avrundet produkt. Eksempel: caprese, mozzarella «ca. ¾ av tomatens vekt»,
+   1 middels tomat à 95 g (Matvaretabellen) gir 71 g. Andelen leses som ett helt talluttrykk (én
+   brøk som «¾» eller «3/4», eller et desimaltall); blandede tall som «1 ¼» eller «1½» og brøker med
+   mellomrom gir ingen andel. Har referanselinjen selv et åpent mengde- eller koblingsproblem, eller en
+   vedtatt løsning som ikke er innført ennå, avvises forslaget med `reference_unsettled`, og kontrollen
+   sjekker det samme på nytt før godkjenning (ellers blir forslaget utdatert og legges i kø igjen).
 
 ## Konsekvenser
 

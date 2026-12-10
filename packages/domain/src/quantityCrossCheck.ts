@@ -285,3 +285,59 @@ export function quantityFoundInText(
 export function containsQuantityRange(text: string): boolean {
   return /[\d½⅓⅔¼¾⅛]\s*(?:[–—-]|\btil\b)\s*[\d½⅓⅔¼¾⅛]/.test(text);
 }
+
+/**
+ * En relativ mengde i oppskriftens tekst («ca. ¾ av tomatens vekt»): andelen (et tall mellom 0 og 1
+ * fulgt av «av») og linjen den viser til (ADR 0184 pkt. 9). Linjen finnes ved at ingrediensnavnet står
+ * i teksten etter «av», med bøyning («tomatens» treffer «Tomat»). Gir `null` når teksten har ingen eller
+ * flere ulike andeler, et intervall, eller ingen eller flere linjer passer – da er valget et menneskelig
+ * spørsmål. Tallet og linjen bestemmes av koden, aldri av en LLM. Ren funksjon.
+ */
+export function relativeQuantityReference(
+  text: string,
+  candidates: readonly { position: number; name: string }[],
+): { factor: number; position: number } | null {
+  if (containsQuantityRange(text)) return null;
+  const found = new Map<number, string>();
+  for (const match of text.matchAll(/\bav\b/giu)) {
+    const expression = trailingNumberExpression(text.slice(0, match.index));
+    if (expression === null) continue;
+    const value = parseShareExpression(expression);
+    // Ukjent tallsyntaks («1 ¼», «1 / 2», «1½») tolkes ikke: hele teksten gir ingen mengde.
+    if (value === null) return null;
+    if (value > 0 && value < 1) found.set(value, text.slice(match.index + match[0].length));
+  }
+  if (found.size !== 1) return null;
+  const [factor, after] = [...found][0]!;
+  const words: string[] = after.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const matches = candidates.filter((candidate) => {
+    const stem = candidate.name.toLowerCase().match(/\p{L}+/u)?.[0];
+    return stem !== undefined && stem.length >= 3 && words.some((word) => word.startsWith(stem));
+  });
+  return matches.length === 1 ? { factor, position: matches[0]!.position } : null;
+}
+
+const NUMBER_CHARS = /[\d½⅓⅔¼¾⅛.,/ ]/u;
+const NUMBER_START = /[\d½⅓⅔¼¾⅛]/u;
+
+/** Hele tallutrykket rett foran en posisjon («ca. ¾ » → «¾», «1 ¼ » → «1 ¼»), eller null. */
+function trailingNumberExpression(before: string): string | null {
+  let start = before.length;
+  while (start > 0 && NUMBER_CHARS.test(before[start - 1]!)) start -= 1;
+  const segment = before.slice(start);
+  const first = segment.search(NUMBER_START);
+  return first === -1 ? null : segment.slice(first).trim();
+}
+
+/**
+ * En andel skrevet på én av de entydige måtene: unicode-brøk («¾»), brøk uten mellomrom («3/4») eller
+ * desimaltall («0,75»). Alt annet (blandede tall, mellomrom i brøken) gir null.
+ */
+function parseShareExpression(expression: string): number | null {
+  const unicode = unicodeFraction(expression);
+  if (expression.length === 1 && unicode !== undefined) return unicode;
+  const fraction = /^(\d+)\/(\d+)$/.exec(expression);
+  if (fraction) return Number(fraction[2]) === 0 ? null : Number(fraction[1]) / Number(fraction[2]);
+  const decimal = /^(\d+)(?:[.,](\d+))?$/.exec(expression);
+  return decimal ? Number(`${decimal[1]}.${decimal[2] ?? "0"}`) : null;
+}
