@@ -27,6 +27,25 @@ export function ruleAllowsWaterDensity(
 }
 
 /**
+ * Gir en avgjort regel eksplisitt lov (`grants: ["foreign_dairy_proxy"]` på det valgte svaret) til at
+ * importert meieri får vurderingen for norsk melkeku som stedfortreder (ADR 0190 pkt. 7)? Målet er
+ * velferdshullet som `fill_gap`-oppgave. Svarteksten tolkes aldri.
+ */
+export function ruleAllowsForeignDairyProxy(
+  rules: readonly Clarification[],
+  subject: RuleSubject,
+): boolean {
+  return (
+    rulesGranting(rules, "foreign_dairy_proxy", {
+      ingredientKeys: [subject.ingredientId, subject.slug],
+      category: subject.category,
+      dimension: "welfare",
+      taskKind: "fill_gap",
+    }).length > 0
+  );
+}
+
+/**
  * Gir en avgjort regel eksplisitt lov (`grants: ["fill_environment_hole"]` på det valgte svaret) til at
  * agenter fyller dette ærlige miljøhullet? Målet er hullet som `fill_gap`-oppgave, så en regel avgrenset
  * til andre oppgavetyper gir ingen lov. Svarteksten tolkes aldri.

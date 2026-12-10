@@ -51,6 +51,12 @@ brukte dette.
    område, ikke én ingrediens), og agentene bruker regelen på alle ingredienser den treffer, også nye.
    En redaktørkommentar på et ærlig miljøhull (ADR 0074) er ikke lenger veien til overstyring; det er
    en avgjort regel.
+7. **Importert meieri med stedfortreder (tillegg).** Repo-eier avgjorde 2026-12-10 at importert ost og
+   meieri av kumelk (f.eks. parmesan) får vurderingen for norsk melkeku som tydelig merket
+   stedfortreder. Regelen (kategori meieri, dyrevelferd) får `grants: ["foreign_dairy_proxy"]` på det
+   valgte svaret. Bare da er velferdshullet fyllbart for agentene, bare med melkeku, og begrunnelsen
+   får en fast merknad om stedfortreder. Uten regelen er importert meieri blokkert som før.
+   Redaktøren ser valget på ingredienssiden og kan fjerne det.
 
 ## Konsekvenser
 

@@ -3,6 +3,7 @@ import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
+import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
 
 /**
  * Lagrer kildedyret for én animalsk ingrediens (ADR 0136/0138) med alle vaktene: ikke utenlandsk meieri,
@@ -18,13 +19,26 @@ export type WelfareSourceStoreResult =
   | { ok: true; sourceAnimal: WelfareSourceAnimal }
   | { ok: false; code: WelfareSourceStoreCode; error: string };
 
+export interface WelfareSourceOptions {
+  /**
+   * En avgjort regel (`grants: ["foreign_dairy_proxy"]`) lar importert meieri få norsk melkeku som
+   * stedfortreder. Bare melkeku er da lov, og begrunnelsen får en fast merknad.
+   */
+  foreignDairyProxyAllowed?: boolean;
+}
+
 /**
  * Hvorfor ingrediensen ikke kan få et kildedyr, eller null når den kan. Delt av lagringen og agent-API-ets
  * hulloversikt, så et hull som ikke kan fylles aldri vises som fyllbart.
  */
-export function welfareSourceIneligibility(ingredientId: string): string | null {
+export function welfareSourceIneligibility(
+  ingredientId: string,
+  options: WelfareSourceOptions = {},
+): string | null {
   if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
-    return "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.";
+    return options.foreignDairyProxyAllowed
+      ? null
+      : "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.";
   }
   if (!eligibleWelfareIngredientIds().has(ingredientId)) {
     return "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).";
@@ -32,18 +46,24 @@ export function welfareSourceIneligibility(ingredientId: string): string | null 
   return null;
 }
 
-export async function storeWelfareSource(input: {
-  ingredientId: string;
-  sourceAnimal: string;
-  rationale: string;
-}): Promise<WelfareSourceStoreResult> {
+export async function storeWelfareSource(
+  input: {
+    ingredientId: string;
+    sourceAnimal: string;
+    rationale: string;
+  },
+  options: WelfareSourceOptions = {},
+): Promise<WelfareSourceStoreResult> {
   const ingredientId = input.ingredientId.trim();
-  const rationale = input.rationale.trim();
+  const proxy = NON_NORWEGIAN_DAIRY_IDS.has(ingredientId) && options.foreignDairyProxyAllowed;
+  const givenRationale = input.rationale.trim();
+  const rationale =
+    proxy && givenRationale.length > 0 ? withForeignDairyProxyNote(givenRationale) : givenRationale;
 
   if (ingredientId.length === 0) {
     return { ok: false, code: "invalid_input", error: "Fant ikke ingrediensen." };
   }
-  const ineligible = welfareSourceIneligibility(ingredientId);
+  const ineligible = welfareSourceIneligibility(ingredientId, options);
   if (ineligible) return { ok: false, code: "ineligible", error: ineligible };
   const parsedAnimal = WelfareSourceAnimal.safeParse(input.sourceAnimal);
   if (!parsedAnimal.success) {
@@ -51,6 +71,13 @@ export async function storeWelfareSource(input: {
       ok: false,
       code: "invalid_lookup",
       error: "Velg hvilket dyr ingrediensen kommer fra.",
+    };
+  }
+  if (proxy && parsedAnimal.data !== "melkeku") {
+    return {
+      ok: false,
+      code: "invalid_lookup",
+      error: "Regelen for importert meieri gjelder bare norsk melkeku som stedfortreder.",
     };
   }
   if (rationale.length === 0) {

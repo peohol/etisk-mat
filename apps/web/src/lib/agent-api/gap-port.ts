@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import type { IngredientGapDimension } from "@etisk-mat/domain";
-import { ruleAllowsEnvironmentHole } from "./gap-rules";
+import { ruleAllowsEnvironmentHole, ruleAllowsForeignDairyProxy } from "./gap-rules";
 import {
   ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
@@ -47,6 +47,7 @@ function agentBlockedReason(
   editorComment: string | null | undefined,
   nutritionBlocked: (ingredientId: string) => string | null,
   ruleAllowsHole: boolean,
+  foreignDairyProxyAllowed: boolean,
 ): string | null {
   if (dimension === "environment") {
     const editorAsked = Boolean(editorComment?.trim());
@@ -54,7 +55,9 @@ function agentBlockedReason(
       ? ENVIRONMENT_HOLE_REASON
       : null;
   }
-  if (dimension === "welfare") return welfareSourceIneligibility(ingredientId);
+  if (dimension === "welfare") {
+    return welfareSourceIneligibility(ingredientId, { foreignDairyProxyAllowed });
+  }
   if (dimension === "price") return priceGapBlockedReason(ingredientId);
   if (dimension === "nutrition") return nutritionBlocked(ingredientId);
   return null;
@@ -101,6 +104,7 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
           hint?.comment,
           nutritionBlocked,
           dimension === "environment" && ruleAllowsEnvironmentHole(holeRules, gap),
+          dimension === "welfare" && ruleAllowsForeignDairyProxy(holeRules, gap),
         ),
       });
     }
@@ -190,11 +194,12 @@ export function createWebGapPort(): GapPort {
       }
 
       if (dimension === "welfare") {
-        const result = await storeWelfareSource({
-          ingredientId,
-          sourceAnimal: lookupKey,
-          rationale,
-        });
+        // Hullmålingen over har allerede lest reglene: et importert meieri er bare fyllbart (ingen
+        // blokkeringsgrunn) når en avgjort regel gir stedfortreder-lov (ADR 0190 pkt. 7).
+        const result = await storeWelfareSource(
+          { ingredientId, sourceAnimal: lookupKey, rationale },
+          { foreignDairyProxyAllowed: gap.agentBlockedReason === null },
+        );
         if (!result.ok) return { ok: false, code: result.code, message: result.error };
         await closeHint(ingredientId, dimension);
         revalidatePath(`/ingredienser/${gap.slug}`);

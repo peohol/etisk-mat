@@ -117,10 +117,16 @@ export async function buildIngredientAdminExtras(input: {
   const activeWelfare = unionIngredientWelfareSources(INGREDIENT_WELFARE_SOURCES, dbWelfare).find(
     (entry) => entry.ingredientId === input.ingredientId,
   );
-  const welfareEligible = eligibleWelfareIngredientIds().has(input.ingredientId);
-  const welfareIneligibleReason = NON_NORWEGIAN_DAIRY_IDS.has(input.ingredientId)
-    ? "Dette er et utenlandsk meieriprodukt (f.eks. parmesan) – de norske dyrevelferdsvurderingene gjelder ikke for det."
-    : undefined;
+  // Importert meieri kan ha fått norsk melkeku som stedfortreder etter en regel (ADR 0190 pkt. 7). Da
+  // skal redaktøren se valget og kunne fjerne det, ikke en tekst om at vurderingen ikke gjelder.
+  const foreignDairy = NON_NORWEGIAN_DAIRY_IDS.has(input.ingredientId);
+  const foreignDairyProxy = foreignDairy && dbWelfareIds.has(input.ingredientId);
+  const welfareEligible =
+    eligibleWelfareIngredientIds().has(input.ingredientId) || foreignDairyProxy;
+  const welfareIneligibleReason =
+    foreignDairy && !foreignDairyProxy
+      ? "Dette er et utenlandsk meieriprodukt (f.eks. parmesan) – de norske dyrevelferdsvurderingene gjelder ikke for det."
+      : undefined;
 
   const { unused, deletable } = ingredientDeletability({
     ingredientId: input.ingredientId,
