@@ -181,12 +181,12 @@
     "Sleiv"
   ],
   "preparationSteps": [
-    "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt (kan sløyfes for en tynnere suppe).",
+    "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt.",
     "Flå tomatene og del dem i båter.",
     "Rens paprikaen, skrell agurken og hakk løken."
   ],
   "cookingSteps": [
-    "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili, koriander og vann grovt i en blender – suppen skal ha tydelige grønnsaksbiter.",
+    "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili og vann grovt i en blender – suppen skal ha tydelige grønnsaksbiter.",
     "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
     "Skjær brød til garnityr i terninger og stek dem sprø i litt olivenolje.",
     "Finhakk grønnsakene til garnityr, og sett alt i små skåler på bordet.",
@@ -194,7 +194,7 @@
   ],
   "steps": [
     "Bløtlegg brødet i vann i 30 minutter og klem det tørt.",
-    "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili, koriander og vann grovt i en blender.",
+    "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili og vann grovt i en blender.",
     "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
     "Stek brødterninger sprø, finhakk garnityr-grønnsakene og server alt i små skåler ved siden av den iskalde suppen."
   ],
@@ -311,7 +311,7 @@
       "id": "g-2",
       "order": 2,
       "kind": "prep",
-      "text": "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt (kan sløyfes for en tynnere suppe). Ha det bløtlagte brødet i brødbollen.",
+      "text": "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt. Ha det bløtlagte brødet i brødbollen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
