@@ -30,7 +30,8 @@ Gaten holder bare igjen med konkrete blokkere (`evaluatePublication`). Å godkje
    (`RecipeRejectionReason`): ingen mengder, duplikat, ikke en oppskrift, kilden kan ikke brukes,
    passer ikke. Fritekst står i begrunnelsen, aldri i grunnen.
 3. **Koden sjekker det som kan sjekkes.** «Ingen mengder» krever at ingen ingredienslinje har mengde.
-   «Duplikat» krever en annen publisert oppskrift (`duplicateOfRecipeId`). Sjekken kjøres igjen når
+   «Duplikat» krever en annen publisert oppskrift (`duplicateOfRecipeId`, fil-id eller database-UUID fra
+   søket, oversatt med samme uuidv5-bro som seedingen). Sjekken kjøres igjen når
    kontrollen godkjenner, mot oppskriften slik den er da.
 4. **Uavhengig kontroll før lagring.** Forslaget går til en `quality_check` med
    `reviewWith: review_recipe_decision`. Godkjent forkasting lagres i `recipe_review_decisions`, samme
@@ -39,7 +40,9 @@ Gaten holder bare igjen med konkrete blokkere (`evaluatePublication`). Å godkje
    (`stale_proposal` ved endring, ny oppgave i køen) og stoppes mens en kjøring pågår. Notatet starter
    med `[Agentkontroll: <grunn>]`, og `reviewed_by` viser forslagsstiller og kontrollør.
 5. **Køen tar bare oppskrifter som er klare.** `enqueue_recipe_decision_tasks` legger inn oppskrifter
-   uten beslutning, uten pågående kjøring og uten problemer trinn C kan løse. Trinn C går først.
+   uten beslutning, uten pågående kjøring, uten lagrede løsninger som ikke er innført (da gjelder ikke
+   oppskriftsfila lenger; sjekkes også ved lagring, `awaiting_rerun`) og uten problemer trinn C kan løse.
+   Trinn C går først.
    En oppskrift som er vurdert til `keep`, bindes til fingeravtrykket den ble vurdert på
    (`keptAtFingerprint` i oppgavens resultat) og legges ikke inn igjen før filene endres (ny kjøring
    eller nye løsninger). Ellers ville hver runde vurdert de samme oppskriftene på nytt.

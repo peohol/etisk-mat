@@ -47,6 +47,7 @@ function detail(
     source: { title: "Kilde", url: null },
     decision: null,
     rerunInProgress: false,
+    unappliedResolutions: 0,
     fingerprint: "v1",
     recipe: {
       title: "Stekt ris",
@@ -235,6 +236,19 @@ describe("agentkontroll av oppskrifter til vurdering (ADR 0187)", () => {
         (task) => task.kind === "review_recipe" && task.status === "pending",
       ),
     ).toHaveLength(1);
+  });
+
+  it("lagrede løsninger som ikke er innført, stopper vurderingen til neste kjøring", async () => {
+    const { ports, recipes, tasks, propose } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_decision_tasks" });
+    recipes.set(HELD, { ...recipes.get(HELD)!, unappliedResolutions: 2 });
+    expect(await propose({ verdict: "reject", reason: "no_quantities" })).toMatchObject({
+      code: "awaiting_rerun",
+    });
+    expect([...tasks.values()].some((task) => task.kind === "quality_check")).toBe(false);
+    expect(
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_decision_tasks" }),
+    ).toMatchObject({ ok: true, data: { ready: 0 } });
   });
 
   it("kontrollen kan underkjenne og blokkere til avklaring", async () => {

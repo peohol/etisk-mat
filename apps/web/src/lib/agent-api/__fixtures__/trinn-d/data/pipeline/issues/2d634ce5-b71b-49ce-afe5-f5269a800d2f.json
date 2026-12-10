@@ -1,0 +1,17 @@
+{
+  "candidateId": "2d634ce5-b71b-49ce-afe5-f5269a800d2f",
+  "issues": [
+    {
+      "id": "issue-2d634ce5-b71b-49ce-afe5-f5269a800d2f-ill_defined_quantity-line0",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "2d634ce5-b71b-49ce-afe5-f5269a800d2f",
+      "ingredientId": "ing-kokt-ris",
+      "linePosition": 0,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:26:59.442Z"
+    }
+  ]
+}

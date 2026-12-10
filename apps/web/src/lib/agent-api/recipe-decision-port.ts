@@ -11,6 +11,7 @@ import {
   type RecipeDecisionPort,
   type RecipeDecisionView,
 } from "@etisk-mat/agent-api";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { loadPipelineAdminData, type PipelineCandidateView } from "@/data/pipeline-admin";
 import {
   buildRecipeReviewDecision,
@@ -19,7 +20,9 @@ import {
   loadCandidateSourceIngredientLines,
   loadRecipeReviewDetail,
 } from "@/data/recipe-review";
+import { loadAllReviewIssues } from "@/data/review-issue";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
+import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import {
   candidateBaseline,
   describeRecipe,
@@ -43,13 +46,30 @@ interface Context {
   decisions: Map<string, RecipeReviewDecision>;
   running: Map<string, string>;
   issueCounts: Map<string, { agentFixable: number; other: number }>;
+  unapplied: Map<string, number>;
+}
+
+/**
+ * Løsninger som er lagret, men ikke innført ennå (problemet står fortsatt åpent i fil-køen), per
+ * oppskrift. Da gjelder ikke oppskriftsfila lenger, så oppskriften kan ikke avgjøres før neste kjøring.
+ */
+async function unappliedResolutions(): Promise<Map<string, number>> {
+  const repo = getReviewResolutionRepository();
+  const stored = new Set((repo ? await repo.list() : []).map((item) => item.issueId));
+  const counts = new Map<string, number>();
+  for (const issue of loadAllReviewIssues()) {
+    if (!issue.candidateId || issue.status !== "open" || !stored.has(issue.id)) continue;
+    counts.set(issue.candidateId, (counts.get(issue.candidateId) ?? 0) + 1);
+  }
+  return counts;
 }
 
 async function loadContext(): Promise<Context> {
-  const [decisions, running, issues] = await Promise.all([
+  const [decisions, running, issues, unapplied] = await Promise.all([
     loadDecisions(),
     rerunsInProgress(),
     pendingIssues(),
+    unappliedResolutions(),
   ]);
   const issueCounts = new Map<string, { agentFixable: number; other: number }>();
   for (const issue of issues) {
@@ -58,7 +78,7 @@ async function loadContext(): Promise<Context> {
     else counts.other += 1;
     issueCounts.set(issue.candidateId ?? "", counts);
   }
-  return { decisions, running, issueCounts };
+  return { decisions, running, issueCounts, unapplied };
 }
 
 function describe(candidate: PipelineCandidateView, context: Context): RecipeDecisionDetail | null {
@@ -92,6 +112,7 @@ function describe(candidate: PipelineCandidateView, context: Context): RecipeDec
       ? { decision: decision.decision, reviewedBy: decision.reviewedBy ?? null }
       : null,
     rerunInProgress: context.running.has(candidate.id),
+    unappliedResolutions: context.unapplied.get(candidate.id) ?? 0,
     fingerprint: candidateBaseline(candidate.id),
   };
   return {
@@ -123,11 +144,17 @@ export function createWebRecipeDecisionPort(): RecipeDecisionPort {
     },
 
     async publishedRecipe(recipeId) {
+      // search gir databasens UUID (uuidv5 av fil-id-en, samme bro som seedingen); fil-køen bruker
+      // recipe-…. Begge former godtas, og svaret gir alltid fil-id-en.
+      const toDbId = createFixtureIdToUuidMapper();
       const candidate = loadPipelineAdminData().candidates.find(
-        (item) => item.status === "published" && item.recipeId === recipeId,
+        (item) =>
+          item.status === "published" &&
+          item.recipeId !== undefined &&
+          (item.recipeId === recipeId || toDbId(item.recipeId) === recipeId),
       );
       const title = candidate ? loadCandidateRecipe(candidate.id)?.title : undefined;
-      return candidate && title ? { recipeId, title } : null;
+      return candidate?.recipeId && title ? { recipeId: candidate.recipeId, title } : null;
     },
 
     async recordRejection(input) {
@@ -148,6 +175,14 @@ export function createWebRecipeDecisionPort(): RecipeDecisionPort {
           ok: false,
           code: "rerun_in_progress",
           message: "Oppskriften er sendt til en ny kjøring som ikke er ferdig.",
+        };
+      }
+      if (((await unappliedResolutions()).get(input.candidateId) ?? 0) > 0) {
+        return {
+          ok: false,
+          code: "awaiting_rerun",
+          message:
+            "Oppskriften har lagrede løsninger som ikke er innført ennå. Den avgjøres etter neste kjøring.",
         };
       }
       if (candidateBaseline(input.candidateId) !== input.fingerprint) {

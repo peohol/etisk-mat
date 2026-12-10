@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RecipeReviewDecision } from "@etisk-mat/domain";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 
 vi.mock("server-only", () => ({}));
 
@@ -16,8 +17,11 @@ vi.mock("@/lib/supabase/recipe-review", () => ({
     },
   }),
 }));
+const storedResolutionIssueIds: string[] = [];
 vi.mock("@/lib/supabase/review-resolution", () => ({
-  getReviewResolutionRepository: () => ({ list: async () => [] }),
+  getReviewResolutionRepository: () => ({
+    list: async () => storedResolutionIssueIds.map((issueId) => ({ issueId })),
+  }),
 }));
 vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
   getRecipeRerunRequestStore: () => null,
@@ -42,6 +46,7 @@ const SUPPE = "1246b270-9425-49e4-b7eb-ae94642bb1bb";
 
 beforeEach(() => {
   decisions.length = 0;
+  storedResolutionIssueIds.length = 0;
 });
 
 describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
@@ -54,6 +59,7 @@ describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
       quantities: { lines: 24, withQuantity: 0 },
       decision: null,
       rerunInProgress: false,
+      unappliedResolutions: 0,
     });
     expect(views[0]!.heldBecause[0]).toContain("HOLDT TILBAKE");
   });
@@ -63,6 +69,10 @@ describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
     expect(await port.publishedRecipe("recipe-gronnsaksuppe")).toMatchObject({
       recipeId: "recipe-gronnsaksuppe",
     });
+    // search gir databasens UUID (uuidv5 av fil-id-en); den godtas og gir fil-id-en tilbake.
+    expect(
+      await port.publishedRecipe(createFixtureIdToUuidMapper()("recipe-gronnsaksuppe")),
+    ).toMatchObject({ recipeId: "recipe-gronnsaksuppe" });
     expect(await port.publishedRecipe("recipe-stekt-ris")).toBeNull();
     expect(await port.get(SUPPE)).toBeNull();
   });
@@ -94,5 +104,24 @@ describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
     expect(await createWebRecipeIssuePort().listAwaitingRerun()).toEqual([
       { candidateId: STEKT_RIS, recipeTitle: "Stekt ris", resolutions: 0, decision: "rejected" },
     ]);
+  });
+
+  it("en oppskrift med lagrede, ikke innførte løsninger kan ikke avgjøres", async () => {
+    storedResolutionIssueIds.push(
+      "issue-2d634ce5-b71b-49ce-afe5-f5269a800d2f-ill_defined_quantity-line0",
+    );
+    const port = createWebRecipeDecisionPort();
+    const [view] = await port.list();
+    expect(view).toMatchObject({ candidateId: STEKT_RIS, unappliedResolutions: 1 });
+    const found = await port.get(STEKT_RIS);
+    expect(
+      await port.recordRejection({
+        candidateId: STEKT_RIS,
+        notes: "[Agentkontroll: Kilden oppgir ingen mengder] Ingen mengder.",
+        reviewedBy: "arbeid (kontrollert av kontroll)",
+        fingerprint: found!.fingerprint,
+      }),
+    ).toMatchObject({ ok: false, code: "awaiting_rerun" });
+    expect(decisions).toEqual([]);
   });
 });

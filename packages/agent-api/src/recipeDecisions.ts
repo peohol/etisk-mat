@@ -42,6 +42,11 @@ export interface RecipeDecisionView {
   /** Beslutning som alt er lagret (av redaktør eller agentkontroll), ennå ikke tatt i bruk. */
   decision: { decision: "approved" | "rejected"; reviewedBy: string | null } | null;
   rerunInProgress: boolean;
+  /**
+   * Løsninger (trinn C) som er lagret, men ikke innført ennå. Da gjelder ikke oppskriftsfila lenger, så
+   * oppskriften avgjøres først etter neste kjøring.
+   */
+  unappliedResolutions: number;
   /** Fingeravtrykk av oppskriftens filer nå (oppskrift og problemliste). */
   fingerprint: string;
 }
@@ -53,7 +58,7 @@ export interface RecipeDecisionDetail extends RecipeDecisionView {
 }
 
 export type RecipeDecisionRejection =
-  "not_awaiting" | "already_decided" | "stale_proposal" | "rerun_in_progress";
+  "not_awaiting" | "already_decided" | "stale_proposal" | "rerun_in_progress" | "awaiting_rerun";
 
 export interface RecipeDecisionPort {
   /** Oppskrifter som står til vurdering eller er holdt tilbake. */
@@ -142,6 +147,7 @@ function readyForDecision(view: RecipeDecisionView, kept: Map<string, string>): 
   return (
     view.decision === null &&
     !view.rerunInProgress &&
+    view.unappliedResolutions === 0 &&
     !keptUnchanged(view, kept) &&
     (view.status === "blocked_on_ingredients" || view.openIssues.agentFixable === 0)
   );
@@ -179,7 +185,7 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
       if (!target || target.recipeId === detail.recipeId) {
         return fail(
           "reason_not_supported",
-          "Et duplikat må vise til en annen publisert oppskrift (duplicateOfRecipeId, id fra search).",
+          "Et duplikat må vise til en annen publisert oppskrift (duplicateOfRecipeId: id fra search eller recipe-…).",
         );
       }
     } else if (proposal.duplicateOfRecipeId) {
@@ -240,7 +246,7 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_recipe_decision_tasks",
     description:
-      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår, uten problemer trinn C kan løse, og som ikke er beholdt (keep) på de samme filene. Idempotent.",
+      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår, uten lagrede løsninger som ikke er innført, uten problemer trinn C kan løse, og som ikke er beholdt (keep) på de samme filene. Idempotent.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
@@ -334,6 +340,12 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
           references: [],
         });
         return ok({ verdict: "not_awaiting", completed: completed.ok });
+      }
+      if (found.detail.unappliedResolutions > 0) {
+        return fail(
+          "awaiting_rerun",
+          "Oppskriften har lagrede løsninger som ikke er innført ennå, så fila gjelder ikke lenger. Gi fra deg oppgaven med release_task (out_of_time); den avgjøres etter neste kjøring.",
+        );
       }
       if (found.detail.rerunInProgress) {
         return fail(
