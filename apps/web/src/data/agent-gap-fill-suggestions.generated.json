@@ -374,9 +374,9 @@
       "ingredientName": "Parmesan",
       "dimension": "welfare",
       "lookupKey": "melkeku",
-      "confidence": 0.9,
-      "rationale": "Admin opplyser at parmesan er laget av kumelk, så kildedyret er melkekua – velferdsrubrikken for melkeku gir velferds-tallene.",
-      "provenanceRunId": "18e41335-54a5-475d-a455-82fd498376a8",
+      "confidence": 0.95,
+      "rationale": "Parmesan er en ost laget av kumelk, slik admins hint bekrefter. Kildedyret er derfor melkeku, og velferdsrubrikken for melkeku gir velferdstallene.",
+      "provenanceRunId": "ab8ec18a-773d-47d9-94d2-8a4b9145f986",
       "acquisition": {
         "dimension": "welfare",
         "source": "welfare-rubric",
@@ -416,8 +416,8 @@
       "dimension": "nutrition",
       "lookupKey": "yoghurt naturell",
       "confidence": 0.9,
-      "rationale": "Ingrediensen er «Yoghurt naturell», og admin ber om å hente fra Matvaretabellen. Det norske matvarenavnet «yoghurt naturell» søkes opp i Matvaretabellen (tilsvarer 01.011 «Yoghurt, naturell»).",
-      "provenanceRunId": "da65641b-8b2e-4b80-9806-2e20c1b6eedc",
+      "rationale": "Ingrediensen heter «Yoghurt naturell», og admin ber om å hente næringsinnholdet fra Matvaretabellen. Det norske matvarenavnet å søke på er derfor «yoghurt naturell».",
+      "provenanceRunId": "a53186b4-7dfa-447b-a56c-dd5c3d2d2952",
       "acquisition": {
         "dimension": "nutrition",
         "source": "matvaretabellen",

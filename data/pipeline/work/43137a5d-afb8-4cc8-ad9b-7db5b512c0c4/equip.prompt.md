@@ -112,8 +112,7 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Ubrukt utstyr/beholder: Kniv: Én samlet retting av stegene og utstyrslista som løser alle åtte utstyrsproblemene i falafelen ved neste kjøring: Kjøkkenvekt, Måleskjeer og Liten skål fjernes (ikke brukt; mengdene måles i stegene uten egen skål). Kniv, Skjærefjøl, Stekespade og Tallerken med husholdningspapir beholdes fordi de faktisk trengs (hakking, snu ballene, avrenning etter frityr), og nevnes nå én gang i stegene. Stegene er ellers uendret fra kilden; avrenningssteget gjør bare tallerkenens bruk eksplisitt. «Form massen til baller» må komme etter at massen er laget, så rekkefølgen beholdes (problemet om feilplassert steg er en falsk alarm). Kontroll: Stegene er de samme som kildens, på korrekt bokmål; endringene gjør bare bruken av kniv og skjærefjøl (hakking), stekespade (snu ballene) og tallerken med husholdningspapir (avrenning) eksplisitt, uten nye ingredienser eller mengder. Kjøkkenvekt, måleskjeer og liten skål brukes ikke i noe steg og er overflødige, så det er riktig å fjerne dem. Rekkefølgen er fornuftig og uendret.
-- Uklar/uspesifisert mengde (linje 11): Pitabrød «til servering» i falafel. Regel de91d7cf (svar 1, tillatelse standard_portion): én kildebelagt standardporsjon per person, regnet ut av koden fra Matvaretabellen (pitabrød 75 g per stk). Tallet er kodens utregning, ikke et anslag. Kontroll: Godkjent. Linjen (pitabrød «til servering», uten mengde) er dekket av avgjort regel de91d7cf (valg 1, tillatelse standard_portion, scope pitabrod). Tallet er ikke satt etter skjønn: payload.standardPortion er kodens utregning, 75 g per stk × 4 porsjoner = 300 g. Porsjonsvekten stemmer med ingrediensens gramPerPiece 75 og beviset «Standardvekt per stykk 75 g/stk» fra Matvaretabellen (05.188 «Pitabrød, fint, kjøpt»), og oppskriften har servings = 4. Notatet «til servering» beholdes, og forhåndsvisningen viser bare endringen på linje 10.
+- Uklar/uspesifisert mengde (linje 10): Kilden oppgir ½ cup olje (solsikke- eller maisolje) til steking i en middels stekepanne, ikke frityr. ½ US cup = 118 ml. Det utregnede opptaket på 173 g var mer enn all oljen i oppskriften og er erstattet med kildens mengde. Oppskriften er pannestekt, ikke frityrstekt.
 
 ## Oppskrift: Falafel
 Ingredienser (posisjon i klammer):
@@ -126,7 +125,7 @@ Ingredienser (posisjon i klammer):
   [6] 1 ts Kajennepepper, kategori: krydder_urter
   [7] 1 ts Bakepulver, kategori: tørrvarer_bakevarer
   [8] 6 ss Hvetemel, kategori: tørrvarer_bakevarer
-  [9] Solsikkeolje (til frityrsteking (solsikke- eller maisolje)), kategori: fett_olje
+  [9] 118 ml Solsikkeolje (til steking (solsikke- eller maisolje)), kategori: fett_olje
   [10] 300 g Pitabrød (til servering), kategori: korn
 
 Fremgangsmåte (fritekst):

@@ -3,8 +3,8 @@
     "ingredientId": "ing-mvt-parmesan",
     "dimension": "welfare",
     "lookupKey": "melkeku",
-    "rationale": "Admin opplyser at parmesan er laget av kumelk, så kildedyret er melkekua – velferdsrubrikken for melkeku gir velferds-tallene.",
-    "confidence": 0.9
+    "rationale": "Parmesan er en ost laget av kumelk, slik admins hint bekrefter. Kildedyret er derfor melkeku, og velferdsrubrikken for melkeku gir velferdstallene.",
+    "confidence": 0.95
   },
   "status": "needs_review",
   "acquisition": {

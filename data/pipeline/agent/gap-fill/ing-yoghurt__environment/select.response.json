@@ -2,8 +2,8 @@
   "suggestion": {
     "ingredientId": "ing-yoghurt",
     "dimension": "environment",
-    "lookupKey": "melk",
-    "rationale": "Yoghurt naturell er syrnet kumelk. P&N har ingen egen yoghurt-kategori, men «Milk» er den overordnede meierikategorien som dekker yoghurt – akkurat det admins hint peker på. Det norske oppslaget «melk» matcher P&N-produktet «Milk».",
+    "lookupKey": "yoghurt",
+    "rationale": "Yoghurt naturell er et kumelkprodukt (kategori meieri). P&N har ingen egen yoghurt-kategori, men meierivarer av melk mappes til den overordnede kategorien «Milk», slik admins hint ber om. Oppslagsnøkkelen «yoghurt» treffer derfor P&N-produktet Milk.",
     "confidence": 0.85
   },
   "status": "needs_review"

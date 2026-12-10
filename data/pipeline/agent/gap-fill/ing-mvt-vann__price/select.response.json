@@ -3,7 +3,7 @@
     "ingredientId": "ing-mvt-vann",
     "dimension": "price",
     "lookupKey": null,
-    "rationale": "Admin vil at springvann skal koste 0 kr. Kassalapp inneholder kun butikkprodukter (flaskevann o.l.), og et oppslag der ville gitt en flaskevann-pris som strider mot hintet. Det finnes ingen Kassalapp-oppslagsnøkkel som representerer gratis springvann, så hullet settes til usikker og går til admin for manuell 0-pris i stedet for et feil oppslag.",
+    "rationale": "Admin ønsker 0 kr fordi det er snakk om vann fra springen. Kassalapp fører kun kjøpevarer (flaskevann o.l.) med pris over null, så ingen oppslagsnøkkel vil gi den tiltenkte 0-prisen for springvann. Jeg setter derfor nøkkelen til «usikker», så hullet går til manuell vurdering i stedet for en feil butikkpris.",
     "confidence": 0.2
   },
   "status": "needs_review"
