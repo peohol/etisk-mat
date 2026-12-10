@@ -11,7 +11,11 @@
 
 import type { EvidenceItem, Ingredient, IngredientDataBorrow } from "@etisk-mat/domain";
 import { expandIngredientDataBorrows, unionIngredientDataBorrows } from "@etisk-mat/domain";
-import { matvaretabellenImport, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
+import {
+  matvaretabellenImport,
+  INGREDIENT_DATA_BORROWS,
+  type NutritionSnapshotData,
+} from "@etisk-mat/matvaretabellen";
 
 /** Deterministisk tidsstempel for de genererte lånte bevisene (rene datalån; ingen henting). */
 const BORROW_TS = "2026-06-29T00:00:00.000Z";
@@ -37,6 +41,12 @@ const corpusIngredientById = new Map(
 const lenderDensityById = new Map(
   matvaretabellenImport.ingredients.map((i) => [i.id, i.densityGramPerMl] as const),
 );
+
+/** Gjeldende versjonerte næringsrad for én ingrediens, ferdig mappet til bevis (ADR 0185). */
+export interface NutritionSnapshotEntry extends NutritionSnapshotData {
+  id: string;
+  ingredientId: string;
+}
 
 /** Henvisning til en utlåner-ingrediens (for kildelenke på ingredienssiden). */
 export interface BorrowLender {
@@ -100,13 +110,35 @@ function lenderInfo(lenderId: string | undefined): BorrowLender | undefined {
  * Utvider en liste datalån mot Matvaretabellen-korpuset til en {@link BorrowExpansion}. Ren funksjon –
  * tar lånene inn, henter ingenting. Brukes både med seed-listen (statisk) og DB∪seed (per forespørsel).
  */
-export function expandBorrowsFor(borrows: readonly IngredientDataBorrow[]): BorrowExpansion {
+export function expandBorrowsFor(
+  borrows: readonly IngredientDataBorrow[],
+  nutritionSnapshots: readonly NutritionSnapshotEntry[] = [],
+): BorrowExpansion {
   const { borrowedEvidenceByIngredientId, borrowedDensityByIngredientId } =
     expandIngredientDataBorrows(borrows, {
       lenderEvidenceById: lenderHealthEvidenceById,
       lenderDensityById,
       now: BORROW_TS,
     });
+  // Versjonerte Matvaretabellen-rader i databasen (ADR 0185) er ingrediensens EGNE næringstall. Et
+  // redaktørlån for samme ingrediens går foran (det er et bevisst valg), ellers brukes raden.
+  for (const snapshot of nutritionSnapshots) {
+    if (
+      snapshot.evidence.length > 0 &&
+      (borrowedEvidenceByIngredientId.get(snapshot.ingredientId) ?? []).length === 0
+    ) {
+      borrowedEvidenceByIngredientId.set(snapshot.ingredientId, snapshot.evidence);
+    }
+    if (
+      snapshot.densityGramPerMl !== undefined &&
+      !borrowedDensityByIngredientId.has(snapshot.ingredientId)
+    ) {
+      borrowedDensityByIngredientId.set(snapshot.ingredientId, {
+        value: snapshot.densityGramPerMl,
+        fromId: snapshot.ingredientId,
+      });
+    }
+  }
   const borrowByIngredientId = new Map(
     borrows.map((borrow) => [borrow.ingredientId, borrow] as const),
   );
@@ -117,7 +149,10 @@ export function expandBorrowsFor(borrows: readonly IngredientDataBorrow[]): Borr
   }
 
   return {
-    signature: borrowSignature(borrows),
+    signature: [
+      borrowSignature(borrows),
+      ...nutritionSnapshots.map((snapshot) => `snap:${snapshot.id}`).sort(),
+    ].join(";"),
     lenderIds,
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,

@@ -32,6 +32,30 @@ export function nutritionFillBlockedReason(
   return null;
 }
 
+export const NUTRITION_SNAPSHOTS_UNVERIFIED_REASON =
+  "Klarte ikke å sjekke om ingrediensen allerede har næringsinnhold hentet fra Matvaretabellen. Prøv igjen senere.";
+export const NUTRITION_EXISTING_SNAPSHOT_REASON =
+  "Ingrediensen har allerede næringsinnhold hentet fra Matvaretabellen. En agent erstatter det ikke; skal det byttes, må den gjeldende raden først fjernes.";
+
+/**
+ * Sperre mot å erstatte en gjeldende næringsrad fra Matvaretabellen (ADR 0185), for begge fyllemåtene:
+ * en ny rad ville erstatte en kontrollert rad, og et lån vinner over raden. Hullet kan se åpent ut selv
+ * om raden finnes (lesefeil i oversikten, dobbelt kall, ny reservasjon), så sjekken gjøres strengt her.
+ * `null` som rader betyr at de ikke kunne leses (fail closed).
+ */
+export function nutritionSnapshotFillBlock(
+  ingredientId: string,
+  currentSnapshots: readonly { ingredientId: string }[] | null,
+): { code: "unavailable" | "already_covered"; message: string } | null {
+  if (currentSnapshots === null) {
+    return { code: "unavailable", message: NUTRITION_SNAPSHOTS_UNVERIFIED_REASON };
+  }
+  if (currentSnapshots.some((snapshot) => snapshot.ingredientId === ingredientId)) {
+    return { code: "already_covered", message: NUTRITION_EXISTING_SNAPSHOT_REASON };
+  }
+  return null;
+}
+
 /**
  * Samme fylling: lånet i databasen er fortsatt nøyaktig agentens (samme utlåner og begrunnelse, og ikke
  * utvidet med vekt). Bare da kan en underkjent fylling fjernes uten å slette en redaktørs arbeid.

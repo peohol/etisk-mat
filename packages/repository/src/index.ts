@@ -386,6 +386,17 @@ export type { IdMapper } from "./import/idMapping";
 
 // Versjonerte, uforanderlige prisrader per ingrediens (ADR 0177, pris).
 export { SupabaseIngredientPriceSnapshotRepository } from "./supabase/ingredientPriceSnapshotRepository";
+export {
+  SupabaseIngredientNutritionSnapshotRepository,
+  fromIngredientNutritionSnapshotRow,
+  type IngredientNutritionSnapshotRow,
+  type IngredientNutritionSnapshotRowStore,
+} from "./supabase/ingredientNutritionSnapshotRepository";
+export {
+  createSupabaseVersionedSnapshotStore,
+  type VersionedSnapshotNames,
+  type VersionedSnapshotRowStore,
+} from "./supabase/versionedSnapshotStore";
 export { createSupabaseIngredientPriceSnapshotStore } from "./supabase/ingredientPriceSnapshotStore";
 export { fromIngredientPriceSnapshotRow } from "./supabase/ingredientPriceSnapshotRow";
 export type {

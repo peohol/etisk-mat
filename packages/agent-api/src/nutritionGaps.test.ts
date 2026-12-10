@@ -133,4 +133,59 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
     ).toMatchObject({ code: "invalid_lookup" });
     expect(bad.fills).toEqual([]);
   });
+
+  it("fill_gap godtar «mvt:<matvarekode>» for en ny matvare fra Matvaretabellen (ADR 0185)", async () => {
+    const { ports, fills } = nutritionPorts();
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          lookupKey: "mvt:01.329",
+          rationale: "Mozzarella finnes ikke i korpuset; hentet fra Matvaretabellen.",
+        },
+      }),
+    ).toMatchObject({ ok: true });
+    expect(fills).toEqual([expect.objectContaining({ lookupKey: "mvt:01.329" })]);
+    const bad = nutritionPorts();
+    expect(
+      await dispatch(bad.ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          lookupKey: "mvt:../hemmelig",
+          rationale: "Ugyldig matvarekode skal avvises.",
+        },
+      }),
+    ).toMatchObject({ code: "invalid_lookup" });
+    expect(bad.fills).toEqual([]);
+  });
+
+  it("nutrition_candidates søker i Matvaretabellen via porten", async () => {
+    const { ports } = nutritionPorts();
+    const withSearch = {
+      ...ports,
+      gaps: {
+        ...ports.gaps,
+        nutritionCandidates: async (query: string) => ({
+          ok: true as const,
+          candidates: [{ foodId: "01.329", foodName: `Ost, ${query}`, lenderId: null }],
+        }),
+      },
+    };
+    expect(
+      await dispatch(withSearch, KUNNSKAP, {
+        action: "nutrition_candidates",
+        input: { query: "mozzarella" },
+      }),
+    ).toMatchObject({
+      ok: true,
+      data: { candidates: [{ foodId: "01.329", foodName: "Ost, mozzarella", lenderId: null }] },
+    });
+    expect(
+      await dispatch(ports, KUNNSKAP, { action: "nutrition_candidates", input: { query: "ost" } }),
+    ).toMatchObject({ code: "unavailable" });
+  });
 });
