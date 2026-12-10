@@ -4,8 +4,11 @@ import {
   containsQuantityRange,
   quantityFoundInText,
   resolutionActionsForIssueKind,
+  standardServingPortion,
   UnspecifiedQuantityNote,
   type AgentTask,
+  type PortionMassFacts,
+  type StandardServingPortion,
   type ReviewIssueKind,
   type ReviewIssueSeverity,
   type ReviewResolutionAction,
@@ -128,6 +131,14 @@ export interface RecipeIssuePort {
   record(
     proposal: ProposedRecipeResolution & { reviewedBy: string; notes: string; fingerprint: string },
   ): Promise<{ ok: true } | { ok: false; code: RecipeResolutionRejection; message: string }>;
+  /**
+   * Kildebelagte vekter for én enhet av linjens ingrediens (Matvaretabellens porsjonsmål), til
+   * standardporsjon etter redaksjonens regel (ADR 0184 pkt. 8). `null` når ingen godkjent kilde har dem.
+   */
+  portionMassFacts?(line: {
+    ingredientId: string;
+    name: string;
+  }): Promise<(PortionMassFacts & { sourceFoodName: string }) | null>;
   /** Oppskrifter med lagrede løsninger som ennå ikke er tatt i bruk av en ny kjøring. */
   listAwaitingRerun(): Promise<
     Array<{ candidateId: string; recipeTitle: string | null; resolutions: number }>
@@ -426,7 +437,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som bare erstatter et tomt notat; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som bare erstatter et tomt notat; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion for ingrediensen, foreslår du standardporsjonen i gram som koden oppgir (not_standard_portion sier tallet)), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -459,24 +470,45 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
           `Handlingen ${input.resolution.action} er ikke lov for dette problemet. Lovlige: ${allowed.join(", ")}.`,
         );
       }
+      const line = found.recipe.ingredients.find(
+        (item) => item.position === found.issue.subject.linePosition,
+      );
+      let grantingRule: { id: string; title: string; answer: string | null } | null = null;
+      let standardPortion: (StandardServingPortion & { sourceFoodName: string }) | null = null;
       // Prinsipp 9 / ADR 0101: mengden må kunne leses deterministisk ut av oppskriftens egen tekst.
-      // Et anslag uten tall i oppskriften er et menneskelig valg.
+      // Et anslag uten tall i oppskriften er et menneskelig valg. Unntak (ADR 0184 pkt. 8): en avgjort
+      // regel gir lov til standardporsjon, og mengden er nøyaktig den koden regner ut fra kilden.
       if (
         input.resolution.action === "set_quantity" &&
         !quantityFoundInText(lineTexts(found.issue, found.recipe), input.resolution)
       ) {
-        return fail(
-          "quantity_not_in_source",
-          "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification).",
-        );
+        const [rule] = line
+          ? await decidedRulesGranting(ports, "standard_portion", line.ingredientId, task.kind)
+          : [];
+        const facts =
+          rule && line && port.portionMassFacts ? await port.portionMassFacts(line) : null;
+        const portion = standardServingPortion(facts, found.recipe.servings);
+        if (!rule || !facts || !portion) {
+          return fail(
+            "quantity_not_in_source",
+            "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification).",
+          );
+        }
+        if (
+          input.resolution.displayUnit !== "g" ||
+          input.resolution.displayQuantity !== portion.grams
+        ) {
+          return fail(
+            "not_standard_portion",
+            `Regelen «${rule.title}» gir lov til standardporsjon, og den regner koden ut: ${portion.grams} g (${found.recipe.servings} porsjoner × 1 ${portion.unitLabel} à ${portion.gramPerServing} g fra Matvaretabellen, «${facts.sourceFoodName}»). Foreslå set_quantity med displayQuantity ${portion.grams} og displayUnit g.`,
+          );
+        }
+        grantingRule = { id: rule.id, title: rule.title, answer: rule.answer };
+        standardPortion = { ...portion, sourceFoodName: facts.sourceFoodName };
       }
       // ADR 0184: en linje kan bare godtas uten mengde når en avgjort regel som gjelder linjens
       // ingrediens, EKSPLISITT gir lov til det (grants på det valgte svaret). Svarteksten tolkes ikke.
-      let grantingRule: { id: string; title: string; answer: string | null } | null = null;
       if (input.resolution.action === "accept_unspecified") {
-        const line = found.recipe.ingredients.find(
-          (item) => item.position === found.issue.subject.linePosition,
-        );
         const [rule] = line
           ? await decidedRulesGranting(ports, "accept_unspecified", line.ingredientId, task.kind)
           : [];
@@ -521,6 +553,8 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
           },
           // Regelen som gir lov (ADR 0184), så kontrolløren kan se at den faktisk sier dette.
           ...(grantingRule ? { grantingRule } : {}),
+          // Standardporsjonen koden regnet ut, og kilden (ADR 0184 pkt. 8), til kontrolløren.
+          ...(standardPortion ? { standardPortion } : {}),
           rationale: input.rationale,
           preview: preview.preview,
           fingerprint: preview.fingerprint,

@@ -31,6 +31,8 @@ import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
+import { lookupMassFacts } from "./mass-facts";
+
 /**
  * Oppskriftsproblemer for agentkøen (ADR 0181, trinn C), på samme data og regler som admin-flaten:
  * problemene leses fra fil-køen, beslutningene ligger i `review_resolutions`, forhåndsvisningen er den
@@ -390,6 +392,17 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         "applied",
       );
       return { ok: true };
+    },
+
+    async portionMassFacts(line) {
+      // Samme deterministiske oppslag som pipelinen bruker for masse (Matvaretabellen, ellers FAO).
+      const facts = lookupMassFacts(line.ingredientId, line.name);
+      if (!facts || (facts.gramPerPiece === undefined && !facts.gramPerCountedUnit)) return null;
+      return {
+        ...(facts.gramPerPiece !== undefined ? { gramPerPiece: facts.gramPerPiece } : {}),
+        ...(facts.gramPerCountedUnit ? { gramPerCountedUnit: facts.gramPerCountedUnit } : {}),
+        sourceFoodName: facts.matchedFoodName,
+      };
     },
 
     async listAwaitingRerun() {

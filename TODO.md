@@ -42,7 +42,7 @@
 - [ ] Antatt tetthet (`assume_water_density`) brukes bare i prisutregningen. Omregning av «ts/ss vaniljeekstrakt» til gram i oppskriftene (pipelinen) leser ikke regler ennå.
 - [ ] «Godta uten mengde» kan ikke gjøre en valgfri linje ikke-valgfri eller legge «etter smak» til et eksisterende notat. Regelen for valgfritt krydder (caprese, italiensk krydder «eller oregano og pepper») kan derfor ikke følges; kontrollen avviste forslaget 2026-12-09.
 - [ ] Mulig innstramming: la en regel med `fill_environment_hole` også bære stedfortreder-kategorien, slik at koden (ikke bare kontrollen) sikrer at agenten velger den kategorien redaksjonen bestemte.
-- [ ] Tilbehør «til servering» (pitabrød, loff): venter på redaksjonens valg mellom standardporsjon fra kilde, anslag og uten mengde.
+- [x] Tilbehør «til servering» (pitabrød, loff): repo-eier valgte standardporsjon fra kilde. Én porsjonsenhet per person fra Matvaretabellen, i gram (ADR 0184 pkt. 8, `standard_portion`, migrasjon 20261209985000).
 - [ ] Pilotfunn trinn C: gazpacho-steget sier fortsatt «(kan sløyfes for en tynnere suppe)» selv om loffen nå er fast ingrediens (stegrettingen ble foreldreløs). Rettes ved neste runde hvis en ny kjøring melder problemet, ellers av redaksjonen.
 - [ ] Pilotfunn trinn C: etter kjørings-PR #547 har Falafel og Caprese rettede steg, men strukturerte steg og forberedelse/tilberedning er tømt til neste kjøring. Neste samlede `request_recipe_reruns` må ta dem med (de står i needs_review og er ikke live).
 - [ ] Pilotfunn trinn C: kjørings-PR-en la Rød linsesuppe på den levende allowlisten med åpne utstyrsvarsler og en stegretting som ikke var kontrollert. Avklar om allowlisten bare skal få oppskrifter uten åpne agentoppgaver.

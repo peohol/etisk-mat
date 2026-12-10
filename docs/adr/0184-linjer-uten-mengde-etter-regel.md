@@ -50,6 +50,15 @@ regnes med i skårene.
    ingredienssiden og for kontrolløren. Regelen om vaniljeekstrakt (c2f57179) fikk `grants` med
    migrasjon 20261209980000. Gjelder foreløpig bare pris; omregning av volum i oppskrifter
    (pipelinen) bruker ikke regelen ennå.
+8. **Standardporsjon for tilbehør (tillegg 2026-12-09).** Repo-eier valgte «Standardporsjon fra kilde»
+   for tilbehør «til servering» (loff, pitabrød). `grants: ["standard_portion"]` gir agenten lov til
+   `set_quantity` uten tall i oppskriftsteksten, men bare med nøyaktig mengden koden regner ut:
+   `standardServingPortion` (domenet) tar én porsjonsenhet per person fra Matvaretabellens porsjonsmål
+   (en telt del som «skive» foran et helt stykke; tvetydig eller manglende vekt gir ingen mengde), og
+   mengden settes i gram. Et annet tall avvises med `not_standard_portion`, som oppgir kodens tall.
+   Kontrolløren får regelen og utregningen (`standardPortion`) i kontrolloppgaven. Regel de91d7cf, som
+   var avgjort med fritekst uten valgt svar, fikk valgt svar 1 og tillatelsen med migrasjon
+   20261209985000.
 
 ## Konsekvenser
 

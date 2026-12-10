@@ -63,3 +63,4 @@ export * from "./provenance";
 export * from "./attributeProvenance";
 export * from "./agentTask";
 export * from "./agentClarification";
+export * from "./standardPortion";
