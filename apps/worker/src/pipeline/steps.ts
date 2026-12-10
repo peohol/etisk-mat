@@ -947,7 +947,7 @@ interface BorrowedNutrition {
  * `dataBorrows`-store er injisert) union-es over kode-seedet (DB vinner); en forbigående DB-feil faller
  * trygt tilbake til kun seedet. Tar bare med låntakere der utlåneren faktisk HAR næringsdata.
  */
-async function recipeBorrowedNutrition(
+export async function recipeBorrowedNutrition(
   recipe: Pick<Recipe, "ingredients">,
   stores: Pick<PipelineStores, "evidence" | "dataBorrows">,
 ): Promise<Map<string, BorrowedNutrition>> {
@@ -1177,6 +1177,51 @@ export interface ScoreStepData {
  * (lav confidence + caveats), og uspesifiserte/uløste mengder gir «grovt estimert».
  */
 /**
+ * Bytter ut kode-seedets velferdsrubrikk med rubrikken for det AKTIVE kildedyret (ADR 0131-speil).
+ * Når en `welfareSources`-store er injisert, union-es DB-klassifiseringene over seedet (DB vinner per
+ * ingrediens). For ingredienser der DB endrer kildedyret (eller klassifiserer et som seedet ikke dekker,
+ * f.eks. en utkast-ingrediens), fjernes nøyaktig seed-rubrikkens bevis (matchet på deres deterministiske
+ * id-er fra `welfareEvidenceForSource`) og rubrikken for det aktive kildedyret legges til. Admin-
+ * innlagte velferdsbevis og øvrige dimensjoner er urørt. Utelatt store, tom liste eller lesefeil ⇒
+ * uendret (kun seed). Brukes av BÅDE skåringen og vurderingen, så de ikke kan skille lag.
+ * Velferdstallene er fortsatt deterministiske (prinsipp 9); kildedyret velger kun rubrikk.
+ */
+export async function activeWelfareResolver(
+  stores: Pick<PipelineStores, "welfareSources">,
+): Promise<(ingredientId: string, evidence: EvidenceItem[]) => EvidenceItem[]> {
+  const unchanged = (_id: string, evidence: EvidenceItem[]) => evidence;
+  if (!stores.welfareSources) return unchanged;
+  let dbWelfare: IngredientWelfareSource[] = [];
+  try {
+    dbWelfare = await stores.welfareSources.list();
+  } catch {
+    // Forbigående DB-/RLS-/tabellfeil skal ikke stoppe kjøringen – fall tilbake til seedet (som web).
+    return unchanged;
+  }
+  if (dbWelfare.length === 0) return unchanged;
+  const seedAnimalById = new Map<string, WelfareSourceAnimal>(
+    INGREDIENT_WELFARE_SOURCES.map((source) => [source.ingredientId, source.sourceAnimal]),
+  );
+  const activeAnimalById = new Map<string, WelfareSourceAnimal>(
+    unionIngredientWelfareSources(INGREDIENT_WELFARE_SOURCES, dbWelfare).map((source) => [
+      source.ingredientId,
+      source.sourceAnimal,
+    ]),
+  );
+  return (ingredientId, evidence) => {
+    const activeAnimal = activeAnimalById.get(ingredientId);
+    const seedAnimal = seedAnimalById.get(ingredientId);
+    if (activeAnimal === seedAnimal) return evidence; // DB endret ikke kildedyret.
+    const seedRubricIds = new Set(
+      (seedAnimal ? welfareEvidenceForSource(ingredientId, seedAnimal) : []).map((e) => e.id),
+    );
+    const kept = evidence.filter((item) => !seedRubricIds.has(item.id));
+    const activeRubric = activeAnimal ? welfareEvidenceForSource(ingredientId, activeAnimal) : [];
+    return [...kept, ...activeRubric];
+  };
+}
+
+/**
  * Løser underoppskriftene en oppskrift (transitivt) refererer via `subRecipeId` (ADR 0120), til et
  * `recipesById`-oppslag for skåringens utflating. Bruker `corpus.getRecipeById` når den finnes; uten den
  * (smale tester) returneres et tomt oppslag (ingen utflating). Sykkel-/dybde-vakt: en allerede besøkt id
@@ -1296,43 +1341,11 @@ export async function runScoreStep(
     }
   }
 
-  // Redigerbare kildedyr (ADR 0131-speil): når en `welfareSources`-store er injisert, union-es DB-
-  // klassifiseringene over kode-seedet (DB vinner per ingrediens). For ingredienser der DB endrer
-  // kildedyret (eller klassifiserer et som seedet ikke dekker, f.eks. en utkast-ingrediens), byttes
-  // SEED-rubrikkens velferdsbevis ut med rubrikken for det aktive kildedyret. Kun de kildedyr-avledede
-  // bevisene berøres (matchet på deres deterministiske id-er fra `welfareEvidenceForSource`); admin-
-  // innlagte velferdsbevis (enter_data) og øvrige dimensjoner er urørt. Utelatt store ⇒ kun seed.
-  if (stores.welfareSources) {
-    let dbWelfare: IngredientWelfareSource[] = [];
-    try {
-      dbWelfare = await stores.welfareSources.list();
-    } catch {
-      // Forbigående DB-/RLS-/tabellfeil skal ikke stoppe skåringen – fall tilbake til seedet (som web).
-      dbWelfare = [];
-    }
-    if (dbWelfare.length > 0) {
-      const seedAnimalById = new Map<string, WelfareSourceAnimal>(
-        INGREDIENT_WELFARE_SOURCES.map((s) => [s.ingredientId, s.sourceAnimal]),
-      );
-      const activeAnimalById = new Map<string, WelfareSourceAnimal>(
-        unionIngredientWelfareSources(INGREDIENT_WELFARE_SOURCES, dbWelfare).map((s) => [
-          s.ingredientId,
-          s.sourceAnimal,
-        ]),
-      );
-      for (const id of distinctIds) {
-        const activeAnimal = activeAnimalById.get(id);
-        const seedAnimal = seedAnimalById.get(id);
-        if (activeAnimal === seedAnimal) continue; // DB endret ikke kildedyret for denne ingrediensen.
-        // Fjern nøyaktig SEED-rubrikkens bevis (matchet på id), behold alt annet (admin-velferd m.m.).
-        const seedRubricIds = new Set(
-          (seedAnimal ? welfareEvidenceForSource(id, seedAnimal) : []).map((e) => e.id),
-        );
-        const kept = (evidenceByIngredientId.get(id) ?? []).filter((e) => !seedRubricIds.has(e.id));
-        const activeRubric = activeAnimal ? welfareEvidenceForSource(id, activeAnimal) : [];
-        evidenceByIngredientId.set(id, [...kept, ...activeRubric]);
-      }
-    }
+  // Redigerbare kildedyr (ADR 0131-speil): samme utvidelse som vurderingen (`runReviewStep`) bruker,
+  // så skår og vurdering aldri er uenige om en ingrediens har velferdsdata.
+  const resolveWelfare = await activeWelfareResolver(stores);
+  for (const id of distinctIds) {
+    evidenceByIngredientId.set(id, resolveWelfare(id, evidenceByIngredientId.get(id) ?? []));
   }
 
   const result = recipeScoresV2(
@@ -1755,6 +1768,9 @@ export async function runReviewStep(
     knownRecipeIdByTitleKey.set(titleKey, known.recipeId);
   }
   const priceLookupAvailable = typeof stores.evidence.priceFor === "function";
+  // Samme kildedyr-utvidelse som skåringen (DB foran seedet), ellers gir et kildedyr som bare finnes i
+  // databasen en falsk «mangler velferd» her mens skåren har velferd.
+  const resolveWelfare = await activeWelfareResolver(stores);
 
   for (const [linePosition, line] of recipe.ingredients.entries()) {
     const ingredient = await stores.ingredients.getById(line.ingredientId);
@@ -1764,7 +1780,7 @@ export async function runReviewStep(
     const [nutrition, environment, welfare, price] = [
       await stores.evidence.nutritionFor(line.ingredientId),
       await stores.evidence.environmentFor(line.ingredientId),
-      await stores.evidence.welfareFor(line.ingredientId),
+      resolveWelfare(line.ingredientId, await stores.evidence.welfareFor(line.ingredientId)),
       priceLookupAvailable ? await stores.evidence.priceFor!(line.ingredientId) : [],
     ];
     evidenceByIngredientId.set(line.ingredientId, [...nutrition, ...environment, ...welfare]);

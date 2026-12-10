@@ -5,11 +5,11 @@ import {
   Recipe,
   RecipeCandidate,
   Score,
-  type EvidenceItem,
+  EvidenceItem,
   type ReviewIssue,
 } from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
-import { recipeOverallConfidence, runReviewStep } from "./steps";
+import { recipeOverallConfidence, runReviewStep, runScoreStep } from "./steps";
 import type { PipelineStores } from "./steps";
 
 const TS = "2026-06-13T00:00:00.000Z";
@@ -382,6 +382,93 @@ describe("runReviewStep", () => {
     expect(env).toHaveLength(1);
     expect(env[0]?.ingredientId).toBe("ing-b");
     expect(env[0]?.severity).toBe("warning");
+  });
+
+  it("et kildedyr som bare finnes i databasen gir velferd i både skår og vurdering (ingen falsk missing_welfare)", async () => {
+    // `ing-kjernemelk` er et utkast som IKKE er i kildedyr-seedet; kildedyret (melkeku) finnes bare i DB.
+    const kjernemelk = Ingredient.parse({
+      id: "ing-kjernemelk",
+      canonicalName: "Kjernemelk",
+      slug: "kjernemelk",
+      category: "meieri",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const kcal = EvidenceItem.parse({
+      id: "ev-km-kcal",
+      subjectType: "ingredient",
+      subjectId: "ing-kjernemelk",
+      claim: "kcal=40",
+      dimension: "health",
+      value: 40,
+      valueUnit: "kcal",
+      valueBasis: "per_100g",
+      source: { id: "srcmeta-test", sourceType: "database", title: "T", retrievedAt: TS },
+      confidence: 0.9,
+      retrievedAt: TS,
+    });
+    const dairyRecipe = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        {
+          ingredientId: "ing-kjernemelk",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
+      ],
+    });
+    const run = async (withDb: boolean) => {
+      const saved = { candidates: [] as RecipeCandidate[] };
+      const issues = new Map<string, ReviewIssue[]>();
+      const s = storesWithIngredients(saved, issues, {
+        ingredients: {
+          listCanonical: () => Promise.resolve([]),
+          saveDraft: () => Promise.resolve(),
+          getById: (id) => Promise.resolve(id === "ing-kjernemelk" ? kjernemelk : undefined),
+        },
+        evidence: {
+          nutritionFor: (id) => Promise.resolve(id === "ing-kjernemelk" ? [kcal] : []),
+          environmentFor: () => Promise.resolve([]),
+          welfareFor: () => Promise.resolve([]),
+        },
+        ...(withDb
+          ? {
+              welfareSources: {
+                list: () =>
+                  Promise.resolve([
+                    {
+                      ingredientId: "ing-kjernemelk",
+                      sourceAnimal: "melkeku" as const,
+                      rationale: "kumelkprodukt (test)",
+                    },
+                  ]),
+              },
+            }
+          : {}),
+      });
+      const scored = await runScoreStep(
+        RecipeCandidate.parse({ ...candidate(), status: "evidence_gathered" }),
+        dairyRecipe,
+        s,
+      );
+      const client: ModelClient = createStubModelClient(() => PASS);
+      await runReviewStep(candidate(), dairyRecipe, [score(0.9)], explanation, client, s);
+      return {
+        welfareAssessed: scored.data?.result.welfare.assessed,
+        missingWelfare: (issues.get("cand-1") ?? []).filter((i) => i.kind === "missing_welfare"),
+      };
+    };
+
+    const without = await run(false);
+    expect(without.welfareAssessed).toBe(false);
+    expect(without.missingWelfare).toHaveLength(1);
+
+    const withDb = await run(true);
+    expect(withDb.welfareAssessed).toBe(true);
+    expect(withDb.missingWelfare).toHaveLength(0);
   });
 
   it("flagger IKKE missing_environment når ingen linje har miljøbevis (kilde ikke aktiv ⇒ ingen flom)", async () => {
