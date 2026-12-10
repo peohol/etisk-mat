@@ -22,6 +22,7 @@ import {
   type CanonicalIngredientCandidate,
 } from "@etisk-mat/prompts";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
+import { loadPipelineDbOverlay, withDbOverlay, type PipelineDbOverlay } from "./dbOverlay";
 import {
   createFilePipelineStores,
   ensurePipelineDirs,
@@ -122,7 +123,15 @@ interface CliIo {
   nutritionEvidence?: EvidenceItem[];
   /** Miljøbevis-overstyring for tester. Default: @etisk-mat/impact (P&N/AGRIBALYSE/DeDuCE). */
   environmentEvidence?: EvidenceItem[];
+  /**
+   * Fyllinger fra databasen (ADR 0177) for stegene som skårer og vurderer. `null` slår lesingen av
+   * (tester); utelatt leses de når Supabase er satt opp i miljøet.
+   */
+  dbOverlay?: PipelineDbOverlay | null;
 }
+
+/** Stegene som leser bevis, og som derfor må se databasens fyllinger. */
+const DB_OVERLAY_STEPS: ReadonlySet<SubmitStep> = new Set(["evidence", "score", "review"]);
 
 function workDir(baseDir: string, candidateId: string): string {
   return path.join(baseDir, "work", candidateId);
@@ -414,15 +423,22 @@ export async function handleSubmit(
     };
   }
 
-  const stores = createFilePipelineStores(baseDir, {
-    excludeCandidateId: candidateId,
-    now: io.now,
-    createId: io.createId,
-    sourceRecords: io.sourceRecords,
-    canonicalIngredients: io.canonicalIngredients,
-    nutritionEvidence: io.nutritionEvidence,
-    environmentEvidence: io.environmentEvidence,
-  });
+  const stores = withDbOverlay(
+    createFilePipelineStores(baseDir, {
+      excludeCandidateId: candidateId,
+      now: io.now,
+      createId: io.createId,
+      sourceRecords: io.sourceRecords,
+      canonicalIngredients: io.canonicalIngredients,
+      nutritionEvidence: io.nutritionEvidence,
+      environmentEvidence: io.environmentEvidence,
+    }),
+    DB_OVERLAY_STEPS.has(step)
+      ? io.dbOverlay === undefined
+        ? await loadPipelineDbOverlay()
+        : (io.dbOverlay ?? undefined)
+      : undefined,
+  );
 
   // Deterministisk steg (ADR 0057): ingen svar-fil – kjør beleggingen direkte mot godkjente,
   // strukturerte kilder (Matvaretabellen). Ernæringsbevis er kode, ikke KI (sterkere garanti).

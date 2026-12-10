@@ -21,6 +21,7 @@ export * from "./reviewResolutionPlan";
 export * from "./reviewInstruction";
 export * from "./enteredEvidence";
 export * from "./ingredientDataBorrow";
+export * from "./dbAdminEvidence";
 export * from "./ingredientDisplayOverride";
 export * from "./foodCategory";
 export * from "./welfareSource";

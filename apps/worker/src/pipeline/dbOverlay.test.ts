@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest";
+import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
+import {
+  INGREDIENT_DATA_BORROWS,
+  matvaretabellenTestSnapshot,
+  type IngredientNutritionSnapshot,
+} from "@etisk-mat/matvaretabellen";
+import {
+  buildPipelineDbOverlay,
+  hasSupabaseEnv,
+  withDbOverlay,
+  type PipelineDbData,
+} from "./dbOverlay";
+import type { PipelineStores } from "./steps";
+
+const TS = "2026-12-10T07:00:00.000Z";
+const sample = matvaretabellenTestSnapshot.rows[0]!;
+
+function evidence(
+  id: string,
+  subjectId: string,
+  dimension: EvidenceItem["dimension"],
+  value: number,
+  extra: Partial<EvidenceItem> = {},
+): EvidenceItem {
+  return {
+    id,
+    subjectType: "ingredient",
+    subjectId,
+    claim: `${dimension}=${value}`,
+    dimension,
+    value,
+    valueUnit: dimension === "environment" ? "kg_co2e" : "nok",
+    valueBasis: "per_kg",
+    source: { sourceRecordId: "src-test", title: "Test", retrievedAt: TS, isExampleData: false },
+    confidence: 0.8,
+    retrievedAt: TS,
+    ...extra,
+  } as EvidenceItem;
+}
+
+function snapshot(ingredientId: string): IngredientNutritionSnapshot {
+  return {
+    id: "3f2a9c1e-0000-4000-8000-000000000000",
+    createdAt: TS,
+    ingredientId,
+    ingredientName: "Mozzarella",
+    sourceRecordId: "src-matvaretabellen",
+    foodId: sample.raw.foodId,
+    foodName: sample.raw.foodName,
+    row: sample,
+    sourceCodes: matvaretabellenTestSnapshot._meta.sourceCodes,
+    origin: "agent",
+    lookupKey: `mvt:${sample.raw.foodId}`,
+    rationale: "Samme matvare.",
+    createdBy: "arbeid",
+  } as IngredientNutritionSnapshot;
+}
+
+const EMPTY: PipelineDbData = {
+  welfareSources: [],
+  dataBorrows: [],
+  adminEvidence: [],
+  nutritionSnapshots: [],
+};
+
+function fileStores(files: {
+  ingredient?: Ingredient;
+  nutrition?: EvidenceItem[];
+  environment?: EvidenceItem[];
+}): PipelineStores {
+  const pick = (items: EvidenceItem[] | undefined, id: string) =>
+    Promise.resolve((items ?? []).filter((e) => e.subjectId === id));
+  return {
+    candidates: { save: () => Promise.resolve() },
+    rejected: { existsByFingerprint: () => Promise.resolve(false), save: () => Promise.resolve() },
+    corpus: {
+      hasFingerprint: () => Promise.resolve(false),
+      findComparableRecipes: () => Promise.resolve([]),
+    },
+    ingredients: {
+      listCanonical: () => Promise.resolve([]),
+      saveDraft: () => Promise.resolve(),
+      getById: (id) => Promise.resolve(id === files.ingredient?.id ? files.ingredient : undefined),
+    },
+    evidence: {
+      nutritionFor: (id) => pick(files.nutrition, id),
+      environmentFor: (id) => pick(files.environment, id),
+      welfareFor: () => Promise.resolve([]),
+    },
+  };
+}
+
+describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
+  it("uten overlegg er storene uendret", () => {
+    const stores = fileStores({});
+    expect(withDbOverlay(stores, undefined)).toBe(stores);
+  });
+
+  it("klimabevis fra databasen erstatter filbevis for samme ingrediens; pris fra databasen ignoreres", async () => {
+    const overlay = buildPipelineDbOverlay({
+      ...EMPTY,
+      adminEvidence: [
+        evidence("db-env", "ing-mozzarella", "environment", 9.5),
+        evidence("db-price", "ing-mozzarella", "price", 120),
+      ],
+    });
+    const stores = withDbOverlay(
+      fileStores({
+        environment: [
+          evidence("file-env", "ing-mozzarella", "environment", 7),
+          evidence("file-env-annen", "ing-tomat", "environment", 1.4),
+        ],
+      }),
+      overlay,
+    );
+    expect((await stores.evidence.environmentFor("ing-mozzarella")).map((e) => e.id)).toEqual([
+      "db-env",
+    ]);
+    expect((await stores.evidence.environmentFor("ing-tomat")).map((e) => e.id)).toEqual([
+      "file-env-annen",
+    ]);
+  });
+
+  it("en versjonert Matvaretabellen-rad gir næring og tetthet når filene mangler dem", async () => {
+    const overlay = buildPipelineDbOverlay({ ...EMPTY, nutritionSnapshots: [snapshot("ing-ny")] });
+    const stores = withDbOverlay(
+      fileStores({ ingredient: { id: "ing-ny", canonicalName: "Ny" } as Ingredient }),
+      overlay,
+    );
+    const nutrition = await stores.evidence.nutritionFor("ing-ny");
+    expect(nutrition.length).toBeGreaterThan(0);
+    expect(nutrition.every((e) => e.dimension === "health" && e.subjectId === "ing-ny")).toBe(true);
+    const density = overlay.snapshotDensityByIngredientId.get("ing-ny");
+    expect((await stores.ingredients.getById("ing-ny"))?.densityGramPerMl).toBe(density);
+  });
+
+  it("filenes egne næringstall går foran raden", async () => {
+    const own = evidence("file-kcal", "ing-ny", "health", 250);
+    const overlay = buildPipelineDbOverlay({ ...EMPTY, nutritionSnapshots: [snapshot("ing-ny")] });
+    const stores = withDbOverlay(fileStores({ nutrition: [own] }), overlay);
+    expect(await stores.evidence.nutritionFor("ing-ny")).toEqual([own]);
+  });
+
+  it("et datalån går foran raden (lånet er et bevisst valg)", () => {
+    const borrower = INGREDIENT_DATA_BORROWS.find((b) => b.nutritionFromId !== undefined)!;
+    const overlay = buildPipelineDbOverlay({
+      ...EMPTY,
+      nutritionSnapshots: [snapshot(borrower.ingredientId), snapshot("ing-ny")],
+    });
+    expect(overlay.snapshotNutritionByIngredientId.has(borrower.ingredientId)).toBe(false);
+    expect(overlay.snapshotNutritionByIngredientId.has("ing-ny")).toBe(true);
+  });
+
+  it("kildedyr og datalån fra databasen går via portene skåringen allerede leser", async () => {
+    const welfare: PipelineDbData["welfareSources"][number] = {
+      ingredientId: "ing-mozzarella",
+      sourceAnimal: "melkeku",
+      rationale: "Mozzarella er laget av kumelk.",
+    };
+    const stores = withDbOverlay(
+      fileStores({}),
+      buildPipelineDbOverlay({ ...EMPTY, welfareSources: [welfare] }),
+    );
+    expect(await stores.welfareSources?.list()).toEqual([welfare]);
+    expect(await stores.dataBorrows?.list()).toEqual([]);
+  });
+
+  it("leser bare databasen når miljøet har adresse og nøkkel", () => {
+    expect(hasSupabaseEnv({})).toBe(false);
+    expect(hasSupabaseEnv({ SUPABASE_URL: "https://x.supabase.co" })).toBe(false);
+    expect(
+      hasSupabaseEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k" }),
+    ).toBe(true);
+  });
+});

@@ -15,6 +15,7 @@ import {
   type IngredientGap,
 } from "./ingredientReadiness";
 import { advanceCandidate, type PipelineStores } from "./steps";
+import { loadPipelineDbOverlay, withDbOverlay } from "./dbOverlay";
 import {
   createFilePipelineStores,
   ensurePipelineDirs,
@@ -304,9 +305,13 @@ export async function handleFillIn(
     JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
     "Recipe",
   );
+  // Hull som allerede er fylt i databasen (ADR 0177) skal ikke havne i utfyllingsmalen.
   const stores =
     options.stores ??
-    createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
+    withDbOverlay(
+      createFilePipelineStores(baseDir, { now: options.now, createId: options.createId }),
+      await loadPipelineDbOverlay(),
+    );
   const templatePath = workPath(baseDir, candidateId, "fill-in.json");
 
   // MAL-SKRIVING: skriv en utfyllingsmal fra arbeidslista.

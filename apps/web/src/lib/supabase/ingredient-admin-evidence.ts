@@ -1,5 +1,5 @@
 import { cache } from "react";
-import type { EvidenceItem } from "@etisk-mat/domain";
+import { groupEvidenceByIngredient, type EvidenceItem } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminEvidenceRepository } from "@etisk-mat/repository";
 import { createSupabaseAdminClient } from "./admin";
 import { loadPipelineReference } from "@/data/published-recipes";
@@ -34,14 +34,7 @@ export async function loadIngredientAdminEvidence(): Promise<EvidenceItem[]> {
  */
 export const loadActiveAdminEvidenceByIngredientId = cache(
   async (): Promise<ReadonlyMap<string, EvidenceItem[]>> => {
-    const map = new Map<string, EvidenceItem[]>();
-    for (const item of await loadIngredientAdminEvidence()) {
-      if (item.subjectType !== "ingredient" || item.subjectId === undefined) continue;
-      const list = map.get(item.subjectId) ?? [];
-      list.push(item);
-      map.set(item.subjectId, list);
-    }
-    return map;
+    return groupEvidenceByIngredient(await loadIngredientAdminEvidence());
   },
 );
 
