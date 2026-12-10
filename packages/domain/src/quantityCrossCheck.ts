@@ -299,12 +299,13 @@ export function relativeQuantityReference(
 ): { factor: number; position: number } | null {
   if (containsQuantityRange(text)) return null;
   const found = new Map<number, string>();
-  for (const start of numberStarts(text)) {
-    const leading = readLeadingNumber(text.slice(start));
-    const tail = leading ? /^\s*av\b(.*)$/is.exec(leading.rest) : null;
-    if (leading && tail && leading.value > 0 && leading.value < 1) {
-      found.set(leading.value, tail[1] ?? "");
-    }
+  for (const match of text.matchAll(/\bav\b/giu)) {
+    const expression = trailingNumberExpression(text.slice(0, match.index));
+    if (expression === null) continue;
+    const value = parseShareExpression(expression);
+    // Ukjent tallsyntaks («1 ¼», «1 / 2», «1½») tolkes ikke: hele teksten gir ingen mengde.
+    if (value === null) return null;
+    if (value > 0 && value < 1) found.set(value, text.slice(match.index + match[0].length));
   }
   if (found.size !== 1) return null;
   const [factor, after] = [...found][0]!;
@@ -314,4 +315,29 @@ export function relativeQuantityReference(
     return stem !== undefined && stem.length >= 3 && words.some((word) => word.startsWith(stem));
   });
   return matches.length === 1 ? { factor, position: matches[0]!.position } : null;
+}
+
+const NUMBER_CHARS = /[\d½⅓⅔¼¾⅛.,/ ]/u;
+const NUMBER_START = /[\d½⅓⅔¼¾⅛]/u;
+
+/** Hele tallutrykket rett foran en posisjon («ca. ¾ » → «¾», «1 ¼ » → «1 ¼»), eller null. */
+function trailingNumberExpression(before: string): string | null {
+  let start = before.length;
+  while (start > 0 && NUMBER_CHARS.test(before[start - 1]!)) start -= 1;
+  const segment = before.slice(start);
+  const first = segment.search(NUMBER_START);
+  return first === -1 ? null : segment.slice(first).trim();
+}
+
+/**
+ * En andel skrevet på én av de entydige måtene: unicode-brøk («¾»), brøk uten mellomrom («3/4») eller
+ * desimaltall («0,75»). Alt annet (blandede tall, mellomrom i brøken) gir null.
+ */
+function parseShareExpression(expression: string): number | null {
+  const unicode = unicodeFraction(expression);
+  if (expression.length === 1 && unicode !== undefined) return unicode;
+  const fraction = /^(\d+)\/(\d+)$/.exec(expression);
+  if (fraction) return Number(fraction[2]) === 0 ? null : Number(fraction[1]) / Number(fraction[2]);
+  const decimal = /^(\d+)(?:[.,](\d+))?$/.exec(expression);
+  return decimal ? Number(`${decimal[1]}.${decimal[2] ?? "0"}`) : null;
 }

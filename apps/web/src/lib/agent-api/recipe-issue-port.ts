@@ -410,6 +410,26 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       };
     },
 
+    async openLineIssues(candidateId) {
+      // Åpne linjeproblemer for oppskriften, med en eventuell lagret (ikke innført) beslutning.
+      const resolutions = await loadResolutions();
+      const decided = new Map(resolutions.map((item) => [item.issueId, item.action]));
+      return loadReviewIssuesForCandidate(candidateId).flatMap((issue) =>
+        issue.status === "open" &&
+        issue.subjectType === "recipe_line" &&
+        issue.linePosition !== undefined
+          ? [
+              {
+                issueId: issue.id,
+                linePosition: issue.linePosition,
+                kind: issue.kind,
+                decidedAction: decided.get(issue.id) ?? null,
+              },
+            ]
+          : [],
+      );
+    },
+
     async listAwaitingRerun() {
       const [resolutions, running] = await Promise.all([loadResolutions(), rerunsInProgress()]);
       const decided = new Set(resolutions.map((item) => item.issueId));

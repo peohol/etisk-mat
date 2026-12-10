@@ -140,6 +140,18 @@ export interface RecipeIssuePort {
     ingredientId: string;
     name: string;
   }): Promise<(PortionMassFacts & { sourceFoodName: string }) | null>;
+  /**
+   * Åpne problemer på oppskriftens linjer, med lagret (ennå ikke innført) beslutning når det finnes.
+   * Brukes til å se om en linje en relativ mengde regnes fra, kan bli endret før neste kjøring.
+   */
+  openLineIssues?(candidateId: string): Promise<
+    Array<{
+      issueId: string;
+      linePosition: number;
+      kind: ReviewIssueKind;
+      decidedAction: ReviewResolutionAction | null;
+    }>
+  >;
   /** Oppskrifter med lagrede løsninger som ennå ikke er tatt i bruk av en ny kjøring. */
   listAwaitingRerun(): Promise<
     Array<{ candidateId: string; recipeTitle: string | null; resolutions: number }>
@@ -264,6 +276,46 @@ function toProposal(issueId: string, fields: ResolutionFields): ProposedRecipeRe
   return { issueId, action, structuredPayload: rest };
 }
 
+/** Handlinger som kan endre en linjes mengde, ingrediens eller selve linjen. */
+const LINE_CHANGING_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
+  "set_quantity",
+  "accept_unspecified",
+  "choose_match",
+  "remove",
+  "link_subrecipe",
+  "incorporate_subrecipe",
+]);
+
+/**
+ * Kan linjen en relativ mengde regnes fra, bli endret før neste kjøring? Da kan grammene bli feil, så
+ * forslaget venter (ADR 0184 pkt. 9). Ja når linjen har en lagret beslutning som endrer den, eller et
+ * åpent problem der en slik beslutning er mulig. Uten oppslag svarer koden ja (konservativt). Gir en
+ * forklaring, eller null når linjen er stabil.
+ */
+async function referenceLineUnsettled(
+  port: RecipeIssuePort,
+  candidateId: string,
+  position: number,
+  ownIssueId: string,
+): Promise<string | null> {
+  const issues = port.openLineIssues ? await port.openLineIssues(candidateId) : null;
+  if (issues === null)
+    return "Koden kan ikke se om linjen mengden regnes fra, er i ferd med å endres.";
+  const unsettled = issues.some(
+    (item) =>
+      item.issueId !== ownIssueId &&
+      item.linePosition === position &&
+      (item.decidedAction !== null
+        ? LINE_CHANGING_ACTIONS.has(item.decidedAction)
+        : resolutionActionsForIssueKind(item.kind).some((action) =>
+            LINE_CHANGING_ACTIONS.has(action),
+          )),
+  );
+  return unsettled
+    ? "Linjen mengden regnes fra, har et åpent problem eller en løsning som ennå ikke er innført, og kan endres før neste kjøring. Vent til den er avgjort og innført, og prøv da på nytt."
+    : null;
+}
+
 const NOT_IN_SOURCE_MESSAGE =
   "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification).";
 
@@ -322,6 +374,13 @@ async function deriveQuantity(
       );
     }
     const { factor } = found;
+    const unsettled = await referenceLineUnsettled(
+      port,
+      issue.candidateId,
+      reference.position,
+      issue.issueId,
+    );
+    if (unsettled) return fail("reference_unsettled", unsettled);
     const facts = await port.portionMassFacts(reference);
     const referenceGrams = lineGrams(reference, facts);
     if (referenceGrams === null) {
@@ -550,7 +609,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som bare erstatter et tomt notat; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion eller relative_quantity for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som bare erstatter et tomt notat; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion eller relative_quantity for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -719,12 +778,28 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       let outcome: Record<string, unknown>;
       if (input.verdict === "approve") {
         const rationale = typeof task.payload.rationale === "string" ? task.payload.rationale : "";
-        const recorded = await port.record({
-          ...proposal,
-          reviewedBy: `${String(task.payload.proposedBy ?? "agent")} (kontrollert av ${caller.label})`,
-          notes: `${rationale} Kontroll: ${input.reason}`.slice(0, 4000),
-          fingerprint: typeof task.payload.fingerprint === "string" ? task.payload.fingerprint : "",
-        });
+        // En relativ mengde lagres bare når linjen den er regnet fra, fortsatt er stabil, uansett
+        // rekkefølgen forslagene kontrolleres i. Ellers er forslaget utdatert og legges i kø igjen.
+        const derived = task.payload.derivedQuantity as
+          { method?: unknown; relativeToPosition?: unknown } | undefined;
+        const unsettled =
+          derived?.method === "relative_quantity" && typeof derived.relativeToPosition === "number"
+            ? await referenceLineUnsettled(
+                port,
+                task.subjectId,
+                derived.relativeToPosition,
+                task.subjectDetail,
+              )
+            : null;
+        const recorded = unsettled
+          ? { ok: false as const, code: "stale_proposal" as const, message: unsettled }
+          : await port.record({
+              ...proposal,
+              reviewedBy: `${String(task.payload.proposedBy ?? "agent")} (kontrollert av ${caller.label})`,
+              notes: `${rationale} Kontroll: ${input.reason}`.slice(0, 4000),
+              fingerprint:
+                typeof task.payload.fingerprint === "string" ? task.payload.fingerprint : "",
+            });
         if (!recorded.ok && recorded.code === "stale_proposal") {
           // Grunnlaget er endret: forslaget er ikke nødvendigvis galt, bare utdatert. Nytt forslag i køen.
           const next = await requeueResolve(ports, caller.label, task, {

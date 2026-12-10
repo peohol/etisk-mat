@@ -58,6 +58,14 @@ describe("relative mengder (ADR 0184 pkt. 9)", () => {
     expect(relativeQuantityReference("½–¾ av tomatens vekt", LINES)).toBeNull();
     // Et antall er ikke en andel av vekten.
     expect(relativeQuantityReference("2 av tomatene", LINES)).toBeNull();
+    // Hele tallutrykket leses: blandede tall og brøk med mellomrom tolkes ikke.
+    expect(relativeQuantityReference("1 ¼ av tomatens vekt", LINES)).toBeNull();
+    expect(relativeQuantityReference("1 / 2 av tomatens vekt", LINES)).toBeNull();
+    expect(relativeQuantityReference("1½ av tomatens vekt", LINES)).toBeNull();
+    expect(relativeQuantityReference("3/4 av tomatens vekt", LINES)).toEqual({
+      factor: 0.75,
+      position: 0,
+    });
   });
 
   it("gir null når ingen eller flere linjer passer", () => {

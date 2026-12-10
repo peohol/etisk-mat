@@ -67,7 +67,11 @@ regnes med i skårene.
    et intervall, eller ingen eller flere linjer som passer, gir ingen mengde, og agentens linje må være
    den samme som kodens. Deretter regner den andre linjens vekt fra kildebelagte vekter (`lineGrams`: gram, tetthet, stykkvekt eller
    delvekt) og krever nøyaktig avrundet produkt. Eksempel: caprese, mozzarella «ca. ¾ av tomatens vekt»,
-   1 middels tomat à 95 g (Matvaretabellen) gir 71 g.
+   1 middels tomat à 95 g (Matvaretabellen) gir 71 g. Andelen leses som ett helt talluttrykk (én
+   brøk som «¾» eller «3/4», eller et desimaltall); blandede tall som «1 ¼» eller «1½» og brøker med
+   mellomrom gir ingen andel. Har referanselinjen selv et åpent mengde- eller koblingsproblem, eller en
+   vedtatt løsning som ikke er innført ennå, avvises forslaget med `reference_unsettled`, og kontrollen
+   sjekker det samme på nytt før godkjenning (ellers blir forslaget utdatert og legges i kø igjen).
 
 ## Konsekvenser
 

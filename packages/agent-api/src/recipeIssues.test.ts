@@ -571,6 +571,13 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       note: null,
     };
     const base = ports.recipeIssues!;
+    // Åpne problemer på linjene; tomatlinjen er avklart til å begynne med.
+    let lineIssues: Array<{
+      issueId: string;
+      linePosition: number;
+      kind: "ill_defined_quantity";
+      decidedAction: "set_quantity" | null;
+    }> = [];
     const withRules = (rules: Clarification[]) => ({
       ...ports,
       recipeIssues: {
@@ -593,6 +600,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
             : line.ingredientId === "ing-mvt-agurk"
               ? { gramPerPiece: 200, sourceFoodName: "Agurk, rå" }
               : null,
+        openLineIssues: async () => lineIssues,
       },
       clarifications: {
         list: async ({ statuses }: { statuses: string[] }) =>
@@ -628,6 +636,20 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     const wrong = await propose(withRules([rule]), 80, 1);
     expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
     expect(JSON.stringify(wrong)).toContain("71 g");
+    // Tomatlinjen har selv et åpent mengdeproblem: andelen kan ikke regnes fra den ennå.
+    lineIssues = [
+      {
+        issueId: "issue-tomat",
+        linePosition: 1,
+        kind: "ill_defined_quantity",
+        decidedAction: null,
+      },
+    ];
+    expect(await propose(withRules([rule]), 71, 1)).toMatchObject({
+      ok: false,
+      code: "reference_unsettled",
+    });
+    lineIssues = [];
     expect(await propose(withRules([rule]), 71, 1)).toMatchObject({ ok: true });
     const review = [...tasks.values()].find((item) => item.kind === "quality_check");
     expect(review?.payload).toMatchObject({
@@ -637,6 +659,23 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       resolution: { structuredPayload: { displayQuantity: 71, displayUnit: "g" } },
     });
     expect(JSON.stringify(review?.payload)).not.toContain('relativeToPosition":1,"displayQuantity');
+
+    // Får tomatlinjen en lagret, ikke innført mengde før kontrollen, er forslaget utdatert.
+    lineIssues = [
+      {
+        issueId: "issue-tomat",
+        linePosition: 1,
+        kind: "ill_defined_quantity",
+        decidedAction: "set_quantity",
+      },
+    ];
+    claim(review!.id);
+    expect(
+      await dispatch(withRules([rule]), KEY_FOR.kontroll, {
+        action: "review_recipe_issue",
+        input: { taskId: review!.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+      }),
+    ).toMatchObject({ ok: true, data: { verdict: "stale" } });
   });
 
   it("en mengde som ikke står i oppskriftens tekst, er et anslag og avvises", async () => {
