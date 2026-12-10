@@ -20,6 +20,24 @@ import { Id, IsoDateTime, isHttpUrl } from "./common";
 export const IngredientGapDimension = z.enum(["environment", "welfare", "price", "nutrition"]);
 export type IngredientGapDimension = z.infer<typeof IngredientGapDimension>;
 
+/**
+ * Dimensjonene der admin-«Godkjenn» er avviklet etter verifisert pilot (ADR 0177, trinn A): hull fylles
+ * av agentkøen med uavhengig kontroll. Et redaktørhint (kommentar) blir stående som bestilling for
+ * agentene og behandles ikke lenger av Routinens «fyll hull»-løype. Bevisst egen liste, ikke de
+ * agentfyllbare dimensjonene: en ny dimensjon beholder admin-godkjenningen til dens pilot er verifisert.
+ */
+export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly IngredientGapDimension[] = [
+  "environment",
+  "welfare",
+  "nutrition",
+  "price",
+];
+
+/** Om hull i dimensjonen fylles av agentkøen (ikke av Routinen eller admin-godkjenning). */
+export function isAgentQueueGapDimension(dimension: string): boolean {
+  return (ADMIN_APPROVAL_RETIRED_DIMENSIONS as readonly string[]).includes(dimension);
+}
+
 /** Livssyklus for en hint: sendt til agent (venter) eller skjult som ikke relevant. */
 export const IngredientGapHintStatus = z.enum(["submitted", "dismissed"]);
 export type IngredientGapHintStatus = z.infer<typeof IngredientGapHintStatus>;

@@ -8,6 +8,7 @@ import {
   IngredientCategory,
   Ingredient,
   IngredientGapDimension,
+  isAgentQueueGapDimension,
 } from "@etisk-mat/domain";
 import type { ProvenanceRun, Recipe, StoredIngredientGapHint } from "@etisk-mat/domain";
 import {
@@ -77,6 +78,11 @@ export interface AgentCliResult {
 }
 
 export interface AgentCliIo {
+  /**
+   * Dimensjonene som fylles av agentkøen og derfor ikke behandles av «fyll hull»-løypa her.
+   * Default: `ADMIN_APPROVAL_RETIRED_DIMENSIONS` (alle fire). Tester av den gamle løypa setter [].
+   */
+  agentQueueDimensions?: readonly string[];
   now?: () => Date;
   createId?: () => string;
   /** Modellnavnet som spores i provenance for Routine-leverte svar. */
@@ -163,7 +169,7 @@ function describeHalt(run: ProvenanceRun): string {
   const validationErrors = run.outputs[0]?.validationErrors ?? [];
   const detail = validationErrors.length
     ? `Valideringsfeil:\n${validationErrors.join("\n").slice(0, 3000)}`
-    : (run.errors.join("; ") || "Ukjent feil.");
+    : run.errors.join("; ") || "Ukjent feil.";
   return [
     `STOPPET (kjøring ${run.status}).`,
     detail,
@@ -289,7 +295,7 @@ export async function handleWelfareSourceStart(
   const context: WelfareSourceClassificationContext = {
     ingredientId,
     name,
-    ...(overrides.category ?? ingredient?.category
+    ...((overrides.category ?? ingredient?.category)
       ? { category: overrides.category ?? ingredient?.category }
       : {}),
     ...(overrides.description ? { description: overrides.description } : {}),
@@ -657,10 +663,7 @@ export async function handleSubstitutionsSubmit(
     return { ok: false, message: describeHalt(result.run) };
   }
 
-  await writeJson(
-    workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggestions.json"),
-    result.data,
-  );
+  await writeJson(workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggestions.json"), result.data);
   const count = result.data.suggestions.length;
   return {
     ok: true,
@@ -725,6 +728,21 @@ function gapHintStoreUnavailable(error: unknown): AgentCliResult {
   };
 }
 
+/** Om hull i dimensjonen fylles av agentkøen (og derfor ikke behandles av løypa her). */
+function handledByAgentQueue(io: AgentCliIo, dimension: string): boolean {
+  return io.agentQueueDimensions
+    ? io.agentQueueDimensions.includes(dimension)
+    : isAgentQueueGapDimension(dimension);
+}
+
+/** Forklaring når hint ikke lenger behandles her (ADR 0177, trinn A). */
+const AGENT_QUEUE_NOTE =
+  "Klima, dyrevelferd, næring og pris fylles nå av agentkøen med uavhengig kontroll (ADR 0177); redaktørens hint blir stående som bestilling for agentene.";
+
+function agentQueueRefusal(ingredientId: string, dimension: string): string {
+  return `«${ingredientId}» / «${dimension}» behandles ikke her. ${AGENT_QUEUE_NOTE} Hintet er urørt.`;
+}
+
 /**
  * `agent gap-fill list`: lister ALLE innsendte («submitted») hint fra køen, og foreslår en
  * `start`-kommando per hull (ingrediens + dimensjon). «dismissed» (skjult som ikke relevant) hoppes over.
@@ -737,7 +755,7 @@ export async function handleGapFillList(io: AgentCliIo = {}): Promise<AgentCliRe
     return gapHintStoreUnavailable(error);
   }
   const submitted = hints
-    .filter((h) => h.status === "submitted")
+    .filter((h) => h.status === "submitted" && !handledByAgentQueue(io, h.dimension))
     .sort((a, b) =>
       a.ingredientId === b.ingredientId
         ? a.dimension < b.dimension
@@ -748,7 +766,7 @@ export async function handleGapFillList(io: AgentCliIo = {}): Promise<AgentCliRe
           : 1,
     );
   if (submitted.length === 0) {
-    return { ok: true, message: "Ingen innsendte «fyll hull»-hint i køen." };
+    return { ok: true, message: `Ingen innsendte «fyll hull»-hint i køen. ${AGENT_QUEUE_NOTE}` };
   }
   const lines = submitted.map((h) => {
     const note = h.comment ? ` — «${h.comment}»` : "";
@@ -784,6 +802,9 @@ export async function handleGapFillStart(
       ok: false,
       message: `Ukjent dimensjon «${dimension}». Gyldige: ${IngredientGapDimension.options.join(", ")}.`,
     };
+  }
+  if (handledByAgentQueue(io, parsedDimension.data)) {
+    return { ok: false, message: agentQueueRefusal(ingredientId, parsedDimension.data) };
   }
 
   let hints: StoredIngredientGapHint[];
@@ -1144,6 +1165,9 @@ export async function handleGapFillSubmit(
       message: `Ukjent dimensjon «${dimension}». Gyldige: ${IngredientGapDimension.options.join(", ")}.`,
     };
   }
+  if (handledByAgentQueue(io, parsedDimension.data)) {
+    return { ok: false, message: agentQueueRefusal(ingredientId, parsedDimension.data) };
+  }
   const key = gapFillKey(ingredientId, parsedDimension.data);
 
   const contextText = await readMaybe(workPath(baseDir, GAP_FILL_WORKFLOW, key, "context.json"));
@@ -1263,6 +1287,9 @@ export async function handleGapFillApprove(
       ok: false,
       message: `Ukjent dimensjon «${dimension}». Gyldige: ${IngredientGapDimension.options.join(", ")}.`,
     };
+  }
+  if (handledByAgentQueue(io, parsedDimension.data)) {
+    return { ok: false, message: agentQueueRefusal(ingredientId, parsedDimension.data) };
   }
   const key = gapFillKey(ingredientId, parsedDimension.data);
 

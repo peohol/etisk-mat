@@ -9,17 +9,7 @@ import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
  * den kan enhetstestes; siden henter oppgavene og viser resultatet i dagligdags språk.
  */
 
-/**
- * Dimensjonene der admin-«Godkjenn» er avviklet etter verifisert pilot (ADR 0177, trinn A). Bevisst
- * egen liste, ikke `AGENT_FILLABLE_GAP_DIMENSIONS`: en ny agentfyllbar dimensjon beholder
- * admin-godkjenningen til dens egen pilot er verifisert. Pris ble avviklet etter prispiloten 2026-12-09.
- */
-export const ADMIN_APPROVAL_RETIRED_DIMENSIONS: readonly string[] = [
-  "environment",
-  "welfare",
-  "nutrition",
-  "price",
-];
+export { ADMIN_APPROVAL_RETIRED_DIMENSIONS } from "@etisk-mat/domain";
 
 /**
  * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot. Redaktøren

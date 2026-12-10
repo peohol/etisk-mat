@@ -134,6 +134,11 @@ beslutningene). Idempotent: kandidater som ikke står til vurdering hoppes over.
 
 ## Fylle hull admin har sendt til agentene (ADR 0147)
 
+> **Avviklet for klima, dyrevelferd, næring og pris (ADR 0177, trinn A).** Disse hullene fylles av
+> agentkøen med uavhengig kontroll. `pnpm agent gap-fill list` viser derfor ingen hint for dem, og
+> `start`/`submit` avviser dem uten å røre hintet; redaktørens kommentar blir stående som bestilling for
+> agentene. Løypa under beholdes som gjenopprettingsvei.
+
 Når admin trykker «Send til agentene» på et manglende dimensjons-kort (pris/klima/næring/dyrevelferd) på
 en ingrediensside, lagres et hint i databasen (`ingredient_gap_hints`). Dette er en EGEN kø, atskilt fra
 oppskrifts-løypa over. Routinen tømmer den med det samme fil-håndtrykket som de andre agent-workflowene
