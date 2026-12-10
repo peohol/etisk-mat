@@ -2,30 +2,6 @@
   "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
   "issues": [
     {
-      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line2",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
-      "ingredientId": "ing-mozzarella",
-      "linePosition": 2,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
-    },
-    {
-      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line5",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
-      "ingredientId": "ing-italiensk-krydder",
-      "linePosition": 5,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
-    },
-    {
       "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_welfare-line2",
       "kind": "missing_welfare",
       "severity": "warning",
@@ -35,7 +11,7 @@
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
+      "detectedAt": "2026-12-10T05:14:19.161Z"
     },
     {
       "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_nutrition-line2",
@@ -47,7 +23,7 @@
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
+      "detectedAt": "2026-12-10T05:14:19.161Z"
     },
     {
       "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_nutrition-line5",
@@ -59,7 +35,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
+      "detectedAt": "2026-12-10T05:14:19.161Z"
     },
     {
       "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_environment-line1",
@@ -71,7 +47,7 @@
       "linePosition": 1,
       "explanation": "Ingrediensen på linje 2 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
+      "detectedAt": "2026-12-10T05:14:19.161Z"
     },
     {
       "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_environment-line2",
@@ -83,7 +59,7 @@
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
+      "detectedAt": "2026-12-10T05:14:19.161Z"
     },
     {
       "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_environment-line5",
@@ -95,7 +71,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
+      "detectedAt": "2026-12-10T05:14:19.161Z"
     },
     {
       "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_kcal_scaling",
@@ -103,14 +79,14 @@
       "severity": "warning",
       "subjectType": "recipe_candidate",
       "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 5 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 4 linjer mangler masse; bare 1 av 2 masse-løste linjer har kcal-bevis. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
       "context": {
         "contributingLines": 1,
-        "resolvedLines": 1,
-        "unresolvedMassLines": 5
+        "resolvedLines": 2,
+        "unresolvedMassLines": 4
       },
       "status": "open",
-      "detectedAt": "2026-12-09T18:35:37.307Z"
+      "detectedAt": "2026-12-10T05:14:19.161Z"
     }
   ]
 }

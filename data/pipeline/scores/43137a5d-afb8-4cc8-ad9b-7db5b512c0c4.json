@@ -6,18 +6,18 @@
       "subjectId": "recipe-falafel",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 89.34430005350613,
-      "confidence": 0.7311686172700456,
+      "value": 85.52385984550519,
+      "confidence": 0.8085310480419274,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-10T03:56:46.464Z",
+      "computedAt": "2026-12-10T05:07:31.433Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 31.429344181240406,
-            "value": 89.79812623211545,
+            "contribution": 29.14685710573359,
+            "value": 83.27673458781027,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-091-g-fiber",
@@ -29,6 +29,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_fiber-per_100g",
               "ev-mvt-12-018-g-fiber",
               "ev-mvt-05-010-g-fiber",
+              "ev-mvt-08-106-g-fiber",
               "ev-mvt-05-188-g-fiber",
               "ev-mvt-06-091-kcal",
               "ev-mvt-06-038-kcal",
@@ -39,6 +40,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-kcal-per_100g",
               "ev-mvt-12-018-kcal",
               "ev-mvt-05-010-kcal",
+              "ev-mvt-08-106-kcal",
               "ev-mvt-05-188-kcal",
               "ev-mvt-06-091-g-protein",
               "ev-mvt-06-038-g-protein",
@@ -49,6 +51,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_protein-per_100g",
               "ev-mvt-12-018-g-protein",
               "ev-mvt-05-010-g-protein",
+              "ev-mvt-08-106-g-protein",
               "ev-mvt-05-188-g-protein",
               "ev-mvt-06-091-mg-iron",
               "ev-mvt-06-038-mg-iron",
@@ -59,6 +62,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_iron-per_100g",
               "ev-mvt-12-018-mg-iron",
               "ev-mvt-05-010-mg-iron",
+              "ev-mvt-08-106-mg-iron",
               "ev-mvt-05-188-mg-iron",
               "ev-mvt-06-091-mg-zinc",
               "ev-mvt-06-038-mg-zinc",
@@ -69,6 +73,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_zinc-per_100g",
               "ev-mvt-12-018-mg-zinc",
               "ev-mvt-05-010-mg-zinc",
+              "ev-mvt-08-106-mg-zinc",
               "ev-mvt-05-188-mg-zinc",
               "ev-mvt-06-091-mg-calcium",
               "ev-mvt-06-038-mg-calcium",
@@ -79,6 +84,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_calcium-per_100g",
               "ev-mvt-12-018-mg-calcium",
               "ev-mvt-05-010-mg-calcium",
+              "ev-mvt-08-106-mg-calcium",
               "ev-mvt-05-188-mg-calcium",
               "ev-mvt-06-091-mg-magnesium",
               "ev-mvt-06-038-mg-magnesium",
@@ -89,6 +95,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_magnesium-per_100g",
               "ev-mvt-12-018-mg-magnesium",
               "ev-mvt-05-010-mg-magnesium",
+              "ev-mvt-08-106-mg-magnesium",
               "ev-mvt-05-188-mg-magnesium",
               "ev-mvt-06-091-mg-potassium",
               "ev-mvt-06-038-mg-potassium",
@@ -99,6 +106,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_potassium-per_100g",
               "ev-mvt-12-018-mg-potassium",
               "ev-mvt-05-010-mg-potassium",
+              "ev-mvt-08-106-mg-potassium",
               "ev-mvt-05-188-mg-potassium",
               "ev-mvt-06-091-µg-folate",
               "ev-mvt-06-038-µg-folate",
@@ -109,6 +117,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_folate-per_100g",
               "ev-mvt-12-018-µg-folate",
               "ev-mvt-05-010-µg-folate",
+              "ev-mvt-08-106-µg-folate",
               "ev-mvt-05-188-µg-folate",
               "ev-mvt-06-091-µg-b12",
               "ev-mvt-06-038-µg-b12",
@@ -119,6 +128,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_b12-per_100g",
               "ev-mvt-12-018-µg-b12",
               "ev-mvt-05-010-µg-b12",
+              "ev-mvt-08-106-µg-b12",
               "ev-mvt-05-188-µg-b12",
               "ev-mvt-06-091-µg-vitamin-d",
               "ev-mvt-06-038-µg-vitamin-d",
@@ -129,6 +139,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_vitamin_d-per_100g",
               "ev-mvt-12-018-µg-vitamin-d",
               "ev-mvt-05-010-µg-vitamin-d",
+              "ev-mvt-08-106-µg-vitamin-d",
               "ev-mvt-05-188-µg-vitamin-d",
               "ev-mvt-06-091-mg-vitamin-c",
               "ev-mvt-06-038-mg-vitamin-c",
@@ -139,6 +150,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_vitamin_c-per_100g",
               "ev-mvt-12-018-mg-vitamin-c",
               "ev-mvt-05-010-mg-vitamin-c",
+              "ev-mvt-08-106-mg-vitamin-c",
               "ev-mvt-05-188-mg-vitamin-c",
               "ev-mvt-06-091-mg-vitamin-e",
               "ev-mvt-06-038-mg-vitamin-e",
@@ -148,6 +160,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_vitamin_e-per_100g",
               "ev-mvt-12-018-mg-vitamin-e",
               "ev-mvt-05-010-mg-vitamin-e",
+              "ev-mvt-08-106-mg-vitamin-e",
               "ev-mvt-05-188-mg-vitamin-e",
               "ev-mvt-06-091-µg-vitamin-a-rae",
               "ev-mvt-06-038-µg-vitamin-a-rae",
@@ -158,6 +171,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_vitamin_a_rae-per_100g",
               "ev-mvt-12-018-µg-vitamin-a-rae",
               "ev-mvt-05-010-µg-vitamin-a-rae",
+              "ev-mvt-08-106-µg-vitamin-a-rae",
               "ev-mvt-05-188-µg-vitamin-a-rae",
               "ev-mvt-06-091-µg-iodine",
               "ev-mvt-06-038-µg-iodine",
@@ -166,6 +180,7 @@
               "ev-mvt-06-266-µg-iodine",
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_iodine-per_100g",
               "ev-mvt-05-010-µg-iodine",
+              "ev-mvt-08-106-µg-iodine",
               "ev-mvt-05-188-µg-iodine",
               "ev-mvt-06-091-µg-selenium",
               "ev-mvt-06-038-µg-selenium",
@@ -176,14 +191,15 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_selenium-per_100g",
               "ev-mvt-12-018-µg-selenium",
               "ev-mvt-05-010-µg-selenium",
+              "ev-mvt-08-106-µg-selenium",
               "ev-mvt-05-188-µg-selenium"
             ],
-            "note": "Delskår 89.8/100 (rettens profil per 100 g: fiber 12.191049745397569 g/100 g → 100.0/100; fiber 5.55 g/100 kcal → 100.0/100; protein 5.50 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 59.2/100); renormalisert andel 35 %"
+            "note": "Delskår 83.3/100 (rettens profil per 100 g: fiber 11.042664537874753 g/100 g → 100.0/100; fiber 3.91 g/100 kcal → 100.0/100; protein 3.89 g/100 kcal → 77.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 55.4/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 31.58233376690477,
-            "value": 90.23523933401364,
+            "contribution": 30.286482486776745,
+            "value": 86.53280710507642,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-091-g-salt",
@@ -195,6 +211,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_salt-per_100g",
               "ev-mvt-12-018-g-salt",
               "ev-mvt-05-010-g-salt",
+              "ev-mvt-08-106-g-salt",
               "ev-mvt-05-188-g-salt",
               "ev-mvt-06-091-g-saturated-fat",
               "ev-mvt-06-038-g-saturated-fat",
@@ -205,6 +222,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_saturated_fat-per_100g",
               "ev-mvt-12-018-g-saturated-fat",
               "ev-mvt-05-010-g-saturated-fat",
+              "ev-mvt-08-106-g-saturated-fat",
               "ev-mvt-05-188-g-saturated-fat",
               "ev-mvt-06-091-g-added-sugar",
               "ev-mvt-06-038-g-added-sugar",
@@ -215,6 +233,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_added_sugar-per_100g",
               "ev-mvt-12-018-g-added-sugar",
               "ev-mvt-05-010-g-added-sugar",
+              "ev-mvt-08-106-g-added-sugar",
               "ev-mvt-05-188-g-added-sugar",
               "ev-mvt-06-091-kcal",
               "ev-mvt-06-038-kcal",
@@ -225,14 +244,15 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-kcal-per_100g",
               "ev-mvt-12-018-kcal",
               "ev-mvt-05-010-kcal",
+              "ev-mvt-08-106-kcal",
               "ev-mvt-05-188-kcal"
             ],
-            "note": "Delskår 90.2/100 (rettens profil per 100 g: salt 0.4763709361535448 g/100 g → −14.3, salt 1.22 g/porsjon → −36.5; mettet fett 0.31835095965530746 g/100 g → −3.2; tilsatt sukker 0 g/100 g → −0.0; energitetthet 219.82657657657657 kcal/100 g → 85.8/100); renormalisert andel 35 %"
+            "note": "Delskår 86.5/100 (rettens profil per 100 g: salt 0.4314972503104488 g/100 g → −12.9, salt 1.22 g/porsjon → −36.5; mettet fett 1.2303530246585064 g/100 g → −12.3; tilsatt sukker 0 g/100 g → −0.0; energitetthet 282.29687777186444 kcal/100 g → 76.4/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 18.577432132779677,
-            "value": 92.88716066389838,
+            "contribution": 18.59486653647897,
+            "value": 92.97433268239485,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-06-091-g-carbohydrate",
@@ -244,6 +264,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_carbohydrate-per_100g",
               "ev-mvt-12-018-g-carbohydrate",
               "ev-mvt-05-010-g-carbohydrate",
+              "ev-mvt-08-106-g-carbohydrate",
               "ev-mvt-05-188-g-carbohydrate",
               "ev-mvt-06-091-g-fiber",
               "ev-mvt-06-038-g-fiber",
@@ -254,6 +275,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_fiber-per_100g",
               "ev-mvt-12-018-g-fiber",
               "ev-mvt-05-010-g-fiber",
+              "ev-mvt-08-106-g-fiber",
               "ev-mvt-05-188-g-fiber",
               "ev-mvt-06-091-g-total-sugar",
               "ev-mvt-06-038-g-total-sugar",
@@ -264,6 +286,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_total_sugar-per_100g",
               "ev-mvt-12-018-g-total-sugar",
               "ev-mvt-05-010-g-total-sugar",
+              "ev-mvt-08-106-g-total-sugar",
               "ev-mvt-05-188-g-total-sugar",
               "ev-mvt-06-091-g-fat",
               "ev-mvt-06-038-g-fat",
@@ -274,6 +297,7 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_fat-per_100g",
               "ev-mvt-12-018-g-fat",
               "ev-mvt-05-010-g-fat",
+              "ev-mvt-08-106-g-fat",
               "ev-mvt-05-188-g-fat",
               "ev-mvt-06-091-g-saturated-fat",
               "ev-mvt-06-038-g-saturated-fat",
@@ -284,17 +308,18 @@
               "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_saturated_fat-per_100g",
               "ev-mvt-12-018-g-saturated-fat",
               "ev-mvt-05-010-g-saturated-fat",
+              "ev-mvt-08-106-g-saturated-fat",
               "ev-mvt-05-188-g-saturated-fat"
             ],
-            "note": "Delskår 92.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 40.6 % → 100.0; sukker/karbo 7.6 % → 92.4); fettkvalitet (mettet/totalt fett 10.4 % → 89.6/100)); renormalisert andel 20 %"
+            "note": "Delskår 93.0/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 40.6 % → 100.0; sukker/karbo 7.6 % → 92.4); fettkvalitet (mettet/totalt fett 10.3 % → 89.7/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 7.7551899725812765,
-            "value": 77.55189972581276,
+            "contribution": 7.495653716515877,
+            "value": 74.95653716515876,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 77.6/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 77.6/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 75.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 75.0/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -307,6 +332,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_fiber-per_100g",
           "ev-mvt-12-018-g-fiber",
           "ev-mvt-05-010-g-fiber",
+          "ev-mvt-08-106-g-fiber",
           "ev-mvt-05-188-g-fiber",
           "ev-mvt-06-091-kcal",
           "ev-mvt-06-038-kcal",
@@ -317,6 +343,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-kcal-per_100g",
           "ev-mvt-12-018-kcal",
           "ev-mvt-05-010-kcal",
+          "ev-mvt-08-106-kcal",
           "ev-mvt-05-188-kcal",
           "ev-mvt-06-091-g-protein",
           "ev-mvt-06-038-g-protein",
@@ -327,6 +354,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_protein-per_100g",
           "ev-mvt-12-018-g-protein",
           "ev-mvt-05-010-g-protein",
+          "ev-mvt-08-106-g-protein",
           "ev-mvt-05-188-g-protein",
           "ev-mvt-06-091-mg-iron",
           "ev-mvt-06-038-mg-iron",
@@ -337,6 +365,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_iron-per_100g",
           "ev-mvt-12-018-mg-iron",
           "ev-mvt-05-010-mg-iron",
+          "ev-mvt-08-106-mg-iron",
           "ev-mvt-05-188-mg-iron",
           "ev-mvt-06-091-mg-zinc",
           "ev-mvt-06-038-mg-zinc",
@@ -347,6 +376,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_zinc-per_100g",
           "ev-mvt-12-018-mg-zinc",
           "ev-mvt-05-010-mg-zinc",
+          "ev-mvt-08-106-mg-zinc",
           "ev-mvt-05-188-mg-zinc",
           "ev-mvt-06-091-mg-calcium",
           "ev-mvt-06-038-mg-calcium",
@@ -357,6 +387,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_calcium-per_100g",
           "ev-mvt-12-018-mg-calcium",
           "ev-mvt-05-010-mg-calcium",
+          "ev-mvt-08-106-mg-calcium",
           "ev-mvt-05-188-mg-calcium",
           "ev-mvt-06-091-mg-magnesium",
           "ev-mvt-06-038-mg-magnesium",
@@ -367,6 +398,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_magnesium-per_100g",
           "ev-mvt-12-018-mg-magnesium",
           "ev-mvt-05-010-mg-magnesium",
+          "ev-mvt-08-106-mg-magnesium",
           "ev-mvt-05-188-mg-magnesium",
           "ev-mvt-06-091-mg-potassium",
           "ev-mvt-06-038-mg-potassium",
@@ -377,6 +409,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_potassium-per_100g",
           "ev-mvt-12-018-mg-potassium",
           "ev-mvt-05-010-mg-potassium",
+          "ev-mvt-08-106-mg-potassium",
           "ev-mvt-05-188-mg-potassium",
           "ev-mvt-06-091-µg-folate",
           "ev-mvt-06-038-µg-folate",
@@ -387,6 +420,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_folate-per_100g",
           "ev-mvt-12-018-µg-folate",
           "ev-mvt-05-010-µg-folate",
+          "ev-mvt-08-106-µg-folate",
           "ev-mvt-05-188-µg-folate",
           "ev-mvt-06-091-µg-b12",
           "ev-mvt-06-038-µg-b12",
@@ -397,6 +431,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_b12-per_100g",
           "ev-mvt-12-018-µg-b12",
           "ev-mvt-05-010-µg-b12",
+          "ev-mvt-08-106-µg-b12",
           "ev-mvt-05-188-µg-b12",
           "ev-mvt-06-091-µg-vitamin-d",
           "ev-mvt-06-038-µg-vitamin-d",
@@ -407,6 +442,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_vitamin_d-per_100g",
           "ev-mvt-12-018-µg-vitamin-d",
           "ev-mvt-05-010-µg-vitamin-d",
+          "ev-mvt-08-106-µg-vitamin-d",
           "ev-mvt-05-188-µg-vitamin-d",
           "ev-mvt-06-091-mg-vitamin-c",
           "ev-mvt-06-038-mg-vitamin-c",
@@ -417,6 +453,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_vitamin_c-per_100g",
           "ev-mvt-12-018-mg-vitamin-c",
           "ev-mvt-05-010-mg-vitamin-c",
+          "ev-mvt-08-106-mg-vitamin-c",
           "ev-mvt-05-188-mg-vitamin-c",
           "ev-mvt-06-091-mg-vitamin-e",
           "ev-mvt-06-038-mg-vitamin-e",
@@ -426,6 +463,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-mg_vitamin_e-per_100g",
           "ev-mvt-12-018-mg-vitamin-e",
           "ev-mvt-05-010-mg-vitamin-e",
+          "ev-mvt-08-106-mg-vitamin-e",
           "ev-mvt-05-188-mg-vitamin-e",
           "ev-mvt-06-091-µg-vitamin-a-rae",
           "ev-mvt-06-038-µg-vitamin-a-rae",
@@ -436,6 +474,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_vitamin_a_rae-per_100g",
           "ev-mvt-12-018-µg-vitamin-a-rae",
           "ev-mvt-05-010-µg-vitamin-a-rae",
+          "ev-mvt-08-106-µg-vitamin-a-rae",
           "ev-mvt-05-188-µg-vitamin-a-rae",
           "ev-mvt-06-091-µg-iodine",
           "ev-mvt-06-038-µg-iodine",
@@ -444,6 +483,7 @@
           "ev-mvt-06-266-µg-iodine",
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_iodine-per_100g",
           "ev-mvt-05-010-µg-iodine",
+          "ev-mvt-08-106-µg-iodine",
           "ev-mvt-05-188-µg-iodine",
           "ev-mvt-06-091-µg-selenium",
           "ev-mvt-06-038-µg-selenium",
@@ -454,6 +494,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-µg_selenium-per_100g",
           "ev-mvt-12-018-µg-selenium",
           "ev-mvt-05-010-µg-selenium",
+          "ev-mvt-08-106-µg-selenium",
           "ev-mvt-05-188-µg-selenium",
           "ev-mvt-06-091-g-salt",
           "ev-mvt-06-038-g-salt",
@@ -464,6 +505,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_salt-per_100g",
           "ev-mvt-12-018-g-salt",
           "ev-mvt-05-010-g-salt",
+          "ev-mvt-08-106-g-salt",
           "ev-mvt-05-188-g-salt",
           "ev-mvt-06-091-g-saturated-fat",
           "ev-mvt-06-038-g-saturated-fat",
@@ -474,6 +516,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_saturated_fat-per_100g",
           "ev-mvt-12-018-g-saturated-fat",
           "ev-mvt-05-010-g-saturated-fat",
+          "ev-mvt-08-106-g-saturated-fat",
           "ev-mvt-05-188-g-saturated-fat",
           "ev-mvt-06-091-g-added-sugar",
           "ev-mvt-06-038-g-added-sugar",
@@ -484,6 +527,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_added_sugar-per_100g",
           "ev-mvt-12-018-g-added-sugar",
           "ev-mvt-05-010-g-added-sugar",
+          "ev-mvt-08-106-g-added-sugar",
           "ev-mvt-05-188-g-added-sugar",
           "ev-mvt-06-091-kcal",
           "ev-mvt-06-038-kcal",
@@ -494,6 +538,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-kcal-per_100g",
           "ev-mvt-12-018-kcal",
           "ev-mvt-05-010-kcal",
+          "ev-mvt-08-106-kcal",
           "ev-mvt-05-188-kcal",
           "ev-mvt-06-091-g-carbohydrate",
           "ev-mvt-06-038-g-carbohydrate",
@@ -504,6 +549,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_carbohydrate-per_100g",
           "ev-mvt-12-018-g-carbohydrate",
           "ev-mvt-05-010-g-carbohydrate",
+          "ev-mvt-08-106-g-carbohydrate",
           "ev-mvt-05-188-g-carbohydrate",
           "ev-mvt-06-091-g-fiber",
           "ev-mvt-06-038-g-fiber",
@@ -514,6 +560,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_fiber-per_100g",
           "ev-mvt-12-018-g-fiber",
           "ev-mvt-05-010-g-fiber",
+          "ev-mvt-08-106-g-fiber",
           "ev-mvt-05-188-g-fiber",
           "ev-mvt-06-091-g-total-sugar",
           "ev-mvt-06-038-g-total-sugar",
@@ -524,6 +571,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_total_sugar-per_100g",
           "ev-mvt-12-018-g-total-sugar",
           "ev-mvt-05-010-g-total-sugar",
+          "ev-mvt-08-106-g-total-sugar",
           "ev-mvt-05-188-g-total-sugar",
           "ev-mvt-06-091-g-fat",
           "ev-mvt-06-038-g-fat",
@@ -534,6 +582,7 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_fat-per_100g",
           "ev-mvt-12-018-g-fat",
           "ev-mvt-05-010-g-fat",
+          "ev-mvt-08-106-g-fat",
           "ev-mvt-05-188-g-fat",
           "ev-mvt-06-091-g-saturated-fat",
           "ev-mvt-06-038-g-saturated-fat",
@@ -544,12 +593,12 @@
           "ev-borrow-ing-kajennepepper-from-ing-mvt-chilipulver-g_saturated_fat-per_100g",
           "ev-mvt-12-018-g-saturated-fat",
           "ev-mvt-05-010-g-saturated-fat",
+          "ev-mvt-08-106-g-saturated-fat",
           "ev-mvt-05-188-g-saturated-fat"
         ],
         "caveats": [
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ufullstendig masse: 10 av 11 linjer fikk masse; uløste linjer inngår ikke.",
           "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
           "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
           "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
@@ -562,18 +611,18 @@
       "subjectId": "recipe-falafel",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 67.80284463848176,
-      "confidence": 0.6030405405405409,
+      "value": 66.47374012001586,
+      "confidence": 0.6029733790136599,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-10T03:56:46.464Z",
+      "computedAt": "2026-12-10T05:07:31.433Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 20.473618207091373,
-            "value": 73.70502554552894,
+            "contribution": 19.852596658890732,
+            "value": 71.46934797200663,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-kikerter",
@@ -582,14 +631,15 @@
               "ev-pn-co2e-ing-mvt-lok",
               "ev-agb-fb-co2e-ing-mvt-bakepulver",
               "ev-pn-co2e-ing-mvt-hvetemel",
+              "ev-pn-co2e-ing-mvt-solsikkeolje",
               "ev-pn-co2e-ing-mvt-pitabrod"
             ],
-            "note": "Delskår 73.7/100 (rettens massevektede intensitet: 1.48759 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 71.5/100 (rettens massevektede intensitet: 1.687999 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 7.8810803412260615,
-            "value": 47.28648204735637,
+            "contribution": 7.564070086897439,
+            "value": 45.384420521384634,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-kikerter",
@@ -597,9 +647,10 @@
               "ev-pn-land-ing-mvt-persille",
               "ev-pn-land-ing-mvt-lok",
               "ev-pn-land-ing-mvt-hvetemel",
+              "ev-pn-land-ing-mvt-solsikkeolje",
               "ev-pn-land-ing-mvt-pitabrod"
             ],
-            "note": "Delskår 47.3/100 (rettens massevektede intensitet: 8.812324 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 45.4/100 (rettens massevektede intensitet: 9.655111 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
@@ -616,8 +667,8 @@
           },
           {
             "label": "Vannbruk",
-            "contribution": 3.02775127422749,
-            "value": 27.24976146804741,
+            "contribution": 2.8860590574504354,
+            "value": 25.97453151705392,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-kikerter",
@@ -626,14 +677,15 @@
               "ev-pn-watersc-ing-mvt-lok",
               "ev-agb-fb-watersc-ing-mvt-bakepulver",
               "ev-pn-watersc-ing-mvt-hvetemel",
+              "ev-pn-watersc-ing-mvt-solsikkeolje",
               "ev-pn-watersc-ing-mvt-pitabrod"
             ],
-            "note": "Delskår 27.2/100 (rettens massevektede intensitet: 22374.926253 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 26.0/100 (rettens massevektede intensitet: 23702.613507 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.777777777777775,
-            "value": 79.99999999999999,
+            "contribution": 17.77777777777778,
+            "value": 80,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-kikerter",
@@ -641,14 +693,15 @@
               "ev-deduce-bio-ing-mvt-persille",
               "ev-deduce-bio-ing-mvt-lok",
               "ev-deduce-bio-ing-mvt-hvetemel",
+              "ev-deduce-bio-ing-mvt-solsikkeolje",
               "ev-deduce-bio-ing-mvt-pitabrod"
             ],
             "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 9.069889482564959,
-            "value": 81.62900534308463,
+            "contribution": 8.820508983405388,
+            "value": 79.38458085064849,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-kikerter",
@@ -656,15 +709,17 @@
               "ev-pn-so2e-ing-mvt-persille",
               "ev-pn-so2e-ing-mvt-lok",
               "ev-pn-so2e-ing-mvt-hvetemel",
+              "ev-pn-so2e-ing-mvt-solsikkeolje",
               "ev-pn-so2e-ing-mvt-pitabrod",
               "ev-pn-po4e-ing-mvt-kikerter",
               "ev-pn-po4e-ing-mvt-hvitlok",
               "ev-pn-po4e-ing-mvt-persille",
               "ev-pn-po4e-ing-mvt-lok",
               "ev-pn-po4e-ing-mvt-hvetemel",
+              "ev-pn-po4e-ing-mvt-solsikkeolje",
               "ev-pn-po4e-ing-mvt-pitabrod"
             ],
-            "note": "Delskår 81.6/100 (rettens massevektede intensitet: snitt av 15.792542 g SO2e/kg → 100 − 15·log2(1 + v/10) og 11.177202 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 79.4/100 (rettens massevektede intensitet: snitt av 16.951555 g SO2e/kg → 100 − 15·log2(1 + v/10) og 14.938143 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -674,12 +729,14 @@
           "ev-pn-co2e-ing-mvt-lok",
           "ev-agb-fb-co2e-ing-mvt-bakepulver",
           "ev-pn-co2e-ing-mvt-hvetemel",
+          "ev-pn-co2e-ing-mvt-solsikkeolje",
           "ev-pn-co2e-ing-mvt-pitabrod",
           "ev-pn-land-ing-mvt-kikerter",
           "ev-pn-land-ing-mvt-hvitlok",
           "ev-pn-land-ing-mvt-persille",
           "ev-pn-land-ing-mvt-lok",
           "ev-pn-land-ing-mvt-hvetemel",
+          "ev-pn-land-ing-mvt-solsikkeolje",
           "ev-pn-land-ing-mvt-pitabrod",
           "ev-agb-ecotox-ing-mvt-hvitlok",
           "ev-agb-ecotox-ing-mvt-lok",
@@ -691,29 +748,32 @@
           "ev-pn-watersc-ing-mvt-lok",
           "ev-agb-fb-watersc-ing-mvt-bakepulver",
           "ev-pn-watersc-ing-mvt-hvetemel",
+          "ev-pn-watersc-ing-mvt-solsikkeolje",
           "ev-pn-watersc-ing-mvt-pitabrod",
           "ev-deduce-bio-ing-mvt-kikerter",
           "ev-deduce-bio-ing-mvt-hvitlok",
           "ev-deduce-bio-ing-mvt-persille",
           "ev-deduce-bio-ing-mvt-lok",
           "ev-deduce-bio-ing-mvt-hvetemel",
+          "ev-deduce-bio-ing-mvt-solsikkeolje",
           "ev-deduce-bio-ing-mvt-pitabrod",
           "ev-pn-so2e-ing-mvt-kikerter",
           "ev-pn-so2e-ing-mvt-hvitlok",
           "ev-pn-so2e-ing-mvt-persille",
           "ev-pn-so2e-ing-mvt-lok",
           "ev-pn-so2e-ing-mvt-hvetemel",
+          "ev-pn-so2e-ing-mvt-solsikkeolje",
           "ev-pn-so2e-ing-mvt-pitabrod",
           "ev-pn-po4e-ing-mvt-kikerter",
           "ev-pn-po4e-ing-mvt-hvitlok",
           "ev-pn-po4e-ing-mvt-persille",
           "ev-pn-po4e-ing-mvt-lok",
           "ev-pn-po4e-ing-mvt-hvetemel",
+          "ev-pn-po4e-ing-mvt-solsikkeolje",
           "ev-pn-po4e-ing-mvt-pitabrod"
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ufullstendig masse: 10 av 11 linjer fikk masse; uløste linjer inngår ikke.",
           "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
         ]
       },
@@ -725,10 +785,10 @@
       "dimension": "welfare",
       "basis": "unspecified",
       "value": 100,
-      "confidence": 0.9090909090909091,
+      "confidence": 1,
       "formulaVersion": "welfare-recipe@2.0.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-      "computedAt": "2026-12-10T03:56:46.464Z",
+      "computedAt": "2026-12-10T05:07:31.433Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
         "factors": [
@@ -744,9 +804,7 @@
         "evidenceIds": [],
         "caveats": [
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
-          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ufullstendig masse: 10 av 11 linjer fikk masse; uløste linjer inngår ikke.",
-          "Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen."
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
         ]
       },
       "isExampleData": false
@@ -756,29 +814,29 @@
       "subjectId": "recipe-falafel",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 84.38336217669713,
-      "confidence": 0.7376308997779285,
+      "value": 82.7091824771469,
+      "confidence": 0.7859833732660461,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-10T03:56:46.464Z",
+      "computedAt": "2026-12-10T05:07:31.433Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 89.34430005350613,
-            "value": 89.34430005350613,
+            "contribution": 85.52385984550519,
+            "value": 85.52385984550519,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "89.3/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "85.5/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 67.80284463848176,
-            "value": 67.80284463848176,
+            "contribution": 66.47374012001586,
+            "value": 66.47374012001586,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "67.8/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "66.5/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
@@ -793,7 +851,6 @@
         "caveats": [
           "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ufullstendig masse: 10 av 11 linjer fikk masse; uløste linjer inngår ikke.",
           "Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
         ]
       },

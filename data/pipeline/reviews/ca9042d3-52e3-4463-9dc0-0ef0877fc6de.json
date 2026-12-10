@@ -6,32 +6,29 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Svært lav massedekning (17 %: bare 1 av 6 linjer har mengde). Basilikum, olivenolje og balsamico er «noen blader»/«til dryssing» og holdes utenfor skårene etter avgjorte regler ca1e3124 og 6b54d4c1. Dette er ærlig gjenspeilet i de lave confidence-tallene (helse 14 %, velferd 17 %, etikk 24 %) og i forbeholdene – ingen skjult oppjustering."
+        "detail": "Bare 2 av 6 ingredienslinjer (tomat og mozzarella) har mengde; olje, balsamico, basilikum og krydder er «etter smak» og inngår ikke. Dette er korrekt gjenspeilet i den lave confidensen (helse 17 %, miljø 31 %), så sikkerheten er ikke overstatt."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd 100/100 skyldes at mozzarellaen (meieri) er oppgitt uten mengde («ca. ¾ av tomatens vekt» er relativt, ikke absolutt) og derfor regnes som neglisjerbart garnityr og utelates. En caprese-salat inneholder reelt meieri; velferdsskåren bør leses med dette forbeholdet, som er eksplisitt opplyst i forbehold og forklaring. Confidence 17 % reflekterer det. Får mozzarellaen en absolutt mengde ved senere redigering, vil velferds- og etikktallene kunne endres."
+        "detail": "Dyrevelferd og etikk er ikke beregnet fordi mozzarella er en meieri-ingrediens uten velferdsdata. Redaksjonens beskjed bekrefter at dette er et bevisst, ærlig datahull (osten teller nå med uten velferdsskår, i stedet for å utelates), ikke en feil."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljø (73,1; confidence 53 %): pesticid-/økotoksisitet (CTUe) og biodiversitet/avskoging bidrar 0 fordi bevis mangler. Dette senker ikke skåren kunstig – de inngår som manglende dekning og er opplyst i forbeholdene."
+        "detail": "Miljøskåren mangler bevis for pesticid-/økotoksisk belastning (vekt 11 %) og biodiversitet/avskoging (vekt 22 %), som derfor bidrar 0. Skåren er ufullstendig, og confidensen på 31 % reflekterer dette."
       },
       {
-        "category": "formell_inkonsistens",
-        "detail": "Forrige runde flagget ubrukt utstyr (kniv, skjærefjøl, serveringsfat). De nye veiledede stegene gjør serveringsfatet eksplisitt i trinnteksten, mens kniv og skjærefjøl står på utstyrslista som selvforklarende håndredskap (R8/R11). Kildeinnhold og rekkefølge er beholdt; avviket er dermed lukket."
+        "category": "enhetskonvertering",
+        "detail": "Mozzarella-mengden (71 g) er utledet deterministisk av koden som 0,75 × 95 g (tomatens kildebelagte standardvekt fra Matvaretabellen 06.754), i tråd med linjens notat «ca. ¾ av tomatens vekt» og redaksjonens godkjente regel. Konverteringen er sporbar og korrekt."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 3)",
-      "Uklar/uspesifisert mengde (linje 6)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.14270833333333333 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.16842735525435082 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

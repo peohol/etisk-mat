@@ -1,6 +1,6 @@
 {
   "id": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Falafel",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:falafel",
@@ -25,8 +25,12 @@
     "5dafb2a9-b102-46d3-bc26-dc07a2da4243",
     "run-1796875076977-1",
     "run-1796875311451-1",
-    "run-1796875353129-1"
+    "run-1796875353129-1",
+    "bc042f4c-8393-48d4-91da-907f8bdb2830",
+    "run-1796879337325-1",
+    "run-1796879507809-1",
+    "run-1796879534162-1"
   ],
   "discoveredAt": "2026-07-01T12:06:07.964Z",
-  "statusChangedAt": "2026-12-10T04:02:33.222Z"
+  "statusChangedAt": "2026-12-10T05:12:14.283Z"
 }

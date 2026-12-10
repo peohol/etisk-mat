@@ -22,7 +22,10 @@
       },
       {
         "ingredientId": "ing-mozzarella",
-        "unspecifiedQuantity": true,
+        "displayQuantity": 71,
+        "displayUnit": "g",
+        "canonicalQuantity": 71,
+        "canonicalUnit": "g",
         "note": "ca. ¾ av tomatens vekt",
         "optional": false,
         "form": "i skiver"
@@ -44,15 +47,14 @@
       {
         "ingredientId": "ing-italiensk-krydder",
         "unspecifiedQuantity": true,
-        "note": "eller oregano og pepper",
-        "optional": true
+        "unspecifiedAccepted": true,
+        "note": "etter smak, eller oregano og pepper",
+        "optional": false
       }
     ],
     "equipment": [
       "Kniv",
       "Skjærefjøl",
-      "Liten skål til tomatskiver",
-      "Liten skål til mozzarellaskiver",
       "Serveringsfat"
     ],
     "preparationSteps": [],
@@ -66,10 +68,10 @@
     ],
     "structuredSteps": [
       {
-        "id": "c-0",
+        "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt du trenger: tomat, mozzarella, basilikum, italiensk krydder (eller oregano og pepper), olivenolje og balsamicoeddik.",
+        "text": "Finn frem alt: en middels stor tomat, mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -77,19 +79,21 @@
             "displayUnit": "stk"
           },
           {
-            "recipeIngredientPosition": 2
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 71,
+            "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 1
-          },
-          {
-            "recipeIngredientPosition": 5
           },
           {
             "recipeIngredientPosition": 3
           },
           {
             "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
           }
         ],
         "equipment": [],
@@ -98,16 +102,14 @@
         "dependsOn": []
       },
       {
-        "id": "c-1",
+        "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret: en liten skål til tomatskivene, en liten skål til mozzarellaskivene og et serveringsfat å anrette salaten på.",
+        "text": "Finn frem utstyr: kniv, skjærefjøl og et serveringsfat.",
         "ingredientRefs": [],
         "equipment": [
           "Kniv",
           "Skjærefjøl",
-          "Liten skål til tomatskiver",
-          "Liten skål til mozzarellaskiver",
           "Serveringsfat"
         ],
         "introducesContainers": [],
@@ -115,125 +117,106 @@
         "dependsOn": []
       },
       {
-        "id": "c-2",
+        "id": "s-2",
         "order": 2,
         "kind": "prep",
-        "text": "Skjær tomaten i ca. 5 skiver og ha skivene i tomatskålen.",
+        "text": "Skjær tomaten i omtrent 5 skiver.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
             "displayQuantity": 1,
             "displayUnit": "stk",
-            "note": "i ca. 5 skiver"
+            "note": "i skiver"
           }
         ],
-        "equipment": [],
-        "introducesContainers": [
-          {
-            "id": "tomatskaal",
-            "label": "tomatskålen"
-          }
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl"
         ],
+        "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "c-3",
+        "id": "s-3",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær mozzarellaen i skiver – én skive til hver tomatskive – og ha dem i mozzarellaskålen.",
+        "text": "Skjær mozzarellaen i skiver.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2,
-            "note": "i skiver, én per tomatskive"
+            "displayQuantity": 71,
+            "displayUnit": "g",
+            "note": "i skiver"
           }
         ],
-        "equipment": [],
-        "introducesContainers": [
-          {
-            "id": "mozzarellaskaal",
-            "label": "mozzarellaskålen"
-          }
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl"
         ],
+        "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "c-4",
+        "id": "s-4",
         "order": 4,
         "kind": "combine",
-        "text": "Legg tomatskivene fra tomatskålen utover serveringsfatet.",
+        "text": "Legg tomatskivene utover serveringsfatet, og legg en skive mozzarella oppå hver tomatskive.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
-          }
-        ],
-        "equipment": [],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "tomatskaal"
-        ],
-        "dependsOn": []
-      },
-      {
-        "id": "c-5",
-        "order": 5,
-        "kind": "combine",
-        "text": "Legg en skive mozzarella fra mozzarellaskålen oppå hver tomatskive på serveringsfatet.",
-        "ingredientRefs": [
+          },
           {
             "recipeIngredientPosition": 2
           }
         ],
-        "equipment": [],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "mozzarellaskaal"
+        "equipment": [
+          "Serveringsfat"
         ],
-        "dependsOn": [
-          "c-4"
-        ]
-      },
-      {
-        "id": "c-6",
-        "order": 6,
-        "kind": "combine",
-        "text": "Skjær et vannrett snitt halvveis inn i hver skive og legg et basilikumblad oppå.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 1,
-            "note": "ett blad per skive"
-          }
-        ],
-        "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "c-5"
-        ]
+        "dependsOn": []
       },
       {
-        "id": "c-7",
-        "order": 7,
+        "id": "s-5",
+        "order": 5,
         "kind": "combine",
-        "text": "Dryss italiensk krydder (eller oregano og pepper) over hver skive.",
+        "text": "Skjær et vannrett snitt halvveis inn i hver skive på serveringsfatet, og legg et basilikumblad oppå hver.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "Serveringsfat"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Dryss italiensk krydder over skivene etter smak.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 5
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Serveringsfat"
+        ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "c-6"
-        ]
+        "dependsOn": []
       },
       {
-        "id": "c-8",
-        "order": 8,
+        "id": "s-7",
+        "order": 7,
         "kind": "serve",
-        "text": "Drypp litt balsamicoeddik og olivenolje på toppen uten å blande dem sammen, og server salaten fersk fra serveringsfatet.",
+        "text": "Drypp litt balsamicoeddik og olivenolje over toppen uten å blande dem sammen, og server salaten fersk.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 4
@@ -242,12 +225,12 @@
             "recipeIngredientPosition": 3
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Serveringsfat"
+        ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "c-7"
-        ]
+        "dependsOn": []
       }
     ],
     "source": {
@@ -262,12 +245,208 @@
       "reliabilityTier": "medium",
       "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
     },
-    "scores": [],
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-caprese-salat",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 74.2740577695397,
+        "confidence": 0.16842735525435082,
+        "formulaVersion": "health-recipe@1.3.0",
+        "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+        "computedAt": "2026-12-10T05:07:34.994Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Gunstig næringstetthet",
+              "contribution": 22.09935897435897,
+              "value": 63.141025641025635,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-mvt-06-754-g-fiber",
+                "ev-mvt-06-754-kcal",
+                "ev-mvt-06-754-g-protein",
+                "ev-mvt-06-754-mg-iron",
+                "ev-mvt-06-754-mg-zinc",
+                "ev-mvt-06-754-mg-calcium",
+                "ev-mvt-06-754-mg-magnesium",
+                "ev-mvt-06-754-mg-potassium",
+                "ev-mvt-06-754-µg-folate",
+                "ev-mvt-06-754-µg-b12",
+                "ev-mvt-06-754-µg-vitamin-d",
+                "ev-mvt-06-754-mg-vitamin-c",
+                "ev-mvt-06-754-mg-vitamin-e",
+                "ev-mvt-06-754-µg-vitamin-a-rae",
+                "ev-mvt-06-754-µg-iodine",
+                "ev-mvt-06-754-µg-selenium"
+              ],
+              "note": "Delskår 63.1/100 (rettens profil per 100 g: fiber 1 g/100 g → 16.7/100; fiber 8.33 g/100 kcal → 100.0/100; protein 3.33 g/100 kcal → 66.7/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 69.2/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Uheldig næringsbelastning",
+              "contribution": 35,
+              "value": 100,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-mvt-06-754-g-salt",
+                "ev-mvt-06-754-g-saturated-fat",
+                "ev-mvt-06-754-g-added-sugar",
+                "ev-mvt-06-754-kcal"
+              ],
+              "note": "Delskår 100.0/100 (rettens profil per 100 g: salt 0 g/100 g → −0.0, salt 0.00 g/porsjon → −0.0; mettet fett 0 g/100 g → −0.0; tilsatt sukker 0 g/100 g → −0.0; energitetthet 11.999999999999998 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Makroprofil/forholdstall",
+              "contribution": 10,
+              "value": 50,
+              "weight": 0.2,
+              "evidenceIds": [
+                "ev-mvt-06-754-g-carbohydrate",
+                "ev-mvt-06-754-g-fiber",
+                "ev-mvt-06-754-g-total-sugar"
+              ],
+              "note": "Delskår 50.0/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 47.6 % → 100.0; sukker/karbo 100.0 % → 0.0)); renormalisert andel 20 %"
+            },
+            {
+              "label": "Kostråd-samsvar (matgruppe)",
+              "contribution": 7.174698795180723,
+              "value": 71.74698795180723,
+              "weight": 0.1,
+              "evidenceIds": [],
+              "note": "Delskår 71.7/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 71.7/100 (massedekning 100 %)); renormalisert andel 10 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-mvt-06-754-g-fiber",
+            "ev-mvt-06-754-kcal",
+            "ev-mvt-06-754-g-protein",
+            "ev-mvt-06-754-mg-iron",
+            "ev-mvt-06-754-mg-zinc",
+            "ev-mvt-06-754-mg-calcium",
+            "ev-mvt-06-754-mg-magnesium",
+            "ev-mvt-06-754-mg-potassium",
+            "ev-mvt-06-754-µg-folate",
+            "ev-mvt-06-754-µg-b12",
+            "ev-mvt-06-754-µg-vitamin-d",
+            "ev-mvt-06-754-mg-vitamin-c",
+            "ev-mvt-06-754-mg-vitamin-e",
+            "ev-mvt-06-754-µg-vitamin-a-rae",
+            "ev-mvt-06-754-µg-iodine",
+            "ev-mvt-06-754-µg-selenium",
+            "ev-mvt-06-754-g-salt",
+            "ev-mvt-06-754-g-saturated-fat",
+            "ev-mvt-06-754-g-added-sugar",
+            "ev-mvt-06-754-kcal",
+            "ev-mvt-06-754-g-carbohydrate",
+            "ev-mvt-06-754-g-fiber",
+            "ev-mvt-06-754-g-total-sugar"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 2 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+            "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+            "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+            "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-caprese-salat",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 73.12654960724825,
+        "confidence": 0.30522088353413657,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-12-10T05:07:34.994Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (60 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 28.103276348919586,
+              "value": 67.447863237407,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-tomat"
+              ],
+              "note": "Delskår 67.4/100 (rettens massevektede intensitet: 2.09 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 42 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 21.6080123737802,
+              "value": 86.4320494951208,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-tomat"
+              ],
+              "note": "Delskår 86.4/100 (rettens massevektede intensitet: 0.8 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 25 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 9.56398926833063,
+              "value": 57.38393560998379,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-tomat"
+              ],
+              "note": "Delskår 57.4/100 (rettens massevektede intensitet: 5335.7 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 13.851271616217838,
+              "value": 83.10762969730703,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-tomat",
+                "ev-pn-po4e-ing-mvt-tomat"
+              ],
+              "note": "Delskår 83.1/100 (rettens massevektede intensitet: snitt av 17.21 g SO2e/kg → 100 − 15·log2(1 + v/10) og 7.51 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 0,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [],
+              "note": "Ikke tilgjengelig: Krever økotoksisitetsbevis (CTUe) for retten."
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 0,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [],
+              "note": "Ikke tilgjengelig: Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå."
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-tomat",
+            "ev-pn-land-ing-mvt-tomat",
+            "ev-pn-watersc-ing-mvt-tomat",
+            "ev-pn-so2e-ing-mvt-tomat",
+            "ev-pn-po4e-ing-mvt-tomat"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 2 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+            "Pesticid- og økotoksisk belastning: Krever økotoksisitetsbevis (CTUe) for retten.",
+            "Biodiversitet og avskoging: Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå.",
+            "Vi har data for bare deler av dette, så vurderingen er ufullstendig.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
     "tags": [],
-    "status": "draft",
+    "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-02T12:42:07.056Z",
-    "updatedAt": "2026-12-09T18:34:16.944Z"
+    "updatedAt": "2026-12-10T05:14:19.214Z"
   },
   "sourceIngredientLines": [
     "1 medium tomato",

@@ -2,18 +2,6 @@
   "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
   "issues": [
     {
-      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-ill_defined_quantity-line9",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
-      "ingredientId": "ing-mvt-solsikkeolje",
-      "linePosition": 9,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-10T04:02:33.129Z"
-    },
-    {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line4",
       "kind": "missing_environment",
       "severity": "warning",
@@ -23,7 +11,7 @@
       "linePosition": 4,
       "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-10T04:02:33.129Z"
+      "detectedAt": "2026-12-10T05:12:14.162Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line5",
@@ -35,7 +23,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-10T04:02:33.129Z"
+      "detectedAt": "2026-12-10T05:12:14.162Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line6",
@@ -47,7 +35,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-10T04:02:33.129Z"
+      "detectedAt": "2026-12-10T05:12:14.162Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_kcal_scaling",
@@ -55,14 +43,14 @@
       "severity": "warning",
       "subjectType": "recipe_candidate",
       "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 2 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
       "context": {
-        "contributingLines": 9,
-        "resolvedLines": 9,
-        "unresolvedMassLines": 2
+        "contributingLines": 10,
+        "resolvedLines": 10,
+        "unresolvedMassLines": 1
       },
       "status": "open",
-      "detectedAt": "2026-12-10T04:02:33.129Z"
+      "detectedAt": "2026-12-10T05:12:14.162Z"
     }
   ]
 }
