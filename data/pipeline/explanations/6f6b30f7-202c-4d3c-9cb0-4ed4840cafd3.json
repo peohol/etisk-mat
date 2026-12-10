@@ -2,14 +2,14 @@
   "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Gazpacho får en helseskår på 78/100, en miljøskår på 74/100, en dyrevelferdsskår på 100/100 og en samlet etikkskår på 84/100. Dette er en helt plantebasert, kald grønnsakssuppe, og at den er plantebasert er grunnen til toppskåren på dyrevelferd. Helse- og miljøtallene er middels sikre: 12 av 16 ingredienslinjer fikk en kjent mengde, så tallene bygger på det meste av retten, men ikke alt. Les skårene som gode anslag, ikke eksakte fasit.",
-    "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.0.0 og ethics-recipe@2.0.0 over rettens masse-løste ingredienser (massedekning 75 %: 12 av 16 linjer fikk masse). Helse (78,2; konfidens 61 %) er massevektet næringsprofil per 100 g (nutrient profiling + kostråd-matgruppe): Gunstig næringstetthet (bidrag 20,0, vekt 35 %), Uheldig næringsbelastning (bidrag 34,5, vekt 35 %), Makroprofil/forholdstall (bidrag 15,8, vekt 20 %) og Kostråd-samsvar (bidrag 7,9, vekt 10 %). Miljø (74,4; konfidens 46 %) er massevektet intensitet (90 av 90 vektpoeng dekket): Klimagassutslipp (20,8, vekt 28 %), Biodiversitet og avskoging (17,8, vekt 22 %), Arealbeslag (13,5, vekt 17 %), Eutrofiering og forsuring (9,6, vekt 11 %), Pesticid- og økotoksisk belastning (7,9, vekt 11 %) og Vannbruk (5,0, vekt 11 %). Dyrevelferd (100,0; konfidens 75 %) er en faktisk vurdert 100 fordi retten er helt plantebasert (Plantebasert rett, bidrag 100,0, vekt 100 %). Etikk (83,8; konfidens 60 %) er det geometriske middelet 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+    "shortText": "Gazpacho er en kald, helt plantebasert suppe av tomat, grønn paprika, agurk, løk, hvitløk og litt loff, smaksatt med olivenolje, vineddik og chili. Den får en helseskår på 77/100, en miljøskår på 73/100, full dyrevelferdsskår (100/100) fordi den ikke inneholder animalske ingredienser, og en samlet etikkskår på 83/100. Grønnsakene gir mye væske og vitaminer, mens salt og pepper ikke er tallfestet og dermed ikke teller med.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.0.0 og ethics-recipe@2.0.0 over rettens masse-løste ingredienser (13 av 16 linjer fikk masse; massedekning 81 %). Helse (77,3; konfidens 66 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen, med delskårer gunstig næringstetthet (35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostråd-samsvar (10 %). Miljø (73,3; konfidens 47 %) er massevektet intensitet fra Poore & Nemecek m.fl. (klimagass, areal, pesticid/økotoksisitet, vann, biodiversitet, eutrofiering/forsuring); den lave confidencen gjenspeiler at flere linjer ikke er fullt løst. Dyrevelferd (100; konfidens 81 %) er en faktisk vurdert 100 fordi retten er helt plantebasert. Etikk (83,0; konfidens 63 %) er 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35; med dyrevelferd = 100 blir velferdsleddet 1.",
     "caveats": [
-      "Ufullstendig masse: 12 av 16 ingredienslinjer fikk en løst mengde; uløste linjer inngår ikke, og det senker sikkerheten i helse-, miljø- og velferdstallene.",
-      "Helseskåren er beregnet fra rå råvarer. Den ferdig tilberedte retten kan være litt sunnere eller mindre sunn enn de uprosesserte råvarene.",
-      "Helsetallet er en heuristisk nutrient profiling med foreløpige terskler, ikke en validert medisinsk helsevurdering.",
-      "Miljøtallet mangler foreløpig norsk logistikk, sesong og kjølekjede; disse gjelder likt for alle oppskrifter og trekker ikke ned sikkerheten særskilt.",
-      "Dyrevelferdsskåren på 100 gjenspeiler kun at retten er helt plantebasert og dermed unngår direkte dyrevelferdsbelastning."
+      "Skårene er beregnet fra rå råvarer; den ferdige retten kan avvike noe.",
+      "Salt og pepper er oppgitt uten mengde og inngår ikke i beregningen.",
+      "13 av 16 ingredienslinjer fikk masse; de uløste linjene inngår ikke, og det senker confidence (særlig for miljøskåren).",
+      "Helsevurderingen er heuristisk nutrient profiling, ikke en validert medisinsk vurdering; tersklene er foreløpige.",
+      "Miljøskåren mangler ennå norsk logistikk, sesong og kjølekjede (gjelder alle oppskrifter likt)."
     ]
   }
 }

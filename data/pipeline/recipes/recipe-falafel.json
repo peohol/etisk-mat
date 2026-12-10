@@ -91,7 +91,10 @@
       },
       {
         "ingredientId": "ing-mvt-pitabrod",
-        "unspecifiedQuantity": true,
+        "displayQuantity": 300,
+        "displayUnit": "g",
+        "canonicalQuantity": 300,
+        "canonicalUnit": "g",
         "note": "til servering",
         "optional": false,
         "isGarnish": true
@@ -100,9 +103,9 @@
     "equipment": [
       "Bolle",
       "Foodprosessor eller blender",
+      "Stekepanne",
       "Kniv",
       "Skjærefjøl",
-      "Stekepanne",
       "Stekespade",
       "Tallerken med husholdningspapir"
     ],
@@ -117,6 +120,259 @@
       "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider. Snu dem med en stekespade.",
       "La ballene renne av på en tallerken med husholdningspapir.",
       "Server med pitabrød."
+    ],
+    "structuredSteps": [
+      {
+        "id": "f-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt du trenger: kikerter, hvitløk, løk, persille, korianderfrø, spisskummen, kajennepepper, bakepulver, hvetemel, solsikkeolje til steking og pitabrød til servering.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 480,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 4,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 6,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 300,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "f-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret: en bolle til å bløtlegge kikertene, en foodprosessor eller blender, en stekepanne og en tallerken med husholdningspapir til å la de ferdige ballene renne av på.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Bolle",
+          "Foodprosessor eller blender",
+          "Stekepanne",
+          "Kniv",
+          "Skjærefjøl",
+          "Stekespade",
+          "Tallerken med husholdningspapir"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "f-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle. Hell av, skyll og tørk dem før bruk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 480,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "f-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skjær hvitløken i skiver, del løken i biter og hakk persillen med kniv på en skjærefjøl.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "note": "i skiver"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "note": "i biter"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "note": "hakket"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "f-4",
+        "order": 4,
+        "kind": "combine",
+        "text": "Kjør kikertene til en puré i en foodprosessor eller blender.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "f-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Tilsett resten av ingrediensene unntatt oljen – hvitløk, løk, persille, korianderfrø, spisskummen, kajennepepper, bakepulver og hvetemel – og kjør til alt er godt blandet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 6,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "f-4"
+        ]
+      },
+      {
+        "id": "f-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Form massen til baller på omtrent 1 ss hver.",
+        "ingredientRefs": [],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "f-5"
+        ]
+      },
+      {
+        "id": "f-7",
+        "order": 7,
+        "kind": "cook",
+        "text": "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider. Snu dem med en stekespade.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 9
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "f-6"
+        ],
+        "sensoryCue": "til ballene er gyllenbrune på alle sider"
+      },
+      {
+        "id": "f-8",
+        "order": 8,
+        "kind": "rest",
+        "text": "La ballene renne av på en tallerken med husholdningspapir.",
+        "ingredientRefs": [],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "f-7"
+        ]
+      },
+      {
+        "id": "f-9",
+        "order": 9,
+        "kind": "serve",
+        "text": "Server falafelballene med pitabrød.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 300,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "f-8"
+        ]
+      }
     ],
     "source": {
       "id": "srcmeta-falafel",
@@ -135,7 +391,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-07-01T12:14:05.321Z",
-    "updatedAt": "2026-12-09T16:06:30.155Z"
+    "updatedAt": "2026-12-10T04:01:51.451Z"
   },
   "sourceIngredientLines": [
     "2 cups (480 g) chickpeas, drained",

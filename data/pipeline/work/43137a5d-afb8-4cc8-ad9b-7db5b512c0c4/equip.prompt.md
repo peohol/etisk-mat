@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.5.0)
+# Oppgave (versjon guided-step-generation@0.7.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -28,7 +28,7 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
    trinnene slik at det fremgår HVILKET utstyr/beholder som brukes når («hell innholdet i
    krydderskålen i kjelen», R11).
 
-## Beholder-regler (R1–R11, ADR 0052 – følg disse NØYAKTIG i forberedelses- og utstyrssteget)
+## Beholder-/utstyrsregler (R1–R13, ADR 0052/0154 – følg disse NØYAKTIG)
 - R1: Alle ingredienser som ikke brukes umiddelbart, får en mellomlagringsbeholder (bolle,
   boks med lokk, målebeger, glass e.l.).
 - R2: Kuttede grønnsaker → beholder. Oppmålt krydder → små beholdere. Oppmålte væsker →
@@ -39,8 +39,13 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
 - R6: Krydder kan kun deles med annet krydder som tilsettes samtidig; aldri i samme beholder
   som ikke-krydderingredienser.
 - R7: Væsker kan kun deles med andre væsker som tilsettes samtidig.
-- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7), og
-  tilberedingstrinnene skal referere utstyret slik at brukeren vet hva som brukes når.
+- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7). Trinnene skal
+  referere IKKE-IMPLISITT utstyr (mellomlagringsbeholdere, kokekar, ovn og spesialutstyr som
+  blender, mandolin, foodprosessor) slik at brukeren vet hva som brukes når. Selvforklarende
+  standardredskap (kniv, skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade)
+  skrives derimot IKKE inn i trinnteksten – de står KUN på lista (R11/R13). Skillet: er bruken
+  gitt av selve handlingen? → implisitt, kun på lista. Krever den en forklaring (en beholder å
+  fylle, et apparat å slå på)? → skriv den inn i trinnet OG på lista. Dette motsier ikke R11/R13.
 - R9: Anta standard kjøkkenutstyr; ikke innfør spesialutstyr uten grunnlag i trinnene.
 - R10: UTLED IMPLISITT UTSTYR fra handlingene, selv når oppskriften ikke nevner det:
   kutting/hakking/deling → kniv + skjærefjøl; koking → kjele/gryte; steking → stekepanne
@@ -67,6 +72,12 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   innføres NØYAKTIG ÉN gang (én `introducesContainers`-oppføring i ett steg), den innføres FØR den
   brukes, og hver innført beholder brukes i minst ett senere steg. Bruk ikke `usesContainerIds` for
   en beholder som ikke er innført. Etiketten defineres KUN der beholderen innføres.
+- R13: KONSISTENTE UTSTYRSNAVN. Bruk SAMME substantiv for et utstyr i trinnteksten som på
+  utstyrslisten (skriver du «kjele» på listen, heter det «kjelen» i trinnet – ikke «gryten»).
+  Alt kokekar (kjele, gryte, stekepanne, stekebrett, langpanne, ildfast form), alle beholdere
+  (boller, skåler, målebeger) og ovnen som brukes i et trinn SKAL stå på utstyrslisten (R8).
+  Standard håndredskap (kniv, skjærefjøl, sleiv, stekespade, måleskjeer, kjøkkenvekt) står KUN
+  på utstyrslisten og skrives ikke inn i trinnteksten (R11) – de er implisert av handlingen.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, gather_ingredients,
@@ -98,6 +109,12 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Ubrukt utstyr/beholder: Kniv: Én samlet retting av stegene og utstyrslista som løser alle åtte utstyrsproblemene i falafelen ved neste kjøring: Kjøkkenvekt, Måleskjeer og Liten skål fjernes (ikke brukt; mengdene måles i stegene uten egen skål). Kniv, Skjærefjøl, Stekespade og Tallerken med husholdningspapir beholdes fordi de faktisk trengs (hakking, snu ballene, avrenning etter frityr), og nevnes nå én gang i stegene. Stegene er ellers uendret fra kilden; avrenningssteget gjør bare tallerkenens bruk eksplisitt. «Form massen til baller» må komme etter at massen er laget, så rekkefølgen beholdes (problemet om feilplassert steg er en falsk alarm). Kontroll: Stegene er de samme som kildens, på korrekt bokmål; endringene gjør bare bruken av kniv og skjærefjøl (hakking), stekespade (snu ballene) og tallerken med husholdningspapir (avrenning) eksplisitt, uten nye ingredienser eller mengder. Kjøkkenvekt, måleskjeer og liten skål brukes ikke i noe steg og er overflødige, så det er riktig å fjerne dem. Rekkefølgen er fornuftig og uendret.
+- Uklar/uspesifisert mengde (linje 11): Pitabrød «til servering» i falafel. Regel de91d7cf (svar 1, tillatelse standard_portion): én kildebelagt standardporsjon per person, regnet ut av koden fra Matvaretabellen (pitabrød 75 g per stk). Tallet er kodens utregning, ikke et anslag. Kontroll: Godkjent. Linjen (pitabrød «til servering», uten mengde) er dekket av avgjort regel de91d7cf (valg 1, tillatelse standard_portion, scope pitabrod). Tallet er ikke satt etter skjønn: payload.standardPortion er kodens utregning, 75 g per stk × 4 porsjoner = 300 g. Porsjonsvekten stemmer med ingrediensens gramPerPiece 75 og beviset «Standardvekt per stykk 75 g/stk» fra Matvaretabellen (05.188 «Pitabrød, fint, kjøpt»), og oppskriften har servings = 4. Notatet «til servering» beholdes, og forhåndsvisningen viser bare endringen på linje 10.
+
 ## Oppskrift: Falafel
 Ingredienser (posisjon i klammer):
   [0] 480 g Kikerter (avrent), kategori: belgfrukt
@@ -110,13 +127,14 @@ Ingredienser (posisjon i klammer):
   [7] 1 ts Bakepulver, kategori: tørrvarer_bakevarer
   [8] 6 ss Hvetemel, kategori: tørrvarer_bakevarer
   [9] Solsikkeolje (til frityrsteking (solsikke- eller maisolje)), kategori: fett_olje
-  [10] Pitabrød (til servering), kategori: korn
+  [10] 300 g Pitabrød (til servering), kategori: korn
 
 Fremgangsmåte (fritekst):
   1. Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle. Hell av, skyll og tørk dem før bruk.
-  2. Skjær hvitløken i skiver, del løken i biter og hakk persillen.
+  2. Skjær hvitløken i skiver, del løken i biter og hakk persillen med kniv på en skjærefjøl.
   3. Kjør kikertene til en puré i en foodprosessor eller blender.
   4. Tilsett resten av ingrediensene unntatt oljen, og kjør til alt er godt blandet.
   5. Form massen til baller på omtrent 1 ss hver.
-  6. Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.
-  7. Server med pitabrød.
+  6. Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider. Snu dem med en stekespade.
+  7. La ballene renne av på en tallerken med husholdningspapir.
+  8. Server med pitabrød.

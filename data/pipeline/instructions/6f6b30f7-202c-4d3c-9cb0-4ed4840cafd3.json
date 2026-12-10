@@ -2,25 +2,11 @@
   "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
   "instructions": [
     {
-      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line9",
-      "action": "remove",
-      "instruction": "Koriander (gazpacho, linje 9) er merket valgfri og står uten mengde og uten notat. Peders regel (avklaring ca1e3124, 2026-12-09): «Ferske urter uten mengde kan publiseres slik de står … Valgfrie urter uten mengde fjernes.» Linjen er valgfri, så den fjernes. Koriander nevnes også i blender-steget og bør tas ut av steget ved neste stegretting (meldt som oppfølging). Kontroll: Godkjent. Koriander (gazpacho, linje 9) er merket valgfri og står uten mengde og uten notat. Regel ca1e3124 sier at valgfrie urter uten mengde skal fjernes, så det riktige er å fjerne linjen. Ingen tall er satt, og skårene endres ikke. Merk: Det første kokesteget («Kjør … chili, koriander og vann … i en blender») og det samlede steget nevner fortsatt koriander, og forhåndsvisningen viser at stegene ikke endres. Dette må rettes med en egen stegretting (edit_steps) ved neste kjøring, før oppskriften regnes som ferdig.",
-      "context": "Uklar/uspesifisert mengde (linje 10)",
-      "recordedAt": "2026-12-09T18:05:22.577+00:00"
-    },
-    {
-      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line11",
-      "action": "accept_unspecified",
-      "instruction": "Nytt forslag etter at koriander ble fjernet (forrige ble utdatert). Salt (gazpacho, linje 11) har notatet «havsalt, etter smak», ikke valgfri. Regel 6b54d4c1 (grants accept_unspecified): linjer «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. Notatet beholdes. Kontroll: Salt (linje 11) er ikke valgfri og har notatet «havsalt, etter smak», som er dekket av avgjort regel 6b54d4c1: linjer merket «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall settes, notatet beholdes, og steget «smak til med salt og pepper» stemmer. Merknad til koordinator: begrunnelsen sier at koriander er fjernet, men linje 9 (koriander, valgfri, uten mengde) står fortsatt i oppskriften slik jeg ser den – den må fjernes etter regel ca1e3124 (valgfrie urter uten mengde fjernes, og steget som nevner koriander rettes). Loff til garnityr (linje 16) står også fortsatt uten mengde.",
-      "context": "Uklar/uspesifisert mengde (linje 12)",
-      "recordedAt": "2026-12-09T18:26:18.333+00:00"
-    },
-    {
-      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line12",
-      "action": "accept_unspecified",
-      "instruction": "Nytt forslag etter at koriander ble fjernet (forrige ble utdatert). Pepper (gazpacho, linje 12) har notatet «sort, etter smak», ikke valgfri. Regel 6b54d4c1 (grants accept_unspecified): linjer «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. Notatet beholdes. Kontroll: Pepper (linje 12) er ikke valgfri og har notatet «sort, etter smak», som er dekket av avgjort regel 6b54d4c1: linjer merket «etter smak» kan publiseres uten mengde og regnes ikke med i skårene. accept_unspecified er lovlig, ingen tall settes, notatet beholdes, og steget «smak til med salt og pepper» stemmer. Merknad: koriander (linje 9, valgfri, uten mengde) står fortsatt i oppskriften selv om begrunnelsen sier den er fjernet; den må fjernes etter regel ca1e3124.",
-      "context": "Uklar/uspesifisert mengde (linje 13)",
-      "recordedAt": "2026-12-09T18:26:23.881+00:00"
+      "issueId": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-ill_defined_quantity-line15",
+      "action": "set_quantity",
+      "instruction": "Loff til garnityr (brødterninger) i gazpacho, linje 15, 4 porsjoner. Regel de91d7cf (svar 1, tillatelse standard_portion): én kildebelagt standardporsjon per person, regnet ut av koden fra Matvaretabellen (loff 40 g per skive × 4). Tallet er kodens utregning, ikke et anslag. Kontroll: Godkjent. Linje 15 (loff i seksjonen Garnityr, brødterninger, uten mengde) er nettopp tilfellet avgjort regel de91d7cf nevner (gazpacho, loff til garnityr), med valg 1 og tillatelse standard_portion, og loff er med i regelens scope. Tallet er ikke satt etter skjønn: payload.standardPortion er kodens utregning, 40 g per skive × 4 porsjoner = 160 g. Porsjonsvekten stemmer med beviset «Standardvekt per skive 40 g» fra Matvaretabellen (05.060 «Loff, fint brød (0-25 %), kjøpt»), og oppskriften har servings = 4. Forhåndsvisningen endrer bare linje 15. Loffen til selve suppen (linje 0, 50 g) berøres ikke.",
+      "context": "Uklar/uspesifisert mengde (linje 16)",
+      "recordedAt": "2026-12-10T03:55:23.232+00:00"
     }
   ]
 }

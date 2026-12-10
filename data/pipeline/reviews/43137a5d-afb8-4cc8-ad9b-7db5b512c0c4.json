@@ -6,15 +6,23 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Frityroljen er merket som uspesifisert mengde og teller ikke i skåren. Helseskåren (92/100) gjelder derfor den rå massen, ikke den ferdig frityrstekte retten, som har vesentlig høyere fettinnhold. Dette er ærlig fremstilt i forklaringens forbehold."
+        "detail": "Frityroljen (linje 10) er uspesifisert og holdes utenfor skårene. Den ferdig stekte falafelen tar opp en del olje, så det reelle fett-/kaloriinnholdet er høyere enn helseskåren på 89/100 tilsier. Dette er ærlig opplyst i både forklaring og forbehold, og trekker ikke skåren kunstig opp – men helseskåren bør leses som «rå råvarer», ikke ferdig rett."
       },
       {
-        "category": "merge_identitet",
-        "detail": "Kajennepepper har ingen egen oppføring i Matvaretabellen og låner næring fra chilipulver (ADR 0130, lavere sikkerhet). Korianderfrø ble hentet fra Matvaretabellen (06.194). Begge er riktig håndtert."
+        "category": "skjult_usikkerhet",
+        "detail": "Massedekning er 91 % (10 av 11 linjer fikk masse); den uløste linjen er frityroljen. Confidence-tallene (helse 73 %, miljø 60 %, etikk 74 %) gjenspeiler dette uten oppjustering."
       },
       {
-        "category": "konflikt_mellom_kilder",
-        "detail": "Kilden er selvmotsigende: ingredienslinjen sier «avrent» (hermetiske kikerter) mens fremgangsmåten bløtlegger tørre kikerter over natten. Mengden 480 g er brukt som oppgitt; forskjellen påvirker faktisk vekt/næring noe."
+        "category": "kildevalg",
+        "detail": "Kajennepepper har ingen egen oppføring i Matvaretabellen og låner næring fra chilipulver (ADR 0130). Bidraget er lite (1 ts av en rett på ~0,6 kg), så feilmarginen er ubetydelig for rettens samleprofil, men er korrekt flagget med lavere sikkerhet."
+      },
+      {
+        "category": "formell_inkonsistens",
+        "detail": "Forrige runde flagget åtte utstyrsproblemer (ubrukt kniv m.m.). De nye veiledede stegene fjerner kjøkkenvekt, måleskjeer og liten skål (ikke brukt) og beholder kniv, skjærefjøl, stekespade og tallerken med husholdningspapir, som nå er eksplisitt i trinnteksten. Kildeinnhold og rekkefølge er uendret, og «form massen til baller» står korrekt etter at massen er laget. Avviket er dermed lukket i tråd med redaksjonens beskjed."
+      },
+      {
+        "category": "formell_inkonsistens",
+        "detail": "Pitabrød «til servering» (linje 11) er tallfestet til 300 g via avgjort regel de91d7cf (standard_portion: 75 g/stk × 4 porsjoner), en kildebelagt utregning fra Matvaretabellen (05.188), ikke et skjønnsmessig anslag. Redaksjonens beskjed er fulgt."
       }
     ],
     "requiredActions": [],
@@ -23,8 +31,7 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Uklar/uspesifisert mengde (linje 10)",
-      "Uklar/uspesifisert mengde (linje 11)"
+      "Uklar/uspesifisert mengde (linje 10)"
     ],
     "notes": [
       "Skeptiker-agenten ga 'pass_with_warnings'."
