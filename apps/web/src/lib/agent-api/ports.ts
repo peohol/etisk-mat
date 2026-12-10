@@ -7,11 +7,13 @@ import {
 } from "@etisk-mat/agent-api";
 import { createWebGapPort } from "./gap-port";
 import { createWebPricePort } from "./gap-fill-price";
+import { createWebRecipeDecisionPort } from "./recipe-decision-port";
 import { createWebRecipeIssuePort } from "./recipe-issue-port";
 
 /**
  * Agent-API-ets porter slik web-appen leverer dem: Supabase-portene + hull-porten (ADR 0177),
- * «ikke aktuelt»-merkingene (ADR 0178), prisporten (ADR 0179) og oppskriftsproblemene (ADR 0181).
+ * «ikke aktuelt»-merkingene (ADR 0178), prisporten (ADR 0179) oppskriftsproblemene (ADR 0181) og
+ * agentkontrollen av oppskrifter til vurdering (ADR 0187).
  */
 export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
   return {
@@ -20,5 +22,6 @@ export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
     prices: createWebPricePort(),
     notApplicable: createSupabaseNotApplicablePort(client),
     recipeIssues: createWebRecipeIssuePort(),
+    recipeDecisions: createWebRecipeDecisionPort(),
   };
 }

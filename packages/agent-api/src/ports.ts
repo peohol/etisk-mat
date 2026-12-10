@@ -15,6 +15,7 @@ import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
 import type { ClarificationPort } from "./clarification";
+import type { RecipeDecisionPort } from "./recipeDecisions";
 import type { RecipeIssuePort } from "./recipeIssues";
 
 /**
@@ -248,4 +249,6 @@ export interface AgentApiPorts {
   clarifications?: ClarificationPort;
   /** Valgfri: problemer i oppskrifter som venter på vurdering (ADR 0181, `recipeIssues.ts`), bare i web-appen. */
   recipeIssues?: RecipeIssuePort;
+  /** Valgfri: agentkontroll av oppskrifter som venter på vurdering (ADR 0187, `recipeDecisions.ts`). */
+  recipeDecisions?: RecipeDecisionPort;
 }

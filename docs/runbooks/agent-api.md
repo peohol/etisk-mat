@@ -264,3 +264,21 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    (eller i 12 timer): de kommer ikke med (`runningRecipes`), problemene deres vises ikke i køen, og en
    godkjenning imens lagres ikke (`stale`, `rerun_in_progress`). Kjøringen
    (`apply-review-issues` og pipelinen) tar løsningene i bruk og kjører oppskriftene gjennom gaten.
+
+## Oppskrifter til vurdering (trinn D)
+
+ADR 0187. Gjelder oppskrifter i `needs_review` og tilbakeholdte (`blocked_on_ingredients`).
+Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kjøring består gaten.
+
+1. Koordinatoren: `enqueue_recipe_decision_tasks` (bare oppskrifter uten beslutning, uten pågående
+   kjøring, uten problemer trinn C kan løse, og ikke beholdt (`keep`) på de samme filene).
+   `list_recipe_decisions` viser alle, med `readyForDecision`, `keptUnchanged` og `awaitingReview`.
+2. Kunnskap: `claim_task` (`review_recipe`) → `get_recipe_decision` → `propose_recipe_decision` med
+   `keep` eller `reject` + fast grunn (`no_quantities`, `duplicate` med `duplicateOfRecipeId`,
+   `not_a_recipe`, `source_unusable`, `unsuitable`). Koden sjekker «ingen mengder» og duplikat.
+   Bør oppskriften publiseres tross gaten: `raise_clarification`, ikke en beslutning.
+3. Kontroll: `claim_task` (`quality_check`, `reviewWith: review_recipe_decision`) →
+   `review_recipe_decision` (`approve` lagrer forkastingen i `recipe_review_decisions` hvis ingen
+   beslutning finnes og oppskriften er uendret; `reject`/`block` legger den tilbake).
+4. Koordinatoren: én `request_recipe_reruns` etter runden. Routinen kjører `apply-recipe-reviews`,
+   som forkaster oppskriften og arkiverer den.

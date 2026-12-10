@@ -15,6 +15,8 @@ export interface RecipeReviewDecisionRow {
 export interface RecipeReviewDecisionRowStore {
   /** Upsert på `candidate_id`: en ny avgjørelse ERSTATTER den forrige for samme kandidat. */
   upsertByCandidate(row: RecipeReviewDecisionRow): Promise<void>;
+  /** Setter inn bare når kandidaten ikke har en beslutning fra før. `true` hvis raden ble lagt inn. */
+  insertIfAbsent(row: RecipeReviewDecisionRow): Promise<boolean>;
   selectById(id: string): Promise<RecipeReviewDecisionRow | null>;
   selectByCandidate(candidateId: string): Promise<RecipeReviewDecisionRow | null>;
   selectAll(): Promise<RecipeReviewDecisionRow[]>;

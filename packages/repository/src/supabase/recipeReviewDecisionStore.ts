@@ -19,6 +19,17 @@ export function createSupabaseRecipeReviewDecisionStore(
       }
     },
 
+    async insertIfAbsent(row: RecipeReviewDecisionRow): Promise<boolean> {
+      const { data, error } = await client
+        .from(TABLE)
+        .upsert(row, { onConflict: "candidate_id", ignoreDuplicates: true })
+        .select("id");
+      if (error) {
+        throw new RepositoryError(`Supabase insert feilet: ${error.message}`);
+      }
+      return ((data as unknown[] | null) ?? []).length > 0;
+    },
+
     async selectById(id: string): Promise<RecipeReviewDecisionRow | null> {
       const { data, error } = await client.from(TABLE).select("*").eq("id", id).maybeSingle();
       if (error) {

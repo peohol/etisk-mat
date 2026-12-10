@@ -49,6 +49,25 @@ describe("planRecipeReviewApplication", () => {
     expect(plan.skipped[0]?.reason).toContain("published");
   });
 
+  it("en tilbakeholdt kandidat kan forkastes, men ikke publiseres (ADR 0187)", () => {
+    const held: RecipeCandidateRef = {
+      id: "c2",
+      status: "blocked_on_ingredients",
+      recipeId: "recipe-2",
+    };
+    const rejected = planRecipeReviewApplication({
+      candidates: [held],
+      decisions: [decision("c2", "rejected", { notes: "Ingen mengder." })],
+    });
+    expect(rejected.reject).toEqual([{ candidateId: "c2", notes: "Ingen mengder." }]);
+    const approved = planRecipeReviewApplication({
+      candidates: [held],
+      decisions: [decision("c2", "approved")],
+    });
+    expect(approved.publish).toEqual([]);
+    expect(approved.skipped[0]?.reason).toContain("blocked_on_ingredients");
+  });
+
   it("hopper over beslutning for ukjent kandidat", () => {
     const plan = planRecipeReviewApplication({
       candidates: [],

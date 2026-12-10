@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -10,17 +10,27 @@ import {
   AgentTaskSubjectType,
 } from "./agentTask";
 
-const MIGRATION = readFileSync(
-  path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../../../supabase/migrations/20261208150000_agent_queue.sql",
-  ),
+const MIGRATIONS_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../supabase/migrations",
+);
+const QUEUE_MIGRATION = readFileSync(
+  path.join(MIGRATIONS_DIR, "20261208150000_agent_queue.sql"),
   "utf8",
 );
+/** Den nyeste migrasjonen som setter oppgavetypene på nytt (ADR 0187), ellers kømigrasjonen. */
+const KIND_MIGRATION =
+  readdirSync(MIGRATIONS_DIR)
+    .filter((file) => file.endsWith(".sql"))
+    .sort()
+    .map((file) => readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"))
+    .filter((sql) => /add constraint agent_tasks_kind_check/.test(sql))
+    .at(-1) ?? QUEUE_MIGRATION;
 
 /** Henter verdilisten i `<kolonne> in ('a', 'b', …)` fra migrasjonens CHECK. */
 function checkValues(column: string): string[] {
-  const match = new RegExp(`${column} in \\(([^)]*)\\)`).exec(MIGRATION);
+  const sql = column === "kind" ? KIND_MIGRATION : QUEUE_MIGRATION;
+  const match = new RegExp(`${column} in \\(([^)]*)\\)`).exec(sql);
   if (!match?.[1]) throw new Error(`Fant ikke CHECK for ${column}`);
   return [...match[1].matchAll(/'([^']+)'/g)].map((m) => m[1] as string);
 }

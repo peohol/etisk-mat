@@ -49,6 +49,7 @@ import {
   rulesForTask,
 } from "./clarification";
 import { newIngredientActions } from "./newIngredients";
+import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeIssueActions } from "./recipeIssues";
 
 /**
@@ -864,6 +865,7 @@ export const ACTIONS = [
   ...clarificationActions({ ok, fail, fromQueue, presentTask }),
   ...newIngredientActions({ ok, fail, fromQueue }),
   ...recipeIssueActions({ ok, fail, fromQueue }),
+  ...recipeDecisionActions({ ok, fail, fromQueue }),
 ] as const;
 
 /** Gjeldende næringstall for get_ingredient. Null når oppslaget ikke finnes her eller ingrediensen

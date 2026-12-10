@@ -76,6 +76,15 @@ export class SupabaseRecipeReviewDecisionRepository {
     return decision;
   }
 
+  /**
+   * Lagrer beslutningen bare når kandidaten ikke har en fra før (agentkontroll, ADR 0187): en
+   * redaktørs beslutning overskrives aldri. `true` hvis den ble lagret.
+   */
+  async insertIfAbsent(input: unknown): Promise<boolean> {
+    const decision = this.validateAndCheck(input);
+    return this.store.insertIfAbsent(toRecipeReviewDecisionRow(decision));
+  }
+
   async findById(id: string): Promise<RecipeReviewDecision | null> {
     if (!idMeetsPolicy(id, this.policy)) {
       return null;
