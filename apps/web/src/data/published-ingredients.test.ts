@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Ingredient } from "@etisk-mat/domain";
 import {
   INGREDIENT_CATEGORY_ORDER,
   canonicalIngredientOptions,
@@ -191,7 +192,6 @@ describe("hull måles også for oppskrifter som venter på vurdering", () => {
     ),
   ];
   const newCorpusIds = reviewableIds.filter((id) => !catalogueIds.has(id) && !draftIds.has(id));
-  const newDraftIds = reviewableIds.filter((id) => !catalogueIds.has(id) && draftIds.has(id));
   const ids = (list: readonly { id: string }[]) => new Set(list.map((item) => item.id));
 
   it("beholder hele katalogen og tar med nye korpus-ingredienser uten duplikater", () => {
@@ -206,31 +206,39 @@ describe("hull måles også for oppskrifter som venter på vurdering", () => {
     for (const id of newCorpusIds) expect(extendedIds.has(id)).toBe(true);
   });
 
+  // Egne testdata: regelen bevises uansett om det finnes en oppskrift til vurdering i fil-køen nå.
+  const template = publishedIngredients[0]!;
+  const draft = (id: string): Ingredient => ({ ...template, id, slug: id.replace(/^ing-/, "") });
+  const source = {
+    ingredientIds: ["ing-test-utkast-godkjent", "ing-test-utkast-uavgjort", template.id],
+    ingredientDrafts: [draft("ing-test-utkast-godkjent"), draft("ing-test-utkast-uavgjort")],
+  };
+
   it("tar bare med utkast som er godkjent som ny ingrediens", () => {
-    expect(newDraftIds.length).toBeGreaterThan(0);
-    const [approved, ...undecided] = newDraftIds as [string, ...string[]];
     const extendedIds = ids(
       withReviewableRecipeIngredients(
         publishedIngredients,
         SEED_BORROW_EXPANSION,
-        new Set([approved]),
+        new Set(["ing-test-utkast-godkjent"]),
+        new Set(),
+        source,
       ),
     );
-    expect(extendedIds.has(approved)).toBe(true);
-    for (const id of undecided) expect(extendedIds.has(id)).toBe(false);
+    expect(extendedIds.has("ing-test-utkast-godkjent")).toBe(true);
+    expect(extendedIds.has("ing-test-utkast-uavgjort")).toBe(false);
+    expect(extendedIds.has(template.id)).toBe(true);
   });
 
   it("utelater slettede ingredienser", () => {
-    const [draft] = newDraftIds;
-    if (draft === undefined) return;
     const extendedIds = ids(
       withReviewableRecipeIngredients(
         publishedIngredients,
         SEED_BORROW_EXPANSION,
-        new Set([draft]),
-        new Set([draft]),
+        new Set(["ing-test-utkast-godkjent"]),
+        new Set(["ing-test-utkast-godkjent"]),
+        source,
       ),
     );
-    expect(extendedIds.has(draft)).toBe(false);
+    expect(extendedIds.has("ing-test-utkast-godkjent")).toBe(false);
   });
 });

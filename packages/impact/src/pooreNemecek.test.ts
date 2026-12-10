@@ -227,6 +227,11 @@ describe("isEnvironmentDocumentedHole (ADR 0091)", () => {
     expect(isEnvironmentDocumentedHole("Laurbærblad")).toBe(true); // tørket krydderblad
     expect(isEnvironmentDocumentedHole("laurbaerblad")).toBe(true); // ASCII-slug (folding)
     expect(isEnvironmentDocumentedHole("muskatnøtt")).toBe(true); // stamme «muskat»
+    expect(isEnvironmentDocumentedHole("Korianderfrø")).toBe(true); // tørket krydder (falafel)
+    expect(isEnvironmentDocumentedHole("korianderfro")).toBe(true); // ASCII-slug
+    expect(isEnvironmentDocumentedHole("Spisskummen")).toBe(true);
+    // Fersk koriander er en urt med egen regel (ferske urter → «andre grønnsaker»), ikke frø-hullet.
+    expect(isEnvironmentDocumentedHole("Koriander")).toBe(false);
     expect(isEnvironmentDocumentedHole("smør")).toBe(true);
     expect(isEnvironmentDocumentedHole("smor")).toBe(true); // ASCII-slug (folding)
     expect(isEnvironmentDocumentedHole("margarin")).toBe(true);
