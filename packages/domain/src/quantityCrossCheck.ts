@@ -287,16 +287,31 @@ export function containsQuantityRange(text: string): boolean {
 }
 
 /**
- * Faktoren i en relativ mengde i oppskriftens tekst («ca. ¾ av tomatens vekt», «1/2 av»): et tall fulgt
- * av «av» (ADR 0184 pkt. 9). Gir `null` når teksten har ingen eller flere ulike faktorer, eller et
- * intervall – da er valget et menneskelig spørsmål. Tallet leses av koden, aldri av en LLM. Ren funksjon.
+ * En relativ mengde i oppskriftens tekst («ca. ¾ av tomatens vekt»): andelen (et tall mellom 0 og 1
+ * fulgt av «av») og linjen den viser til (ADR 0184 pkt. 9). Linjen finnes ved at ingrediensnavnet står
+ * i teksten etter «av», med bøyning («tomatens» treffer «Tomat»). Gir `null` når teksten har ingen eller
+ * flere ulike andeler, et intervall, eller ingen eller flere linjer passer – da er valget et menneskelig
+ * spørsmål. Tallet og linjen bestemmes av koden, aldri av en LLM. Ren funksjon.
  */
-export function relativeQuantityFactor(text: string): number | null {
+export function relativeQuantityReference(
+  text: string,
+  candidates: readonly { position: number; name: string }[],
+): { factor: number; position: number } | null {
   if (containsQuantityRange(text)) return null;
-  const factors = new Set<number>();
+  const found = new Map<number, string>();
   for (const start of numberStarts(text)) {
     const leading = readLeadingNumber(text.slice(start));
-    if (leading && /^\s*av\b/i.test(leading.rest) && leading.value > 0) factors.add(leading.value);
+    const tail = leading ? /^\s*av\b(.*)$/is.exec(leading.rest) : null;
+    if (leading && tail && leading.value > 0 && leading.value < 1) {
+      found.set(leading.value, tail[1] ?? "");
+    }
   }
-  return factors.size === 1 ? [...factors][0]! : null;
+  if (found.size !== 1) return null;
+  const [factor, after] = [...found][0]!;
+  const words: string[] = after.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const matches = candidates.filter((candidate) => {
+    const stem = candidate.name.toLowerCase().match(/\p{L}+/u)?.[0];
+    return stem !== undefined && stem.length >= 3 && words.some((word) => word.startsWith(stem));
+  });
+  return matches.length === 1 ? { factor, position: matches[0]!.position } : null;
 }

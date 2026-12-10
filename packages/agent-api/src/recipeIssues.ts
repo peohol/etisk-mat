@@ -5,7 +5,7 @@ import {
   quantityFoundInText,
   resolutionActionsForIssueKind,
   lineGrams,
-  relativeQuantityFactor,
+  relativeQuantityReference,
   standardServingPortion,
   UnspecifiedQuantityNote,
   type AgentTask,
@@ -305,17 +305,23 @@ async function deriveQuantity(
       line.ingredientId,
       taskKind,
     );
-    const reference = recipe.ingredients.find(
-      (item) => item.position === proposal.relativeToPosition,
+    // Andelen OG linjen den viser til bestemmes av koden fra linjens egen tekst; agentens valg av linje
+    // må stemme med den (prinsipp 9).
+    const found = relativeQuantityReference(
+      lineTexts(issue, recipe).join(" \n "),
+      recipe.ingredients.filter((item) => item.position !== line.position),
     );
-    const factor = relativeQuantityFactor(lineTexts(issue, recipe).join(" \n "));
-    if (!rule || !reference || reference.position === line.position || factor === null) {
+    const reference = found
+      ? recipe.ingredients.find((item) => item.position === found.position)
+      : undefined;
+    if (!rule || !found || !reference || reference.position !== proposal.relativeToPosition) {
       return fail(
         "quantity_not_in_source",
-        "En relativ mengde krever en avgjort regel som gir lov (grants relative_quantity), én faktor foran «av» i linjens tekst (f.eks. «¾ av tomatens vekt») og en annen linje i oppskriften som relativeToPosition. " +
+        "En relativ mengde krever en avgjort regel som gir lov (grants relative_quantity), én andel mellom 0 og 1 foran «av» i linjens tekst, fulgt av navnet på nøyaktig én annen linje (f.eks. «¾ av tomatens vekt»), og relativeToPosition = den linjen. " +
           NOT_IN_SOURCE_MESSAGE,
       );
     }
+    const { factor } = found;
     const facts = await port.portionMassFacts(reference);
     const referenceGrams = lineGrams(reference, facts);
     if (referenceGrams === null) {
@@ -544,7 +550,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som bare erstatter et tomt notat; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion eller relative_quantity for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen den er regnet fra), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som bare erstatter et tomt notat; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion eller relative_quantity for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {

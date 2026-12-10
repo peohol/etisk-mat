@@ -562,6 +562,14 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       unspecifiedQuantity: false,
       section: null,
     };
+    // En annen linje med vekt, som teksten ikke viser til.
+    const cucumber = {
+      ...tomato,
+      position: 2,
+      ingredientId: "ing-mvt-agurk",
+      name: "Agurk",
+      note: null,
+    };
     const base = ports.recipeIssues!;
     const withRules = (rules: Clarification[]) => ({
       ...ports,
@@ -572,14 +580,19 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
           return found && "issue" in found
             ? {
                 ...found,
-                recipe: { ...found.recipe, ingredients: [tomato, ...found.recipe.ingredients] },
+                recipe: {
+                  ...found.recipe,
+                  ingredients: [tomato, cucumber, ...found.recipe.ingredients],
+                },
               }
             : found;
         },
         portionMassFacts: async (line: { ingredientId: string }) =>
           line.ingredientId === "ing-mvt-tomat"
             ? { gramPerPiece: 95, sourceFoodName: "Tomat, rå" }
-            : null,
+            : line.ingredientId === "ing-mvt-agurk"
+              ? { gramPerPiece: 200, sourceFoodName: "Agurk, rå" }
+              : null,
       },
       clarifications: {
         list: async ({ statuses }: { statuses: string[] }) =>
@@ -605,8 +618,11 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         },
       });
     expect(await propose(withRules([]), 71, 1)).toMatchObject({ code: "quantity_not_in_source" });
-    // Linjen kan ikke være relativ til seg selv.
+    // Linjen kan ikke være relativ til seg selv, og ikke til en annen linje enn teksten viser til.
     expect(await propose(withRules([rule]), 71, 8)).toMatchObject({
+      code: "quantity_not_in_source",
+    });
+    expect(await propose(withRules([rule]), 150, 2)).toMatchObject({
       code: "quantity_not_in_source",
     });
     const wrong = await propose(withRules([rule]), 80, 1);

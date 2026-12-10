@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lineGrams, standardServingPortion } from "./standardPortion";
-import { relativeQuantityFactor } from "./quantityCrossCheck";
+import { relativeQuantityReference } from "./quantityCrossCheck";
 
 describe("standardporsjon for tilbehør til servering", () => {
   it("én skive loff per person fra Matvaretabellens porsjonsmål", () => {
@@ -35,17 +35,39 @@ describe("standardporsjon for tilbehør til servering", () => {
 });
 
 describe("relative mengder (ADR 0184 pkt. 9)", () => {
-  it("leser faktoren foran «av» i teksten", () => {
-    expect(relativeQuantityFactor("ca. ¾ av tomatens vekt")).toBe(0.75);
-    expect(relativeQuantityFactor("1/2 av melet")).toBe(0.5);
-    expect(relativeQuantityFactor("0,5 av vekten")).toBe(0.5);
+  const LINES = [
+    { position: 0, name: "Tomat" },
+    { position: 1, name: "Basilikum" },
+    { position: 3, name: "Olivenolje" },
+  ];
+
+  it("leser andelen og finner linjen teksten viser til", () => {
+    expect(relativeQuantityReference("ca. ¾ av tomatens vekt", LINES)).toEqual({
+      factor: 0.75,
+      position: 0,
+    });
+    expect(relativeQuantityReference("1/2 av olivenoljen", LINES)).toEqual({
+      factor: 0.5,
+      position: 3,
+    });
   });
 
-  it("gir null uten faktor, med flere ulike faktorer eller med intervall", () => {
-    expect(relativeQuantityFactor("i skiver")).toBeNull();
-    expect(relativeQuantityFactor("½ av tomaten eller ¾ av agurken")).toBeNull();
-    expect(relativeQuantityFactor("½–¾ av tomatens vekt")).toBeNull();
-    expect(relativeQuantityFactor("2 ss")).toBeNull();
+  it("gir null uten andel, med flere andeler, intervall eller andel over 1", () => {
+    expect(relativeQuantityReference("i skiver", LINES)).toBeNull();
+    expect(relativeQuantityReference("½ av tomaten eller ¾ av basilikumen", LINES)).toBeNull();
+    expect(relativeQuantityReference("½–¾ av tomatens vekt", LINES)).toBeNull();
+    // Et antall er ikke en andel av vekten.
+    expect(relativeQuantityReference("2 av tomatene", LINES)).toBeNull();
+  });
+
+  it("gir null når ingen eller flere linjer passer", () => {
+    expect(relativeQuantityReference("¾ av agurkens vekt", LINES)).toBeNull();
+    expect(
+      relativeQuantityReference("¾ av tomatens vekt", [
+        ...LINES,
+        { position: 5, name: "Tomat, hermetisk" },
+      ]),
+    ).toBeNull();
   });
 
   it("regner linjens vekt fra kildebelagte vekter", () => {

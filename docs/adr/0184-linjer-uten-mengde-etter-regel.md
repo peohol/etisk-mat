@@ -61,9 +61,11 @@ regnes med i skårene.
    20261209985000.
 9. **Relative mengder (tillegg 2026-12-10).** Svaret «La systemet regne ut» på regel 52df4004 gir
    `grants: ["relative_quantity"]` (migrasjon 20261210010000). Agenten foreslår `set_quantity` i gram med
-   `relativeToPosition` (linjen mengden er regnet fra; lagres ikke på linjen). Koden leser én faktor foran
-   «av» i linjens egen tekst (`relativeQuantityFactor`; ingen, flere eller et intervall gir ingen mengde),
-   regner den andre linjens vekt fra kildebelagte vekter (`lineGrams`: gram, tetthet, stykkvekt eller
+   `relativeToPosition` (linjen mengden er regnet fra; lagres ikke på linjen). Koden leser selv både
+   andelen (én verdi mellom 0 og 1 foran «av») og linjen teksten viser til (ingrediensnavnet etter «av»,
+   med bøyning: «tomatens» treffer «Tomat») med `relativeQuantityReference`. Ingen eller flere andeler,
+   et intervall, eller ingen eller flere linjer som passer, gir ingen mengde, og agentens linje må være
+   den samme som kodens. Deretter regner den andre linjens vekt fra kildebelagte vekter (`lineGrams`: gram, tetthet, stykkvekt eller
    delvekt) og krever nøyaktig avrundet produkt. Eksempel: caprese, mozzarella «ca. ¾ av tomatens vekt»,
    1 middels tomat à 95 g (Matvaretabellen) gir 71 g.
 
