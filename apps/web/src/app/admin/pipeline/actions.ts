@@ -10,6 +10,7 @@ import {
   ReviewResolutionAction,
   allowedBasesForValueUnit,
   isRequeueDrivenAction,
+  openBlockerIssues,
   type ReviewResolution,
   type ReviewResolutionAction as ReviewResolutionActionType,
   type ReviewResolutionSnapshot,
@@ -28,6 +29,7 @@ import {
   loadCandidateRecipe,
 } from "@/data/recipe-review";
 import { findPipelineDir } from "@/data/pipeline-admin";
+import { checkRecipeDecision } from "@/data/recipe-decision-override";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   buildReviewResolution,
@@ -71,29 +73,45 @@ function finish(
 }
 
 /**
- * Redaktørens «Forkast» for én oppskriftskandidat (ADR 0082). «Godkjenn for publisering» og
- * overstyring av gaten (ADR 0148) er avviklet (ADR 0189, trinn D): en oppskrift publiseres bare når
- * en ny kjøring består gaten. Redaktøren kan fortsatt forkaste, og angre en beslutning (også
- * agentkontrollens). `decision` må være `rejected`; id-en settes server-side.
+ * Redaktørens beslutning for én oppskriftskandidat (ADR 0082/0148/0189): «Forkast», eller en bevisst
+ * overstyring av publiseringskontrollen («Overstyr og publiser likevel»). Vanlig «Godkjenn» er avviklet;
+ * `checkRecipeDecision` avviser en godkjenning uten eksplisitt `overrideBlockers=1`. Overstyringen
+ * føres i notatet. id-en settes server-side.
  */
 export async function decideRecipe(formData: FormData): Promise<void> {
   await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const decision = RecipeReviewDecisionType.safeParse(String(formData.get("decision") ?? ""));
   if (!candidateId || !decision.success) finish(candidateId, "error");
-  if (decision.data !== "rejected") finish(candidateId, "approval_retired");
 
   // Avvis utdaterte/manipulerte skjemaer: kandidaten må fortsatt stå til vurdering i fil-køen, ellers
   // ville vi lagret en skjult/foreldreløs beslutning et senere pipeline-steg kunne konsumere (Codex P2).
   if (!isCandidateAwaitingReview(candidateId)) finish(candidateId, "stale");
+
+  // Åpne blokkere leses fra selve issue-artefaktet, ikke fra Supabase-resolusjonene: en lagret, men
+  // ikke-anvendt resolusjon endrer ikke fila før neste kjøring (Codex P1).
+  const check = checkRecipeDecision({
+    decision: decision.data,
+    overrideRequested: String(formData.get("overrideBlockers") ?? "") === "1",
+    openBlockerCount:
+      decision.data === "approved"
+        ? openBlockerIssues(loadReviewIssuesForCandidate(candidateId)).length
+        : 0,
+  });
+  if (!check.ok) finish(candidateId, check.status);
 
   const repo = getRecipeReviewRepository();
   if (!repo) finish(candidateId, "nostore");
 
   let outcome = "ok";
   try {
+    const notes = String(formData.get("notes") ?? "");
     const built = buildRecipeReviewDecision(
-      { candidateId, decision: "rejected", notes: String(formData.get("notes") ?? "") },
+      {
+        candidateId,
+        decision: decision.data,
+        notes: check.marker ? (notes ? `${check.marker} ${notes}` : check.marker) : notes,
+      },
       { id: randomUUID(), now: new Date().toISOString() },
     );
     await repo.upsert(built);

@@ -15,9 +15,14 @@ innsyn etter en verifisert pilot. Piloten er gjennomført 2026-12-10: Stekt ris 
 
 ## Beslutning
 
-1. **«Godkjenn for publisering» og «Overstyr og publiser likevel» fjernes.** En oppskrift publiseres
-   bare når en ny kjøring består gaten (ADR 0187 pkt. 1). Server-handlingen avviser `approved`
-   (`approval_retired`), så et gammelt skjema kan ikke godkjenne.
+1. **Vanlig «Godkjenn for publisering» fjernes; menneskelig overstyring består (ADR 0148).** Gaten
+   publiserer selv alt uten blokkere, så en godkjenning av en oppskrift til vurdering er alltid en
+   overstyring. Flere av gatens blokkere kan ikke løses i trinn C (skeptikerens «fail» og
+   publiseringsblokkere, confidence under terskelen, manglende forklaring), så uten overstyring ville
+   slike oppskrifter bare kunne forkastes. Redaktøren har derfor fortsatt «Overstyr og publiser likevel»,
+   sammenfoldet under vurderingen. Serveren godtar `approved` bare med eksplisitt `overrideBlockers=1`
+   (ellers `approval_retired`, `checkRecipeDecision`), og overstyringen føres i notatet. Agentene kan
+   aldri godkjenne: `review_recipe_decision` lagrer bare forkasting (ADR 0187 pkt. 1).
 2. **Redaktøren beholder «Forkast» og «Angre beslutning».** Det er den menneskelige overstyringen,
    som i trinn A (redaktøren kan fjerne automatiske verdier). Angre gjelder også agentkontrollens
    forkasting, før neste kjøring tar den i bruk.
@@ -30,6 +35,5 @@ innsyn etter en verifisert pilot. Piloten er gjennomført 2026-12-10: Stekt ris 
 
 ## Konsekvenser
 
-- Redaktøren kan ikke lenger publisere en oppskrift med uløste røde kort. Mener redaktøren at et kort er
-  feil, løses kortet (trinn C) eller tas opp som spørsmål.
-- ADR 0148 (overstyring) er dermed avviklet for oppskrifter.
+- I vanlig flyt trenger redaktøren ikke gjøre noe: gaten publiserer, og agentkontrollen forkaster.
+- Overstyring er et bevisst, sporbart menneskelig valg, ikke et steg i køen. ADR 0148 består for det.

@@ -101,7 +101,7 @@ const STATUS_BANNER: Record<
   },
   approval_retired: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Godkjenning herfra er avviklet. Oppskriften publiseres av seg selv når problemene er løst og en ny kjøring godkjenner den.",
+    text: "Vanlig godkjenning er avviklet. Oppskriften publiseres av seg selv når problemene er løst og en ny kjøring godkjenner den. Vil du publisere likevel, bruk «Overstyr og publiser likevel».",
     section: "top",
   },
   error: {
@@ -757,6 +757,65 @@ export default async function AdminRecipeReviewPage({
             </div>
           </form>
         )}
+        {/* Menneskelig overstyring (ADR 0148/0189): bare redaktøren, aldri agentene, kan publisere
+            tross kontrollen. Ligger sammenfoldet, siden vanlig flyt ikke trenger den. */}
+        {!decision ? (
+          <details className="em-card mt-3 p-4">
+            <summary className="cursor-pointer text-sm font-medium text-gray-900">
+              Publisere likevel, selv om kontrollen holder den tilbake?
+            </summary>
+            <form action={decideRecipe} className="mt-3">
+              <input type="hidden" name="candidateId" value={candidateId} />
+              <input type="hidden" name="decision" value="approved" />
+              <input type="hidden" name="overrideBlockers" value="1" />
+              <FormBusyIndicator />
+              {openBlockers.length > 0 ? (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  <p className="font-medium">
+                    {openBlockers.length === 1
+                      ? "Oppskriften har 1 uløst rødt kort:"
+                      : `Oppskriften har ${openBlockers.length} uløste røde kort:`}
+                  </p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                    {openBlockers.map((issue) => (
+                      <li key={issue.id}>
+                        {reviewIssueHeadline(
+                          issue,
+                          resolveIssueIngredientName(issue, ingredientNames),
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <p className="mt-2 text-sm text-gray-700">
+                Anbefalt er å løse problemene over, så publiseres oppskriften av seg selv. Velger du
+                å publisere nå, publiseres den slik den er, med manglene. Det føres i beslutningen
+                at du overstyrte kontrollen, og det tas i bruk ved neste kjøring.
+              </p>
+              <label
+                htmlFor="override-notes"
+                className="mt-3 block text-sm font-medium text-gray-900"
+              >
+                Hvorfor? (valgfritt)
+              </label>
+              <textarea
+                id="override-notes"
+                name="notes"
+                rows={2}
+                className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              />
+              <div className="mt-3">
+                <ConfirmSubmitButton
+                  confirmText="Publisere oppskriften tross kontrollen? Den publiseres med manglene, og overstyringen føres i beslutningen."
+                  className="rounded bg-amber-600 px-3 py-1 text-sm font-medium text-white hover:bg-amber-700"
+                >
+                  Overstyr og publiser likevel
+                </ConfirmSubmitButton>
+              </div>
+            </form>
+          </details>
+        ) : null}
       </Section>
     </main>
   );
