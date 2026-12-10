@@ -10,6 +10,7 @@ import {
   type ClarificationScope,
   type IngredientGapDimension,
 } from "@etisk-mat/domain";
+import type { RecipeReadinessDimension } from "@/data/ingredient-gaps-core";
 
 export type PillTone = "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -65,6 +66,12 @@ export const GAP_DIMENSION_LABEL: Record<IngredientGapDimension, string> = {
   environment: "Miljø",
   welfare: "Dyrevelferd",
   price: "Pris",
+};
+
+/** Hva som mangler før en oppskrift er publiseringsklar (ADR 0190): områdene pluss vekt. */
+export const READINESS_GAP_LABEL: Record<RecipeReadinessDimension, string> = {
+  ...GAP_DIMENSION_LABEL,
+  weight: "Vekt (mengden kan ikke regnes om til gram)",
 };
 
 /** Hva slags arbeid en avgjørelse gjelder for (agentoppgavetyper i hverdagsspråk). */
