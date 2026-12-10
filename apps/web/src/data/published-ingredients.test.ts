@@ -6,7 +6,10 @@ import {
   publishedIngredientBySlug,
   publishedIngredients,
   resolveCanonicalIngredientId,
+  withReviewableRecipeIngredients,
 } from "./published-ingredients";
+import { loadPipelineReference } from "./published-recipes";
+import { SEED_BORROW_EXPANSION } from "./ingredient-data-borrow";
 import { aliasesFor } from "./ingredients";
 import { loadFallbackRecipes } from "./pipeline-corpus";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
@@ -173,5 +176,61 @@ describe("resolveCanonicalIngredientId (choose_match navn→id-validering)", () 
     expect(resolveCanonicalIngredientId("Dette er ikke en ingrediens")).toBeUndefined();
     expect(resolveCanonicalIngredientId("")).toBeUndefined();
     expect(resolveCanonicalIngredientId("   ")).toBeUndefined();
+  });
+});
+
+describe("hull måles også for oppskrifter som venter på vurdering", () => {
+  const reference = loadPipelineReference();
+  const draftIds = new Set(reference.ingredientDrafts.map((draft) => draft.id));
+  const catalogueIds = new Set(publishedIngredients.map((ingredient) => ingredient.id));
+  const reviewableIds = [
+    ...new Set(
+      reference.reviewable.flatMap(({ recipe }) =>
+        recipe.ingredients.map((line) => line.ingredientId),
+      ),
+    ),
+  ];
+  const newCorpusIds = reviewableIds.filter((id) => !catalogueIds.has(id) && !draftIds.has(id));
+  const newDraftIds = reviewableIds.filter((id) => !catalogueIds.has(id) && draftIds.has(id));
+  const ids = (list: readonly { id: string }[]) => new Set(list.map((item) => item.id));
+
+  it("beholder hele katalogen og tar med nye korpus-ingredienser uten duplikater", () => {
+    const extended = withReviewableRecipeIngredients(
+      publishedIngredients,
+      SEED_BORROW_EXPANSION,
+      new Set(),
+    );
+    const extendedIds = ids(extended);
+    expect(extendedIds.size).toBe(extended.length);
+    for (const id of catalogueIds) expect(extendedIds.has(id)).toBe(true);
+    for (const id of newCorpusIds) expect(extendedIds.has(id)).toBe(true);
+  });
+
+  it("tar bare med utkast som er godkjent som ny ingrediens", () => {
+    expect(newDraftIds.length).toBeGreaterThan(0);
+    const [approved, ...undecided] = newDraftIds as [string, ...string[]];
+    const extendedIds = ids(
+      withReviewableRecipeIngredients(
+        publishedIngredients,
+        SEED_BORROW_EXPANSION,
+        new Set([approved]),
+      ),
+    );
+    expect(extendedIds.has(approved)).toBe(true);
+    for (const id of undecided) expect(extendedIds.has(id)).toBe(false);
+  });
+
+  it("utelater slettede ingredienser", () => {
+    const [draft] = newDraftIds;
+    if (draft === undefined) return;
+    const extendedIds = ids(
+      withReviewableRecipeIngredients(
+        publishedIngredients,
+        SEED_BORROW_EXPANSION,
+        new Set([draft]),
+        new Set([draft]),
+      ),
+    );
+    expect(extendedIds.has(draft)).toBe(false);
   });
 });
