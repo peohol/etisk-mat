@@ -12,7 +12,7 @@
         "displayUnit": "g",
         "canonicalQuantity": 480,
         "canonicalUnit": "g",
-        "note": "avrent",
+        "note": "tørre, bløtlagt over natten",
         "optional": false
       },
       {
@@ -104,6 +104,7 @@
       }
     ],
     "equipment": [
+      "Bolle",
       "Foodprosessor",
       "Stekepanne",
       "Kniv",
@@ -119,7 +120,7 @@
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
-      "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle. Hell av, skyll og tørk dem før bruk.",
+      "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle over natten. Hell av, skyll og tørk dem før bruk.",
       "Skjær hvitløken i skiver, del løken i biter og hakk persillen med kniv på en skjærefjøl.",
       "Kjør kikertene til en puré i en foodprosessor eller blender.",
       "Tilsett resten av ingrediensene unntatt oljen, og kjør til alt er godt blandet.",
@@ -133,7 +134,7 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: avrente kikerter, hvitløk, løk og persille, krydderne korianderfrø, spisskummen og kajennepepper, bakepulver og hvetemel, olje til steking og pitabrød til servering.",
+        "text": "Finn frem alt: kikerter (bløtlagt over natten), hvitløk, løk og persille, krydderne korianderfrø, spisskummen og kajennepepper, bakepulver og hvetemel, olje til steking og pitabrød til servering.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -200,9 +201,10 @@
         "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: foodprosessor, stekepanne, kniv, skjærefjøl, måleskjeer, stekespade, en bolle til grønnsakene, en liten skål til krydderne, en liten skål til melet og en tallerken med husholdningspapir til avrenning.",
+        "text": "Finn frem utstyr: en bolle til bløtlegging av kikertene, foodprosessor, stekepanne, kniv, skjærefjøl, måleskjeer, stekespade, en bolle til grønnsakene, en liten skål til krydderne, en liten skål til melet og en tallerken med husholdningspapir til avrenning.",
         "ingredientRefs": [],
         "equipment": [
+          "Bolle",
           "Foodprosessor",
           "Stekepanne",
           "Kniv",
@@ -220,8 +222,28 @@
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-soak",
         "order": 2,
+        "kind": "prep",
+        "text": "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle over natten. Hell av, skyll og tørk dem før bruk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 480,
+            "displayUnit": "g",
+            "note": "tørre"
+          }
+        ],
+        "equipment": [
+          "Bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 3,
         "kind": "prep",
         "text": "Skjær hvitløken i skiver, del løken i biter og hakk persillen. Ha alt i grønnsaksbollen.",
         "ingredientRefs": [
@@ -260,7 +282,7 @@
       },
       {
         "id": "s-3",
-        "order": 3,
+        "order": 4,
         "kind": "measure",
         "text": "Mål opp korianderfrø, spisskummen og kajennepepper i krydderskålen.",
         "ingredientRefs": [
@@ -295,7 +317,7 @@
       },
       {
         "id": "s-4",
-        "order": 4,
+        "order": 5,
         "kind": "measure",
         "text": "Mål opp bakepulver og hvetemel i melskålen.",
         "ingredientRefs": [
@@ -325,15 +347,15 @@
       },
       {
         "id": "s-5",
-        "order": 5,
+        "order": 6,
         "kind": "combine",
-        "text": "Ha de avrente kikertene i foodprosessoren og kjør dem til en puré.",
+        "text": "Ha de bløtlagte kikertene i foodprosessoren og kjør dem til en puré.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
             "displayQuantity": 480,
             "displayUnit": "g",
-            "note": "avrent"
+            "note": "bløtlagt"
           }
         ],
         "equipment": [
@@ -345,7 +367,7 @@
       },
       {
         "id": "s-6",
-        "order": 6,
+        "order": 7,
         "kind": "combine",
         "text": "Tilsett innholdet i grønnsaksbollen, krydderskålen og melskålen i foodprosessoren, og kjør til alt er godt blandet til en jevn masse.",
         "ingredientRefs": [
@@ -387,7 +409,7 @@
       },
       {
         "id": "s-7",
-        "order": 7,
+        "order": 8,
         "kind": "combine",
         "text": "Form massen til baller på omtrent én spiseskje hver.",
         "ingredientRefs": [],
@@ -398,7 +420,7 @@
       },
       {
         "id": "s-8",
-        "order": 8,
+        "order": 9,
         "kind": "cook",
         "text": "Varm oljen i stekepannen på middels til høy varme, og stek ballene til de er gyllenbrune på alle sider.",
         "ingredientRefs": [
@@ -418,7 +440,7 @@
       },
       {
         "id": "s-9",
-        "order": 9,
+        "order": 10,
         "kind": "rest",
         "text": "La ballene renne av på tallerkenen med husholdningspapir.",
         "ingredientRefs": [],
@@ -432,7 +454,7 @@
       },
       {
         "id": "s-10",
-        "order": 10,
+        "order": 11,
         "kind": "serve",
         "text": "Server falafelen med pitabrød.",
         "ingredientRefs": [
