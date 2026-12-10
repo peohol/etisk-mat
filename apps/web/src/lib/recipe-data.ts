@@ -54,6 +54,8 @@ import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source"
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@/data/ingredient-price-expansion";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
+import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
+import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
 import { applyRecipeOverrideIfAny } from "@/data/recipe-override";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
@@ -606,16 +608,12 @@ export function ingredientNameById(ingredientId: string): string {
 /**
  * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-datasettet.
  * Union-es inn i bevis-oppslaget i `pipelineRecipeView` slik at et manuelt fylt datahull faktisk teller
- * i web-skåringen (ellers ville miljø/pris/velferd/næring vises som om hullet fortsatt var der). Codex P1.
+ * i web-skåringen. `publishedRecipeViews()` sender inn DB-bevisene foran filene per forespørsel.
  */
-const adminEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
-for (const evidence of loadPipelineReference().adminEvidence) {
-  if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
-  const list = adminEvidenceByIngredientId.get(evidence.subjectId) ?? [];
-  list.push(evidence);
-  adminEvidenceByIngredientId.set(evidence.subjectId, list);
-}
-
+const SEED_ADMIN_EVIDENCE: AdminEvidenceExpansion = expandAdminEvidence(
+  loadPipelineReference().adminEvidence,
+  [],
+);
 
 /** Helse-bevis (Matvaretabellen) per ingrediens-id, for skåring i visningen. */
 const mvtHealthEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -737,6 +735,9 @@ export function pipelineRecipeView(
   // Kassalapp-snapshotet. Default = bare snapshotet (statiske stier/tester); `publishedRecipeViews()`
   // sender inn DB-utvidelsen per forespørsel så en ny agentpris slår ut uten deploy.
   prices: PriceExpansion = SEED_PRICE_EXPANSION,
+  // Kildebelagte bevis for ingredienser (ADR 0113/0177): DB-fyllinger foran de committede filbevisene.
+  // Default = bare filene; `publishedRecipeViews()` sender inn DB-utvidelsen per forespørsel.
+  adminEvidence: AdminEvidenceExpansion = SEED_ADMIN_EVIDENCE,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
@@ -762,7 +763,7 @@ export function pipelineRecipeView(
       ...(welfareEvidenceByIngredientId.get(id) ?? []),
       ...(prices.evidenceByIngredientId.get(id) ?? []),
       // Admin-innlagte bevis (enter_data, ADR 0113) – fylte datahull teller i web-skåringen (Codex P1).
-      ...(adminEvidenceByIngredientId.get(id) ?? []),
+      ...(adminEvidence.evidenceByIngredientId.get(id) ?? []),
       // Deklarativt datalån (ADR 0130/0131): lånte næringsbevis (seed eller DB∪seed) for ingredienser
       // uten egen næring.
       ...(borrowExpansion.borrowedHealthEvidenceByIngredientId.get(id) ?? []),
@@ -1127,11 +1128,12 @@ function activeBorrowViews(
   expansion: BorrowExpansion,
   welfare: WelfareEvidenceExpansion,
   prices: PriceExpansion,
+  adminEvidence: AdminEvidenceExpansion,
 ): {
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const key = `${expansion.signature}#${welfare.signature}#${prices.signature}#${recipesContentSignature(
+  const key = `${expansion.signature}#${welfare.signature}#${prices.signature}#${adminEvidence.signature}#${recipesContentSignature(
     data.recipes,
   )}#${recipesContentSignature(data.reviewable.map((entry) => entry.recipe))}`;
   const cached = activeBorrowViewsCache.get(key);
@@ -1139,7 +1141,15 @@ function activeBorrowViews(
   const welfareEvidence = welfare.welfareEvidenceByIngredientId;
   const result = {
     embedded: data.recipes.map((recipe) =>
-      pipelineRecipeView(recipe, expansion, recipesById, welfareEvidence, undefined, prices),
+      pipelineRecipeView(
+        recipe,
+        expansion,
+        recipesById,
+        welfareEvidence,
+        undefined,
+        prices,
+        adminEvidence,
+      ),
     ),
     reviewable: new Map(
       data.reviewable.map(
@@ -1153,6 +1163,7 @@ function activeBorrowViews(
               welfareEvidence,
               undefined,
               prices,
+              adminEvidence,
             ),
           ] as const,
       ),
@@ -1177,13 +1188,14 @@ function activeBorrowViews(
  * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  const [data, expansion, welfare, approved, overrides, prices] = await Promise.all([
+  const [data, expansion, welfare, approved, overrides, prices, adminEvidence] = await Promise.all([
     loadPublishedPipelineData(),
     loadActiveBorrowExpansion(),
     loadActiveWelfareExpansion(),
     approvedCandidateIds(),
     loadActiveRecipeOverrides(),
     loadActivePriceExpansion(),
+    loadActiveAdminEvidenceExpansion(),
   ]);
   // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0141).
   const recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe] as const));
@@ -1201,6 +1213,7 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
         welfareEvidence,
         undefined,
         prices,
+        adminEvidence,
       ),
     );
     const reviewable = new Map(
@@ -1215,13 +1228,21 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
               welfareEvidence,
               undefined,
               prices,
+              adminEvidence,
             ),
           ] as const,
       ),
     );
     return mergeApprovedReviewableViews(embedded, reviewable, approved);
   }
-  const { embedded, reviewable } = activeBorrowViews(data, recipesById, expansion, welfare, prices);
+  const { embedded, reviewable } = activeBorrowViews(
+    data,
+    recipesById,
+    expansion,
+    welfare,
+    prices,
+    adminEvidence,
+  );
   return mergeApprovedReviewableViews(embedded, reviewable, approved);
 }
 
