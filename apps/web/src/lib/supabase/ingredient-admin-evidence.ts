@@ -2,6 +2,8 @@ import { cache } from "react";
 import type { EvidenceItem } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminEvidenceRepository } from "@etisk-mat/repository";
 import { createSupabaseAdminClient } from "./admin";
+import { loadPipelineReference } from "@/data/published-recipes";
+import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 
 /**
  * Factory + lesehjelper for admin-godkjente, kildebelagte bevis (ADR 0113/0147), backet av Supabase via
@@ -41,4 +43,12 @@ export const loadActiveAdminEvidenceByIngredientId = cache(
     }
     return map;
   },
+);
+
+/**
+ * Bevisene oppskriftsskåringen bruker for én forespørsel: DB-bevisene foran de committede filbevisene
+ * (samme ingrediens og dimensjon). Uten databasen gjelder filbevisene alene.
+ */
+export const loadActiveAdminEvidenceExpansion = cache(async (): Promise<AdminEvidenceExpansion> =>
+  expandAdminEvidence(loadPipelineReference().adminEvidence, await loadIngredientAdminEvidence()),
 );

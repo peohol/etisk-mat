@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import type { EvidenceItem } from "@etisk-mat/domain";
+import { expandAdminEvidence } from "./admin-evidence-expansion";
+
+const item = (
+  id: string,
+  subjectId: string,
+  dimension: EvidenceItem["dimension"],
+  value = 1,
+): EvidenceItem =>
+  ({
+    id,
+    subjectId,
+    subjectType: "ingredient",
+    dimension,
+    value,
+    valueUnit: "kg_co2e",
+    valueBasis: "per_kg",
+  }) as EvidenceItem;
+
+describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () => {
+  it("bruker bare filene når databasen er tom", () => {
+    const expansion = expandAdminEvidence([item("f1", "ing-a", "environment")], []);
+    expect(expansion.signature).toBe("seed");
+    expect(expansion.evidenceByIngredientId.get("ing-a")?.map((e) => e.id)).toEqual(["f1"]);
+  });
+
+  it("tar med et klimatall fra databasen for en ingrediens uten filbevis", () => {
+    const expansion = expandAdminEvidence([], [item("d1", "ing-mozzarella", "environment", 23.88)]);
+    expect(expansion.evidenceByIngredientId.get("ing-mozzarella")?.map((e) => e.id)).toEqual([
+      "d1",
+    ]);
+    expect(expansion.signature).not.toBe("seed");
+  });
+
+  it("lar databasen erstatte filbevis for samme ingrediens og dimensjon, men ikke andre", () => {
+    const expansion = expandAdminEvidence(
+      [item("f-env", "ing-a", "environment"), item("f-price", "ing-a", "price")],
+      [item("d-env", "ing-a", "environment")],
+    );
+    expect(
+      expansion.evidenceByIngredientId
+        .get("ing-a")
+        ?.map((e) => e.id)
+        .sort(),
+    ).toEqual(["d-env", "f-price"]);
+  });
+
+  it("teller ikke eldre DB-bevis for pris (prisen kommer fra prisradene)", () => {
+    const expansion = expandAdminEvidence([], [item("d-price", "ing-a", "price")]);
+    expect(expansion.evidenceByIngredientId.get("ing-a")).toBeUndefined();
+    expect(expansion.signature).toBe("seed");
+  });
+
+  it("gir samme signatur for samme innhold uansett rekkefølge, og ny signatur når et tall endres", () => {
+    const a = item("d1", "ing-a", "environment", 1);
+    const b = item("d2", "ing-b", "environment", 2);
+    expect(expandAdminEvidence([], [a, b]).signature).toBe(
+      expandAdminEvidence([], [b, a]).signature,
+    );
+    expect(expandAdminEvidence([], [a, { ...b, value: 3 }]).signature).not.toBe(
+      expandAdminEvidence([], [a, b]).signature,
+    );
+  });
+});
