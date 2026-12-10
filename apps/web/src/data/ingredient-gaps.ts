@@ -4,7 +4,7 @@ import { IngredientGapDimension } from "@etisk-mat/domain";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
-import { loadPublishedIngredients } from "@/data/published-ingredients";
+import { loadGapCatalogueIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients, loadLiveIngredientCoverage } from "@/data/live-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
@@ -93,13 +93,14 @@ function ingredientDimensionCoverage(
 }
 
 /**
- * Beregner hull for HELE det publiserte ingrediens-korpuset (DB∪seed per forespørsel). Bruker de samme
+ * Beregner hull for HELE det publiserte ingrediens-korpuset (DB∪seed per forespørsel) pluss ingrediensene
+ * i oppskrifter som venter på vurdering, så en ny ingrediens får data før oppskriften publiseres. Bruker de samme
  * data-kildene som ingredienssiden (datalån/kildedyr-utvidelser, admin-innlagte bevis, Kassalapp/admin-
  * pris), så oversikten er alltid i samsvar med den enkelte siden. Kun ingredienser med hull returneres,
  * sortert på navn.
  */
 export async function computeIngredientGaps(): Promise<IngredientGap[]> {
-  const [inputs, ingredients] = await Promise.all([loadCoverageInputs(), loadPublishedIngredients()]);
+  const [inputs, ingredients] = await Promise.all([loadCoverageInputs(), loadGapCatalogueIngredients()]);
 
   const gaps: IngredientGap[] = [];
   for (const ingredient of ingredients) {
@@ -117,9 +118,9 @@ export async function computeIngredientGaps(): Promise<IngredientGap[]> {
   return gaps.sort((a, b) => a.name.localeCompare(b.name, "nb"));
 }
 
-/** Ingrediensene vi kan måle dekning for: korpuset (DB∪seed) ∪ de live admin-opprettede radene. */
+/** Ingrediensene vi kan måle dekning for: korpuset (DB∪seed, inkl. oppskrifter til vurdering) ∪ de live admin-opprettede radene. */
 async function loadCoverableIngredients(): Promise<Ingredient[]> {
-  const [corpus, live] = await Promise.all([loadPublishedIngredients(), getLiveIngredients()]);
+  const [corpus, live] = await Promise.all([loadGapCatalogueIngredients(), getLiveIngredients()]);
   const byId = new Map<string, Ingredient>();
   for (const ingredient of corpus) byId.set(ingredient.id, ingredient);
   if (live.status === "ok") {

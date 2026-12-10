@@ -6,7 +6,10 @@ import {
   publishedIngredientBySlug,
   publishedIngredients,
   resolveCanonicalIngredientId,
+  withReviewableRecipeIngredients,
 } from "./published-ingredients";
+import { loadPipelineReference } from "./published-recipes";
+import { SEED_BORROW_EXPANSION } from "./ingredient-data-borrow";
 import { aliasesFor } from "./ingredients";
 import { loadFallbackRecipes } from "./pipeline-corpus";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
@@ -173,5 +176,35 @@ describe("resolveCanonicalIngredientId (choose_match navn→id-validering)", () 
     expect(resolveCanonicalIngredientId("Dette er ikke en ingrediens")).toBeUndefined();
     expect(resolveCanonicalIngredientId("")).toBeUndefined();
     expect(resolveCanonicalIngredientId("   ")).toBeUndefined();
+  });
+});
+
+describe("hull måles også for oppskrifter som venter på vurdering", () => {
+  const reviewableIds = new Set(
+    loadPipelineReference().reviewable.flatMap(({ recipe }) =>
+      recipe.ingredients.map((line) => line.ingredientId),
+    ),
+  );
+  const extended = withReviewableRecipeIngredients(publishedIngredients, SEED_BORROW_EXPANSION);
+  const extendedIds = new Set(extended.map((ingredient) => ingredient.id));
+
+  it("beholder hele katalogen og legger til ingrediensene i oppskriftene til vurdering", () => {
+    for (const ingredient of publishedIngredients) expect(extendedIds.has(ingredient.id)).toBe(true);
+    const draftIds = new Set(loadPipelineReference().ingredientDrafts.map((draft) => draft.id));
+    for (const id of reviewableIds) {
+      if (draftIds.has(id) || id.startsWith("ing-mvt-")) expect(extendedIds.has(id)).toBe(true);
+    }
+  });
+
+  it("har ingen duplikater og utelater slettede ingredienser", () => {
+    expect(extendedIds.size).toBe(extended.length);
+    const [first] = [...reviewableIds].filter((id) => !publishedIngredients.some((i) => i.id === id));
+    if (first === undefined) return;
+    const withoutDeleted = withReviewableRecipeIngredients(
+      publishedIngredients,
+      SEED_BORROW_EXPANSION,
+      new Set([first]),
+    );
+    expect(withoutDeleted.some((ingredient) => ingredient.id === first)).toBe(false);
   });
 });

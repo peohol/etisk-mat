@@ -51,16 +51,8 @@ function categoryRank(category: IngredientCategory): number {
  */
 /** Eksportert for test: bygger katalogen med en gitt datalån-utvidelse (seed eller DB∪seed). */
 export function buildPublishedIngredients(borrowExpansion: BorrowExpansion): Ingredient[] {
-  const reference = loadPipelineReference();
-  const draftById = new Map(reference.ingredientDrafts.map((draft) => [draft.id, draft]));
   const byId = new Map<string, Ingredient>();
-  for (const ingredientId of reference.recipeIngredientIds) {
-    if (byId.has(ingredientId)) continue;
-    const resolved = corpusIngredientById.get(ingredientId) ?? draftById.get(ingredientId);
-    // Deklarativt datalån (ADR 0130/0131): sett lånt tetthet på låntakere uten egen (limesaft,
-    // kajenne…), så ingredienssiden viser riktig tetthet/gram – konsistent med oppskriftsskåringen.
-    if (resolved) byId.set(ingredientId, borrowExpansion.applyBorrowedDensity(resolved));
-  }
+  addResolvedIngredients(byId, loadPipelineReference().recipeIngredientIds, borrowExpansion);
   // Inkluder utlånere fra datalån (ADR 0130/0131) i katalogen, så «lånt fra X»-lenken på ingredienssiden
   // ALLTID har en gyldig side (sporbarhet) – selv om utlåneren ikke brukes direkte i en oppskrift.
   for (const lenderId of borrowExpansion.lenderIds) {
@@ -69,6 +61,46 @@ export function buildPublishedIngredients(borrowExpansion: BorrowExpansion): Ing
     if (lender) byId.set(lenderId, lender);
   }
   return [...byId.values()].sort(compareIngredientsForCatalogue);
+}
+
+/**
+ * Slår opp ingrediens-id-er i Matvaretabellen-korpuset, ellers i pipeline-utkastene, og legger dem som
+ * mangler i `byId` med lånt tetthet (ADR 0130/0131: limesaft, kajenne… får riktig gram, konsistent med
+ * oppskriftsskåringen). Ider som ikke kan slås opp hoppes over.
+ */
+function addResolvedIngredients(
+  byId: Map<string, Ingredient>,
+  ingredientIds: Iterable<string>,
+  borrowExpansion: BorrowExpansion,
+): void {
+  const draftById = new Map(loadPipelineReference().ingredientDrafts.map((draft) => [draft.id, draft]));
+  for (const ingredientId of ingredientIds) {
+    if (byId.has(ingredientId)) continue;
+    const resolved = corpusIngredientById.get(ingredientId) ?? draftById.get(ingredientId);
+    if (resolved) byId.set(ingredientId, borrowExpansion.applyBorrowedDensity(resolved));
+  }
+}
+
+/**
+ * Katalogen UTVIDET med ingrediensene i oppskrifter som venter på vurdering (needs_review). Ren funksjon
+ * (testbar uten Supabase). Brukes til å måle hull, så agentene kan skaffe data for en ny ingrediens
+ * (f.eks. mozzarella i caprese) FØR oppskriften publiseres, i stedet for at den publiseres uten tall.
+ */
+export function withReviewableRecipeIngredients(
+  catalogue: readonly Ingredient[],
+  borrowExpansion: BorrowExpansion,
+  deletedKeys: ReadonlySet<string> = new Set(),
+): Ingredient[] {
+  const byId = new Map(catalogue.map((ingredient) => [ingredient.id, ingredient]));
+  const before = byId.size;
+  const reviewableIds = loadPipelineReference().reviewable.flatMap(({ recipe }) =>
+    recipe.ingredients.map((line) => line.ingredientId),
+  );
+  addResolvedIngredients(byId, reviewableIds, borrowExpansion);
+  if (byId.size === before) return catalogue as Ingredient[];
+  return excludeDeletedIngredients([...byId.values()], deletedKeys).sort(
+    compareIngredientsForCatalogue,
+  );
 }
 
 /** Katalog-sortering: kategori (domene-rekkefølge), deretter navn (norsk). Delt så en re-sortering
@@ -219,4 +251,17 @@ export function resolveCanonicalIngredientId(input: string): string | undefined 
   const byName = canonicalIngredientIdByName.get(trimmed.toLowerCase());
   if (byName !== undefined) return byName;
   return /^ing-[a-z0-9-]+$/i.test(trimmed) ? trimmed : undefined;
+}
+
+/**
+ * Ingrediensene agentene og «Mangler»-oversikten måler hull for (per forespørsel, DB∪seed): katalogen
+ * pluss ingrediensene i oppskrifter som venter på vurdering. Slettede ingredienser er alltid utelatt.
+ */
+export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
+  const [catalogue, borrowExpansion, deletedKeys] = await Promise.all([
+    loadPublishedIngredients(),
+    loadActiveBorrowExpansion(),
+    loadDeletedIngredientKeys(),
+  ]);
+  return withReviewableRecipeIngredients(catalogue, borrowExpansion, deletedKeys);
 }

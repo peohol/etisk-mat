@@ -14,7 +14,7 @@ import {
   readApiToken,
   searchProducts,
 } from "@etisk-mat/public-data";
-import { loadPublishedIngredients } from "@/data/published-ingredients";
+import { loadGapCatalogueIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import {
   getIngredientPriceSnapshotRepository,
@@ -73,7 +73,7 @@ export function priceGapBlockedReason(ingredientId: string): string | null {
 }
 
 async function allIngredients(): Promise<Ingredient[]> {
-  const [corpus, live] = await Promise.all([loadPublishedIngredients(), getLiveIngredients()]);
+  const [corpus, live] = await Promise.all([loadGapCatalogueIngredients(), getLiveIngredients()]);
   return [...corpus, ...(live.status === "ok" ? live.items.map((item) => item.ingredient) : [])];
 }
 
