@@ -90,3 +90,20 @@ export function fryingOilGrams(study: FryingOilUptakeStudy, friedGrams: number):
   if (!(fraction > 0 && fraction < 1) || !(friedGrams > 0)) return null;
   return Math.round(fraction * friedGrams);
 }
+
+/**
+ * Oppgir kildens egen ingrediensliste en mengde fett til steking («½ cup vegetable oil … for frying»,
+ * «2 dl olje til steking»)? Da er kildens mengde fasit, og et utregnet opptak brukes ikke: opptaket kan
+ * ikke være større enn oljen oppskriften bruker, og ofte er det grunn steking i panne, ikke frityr.
+ * Standardiseringen kan miste en ikke-metrisk mengde og skrive «til frityrsteking», så sjekken leser
+ * kildelinjene, ikke linjens notat. Ren funksjon: en linje teller når den starter med et tall eller en
+ * brøk og nevner både fett og steking.
+ */
+export function sourceStatesFryingFatQuantity(sourceIngredientLines: readonly string[]): boolean {
+  // Norske sammensetninger («rapsolje», «frityrfett») har fettordet til slutt.
+  const fat = /\b(?:oil|fat|lard|shortening|ghee)\b|(?:olje|fett|smult)\b/i;
+  const frying = /\b(?:fry|frying|fried|deep[- ]?fry\w*|frityr\w*|steking|steke|stek)\b/i;
+  return sourceIngredientLines.some(
+    (line) => /^\s*[\d½⅓⅔¼¾⅛]/.test(line) && fat.test(line) && frying.test(line),
+  );
+}

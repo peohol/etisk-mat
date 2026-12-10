@@ -6,6 +6,7 @@ import {
   friedLines,
   fryingOilGrams,
   fryingOilUptakeStudy,
+  sourceStatesFryingFatQuantity,
   mentionsDeepFrying,
   quantityFoundInText,
   resolutionActionsForIssueKind,
@@ -145,6 +146,11 @@ export interface RecipeIssuePort {
     ingredientId: string;
     name: string;
   }): Promise<(PortionMassFacts & { sourceFoodName: string }) | null>;
+  /**
+   * Kildens egne ingredienslinjer slik de ble hentet ut før standardisering, eller `null` når de ikke
+   * kan leses. Brukes til å se om kilden selv oppgir en mengde (f.eks. olje til steking).
+   */
+  sourceIngredientLines?(candidateId: string): Promise<string[] | null>;
   /**
    * Åpne problemer på oppskriftens linjer, med lagret (ennå ikke innført) beslutning når det finnes.
    * Brukes til å se om en linje en relativ mengde regnes fra, kan bli endret før neste kjøring.
@@ -353,6 +359,23 @@ async function deriveFryingOil(
     return fail(
       "quantity_not_in_source",
       `Det finnes ikke noe godkjent oljeopptak for «${recipe.title}» (kilden må gjelde nettopp denne retten). Gi fra deg oppgaven med release_task (blocked) og forklar; da må redaksjonen godkjenne en kilde for retten.`,
+    );
+  }
+  // Kildens egen mengde går foran et utregnet opptak (opptaket kan ikke overstige oljen som brukes).
+  // Fail closed: kan ikke kildelinjene leses, vet vi ikke om kilden oppgir mengden.
+  const sourceLines = port.sourceIngredientLines
+    ? await port.sourceIngredientLines(issue.candidateId)
+    : null;
+  if (sourceLines === null) {
+    return fail(
+      "quantity_not_in_source",
+      "Koden fikk ikke lest kildens ingrediensliste, så den kan ikke sjekke om kilden selv oppgir oljemengden. Gi fra deg oppgaven med release_task (blocked) og forklar.",
+    );
+  }
+  if (sourceStatesFryingFatQuantity(sourceLines)) {
+    return fail(
+      "source_states_quantity",
+      "Kilden oppgir selv hvor mye olje eller fett som brukes til stekingen, så oljen skal ikke regnes ut som frityropptak. Mengden har trolig falt bort i standardiseringen. Gi fra deg oppgaven med release_task (blocked) og skriv kildelinjen; da settes mengden fra kilden.",
     );
   }
   const fried = friedLines(recipe.ingredients, line.position);

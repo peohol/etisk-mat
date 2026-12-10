@@ -745,6 +745,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     const base = ports.recipeIssues!;
     let title = "Falafel";
     let sauce = false;
+    let sourceLines: string[] | null = ["2 cups chickpeas", "Vegetable oil, for deep frying"];
     let lineIssues: Array<{
       issueId: string;
       linePosition: number;
@@ -785,6 +786,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
               ? { densityGramPerMl: 0.8, sourceFoodName: "Kikerter, tørre" }
               : null,
         openLineIssues: async () => lineIssues,
+        sourceIngredientLines: async () => sourceLines,
       },
       clarifications: {
         list: async ({ statuses }: { statuses: string[] }) =>
@@ -808,6 +810,13 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     const wrong = await propose(150);
     expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
     expect(JSON.stringify(wrong)).toContain("127 g");
+    // Kilden oppgir selv oljen til steking: kildens mengde gjelder, ikke et utregnet opptak.
+    sourceLines = ["2 cups chickpeas", "½ cup vegetable oil (sunflower or corn oil) for frying"];
+    expect(await propose(127)).toMatchObject({ code: "source_states_quantity" });
+    // Kildelinjene kan ikke leses: vent (fail closed).
+    sourceLines = null;
+    expect(await propose(127)).toMatchObject({ code: "quantity_not_in_source" });
+    sourceLines = ["2 cups chickpeas", "Vegetable oil, for deep frying"];
     // Ingen godkjent studie for retten: ingen mengde.
     title = "Pommes frites";
     expect(await propose(127)).toMatchObject({ code: "quantity_not_in_source" });

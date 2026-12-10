@@ -199,6 +199,24 @@ export function loadCandidateRecipe(
 }
 
 /**
+ * Kildens egne ingredienslinjer slik uthentingen leste dem (work/<id>/extract.json), før standardisering.
+ * `undefined` når fila mangler eller ikke har en gyldig linjeliste.
+ */
+export function loadCandidateSourceIngredientLines(
+  candidateId: string,
+  baseDir = findPipelineDir(),
+): string[] | undefined {
+  if (!baseDir || !isSafePipelineSegment(candidateId) || candidateId.startsWith(".")) {
+    return undefined;
+  }
+  const raw = readJsonFile(path.join(baseDir, "work", candidateId, "extract.json"));
+  const lines = (raw as { ingredientLines?: unknown } | undefined)?.ingredientLines;
+  return Array.isArray(lines) && lines.every((line) => typeof line === "string")
+    ? (lines as string[])
+    : undefined;
+}
+
+/**
  * Navn-oppslag for review-problemene: `linePosition` → ingrediensnavn og `ingredientId` → navn.
  * Lar review-flaten skrive «Fetaost mangler dyrevelferdsdata» i stedet for «… (linje 2)» / «Ingrediensen
  * på linje 2 …» (repo-eier-tilbakemelding). Navnene hentes fra kandidatens egne ingrediens-utkast på disk

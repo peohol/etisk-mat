@@ -6,6 +6,7 @@ import { RecipeReviewDecision } from "@etisk-mat/domain";
 import {
   buildRecipeReviewDecision,
   isCandidateAwaitingReview,
+  loadCandidateSourceIngredientLines,
   loadRecipeReviewDetail,
   splitRecipeReviewQueue,
 } from "./recipe-review";
@@ -228,5 +229,22 @@ describe("isCandidateAwaitingReview", () => {
     expect(isCandidateAwaitingReview("await-1", baseDir)).toBe(true);
     expect(isCandidateAwaitingReview("done-1", baseDir)).toBe(false);
     expect(isCandidateAwaitingReview("ukjent", baseDir)).toBe(false);
+  });
+});
+
+describe("kildens egne ingredienslinjer", () => {
+  it("leses fra uthentingen og gir undefined for ugyldig eller manglende fil", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "kildelinjer-"));
+    await mkdir(path.join(dir, "work", "k1"), { recursive: true });
+    await writeFile(
+      path.join(dir, "work", "k1", "extract.json"),
+      JSON.stringify({ ingredientLines: ["½ cup oil for frying"] }),
+    );
+    await mkdir(path.join(dir, "work", "k2"), { recursive: true });
+    await writeFile(path.join(dir, "work", "k2", "extract.json"), JSON.stringify({ title: "x" }));
+    expect(loadCandidateSourceIngredientLines("k1", dir)).toEqual(["½ cup oil for frying"]);
+    expect(loadCandidateSourceIngredientLines("k2", dir)).toBeUndefined();
+    expect(loadCandidateSourceIngredientLines("k3", dir)).toBeUndefined();
+    expect(loadCandidateSourceIngredientLines("..", dir)).toBeUndefined();
   });
 });
