@@ -19,6 +19,7 @@ export * from "./ingredientDataBorrows";
 export * from "./nutritionLenders";
 export * from "./acquireFood";
 export * from "./acquireRunner";
+export * from "./dbSnapshot";
 export { parseIngredientName } from "./ingredientNameParser";
 export { fetchFoodsCatalogue, fetchSourceCodes, ApiFood, type FetchCatalogueOptions } from "./api";
 export { matvaretabellenTestSnapshot, matvaretabellenImport } from "./snapshot";

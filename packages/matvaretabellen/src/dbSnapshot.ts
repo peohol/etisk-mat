@@ -1,0 +1,175 @@
+import { z } from "zod";
+import type { EvidenceItem } from "@etisk-mat/domain";
+import { SnapshotRow } from "./rawSchema";
+import { mapRowWithSelection, MATVARETABELLEN_SOURCE_RECORD_ID } from "./mapFood";
+import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
+import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
+import { rankFoodMatches, type FoodMatch } from "./matchFood";
+
+/**
+ * Nye Matvaretabellen-matvarer som versjonerte, uforanderlige DB-snapshots (ADR 0185, ADR 0177 pkt. 1).
+ * Når en ingrediens mangler næring og ingen korpus-ingrediens egner seg for datalån, henter koden én
+ * matvare live fra det godkjente API-et og lagrer rådataen (validert `SnapshotRow` + kildekodene) som
+ * en ny rad i databasen. Næringsbevisene bygges av den SAMME mappingen som korpuset i repoet
+ * (`mapRowWithSelection`), så tallene er deterministiske og sporbare. Agenten velger bare matvarekoden.
+ */
+
+/** Oppslagsnøkkelen agenten gir i fill_gap for næring: «mvt:<matvarekode>», f.eks. «mvt:01.329». */
+export const NUTRITION_SNAPSHOT_LOOKUP_PREFIX = "mvt:";
+
+const FoodId = z
+  .string()
+  .trim()
+  .regex(/^[0-9A-Za-z][0-9A-Za-z.-]{0,30}$/, "Ugyldig matvarekode.");
+
+/** Matvarekoden i en oppslagsnøkkel «mvt:<kode>», eller `null` når nøkkelen ikke har den formen. */
+export function nutritionSnapshotFoodId(lookupKey: string): string | null {
+  const trimmed = lookupKey.trim();
+  if (!trimmed.toLowerCase().startsWith(NUTRITION_SNAPSHOT_LOOKUP_PREFIX)) return null;
+  const parsed = FoodId.safeParse(trimmed.slice(NUTRITION_SNAPSHOT_LOOKUP_PREFIX.length));
+  return parsed.success ? parsed.data : null;
+}
+
+/** En ny rad, slik den legges inn (camelCase; databasen setter id og tidspunkt). */
+export const NewIngredientNutritionSnapshot = z
+  .object({
+    ingredientId: z.string().trim().min(1).max(200),
+    /** Navnet ingrediensen hadde da raden ble laget (for lesbare bevis). */
+    ingredientName: z.string().trim().min(1).max(200),
+    sourceRecordId: z.literal(MATVARETABELLEN_SOURCE_RECORD_ID),
+    foodId: FoodId,
+    foodName: z.string().trim().min(1).max(500),
+    /** Validert rådata fra API-et (næring + porsjoner), med hentetidspunkt og innholds-hash. */
+    row: SnapshotRow,
+    /** Beskrivelsen av hver kildekode raden bruker (provenans, ADR 0073). */
+    sourceCodes: z.record(z.string(), z.string().min(1)),
+    origin: z.literal("agent"),
+    lookupKey: z.string().trim().min(1).max(100),
+    rationale: z.string().trim().min(1).max(2000),
+    createdBy: z.string().trim().min(1).max(200),
+  })
+  .strict()
+  .superRefine((snapshot, ctx) => {
+    if (snapshot.row.raw.foodId !== snapshot.foodId) {
+      ctx.addIssue({ code: "custom", message: "Matvarekoden stemmer ikke med rådataen." });
+    }
+    try {
+      mergeSourceCodes(snapshot.sourceCodes, snapshot.row, new Map());
+    } catch {
+      ctx.addIssue({ code: "custom", message: "En kildekode i rådataen mangler beskrivelse." });
+    }
+  });
+export type NewIngredientNutritionSnapshot = z.infer<typeof NewIngredientNutritionSnapshot>;
+
+/** En lagret, gjeldende rad. */
+export interface IngredientNutritionSnapshot extends NewIngredientNutritionSnapshot {
+  id: string;
+  createdAt: string;
+}
+
+/** Næringen en lagret rad gir ingrediensen: bevisene skåringen bruker, og tettheten når kilden har den. */
+export interface NutritionSnapshotData {
+  evidence: EvidenceItem[];
+  densityGramPerMl?: number;
+}
+
+/**
+ * Bygger næringsbevisene for ingrediensen fra en lagret rad, med samme mapping som korpuset. Id-ene får
+ * radens id i seg, så de aldri kolliderer med korpusets bevis for samme matvare.
+ */
+export function nutritionSnapshotData(
+  snapshot: Pick<
+    IngredientNutritionSnapshot,
+    "id" | "ingredientId" | "ingredientName" | "foodId" | "row" | "lookupKey" | "rationale"
+  >,
+): NutritionSnapshotData {
+  const key = `db-${snapshot.id
+    .replace(/[^0-9a-z]/gi, "")
+    .slice(0, 12)
+    .toLowerCase()}`;
+  const mapped = mapRowWithSelection(
+    snapshot.row,
+    {
+      foodId: snapshot.foodId,
+      ingredientId: snapshot.ingredientId,
+      slug: slugify(snapshot.ingredientName) || "ingrediens",
+      canonicalName: snapshot.ingredientName,
+      category: inferCategory({ foodGroupId: snapshot.row.raw.foodGroupId } as Parameters<
+        typeof inferCategory
+      >[0]),
+      rationale: snapshot.rationale,
+    },
+    key,
+  );
+  return {
+    evidence: mapped.evidence.filter((item) => item.dimension === "health"),
+    ...(mapped.ingredient.densityGramPerMl !== undefined
+      ? { densityGramPerMl: mapped.ingredient.densityGramPerMl }
+      : {}),
+  };
+}
+
+export type NutritionAcquisition =
+  | {
+      ok: true;
+      foodName: string;
+      row: SnapshotRow;
+      sourceCodes: Record<string, string>;
+    }
+  | { ok: false; code: "not_found" | "invalid" | "unavailable"; message: string };
+
+/**
+ * Henter én matvare live fra Matvaretabellen og bygger den validerte rådataen for en ny rad. Kaster
+ * aldri: et nettverksproblem gir `unavailable`, en ukjent kode `not_found`, ufullstendige data `invalid`.
+ */
+export async function acquireNutritionSnapshot(
+  foodId: string,
+  options: FetchCatalogueOptions & { retrievedAt?: string } = {},
+): Promise<NutritionAcquisition> {
+  let foods;
+  let descriptions;
+  try {
+    [foods, descriptions] = await Promise.all([
+      fetchFoodsCatalogue(options),
+      fetchSourceCodes({ ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}) }),
+    ]);
+  } catch {
+    return {
+      ok: false,
+      code: "unavailable",
+      message: "Matvaretabellen svarte ikke. Prøv igjen senere.",
+    };
+  }
+  const food = foods.find((candidate) => candidate.foodId === foodId);
+  if (!food) {
+    return {
+      ok: false,
+      code: "not_found",
+      message: `Matvarekoden ${foodId} finnes ikke i Matvaretabellen. Bruk nutrition_candidates.`,
+    };
+  }
+  try {
+    const row = buildAcquiredRow(food, options.retrievedAt ?? new Date().toISOString());
+    const sourceCodes = mergeSourceCodes({}, row, descriptions);
+    return { ok: true, foodName: food.foodName, row, sourceCodes };
+  } catch (error) {
+    return {
+      ok: false,
+      code: "invalid",
+      message: `Matvaren mangler data vi trenger: ${error instanceof Error ? error.message : "ukjent feil"}`,
+    };
+  }
+}
+
+/** Kandidater fra den live katalogen, rangert etter navnet (samme rangering som innhentingen). */
+export async function nutritionCandidates(
+  name: string,
+  options: FetchCatalogueOptions & { limit?: number } = {},
+): Promise<{ ok: true; candidates: FoodMatch[] } | { ok: false; message: string }> {
+  try {
+    const foods = await fetchFoodsCatalogue(options);
+    return { ok: true, candidates: rankFoodMatches(foods, name, options.limit ?? 10) };
+  } catch {
+    return { ok: false, message: "Matvaretabellen svarte ikke. Prøv igjen senere." };
+  }
+}

@@ -360,10 +360,14 @@ function resolveRawValue(
 }
 
 /** Felles `SourceMetadata` for alle bevis fra samme matvare-snapshot (samme rad/hash). */
-function buildSourceMetadata(row: SnapshotRow, selection: IngredientSelection): unknown {
+function buildSourceMetadata(
+  row: SnapshotRow,
+  selection: IngredientSelection,
+  key: string,
+): unknown {
   const { raw } = row;
   return {
-    id: `srcm-mvt-${foodKey(raw.foodId)}`,
+    id: `srcm-mvt-${key}`,
     sourceRecordId: MATVARETABELLEN_SOURCE_RECORD_ID,
     sourceType: "database",
     title: MATVARETABELLEN_TITLE,
@@ -590,12 +594,25 @@ function representativePieceWeight(wholePieces: readonly RawPortion[]): number |
 }
 
 function mapRow(row: SnapshotRow): RowImport {
-  const { raw } = row;
-  const selection = SELECTION_BY_FOOD_ID.get(raw.foodId);
+  const selection = SELECTION_BY_FOOD_ID.get(row.raw.foodId);
   if (selection === undefined) {
-    throw new Error(`Ingen ingrediens-mapping for matvarekode ${raw.foodId}.`);
+    throw new Error(`Ingen ingrediens-mapping for matvarekode ${row.raw.foodId}.`);
   }
-  const source = buildSourceMetadata(row, selection);
+  return mapRowWithSelection(row, selection);
+}
+
+/**
+ * Mapper én snapshot-rad til validerte domeneobjekter for et gitt utvalg (matvare → ingrediens). Samme
+ * regler for korpuset i repoet og for versjonerte DB-snapshots (ADR 0185). `key` skiller id-ene når
+ * samme matvare brukes for en annen ingrediens (default: matvarekoden).
+ */
+export function mapRowWithSelection(
+  row: SnapshotRow,
+  selection: IngredientSelection,
+  key: string = foodKey(row.raw.foodId),
+): RowImport {
+  const { raw } = row;
+  const source = buildSourceMetadata(row, selection, key);
 
   const evidence: EvidenceItem[] = [];
   const attributeProvenance: AttributeProvenance[] = [];
@@ -610,7 +627,7 @@ function mapRow(row: SnapshotRow): RowImport {
       );
     }
 
-    const evidenceId = `ev-mvt-${foodKey(raw.foodId)}-${unitKey(entry.valueUnit)}`;
+    const evidenceId = `ev-mvt-${key}-${unitKey(entry.valueUnit)}`;
     evidence.push(
       EvidenceItem.parse({
         id: evidenceId,
@@ -633,7 +650,7 @@ function mapRow(row: SnapshotRow): RowImport {
 
     attributeProvenance.push(
       AttributeProvenance.parse({
-        id: `attr-mvt-${foodKey(raw.foodId)}-${unitKey(entry.valueUnit)}`,
+        id: `attr-mvt-${key}-${unitKey(entry.valueUnit)}`,
         subjectType: "ingredient",
         subjectId: selection.ingredientId,
         attribute: `nutrition.per100g.${entry.valueUnit}`,
@@ -661,7 +678,7 @@ function mapRow(row: SnapshotRow): RowImport {
           `forventet "${entry.matvaretabellenUnit}".`,
       );
     }
-    const evidenceId = `ev-mvt-${foodKey(raw.foodId)}-${unitKey(entry.valueUnit)}`;
+    const evidenceId = `ev-mvt-${key}-${unitKey(entry.valueUnit)}`;
     evidence.push(
       EvidenceItem.parse({
         id: evidenceId,
@@ -683,7 +700,7 @@ function mapRow(row: SnapshotRow): RowImport {
     evidenceIds.push(evidenceId);
     attributeProvenance.push(
       AttributeProvenance.parse({
-        id: `attr-mvt-${foodKey(raw.foodId)}-${unitKey(entry.valueUnit)}`,
+        id: `attr-mvt-${key}-${unitKey(entry.valueUnit)}`,
         subjectType: "ingredient",
         subjectId: selection.ingredientId,
         attribute: `nutrition.per100g.${entry.valueUnit}`,
@@ -724,7 +741,7 @@ function mapRow(row: SnapshotRow): RowImport {
       portionMeasures[fact.field] = fact.value;
     }
     const desc = massFactDescriptor(fact);
-    const massEvidenceId = `ev-mvt-${foodKey(raw.foodId)}-${desc.key}`;
+    const massEvidenceId = `ev-mvt-${key}-${desc.key}`;
     evidence.push(
       EvidenceItem.parse({
         id: massEvidenceId,
@@ -741,7 +758,7 @@ function mapRow(row: SnapshotRow): RowImport {
     );
     attributeProvenance.push(
       AttributeProvenance.parse({
-        id: `attr-mvt-${foodKey(raw.foodId)}-${desc.key}`,
+        id: `attr-mvt-${key}-${desc.key}`,
         subjectType: "ingredient",
         subjectId: selection.ingredientId,
         attribute: desc.attribute,

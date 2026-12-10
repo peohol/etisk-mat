@@ -11,6 +11,7 @@ import {
 } from "@/data/ingredient-data-borrow";
 import { createSupabaseAdminClient } from "./admin";
 import { loadDeletedIngredientKeys } from "./ingredient-admin-state";
+import { loadActiveNutritionSnapshots } from "./ingredient-nutrition-snapshots";
 
 /**
  * Factory + lesehjelper for deklarative datalån (ADR 0130/0131), backet av Supabase via service-role
@@ -37,7 +38,8 @@ export async function loadIngredientDataBorrows(): Promise<IngredientDataBorrow[
 }
 
 /**
- * Den AKTIVE utvidelsen av datalån for én forespørsel (ADR 0131): DB-lånene union-et med kode-seedet
+ * Den AKTIVE utvidelsen av datalån for én forespørsel (ADR 0131): DB-lånene union-et med kode-seedet,
+ * pluss gjeldende versjonerte Matvaretabellen-rader fra databasen (ADR 0185),
  * (DB vinner per låntaker), utvidet mot korpuset. Faller tilbake til ren seed-utvidelse når Supabase
  * mangler eller er tomt. Brukes av ingredienssiden (og senere oppskriftsskåring/worker) så
  * admin-innlagte lån faktisk slår ut i visningen – uten ny deploy.
@@ -53,11 +55,17 @@ export async function loadIngredientDataBorrows(): Promise<IngredientDataBorrow[
  * (referanse-likhet → rask sti).
  */
 export const loadActiveBorrowExpansion = cache(async (): Promise<BorrowExpansion> => {
-  const [fromDb, deletedLenderIds] = await Promise.all([
+  const [fromDb, deletedLenderIds, nutritionSnapshots] = await Promise.all([
     loadIngredientDataBorrows(),
     loadDeletedIngredientKeys(),
+    loadActiveNutritionSnapshots(),
   ]);
-  if (fromDb.length === 0 && deletedLenderIds.size === 0) return SEED_BORROW_EXPANSION;
+  if (fromDb.length === 0 && deletedLenderIds.size === 0 && nutritionSnapshots.length === 0) {
+    return SEED_BORROW_EXPANSION;
+  }
   const union = unionBorrows(INGREDIENT_DATA_BORROWS, fromDb);
-  return expandBorrowsFor(dropBorrowsFromDeletedLenders(union, deletedLenderIds));
+  return expandBorrowsFor(
+    dropBorrowsFromDeletedLenders(union, deletedLenderIds),
+    nutritionSnapshots,
+  );
 });

@@ -54,8 +54,9 @@ describe("expandBorrowsFor + publishedIngredientNutrition (DB-lån slår ut i vi
       { ingredientId: borrowerIngredient.id, nutritionFromId: GULROT, rationale: "test" },
     ]);
     // Utlåneren (gulrot) har helse-bevis, så låntakeren får lånte næringsbevis.
-    expect(expansion.borrowedHealthEvidenceByIngredientId.get(borrowerIngredient.id)?.length ?? 0)
-      .toBeGreaterThan(0);
+    expect(
+      expansion.borrowedHealthEvidenceByIngredientId.get(borrowerIngredient.id)?.length ?? 0,
+    ).toBeGreaterThan(0);
 
     const nutrition = publishedIngredientNutrition(borrowerIngredient, expansion);
     expect(nutrition.evidence.length).toBeGreaterThan(0);
@@ -109,5 +110,39 @@ describe("BorrowExpansion.signature (rute-trygg memoiseringsnøkkel)", () => {
     expect(expandBorrowsFor([a]).signature).not.toBe(
       expandBorrowsFor([{ ...a, nutritionFromId: "ing-mvt-sitronsaft" }]).signature,
     );
+  });
+});
+
+describe("versjonerte Matvaretabellen-rader fra databasen (ADR 0185)", () => {
+  const evidence = matvaretabellenImport.evidence
+    .filter((item) => item.subjectId === GULROT && item.dimension === "health")
+    .map((item) => ({ ...item, id: `${item.id}-db`, subjectId: borrowerIngredient.id }));
+  const snapshot = {
+    id: "3f2a9c1e-0000-4000-8000-000000000000",
+    ingredientId: borrowerIngredient.id,
+    evidence,
+    densityGramPerMl: 0.5,
+  };
+
+  it("gir ingrediensen næring og tetthet når den ikke har lån", () => {
+    const expansion = expandBorrowsFor([], [snapshot]);
+    expect(
+      publishedIngredientNutrition(borrowerIngredient, expansion).evidence.length,
+    ).toBeGreaterThan(10);
+    expect(expansion.applyBorrowedDensity(borrowerIngredient).densityGramPerMl).toBe(0.5);
+    expect(expansion.signature).toContain(`snap:${snapshot.id}`);
+  });
+
+  it("et redaktørlån for samme ingrediens går foran raden", () => {
+    const borrow: IngredientDataBorrow = {
+      ingredientId: borrowerIngredient.id,
+      nutritionFromId: "ing-mvt-sitronsaft",
+      rationale: "redaktør",
+    };
+    const expansion = expandBorrowsFor([borrow], [snapshot]);
+    const ids = (
+      expansion.borrowedHealthEvidenceByIngredientId.get(borrowerIngredient.id) ?? []
+    ).map((item) => item.id);
+    expect(ids.some((id) => id.endsWith("-db"))).toBe(false);
   });
 });

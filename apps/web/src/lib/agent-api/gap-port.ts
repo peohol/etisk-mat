@@ -2,6 +2,12 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import type { IngredientGapDimension } from "@etisk-mat/domain";
 import { ruleAllowsEnvironmentHole } from "./gap-rules";
+import {
+  ACQUIRED_SELECTION,
+  INGREDIENT_SELECTION,
+  isNutritionLender,
+  nutritionCandidates,
+} from "@etisk-mat/matvaretabellen";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import {
   agentEnvironmentEvidence,
@@ -109,9 +115,29 @@ async function closeHint(ingredientId: string, dimension: IngredientGapDimension
   }
 }
 
+/** Korpus-ingrediensen (utlåneren) per matvarekode, så et treff som alt finnes, lånes i stedet. */
+const lenderIdByFoodId = new Map(
+  [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION]
+    .filter((selection) => isNutritionLender(selection.ingredientId))
+    .map((selection) => [selection.foodId, selection.ingredientId] as const),
+);
+
 export function createWebGapPort(): GapPort {
   return {
     listOpenGaps: loadOpenGaps,
+
+    async nutritionCandidates(query) {
+      const result = await nutritionCandidates(query);
+      if (!result.ok) return { ok: false, code: "unavailable", message: result.message };
+      return {
+        ok: true,
+        candidates: result.candidates.map((candidate) => ({
+          foodId: candidate.foodId,
+          foodName: candidate.foodName,
+          lenderId: lenderIdByFoodId.get(candidate.foodId) ?? null,
+        })),
+      };
+    },
 
     async fillGap({
       ingredientId,
@@ -182,6 +208,7 @@ export function createWebGapPort(): GapPort {
           name: gap.name,
           lenderId: lookupKey,
           rationale,
+          filledBy: filledBy ?? "agent-api",
         });
         if (result.ok) revalidatePath(`/ingredienser/${gap.slug}`);
         return result;

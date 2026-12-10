@@ -182,6 +182,17 @@ export interface GapPort {
     lookupKey: string;
     rationale: string;
   }): Promise<{ ok: true } | { ok: false; code: GapFillRejection; message: string }>;
+  /**
+   * Matvarer i Matvaretabellens live katalog som passer et søkeord (ADR 0185), rangert. `lenderId` er
+   * satt når matvaren allerede finnes i korpuset; da lånes næringen i stedet for å hente den på nytt.
+   */
+  nutritionCandidates?(query: string): Promise<
+    | {
+        ok: true;
+        candidates: Array<{ foodId: string; foodName: string; lenderId: string | null }>;
+      }
+    | { ok: false; code: "unavailable"; message: string }
+  >;
 }
 
 export interface AgentApiPorts {

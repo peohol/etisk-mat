@@ -1,4 +1,5 @@
 import { IngredientPriceSnapshot } from "@etisk-mat/domain";
+import type { VersionedSnapshotRowStore } from "./versionedSnapshotStore";
 
 /** Rad i `ingredient_price_snapshots` (snake_case). Numeric-kolonner kan komme som streng fra PostgREST. */
 export interface IngredientPriceSnapshotRow {
@@ -30,16 +31,7 @@ export interface IngredientPriceSnapshotRow {
 }
 
 /** Lagringsuavhengig port for de versjonerte prisradene (ADR 0177). */
-export interface IngredientPriceSnapshotRowStore {
-  /** Legger inn én ny versjon (validert NewIngredientPriceSnapshot). Returnerer ny id. */
-  insertSnapshot(snapshot: unknown): Promise<string>;
-  /** Trekker én rad tilbake. `false` når den ikke fantes eller allerede var trukket tilbake. */
-  retractSnapshot(id: string, reason: string): Promise<boolean>;
-  /** Gjeldende rad per ingrediens (nyeste ikke-tilbaketrukne), alle sider hentet. */
-  selectCurrent(): Promise<IngredientPriceSnapshotRow[]>;
-  /** Om raden er trukket tilbake: `true`/`false`, eller `null` når den ikke finnes. */
-  selectRetracted(id: string): Promise<boolean | null>;
-}
+export type IngredientPriceSnapshotRowStore = VersionedSnapshotRowStore<IngredientPriceSnapshotRow>;
 
 const num = (value: number | string): number => (typeof value === "number" ? value : Number(value));
 const optNum = (value: number | string | null): number | undefined =>

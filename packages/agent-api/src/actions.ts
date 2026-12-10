@@ -15,7 +15,7 @@ import {
   type Recipe,
 } from "@etisk-mat/domain";
 import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
-import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
+import { NUTRITION_LENDERS, nutritionSnapshotFoodId } from "@etisk-mat/matvaretabellen";
 import type { AgentApiPorts, Caller, GapPort, OpenGap, QueueOutcome } from "./ports";
 import {
   ingredientKeysForBarcodeQuery,
@@ -518,7 +518,7 @@ export const ACTIONS = [
   defineAction({
     name: "gap_options",
     description:
-      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders) eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
+      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders; passer ingen, søk med nutrition_candidates og gi «mvt:<matvarekode>») eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -539,6 +539,24 @@ export const ACTIONS = [
         suggested,
         ...(input.dimension === "price" ? PRICE_GAP_OPTIONS_NOTE : {}),
       });
+    },
+  }),
+  defineAction({
+    name: "nutrition_candidates",
+    description:
+      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode og navn, rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen.",
+    roles: ["kunnskap", "kontroll", "koordinator"],
+    input: z.object({ query: z.string().trim().min(2).max(100) }).strict(),
+    handler: async (ports, _caller, input) => {
+      const gaps = gapPortOrFail(ports);
+      if (isActionResult(gaps)) return gaps;
+      if (!gaps.nutritionCandidates) {
+        return fail("unavailable", "Søk i Matvaretabellen er ikke tilgjengelig her.");
+      }
+      const result = await gaps.nutritionCandidates(input.query);
+      return result.ok
+        ? ok({ query: input.query, candidates: result.candidates })
+        : fail(result.code, result.message);
     },
   }),
   defineAction({
@@ -623,12 +641,15 @@ export const ACTIONS = [
       const validLookup =
         dimension.data === "price"
           ? parsePriceLookupKey(input.lookupKey) !== null
-          : options.includes(input.lookupKey);
+          : options.includes(input.lookupKey) ||
+            (dimension.data === "nutrition" && nutritionSnapshotFoodId(input.lookupKey) !== null);
       if (!validLookup) {
         const message =
           dimension.data === "price"
             ? PRICE_LOOKUP_KEY_RULE
-            : "Ukjent oppslag. Velg et av valgene fra gap_options.";
+            : dimension.data === "nutrition"
+              ? "Ukjent oppslag. Gi id-en til en utlåner fra gap_options, eller «mvt:<matvarekode>» fra nutrition_candidates."
+              : "Ukjent oppslag. Velg et av valgene fra gap_options.";
         return fail("invalid_lookup", message, { dimension: dimension.data });
       }
       // Bekreft (og forleng) uttaket før noe skrives, så bare den som har oppgaven kan fylle hullet.
