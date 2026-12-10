@@ -1,3 +1,5 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -271,6 +273,25 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     rerunRequests[0]!.baseline = "0".repeat(64);
     expect(await port.listRerunsInProgress()).toEqual([]);
     expect(await port.preview(proposal)).toMatchObject({ ok: true });
+  });
+
+  it("slipper låsen når kjøringen bare endret kandidatens status (forkasting)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const port = createWebRecipeIssuePort();
+      expect(await port.requestRerun([CANDIDATE], "Runde ferdig.")).toEqual({ outcome: "sent" });
+      expect(await port.listRerunsInProgress()).toHaveLength(1);
+      // Kjørings-PR-en forkastet oppskriften: bare kandidatfila endres, ikke oppskrift eller problemer.
+      const file = path.join(copy, "data", "pipeline", "candidates", `${CANDIDATE}.json`);
+      const candidate = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+      writeFileSync(file, JSON.stringify({ ...candidate, status: "rejected" }));
+      expect(await port.listRerunsInProgress()).toEqual([]);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
   });
 
   it("slipper låsen når kjøringen ikke ble sendt", async () => {

@@ -61,3 +61,10 @@ Gaten holder bare igjen med konkrete blokkere (`evaluatePublication`). Å godkje
 - Ingen agent kan publisere noe gaten ikke slipper gjennom. Overstyring forblir et menneskelig valg.
 - En forkastet oppskrift arkiveres som `RejectedCandidate` (manual) og vurderes ikke på nytt fra samme
   kilde-URL. Den kan gjenopprettes fra arkivet og git-historikken.
+
+## Tillegg (2026-12-10): status i fingeravtrykket
+
+Piloten viste at kjøringslåsen (ADR 0181) ble stående etter at kjørings-PR-en for Stekt ris var merget:
+forkasting endrer bare kandidatens status, ikke oppskriften eller problemlista, så fingeravtrykket var
+likt før og etter. Fingeravtrykket tar nå med kandidatens status. En statusendring regnes dermed som en
+endring av filene, både for kjøringslåsen, `stale_proposal` og `keep`-bindingen.
