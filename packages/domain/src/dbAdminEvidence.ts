@@ -48,3 +48,24 @@ export function preferDbEvidence(
   const dbDimensions = new Set(dbItems.map((item) => item.dimension));
   return [...fileItems.filter((item) => !dbDimensions.has(item.dimension)), ...dbItems];
 }
+
+/**
+ * DB-bevisene for én ingrediens slik skåringen ser den (på fil-id-en). Bevis kan også stå på databasens
+ * UUID for samme ingrediens (live-ingredienssiden lagrer på den), f.eks. klima for Bønnespirer. De tas
+ * med, flyttet til fil-id-en, men bare for dimensjoner fil-id-en ikke allerede har DB-bevis for, så
+ * samme hull aldri telles to ganger. `toDbId` er id-broen (uuidv5) mellom fil-id og database-id.
+ */
+export function dbEvidenceForIngredient(
+  byIngredientId: ReadonlyMap<string, readonly EvidenceItem[]>,
+  fileId: string,
+  toDbId: (fileId: string) => string,
+): EvidenceItem[] {
+  const own = [...(byIngredientId.get(fileId) ?? [])];
+  const dbId = toDbId(fileId);
+  if (dbId === fileId) return own;
+  const ownDimensions = new Set(own.map((item) => item.dimension));
+  const viaDbId = (byIngredientId.get(dbId) ?? [])
+    .filter((item) => !ownDimensions.has(item.dimension))
+    .map((item) => ({ ...item, subjectId: fileId }));
+  return [...own, ...viaDbId];
+}

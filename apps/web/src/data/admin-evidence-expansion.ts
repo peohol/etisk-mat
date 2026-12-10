@@ -5,6 +5,7 @@
 // modul uten database, så den kan enhetstestes; lesingen bor i `lib/supabase/ingredient-admin-evidence.ts`.
 import { createHash } from "node:crypto";
 import {
+  dbEvidenceForIngredient,
   groupEvidenceByIngredient,
   preferDbEvidence,
   relevantDbAdminEvidence,
@@ -48,10 +49,20 @@ function signatureOf(items: readonly EvidenceItem[]): string {
 export function expandAdminEvidence(
   fileEvidence: readonly EvidenceItem[],
   dbEvidence: readonly EvidenceItem[],
+  /** Kjente fil-id-er og id-broen til databasen, så bevis lagret på en ingrediens' UUID også teller. */
+  bridge?: { fileIds: Iterable<string>; toDbId: (fileId: string) => string },
 ): AdminEvidenceExpansion {
   const relevant = relevantDbAdminEvidence(dbEvidence);
+  const fromDb = groupEvidenceByIngredient(relevant);
   const merged = groupEvidenceByIngredient(fileEvidence);
-  for (const [ingredientId, dbItems] of groupEvidenceByIngredient(relevant)) {
+  const ingredientIds = new Set(fromDb.keys());
+  for (const fileId of bridge?.fileIds ?? []) {
+    if (fromDb.has(bridge!.toDbId(fileId))) ingredientIds.add(fileId);
+  }
+  for (const ingredientId of ingredientIds) {
+    const dbItems = bridge
+      ? dbEvidenceForIngredient(fromDb, ingredientId, bridge.toDbId)
+      : (fromDb.get(ingredientId) ?? []);
     merged.set(ingredientId, preferDbEvidence(merged.get(ingredientId) ?? [], dbItems));
   }
   return { evidenceByIngredientId: merged, signature: signatureOf(relevant) };
