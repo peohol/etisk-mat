@@ -25,6 +25,8 @@ const IO = {
   modelName: "claude-code-routine-test",
   alreadyMappedWelfare: new Set<string>(),
   nonNorwegianDairy: new Set<string>(),
+  // Den gamle «fyll hull»-løypa testes som gjenopprettingsvei; i drift fylles alle fire av agentkøen.
+  agentQueueDimensions: [] as string[],
 };
 
 let baseDir: string;
@@ -33,11 +35,7 @@ let welfareFixturesDir: string;
 beforeEach(async () => {
   baseDir = await mkdtemp(path.join(tmpdir(), "agent-cli-"));
   welfareFixturesDir = await mkdtemp(path.join(tmpdir(), "agent-fixtures-"));
-  await writeFile(
-    path.join(welfareFixturesDir, "acquired-welfare-sources.json"),
-    "[]\n",
-    "utf8",
-  );
+  await writeFile(path.join(welfareFixturesDir, "acquired-welfare-sources.json"), "[]\n", "utf8");
 });
 
 function welfarePath(ingredientId: string, file: string): string {
@@ -204,7 +202,9 @@ describe("welfare-source list", () => {
     });
     expect(result.ok).toBe(true);
     expect(result.message).toContain("ing-mvt-cheddar");
-    expect(result.message).toContain("pnpm agent welfare-source start --ingredient ing-mvt-cheddar");
+    expect(result.message).toContain(
+      "pnpm agent welfare-source start --ingredient ing-mvt-cheddar",
+    );
     expect(result.message).not.toContain("ing-mvt-melk");
     expect(result.message).not.toContain("ing-mvt-parmesan");
     expect(result.message).not.toContain("ing-mvt-bcomplement");
@@ -288,13 +288,7 @@ describe("substitutions handshake", () => {
     const start = await handleSubstitutionsStart(inputPath, KEY, baseDir);
     expect(start.ok).toBe(true);
 
-    const responsePath = path.join(
-      baseDir,
-      "agent",
-      "substitutions",
-      KEY,
-      "suggest.response.json",
-    );
+    const responsePath = path.join(baseDir, "agent", "substitutions", KEY, "suggest.response.json");
     await writeFile(
       responsePath,
       JSON.stringify({
@@ -315,10 +309,7 @@ describe("substitutions handshake", () => {
     expect(submit.ok).toBe(true);
     expect(submit.message).toContain("FORSLAG VALIDERT");
     const saved = JSON.parse(
-      await readFile(
-        path.join(baseDir, "agent", "substitutions", KEY, "suggestions.json"),
-        "utf8",
-      ),
+      await readFile(path.join(baseDir, "agent", "substitutions", KEY, "suggestions.json"), "utf8"),
     );
     expect(saved.suggestions).toHaveLength(1);
   });
@@ -326,13 +317,7 @@ describe("substitutions handshake", () => {
   it("forslag på samme ingrediens (erstatt X med X) stopper kjøringen", async () => {
     const inputPath = await writeContextFile();
     await handleSubstitutionsStart(inputPath, KEY, baseDir);
-    const responsePath = path.join(
-      baseDir,
-      "agent",
-      "substitutions",
-      KEY,
-      "suggest.response.json",
-    );
+    const responsePath = path.join(baseDir, "agent", "substitutions", KEY, "suggest.response.json");
     await writeFile(
       responsePath,
       JSON.stringify({
@@ -389,6 +374,7 @@ describe("gap-fill handshake (ADR 0147)", () => {
   /** IO for den deterministiske innhentingen: injiserer katalog + fixtures så submit kjører offline. */
   function acqIo(extra: Record<string, unknown> = {}): Record<string, unknown> {
     return {
+      agentQueueDimensions: [],
       foods: FOODS,
       nutritionFixturesDir: nutFixturesDir,
       impactFixturesDir: impFixturesDir,
@@ -424,6 +410,28 @@ describe("gap-fill handshake (ADR 0147)", () => {
   }
 
   const IO_GAP = { ...IO, loadGapHints: async () => [hint()] };
+
+  it("i drift behandles hint for de fire dimensjonene ikke her: agentkøen fyller, hintet blir stående", async () => {
+    const closed: string[] = [];
+    const drift = {
+      ...IO,
+      agentQueueDimensions: undefined,
+      loadGapHints: async () => [hint(), hint({ dimension: "environment" })],
+      closeGapHint: async (id: string, dim: string) => {
+        closed.push(`${id}/${dim}`);
+      },
+    };
+    const list = await handleGapFillList(drift);
+    expect(list.ok).toBe(true);
+    expect(list.message).toContain("Ingen innsendte");
+    expect(list.message).toContain("agentkøen");
+    const start = await handleGapFillStart(ING, "nutrition", baseDir, drift);
+    expect(start.ok).toBe(false);
+    expect(start.message).toContain("Hintet er urørt");
+    const submit = await handleGapFillSubmit(ING, "environment", baseDir, drift);
+    expect(submit.ok).toBe(false);
+    expect(closed).toEqual([]);
+  });
 
   it("list viser innsendte hint og hopper over dismissed", async () => {
     const io = {
@@ -540,7 +548,9 @@ describe("gap-fill handshake (ADR 0147)", () => {
     expect(result.message).toContain("Deterministisk kandidat");
     expect(result.message).toContain("Matvaretabellen-treff");
     expect(result.message).toContain("kandidat til kilde-review");
-    const suggestion = JSON.parse(await readFile(gapPath(ING, "nutrition", "suggestion.json"), "utf8"));
+    const suggestion = JSON.parse(
+      await readFile(gapPath(ING, "nutrition", "suggestion.json"), "utf8"),
+    );
     expect(suggestion.suggestion.lookupKey).toBe("kremfløte");
     // Den deterministiske kandidaten er et kilde-MATCH (tallet materialiseres først ved godkjenning).
     expect(suggestion.acquisition).toMatchObject({
@@ -574,7 +584,9 @@ describe("gap-fill handshake (ADR 0147)", () => {
     const result = await handleGapFillSubmit(ING, "nutrition", baseDir, io);
     // Forslaget bevares (ok) og skrives til tross for innhentings-feilen – ikke en hard-feil.
     expect(result.ok).toBe(true);
-    const suggestion = JSON.parse(await readFile(gapPath(ING, "nutrition", "suggestion.json"), "utf8"));
+    const suggestion = JSON.parse(
+      await readFile(gapPath(ING, "nutrition", "suggestion.json"), "utf8"),
+    );
     expect(suggestion.suggestion.lookupKey).toBe("kremfløte");
     expect(suggestion.acquisition.status).toBe("error");
   });
@@ -598,7 +610,9 @@ describe("gap-fill handshake (ADR 0147)", () => {
     const result = await handleGapFillSubmit(ING, "environment", baseDir, io);
     expect(result.ok).toBe(true);
     expect(result.message).toContain("P&N-produkt");
-    const suggestion = JSON.parse(await readFile(gapPath(ING, "environment", "suggestion.json"), "utf8"));
+    const suggestion = JSON.parse(
+      await readFile(gapPath(ING, "environment", "suggestion.json"), "utf8"),
+    );
     expect(suggestion.acquisition).toMatchObject({
       dimension: "environment",
       source: "poore-nemecek",
@@ -612,7 +626,13 @@ describe("gap-fill handshake (ADR 0147)", () => {
       new Response(
         JSON.stringify({
           data: [
-            { name: "Kremfløte 1kg", current_price: 40, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
+            {
+              name: "Kremfløte 1kg",
+              current_price: 40,
+              weight: 1,
+              weight_unit: "kg",
+              store: { name: "KIWI" },
+            },
           ],
         }),
         { status: 200 },
@@ -652,10 +672,34 @@ describe("gap-fill handshake (ADR 0147)", () => {
       new Response(
         JSON.stringify({
           data: [
-            { name: "Bulgur 500g Jasmin", current_price: 15, weight: 500, weight_unit: "g", store: { name: "KIWI" } },
-            { name: "Hasat Bulgur 1kg", current_price: 21.9, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
-            { name: "Sunrise Bulgur Grov 1kg", current_price: 28, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
-            { name: "Hasat Bulgur Fin 1kg", current_price: 25, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+            {
+              name: "Bulgur 500g Jasmin",
+              current_price: 15,
+              weight: 500,
+              weight_unit: "g",
+              store: { name: "KIWI" },
+            },
+            {
+              name: "Hasat Bulgur 1kg",
+              current_price: 21.9,
+              weight: 1,
+              weight_unit: "kg",
+              store: { name: "Coop" },
+            },
+            {
+              name: "Sunrise Bulgur Grov 1kg",
+              current_price: 28,
+              weight: 1,
+              weight_unit: "kg",
+              store: { name: "MENY" },
+            },
+            {
+              name: "Hasat Bulgur Fin 1kg",
+              current_price: 25,
+              weight: 1,
+              weight_unit: "kg",
+              store: { name: "Coop" },
+            },
           ],
         }),
         { status: 200 },
@@ -719,7 +763,13 @@ describe("gap-fill handshake (ADR 0147)", () => {
       new Response(
         JSON.stringify({
           data: [
-            { name: "Lettmelk 1L", current_price: 20.6, weight: 1, weight_unit: "l", store: { name: "KIWI" } },
+            {
+              name: "Lettmelk 1L",
+              current_price: 20.6,
+              weight: 1,
+              weight_unit: "l",
+              store: { name: "KIWI" },
+            },
           ],
         }),
         { status: 200 },
@@ -746,7 +796,9 @@ describe("gap-fill handshake (ADR 0147)", () => {
     });
     const result = await handleGapFillSubmit(MELK, "price", baseDir, io);
     expect(result.ok).toBe(true);
-    const suggestion = JSON.parse(await readFile(gapPath(MELK, "price", "suggestion.json"), "utf8"));
+    const suggestion = JSON.parse(
+      await readFile(gapPath(MELK, "price", "suggestion.json"), "utf8"),
+    );
     // Tetthet lot literprisen bli konvertert (ellers no_match): 20.6 kr/l ÷ 1.03 kg/l = 20 kr/kg.
     expect(suggestion.acquisition.status).toBe("acquired");
     expect(suggestion.acquisition.nokPerKg).toBe(20);
@@ -777,7 +829,9 @@ describe("gap-fill handshake (ADR 0147)", () => {
       const result = await handleGapFillSubmit(ING, "price", baseDir, io);
       expect(result.ok).toBe(true);
       expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
-      const suggestion = JSON.parse(await readFile(gapPath(ING, "price", "suggestion.json"), "utf8"));
+      const suggestion = JSON.parse(
+        await readFile(gapPath(ING, "price", "suggestion.json"), "utf8"),
+      );
       expect(suggestion.acquisition.status).toBe("no_token");
     } finally {
       if (savedToken !== undefined) process.env.KASSALAPP_API_TOKEN = savedToken;
@@ -803,7 +857,9 @@ describe("gap-fill handshake (ADR 0147)", () => {
     const result = await handleGapFillSubmit(ING, "welfare", baseDir, io);
     expect(result.ok).toBe(true);
     expect(result.message).toContain("welfare-source");
-    const suggestion = JSON.parse(await readFile(gapPath(ING, "welfare", "suggestion.json"), "utf8"));
+    const suggestion = JSON.parse(
+      await readFile(gapPath(ING, "welfare", "suggestion.json"), "utf8"),
+    );
     expect(suggestion.acquisition).toMatchObject({
       dimension: "welfare",
       deferredTo: "welfare-source",
@@ -857,7 +913,13 @@ describe("gap-fill handshake (ADR 0147)", () => {
     return new Response(
       JSON.stringify({
         data: [
-          { name: "Kremfløte 1kg", current_price: price, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
+          {
+            name: "Kremfløte 1kg",
+            current_price: price,
+            weight: 1,
+            weight_unit: "kg",
+            store: { name: "KIWI" },
+          },
         ],
       }),
       { status: 200 },
@@ -871,7 +933,13 @@ describe("gap-fill handshake (ADR 0147)", () => {
   ): Promise<void> {
     await handleGapFillStart(ING, "price", baseDir, io);
     await writeGapResponse(ING, "price", {
-      suggestion: { ingredientId: ING, dimension: "price", lookupKey, rationale: "Søk.", confidence: 0.6 },
+      suggestion: {
+        ingredientId: ING,
+        dimension: "price",
+        lookupKey,
+        rationale: "Søk.",
+        confidence: 0.6,
+      },
       status: "needs_review",
     });
     await handleGapFillSubmit(ING, "price", baseDir, io);
@@ -879,7 +947,9 @@ describe("gap-fill handshake (ADR 0147)", () => {
 
   it("approve (pris) materialiserer den kildebelagte raden og lukker hintet", async () => {
     // Fersk Response per kall (body-strømmen kan bare leses én gang; submit + approve kaller begge).
-    const fetchImpl = vi.fn().mockImplementation(async () => priceResponse(40)) as unknown as typeof fetch;
+    const fetchImpl = vi
+      .fn()
+      .mockImplementation(async () => priceResponse(40)) as unknown as typeof fetch;
     const closed: Array<[string, string]> = [];
     const io = acqIo({
       ...IO,
@@ -904,13 +974,19 @@ describe("gap-fill handshake (ADR 0147)", () => {
     expect(closed).toEqual([[ING, "price"]]);
     // Sporbart godkjennings-artefakt skrevet.
     const approval = JSON.parse(await readFile(gapPath(ING, "price", "approval.json"), "utf8"));
-    expect(approval).toMatchObject({ ingredientId: ING, dimension: "price", lookupKey: "kremfløte" });
+    expect(approval).toMatchObject({
+      ingredientId: ING,
+      dimension: "price",
+      lookupKey: "kremfløte",
+    });
   });
 
   it("approve lukker ALDRI hintet når materialiseringen feiler (no_match)", async () => {
     const fetchImpl = vi
       .fn()
-      .mockImplementation(async () => new Response(JSON.stringify({ data: [] }), { status: 200 })) as unknown as typeof fetch;
+      .mockImplementation(
+        async () => new Response(JSON.stringify({ data: [] }), { status: 200 }),
+      ) as unknown as typeof fetch;
     const closed: Array<[string, string]> = [];
     const io = acqIo({
       ...IO,
@@ -939,7 +1015,13 @@ describe("gap-fill handshake (ADR 0147)", () => {
     });
     await handleGapFillStart(ING, "welfare", baseDir, io);
     await writeGapResponse(ING, "welfare", {
-      suggestion: { ingredientId: ING, dimension: "welfare", lookupKey: "melkeku", rationale: "x", confidence: 0.8 },
+      suggestion: {
+        ingredientId: ING,
+        dimension: "welfare",
+        lookupKey: "melkeku",
+        rationale: "x",
+        confidence: 0.8,
+      },
       status: "needs_review",
     });
     await handleGapFillSubmit(ING, "welfare", baseDir, io);
@@ -962,7 +1044,13 @@ describe("gap-fill handshake (ADR 0147)", () => {
     });
     await handleGapFillStart(ING, "nutrition", baseDir, io);
     await writeGapResponse(ING, "nutrition", {
-      suggestion: { ingredientId: ING, dimension: "nutrition", lookupKey: "kremfløte", rationale: "x", confidence: 0.8 },
+      suggestion: {
+        ingredientId: ING,
+        dimension: "nutrition",
+        lookupKey: "kremfløte",
+        rationale: "x",
+        confidence: 0.8,
+      },
       status: "needs_review",
     });
     await handleGapFillSubmit(ING, "nutrition", baseDir, io);
@@ -985,7 +1073,13 @@ describe("gap-fill handshake (ADR 0147)", () => {
     await writeFile(
       gapPath(ING, "nutrition", "suggestion.json"),
       JSON.stringify({
-        suggestion: { ingredientId: ING, dimension: "nutrition", lookupKey: null, rationale: "x", confidence: 0.3 },
+        suggestion: {
+          ingredientId: ING,
+          dimension: "nutrition",
+          lookupKey: null,
+          rationale: "x",
+          confidence: 0.3,
+        },
         status: "needs_review",
       }),
       "utf8",
