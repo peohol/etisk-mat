@@ -26,7 +26,9 @@ export type PricePerKgReason =
   /** Varen ligger i lake/olje/vann, og verken Kassalapp eller varenavnet oppgir avrent vekt. */
   | "drained_weight_unknown"
   /** Pakningen er en bunt/potte/pakke o.l. med ukjent innhold – ikke ett stykk. */
-  | "bundle_not_piece";
+  | "bundle_not_piece"
+  /** Potteplante: vekten gjelder planten med jord og potte, ikke det som spises. */
+  | "potted_plant";
 
 /** Forklaring på norsk for hver grunn (vises til agenter og i innhentingsrapporter). */
 export const PRICE_PER_KG_REASON_TEXT: Readonly<Record<PricePerKgReason, string>> = {
@@ -40,6 +42,8 @@ export const PRICE_PER_KG_REASON_TEXT: Readonly<Record<PricePerKgReason, string>
     "varen ligger i lake, olje eller vann, og avrent vekt er ikke oppgitt (prisen ville gjelde væsken også)",
   bundle_not_piece:
     "selges som bunt, potte, pakke e.l. med ukjent innhold, så den kan ikke regnes som ett stykk",
+  potted_plant:
+    "potteplante: vekten gjelder planten med jord og potte, ikke bladene som spises (velg en vare med nettovekt, f.eks. skårne urter i pakke)",
 };
 
 export interface PricePerKgOk {
@@ -216,6 +220,8 @@ function wordPattern(words: readonly string[]): RegExp {
 }
 const LIQUID_PACKED_PATTERN = wordPattern(LIQUID_PACKED_WORDS);
 const BUNDLE_PATTERN = wordPattern(BUNDLE_WORDS);
+/** Ord i varenavnet som betyr at varen er en levende plante i potte (urter o.l.). */
+const POTTED_PATTERN = wordPattern(["potte", "potter", "i potte"]);
 
 /**
  * Ligger varen i lake, olje eller vann? Leses bare fra varenavnet: beskrivelser har ofte tilberedning
@@ -346,11 +352,14 @@ export type ProductPricePerKgResult =
 function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWeight | undefined {
   const fraction = drainedFractionFor(product.name);
   if (!fraction) return undefined;
-  const net = resolveProductWeight({
-    weight: product.weight,
-    weightUnit: product.weight_unit,
-    name: product.name,
-  });
+  // Andelen skal bare brukes på vekten MED lake. Vekten i varenavnet er etikettens nettovekt (med lake);
+  // feltet kan avvike fordi enkelte butikker (Oda) legger inn den avrente vekten der, og da ville andelen
+  // blitt brukt to ganger (340 g → 170 g → 67 g). Navnet går derfor foran feltet.
+  const fromName = parseWeightFromName(product.name);
+  const net =
+    fromName && MASS_UNIT_TO_KG[fromName.unit.trim().toLowerCase()] !== undefined
+      ? { ...fromName, source: "name" as const }
+      : resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit });
   if (!net || MASS_UNIT_TO_KG[net.unit.trim().toLowerCase()] === undefined) return undefined;
   return {
     weight: net.weight * fraction.fraction,
@@ -364,7 +373,8 @@ function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWei
  *  1. Avrent vekt (navn, ellers Kassalapps beskrivelse) går foran nettovekten, fordi lake/olje ikke spises.
  *  2. Ligger varen i væske uten oppgitt avrent vekt, avvises den (`drained_weight_unknown`), med mindre en
  *     regel gir lov til standardens kildebelagte andel (ADR 0191).
- *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk.
+ *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk, og en
+ *     potteplantes vekt (med jord og potte) brukes aldri (`potted_plant`).
  * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet.
  */
 export function productPricePerKg(
@@ -389,6 +399,11 @@ export function productPricePerKg(
     });
   }
   if (!pkg) return { ok: false, reason: "missing_weight" };
+  // En potteplante veies med jord og potte: kiloprisen ville bli flere ganger for lav (pilotfunn
+  // 2026-12-10: basilikum, koriander, persille og dill på 94–134 kr/kg mot 750–1000 kr/kg for skårne).
+  if (POTTED_PATTERN.test(product.name) && !PIECE_UNITS.has(pkg.unit.trim().toLowerCase())) {
+    return { ok: false, reason: "potted_plant", package: pkg };
+  }
   // «1 stk» som egentlig er én bunt/potte/pakke: antallet sier ingenting om hvor mange stykk som er i.
   if (
     pkg.weight === 1 &&

@@ -11,11 +11,13 @@ import {
 import {
   SupabaseEvidenceItemRepository,
   SupabaseIngredientAliasRepository,
+  SupabaseIngredientDisplayOverrideRepository,
   SupabaseIngredientRepository,
   SupabaseRecipeRepository,
   type SupabaseClient,
 } from "@etisk-mat/repository";
 import type { AgentApiPorts, AuditPort, ContentPort, QueueOutcome, QueuePort } from "./ports";
+import { applyDisplayOverrides } from "./displayOverrides";
 
 /**
  * Supabase-adapterne for agent-API-et (server-side, service-role). Køens tilstandsoverganger går
@@ -231,9 +233,18 @@ function createSupabaseContentPort(client: SupabaseClient): ContentPort {
   const ingredients = SupabaseIngredientRepository.fromSupabaseClient(client);
   const aliases = SupabaseIngredientAliasRepository.fromSupabaseClient(client);
   const evidence = SupabaseEvidenceItemRepository.fromSupabaseClient(client);
+  const displayOverrides = SupabaseIngredientDisplayOverrideRepository.fromSupabaseClient(client);
   return {
     listRecipes: () => recipes.list(),
-    listIngredients: () => ingredients.list(),
+    // Redaktørens overlegg (navn/kategori) gjelder også for agentene. Kan de ikke leses, brukes
+    // databasens verdier som før.
+    listIngredients: async () => {
+      const [rows, overrides] = await Promise.all([
+        ingredients.list(),
+        displayOverrides.list().catch(() => []),
+      ]);
+      return applyDisplayOverrides(rows, overrides);
+    },
     listAliases: async () =>
       (await aliases.list()).map((alias) => ({
         ingredientId: alias.ingredientId,

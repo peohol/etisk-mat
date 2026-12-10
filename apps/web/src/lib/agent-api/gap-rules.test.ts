@@ -149,6 +149,23 @@ describe("regler om hele krydder og «ikke aktuelt» (ADR 0190 pkt. 8–9)", () 
     const rule = herbRule({ categories: ["krydder_urter"] }, ["counted_spice_without_weight"]);
     expect(ruleAllowsCountedSpiceWithoutWeight([rule], BAY)).toBe(true);
     expect(ruleAllowsCountedSpiceWithoutWeight([rule], DILL)).toBe(false);
+    // Telte ferske urter i samme kategori spises og skal fortsatt ha vekt.
+    const basil = {
+      ingredientId: "ing-mvt-basilikum",
+      slug: "basilikum",
+      category: "krydder_urter",
+    };
+    expect(ruleAllowsCountedSpiceWithoutWeight([rule], { ...basil, name: "Basilikum" })).toBe(
+      false,
+    );
+    expect(
+      ruleAllowsCountedSpiceWithoutWeight([rule], {
+        ingredientId: "x",
+        slug: "kanelstang",
+        category: "krydder_urter",
+        name: "Kanelstenger",
+      }),
+    ).toBe(true);
     expect(
       ruleAllowsCountedSpiceWithoutWeight([herbRule({ categories: ["krydder_urter"] })], BAY),
     ).toBe(false);

@@ -23,8 +23,11 @@
 - [ ] Rydd bort ubrukt kode for redaktørens hull-hint (`ingredient_gap_hints`, `loadIngredientGapHints`), når agentkøen ikke lenger leser gamle hint.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
 - [x] Vineddik får miljøtall fra samme AGRIBALYSE-eddikproxy som balsamico- og eplesidereddik («Vinaigre de cidre», ADR 0107), slik at alle eddiker vurderes likt. Kontrolløren underkjente P&N «Wine» (ga vineddik dobbelt så høyt klimaavtrykk som balsamico).
-- [ ] Oliven-pris: fast, kildebelagt avrent andel for varer i lake (redaksjonens regel 11c5fc94). Ingen olivenvare i Kassalapp oppgir avrent vekt, så hullet står til koden og kilden finnes.
-- [ ] Basilikum-pris bygger på «Basilikum 12cm Stor Potte» med 425 g (trolig vekt med potte og jord), så kr/kg blir for lav. Bør prises på nytt (`update_price`) med en vare der vekten gjelder urten.
+- [x] Oliven-pris: fast, kildebelagt avrent andel (USDA, #587) og fylt 2026-12-10 med Eldorado 340 g (237,68 kr/kg), godkjent. Andelen brukes nå på vekten i varenavnet (etikettens vekt med lake), ikke på et felt der butikken (Oda) alt har lagt inn avrent vekt.
+- [x] Ferske urter priset på potteplante (vekt med jord og potte): basilikum, koriander, persille og dill prises nå på skårne urter i pakke (godkjent 2026-12-10), og koden avviser vekten på potteplanter (`potted_plant`).
+- [x] Agent-API-et bruker redaktørens kategori-overlegg (ADR 0152) også når regler matches, så en regel avgrenset med kategori treffer likt i hull-listen og i oppgavens regler (vaniljeekstrakt).
+- [x] Regelen om hele krydder uten vekt (4ea97974) gjelder bare hele krydder som tas ut før servering (laurbærblad, kanelstang, stjerneanis o.l., `isWholeSpiceRemovedBeforeServing`), ikke telte ferske urter.
+- [ ] Pris: vurder kontrollørens forslag til spennvarer for ferske urter (Koriander 40g 7025990003056/7025990000253, Kruspersille 40g 7025990003070).
 - [x] Laurbærblad (tørket krydderblad) er dokumentert miljø-hull som de andre tørkede krydderne/urtene, slik at Rød linsesuppe kan publiseres uten at miljø-dekningstesten feiler. Kan erstattes av AGRIBALYSE-data når punktet over er gjort.
 - [x] Pilot del 2, pris: versjonerte, uforanderlige prisrader i `ingredient_price_snapshots`; skåring, ingrediensside,
   hull og handleliste leser DB først med den committede fila som reserve; agentene søker i Kassalapp
@@ -33,7 +36,7 @@
 - [ ] Verifiser byggtallene et døgn etter ADR 0186 (mål: ingen forhåndsvisninger fra `claude/…`, produksjon uendret).
 - [x] Pris: `KASSALAPP_API_TOKEN` er lagt inn i Vercel (repo-eier), og prispiloten er kjørt med kontroll (2026-12-09): 10 priser godkjent, deriblant sukker og ekte kjernemelk etter robust prisutregning.
 - [x] Avvikling trinn A for pris: redaktøren kan fjerne en automatisk pris på ingredienssiden («Fjern den automatiske prisen», med valgfri kommentar). Prisraden trekkes tilbake (aldri slettet), forrige pris gjelder igjen, og en ventende kontroll avbrytes. «Godkjenn» for pris er avviklet i `/admin/gaps`, og automatiske priser vises i «Fylles automatisk» uten strekkoder. «Forslag du kan godkjenne» vises bare når det finnes forslag.
-- [ ] Pris: oliven er blokkert fordi ingen Kassalapp-vare oppgir avrent vekt, og «i skiver» gjenkjennes ikke som lake. Finn en kilde for avrent vekt eller en faglig regel.
+- [x] Pris: oliven er fylt med USDA-andelen for avrent vekt (#587). «I skiver» gjenkjennes fortsatt ikke som lake.
 - [ ] Pris: vaniljeekstrakt mangler godkjent tetthetskilde og trenger en faglig avgjørelse om proxy.
 - [x] Pilot del 2, næring: næringshull er agentfyllbare som datalån (`fill_gap` med en utlåner fra `gap_options`), lagret med samme vakter som datalånet på ingredienssiden og kontrollert med `review_fill`. Eksisterende lån overskrives aldri (ADR 0177, tillegg).
 - [x] Næring for matvarer som ikke finnes i korpuset: agenten søker med `nutrition_candidates` og fyller med `fill_gap` og «mvt:<matvarekode>». Koden henter matvaren live fra Matvaretabellen og lagrer den som en uforanderlig rad i `ingredient_nutrition_snapshots` (ADR 0185, migrasjon 20261210040000). Raden leses inn i datalån-utvidelsen, så både ingredienssiden, hull-oversikten og oppskriftsskåringen bruker den. Et redaktørlån går foran.
