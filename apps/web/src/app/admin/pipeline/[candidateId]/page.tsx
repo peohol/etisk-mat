@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   auditEntriesForIssue,
   openBlockerIssues,
+  parseAgentRejectionNotes,
   pendingReviewIssues,
   planReviewResolutions,
   type EvidenceItem,
@@ -98,9 +99,9 @@ const STATUS_BANNER: Record<
     text: "Kandidaten står ikke lenger til vurdering (pipelinen har flyttet den) – beslutningen ble ikke lagret.",
     section: "top",
   },
-  blockers_open: {
+  approval_retired: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Oppskriften har fortsatt uløste problemer som stopper publisering. Løs de røde kortene under, eller bruk «Overstyr og publiser likevel».",
+    text: "Godkjenning herfra er avviklet. Oppskriften publiseres av seg selv når problemene er løst og en ny kjøring godkjenner den.",
     section: "top",
   },
   error: {
@@ -154,10 +155,6 @@ function Section({ id, title, children }: { id?: string; title: string; children
       <div className="mt-3">{children}</div>
     </section>
   );
-}
-
-function formatScore(value: number): string {
-  return value.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
 }
 
 function StatusBanner({ status }: { status?: string }) {
@@ -287,6 +284,53 @@ function previousInputFromAudit(
       : {}),
     ...(lastApplied.notes !== undefined ? { notes: lastApplied.notes } : {}),
   };
+}
+
+/** Hva som er avgjort for oppskriften, og av hvem (ADR 0189). Agentkontrollens grunn vises for seg. */
+function DecisionInsight({
+  candidateId,
+  label,
+  notes,
+  reviewedBy,
+}: {
+  candidateId: string;
+  label: string;
+  notes: string | null;
+  reviewedBy: string | null;
+}) {
+  const agent = parseAgentRejectionNotes(notes);
+  return (
+    <div className="em-card p-4">
+      <p className="text-sm text-gray-900">
+        {agent ? "Forkastet av agentkontrollen" : "Avgjort"}:{" "}
+        <span className="font-medium">{agent ? agent.reason : label}</span>
+      </p>
+      {agent ? (
+        <>
+          {agent.rationale ? (
+            <p className="mt-1 text-sm text-gray-600">Begrunnelse: {agent.rationale}</p>
+          ) : null}
+          {agent.review ? (
+            <p className="mt-1 text-sm text-gray-600">Uavhengig kontroll: {agent.review}</p>
+          ) : null}
+        </>
+      ) : notes ? (
+        <p className="mt-1 text-sm text-gray-600">{notes}</p>
+      ) : null}
+      {reviewedBy && !agent ? <p className="mt-1 text-xs text-gray-500">Av: {reviewedBy}</p> : null}
+      <p className="mt-2 text-xs text-gray-500">Beslutningen tas i bruk ved neste kjøring.</p>
+      <form action={undoRecipeDecision} className="mt-3">
+        <input type="hidden" name="candidateId" value={candidateId} />
+        <FormBusyIndicator />
+        <ConfirmSubmitButton
+          confirmText="Angre beslutningen? Oppskriften legges tilbake i køen."
+          className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
+        >
+          Angre beslutning
+        </ConfirmSubmitButton>
+      </form>
+    </div>
+  );
 }
 
 export default async function AdminRecipeReviewPage({
@@ -577,8 +621,8 @@ export default async function AdminRecipeReviewPage({
             <div className="mt-1 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <p className="font-medium">Ikke klar for katalogen ennå.</p>
               <p className="mt-1">
-                Oppskriften er publisert, men er ikke godkjent for den offentlige katalogen ennå. Dette
-                ordnes automatisk av systemet – du trenger ikke gjøre noe.
+                Oppskriften er publisert, men er ikke godkjent for den offentlige katalogen ennå.
+                Dette ordnes automatisk av systemet – du trenger ikke gjøre noe.
               </p>
             </div>
           )}
@@ -671,134 +715,45 @@ export default async function AdminRecipeReviewPage({
         </Section>
       ) : null}
 
-      {/* Beslutning (ADR 0082/0148/0149). */}
-      <Section id="beslutning" title="Din vurdering">
+      {/* Beslutning (ADR 0082/0187/0189): publisering bare gjennom gaten; redaktøren ser hva
+          agentkontrollen har avgjort, og kan forkaste eller angre. */}
+      <Section id="beslutning" title="Vurdering">
         {decision ? (
-          <div className="em-card p-4">
-            <p className="text-sm text-gray-900">
-              Avgjort:{" "}
-              <span className="font-medium">
-                {DECISION_LABEL[decision.decision] ?? decision.decision}
-              </span>
-            </p>
-            {decision.notes ? <p className="mt-1 text-sm text-gray-600">{decision.notes}</p> : null}
-            <form action={undoRecipeDecision} className="mt-3">
-              <input type="hidden" name="candidateId" value={candidateId} />
-              <FormBusyIndicator />
-              <ConfirmSubmitButton
-                confirmText="Angre beslutningen? Oppskriften legges tilbake i køen."
-                className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
-              >
-                Angre beslutning
-              </ConfirmSubmitButton>
-            </form>
-          </div>
+          <DecisionInsight
+            candidateId={candidateId}
+            label={DECISION_LABEL[decision.decision] ?? decision.decision}
+            notes={decision.notes ?? null}
+            reviewedBy={decision.reviewedBy ?? null}
+          />
         ) : (
           <form action={decideRecipe} className="em-card p-4">
             <input type="hidden" name="candidateId" value={candidateId} />
+            <input type="hidden" name="decision" value="rejected" />
             <FormBusyIndicator />
-            {/* Publiserings-preview (ADR 0149): gjør eksplisitt hva godkjenning FAKTISK publiserer –
-                oppskriften og skårene som allerede vises over. Ingen ny beregning; kun tydeliggjøring. */}
-            <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
-              <p className="font-medium text-gray-900">Ved publisering</p>
-              <p className="mt-1">
-                Oppskriften over publiseres slik den vises
-                {detail.scores.length > 0 ? (
-                  <>
-                    , med disse skårene:{" "}
-                    {detail.scores
-                      .map((score) => `${score.label} ${formatScore(score.value)}`)
-                      .join(", ")}
-                    .
-                  </>
-                ) : (
-                  " (ingen skårer beregnet ennå)."
-                )}
-                {/* Ærlig om rekkefølgen (Codex P2): godkjenning publiserer ikke i sanntid – selve
-                    publiseringen skjer i neste kjøring, som legger inn beslutningene FØR den
-                    publiserer (runbook-steg 5→6). Visningen over og det som publiseres er dermed
-                    det samme, men si det eksplisitt når det finnes lagrede beslutninger. */}
-                {resolutions.length > 0
-                  ? " Publiseringen skjer ved neste kjøring, som først legger beslutningene dine inn i oppskriften – det som publiseres er altså det du ser over."
-                  : ""}
-              </p>
-            </div>
-            {/* Åpne blokkere (ADR 0148): godkjenning omgår gaten, så publisering ville tatt med manglene. */}
-            {openBlockers.length > 0 ? (
-              <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                <p className="font-medium">
-                  {openBlockers.length === 1
-                    ? "Denne oppskriften har 1 uløst rødt kort som stopper publisering:"
-                    : `Denne oppskriften har ${openBlockers.length} uløste røde kort som stopper publisering:`}
-                </p>
-                <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                  {openBlockers.map((issue) => (
-                    <li key={issue.id}>
-                      {reviewIssueHeadline(
-                        issue,
-                        resolveIssueIngredientName(issue, ingredientNames),
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2">
-                  Anbefalt: løs kortene over og send oppskriften til ny kjøring, så publiseres den
-                  uten mangler. Merk: en beslutning du lagrer tas først i bruk i selve oppskriften
-                  ved neste kjøring – helt til da står problemet formelt igjen. Publiserer du nå,
-                  overstyrer du kontrollen og oppskriften publiseres{" "}
-                  <span className="font-medium">med</span> disse manglene.
-                </p>
-              </div>
-            ) : null}
-            {/* Signal om at admin bevisst overstyrer åpne blokkere (server re-sjekker og krever dette). */}
-            <input
-              type="hidden"
-              name="overrideBlockers"
-              value={openBlockers.length > 0 ? "1" : "0"}
-            />
-            <label htmlFor="notes" className="block text-sm font-medium text-gray-900">
-              Notat (valgfritt)
+            <p className="text-sm text-gray-900">
+              {openBlockers.length > 0
+                ? `Oppskriften publiseres av seg selv når ${openBlockers.length === 1 ? "det røde kortet" : `de ${openBlockers.length} røde kortene`} over er løst og en ny kjøring godkjenner den.`
+                : "Oppskriften publiseres av seg selv når en ny kjøring godkjenner den."}{" "}
+              Agentkontrollen vurderer også om den bør forkastes, for eksempel fordi kilden ikke
+              oppgir mengder. Du trenger ikke gjøre noe her.
+            </p>
+            <label htmlFor="notes" className="mt-3 block text-sm font-medium text-gray-900">
+              Vil du forkaste den selv? Skriv gjerne hvorfor (valgfritt)
             </label>
             <textarea
               id="notes"
               name="notes"
-              rows={3}
+              rows={2}
               className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
-              placeholder="Begrunnelse for beslutningen …"
+              placeholder="Begrunnelse …"
             />
-            <p className="mt-3 text-xs text-gray-500">
-              {openBlockers.length > 0
-                ? "«Overstyr og publiser likevel» publiserer oppskriften tross de røde kortene, «Forkast» arkiverer den. Valget tas i bruk ved neste kjøring."
-                : "«Godkjenn» merker oppskriften for publisering, «Forkast» arkiverer den. Valget tas i bruk ved neste kjøring."}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {openBlockers.length > 0 ? (
-                <ConfirmSubmitButton
-                  name="decision"
-                  value="approved"
-                  confirmText={`Publisere tross ${openBlockers.length} uløst${openBlockers.length === 1 ? " rødt kort" : "e røde kort"}? Oppskriften publiseres med disse manglene. Overstyringen føres i beslutningen.`}
-                  className="rounded bg-amber-600 px-3 py-1 text-sm font-medium text-white hover:bg-amber-700"
-                >
-                  Overstyr og publiser likevel
-                </ConfirmSubmitButton>
-              ) : (
-                <button
-                  type="submit"
-                  name="decision"
-                  value="approved"
-                  className="rounded bg-green-600 px-3 py-1 text-sm font-medium text-white hover:bg-green-700"
-                >
-                  Godkjenn for publisering
-                </button>
-              )}
-              <button
-                type="submit"
-                name="decision"
-                value="rejected"
+            <div className="mt-3">
+              <ConfirmSubmitButton
+                confirmText="Forkaste oppskriften? Den arkiveres ved neste kjøring. Du kan angre før det."
                 className="rounded border border-red-300 px-3 py-1 text-sm font-medium text-red-700 hover:bg-red-50"
               >
                 Forkast
-              </button>
+              </ConfirmSubmitButton>
             </div>
           </form>
         )}

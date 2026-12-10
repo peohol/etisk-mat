@@ -146,9 +146,9 @@ export default async function AdminLandingPage() {
                 tone="review"
                 count={d.needsReviewRecipes}
                 title="Oppskrifter til vurdering"
-                description="Nye oppskrifter som er ferdig behandlet og venter på et ja eller nei fra deg."
+                description="Nye oppskrifter som venter på at problemene løses eller at agentkontrollen vurderer dem. De publiseres av seg selv. Du trenger ikke gjøre noe, men du kan se hva som er avgjort."
                 href="/admin/gaps"
-                cta="Vurder dem"
+                cta="Se dem"
               />
             ) : null}
             {d.openReviewIssues > 0 ? (
