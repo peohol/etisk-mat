@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   acquireNutritionSnapshot,
+  applySnapshotPieceWeights,
   NewIngredientNutritionSnapshot,
   nutritionCandidates,
   nutritionSnapshotData,
@@ -96,5 +97,41 @@ describe("versjonerte Matvaretabellen-snapshots i databasen (ADR 0185)", () => {
   it("rangerer kandidater fra katalogen", async () => {
     const result = await nutritionCandidates(sample.raw.foodName, { fetchImpl: fakeFetch() });
     expect(result).toMatchObject({ ok: true, candidates: [{ foodId: sample.raw.foodId }] });
+  });
+});
+
+describe("standardvekt fra lagrede rader (ADR 0190 pkt. 5, #582)", () => {
+  it("tar med vekt per stykk når matvaren har et stk-porsjonsmål", () => {
+    const withPiece = matvaretabellenTestSnapshot.rows.find((row) =>
+      (row.portions ?? []).some(
+        (p) => p.portionUnit === "stk" && /^stk\b/i.test(p.portionName) && p.unit === "g",
+      ),
+    );
+    expect(withPiece).toBeDefined();
+    const data = nutritionSnapshotData({
+      id: "00000000-0000-4000-8000-000000000001",
+      ingredientId: "ing-ny",
+      ingredientName: "Ny ingrediens",
+      foodId: withPiece!.raw.foodId,
+      row: withPiece!,
+      lookupKey: `mvt:${withPiece!.raw.foodId}`,
+      rationale: "Test av standardvekt fra porsjonsmål.",
+    });
+    expect(data.gramPerPiece).toBeGreaterThan(0);
+  });
+
+  it("fyller bare inn vekt ingrediensen mangler, og overskriver aldri", () => {
+    expect(applySnapshotPieceWeights({}, { gramPerPiece: 15 })).toEqual({ gramPerPiece: 15 });
+    expect(applySnapshotPieceWeights({ gramPerPiece: 20 }, { gramPerPiece: 15 })).toEqual({
+      gramPerPiece: 20,
+    });
+    expect(
+      applySnapshotPieceWeights(
+        { gramPerCountedUnit: { fedd: 3 } },
+        { gramPerCountedUnit: { fedd: 5, skive: 2 } },
+      ),
+    ).toEqual({ gramPerCountedUnit: { fedd: 3, skive: 2 } });
+    const unchanged = { gramPerPiece: 1 };
+    expect(applySnapshotPieceWeights(unchanged, undefined)).toBe(unchanged);
   });
 });

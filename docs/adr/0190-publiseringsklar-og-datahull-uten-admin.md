@@ -42,6 +42,10 @@ brukte dette.
 5. **Vekt hører med (tillegg, issue #582).** En linje med mengde som ikke kan regnes om til gram (ukjent
    vekt per stykk eller tetthet, målt som i skåringen) gjør også oppskriften «nesten klar». Bevisst
    mengdeløse linjer («etter smak», ADR 0184) teller ikke. Siden viser det som «Vekt».
+   Agentveien: en versjonert Matvaretabellen-rad (ADR 0185) gir nå også standardvekt per stykk og per
+   telt delenhet fra matvarens porsjonsmål, på nettsiden og i pipelinen (`applySnapshotPieceWeights`),
+   uten å overskrive ingrediensens egne verdier. Mangler matvaren porsjonsmål (f.eks. laurbærblad), må
+   vekten avklares med en regel.
 6. **Avgjørelser gjelder globalt.** Når et spørsmål til repo-eier gjelder en type ingrediens (salt,
    vann, tørket krydder, importert ost), stilles det med bredest forsvarlige virkeområde (kategori og
    område, ikke én ingrediens), og agentene bruker regelen på alle ingredienser den treffer, også nye.

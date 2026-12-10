@@ -16,7 +16,8 @@
 - [ ] Kunnskap: avgjør om godkjent «ikke aktuelt» også skal endre dekningsvisningen på selve ingredienssiden (ADR 0178 punkt 5). Admin-oversikten og publiseringsklar bruker det allerede (ADR 0190).
 - [ ] Regler med bredt virkeområde for salt/vann/tørket krydder (klima) og importert meieri (dyrevelferd), og lukking av de 11 hullene agentene ikke kan fylle (venter på repo-eiers svar 2026-12-10).
 - [x] Publiseringsklar tar også med linjer der mengden ikke kan regnes om til gram (#582), unntatt bevisst mengdeløse linjer.
-- [ ] Agentvei for vekt per stykk (#582): i dag kan agentene låne tetthet, men ikke sette en kildebelagt vekt per stykk (laurbærblad i rød linsesuppe, chili i gazpacho). Bygg det som datalån/Matvaretabellen-porsjon med kontroll.
+- [x] Agentvei for vekt per stykk (#582): en Matvaretabellen-rad fylt med «mvt:<kode>» (ADR 0185) gir også standardvekt per stykk/delenhet fra porsjonsmålene, på nettsiden og i pipelinen. Løser chili i gazpacho når næringen fylles.
+- [ ] Vekt for laurbærblad (rød linsesuppe, «1 stk»): Matvaretabellen har ikke porsjonsmål. Trenger en kilde eller en regel (f.eks. ubetydelig mengde), og en vei for vekt når næringen allerede finnes.
 - [ ] Rydd bort ubrukt kode for redaktørens hull-hint (`ingredient_gap_hints`, `loadIngredientGapHints`), når agentkøen ikke lenger leser gamle hint.
 - [ ] Pilotfunn: miljø for tørkede krydder via AGRIBALYSE (ADR 0107) som valg i `gap_options`; i dag tilbys bare P&N.
 - [x] Vineddik får miljøtall fra samme AGRIBALYSE-eddikproxy som balsamico- og eplesidereddik («Vinaigre de cidre», ADR 0107), slik at alle eddiker vurderes likt. Kontrolløren underkjente P&N «Wine» (ga vineddik dobbelt så høyt klimaavtrykk som balsamico).

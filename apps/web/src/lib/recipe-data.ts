@@ -648,11 +648,15 @@ function ingredientByIdFor(expansion: BorrowExpansion): ReadonlyMap<string, Ingr
   const cached = ingredientByIdCache.get(expansion);
   if (cached) return cached;
   const map = new Map(mvtIngredientById);
-  for (const [id, borrowed] of expansion.borrowedDensityByIngredientId) {
+  // Lånt tetthet og standardvekt fra lagrede Matvaretabellen-rader (ADR 0131/0185/0190), bare der
+  // ingrediensen selv mangler dem.
+  const ids = new Set([
+    ...expansion.borrowedDensityByIngredientId.keys(),
+    ...expansion.snapshotPieceWeightsByIngredientId.keys(),
+  ]);
+  for (const id of ids) {
     const ingredient = map.get(id);
-    if (ingredient && ingredient.densityGramPerMl === undefined) {
-      map.set(id, { ...ingredient, densityGramPerMl: borrowed.value });
-    }
+    if (ingredient) map.set(id, expansion.applyBorrowedDensity(ingredient));
   }
   ingredientByIdCache.set(expansion, map);
   return map;
@@ -707,11 +711,6 @@ function toSourceLike(source: {
 }
 
 /**
- * Visningsmodell for en PUBLISERT pipeline-oppskrift (ADR 0070). Ingredienser slås opp i
- * Matvaretabellen-korpuset; skårene beregnes på nytt med `recipeScoresV2` (ADR 0175) over helse-
- * (Matvaretabellen), miljø- (Poore & Nemecek m.fl.) og dyrevelferdsbevis, nøyaktig som pipelinen gjorde det.
- */
-/**
  * Linjene i en oppskrift der mengden ikke kan regnes om til gram (ukjent vekt per stykk eller tetthet),
  * målt med samme ingrediensdata som skåringen (inkl. lånt tetthet, ADR 0131). Bevisst mengdeløse linjer
  * («etter smak», ADR 0184) er utelatt: de skal ikke ha en mengde. Brukes av publiseringsklar (ADR 0190).
@@ -719,11 +718,14 @@ function toSourceLike(source: {
 export function recipeUnresolvedWeightLines(
   recipe: Recipe,
   borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+  // Oppskrift-oppslag for underoppskrifter (ADR 0120). Kalleren sender inn de faktiske oppskriftene, så
+  // vekten inne i en underoppskrift også sjekkes.
+  recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
 ): { ingredientId: string; name: string }[] {
   const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrifter flates ut først, som i skåringen (ADR 0120).
   const { effectiveRecipe } = buildEffectiveRecipe(recipe, {
-    recipesById: pipelineRecipesById,
+    recipesById,
     ingredientsById: ingredientById,
   });
   return resolveRecipeMassLines(effectiveRecipe, ingredientById)
@@ -736,6 +738,11 @@ export function recipeUnresolvedWeightLines(
     }));
 }
 
+/**
+ * Visningsmodell for en PUBLISERT pipeline-oppskrift (ADR 0070). Ingredienser slås opp i
+ * Matvaretabellen-korpuset; skårene beregnes på nytt med `recipeScoresV2` (ADR 0175) over helse-
+ * (Matvaretabellen), miljø- (Poore & Nemecek m.fl.) og dyrevelferdsbevis, nøyaktig som pipelinen gjorde det.
+ */
 export function pipelineRecipeView(
   recipe: Recipe,
   // Datalån-utvidelsen som skal anvendes (ADR 0131). Default = seed (statiske `recipeViews`/tester);

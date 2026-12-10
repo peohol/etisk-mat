@@ -22,7 +22,9 @@ import {
 } from "@etisk-mat/domain";
 import {
   INGREDIENT_DATA_BORROWS,
+  applySnapshotPieceWeights,
   nutritionSnapshotData,
+  type SnapshotPieceWeights,
   type IngredientNutritionSnapshot,
 } from "@etisk-mat/matvaretabellen";
 import {
@@ -60,6 +62,8 @@ export interface PipelineDbOverlay {
   snapshotNutritionByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Egen tetthet fra en versjonert rad, bare for ingredienser uten aktivt tetthetslån. */
   snapshotDensityByIngredientId: ReadonlyMap<string, number>;
+  /** Standardvekt per stykk/delenhet fra en versjonert rad (ADR 0190 pkt. 5), som på nettsiden. */
+  snapshotPieceWeightsByIngredientId: ReadonlyMap<string, SnapshotPieceWeights>;
   /** Prisbevis per ingrediens: databasens prisrad foran det committede Kassalapp-utvalget (som nettsiden). */
   priceEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
 }
@@ -75,6 +79,7 @@ export function buildPipelineDbOverlay(data: PipelineDbData): PipelineDbOverlay 
   );
   const snapshotNutrition = new Map<string, EvidenceItem[]>();
   const snapshotDensity = new Map<string, number>();
+  const snapshotPieceWeights = new Map<string, SnapshotPieceWeights>();
   for (const snapshot of data.nutritionSnapshots) {
     let mapped: ReturnType<typeof nutritionSnapshotData>;
     try {
@@ -88,6 +93,14 @@ export function buildPipelineDbOverlay(data: PipelineDbData): PipelineDbOverlay 
     if (mapped.densityGramPerMl !== undefined && !densityBorrowers.has(snapshot.ingredientId)) {
       snapshotDensity.set(snapshot.ingredientId, mapped.densityGramPerMl);
     }
+    if (mapped.gramPerPiece !== undefined || mapped.gramPerCountedUnit !== undefined) {
+      snapshotPieceWeights.set(snapshot.ingredientId, {
+        ...(mapped.gramPerPiece !== undefined ? { gramPerPiece: mapped.gramPerPiece } : {}),
+        ...(mapped.gramPerCountedUnit !== undefined
+          ? { gramPerCountedUnit: mapped.gramPerCountedUnit }
+          : {}),
+      });
+    }
   }
   return {
     welfareSources: data.welfareSources,
@@ -97,6 +110,7 @@ export function buildPipelineDbOverlay(data: PipelineDbData): PipelineDbOverlay 
     ),
     snapshotNutritionByIngredientId: snapshotNutrition,
     snapshotDensityByIngredientId: snapshotDensity,
+    snapshotPieceWeightsByIngredientId: snapshotPieceWeights,
     priceEvidenceByIngredientId: expandPriceSnapshots(data.priceSnapshots).evidenceByIngredientId,
   };
 }
@@ -117,10 +131,14 @@ export function withDbOverlay(
     ingredients: {
       ...stores.ingredients,
       getById: async (ingredientId) => {
-        const ingredient = await stores.ingredients.getById(ingredientId);
+        const found = await stores.ingredients.getById(ingredientId);
+        if (found === undefined) return found;
+        const ingredient = applySnapshotPieceWeights(
+          found,
+          overlay.snapshotPieceWeightsByIngredientId.get(ingredientId),
+        );
         const density = overlay.snapshotDensityByIngredientId.get(ingredientId);
-        if (ingredient === undefined || ingredient.densityGramPerMl !== undefined)
-          return ingredient;
+        if (ingredient.densityGramPerMl !== undefined) return ingredient;
         return density === undefined ? ingredient : { ...ingredient, densityGramPerMl: density };
       },
     },

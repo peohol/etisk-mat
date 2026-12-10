@@ -71,6 +71,10 @@ export interface IngredientNutritionSnapshot extends NewIngredientNutritionSnaps
 export interface NutritionSnapshotData {
   evidence: EvidenceItem[];
   densityGramPerMl?: number;
+  /** Standardvekt per hele stykk fra matvarens porsjonsmål (ADR 0190 pkt. 5, #582). */
+  gramPerPiece?: number;
+  /** Standardvekt per telt delenhet («fedd») fra porsjonsmålene (ADR 0123). */
+  gramPerCountedUnit?: Record<string, number>;
 }
 
 /**
@@ -106,6 +110,42 @@ export function nutritionSnapshotData(
     ...(mapped.ingredient.densityGramPerMl !== undefined
       ? { densityGramPerMl: mapped.ingredient.densityGramPerMl }
       : {}),
+    ...(mapped.ingredient.gramPerPiece !== undefined
+      ? { gramPerPiece: mapped.ingredient.gramPerPiece }
+      : {}),
+    ...(mapped.ingredient.gramPerCountedUnit !== undefined
+      ? { gramPerCountedUnit: mapped.ingredient.gramPerCountedUnit }
+      : {}),
+  };
+}
+
+/** Vektfaktaene fra en lagret Matvaretabellen-rad (standardvekt per stykk og per telt delenhet). */
+export type SnapshotPieceWeights = Pick<
+  NutritionSnapshotData,
+  "gramPerPiece" | "gramPerCountedUnit"
+>;
+
+/**
+ * Fyller inn standardvekt per stykk/delenhet fra en lagret rad der ingrediensen selv mangler den
+ * (ADR 0190 pkt. 5, #582). Overskriver aldri en verdi ingrediensen har. Ren funksjon, felles for
+ * nettsiden og pipelinen, så begge løser «1 stk» likt.
+ */
+export function applySnapshotPieceWeights<
+  T extends { gramPerPiece?: number; gramPerCountedUnit?: Record<string, number> },
+>(ingredient: T, weights: SnapshotPieceWeights | undefined): T {
+  if (weights === undefined) return ingredient;
+  const gramPerPiece = ingredient.gramPerPiece ?? weights.gramPerPiece;
+  const counted =
+    weights.gramPerCountedUnit === undefined
+      ? ingredient.gramPerCountedUnit
+      : { ...weights.gramPerCountedUnit, ...(ingredient.gramPerCountedUnit ?? {}) };
+  if (gramPerPiece === ingredient.gramPerPiece && counted === ingredient.gramPerCountedUnit) {
+    return ingredient;
+  }
+  return {
+    ...ingredient,
+    ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+    ...(counted !== undefined ? { gramPerCountedUnit: counted } : {}),
   };
 }
 
