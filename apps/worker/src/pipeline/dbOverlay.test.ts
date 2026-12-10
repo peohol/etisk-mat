@@ -200,6 +200,29 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     expect(nutrition.every((e) => e.dimension === "health" && e.subjectId === "ing-ny")).toBe(true);
     const density = overlay.snapshotDensityByIngredientId.get("ing-ny");
     expect((await stores.ingredients.getById("ing-ny"))?.densityGramPerMl).toBe(density);
+    // Standardvekt per stykk følger raden på samme måte (ADR 0190 pkt. 5), når matvaren har den.
+    const pieces = overlay.snapshotPieceWeightsByIngredientId.get("ing-ny");
+    expect((await stores.ingredients.getById("ing-ny"))?.gramPerPiece).toBe(pieces?.gramPerPiece);
+  });
+
+  it("ingrediensens egen standardvekt går foran radens", async () => {
+    const overlay = buildPipelineDbOverlay(EMPTY);
+    const withWeights = {
+      ...overlay,
+      snapshotPieceWeightsByIngredientId: new Map([["ing-ny", { gramPerPiece: 99 }]]),
+    };
+    const own = withDbOverlay(
+      fileStores({
+        ingredient: { id: "ing-ny", canonicalName: "Ny", gramPerPiece: 5 } as Ingredient,
+      }),
+      withWeights,
+    );
+    expect((await own.ingredients.getById("ing-ny"))?.gramPerPiece).toBe(5);
+    const missing = withDbOverlay(
+      fileStores({ ingredient: { id: "ing-ny", canonicalName: "Ny" } as Ingredient }),
+      withWeights,
+    );
+    expect((await missing.ingredients.getById("ing-ny"))?.gramPerPiece).toBe(99);
   });
 
   it("filenes egne næringstall går foran raden", async () => {

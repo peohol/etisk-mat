@@ -12,9 +12,11 @@
 import type { EvidenceItem, Ingredient, IngredientDataBorrow } from "@etisk-mat/domain";
 import { expandIngredientDataBorrows, unionIngredientDataBorrows } from "@etisk-mat/domain";
 import {
+  applySnapshotPieceWeights,
   matvaretabellenImport,
   INGREDIENT_DATA_BORROWS,
   type NutritionSnapshotData,
+  type SnapshotPieceWeights,
 } from "@etisk-mat/matvaretabellen";
 
 /** Deterministisk tidsstempel for de genererte lånte bevisene (rene datalån; ingen henting). */
@@ -82,7 +84,15 @@ export interface BorrowExpansion {
   borrowedHealthEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Lånt tetthet per låntaker-id (brukes når låntakeren selv mangler tetthet). */
   borrowedDensityByIngredientId: ReadonlyMap<string, { value: number; fromId: string }>;
-  /** Setter lånt tetthet på en ingrediens som selv mangler den (no-op ellers). */
+  /**
+   * Standardvekt per stykk/delenhet fra versjonerte Matvaretabellen-rader (ADR 0185, ADR 0190 pkt. 5),
+   * for ingredienser som selv mangler den.
+   */
+  snapshotPieceWeightsByIngredientId: ReadonlyMap<string, SnapshotPieceWeights>;
+  /**
+   * Setter lånt tetthet og standardvekt fra en lagret rad på en ingrediens som selv mangler dem
+   * (no-op ellers).
+   */
   applyBorrowedDensity(ingredient: Ingredient): Ingredient;
   /** «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. */
   borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null;
@@ -122,7 +132,16 @@ export function expandBorrowsFor(
     });
   // Versjonerte Matvaretabellen-rader i databasen (ADR 0185) er ingrediensens EGNE næringstall. Et
   // redaktørlån for samme ingrediens går foran (det er et bevisst valg), ellers brukes raden.
+  const snapshotPieceWeightsByIngredientId = new Map<string, SnapshotPieceWeights>();
   for (const snapshot of nutritionSnapshots) {
+    if (snapshot.gramPerPiece !== undefined || snapshot.gramPerCountedUnit !== undefined) {
+      snapshotPieceWeightsByIngredientId.set(snapshot.ingredientId, {
+        ...(snapshot.gramPerPiece !== undefined ? { gramPerPiece: snapshot.gramPerPiece } : {}),
+        ...(snapshot.gramPerCountedUnit !== undefined
+          ? { gramPerCountedUnit: snapshot.gramPerCountedUnit }
+          : {}),
+      });
+    }
     if (
       snapshot.evidence.length > 0 &&
       (borrowedEvidenceByIngredientId.get(snapshot.ingredientId) ?? []).length === 0
@@ -156,10 +175,15 @@ export function expandBorrowsFor(
     lenderIds,
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,
+    snapshotPieceWeightsByIngredientId,
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {
-      if (ingredient.densityGramPerMl !== undefined) return ingredient;
+      const withWeights = applySnapshotPieceWeights(
+        ingredient,
+        snapshotPieceWeightsByIngredientId.get(ingredient.id),
+      );
+      if (withWeights.densityGramPerMl !== undefined) return withWeights;
       const borrowed = borrowedDensityByIngredientId.get(ingredient.id);
-      return borrowed ? { ...ingredient, densityGramPerMl: borrowed.value } : ingredient;
+      return borrowed ? { ...withWeights, densityGramPerMl: borrowed.value } : withWeights;
     },
     borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
       const declaration = borrowByIngredientId.get(ingredientId);
