@@ -398,9 +398,9 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     );
     expect(withBorrow.incompleteIngredients).toHaveLength(0);
     expect(withBorrow.viable).toBe(true);
-    // Kajennepepper mangler fortsatt MILJØ (lån dekker kun næring/tetthet), men det blokkerer ikke.
-    expect(withBorrow.gaps.map((g) => g.ingredientId)).toEqual(["ing-kajennepepper"]);
-    expect(withBorrow.gaps[0]?.missing).toEqual(["miljø"]);
+    // Kajennepepper har ikke miljøbevis, men tørket krydder er et dokumentert miljøhull (regel
+    // a76136bb, ADR 0074), så det står ikke igjen som hull.
+    expect(withBorrow.gaps).toHaveLength(0);
   });
 });
 
