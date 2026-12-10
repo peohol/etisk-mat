@@ -19,6 +19,7 @@ import {
   isSameAgentNutritionFill,
   NUTRITION_BORROWS_UNVERIFIED_REASON,
   nutritionFillBlockedReason,
+  nutritionSnapshotFillBlock,
 } from "./nutrition-fill";
 
 /**
@@ -61,10 +62,13 @@ export async function fillNutritionGap(input: {
   rationale: string;
   filledBy: string;
 }): Promise<GapFillOutcome> {
-  const [blocked, deleted] = await Promise.all([
+  const [blocked, deleted, snapshots] = await Promise.all([
     loadNutritionFillBlocker(),
     loadDeletedIngredientKeys(),
+    loadCurrentNutritionSnapshotsStrict(),
   ]);
+  const snapshotBlock = nutritionSnapshotFillBlock(input.ingredientId, snapshots);
+  if (snapshotBlock) return { ok: false, ...snapshotBlock };
   const reason = blocked(input.ingredientId);
   if (reason === NUTRITION_BORROWS_UNVERIFIED_REASON) {
     return { ok: false, code: "unavailable", message: reason };

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   isSameAgentNutritionFill,
   nutritionFillBlockedReason,
+  nutritionSnapshotFillBlock,
   NUTRITION_BORROWS_UNVERIFIED_REASON,
+  NUTRITION_EXISTING_SNAPSHOT_REASON,
+  NUTRITION_SNAPSHOTS_UNVERIFIED_REASON,
   NUTRITION_EXISTING_BORROW_REASON,
   NUTRITION_UNKNOWN_BORROWER_REASON,
 } from "./nutrition-fill";
@@ -23,6 +26,19 @@ describe("agentens næringslån", () => {
     expect(nutritionFillBlockedReason("ing-c", true, null)).toBe(
       NUTRITION_BORROWS_UNVERIFIED_REASON,
     );
+  });
+
+  it("erstatter aldri en gjeldende Matvaretabellen-rad, og stopper når radene ikke kan leses", () => {
+    expect(nutritionSnapshotFillBlock("ing-a", null)).toEqual({
+      code: "unavailable",
+      message: NUTRITION_SNAPSHOTS_UNVERIFIED_REASON,
+    });
+    expect(nutritionSnapshotFillBlock("ing-a", [{ ingredientId: "ing-a" }])).toEqual({
+      code: "already_covered",
+      message: NUTRITION_EXISTING_SNAPSHOT_REASON,
+    });
+    expect(nutritionSnapshotFillBlock("ing-b", [{ ingredientId: "ing-a" }])).toBeNull();
+    expect(nutritionSnapshotFillBlock("ing-b", [])).toBeNull();
   });
 
   it("bare et uendret agentlån kjennes igjen og kan fjernes", () => {
