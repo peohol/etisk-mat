@@ -6,7 +6,8 @@
 //  - klimabevis fra «fyll hull»: DB erstatter filbevis for samme ingrediens og dimensjon (også bevis
 //    lagret på databasens UUID for ingrediensen),
 //  - versjonerte Matvaretabellen-rader (ADR 0185): ingrediensens egne næringstall og tetthet når
-//    korpuset/filene ikke har dem og et datalån ikke allerede dekker dem (lånet er et bevisst valg).
+//    korpuset/filene ikke har dem og et datalån ikke allerede dekker dem (lånet er et bevisst valg),
+//  - pris: databasens prisrad foran det committede Kassalapp-utvalget (ADR 0179).
 // Uten databasen (lokalt/CI) eller ved lesefeil gjelder filene alene, som før.
 import {
   dbEvidenceForIngredient,
@@ -16,6 +17,7 @@ import {
   unionIngredientDataBorrows,
   type EvidenceItem,
   type IngredientDataBorrow,
+  type IngredientPriceSnapshot,
   type IngredientWelfareSource,
 } from "@etisk-mat/domain";
 import {
@@ -29,8 +31,10 @@ import {
   SupabaseIngredientAdminEvidenceRepository,
   SupabaseIngredientDataBorrowRepository,
   SupabaseIngredientNutritionSnapshotRepository,
+  SupabaseIngredientPriceSnapshotRepository,
   SupabaseIngredientWelfareSourceRepository,
 } from "@etisk-mat/repository";
+import { expandPriceSnapshots } from "@etisk-mat/public-data";
 import type { PipelineStores } from "./steps";
 
 /** Id-broen fil-id → database-id (samme uuidv5 som importen), for bevis lagret på databasens id. */
@@ -42,6 +46,8 @@ export interface PipelineDbData {
   dataBorrows: IngredientDataBorrow[];
   adminEvidence: EvidenceItem[];
   nutritionSnapshots: IngredientNutritionSnapshot[];
+  /** Gjeldende versjonerte prisrader (ADR 0179). */
+  priceSnapshots: IngredientPriceSnapshot[];
 }
 
 /** Ferdig tolket overlegg, bygd én gang per kjøring. */
@@ -54,6 +60,8 @@ export interface PipelineDbOverlay {
   snapshotNutritionByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Egen tetthet fra en versjonert rad, bare for ingredienser uten aktivt tetthetslån. */
   snapshotDensityByIngredientId: ReadonlyMap<string, number>;
+  /** Prisbevis per ingrediens: databasens prisrad foran det committede Kassalapp-utvalget (som nettsiden). */
+  priceEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
 }
 
 /** Tolker rådataene etter samme regler som nettsiden. Ren funksjon. */
@@ -89,6 +97,7 @@ export function buildPipelineDbOverlay(data: PipelineDbData): PipelineDbOverlay 
     ),
     snapshotNutritionByIngredientId: snapshotNutrition,
     snapshotDensityByIngredientId: snapshotDensity,
+    priceEvidenceByIngredientId: expandPriceSnapshots(data.priceSnapshots).evidenceByIngredientId,
   };
 }
 
@@ -122,6 +131,13 @@ export function withDbOverlay(
         if (fromFiles.length > 0) return fromFiles;
         return [...(overlay.snapshotNutritionByIngredientId.get(ingredientId) ?? [])];
       },
+      // Pris (ADR 0179): samme grunnlag som nettsiden. Med en priskilde aktiv melder vurderingen også
+      // linjer uten pris (missing_price, ADR 0111), som for miljø.
+      priceFor: async (ingredientId) => {
+        const price = overlay.priceEvidenceByIngredientId.get(ingredientId);
+        if (price && price.length > 0) return [...price];
+        return fileEvidence.priceFor ? fileEvidence.priceFor(ingredientId) : [];
+      },
       environmentFor: async (ingredientId) =>
         preferDbEvidence(
           await fileEvidence.environmentFor(ingredientId),
@@ -151,17 +167,20 @@ export async function loadPipelineDbOverlay(
   if (!hasSupabaseEnv()) return undefined;
   try {
     const client = createSupabaseServerClient();
-    const [welfareSources, dataBorrows, adminEvidence, nutritionSnapshots] = await Promise.all([
-      SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client).list(),
-      SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client).list(),
-      SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client).list(),
-      SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client).listCurrent(),
-    ]);
+    const [welfareSources, dataBorrows, adminEvidence, nutritionSnapshots, priceSnapshots] =
+      await Promise.all([
+        SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client).list(),
+        SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client).list(),
+        SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client).list(),
+        SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client).listCurrent(),
+        SupabaseIngredientPriceSnapshotRepository.fromSupabaseClient(client).listCurrent(),
+      ]);
     return buildPipelineDbOverlay({
       welfareSources,
       dataBorrows,
       adminEvidence,
       nutritionSnapshots,
+      priceSnapshots,
     });
   } catch (error) {
     warn(

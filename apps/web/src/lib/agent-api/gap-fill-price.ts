@@ -20,7 +20,7 @@ import {
   getIngredientPriceSnapshotRepository,
   loadIngredientPriceSnapshots,
 } from "@/lib/supabase/ingredient-price-snapshot";
-import { expandPriceSnapshots, SEED_PRICE_EXPANSION } from "@/data/ingredient-price-expansion";
+import { expandPriceSnapshots, SEED_PRICE_EXPANSION } from "@etisk-mat/public-data";
 import type { SupabaseIngredientPriceSnapshotRepository } from "@etisk-mat/repository";
 import {
   agentPriceSnapshot,

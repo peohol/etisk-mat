@@ -1,18 +1,15 @@
 // Prisgrunnlaget for én forespørsel (ADR 0177, pris): versjonerte prisrader fra databasen, med det
 // committede Kassalapp-snapshotet som reserve. Samme «DB vinner per ingrediens, ellers seed»-mønster som
-// kildedyr (`ingredient-welfare-source.ts`) og datalån. Ren modul uten database/nettverk, så den kan
-// enhetstestes; selve lesingen bor i `lib/supabase/ingredient-price-snapshot.ts`.
+// kildedyr (`ingredient-welfare-source.ts`) og datalån. Ren modul uten database/nettverk, delt av
+// nettsiden (`apps/web/src/lib/supabase/ingredient-price-snapshot.ts`) og pipelinen (`dbOverlay.ts`).
 import {
   currentPriceSnapshots,
   type EvidenceItem,
   type IngredientPriceSnapshot,
   type PriceObservation,
 } from "@etisk-mat/domain";
-import {
-  buildKassalappPriceEvidenceFromSelection,
-  KASSALAPP_PRICE_DENYLIST,
-  kassalappPriceSelection,
-} from "@etisk-mat/public-data";
+import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
+import { buildKassalappPriceEvidenceFromSelection, kassalappPriceSelection } from "./priceList";
 
 export interface PriceExpansion {
   /** Gjeldende prisobservasjon per ingrediens (DB-versjon foran committet snapshot). */

@@ -5,7 +5,7 @@ import {
   expandPriceSnapshots,
   SEED_PRICE_EXPANSION,
   type PriceExpansion,
-} from "@/data/ingredient-price-expansion";
+} from "@etisk-mat/public-data";
 import { createSupabaseAdminClient } from "./admin";
 
 /**

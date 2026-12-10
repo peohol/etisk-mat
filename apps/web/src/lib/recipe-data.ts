@@ -52,7 +52,7 @@ import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-d
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
-import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@/data/ingredient-price-expansion";
+import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-data";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";

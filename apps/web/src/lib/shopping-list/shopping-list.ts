@@ -13,7 +13,7 @@ import {
 } from "@etisk-mat/domain";
 import { SupabaseShoppingListRepository } from "@etisk-mat/repository";
 import { ingredientPriceView } from "@/data/ingredient-price";
-import type { PriceExpansion } from "@/data/ingredient-price-expansion";
+import type { PriceExpansion } from "@etisk-mat/public-data";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { publishedIngredients } from "@/data/published-ingredients";
 import type { RecipeView } from "@/lib/recipe-data";

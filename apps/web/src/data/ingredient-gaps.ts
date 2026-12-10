@@ -9,11 +9,14 @@ import { getLiveIngredients, loadLiveIngredientCoverage } from "@/data/live-ingr
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { ingredientPriceView } from "@/data/ingredient-price";
-import type { PriceExpansion } from "@/data/ingredient-price-expansion";
+import type { PriceExpansion } from "@etisk-mat/public-data";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import type { BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { gapKey } from "@/data/agent-gap-fill-suggestions";
-import { missingGapDimensions, type IngredientDimensionCoverage } from "@/data/ingredient-gaps-core";
+import {
+  missingGapDimensions,
+  type IngredientDimensionCoverage,
+} from "@/data/ingredient-gaps-core";
 
 /*
  * Fase 5 (omdefinert): systemet KJENNER hullene automatisk. Denne modulen beregner hvilke dimensjoner
@@ -100,7 +103,10 @@ function ingredientDimensionCoverage(
  * sortert på navn.
  */
 export async function computeIngredientGaps(): Promise<IngredientGap[]> {
-  const [inputs, ingredients] = await Promise.all([loadCoverageInputs(), loadGapCatalogueIngredients()]);
+  const [inputs, ingredients] = await Promise.all([
+    loadCoverageInputs(),
+    loadGapCatalogueIngredients(),
+  ]);
 
   const gaps: IngredientGap[] = [];
   for (const ingredient of ingredients) {
@@ -157,7 +163,8 @@ export async function computeCoveredDimensionKeys(
   for (const ingredient of list) {
     // Live ingredienser med egne DB-bevis: bruk live-utledningen (matcher live-detaljsiden). Ellers den
     // korpus-baserte kjernen. Slik speiler dekningen ALLTID den siden ingrediensen faktisk vises på.
-    const coverage = liveCoverage.get(ingredient.id) ?? ingredientDimensionCoverage(ingredient, inputs);
+    const coverage =
+      liveCoverage.get(ingredient.id) ?? ingredientDimensionCoverage(ingredient, inputs);
     const missing = new Set(missingGapDimensions(coverage));
     for (const dimension of IngredientGapDimension.options) {
       if (!missing.has(dimension)) covered.add(gapKey(ingredient.id, dimension));
