@@ -15,6 +15,7 @@ import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { loadPipelineAdminData, type PipelineCandidateView } from "@/data/pipeline-admin";
 import {
   buildRecipeReviewDecision,
+  candidateById,
   loadCandidateIngredientNames,
   loadCandidateRecipe,
   loadCandidateSourceIngredientLines,
@@ -120,10 +121,6 @@ function describe(candidate: PipelineCandidateView, context: Context): RecipeDec
     recipe: described,
     sourceIngredientLines: loadCandidateSourceIngredientLines(candidate.id) ?? [],
   };
-}
-
-function candidateById(candidateId: string): PipelineCandidateView | undefined {
-  return loadPipelineAdminData().candidates.find((candidate) => candidate.id === candidateId);
 }
 
 export function createWebRecipeDecisionPort(): RecipeDecisionPort {

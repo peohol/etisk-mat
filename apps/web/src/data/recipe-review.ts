@@ -67,7 +67,8 @@ export interface RecipeReviewDetail {
 }
 
 /** Henter kandidat-visningen (fra den leste pipeline-køen) for én kandidat-id. */
-function candidateById(candidateId: string, baseDir?: string): PipelineCandidateView | undefined {
+/** Kandidaten i fil-køen, eller `undefined` når den mangler. */
+export function candidateById(candidateId: string, baseDir?: string): PipelineCandidateView | undefined {
   return loadPipelineAdminData(baseDir).candidates.find((c) => c.id === candidateId);
 }
 

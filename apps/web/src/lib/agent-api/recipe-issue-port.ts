@@ -13,6 +13,7 @@ import type {
   RecipeIssueView,
 } from "@etisk-mat/agent-api";
 import {
+  candidateById,
   isCandidateAwaitingReview,
   loadCandidateIngredientNames,
   loadCandidateRecipe,
@@ -57,9 +58,15 @@ function rerunLockSince(): string {
   return new Date(Date.now() - RERUN_LOCK_HOURS * 3_600_000).toISOString();
 }
 
-/** Fingeravtrykk av oppskriftens filer i fil-køen: oppskriften og problemlista. */
+/**
+ * Fingeravtrykk av oppskriftens filer i fil-køen: kandidatens status, oppskriften og problemlista.
+ * Statusen er med fordi en kjøring kan ta i bruk en beslutning uten å røre oppskrift eller problemer
+ * (forkasting endrer bare kandidatens status) – ellers ville låsen stått i 12 timer etter merget PR.
+ */
 export function candidateBaseline(candidateId: string): string {
   return createHash("sha256")
+    .update(JSON.stringify(candidateById(candidateId)?.status ?? null))
+    .update("|")
     .update(JSON.stringify(loadCandidateRecipe(candidateId) ?? null))
     .update("|")
     .update(JSON.stringify(loadReviewIssuesForCandidate(candidateId)))
