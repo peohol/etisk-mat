@@ -85,9 +85,11 @@ regnes med i skårene.
     sier «frityr», regner koden ut oljen som det kildebelagte oljeinnholdet i den stekte retten
     (`FRYING_OIL_UPTAKE_STUDIES`, 23,96 % for falafel) ganget med rå vekt av linjene som stekes
     (`friedLines`: alle andre linjer enn oljen, unntatt valgfrie linjer og tilbehør med fast formulering
-    som «til servering»; har oppskriften flere seksjoner, f.eks. en egen saus, gir koden ingen mengde). Studien må treffe oppskriftens tittel. Hver linje som stekes, må ha
-    kildebelagt vekt (også godkjente datalån for tetthet) og være avklart (ellers `reference_unsettled`,
-    og kontrollen sjekker det samme). Studien oppgir ikke vekt før og etter steking, så koden antar at
+    som «til servering»; har oppskriften flere seksjoner, f.eks. en egen saus, gir koden ingen mengde).
+    Studien må treffe oppskriftens tittel. Hver linje som stekes, må ha kildebelagt vekt (også godkjente
+    datalån for tetthet), og ALLE andre linjer må være avklart, også de som ikke telles, fordi et vedtak
+    kan gjøre en valgfri linje til noe som stekes (ellers `reference_unsettled`, og kontrollen sjekker
+    det samme). Studien oppgir ikke vekt før og etter steking, så koden antar at
     stekt vekt ≈ rå vekt. Antakelsen følger ordrett med i forslaget. Andre retter trenger egen
     godkjent kilde.
 

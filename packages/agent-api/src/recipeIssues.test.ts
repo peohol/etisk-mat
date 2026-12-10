@@ -734,13 +734,21 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       note: "til servering",
       unspecifiedQuantity: true,
     };
+    const sesame = {
+      ...pita,
+      position: 3,
+      ingredientId: "ing-sesamfro",
+      name: "Sesamfrø",
+      note: null,
+      optional: true,
+    };
     const base = ports.recipeIssues!;
     let title = "Falafel";
     let sauce = false;
     let lineIssues: Array<{
       issueId: string;
       linePosition: number;
-      kind: "ill_defined_quantity";
+      kind: "ill_defined_quantity" | "optional_ingredient";
       decidedAction: null;
     }> = [];
     const target = {
@@ -759,6 +767,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
                     chickpeas,
                     flour,
                     pita,
+                    sesame,
                     ...found.recipe.ingredients,
                     ...(sauce
                       ? [{ ...chickpeas, position: 9, name: "Tahini", section: "Tahinisaus" }]
@@ -812,10 +821,17 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       { issueId: "issue-mel", linePosition: 1, kind: "ill_defined_quantity", decidedAction: null },
     ];
     expect(await propose(127)).toMatchObject({ code: "reference_unsettled" });
-    // Pitabrød til servering stekes ikke og teller ikke.
+    // En valgfri linje teller ikke, men et åpent problem der kan gjøre den til noe som stekes: vent.
+    lineIssues = [
+      { issueId: "issue-sesam", linePosition: 3, kind: "optional_ingredient", decidedAction: null },
+    ];
+    expect(await propose(127)).toMatchObject({ code: "reference_unsettled" });
+    // Pitabrød til servering teller ikke, men et åpent problem der kan endre hva som stekes: vent.
     lineIssues = [
       { issueId: "issue-pita", linePosition: 2, kind: "ill_defined_quantity", decidedAction: null },
     ];
+    expect(await propose(127)).toMatchObject({ code: "reference_unsettled" });
+    lineIssues = [];
     expect(await propose(127)).toMatchObject({ ok: true });
     const review = [...tasks.values()].find((item) => item.kind === "quality_check");
     expect(review?.payload).toMatchObject({
@@ -826,7 +842,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         friedGrams: 530,
         oilFractionOfFried: 0.2396,
         sourceId: "src-angor-2023-falafel",
-        dependsOnPositions: [0, 1],
+        dependsOnPositions: [0, 1, 2, 3],
       },
     });
   });

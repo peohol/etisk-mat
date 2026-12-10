@@ -336,7 +336,7 @@ type DerivedQuantity = {
 /**
  * Olje til frityr etter regel (ADR 0184 pkt. 11): det kildebelagte oljeinnholdet i den stekte retten
  * (studien som treffer oppskriftens tittel) ganget med rå vekt av linjene som stekes. Hver av dem må ha
- * en kildebelagt vekt og være avklart. Ellers kan oljen ikke regnes ut ennå.
+ * en kildebelagt vekt, og alle andre linjer må være avklart. Ellers kan oljen ikke regnes ut ennå.
  */
 async function deriveFryingOil(
   fail: TaskHelpers["fail"],
@@ -362,10 +362,15 @@ async function deriveFryingOil(
       "Oppskriften har flere deler (f.eks. en egen saus), så koden kan ikke avgjøre hvilke ingredienser som stekes. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske oljemengden.",
     );
   }
+  // Alle andre linjer må være avklart, også de som ikke telles nå: et vedtak kan gjøre en valgfri linje
+  // eller tilbehør til noe som stekes, og da ville oljen blitt regnet fra for liten masse.
+  const otherPositions = recipe.ingredients
+    .filter((item) => item.position !== line.position)
+    .map((item) => item.position);
   const unsettled = await referenceLineUnsettled(
     port,
     issue.candidateId,
-    fried.map((item) => item.position),
+    otherPositions,
     issue.issueId,
   );
   if (unsettled) return fail("reference_unsettled", unsettled);
@@ -395,7 +400,7 @@ async function deriveFryingOil(
     derived: {
       method: "frying_oil_uptake",
       grams,
-      dependsOnPositions: counted.map((item) => item.position),
+      dependsOnPositions: otherPositions,
       studyId: study.id,
       sourceId: study.sourceId,
       oilFractionOfFried: study.oilFractionOfFried,
