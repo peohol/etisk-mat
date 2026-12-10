@@ -139,6 +139,8 @@ beslutningene). Idempotent: kandidater som ikke står til vurdering hoppes over.
 > `start`/`submit` avviser dem uten å røre hintet; redaktørens kommentar blir stående som bestilling for
 > agentene. Løypa under beholdes som gjenopprettingsvei.
 
+> Avviklet (ADR 0190): knappen «Send til agentene» finnes ikke lenger. Datahull fylles av agentkøen (ADR 0177). Avsnittet under beskriver eldre hint som fortsatt kan ligge i databasen.
+
 Når admin trykker «Send til agentene» på et manglende dimensjons-kort (pris/klima/næring/dyrevelferd) på
 en ingrediensside, lagres et hint i databasen (`ingredient_gap_hints`). Dette er en EGEN kø, atskilt fra
 oppskrifts-løypa over. Routinen tømmer den med det samme fil-håndtrykket som de andre agent-workflowene

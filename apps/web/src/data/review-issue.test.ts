@@ -5,6 +5,7 @@ import {
   buildReviewResolution,
   loadReviewIssuesForCandidate,
   openIssueCountByCandidate,
+  pendingEditorIssues,
   reviewResolutionSnapshot,
 } from "./review-issue";
 
@@ -194,6 +195,26 @@ describe("openIssueCountByCandidate", () => {
       }),
     ];
     expect(openIssueCountByCandidate(issues, resolutions).has("cand-a")).toBe(false);
+  });
+
+  it("teller ikke datahull systemet fyller selv (ADR 0190)", () => {
+    const dataGap = (id: string, kind: "missing_environment" | "missing_kcal_scaling") =>
+      ReviewIssue.parse({
+        id,
+        kind,
+        severity: "warning",
+        subjectType: "recipe_candidate",
+        candidateId: "cand-a",
+        explanation: "x",
+        detectedAt: TS,
+      });
+    const issues = [
+      dataGap("i-env", "missing_environment"),
+      dataGap("i-kcal", "missing_kcal_scaling"),
+      issue("i-1", "cand-a"),
+    ];
+    expect(openIssueCountByCandidate(issues, []).get("cand-a")).toBe(1);
+    expect(pendingEditorIssues(issues, []).map((item) => item.id)).toEqual(["i-1"]);
   });
 });
 

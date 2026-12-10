@@ -27,3 +27,82 @@ export function missingGapDimensions(
   if (!coverage.hasPrice) missing.push("price");
   return missing;
 }
+
+/** Minste form av et ingredienshull som de rene hjelperne under trenger. */
+export interface GapLike {
+  ingredientId: string;
+  name: string;
+  missing: IngredientGapDimension[];
+}
+
+/** Nøkkelen for ett (ingrediens, område)-hull. Samme format som `gapKey` i agent-forslagene. */
+export function gapDimensionKey(ingredientId: string, dimension: string): string {
+  return `${ingredientId}::${dimension}`;
+}
+
+/**
+ * Fjerner hull som er avklart som «ikke aktuelt» og godkjent av kontrollen (ADR 0178/0190). Et slikt
+ * hull er ikke lenger arbeid for noen, så det skal verken vises som mangel eller stoppe publisering.
+ * Ingredienser uten gjenværende hull faller ut. Ren funksjon.
+ */
+export function withoutClosedGaps<T extends GapLike>(
+  gaps: readonly T[],
+  closedKeys: ReadonlySet<string>,
+): T[] {
+  const open: T[] = [];
+  for (const gap of gaps) {
+    const missing = gap.missing.filter(
+      (dimension) => !closedKeys.has(gapDimensionKey(gap.ingredientId, dimension)),
+    );
+    if (missing.length > 0) open.push({ ...gap, missing });
+  }
+  return open;
+}
+
+/** Ett åpent datahull i en bestemt oppskrift. */
+export interface RecipeDataGap {
+  ingredientId: string;
+  name: string;
+  dimension: IngredientGapDimension;
+}
+
+/**
+ * De åpne datahullene for ingrediensene i én oppskrift (ADR 0190): en oppskrift er publiseringsklar
+ * først når lista er tom. Hver ingrediens og hvert område tas med én gang, i oppskriftens rekkefølge.
+ * Ren funksjon.
+ */
+export function recipeOpenDataGaps(
+  ingredientIds: readonly string[],
+  openGaps: readonly GapLike[],
+): RecipeDataGap[] {
+  const byId = new Map(openGaps.map((gap) => [gap.ingredientId, gap] as const));
+  const seen = new Set<string>();
+  const result: RecipeDataGap[] = [];
+  for (const ingredientId of ingredientIds) {
+    if (seen.has(ingredientId)) continue;
+    seen.add(ingredientId);
+    const gap = byId.get(ingredientId);
+    if (!gap) continue;
+    for (const dimension of gap.missing) {
+      result.push({ ingredientId, name: gap.name, dimension });
+    }
+  }
+  return result;
+}
+
+/** Åpne datahull i en oppskrift, gruppert per område (for en kort, lesbar oppsummering). */
+export interface RecipeDataGapGroup {
+  dimension: IngredientGapDimension;
+  names: string[];
+}
+
+/** Grupperer oppskriftens åpne datahull per område, i fast rekkefølge. Ren funksjon. */
+export function groupRecipeDataGaps(gaps: readonly RecipeDataGap[]): RecipeDataGapGroup[] {
+  const order: IngredientGapDimension[] = ["environment", "nutrition", "welfare", "price"];
+  return order
+    .map((dimension) => ({
+      dimension,
+      names: gaps.filter((gap) => gap.dimension === dimension).map((gap) => gap.name),
+    }))
+    .filter((group) => group.names.length > 0);
+}

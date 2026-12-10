@@ -71,8 +71,8 @@ export function AgentFillOverviewList({
         <div>
           <h3 className="text-sm font-semibold text-gray-900">Systemet fant ikke et trygt valg</h3>
           <p className="mt-1 text-sm text-gray-600">
-            Disse lar systemet stå åpne. Du kan legge inn verdien selv på ingredienssiden, eller la
-            dem stå.
+            Her trengs en ny kilde eller en avgjørelse. Trengs det et valg fra deg, kommer det som et
+            spørsmål under «Spørsmål til deg».
           </p>
           <ul className="mt-2 space-y-1 text-sm">
             {stuck.map((row) => (

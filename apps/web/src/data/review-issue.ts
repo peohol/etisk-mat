@@ -3,6 +3,7 @@ import {
   ReviewIssue,
   ReviewResolution,
   isRequeueDrivenAction,
+  isSystemHandledDataGapIssue,
   pendingReviewIssues,
   resolutionActionsForIssueKind,
   type ReviewIssueKind,
@@ -81,15 +82,29 @@ export function loadAllReviewIssues(): ReviewIssue[] {
 }
 
 /**
- * Antall ÅPNE review-problemer (uten en resolusjon) gruppert per kandidat-id. Issues uten `candidateId`
- * utelates. Brukes til å vise et problem-antall + lenke per kandidat i pipeline-lista. Ren funksjon.
+ * Åpne problemer (uten en resolusjon) som redaktøren faktisk skal ta stilling til. Datahull i
+ * ingrediensene (klima, pris, næring, dyrevelferd, kcal-skalering) løses av systemet i agentkøen og er
+ * aldri et spørsmål til redaktøren (ADR 0190), så de er tatt ut. Ren funksjon.
+ */
+export function pendingEditorIssues(
+  issues: readonly ReviewIssue[],
+  resolutions: readonly ReviewResolution[],
+): ReviewIssue[] {
+  return pendingReviewIssues(issues, resolutions).filter(
+    (issue) => !isSystemHandledDataGapIssue(issue),
+  );
+}
+
+/**
+ * Antall åpne problemer redaktøren skal ta stilling til (`pendingEditorIssues`), gruppert per
+ * kandidat-id. Issues uten `candidateId` utelates. Ren funksjon.
  */
 export function openIssueCountByCandidate(
   issues: readonly ReviewIssue[],
   resolutions: readonly ReviewResolution[],
 ): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const issue of pendingReviewIssues(issues, resolutions)) {
+  for (const issue of pendingEditorIssues(issues, resolutions)) {
     if (issue.candidateId === undefined) continue;
     counts.set(issue.candidateId, (counts.get(issue.candidateId) ?? 0) + 1);
   }

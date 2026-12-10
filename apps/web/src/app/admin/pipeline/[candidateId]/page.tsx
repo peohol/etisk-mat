@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import {
   auditEntriesForIssue,
   openBlockerIssues,
+  isSystemHandledDataGapIssue,
   parseAgentRejectionNotes,
-  pendingReviewIssues,
   planReviewResolutions,
   type EvidenceItem,
   type ReviewIssue,
@@ -29,7 +29,13 @@ import {
   describeDecisionInput,
   sortIssuesForCards,
 } from "@/data/review-decision-summary";
-import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
+import {
+  availableResolutionActions,
+  loadReviewIssuesForCandidate,
+  pendingEditorIssues,
+} from "@/data/review-issue";
+import { groupRecipeDataGaps, type RecipeDataGap } from "@/data/ingredient-gaps-core";
+import { loadRecipeDataGaps } from "@/data/recipe-readiness";
 import { canonicalIngredientOptions } from "@/data/published-ingredients";
 import { applyRecipeOverride } from "@/data/recipe-override";
 import { ReviewIssueForm, type PreviousResolutionInput } from "../_components/ReviewIssueForm";
@@ -43,7 +49,7 @@ import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-audit";
 import { BackLink, Pill } from "../../_components/admin-ui";
-import { candidateStatusLabel } from "../../_components/labels";
+import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../../_components/labels";
 import {
   decideRecipe,
   makeRecipeLive,
@@ -188,6 +194,10 @@ function LiveStatusBanner({ status }: { status?: string }) {
       tone: amber,
       text: "Databasen er ikke tilgjengelig i dette miljøet – oppskriften ble ikke gjort synlig.",
     },
+    live_waiting_data: {
+      tone: amber,
+      text: "Noen ingredienser mangler fortsatt data. Systemet fyller det inn selv, og oppskriften kan vises når alt er på plass.",
+    },
     live_blocked_data: {
       tone: amber,
       text: "Oppskriften kunne ikke gjøres synlig automatisk – det ser ut til å mangle noe data. Systemet må se på den før den kan vises. Å prøve igjen hjelper ikke.",
@@ -200,6 +210,21 @@ function LiveStatusBanner({ status }: { status?: string }) {
   const banner = map[status];
   if (!banner) return null;
   return <p className={`mt-3 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>;
+}
+
+/** Kort oversikt over åpne datahull, gruppert per område («Klima: Vann, Laurbærblad»). */
+function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
+  const groups = groupRecipeDataGaps(gaps);
+  if (groups.length === 0) return null;
+  return (
+    <ul className="mt-2 list-disc space-y-0.5 pl-6 text-sm text-gray-700">
+      {groups.map((group) => (
+        <li key={group.dimension}>
+          {GAP_DIMENSION_LABEL[group.dimension]}: {group.names.join(", ")}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Chip i kort-overskriften: rød «Må løses», gul «Bør sjekkes», grønn «Avgjort». */
@@ -361,7 +386,9 @@ export default async function AdminRecipeReviewPage({
   const resolutionByIssue = new Map(
     resolutions.map((resolution) => [resolution.issueId, resolution]),
   );
-  const openIssues = pendingReviewIssues(issues, resolutions);
+  // Bare det redaktøren skal ta stilling til: datahull i ingrediensene løser systemet selv (ADR 0190) og
+  // vises i stedet som en rolig oversikt fra de levende hullene (`dataGaps` under).
+  const openIssues = pendingEditorIssues(issues, resolutions);
   // Åpne blokkere (ADR 0148): godkjenning omgår publiseringsgaten (ADR 0082) og publiserer oppskriftsfila
   // som den er, så disse manglene ville fulgt med. Signalet leses fra selve issue-artefaktet, ikke fra
   // Supabase-resolusjonene: en lagret, men ikke-anvendt resolusjon endrer ikke fila før pipelinen kjører
@@ -422,6 +449,9 @@ export default async function AdminRecipeReviewPage({
     detail.candidate.status === "published" && fileRecipe
       ? await loadCatalogVisibility(fileRecipe.id)
       : null;
+  // Publiseringsklar (ADR 0190): åpne datahull i oppskriftens ingredienser, målt levende.
+  const dataGaps: RecipeDataGap[] =
+    detail.candidate.status === "rejected" ? [] : await loadRecipeDataGaps(candidateId);
 
   let recipePreview: ReactNode = null;
   if (effectiveRecipe) {
@@ -451,8 +481,14 @@ export default async function AdminRecipeReviewPage({
   }
 
   // ── Problemkortene (trekkspill): blokkere øverst; avgjorte kort blir grønne på plass ──
+  // Uavgjorte datahull-kort vises ikke: de er ikke et spørsmål til redaktøren (ADR 0190). Allerede
+  // avgjorte kort står som før, så historikken ikke forsvinner.
   const cardIssues = sortIssuesForCards(
-    issues.filter((issue) => issue.status === "open" || resolutionByIssue.has(issue.id)),
+    issues.filter(
+      (issue) =>
+        resolutionByIssue.has(issue.id) ||
+        (issue.status === "open" && !isSystemHandledDataGapIssue(issue)),
+    ),
   );
   const isUndecided = (issue: ReviewIssue) =>
     issue.status === "open" && !resolutionByIssue.has(issue.id);
@@ -593,6 +629,18 @@ export default async function AdminRecipeReviewPage({
                 </Link>
               ) : null}
             </div>
+          ) : catalogVisibility?.isAllowlisted && dataGaps.length > 0 ? (
+            <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+              <p className="font-medium text-gray-900">
+                Nesten klar – systemet fyller inn det siste.
+              </p>
+              <p className="mt-1">
+                Noen ingredienser mangler fortsatt data. Systemet henter det selv fra godkjente
+                kilder, og knappen for å vise oppskriften kommer her når alt er på plass. Du trenger
+                ikke gjøre noe.
+              </p>
+              <DataGapSummary gaps={dataGaps} />
+            </div>
           ) : catalogVisibility?.isAllowlisted ? (
             <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
               <p className="text-sm text-gray-700">
@@ -681,6 +729,18 @@ export default async function AdminRecipeReviewPage({
               <li key={i}>{blocker}</li>
             ))}
           </ul>
+        </Section>
+      ) : null}
+
+      {/* Datahull (ADR 0190): systemet fyller dem selv. Bare innsyn, ingen handling for redaktøren.
+          For publiserte oppskrifter står samme oversikt under «Synlighet i katalogen». */}
+      {detail.candidate.status !== "published" && dataGaps.length > 0 ? (
+        <Section id="data" title="Data systemet fyller inn">
+          <p className="text-sm text-gray-600">
+            Disse ingrediensene mangler fortsatt noe. Systemet henter det selv fra godkjente kilder,
+            eller avklarer at det ikke trengs. Du trenger ikke gjøre noe.
+          </p>
+          <DataGapSummary gaps={dataGaps} />
         </Section>
       ) : null}
 

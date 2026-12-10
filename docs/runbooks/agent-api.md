@@ -181,6 +181,9 @@ på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir 
    følger ved det valget), `recommendedOption`, `scope` og `taskIds` (blokkerte oppgaver som venter).
    Skriv for en ikke-tekniker. `scope` har `ingredients` (bruk slug), `categories`, `dimensions` og/eller
    `taskKinds`; minst ett må være satt. Samme åpne tittel samler oppgavene i ett spørsmål.
+   Velg det bredeste forsvarlige virkeområdet (for eksempel kategori + område for «tørket krydder,
+   klima»), ikke bare ingrediensen som utløste spørsmålet: en avgjørelse skal gjelde alle lignende
+   ingredienser, også nye (ADR 0190).
 3. Repo-eier svarer i appen (Admin → «Spørsmål til deg», ett trykk) eller til koordinatoren, som
    registrerer svaret med `decide_clarification` (`chosenOption` og/eller `comment` med repo-eiers ord,
    `decidedBy` = hvem og hvor). Registrer bare svar repo-eier faktisk har gitt. `scope` kan bare snevres

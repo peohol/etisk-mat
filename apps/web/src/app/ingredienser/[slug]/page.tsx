@@ -40,7 +40,6 @@ import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
-import { loadGapHintsForIngredient } from "@/lib/supabase/ingredient-gap-hint";
 import {
   loadAllEntityImages,
   loadEntityImageView,
@@ -55,7 +54,6 @@ import {
   WelfareSourceAdminModule,
 } from "./IngredientAdminModules";
 import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
-import { GapFillModule, type GapHintView } from "./GapFillModule";
 import { AgentFillRemovalModule } from "./AgentFillRemovalModule";
 import { currentPriceSnapshots } from "@etisk-mat/domain";
 import { loadIngredientPriceSnapshots } from "@/lib/supabase/ingredient-price-snapshot";
@@ -349,14 +347,14 @@ export default async function IngredientDetailPage({
     displayOverrides,
     priceExpansion,
   ] = await Promise.all([
-      loadActiveBorrowExpansion(),
-      loadActiveWelfareExpansion(),
-      loadActiveAdminEvidenceByIngredientId(),
-      loadPublishedIngredientBySlug(slug),
-      getLiveIngredientDetail(slug),
-      loadActiveDisplayOverrides(),
-      loadActivePriceExpansion(),
-    ]);
+    loadActiveBorrowExpansion(),
+    loadActiveWelfareExpansion(),
+    loadActiveAdminEvidenceByIngredientId(),
+    loadPublishedIngredientBySlug(slug),
+    getLiveIngredientDetail(slug),
+    loadActiveDisplayOverrides(),
+    loadActivePriceExpansion(),
+  ]);
 
   const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
   // Visningsoverlegg (ADR 0152): admin-redigert navn/kategori legges oppå den valgte ingrediensen. For
@@ -472,9 +470,9 @@ export default async function IngredientDetailPage({
   const price =
     !published && liveDetail
       ? // Versjonert prisrad (ADR 0177) foran live-ingrediensens egne prisbevis.
-        (priceExpansion.observationByIngredientId.has(ingredient.id)
-          ? ingredientPriceView(ingredient.id, [], priceExpansion)
-          : liveDetail.priceView)
+        priceExpansion.observationByIngredientId.has(ingredient.id)
+        ? ingredientPriceView(ingredient.id, [], priceExpansion)
+        : liveDetail.priceView
       : ingredientPriceView(ingredient.id, adminEvidence.get(ingredient.id) ?? [], priceExpansion);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
   // oppskriftene (lang tankestrek, avrunding, «per», ingen konkrete varenavn).
@@ -489,47 +487,15 @@ export default async function IngredientDetailPage({
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("ingredient", slug);
 
-  // Fase 5: admin kan fylle et KJENT hull direkte i selve dimensjons-kortet → agent-innboksen. Vi
-  // bygger en liten «fyll hull»-modul per dimensjon som faktisk mangler (samme signaler som kortene),
-  // embeddet nederst i kortet. En ev. lagret hint pre-fyller modulen. Kun for admin.
+  // Datahull fylles av systemet selv (ADR 0177/0190); admin får ingen «fyll hull»-skjemaer her, bare
+  // muligheten til å fjerne eller endre en verdi som allerede står.
   const isAdmin = await isCurrentUserAdmin();
   // Ingrediensens bilde (ADR 0150) – admin legger inn/bytter/fjerner det direkte i headeren.
   const image = await loadEntityImageView("ingredient", ingredient.id);
-  const gapHints = isAdmin
-    ? await loadGapHintsForIngredient(ingredient.id)
-    : new Map<string, never>();
   // Admin-tilleggene (ADR 0152): datalån, kildedyr og «ikke i bruk» redigeres direkte på siden.
   const adminExtras = isAdmin
     ? await buildIngredientAdminExtras({ ingredientId: ingredient.id })
     : null;
-  // Fase 5 opprinnelig: modulen viste seg KUN når dimensjonen manglet data. Admin trenger også å kunne
-  // be agentene HENTE PÅ NYTT når dataen finnes (f.eks. oppdatert pris) – ellers er det ingen vei til en
-  // ny agent-kjøring via UI når alt er «godkjent». Vi viser derfor modulen for admin uansett, men lar
-  // den vite om hullet er dekket (`covered`) så den bruker riktig ordlyd og starter sammenslått.
-  const gapModuleFor = (
-    dimension: "nutrition" | "environment" | "welfare" | "price",
-    missing: boolean,
-  ): ReactNode => {
-    if (!isAdmin) return null;
-    const stored = gapHints.get(dimension);
-    const hint: GapHintView | undefined = stored
-      ? {
-          status: stored.status,
-          ...(stored.comment ? { comment: stored.comment } : {}),
-          ...(stored.sourceUrl ? { sourceUrl: stored.sourceUrl } : {}),
-        }
-      : undefined;
-    return (
-      <GapFillModule
-        ingredientId={ingredient.id}
-        slug={slug}
-        dimension={dimension}
-        covered={!missing}
-        {...(hint ? { hint } : {})}
-      />
-    );
-  };
-
   // Klimatall systemet la inn selv (ADR 0177): redaktøren kan fjerne dem fra klimakortet.
   const environmentFilledByAgent =
     isAdmin &&
@@ -696,12 +662,9 @@ export default async function IngredientDetailPage({
                 ) : null}
               </div>
             ) : null}
-            {/* Admin (ADR 0152): lån data fra en lignende ingrediens – direkte i kortet. Vises når
-                næring/vekt mangler, eller når et lån allerede er aktivt (for å endre/fjerne det). */}
-            {adminExtras &&
-            (adminExtras.borrow ||
-              evidence.length === 0 ||
-              ingredient.densityGramPerMl === undefined) ? (
+            {/* Admin (ADR 0152/0190): et aktivt datalån kan endres eller fjernes her. Manglende data
+                fyller systemet selv, så modulen vises ikke for et åpent hull. */}
+            {adminExtras?.borrow ? (
               <DataBorrowAdminModule
                 ingredientId={ingredient.id}
                 slug={slug}
@@ -711,7 +674,6 @@ export default async function IngredientDetailPage({
                 missingDensity={ingredient.densityGramPerMl === undefined}
               />
             ) : null}
-            {gapModuleFor("nutrition", evidence.length === 0)}
           </Section>
 
           {healthScore ? (
@@ -728,22 +690,19 @@ export default async function IngredientDetailPage({
             footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
             missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
             footer={
-              <>
-                {gapModuleFor("environment", environmentScore === null)}
-                {environmentFilledByAgent ? (
-                  <AgentFillRemovalModule
-                    ingredientId={ingredient.id}
-                    slug={slug}
-                    dimension="environment"
-                  />
-                ) : null}
-              </>
+              environmentFilledByAgent ? (
+                <AgentFillRemovalModule
+                  ingredientId={ingredient.id}
+                  slug={slug}
+                  dimension="environment"
+                />
+              ) : null
             }
           />
 
-          {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. Admin får
-              kildedyr-valget direkte i kortet (ADR 0152); «fyll hull»-modulen dekker tilfellene
-              kildedyr-valget ikke løser (f.eks. utenlandske meieriprodukter). */}
+          {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. Et kildedyr
+              som allerede står, kan admin endre i kortet (ADR 0152); manglende velferd fyller
+              systemet selv (ADR 0190). */}
           {welfareApplicable ? (
             <DimensionScoreSection
               title="Dyrevelferdsskår (beregnet)"
@@ -753,21 +712,17 @@ export default async function IngredientDetailPage({
               footerText="Vurdert etter Welfare Quality-prinsippene"
               missingText="Vi mangler gode nok dyrevelferdsdata for denne ingrediensen ennå. Vi jobber med saken."
               footer={
-                <>
-                  {adminExtras && (adminExtras.welfareEligible || adminExtras.welfare) ? (
-                    <WelfareSourceAdminModule
-                      ingredientId={ingredient.id}
-                      slug={slug}
-                      current={adminExtras.welfare}
-                      eligible={adminExtras.welfareEligible}
-                      {...(adminExtras.welfareIneligibleReason
-                        ? { ineligibleReason: adminExtras.welfareIneligibleReason }
-                        : {})}
-                    />
-                  ) : (
-                    gapModuleFor("welfare", welfareScore === null)
-                  )}
-                </>
+                adminExtras?.welfare ? (
+                  <WelfareSourceAdminModule
+                    ingredientId={ingredient.id}
+                    slug={slug}
+                    current={adminExtras.welfare}
+                    eligible={adminExtras.welfareEligible}
+                    {...(adminExtras.welfareIneligibleReason
+                      ? { ineligibleReason: adminExtras.welfareIneligibleReason }
+                      : {})}
+                  />
+                ) : null
               }
             />
           ) : null}
@@ -810,7 +765,7 @@ export default async function IngredientDetailPage({
 
         <aside className="emd-detail__rail">
           {/* Pris-kortet vises ALLTID (Fase 5): finnes pris → tallet; ellers en ærlig «mangler pris»-
-              melding for ALLE brukere (som miljø/velferd), pluss admin-modulen for å fylle hullet. */}
+              melding for ALLE brukere (som miljø/velferd). Manglende pris fyller systemet selv (ADR 0190). */}
           <Section title="Kilopris">
             {price ? (
               <>
@@ -837,7 +792,6 @@ export default async function IngredientDetailPage({
                 Vi mangler prisdata for denne ingrediensen ennå. Vi jobber med saken.
               </p>
             )}
-            {gapModuleFor("price", price == null)}
             {agentPriceSnapshotId ? (
               <AgentFillRemovalModule
                 ingredientId={ingredient.id}

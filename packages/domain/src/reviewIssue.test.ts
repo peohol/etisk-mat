@@ -6,6 +6,7 @@ import {
   auditEntriesForIssue,
   buildReviewAuditEntry,
   deriveReviewIssueId,
+  isSystemHandledDataGapIssue,
   openBlockerIssues,
   openReviewIssues,
   pendingReviewIssues,
@@ -491,5 +492,22 @@ describe("auditEntriesForIssue", () => {
     const before = entries.map((e) => e.recordedAt);
     auditEntriesForIssue(entries, "issue-a");
     expect(entries.map((e) => e.recordedAt)).toEqual(before);
+  });
+});
+
+describe("isSystemHandledDataGapIssue (ADR 0190)", () => {
+  it("gjelder bare datahull som er advarsler", () => {
+    expect(isSystemHandledDataGapIssue({ kind: "missing_environment", severity: "warning" })).toBe(
+      true,
+    );
+    expect(isSystemHandledDataGapIssue({ kind: "missing_kcal_scaling", severity: "warning" })).toBe(
+      true,
+    );
+    expect(isSystemHandledDataGapIssue({ kind: "missing_environment", severity: "blocker" })).toBe(
+      false,
+    );
+    expect(isSystemHandledDataGapIssue({ kind: "ill_defined_quantity", severity: "warning" })).toBe(
+      false,
+    );
   });
 });
