@@ -7,7 +7,7 @@
 import type { EvidenceItem, PriceObservation } from "@etisk-mat/domain";
 import type { SourceLike } from "@etisk-mat/ui";
 import { loadPipelineReference } from "@/data/published-recipes";
-import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@/data/ingredient-price-expansion";
+import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-data";
 
 export interface IngredientPriceView {
   /** Hovedtall: representativ hverdagspris (kr/kg). */

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { IngredientPriceSnapshot } from "@etisk-mat/domain";
-import { kassalappPriceSelection } from "@etisk-mat/public-data";
-import { expandPriceSnapshots, SEED_PRICE_EXPANSION } from "./ingredient-price-expansion";
+import {
+  expandPriceSnapshots,
+  kassalappPriceSelection,
+  SEED_PRICE_EXPANSION,
+} from "@etisk-mat/public-data";
 import { ingredientPriceView } from "./ingredient-price";
 
 const seeded = kassalappPriceSelection[0]!;

@@ -12,6 +12,7 @@ import {
   withDbOverlay,
   type PipelineDbData,
 } from "./dbOverlay";
+import { kassalappPriceSelection } from "@etisk-mat/public-data";
 import type { PipelineStores } from "./steps";
 
 const TS = "2026-12-10T07:00:00.000Z";
@@ -63,6 +64,7 @@ const EMPTY: PipelineDbData = {
   dataBorrows: [],
   adminEvidence: [],
   nutritionSnapshots: [],
+  priceSnapshots: [],
 };
 
 function fileStores(files: {
@@ -133,6 +135,58 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     expect(
       (await stores.evidence.environmentFor("ing-bonnespirer")).map((e) => [e.id, e.subjectId]),
     ).toEqual([["u-env", "ing-bonnespirer"]]);
+  });
+
+  it("pris: databasens prisrad foran det committede Kassalapp-utvalget, ellers filene", async () => {
+    const seeded = kassalappPriceSelection[0]!;
+    const overlay = buildPipelineDbOverlay({
+      ...EMPTY,
+      priceSnapshots: [
+        {
+          ingredientId: "ing-mozzarella",
+          ean: "7038010022364",
+          productName: "Tine Norsk Mozzarella 250 g",
+          store: "Meny",
+          nokPerKg: 231.6,
+          currency: "NOK",
+          sourcePrice: 57.9,
+          packageWeight: 250,
+          packageUnit: "g",
+          weightSource: "field",
+          basis: "weight",
+          url: null,
+          retrievedAt: TS,
+          sourceRecordId: "src-kassalapp",
+          origin: "agent",
+          lookupKey: "7038010022364",
+          rationale: "Vanlig mozzarella.",
+          createdBy: "arbeid",
+          id: "00000000-0000-4000-8000-000000000001",
+          createdAt: TS,
+          retractedAt: null,
+          retractedReason: null,
+        },
+      ],
+    });
+    const fromFiles = evidence("file-price", "ing-annet", "price", 10);
+    const stores = withDbOverlay(
+      {
+        ...fileStores({}),
+        evidence: {
+          ...fileStores({}).evidence,
+          priceFor: (id) => Promise.resolve(id === "ing-annet" ? [fromFiles] : []),
+        },
+      },
+      overlay,
+    );
+    expect(await stores.evidence.priceFor!("ing-mozzarella")).toMatchObject([
+      { dimension: "price", value: 231.6 },
+    ]);
+    expect(await stores.evidence.priceFor!(seeded.ingredientId)).toMatchObject([
+      { dimension: "price", value: seeded.nokPerKg },
+    ]);
+    expect(await stores.evidence.priceFor!("ing-annet")).toEqual([fromFiles]);
+    expect(await stores.evidence.priceFor!("ing-ukjent")).toEqual([]);
   });
 
   it("en versjonert Matvaretabellen-rad gir næring og tetthet når filene mangler dem", async () => {
