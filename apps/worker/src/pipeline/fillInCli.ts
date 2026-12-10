@@ -14,7 +14,7 @@ import {
   describeHeldBack,
   type IngredientGap,
 } from "./ingredientReadiness";
-import { advanceCandidate, type PipelineStores } from "./steps";
+import { advanceCandidate, recipeBorrowedNutrition, type PipelineStores } from "./steps";
 import { loadPipelineDbOverlay, withDbOverlay } from "./dbOverlay";
 import {
   createFilePipelineStores,
@@ -316,7 +316,9 @@ export async function handleFillIn(
 
   // MAL-SKRIVING: skriv en utfyllingsmal fra arbeidslista.
   if (!options.apply) {
-    const readiness = await assessIngredientReadiness(recipe, stores);
+    // Samme aktive datalån som skåringen og gaten, ellers havner en låntaker i malen som et falskt hull.
+    const nutritionFromBorrow = new Set((await recipeBorrowedNutrition(recipe, stores)).keys());
+    const readiness = await assessIngredientReadiness(recipe, stores, { nutritionFromBorrow });
     // Blindvei-vakt (Fase A-funn #3, ADR 0163): uten fyllbare hull ville mala vært TOM og --apply
     // umulig – forklar situasjonen i stedet for å skrive en mal som ikke kan løse noe.
     if (readiness.gaps.length === 0) {
