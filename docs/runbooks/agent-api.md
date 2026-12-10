@@ -271,8 +271,8 @@ ADR 0187. Gjelder oppskrifter i `needs_review` og tilbakeholdte (`blocked_on_ing
 Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kjøring består gaten.
 
 1. Koordinatoren: `enqueue_recipe_decision_tasks` (bare oppskrifter uten beslutning, uten pågående
-   kjøring og uten problemer trinn C kan løse). `list_recipe_decisions` viser alle, med
-   `readyForDecision` og `awaitingReview`.
+   kjøring, uten problemer trinn C kan løse, og ikke beholdt (`keep`) på de samme filene).
+   `list_recipe_decisions` viser alle, med `readyForDecision`, `keptUnchanged` og `awaitingReview`.
 2. Kunnskap: `claim_task` (`review_recipe`) → `get_recipe_decision` → `propose_recipe_decision` med
    `keep` eller `reject` + fast grunn (`no_quantities`, `duplicate` med `duplicateOfRecipeId`,
    `not_a_recipe`, `source_unusable`, `unsuitable`). Koden sjekker «ingen mengder» og duplikat.

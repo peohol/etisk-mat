@@ -92,6 +92,7 @@ function describe(candidate: PipelineCandidateView, context: Context): RecipeDec
       ? { decision: decision.decision, reviewedBy: decision.reviewedBy ?? null }
       : null,
     rerunInProgress: context.running.has(candidate.id),
+    fingerprint: candidateBaseline(candidate.id),
   };
   return {
     ...view,

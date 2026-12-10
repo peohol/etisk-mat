@@ -42,6 +42,8 @@ export interface RecipeDecisionView {
   /** Beslutning som alt er lagret (av redaktør eller agentkontroll), ennå ikke tatt i bruk. */
   decision: { decision: "approved" | "rejected"; reviewedBy: string | null } | null;
   rerunInProgress: boolean;
+  /** Fingeravtrykk av oppskriftens filer nå (oppskrift og problemliste). */
+  fingerprint: string;
 }
 
 export interface RecipeDecisionDetail extends RecipeDecisionView {
@@ -90,11 +92,57 @@ const Proposal = z.discriminatedUnion("verdict", [
 ]);
 type Proposal = z.infer<typeof Proposal>;
 
-/** Venter oppskriften på trinn C (problemer agentene kan løse)? Da er det for tidlig å avgjøre den. */
-function readyForDecision(view: RecipeDecisionView): boolean {
+/**
+ * Oppskrifter en agent har vurdert til `keep`, med fingeravtrykket de ble vurdert på (siste vurdering
+ * per oppskrift). En oppskrift som er beholdt, vurderes ikke igjen før filene endres (ny kjøring, nye
+ * løsninger): ellers ville hver runde lagt den samme oppskriften i kø på nytt.
+ */
+async function keptFingerprints(ports: AgentApiPorts): Promise<Map<string, string>> {
+  const pageSize = 200;
+  const done: AgentTask[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const page = await ports.queue.list({
+      statuses: ["done"],
+      kinds: ["review_recipe"],
+      subjectDetails: [SUBJECT_DETAIL],
+      limit: pageSize,
+      offset,
+    });
+    done.push(...page);
+    if (page.length < pageSize) break;
+  }
+  const latest = new Map<string, { at: string; fingerprint: string | null }>();
+  for (const task of done) {
+    const at = task.completedAt ?? task.updatedAt;
+    const previous = latest.get(task.subjectId);
+    if (previous && previous.at > at) continue;
+    const kept = task.result?.keptAtFingerprint;
+    latest.set(task.subjectId, { at, fingerprint: typeof kept === "string" ? kept : null });
+  }
+  return new Map(
+    [...latest]
+      .filter(
+        (entry): entry is [string, { at: string; fingerprint: string }] =>
+          entry[1].fingerprint !== null,
+      )
+      .map(([candidateId, entry]) => [candidateId, entry.fingerprint]),
+  );
+}
+
+/** Er oppskriften beholdt (`keep`) på de samme filene som nå? */
+function keptUnchanged(view: RecipeDecisionView, kept: Map<string, string>): boolean {
+  return kept.get(view.candidateId) === view.fingerprint;
+}
+
+/**
+ * Klar for vurdering: ingen beslutning, ingen kjøring som pågår, ikke beholdt på de samme filene, og
+ * ingen problemer trinn C kan løse (trinn C går først).
+ */
+function readyForDecision(view: RecipeDecisionView, kept: Map<string, string>): boolean {
   return (
     view.decision === null &&
     !view.rerunInProgress &&
+    !keptUnchanged(view, kept) &&
     (view.status === "blocked_on_ingredients" || view.openIssues.agentFixable === 0)
   );
 }
@@ -171,12 +219,17 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
     handler: async (ports) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const [views, reviews] = await Promise.all([port.list(), activeReviews(ports)]);
+      const [views, reviews, kept] = await Promise.all([
+        port.list(),
+        activeReviews(ports),
+        keptFingerprints(ports),
+      ]);
       const underReview = new Set(reviews.map((task) => task.subjectId));
       return ok({
         recipes: views.map((view) => ({
           ...view,
-          readyForDecision: readyForDecision(view),
+          readyForDecision: readyForDecision(view, kept),
+          keptUnchanged: keptUnchanged(view, kept),
           awaitingReview: underReview.has(view.candidateId),
         })),
       });
@@ -187,16 +240,20 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_recipe_decision_tasks",
     description:
-      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår og uten problemer trinn C kan løse. Idempotent.",
+      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår, uten problemer trinn C kan løse, og som ikke er beholdt (keep) på de samme filene. Idempotent.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const [views, reviews] = await Promise.all([port.list(), activeReviews(ports)]);
+      const [views, reviews, kept] = await Promise.all([
+        port.list(),
+        activeReviews(ports),
+        keptFingerprints(ports),
+      ]);
       const underReview = new Set(reviews.map((task) => task.subjectId));
       const ready = views.filter(
-        (view) => readyForDecision(view) && !underReview.has(view.candidateId),
+        (view) => readyForDecision(view, kept) && !underReview.has(view.candidateId),
       );
       let created = 0;
       for (const view of ready.slice(0, input.limit)) {
@@ -234,7 +291,12 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
       if (!found) {
         return fail("not_found", "Fant ingen oppskrift til vurdering med denne id-en.");
       }
-      return ok({ ...found.detail, readyForDecision: readyForDecision(found.detail) });
+      const kept = await keptFingerprints(ports);
+      return ok({
+        ...found.detail,
+        readyForDecision: readyForDecision(found.detail, kept),
+        keptUnchanged: keptUnchanged(found.detail, kept),
+      });
     },
   };
 
@@ -250,7 +312,7 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
   const propose: ActionDefinition<typeof proposeInput> = {
     name: "propose_recipe_decision",
     description:
-      "Vurder en review_recipe-oppgave du har reservert. keep: oppskriften kan bli god nok (problemene løses i trinn C, data fylles, eller den trenger et menneskelig valg) – ingenting endres, og oppgaven leveres. reject: oppskriften forkastes, med en fast grunn: no_quantities (kilden oppgir ingen mengder; koden sjekker at ingen linje har mengde), duplicate (samme rett er publisert; duplicateOfRecipeId), not_a_recipe, source_unusable eller unsuitable. Begrunn med det du så i kilden. Ingenting lagres før uavhengig kontroll. Publisering skjer bare gjennom gaten; mener du oppskriften bør publiseres tross gatens grunner, er det et spørsmål til redaksjonen (raise_clarification).",
+      "Vurder en review_recipe-oppgave du har reservert. keep: oppskriften kan bli god nok (problemene løses i trinn C, data fylles, eller den trenger et menneskelig valg) – ingenting endres, oppgaven leveres, og oppskriften vurderes ikke igjen før filene endres. reject: oppskriften forkastes, med en fast grunn: no_quantities (kilden oppgir ingen mengder; koden sjekker at ingen linje har mengde), duplicate (samme rett er publisert; duplicateOfRecipeId), not_a_recipe, source_unusable eller unsuitable. Begrunn med det du så i kilden. Ingenting lagres før uavhengig kontroll. Publisering skjer bare gjennom gaten; mener du oppskriften bør publiseres tross gatens grunner, er det et spørsmål til redaksjonen (raise_clarification).",
     roles: ["kunnskap", "koordinator"],
     input: proposeInput,
     handler: async (ports, caller, input) => {
@@ -285,6 +347,8 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
           attempts: input.attempts,
           references: [],
           decision: { proposal: input.proposal, rationale: input.rationale },
+          // Oppskriften vurderes ikke igjen før filene endres (ny kjøring eller nye løsninger).
+          keptAtFingerprint: found.fingerprint,
         });
         return ok({ verdict: "keep", completed: completed.ok });
       }

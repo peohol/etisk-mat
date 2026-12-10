@@ -47,6 +47,7 @@ function detail(
     source: { title: "Kilde", url: null },
     decision: null,
     rerunInProgress: false,
+    fingerprint: "v1",
     recipe: {
       title: "Stekt ris",
       servings: 4,
@@ -83,10 +84,10 @@ function setup() {
   let fingerprint = "v1";
   const recorded: Array<{ candidateId: string; notes: string; reviewedBy: string }> = [];
   const port: RecipeDecisionPort = {
-    list: async () => [...recipes.values()],
+    list: async () => [...recipes.values()].map((item) => ({ ...item, fingerprint })),
     get: async (candidateId) => {
       const found = recipes.get(candidateId);
-      return found ? { detail: found, fingerprint } : null;
+      return found ? { detail: { ...found, fingerprint }, fingerprint } : null;
     },
     publishedRecipe: async (recipeId) =>
       recipeId === "recipe-gazpacho" ? { recipeId, title: "Gazpacho" } : null,
@@ -202,15 +203,24 @@ describe("agentkontroll av oppskrifter til vurdering (ADR 0187)", () => {
     ).toMatchObject({ ok: true, data: { verdict: "reject" } });
   });
 
-  it("keep endrer ingenting", async () => {
-    const { ports, recorded, tasks, propose } = setup();
-    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_decision_tasks" });
+  it("keep endrer ingenting, og oppskriften vurderes ikke igjen før filene endres", async () => {
+    const { ports, recorded, tasks, propose, change } = setup();
+    const enqueue = () =>
+      dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_decision_tasks" });
+    await enqueue();
     expect(await propose({ verdict: "keep" })).toMatchObject({
       ok: true,
       data: { verdict: "keep", completed: true },
     });
     expect([...tasks.values()].some((task) => task.kind === "quality_check")).toBe(false);
     expect(recorded).toEqual([]);
+    expect(await enqueue()).toMatchObject({ ok: true, data: { ready: 0, created: 0 } });
+    expect(await dispatch(ports, KEY_FOR.les, { action: "list_recipe_decisions" })).toMatchObject({
+      ok: true,
+      data: { recipes: [{ candidateId: HELD, keptUnchanged: true, readyForDecision: false }, {}] },
+    });
+    change();
+    expect(await enqueue()).toMatchObject({ ok: true, data: { ready: 1, created: 1 } });
   });
 
   it("endret oppskrift gir nytt forslag i køen i stedet for lagring", async () => {

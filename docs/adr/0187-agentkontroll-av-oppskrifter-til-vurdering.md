@@ -40,6 +40,9 @@ Gaten holder bare igjen med konkrete blokkere (`evaluatePublication`). Å godkje
    med `[Agentkontroll: <grunn>]`, og `reviewed_by` viser forslagsstiller og kontrollør.
 5. **Køen tar bare oppskrifter som er klare.** `enqueue_recipe_decision_tasks` legger inn oppskrifter
    uten beslutning, uten pågående kjøring og uten problemer trinn C kan løse. Trinn C går først.
+   En oppskrift som er vurdert til `keep`, bindes til fingeravtrykket den ble vurdert på
+   (`keptAtFingerprint` i oppgavens resultat) og legges ikke inn igjen før filene endres (ny kjøring
+   eller nye løsninger). Ellers ville hver runde vurdert de samme oppskriftene på nytt.
 6. **Beslutningen tas i bruk av neste kjøring.** `request_recipe_reruns` tar også med oppskrifter med
    en beslutning som ikke er tatt i bruk, og ber Routinen kjøre `apply-recipe-reviews`. Den forkaster nå
    også en tilbakeholdt oppskrift (`blocked_on_ingredients → rejected`, tillatt i statusmaskinen); en
