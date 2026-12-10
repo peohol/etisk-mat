@@ -57,6 +57,16 @@ brukte dette.
    valgte svaret. Bare da er velferdshullet fyllbart for agentene, bare med melkeku, og begrunnelsen
    får en fast merknad om stedfortreder. Uten regelen er importert meieri blokkert som før.
    Redaktøren ser valget på ingredienssiden og kan fjerne det.
+8. **Hele krydder i stykk slipper vekt (tillegg).** Repo-eier avgjorde 2026-12-10 at et helt krydder
+   som telles i stykk og tas ut før servering (laurbærblad, kanelstang), ikke trenger gramvekt. Regelen
+   (kategori krydder og urter) får `grants: ["counted_spice_without_weight"]`. Publiseringsklar ser da
+   bort fra telte linjer uten kjent vekt per stykk (`missing_canonical_mass`) i kategorien. Linjer med
+   volum uten tetthet teller fortsatt.
+9. **«Ikke aktuelt» etter regel (tillegg).** Repo-eier avgjorde 2026-12-10 at smakstilsetninger i
+   teskjemengder uten egen rad i Matvaretabellen (vaniljeekstrakt) ikke trenger næringstall. Regelen
+   (kategori sauser og smakstilsetninger, næring) får `grants: ["allow_not_applicable"]`. Da kan hullet
+   merkes «ikke aktuelt» selv om det i prinsippet kan fylles, og kontrolløren vurderer om vilkåret er
+   oppfylt. Finnes en Matvaretabellen-rad, fylles hullet i stedet.
 
 ## Konsekvenser
 

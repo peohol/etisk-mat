@@ -279,7 +279,7 @@ describe("tetthet og visning av gjeldende pris", () => {
     expect(result.observation.weightSource).toBe("drained_estimated");
     const notes = priceAssumptionNotes(result.counted, ctx);
     expect(notes).toHaveLength(1);
-    expect(notes[0]).toContain("CXS 66-1981");
+    expect(notes[0]).toContain("USDA");
     const stored = storedPriceRationale("Vanlige grønne oliven.", notes);
     const snapshot = {
       ...agentPriceSnapshot(result.observation, "7000000000009", stored, "arbeid"),

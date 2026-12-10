@@ -1,5 +1,5 @@
 // Ren sjekk av redaksjonens regler for hull (ADR 0184). Ingen database her, så den kan enhetstestes.
-import { rulesGranting, type Clarification } from "@etisk-mat/domain";
+import { rulesGranting, type Clarification, type IngredientGapDimension } from "@etisk-mat/domain";
 
 /** Ingrediensen en regel vurderes mot: id og slug gjelder begge, kategorien kan avgrense. */
 interface RuleSubject {
@@ -22,6 +22,40 @@ export function ruleAllowsWaterDensity(
       ingredientKeys: [subject.ingredientId, subject.slug],
       category: subject.category,
       dimension: "price",
+    }).length > 0
+  );
+}
+
+/**
+ * Gir en avgjort regel eksplisitt lov (`grants: ["counted_spice_without_weight"]` på valgt svar) til at
+ * et helt krydder oppgitt i stykk (laurbærblad, kanelstang) ikke trenger gramvekt for å være
+ * publiseringsklar? Gjelder bare telte linjer uten kjent vekt per stykk (ADR 0190 pkt. 8).
+ */
+export function ruleAllowsCountedSpiceWithoutWeight(
+  rules: readonly Clarification[],
+  subject: RuleSubject,
+): boolean {
+  return (
+    rulesGranting(rules, "counted_spice_without_weight", {
+      ingredientKeys: [subject.ingredientId, subject.slug],
+      category: subject.category,
+    }).length > 0
+  );
+}
+
+/**
+ * Gir en avgjort regel eksplisitt lov (`grants: ["allow_not_applicable"]` på valgt svar) til å merke
+ * hullet «ikke aktuelt» selv om det i prinsippet kan fylles (ADR 0190 pkt. 9)? Målet er hullets dimensjon.
+ */
+export function ruleAllowsNotApplicable(
+  rules: readonly Clarification[],
+  subject: RuleSubject & { dimension: IngredientGapDimension },
+): boolean {
+  return (
+    rulesGranting(rules, "allow_not_applicable", {
+      ingredientKeys: [subject.ingredientId, subject.slug],
+      category: subject.category,
+      dimension: subject.dimension,
     }).length > 0
   );
 }

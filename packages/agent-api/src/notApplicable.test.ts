@@ -216,6 +216,40 @@ describe("«ikke aktuelt» for hull (ADR 0178)", () => {
     });
   });
 
+  it("en avgjort regel kan tillate merking av et fyllbart hull (ADR 0190 pkt. 9)", async () => {
+    const { ports } = setup();
+    const vanilla = {
+      ingredientId: "ing-vaniljeekstrakt",
+      slug: "vaniljeekstrakt",
+      name: "Vaniljeekstrakt",
+      category: "sauser_smakstilsetninger",
+      dimension: "nutrition" as const,
+      hint: null,
+    };
+    const input = {
+      ingredient: "vaniljeekstrakt",
+      dimension: "nutrition",
+      reason: "negligible",
+      rationale: RATIONALE,
+    };
+    const withGap = (allowed: boolean): AgentApiPorts => ({
+      ...ports,
+      gaps: {
+        ...ports.gaps!,
+        listOpenGaps: async () => [
+          ...GAPS,
+          allowed ? { ...vanilla, notApplicableAllowed: true } : vanilla,
+        ],
+      },
+    });
+    expect(
+      await dispatch(withGap(false), KEY_FOR.kunnskap, { action: "mark_not_applicable", input }),
+    ).toMatchObject({ code: "fillable" });
+    expect(
+      await dispatch(withGap(true), KEY_FOR.kunnskap, { action: "mark_not_applicable", input }),
+    ).toMatchObject({ ok: true, data: { created: true } });
+  });
+
   it("mark_not_applicable avviser fyllbare og ukjente hull, for korte begrunnelser og feil rolle", async () => {
     const { ports, marks } = setup();
     const input = {
@@ -233,6 +267,7 @@ describe("«ikke aktuelt» for hull (ADR 0178)", () => {
         input: { ...input, ingredient: "salt", dimension: "welfare" },
       }),
     ).toMatchObject({ code: "not_found" });
+
     expect(
       await dispatch(ports, KEY_FOR.kunnskap, {
         action: "mark_not_applicable",

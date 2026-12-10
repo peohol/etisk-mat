@@ -2,6 +2,7 @@
  * Kildebelagt andel avrent vekt for varer i lake (ADR 0191). Brukes BARE når varen ligger i væske, ingen
  * avrent vekt er oppgitt, og en avgjort regel fra repo-eier gir lov (`grants: ["drained_fraction"]`).
  * Andelen er standardens MINSTE avrente vekt, så prisen per kilo blir et øvre anslag, aldri for lav.
+ * Repo-eier valgte USDA-standarden som kilde (beslutningskort 2026-12-10).
  * Tallene står her (versjonert i git), aldri i regelen eller hos en agent (prinsipp 9).
  */
 
@@ -15,6 +16,8 @@ export interface DrainedFractionStyle {
 
 export interface DrainedFractionTable {
   id: string;
+  /** Kilderegisterets id for kilden (packages/sources). */
+  sourceId: string;
   /** Hvilke varer tabellen gjelder (leses fra varenavnet). */
   product: RegExp;
   /** Første treff vinner; den siste uten mønster er standard. */
@@ -27,9 +30,19 @@ function words(...list: string[]): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.join("|")})(?![\\p{L}])`, "iu");
 }
 
+/**
+ * USDA, «United States Standards for Grades of Canned Ripe Olives» (3. utg., gjeldende fra 13.09.1983),
+ * § 52.3755: minste avrente vekt i boks 300 × 407 (størrelse small–large), tabell II, delt på boksens
+ * vannkapasitet, tabell III. Tallene er transkribert ordrett; andelen regnes ut her.
+ */
+const USDA_OLIVES_CAN_300X407_WATER_CAPACITY_G = 430.9;
+const USDA_OLIVES_MIN_DRAINED_PITTED_G = 170.1;
+const USDA_OLIVES_MIN_DRAINED_WHOLE_G = 219.7;
+
 export const DRAINED_FRACTION_TABLES: readonly DrainedFractionTable[] = [
   {
-    id: "codex-cxs-66-table-olives",
+    id: "usda-canned-ripe-olives",
+    sourceId: "src-usda-canned-ripe-olives",
     product: words("oliven", "olives?"),
     styles: [
       {
@@ -48,13 +61,16 @@ export const DRAINED_FRACTION_TABLES: readonly DrainedFractionTable[] = [
           "stuffed",
           "sliced",
         ),
-        fraction: 0.4,
+        fraction: USDA_OLIVES_MIN_DRAINED_PITTED_G / USDA_OLIVES_CAN_300X407_WATER_CAPACITY_G,
         label: "oliven uten stein, fylte eller i skiver",
       },
-      { fraction: 0.5, label: "hele oliven" },
+      {
+        fraction: USDA_OLIVES_MIN_DRAINED_WHOLE_G / USDA_OLIVES_CAN_300X407_WATER_CAPACITY_G,
+        label: "hele oliven",
+      },
     ],
     source:
-      "Codex Alimentarius, standard for bordoliven (CXS 66-1981, rev. 2013), tabell 5: minste avrente vekt",
+      "USDA-standarden for hermetiske oliven (§ 52.3755, minste avrente vekt mot boksens kapasitet)",
   },
 ];
 

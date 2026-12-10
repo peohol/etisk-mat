@@ -337,6 +337,27 @@ const rawSourceRecords = [
     updatedAt: "2026-12-10T00:00:00.000Z",
   },
   {
+    id: "src-usda-canned-ripe-olives",
+    title: "USDA – standard for hermetiske oliven (minste avrente vekt)",
+    sourceType: "official_guideline",
+    publisher: "U.S. Department of Agriculture, Agricultural Marketing Service",
+    url: "https://www.ams.usda.gov/grades-standards/canned-ripe-olives-grades-and-standards",
+    sourceVersion:
+      "United States Standards for Grades of Canned Ripe Olives, 3. utg., gjeldende fra 1983-09-13 (48 FR 41011)",
+    license:
+      "Amerikansk offentlig dokument (public domain) – fri bruk med kildehenvisning. Godkjent av repo-eier 2026-12-10 (beslutningskort om avrent andel for oliven).",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["density"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "static",
+    notes:
+      "§ 52.3755 tabell II (minste avrente vekt i boks 300 × 407, small–large: hele 219,7 g, uten stein 170,1 g) og tabell III (vannkapasitet 430,9 g). Brukes bare til å regne ut avrent andel for oliven i lake når varen ikke oppgir avrent vekt (ADR 0191, packages/public-data/src/kassalapp/drainedFraction.ts). Dimensjonen er `density` fordi tallet er et fysisk masseforhold for omregning. Se docs/source-policy/reviews/usda-canned-ripe-olives.md.",
+    createdAt: "2026-12-10T00:00:00.000Z",
+    updatedAt: "2026-12-10T00:00:00.000Z",
+  },
+  {
     id: "src-mattilsynet-opendata",
     title: "Mattilsynet – åpne data og dyrevelferd",
     sourceType: "database",
@@ -555,6 +576,7 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-kassalapp",
   "src-fao-infoods-density",
   "src-angor-2023-falafel",
+  "src-usda-canned-ripe-olives",
   "src-mattilsynet-opendata",
   "src-gbd-ihme",
 ] as const;
@@ -895,6 +917,26 @@ export const sourceAssessments: SourceAssessment[] = [
     lastReviewedAt: "2026-12-10T00:00:00.000Z",
     nextReviewDueAt: "2027-12-01",
     reviewDoc: "docs/source-policy/reviews/angor-2023-falafel.md",
+  },
+  {
+    sourceRecordId: "src-usda-canned-ripe-olives",
+    geographicRelevance:
+      "USA (hermetiske modne oliven); brukt som nedre grense for avrent vekt i norske glass og bokser",
+    relevantDimensions: ["density"],
+    licenseNotes:
+      "Amerikansk offentlig dokument (public domain). Godkjent av repo-eier 2026-12-10.",
+    qualityNotes:
+      "Offisiell kvalitetsstandard med minste avrente vekt per boksstørrelse. Minstekrav, ikke gjennomsnitt.",
+    caveats: [
+      "Minsteverdi: faktisk avrent vekt er ofte høyere (norske glass rundt 50 %), så prisen per kilo blir et øvre anslag.",
+      "Andelen er regnet mot boksens vannkapasitet, brukt som tilnærming til pakningens vekt med lake.",
+      "Gjelder bare oliven. Andre varer i lake trenger egen kilde.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Repo-eier (beslutningskort 2026-12-10)",
+    lastReviewedAt: "2026-12-10T00:00:00.000Z",
+    nextReviewDueAt: "2027-12-01",
+    reviewDoc: "docs/source-policy/reviews/usda-canned-ripe-olives.md",
   },
   {
     sourceRecordId: "src-mattilsynet-opendata",

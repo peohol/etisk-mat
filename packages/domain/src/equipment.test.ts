@@ -48,9 +48,9 @@ describe("equipmentMentionedInText", () => {
     expect(equipmentMentionedInText("Du skal vente i ti minutter.").map((e) => e.id)).not.toContain(
       "skal",
     );
-    expect(equipmentMentionedInText("Hell alt i langpannen.").map((e) => e.id)).not.toContain(
-      "stekepanne",
-    );
+    expect(
+      equipmentMentionedInText("Hell alt i langpannen.").map((e) => e.id),
+    ).not.toContain("stekepanne");
   });
 });
 

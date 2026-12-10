@@ -160,11 +160,7 @@ export const RejectedCandidate = z
     candidateId: Id.optional(),
     /** Fingeravtrykk (samme som RecipeCandidate.fingerprint) – oppslagsnøkkelen for crawleren. */
     fingerprint: z.string().min(1),
-    sourceUrl: z
-      .string()
-      .url()
-      .refine(isHttpUrl, "sourceUrl må være en http(s)-adresse.")
-      .optional(),
+    sourceUrl: z.string().url().refine(isHttpUrl, "sourceUrl må være en http(s)-adresse.").optional(),
     reason: RejectedCandidateReason,
     /** Etikk-skåren (0–100) som utløste forkastningen. */
     ethicsScore: z.number().min(0).max(100).optional(),

@@ -1,7 +1,11 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import type { IngredientGapDimension } from "@etisk-mat/domain";
-import { ruleAllowsEnvironmentHole, ruleAllowsForeignDairyProxy } from "./gap-rules";
+import {
+  ruleAllowsEnvironmentHole,
+  ruleAllowsForeignDairyProxy,
+  ruleAllowsNotApplicable,
+} from "./gap-rules";
 import {
   ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
@@ -106,6 +110,9 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
           dimension === "environment" && ruleAllowsEnvironmentHole(holeRules, gap),
           dimension === "welfare" && ruleAllowsForeignDairyProxy(holeRules, gap),
         ),
+        ...(ruleAllowsNotApplicable(holeRules, { ...gap, dimension })
+          ? { notApplicableAllowed: true }
+          : {}),
       });
     }
   }

@@ -311,6 +311,18 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/angor-2023-falafel.md");
   });
 
+  it("USDA-standarden for oliven er approved + full bare for density (ADR 0191)", () => {
+    const usda = rec("src-usda-canned-ripe-olives");
+    expect(isApprovedForFullUse(usda)).toBe(true);
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-usda-canned-ripe-olives");
+    expect(publishable("src-usda-canned-ripe-olives", "density")).toBe(true);
+    expect(publishable("src-usda-canned-ripe-olives", "price")).toBe(false);
+    const assessment = sourceAssessments.find(
+      (a) => a.sourceRecordId === "src-usda-canned-ripe-olives",
+    );
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/usda-canned-ripe-olives.md");
+  });
+
   it("GBD/IHME er approved + full for scoring_methodology (ikke-kommersielt prosjekt)", () => {
     const gbd = rec("src-gbd-ihme");
     expect(gbd.approvalStatus).toBe("approved");

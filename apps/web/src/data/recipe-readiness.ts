@@ -5,7 +5,9 @@ import { computeOpenIngredientGaps, type IngredientGap } from "@/data/ingredient
 import { recipeOpenDataGaps, type RecipeDataGap } from "@/data/ingredient-gaps-core";
 import { findPipelineDir } from "@/data/pipeline-admin";
 import { loadCandidateRecipe } from "@/data/recipe-review";
-import { recipeUnresolvedWeightLines } from "@/lib/recipe-data";
+import { ruleAllowsCountedSpiceWithoutWeight } from "@/lib/agent-api/gap-rules";
+import { recipeUnresolvedWeightLines, type UnresolvedWeightLine } from "@/lib/recipe-data";
+import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 
 /*
@@ -34,10 +36,14 @@ export async function loadRecipeDataGapsByCandidate(
 ): Promise<Map<string, RecipeDataGap[]>> {
   const result = new Map<string, RecipeDataGap[]>();
   if (candidateIds.length === 0) return result;
-  const [gaps, borrowExpansion] = await Promise.all([
+  const [gaps, borrowExpansion, rules] = await Promise.all([
     openGaps ?? computeOpenIngredientGaps(),
     loadActiveBorrowExpansion(),
+    loadDecidedClarificationRules(),
   ]);
+  // Et helt krydder i stykk (laurbærblad) trenger ikke vekt når en avgjort regel sier det (ADR 0190 pkt. 8).
+  const needsWeight = (line: UnresolvedWeightLine) =>
+    !(line.reason === "missing_canonical_mass" && ruleAllowsCountedSpiceWithoutWeight(rules, line));
   const recipesById = pipelineRecipesById();
   for (const candidateId of candidateIds) {
     const recipe = loadCandidateRecipe(candidateId);
@@ -47,7 +53,7 @@ export async function loadRecipeDataGapsByCandidate(
       recipeOpenDataGaps(
         recipe.ingredients.map((line) => line.ingredientId),
         gaps,
-        recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById),
+        recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById).filter(needsWeight),
       ),
     );
   }

@@ -140,6 +140,11 @@ export interface OpenGap {
    * `agentCanFill: false` og denne forklaringen, og legges aldri i køen. Et menneske kan fortsatt avgjøre det.
    */
   agentBlockedReason?: string | null;
+  /**
+   * En avgjort regel (`grants: ["allow_not_applicable"]`) lar hullet merkes «ikke aktuelt» selv om det i
+   * prinsippet kan fylles. Kontrolløren vurderer om regelens vilkår er oppfylt.
+   */
+  notApplicableAllowed?: boolean;
 }
 
 export type GapFillRejection =
