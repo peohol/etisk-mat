@@ -1,0 +1,90 @@
+import { UnspecifiedQuantityNote } from "./recipe";
+
+/**
+ * Olje til frityr (ADR 0184 pkt. 11). Oppskrifter skriver ofte bare «olje til frityrsteking», men
+ * oljen maten tar opp, teller i helse- og klimaskåren. Når redaksjonen har bestemt at opptaket skal
+ * regnes ut fra en godkjent kilde (regel med `grants: ["frying_oil_uptake"]`), regner koden ut
+ * oljemengden fra et kildebelagt oljeinnhold i den stekte maten. Aldri fra en LLM (prinsipp 9).
+ * Rene funksjoner.
+ */
+
+/** Et kildebelagt oljeinnhold i en bestemt frityrstekt matrett. */
+export interface FryingOilUptakeStudy {
+  /** Kort id som lagres i forslaget, så kontrolløren ser hvilket tall som er brukt. */
+  id: string;
+  /** Matretten tallet gjelder, slik den står i oppskriftens tittel. */
+  product: string;
+  /** Treffer oppskriftens tittel (hele ord, uten hensyn til store og små bokstaver). */
+  titlePattern: RegExp;
+  /** Andelen olje i den ferdig stekte maten (masse olje / masse stekt mat), mellom 0 og 1. */
+  oilFractionOfFried: number;
+  /** Kilde-id i kilderegisteret (packages/sources). */
+  sourceId: string;
+  /** Presis henvisning (tabell, rad) for kontroll. */
+  citation: string;
+  /** Stekeforholdene i studien. */
+  conditions: string;
+}
+
+/**
+ * Godkjente opptakstall. Nye retter legges til her med kilde når redaksjonen har godkjent kilden.
+ * Angor 2023: ukledd falafel (kontroll), 23,96 % olje, tabell 1 («0% C») og tabell 2 («Control»).
+ */
+export const FRYING_OIL_UPTAKE_STUDIES: readonly FryingOilUptakeStudy[] = [
+  {
+    id: "angor-2023-falafel",
+    product: "falafel",
+    titlePattern: /\bfalaf(?:el|l)/i,
+    oilFractionOfFried: 0.2396,
+    sourceId: "src-angor-2023-falafel",
+    citation:
+      "Angor 2023, «Reducing oil absorption of falafel balls …», Front. Sustain. Food Syst. 7:1156316, tabell 1 (0 % C) og tabell 2 (Control): 23,96 % olje i ukledd frityrstekt falafel.",
+    conditions: "solsikkeolje, 180 ± 5 °C, 3 minutter",
+  },
+];
+
+/**
+ * Antakelsen bak utregningen, ordrett i forslaget: studien oppgir oljeandelen i den stekte maten, ikke
+ * vekten før og etter. Koden regner derfor at stekt vekt ≈ rå vekt (vannet som damper bort ≈ oljen som
+ * tas opp).
+ */
+export const FRIED_MASS_ASSUMPTION_NOTE =
+  "Antakelse: stekt vekt regnes lik rå vekt av ingrediensene som stekes (vann som damper bort ≈ olje som tas opp).";
+
+/** Står det i linjens egen tekst at oljen er til frityr? */
+export function mentionsDeepFrying(texts: readonly string[]): boolean {
+  return texts.some((text) => /frityr/i.test(text));
+}
+
+/** Opptakstallet for oppskriften: nøyaktig én studie må treffe tittelen, ellers `null`. */
+export function fryingOilUptakeStudy(
+  recipeTitle: string,
+  studies: readonly FryingOilUptakeStudy[] = FRYING_OIL_UPTAKE_STUDIES,
+): FryingOilUptakeStudy | null {
+  const matches = studies.filter((study) => study.titlePattern.test(recipeTitle));
+  return matches.length === 1 ? matches[0]! : null;
+}
+
+/**
+ * Linjene som stekes: alle andre linjer enn oljen, unntatt valgfrie linjer og tilbehør med en fast
+ * formulering («til servering», «etter smak» …), som ikke er en del av det som stekes.
+ */
+export function friedLines<T extends { position: number; optional: boolean; note: string | null }>(
+  lines: readonly T[],
+  oilPosition: number,
+): T[] {
+  const fixedPhrases = UnspecifiedQuantityNote.options;
+  return lines.filter(
+    (line) =>
+      line.position !== oilPosition &&
+      !line.optional &&
+      !fixedPhrases.some((phrase) => (line.note ?? "").trim().toLowerCase().startsWith(phrase)),
+  );
+}
+
+/** Oljen den stekte maten tar opp, i hele gram, fra rå vekt av det som stekes. */
+export function fryingOilGrams(study: FryingOilUptakeStudy, friedGrams: number): number | null {
+  const fraction = study.oilFractionOfFried;
+  if (!(fraction > 0 && fraction < 1) || !(friedGrams > 0)) return null;
+  return Math.round(fraction * friedGrams);
+}

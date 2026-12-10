@@ -31,6 +31,7 @@ import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
+import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { lookupMassFacts } from "./mass-facts";
 
 /**
@@ -396,9 +397,15 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
 
     async portionMassFacts(line) {
       // Samme deterministiske oppslag som pipelinen bruker for masse (Matvaretabellen, ellers FAO).
+      // Mangler ingrediensen egen tetthet, brukes et godkjent datalån (ADR 0130/0131), som i visningen.
       const facts = lookupMassFacts(line.ingredientId, line.name);
-      if (!facts) return null;
-      const { gramPerPiece, gramPerCountedUnit, densityGramPerMl } = facts;
+      const borrowed =
+        facts?.densityGramPerMl === undefined
+          ? (await loadActiveBorrowExpansion()).borrowedDensityByIngredientId.get(line.ingredientId)
+          : undefined;
+      const gramPerPiece = facts?.gramPerPiece;
+      const gramPerCountedUnit = facts?.gramPerCountedUnit;
+      const densityGramPerMl = facts?.densityGramPerMl ?? borrowed?.value;
       if (gramPerPiece === undefined && !gramPerCountedUnit && densityGramPerMl === undefined) {
         return null;
       }
@@ -406,7 +413,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
-        sourceFoodName: facts.matchedFoodName,
+        sourceFoodName:
+          facts?.matchedFoodName ?? `tetthet lånt fra ${borrowed?.fromId ?? "ukjent"}`,
       };
     },
 

@@ -317,6 +317,26 @@ const rawSourceRecords = [
     updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
+    id: "src-angor-2023-falafel",
+    title: "Angor 2023 – oljeopptak i frityrstekt falafel",
+    sourceType: "scientific_publication",
+    publisher: "Frontiers in Sustainable Food Systems (Angor, M.)",
+    url: "https://www.frontiersin.org/articles/10.3389/fsufs.2023.1156316/full",
+    sourceVersion: "2023, 7:1156316, doi 10.3389/fsufs.2023.1156316",
+    license:
+      "CC BY 4.0 (åpen tilgang) – bruk tillatt med kildehenvisning. Godkjent av repo-eier 2026-12-10 (beslutningskort om olje til frityr).",
+    reliabilityTier: "medium",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["density"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "static",
+    notes:
+      "Fagfellevurdert studie av oljeopptak i frityrstekte falafelboller (solsikkeolje, 180 ± 5 °C, 3 min). Kontrollen uten belegg har 23,96 % olje og 40,87 % fukt (tabell 1 «0% C» og tabell 2 «Control»). Brukes bare til å regne ut olje til frityr i falafel-oppskrifter (ADR 0184 pkt. 11, packages/domain/src/fryingOilUptake.ts); tallet transkriberes manuelt med presis sitering. Dimensjonen er `density` fordi tallet er et fysisk masseforhold for mengdeomregning, ikke næring. Se docs/source-policy/reviews/angor-2023-falafel.md.",
+    createdAt: "2026-12-10T00:00:00.000Z",
+    updatedAt: "2026-12-10T00:00:00.000Z",
+  },
+  {
     id: "src-mattilsynet-opendata",
     title: "Mattilsynet – åpne data og dyrevelferd",
     sourceType: "database",
@@ -534,6 +554,7 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-ssb",
   "src-kassalapp",
   "src-fao-infoods-density",
+  "src-angor-2023-falafel",
   "src-mattilsynet-opendata",
   "src-gbd-ihme",
 ] as const;
@@ -856,6 +877,26 @@ export const sourceAssessments: SourceAssessment[] = [
     reviewDoc: "docs/source-policy/reviews/fao-infoods-density.md",
   },
   {
+    sourceRecordId: "src-angor-2023-falafel",
+    geographicRelevance:
+      "Jordan (falafeldeig fra lokalt marked); stekeforholdene er vanlige i hjemmefrityr",
+    relevantDimensions: ["density"],
+    licenseNotes:
+      "CC BY 4.0 – åpen tilgang, bruk med kildehenvisning. Godkjent av repo-eier 2026-12-10.",
+    qualityNotes:
+      "Fagfellevurdert laboratoriemåling av olje- og fuktinnhold i ukledd frityrstekt falafel (kontrollgruppen). Én studie, én deig og ett stekeforhold.",
+    caveats: [
+      "Gjelder falafel. Andre frityrstekte retter trenger egen kilde.",
+      "Studien oppgir oljeandel i stekt produkt, ikke vekt før og etter steking. Utregningen antar stekt vekt ≈ rå vekt (merket som antakelse).",
+      "Basis (våt/tørr) er ikke oppgitt; tallet tolkes som andel av stekt vekt.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Repo-eier (beslutningskort 2026-12-10)",
+    lastReviewedAt: "2026-12-10T00:00:00.000Z",
+    nextReviewDueAt: "2027-12-01",
+    reviewDoc: "docs/source-policy/reviews/angor-2023-falafel.md",
+  },
+  {
     sourceRecordId: "src-mattilsynet-opendata",
     geographicRelevance: "Norge",
     relevantDimensions: ["welfare", "animal_welfare"],
@@ -1081,6 +1122,8 @@ export function isApprovedSourceUrl(url: string): boolean {
     if (record.url === undefined) return false;
     const recordHost = normalizedHost(record.url);
     if (recordHost === undefined) return false;
-    return host === recordHost || host.endsWith(`.${recordHost}`) || recordHost.endsWith(`.${host}`);
+    return (
+      host === recordHost || host.endsWith(`.${recordHost}`) || recordHost.endsWith(`.${host}`)
+    );
   });
 }

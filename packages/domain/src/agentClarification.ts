@@ -53,6 +53,7 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  * - `accept_unspecified`: godta en linje uten mengde (oppskriftsproblem).
  * - `fill_environment_hole`: fylle et dokumentert ærlig miljøhull (ADR 0074) med en stedfortreder-
  *   kategori, slik redaksjonen har bestemt (f.eks. ferske urter som «andre grønnsaker»).
+ * - `frying_oil_uptake`: koden regner ut olje til frityr fra et kildebelagt oljeopptak (pkt. 11).
  */
 export const ClarificationGrant = z.enum([
   "accept_unspecified",
@@ -60,6 +61,7 @@ export const ClarificationGrant = z.enum([
   "assume_water_density",
   "standard_portion",
   "relative_quantity",
+  "frying_oil_uptake",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 

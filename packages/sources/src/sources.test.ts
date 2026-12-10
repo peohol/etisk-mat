@@ -300,6 +300,17 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
+  it("Angor 2023 (falafel) er approved + full bare for density (oljeopptak ved frityr)", () => {
+    const angor = rec("src-angor-2023-falafel");
+    expect(angor.approvalStatus).toBe("approved");
+    expect(isApprovedForFullUse(angor)).toBe(true);
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-angor-2023-falafel");
+    expect(publishable("src-angor-2023-falafel", "density")).toBe(true);
+    expect(publishable("src-angor-2023-falafel", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-angor-2023-falafel");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/angor-2023-falafel.md");
+  });
+
   it("GBD/IHME er approved + full for scoring_methodology (ikke-kommersielt prosjekt)", () => {
     const gbd = rec("src-gbd-ihme");
     expect(gbd.approvalStatus).toBe("approved");

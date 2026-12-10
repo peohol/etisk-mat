@@ -64,3 +64,4 @@ export * from "./attributeProvenance";
 export * from "./agentTask";
 export * from "./agentClarification";
 export * from "./standardPortion";
+export * from "./fryingOilUptake";
