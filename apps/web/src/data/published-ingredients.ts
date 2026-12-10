@@ -74,10 +74,9 @@ function addResolvedIngredients(
   ingredientIds: Iterable<string>,
   borrowExpansion: BorrowExpansion,
   allowDraft: (draftId: string) => boolean = () => true,
+  ingredientDrafts: readonly Ingredient[] = loadPipelineReference().ingredientDrafts,
 ): void {
-  const draftById = new Map(
-    loadPipelineReference().ingredientDrafts.map((draft) => [draft.id, draft]),
-  );
+  const draftById = new Map(ingredientDrafts.map((draft) => [draft.id, draft]));
   for (const ingredientId of ingredientIds) {
     if (byId.has(ingredientId)) continue;
     const resolved =
@@ -96,18 +95,40 @@ function addResolvedIngredients(
  * ingrediens (`approvedNewDraftIds`): et uavgjort utkast kan senere slås sammen med en eksisterende
  * ingrediens, og da ville fyllingene blitt foreldreløse eller gitt avvikende data.
  */
+export interface ReviewableIngredientSource {
+  /** Ingrediens-id-ene i oppskriftene som venter på vurdering. */
+  ingredientIds: readonly string[];
+  /** Pipeline-utkastene (ingredienser uten Matvaretabellen-motpart). */
+  ingredientDrafts: readonly Ingredient[];
+}
+
+/** Oppskriftene som venter på vurdering, fra fil-køen. */
+function pipelineReviewableSource(): ReviewableIngredientSource {
+  const reference = loadPipelineReference();
+  return {
+    ingredientIds: reference.reviewable.flatMap(({ recipe }) =>
+      recipe.ingredients.map((line) => line.ingredientId),
+    ),
+    ingredientDrafts: reference.ingredientDrafts,
+  };
+}
+
 export function withReviewableRecipeIngredients(
   catalogue: readonly Ingredient[],
   borrowExpansion: BorrowExpansion,
   approvedNewDraftIds: ReadonlySet<string>,
   deletedKeys: ReadonlySet<string> = new Set(),
+  source: ReviewableIngredientSource = pipelineReviewableSource(),
 ): Ingredient[] {
   const byId = new Map(catalogue.map((ingredient) => [ingredient.id, ingredient]));
   const before = byId.size;
-  const reviewableIds = loadPipelineReference().reviewable.flatMap(({ recipe }) =>
-    recipe.ingredients.map((line) => line.ingredientId),
+  addResolvedIngredients(
+    byId,
+    source.ingredientIds,
+    borrowExpansion,
+    (id) => approvedNewDraftIds.has(id),
+    source.ingredientDrafts,
   );
-  addResolvedIngredients(byId, reviewableIds, borrowExpansion, (id) => approvedNewDraftIds.has(id));
   if (byId.size === before) return catalogue as Ingredient[];
   return excludeDeletedIngredients([...byId.values()], deletedKeys).sort(
     compareIngredientsForCatalogue,
