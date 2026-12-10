@@ -41,6 +41,8 @@ export type {
   GapFillOutcome,
   GapFillRejection,
   GapPort,
+  IngredientCurrentNutrition,
+  NutritionValue,
   OpenGap,
   QueueOutcome,
   QueuePort,

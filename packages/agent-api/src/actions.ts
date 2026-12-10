@@ -16,7 +16,14 @@ import {
 } from "@etisk-mat/domain";
 import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
 import { NUTRITION_LENDERS, nutritionSnapshotFoodId } from "@etisk-mat/matvaretabellen";
-import type { AgentApiPorts, Caller, GapPort, OpenGap, QueueOutcome } from "./ports";
+import type {
+  AgentApiPorts,
+  Caller,
+  GapPort,
+  IngredientCurrentNutrition,
+  OpenGap,
+  QueueOutcome,
+} from "./ports";
 import {
   ingredientKeysForBarcodeQuery,
   ingredientPriceForAgent,
@@ -310,7 +317,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
+      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -321,16 +328,18 @@ export const ACTIONS = [
           `Fant ingen ingrediens «${input.ingredient}». Bruk slug (står i hullet og i oppgavens payload) eller search.`,
         );
       }
-      const [aliases, evidence, price, rules] = await Promise.all([
+      const [aliases, evidence, price, nutrition, rules] = await Promise.all([
         ports.content.listAliases(),
         ports.content.listEvidenceForSubject(ingredient.id),
         ingredientPriceForAgent(ports, ingredient),
+        ingredientNutritionForAgent(ports, ingredient),
         applicableRulesForIngredient(ports, ingredient),
       ]);
       return ok({
         ingredient,
         aliases: groupAliases(aliases).get(ingredient.id) ?? [],
         price,
+        nutrition,
         evidence: summarizeEvidence(evidence),
         ...rules,
       });
@@ -855,6 +864,19 @@ export const ACTIONS = [
   ...newIngredientActions({ ok, fail, fromQueue }),
   ...recipeIssueActions({ ok, fail, fromQueue }),
 ] as const;
+
+/** Gjeldende næringstall for get_ingredient. Null når de ikke finnes eller ikke kan leses her. */
+async function ingredientNutritionForAgent(
+  ports: AgentApiPorts,
+  ingredient: { id: string; slug: string },
+): Promise<IngredientCurrentNutrition | null> {
+  if (!ports.gaps?.currentNutrition) return null;
+  try {
+    return await ports.gaps.currentNutrition(ingredient);
+  } catch {
+    return null;
+  }
+}
 
 /** Om en agent har reservert en fill_gap for hullet akkurat nå (få samtidig, så én side er nok). */
 async function hasClaimedFillTask(

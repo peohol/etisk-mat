@@ -160,8 +160,36 @@ export type GapFillOutcome =
  * eller kildedyr); tallene bygges deterministisk av koden fra versjonerte kildesnapshots (prinsipp 9).
  * Implementeres i web-appen, der dekningsberegningen bor.
  */
+/** Én næringsverdi slik skåringen bruker den (per 100 g). */
+export interface NutritionValue {
+  claim: string;
+  value: number;
+  unit: string;
+  basis: string;
+}
+
+/**
+ * Næringstallene ingrediensen faktisk har nå, og hvor de kommer fra. Lar kontrolløren se tallene en
+ * næringsfylling lagret, ikke bare hvilken matvare som ble valgt.
+ */
+export interface IngredientCurrentNutrition {
+  /** «korpus» = egen Matvaretabellen-rad i repoet, «matvaretabellen_rad» = versjonert rad i databasen
+   *  (ADR 0185), «lån» = datalån fra en annen ingrediens (ADR 0130/0131). */
+  origin: "korpus" | "matvaretabellen_rad" | "lån";
+  /** Kort beskrivelse av kilden, f.eks. matvarenavn og -kode eller utlånerens navn. */
+  source: string;
+  foodId: string | null;
+  lenderId: string | null;
+  values: NutritionValue[];
+}
+
 export interface GapPort {
   listOpenGaps(): Promise<OpenGap[]>;
+  /** Gjeldende næringstall for ingrediensen (id eller slug), eller null når den ikke har næring. */
+  currentNutrition?(ingredient: {
+    id: string;
+    slug: string;
+  }): Promise<IngredientCurrentNutrition | null>;
   fillGap(input: {
     ingredientId: string;
     dimension: IngredientGapDimension;

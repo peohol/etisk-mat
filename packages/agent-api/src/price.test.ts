@@ -224,6 +224,46 @@ describe("pris i agentflyten", () => {
     expect(oats).toMatchObject({ ok: true, data: { price: null } });
   });
 
+  it("get_ingredient viser lagrede næringstall, og null uten næringsoppslag eller ved feil", async () => {
+    const { ports } = pricePorts();
+    const nutrition = {
+      origin: "matvaretabellen_rad" as const,
+      source: "Matvaretabellen: «Feta» (matvarekode 01.100)",
+      foodId: "01.100",
+      lenderId: null,
+      values: [{ claim: "Energi (kcal): 264", value: 264, unit: "kcal", basis: "per_100g" }],
+    };
+    const withNutrition = {
+      ...ports,
+      gaps: {
+        ...ports.gaps,
+        currentNutrition: async ({ slug }: { id: string; slug: string }) =>
+          slug === "feta" ? nutrition : null,
+      },
+    };
+    expect(
+      await dispatch(withNutrition, LESER, {
+        action: "get_ingredient",
+        input: { ingredient: "feta" },
+      }),
+    ).toMatchObject({ ok: true, data: { nutrition } });
+    expect(
+      await dispatch(ports, LESER, { action: "get_ingredient", input: { ingredient: "feta" } }),
+    ).toMatchObject({ ok: true, data: { nutrition: null } });
+    const failing = {
+      ...ports,
+      gaps: {
+        ...ports.gaps,
+        currentNutrition: async () => {
+          throw new Error("nede");
+        },
+      },
+    };
+    expect(
+      await dispatch(failing, LESER, { action: "get_ingredient", input: { ingredient: "feta" } }),
+    ).toMatchObject({ ok: true, data: { nutrition: null } });
+  });
+
   it("get_ingredient tåler at prisoppslaget feiler", async () => {
     const { ports } = pricePorts();
     const failing = {
