@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Clarification, ClarificationGrant, ClarificationScope } from "@etisk-mat/domain";
-import { ruleAllowsEnvironmentHole, ruleAllowsWaterDensity } from "./gap-rules";
+import {
+  ruleAllowsEnvironmentHole,
+  ruleAllowsForeignDairyProxy,
+  ruleAllowsWaterDensity,
+} from "./gap-rules";
 
 function herbRule(scope: ClarificationScope, grants?: [ClarificationGrant]): Clarification {
   return {
@@ -84,5 +88,33 @@ describe("regel som gir lov til å regne en væske som vann", () => {
       ["assume_water_density"],
     );
     expect(ruleAllowsWaterDensity([environment], VANILLA)).toBe(false);
+  });
+});
+
+describe("regel som gir importert meieri norsk melkeku som stedfortreder", () => {
+  const PARMESAN = { ingredientId: "ing-mvt-parmesan", slug: "parmesan", category: "meieri" };
+  const scope: ClarificationScope = { categories: ["meieri"], dimensions: ["welfare"] };
+
+  it("gir lov for hele kategorien når valgt svar har tillatelsen", () => {
+    expect(ruleAllowsForeignDairyProxy([herbRule(scope, ["foreign_dairy_proxy"])], PARMESAN)).toBe(
+      true,
+    );
+  });
+
+  it("gir ikke lov uten tillatelse, med en annen tillatelse eller utenfor kategorien", () => {
+    expect(ruleAllowsForeignDairyProxy([herbRule(scope)], PARMESAN)).toBe(false);
+    expect(ruleAllowsForeignDairyProxy([herbRule(scope, ["fill_environment_hole"])], PARMESAN)).toBe(
+      false,
+    );
+    expect(ruleAllowsForeignDairyProxy([herbRule(scope, ["foreign_dairy_proxy"])], DILL)).toBe(
+      false,
+    );
+  });
+
+  it("en regel avgrenset til klima gjelder ikke dyrevelferd", () => {
+    const environment = herbRule({ categories: ["meieri"], dimensions: ["environment"] }, [
+      "foreign_dairy_proxy",
+    ]);
+    expect(ruleAllowsForeignDairyProxy([environment], PARMESAN)).toBe(false);
   });
 });

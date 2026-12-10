@@ -54,6 +54,8 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  * - `fill_environment_hole`: fylle et dokumentert ærlig miljøhull (ADR 0074) med en stedfortreder-
  *   kategori, slik redaksjonen har bestemt (f.eks. ferske urter som «andre grønnsaker»).
  * - `frying_oil_uptake`: koden regner ut olje til frityr fra et kildebelagt oljeopptak (pkt. 11).
+ * - `foreign_dairy_proxy`: importert meieri av kumelk (f.eks. parmesan) kan få vurderingen for norsk
+ *   melkeku som tydelig merket stedfortreder (ADR 0190 pkt. 7).
  */
 export const ClarificationGrant = z.enum([
   "accept_unspecified",
@@ -62,6 +64,7 @@ export const ClarificationGrant = z.enum([
   "standard_portion",
   "relative_quantity",
   "frying_oil_uptake",
+  "foreign_dairy_proxy",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 

@@ -1,0 +1,55 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+const upsert = vi.fn();
+vi.mock("@/lib/supabase/ingredient-welfare-source", () => ({
+  getIngredientWelfareSourceRepository: () => ({ upsert }),
+}));
+
+const { FOREIGN_DAIRY_PROXY_NOTE, storeWelfareSource, welfareSourceIneligibility } = await import(
+  "./welfare-source-store"
+);
+
+const PARMESAN = "ing-mvt-parmesan";
+
+describe("importert meieri og stedfortreder-regelen (ADR 0190 pkt. 7)", () => {
+  beforeEach(() => upsert.mockReset());
+
+  it("er blokkert uten regel og fyllbart med regel", () => {
+    expect(welfareSourceIneligibility(PARMESAN)).toMatch(/utenlandsk meieriprodukt/);
+    expect(welfareSourceIneligibility(PARMESAN, { foreignDairyProxyAllowed: true })).toBeNull();
+  });
+
+  it("lagrer ikke uten regel", async () => {
+    const result = await storeWelfareSource({
+      ingredientId: PARMESAN,
+      sourceAnimal: "melkeku",
+      rationale: "Parmesan er laget av kumelk.",
+    });
+    expect(result).toMatchObject({ ok: false, code: "ineligible" });
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("med regel er bare melkeku lov", async () => {
+    const result = await storeWelfareSource(
+      { ingredientId: PARMESAN, sourceAnimal: "sau", rationale: "Feil dyr." },
+      { foreignDairyProxyAllowed: true },
+    );
+    expect(result).toMatchObject({ ok: false, code: "invalid_lookup" });
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it("med regel lagres melkeku med fast stedfortreder-merknad foran begrunnelsen", async () => {
+    const result = await storeWelfareSource(
+      { ingredientId: PARMESAN, sourceAnimal: "melkeku", rationale: "Parmesan er laget av kumelk." },
+      { foreignDairyProxyAllowed: true },
+    );
+    expect(result).toEqual({ ok: true, sourceAnimal: "melkeku" });
+    expect(upsert).toHaveBeenCalledWith({
+      ingredientId: PARMESAN,
+      sourceAnimal: "melkeku",
+      rationale: `${FOREIGN_DAIRY_PROXY_NOTE} Parmesan er laget av kumelk.`,
+    });
+  });
+});
