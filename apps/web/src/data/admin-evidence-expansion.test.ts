@@ -61,5 +61,14 @@ describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () =>
     expect(expandAdminEvidence([], [a, { ...b, value: 3 }]).signature).not.toBe(
       expandAdminEvidence([], [a, b]).signature,
     );
+    // Confidence leses av miljø- og etikkskåren, så den må også gi ny signatur.
+    expect(expandAdminEvidence([], [a, { ...b, confidence: 0.4 }]).signature).not.toBe(
+      expandAdminEvidence([], [a, { ...b, confidence: 0.8 }]).signature,
+    );
+    // Samme innhold med nøklene i annen rekkefølge gir samme signatur.
+    const reordered = Object.fromEntries(Object.entries(b).reverse()) as EvidenceItem;
+    expect(expandAdminEvidence([], [a, reordered]).signature).toBe(
+      expandAdminEvidence([], [a, b]).signature,
+    );
   });
 });

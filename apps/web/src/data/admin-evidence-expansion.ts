@@ -3,6 +3,7 @@
 // skåringen må lese begge, ellers teller f.eks. et godkjent klimatall for mozzarella på ingredienssiden,
 // men ikke i caprese. Samme «DB vinner, filer som reserve»-mønster som pris, kildedyr og datalån. Ren
 // modul uten database, så den kan enhetstestes; lesingen bor i `lib/supabase/ingredient-admin-evidence.ts`.
+import { createHash } from "node:crypto";
 import type { EvidenceItem, ScoreDimension } from "@etisk-mat/domain";
 
 /**
@@ -31,16 +32,26 @@ function groupByIngredient(items: readonly EvidenceItem[]): Map<string, Evidence
   return map;
 }
 
-/** Innholdssignatur: feltene som påvirker skåringen, sortert, så samme innhold gir samme nøkkel. */
+/** Stabil JSON med sorterte nøkler, så samme innhold alltid gir samme tekst. */
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/**
+ * Innholdssignatur av HELE bevisene (alle felt skåringen kan lese, f.eks. confidence), sortert og
+ * hashet, så samme innhold gir samme korte nøkkel og enhver endring gir en ny.
+ */
 function signatureOf(items: readonly EvidenceItem[]): string {
   if (items.length === 0) return "seed";
-  return items
-    .map(
-      (item) =>
-        `${item.id}|${item.subjectId}|${item.dimension}|${item.value}|${item.valueUnit}|${item.valueBasis}`,
-    )
-    .sort()
-    .join(";");
+  const body = items.map(stableJson).sort().join("\n");
+  return createHash("sha256").update(body).digest("hex");
 }
 
 /**
