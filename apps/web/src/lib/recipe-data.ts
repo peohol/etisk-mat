@@ -721,7 +721,7 @@ export function recipeUnresolvedWeightLines(
   // Oppskrift-oppslag for underoppskrifter (ADR 0120). Kalleren sender inn de faktiske oppskriftene, så
   // vekten inne i en underoppskrift også sjekkes.
   recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
-): { ingredientId: string; name: string }[] {
+): UnresolvedWeightLine[] {
   const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrifter flates ut først, som i skåringen (ADR 0120).
   const { effectiveRecipe } = buildEffectiveRecipe(recipe, {
@@ -730,12 +730,26 @@ export function recipeUnresolvedWeightLines(
   });
   return resolveRecipeMassLines(effectiveRecipe, ingredientById)
     .unresolvedMassLines.filter((line) => line.reason !== "unspecified_quantity")
-    .map((line) => ({
-      ingredientId: line.ingredientId,
-      name:
-        ingredientById.get(line.ingredientId)?.canonicalName ??
-        ingredientNameById(line.ingredientId),
-    }));
+    .map((line) => {
+      const ingredient = ingredientById.get(line.ingredientId);
+      return {
+        ingredientId: line.ingredientId,
+        name: ingredient?.canonicalName ?? ingredientNameById(line.ingredientId),
+        slug: ingredient?.slug ?? line.ingredientId,
+        category: ingredient?.category ?? "annet",
+        reason: line.reason,
+      };
+    });
+}
+
+/** En linje med mengde som ikke kan regnes om til gram, og hvorfor (fra masseløsningen). */
+export interface UnresolvedWeightLine {
+  ingredientId: string;
+  name: string;
+  slug: string;
+  category: string;
+  /** `missing_canonical_mass` = telt vare uten kjent vekt per stykk; `missing_density` = volum uten tetthet. */
+  reason: string;
 }
 
 /**

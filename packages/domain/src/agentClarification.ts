@@ -56,6 +56,13 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  * - `frying_oil_uptake`: koden regner ut olje til frityr fra et kildebelagt oljeopptak (pkt. 11).
  * - `foreign_dairy_proxy`: importert meieri av kumelk (f.eks. parmesan) kan få vurderingen for norsk
  *   melkeku som tydelig merket stedfortreder (ADR 0190 pkt. 7).
+ * - `drained_fraction`: en vare i lake uten oppgitt avrent vekt prises med standardens kildebelagte
+ *   andel avrent vekt, regnet ut av koden og merket i begrunnelsen (ADR 0191).
+ * - `counted_spice_without_weight`: et helt krydder oppgitt i stykk uten kjent vekt per stykk
+ *   (laurbærblad) trenger ikke gramvekt for å være publiseringsklart (ADR 0190 pkt. 8).
+ * - `allow_not_applicable`: hullet kan merkes «ikke aktuelt» selv om det i prinsippet kan fylles, når
+ *   regelens vilkår er oppfylt (f.eks. smakstilsetning i teskjemengder uten Matvaretabellen-rad).
+ *   Kontrolløren vurderer vilkåret (ADR 0190 pkt. 9).
  */
 export const ClarificationGrant = z.enum([
   "accept_unspecified",
@@ -65,6 +72,9 @@ export const ClarificationGrant = z.enum([
   "relative_quantity",
   "frying_oil_uptake",
   "foreign_dairy_proxy",
+  "drained_fraction",
+  "counted_spice_without_weight",
+  "allow_not_applicable",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 

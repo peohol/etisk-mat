@@ -17,6 +17,8 @@ import { lookupMassFacts } from "./mass-facts";
 import {
   computePriceBand,
   currentPriceNok,
+  DRAINED_FRACTION_TABLES,
+  drainedFractionFor,
   KASSALAPP_NONREPRESENTATIVE_MARKERS,
   kassalappProductToObservation,
   PRICE_PER_KG_REASON_TEXT,
@@ -33,7 +35,7 @@ import {
  */
 export function priceMassContext(
   ingredient: Pick<Ingredient, "id" | "canonicalName" | "densityGramPerMl" | "gramPerPiece">,
-  options: { assumeWaterDensity?: boolean } = {},
+  options: { assumeWaterDensity?: boolean; allowDrainedFraction?: boolean } = {},
 ): PriceMassContext {
   const sourced =
     ingredient.densityGramPerMl === undefined || ingredient.gramPerPiece === undefined
@@ -48,6 +50,7 @@ export function priceMassContext(
     ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
     ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
     ...(densityAssumed ? { densityAssumed: true as const } : {}),
+    ...(options.allowDrainedFraction ? { allowDrainedFraction: true } : {}),
   };
 }
 
@@ -74,15 +77,55 @@ export function usesAssumedDensity(
   return ctx.densityAssumed === true && counted.some((row) => row.basis === "volume");
 }
 
+/** Fast merknad på en pris der avrent vekt er anslått med standardens andel (ADR 0191). */
+export function drainedFractionNote(source: string): string {
+  return `Antakelse etter redaksjonens regel: avrent vekt er anslått med minste avrente andel fra ${source}, så prisen per kilo er et øvre anslag.`;
+}
+
+/** Alle faste antakelsesmerknader, i den rekkefølgen de settes på en begrunnelse. */
+const PRICE_ASSUMPTION_NOTES: readonly string[] = [
+  WATER_DENSITY_ASSUMPTION_NOTE,
+  ...new Set(DRAINED_FRACTION_TABLES.map((table) => drainedFractionNote(table.source))),
+];
+
 /**
- * Begrunnelsen som lagres: agentens egen, pluss den faste merknaden når prisen bygger på antatt tetthet.
+ * Antakelsene prisen faktisk bygger på (tetthet som vann, anslått avrent vekt), som faste merknader i fast
+ * rekkefølge. Tom liste = ingen antakelse.
+ */
+export function priceAssumptionNotes(
+  counted: readonly PriceObservation[],
+  ctx: PriceMassContext,
+): string[] {
+  const used = new Set<string>();
+  if (usesAssumedDensity(counted, ctx)) used.add(WATER_DENSITY_ASSUMPTION_NOTE);
+  for (const row of counted) {
+    if (row.weightSource !== "drained_estimated") continue;
+    const fraction = drainedFractionFor(row.productName);
+    if (fraction) used.add(drainedFractionNote(fraction.source));
+  }
+  return PRICE_ASSUMPTION_NOTES.filter((note) => used.has(note));
+}
+
+/**
+ * Begrunnelsen som lagres: agentens egen, pluss de faste merknadene for antakelsene prisen bygger på.
  * Agentens tekst kortes ved behov så summen holder seg innenfor databasens grense.
  */
-export function storedPriceRationale(rationale: string, densityAssumed: boolean): string {
+export function storedPriceRationale(rationale: string, notes: readonly string[]): string {
   const own = rationale.trim();
-  if (!densityAssumed) return own;
-  const room = PRICE_RATIONALE_MAX - WATER_DENSITY_ASSUMPTION_NOTE.length - 1;
-  return `${own.slice(0, room).trimEnd()} ${WATER_DENSITY_ASSUMPTION_NOTE}`;
+  if (notes.length === 0) return own;
+  const suffix = notes.join(" ");
+  const room = PRICE_RATIONALE_MAX - suffix.length - 1;
+  return `${own.slice(0, room).trimEnd()} ${suffix}`;
+}
+
+/** Alle begrunnelser en agentfylling kan ha blitt lagret med (hver kombinasjon av merknader). */
+function storedPriceRationaleVariants(rationale: string): string[] {
+  const variants: string[] = [];
+  for (let mask = 0; mask < 1 << PRICE_ASSUMPTION_NOTES.length; mask += 1) {
+    const notes = PRICE_ASSUMPTION_NOTES.filter((_, index) => (mask & (1 << index)) !== 0);
+    variants.push(storedPriceRationale(rationale, notes));
+  }
+  return variants;
 }
 
 /** Kodens kr/kg for én Kassalapp-vare, eller hvorfor den ikke kan regnes om. */
@@ -104,7 +147,8 @@ export function toPriceCandidate(
     store: product.store?.name ?? null,
     packageWeight: price.package?.weight ?? null,
     packageUnit: price.package?.unit ?? null,
-    drainedWeight: price.package?.source === "drained",
+    drainedWeight:
+      price.package?.source === "drained" || price.package?.source === "drained_estimated",
     packagePriceNok: currentPriceNok(product) ?? null,
     nokPerKg: price.ok ? Math.round(price.nokPerKg * 100) / 100 : null,
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
@@ -234,9 +278,7 @@ export function isSameAgentPriceFill(
     current !== undefined &&
     current.origin === "agent" &&
     current.lookupKey === lookupKey.trim() &&
-    [storedPriceRationale(rationale, false), storedPriceRationale(rationale, true)].includes(
-      current.rationale.trim(),
-    )
+    storedPriceRationaleVariants(rationale).includes(current.rationale.trim())
   );
 }
 
@@ -250,7 +292,12 @@ export function describePriceObservation(
     observation.nokPerKgLow !== undefined && observation.nokPerKgHigh !== undefined
       ? ` (typisk ${observation.nokPerKgLow}–${observation.nokPerKgHigh} kr/kg, ${observation.bandSampleSize} varer)`
       : "";
-  const drained = observation.weightSource === "drained" ? " Regnet ut fra avrent vekt." : "";
+  const drained =
+    observation.weightSource === "drained"
+      ? " Regnet ut fra avrent vekt."
+      : observation.weightSource === "drained_estimated"
+        ? " Regnet ut fra anslått avrent vekt."
+        : "";
   const summary = `Pris for «${name}»: ${observation.nokPerKg} kr/kg${band}, fra «${observation.productName}»${
     observation.store ? ` (${observation.store})` : ""
   } i Kassalapp.${drained}`;

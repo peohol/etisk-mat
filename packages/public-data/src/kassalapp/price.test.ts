@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { drainedFractionFor } from "./drainedFraction";
 import {
   isLiquidPacked,
   parseDrainedWeight,
@@ -187,6 +188,50 @@ describe("productPricePerKg: varer i lake og bunter", () => {
       ok: false,
       reason: "drained_weight_unknown",
     });
+  });
+
+  it("med regel prises oliven i lake med USDA-standardens minste avrente andel (ADR 0191)", () => {
+    const ctx = { allowDrainedFraction: true };
+    // Uten stein: USDA 170,1 / 430,9 av 340 g.
+    const pitted = productPricePerKg(
+      { name: "Grønne oliven uten stein", weight: 340, weight_unit: "g", currentPrice: 30 },
+      ctx,
+    );
+    expect(pitted).toMatchObject({ ok: true, package: { source: "drained_estimated" } });
+    if (pitted.ok) {
+      expect(pitted.package.weight).toBeCloseTo((340 * 170.1) / 430.9);
+      expect(pitted.nokPerKg).toBeCloseTo(30 / ((0.34 * 170.1) / 430.9));
+    }
+    // Hele oliven: USDA 219,7 / 430,9.
+    const whole = productPricePerKg({ name: "Kalamata oliven 300g", currentPrice: 40 }, ctx);
+    expect(whole).toMatchObject({ ok: true, package: { source: "drained_estimated" } });
+    if (whole.ok) expect(whole.package.weight).toBeCloseTo((300 * 219.7) / 430.9);
+    // Oppgitt avrent vekt går alltid foran andelen.
+    expect(
+      productPricePerKg({ name: "Oliven 340g (170 g avrent)", currentPrice: 30 }, ctx),
+    ).toMatchObject({ package: { weight: 170, source: "drained" } });
+  });
+
+  it("andelen gjelder bare varer standarden dekker, og bare i vektenheter", () => {
+    const ctx = { allowDrainedFraction: true };
+    expect(productPricePerKg({ name: "Mozzarella i vann 125g", currentPrice: 20 }, ctx)).toEqual({
+      ok: false,
+      reason: "drained_weight_unknown",
+    });
+    expect(
+      productPricePerKg(
+        { name: "Oliven i lake", weight: 0.5, weight_unit: "l", currentPrice: 40 },
+        ctx,
+      ),
+    ).toEqual({ ok: false, reason: "drained_weight_unknown" });
+  });
+
+  it("andel avrent vekt velges fra varenavnet", () => {
+    expect(drainedFractionFor("OLIVEN GRØNN U/STEN 340G")?.fraction).toBeCloseTo(0.395, 3);
+    expect(drainedFractionFor("Fylte oliven med paprika")?.fraction).toBeCloseTo(0.395, 3);
+    expect(drainedFractionFor("Kalamata oliven 300g")?.fraction).toBeCloseTo(0.51, 2);
+    expect(drainedFractionFor("Olivenolje extra virgin")).toBeUndefined();
+    expect(drainedFractionFor("Kapers i lake")).toBeUndefined();
   });
 
   it("olivenolje og tilberedningstekst er ikke «i lake»", () => {

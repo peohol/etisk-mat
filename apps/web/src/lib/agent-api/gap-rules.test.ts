@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Clarification, ClarificationGrant, ClarificationScope } from "@etisk-mat/domain";
 import {
+  ruleAllowsCountedSpiceWithoutWeight,
+  ruleAllowsDrainedFraction,
   ruleAllowsEnvironmentHole,
   ruleAllowsForeignDairyProxy,
+  ruleAllowsNotApplicable,
   ruleAllowsWaterDensity,
 } from "./gap-rules";
 
@@ -116,5 +119,47 @@ describe("regel som gir importert meieri norsk melkeku som stedfortreder", () =>
       "foreign_dairy_proxy",
     ]);
     expect(ruleAllowsForeignDairyProxy([environment], PARMESAN)).toBe(false);
+  });
+});
+
+describe("regel som gir lov til å anslå avrent vekt", () => {
+  const OLIVES = { ingredientId: "ing-mvt-oliven", slug: "oliven", category: "grønnsak" };
+  const scope: ClarificationScope = { ingredients: ["oliven"], dimensions: ["price"] };
+
+  it("gir lov bare med tillatelsen og for ingrediensen i virkeområdet", () => {
+    expect(ruleAllowsDrainedFraction([herbRule(scope, ["drained_fraction"])], OLIVES)).toBe(true);
+    expect(ruleAllowsDrainedFraction([herbRule(scope)], OLIVES)).toBe(false);
+    expect(ruleAllowsDrainedFraction([herbRule(scope, ["drained_fraction"])], DILL)).toBe(false);
+  });
+});
+
+describe("regler om hele krydder og «ikke aktuelt» (ADR 0190 pkt. 8–9)", () => {
+  const BAY = {
+    ingredientId: "ing-mvt-laurbaerblad",
+    slug: "laurbaerblad",
+    category: "krydder_urter",
+  };
+  const VANILLA = {
+    ingredientId: "ing-vaniljeekstrakt",
+    slug: "vaniljeekstrakt",
+    category: "sauser_smakstilsetninger",
+  };
+
+  it("helt krydder i stykk slipper vekt bare i kategorien regelen gjelder", () => {
+    const rule = herbRule({ categories: ["krydder_urter"] }, ["counted_spice_without_weight"]);
+    expect(ruleAllowsCountedSpiceWithoutWeight([rule], BAY)).toBe(true);
+    expect(ruleAllowsCountedSpiceWithoutWeight([rule], DILL)).toBe(false);
+    expect(
+      ruleAllowsCountedSpiceWithoutWeight([herbRule({ categories: ["krydder_urter"] })], BAY),
+    ).toBe(false);
+  });
+
+  it("«ikke aktuelt» gjelder bare dimensjonen og kategorien i regelen", () => {
+    const rule = herbRule({ categories: ["sauser_smakstilsetninger"], dimensions: ["nutrition"] }, [
+      "allow_not_applicable",
+    ]);
+    expect(ruleAllowsNotApplicable([rule], { ...VANILLA, dimension: "nutrition" })).toBe(true);
+    expect(ruleAllowsNotApplicable([rule], { ...VANILLA, dimension: "price" })).toBe(false);
+    expect(ruleAllowsNotApplicable([rule], { ...DILL, dimension: "nutrition" })).toBe(false);
   });
 });

@@ -31,12 +31,11 @@ import {
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
+  priceAssumptionNotes,
   storedPriceRationale,
   toPriceCandidate,
-  usesAssumedDensity,
-  WATER_DENSITY_ASSUMPTION_NOTE,
 } from "./price-fill-core";
-import { ruleAllowsWaterDensity } from "./gap-rules";
+import { ruleAllowsDrainedFraction, ruleAllowsWaterDensity } from "./gap-rules";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 
 /**
@@ -84,17 +83,20 @@ async function findIngredient(key: string): Promise<Ingredient | undefined> {
 }
 
 /**
- * Tetthet og vekt prisen regnes om med, inkludert redaksjonens regel om å regne ingrediensen som vann
- * når ingen kilde har tettheten (ADR 0184). Reglene leses per kall; kan de ikke leses, antas ingenting.
+ * Tetthet og vekt prisen regnes om med, inkludert redaksjonens regler om å regne ingrediensen som vann
+ * når ingen kilde har tettheten (ADR 0184), og om avrent vekt for varer i lake (ADR 0191). Reglene leses per
+ * kall; kan de ikke leses, antas ingenting.
  */
 async function massContextFor(ingredient: Ingredient) {
   const rules = await loadDecidedClarificationRules();
+  const subject = {
+    ingredientId: ingredient.id,
+    slug: ingredient.slug,
+    category: ingredient.category,
+  };
   return priceMassContext(ingredient, {
-    assumeWaterDensity: ruleAllowsWaterDensity(rules, {
-      ingredientId: ingredient.id,
-      slug: ingredient.slug,
-      category: ingredient.category,
-    }),
+    assumeWaterDensity: ruleAllowsWaterDensity(rules, subject),
+    allowDrainedFraction: ruleAllowsDrainedFraction(rules, subject),
   });
 }
 
@@ -164,13 +166,13 @@ async function storePriceVersion(
     fetchByEan: (ean) => productsByEan(ean),
   });
   if (!observed.ok) return observed;
-  const assumed = usesAssumedDensity(observed.counted, ctx);
+  const assumptions = priceAssumptionNotes(observed.counted, ctx);
   try {
     await repo.insert(
       agentPriceSnapshot(
         observed.observation,
         lookupKey,
-        storedPriceRationale(rationale, assumed),
+        storedPriceRationale(rationale, assumptions),
         createdBy,
       ),
     );
@@ -182,11 +184,10 @@ async function storePriceVersion(
   return {
     ok: true,
     stored: 1,
-    summary: describePriceObservation(
-      ingredient.canonicalName,
-      observed.observation,
-      assumed ? [...observed.notes, WATER_DENSITY_ASSUMPTION_NOTE] : observed.notes,
-    ),
+    summary: describePriceObservation(ingredient.canonicalName, observed.observation, [
+      ...observed.notes,
+      ...assumptions,
+    ]),
   };
 }
 

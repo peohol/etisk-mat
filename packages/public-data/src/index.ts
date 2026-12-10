@@ -44,6 +44,7 @@ export { helsedirMethodologySnapshot } from "./helsedir/snapshot";
 
 // Kassalapp – pris (nøkkel-gated; faktisk butikkpris → NOK/kg-prisbevis)
 export * from "./kassalapp/price";
+export * from "./kassalapp/drainedFraction";
 export * from "./kassalapp/priceBand";
 export * from "./kassalapp/evidence";
 export * from "./kassalapp/priceList";

@@ -10,6 +10,7 @@ import {
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
+  priceAssumptionNotes,
   storedPriceRationale,
   toPriceCandidate,
   usesAssumedDensity,
@@ -244,10 +245,12 @@ describe("tetthet og visning av gjeldende pris", () => {
   });
 
   it("begrunnelsen får fast merknad om antakelsen, og underkjenning kjenner den igjen", () => {
-    const stored = storedPriceRationale("Vanlig vaniljeekstrakt.", true);
+    const stored = storedPriceRationale("Vanlig vaniljeekstrakt.", [WATER_DENSITY_ASSUMPTION_NOTE]);
     expect(stored).toBe(`Vanlig vaniljeekstrakt. ${WATER_DENSITY_ASSUMPTION_NOTE}`);
-    expect(storedPriceRationale("Vanlig vaniljeekstrakt.", false)).toBe("Vanlig vaniljeekstrakt.");
-    expect(storedPriceRationale("x".repeat(2000), true)).toHaveLength(2000);
+    expect(storedPriceRationale("Vanlig vaniljeekstrakt.", [])).toBe("Vanlig vaniljeekstrakt.");
+    expect(storedPriceRationale("x".repeat(2000), [WATER_DENSITY_ASSUMPTION_NOTE])).toHaveLength(
+      2000,
+    );
     const snapshot = {
       ...agentPriceSnapshot(OBSERVATION_FOR_ASSUMPTION, "7038010000737", stored, "arbeid"),
       id: "6f1c1e4a-1d2b-4c3d-8e9f-0a1b2c3d4e5f",
@@ -257,6 +260,44 @@ describe("tetthet og visning av gjeldende pris", () => {
     };
     expect(isSameAgentPriceFill(snapshot, "7038010000737", "Vanlig vaniljeekstrakt.")).toBe(true);
     expect(isSameAgentPriceFill(snapshot, "7038010000737", "Annen begrunnelse.")).toBe(false);
+  });
+
+  it("anslått avrent vekt merkes med kilden og kjennes igjen ved underkjenning", async () => {
+    const olives = {
+      ...product("7000000000009", 30, 340),
+      name: "Grønne oliven uten stein",
+    } as KassalappProduct;
+    const ctx = { allowDrainedFraction: true };
+    const result = await observeFromEans({
+      ingredientId: "ing-mvt-oliven",
+      eans: ["7000000000009"],
+      ctx,
+      retrievedAt: "2026-12-10T13:00:00.000Z",
+      fetchByEan: async () => [olives],
+    });
+    if (!result.ok) throw new Error("forventet pris");
+    expect(result.observation.weightSource).toBe("drained_estimated");
+    const notes = priceAssumptionNotes(result.counted, ctx);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toContain("USDA");
+    const stored = storedPriceRationale("Vanlige grønne oliven.", notes);
+    const snapshot = {
+      ...agentPriceSnapshot(result.observation, "7000000000009", stored, "arbeid"),
+      id: "6f1c1e4a-1d2b-4c3d-8e9f-0a1b2c3d4e60",
+      createdAt: "2026-12-10T13:00:00.000Z",
+      retractedAt: null,
+      retractedReason: null,
+    };
+    expect(isSameAgentPriceFill(snapshot, "7000000000009", "Vanlige grønne oliven.")).toBe(true);
+    // Uten regelen er det ingen pris å lagre.
+    const without = await observeFromEans({
+      ingredientId: "ing-mvt-oliven",
+      eans: ["7000000000009"],
+      ctx: {},
+      retrievedAt: "2026-12-10T13:00:00.000Z",
+      fetchByEan: async () => [olives],
+    });
+    expect(without.ok).toBe(false);
   });
 
   it("antakelsen gjelder bare priser regnet fra volum", () => {

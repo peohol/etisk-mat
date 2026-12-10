@@ -180,7 +180,7 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
   const mark: ActionDefinition<typeof markInput> = {
     name: "mark_not_applicable",
     description:
-      "Merk et åpent hull som «ikke aktuelt» når dataen aldri vil finnes eller ikke betyr noe (f.eks. dyrevelferd for vann, klima for salt i spormengder). Bare for hull med agentCanFill=false; kan hullet fylles, fyll det i stedet. reason: not_relevant (dimensjonen gjelder ikke) eller negligible (brukes bare i ubetydelige mengder). Begrunn konkret. Merkingen endrer ingen tall; en uavhengig kontrollør godkjenner eller forkaster den.",
+      "Merk et åpent hull som «ikke aktuelt» når dataen aldri vil finnes eller ikke betyr noe (f.eks. dyrevelferd for vann, klima for salt i spormengder). Bare for hull med agentCanFill=false, eller når en avgjort regel i rules sier at slike hull er «ikke aktuelt» (følg regelens vilkår); kan hullet fylles og ingen regel gjelder, fyll det i stedet. reason: not_relevant (dimensjonen gjelder ikke) eller negligible (brukes bare i ubetydelige mengder). Begrunn konkret. Merkingen endrer ingen tall; en uavhengig kontrollør godkjenner eller forkaster den.",
     roles: ["kunnskap", "koordinator"],
     input: markInput,
     handler: async (ports, caller, input) => {
@@ -198,7 +198,7 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
           "Fant ikke dette hullet blant de åpne. Bruk slug og dimensjon fra list_gaps; et hull som alt er fylt, trenger ingen merking.",
         );
       }
-      if (kit.blockedReason(gap) === null) {
+      if (kit.blockedReason(gap) === null && gap.notApplicableAllowed !== true) {
         return fail(
           "fillable",
           "Dette hullet kan fylles av agenter. Fyll det med fill_gap i stedet for å merke det som ikke aktuelt.",
