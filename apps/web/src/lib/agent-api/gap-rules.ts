@@ -1,5 +1,10 @@
 // Ren sjekk av redaksjonens regler for hull (ADR 0184). Ingen database her, så den kan enhetstestes.
-import { rulesGranting, type Clarification, type IngredientGapDimension } from "@etisk-mat/domain";
+import {
+  isWholeSpiceRemovedBeforeServing,
+  rulesGranting,
+  type Clarification,
+  type IngredientGapDimension,
+} from "@etisk-mat/domain";
 
 /** Ingrediensen en regel vurderes mot: id og slug gjelder begge, kategorien kan avgrense. */
 interface RuleSubject {
@@ -33,8 +38,11 @@ export function ruleAllowsWaterDensity(
  */
 export function ruleAllowsCountedSpiceWithoutWeight(
   rules: readonly Clarification[],
-  subject: RuleSubject,
+  subject: RuleSubject & { name?: string },
 ): boolean {
+  // Regelen gjelder hele krydder som tas ut før servering (det repo-eier svarte på), ikke alt i
+  // kategorien: telte ferske urter spises og skal fortsatt ha vekt.
+  if (!isWholeSpiceRemovedBeforeServing(subject.name, subject.slug)) return false;
   return (
     rulesGranting(rules, "counted_spice_without_weight", {
       ingredientKeys: [subject.ingredientId, subject.slug],

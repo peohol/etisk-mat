@@ -206,6 +206,14 @@ describe("productPricePerKg: varer i lake og bunter", () => {
     const whole = productPricePerKg({ name: "Kalamata oliven 300g", currentPrice: 40 }, ctx);
     expect(whole).toMatchObject({ ok: true, package: { source: "drained_estimated" } });
     if (whole.ok) expect(whole.package.weight).toBeCloseTo((300 * 219.7) / 430.9);
+    // Butikken har lagt inn den avrente vekten i feltet (Oda: 170 g), men navnet har etikettens vekt med
+    // lake (340 g): andelen brukes på 340 g, ikke på 170 g en gang til.
+    const oda = productPricePerKg(
+      { name: "Grønne oliven Uten sten, 340 g", weight: 170, weight_unit: "g", currentPrice: 28.9 },
+      ctx,
+    );
+    expect(oda).toMatchObject({ ok: true, package: { source: "drained_estimated" } });
+    if (oda.ok) expect(oda.package.weight).toBeCloseTo((340 * 170.1) / 430.9);
     // Oppgitt avrent vekt går alltid foran andelen.
     expect(
       productPricePerKg({ name: "Oliven 340g (170 g avrent)", currentPrice: 30 }, ctx),
@@ -232,6 +240,38 @@ describe("productPricePerKg: varer i lake og bunter", () => {
     expect(drainedFractionFor("Kalamata oliven 300g")?.fraction).toBeCloseTo(0.51, 2);
     expect(drainedFractionFor("Olivenolje extra virgin")).toBeUndefined();
     expect(drainedFractionFor("Kapers i lake")).toBeUndefined();
+  });
+
+  it("potteplanter regnes ikke om: vekten gjelder planten med jord og potte", () => {
+    expect(
+      productPricePerKg({
+        name: "Basilikum 12cm Stor Potte",
+        weight: 425,
+        weight_unit: "g",
+        currentPrice: 39.9,
+      }),
+    ).toMatchObject({ ok: false, reason: "potted_plant", package: { weight: 425, unit: "g" } });
+    expect(
+      productPricePerKg({
+        name: "Dill 6,5cm Potte Gartner",
+        weight: 200,
+        weight_unit: "g",
+        currentPrice: 23.9,
+      }),
+    ).toMatchObject({ ok: false, reason: "potted_plant" });
+    // Skårne urter i pakke har nettovekt og regnes om som vanlig.
+    expect(
+      productPricePerKg({
+        name: "Dill 40g pakke",
+        weight: 40,
+        weight_unit: "g",
+        currentPrice: 39.9,
+      }),
+    ).toMatchObject({ ok: true, package: { weight: 40 } });
+    // «Potte» som del av et lengre ord er ikke en potteplante.
+    expect(
+      productPricePerKg({ name: "Pottemos 500g", weight: 500, weight_unit: "g", currentPrice: 50 }),
+    ).toMatchObject({ ok: true });
   });
 
   it("olivenolje og tilberedningstekst er ikke «i lake»", () => {

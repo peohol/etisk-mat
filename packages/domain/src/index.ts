@@ -65,5 +65,6 @@ export * from "./provenance";
 export * from "./attributeProvenance";
 export * from "./agentTask";
 export * from "./agentClarification";
+export * from "./wholeSpice";
 export * from "./standardPortion";
 export * from "./fryingOilUptake";
