@@ -150,8 +150,7 @@ export default async function AdminGapsPage() {
       id: candidate.id,
       title: candidate.sourceTitle ?? candidate.recipeId ?? "Uten tittel",
       status: candidateStatusLabel(candidate.status),
-      needsDecision:
-        candidate.status === "needs_review" && !decidedCandidateIds.has(candidate.id),
+      needsDecision: candidate.status === "needs_review" && !decidedCandidateIds.has(candidate.id),
       openIssues: openIssues.get(candidate.id) ?? 0,
     }));
 
@@ -184,9 +183,7 @@ export default async function AdminGapsPage() {
   }
   // Et gjenåpnet hull regnes ikke som «allerede godkjent» – ellers ville re-kjørings-forslaget blitt
   // filtrert bort av den eksisterende dataen, og admin ville aldri sett resultatet av den nye kjøringen.
-  const effectiveApprovedKeys = new Set(
-    [...approvedKeys].filter((key) => !reopenedKeys.has(key)),
-  );
+  const effectiveApprovedKeys = new Set([...approvedKeys].filter((key) => !reopenedKeys.has(key)));
   // Overstyr det bakte navnet med det ekte navnet fra den levende katalogen der vi har det (retter
   // rå UUID-«navn» for live ingredienser; korpus-ingrediensenes bakte navn er allerede korrekte).
   const entries = loadAgentGapFillEntries().map((entry) => {
@@ -198,7 +195,8 @@ export default async function AdminGapsPage() {
   const ingredientById = new Map<string, Ingredient>();
   for (const ingredient of publishedIngredients) ingredientById.set(ingredient.id, ingredient);
   if (liveIngredients.status === "ok") {
-    for (const { ingredient } of liveIngredients.items) ingredientById.set(ingredient.id, ingredient);
+    for (const { ingredient } of liveIngredients.items)
+      ingredientById.set(ingredient.id, ingredient);
   }
   // LIVE dekningsnøkler: (ingrediens, område) som ALLEREDE har data målt med nøyaktig samme signaler som
   // ingredienssiden. Innebakte forslag for en dekket dimensjon er foreldet (dataen kan ha kommet til ETTER
@@ -236,7 +234,10 @@ export default async function AdminGapsPage() {
     const key = gapKey(item.ingredientId, item.dimension);
     const entry = entryByKey.get(key);
     if (entry) {
-      gapFillPreviews[key] = buildGapFillPreview(entry, ingredientById.get(item.ingredientId) ?? null);
+      gapFillPreviews[key] = buildGapFillPreview(
+        entry,
+        ingredientById.get(item.ingredientId) ?? null,
+      );
     }
   }
   const slugByIngredientId = new Map(
@@ -273,10 +274,7 @@ export default async function AdminGapsPage() {
     }
   }
   const displayRecipesById = new Map<string, DisplayRecipeLines>(
-    views.map((view) => [
-      view.id,
-      { lineNames: view.ingredients.map((line) => line.name) },
-    ]),
+    views.map((view) => [view.id, { lineNames: view.ingredients.map((line) => line.name) }]),
   );
   const agentSuggestions = resolveAgentSuggestions(
     suggestionEntries,
@@ -286,7 +284,9 @@ export default async function AdminGapsPage() {
   );
 
   // ── 4) Manglende data per ingrediens (med lenker rett til riktig kort) ───────────────────────
-  const hintByKey = new Map(hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]));
+  const hintByKey = new Map(
+    hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]),
+  );
   const welfareEligible = eligibleWelfareIngredientIds();
   const rows = gaps
     .map((gap) => ({
@@ -335,9 +335,9 @@ export default async function AdminGapsPage() {
 
       {candidateRows.length > 0 ? (
         <Section
-          title="Oppskrifter som venter på deg"
+          title="Oppskrifter til vurdering"
           count={candidateRows.length}
-          description="Nye oppskrifter som er ferdig behandlet av systemet og trenger et ja eller nei fra deg – eller har spørsmål du må svare på."
+          description="Nye oppskrifter som venter på at problemene løses. De publiseres av seg selv når en ny kjøring godkjenner dem, og agentkontrollen forkaster dem som ikke kan bli gode nok. Du kan se hva som er avgjort, og forkaste selv."
         >
           <ul className="space-y-2">
             {candidateRows.map((candidate) => (
@@ -352,7 +352,7 @@ export default async function AdminGapsPage() {
                     className="font-medium text-amber-800 hover:underline"
                   >
                     {candidate.needsDecision
-                      ? "Vurder oppskriften →"
+                      ? "Se oppskriften →"
                       : candidate.openIssues === 1
                         ? "1 spørsmål å svare på →"
                         : `${candidate.openIssues} spørsmål å svare på →`}

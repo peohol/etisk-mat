@@ -29,6 +29,7 @@ import {
   loadCandidateRecipe,
 } from "@/data/recipe-review";
 import { findPipelineDir } from "@/data/pipeline-admin";
+import { checkRecipeDecision } from "@/data/recipe-decision-override";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   buildReviewResolution,
@@ -72,52 +73,45 @@ function finish(
 }
 
 /**
- * Avgi (eller erstatt) admins review-beslutning for én oppskriftskandidat (ADR 0082). `decision`
- * (approved/rejected) og eventuelle `notes` kommer fra skjemaet; id-en settes server-side (UUID),
- * aldri fra klienten. Skriver til Supabase via service_role (uautentisert admin foreløpig). Én
- * beslutning per kandidat – en ny erstatter den forrige (upsert).
+ * Redaktørens beslutning for én oppskriftskandidat (ADR 0082/0148/0189): «Forkast», eller en bevisst
+ * overstyring av publiseringskontrollen («Overstyr og publiser likevel»). Vanlig «Godkjenn» er avviklet;
+ * `checkRecipeDecision` avviser en godkjenning uten eksplisitt `overrideBlockers=1`. Overstyringen
+ * føres i notatet. id-en settes server-side.
  */
 export async function decideRecipe(formData: FormData): Promise<void> {
   await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
-  const decisionRaw = String(formData.get("decision") ?? "");
-  const notes = String(formData.get("notes") ?? "");
-  const overrideBlockers = String(formData.get("overrideBlockers") ?? "") === "1";
-
-  const decision = RecipeReviewDecisionType.safeParse(decisionRaw);
+  const decision = RecipeReviewDecisionType.safeParse(String(formData.get("decision") ?? ""));
   if (!candidateId || !decision.success) finish(candidateId, "error");
 
   // Avvis utdaterte/manipulerte skjemaer: kandidaten må fortsatt stå til vurdering i fil-køen, ellers
   // ville vi lagret en skjult/foreldreløs beslutning et senere pipeline-steg kunne konsumere (Codex P2).
   if (!isCandidateAwaitingReview(candidateId)) finish(candidateId, "stale");
 
-  // Blokker-bevisst overstyring (ADR 0148): en godkjenning omgår publiseringsgaten (applyRecipeReviews,
-  // ADR 0082) og publiserer oppskriftsFILA SOM DEN ER – MED eventuelle uløste blokkere (udefinert mengde
-  // m.m.). Les åpne blokkere fra selve issue-artefaktet (ikke fra Supabase-resolusjonene): en lagret, men
-  // ikke-anvendt resolusjon endrer ikke fila før `apply-review-issues` kjører, så den skal ikke skjule
-  // blokkeren (Codex P1). Krev at admin eksplisitt overstyrer – ellers avvises godkjenningen (også
-  // defensivt mot stale/manipulerte skjemaer). Antall overstyrte blokkere føres i beslutningens notat.
-  let overriddenBlockerCount = 0;
-  if (decision.data === "approved") {
-    const openBlockers = openBlockerIssues(loadReviewIssuesForCandidate(candidateId));
-    if (openBlockers.length > 0 && !overrideBlockers) finish(candidateId, "blockers_open");
-    overriddenBlockerCount = openBlockers.length;
-  }
+  // Åpne blokkere leses fra selve issue-artefaktet, ikke fra Supabase-resolusjonene: en lagret, men
+  // ikke-anvendt resolusjon endrer ikke fila før neste kjøring (Codex P1).
+  const check = checkRecipeDecision({
+    decision: decision.data,
+    overrideRequested: String(formData.get("overrideBlockers") ?? "") === "1",
+    openBlockerCount:
+      decision.data === "approved"
+        ? openBlockerIssues(loadReviewIssuesForCandidate(candidateId)).length
+        : 0,
+  });
+  if (!check.ok) finish(candidateId, check.status);
 
   const repo = getRecipeReviewRepository();
   if (!repo) finish(candidateId, "nostore");
 
   let outcome = "ok";
   try {
-    // Dokumentér overstyringen i beslutningens notat, så den varige Supabase-raden + audit-loggen viser
-    // at oppskriften ble publisert tross uløste blokkere (provenance – ADR 0148).
-    const marker =
-      overriddenBlockerCount > 0
-        ? `[Overstyrte ${overriddenBlockerCount} uløst${overriddenBlockerCount === 1 ? " blokker" : "e blokkere"} ved publisering]`
-        : "";
-    const decisionNotes = marker ? (notes ? `${marker} ${notes}` : marker) : notes;
+    const notes = String(formData.get("notes") ?? "");
     const built = buildRecipeReviewDecision(
-      { candidateId, decision: decision.data, notes: decisionNotes },
+      {
+        candidateId,
+        decision: decision.data,
+        notes: check.marker ? (notes ? `${check.marker} ${notes}` : check.marker) : notes,
+      },
       { id: randomUUID(), now: new Date().toISOString() },
     );
     await repo.upsert(built);
@@ -321,7 +315,10 @@ export async function previewIssueResolution(
 
   const recipe = loadCandidateRecipe(candidateId);
   if (!recipe) {
-    return { ok: false, error: "Fant ikke oppskriftsutkastet for kandidaten – kan ikke forhåndsvise." };
+    return {
+      ok: false,
+      error: "Fant ikke oppskriftsutkastet for kandidaten – kan ikke forhåndsvise.",
+    };
   }
   const issue = loadReviewIssuesForCandidate(candidateId).find((i) => i.id === parsed.issueId);
   if (!issue) {
@@ -375,7 +372,8 @@ export async function undoIssueResolution(formData: FormData): Promise<void> {
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const issueId = String(formData.get("issueId") ?? "").trim();
   const repo = getReviewResolutionRepository();
-  if (!candidateId || !issueId || !repo) finish(candidateId, "issue_error", { anchor: "problemer" });
+  if (!candidateId || !issueId || !repo)
+    finish(candidateId, "issue_error", { anchor: "problemer" });
 
   let outcome = "issue_reopened";
   let undoneSnapshot: ReviewResolutionSnapshot | undefined;
@@ -423,7 +421,11 @@ export async function requestPipelineRun(formData: FormData): Promise<void> {
     `Admin har vurdert oppskriften ${label} og ber om ny kjøring: kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for kandidaten.`,
   );
   const status =
-    result.outcome === "sent" ? "run_sent" : result.outcome === "skipped" ? "run_skipped" : "run_failed";
+    result.outcome === "sent"
+      ? "run_sent"
+      : result.outcome === "skipped"
+        ? "run_skipped"
+        : "run_failed";
   finish(candidateId, status, { anchor: "ny-kjoring" });
 }
 

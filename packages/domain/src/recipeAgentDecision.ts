@@ -76,3 +76,25 @@ export function agentRejectionNotes(input: {
     4000,
   );
 }
+
+const AGENT_NOTES_PATTERN = /^\[Agentkontroll: ([^\]]+)\]\s*([\s\S]*)$/;
+
+/**
+ * Leser notatet til en forkasting fra agentkontrollen tilbake (motsatt av `agentRejectionNotes`), så
+ * redaktøren kan se grunnen og begrunnelsen hver for seg. `null` når notatet ikke er agentens.
+ */
+export function parseAgentRejectionNotes(
+  notes: string | null | undefined,
+): { reason: string; rationale: string; review: string | null } | null {
+  const match = notes ? AGENT_NOTES_PATTERN.exec(notes) : null;
+  if (!match) return null;
+  const body = match[2] ?? "";
+  const reviewAt = body.lastIndexOf(" Kontroll: ");
+  return reviewAt >= 0
+    ? {
+        reason: match[1] ?? "",
+        rationale: body.slice(0, reviewAt).trim(),
+        review: body.slice(reviewAt + " Kontroll: ".length).trim() || null,
+      }
+    : { reason: match[1] ?? "", rationale: body.trim(), review: null };
+}
