@@ -1,0 +1,9 @@
+{
+  "id": "01039a2e-2104-496f-bafe-72a5d19147d1",
+  "candidateId": "2d634ce5-b71b-49ce-afe5-f5269a800d2f",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:fried_rice",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Fried_Rice",
+  "reason": "manual",
+  "notes": "[Agentkontroll: Kilden oppgir ingen mengder] Kilden (Wikibooks «Cookbook:Fried Rice») er en fri ingrediensliste uten mengder: alle 25 kildelinjer er bare navn («Cooked rice», «Soy sauce», «Oil» …), og ingen av de 24 standardiserte linjene har mengde (withQuantity 0, alle unspecifiedQuantity). Notatet «en klype eller to» på sukker er ikke en målbar mengde. Over halvparten av linjene er valgfrie alternativer (kjøtt/sjømat/grønnsaker etter ønske), så retten har ingen fast sammensetning. Ingen trinn C-problemer eller manglende data kan rette dette; mengder kan ikke utledes uten å finne på tall. Oppskriften kan derfor ikke få beregnede skårer og bør forkastes. Kontroll: Selvstendig kontrollert: Alle 25 kildelinjer fra Wikibooks «Cookbook:Fried Rice» er bare ingrediensnavn uten mengde eller enhet (f.eks. «Cooked rice», «Soy sauce», «Oil», «Egg»). Ingen av de 24 standardiserte linjene har mengde (withQuantity 0, alle unspecifiedQuantity). Heller ikke stegene oppgir mengder (bare «rikelig med olje», «litt sukker»). Mengder kan ikke utledes uten å finne på tall, så no_quantities er riktig grunn. Oppskriften er ellers en ekte oppskrift, ikke duplikat-indikasjon i dataene.",
+  "rejectedAt": "2026-12-10T10:52:29.630Z"
+}
