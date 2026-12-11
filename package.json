@@ -31,7 +31,8 @@
     "agent:smoke": "pnpm --filter @etisk-mat/worker run agent:smoke",
     "agent": "pnpm --filter @etisk-mat/worker run agent",
     "pipeline": "pnpm --filter @etisk-mat/worker run pipeline",
-    "kall": "pnpm --silent --filter @etisk-mat/agent-api run kall"
+    "kall": "pnpm --silent --filter @etisk-mat/agent-api run kall",
+    "adr:ny": "pnpm --silent --filter @etisk-mat/adr run ny"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

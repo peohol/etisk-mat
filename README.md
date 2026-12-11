@@ -41,6 +41,7 @@ Monorepo med pnpm workspace:
 | `packages/agents` | Frakoblet agent-kjøringslag: ModelClient-port + runAgent |
 | `packages/agent-api` | Agent-API (ADR 0177): lukket handlingsliste, agentkø med leie, `POST /api/agent` og CLI `pnpm kall` |
 | `packages/ui` | Delte presentasjonskomponenter |
+| `packages/adr` | `pnpm adr:ny` for nye ADR-er med konfliktfri ID + CI-sjekk av beslutningsloggen (ADR 20261211-x4av) |
 | `data/pipeline` | Fil-basert kandidatkø for oppskriftsimporten (ADR 0053) |
 | `docs/` | Visjon, arkitektur, kildepolicy, skåringsprinsipper og ADR-er |
 

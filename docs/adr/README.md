@@ -1,45 +1,37 @@
 # Architecture Decision Records (ADR)
 
-Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
+Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser. Mappen sortert på
+filnavn er oversikten (eldste først).
 
-- [0001 – Monorepo og teknologivalg](0001-architecture.md)
-- [0002 – Kildepolicy først (provenance før produkt)](0002-source-policy-first.md)
-- [0003 – Provenance- og skåringsfelter i datamodellen](0003-provenance-fields.md)
-- [0004 – Pipeline-provenance (agent-/prosess-sporbarhet)](0004-pipeline-provenance.md)
-- [0005 – Repository-lag som håndhever validering før lagring](0005-repository-layer.md)
-- [0006 – `stk` som visningsenhet og mengdekonsistens](0006-stk-unit-and-quantity-consistency.md)
-- [0007 – Attributt-nivå provenance](0007-attribute-provenance.md)
-- [0008 – Kilderegister før datainnhenting](0008-source-registry-before-ingestion.md)
-- [0009 – ID-strategi](0009-id-strategy.md)
-- [0010 – Kontrollert enhetsvokabular for EvidenceItem](0010-evidence-value-units.md)
-- [0011 – Persistensdesign (Postgres/Supabase) før tilkobling](0011-persistence-design.md)
-- [0012 – Første Supabase-integrasjon avgrenset til SourceRecord](0012-supabase-source-records.md)
-- [0013 – Persistens for source_snapshots og evidence_items (8B-2A)](0013-supabase-snapshots-evidence.md)
-- [0014 – Persistens for ingredients, ingredient_evidence og ingredient_aliases (8B-2B)](0014-supabase-ingredients.md)
-- [0015 – Persistens for recipes og recipe_ingredients (8B-2C-i)](0015-supabase-recipes.md)
-- [0016 – Persistens for pipeline-provenance (8B-2C-ii-a)](0016-supabase-provenance.md)
-- [0017 – Score-persistens og midlertidig ScoreRecord (8B-2C-ii-b)](0017-supabase-scores.md)
-- [0018 – Persistens for attribute_provenance (8B-2C-ii-c)](0018-supabase-attribute-provenance.md)
-- [0019 – Valgfri provenanceRunId-kobling i produserte entiteter (8B-2C-ii-d)](0019-entity-provenance-run-id.md)
-- [0020 – Harmonisert referanse-eksistenssjekk i repository-laget (9B-2B)](0020-reference-check-policy.md)
-- [0021 – Semantikk for per-porsjon-helseskår (før implementasjon)](0021-per-serving-score-semantics.md)
-- [0022 – Attributt-provenance for skåring og publisering (plan)](0022-attribute-provenance-for-scoring.md)
-- [0023 – Matvaretabellen-pakke og admin-review av testimport](0023-matvaretabellen-package-and-admin-review.md)
-- [0024 – Generell `source_import` ProvenanceRun-type](0024-source-import-provenance-run-type.md)
-- [0025 – Integrasjonstest av Matvaretabellen-importen mot ephemeral Postgres](0025-supabase-import-integration-test.md)
-- [0026 – Strukturert RecipeStep-modell for veiledet matlagingsmodus](0026-recipe-step-model.md)
-- [0027 – Lagring av veiledede steg og kobling til oppskrift (fase 3, design)](0027-recipe-step-persistence.md)
-- [0091 – Bøynings-tolerant miljø-nøkkelordmatching + herdet «miljø N/A»-gate](0091-miljo-keyword-inflection-og-gate-harding.md)
-- [0099 – Telte delenheter (`countedUnit`) for `stk`-linjer som ikke teller hele varer](0099-counted-subunit-mass.md)
-- [0100 – Utvidet helseskår `health@1.2.0` (nutrient profiling) + nye næringsenheter](0100-health-1-2-0-nutrient-profiling.md)
-- [0101 – Kalibrering av helseskåren `health@1.2.1` mot kildebelagte referanser](0101-health-1-2-1-kalibrering.md)
-- [0102 – «% av anbefalt daglig inntak» i næringsvisningen + per-100-g-veksling](0102-reference-intake-percent-display.md)
-- [0105 – Robusthet for auth: retry på forbigående getUser-nettverksfeil](0105-auth-getuser-retry-robusthet.md)
-- [0106 – `rem`-baserte størrelser via design-tokens (tekst og avstand)](0106-rem-storrelser-og-design-tokens.md)
-- [0107 – AGRIBALYSE som sekundærkilde-fallback for miljøskår](0107-agribalyse-miljo-sekundaerkilde-fallback.md)
-- [0109 – Kalibrerings-provenans for helseskåren (terskel → kilde)](0109-health-calibration-provenance.md)
-- [0120 – Underoppskrift-aggregering (flat ut underoppskriften til foreldrerettens skår)](0120-subrecipe-aggregation.md)
-- [0121 – `link_subrecipe`: admin-bekreftet lenking av sammensatt linje til publisert underoppskrift](0121-subrecipe-link-action.md)
+## Ny ADR
 
-Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
-Erstattet).
+Kjør fra roten av repoet:
+
+```sh
+pnpm adr:ny "Kort tittel på beslutningen"
+```
+
+Kommandoen lager `docs/adr/ÅÅÅÅMMDD-xxxx-tittel.md` med en ferdig mal. ID-en er dato (Oslo-tid) +
+fire tilfeldige tegn, for eksempel `20261211-x4av`, og henvises til som «ADR 20261211-x4av». Fyll ut
+kontekst, beslutning og konsekvenser, og sett status (Foreslått / Akseptert / Erstattet).
+
+Ikke velg nummer selv: parallelle tråder tok tidligere samme «neste nummer» og fikk dubletter
+([ADR 20261211-x4av](20261211-x4av-konfliktfrie-id-er-for-nye-adr-er.md)). CI avviser nye
+fortløpende nummer, dubletter, ugyldige filnavn og henvisninger til ADR-ID-er som ikke finnes.
+
+## Gamle ADR-er (0001–0193)
+
+Fortløpende nummer til og med 0193 beholdes uendret, så gamle henvisninger virker. Disse nummerne
+ble brukt to ganger før ordningen ble endret – sjekk tema for å finne riktig fil:
+
+- 0082: [0082-density-dimension-and-fao-infoods-source.md](0082-density-dimension-and-fao-infoods-source.md), [0082-recipe-review-decisions-in-supabase.md](0082-recipe-review-decisions-in-supabase.md)
+- 0086: [0086-recipe-crawler-and-orchestrator.md](0086-recipe-crawler-and-orchestrator.md), [0086-shopping-list.md](0086-shopping-list.md)
+- 0089: [0089-fullstendighets-gate-parkering.md](0089-fullstendighets-gate-parkering.md), [0089-remove-availability-dimension.md](0089-remove-availability-dimension.md)
+- 0101: [0101-deterministic-numbers-and-quantity-cross-check.md](0101-deterministic-numbers-and-quantity-cross-check.md), [0101-health-1-2-1-kalibrering.md](0101-health-1-2-1-kalibrering.md)
+- 0102: [0102-generalisert-review-modell.md](0102-generalisert-review-modell.md), [0102-reference-intake-percent-display.md](0102-reference-intake-percent-display.md)
+- 0136: [0136-persist-recipe-display-fields.md](0136-persist-recipe-display-fields.md), [0136-source-animal-driven-welfare.md](0136-source-animal-driven-welfare.md)
+- 0139: [0139-value-unit-check-migrations-not-valid.md](0139-value-unit-check-migrations-not-valid.md), [0139-water-not-priced-from-kassalapp.md](0139-water-not-priced-from-kassalapp.md)
+- 0141: [0141-live-db-read-published-recipes.md](0141-live-db-read-published-recipes.md), [0141-pig-broiler-welfare-rubrics.md](0141-pig-broiler-welfare-rubrics.md)
+- 0149: [0149-live-admin-evidence-og-intuitiv-gap-fill-godkjenning.md](0149-live-admin-evidence-og-intuitiv-gap-fill-godkjenning.md), [0149-resolution-effect-preview.md](0149-resolution-effect-preview.md)
+- 0150: [0150-entitetsbilder-storage-og-ki-generering.md](0150-entitetsbilder-storage-og-ki-generering.md), [0150-gap-fill-welfare-and-nutrition-approval.md](0150-gap-fill-welfare-and-nutrition-approval.md)
+- 0166: [0166-hele-siden-stengt-for-ikke-admin.md](0166-hele-siden-stengt-for-ikke-admin.md), [0166-ingrediens-visningsnavn-og-kategori-overlegg.md](0166-ingrediens-visningsnavn-og-kategori-overlegg.md)
