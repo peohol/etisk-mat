@@ -484,18 +484,51 @@ export function pendingReviewIssues(
 }
 
 /**
- * Åpne BLOKKERE i selve issue-artefaktet: severity `blocker` og status `open` – UAVHENGIG av om admin
- * har lagret en resolusjon i Supabase.
+ * Holder dette problemet oppskriften tilbake fra publisering? (ADR 0192) Samme regel for alle
+ * oppskrifter: ALLE åpne problemer holder igjen – blokkere og advarsler (ubrukt utstyr, ubrukt
+ * ingrediens, uklar beholder …) – unntatt datahull systemet løser selv (ADR 0190). Datahullene sjekkes
+ * levende mot databasen når oppskriften gjøres synlig, ikke fra det foreldede issue-artefaktet.
+ * En avvist (`dismissed`) eller løst advarsel holder ikke igjen. Ren funksjon.
+ */
+export function holdsPublication(issue: ReviewIssue): boolean {
+  return issue.status === "open" && !isSystemHandledDataGapIssue(issue);
+}
+
+/**
+ * Åpne problemer i selve issue-artefaktet som holder publisering tilbake (`holdsPublication`) –
+ * UAVHENGIG av om admin har lagret en resolusjon i Supabase.
  *
- * Dette er signalet for overstyrings-gaten ved godkjenning (ADR 0148). En blokker holder oppskriften
- * tilbake fra publisering (udefinert mengde, mengde i note, valgfri ingrediens m.m.), og admins
- * godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten: `applyRecipeReviews` (ADR 0082)
- * publiserer oppskriftsFILA SOM DEN ER. En lagret resolusjon (f.eks. `set_quantity`) materialiseres
- * derimot først i fila når `apply-review-issues` kjører og review-steget re-detekterer. En lagret, men
- * IKKE anvendt resolusjon skal derfor IKKE skjule advarselen – ellers kunne admin godkjenne og publisere
- * en fortsatt ukorrigert oppskrift (Codex P1). Signalet må derfor leses fra artefaktets egen status,
- * ikke fra Supabase-resolusjonene. Ren funksjon.
+ * Dette er signalet for overstyrings-gaten ved godkjenning (ADR 0148) og for publiseringsgaten (ADR
+ * 0192). Admins godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten: `applyRecipeReviews`
+ * (ADR 0082) publiserer oppskriftsFILA SOM DEN ER. En lagret resolusjon (f.eks. `set_quantity`)
+ * materialiseres derimot først i fila når `apply-review-issues` kjører og review-steget re-detekterer.
+ * En lagret, men IKKE anvendt resolusjon skal derfor IKKE skjule advarselen – ellers kunne admin
+ * godkjenne og publisere en fortsatt ukorrigert oppskrift (Codex P1). Signalet må derfor leses fra
+ * artefaktets egen status, ikke fra Supabase-resolusjonene. Ren funksjon.
  */
 export function openBlockerIssues(issues: readonly ReviewIssue[]): ReviewIssue[] {
-  return openReviewIssues(issues).filter((issue) => issue.severity === "blocker");
+  return issues.filter(holdsPublication);
+}
+
+/**
+ * Bærer en avvisning videre når review-steget finner det samme problemet på nytt (ADR 0192). Id-ene er
+ * deterministiske, så en advarsel som er avvist (av agent med kontroll, eller admin) og fortsatt
+ * finnes etter ny kjøring, beholder `dismissed` i stedet for å holde oppskriften igjen i det uendelige.
+ * Gjelder bare ADVARSLER: en blokker kan ikke avvises bort (den må rettes), så den forblir åpen. Ren
+ * funksjon; rekkefølgen og alle andre felt kommer fra den nye deteksjonen.
+ */
+export function carryOverDismissedWarnings(
+  detected: readonly ReviewIssue[],
+  previous: readonly ReviewIssue[],
+): ReviewIssue[] {
+  const dismissed = new Set(
+    previous
+      .filter((issue) => issue.status === "dismissed" && issue.severity === "warning")
+      .map((issue) => issue.id),
+  );
+  return detected.map((issue) =>
+    issue.severity === "warning" && issue.status === "open" && dismissed.has(issue.id)
+      ? { ...issue, status: "dismissed" }
+      : issue,
+  );
 }

@@ -5,7 +5,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Recipe, ReviewResolution, SourceRecord } from "@etisk-mat/domain";
 import { handleStart, handleStatus, handleSubmit } from "./pipelineCli";
 import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
-import { listCandidates, loadCandidate, loadReviewIssues } from "./fileStores";
+import {
+  listCandidates,
+  loadCandidate,
+  loadReviewIssues,
+  saveReviewIssues,
+} from "./fileStores";
 
 const TS = "2026-06-12T12:00:00.000Z";
 
@@ -147,6 +152,7 @@ const VALID_GUIDED_STEPS = {
       kind: "cook",
       text: "Skyll linsene i dørslaget og la dem småkoke i kjelen i 20 minutter.",
       equipment: ["Kjele", "Dørslag"],
+      ingredientRefs: [{ recipeIngredientPosition: 0 }],
       timer: { durationSeconds: 1200, label: "Småkok linser" },
     },
   ],
@@ -170,7 +176,10 @@ async function putResponse(candidateId: string, step: string, value: unknown): P
 }
 
 /** Driver hele importen + vurderingen fram til status «equipped» og returnerer kandidat-id-en. */
-async function driveToEquipped(testIo: Parameters<typeof handleStart>[2]): Promise<string> {
+async function driveToEquipped(
+  testIo: Parameters<typeof handleStart>[2],
+  guidedSteps: unknown = VALID_GUIDED_STEPS,
+): Promise<string> {
   await putInbox("linsegryte.json", INBOX_ITEM);
   await handleStart("linsegryte.json", baseDir, testIo);
   const candidateId = (await listCandidates(baseDir))[0]!.id;
@@ -190,7 +199,7 @@ async function driveToEquipped(testIo: Parameters<typeof handleStart>[2]): Promi
     technicalText: "Lav confidence; flere delskårer mangler bevis.",
   });
   await handleSubmit(candidateId, "explain", baseDir, testIo);
-  await putResponse(candidateId, "equip", VALID_GUIDED_STEPS);
+  await putResponse(candidateId, "equip", guidedSteps);
   await handleSubmit(candidateId, "equip", baseDir, testIo);
   return candidateId;
 }
@@ -735,6 +744,56 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     ) as { status: string; scores: { dimension: string }[] };
     expect(recipeFile.status).toBe("published");
     expect(recipeFile.scores.length).toBeGreaterThan(0);
+  });
+
+  describe("samme publiseringsregel for alle (ADR 0192)", () => {
+    // Kokesteget bruker ikke linsene (ingen ingredientRefs) ⇒ advarselen «Ubrukt ingrediens».
+    const STEPS_WITH_UNUSED_INGREDIENT = {
+      ...VALID_GUIDED_STEPS,
+      steps: VALID_GUIDED_STEPS.steps.map((step) =>
+        step.kind === "cook" ? { ...step, ingredientRefs: [] } : step,
+      ),
+    };
+    const PASS = { status: "pass", noncriticalFindings: [] };
+
+    it("en åpen advarsel (ikke datahull) holder retten igjen til vurdering", async () => {
+      const testIo = { ...io(), nutritionEvidence: undefined };
+      const candidateId = await driveToEquipped(testIo, STEPS_WITH_UNUSED_INGREDIENT);
+      await putResponse(candidateId, "review", PASS);
+      const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
+      expect(reviewed.message).toContain("TIL MANUELL VURDERING");
+      expect(reviewed.message).toContain("Ubrukt ingrediens (linje 1)");
+      expect((await loadCandidate(baseDir, candidateId)).status).toBe("needs_review");
+      // Ingenting havner på den levende allowlisten.
+      await expect(
+        readFile(path.join(baseDir, "live-catalog-allowlist.json"), "utf8"),
+      ).rejects.toThrow();
+    });
+
+    it("en avvist advarsel som finnes på nytt, forblir avvist og holder ikke igjen", async () => {
+      const testIo = { ...io(), nutritionEvidence: undefined };
+      const candidateId = await driveToEquipped(testIo, STEPS_WITH_UNUSED_INGREDIENT);
+      const issueId = `issue-${candidateId}-unused_ingredient-line0`;
+      await saveReviewIssues(baseDir, candidateId, [
+        {
+          id: issueId,
+          kind: "unused_ingredient",
+          severity: "warning",
+          status: "dismissed",
+          subjectType: "recipe_line",
+          candidateId,
+          ingredientId: "ing-mvt-rode-linser",
+          linePosition: 0,
+          explanation: "Avvist etter kontroll.",
+          detectedAt: "2026-12-11T00:00:00.000Z",
+        },
+      ]);
+      await putResponse(candidateId, "review", PASS);
+      const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
+      expect(reviewed.message).toContain("PUBLISERT");
+      const issues = await loadReviewIssues(baseDir, candidateId);
+      expect(issues.find((issue) => issue.id === issueId)?.status).toBe("dismissed");
+    });
   });
 
   it("review: skeptiker-fail forkaster ikke automatisk, men holder til needs_review", async () => {

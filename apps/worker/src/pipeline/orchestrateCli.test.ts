@@ -107,6 +107,7 @@ const RESPONSES: Partial<Record<string, unknown>> = {
         kind: "cook",
         text: "La linsene småkoke i kjelen i 20 minutter.",
         equipment: ["Kjele"],
+        ingredientRefs: [{ recipeIngredientPosition: 0 }],
         timer: { durationSeconds: 1200, label: "Småkok" },
       },
     ],
