@@ -229,11 +229,11 @@ describe("review-kø-hjelpere", () => {
     expect(pendingReviewIssues(issues, resolutions).map((i) => i.id)).toEqual(["issue-b"]);
   });
 
-  it("openBlockerIssues er alle åpne problemer som holder igjen, uavhengig av resolusjoner (ADR 0148/0192)", () => {
+  it("openBlockerIssues er alle åpne problemer som holder igjen, uavhengig av resolusjoner (ADR 0148/0193)", () => {
     const subject = { subjectType: "recipe_candidate" as const, candidateId: "cand-1" };
     const mixed = [
       ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk-open", severity: "blocker" }),
-      // En åpen redaksjonell advarsel holder også igjen (samme regel for alle, ADR 0192).
+      // En åpen redaksjonell advarsel holder også igjen (samme regel for alle, ADR 0193).
       ReviewIssue.parse({
         ...baseIssue,
         ...subject,
@@ -271,7 +271,7 @@ describe("review-kø-hjelpere", () => {
     ]);
   });
 
-  it("carryOverDismissedWarnings beholder avvisningen for advarsler, ikke for blokkere (ADR 0192)", () => {
+  it("carryOverDismissedWarnings beholder avvisningen for advarsler, ikke for blokkere (ADR 0193)", () => {
     const subject = { subjectType: "recipe_candidate" as const, candidateId: "cand-1" };
     const warning = ReviewIssue.parse({
       ...baseIssue,

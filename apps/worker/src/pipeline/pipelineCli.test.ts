@@ -746,7 +746,7 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(recipeFile.scores.length).toBeGreaterThan(0);
   });
 
-  describe("samme publiseringsregel for alle (ADR 0192)", () => {
+  describe("samme publiseringsregel for alle (ADR 0193)", () => {
     // Kokesteget bruker ikke linsene (ingen ingredientRefs) ⇒ advarselen «Ubrukt ingrediens».
     const STEPS_WITH_UNUSED_INGREDIENT = {
       ...VALID_GUIDED_STEPS,

@@ -213,7 +213,7 @@ export async function handleApplyReviewIssues(
     // En kandidat til vurdering kjøres alltid gjennom gaten på nytt når en beslutning er tatt i bruk,
     // også ved `dismiss`/`remove`/`edit_steps` som ikke selv krever re-skåring. Ellers ville en
     // oppskrift som bare holdes igjen av advarsler, blitt stående i needs_review etter at alle
-    // advarslene er avvist (ADR 0192, Codex PR #591).
+    // advarslene er avvist (ADR 0193, Codex PR #591).
     if (plan.requeue || (canRequeue && plan.outcomes.some((outcome) => outcome.applied))) {
       requeueCandidates.push(candidateId);
     }
