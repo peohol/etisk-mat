@@ -1,5 +1,9 @@
 # Runbook: Sette opp agent-kjøring som Claude Code Routine (web)
 
+> **Historisk (ADR 0192):** Utføreren er nå en planlagt oppgave i Claude-prosjektet «Etisk mat Dev»,
+> ikke denne Routinen. Se [`prosjekt-utforer.md`](prosjekt-utforer.md). Teksten under beskriver
+> det gamle oppsettet og hvordan det kan gjenopprettes ved behov.
+
 Slik setter repo-eier opp agentene til å kjøre via **Claude Code Routines** på det eksisterende Claude-
 abonnementet (ADR 0053), fra **web** (claude.ai/code) – ingen API-nøkkel, ingen desktop nødvendig.
 Selve arbeidsprompten og hva hvert pipeline-steg gjør står i
@@ -26,7 +30,7 @@ Supabase, ikke av git-aktivitet.
 1. Gå til **https://claude.ai/code/routines** → **New routine**.
 2. **Navn:** `Agent-kjøring (etisk-mat)`. **Modell:** nyeste Claude.
 3. **Instruks (prompt):** lim inn arbeidsprompten fra
-   [`routine-oppskriftsimport.md`](routine-oppskriftsimport.md#routine-prompt-lim-inn-som-den-er).
+   [`routine-oppskriftsimport.md`](routine-oppskriftsimport.md#utfører-prompt).
 4. **Repositories:** legg til `peohol/etisk-mat`. Klones fra default-grenen ved hver kjøring.
 5. **Permissions:** la stå på standard – Claude kan kun pushe til `claude/`-grener. Det er nøyaktig det
    vi vil: Routinen committer til en `claude/`-gren og åpner PR du reviewer. IKKE skru på «Allow

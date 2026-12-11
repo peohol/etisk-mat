@@ -1,5 +1,10 @@
 # Runbook: hendelse-trigget agent-kjøring (ADR 0155)
 
+> **Fra ADR 0192:** `ROUTINE_TRIGGER_URL`/`ROUTINE_TRIGGER_TOKEN` peker til den planlagte
+> prosjektoppgaven «Oppskriftskjøring (utfører)», ikke Routinen. Oppsettet står i
+> [`prosjekt-utforer.md`](prosjekt-utforer.md). Resten av denne fila gjelder fortsatt, men les
+> «Routinen» som «utføreren».
+
 Når admin legger inn en ny oppskrift på `/admin/recipes/new`, varsler web-appen Routinens
 «kjør nå»-API-trigger, slik at agent-kjøringen starter uten at noen trykker på noe. Varselet er
 **best-effort**: er det ikke satt opp (eller feiler), tar Routinens vanlige tidsplan kjøringen i
