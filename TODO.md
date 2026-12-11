@@ -1663,6 +1663,11 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       utenfor). `eslint-config-prettier` slår av kolliderende ESLint-regler. Skript `pnpm format`/
       `pnpm format:check`. Hele kildebasen reformatert i én omgang (kun kode/konfig; docs/ADR/TODO og
       datasnapshots urørt).
+- [x] **Færre Actions-minutter i CI (2026-12-11):** lint, typecheck og test kjører i én jobb
+      («Lint, typecheck og test») med tre navngitte steg og én `pnpm install`, i stedet for tre
+      parallelle jobber. `Migrations` og `Supabase-import (Postgres)` er uendret. Ingen påkrevde
+      statuskontroller på `main` (ingen branch protection eller rulesets), så navnebyttet blokkerer
+      ingen merges. Måling før og etter står i PR-en.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver/pakker vokser.
 - [ ] Vurder byggesteg for pakker hvis rene Node-konsumenter trenger kompilat.
 
