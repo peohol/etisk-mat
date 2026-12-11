@@ -8,6 +8,8 @@ import {
   deriveReviewIssueId,
   isSystemHandledDataGapIssue,
   openBlockerIssues,
+  carryOverDismissedWarnings,
+  holdsPublication,
   openReviewIssues,
   pendingReviewIssues,
   resolutionActionsForIssueKind,
@@ -227,11 +229,29 @@ describe("review-kø-hjelpere", () => {
     expect(pendingReviewIssues(issues, resolutions).map((i) => i.id)).toEqual(["issue-b"]);
   });
 
-  it("openBlockerIssues er kun åpne blokkere i artefaktet, uavhengig av resolusjoner (ADR 0148, Codex P1)", () => {
+  it("openBlockerIssues er alle åpne problemer som holder igjen, uavhengig av resolusjoner (ADR 0148/0192)", () => {
     const subject = { subjectType: "recipe_candidate" as const, candidateId: "cand-1" };
     const mixed = [
       ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk-open", severity: "blocker" }),
-      ReviewIssue.parse({ ...baseIssue, ...subject, id: "warn-open", severity: "warning" }),
+      // En åpen redaksjonell advarsel holder også igjen (samme regel for alle, ADR 0192).
+      ReviewIssue.parse({
+        ...baseIssue,
+        ...subject,
+        id: "warn-open",
+        kind: "unused_equipment",
+        severity: "warning",
+        subjectType: "equipment",
+        equipmentName: "Bolle",
+      }),
+      // Et datahull systemet løser selv holder ikke igjen her (sjekkes levende, ADR 0190).
+      ReviewIssue.parse({
+        ...baseIssue,
+        id: "gap-open",
+        kind: "missing_kcal_scaling",
+        severity: "warning",
+        subjectType: "recipe_candidate",
+        candidateId: "cand-1",
+      }),
       // Har en lagret resolusjon i Supabase, men er FORTSATT open i artefaktet (ikke anvendt ennå):
       ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk-resolved", severity: "blocker" }),
       ReviewIssue.parse({
@@ -243,8 +263,42 @@ describe("review-kø-hjelpere", () => {
       }),
     ];
     // En lagret, men ikke-anvendt resolusjon skal IKKE skjule blokkeren: `blk-resolved` er fortsatt
-    // med, fordi artefaktet ennå har den open. Advarsler + ikke-åpne (dismissed) blokkere utelates.
-    expect(openBlockerIssues(mixed).map((i) => i.id)).toEqual(["blk-open", "blk-resolved"]);
+    // med, fordi artefaktet ennå har den open. Datahull og ikke-åpne problemer utelates.
+    expect(openBlockerIssues(mixed).map((i) => i.id)).toEqual([
+      "blk-open",
+      "warn-open",
+      "blk-resolved",
+    ]);
+  });
+
+  it("carryOverDismissedWarnings beholder avvisningen for advarsler, ikke for blokkere (ADR 0192)", () => {
+    const subject = { subjectType: "recipe_candidate" as const, candidateId: "cand-1" };
+    const warning = ReviewIssue.parse({
+      ...baseIssue,
+      ...subject,
+      id: "warn",
+      kind: "unused_equipment",
+      severity: "warning",
+      subjectType: "equipment",
+      equipmentName: "Bolle",
+    });
+    const blocker = ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk", severity: "blocker" });
+    const previous = [
+      { ...warning, status: "dismissed" as const },
+      { ...blocker, status: "dismissed" as const },
+    ];
+    const carried = carryOverDismissedWarnings([warning, blocker], previous);
+    expect(carried.map((i) => [i.id, i.status])).toEqual([
+      ["warn", "dismissed"],
+      ["blk", "open"],
+    ]);
+    expect(holdsPublication(carried[0]!)).toBe(false);
+    expect(holdsPublication(carried[1]!)).toBe(true);
+    // Uten tidligere avvisning er advarselen åpen og holder igjen.
+    expect(carryOverDismissedWarnings([warning], [])[0]?.status).toBe("open");
+    // Samme id, men en annen gjenstand (noe annet har flyttet inn på posisjonen): ikke avvist.
+    const moved = { ...warning, equipmentName: "Kjele", explanation: "Kjele er ikke brukt." };
+    expect(carryOverDismissedWarnings([moved], previous)[0]?.status).toBe("open");
   });
 });
 

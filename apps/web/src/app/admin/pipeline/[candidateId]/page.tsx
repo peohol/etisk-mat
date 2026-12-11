@@ -792,7 +792,7 @@ export default async function AdminRecipeReviewPage({
             <FormBusyIndicator />
             <p className="text-sm text-gray-900">
               {openBlockers.length > 0
-                ? `Oppskriften publiseres av seg selv når ${openBlockers.length === 1 ? "det røde kortet" : `de ${openBlockers.length} røde kortene`} over er løst og en ny kjøring godkjenner den.`
+                ? `Oppskriften publiseres av seg selv når ${openBlockers.length === 1 ? "problemet" : `de ${openBlockers.length} problemene`} over er løst og en ny kjøring godkjenner den.`
                 : "Oppskriften publiseres av seg selv når en ny kjøring godkjenner den."}{" "}
               Agentkontrollen vurderer også om den bør forkastes, for eksempel fordi kilden ikke
               oppgir mengder. Du trenger ikke gjøre noe her.
@@ -833,8 +833,8 @@ export default async function AdminRecipeReviewPage({
                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                   <p className="font-medium">
                     {openBlockers.length === 1
-                      ? "Oppskriften har 1 uløst rødt kort:"
-                      : `Oppskriften har ${openBlockers.length} uløste røde kort:`}
+                      ? "Oppskriften har 1 uløst problem:"
+                      : `Oppskriften har ${openBlockers.length} uløste problemer:`}
                   </p>
                   <ul className="mt-1 list-disc space-y-0.5 pl-5">
                     {openBlockers.map((issue) => (

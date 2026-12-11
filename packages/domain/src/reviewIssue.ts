@@ -69,7 +69,10 @@ export function isSystemHandledDataGapIssue(issue: {
   return issue.severity === "warning" && DATA_GAP_ISSUE_KINDS.has(issue.kind);
 }
 
-/** `blocker` stopper publisering; `warning` er rådgivende og stopper ikke alene. */
+/**
+ * `blocker` stopper publisering og kan ikke avvises bort. `warning` stopper også publisering mens den
+ * er åpen, unntatt datahull (ADR 0192, `holdsPublication`), men kan avvises etter vurdering.
+ */
 export const ReviewIssueSeverity = z.enum(["blocker", "warning"]);
 export type ReviewIssueSeverity = z.infer<typeof ReviewIssueSeverity>;
 
@@ -484,18 +487,72 @@ export function pendingReviewIssues(
 }
 
 /**
- * Åpne BLOKKERE i selve issue-artefaktet: severity `blocker` og status `open` – UAVHENGIG av om admin
- * har lagret en resolusjon i Supabase.
+ * Holder dette problemet oppskriften tilbake fra publisering? (ADR 0192) Samme regel for alle
+ * oppskrifter: ALLE åpne problemer holder igjen – blokkere og advarsler (ubrukt utstyr, ubrukt
+ * ingrediens, uklar beholder …) – unntatt datahull systemet løser selv (ADR 0190). Datahullene sjekkes
+ * levende mot databasen når oppskriften gjøres synlig, ikke fra det foreldede issue-artefaktet.
+ * En avvist (`dismissed`) eller løst advarsel holder ikke igjen. Ren funksjon.
+ */
+export function holdsPublication(issue: ReviewIssue): boolean {
+  return issue.status === "open" && !isSystemHandledDataGapIssue(issue);
+}
+
+/**
+ * Åpne problemer i selve issue-artefaktet som holder publisering tilbake (`holdsPublication`) –
+ * UAVHENGIG av om admin har lagret en resolusjon i Supabase.
  *
- * Dette er signalet for overstyrings-gaten ved godkjenning (ADR 0148). En blokker holder oppskriften
- * tilbake fra publisering (udefinert mengde, mengde i note, valgfri ingrediens m.m.), og admins
- * godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten: `applyRecipeReviews` (ADR 0082)
- * publiserer oppskriftsFILA SOM DEN ER. En lagret resolusjon (f.eks. `set_quantity`) materialiseres
- * derimot først i fila når `apply-review-issues` kjører og review-steget re-detekterer. En lagret, men
- * IKKE anvendt resolusjon skal derfor IKKE skjule advarselen – ellers kunne admin godkjenne og publisere
- * en fortsatt ukorrigert oppskrift (Codex P1). Signalet må derfor leses fra artefaktets egen status,
- * ikke fra Supabase-resolusjonene. Ren funksjon.
+ * Dette er signalet for overstyrings-gaten ved godkjenning (ADR 0148) og for publiseringsgaten (ADR
+ * 0192). Admins godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten: `applyRecipeReviews`
+ * (ADR 0082) publiserer oppskriftsFILA SOM DEN ER. En lagret resolusjon (f.eks. `set_quantity`)
+ * materialiseres derimot først i fila når `apply-review-issues` kjører og review-steget re-detekterer.
+ * En lagret, men IKKE anvendt resolusjon skal derfor IKKE skjule advarselen – ellers kunne admin
+ * godkjenne og publisere en fortsatt ukorrigert oppskrift (Codex P1). Signalet må derfor leses fra
+ * artefaktets egen status, ikke fra Supabase-resolusjonene. Ren funksjon.
  */
 export function openBlockerIssues(issues: readonly ReviewIssue[]): ReviewIssue[] {
-  return openReviewIssues(issues).filter((issue) => issue.severity === "blocker");
+  return issues.filter(holdsPublication);
+}
+
+/**
+ * Det et problem faktisk gjelder: hva, hvor og hvilken tekst. Id-en alene er ikke nok, fordi den bygger
+ * på posisjon (linje/steg), og posisjonene forskyves når en linje fjernes eller stegene skrives om.
+ */
+function reviewIssueSubjectKey(issue: ReviewIssue): string {
+  return JSON.stringify([
+    issue.id,
+    issue.subjectType,
+    issue.ingredientId ?? null,
+    issue.linePosition ?? null,
+    issue.stepOrder ?? null,
+    issue.equipmentName ?? null,
+    issue.evidenceId ?? null,
+    issue.explanation,
+  ]);
+}
+
+/**
+ * Bærer en avvisning videre når review-steget finner NØYAKTIG det samme problemet på nytt (ADR 0192).
+ * En advarsel som er avvist (av agent med kontroll, eller redaktør) og som finnes igjen med samme id,
+ * samme gjenstand (ingrediens, linje, steg, utstyr) og samme forklaring, beholder `dismissed` i stedet
+ * for å holde oppskriften igjen i det uendelige. Har noe flyttet seg inn på samme posisjon (en annen
+ * ingrediens på linje 1), er det et nytt problem som skal vurderes. Gjelder bare ADVARSLER: en blokker
+ * kan ikke avvises bort (den må rettes), så den forblir åpen. Ren funksjon; rekkefølgen og alle andre
+ * felt kommer fra den nye deteksjonen.
+ */
+export function carryOverDismissedWarnings(
+  detected: readonly ReviewIssue[],
+  previous: readonly ReviewIssue[],
+): ReviewIssue[] {
+  const dismissed = new Set(
+    previous
+      .filter((issue) => issue.status === "dismissed" && issue.severity === "warning")
+      .map(reviewIssueSubjectKey),
+  );
+  return detected.map((issue) =>
+    issue.severity === "warning" &&
+    issue.status === "open" &&
+    dismissed.has(reviewIssueSubjectKey(issue))
+      ? { ...issue, status: "dismissed" }
+      : issue,
+  );
 }

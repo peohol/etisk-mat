@@ -30,6 +30,8 @@ import {
   normalizeSourceUrlKey,
   normalizeTitleKey,
   reviewIssueGateLabel,
+  carryOverDismissedWarnings,
+  openBlockerIssues,
   shouldRejectForEthics,
   type AttributeProvenance,
   type EvidenceItem,
@@ -1908,7 +1910,7 @@ export async function runReviewStep(
           .filter((step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment")
           .map((step) => step.text)
       : recipe.steps;
-  const reviewIssues = [
+  const detectedReviewIssues = [
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, equipmentStepTexts, detectedAt),
     ...detectUnusedIngredientReviewIssues(
@@ -1932,12 +1934,22 @@ export async function runReviewStep(
     ...detectUncertainIngredientMatchReviewIssues(candidate.id, uncertainMatchLines, detectedAt),
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
   ];
+  // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0192) – ellers ville den holdt
+  // oppskriften igjen ved hver kjøring.
+  const reviewIssues = stores.reviewIssues
+    ? carryOverDismissedWarnings(
+        detectedReviewIssues,
+        await stores.reviewIssues.listFor(candidate.id),
+      )
+    : detectedReviewIssues;
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);
   }
-  const deterministicBlockers = reviewIssues
-    .filter((issue) => issue.severity === "blocker")
-    .map((issue) => reviewIssueGateLabel(issue));
+  // Samme publiseringsregel for alle (ADR 0192): alle åpne problemer holder igjen, også advarsler,
+  // unntatt datahull systemet løser selv (de sjekkes levende ved «Gjør synlig», ADR 0190).
+  const deterministicBlockers = openBlockerIssues(reviewIssues).map((issue) =>
+    reviewIssueGateLabel(issue),
+  );
 
   const decision = evaluatePublication({
     hasSource: Boolean(recipe.source),
