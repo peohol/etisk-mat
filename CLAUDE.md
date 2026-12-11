@@ -181,7 +181,8 @@ Bygg admin-flaten som om brukeren er teknisk inkompetent og bare vil ha noe enke
 - Interne pakker eksporterer TypeScript-kilde (`./src/index.ts`) og kompileres av konsumentene (Next bruker `transpilePackages`). Ikke innfør et byggesteg uten god grunn.
 - Bruk `import type` for type-only import (`verbatimModuleSyntax` er på).
 - Når du legger til/endrer en skåringsformel: oppdater versjon i `versions.ts` og dokumentér i `docs/scoring/`.
-- Når du tar en arkitektonisk beslutning: skriv en ADR i `docs/adr/`.
+- Når du tar en arkitektonisk beslutning: skriv en ADR i `docs/adr/` med `pnpm adr:ny "Tittel"`.
+  Velg aldri nummer selv – kommandoen gir en konfliktfri ID (`ÅÅÅÅMMDD-xxxx`, ADR 20261211-x4av).
 
 ## Slik skal agenter arbeide
 
