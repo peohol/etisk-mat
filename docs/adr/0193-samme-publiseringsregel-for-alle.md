@@ -1,4 +1,4 @@
-# ADR 0192: Samme publiseringsregel for alle oppskrifter – åpne advarsler holder igjen
+# ADR 0193: Samme publiseringsregel for alle oppskrifter – åpne advarsler holder igjen
 
 - Status: Akseptert
 - Dato: 2026-12-11

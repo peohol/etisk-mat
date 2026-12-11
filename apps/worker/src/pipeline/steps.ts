@@ -1934,7 +1934,7 @@ export async function runReviewStep(
     ...detectUncertainIngredientMatchReviewIssues(candidate.id, uncertainMatchLines, detectedAt),
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
   ];
-  // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0192) – ellers ville den holdt
+  // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0193) – ellers ville den holdt
   // oppskriften igjen ved hver kjøring.
   const reviewIssues = stores.reviewIssues
     ? carryOverDismissedWarnings(
@@ -1945,7 +1945,7 @@ export async function runReviewStep(
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);
   }
-  // Samme publiseringsregel for alle (ADR 0192): alle åpne problemer holder igjen, også advarsler,
+  // Samme publiseringsregel for alle (ADR 0193): alle åpne problemer holder igjen, også advarsler,
   // unntatt datahull systemet løser selv (de sjekkes levende ved «Gjør synlig», ADR 0190).
   const deterministicBlockers = openBlockerIssues(reviewIssues).map((issue) =>
     reviewIssueGateLabel(issue),

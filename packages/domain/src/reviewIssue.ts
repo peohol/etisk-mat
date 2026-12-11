@@ -71,7 +71,7 @@ export function isSystemHandledDataGapIssue(issue: {
 
 /**
  * `blocker` stopper publisering og kan ikke avvises bort. `warning` stopper også publisering mens den
- * er åpen, unntatt datahull (ADR 0192, `holdsPublication`), men kan avvises etter vurdering.
+ * er åpen, unntatt datahull (ADR 0193, `holdsPublication`), men kan avvises etter vurdering.
  */
 export const ReviewIssueSeverity = z.enum(["blocker", "warning"]);
 export type ReviewIssueSeverity = z.infer<typeof ReviewIssueSeverity>;
@@ -487,7 +487,7 @@ export function pendingReviewIssues(
 }
 
 /**
- * Holder dette problemet oppskriften tilbake fra publisering? (ADR 0192) Samme regel for alle
+ * Holder dette problemet oppskriften tilbake fra publisering? (ADR 0193) Samme regel for alle
  * oppskrifter: ALLE åpne problemer holder igjen – blokkere og advarsler (ubrukt utstyr, ubrukt
  * ingrediens, uklar beholder …) – unntatt datahull systemet løser selv (ADR 0190). Datahullene sjekkes
  * levende mot databasen når oppskriften gjøres synlig, ikke fra det foreldede issue-artefaktet.
@@ -502,7 +502,7 @@ export function holdsPublication(issue: ReviewIssue): boolean {
  * UAVHENGIG av om admin har lagret en resolusjon i Supabase.
  *
  * Dette er signalet for overstyrings-gaten ved godkjenning (ADR 0148) og for publiseringsgaten (ADR
- * 0192). Admins godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten: `applyRecipeReviews`
+ * 0193). Admins godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten: `applyRecipeReviews`
  * (ADR 0082) publiserer oppskriftsFILA SOM DEN ER. En lagret resolusjon (f.eks. `set_quantity`)
  * materialiseres derimot først i fila når `apply-review-issues` kjører og review-steget re-detekterer.
  * En lagret, men IKKE anvendt resolusjon skal derfor IKKE skjule advarselen – ellers kunne admin
@@ -531,7 +531,7 @@ function reviewIssueSubjectKey(issue: ReviewIssue): string {
 }
 
 /**
- * Bærer en avvisning videre når review-steget finner NØYAKTIG det samme problemet på nytt (ADR 0192).
+ * Bærer en avvisning videre når review-steget finner NØYAKTIG det samme problemet på nytt (ADR 0193).
  * En advarsel som er avvist (av agent med kontroll, eller redaktør) og som finnes igjen med samme id,
  * samme gjenstand (ingrediens, linje, steg, utstyr) og samme forklaring, beholder `dismissed` i stedet
  * for å holde oppskriften igjen i det uendelige. Har noe flyttet seg inn på samme posisjon (en annen
