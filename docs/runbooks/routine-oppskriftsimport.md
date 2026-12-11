@@ -193,7 +193,7 @@ Permissions, nettverks-allowlist og hemmeligheter) står i
 Fra ADR 0192 er utføreren en planlagt oppgave i Claude-prosjektet «Etisk mat Dev» som starter en ny
 prosjekttråd per kjøring. Den lagrede prompten der er bare én linje som peker hit, så endringer i
 prompten gjøres i denne fila (på `main`) og trenger ikke legges inn noe annet sted. Den gamle
-Routinen «Agent-kjøring (etisk-mat)» har sin egen kopi og er slått av.
+Routinen «Agent-kjøring (etisk-mat)» har sin egen kopi og slås av når første kjøring fra utføreren er verifisert.
 
 ```
 Du kjører agent-løypa for oppskrifter i dette repoet: import OG effektuering av admins
