@@ -770,29 +770,69 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
       ).rejects.toThrow();
     });
 
-    it("en avvist advarsel som finnes på nytt, forblir avvist og holder ikke igjen", async () => {
+    it("en avvist advarsel tas i bruk, retten kjøres på nytt og publiseres (hele løypa)", async () => {
       const testIo = { ...io(), nutritionEvidence: undefined };
       const candidateId = await driveToEquipped(testIo, STEPS_WITH_UNUSED_INGREDIENT);
-      const issueId = `issue-${candidateId}-unused_ingredient-line0`;
+      await putResponse(candidateId, "review", PASS);
+      await handleSubmit(candidateId, "review", baseDir, testIo);
+      expect((await loadCandidate(baseDir, candidateId)).status).toBe("needs_review");
+      const warning = (await loadReviewIssues(baseDir, candidateId)).find(
+        (issue) => issue.kind === "unused_ingredient",
+      );
+      expect(warning?.status).toBe("open");
+
+      // Agent med kontroll avviser advarselen; kjøringen tar beslutningen i bruk.
+      const applied = await handleApplyReviewIssues(baseDir, {
+        now: () => new Date(TS),
+        resolutions: staticResolutionsPort([
+          ReviewResolution.parse({
+            id: "res-dismiss",
+            issueId: warning!.id,
+            action: "dismiss",
+            createdAt: TS,
+            updatedAt: TS,
+          }),
+        ]),
+      });
+      expect(applied.message).toContain("Re-inntatt for ny kjøring (requeue)");
+      expect((await loadCandidate(baseDir, candidateId)).status).toBe("evidence_gathered");
+
+      await handleSubmit(candidateId, "score", baseDir, testIo);
+      await putResponse(candidateId, "explain", {
+        subjectType: "recipe",
+        shortText: "Grovt anslag.",
+        technicalText: "Lav confidence; flere delskårer mangler bevis.",
+      });
+      await handleSubmit(candidateId, "explain", baseDir, testIo);
+      await putResponse(candidateId, "equip", STEPS_WITH_UNUSED_INGREDIENT);
+      await handleSubmit(candidateId, "equip", baseDir, testIo);
+      await putResponse(candidateId, "review", PASS);
+      const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
+      expect(reviewed.message).toContain("PUBLISERT");
+      const issues = await loadReviewIssues(baseDir, candidateId);
+      expect(issues.find((issue) => issue.id === warning!.id)?.status).toBe("dismissed");
+    });
+
+    it("en avvisning følger ikke med når en annen ingrediens har flyttet inn på linjen", async () => {
+      const testIo = { ...io(), nutritionEvidence: undefined };
+      const candidateId = await driveToEquipped(testIo, STEPS_WITH_UNUSED_INGREDIENT);
       await saveReviewIssues(baseDir, candidateId, [
         {
-          id: issueId,
+          id: `issue-${candidateId}-unused_ingredient-line0`,
           kind: "unused_ingredient",
           severity: "warning",
           status: "dismissed",
           subjectType: "recipe_line",
           candidateId,
-          ingredientId: "ing-mvt-rode-linser",
+          ingredientId: "ing-en-annen-ingrediens",
           linePosition: 0,
-          explanation: "Avvist etter kontroll.",
-          detectedAt: "2026-12-11T00:00:00.000Z",
+          explanation: "Avvist for en annen ingrediens.",
+          detectedAt: TS,
         },
       ]);
       await putResponse(candidateId, "review", PASS);
       const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
-      expect(reviewed.message).toContain("PUBLISERT");
-      const issues = await loadReviewIssues(baseDir, candidateId);
-      expect(issues.find((issue) => issue.id === issueId)?.status).toBe("dismissed");
+      expect(reviewed.message).toContain("TIL MANUELL VURDERING");
     });
   });
 

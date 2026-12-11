@@ -24,7 +24,12 @@ regel skal gjelde alle oppskrifter.
    ville ellers holdt igjen oppskrifter hvis hull alt er lukket.
 3. **En avvist advarsel forblir avvist.** Problem-id-ene er deterministiske. Når review-steget finner
    en advarsel som tidligere er avvist (av agent med kontroll, eller redaktør), beholder den status
-   `dismissed` (`carryOverDismissedWarnings`). En blokker kan ikke avvises bort og forblir åpen.
+   `dismissed` (`carryOverDismissedWarnings`), men bare når id, gjenstand (ingrediens, linje, steg,
+   utstyr) og forklaring er like. Har en annen ingrediens flyttet inn på samme linje, er det et nytt
+   problem. En blokker kan ikke avvises bort og forblir åpen.
+4. **Ny kjøring etter enhver beslutning.** Når `apply-review-issues` tar i bruk en beslutning for en
+   oppskrift til vurdering, re-inntas den alltid (også ved avvisning, fjerning og stegretting), så
+   gaten vurderer den på nytt.
 4. Holdt igjen betyr `needs_review`. Agentene løser kortene via agentkøen (`list_recipe_issues`,
    `resolve_recipe_issue` med kontroll) og ber om ny kjøring; ingen ny adminprosess. Menneskelig
    «Overstyr og publiser likevel» (ADR 0148) består.

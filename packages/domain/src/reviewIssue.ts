@@ -69,7 +69,10 @@ export function isSystemHandledDataGapIssue(issue: {
   return issue.severity === "warning" && DATA_GAP_ISSUE_KINDS.has(issue.kind);
 }
 
-/** `blocker` stopper publisering; `warning` er rådgivende og stopper ikke alene. */
+/**
+ * `blocker` stopper publisering og kan ikke avvises bort. `warning` stopper også publisering mens den
+ * er åpen, unntatt datahull (ADR 0192, `holdsPublication`), men kan avvises etter vurdering.
+ */
 export const ReviewIssueSeverity = z.enum(["blocker", "warning"]);
 export type ReviewIssueSeverity = z.infer<typeof ReviewIssueSeverity>;
 
@@ -511,11 +514,30 @@ export function openBlockerIssues(issues: readonly ReviewIssue[]): ReviewIssue[]
 }
 
 /**
- * Bærer en avvisning videre når review-steget finner det samme problemet på nytt (ADR 0192). Id-ene er
- * deterministiske, så en advarsel som er avvist (av agent med kontroll, eller admin) og fortsatt
- * finnes etter ny kjøring, beholder `dismissed` i stedet for å holde oppskriften igjen i det uendelige.
- * Gjelder bare ADVARSLER: en blokker kan ikke avvises bort (den må rettes), så den forblir åpen. Ren
- * funksjon; rekkefølgen og alle andre felt kommer fra den nye deteksjonen.
+ * Det et problem faktisk gjelder: hva, hvor og hvilken tekst. Id-en alene er ikke nok, fordi den bygger
+ * på posisjon (linje/steg), og posisjonene forskyves når en linje fjernes eller stegene skrives om.
+ */
+function reviewIssueSubjectKey(issue: ReviewIssue): string {
+  return JSON.stringify([
+    issue.id,
+    issue.subjectType,
+    issue.ingredientId ?? null,
+    issue.linePosition ?? null,
+    issue.stepOrder ?? null,
+    issue.equipmentName ?? null,
+    issue.evidenceId ?? null,
+    issue.explanation,
+  ]);
+}
+
+/**
+ * Bærer en avvisning videre når review-steget finner NØYAKTIG det samme problemet på nytt (ADR 0192).
+ * En advarsel som er avvist (av agent med kontroll, eller redaktør) og som finnes igjen med samme id,
+ * samme gjenstand (ingrediens, linje, steg, utstyr) og samme forklaring, beholder `dismissed` i stedet
+ * for å holde oppskriften igjen i det uendelige. Har noe flyttet seg inn på samme posisjon (en annen
+ * ingrediens på linje 1), er det et nytt problem som skal vurderes. Gjelder bare ADVARSLER: en blokker
+ * kan ikke avvises bort (den må rettes), så den forblir åpen. Ren funksjon; rekkefølgen og alle andre
+ * felt kommer fra den nye deteksjonen.
  */
 export function carryOverDismissedWarnings(
   detected: readonly ReviewIssue[],
@@ -524,10 +546,12 @@ export function carryOverDismissedWarnings(
   const dismissed = new Set(
     previous
       .filter((issue) => issue.status === "dismissed" && issue.severity === "warning")
-      .map((issue) => issue.id),
+      .map(reviewIssueSubjectKey),
   );
   return detected.map((issue) =>
-    issue.severity === "warning" && issue.status === "open" && dismissed.has(issue.id)
+    issue.severity === "warning" &&
+    issue.status === "open" &&
+    dismissed.has(reviewIssueSubjectKey(issue))
       ? { ...issue, status: "dismissed" }
       : issue,
   );

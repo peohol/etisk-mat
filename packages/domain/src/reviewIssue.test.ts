@@ -296,6 +296,9 @@ describe("review-kø-hjelpere", () => {
     expect(holdsPublication(carried[1]!)).toBe(true);
     // Uten tidligere avvisning er advarselen åpen og holder igjen.
     expect(carryOverDismissedWarnings([warning], [])[0]?.status).toBe("open");
+    // Samme id, men en annen gjenstand (noe annet har flyttet inn på posisjonen): ikke avvist.
+    const moved = { ...warning, equipmentName: "Kjele", explanation: "Kjele er ikke brukt." };
+    expect(carryOverDismissedWarnings([moved], previous)[0]?.status).toBe("open");
   });
 });
 
