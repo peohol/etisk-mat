@@ -55,6 +55,7 @@ pnpm dev        # kjører web-appen (apps/web)
 pnpm lint       # ESLint for hele repoet
 pnpm typecheck  # tsc --noEmit per pakke
 pnpm test       # Vitest
+pnpm kontroll   # samme kontrollutvalg som CI velger for endringene dine (ADR 20261212-d125)
 ```
 
 ## Hvordan agenter skal arbeide

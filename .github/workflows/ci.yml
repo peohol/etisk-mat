@@ -1,14 +1,17 @@
 name: CI
 
+# Risikobasert kontroll (ADR 20261212-d125). Jobben «Kontrollomfang» vurderer HELE PR-ens endringer
+# (ikke bare siste commit) og pakkene som avhenger av dem, og bestemmer hvilke kontroller som kjøres.
+# Oversikten over hva som kjøres og hvorfor resten er utelatt står i kjøringens sammendrag.
+# Hver natt (og ved manuell kjøring) tas full regresjonstest på main som sikkerhetsnett.
 on:
-  push:
-    branches: [main]
   pull_request:
-    # Vi lytter på de vanlige PR-hendelsene, men hver jobb hopper over så lenge PR-en er DRAFT
-    # (se `if:` under). Slik kjøres ingen CI mens man jobber i draft; CI starter når PR-en merkes
-    # «Ready for review», og kjører på nytt når man pusher fikser til en klar PR. Sparer Action-tid
-    # uten å låse CI til kun draft→klar-øyeblikket (ADR/diskusjon 2026-06-16).
+    # Hver jobb hopper over så lenge PR-en er DRAFT (se `if:`). CI starter når PR-en merkes klar,
+    # og kjører på nytt ved nye commits til en klar PR.
     types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "17 2 * * *" # full regresjonstest på main hver natt 02:17 UTC
+  workflow_dispatch:
 
 # Avbryt eldre kjøringer for samme ref når en ny push kommer.
 concurrency:
@@ -19,16 +22,38 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: read
+
 jobs:
-  # Lint, typecheck og test i ÉN jobb (før: tre parallelle jobber som hver sjekket ut koden og
-  # installerte avhengighetene). Én oppstart og én `pnpm install` sparer runner-minutter, mens de
-  # tre kontrollene fortsatt er egne, navngitte steg i loggen. Typecheck og test kjører også når
-  # et tidligere steg feiler (så én kjøring viser alle feilene), men ikke når installasjonen feilet.
-  # Jobben blir rød hvis minst ett av stegene feiler.
+  omfang:
+    name: Kontrollomfang
+    # Draft-vakt: PR-er som er draft hopper over (og dermed alle jobbene under).
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    outputs:
+      kategori: ${{ steps.omfang.outputs.kategori }}
+      full: ${{ steps.omfang.outputs.full }}
+      lint: ${{ steps.omfang.outputs.lint }}
+      typecheck: ${{ steps.omfang.outputs.typecheck }}
+      test: ${{ steps.omfang.outputs.test }}
+      database: ${{ steps.omfang.outputs.database }}
+      bygg_web: ${{ steps.omfang.outputs.bygg_web }}
+    steps:
+      # PR-kjøringer sjekker ut flettecommiten; forelder 1 er main, så HEAD^1..HEAD er hele PR-en.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: omfang
+        env:
+          KONTROLLOMFANG: ${{ github.event_name != 'pull_request' && 'full' || '' }}
+        run: node scripts/kontrollomfang/ci.mjs
+
+  # Lint, typecheck og test i ÉN jobb (én oppstart og én `pnpm install`). Hvert steg kjører bare når
+  # omfanget krever det; typecheck og test kjører også når et tidligere steg feilet.
   checks:
     name: Lint, typecheck og test
-    # Draft-vakt: kjør på push (til main) og på PR-er som IKKE er draft. Draft-PR-er hopper over.
-    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
+    needs: omfang
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -41,19 +66,32 @@ jobs:
         id: install
         run: pnpm install --frozen-lockfile
       - name: Lint
+        if: ${{ needs.omfang.outputs.lint == 'true' }}
         run: pnpm lint
       - name: Typecheck
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.omfang.outputs.typecheck != '' }}
+        env:
+          PAKKER: ${{ needs.omfang.outputs.typecheck }}
+        run: |
+          if [ "$PAKKER" = "alle" ]; then pnpm typecheck; else pnpm -r --if-present $PAKKER typecheck; fi
       - name: Test
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.omfang.outputs.test != '' }}
+        env:
+          PAKKER: ${{ needs.omfang.outputs.test }}
+        run: |
+          if [ "$PAKKER" = "alle" ]; then pnpm test; else pnpm vitest run $PAKKER; fi
+      # Merker kjøringen med nøyaktig kodeversjon (git-treet) når HELE lint/typecheck/test er grønt,
+      # så DEV-migreringen kan gjenbruke resultatet i stedet for å teste samme kode på nytt.
+      - name: Merk kontrollert kodeversjon
+        if: ${{ success() && needs.omfang.outputs.full == 'true' }}
+        run: echo "::notice title=Kontrollert kodeversjon::tre=$(git rev-parse 'HEAD^{tree}') omfang=full"
 
-  # Kjører alle SQL-migrasjonene mot en ephemeral Postgres og verifiserer skjema/RLS/EXECUTE.
-  # Fanger skjema-drift, SQL-feil, manglende roller/extensions og feil migrasjonsrekkefølge.
-  migrations:
-    name: Migrations
-    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
+  # Kjører alle migrasjonene mot en tom Postgres og verifiserer skjema/RLS/EXECUTE, og deretter
+  # Postgres-testene (*.pg.test.ts) gjennom de ekte repository-klassene. Ingen live Supabase, ingen secrets.
+  database:
+    name: Database (Postgres)
+    needs: omfang
+    if: ${{ needs.omfang.outputs.database == 'true' }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -68,38 +106,33 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v5
-      - name: Kjør og verifiser migrasjoner
+      - name: Kjør og verifiser migrasjoner (egen tom database)
+        run: |
+          psql -d etisk_mat_test -c "create database etisk_mat_migrasjoner"
+          PGDATABASE=etisk_mat_migrasjoner bash supabase/test/run-migrations.sh
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Postgres-tester
         env:
-          PGHOST: localhost
-          PGPORT: "5432"
-          PGUSER: postgres
-          PGPASSWORD: postgres
-          PGDATABASE: etisk_mat_test
-        run: bash supabase/test/run-migrations.sh
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/etisk_mat_test
+        run: pnpm test:supabase-import
 
-  # Skriver den kontrollerte Matvaretabellen-testimporten gjennom de EKTE Supabase-repository-
-  # klassene mot en ephemeral Postgres (samme service-container som migrasjonsjobben, via `pg`).
-  # Ingen live Supabase, ingen secrets. Testen kjører selv migrasjonene først. Holdes utenfor
-  # vanlig `pnpm test` (den hoppes over uten DATABASE_URL), så vanlige enhetstester forblir raske.
-  supabase-import:
-    name: Supabase-import (Postgres)
-    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
+  build-web:
+    name: Bygg web-appen
+    needs: omfang
+    if: ${{ needs.omfang.outputs.bygg_web == 'true' }}
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: etisk_mat_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -108,7 +141,4 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Kjør Matvaretabellen-importtest mot ephemeral Postgres
-        env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/etisk_mat_test
-        run: pnpm test:supabase-import
+      - run: pnpm build

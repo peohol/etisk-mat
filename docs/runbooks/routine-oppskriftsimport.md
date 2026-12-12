@@ -255,14 +255,15 @@ GJØR DETTE:
       på /admin/gap-fill). Dette punktet skriver til data/pipeline/agent/gap-fill/ OG
       apps/web/src/data/agent-gap-fill-suggestions.generated.json – begge skal committes i punkt 8.
 8. Hvis NOE ble endret (ny import, auto-hentede ingredienser, en effektuert vurdering, eller nye
-   «fyll hull»-forslag): kjør `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet er
-   friskt. Commit endringene under data/pipeline/ (inkl. data/pipeline/agent/gap-fill/), korpus-
+   «fyll hull»-forslag): commit endringene under data/pipeline/ (inkl. data/pipeline/agent/gap-fill/), korpus-
    fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`), den genererte web-bunten
    (`apps/web/src/data/published-recipes.generated.json`) OG «fyll hull»-forslagene
    (`apps/web/src/data/agent-gap-fill-suggestions.generated.json`) til en gren med prefiks claude/,
    push, og opprett en PR med tittel «Agent-kjøring (Routine): <kort sammendrag>» og en kort norsk
    oppsummering (importert/forkastet/stoppet/publisert + hvorfor; nevn auto-hentede ingredienser og
-   hvilke hull som fikk forslag).
+   hvilke hull som fikk forslag). Ikke kjør lint, typecheck eller testene selv: CLI-en har validert
+   hvert steg mot skjemaene, og CI kjører på PR-en de kontrollene innholdet berører (testene som
+   leser data/pipeline/ og fixturene, og databasetestene for importen; ADR 20261212-d125).
 
 REGLER (ufravikelige):
 - ALDRI hent oppskriftsinnhold fra nettet / fri crawling. Du jobber KUN med det som ligger i

@@ -125,7 +125,7 @@ korpus – kjør dry-run for de nøyaktige.)
 
 Seeden bruker `upsert` med deterministiske UUID-er, så en ny kjøring oppdaterer de samme radene
 (`updated`, ikke `created`) og dupliserer ikke. Verifisert mot ephemeral Postgres i
-`publishedCorpusSeed.pg.test.ts` (CI-jobben `supabase-import`).
+`publishedCorpusSeed.pg.test.ts` (CI-jobben «Database (Postgres)»).
 
 NB: `upsert_recipe_with_ingredients` erstatter oppskriftslinjene (delete + insert i samme
 transaksjon). `user_ratings`/`favorites`/substitusjoner peker på `recipes.id` og berøres ikke av
