@@ -35,14 +35,18 @@ else if (omfang.typecheck.length)
 if (omfang.full) steg.push(["pnpm", ["test"]]);
 else if (omfang.test.length)
   steg.push(["pnpm", ["vitest", "run", ...omfang.test.map((d) => `${d}/`)]]);
-if (omfang.database && process.env.DATABASE_URL) steg.push(["pnpm", ["test:supabase-import"]]);
+// Postgres-testene deler tabeller og må kjøres serielt; de vanlige stegene kjøres derfor uten
+// DATABASE_URL (da hopper *.pg.test.ts over seg selv), og databasetestene i et eget, serielt steg.
+const { DATABASE_URL, ...utenDatabase } = process.env;
+const database =
+  omfang.database && DATABASE_URL ? [["pnpm", ["test:supabase-import"], process.env]] : [];
 
 let feil = 0;
-for (const [kommando, args] of steg) {
+for (const [kommando, args, env = utenDatabase] of [...steg, ...database]) {
   console.log(`\n$ ${kommando} ${args.join(" ")}`);
-  feil += spawnSync(kommando, args, { cwd: rot, stdio: "inherit" }).status === 0 ? 0 : 1;
+  feil += spawnSync(kommando, args, { cwd: rot, stdio: "inherit", env }).status === 0 ? 0 : 1;
 }
 if (omfang.byggWeb) console.log("\nBygg av web-appen tas i CI.");
-if (omfang.database && !process.env.DATABASE_URL)
+if (omfang.database && !DATABASE_URL)
   console.log("Databasejobben (migrasjoner + Postgres-tester) tas i CI.");
 process.exit(feil > 0 ? 1 : 0);
