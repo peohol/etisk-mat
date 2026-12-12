@@ -116,3 +116,4 @@ GitHub Environment `development`). Workflowen er **ikke kjørt** ennå.
   `*_attribute_provenance`) er server-only: `EXECUTE` er trukket fra `PUBLIC` (verken anon eller
   authenticated kan kalle dem) og gitt eksplisitt til `service_role`. De skal kun kalles
   server-side via repository-laget.
+<!-- kontrolltest -->
