@@ -26,3 +26,4 @@ pnpm pipeline status
 ```
 
 Se `docs/runbooks/routine-oppskriftsimport.md` for hele flyten og Routine-instruksen.
+<!-- kontrolltest -->
