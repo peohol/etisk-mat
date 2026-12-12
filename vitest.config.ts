@@ -15,6 +15,8 @@ export default defineConfig({
       "packages/**/src/**/*.test.ts",
       "apps/web/src/**/*.test.ts",
       "apps/worker/src/**/*.test.ts",
+      // Kontrollomfanget for CI/Vercel (ren Node, ADR 20261212-d125).
+      "scripts/**/*.test.mjs",
     ],
     environment: "node",
     passWithNoTests: false,

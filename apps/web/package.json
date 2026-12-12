@@ -13,6 +13,11 @@
     "sync:substitution-suggestions": "node scripts/sync-substitution-suggestions.mjs",
     "sync:gap-fill-suggestions": "node scripts/sync-gap-fill-suggestions.mjs"
   },
+  "kontrollomfang": {
+    "leser": [
+      "data/pipeline/"
+    ]
+  },
   "dependencies": {
     "@etisk-mat/agent-api": "workspace:*",
     "@etisk-mat/domain": "workspace:*",

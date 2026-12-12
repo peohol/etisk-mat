@@ -74,7 +74,9 @@ Kjør gjerne en `dry_run: true` først for å se planen/kjørerekkefølgen uten 
 
 - Finn siste run: `mcp__github__actions_list` → `list_workflow_runs` (resource_id =
   `migrate-supabase-development.yml`). Hent `id` på øverste run.
-- Jobben kjører preflight (lint/typecheck/test, ~3 min) før migreringssteget. Poll med
+- Jobben kjører preflight (lint/typecheck/test, ~3 min) før migreringssteget, men hopper over den
+  når nøyaktig samme kodeversjon allerede er kontrollert grønt i CI med full kontroll (typisk rett
+  etter merge av en PR med migrasjon; ADR 20261212-d125). Step Summary sier hvilken kjøring som ble gjenbrukt. Poll med
   `list_workflow_jobs`, og les loggen med `mcp__github__get_job_logs` (`return_content: true`).
 - **Suksess** ser slik ut i loggen:
   ```

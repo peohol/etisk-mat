@@ -1668,6 +1668,16 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       parallelle jobber. `Migrations` og `Supabase-import (Postgres)` er uendret. Ingen påkrevde
       statuskontroller på `main` (ingen branch protection eller rulesets), så navnebyttet blokkerer
       ingen merges. Måling før og etter står i PR-en.
+- [x] **Risikobasert testing og PR-kontroll (2026-12-12, ADR 20261212-d125):** CI velger kontroller
+      ut fra hele PR-ens endringer og pakkegrafen (`scripts/kontrollomfang/`, sammendrag i hver
+      kjøring); full regresjonstest på `main` hver natt i stedet for etter hver merge; migrasjoner og
+      Postgres-tester i én databasejobb; CI bygger web-appen når den berøres; Vercel hopper over bygg
+      uten driftseffekt; DEV-migreringen gjenbruker grønn full kontroll av samme kodeversjon;
+      `pnpm kontroll` kjører samme utvalg lokalt. Instruksene (CLAUDE.md, Dev, Kunnskap, runbooks)
+      sier at kontrolløren ikke gjentar CI-tester og at fast ventetid på review er erstattet av
+      faktisk reviewstatus.
+- [ ] Følg opp risikobasert CI etter en uke: sjekk at nattlig full kjøring ikke har funnet feil som
+      PR-utvalget slapp gjennom, og at Vercel-hoppene ikke har holdt tilbake en nødvendig utrulling.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver/pakker vokser.
 - [ ] Vurder byggesteg for pakker hvis rene Node-konsumenter trenger kompilat.
 

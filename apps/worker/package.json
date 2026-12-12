@@ -10,6 +10,11 @@
     "agent": "tsx src/scripts/agent.ts",
     "pipeline": "tsx src/scripts/pipeline.ts"
   },
+  "kontrollomfang": {
+    "leser": [
+      "data/pipeline/"
+    ]
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.1",
     "@etisk-mat/agents": "workspace:*",

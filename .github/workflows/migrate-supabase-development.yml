@@ -29,6 +29,9 @@ env:
 
 permissions:
   contents: read
+  # Til å finne en tidligere grønn kontroll av samme kodeversjon (forhåndskontrollen under).
+  actions: read
+  checks: read
 
 jobs:
   migrate:
@@ -47,8 +50,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Preflight: koden må være sunn før vi vurderer å migrere en database.
+      # Preflight: koden må være sunn før vi vurderer å migrere en database. Er nøyaktig samme
+      # kodeversjon (samme git-tre) allerede kontrollert grønt i CI med full lint/typecheck/test og
+      # databasejobb, gjenbrukes det resultatet (ADR 20261212-d125); ellers kjøres kontrollene her.
+      - name: Finn tidligere grønn kontroll av samme kodeversjon
+        id: gjenbruk
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/kontrollomfang/gjenbruk.mjs
       - name: Preflight (lint, typecheck, test)
+        if: ${{ steps.gjenbruk.outputs.gjenbrukt != 'true' }}
         run: |
           pnpm lint
           pnpm typecheck

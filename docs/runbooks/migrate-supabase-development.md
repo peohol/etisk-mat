@@ -59,7 +59,8 @@ Legg **ALDRI** ekte nøkler i repoet. Bruk GitHub Environment-secrets (eller `.e
 
 1. **Actions → «Supabase dev-migrering (manuell)» → Run workflow.**
 2. La `dry_run` stå på `true`. Skriv `DEV` i `confirm_target` (feltet er påkrevd).
-3. Kjør. Workflowen kjører preflight (lint/typecheck/test) og migrerings-scriptet i dry-run, og skriver
+3. Kjør. Workflowen kjører preflight (lint/typecheck/test – hoppes over når samme kodeversjon alt er
+   kontrollert grønt i CI) og migrerings-scriptet i dry-run, og skriver
    en **Step Summary** med modus, mål (host – aldri nøkkel), antall migrasjonsfiler og hele
    kjørerekkefølgen. **Ingenting** kjøres mot databasen.
 
@@ -112,7 +113,7 @@ Etter en vellykket migrering, i Supabase Studio (dev-prosjektet):
   where table_schema = 'public' order by table_name;
   ```
 
-Skjemaet/innholdet i migrasjonene er også verifisert i CI (`migrations`-jobben i
+Skjemaet/innholdet i migrasjonene er også verifisert i CI (jobben «Database (Postgres)» i
 `.github/workflows/ci.yml`) mot en ephemeral Postgres – se `supabase/README.md`.
 
 ## 6. Etter migrering: dev-seed

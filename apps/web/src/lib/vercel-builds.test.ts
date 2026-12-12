@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -15,7 +15,9 @@ const rules = vercel.git?.deploymentEnabled;
 function asRegex(pattern: string): RegExp {
   const parts = pattern
     .split(/(\*\*|\*)/)
-    .map((p) => (p === "**" ? ".*" : p === "*" ? "[^/]*" : p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")));
+    .map((p) =>
+      p === "**" ? ".*" : p === "*" ? "[^/]*" : p.replace(/[.+?^${}()|[\]\\]/g, "\\$&"),
+    );
   return new RegExp(`^${parts.join("")}$`);
 }
 
@@ -26,9 +28,15 @@ function deploysAutomatically(branch: string): boolean {
 }
 
 describe("automatiske Vercel-bygg", () => {
-  it("vercel.json har grenregler som objekt og ingen ignoreCommand", () => {
+  it("vercel.json har grenregler som objekt", () => {
     expect(typeof rules).toBe("object");
-    expect(vercel.ignoreCommand).toBeUndefined();
+  });
+
+  it("main hopper over bygg uten driftseffekt via kontrollomfanget (ADR 20261212-d125)", () => {
+    const script = vercel.ignoreCommand?.match(/^node (\S+\.mjs)$/)?.[1];
+    expect(script).toBeDefined();
+    // Kommandoen kjøres fra Vercel-prosjektets rotmappe (apps/web).
+    expect(existsSync(new URL(`../../${script}`, import.meta.url))).toBe(true);
   });
 
   it("main bygges alltid (produksjon)", () => {

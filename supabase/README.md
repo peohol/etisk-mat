@@ -56,7 +56,7 @@ Summary. Workflowen er **ikke kjørt** ennå. Full fremgangsmåte:
 
 ## Integrasjonstest av migrasjonene (CI)
 
-`migrations`-jobben i CI (`.github/workflows/ci.yml`) kjører **alle** migrasjonene mot en
+Jobben «Database (Postgres)» i CI (`.github/workflows/ci.yml`) kjører **alle** migrasjonene mot en
 ephemeral Postgres (service-container `postgres:16`) og verifiserer resultatet. Dette fanger
 SQL-feil, skjema-drift, manglende roller/extensions og feil migrasjonsrekkefølge automatisk –
 uten et ekte Supabase-prosjekt og uten secrets.
@@ -80,9 +80,10 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres PGDATABASE=etisk_mat_test \
 
 ## Integrasjonstest av Matvaretabellen-importen (CI)
 
-`supabase-import`-jobben i CI skriver den kontrollerte Matvaretabellen-testimporten gjennom de EKTE
+Samme jobb kjører deretter Postgres-testene (`*.pg.test.ts`, i en egen database). De skriver bl.a. den kontrollerte Matvaretabellen-testimporten gjennom de EKTE
 Supabase-repository-klassene mot samme type ephemeral Postgres, via tynne `pg`-backede stores som kaller
-de SAMME RPC-funksjonene og tabellene (se `packages/repository/src/testing/` og ADR 0025). Tilkobling som
+de SAMME RPC-funksjonene og tabellene (se `packages/repository/src/testing/` og ADR 0025). Jobben kjører når endringene kan påvirke
+databasen, persistens eller import (ADR 20261212-d125). Tilkobling som
 `postgres`-superbruker speiler service-role (`BYPASSRLS`) server-side, så det trengs **ingen** PostgREST,
 JWT eller secrets. Testen kjører selv migrasjonene først. Den er gated på `DATABASE_URL`, så `pnpm test`
 (uten DB) hopper den over.

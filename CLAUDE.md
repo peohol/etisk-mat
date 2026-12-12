@@ -71,8 +71,18 @@ density, impact, public-data, recipe-crawler), `data/pipeline` (fil-basert impor
 - `pnpm typecheck` – `tsc --noEmit` i hver pakke.
 - `pnpm test` – Vitest.
 - `pnpm dev` – kjører web-appen.
+- `pnpm kontroll` – kjører lokalt det samme kontrollutvalget som CI velger for endringene dine.
 
-CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
+- **Testing og CI er risikobasert (ADR 20261212-d125).** Kjør målrettede tester av det du endrer
+  underveis (`pnpm vitest run <sti>`, før PR gjerne `pnpm kontroll`), ikke hele batteriet for
+  hver liten endring. CI velger selv kontroller ut fra hele PR-ens endringer og det som avhenger av
+  dem (dokumentasjon → ADR-sjekk; stil/bilder → bygg; innhold → tester av det som leser innholdet;
+  kode → lint, typecheck og tester av berørte pakker, bygg når appen berøres; database, CI og
+  rotoppsett → alt). Sammendraget i CI-kjøringen viser hva som kjørte og hvorfor resten ble utelatt.
+  CI bygger web-appen når den berøres, så du trenger ikke kjøre `next build` selv. Full
+  regresjonstest kjøres på `main` hver natt. Kjør hele batteriet lokalt bare når risikoen tilsier
+  det (felleskode, skåring, publiseringsregler, allergener, sikkerhet, agentfullmakter, database).
+  En pakke som leser filer utenfor egen mappe, oppgir dem i `kontrollomfang.leser` i `package.json`.
 
 - **Supabase-migrering (autonomt):** Migrasjoner i `supabase/migrations/` kjøres mot DEV/test **uten
   manuell handling fra repo-eier** ved å trigge GitHub Actions-workflowen `migrate-supabase-development.yml`
@@ -86,12 +96,14 @@ CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
   automatisk:** abonner på PR-aktiviteten når en PR er opprettet og hold deg på til den er merget
   eller lukket – fiks CI-feil og svar på review-kommentarer underveis (spør først kun ved
   tvetydige eller arkitektonisk vesentlige endringer), uten å spørre om lov til å følge med.
-  **Autonom merge er standard:** når CI er grønt og reviews er adressert, merger du selv uten
+  **Autonom merge er standard:** når CI er grønt og reviews er adressert, merges PR-en uten
   signal fra repo-eier. Eneste unntak: hvis endringen bør testes i UI av repo-eier før merge – da
   ber du repo-eier teste og venter på klarsignal. Merge aldri uten at CI/review-status er verifisert.
+  Kontrolløren vurderer endringen uavhengig, men gjentar ikke tester CI har kjørt for samme HEAD.
 - **Vercel-bygg (ADR 0186):** Vercel bygger bare `main` (produksjon) og grener under
   `forhandsvisning/`, ikke arbeidsgrenene (`claude/…`), heller ikke med åpen PR. En forhåndsvisning
-  for UI-test lages ved å skyve samme commit til en gren under `forhandsvisning/`.
+  for UI-test lages ved å skyve samme commit til en gren under `forhandsvisning/`. På `main` hopper
+  Vercel over bygg når ingenting siden siste vellykkede utrulling påvirker appen (ADR 20261212-d125).
 - **`TODO.md` MÅ alltid oppdateres som del av arbeidet – i SAMME PR, aldri i en egen oppfølgings-PR.**
   Oppdater `TODO.md` i samme commit/PR som selve endringen (kryss av/fjern fullførte oppgaver og før
   inn nye som dukket opp), slik at `TODO.md` til enhver tid gir et sant bilde av hva som er gjort og
@@ -128,15 +140,16 @@ Standard løkke for hver oppgave:
 
 1. **Finn neste naturlige steg** selv (se `TODO.md`) og sett i gang uten å spørre når det kan
    gjøres autonomt. Foretrekk arbeid som ikke krever manuelle operasjoner fra repo-eier.
-2. **Bygg, verifiser** (`pnpm lint`/`typecheck`/`test`, og `next build` ved web-endringer).
+2. **Verifiser forholdsmessig:** målrettede tester av berørt funksjonalitet; ved UI-endringer også
+   faktisk brukerflyt og visuell sjekk. Rene dokumentasjonsendringer trenger ingen apptester eller bygg.
 3. **Kritisk selvgjennomgang:** vurder alltid egne kode- og systemendringer kritisk, og let aktivt
    etter **bugs og sikkerhetshull** før du går videre (bruk gjerne `/code-review` og
    `/security-review`).
 4. **Oppdater `TODO.md` i samme commit** som endringen (aldri en egen PR for TODO-oppdatering), så
    **commit + push** til arbeidsgrenen. Når alle commits er pushet: **opprett PR automatisk** uten
    å spørre først, og **abonner på PR-aktiviteten** umiddelbart.
-5. **Sett en timer på 5 minutter** for å la andre agenter, for eksempel Codex, rekke å reviewe.
-   Adressér CI-feil og review-kommentarer underveis.
+5. **Følg faktisk CI- og reviewstatus** (ingen fast ventetid): Codex' statuskommentar i PR-en viser
+   om en review pågår (👀) eller er ferdig for gjeldende commit. Adressér CI-feil og review-kommentarer.
 6. Når **alt er grønt** (`CI pass`) og reviews er adressert: **merge autonomt som standard** uten
    signal fra repo-eier. **Eneste unntak:** hvis endringen bør testes i UI av repo-eier først. Da
    ber du repo-eier teste og venter på klarsignal før merge. Alt annet merges automatisk.

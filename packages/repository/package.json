@@ -21,6 +21,12 @@
     "reset:recipe-catalog": "tsx src/scripts/resetRecipeCatalog.ts",
     "migrate:supabase:development": "tsx src/scripts/migrateSupabaseDevelopment.ts"
   },
+  "kontrollomfang": {
+    "leser": [
+      "data/pipeline/",
+      "supabase/"
+    ]
+  },
   "dependencies": {
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/sources": "workspace:*",

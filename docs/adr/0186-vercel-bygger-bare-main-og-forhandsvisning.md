@@ -29,9 +29,9 @@ dem ga et fullt Next-bygg.
 2. **Trengs en forhåndsvisning** (når endringen bør testes i UI av repo-eier før merge), kan samme
    commit skyves til en gren under `forhandsvisning/` i tillegg til arbeidsgrenen. Grenen slettes
    når PR-en er merget eller lukket.
-3. Ingen `ignoreCommand` og ingen endring i Vercels prosjektinnstillinger. Produksjonen bygges som
-   før for hver sammenslåing til `main`; den trengs fordi pipelinekøen (`data/pipeline/`) og koden
-   bundles inn i appen.
+3. Ingen endring i Vercels prosjektinnstillinger. *(Endret av ADR 20261212-d125: `main` bygges nå
+   bare når noe siden siste vellykkede utrulling påvirker appen – kode, `data/pipeline/` eller
+   byggoppsett – via `ignoreCommand`. Rene dokumentasjons-, CI- og migrasjonsendringer bygges ikke.)*
 4. `apps/web/src/lib/vercel-builds.test.ts` tolker reglene som Vercel og passer på at `main` og
    `forhandsvisning/**` bygges og at andre grener ikke gjør det.
 

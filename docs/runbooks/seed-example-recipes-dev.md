@@ -110,7 +110,7 @@ I Supabase Studio (dev) etter skriving: forvent **3** `recipes` (`is_example_dat
 
 Seeden bruker `upsert` med deterministiske UUID-er, så en ny kjøring oppdaterer de samme radene
 (`updated`, ikke `created`) og dupliserer ikke. Verifisert mot ephemeral Postgres i
-`exampleRecipesSeed.pg.test.ts` (CI-jobben `supabase-import`).
+`exampleRecipesSeed.pg.test.ts` (CI-jobben «Database (Postgres)»).
 
 NB: `upsert_recipe_with_ingredients` erstatter oppskriftslinjene (delete + insert i samme
 transaksjon). `user_ratings`/`favorites` peker på `recipes.id` og berøres ikke av re-seed – kun

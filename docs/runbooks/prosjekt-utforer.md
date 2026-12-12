@@ -29,6 +29,14 @@ En kjøring er verifisert når tråden har kjørt `pnpm install`, `pnpm pipeline
 `intake-submissions` uten feil mot databasen, og enten laget en kjørings-PR med grønn CI eller
 avsluttet uten PR fordi det ikke var noe å gjøre.
 
+## Kontroll av kjørings-PR-er
+
+Utføreren kjører ikke lint, typecheck eller testene selv. CI ser at PR-en bare endrer innhold
+(`data/pipeline/`, fixturer, genererte datafiler) og kjører testene i pakkene som leser innholdet,
+pluss databasetestene for importen; lint, typecheck og bygg utelates (ADR 20261212-d125). Endrer en
+kjøring også kode, får den full kodekontroll. Kontrolltråden vurderer innholdet og CI-sammendraget
+og gjentar ikke testene. Den faglige kontrollen av innholdet er uendret.
+
 ## Tilbakeføring
 
 Slå på Routinen «Agent-kjøring (etisk-mat)» igjen og sett Routinens gamle URL/token tilbake i Vercel

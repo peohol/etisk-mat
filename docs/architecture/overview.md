@@ -133,7 +133,7 @@ snapshotet.
 - **Supabase/Postgres** som planlagt backend (ikke koblet til i v1).
 - **Inngest** som planlagt workflow-system (ikke koblet til i v1).
 - **Vercel** som planlagt deployplattform.
-- **GitHub Actions** for CI (lint, typecheck, test).
+- **GitHub Actions** for CI: risikobasert utvalg av lint, typecheck, test, databasejobb og bygg per PR, full regresjonstest hver natt (ADR 20261212-d125).
 
 ## Grenser og invarianter
 
