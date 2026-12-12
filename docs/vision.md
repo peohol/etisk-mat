@@ -33,3 +33,4 @@ eksempeldata, og versjonerte placeholder-skårer. Vi kobler **ikke** til databas
 - Ikke en komplett, vitenskapelig validert skåringsmodell.
 - Ikke automatisk innhenting/standardisering av ekte oppskrifter.
 - Ikke en kommersiell lansering.
+<!-- kontrolltest -->
