@@ -6,3 +6,4 @@
  * Egen konstant (ikke en streng to steder) så avsender og mottaker aldri kommer ut av sync.
  */
 export const AUTH_CHANGED_EVENT = "em:auth-changed";
+// kontrolltest
