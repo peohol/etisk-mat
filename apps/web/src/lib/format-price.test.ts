@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatNok, priceEstimateLabel, roundPriceDisplay } from "./format-price";
+import {
+  formatNok,
+  priceEstimateDisplay,
+  priceEstimateLabel,
+  roundPriceDisplay,
+} from "./format-price";
 
 describe("roundPriceDisplay", () => {
   it("runder til to gjeldende siffer med nærmeste 5 på det andre", () => {
@@ -63,5 +68,20 @@ describe("priceEstimateLabel", () => {
 
   it("returnerer null uten pris", () => {
     expect(priceEstimateLabel({})).toBeNull();
+  });
+});
+
+describe("priceEstimateDisplay", () => {
+  it("gir de samme avrundede endene som etiketten viser", () => {
+    expect(
+      priceEstimateDisplay({
+        pricePerServingNok: 6,
+        priceRangeLowNok: 4.2,
+        priceRangeHighNok: 9.8,
+      }),
+    ).toEqual({ low: 4, high: 10 });
+    expect(priceEstimateDisplay({ pricePerServingNok: 143 })).toEqual({ low: 150, high: 150 });
+    expect(priceEstimateDisplay({ pricePerServingNok: 0.29 })).toEqual({ low: 0.3, high: 0.3 });
+    expect(priceEstimateDisplay({})).toBeNull();
   });
 });

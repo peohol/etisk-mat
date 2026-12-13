@@ -7,6 +7,7 @@ import {
   confInfo,
   describeScoreFactor,
   dimLabel,
+  displayedScoreValue,
   DIMENSION_EXPLAINERS,
   scoreColor,
   scoreState,
@@ -107,7 +108,7 @@ export function ExplanationPanel({
             {state.bandLabel}
             {state.value != null ? (
               <span className="em-faint" style={{ fontWeight: 500, fontSize: 12 }}>
-                rundt {Math.round(state.value)} av 100
+                rundt {displayedScoreValue(state)} av 100
               </span>
             ) : null}
           </span>
