@@ -22,10 +22,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 ## Nå
 
 - [ ] Uavhengig fasit for beregninger på hele oppskrifter
-      ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): testoppsettet og gram per linje
-      for tzatziki, falafel og rød linsesuppe er på plass (`docs/scoring/fasit/`); venter på
-      fasitverdier for næring, klima og pris fra Kunnskap
-      ([#602](https://github.com/peohol/etisk-mat/issues/602)).
+      ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
+      speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og
+      rød linsesuppe testes i [`docs/scoring/fasit/`](docs/scoring/fasit/README.md). Gjenstår: rette
+      de kjente avvikene under, og fjerne `knownDeviation` i fasitfilene når de er rettet.
+- [ ] Avvik funnet mot fasiten: klima merkes «minstemål» ved «ikke aktuelt»
+      ([#620](https://github.com/peohol/etisk-mat/issues/620)), pris vises når det meste mangler pris
+      ([#621](https://github.com/peohol/etisk-mat/issues/621)), balsamico-proxy
+      ([#622](https://github.com/peohol/etisk-mat/issues/622)) og manglende priser
+      ([#623](https://github.com/peohol/etisk-mat/issues/623), Kunnskap).
 - [ ] Fullfør adminavviklingen: pilot B og E, første bestilling til utføreren, slå av den gamle
       Routinen og rydd rester etter den ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
 - [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring

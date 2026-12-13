@@ -1,0 +1,142 @@
+{
+  "recipeSlug": "speilegg",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder.",
+  "sources": [
+    "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i speilegg.md",
+    "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
+    "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
+    "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet"
+  ],
+  "servings": 1,
+  "tolerance": {
+    "relative": 0.001
+  },
+  "lines": [
+    {
+      "line": {
+        "ingredientId": "ing-mvt-egg",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false
+      },
+      "grams": {
+        "value": 55,
+        "source": "Matvaretabellen 02.001",
+        "calculation": "1 stk: 1 stk × 55 g (02.001: 1 stk = 55 g) = 55 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 81.95,
+          "source": "Matvaretabellen 02.001: 149 kcal per 100 g",
+          "calculation": "55 g × 149 ÷ 100 = 81,95 kcal"
+        },
+        "g_protein": {
+          "value": 7.15,
+          "source": "Matvaretabellen 02.001: 13 g per 100 g",
+          "calculation": "55 g × 13 ÷ 100 = 7,15 g"
+        },
+        "g_fat": {
+          "value": 5.885,
+          "source": "Matvaretabellen 02.001: 10,7 g per 100 g",
+          "calculation": "55 g × 10,7 ÷ 100 = 5,885 g"
+        },
+        "g_saturated_fat": {
+          "value": 1.65,
+          "source": "Matvaretabellen 02.001: 3 g per 100 g",
+          "calculation": "55 g × 3 ÷ 100 = 1,65 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.165,
+          "source": "Matvaretabellen 02.001: 0,3 g per 100 g",
+          "calculation": "55 g × 0,3 ÷ 100 = 0,165 g"
+        },
+        "g_sugar": {
+          "value": 0.165,
+          "source": "Matvaretabellen 02.001: 0,3 g per 100 g",
+          "calculation": "55 g × 0,3 ÷ 100 = 0,165 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 02.001: 0 g per 100 g",
+          "calculation": "55 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.22,
+          "source": "Matvaretabellen 02.001: 0,4 g per 100 g",
+          "calculation": "55 g × 0,4 ÷ 100 = 0,22 g"
+        },
+        "kg_co2e": {
+          "value": 0.25685,
+          "source": "P&N Eggs: 4,67 kg CO2e per kg",
+          "calculation": "55 g × 4,67 ÷ 1000 = 0,25685 kg CO2e"
+        },
+        "nok": {
+          "missing": true,
+          "reason": "Mangler pris i snapshotet og databasen (#623)"
+        }
+      }
+    }
+  ],
+  "perServing": {
+    "kcal": {
+      "value": 81.95,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 81,95 kcal"
+    },
+    "g_protein": {
+      "value": 7.15,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 7,15 g"
+    },
+    "g_fat": {
+      "value": 5.885,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 5,885 g"
+    },
+    "g_saturated_fat": {
+      "value": 1.65,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 1,65 g"
+    },
+    "g_carbohydrate": {
+      "value": 0.165,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,165 g"
+    },
+    "g_sugar": {
+      "value": 0.165,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,165 g"
+    },
+    "g_fiber": {
+      "value": 0,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 0 g"
+    },
+    "g_salt": {
+      "value": 0.22,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,22 g"
+    },
+    "kg_co2e": {
+      "value": 0.25685,
+      "source": "Sum av linjenes klimabidrag (se linjene)",
+      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,25685 kg CO2e"
+    },
+    "nok": {
+      "missing": true,
+      "reason": "Bare 0 % av massen har pris (delsum 0 kr per porsjon); det reelle beløpet er ukjent"
+    }
+  },
+  "completeness": {
+    "nutrition": true,
+    "environment": true,
+    "price": false
+  },
+  "notes": [
+    "Masse per porsjon: 55 g. Prisdekning (andel av massen med pris): 0 %.",
+    "Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.",
+    "Egg: 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.",
+    "Pris: Egg har ingen pris i snapshotet eller databasen. Prisen er derfor mangler, ikke 0 kr (#623)."
+  ]
+}

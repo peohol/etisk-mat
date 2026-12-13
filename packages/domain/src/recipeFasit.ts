@@ -33,6 +33,21 @@ export const FasitTolerance = z
   });
 export type FasitTolerance = z.infer<typeof FasitTolerance>;
 
+/**
+ * Et kjent avvik: fasiten er riktig, men appen regner ennå annerledes, og saken som skal rette appen
+ * er åpen. Testen krever da at appen FORTSATT avviker, så markøren fjernes når saken er løst. Bruk det
+ * bare med en åpen sak; aldri for å skjule et avvik uten oppfølging.
+ */
+export const FasitKnownDeviation = z
+  .object({
+    /** Saken som skal rette appen, f.eks. «#622». */
+    issue: z.string().regex(/^#\d+$/, "Oppgi saken som «#123»."),
+    /** Hva appen gjør i dag, og hvorfor fasiten likevel er riktig. */
+    description: z.string().min(1),
+  })
+  .strict();
+export type FasitKnownDeviation = z.infer<typeof FasitKnownDeviation>;
+
 /** Et forventet tall, med kilde og utregning. */
 export const FasitNumber = z
   .object({
@@ -43,6 +58,7 @@ export const FasitNumber = z
     calculation: z.string().min(1),
     /** Overstyrer fasitfilas standardtoleranse for denne verdien. */
     tolerance: FasitTolerance.optional(),
+    knownDeviation: FasitKnownDeviation.optional(),
   })
   .strict();
 export type FasitNumber = z.infer<typeof FasitNumber>;
@@ -53,6 +69,7 @@ export const FasitMissing = z
     missing: z.literal(true),
     /** Hvorfor verdien mangler (f.eks. «ingen kildebelagt stk-vekt»). */
     reason: z.string().min(1),
+    knownDeviation: FasitKnownDeviation.optional(),
   })
   .strict();
 export type FasitMissing = z.infer<typeof FasitMissing>;
@@ -75,12 +92,22 @@ export const FasitLine = z
   .strict();
 export type FasitLine = z.infer<typeof FasitLine>;
 
-/** Om ALLE linjer har data for dimensjonen (ellers er per-porsjon-tallet en delsum med forbehold). */
+/** Forventet fullstendighet, eventuelt med et kjent avvik i appen. */
+export const FasitCompletenessValue = z.union([
+  z.boolean(),
+  z.object({ complete: z.boolean(), knownDeviation: FasitKnownDeviation }).strict(),
+]);
+export type FasitCompletenessValue = z.infer<typeof FasitCompletenessValue>;
+
+/**
+ * Om tallet for dimensjonen er fullstendig (alle linjer har data eller er avgjort «ikke aktuelt»),
+ * eller en delsum som appen skal merke med forbehold.
+ */
 export const FasitCompleteness = z
   .object({
-    nutrition: z.boolean().optional(),
-    environment: z.boolean().optional(),
-    price: z.boolean().optional(),
+    nutrition: FasitCompletenessValue.optional(),
+    environment: FasitCompletenessValue.optional(),
+    price: FasitCompletenessValue.optional(),
   })
   .strict();
 export type FasitCompleteness = z.infer<typeof FasitCompleteness>;

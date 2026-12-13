@@ -1,14 +1,15 @@
 {
   "recipeSlug": "tzatziki",
-  "preparedBy": "Dev (#603), 13.12.2026. Mengder regnet for hånd fra kildetallene; næring, klima og pris kommer fra Kunnskap (#602).",
+  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder.",
   "sources": [
-    "Matvaretabellen-snapshot (packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json), rå porsjonsdata per matvarekode, hentet 21.06.–03.07.2026",
-    "FAO/INFOODS Density Database 2.0 (2012), packages/density/src/fixtures/fao-infoods-density.json",
-    "Avgjorte regler: 1 ts = 5 ml og 1 ss = 15 ml (packages/domain/src/units.ts); tetthet fra dl-mål > FAO-alias > skjemål (ADR 0126); stk = hel-vare-vekt, delenhet (fedd) = egen vekt eller eksplisitt gram (ADR 0060/0099/0123); datalån av tetthet (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029)"
+    "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i tzatziki.md",
+    "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
+    "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
+    "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet"
   ],
   "servings": 4,
   "tolerance": {
-    "relative": 0.01
+    "relative": 0.001
   },
   "lines": [
     {
@@ -25,6 +26,57 @@
         "value": 360,
         "source": "Matvaretabellen 01.011 «Yoghurt, naturell»: 1 dl = 100 g",
         "calculation": "360 ml × 100 g ÷ 100 ml = 360 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 248.4,
+          "source": "Matvaretabellen 01.011: 69 kcal per 100 g",
+          "calculation": "360 g × 69 ÷ 100 = 248,4 kcal"
+        },
+        "g_protein": {
+          "value": 14.4,
+          "source": "Matvaretabellen 01.011: 4 g per 100 g",
+          "calculation": "360 g × 4 ÷ 100 = 14,4 g"
+        },
+        "g_fat": {
+          "value": 12.24,
+          "source": "Matvaretabellen 01.011: 3,4 g per 100 g",
+          "calculation": "360 g × 3,4 ÷ 100 = 12,24 g"
+        },
+        "g_saturated_fat": {
+          "value": 7.92,
+          "source": "Matvaretabellen 01.011: 2,2 g per 100 g",
+          "calculation": "360 g × 2,2 ÷ 100 = 7,92 g"
+        },
+        "g_carbohydrate": {
+          "value": 20.16,
+          "source": "Matvaretabellen 01.011: 5,6 g per 100 g",
+          "calculation": "360 g × 5,6 ÷ 100 = 20,16 g"
+        },
+        "g_sugar": {
+          "value": 20.16,
+          "source": "Matvaretabellen 01.011: 5,6 g per 100 g",
+          "calculation": "360 g × 5,6 ÷ 100 = 20,16 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 01.011: 0 g per 100 g",
+          "calculation": "360 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.36,
+          "source": "Matvaretabellen 01.011: 0,1 g per 100 g",
+          "calculation": "360 g × 0,1 ÷ 100 = 0,36 g"
+        },
+        "kg_co2e": {
+          "value": 1.134,
+          "source": "P&N Milk: 3,15 kg CO2e per kg",
+          "calculation": "360 g × 3,15 ÷ 1000 = 1,134 kg CO2e"
+        },
+        "nok": {
+          "missing": true,
+          "reason": "Mangler pris i snapshotet og databasen (#623)"
+        }
       }
     },
     {
@@ -42,6 +94,58 @@
         "value": 12,
         "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g (linjen oppgir også 12 g eksplisitt)",
         "calculation": "4 fedd × 3 g = 12 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 12.72,
+          "source": "Matvaretabellen 06.038: 106 kcal per 100 g",
+          "calculation": "12 g × 106 ÷ 100 = 12,72 kcal"
+        },
+        "g_protein": {
+          "value": 0.948,
+          "source": "Matvaretabellen 06.038: 7,9 g per 100 g",
+          "calculation": "12 g × 7,9 ÷ 100 = 0,948 g"
+        },
+        "g_fat": {
+          "value": 0.072,
+          "source": "Matvaretabellen 06.038: 0,6 g per 100 g",
+          "calculation": "12 g × 0,6 ÷ 100 = 0,072 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.012,
+          "source": "Matvaretabellen 06.038: 0,1 g per 100 g",
+          "calculation": "12 g × 0,1 ÷ 100 = 0,012 g"
+        },
+        "g_carbohydrate": {
+          "value": 1.956,
+          "source": "Matvaretabellen 06.038: 16,3 g per 100 g",
+          "calculation": "12 g × 16,3 ÷ 100 = 1,956 g"
+        },
+        "g_sugar": {
+          "value": 0.192,
+          "source": "Matvaretabellen 06.038: 1,6 g per 100 g",
+          "calculation": "12 g × 1,6 ÷ 100 = 0,192 g"
+        },
+        "g_fiber": {
+          "value": 0.24,
+          "source": "Matvaretabellen 06.038: 2 g per 100 g",
+          "calculation": "12 g × 2 ÷ 100 = 0,24 g"
+        },
+        "g_salt": {
+          "value": 0,
+          "source": "Matvaretabellen 06.038: 0 g per 100 g",
+          "calculation": "12 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.006,
+          "source": "P&N Onions & Leeks: 0,5 kg CO2e per kg",
+          "calculation": "12 g × 0,5 ÷ 1000 = 0,006 kg CO2e"
+        },
+        "nok": {
+          "value": 2.704,
+          "source": "Hvitløk Norsk 2pk 75g, Meny, 16,90 kr / 75 g (225,3333 kr/kg)",
+          "calculation": "12 g × 225,3333 kr/kg ÷ 1000 = 2,704 kr"
+        }
       }
     },
     {
@@ -58,6 +162,61 @@
         "value": 1.8,
         "source": "Matvaretabellen 06.120 «Dill, rå»: 1 dl = 12 g",
         "calculation": "1 ss = 15 ml; 15 ml × 12 g ÷ 100 ml = 1,8 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 0.864,
+          "source": "Matvaretabellen 06.120: 48 kcal per 100 g",
+          "calculation": "1,8 g × 48 ÷ 100 = 0,864 kcal"
+        },
+        "g_protein": {
+          "value": 0.063,
+          "source": "Matvaretabellen 06.120: 3,5 g per 100 g",
+          "calculation": "1,8 g × 3,5 ÷ 100 = 0,063 g"
+        },
+        "g_fat": {
+          "value": 0.0198,
+          "source": "Matvaretabellen 06.120: 1,1 g per 100 g",
+          "calculation": "1,8 g × 1,1 ÷ 100 = 0,0198 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0018,
+          "source": "Matvaretabellen 06.120: 0,1 g per 100 g",
+          "calculation": "1,8 g × 0,1 ÷ 100 = 0,0018 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.0882,
+          "source": "Matvaretabellen 06.120: 4,9 g per 100 g",
+          "calculation": "1,8 g × 4,9 ÷ 100 = 0,0882 g"
+        },
+        "g_sugar": {
+          "value": 0.0882,
+          "source": "Matvaretabellen 06.120: 4,9 g per 100 g",
+          "calculation": "1,8 g × 4,9 ÷ 100 = 0,0882 g"
+        },
+        "g_fiber": {
+          "value": 0.036,
+          "source": "Matvaretabellen 06.120: 2 g per 100 g",
+          "calculation": "1,8 g × 2 ÷ 100 = 0,036 g"
+        },
+        "g_salt": {
+          "value": 0.0018,
+          "source": "Matvaretabellen 06.120: 0,1 g per 100 g",
+          "calculation": "1,8 g × 0,1 ÷ 100 = 0,0018 g"
+        },
+        "kg_co2e": {
+          "missing": true,
+          "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
+        },
+        "nok": {
+          "value": 1.7955,
+          "source": "Dill 40g pakke, Meny, 39,90 kr / 40 g (997,5 kr/kg)",
+          "calculation": "1,8 g × 997,5 kr/kg ÷ 1000 = 1,7955 kr",
+          "knownDeviation": {
+            "issue": "#623",
+            "description": "Testen bruker det committede Kassalapp-snapshotet, der dill er potteplanten «Dill 6,5cm Potte» (114,50 kr/kg, vekten omfatter jord og potte). Fasiten bruker DB-raden «Dill 40g pakke» (997,50 kr/kg), som live-appen legger foran. Snapshot-raden skal erstattes i #623."
+          }
+        }
       }
     },
     {
@@ -73,6 +232,58 @@
         "value": 27,
         "source": "Matvaretabellen 08.019 «Olivenolje»: 1 dl = 90 g (dl-målet har forrang foran «1 spiseskje = 10 g» og FAO, ADR 0126)",
         "calculation": "2 ss = 30 ml; 30 ml × 90 g ÷ 100 ml = 27 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 240.84,
+          "source": "Matvaretabellen 08.019: 892 kcal per 100 g",
+          "calculation": "27 g × 892 ÷ 100 = 240,84 kcal"
+        },
+        "g_protein": {
+          "value": 0.054,
+          "source": "Matvaretabellen 08.019: 0,2 g per 100 g",
+          "calculation": "27 g × 0,2 ÷ 100 = 0,054 g"
+        },
+        "g_fat": {
+          "value": 26.73,
+          "source": "Matvaretabellen 08.019: 99 g per 100 g",
+          "calculation": "27 g × 99 ÷ 100 = 26,73 g"
+        },
+        "g_saturated_fat": {
+          "value": 3.78,
+          "source": "Matvaretabellen 08.019: 14 g per 100 g",
+          "calculation": "27 g × 14 ÷ 100 = 3,78 g"
+        },
+        "g_carbohydrate": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "27 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.14634,
+          "source": "P&N Olive Oil: 5,42 kg CO2e per kg",
+          "calculation": "27 g × 5,42 ÷ 1000 = 0,14634 kg CO2e"
+        },
+        "nok": {
+          "value": 1.947,
+          "source": "Olivenolje 1l First Price, KIWI, 64,90 kr / 1 l ÷ 0,90 kg/l (72,1111 kr/kg)",
+          "calculation": "27 g × 72,1111 kr/kg ÷ 1000 = 1,947 kr"
+        }
       }
     },
     {
@@ -88,6 +299,58 @@
         "value": 60,
         "source": "Matvaretabellen 06.729 «Sitronsaft, flaske»: 1 dl = 100 g (dl-målet har forrang foran «1 spiseskje = 11 g», ADR 0126)",
         "calculation": "4 ss = 60 ml; 60 ml × 100 g ÷ 100 ml = 60 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 4.8,
+          "source": "Matvaretabellen 06.729: 8 kcal per 100 g",
+          "calculation": "60 g × 8 ÷ 100 = 4,8 kcal"
+        },
+        "g_protein": {
+          "value": 0.18,
+          "source": "Matvaretabellen 06.729: 0,3 g per 100 g",
+          "calculation": "60 g × 0,3 ÷ 100 = 0,18 g"
+        },
+        "g_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 06.729: 0 g per 100 g",
+          "calculation": "60 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 06.729: 0 g per 100 g",
+          "calculation": "60 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.96,
+          "source": "Matvaretabellen 06.729: 1,6 g per 100 g",
+          "calculation": "60 g × 1,6 ÷ 100 = 0,96 g"
+        },
+        "g_sugar": {
+          "value": 0.96,
+          "source": "Matvaretabellen 06.729: 1,6 g per 100 g",
+          "calculation": "60 g × 1,6 ÷ 100 = 0,96 g"
+        },
+        "g_fiber": {
+          "value": 0.06,
+          "source": "Matvaretabellen 06.729: 0,1 g per 100 g",
+          "calculation": "60 g × 0,1 ÷ 100 = 0,06 g"
+        },
+        "g_salt": {
+          "value": 0,
+          "source": "Matvaretabellen 06.729: 0 g per 100 g",
+          "calculation": "60 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.0234,
+          "source": "P&N Citrus Fruit: 0,39 kg CO2e per kg",
+          "calculation": "60 g × 0,39 ÷ 1000 = 0,0234 kg CO2e"
+        },
+        "nok": {
+          "value": 10.121739,
+          "source": "Sitronsaft 115ml Sicilia, KIWI, 19,40 kr / 0,115 l ÷ 1,00 kg/l (168,6957 kr/kg)",
+          "calculation": "60 g × 168,6957 kr/kg ÷ 1000 = 10,121739 kr"
+        }
       }
     },
     {
@@ -103,6 +366,57 @@
         "value": 650,
         "source": "Matvaretabellen 06.010 «Agurk, norsk, rå»: 1 stk = 325 g",
         "calculation": "2 stk × 325 g = 650 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 58.5,
+          "source": "Matvaretabellen 06.010: 9 kcal per 100 g",
+          "calculation": "650 g × 9 ÷ 100 = 58,5 kcal"
+        },
+        "g_protein": {
+          "value": 5.2,
+          "source": "Matvaretabellen 06.010: 0,8 g per 100 g",
+          "calculation": "650 g × 0,8 ÷ 100 = 5,2 g"
+        },
+        "g_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 06.010: 0 g per 100 g",
+          "calculation": "650 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 06.010: 0 g per 100 g",
+          "calculation": "650 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 8.45,
+          "source": "Matvaretabellen 06.010: 1,3 g per 100 g",
+          "calculation": "650 g × 1,3 ÷ 100 = 8,45 g"
+        },
+        "g_sugar": {
+          "value": 8.45,
+          "source": "Matvaretabellen 06.010: 1,3 g per 100 g",
+          "calculation": "650 g × 1,3 ÷ 100 = 8,45 g"
+        },
+        "g_fiber": {
+          "value": 2.6,
+          "source": "Matvaretabellen 06.010: 0,4 g per 100 g",
+          "calculation": "650 g × 0,4 ÷ 100 = 2,6 g"
+        },
+        "g_salt": {
+          "value": 0,
+          "source": "Matvaretabellen 06.010: 0 g per 100 g",
+          "calculation": "650 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.3445,
+          "source": "P&N Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "650 g × 0,53 ÷ 1000 = 0,3445 kg CO2e"
+        },
+        "nok": {
+          "missing": true,
+          "reason": "Mangler pris i snapshotet og databasen (#623)"
+        }
       }
     },
     {
@@ -119,6 +433,57 @@
         "value": 6.5,
         "source": "Matvaretabellen 12.022 «Salt, bordsalt»: 1 dl = 130 g (dl-målet har forrang foran «1 teskje = 7 g», ADR 0126)",
         "calculation": "1 ts = 5 ml; 5 ml × 130 g ÷ 100 ml = 6,5 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 0,
+          "source": "Matvaretabellen 12.022: 0 kcal per 100 g",
+          "calculation": "6,5 g × 0 ÷ 100 = 0 kcal"
+        },
+        "g_protein": {
+          "value": 0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "6,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "6,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "6,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "6,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "6,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "6,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 6.3895,
+          "source": "Matvaretabellen 12.022: 98,3 g per 100 g",
+          "calculation": "6,5 g × 98,3 ÷ 100 = 6,3895 g"
+        },
+        "kg_co2e": {
+          "missing": true,
+          "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
+        },
+        "nok": {
+          "value": 0.05135,
+          "source": "Salt Fint m/Jod 1kg Jozo, KIWI, 7,90 kr / 1 kg (7,9 kr/kg)",
+          "calculation": "6,5 g × 7,9 kr/kg ÷ 1000 = 0,05135 kr"
+        }
       }
     },
     {
@@ -135,11 +500,129 @@
         "value": 0.75,
         "source": "Matvaretabellen 12.111 «Pepper, sort»: 1 teskje = 3 g (ingen dl-mål, ingen FAO-alias, så skjemålet brukes, ADR 0126)",
         "calculation": "0,25 ts × 3 g per ts = 0,75 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 2.0775,
+          "source": "Matvaretabellen 12.111: 277 kcal per 100 g",
+          "calculation": "0,75 g × 277 ÷ 100 = 2,0775 kcal"
+        },
+        "g_protein": {
+          "value": 0.078,
+          "source": "Matvaretabellen 12.111: 10,4 g per 100 g",
+          "calculation": "0,75 g × 10,4 ÷ 100 = 0,078 g"
+        },
+        "g_fat": {
+          "value": 0.02475,
+          "source": "Matvaretabellen 12.111: 3,3 g per 100 g",
+          "calculation": "0,75 g × 3,3 ÷ 100 = 0,02475 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0105,
+          "source": "Matvaretabellen 12.111: 1,4 g per 100 g",
+          "calculation": "0,75 g × 1,4 ÷ 100 = 0,0105 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.29025,
+          "source": "Matvaretabellen 12.111: 38,7 g per 100 g",
+          "calculation": "0,75 g × 38,7 ÷ 100 = 0,29025 g"
+        },
+        "g_sugar": {
+          "value": 0.0045,
+          "source": "Matvaretabellen 12.111: 0,6 g per 100 g",
+          "calculation": "0,75 g × 0,6 ÷ 100 = 0,0045 g"
+        },
+        "g_fiber": {
+          "value": 0.1875,
+          "source": "Matvaretabellen 12.111: 25 g per 100 g",
+          "calculation": "0,75 g × 25 ÷ 100 = 0,1875 g"
+        },
+        "g_salt": {
+          "value": 0.00075,
+          "source": "Matvaretabellen 12.111: 0,1 g per 100 g",
+          "calculation": "0,75 g × 0,1 ÷ 100 = 0,00075 g"
+        },
+        "kg_co2e": {
+          "missing": true,
+          "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
+        },
+        "nok": {
+          "value": 0.340385,
+          "source": "Pepper Sort Malt 13g Pos Hindu, KIWI, 5,90 kr / 13 g (453,8462 kr/kg)",
+          "calculation": "0,75 g × 453,8462 kr/kg ÷ 1000 = 0,340385 kr"
+        }
       }
     }
   ],
+  "perServing": {
+    "kcal": {
+      "value": 142.0504,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 142,0504 kcal"
+    },
+    "g_protein": {
+      "value": 5.2308,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 5,2308 g"
+    },
+    "g_fat": {
+      "value": 9.7716,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 9,7716 g"
+    },
+    "g_saturated_fat": {
+      "value": 2.9311,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 2,9311 g"
+    },
+    "g_carbohydrate": {
+      "value": 7.9761,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 7,9761 g"
+    },
+    "g_sugar": {
+      "value": 7.4637,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 7,4637 g"
+    },
+    "g_fiber": {
+      "value": 0.7809,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 0,7809 g"
+    },
+    "g_salt": {
+      "value": 1.688,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 1,688 g"
+    },
+    "kg_co2e": {
+      "value": 0.41356,
+      "source": "Sum av linjenes klimabidrag (se linjene)",
+      "calculation": "Sum over linjene ÷ 4 porsjoner = 0,41356 kg CO2e"
+    },
+    "nok": {
+      "missing": true,
+      "reason": "Bare 9,7 % av massen har pris (delsum 4,24 kr per porsjon); det reelle beløpet er ukjent",
+      "knownDeviation": {
+        "issue": "#621",
+        "description": "Appen viser i dag en delsum (ca. 3,8 kr per porsjon, merket minstemål) selv om bare 9,7 % av massen har pris. Fasiten mener tallet skal vises som «mangler» til yoghurt og agurk har pris."
+      }
+    }
+  },
+  "completeness": {
+    "nutrition": true,
+    "environment": false,
+    "price": false
+  },
   "notes": [
     "Agurklinjen har notatet «små», men Matvaretabellen har bare én stk-vekt (325 g). Fasiten følger kilden; om «små» bør gi lavere vekt er et faglig spørsmål (Kunnskap, #602).",
-    "Matvaretabellens skjemål avviker fra dl-målet for sitronsaft (1 ss = 11 g mot 15 g), olivenolje (10 g mot 13,5 g) og salt (1 ts = 7 g mot 6,5 g). Regelen i ADR 0126 gir dl-målet forrang."
+    "Matvaretabellens skjemål avviker fra dl-målet for sitronsaft (1 ss = 11 g mot 15 g), olivenolje (10 g mot 13,5 g) og salt (1 ts = 7 g mot 6,5 g). Regelen i ADR 0126 gir dl-målet forrang.",
+    "Masse per porsjon: 279,5125 g. Prisdekning (andel av massen med pris): 9,7 %.",
+    "Sitronsaft er valgfri, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).",
+    "«2 små agurker»: Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og (når den finnes) pris.",
+    "Salt: Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.",
+    "Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.",
+    "Klima: Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill (1,8 g) er et dokumentert hull uten miljøkilde. Bidraget er under 0,1 % av massen.",
+    "Pris: Yoghurt og agurk mangler pris, så prisen er bare en delsum av 9,7 % av massen. Det reelle beløpet per porsjon er ukjent. Fasiten bruker den gjeldende DB-prisen for dill («Dill 40g pakke», Meny, 39,90 kr, 2026-12-10). Snapshotet har også en potteplante («Dill 6,5cm Potte», 22,90 kr / 200 g = 114,50 kr/kg), men potteplantens vekt omfatter jord og potte og er ikke representativ."
   ]
 }
