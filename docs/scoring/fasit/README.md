@@ -8,11 +8,19 @@ CI kjører testen når fasiten, beregningen, mengdedata, priser eller oppskrifte
 
 ## Status
 
-| Oppskrift      | Gram per linje   | Næring, klima og pris per porsjon |
-| -------------- | ---------------- | --------------------------------- |
-| Tzatziki       | Dev (13.12.2026) | venter på Kunnskap (#602)         |
-| Falafel        | Dev (13.12.2026) | venter på Kunnskap (#602)         |
-| Rød linsesuppe | Dev (13.12.2026) | venter på Kunnskap (#602)         |
+Testen leser JSON-filene. Markdown-filene viser Kunnskaps utregning steg for steg og er forklaring;
+tallene står bare i JSON-en.
+
+| Oppskrift | Fasit (testes) | Utregning | Innhold |
+| --- | --- | --- | --- |
+| Tzatziki | [tzatziki.json](tzatziki.json) | [tzatziki.md](tzatziki.md) | gram (Dev); næring, klima og pris per linje og porsjon (Kunnskap) |
+| Gresk salat med vannmelon og feta | [gresk-salat-med-vannmelon-og-feta.json](gresk-salat-med-vannmelon-og-feta.json) | [gresk-salat.md](gresk-salat.md) | alt (Kunnskap) |
+| Speilegg | [speilegg.json](speilegg.json) | [speilegg.md](speilegg.md) | alt (Kunnskap) |
+| Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
+| Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
+
+Kunnskap valgte tzatziki, gresk salat og speilegg fordi de er publisert i databasen per 13.12.2026.
+Falafel og rød linsesuppe er publisert i fil-korpuset; fasiten låser linjene, så den gjelder uansett.
 
 ## Format
 
@@ -31,6 +39,10 @@ CI kjører testen når fasiten, beregningen, mengdedata, priser eller oppskrifte
 - `completeness` (valgfritt): `nutrition`, `environment`, `price` er `true` når alle linjer har data,
   `false` når tallet er en delsum (appen viser da et forbehold).
 - `notes` (valgfritt): avvik, begrensninger og åpne spørsmål.
+- `knownDeviation` (valgfritt, på en verdi eller i `completeness`): `{ "issue": "#622", "description": … }`
+  når fasiten er riktig, men appen regner annerledes og en åpen sak skal rette det. Testen krever da at
+  appen fortsatt avviker og skriver avviket i loggen; når saken er rettet, feiler testen til markøren
+  fjernes. Bruk det aldri uten en åpen sak.
 
 En forventet verdi er enten et tall med kilde og utregning:
 
@@ -62,6 +74,36 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
   datalån (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029).
 - Næring per porsjon: sum over linjene av gram ÷ 100 × verdi per 100 g, delt på porsjoner. Linjer
   uten masse eller uten verdi bidrar ikke; da er tallet en delsum (`completeness`).
-- Lever fasiten i en PR. Feiler testen fordi appen regner feil, beskriv avviket i PR-en og i et
-  Issue til Dev (`ansvar:dev`); Dev retter appen før fasiten merges. Var fasiten feil, rett fila og
-  forklar i `notes`.
+- Lever fasiten i en PR. Feiler testen fordi appen regner feil, opprett et Issue til Dev
+  (`ansvar:dev`) og merk verdien med `knownDeviation` som peker på saken. Var fasiten feil, rett fila
+  og forklar i `notes`.
+- Fasiten gjelder kildeversjonene som står i hver fil. Når en kilde, en mapping eller en pris byttes,
+  regnes den berørte linjen ut på nytt for hånd fra kilden, og JSON-en (og eventuell md-fil)
+  oppdateres i samme PR. Fasiten skal aldri oppdateres ved å kopiere appens resultat.
+
+## Slik er fasiten laget
+
+1. Ingredienslinjene er hentet fra den publiserte oppskriften (agent-API-et `get_recipe`).
+2. Hver mengde er regnet om til gram med Matvaretabellens porsjonsmål (tetthet fra «1 dl = X g»,
+   ellers skjemål; standardvekt fra «stk»/«fedd») og de vedtatte reglene: valgfrie linjer med mengde
+   telles (ADR 0171), datalån (ADR 0130), klima «ikke aktuelt» for salt, vann og tørket krydder
+   (regel a76136bb).
+3. Næring, klima og pris er lest direkte fra kildefilene (Matvaretabellen-snapshot, Poore & Nemecek
+   S2-regnearket, AGRIBALYSE 3.2-regnearket, Kassalapp-snapshot og prisrader), ikke fra appens
+   kode eller resultat. Bidrag = gram × verdi per gram; per porsjon = sum ÷ porsjoner.
+4. Først etterpå er appens resultat regnet med appens egen kode og sammenlignet.
+
+## Funn
+
+Næring og masse stemmer på alle tre oppskriftene. Avvikene gjelder klima og pris, og står som
+`knownDeviation` i JSON-filene:
+
+| Avvik | Oppskrift | Hva fasiten mener | Sak |
+|---|---|---|---|
+| Klima merkes «minstemål» selv når bare «ikke aktuelt»-linjer mangler | Gresk salat | Komplett, uten merknad | [#620](https://github.com/peohol/etisk-mat/issues/620) (Dev) |
+| Pris vises som beløp når 90 % av massen mangler pris | Tzatziki | «Mangler» til yoghurt og agurk har pris | [#621](https://github.com/peohol/etisk-mat/issues/621) (Dev) |
+| Balsamico bruker eplecidereddik som klimaproxy, selv om AGRIBALYSE har en egen rad | Gresk salat | 0,96 kg CO2e/kg (11091). Utgjør 0,0045 kg per porsjon | [#622](https://github.com/peohol/etisk-mat/issues/622) (Dev) |
+| Manglende og lite representative priser | Alle | Pris for yoghurt, agurk og egg. Vanlig balsamico og feta | [#623](https://github.com/peohol/etisk-mat/issues/623) (Kunnskap) |
+
+Dessuten: dillprisen i tzatziki. Fasiten bruker DB-raden «Dill 40g pakke», mens testen bare ser det
+committede snapshotet (potteplante). Det står som kjent avvik til snapshot-raden er erstattet (#623).

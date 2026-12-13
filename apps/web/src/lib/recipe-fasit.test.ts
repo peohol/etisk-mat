@@ -46,8 +46,10 @@ describe("uavhengig fasit for hele oppskrifter", () => {
   it.each(fasitFiles.map(({ fasit }) => [fasit.recipeSlug, fasit] as const))(
     "appen regner %s som fasiten",
     (slug, fasit) => {
-      const deviations = compareWithFasit(viewFor(fasit), fasit);
+      const { deviations, known } = compareWithFasit(viewFor(fasit), fasit);
       if (deviations.length > 0) throw new Error(formatDeviations(slug, deviations));
+      // Kjente avvik med åpen sak vises i testloggen, så de ikke glemmes.
+      if (known.length > 0) console.info(formatDeviations(slug, known));
     },
   );
 });
@@ -59,7 +61,7 @@ describe("sammenligningen mot fasit", () => {
   it("sier hvilken linje som avviker, med fasitens utregning", () => {
     const wrong = structuredClone(tzatziki);
     wrong.lines[2]!.grams = { value: 2.5, source: "test", calculation: "feil tetthet" };
-    const deviations = compareWithFasit(viewFor(tzatziki), wrong);
+    const { deviations } = compareWithFasit(viewFor(tzatziki), wrong);
     expect(deviations).toHaveLength(1);
     expect(deviations[0]!.where).toBe("Linje 3 (ing-mvt-dill, 1 ss): gram");
     expect(deviations[0]!.message).toContain("fasit 2,5, appen 1,8");
@@ -71,13 +73,13 @@ describe("sammenligningen mot fasit", () => {
     const missingLine = linsesuppe.lines.length - 1; // laurbærblad uten vekt
     const numberWhereMissing = structuredClone(linsesuppe);
     numberWhereMissing.lines[missingLine]!.grams = { value: 0, source: "test", calculation: "0" };
-    expect(compareWithFasit(view, numberWhereMissing)[0]!.message).toContain(
+    expect(compareWithFasit(view, numberWhereMissing).deviations[0]!.message).toContain(
       "appen viser «mangler»",
     );
 
     const missingWhereNumber = structuredClone(linsesuppe);
     missingWhereNumber.lines[0]!.grams = { missing: true, reason: "test" };
-    expect(compareWithFasit(view, missingWhereNumber)[0]!.message).toContain(
+    expect(compareWithFasit(view, missingWhereNumber).deviations[0]!.message).toContain(
       "fasiten sier «mangler»",
     );
   });
@@ -91,10 +93,31 @@ describe("sammenligningen mot fasit", () => {
       kg_co2e: { value: 99, source: "test", calculation: "test" },
     };
     withServing.completeness = { price: true };
-    const deviations = compareWithFasit(view, withServing);
+    const { deviations } = compareWithFasit(view, withServing);
     expect(deviations.map((d) => d.where)).toEqual([
       "Per porsjon: kg_co2e",
       "Fullstendighet: pris",
     ]);
+  });
+
+  it("et kjent avvik med åpen sak stopper ikke testen, men et rettet avvik gjør det", () => {
+    const view = viewFor(tzatziki);
+    const knownDeviation = { issue: "#999", description: "test" };
+    const stillWrong = structuredClone(tzatziki);
+    stillWrong.lines[2]!.grams = {
+      value: 2.5,
+      source: "test",
+      calculation: "test",
+      knownDeviation,
+    };
+    const stillWrongResult = compareWithFasit(view, stillWrong);
+    expect(stillWrongResult.deviations).toEqual([]);
+    expect(stillWrongResult.known[0]!.message).toContain("kjent avvik (#999)");
+
+    const fixed = structuredClone(tzatziki);
+    fixed.lines[2]!.grams = { value: 1.8, source: "test", calculation: "test", knownDeviation };
+    expect(compareWithFasit(view, fixed).deviations[0]!.message).toContain(
+      "appen regner nå som fasiten",
+    );
   });
 });

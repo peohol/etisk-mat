@@ -1,0 +1,562 @@
+{
+  "recipeSlug": "gresk-salat-med-vannmelon-og-feta",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder.",
+  "sources": [
+    "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i gresk-salat.md",
+    "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
+    "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
+    "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet"
+  ],
+  "servings": 2,
+  "tolerance": {
+    "relative": 0.001
+  },
+  "lines": [
+    {
+      "line": {
+        "ingredientId": "ing-mvt-vannmelon",
+        "displayQuantity": 200,
+        "displayUnit": "g",
+        "canonicalQuantity": 200,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "i biter"
+      },
+      "grams": {
+        "value": 200,
+        "source": "Matvaretabellen 06.543",
+        "calculation": "200 g: 200 g (oppgitt i gram) = 200 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 72,
+          "source": "Matvaretabellen 06.543: 36 kcal per 100 g",
+          "calculation": "200 g × 36 ÷ 100 = 72 kcal"
+        },
+        "g_protein": {
+          "value": 1.6,
+          "source": "Matvaretabellen 06.543: 0,8 g per 100 g",
+          "calculation": "200 g × 0,8 ÷ 100 = 1,6 g"
+        },
+        "g_fat": {
+          "value": 0.2,
+          "source": "Matvaretabellen 06.543: 0,1 g per 100 g",
+          "calculation": "200 g × 0,1 ÷ 100 = 0,2 g"
+        },
+        "g_saturated_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 06.543: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 15.2,
+          "source": "Matvaretabellen 06.543: 7,6 g per 100 g",
+          "calculation": "200 g × 7,6 ÷ 100 = 15,2 g"
+        },
+        "g_sugar": {
+          "value": 15.2,
+          "source": "Matvaretabellen 06.543: 7,6 g per 100 g",
+          "calculation": "200 g × 7,6 ÷ 100 = 15,2 g"
+        },
+        "g_fiber": {
+          "value": 1,
+          "source": "Matvaretabellen 06.543: 0,5 g per 100 g",
+          "calculation": "200 g × 0,5 ÷ 100 = 1 g"
+        },
+        "g_salt": {
+          "value": 0,
+          "source": "Matvaretabellen 06.543: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.21,
+          "source": "P&N Other Fruit: 1,05 kg CO2e per kg",
+          "calculation": "200 g × 1,05 ÷ 1000 = 0,21 kg CO2e"
+        },
+        "nok": {
+          "value": 3.98,
+          "source": "Hel vannmelon ca. 4kg, Meny, 79,60 kr / 4 kg (19,9 kr/kg)",
+          "calculation": "200 g × 19,9 kr/kg ÷ 1000 = 3,98 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-feta",
+        "displayQuantity": 200,
+        "displayUnit": "g",
+        "canonicalQuantity": 200,
+        "canonicalUnit": "g",
+        "optional": false
+      },
+      "grams": {
+        "value": 200,
+        "source": "Matvaretabellen 01.188",
+        "calculation": "200 g: 200 g (oppgitt i gram) = 200 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 520,
+          "source": "Matvaretabellen 01.188: 260 kcal per 100 g",
+          "calculation": "200 g × 260 ÷ 100 = 520 kcal"
+        },
+        "g_protein": {
+          "value": 36.2,
+          "source": "Matvaretabellen 01.188: 18,1 g per 100 g",
+          "calculation": "200 g × 18,1 ÷ 100 = 36,2 g"
+        },
+        "g_fat": {
+          "value": 41.6,
+          "source": "Matvaretabellen 01.188: 20,8 g per 100 g",
+          "calculation": "200 g × 20,8 ÷ 100 = 41,6 g"
+        },
+        "g_saturated_fat": {
+          "value": 26.6,
+          "source": "Matvaretabellen 01.188: 13,3 g per 100 g",
+          "calculation": "200 g × 13,3 ÷ 100 = 26,6 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.4,
+          "source": "Matvaretabellen 01.188: 0,2 g per 100 g",
+          "calculation": "200 g × 0,2 ÷ 100 = 0,4 g"
+        },
+        "g_sugar": {
+          "value": 0.4,
+          "source": "Matvaretabellen 01.188: 0,2 g per 100 g",
+          "calculation": "200 g × 0,2 ÷ 100 = 0,4 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 01.188: 0 g per 100 g",
+          "calculation": "200 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 5.4,
+          "source": "Matvaretabellen 01.188: 2,7 g per 100 g",
+          "calculation": "200 g × 2,7 ÷ 100 = 5,4 g"
+        },
+        "kg_co2e": {
+          "value": 4.776,
+          "source": "P&N Cheese: 23,88 kg CO2e per kg",
+          "calculation": "200 g × 23,88 ÷ 1000 = 4,776 kg CO2e"
+        },
+        "nok": {
+          "value": 27.5,
+          "source": "Fetaost Blokk I Sylinder Ca 800g, Engrosnett, 110 kr / 0,8 kg (137,5 kr/kg)",
+          "calculation": "200 g × 137,5 kr/kg ÷ 1000 = 27,5 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-rodlok",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "i tynne skiver"
+      },
+      "grams": {
+        "value": 80,
+        "source": "Matvaretabellen 06.042",
+        "calculation": "½ stk: 0,5 stk × 160 g (lån fra løk 06.042: 1 stk = 160 g) = 80 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 24,
+          "source": "Matvaretabellen 06.042: 30 kcal per 100 g",
+          "calculation": "80 g × 30 ÷ 100 = 24 kcal"
+        },
+        "g_protein": {
+          "value": 0.8,
+          "source": "Matvaretabellen 06.042: 1 g per 100 g",
+          "calculation": "80 g × 1 ÷ 100 = 0,8 g"
+        },
+        "g_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "80 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "80 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 3.52,
+          "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
+          "calculation": "80 g × 4,4 ÷ 100 = 3,52 g"
+        },
+        "g_sugar": {
+          "value": 3.52,
+          "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
+          "calculation": "80 g × 4,4 ÷ 100 = 3,52 g"
+        },
+        "g_fiber": {
+          "value": 3.2,
+          "source": "Matvaretabellen 06.042: 4 g per 100 g",
+          "calculation": "80 g × 4 ÷ 100 = 3,2 g"
+        },
+        "g_salt": {
+          "value": 0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "80 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.04,
+          "source": "P&N Onions & Leeks: 0,5 kg CO2e per kg",
+          "calculation": "80 g × 0,5 ÷ 1000 = 0,04 kg CO2e"
+        },
+        "nok": {
+          "value": 2.31,
+          "source": "Løk Gul pr Kg First price, SPAR, 4,62 kr / 0,160 kg (lån fra løk) (28,875 kr/kg)",
+          "calculation": "80 g × 28,875 kr/kg ÷ 1000 = 2,31 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 75,
+        "displayUnit": "ml",
+        "canonicalQuantity": 75,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 67.5,
+        "source": "Matvaretabellen 08.019",
+        "calculation": "75 ml: 75 ml × 0,90 g/ml (08.019: 1 dl = 90 g) = 67,5 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 602.1,
+          "source": "Matvaretabellen 08.019: 892 kcal per 100 g",
+          "calculation": "67,5 g × 892 ÷ 100 = 602,1 kcal"
+        },
+        "g_protein": {
+          "value": 0.135,
+          "source": "Matvaretabellen 08.019: 0,2 g per 100 g",
+          "calculation": "67,5 g × 0,2 ÷ 100 = 0,135 g"
+        },
+        "g_fat": {
+          "value": 66.825,
+          "source": "Matvaretabellen 08.019: 99 g per 100 g",
+          "calculation": "67,5 g × 99 ÷ 100 = 66,825 g"
+        },
+        "g_saturated_fat": {
+          "value": 9.45,
+          "source": "Matvaretabellen 08.019: 14 g per 100 g",
+          "calculation": "67,5 g × 14 ÷ 100 = 9,45 g"
+        },
+        "g_carbohydrate": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "67,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "67,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "67,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0,
+          "source": "Matvaretabellen 08.019: 0 g per 100 g",
+          "calculation": "67,5 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.36585,
+          "source": "P&N Olive Oil: 5,42 kg CO2e per kg",
+          "calculation": "67,5 g × 5,42 ÷ 1000 = 0,36585 kg CO2e"
+        },
+        "nok": {
+          "value": 4.8675,
+          "source": "Olivenolje 1l First Price, KIWI, 64,90 kr / 1 l ÷ 0,90 kg/l (72,1111 kr/kg)",
+          "calculation": "67,5 g × 72,1111 kr/kg ÷ 1000 = 4,8675 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-balsamicoeddik",
+        "displayQuantity": 75,
+        "displayUnit": "ml",
+        "canonicalQuantity": 75,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 75,
+        "source": "Matvaretabellen 10.129",
+        "calculation": "75 ml: 75 ml × 1,00 g/ml (10.129: 1 dl = 100 g) = 75 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 46.5,
+          "source": "Matvaretabellen 10.129: 62 kcal per 100 g",
+          "calculation": "75 g × 62 ÷ 100 = 46,5 kcal"
+        },
+        "g_protein": {
+          "value": 0.375,
+          "source": "Matvaretabellen 10.129: 0,5 g per 100 g",
+          "calculation": "75 g × 0,5 ÷ 100 = 0,375 g"
+        },
+        "g_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 10.129: 0 g per 100 g",
+          "calculation": "75 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 10.129: 0 g per 100 g",
+          "calculation": "75 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 11.25,
+          "source": "Matvaretabellen 10.129: 15 g per 100 g",
+          "calculation": "75 g × 15 ÷ 100 = 11,25 g"
+        },
+        "g_sugar": {
+          "value": 11.25,
+          "source": "Matvaretabellen 10.129: 15 g per 100 g",
+          "calculation": "75 g × 15 ÷ 100 = 11,25 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 10.129: 0 g per 100 g",
+          "calculation": "75 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.075,
+          "source": "Matvaretabellen 10.129: 0,1 g per 100 g",
+          "calculation": "75 g × 0,1 ÷ 100 = 0,075 g"
+        },
+        "kg_co2e": {
+          "value": 0.072,
+          "source": "AGRIBALYSE Vinaigre balsamique (11091): 0,96 kg CO2e per kg",
+          "calculation": "75 g × 0,96 ÷ 1000 = 0,072 kg CO2e",
+          "knownDeviation": {
+            "issue": "#622",
+            "description": "Appen bruker AGRIBALYSE «Vinaigre de cidre» (0,841 kg CO2e/kg) for balsamico; fasiten bruker den egne raden «Vinaigre balsamique» (11091, 0,96)."
+          }
+        },
+        "nok": {
+          "value": 56.31,
+          "source": "Emilio Aceto Balsamicoeddik 250 ml, Oda, 187,70 kr / 0,25 l ÷ 1,00 kg/l (750,8 kr/kg)",
+          "calculation": "75 g × 750,8 kr/kg ÷ 1000 = 56,31 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-havsalt",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 3.25,
+        "source": "Matvaretabellen 12.026",
+        "calculation": "½ ts (2,5 ml): 2,5 ml × 1,30 g/ml (12.026: 1 dl = 130 g) = 3,25 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 0,
+          "source": "Matvaretabellen 12.026: 0 kcal per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 kcal"
+        },
+        "g_protein": {
+          "value": 0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 3.055,
+          "source": "Matvaretabellen 12.026: 94 g per 100 g",
+          "calculation": "3,25 g × 94 ÷ 100 = 3,055 g"
+        },
+        "kg_co2e": {
+          "missing": true,
+          "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
+        },
+        "nok": {
+          "value": 0.032419,
+          "source": "Havsalt Grovt 4kg Jozo, Joker, 39,90 kr / 4 kg (9,975 kr/kg)",
+          "calculation": "3,25 g × 9,975 kr/kg ÷ 1000 = 0,032419 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 1.5,
+        "source": "Matvaretabellen 12.111",
+        "calculation": "½ ts (2,5 ml): 2,5 ml × 0,60 g/ml (12.111: 1 ts = 3 g) = 1,5 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 4.155,
+          "source": "Matvaretabellen 12.111: 277 kcal per 100 g",
+          "calculation": "1,5 g × 277 ÷ 100 = 4,155 kcal"
+        },
+        "g_protein": {
+          "value": 0.156,
+          "source": "Matvaretabellen 12.111: 10,4 g per 100 g",
+          "calculation": "1,5 g × 10,4 ÷ 100 = 0,156 g"
+        },
+        "g_fat": {
+          "value": 0.0495,
+          "source": "Matvaretabellen 12.111: 3,3 g per 100 g",
+          "calculation": "1,5 g × 3,3 ÷ 100 = 0,0495 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.021,
+          "source": "Matvaretabellen 12.111: 1,4 g per 100 g",
+          "calculation": "1,5 g × 1,4 ÷ 100 = 0,021 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.5805,
+          "source": "Matvaretabellen 12.111: 38,7 g per 100 g",
+          "calculation": "1,5 g × 38,7 ÷ 100 = 0,5805 g"
+        },
+        "g_sugar": {
+          "value": 0.009,
+          "source": "Matvaretabellen 12.111: 0,6 g per 100 g",
+          "calculation": "1,5 g × 0,6 ÷ 100 = 0,009 g"
+        },
+        "g_fiber": {
+          "value": 0.375,
+          "source": "Matvaretabellen 12.111: 25 g per 100 g",
+          "calculation": "1,5 g × 25 ÷ 100 = 0,375 g"
+        },
+        "g_salt": {
+          "value": 0.0015,
+          "source": "Matvaretabellen 12.111: 0,1 g per 100 g",
+          "calculation": "1,5 g × 0,1 ÷ 100 = 0,0015 g"
+        },
+        "kg_co2e": {
+          "missing": true,
+          "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
+        },
+        "nok": {
+          "value": 0.680769,
+          "source": "Pepper Sort Malt 13g Pos Hindu, KIWI, 5,90 kr / 13 g (453,8462 kr/kg)",
+          "calculation": "1,5 g × 453,8462 kr/kg ÷ 1000 = 0,680769 kr"
+        }
+      }
+    }
+  ],
+  "perServing": {
+    "kcal": {
+      "value": 634.3775,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 634,3775 kcal"
+    },
+    "g_protein": {
+      "value": 19.633,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 19,633 g"
+    },
+    "g_fat": {
+      "value": 54.3372,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 54,3372 g"
+    },
+    "g_saturated_fat": {
+      "value": 18.0355,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 18,0355 g"
+    },
+    "g_carbohydrate": {
+      "value": 15.4753,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 15,4753 g"
+    },
+    "g_sugar": {
+      "value": 15.1895,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 15,1895 g"
+    },
+    "g_fiber": {
+      "value": 2.2875,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 2,2875 g"
+    },
+    "g_salt": {
+      "value": 4.2658,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 4,2658 g"
+    },
+    "kg_co2e": {
+      "value": 2.731925,
+      "source": "Sum av linjenes klimabidrag (se linjene)",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 2,731925 kg CO2e",
+      "knownDeviation": {
+        "issue": "#622",
+        "description": "Følger av balsamico-proxyen: appen gir 2,7275 kg CO2e per porsjon mot fasitens 2,7319 (0,16 %)."
+      }
+    },
+    "nok": {
+      "value": 47.8403,
+      "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 47,8403 kr"
+    }
+  },
+  "completeness": {
+    "nutrition": true,
+    "environment": {
+      "complete": true,
+      "knownDeviation": {
+        "issue": "#620",
+        "description": "Bare havsalt og pepper mangler klimatall, og de er avgjort «ikke aktuelt». Appen merker likevel klimatallet som minstemål."
+      }
+    },
+    "price": true
+  },
+  "notes": [
+    "Masse per porsjon: 313,625 g. Prisdekning (andel av massen med pris): 100 %.",
+    "Rødløk har ingen egen rad i snapshotet og låner næring, standardvekt og pris fra gul løk (06.042, 1 stk = 160 g), etter vedtatt datalån (ADR 0130). Matvaretabellens egen rad heter i dag «Løk, gul/rød, norsk, rå», så lånet er faglig dekkende.",
+    "Feta: Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).",
+    "Balsamicoeddik, klima: AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen bruker eplecidereddik som proxy, se sammenligningen.",
+    "Klima: Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.",
+    "Pris: Balsamicoen i snapshotet er en dyr vare (Oda, 187,70 kr / 250 ml) og utgjør 59 % av rettens pris. Feta er fra en grossist (Engrosnett, «ca. 800 g»). Tallene følger kildene, men representativiteten bør vurderes (#623)."
+  ]
+}

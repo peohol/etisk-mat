@@ -3,7 +3,9 @@ import {
   allowedDeviation,
   isFasitMissing,
   isWithinTolerance,
+  type FasitCompletenessValue,
   type FasitExpected,
+  type FasitKnownDeviation,
   type FasitTolerance,
   type FasitValueKey,
   type RecipeFasit,
@@ -22,6 +24,14 @@ export interface FasitDeviation {
   /** «Linje 3 (ing-mvt-dill, 1 ss): gram» eller «Per porsjon: kcal». */
   where: string;
   message: string;
+}
+
+/** Resultatet av en sammenligning. */
+export interface FasitComparison {
+  /** Avvik som skal stoppe testen: appen regner annerledes enn fasiten uten en åpen sak. */
+  deviations: FasitDeviation[];
+  /** Kjente avvik med åpen sak (`knownDeviation`): appen avviker fortsatt, som forventet. */
+  known: FasitDeviation[];
 }
 
 /**
@@ -57,7 +67,7 @@ function lineLabel(index: number, line: RecipeIngredient): string {
   return `Linje ${index + 1} (${line.ingredientId}, ${amount})`;
 }
 
-function compareValue(
+function rawDeviation(
   where: string,
   expected: FasitExpected,
   actual: number | undefined,
@@ -93,6 +103,58 @@ function compareValue(
   };
 }
 
+/**
+ * Sorterer et (eventuelt) avvik: uten `knownDeviation` er avviket en feil; med `knownDeviation` er det
+ * forventet, og det er tvert imot en feil om appen nå regner som fasiten (saken er løst, markøren skal bort).
+ */
+function classify(
+  result: FasitComparison,
+  where: string,
+  deviation: FasitDeviation | undefined,
+  knownDeviation: FasitKnownDeviation | undefined,
+): void {
+  if (knownDeviation === undefined) {
+    if (deviation) result.deviations.push(deviation);
+    return;
+  }
+  if (deviation) {
+    result.known.push({
+      where,
+      message: `kjent avvik (${knownDeviation.issue}): ${deviation.message}`,
+    });
+    return;
+  }
+  result.deviations.push({
+    where,
+    message:
+      `fasiten har et kjent avvik (${knownDeviation.issue}), men appen regner nå som fasiten. ` +
+      "Fjern «knownDeviation» fra fasitfila og sjekk om saken kan lukkes.",
+  });
+}
+
+function compareValue(
+  result: FasitComparison,
+  where: string,
+  expected: FasitExpected,
+  actual: number | undefined,
+  defaultTolerance: FasitTolerance,
+  minimumAbsolute = 0,
+): void {
+  classify(
+    result,
+    where,
+    rawDeviation(where, expected, actual, defaultTolerance, minimumAbsolute),
+    expected.knownDeviation,
+  );
+}
+
+function completenessOf(value: FasitCompletenessValue): {
+  complete: boolean;
+  knownDeviation?: FasitKnownDeviation;
+} {
+  return typeof value === "boolean" ? { complete: value } : value;
+}
+
 /** Linjens bidrag til hele oppskriften for en nøkkel, slik appen regner det. */
 function lineValue(c: IngredientContribution, key: FasitValueKey): number | undefined {
   if (key === "nok") return c.priceCentralNok;
@@ -112,45 +174,46 @@ function perServingValue(view: RecipeView, key: FasitValueKey): number | undefin
   return view.nutritionRows?.find((r) => r.sourceUnit === key)?.amountPerServing;
 }
 
-/** Alle avvik mellom appens visning av oppskriften og fasiten. Tom liste = appen regner som fasiten. */
-export function compareWithFasit(view: RecipeView, fasit: RecipeFasit): FasitDeviation[] {
-  const deviations: FasitDeviation[] = [];
-  const push = (d: FasitDeviation | undefined) => {
-    if (d) deviations.push(d);
-  };
+/** Sammenligner appens visning av oppskriften med fasiten. Ingen `deviations` = appen regner som fasiten. */
+export function compareWithFasit(view: RecipeView, fasit: RecipeFasit): FasitComparison {
+  const result: FasitComparison = { deviations: [], known: [] };
 
   if (view.ingredientContributions.length !== fasit.lines.length) {
-    deviations.push({
+    result.deviations.push({
       where: "Oppskriften",
       message: `appen har ${view.ingredientContributions.length} linjer, fasiten ${fasit.lines.length}`,
     });
-    return deviations;
+    return result;
   }
 
   fasit.lines.forEach((fasitLine, i) => {
     const label = lineLabel(i, fasitLine.line);
     const contribution = view.ingredientContributions[i]!;
-    push(compareValue(`${label}: gram`, fasitLine.grams, contribution.grams, fasit.tolerance));
+    compareValue(result, `${label}: gram`, fasitLine.grams, contribution.grams, fasit.tolerance);
     for (const [key, expected] of Object.entries(fasitLine.values ?? {})) {
       const k = key as FasitValueKey;
-      push(compareValue(`${label}: ${k}`, expected!, lineValue(contribution, k), fasit.tolerance));
+      compareValue(
+        result,
+        `${label}: ${k}`,
+        expected!,
+        lineValue(contribution, k),
+        fasit.tolerance,
+      );
     }
   });
 
   for (const [key, expected] of Object.entries(fasit.perServing ?? {})) {
     const k = key as FasitValueKey;
-    push(
-      compareValue(
-        `Per porsjon: ${k}`,
-        expected!,
-        perServingValue(view, k),
-        fasit.tolerance,
-        PER_SERVING_DISPLAY_ROUNDING[k],
-      ),
+    compareValue(
+      result,
+      `Per porsjon: ${k}`,
+      expected!,
+      perServingValue(view, k),
+      fasit.tolerance,
+      PER_SERVING_DISPLAY_ROUNDING[k],
     );
   }
 
-  const completeness = fasit.completeness ?? {};
   const actualCompleteness = {
     nutrition: view.nutritionComplete,
     environment: view.environmentComplete,
@@ -158,16 +221,22 @@ export function compareWithFasit(view: RecipeView, fasit: RecipeFasit): FasitDev
   };
   const dimensionName = { nutrition: "næring", environment: "klima/miljø", price: "pris" };
   for (const dim of ["nutrition", "environment", "price"] as const) {
-    const expected = completeness[dim];
-    if (expected === undefined || expected === actualCompleteness[dim]) continue;
-    deviations.push({
-      where: `Fullstendighet: ${dimensionName[dim]}`,
-      message: expected
-        ? "fasiten har data for alle linjer, men appen merker tallet som delsum"
-        : "fasiten mangler data for minst én linje, men appen viser tallet som fullstendig",
-    });
+    const value = fasit.completeness?.[dim];
+    if (value === undefined) continue;
+    const { complete, knownDeviation } = completenessOf(value);
+    const where = `Fullstendighet: ${dimensionName[dim]}`;
+    const deviation =
+      complete === actualCompleteness[dim]
+        ? undefined
+        : {
+            where,
+            message: complete
+              ? "fasiten har data for alle linjer, men appen merker tallet som delsum"
+              : "fasiten mangler data for minst én linje, men appen viser tallet som fullstendig",
+          };
+    classify(result, where, deviation, knownDeviation);
   }
-  return deviations;
+  return result;
 }
 
 /** Avvikene som én lesbar tekst (til testfeil). */

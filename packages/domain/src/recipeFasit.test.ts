@@ -44,6 +44,18 @@ describe("RecipeFasit", () => {
     expect(RecipeFasit.safeParse(utenUtregning).success).toBe(false);
   });
 
+  it("kjent avvik krever en sak og en forklaring", () => {
+    const withKnown = (knownDeviation: unknown) =>
+      RecipeFasit.safeParse({
+        ...minimal,
+        perServing: { nok: { missing: true, reason: "lav dekning", knownDeviation } },
+        completeness: { environment: { complete: true, knownDeviation } },
+      }).success;
+    expect(withKnown({ issue: "#621", description: "appen viser delsum" })).toBe(true);
+    expect(withKnown({ issue: "621", description: "appen viser delsum" })).toBe(false);
+    expect(withKnown({ issue: "#621" })).toBe(false);
+  });
+
   it("avviser ukjente verdinøkler og toleranse uten tall", () => {
     expect(
       RecipeFasit.safeParse({
