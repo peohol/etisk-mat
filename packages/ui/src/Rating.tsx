@@ -23,8 +23,13 @@ export function RatingStarIcon({ size, fill }: { size: number; fill: string }) {
 
 const Star = RatingStarIcon;
 
+/** Snittet slik det vises (én desimal). Felles for visning og sortering, så likt viste snitt rangeres likt. */
+export function displayedRatingAverage(average: number): number {
+  return Math.round(average * 10) / 10;
+}
+
 function fmtAverage(average: number): string {
-  return average.toFixed(1).replace(".", ",");
+  return displayedRatingAverage(average).toFixed(1).replace(".", ",");
 }
 
 /** Fem stjerner med presis delfylling etter snittet, fulgt av «snitt (antall)». */
