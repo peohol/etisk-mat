@@ -1676,6 +1676,17 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       `pnpm kontroll` kjører samme utvalg lokalt. Instruksene (CLAUDE.md, Dev, Kunnskap, runbooks)
       sier at kontrolløren ikke gjentar CI-tester og at fast ventetid på review er erstattet av
       faktisk reviewstatus.
+- [x] **App-prinsipper f706b2c innført (2026-12-13, ADR 20261213-ywct):** `AGENTS.md` er den ene
+      felles instruksfila (`CLAUDE.md` importerer den), med nye kvalitetsregler for ærlig datastatus,
+      presisjon, uavhengig fasit, felles regler på tvers av grensesnitt, agentfullmakter, beskyttelse
+      mot overskriving, versjonsoverganger og resultatløse forsøk. UI-regler i
+      `.claude/rules/brukerflate.md`. Rettet: «Ny oppskrift» husker teksten som utkast, editoren
+      advarer om ulagrede endringer, miljøtall med to gjeldende siffer, kildeinnhold er data (ikke
+      instrukser) i alle prompter og i MCP.
+- [ ] Hindre at redigering overskriver en nyere versjon av oppskriften ([#601](https://github.com/peohol/etisk-mat/issues/601), høy).
+- [ ] Uavhengig fasit for beregninger på hele oppskrifter ([#603](https://github.com/peohol/etisk-mat/issues/603), høy), med fasitverdier fra Kunnskap ([#602](https://github.com/peohol/etisk-mat/issues/602)).
+- [ ] Sortering og sammenligning innen usikkerheten ([#604](https://github.com/peohol/etisk-mat/issues/604), middels).
+- [ ] Kort ned TODO.md til en sann oversikt ([#605](https://github.com/peohol/etisk-mat/issues/605), lav).
 - [ ] Følg opp risikobasert CI etter en uke: sjekk at nattlig full kjøring ikke har funnet feil som
       PR-utvalget slapp gjennom, og at Vercel-hoppene ikke har holdt tilbake en nødvendig utrulling.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver/pakker vokser.

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { loadRecipeSubmissions } from "@/lib/supabase/recipe-submission";
 import { Banner, PageHeader } from "../../_components/admin-ui";
 import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
+import { parseSubmissionId } from "@/lib/form-draft/draft";
+import { FormDraftKeeper } from "@/lib/form-draft/FormDraftKeeper";
 import { SUBMISSION_STATUS_LABEL } from "../../_components/labels";
 import type { PillTone } from "../../_components/labels";
 import { createRecipeSubmission } from "./actions";
@@ -59,9 +61,9 @@ function formatDate(iso: string): string {
 export default async function NewRecipePage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; utkast?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, utkast } = await searchParams;
   const banner = status ? STATUS_BANNER[status] : undefined;
   const submissions = await loadRecipeSubmissions();
 
@@ -74,8 +76,14 @@ export default async function NewRecipePage({
 
       {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
-      <form action={createRecipeSubmission} className="mt-6 space-y-4">
+      <form id="ny-oppskrift" action={createRecipeSubmission} className="mt-6 space-y-4">
         <FormBusyIndicator />
+        {/* Teksten overlever feil, utløpt innlogging og navigasjon til innsendingen er bekreftet. */}
+        <FormDraftKeeper
+          formId="ny-oppskrift"
+          storageKey="admin-ny-oppskrift"
+          confirmedSubmission={status?.startsWith("ok") ? parseSubmissionId(utkast) : undefined}
+        />
         <div>
           <label htmlFor="rawText" className="block text-sm font-medium text-gray-900">
             Oppskrift (fritekst) <span className="text-red-600">*</span>

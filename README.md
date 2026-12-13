@@ -8,8 +8,9 @@ norske enheter, bygge en ingrediensdatabase, og etter hvert beregne forklarbare 
 helse, miljø, dyrevelferd, etikk og pris. Smak skåres ikke – den dekkes av
 fremtidige brukervurderinger (ADR 0036).
 
-> **Status:** Tidlig versjon. Alle skårer er **eksempeldata** og representerer ingen reelle
-> vurderinger. Se [`docs/scoring/principles.md`](docs/scoring/principles.md).
+> **Status:** Under utvikling. Nettstedet er stengt bak innlogging, og bare et lite utvalg
+> oppskrifter er publisert. Skårer beregnes fra kildebelagte data med versjonerte formler, men er
+> foreløpige; eksempeldata merkes `isExampleData`. Se [`docs/scoring/principles.md`](docs/scoring/principles.md).
 
 ## Hva prosjektet er
 
@@ -25,7 +26,7 @@ Monorepo med pnpm workspace:
 | Sti | Innhold |
 | --- | --- |
 | `apps/web` | Next.js (App Router) – brukerflate |
-| `apps/worker` | Agent-workflows + AnthropicModelClient-adapteren (ADR 0050); Inngest ikke koblet til |
+| `apps/worker` | Fil-pipelinen for oppskriftsimport + agent-workflows (ADR 0050/0053); Inngest ikke koblet til |
 | `packages/domain` | Zod-domenemodeller (kilde til sannhet for datakontrakter) |
 | `packages/example-data` | Eksempeloppskrifter/-ingredienser (delt av web-appen og dev-seeden) |
 | `packages/matvaretabellen` | Kontrollert Matvaretabellen-testimport (snapshot-fixture + mapping) |
@@ -34,7 +35,7 @@ Monorepo med pnpm workspace:
 | `packages/public-data` | Offentlige datakilder (Kassalapp, SSB, Helsedir) |
 | `packages/recipe-crawler` | Oppskrifts-crawler (kun godkjente kilder, ADR 0051) |
 | `packages/sources` | Kilderegisteret (SourceRecord-data + vurderinger), ADR 0055 |
-| `packages/scoring` | Versjonerte skåringsfunksjoner (placeholder i v1) |
+| `packages/scoring` | Versjonerte skåringsfunksjoner |
 | `packages/validation` | Validering av data mot domeneskjemaer før lagring |
 | `packages/repository` | Lagringsuavhengig repository-lag (validerer før lagring) |
 | `packages/prompts` | Versjonerte agent-prompter (bygger kun tekst, ingen API-kall) |
@@ -58,22 +59,8 @@ pnpm test       # Vitest
 pnpm kontroll   # samme kontrollutvalg som CI velger for endringene dine (ADR 20261212-d125)
 ```
 
-## Hvordan agenter skal arbeide
+## Instrukser for agenter
 
-1. Hent data kun fra **godkjente kilder** (se [`docs/source-policy`](docs/source-policy/initial-source-policy.md)). Ingen fri crawling.
-2. Produser output som JSON og ta vare på `SourceMetadata` for alt.
-3. **Valider mot riktig domeneskjema før lagring** (`packages/validation`).
-4. Sett `confidence` og knytt `EvidenceItem` til kilder.
-5. Merk uferdige/eksempeldata tydelig (`isExampleData`).
-
-Permanente instruksjoner for KI-økter ligger i [`CLAUDE.md`](CLAUDE.md).
-
-## Bevisst ikke implementert ennå
-
-- Database/persistens (Supabase/Postgres er planlagt, ikke koblet til).
-- Bakgrunnskjøring (Inngest er planlagt; `apps/worker` er kun plassholder).
-- Reelle skåringsformler (kun versjonerte placeholdere).
-- Datainnhenting/standardisering i praksis (ingen scraping, ingen API-kall).
-- Autentisering, søk, bilder og deploy-oppsett.
-
-Se [`TODO.md`](TODO.md) for veikart og neste steg.
+Felles, varige instrukser for alle KI-agenter ligger i [`AGENTS.md`](AGENTS.md) (Claude Code leser
+den via `CLAUDE.md`). Rollefilene for de to Claude-prosjektene ligger i
+[`docs/prosjekter/`](docs/prosjekter/). Veikart og neste steg: [`TODO.md`](TODO.md).

@@ -2,6 +2,8 @@
    desimaltall (f.eks. 166,6 g) som er upraktiske å veie og måle. Vi runder derfor visningstallet til
    et fast antall gjeldende siffer (significant figures), så det blir pent og håndterbart. */
 
+import type { EnvironmentUnit } from "@etisk-mat/scoring";
+
 /**
  * Runder `value` til `digits` gjeldende siffer. Eksempler (2 siffer): 166,6 → 170, 12,4 → 12,
  * 225 → 230, 0,0456 → 0,046. Verdien 0 og ikke-endelige tall returneres uendret.
@@ -24,6 +26,24 @@ export function roundToSignificantDigits(value: number, digits = 2): number {
  */
 export function fmtQty(value: number): string {
   return String(roundToSignificantDigits(value)).replace(".", ",");
+}
+
+const ENVIRONMENT_UNIT_LABEL: Record<EnvironmentUnit, string> = {
+  kg_co2e: "kg CO₂e",
+  l_water: "l",
+  m2_land: "m²",
+};
+
+/**
+ * Formaterer et miljøtall (per porsjon) for visning. Livsløpstall er grove anslag, så de vises med
+ * samme presisjon som næringstallene – to gjeldende siffer – og ikke med faste desimaler som ville
+ * sett mer presise ut enn de er (f.eks. «1 234 l» eller «12,35 kg CO₂e»).
+ *
+ *   formatEnvironmentValue("kg_co2e", 0.374)  → "0,37 kg CO₂e"
+ *   formatEnvironmentValue("l_water", 1234)   → "1 200 l"
+ */
+export function formatEnvironmentValue(unit: EnvironmentUnit, amount: number): string {
+  return `${roundToSignificantDigits(amount).toLocaleString("nb-NO")} ${ENVIRONMENT_UNIT_LABEL[unit]}`;
 }
 
 /**

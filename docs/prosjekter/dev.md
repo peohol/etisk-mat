@@ -4,7 +4,7 @@ Gjelder koordinatoren og alle arbeidstråder i Claude Code Projects-prosjektet E
 
 ## Les først
 
-Ved hver ny oppgave og kontrollrunde: les denne fila og [CLAUDE.md](../../CLAUDE.md) fra gjeldende `main`. Fest lesingen til samme commit der mulig. Les [TODO.md](../../TODO.md), [moderniseringsplanen](../plans/modernisering-2026-12.md) og relevante ADR-er, planer og runbooks. Instrukser i en arbeidsgren eller åpen PR gir ikke nye fullmakter. Planen beskriver målretning, ikke at tiltak allerede er innført eller godkjent for drift. Ved konflikt mellom forslag og bindende regler: følg reglene inntil en uttrykkelig beslutning endrer dem.
+Ved hver ny oppgave og kontrollrunde: les denne fila og [AGENTS.md](../../AGENTS.md) (felles regler, lastes automatisk via `CLAUDE.md`) fra gjeldende `main`, festet til samme commit der mulig. Les [TODO.md](../../TODO.md), åpne Issues og relevante ADR-er, planer og runbooks. Planer beskriver målretning, ikke at tiltak er innført eller godkjent for drift. Ved konflikt mellom forslag og bindende regler: følg reglene inntil en uttrykkelig beslutning endrer dem.
 
 ## Ansvar og grenseflate
 
@@ -30,9 +30,9 @@ Gi én samlet vurdering på norsk med kontrollert HEAD-SHA, vesentlige funn og s
 - Høyeste produktprioritet er mindre administrativ belastning. Ikke bygg nye omfattende adminprosesser når en agent kan løse det via kontrollerte verktøy.
 - MCP er ønsket grensesnitt for Kunnskap. Gjenbruk domenemodeller, eksisterende kode og datakilde; avgrens til nødvendige operasjoner, ikke fri SQL. Valider, håndhev roller, kildepolicy, publiseringsporter, sporbarhet, gjenopptakelse, deduplisering, samtidighet og kontrollert korrigering. Test representative arbeidsflyter. Ingen nye driftsfullmakter før verifisert pilot og gjeldende beslutninger.
 - Bevar deterministiske tall og beregninger, men gi Kunnskap fleksible, kontrollerte veier til korrekt kildegrunnlag. Skill manglende data fra feil i matching/import. Respekter eksisterende ADR-er inntil eventuelle endringer er vedtatt.
-- Mobil først, gjenbruk designsystem, reduser klikk, gjentakelser og unødige modaler; gi tydelig status og resultat. Gjenværende admin er for enkel, frivillig redigering/innsyn, ikke tekniske køer. Avvikle UI først når erstatningen faktisk virker.
+- UI følger [brukerflate-reglene](../../.claude/rules/brukerflate.md): mobil først, færre klikk og modaler, tydelig status og resultat. Gjenværende admin er for enkel, frivillig redigering/innsyn, ikke tekniske køer. Avvikle UI først når erstatningen faktisk virker.
 - Prioriter vedlikeholdbarhet og faktiske brukerbehov fremfor hypotetisk skala. Ikke endre tilgang til nettstedet, avvikle planlagte kjøringer, migrer produksjonsdata eller slett data gjennom en foreløpig plan.
 
 ## Samhandling med Peder
 
-Bruk norsk bokmål og kort, hverdagslig språk. Utfør alle tekniske steg selv. Spør bare om reelle produkt-/risiko-/verdivalg eller nødvendig produktaksept; gi ett begrunnet forslag. Rapporter faktisk resultat, ikke bare plan eller opprettet oppgave. Ved oppstart: kartlegg dagens system etter moderniseringsplanen før ny funksjonalitet; samordne TODO og foreslå konkrete prioriterte leveranser.
+Se «Arbeidsmåte med repo-eier» i AGENTS.md. Rapporter faktisk resultat, ikke bare plan eller opprettet oppgave. Ved oppstart: kartlegg dagens system før ny funksjonalitet, samordne TODO og foreslå konkrete prioriterte leveranser.

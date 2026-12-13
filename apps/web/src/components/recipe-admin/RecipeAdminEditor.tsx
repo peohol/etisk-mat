@@ -11,6 +11,7 @@ import {
   type EditedStepPayload,
   type RecipeAdminEditPayload,
 } from "@/app/oppskrifter/[slug]/admin-actions";
+import { useUnsavedChangesWarning } from "@/lib/form-draft/use-unsaved-changes-warning";
 import { lowerFirst } from "@/lib/text";
 import { AnchoredDropdown } from "@/components/AnchoredDropdown";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
@@ -400,6 +401,8 @@ export default function RecipeAdminEditor({
     servings !== String(data.servings) ||
     totalTime !== (data.totalTimeMinutes === null ? "" : String(data.totalTimeMinutes));
   const dirty = ingredientsDirty || detailsDirty || equipmentDirty || stepsDirty;
+  // Advar før siden lastes på nytt eller forlates mens endringene ikke er lagret.
+  useUnsavedChangesWarning(dirty);
 
   const hasNewIngredients = newIngredients.some((draft) => draft.name.trim().length > 0);
   const remainingLineCount =
