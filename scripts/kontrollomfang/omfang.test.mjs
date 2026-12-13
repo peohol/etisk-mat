@@ -182,6 +182,20 @@ describe("workspace i repoet", () => {
     expect(ekte.pakker.filter((p) => p.vercel).map((p) => p.dir)).toEqual(["apps/web"]);
   });
 
+  it("fasittestene (#603) kjører når fasiten, beregningen, mengdedata eller priser endres", () => {
+    for (const fil of [
+      "docs/scoring/fasit/tzatziki.json",
+      "packages/scoring/src/mass.ts",
+      "packages/domain/src/units.ts",
+      "packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json",
+      "packages/density/src/fixtures/fao-infoods-density.json",
+      "packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json",
+      "data/pipeline/recipes/recipe-tzatziki.json",
+    ]) {
+      expect(beregnOmfang([fil], ekte).test, fil).toContain("apps/web");
+    }
+  });
+
   it("web-appens `leser` dekker det Next sporer inn i utrullingen", () => {
     const web = ekte.pakker.find((p) => p.vercel);
     const nextConfig = readFileSync(path.join(rot, web.dir, "next.config.mjs"), "utf8");

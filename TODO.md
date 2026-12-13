@@ -1684,7 +1684,14 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       advarer om ulagrede endringer, miljøtall med to gjeldende siffer, kildeinnhold er data (ikke
       instrukser) i alle prompter og i MCP.
 - [ ] Hindre at redigering overskriver en nyere versjon av oppskriften ([#601](https://github.com/peohol/etisk-mat/issues/601), høy).
-- [ ] Uavhengig fasit for beregninger på hele oppskrifter ([#603](https://github.com/peohol/etisk-mat/issues/603), høy), med fasitverdier fra Kunnskap ([#602](https://github.com/peohol/etisk-mat/issues/602)).
+- [x] **Testoppsett for uavhengig fasit ([#603](https://github.com/peohol/etisk-mat/issues/603)):**
+      fasitfiler i `docs/scoring/fasit/` (skjema `RecipeFasit` i domain) testes mot appens vanlige
+      oppskriftsberegning, med toleranse og melding om hvilken linje som avviker. Gram per linje for
+      tzatziki, falafel og rød linsesuppe er regnet for hånd fra Matvaretabellen/FAO. Nye tester for at
+      manglende tetthet, vekt eller pris gir «mangler»/delsum. Rettet: kr per porsjon ble merket som
+      fullstendig selv når en linje manglet masse (og dermed pris).
+- [ ] Fasit for næring, klima og pris per porsjon for de samme oppskriftene, fra Kunnskap
+      ([#602](https://github.com/peohol/etisk-mat/issues/602)); legges inn i de eksisterende fasitfilene.
 - [ ] Sortering og sammenligning innen usikkerheten ([#604](https://github.com/peohol/etisk-mat/issues/604), middels).
 - [ ] Kort ned TODO.md til en sann oversikt ([#605](https://github.com/peohol/etisk-mat/issues/605), lav).
 - [ ] Følg opp risikobasert CI etter en uke: sjekk at nattlig full kjøring ikke har funnet feil som

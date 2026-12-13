@@ -496,7 +496,7 @@ export interface RecipeView {
   priceRangeLowNok?: number;
   /** Typisk kr/porsjon-spenn (høy). */
   priceRangeHighNok?: number;
-  /** True hvis ALLE masse-løste ingredienser hadde prisbevis (ellers er kr/porsjon en delsum). */
+  /** True hvis ALLE linjer har masse og prisbevis (ellers er kr/porsjon en delsum, et minstemål). */
   priceComplete?: boolean;
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
   priceBreakdown?: RecipePriceLineView[];
@@ -1019,7 +1019,9 @@ export function pipelineRecipeView(
     pricePerServingNok,
     priceRangeLowNok,
     priceRangeHighNok,
-    priceComplete: hasPrice ? priceResult.price?.complete : undefined,
+    // Fullstendig bare når ALLE linjer har både masse og pris: en linje uten masse har heller ingen
+    // kostnad, så summen er da et minstemål (samme regel som næring og klima, issue #603).
+    priceComplete: hasPrice ? priceResult.complete : undefined,
     priceBreakdown,
     tags: recipe.tags,
     ingredients: ingredientViews,

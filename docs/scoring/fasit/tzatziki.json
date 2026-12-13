@@ -1,0 +1,145 @@
+{
+  "recipeSlug": "tzatziki",
+  "preparedBy": "Dev (#603), 13.12.2026. Mengder regnet for hånd fra kildetallene; næring, klima og pris kommer fra Kunnskap (#602).",
+  "sources": [
+    "Matvaretabellen-snapshot (packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json), rå porsjonsdata per matvarekode, hentet 21.06.–03.07.2026",
+    "FAO/INFOODS Density Database 2.0 (2012), packages/density/src/fixtures/fao-infoods-density.json",
+    "Avgjorte regler: 1 ts = 5 ml og 1 ss = 15 ml (packages/domain/src/units.ts); tetthet fra dl-mål > FAO-alias > skjemål (ADR 0126); stk = hel-vare-vekt, delenhet (fedd) = egen vekt eller eksplisitt gram (ADR 0060/0099/0123); datalån av tetthet (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029)"
+  ],
+  "servings": 4,
+  "tolerance": {
+    "relative": 0.01
+  },
+  "lines": [
+    {
+      "line": {
+        "ingredientId": "ing-yoghurt",
+        "displayQuantity": 360,
+        "displayUnit": "ml",
+        "canonicalQuantity": 360,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "condition": "naturell"
+      },
+      "grams": {
+        "value": 360,
+        "source": "Matvaretabellen 01.011 «Yoghurt, naturell»: 1 dl = 100 g",
+        "calculation": "360 ml × 100 g ÷ 100 ml = 360 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "canonicalQuantity": 12,
+        "canonicalUnit": "g",
+        "countedUnit": "fedd",
+        "optional": false,
+        "form": "finhakket"
+      },
+      "grams": {
+        "value": 12,
+        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g (linjen oppgir også 12 g eksplisitt)",
+        "calculation": "4 fedd × 3 g = 12 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-dill",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "note": "kan byttes med ¼ ss estragon",
+        "optional": false
+      },
+      "grams": {
+        "value": 1.8,
+        "source": "Matvaretabellen 06.120 «Dill, rå»: 1 dl = 12 g",
+        "calculation": "1 ss = 15 ml; 15 ml × 12 g ÷ 100 ml = 1,8 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 27,
+        "source": "Matvaretabellen 08.019 «Olivenolje»: 1 dl = 90 g (dl-målet har forrang foran «1 spiseskje = 10 g» og FAO, ADR 0126)",
+        "calculation": "2 ss = 30 ml; 30 ml × 90 g ÷ 100 ml = 27 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-sitronsaft",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
+        "optional": true
+      },
+      "grams": {
+        "value": 60,
+        "source": "Matvaretabellen 06.729 «Sitronsaft, flaske»: 1 dl = 100 g (dl-målet har forrang foran «1 spiseskje = 11 g», ADR 0126)",
+        "calculation": "4 ss = 60 ml; 60 ml × 100 g ÷ 100 ml = 60 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-agurk",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "note": "små",
+        "optional": false,
+        "form": "i terninger"
+      },
+      "grams": {
+        "value": 650,
+        "source": "Matvaretabellen 06.010 «Agurk, norsk, rå»: 1 stk = 325 g",
+        "calculation": "2 stk × 325 g = 650 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "note": "etter smak",
+        "optional": false
+      },
+      "grams": {
+        "value": 6.5,
+        "source": "Matvaretabellen 12.022 «Salt, bordsalt»: 1 dl = 130 g (dl-målet har forrang foran «1 teskje = 7 g», ADR 0126)",
+        "calculation": "1 ts = 5 ml; 5 ml × 130 g ÷ 100 ml = 6,5 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 0.25,
+        "displayUnit": "ts",
+        "canonicalQuantity": 1.25,
+        "canonicalUnit": "ml",
+        "note": "etter smak",
+        "optional": false
+      },
+      "grams": {
+        "value": 0.75,
+        "source": "Matvaretabellen 12.111 «Pepper, sort»: 1 teskje = 3 g (ingen dl-mål, ingen FAO-alias, så skjemålet brukes, ADR 0126)",
+        "calculation": "0,25 ts × 3 g per ts = 0,75 g"
+      }
+    }
+  ],
+  "notes": [
+    "Agurklinjen har notatet «små», men Matvaretabellen har bare én stk-vekt (325 g). Fasiten følger kilden; om «små» bør gi lavere vekt er et faglig spørsmål (Kunnskap, #602).",
+    "Matvaretabellens skjemål avviker fra dl-målet for sitronsaft (1 ss = 11 g mot 15 g), olivenolje (10 g mot 13,5 g) og salt (1 ts = 7 g mot 6,5 g). Regelen i ADR 0126 gir dl-målet forrang."
+  ]
+}

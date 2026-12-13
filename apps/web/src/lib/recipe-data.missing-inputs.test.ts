@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import { Recipe, type Ingredient, type RecipeIngredient } from "@etisk-mat/domain";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { SEED_PRICE_EXPANSION } from "@etisk-mat/public-data";
+import { findPricePerGram } from "@etisk-mat/scoring";
+import { loadFallbackRecipes } from "@/data/pipeline-corpus";
+import { loadPipelineReference } from "@/data/published-recipes";
+import { SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
+import { pipelineRecipeView } from "@/lib/recipe-data";
+
+/**
+ * Manglende forutsetninger gir «mangler» eller delsum med forbehold, aldri et tall (issue #603,
+ * AGENTS.md «Ærlig datastatus»). Kjører appens vanlige oppskriftsberegning (`pipelineRecipeView`).
+ * Ingrediensene velges fra kildedataene (ikke fra appens resultat), så testen ikke avhenger av at
+ * en bestemt ingrediens fortsatt mangler data.
+ */
+
+const ingredients: Ingredient[] = matvaretabellenImport.ingredients.map((ingredient) =>
+  SEED_BORROW_EXPANSION.applyBorrowedDensity(ingredient),
+);
+const adminEvidence = loadPipelineReference().adminEvidence;
+
+function hasPrice(id: string): boolean {
+  const evidence = [
+    ...(SEED_PRICE_EXPANSION.evidenceByIngredientId.get(id) ?? []),
+    ...adminEvidence.filter((ev) => ev.subjectId === id),
+  ];
+  return findPricePerGram(evidence, id) !== undefined;
+}
+
+function pick(description: string, predicate: (ingredient: Ingredient) => boolean): Ingredient {
+  const found = ingredients.find(predicate);
+  if (found === undefined) throw new Error(`Fant ingen ingrediens som ${description}.`);
+  return found;
+}
+
+const withoutDensity = pick("mangler tetthet", (i) => i.densityGramPerMl === undefined);
+const withoutPieceWeight = pick(
+  "mangler stk-vekt",
+  (i) => i.gramPerPiece === undefined && i.gramPerCountedUnit === undefined,
+);
+const withoutPrice = pick("mangler pris", (i) => !hasPrice(i.id));
+const withPrice = pick("har pris", (i) => hasPrice(i.id));
+
+const base = loadFallbackRecipes().find((recipe) => recipe.slug === "tzatziki")!;
+
+function viewWith(lines: RecipeIngredient[]) {
+  return pipelineRecipeView(Recipe.parse({ ...base, ingredients: lines }));
+}
+
+const grams = (ingredientId: string, quantity: number): RecipeIngredient => ({
+  ingredientId,
+  displayQuantity: quantity,
+  displayUnit: "g",
+  canonicalQuantity: quantity,
+  canonicalUnit: "g",
+  optional: false,
+});
+
+describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
+  it("volumlinje uten tetthet: ingen gram eller bidrag, og næring/klima er delsum", () => {
+    const view = viewWith([
+      grams(withPrice.id, 100),
+      {
+        ingredientId: withoutDensity.id,
+        displayQuantity: 2,
+        displayUnit: "ss",
+        canonicalQuantity: 30,
+        canonicalUnit: "ml",
+        optional: false,
+      },
+    ]);
+    const line = view.ingredientContributions[1]!;
+    expect(line.grams).toBeUndefined();
+    expect(line.nutrients).toEqual({});
+    expect(line.environment).toEqual({});
+    expect(line.priceCentralNok).toBeUndefined();
+    expect(view.nutritionComplete).toBe(false);
+    expect(view.environmentComplete).toBe(false);
+    expect(view.priceComplete).not.toBe(true);
+  });
+
+  it("stk-linje uten kildebelagt vekt: ingen gram, og tallene er delsum", () => {
+    const view = viewWith([
+      grams(withPrice.id, 100),
+      {
+        ingredientId: withoutPieceWeight.id,
+        displayQuantity: 1,
+        displayUnit: "stk",
+        optional: false,
+      },
+    ]);
+    expect(view.ingredientContributions[1]!.grams).toBeUndefined();
+    expect(view.nutritionComplete).toBe(false);
+    expect(view.environmentComplete).toBe(false);
+  });
+
+  it("ingrediens uten pris: kr per porsjon er en delsum, og linjen har ingen kostnad (ikke 0)", () => {
+    const view = viewWith([grams(withPrice.id, 100), grams(withoutPrice.id, 100)]);
+    expect(view.pricePerServingNok).toBeGreaterThan(0);
+    expect(view.priceComplete).toBe(false);
+    expect(view.ingredientContributions[1]!.priceCentralNok).toBeUndefined();
+    expect(view.priceBreakdown?.map((l) => l.ingredientId)).toEqual([withPrice.id]);
+  });
+
+  it("ingen linjer med pris: ingen kr per porsjon og ingen priskilde", () => {
+    const view = viewWith([grams(withoutPrice.id, 100)]);
+    expect(view.pricePerServingNok).toBeUndefined();
+    expect(view.priceRangeLowNok).toBeUndefined();
+    expect(view.priceSource).toBeNull();
+    expect(view.priceComplete).toBeUndefined();
+  });
+
+  it("ingen linjer med masse: ingen nærings- eller klimatall", () => {
+    const view = viewWith([
+      {
+        ingredientId: withoutPieceWeight.id,
+        displayQuantity: 1,
+        displayUnit: "stk",
+        optional: false,
+      },
+    ]);
+    expect(view.nutritionRows).toBeNull();
+    expect(view.environmentRows).toBeNull();
+    expect(view.pricePerServingNok).toBeUndefined();
+    expect(view.energyPerServingKcal).toBeNull();
+  });
+});

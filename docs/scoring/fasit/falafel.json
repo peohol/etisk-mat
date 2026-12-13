@@ -1,0 +1,192 @@
+{
+  "recipeSlug": "falafel",
+  "preparedBy": "Dev (#603), 13.12.2026. Mengder regnet for hånd fra kildetallene; næring, klima og pris kommer fra Kunnskap (#602).",
+  "sources": [
+    "Matvaretabellen-snapshot (packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json), rå porsjonsdata per matvarekode, hentet 21.06.–03.07.2026",
+    "FAO/INFOODS Density Database 2.0 (2012), packages/density/src/fixtures/fao-infoods-density.json",
+    "Avgjorte regler: 1 ts = 5 ml og 1 ss = 15 ml (packages/domain/src/units.ts); tetthet fra dl-mål > FAO-alias > skjemål (ADR 0126); stk = hel-vare-vekt, delenhet (fedd) = egen vekt eller eksplisitt gram (ADR 0060/0099/0123); datalån av tetthet (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029)"
+  ],
+  "servings": 4,
+  "tolerance": {
+    "relative": 0.01
+  },
+  "lines": [
+    {
+      "line": {
+        "ingredientId": "ing-mvt-kikerter",
+        "displayQuantity": 480,
+        "displayUnit": "g",
+        "canonicalQuantity": 480,
+        "canonicalUnit": "g",
+        "note": "tørre, bløtlagt over natten",
+        "optional": false
+      },
+      "grams": {
+        "value": 480,
+        "source": "Oppskriften oppgir mengden i gram",
+        "calculation": "480 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "canonicalQuantity": 12,
+        "canonicalUnit": "g",
+        "countedUnit": "fedd",
+        "optional": false,
+        "form": "i skiver"
+      },
+      "grams": {
+        "value": 12,
+        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g (linjen oppgir også 12 g eksplisitt)",
+        "calculation": "4 fedd × 3 g = 12 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-persille",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "hakket"
+      },
+      "grams": {
+        "value": 7.2,
+        "source": "Matvaretabellen 06.050 «Persille, norsk, rå»: 1 dl = 12 g",
+        "calculation": "4 ss = 60 ml; 60 ml × 12 g ÷ 100 ml = 7,2 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "i biter"
+      },
+      "grams": {
+        "value": 160,
+        "source": "Matvaretabellen 06.042 «Løk, gul, norsk, rå»: 1 stk = 160 g",
+        "calculation": "1 stk × 160 g = 160 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-korianderfro",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt"
+      },
+      "grams": {
+        "value": 2,
+        "source": "Matvaretabellen 06.194 «Korianderfrø»: 1 teskje = 2 g (ingen dl-mål eller FAO-alias)",
+        "calculation": "1 ts × 2 g = 2 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-spisskummen",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt"
+      },
+      "grams": {
+        "value": 3,
+        "source": "Matvaretabellen 06.266 «Spisskummen, malt»: 1 teskje = 3 g (ingen dl-mål eller FAO-alias)",
+        "calculation": "1 ts × 3 g = 3 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-kajennepepper",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 3,
+        "source": "Datalån av tetthet fra chilipulver (ADR 0130, packages/matvaretabellen/src/ingredientDataBorrows.ts); Matvaretabellen 06.152 «Chilipulver»: 1 teskje = 3 g",
+        "calculation": "1 ts × 3 g = 3 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-bakepulver",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 4.5,
+        "source": "FAO/INFOODS 2.0 «Baking powder»: 0,9 g/ml (FAO-alias har forrang foran Matvaretabellens «1 teskje = 6 g», ADR 0126)",
+        "calculation": "1 ts = 5 ml; 5 ml × 0,9 g/ml = 4,5 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-hvetemel",
+        "displayQuantity": 6,
+        "displayUnit": "ss",
+        "canonicalQuantity": 90,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 49.5,
+        "source": "Matvaretabellen 05.010 «Hvetemel, siktet»: 1 dl = 55 g (dl-målet har forrang foran «1 spiseskje = 9 g», ADR 0126)",
+        "calculation": "6 ss = 90 ml; 90 ml × 55 g ÷ 100 ml = 49,5 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-solsikkeolje",
+        "displayQuantity": 118,
+        "displayUnit": "ml",
+        "canonicalQuantity": 118,
+        "canonicalUnit": "ml",
+        "note": "til steking (solsikke- eller maisolje)",
+        "optional": false
+      },
+      "grams": {
+        "value": 106.2,
+        "source": "Matvaretabellen 08.106 «Solsikkeolje»: 1 dl = 90 g",
+        "calculation": "118 ml × 90 g ÷ 100 ml = 106,2 g"
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pitabrod",
+        "displayQuantity": 300,
+        "displayUnit": "g",
+        "canonicalQuantity": 300,
+        "canonicalUnit": "g",
+        "note": "til servering",
+        "optional": false,
+        "isGarnish": true
+      },
+      "grams": {
+        "value": 300,
+        "source": "Oppskriften oppgir mengden i gram",
+        "calculation": "300 g"
+      }
+    }
+  ],
+  "notes": [
+    "Bakepulver: FAO gir 4,5 g per ts, Matvaretabellens skjemål 6 g. ADR 0126 bestemmer FAO foran skjemål; om det er faglig riktig vurderes av Kunnskap (#602).",
+    "Oljelinjen (118 ml) er allerede satt til oljeopptaket etter ADR 0184 pkt. 11, så hele linjen teller."
+  ]
+}
