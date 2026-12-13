@@ -215,6 +215,10 @@ export default function RecipeAdminEditor({
   // Kandidat-modus (ADR 0160): samme flate på vurderingssiden, men uten de publisert-avhengige
   // delene (byttealternativer + «helt ny ingrediens»-agentsporet – de håndteres av problemkortene).
   const isCandidate = data.target.kind === "candidate";
+  // Utgangspunktet redigeringene bygger på, låst ved åpning som resten av tilstanden (issue #601).
+  // Revaliderer siden mens editoren er åpen, får `data` nye verdier; da skal lagringen avvises, ikke
+  // sende de gamle redigeringene med det nye fingeravtrykket.
+  const [baseFingerprint] = useState(data.baseFingerprint);
 
   // ── Detaljer ────────────────────────────────────────────────────────────────
   const [title, setTitle] = useState(data.title);
@@ -482,7 +486,7 @@ export default function RecipeAdminEditor({
     const payload: RecipeAdminEditPayload = {
       recipeId: data.recipeId,
       slug: data.slug,
-      baseFingerprint: data.baseFingerprint,
+      baseFingerprint,
       ...(data.target.kind === "candidate" ? { candidateId: data.target.candidateId } : {}),
       lines: lines.map((line) => ({
         position: line.position,
