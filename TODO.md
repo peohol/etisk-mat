@@ -1685,6 +1685,14 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       instrukser) i alle prompter og i MCP.
 - [ ] Hindre at redigering overskriver en nyere versjon av oppskriften ([#601](https://github.com/peohol/etisk-mat/issues/601), høy).
 - [ ] Uavhengig fasit for beregninger på hele oppskrifter ([#603](https://github.com/peohol/etisk-mat/issues/603), høy), med fasitverdier fra Kunnskap ([#602](https://github.com/peohol/etisk-mat/issues/602)).
+- [x] Fasitverdier for de tre publiserte oppskriftene (Tzatziki, Gresk salat, Speilegg) i
+      [`docs/scoring/fasit/`](docs/scoring/fasit/README.md) ([#602](https://github.com/peohol/etisk-mat/issues/602)):
+      mengde → gram, næring, klima og pris per linje og per porsjon, med kilde og utregning, og
+      maskinlesbart i `fasit-verdier.json`. Næring og masse stemmer med appen. Avvik:
+  - [ ] Klima merkes «minstemål» selv når bare «ikke aktuelt»-linjer mangler ([#620](https://github.com/peohol/etisk-mat/issues/620), middels).
+  - [ ] Pris vises som beløp når det meste av retten mangler pris ([#621](https://github.com/peohol/etisk-mat/issues/621), middels).
+  - [ ] Bruk AGRIBALYSE-radene for balsamico og vineddik ([#622](https://github.com/peohol/etisk-mat/issues/622), lav).
+  - [ ] Fyll manglende og lite representative priser i de publiserte oppskriftene ([#623](https://github.com/peohol/etisk-mat/issues/623), Kunnskap, middels).
 - [x] Sortering og sammenligning innen usikkerheten ([#604](https://github.com/peohol/etisk-mat/issues/604)): oppskriftslista sorterer på de viste, avrundede verdiene (pris etter `format-price.ts`, skår som helt tall, snitt med én desimal), sikre før foreløpige og manglende, likt viste etter tittel. «Skår per krone» beholdt med forbehold og grov avrunding (to gjeldende siffer).
 - [ ] Kort ned TODO.md til en sann oversikt ([#605](https://github.com/peohol/etisk-mat/issues/605), lav).
 - [ ] Følg opp risikobasert CI etter en uke: sjekk at nattlig full kjøring ikke har funnet feil som

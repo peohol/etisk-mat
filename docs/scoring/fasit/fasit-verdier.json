@@ -1,0 +1,423 @@
+{
+  "_meta": {
+    "description": "Uavhengig fasit for hele publiserte oppskrifter (sak #602). Regnet ut fra kildetallene uten å lese appens resultat. Utregning og kilder per linje: <slug>.md i samme mappe.",
+    "computedAt": "2026-12-13",
+    "units": {
+      "grams": "g",
+      "per100g": "Matvaretabellen per 100 g (kcal, g)",
+      "kgCo2ePerKg": "kg CO2e per kg vare",
+      "kgCo2e": "kg CO2e for linjen i hele oppskriften",
+      "nokPerKg": "kr per kg",
+      "nok": "kr for linjen i hele oppskriften",
+      "perServing": "sum ÷ porsjoner; nokPricedLinesOnly er en delsum når priceMassCoverage < 1"
+    },
+    "nutrientKeys": {
+      "kcal": "energi",
+      "prot": "protein",
+      "fett": "fett",
+      "mettet": "mettede fettsyrer",
+      "karbo": "karbohydrat",
+      "sukker": "sukkerarter (Mono+Di)",
+      "fiber": "kostfiber",
+      "salt": "salt (NaCl)"
+    },
+    "nullMeans": "null = ikke aktuelt eller mangler (se .md); aldri 0",
+    "suggestedTolerance": "Relativ 0,1 % for masse, næring og klima; 0,01 kr for pris. Tallene er utregnet med full presisjon og er ikke avrundet for visning."
+  },
+  "tzatziki": {
+    "title": "Tzatziki",
+    "servings": 4,
+    "lines": [
+      {
+        "name": "Yoghurt naturell",
+        "quantity": "360 ml",
+        "matvaretabellenFoodId": "01.011",
+        "grams": 360.0,
+        "per100g": {
+          "kcal": 69,
+          "prot": 4,
+          "fett": 3.4,
+          "mettet": 2.2,
+          "karbo": 5.6,
+          "sukker": 5.6,
+          "fiber": 0,
+          "salt": 0.1
+        },
+        "kgCo2ePerKg": 3.15,
+        "climateSource": "P&N Milk",
+        "kgCo2e": 1.134,
+        "nokPerKg": null,
+        "nok": null
+      },
+      {
+        "name": "Hvitløk",
+        "quantity": "4 fedd",
+        "matvaretabellenFoodId": "06.038",
+        "grams": 12,
+        "per100g": {
+          "kcal": 106,
+          "prot": 7.9,
+          "fett": 0.6,
+          "mettet": 0.1,
+          "karbo": 16.3,
+          "sukker": 1.6,
+          "fiber": 2,
+          "salt": 0
+        },
+        "kgCo2ePerKg": 0.5,
+        "climateSource": "P&N Onions & Leeks",
+        "kgCo2e": 0.006,
+        "nokPerKg": 225.3333,
+        "nok": 2.704
+      },
+      {
+        "name": "Dill",
+        "quantity": "1 ss (15 ml)",
+        "matvaretabellenFoodId": "06.120",
+        "grams": 1.8,
+        "per100g": {
+          "kcal": 48,
+          "prot": 3.5,
+          "fett": 1.1,
+          "mettet": 0.1,
+          "karbo": 4.9,
+          "sukker": 4.9,
+          "fiber": 2,
+          "salt": 0.1
+        },
+        "kgCo2ePerKg": null,
+        "climateSource": "ikke aktuelt/hull",
+        "kgCo2e": null,
+        "nokPerKg": 997.5,
+        "nok": 1.7955
+      },
+      {
+        "name": "Olivenolje",
+        "quantity": "2 ss (30 ml)",
+        "matvaretabellenFoodId": "08.019",
+        "grams": 27.0,
+        "per100g": {
+          "kcal": 892,
+          "prot": 0.2,
+          "fett": 99,
+          "mettet": 14,
+          "karbo": 0,
+          "sukker": 0,
+          "fiber": 0,
+          "salt": 0
+        },
+        "kgCo2ePerKg": 5.42,
+        "climateSource": "P&N Olive Oil",
+        "kgCo2e": 0.14634,
+        "nokPerKg": 72.1111,
+        "nok": 1.947
+      },
+      {
+        "name": "Sitronsaft (valgfri)",
+        "quantity": "4 ss (60 ml)",
+        "matvaretabellenFoodId": "06.729",
+        "grams": 60.0,
+        "per100g": {
+          "kcal": 8,
+          "prot": 0.3,
+          "fett": 0,
+          "mettet": 0,
+          "karbo": 1.6,
+          "sukker": 1.6,
+          "fiber": 0.1,
+          "salt": 0
+        },
+        "kgCo2ePerKg": 0.39,
+        "climateSource": "P&N Citrus Fruit",
+        "kgCo2e": 0.0234,
+        "nokPerKg": 168.6957,
+        "nok": 10.121739
+      },
+      {
+        "name": "Agurk",
+        "quantity": "2 stk (små)",
+        "matvaretabellenFoodId": "06.010",
+        "grams": 650,
+        "per100g": {
+          "kcal": 9,
+          "prot": 0.8,
+          "fett": 0,
+          "mettet": 0,
+          "karbo": 1.3,
+          "sukker": 1.3,
+          "fiber": 0.4,
+          "salt": 0
+        },
+        "kgCo2ePerKg": 0.53,
+        "climateSource": "P&N Other Vegetables",
+        "kgCo2e": 0.3445,
+        "nokPerKg": null,
+        "nok": null
+      },
+      {
+        "name": "Salt",
+        "quantity": "1 ts (5 ml)",
+        "matvaretabellenFoodId": "12.022",
+        "grams": 6.5,
+        "per100g": {
+          "kcal": 0,
+          "prot": 0,
+          "fett": 0,
+          "mettet": 0,
+          "karbo": 0,
+          "sukker": 0,
+          "fiber": 0,
+          "salt": 98.3
+        },
+        "kgCo2ePerKg": null,
+        "climateSource": "ikke aktuelt/hull",
+        "kgCo2e": null,
+        "nokPerKg": 7.9,
+        "nok": 0.05135
+      },
+      {
+        "name": "Pepper",
+        "quantity": "¼ ts (1,25 ml)",
+        "matvaretabellenFoodId": "12.111",
+        "grams": 0.75,
+        "per100g": {
+          "kcal": 277,
+          "prot": 10.4,
+          "fett": 3.3,
+          "mettet": 1.4,
+          "karbo": 38.7,
+          "sukker": 0.6,
+          "fiber": 25,
+          "salt": 0.1
+        },
+        "kgCo2ePerKg": null,
+        "climateSource": "ikke aktuelt/hull",
+        "kgCo2e": null,
+        "nokPerKg": 453.8462,
+        "nok": 0.340385
+      }
+    ],
+    "perServing": {
+      "grams": 279.5125,
+      "kcal": 142.0504,
+      "prot": 5.2308,
+      "fett": 9.7716,
+      "mettet": 2.9311,
+      "karbo": 7.9761,
+      "sukker": 7.4637,
+      "fiber": 0.7809,
+      "salt": 1.688,
+      "kgCo2e": 0.41356,
+      "nokPricedLinesOnly": 4.24,
+      "priceMassCoverage": 0.0966
+    }
+  },
+  "gresk-salat-med-vannmelon-og-feta": {
+    "title": "Gresk salat med vannmelon og feta",
+    "servings": 2,
+    "lines": [
+      {
+        "name": "Vannmelon",
+        "quantity": "200 g",
+        "matvaretabellenFoodId": "06.543",
+        "grams": 200,
+        "per100g": {
+          "kcal": 36,
+          "prot": 0.8,
+          "fett": 0.1,
+          "mettet": 0,
+          "karbo": 7.6,
+          "sukker": 7.6,
+          "fiber": 0.5,
+          "salt": 0
+        },
+        "kgCo2ePerKg": 1.05,
+        "climateSource": "P&N Other Fruit",
+        "kgCo2e": 0.21,
+        "nokPerKg": 19.9,
+        "nok": 3.98
+      },
+      {
+        "name": "Feta",
+        "quantity": "200 g",
+        "matvaretabellenFoodId": "01.188",
+        "grams": 200,
+        "per100g": {
+          "kcal": 260,
+          "prot": 18.1,
+          "fett": 20.8,
+          "mettet": 13.3,
+          "karbo": 0.2,
+          "sukker": 0.2,
+          "fiber": 0,
+          "salt": 2.7
+        },
+        "kgCo2ePerKg": 23.88,
+        "climateSource": "P&N Cheese",
+        "kgCo2e": 4.776,
+        "nokPerKg": 137.5,
+        "nok": 27.5
+      },
+      {
+        "name": "Rødløk",
+        "quantity": "½ stk",
+        "matvaretabellenFoodId": "06.042",
+        "grams": 80.0,
+        "per100g": {
+          "kcal": 30,
+          "prot": 1,
+          "fett": 0,
+          "mettet": 0,
+          "karbo": 4.4,
+          "sukker": 4.4,
+          "fiber": 4,
+          "salt": 0
+        },
+        "kgCo2ePerKg": 0.5,
+        "climateSource": "P&N Onions & Leeks",
+        "kgCo2e": 0.04,
+        "nokPerKg": 28.875,
+        "nok": 2.31
+      },
+      {
+        "name": "Olivenolje",
+        "quantity": "75 ml",
+        "matvaretabellenFoodId": "08.019",
+        "grams": 67.5,
+        "per100g": {
+          "kcal": 892,
+          "prot": 0.2,
+          "fett": 99,
+          "mettet": 14,
+          "karbo": 0,
+          "sukker": 0,
+          "fiber": 0,
+          "salt": 0
+        },
+        "kgCo2ePerKg": 5.42,
+        "climateSource": "P&N Olive Oil",
+        "kgCo2e": 0.36585,
+        "nokPerKg": 72.1111,
+        "nok": 4.8675
+      },
+      {
+        "name": "Balsamicoeddik",
+        "quantity": "75 ml",
+        "matvaretabellenFoodId": "10.129",
+        "grams": 75.0,
+        "per100g": {
+          "kcal": 62,
+          "prot": 0.5,
+          "fett": 0,
+          "mettet": 0,
+          "karbo": 15,
+          "sukker": 15,
+          "fiber": 0,
+          "salt": 0.1
+        },
+        "kgCo2ePerKg": 0.96,
+        "climateSource": "AGRIBALYSE Vinaigre balsamique (11091)",
+        "kgCo2e": 0.072,
+        "nokPerKg": 750.8,
+        "nok": 56.31
+      },
+      {
+        "name": "Havsalt",
+        "quantity": "½ ts (2,5 ml)",
+        "matvaretabellenFoodId": "12.026",
+        "grams": 3.25,
+        "per100g": {
+          "kcal": 0,
+          "prot": 0,
+          "fett": 0,
+          "mettet": 0,
+          "karbo": 0,
+          "sukker": 0,
+          "fiber": 0,
+          "salt": 94
+        },
+        "kgCo2ePerKg": null,
+        "climateSource": "ikke aktuelt/hull",
+        "kgCo2e": null,
+        "nokPerKg": 9.975,
+        "nok": 0.032419
+      },
+      {
+        "name": "Pepper",
+        "quantity": "½ ts (2,5 ml)",
+        "matvaretabellenFoodId": "12.111",
+        "grams": 1.5,
+        "per100g": {
+          "kcal": 277,
+          "prot": 10.4,
+          "fett": 3.3,
+          "mettet": 1.4,
+          "karbo": 38.7,
+          "sukker": 0.6,
+          "fiber": 25,
+          "salt": 0.1
+        },
+        "kgCo2ePerKg": null,
+        "climateSource": "ikke aktuelt/hull",
+        "kgCo2e": null,
+        "nokPerKg": 453.8462,
+        "nok": 0.680769
+      }
+    ],
+    "perServing": {
+      "grams": 313.625,
+      "kcal": 634.3775,
+      "prot": 19.633,
+      "fett": 54.3372,
+      "mettet": 18.0355,
+      "karbo": 15.4753,
+      "sukker": 15.1895,
+      "fiber": 2.2875,
+      "salt": 4.2658,
+      "kgCo2e": 2.731925,
+      "nokPricedLinesOnly": 47.8403,
+      "priceMassCoverage": 1.0
+    }
+  },
+  "speilegg": {
+    "title": "Speilegg",
+    "servings": 1,
+    "lines": [
+      {
+        "name": "Egg",
+        "quantity": "1 stk",
+        "matvaretabellenFoodId": "02.001",
+        "grams": 55,
+        "per100g": {
+          "kcal": 149,
+          "prot": 13,
+          "fett": 10.7,
+          "mettet": 3,
+          "karbo": 0.3,
+          "sukker": 0.3,
+          "fiber": 0,
+          "salt": 0.4
+        },
+        "kgCo2ePerKg": 4.67,
+        "climateSource": "P&N Eggs",
+        "kgCo2e": 0.25685,
+        "nokPerKg": null,
+        "nok": null
+      }
+    ],
+    "perServing": {
+      "grams": 55.0,
+      "kcal": 81.95,
+      "prot": 7.15,
+      "fett": 5.885,
+      "mettet": 1.65,
+      "karbo": 0.165,
+      "sukker": 0.165,
+      "fiber": 0.0,
+      "salt": 0.22,
+      "kgCo2e": 0.25685,
+      "nokPricedLinesOnly": 0.0,
+      "priceMassCoverage": 0.0
+    }
+  }
+}
