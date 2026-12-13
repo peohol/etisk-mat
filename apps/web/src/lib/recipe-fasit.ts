@@ -1,0 +1,179 @@
+import {
+  Recipe,
+  allowedDeviation,
+  isFasitMissing,
+  isWithinTolerance,
+  type FasitExpected,
+  type FasitTolerance,
+  type FasitValueKey,
+  type RecipeFasit,
+  type RecipeIngredient,
+} from "@etisk-mat/domain";
+import { ENVIRONMENT_UNITS, type EnvironmentUnit } from "@etisk-mat/scoring";
+import type { IngredientContribution, RecipeView } from "@/lib/recipe-data";
+
+/**
+ * Sammenligner appens vanlige oppskriftsberegning (`pipelineRecipeView`) med en uavhengig fasit
+ * (issue #603, `RecipeFasit` i packages/domain). Ren logikk uten filsystem; testene leser fasitfilene.
+ */
+
+/** Ett avvik mellom appen og fasiten, med hvor det er og en lesbar forklaring. */
+export interface FasitDeviation {
+  /** «Linje 3 (ing-mvt-dill, 1 ss): gram» eller «Per porsjon: kcal». */
+  where: string;
+  message: string;
+}
+
+/**
+ * Kr per porsjon vises avrundet til 0,1 kr (`pipelineRecipeView`). Avrundingen er ikke et
+ * regnefeil, så toleransen for disse tallene er minst et halvt avrundingstrinn.
+ */
+const PER_SERVING_DISPLAY_ROUNDING: Partial<Record<FasitValueKey, number>> = {
+  nok: 0.05,
+  nok_low: 0.05,
+  nok_high: 0.05,
+};
+
+const ENVIRONMENT_KEYS: ReadonlySet<string> = new Set(ENVIRONMENT_UNITS);
+
+/** Bygger oppskriften testen regner på: korpusets metadata med fasitens låste porsjoner og linjer. */
+export function fasitRecipe(base: Recipe, fasit: RecipeFasit): Recipe {
+  return Recipe.parse({
+    ...base,
+    servings: fasit.servings,
+    ingredients: fasit.lines.map((l) => l.line),
+  });
+}
+
+function formatNumber(n: number): string {
+  return String(Number(n.toPrecision(4))).replace(".", ",");
+}
+
+function lineLabel(index: number, line: RecipeIngredient): string {
+  const amount =
+    line.displayQuantity !== undefined
+      ? `${formatNumber(line.displayQuantity)} ${line.countedUnit ?? line.displayUnit ?? ""}`.trim()
+      : "uten mengde";
+  return `Linje ${index + 1} (${line.ingredientId}, ${amount})`;
+}
+
+function compareValue(
+  where: string,
+  expected: FasitExpected,
+  actual: number | undefined,
+  defaultTolerance: FasitTolerance,
+  minimumAbsolute = 0,
+): FasitDeviation | undefined {
+  if (isFasitMissing(expected)) {
+    return actual === undefined
+      ? undefined
+      : {
+          where,
+          message: `appen viser ${formatNumber(actual)}, men fasiten sier «mangler» (${expected.reason})`,
+        };
+  }
+  if (actual === undefined) {
+    return {
+      where,
+      message: `appen viser «mangler», men fasiten er ${formatNumber(expected.value)} (${expected.source})`,
+    };
+  }
+  const base = expected.tolerance ?? defaultTolerance;
+  const tolerance: FasitTolerance = {
+    ...base,
+    absolute: Math.max(base.absolute ?? 0, minimumAbsolute),
+  };
+  if (isWithinTolerance(expected.value, actual, tolerance)) return undefined;
+  return {
+    where,
+    message:
+      `fasit ${formatNumber(expected.value)}, appen ${formatNumber(actual)} ` +
+      `(avvik ${formatNumber(actual - expected.value)}, tillatt ±${formatNumber(allowedDeviation(expected.value, tolerance))}). ` +
+      `Fasitens utregning: ${expected.calculation}`,
+  };
+}
+
+/** Linjens bidrag til hele oppskriften for en nøkkel, slik appen regner det. */
+function lineValue(c: IngredientContribution, key: FasitValueKey): number | undefined {
+  if (key === "nok") return c.priceCentralNok;
+  if (key === "nok_low") return c.priceLowNok;
+  if (key === "nok_high") return c.priceHighNok;
+  if (ENVIRONMENT_KEYS.has(key)) return c.environment[key as EnvironmentUnit];
+  return c.nutrients[key as keyof IngredientContribution["nutrients"]];
+}
+
+/** Per-porsjon-tallet appen viser for en nøkkel (`undefined` = vises som «mangler»). */
+function perServingValue(view: RecipeView, key: FasitValueKey): number | undefined {
+  if (key === "nok") return view.pricePerServingNok;
+  if (key === "nok_low") return view.priceRangeLowNok;
+  if (key === "nok_high") return view.priceRangeHighNok;
+  if (ENVIRONMENT_KEYS.has(key))
+    return view.environmentRows?.find((r) => r.unit === key)?.amountPerServing;
+  return view.nutritionRows?.find((r) => r.sourceUnit === key)?.amountPerServing;
+}
+
+/** Alle avvik mellom appens visning av oppskriften og fasiten. Tom liste = appen regner som fasiten. */
+export function compareWithFasit(view: RecipeView, fasit: RecipeFasit): FasitDeviation[] {
+  const deviations: FasitDeviation[] = [];
+  const push = (d: FasitDeviation | undefined) => {
+    if (d) deviations.push(d);
+  };
+
+  if (view.ingredientContributions.length !== fasit.lines.length) {
+    deviations.push({
+      where: "Oppskriften",
+      message: `appen har ${view.ingredientContributions.length} linjer, fasiten ${fasit.lines.length}`,
+    });
+    return deviations;
+  }
+
+  fasit.lines.forEach((fasitLine, i) => {
+    const label = lineLabel(i, fasitLine.line);
+    const contribution = view.ingredientContributions[i]!;
+    push(compareValue(`${label}: gram`, fasitLine.grams, contribution.grams, fasit.tolerance));
+    for (const [key, expected] of Object.entries(fasitLine.values ?? {})) {
+      const k = key as FasitValueKey;
+      push(compareValue(`${label}: ${k}`, expected!, lineValue(contribution, k), fasit.tolerance));
+    }
+  });
+
+  for (const [key, expected] of Object.entries(fasit.perServing ?? {})) {
+    const k = key as FasitValueKey;
+    push(
+      compareValue(
+        `Per porsjon: ${k}`,
+        expected!,
+        perServingValue(view, k),
+        fasit.tolerance,
+        PER_SERVING_DISPLAY_ROUNDING[k],
+      ),
+    );
+  }
+
+  const completeness = fasit.completeness ?? {};
+  const actualCompleteness = {
+    nutrition: view.nutritionComplete,
+    environment: view.environmentComplete,
+    price: view.priceComplete ?? false,
+  };
+  const dimensionName = { nutrition: "næring", environment: "klima/miljø", price: "pris" };
+  for (const dim of ["nutrition", "environment", "price"] as const) {
+    const expected = completeness[dim];
+    if (expected === undefined || expected === actualCompleteness[dim]) continue;
+    deviations.push({
+      where: `Fullstendighet: ${dimensionName[dim]}`,
+      message: expected
+        ? "fasiten har data for alle linjer, men appen merker tallet som delsum"
+        : "fasiten mangler data for minst én linje, men appen viser tallet som fullstendig",
+    });
+  }
+  return deviations;
+}
+
+/** Avvikene som én lesbar tekst (til testfeil). */
+export function formatDeviations(slug: string, deviations: readonly FasitDeviation[]): string {
+  return [
+    `Appen regner annerledes enn fasiten for «${slug}» (docs/scoring/fasit/${slug}.json):`,
+    ...deviations.map((d) => `- ${d.where}: ${d.message}`),
+  ].join("\n");
+}

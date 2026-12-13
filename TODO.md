@@ -22,7 +22,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 ## Nå
 
 - [ ] Uavhengig fasit for beregninger på hele oppskrifter
-      ([#603](https://github.com/peohol/etisk-mat/issues/603), høy), med fasitverdier fra Kunnskap
+      ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): testoppsettet og gram per linje
+      for tzatziki, falafel og rød linsesuppe er på plass (`docs/scoring/fasit/`); venter på
+      fasitverdier for næring, klima og pris fra Kunnskap
       ([#602](https://github.com/peohol/etisk-mat/issues/602)).
 - [ ] Fullfør adminavviklingen: pilot B og E, første bestilling til utføreren, slå av den gamle
       Routinen og rydd rester etter den ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).

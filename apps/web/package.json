@@ -15,7 +15,8 @@
   },
   "kontrollomfang": {
     "leser": [
-      "data/pipeline/"
+      "data/pipeline/",
+      "docs/scoring/fasit/"
     ]
   },
   "dependencies": {
