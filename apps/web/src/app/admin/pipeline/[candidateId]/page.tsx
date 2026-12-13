@@ -7,8 +7,8 @@ import {
   openBlockerIssues,
   isSystemHandledDataGapIssue,
   parseAgentRejectionNotes,
-  planReviewResolutions,
   type EvidenceItem,
+  type Recipe,
   type ReviewIssue,
   type ReviewResolution,
   type ReviewResolutionAuditEntry,
@@ -37,7 +37,7 @@ import {
 import { groupRecipeDataGaps, type RecipeDataGap } from "@/data/ingredient-gaps-core";
 import { loadRecipeDataGaps } from "@/data/recipe-readiness";
 import { canonicalIngredientOptions } from "@/data/published-ingredients";
-import { applyRecipeOverride } from "@/data/recipe-override";
+import { candidateRecipeAsItWillBe } from "@/data/recipe-edit-baseline";
 import { ReviewIssueForm, type PreviousResolutionInput } from "../_components/ReviewIssueForm";
 import { IssueAccordion, type IssueAccordionCard } from "../_components/IssueAccordion";
 import { ScrollToSection } from "../_components/ScrollToSection";
@@ -405,36 +405,28 @@ export default async function AdminRecipeReviewPage({
   // lagrede beslutninger («sett mengde», «fjern» …) vises umiddelbart i oppskriften øverst – selv om
   // selve fila først endres ved neste pipeline-kjøring. `enter_data`-bevis injiseres i skåringen på
   // samme måte som effekt-forhåndsvisningen gjør det.
+  // Admin-overlegget (ADR 0152/0159) anvendes SIST. Samme funksjon gir lagringen utgangspunktet, så
+  // linjeposisjonene editoren sender tilbake peker på de samme linjene (issue #601).
   const fileRecipe = loadCandidateRecipe(candidateId);
-  let effectiveRecipe = fileRecipe;
   const extraEvidence = new Map<string, EvidenceItem[]>();
   let requeuePending = false;
-  if (fileRecipe && resolutions.length > 0) {
-    try {
-      const plan = planReviewResolutions(fileRecipe, issues, resolutions, new Date().toISOString());
-      effectiveRecipe = plan.recipe;
-      requeuePending = plan.requeue;
-      for (const evidence of plan.evidenceToWrite) {
-        if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
-        const list = extraEvidence.get(evidence.subjectId) ?? [];
-        list.push(evidence);
-        extraEvidence.set(evidence.subjectId, list);
-      }
-    } catch {
-      // En malformet lagret beslutning skal aldri velte vurderingssiden – vis fil-oppskriften uten
-      // beslutnings-overlegget (apply-laget håndhever uansett de samme kravene ved neste kjøring).
-      effectiveRecipe = fileRecipe;
-    }
-  }
-  // Admin-overlegget (ADR 0152/0159) anvendes SIST: det er admins direkte redigering, lagret fra
-  // nøyaktig denne visningen, og samme overlegg følger oppskriften etter publisering.
-  const overrides = await loadActiveRecipeOverrides();
-  const override = fileRecipe ? overrides.get(fileRecipe.id) : undefined;
-  if (effectiveRecipe && override) {
-    try {
-      effectiveRecipe = applyRecipeOverride(effectiveRecipe, override);
-    } catch {
-      // Et ugyldig overlegg skal aldri velte vurderingssiden – vis oppskriften uten det.
+  let effectiveRecipe: Recipe | undefined;
+  if (fileRecipe) {
+    const overrides = await loadActiveRecipeOverrides();
+    const { recipe, plan } = candidateRecipeAsItWillBe({
+      fileRecipe,
+      issues,
+      resolutions,
+      override: overrides.get(fileRecipe.id),
+      now: new Date().toISOString(),
+    });
+    effectiveRecipe = recipe;
+    requeuePending = plan?.requeue ?? false;
+    for (const evidence of plan?.evidenceToWrite ?? []) {
+      if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
+      const list = extraEvidence.get(evidence.subjectId) ?? [];
+      list.push(evidence);
+      extraEvidence.set(evidence.subjectId, list);
     }
   }
 

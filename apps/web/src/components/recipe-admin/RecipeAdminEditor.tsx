@@ -482,6 +482,7 @@ export default function RecipeAdminEditor({
     const payload: RecipeAdminEditPayload = {
       recipeId: data.recipeId,
       slug: data.slug,
+      baseFingerprint: data.baseFingerprint,
       ...(data.target.kind === "candidate" ? { candidateId: data.target.candidateId } : {}),
       lines: lines.map((line) => ({
         position: line.position,

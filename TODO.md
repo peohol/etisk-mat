@@ -1683,7 +1683,11 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       `.claude/rules/brukerflate.md`. Rettet: «Ny oppskrift» husker teksten som utkast, editoren
       advarer om ulagrede endringer, miljøtall med to gjeldende siffer, kildeinnhold er data (ikke
       instrukser) i alle prompter og i MCP.
-- [ ] Hindre at redigering overskriver en nyere versjon av oppskriften ([#601](https://github.com/peohol/etisk-mat/issues/601), høy).
+- [x] Hindre at redigering overskriver en nyere versjon av oppskriften ([#601](https://github.com/peohol/etisk-mat/issues/601)):
+      editoren får et fingeravtrykk av feltene den redigerer, og lagringen avviser med «Oppskriften er
+      endret siden du åpnet den» før noe skrives. Kandidater redigeres og lagres fra samme utgangspunkt
+      (lagrede problemløsninger planlagt inn, så overlegget), så en ventende «fjern linje» ikke flytter
+      endringer til feil linje.
 - [ ] Uavhengig fasit for beregninger på hele oppskrifter ([#603](https://github.com/peohol/etisk-mat/issues/603), høy), med fasitverdier fra Kunnskap ([#602](https://github.com/peohol/etisk-mat/issues/602)).
 - [ ] Sortering og sammenligning innen usikkerheten ([#604](https://github.com/peohol/etisk-mat/issues/604), middels).
 - [ ] Kort ned TODO.md til en sann oversikt ([#605](https://github.com/peohol/etisk-mat/issues/605), lav).

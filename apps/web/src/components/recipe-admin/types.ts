@@ -70,4 +70,9 @@ export interface RecipeAdminData {
   hiddenNote?: string;
   /** Kan den siste lagrede endringen angres trygt? */
   canUndo: boolean;
+  /**
+   * Fingeravtrykk av utgangspunktet editoren ble bygget fra (issue #601). Sendes med ved lagring, så
+   * serveren kan avvise redigeringen hvis oppskriften er endret i mellomtiden.
+   */
+  baseFingerprint: string;
 }
