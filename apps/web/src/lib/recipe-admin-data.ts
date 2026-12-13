@@ -10,6 +10,7 @@ import {
   resolvableUnitsForNewLine,
 } from "@/data/recipe-edit-apply";
 import { editFactsByIngredientId, nameByIngredientId } from "@/data/recipe-edit-facts";
+import { recipeEditFingerprint } from "@/data/recipe-edit-baseline";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
 import { loadOverrideAuditForRecipe } from "@/lib/supabase/recipe-override-audit";
@@ -105,8 +106,10 @@ export async function buildRecipeAdminData(
         : null,
     ) !== null;
 
+  const steps = resolveGuidedSteps(recipe);
   return {
     target,
+    baseFingerprint: recipeEditFingerprint(recipe, steps),
     recipeId: recipe.id,
     slug: recipe.slug,
     title: recipe.title,
@@ -134,7 +137,7 @@ export async function buildRecipeAdminData(
         units,
       };
     }),
-    steps: resolveGuidedSteps(recipe),
+    steps,
     equipment: [...recipe.equipment],
     corpus: adminCorpus,
     substitutions,

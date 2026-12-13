@@ -35,8 +35,14 @@ import {
   loadSubstitutionsForRecipe,
 } from "@/lib/supabase/ingredient-substitution";
 import { publishedRecipes } from "@/lib/recipe-data";
-import { applyRecipeOverride } from "@/data/recipe-override";
 import { loadCandidateRecipe } from "@/data/recipe-review";
+import { loadReviewIssuesForCandidate } from "@/data/review-issue";
+import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
+import {
+  candidateRecipeAsItWillBe,
+  recipeEditFingerprint,
+  STALE_RECIPE_EDIT_MESSAGE,
+} from "@/data/recipe-edit-baseline";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import {
   buildAddedIngredientLine,
@@ -107,6 +113,12 @@ export interface RecipeAdminEditPayload {
   recipeId: string;
   slug: string;
   /**
+   * Fingeravtrykket av utgangspunktet editoren ble bygget fra (`RecipeAdminData.baseFingerprint`).
+   * Lagringen avvises hvis oppskriften er endret siden (issue #601), så linjeposisjonene aldri
+   * treffer feil linje og nyere arbeid aldri overskrives stille.
+   */
+  baseFingerprint: string;
+  /**
    * Satt når det som redigeres er en pipeline-KANDIDAT (ADR 0160): basisoppskriften leses da fra
    * fil-køen (ikke `publishedRecipes()`), og overlegget lagres på samme `recipe_overrides`-mekanisme –
    * det anvendes ved visning både på vurderingssiden nå og på oppskriftssiden etter publisering.
@@ -152,9 +164,10 @@ async function currentRecipeState(recipeId: string): Promise<{
 }
 
 /**
- * Samme gjeldende tilstand for en pipeline-KANDIDAT (ADR 0160): basisoppskriften leses fra fil-køen
- * og et ev. eksisterende overlegg anvendes, slik at redigeringen alltid starter fra nøyaktig det
- * vurderingssiden viser. `null` når kandidaten/oppskriften mangler eller id-ene ikke stemmer overens.
+ * Samme gjeldende tilstand for en pipeline-KANDIDAT (ADR 0160): nøyaktig oppskriften vurderingssiden
+ * viser og bygger editoren fra – fil-oppskriften med lagrede problemløsninger planlagt inn og
+ * overlegget sist (`candidateRecipeAsItWillBe`, issue #601). `null` når kandidaten/oppskriften mangler
+ * eller id-ene ikke stemmer overens.
  */
 async function currentCandidateRecipeState(
   candidateId: string,
@@ -164,7 +177,16 @@ async function currentCandidateRecipeState(
   if (!fileRecipe || fileRecipe.id !== recipeId) return null;
   const repo = getRecipeOverrideRepository();
   const existing = repo ? await repo.findByRecipeId(recipeId).catch(() => null) : null;
-  return { recipe: existing ? applyRecipeOverride(fileRecipe, existing) : fileRecipe, existing };
+  const issues = loadReviewIssuesForCandidate(candidateId);
+  const resolutions = issues.length > 0 ? await loadReviewResolutions() : [];
+  const { recipe } = candidateRecipeAsItWillBe({
+    fileRecipe,
+    issues,
+    resolutions,
+    override: existing,
+    now: new Date().toISOString(),
+  });
+  return { recipe, existing };
 }
 
 /** Best-effort audit-logg for en overlegg-hendelse. Feiler ALDRI redigeringen. */
@@ -409,6 +431,12 @@ export async function saveRecipeAdminEdits(
     : await currentRecipeState(payload.recipeId);
   if (!state) return { ok: false, error: "Fant ikke oppskriften." };
   const { recipe, existing } = state;
+  // Samme utgangspunkt som editoren fikk? Ellers er linjeposisjonene og feltene utdaterte: avvis før
+  // noe skrives (verken overlegg, innsending, skjuling eller audit).
+  const currentSteps = resolveGuidedSteps(recipe);
+  if (payload.baseFingerprint !== recipeEditFingerprint(recipe, currentSteps)) {
+    return { ok: false, error: STALE_RECIPE_EDIT_MESSAGE };
+  }
 
   let ingredients: RecipeIngredient[];
   let positionMap: Map<number, number>;
@@ -498,7 +526,6 @@ export async function saveRecipeAdminEdits(
   // Steg: redigerte steg fra editoren, ellers gjeldende steg (bevares gjennom ingrediensendringer).
   // «Finn fram»-stegene bærer også posisjonsbaserte ingredient-refs (utledede steg refererer alle
   // linjene), så de remappes på lik linje med instruksjonsstegene.
-  const currentSteps = resolveGuidedSteps(recipe);
   const positionsChanged =
     ingredients.length !== recipe.ingredients.length ||
     recipe.ingredients.some((line, i) => ingredients[i]?.ingredientId !== line.ingredientId);
