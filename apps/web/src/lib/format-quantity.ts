@@ -26,6 +26,27 @@ export function fmtQty(value: number): string {
   return String(roundToSignificantDigits(value)).replace(".", ",");
 }
 
+/** Enhetene en miljørad kan ha (samme som `EnvironmentUnit` i `@etisk-mat/scoring`). */
+type EnvironmentDisplayUnit = "kg_co2e" | "l_water" | "m2_land";
+
+const ENVIRONMENT_UNIT_LABEL: Record<EnvironmentDisplayUnit, string> = {
+  kg_co2e: "kg CO₂e",
+  l_water: "l",
+  m2_land: "m²",
+};
+
+/**
+ * Formaterer et miljøtall (per porsjon) for visning. Livsløpstall er grove anslag, så de vises med
+ * samme presisjon som næringstallene – to gjeldende siffer – og ikke med faste desimaler som ville
+ * sett mer presise ut enn de er (f.eks. «1 234 l» eller «12,35 kg CO₂e»).
+ *
+ *   formatEnvironmentValue("kg_co2e", 0.374)  → "0,37 kg CO₂e"
+ *   formatEnvironmentValue("l_water", 1234)   → "1 200 l"
+ */
+export function formatEnvironmentValue(unit: EnvironmentDisplayUnit, amount: number): string {
+  return `${roundToSignificantDigits(amount).toLocaleString("nb-NO")} ${ENVIRONMENT_UNIT_LABEL[unit]}`;
+}
+
 /**
  * Formaterer et OMTRENTLIG næringstall (ADR 0059): rundet til 2 gjeldende siffer, norsk
  * desimalkomma, og med tilde-prefiks når tallet er estimert (fordi oppskriften har ingredienser

@@ -108,7 +108,7 @@ describe("createAdr", () => {
 
 /** Mapper i repoet som kan henvise til ADR-er. */
 const REFERENCE_ROOTS = ["docs", "apps", "packages", "supabase", "data/pipeline/README.md"];
-const ROOT_FILES = ["CLAUDE.md", "README.md", "TODO.md"];
+const ROOT_FILES = ["AGENTS.md", "CLAUDE.md", "README.md", "TODO.md"];
 const SKIP = [`${sep}node_modules${sep}`, `${sep}.next${sep}`, join("packages", "adr", "src")];
 const TEXT_FILE = /\.(md|ts|tsx|sql|ya?ml)$/;
 

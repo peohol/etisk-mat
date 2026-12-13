@@ -32,10 +32,10 @@ import { energyScaleFactor } from "@/lib/energy-scaling";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import { formatNok, roundPriceDisplay } from "@/lib/format-price";
-import { fmtQty } from "@/lib/format-quantity";
+import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
-import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
+import type { NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
 import type { EntityImageView } from "@/lib/image-format";
 import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import {
@@ -73,13 +73,6 @@ function fmtNutritionValue(unit: NutritionAmountRow["unit"], amount: number): st
   if (unit === "mg") return `${number} mg`;
   if (unit === "µg") return `${number} µg`;
   return `${number} g`;
-}
-
-/** Formaterer en (skalert) miljømengde til visningstekst med norsk desimaltegn. */
-function fmtEnvironmentValue(unit: EnvironmentAmountRow["unit"], amount: number): string {
-  if (unit === "kg_co2e") return `${Number(amount.toFixed(2)).toLocaleString("nb-NO")} kg CO₂e`;
-  if (unit === "l_water") return `${Math.round(amount).toLocaleString("nb-NO")} l`;
-  return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} m²`;
 }
 
 function StepList({ steps }: { steps: string[] }) {
@@ -436,7 +429,7 @@ export function RecipeDetail({
   const scaledEnvironmentRows: NutritionRow[] | null = recipe.environmentRows
     ? recipe.environmentRows.map((row) => ({
         label: row.label,
-        value: fmtEnvironmentValue(
+        value: formatEnvironmentValue(
           row.unit,
           perServingFromContributions((c) => c.environment[row.unit]),
         ),

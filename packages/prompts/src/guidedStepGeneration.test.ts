@@ -41,7 +41,7 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("koder inn beholder-/utstyrsreglene R1–R13 (ADR 0052/0145/0154)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.7.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.7.1");
     for (const rule of [
       "R1:",
       "R2:",

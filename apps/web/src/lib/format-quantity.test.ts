@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   APPROXIMATE_NUTRITION_DISCLAIMER,
   fmtQty,
+  formatEnvironmentValue,
   formatNutritionValue,
   roundToSignificantDigits,
 } from "./format-quantity";
@@ -71,5 +72,20 @@ describe("formatNutritionValue (ADR 0059)", () => {
   it("har et forbehold om grovt estimat", () => {
     expect(APPROXIMATE_NUTRITION_DISCLAIMER).toContain("uspesifisert mengde");
     expect(APPROXIMATE_NUTRITION_DISCLAIMER).toContain("grovt estimert");
+  });
+});
+
+describe("formatEnvironmentValue", () => {
+  // Fasit regnet for hånd: to gjeldende siffer, norsk desimalkomma og tusenskille (hardt mellomrom).
+  it("viser klimaavtrykk med to gjeldende siffer, ikke faste desimaler", () => {
+    expect(formatEnvironmentValue("kg_co2e", 0.374)).toBe("0,37 kg CO₂e");
+    expect(formatEnvironmentValue("kg_co2e", 12.345)).toBe("12 kg CO₂e");
+    expect(formatEnvironmentValue("kg_co2e", 1.25)).toBe("1,3 kg CO₂e");
+  });
+
+  it("runder store vannmengder og arealer til to gjeldende siffer", () => {
+    expect(formatEnvironmentValue("l_water", 1234)).toBe("1\u00a0200 l");
+    expect(formatEnvironmentValue("l_water", 87.6)).toBe("88 l");
+    expect(formatEnvironmentValue("m2_land", 0.0456)).toBe("0,046 m²");
   });
 });
