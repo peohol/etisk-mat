@@ -15,10 +15,14 @@ export function roundPriceDisplay(value: number): number {
   return Math.round(value / priceStep(value)) * priceStep(value);
 }
 
+/** Rund vekk flyttalls-støy fra et allerede avrundet beløp (f.eks. 0,30000000000000004 → 0,3). */
+function stripFloatNoise(rounded: number): number {
+  return Math.round(rounded * 100) / 100;
+}
+
 /** Norsk tallformat for et ALLEREDE avrundet beløp, uten unødvendige desimaler (ingen ny avrunding). */
 function formatRoundedNok(rounded: number): string {
-  // Rund vekk flyttalls-støy før visning (f.eks. 0,30000000000000004 → 0,3).
-  return (Math.round(rounded * 100) / 100).toLocaleString("nb-NO", { maximumFractionDigits: 2 });
+  return stripFloatNoise(rounded).toLocaleString("nb-NO", { maximumFractionDigits: 2 });
 }
 
 /** Norsk tallformat for et beløp, uten unødvendige desimaler: 1,5 / 20 / 150. */
@@ -26,15 +30,21 @@ export function formatNok(value: number): string {
   return formatRoundedNok(roundPriceDisplay(value));
 }
 
+/** Et pris-estimat slik det vises: avrundede ender (`low === high` når det vises som ett tall). */
+export interface PriceEstimateDisplay {
+  low: number;
+  high: number;
+}
+
 /**
- * Bygger en kr-etikett for et pris-ESTIMAT per porsjon. Viser et spenn («ca. 4—10 kr») når et bånd
- * finnes, ellers ett tall («ca. 6 kr»). Lang tankestrek (—) for lesbarhet. `scale` (f.eks. kalori-
- * skalering) ganges inn før avrunding. Returnerer `null` når det ikke finnes noen pris.
+ * De avrundede tallene et pris-ESTIMAT per porsjon vises med. Spenn når et bånd finnes, ellers ett
+ * tall. `scale` (f.eks. kalori-skalering) ganges inn før avrunding. `null` når det ikke finnes noen
+ * pris. Felles for visning (`priceEstimateLabel`) og sortering, så like etiketter gir lik rang.
  */
-export function priceEstimateLabel(
+export function priceEstimateDisplay(
   price: { pricePerServingNok?: number; priceRangeLowNok?: number; priceRangeHighNok?: number },
   scale = 1,
-): string | null {
+): PriceEstimateDisplay | null {
   if (price.pricePerServingNok == null) return null;
   if (price.priceRangeLowNok != null && price.priceRangeHighNok != null) {
     const lowRaw = price.priceRangeLowNok * scale;
@@ -49,10 +59,26 @@ export function priceEstimateLabel(
       Number.isFinite(base) && base > 0
         ? (v: number): number => Math.round(v / priceStep(base)) * priceStep(base)
         : roundPriceDisplay; // degenerert (0/negativ/ikke-endelig): fall tilbake til enkel avrunding
-    const low = round(lowRaw);
-    const high = Math.max(low, round(highRaw));
-    if (low !== high) return `ca. ${formatRoundedNok(low)}—${formatRoundedNok(high)} kr`;
-    return `ca. ${formatRoundedNok(low)} kr`;
+    const low = stripFloatNoise(round(lowRaw));
+    const high = Math.max(low, stripFloatNoise(round(highRaw)));
+    return { low, high };
   }
-  return `ca. ${formatNok(price.pricePerServingNok * scale)} kr`;
+  const single = stripFloatNoise(roundPriceDisplay(price.pricePerServingNok * scale));
+  return { low: single, high: single };
+}
+
+/**
+ * Bygger en kr-etikett for et pris-ESTIMAT per porsjon. Viser et spenn («ca. 4—10 kr») når et bånd
+ * finnes, ellers ett tall («ca. 6 kr»). Lang tankestrek (—) for lesbarhet. Returnerer `null` når det
+ * ikke finnes noen pris.
+ */
+export function priceEstimateLabel(
+  price: { pricePerServingNok?: number; priceRangeLowNok?: number; priceRangeHighNok?: number },
+  scale = 1,
+): string | null {
+  const shown = priceEstimateDisplay(price, scale);
+  if (shown == null) return null;
+  if (shown.low !== shown.high)
+    return `ca. ${formatRoundedNok(shown.low)}—${formatRoundedNok(shown.high)} kr`;
+  return `ca. ${formatRoundedNok(shown.low)} kr`;
 }
