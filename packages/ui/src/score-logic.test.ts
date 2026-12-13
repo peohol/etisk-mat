@@ -3,6 +3,7 @@ import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import {
   BAND_COLORS,
   barFillStyle,
+  displayedScoreValue,
   describeScoreFactor,
   readableInk,
   scaleColor,
@@ -170,5 +171,13 @@ describe("barFillStyle", () => {
     const style = barFillStyle(scoreState(makeScore(50, 0.1)));
     expect(style.background).toBe(BAND_COLORS.prelim.solid);
     expect(style.backgroundImage).toBeUndefined();
+  });
+});
+
+describe("displayedScoreValue", () => {
+  it("runder til helt tall slik skåren vises, og gir null når den mangler", () => {
+    expect(displayedScoreValue(scoreState({ value: 71.4, confidence: 0.5 } as Score))).toBe(71);
+    expect(displayedScoreValue(scoreState({ value: 70.6, confidence: 0.1 } as Score))).toBe(71);
+    expect(displayedScoreValue(scoreState(undefined))).toBeNull();
   });
 });

@@ -153,6 +153,14 @@ export function scoreState(score: Score | undefined): ScoreState {
   return { kind: "scored", band: "low", bandLabel: "Lav", value: score.value };
 }
 
+/**
+ * Skårtallet slik det vises («~72»): avrundet til helt tall. Felles for visning og sortering, så to
+ * skårer som vises likt også rangeres likt. `null` når skåren mangler.
+ */
+export function displayedScoreValue(state: ScoreState): number | null {
+  return state.value != null ? Math.round(state.value) : null;
+}
+
 export interface ConfInfo {
   level: 0 | 1 | 2 | 3;
   label: string;

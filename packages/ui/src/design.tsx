@@ -9,6 +9,7 @@ import {
   SCALE_GRADIENT_CSS,
   confInfo,
   dimLabel,
+  displayedScoreValue,
   scoreState,
 } from "./score-logic";
 
@@ -96,7 +97,7 @@ export function ScoreRow({
                 className="em-mono"
                 style={{ fontWeight: 500, marginLeft: 6, fontSize: 11, opacity: 0.7 }}
               >
-                ~{Math.round(state.value)}
+                ~{displayedScoreValue(state)}
               </span>
             ) : null}
           </span>

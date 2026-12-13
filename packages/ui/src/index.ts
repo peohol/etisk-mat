@@ -20,6 +20,7 @@ export {
   confInfo,
   describeScoreFactor,
   dimLabel,
+  displayedScoreValue,
   scoreState,
 } from "./score-logic";
 export type {
@@ -48,4 +49,4 @@ export { Sheet } from "./Sheet";
 export { Tooltip } from "./Tooltip";
 export { ExplanationPanel } from "./ExplanationPanel";
 export type { ExplanationSubject } from "./ExplanationPanel";
-export { RatingStars, RatingHistogram, RatingStarIcon } from "./Rating";
+export { RatingStars, RatingHistogram, RatingStarIcon, displayedRatingAverage } from "./Rating";
