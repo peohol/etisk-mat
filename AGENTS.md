@@ -64,7 +64,8 @@ veikart: [`TODO.md`](TODO.md). Vi bygger grunnmur før produkt; hold endringer s
   handlingsliste og roller i agent-API-et (ADR 0177), kilderegisteret og publiseringsporten.
 - **Beskytt arbeid og data.** Lagring bindes til versjonen brukeren eller agenten så (fingeravtrykk,
   forventet id) og avviser stille overskriving av nyere arbeid. Nye forsøk etter avbrudd er
-  idempotente (unike køoppgaver, `insertIfAbsent`, kjøringslås). Skriv aldri innhold med fri SQL.
+  idempotente (unike køoppgaver, `insertIfAbsent`, kjøringslås). Skriv aldri innhold med fri SQL;
+  en migrasjon som er gjennomgått i en PR, er ikke fri SQL.
 - **Trygge versjonsoverganger.** Migrasjoner er kompatible med koden som kjører: utvid først, rull ut
   koden, stram inn etterpå. Data eller grants som bare ny kode forstår, legges inn etter at Vercel har
   rullet ut koden. CHECK-er som erstattes i flere migrasjoner legges `not valid`. Tenk på åpne økter
@@ -113,7 +114,7 @@ veikart: [`TODO.md`](TODO.md). Vi bygger grunnmur før produkt; hold endringer s
 
 ## Arbeidsmåte med repo-eier
 
-Repo-eier er lege, ikke utvikler. Jobb så autonomt som mulig, og stopp bare når en manuell handling
+Repo-eier er lege, ikke utvikler. Skriv kort og i hverdagslig språk. Jobb så autonomt som mulig, og stopp bare når en manuell handling
 eller en beslutning bare repo-eier kan ta, faktisk kreves. Når du har nok informasjon, handle. Ikke ta
 opp igjen avgjorte beslutninger, og gi én anbefaling i stedet for en oversikt over alternativer.
 Unngå «Skal jeg …?» for reversible steg som følger av oppdraget. Når repo-eier må gjøre noe, forklar

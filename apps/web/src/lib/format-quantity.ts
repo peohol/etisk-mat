@@ -2,6 +2,8 @@
    desimaltall (f.eks. 166,6 g) som er upraktiske å veie og måle. Vi runder derfor visningstallet til
    et fast antall gjeldende siffer (significant figures), så det blir pent og håndterbart. */
 
+import type { EnvironmentUnit } from "@etisk-mat/scoring";
+
 /**
  * Runder `value` til `digits` gjeldende siffer. Eksempler (2 siffer): 166,6 → 170, 12,4 → 12,
  * 225 → 230, 0,0456 → 0,046. Verdien 0 og ikke-endelige tall returneres uendret.
@@ -26,10 +28,7 @@ export function fmtQty(value: number): string {
   return String(roundToSignificantDigits(value)).replace(".", ",");
 }
 
-/** Enhetene en miljørad kan ha (samme som `EnvironmentUnit` i `@etisk-mat/scoring`). */
-type EnvironmentDisplayUnit = "kg_co2e" | "l_water" | "m2_land";
-
-const ENVIRONMENT_UNIT_LABEL: Record<EnvironmentDisplayUnit, string> = {
+const ENVIRONMENT_UNIT_LABEL: Record<EnvironmentUnit, string> = {
   kg_co2e: "kg CO₂e",
   l_water: "l",
   m2_land: "m²",
@@ -43,7 +42,7 @@ const ENVIRONMENT_UNIT_LABEL: Record<EnvironmentDisplayUnit, string> = {
  *   formatEnvironmentValue("kg_co2e", 0.374)  → "0,37 kg CO₂e"
  *   formatEnvironmentValue("l_water", 1234)   → "1 200 l"
  */
-export function formatEnvironmentValue(unit: EnvironmentDisplayUnit, amount: number): string {
+export function formatEnvironmentValue(unit: EnvironmentUnit, amount: number): string {
   return `${roundToSignificantDigits(amount).toLocaleString("nb-NO")} ${ENVIRONMENT_UNIT_LABEL[unit]}`;
 }
 

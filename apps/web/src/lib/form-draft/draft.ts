@@ -1,9 +1,23 @@
 // Utkast for skjemaer (beskytter pågående arbeid, AGENTS.md / .claude/rules/brukerflate.md).
-// Ren logikk uten nettleser-API, så den kan testes: hvilke felt som huskes, og når utkastet skal
-// fylles inn igjen eller slettes.
+// Ren logikk uten nettleser-API, så den kan testes: hvilke felt som huskes, når utkastet fylles inn
+// igjen, og når det kan slettes.
 
-/** Lagret utkast: feltnavn → tekst. Bare felt med innhold tas med. */
+/** Feltnavn → tekst. Bare felt med innhold tas med. */
 export type FormDraft = Record<string, string>;
+
+/** Lagret utkast. `sentAs` er id-en til innsendingen som sendte akkurat denne teksten. */
+export interface StoredDraft {
+  fields: FormDraft;
+  sentAs?: string;
+}
+
+/** Id-en som følger en innsending til serveren og tilbake i bekreftelsen. */
+const SUBMISSION_ID = /^[A-Za-z0-9-]{8,64}$/;
+
+/** Gyldig innsendings-id, ellers `undefined` (verdier fra adressen eller skjemaet er ikke til å stole på). */
+export function parseSubmissionId(value: unknown): string | undefined {
+  return typeof value === "string" && SUBMISSION_ID.test(value) ? value : undefined;
+}
 
 /** Bygger et utkast av skjemaets tekstfelt. Tomme felt utelates; `null` når alt er tomt. */
 export function collectDraft(fields: Iterable<readonly [string, string]>): FormDraft | null {
@@ -15,15 +29,21 @@ export function collectDraft(fields: Iterable<readonly [string, string]>): FormD
 }
 
 /** Leser et lagret utkast. Ugyldig eller tomt innhold gir `null` (et ødelagt utkast skal aldri velte siden). */
-export function parseDraft(raw: string | null): FormDraft | null {
+export function parseStoredDraft(raw: string | null): StoredDraft | null {
   if (!raw) return null;
   try {
     const value: unknown = JSON.parse(raw);
-    if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-    const entries = Object.entries(value).filter(
-      (entry): entry is [string, string] => typeof entry[1] === "string",
+    if (typeof value !== "object" || value === null) return null;
+    const { fields, sentAs } = value as { fields?: unknown; sentAs?: unknown };
+    if (typeof fields !== "object" || fields === null || Array.isArray(fields)) return null;
+    const draft = collectDraft(
+      Object.entries(fields).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
     );
-    return collectDraft(entries);
+    if (!draft) return null;
+    const id = parseSubmissionId(sentAs);
+    return id ? { fields: draft, sentAs: id } : { fields: draft };
   } catch {
     return null;
   }
@@ -41,9 +61,14 @@ export function fieldsToRestore(
 }
 
 /**
- * Utkastet slettes først når serveren har bekreftet at innsendingen er lagret OG skjemaet faktisk ble
- * sendt fra denne fanen. Da sletter ikke en gammel bekreftelse i adressen et nytt utkast.
+ * Utkastet slettes bare når serveren har bekreftet nettopp den innsendingen som sendte denne teksten.
+ * En gammel bekreftelse i adressen, eller tekst skrevet etter innsendingen, sletter aldri noe.
  */
-export function shouldDiscardDraft(saved: boolean, submittedFromThisTab: boolean): boolean {
-  return saved && submittedFromThisTab;
+export function shouldDiscardDraft(
+  draft: StoredDraft | null,
+  confirmedSubmission: string | undefined,
+): boolean {
+  return (
+    draft !== null && confirmedSubmission !== undefined && draft.sentAs === confirmedSubmission
+  );
 }
