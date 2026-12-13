@@ -196,7 +196,7 @@ instruksene til konsistent gode resultater med minst mulig manuelt etterarbeid. 
    i steg men ikke er navngitt. Kalibrer `guided-step-generation`-prompten (R1–R12,
    `packages/prompts/src/guidedStepGeneration.ts`) mot beholder-navngiving og mise-en-place-reglene fra
    visjonen (`pipeline-admin-vision.md` pkt. 2–3). Dette er der repo-eier forventer mest arbeid.
-4. **Rydd øvrige Fase A-funn** (`TODO.md` «Oppfølging fra Fase A»): `servings` påkrevd uten kilde (#3),
+4. **Rydd øvrige Fase A-funn** (nå [#610](https://github.com/peohol/etisk-mat/issues/610)): `servings` påkrevd uten kilde (#3),
    stale kanoniserings-prompt (#4), ekstraksjon aksepterer under-spesifiserte maler (#6), og
    blindveien der 100 % uspesifisert-mengde-oppskrift gir tom fill-in-mal.
 5. **Iterér:** kjør 2–3 ulike oppskrifter (ulik kompleksitet: enkel, med utstyr/beholdere, med
