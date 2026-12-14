@@ -38,6 +38,19 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Runner-bildet har Microsofts apt-kilde (packages.microsoft.com) som vi ikke trenger: Playwright
+      # henter systempakkene sine fra Ubuntus egne arkiver. Når Microsoft-kilden svarer feil (f.eks.
+      # 403 for en ny Ubuntu-versjon, som 14.12.2026 på ubuntu-26.04), stopper `apt-get update` hele
+      # installasjonen. Fjern derfor alle apt-kilder som peker dit før vi installerer.
+      - name: Fjern Microsofts apt-kilde
+        run: |
+          kilder=$(sudo grep -rlsE 'packages\.microsoft\.com' /etc/apt/sources.list.d/ || true)
+          if [ -n "$kilder" ]; then
+            echo "Fjerner: $kilder"
+            echo "$kilder" | xargs sudo rm -f
+          else
+            echo "Ingen Microsoft-kilde funnet."
+          fi
       - name: Installer Playwright-nettleser
         run: pnpm --filter @etisk-mat/web exec playwright install --with-deps chromium
       - name: Bygg appen
