@@ -1,0 +1,54 @@
+# ADR 20261214-0rc7: Dekning for klima og pris per porsjon
+
+- Status: Akseptert
+- Dato: 2026-12-14
+- Bygger på: ADR 0074/0091 (ærlige miljøhull), ADR 0107 (AGRIBALYSE-fallback), ADR 0139
+  (prisdenyliste for vann), ADR 0178 (ikke aktuelt), ADR 0190 pkt. 8 (hele krydder uten vekt),
+  Fase 8 (dekningsterskel 0,9 for energi), uavhengig fasit (#603/#602)
+
+## Kontekst
+
+Kunnskaps uavhengige fasit for tzatziki, gresk salat og speilegg fant tre avvik i oppskriftsvisningen:
+
+1. **#621:** Tzatziki viste 3,8 kr per porsjon selv om bare 9,7 % av massen hadde pris. Merknaden
+   «minstemål» var riktig, men tallet så ut som prisen for hele retten (falsk presisjon).
+2. **#620:** Klimatallet for gresk salat ble merket som minstemål selv om de eneste linjene uten
+   klimatall var salt og pepper, der klima er avgjort «ikke aktuelt» (regel a76136bb).
+3. **#622:** Balsamico og vineddik brukte AGRIBALYSE-raden for eplecidereddik, selv om AGRIBALYSE har
+   egne rader for begge.
+
+ADR 0178 pkt. 5 sa at «ikke aktuelt» ikke endrer dekning, og at en endring er en faglig beslutning
+for Kunnskap. Kunnskap ba om endringen i #620.
+
+## Beslutning
+
+1. **Felles dekningsgate** (`packages/scoring/src/massCoverage.ts`): energigrunnlaget og kr per porsjon
+   bruker samme regel. Minst 90 % av rettens masse må være løst (etter vekt der det går), og minst
+   90 % av den løste massen må ha data. «Etter smak»-linjer og telte hele krydder som tas ut før
+   servering (laurbærblad, regel 4ea97974) holdes utenfor.
+2. **Pris under terskelen er «mangler».** `estimateRecipePricePerServing` gir da ingen kr per porsjon,
+   og visningen sier hvilke ingredienser som mangler pris. Over terskelen vises delsummen som før med
+   minstemål-merknad, nå med navnene på det som mangler. Vann (prisdenylisten, ADR 0139) koster 0 og
+   teller som dekket.
+3. **Klima «ikke aktuelt» teller som dekket.** `isEnvironmentNotApplicable` i `packages/impact` er
+   regel a76136bb i kode: salt, vann og tørket krydder. Det er en delmengde av de dokumenterte
+   miljøhullene; ferske urter og smør/margarin er fortsatt hull (mangler). Matchen er streng: navnets
+   hovedledd (før første komma) eller dets siste ord må være et av ordene, uten bøyning, så «Saltet
+   smør» og «Laks, saltet» aldri gir et klimatall som ser komplett ut, men er for lavt. Slike linjer bidrar 0 og
+   gjør ikke klimasummen til et minstemål, heller ikke når de mangler masse. De tolv godkjente
+   miljømerkingene i `ingredient_gap_not_applicable` (14.12.2026) faller alle inn under regelen.
+4. **Minstemål-merknaden gjelder klimatallet.** Andre miljøindikatorer som er en delsum (for eksempel
+   arealbruk, som AGRIBALYSE ikke har), merkes per rad med † i stedet for at hele miljøkortet blir
+   «minstemål».
+5. **Egne AGRIBALYSE-rader for eddik:** balsamicoeddik bruker «Vinaigre balsamique» (11091) og vineddik
+   «Vinaigre» (11018), hentet med ekstraksjonsskriptet. Eplesidereddik beholder «Vinaigre de cidre».
+
+## Konsekvenser
+
+- Oppskrifter der en stor del av massen mangler pris, viser «Mangler pris for …» til prisene er
+  fylt. Det gjelder flere oppskrifter i fil-korpuset; live-sidene bruker i tillegg prisene i
+  databasen.
+- kcal-skalering for retter med laurbærblad blir ikke lenger blokkert av bladet.
+- Fasitfilene har ikke lenger `knownDeviation` for #620, #621 og #622.
+- Regel a76136bb står nå både i databasen (merkingene) og i koden. En ny «ikke aktuelt»-merking for
+  klima utenfor salt, vann og tørket krydder må også legges inn i koden for å påvirke dekningen.

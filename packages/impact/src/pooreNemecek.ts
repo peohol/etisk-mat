@@ -244,8 +244,14 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 // ASCII-slugger (smor→smør). Tørket krydder i pulverform (chilipulver, kajennepepper) og
 // vaniljeekstrakt er med etter redaksjonens regel a76136bb (2026-12-10: klima for salt, vann og tørket
 // krydder er «ikke aktuelt»); fersk chili («Chilipepper») er en grønnsak og treffes ikke.
-const NO_POORE_NEMECEK_MATCH_STEMS =
-  "salt|havsalt|sjøsalt|pepper|muskat|muskatnøtt|kanel|krydder|urt|basilikum|persille|oregano|timian|dill|laurbær|laurbærblad|korianderfrø|spisskummen|chilipulver|paprikapulver|kajennepepper|cayennepepper|vaniljeekstrakt|smør|margarin|vann";
+//
+// Listen er delt i to (ADR 20261214-0rc7): ENVIRONMENT_NOT_APPLICABLE_STEMS er redaksjonens regel
+// a76136bb (klima for salt, vann og tørket krydder er «ikke aktuelt»: bidraget er 0 og summen er
+// komplett). Resten (ferske urter, smør/margarin) er ekte hull: varen har et klimaavtrykk vi mangler
+// kilde for, så summen er et minstemål.
+const ENVIRONMENT_NOT_APPLICABLE_STEMS =
+  "salt|havsalt|sjøsalt|pepper|muskat|muskatnøtt|kanel|krydder|laurbær|laurbærblad|korianderfrø|spisskummen|chilipulver|paprikapulver|kajennepepper|cayennepepper|vaniljeekstrakt|vann";
+const NO_POORE_NEMECEK_MATCH_STEMS = `${ENVIRONMENT_NOT_APPLICABLE_STEMS}|urt|basilikum|persille|oregano|timian|dill|smør|margarin`;
 
 /**
  * Foreslår en P&N-produktkategori for en ingrediens ut fra navn (nøkkelord) og evt. kategori
@@ -267,6 +273,11 @@ const FOLDED_KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = KEYWORD
   ([stems, product]) => [foldedInflectedPattern(stems), product] as const,
 );
 const FOLDED_NO_MATCH = foldedInflectedPattern(NO_POORE_NEMECEK_MATCH_STEMS);
+// Streng match for «ikke aktuelt» (ingen bøyninger): et feiltreff gir et klimatall som ser komplett
+// ut, men er for lavt («Saltet smør», «Laks, saltet»). Hull-lista over beholder det brede mønsteret.
+const NOT_APPLICABLE_WORDS: ReadonlySet<string> = new Set(
+  foldDiacritics(ENVIRONMENT_NOT_APPLICABLE_STEMS).split("|"),
+);
 
 // Generell «-ost»-sammensetning → «Cheese» (ADR 0159). Den eksplisitte navnelista over dekker de
 // vanlige ostene, men ikke ETHVERT sammensatt ostenavn: en låneost som «brieost»/«camembertost», eller
@@ -289,6 +300,21 @@ const CHEESE_OST_SUFFIX = new RegExp(`[a-ln-z]ost${NORWEGIAN_INFLECTION_SUFFIX}`
  */
 export function isEnvironmentDocumentedHole(ingredientName: string): boolean {
   return FOLDED_NO_MATCH.test(foldDiacritics(ingredientName.toLowerCase().normalize("NFC")));
+}
+
+/**
+ * Er miljø «ikke aktuelt» for ingrediensen (redaksjonens regel a76136bb, ADR 20261214-0rc7)? Sant for
+ * salt, vann og tørket krydder: bidraget er 0, og en oppskriftssum uten dem er komplett, ikke et
+ * minstemål. Alltid en delmengde av `isEnvironmentDocumentedHole`: ferske urter og smør/margarin er
+ * hull (mangler), ikke «ikke aktuelt». Streng: hovedleddet eller dets siste ord må være et av ordene,
+ * uten bøyning, så «Saltet smør» og «Laks, saltet» ikke blir «ikke aktuelt».
+ */
+export function isEnvironmentNotApplicable(ingredientName: string): boolean {
+  // Hovedleddet er delen før første komma («Pepper, sort, malt» → «pepper»). Det, eller dets siste
+  // ord («Italiensk krydder» → «krydder»), må være et av ordene uten bøyning.
+  const head = foldDiacritics(ingredientName.toLowerCase().normalize("NFC")).split(",")[0]!.trim();
+  const lastWord = head.split(/\s+/).at(-1) ?? "";
+  return NOT_APPLICABLE_WORDS.has(head) || NOT_APPLICABLE_WORDS.has(lastWord);
 }
 
 export function suggestPooreNemecekProduct(

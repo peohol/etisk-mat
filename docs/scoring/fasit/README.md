@@ -95,15 +95,20 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 ## Funn
 
-Næring og masse stemmer på alle tre oppskriftene. Avvikene gjelder klima og pris, og står som
-`knownDeviation` i JSON-filene:
+Næring og masse stemmer på alle tre oppskriftene. Avvikene som gjaldt Dev er rettet
+([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md)), og
+markørene er fjernet:
 
-| Avvik | Oppskrift | Hva fasiten mener | Sak |
+| Avvik | Oppskrift | Rettet slik | Sak |
 |---|---|---|---|
-| Klima merkes «minstemål» selv når bare «ikke aktuelt»-linjer mangler | Gresk salat | Komplett, uten merknad | [#620](https://github.com/peohol/etisk-mat/issues/620) (Dev) |
-| Pris vises som beløp når 90 % av massen mangler pris | Tzatziki | «Mangler» til yoghurt og agurk har pris | [#621](https://github.com/peohol/etisk-mat/issues/621) (Dev) |
-| Balsamico bruker eplecidereddik som klimaproxy, selv om AGRIBALYSE har en egen rad | Gresk salat | 0,96 kg CO2e/kg (11091). Utgjør 0,0045 kg per porsjon | [#622](https://github.com/peohol/etisk-mat/issues/622) (Dev) |
-| Manglende og lite representative priser | Alle | Pris for yoghurt, agurk og egg. Vanlig balsamico og feta | [#623](https://github.com/peohol/etisk-mat/issues/623) (Kunnskap) |
+| Klima merket «minstemål» selv når bare «ikke aktuelt»-linjer manglet | Gresk salat | Salt, vann og tørket krydder teller som dekket (bidrag 0) | [#620](https://github.com/peohol/etisk-mat/issues/620) |
+| Pris vist som beløp når 90 % av massen manglet pris | Tzatziki | Kr per porsjon vises først når minst 90 % av massen har pris; ellers «Mangler pris for …» | [#621](https://github.com/peohol/etisk-mat/issues/621) |
+| Balsamico brukte eplecidereddik som klimaproxy | Gresk salat | AGRIBALYSE «Vinaigre balsamique» (11091) og «Vinaigre» (11018) for vineddik | [#622](https://github.com/peohol/etisk-mat/issues/622) |
+| Manglende og lite representative priser | Alle | Står åpen hos Kunnskap | [#623](https://github.com/peohol/etisk-mat/issues/623) |
+
+`completeness.environment` gjelder klimatallet (kg CO2e), som er miljøtallet fasiten regner ut.
+Arealbruk kan være en delsum når en kilde mangler den (AGRIBALYSE har ikke arealbruk); appen merker
+da raden med †, ikke klimatallet.
 
 Dessuten: dillprisen i tzatziki. Fasiten bruker DB-raden «Dill 40g pakke», mens testen bare ser det
 committede snapshotet (potteplante). Det står som kjent avvik til snapshot-raden er erstattet (#623).

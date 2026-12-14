@@ -83,6 +83,7 @@ function run(
   ingredients: Ingredient[],
   evidence: EvidenceItem[],
   servings = 2,
+  notApplicableIngredientIds?: ReadonlySet<string>,
 ) {
   const ingredientsById = new Map(ingredients.map((i) => [i.id, i] as const));
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -96,6 +97,7 @@ function run(
     recipe: recipeOf(lines, servings),
     ingredientsById,
     evidenceByIngredientId,
+    notApplicableIngredientIds,
   });
 }
 
@@ -201,5 +203,57 @@ describe("estimateRecipeEnvironmentPerServing", () => {
     expect(r.environmentPerServing.kg_co2e).toBeUndefined();
     expect(r.complete).toBe(false);
     expect(r.caveats.some((c) => c.toLowerCase().includes("ingen linjer fikk masse"))).toBe(true);
+  });
+});
+
+describe("estimateRecipeEnvironmentPerServing – «ikke aktuelt» (regel a76136bb, ADR 20261214-0rc7)", () => {
+  // Gresk salat-mønsteret (#620): 300 g vannmelon à 0,5 kg CO2e/kg = 0,15 kg; salt og pepper uten tall.
+  const lines = [line("melon", "g", 300), line("salt", "g", 3), line("pepper", "g", 1.5)];
+  const ingredients = [ing("melon"), ing("salt"), ing("pepper")];
+  const evidence = [
+    env("melon", "kg_co2e", 0.5, "per_kg"),
+    env("melon", "l_water", 10, "per_kg"),
+    env("melon", "m2_land", 1, "per_kg"),
+  ];
+
+  it("salt og pepper som «ikke aktuelt» gir komplett sum, uendret tall", () => {
+    const r = run(lines, ingredients, evidence, 1, new Set(["salt", "pepper"]));
+    expect(r.environmentPerServing.kg_co2e?.amountPerServing).toBeCloseTo(0.15, 9);
+    expect(r.environmentPerServing.kg_co2e?.notApplicableLines).toBe(2);
+    expect(r.environmentPerServing.kg_co2e?.complete).toBe(true);
+    expect(r.massComplete).toBe(true);
+    expect(r.complete).toBe(true);
+  });
+
+  it("uten avgjørelsen er samme sum et minstemål", () => {
+    const r = run(lines, ingredients, evidence, 1);
+    expect(r.environmentPerServing.kg_co2e?.amountPerServing).toBeCloseTo(0.15, 9);
+    expect(r.environmentPerServing.kg_co2e?.complete).toBe(false);
+    expect(r.complete).toBe(false);
+  });
+
+  it("en linje som mangler tall uten «ikke aktuelt» gir fortsatt minstemål", () => {
+    const r = run(
+      [...lines, line("dill", "g", 1.8)],
+      [...ingredients, ing("dill")],
+      evidence,
+      1,
+      new Set(["salt", "pepper"]),
+    );
+    expect(r.environmentPerServing.kg_co2e?.complete).toBe(false);
+    expect(r.complete).toBe(false);
+  });
+
+  it("en «ikke aktuelt»-linje uten masse hindrer ikke komplett sum", () => {
+    const r = run(
+      [line("melon", "g", 300), line("salt", "ml", 5)], // salt uten tetthet
+      [ing("melon"), ing("salt")],
+      evidence,
+      1,
+      new Set(["salt"]),
+    );
+    expect(r.unresolvedMassLines).toHaveLength(1);
+    expect(r.massComplete).toBe(true);
+    expect(r.environmentPerServing.kg_co2e?.complete).toBe(true);
   });
 });

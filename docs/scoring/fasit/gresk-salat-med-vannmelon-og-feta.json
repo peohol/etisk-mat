@@ -338,11 +338,7 @@
         "kg_co2e": {
           "value": 0.072,
           "source": "AGRIBALYSE Vinaigre balsamique (11091): 0,96 kg CO2e per kg",
-          "calculation": "75 g × 0,96 ÷ 1000 = 0,072 kg CO2e",
-          "knownDeviation": {
-            "issue": "#622",
-            "description": "Appen bruker AGRIBALYSE «Vinaigre de cidre» (0,841 kg CO2e/kg) for balsamico; fasiten bruker den egne raden «Vinaigre balsamique» (11091, 0,96)."
-          }
+          "calculation": "75 g × 0,96 ÷ 1000 = 0,072 kg CO2e"
         },
         "nok": {
           "value": 56.31,
@@ -528,11 +524,7 @@
     "kg_co2e": {
       "value": 2.731925,
       "source": "Sum av linjenes klimabidrag (se linjene)",
-      "calculation": "Sum over linjene ÷ 2 porsjoner = 2,731925 kg CO2e",
-      "knownDeviation": {
-        "issue": "#622",
-        "description": "Følger av balsamico-proxyen: appen gir 2,7275 kg CO2e per porsjon mot fasitens 2,7319 (0,16 %)."
-      }
+      "calculation": "Sum over linjene ÷ 2 porsjoner = 2,731925 kg CO2e"
     },
     "nok": {
       "value": 47.8403,
@@ -542,20 +534,14 @@
   },
   "completeness": {
     "nutrition": true,
-    "environment": {
-      "complete": true,
-      "knownDeviation": {
-        "issue": "#620",
-        "description": "Bare havsalt og pepper mangler klimatall, og de er avgjort «ikke aktuelt». Appen merker likevel klimatallet som minstemål."
-      }
-    },
+    "environment": true,
     "price": true
   },
   "notes": [
     "Masse per porsjon: 313,625 g. Prisdekning (andel av massen med pris): 100 %.",
     "Rødløk har ingen egen rad i snapshotet og låner næring, standardvekt og pris fra gul løk (06.042, 1 stk = 160 g), etter vedtatt datalån (ADR 0130). Matvaretabellens egen rad heter i dag «Løk, gul/rød, norsk, rå», så lånet er faglig dekkende.",
     "Feta: Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).",
-    "Balsamicoeddik, klima: AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen bruker eplecidereddik som proxy, se sammenligningen.",
+    "Balsamicoeddik, klima: AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen brukte eplecidereddik som proxy til #622 ble rettet 14.12.2026; nå bruker den samme rad.",
     "Klima: Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.",
     "Pris: Balsamicoen i snapshotet er en dyr vare (Oda, 187,70 kr / 250 ml) og utgjør 59 % av rettens pris. Feta er fra en grossist (Engrosnett, «ca. 800 g»). Tallene følger kildene, men representativiteten bør vurderes (#623)."
   ]

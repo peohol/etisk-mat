@@ -57,6 +57,9 @@ describe("uavhengig fasit for hele oppskrifter", () => {
 describe("sammenligningen mot fasit", () => {
   const tzatziki = fasitFiles.find(({ fasit }) => fasit.recipeSlug === "tzatziki")!.fasit;
   const linsesuppe = fasitFiles.find(({ fasit }) => fasit.recipeSlug === "rod-linsesuppe")!.fasit;
+  const greskSalat = fasitFiles.find(
+    ({ fasit }) => fasit.recipeSlug === "gresk-salat-med-vannmelon-og-feta",
+  )!.fasit;
 
   it("sier hvilken linje som avviker, med fasitens utregning", () => {
     const wrong = structuredClone(tzatziki);
@@ -85,14 +88,15 @@ describe("sammenligningen mot fasit", () => {
   });
 
   it("kontrollerer per porsjon og om tallet er merket som delsum", () => {
-    const view = viewFor(tzatziki);
-    const withServing = structuredClone(tzatziki);
+    // Gresk salat har pris for hele retten (tzatziki mangler pris, #621).
+    const view = viewFor(greskSalat);
+    const withServing = structuredClone(greskSalat);
     withServing.perServing = {
       // Kr per porsjon vises avrundet til 0,1 kr; et halvt avrundingstrinn godtas alltid.
       nok: { value: view.pricePerServingNok! + 0.04, source: "test", calculation: "test" },
       kg_co2e: { value: 99, source: "test", calculation: "test" },
     };
-    withServing.completeness = { price: true };
+    withServing.completeness = { price: false };
     const { deviations } = compareWithFasit(view, withServing);
     expect(deviations.map((d) => d.where)).toEqual([
       "Per porsjon: kg_co2e",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { estimateRecipePricePerServing } from "./index";
+import { estimateRecipePricePerServing, type RecipePriceInput } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -82,6 +82,7 @@ function run(
   ingredients: Ingredient[],
   evidence: EvidenceItem[],
   servings = 2,
+  options: Pick<RecipePriceInput, "notApplicableIngredientIds"> = {},
 ) {
   const ingredientsById = new Map(ingredients.map((i) => [i.id, i] as const));
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -95,6 +96,7 @@ function run(
     recipe: recipeOf(lines, servings),
     ingredientsById,
     evidenceByIngredientId,
+    ...options,
   });
 }
 
@@ -162,9 +164,11 @@ describe("estimateRecipePricePerServing", () => {
     expect(r.price?.nokPerServing).toBeCloseTo(0.9, 6);
   });
 
-  it("manglende masse gir delsum og caveat", () => {
+  it("manglende masse gir delsum og caveat når resten av retten er dekket", () => {
+    // a: 1000 g × 2 kr/100 g = 20 kr. b: 10 ml uten tetthet ⇒ øvre grense 10 × 2 = 20 g.
+    // Massedekning etter vekt 1000 / 1020 = 98 % ≥ 90 %, så delsummen vises: 20 kr / 2 = 10 kr.
     const r = run(
-      [line("a", "g", 100), line("b", "ml", 100)], // b uten tetthet
+      [line("a", "g", 1000), line("b", "ml", 10)], // b uten tetthet
       [ing("a"), ing("b")],
       [price("a", 2), price("b", 3)],
       2,
@@ -172,25 +176,58 @@ describe("estimateRecipePricePerServing", () => {
     expect(r.complete).toBe(false);
     expect(r.massCoverage).toBeCloseTo(0.5, 6);
     expect(r.unresolvedMassLines[0]?.ingredientId).toBe("b");
-    expect(r.price?.nokPerServing).toBeCloseTo(1, 6); // bare a: 100×2/100 /2
+    expect(r.price?.nokPerServing).toBeCloseTo(10, 6);
+    expect(r.missingPriceIngredientIds).toEqual(["b"]);
     expect(r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag"))).toBe(
       true,
     );
   });
 
-  it("manglende prisbevis på en linje gir delsum uten å kaste", () => {
+  it("manglende prisbevis på en liten linje gir delsum uten å kaste", () => {
+    // a: 950 g × 2 kr/100 g = 19 kr; b (50 g) mangler pris. Prisdekning 950 / 1000 = 95 % ⇒ 19 / 2 = 9,5.
     const r = run(
-      [line("a", "g", 100), line("b", "g", 100)],
+      [line("a", "g", 950), line("b", "g", 50)],
       [ing("a"), ing("b")],
       [price("a", 2)], // b mangler pris
       2,
     );
     expect(r.resolvedLines).toBe(2);
+    expect(r.priceMassCoverage).toBeCloseTo(0.95, 6);
+    expect(r.price?.nokPerServing).toBeCloseTo(9.5, 6);
     expect(r.price?.contributingLines).toBe(1);
     expect(r.price?.complete).toBe(false);
     expect(r.caveats.some((c) => c.includes("nok") && c.toLowerCase().includes("delsum"))).toBe(
       true,
     );
+  });
+
+  it("for lav prisdekning gir «mangler», ikke en delsum (ADR 20261214-0rc7)", () => {
+    // Tzatziki-mønsteret (#621): bare 108 av 1 118 g har pris (9,7 %). Ingen kr/porsjon.
+    const r = run(
+      [line("yoghurt", "g", 360), line("agurk", "g", 650), line("olje", "g", 108)],
+      [ing("yoghurt"), ing("agurk"), ing("olje")],
+      [price("olje", 15)],
+      4,
+    );
+    expect(r.priceMassCoverage).toBeCloseTo(108 / 1118, 6);
+    expect(r.price).toBeUndefined();
+    expect(r.complete).toBe(false);
+    expect(r.missingPriceIngredientIds).toEqual(["yoghurt", "agurk"]);
+    // Linjen som har pris, er fortsatt et faktum per linje.
+    expect(r.lineItems.map((li) => li.ingredientId)).toEqual(["olje"]);
+    expect(r.caveats.some((c) => c.includes("for lav prisdekning"))).toBe(true);
+  });
+
+  it("terskelen er inkludert: nøyaktig 90 % prisdekning gir pris", () => {
+    const r = run(
+      [line("a", "g", 900), line("b", "g", 100)],
+      [ing("a"), ing("b")],
+      [price("a", 1)],
+      1,
+    );
+    expect(r.priceMassCoverage).toBeCloseTo(0.9, 9);
+    // 900 g × 1 kr/100 g = 9 kr.
+    expect(r.price?.nokPerServing).toBeCloseTo(9, 6);
   });
 
   it("ingen prisbevis i det hele tatt gir ingen kostnad + caveat", () => {
@@ -206,5 +243,23 @@ describe("estimateRecipePricePerServing", () => {
     expect(r.price).toBeUndefined();
     expect(r.complete).toBe(false);
     expect(r.caveats.some((c) => c.toLowerCase().includes("ingen linjer fikk masse"))).toBe(true);
+  });
+});
+
+describe("estimateRecipePricePerServing – «ikke aktuelt» (springvann)", () => {
+  it("vann koster 0, teller som dekket og gjør ikke summen til et minstemål", () => {
+    // Linsesuppe-mønsteret: 1000 g vann + 200 g linser à 3 kr/100 g = 6 kr; 6 / 2 = 3 kr per porsjon.
+    const r = run(
+      [line("vann", "g", 1000), line("linser", "g", 200)],
+      [ing("vann"), ing("linser")],
+      [price("linser", 3)],
+      2,
+      { notApplicableIngredientIds: new Set(["vann"]) },
+    );
+    expect(r.priceMassCoverage).toBeCloseTo(1, 9);
+    expect(r.price?.nokPerServing).toBeCloseTo(3, 6);
+    expect(r.price?.complete).toBe(true);
+    expect(r.complete).toBe(true);
+    expect(r.missingPriceIngredientIds).toEqual([]);
   });
 });

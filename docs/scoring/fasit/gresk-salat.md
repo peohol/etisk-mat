@@ -98,7 +98,7 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
 - **Rødløk** har ingen egen rad i snapshotet og låner næring, standardvekt og pris fra gul løk (06.042, 1 stk = 160 g), etter vedtatt datalån (ADR 0130). Matvaretabellens egen rad heter i dag «Løk, gul/rød, norsk, rå», så lånet er faglig dekkende.
 - **Feta:** Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).
-- **Balsamicoeddik, klima:** AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen bruker eplecidereddik som proxy, se sammenligningen.
+- **Balsamicoeddik, klima:** AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen brukte eplecidereddik som proxy til #622 ble rettet 14.12.2026; nå bruker den samme rad.
 - **Klima:** Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.
 - **Pris:** Balsamicoen i snapshotet er en dyr vare (Oda, 187,70 kr / 250 ml) og utgjør 59 % av rettens pris. Feta er fra en grossist (Engrosnett, «ca. 800 g»). Tallene følger kildene, men representativiteten bør vurderes ([#623](https://github.com/peohol/etisk-mat/issues/623)).
 
@@ -116,3 +116,5 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Pris | 47,84 kr | 47,8 kr (47,8–51,8) | likt. Spennet kommer fra prisbåndet for olivenolje, løk og pepper |
 
 Fasiten mener at klima skal være 2,7 kg CO2e per porsjon **uten** minstemål-merknad.
+
+Oppdatert 14.12.2026: begge klimaavvikene er rettet (#620, #622; ADR 20261214-0rc7), og appen regner nå som fasiten.

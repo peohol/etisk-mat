@@ -95,12 +95,25 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     expect(view.environmentComplete).toBe(false);
   });
 
-  it("ingrediens uten pris: kr per porsjon er en delsum, og linjen har ingen kostnad (ikke 0)", () => {
-    const view = viewWith([grams(withPrice.id, 100), grams(withoutPrice.id, 100)]);
+  it("ingrediens uten pris i en liten del av retten: kr per porsjon er en delsum, linjen har ingen kostnad (ikke 0)", () => {
+    // 95 % av massen har pris (over dekningsgaten på 90 %, ADR 20261214-0rc7).
+    const view = viewWith([grams(withPrice.id, 950), grams(withoutPrice.id, 50)]);
     expect(view.pricePerServingNok).toBeGreaterThan(0);
     expect(view.priceComplete).toBe(false);
+    expect(view.priceMissingIngredients).toEqual([withoutPrice.canonicalName]);
     expect(view.ingredientContributions[1]!.priceCentralNok).toBeUndefined();
     expect(view.priceBreakdown?.map((l) => l.ingredientId)).toEqual([withPrice.id]);
+  });
+
+  it("ingrediens uten pris i mye av retten: kr per porsjon mangler, men det står hva som mangler", () => {
+    // Bare halve massen har pris: under dekningsgaten, så ingen delsum vises (#621).
+    const view = viewWith([grams(withPrice.id, 100), grams(withoutPrice.id, 100)]);
+    expect(view.pricePerServingNok).toBeUndefined();
+    expect(view.priceComplete).toBeUndefined();
+    expect(view.priceMissingIngredients).toEqual([withoutPrice.canonicalName]);
+    // Linjen med pris har fortsatt sitt bidrag; linjen uten har ingen kostnad (ikke 0).
+    expect(view.ingredientContributions[0]!.priceCentralNok).toBeGreaterThan(0);
+    expect(view.ingredientContributions[1]!.priceCentralNok).toBeUndefined();
   });
 
   it("ingen linjer med pris: ingen kr per porsjon og ingen priskilde", () => {

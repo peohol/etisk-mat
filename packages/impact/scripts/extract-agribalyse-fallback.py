@@ -50,6 +50,8 @@ PRODUCTS = [
     "Levure chimique ou Poudre à lever",
     "Harissa (sauce condimentaire)",
     "Vinaigre de cidre",
+    "Vinaigre",
+    "Vinaigre balsamique",
     "Ail séché, poudre",
     "Piment, cru",
     "Coriandre, fraiche",
@@ -67,6 +69,9 @@ GROUND_TRUTH = {
     "Levure chimique ou Poudre à lever": (2.11, 53.8, 3.82),
     "Harissa (sauce condimentaire)": (1.36, 26.0, 6.47),
     "Vinaigre de cidre": (0.841, 17.6, 0.69),
+    # Kode 11018 og 11091, håndlest fra «Synthese» av Kunnskap i fasitarbeidet (#622).
+    "Vinaigre": (0.96, 16.1, 0.149),
+    "Vinaigre balsamique": (0.96, 16.1, 0.149),
     "Ail séché, poudre": (1.77, 19.8, 0.83),
     "Piment, cru": (0.715, 6.57, 0.294),
     "Coriandre, fraiche": (1.03, 24.5, 1.31),

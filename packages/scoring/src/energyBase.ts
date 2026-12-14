@@ -1,3 +1,4 @@
+import { dataMassCoverage, meetsMassDataCoverage } from "./massCoverage";
 import type { RecipeNutrientsPerServing } from "./recipeNutrients";
 
 /**
@@ -48,18 +49,10 @@ export interface EnergyBaseForScalingOptions {
   minCoverage?: number;
 }
 
-const DEFAULT_MIN_ENERGY_COVERAGE = 0.9;
-
 export function energyBaseForScaling(
   nutrients: RecipeNutrientsPerServing,
   options?: EnergyBaseForScalingOptions,
 ): EnergyBaseForScaling | null {
-  const minCoverageRaw = options?.minCoverage ?? DEFAULT_MIN_ENERGY_COVERAGE;
-  const minCoverage =
-    Number.isFinite(minCoverageRaw) && minCoverageRaw > 0 && minCoverageRaw <= 1
-      ? minCoverageRaw
-      : DEFAULT_MIN_ENERGY_COVERAGE;
-
   const energy = nutrients.energyPerServing.kcal;
   if (energy === undefined) return null;
   if (!Number.isFinite(energy.amountPerServing) || energy.amountPerServing <= 0) return null;
@@ -70,53 +63,12 @@ export function energyBaseForScaling(
     return { baseKcalPerServing: energy.amountPerServing, isEstimate: false };
   }
 
-  // Energidekning etter masse: andel av den LØSTE massen som faktisk hadde kcal-bevis.
-  const resolvedMass = nutrients.totalResolvedMassGrams;
-  const coveredMass = energy.coveredMassGrams;
-  if (
-    !Number.isFinite(resolvedMass) ||
-    resolvedMass <= 0 ||
-    !Number.isFinite(coveredMass) ||
-    coveredMass <= 0
-  ) {
-    return null;
-  }
-  const energyMassCoverage = Math.min(1, coveredMass / resolvedMass);
-
-  // «Etter smak»-linjer (bevisst mengdeløse, ADR 0054) er neglisjerbare: de har ingen oppgitt mengde
-  // og ~0 kcal, så de holdes HELT utenfor masse-dekningssjekken (repo-eier-beslutning) – de skal ikke
-  // blokkere skalering. En TELT vare uten kjent standardvekt (`missing_canonical_mass`) kan derimot
-  // være en reell mengde og teller fortsatt med.
-  const unspecifiedCount = nutrients.unresolvedMassLines.filter(
-    (l) => l.reason === "unspecified_quantity",
-  ).length;
-  const unresolved = nutrients.unresolvedMassLines.filter(
-    (l) => l.reason !== "unspecified_quantity",
-  );
-
-  // Begge gap må være over terskelen før vi tilbyr skalering.
-  // Masse-dekning etter VEKT: behandle uløste linjer ved deres øvre masse-grense (volum × maks tetthet),
-  // så en bittesmå krydderlinje uten tetthet ikke straffes som om den var en hel «manglende» rett. Kan
-  // én uløst linje ikke begrenses (telt vare uten kjent vekt → `upperBoundGrams` undefined), faller vi
-  // konservativt tilbake til en linjebasert dekning (også der holdes «etter smak»-linjer utenfor).
-  if (unresolved.length > 0) {
-    const allBoundable = unresolved.every((l) => l.upperBoundGrams !== undefined);
-    if (allBoundable) {
-      const unresolvedUpperBound = unresolved.reduce((sum, l) => sum + (l.upperBoundGrams ?? 0), 0);
-      const denom = resolvedMass + unresolvedUpperBound;
-      const massWeightCoverage = denom > 0 ? resolvedMass / denom : 0;
-      if (massWeightCoverage < minCoverage) return null;
-    } else {
-      const effectiveTotalLines = nutrients.totalLines - unspecifiedCount;
-      const lineCoverage =
-        effectiveTotalLines > 0 ? nutrients.resolvedLines / effectiveTotalLines : 0;
-      if (lineCoverage < minCoverage) return null;
-    }
-  }
-  if (energyMassCoverage < minCoverage) return null;
+  // Samme dekningsgate som pris (ADR 20261214-0rc7): løst masse etter vekt OG energi etter masse.
+  if (!meetsMassDataCoverage(nutrients, energy.coveredMassGrams, options?.minCoverage)) return null;
 
   // Anti-overdriv: løft delsummen opp til et fullt anslag for den løste massen.
-  const baseKcalPerServing = energy.amountPerServing / energyMassCoverage;
+  const baseKcalPerServing =
+    energy.amountPerServing / dataMassCoverage(nutrients, energy.coveredMassGrams);
   if (!Number.isFinite(baseKcalPerServing) || baseKcalPerServing <= 0) return null;
   return { baseKcalPerServing, isEstimate: true };
 }

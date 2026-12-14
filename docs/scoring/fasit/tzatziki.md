@@ -121,4 +121,6 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Klima | 0,4136 kg CO2e | 0,4136 kg CO2e, merket «minstemål» | likt tall. Merknaden er formelt riktig (dill mangler), se [#620](https://github.com/peohol/etisk-mat/issues/620) |
 | Pris | **mangler** (delsum 4,24 kr for 9,7 % av massen) | 3,8 kr (2,9–5,5), merket «minstemål» | **avvik:** appen viser et beløp når 90 % av massen mangler pris ([#621](https://github.com/peohol/etisk-mat/issues/621)). Manglende priser: [#623](https://github.com/peohol/etisk-mat/issues/623) |
 
+Oppdatert 14.12.2026: #621 er rettet (ADR 20261214-0rc7). Appen viser nå «Mangler pris for yoghurt naturell og agurk» i stedet for et beløp.
+
 Prisdelsummen avviker fordi appens standardsti (uten database) bruker potteplante-dillen (114,50 kr/kg). Live-appen legger DB-prisen foran og får samme dill som fasiten. Fasiten mener at pris per porsjon skal vises som «mangler» til yoghurt og agurk har pris.

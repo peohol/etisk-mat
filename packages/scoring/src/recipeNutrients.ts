@@ -1,5 +1,5 @@
 import type { EvidenceItem, EvidenceValueUnit, Ingredient, Recipe } from "@etisk-mat/domain";
-import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
+import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
 import { MICRONUTRIENT_UNITS } from "./healthV2";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
@@ -118,13 +118,7 @@ export interface RecipeNutrientsPerServing {
   massCoverage: number;
   resolvedLines: number;
   totalLines: number;
-  unresolvedMassLines: {
-    ingredientId: string;
-    reason: MassResolutionReason;
-    /** Øvre grense (gram) for linjens masse når den kan begrenses (volum × maks tetthet, eller eksakt
-     *  gram). `undefined` når linjen ikke kan begrenses ovenfra. Brukes av vekt-basert dekningssjekk. */
-    upperBoundGrams?: number;
-  }[];
+  unresolvedMassLines: UnresolvedMassLine[];
   /** Per-porsjon-mengde per gram-næringsstoff som minst én linje hadde bevis for. */
   nutrientsPerServing: Partial<Record<NutrientUnit, NutrientPerServing>>;
   /** Per-porsjon-energi (kcal/kJ) som minst én linje hadde bevis for. Påvirker ikke `complete`. */

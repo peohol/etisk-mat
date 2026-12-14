@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { EvidenceItem, Ingredient, WelfareSourceAnimal, unionIngredientWelfareSources } from "@etisk-mat/domain";
+import {
+  EvidenceItem,
+  Ingredient,
+  WelfareSourceAnimal,
+  unionIngredientWelfareSources,
+} from "@etisk-mat/domain";
 import type { IngredientWelfareSource, SourceMetadata } from "@etisk-mat/domain";
 import {
   mapBroilerWelfareRubric,
@@ -558,7 +563,9 @@ export const ACQUIRED_WELFARE_SOURCES: readonly IngredientWelfareSource[] = z
   .map((entry) => ({
     ingredientId: entry.ingredientId,
     sourceAnimal: entry.sourceAnimal,
-    rationale: entry.rationale ?? `Auto-innhentet kildedyr-klassifisering: ${entry.sourceAnimal} (ADR 0138).`,
+    rationale:
+      entry.rationale ??
+      `Auto-innhentet kildedyr-klassifisering: ${entry.sourceAnimal} (ADR 0138).`,
   }));
 
 function buildCattleWelfareEvidence(ingredientId: string): EvidenceItem[] {
@@ -714,7 +721,10 @@ function buildPigWelfareEvidence(ingredientId: string): EvidenceItem[] {
 // velferdsprogram slaktekylling, tråputehelse-scoring, lav dødelighet ~2,6 %, lavt antibiotika) til
 // wq_*. Kvalitativt forankret/konservativ; lav confidence. Hurtigvoksende hybrider (beinhelse),
 // høy tetthet, store flokker og gassbedøving trekker ned.
-const broilerWelfareRubric = mapBroilerWelfareRubric({ slowerGrowingBreed: false, dvpEnrolled: true });
+const broilerWelfareRubric = mapBroilerWelfareRubric({
+  slowerGrowingBreed: false,
+  dvpEnrolled: true,
+});
 const BROILER_WELFARE_NOTE =
   `Avbildet med ${broilerWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk (dyrevelferdsprogram slaktekylling, tråputehelse-scoring, lav dødelighet, lavt antibiotika). " +
@@ -875,7 +885,9 @@ export const INGREDIENT_WELFARE_SOURCES: readonly IngredientWelfareSource[] = ((
   // ingrediens, som datalån ADR 0131). Disse bærer eksplisitt `sourceAnimal`, så sau/lam/geit (og ev.
   // andre rubrikk-dekte dyr) auto-innhentes – ikke bare melkeku. Utlendinger (parmesan) holdes
   // fortsatt ute som forsvar i dybden.
-  const acquired = ACQUIRED_WELFARE_SOURCES.filter((src) => !NON_NORWEGIAN_DAIRY_IDS.has(src.ingredientId));
+  const acquired = ACQUIRED_WELFARE_SOURCES.filter(
+    (src) => !NON_NORWEGIAN_DAIRY_IDS.has(src.ingredientId),
+  );
   return unionIngredientWelfareSources(seed, acquired);
 })();
 
@@ -941,19 +953,17 @@ const AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
   { ingredientId: "ing-mvt-eplecidereddik", product: "Vinaigre de cidre", label: "Eplesidereddik" },
   {
     ingredientId: "ing-mvt-balsamicoeddik",
-    product: "Vinaigre de cidre",
+    product: "Vinaigre balsamique",
     label: "Balsamicoeddik",
-    rationale:
-      "Proxy: AGRIBALYSE har ingen egen balsamico-rad; eddik-proxyen «Vinaigre de cidre» (samme som " +
-      "eplesidereddik) gir et kildebelagt, lavere-confidence miljøestimat for en eddik.",
+    rationale: "AGRIBALYSE har egen rad for balsamicoeddik (kode 11091), fasitfunn #622.",
   },
   {
     ingredientId: "ing-vineddik",
-    product: "Vinaigre de cidre",
+    product: "Vinaigre",
     label: "Vineddik",
     rationale:
-      "Proxy: AGRIBALYSE-snapshotet har ingen vineddik-rad; samme eddik-proxy som balsamico- og " +
-      "eplesidereddik, så alle eddiker vurderes likt (næring lånes også fra eplesidereddik).",
+      "AGRIBALYSE «Vinaigre» (kode 11018) er vineddik/eddik, fasitfunn #622. Næring lånes fortsatt " +
+      "fra eplesidereddik.",
   },
   { ingredientId: "ing-mvt-hvitlokspulver", product: "Ail séché, poudre", label: "Hvitløkspulver" },
   {

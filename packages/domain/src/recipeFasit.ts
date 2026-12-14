@@ -101,7 +101,8 @@ export type FasitCompletenessValue = z.infer<typeof FasitCompletenessValue>;
 
 /**
  * Om tallet for dimensjonen er fullstendig (alle linjer har data eller er avgjort «ikke aktuelt»),
- * eller en delsum som appen skal merke med forbehold.
+ * eller en delsum som appen skal merke med forbehold. `environment` gjelder klimatallet (kg CO2e),
+ * som er miljøtallet fasiten regner ut.
  */
 export const FasitCompleteness = z
   .object({
