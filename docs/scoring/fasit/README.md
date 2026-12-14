@@ -97,18 +97,20 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 Næring og masse stemmer på alle tre oppskriftene. Avvikene som gjaldt Dev er rettet
 ([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md)), og
-markørene er fjernet:
+markørene for dem er fjernet. Prissakene står åpne:
 
 | Avvik | Oppskrift | Rettet slik | Sak |
 |---|---|---|---|
 | Klima merket «minstemål» selv når bare «ikke aktuelt»-linjer manglet | Gresk salat | Salt, vann og tørket krydder teller som dekket (bidrag 0) | [#620](https://github.com/peohol/etisk-mat/issues/620) |
 | Pris vist som beløp når 90 % av massen manglet pris | Tzatziki | Kr per porsjon vises først når minst 90 % av massen har pris; ellers «Mangler pris for …» | [#621](https://github.com/peohol/etisk-mat/issues/621) |
 | Balsamico brukte eplecidereddik som klimaproxy | Gresk salat | AGRIBALYSE «Vinaigre balsamique» (11091) og «Vinaigre» (11018) for vineddik | [#622](https://github.com/peohol/etisk-mat/issues/622) |
-| Manglende og lite representative priser | Alle | Står åpen hos Kunnskap | [#623](https://github.com/peohol/etisk-mat/issues/623) |
+| Manglende og lite representative priser | Alle | Åpen (Kunnskap): vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026. Yoghurt, agurk og egg mangler fortsatt | [#623](https://github.com/peohol/etisk-mat/issues/623) |
+| Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Åpen (Dev): samme pris i test, skåring og hull-oversikt | [#628](https://github.com/peohol/etisk-mat/issues/628) |
 
 `completeness.environment` gjelder klimatallet (kg CO2e), som er miljøtallet fasiten regner ut.
 Arealbruk kan være en delsum når en kilde mangler den (AGRIBALYSE har ikke arealbruk); appen merker
 da raden med †, ikke klimatallet.
 
-Dessuten: dillprisen i tzatziki. Fasiten bruker DB-raden «Dill 40g pakke», mens testen bare ser det
-committede snapshotet (potteplante). Det står som kjent avvik til snapshot-raden er erstattet (#623).
+Testen ser bare det committede prissnapshotet, ikke prisradene i databasen. Dill i tzatziki og feta,
+balsamico og rødløk i gresk salat står derfor som kjent avvik til #628 er løst. Regnet lokalt med
+DB-radene injisert (14.12.2026) stemmer appen med fasiten.

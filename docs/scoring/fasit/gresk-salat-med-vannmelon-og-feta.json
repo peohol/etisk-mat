@@ -1,6 +1,6 @@
 {
   "recipeSlug": "gresk-salat-med-vannmelon-og-feta",
-  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder.",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris oppdatert av Kunnskap 14.12.2026 (#623).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i gresk-salat.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -141,9 +141,13 @@
           "calculation": "200 g × 23,88 ÷ 1000 = 4,776 kg CO2e"
         },
         "nok": {
-          "value": 27.5,
-          "source": "Fetaost Blokk I Sylinder Ca 800g, Engrosnett, 110 kr / 0,8 kg (137,5 kr/kg)",
-          "calculation": "200 g × 137,5 kr/kg ÷ 1000 = 27,5 kr"
+          "value": 74.9,
+          "source": "DB-prisrad (ingredient_price_snapshots 6b6d6272, Kassalapp 14.12.2026): «Fetaost Gresk 200g Kolios», Meny, 74,90 kr / 0,2 kg (374,5 kr/kg)",
+          "calculation": "200 g × 374,5 kr/kg ÷ 1000 = 74,9 kr",
+          "knownDeviation": {
+            "issue": "#628",
+            "description": "Testen bruker snapshotets grossistfeta (Engrosnett, 137,5 kr/kg); live-appen bruker DB-raden."
+          }
         }
       }
     },
@@ -207,9 +211,13 @@
           "calculation": "80 g × 0,5 ÷ 1000 = 0,04 kg CO2e"
         },
         "nok": {
-          "value": 2.31,
-          "source": "Løk Gul pr Kg First price, SPAR, 4,62 kr / 0,160 kg (lån fra løk) (28,875 kr/kg)",
-          "calculation": "80 g × 28,875 kr/kg ÷ 1000 = 2,31 kr"
+          "value": 2.632,
+          "source": "DB-prisrad (ingredient_price_snapshots df385654, Kassalapp 14.12.2026): «Rødløk 1kg First Price», Meny, 32,90 kr / 1 kg (32,9 kr/kg)",
+          "calculation": "80 g × 32,9 kr/kg ÷ 1000 = 2,632 kr",
+          "knownDeviation": {
+            "issue": "#628",
+            "description": "Testen bruker snapshotets lån fra gul løk (28,875 kr/kg); live-appen bruker DB-raden for rødløk."
+          }
         }
       }
     },
@@ -341,9 +349,13 @@
           "calculation": "75 g × 0,96 ÷ 1000 = 0,072 kg CO2e"
         },
         "nok": {
-          "value": 56.31,
-          "source": "Emilio Aceto Balsamicoeddik 250 ml, Oda, 187,70 kr / 0,25 l ÷ 1,00 kg/l (750,8 kr/kg)",
-          "calculation": "75 g × 750,8 kr/kg ÷ 1000 = 56,31 kr"
+          "value": 17.07,
+          "source": "DB-prisrad (ingredient_price_snapshots f11743b1, Kassalapp 14.12.2026): «Balsamico Eddik 250 ml Il Torrione», Bunnpris, 56,90 kr / 0,25 l ÷ 1,00 kg/l (227,6 kr/kg)",
+          "calculation": "75 g × 227,6 kr/kg ÷ 1000 = 17,07 kr",
+          "knownDeviation": {
+            "issue": "#628",
+            "description": "Testen bruker snapshotets Oda-balsamico (750,8 kr/kg); live-appen bruker DB-raden."
+          }
         }
       }
     },
@@ -527,9 +539,13 @@
       "calculation": "Sum over linjene ÷ 2 porsjoner = 2,731925 kg CO2e"
     },
     "nok": {
-      "value": 47.8403,
+      "value": 52.081344,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "Sum over linjene ÷ 2 porsjoner = 47,8403 kr"
+      "calculation": "104,162688 kr ÷ 2 porsjoner = 52,0813 kr",
+      "knownDeviation": {
+        "issue": "#628",
+        "description": "Feta, balsamico og rødløk har ny pris bare i databasen. Testens standardsti gir 47,84 kr fra snapshotet."
+      }
     }
   },
   "completeness": {
@@ -543,6 +559,6 @@
     "Feta: Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).",
     "Balsamicoeddik, klima: AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen brukte eplecidereddik som proxy til #622 ble rettet 14.12.2026; nå bruker den samme rad.",
     "Klima: Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.",
-    "Pris: Balsamicoen i snapshotet er en dyr vare (Oda, 187,70 kr / 250 ml) og utgjør 59 % av rettens pris. Feta er fra en grossist (Engrosnett, «ca. 800 g»). Tallene følger kildene, men representativiteten bør vurderes (#623)."
+    "Pris (oppdatert 14.12.2026, #623): Feta er byttet fra grossistvare (Engrosnett, ca. 800 g) til dagligvarefeta (Kolios 200 g), balsamico fra Oda-spesialvare (187,70 kr / 250 ml) til vanlig balsamico (Il Torrione 250 ml), og rødløk har fått egen pris i stedet for lån fra gul løk. Feta er nå den største kostnaden (72 % av prisen). Prisene er DB-rader lagt inn med update_price og venter på uavhengig kontroll. Testen ser bare snapshotet (#628)."
   ]
 }

@@ -81,26 +81,28 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
 ## 4. Pris
 
-| Linje | Gram | Vare i Kassalapp-snapshot (butikk, hyllepris / pakning) | kr per kg | kr i oppskriften |
+Oppdatert 14.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): feta, rødløk og balsamico bruker nye prisrader i databasen (`ingredient_price_snapshots`, lagt inn med `update_price`, Kassalapp 14.12.2026). De øvrige linjene er fra snapshotet.
+
+| Linje | Gram | Vare (butikk, hyllepris / pakning) | kr per kg | kr i oppskriften |
 |---|---:|---|---:|---:|
 | Vannmelon | 200,00 | Hel vannmelon ca. 4kg, Meny, 79,60 kr / 4 kg | 19,90 | 3,980 |
-| Feta | 200,00 | Fetaost Blokk I Sylinder Ca 800g, Engrosnett, 110 kr / 0,8 kg | 137,50 | 27,500 |
-| Rødløk | 80,00 | Løk Gul pr Kg First price, SPAR, 4,62 kr / 0,160 kg (lån fra løk) | 28,88 | 2,310 |
+| Feta | 200,00 | Fetaost Gresk 200g Kolios, Meny, 74,90 kr / 0,2 kg (DB-rad) | 374,50 | 74,900 |
+| Rødløk | 80,00 | Rødløk 1kg First Price, Meny, 32,90 kr / 1 kg (DB-rad) | 32,90 | 2,632 |
 | Olivenolje | 67,50 | Olivenolje 1l First Price, KIWI, 64,90 kr / 1 l ÷ 0,90 kg/l | 72,11 | 4,868 |
-| Balsamicoeddik | 75,00 | Emilio Aceto Balsamicoeddik 250 ml, Oda, 187,70 kr / 0,25 l ÷ 1,00 kg/l | 750,80 | 56,310 |
+| Balsamicoeddik | 75,00 | Balsamico Eddik 250 ml Il Torrione, Bunnpris, 56,90 kr / 0,25 l ÷ 1,00 kg/l (DB-rad) | 227,60 | 17,070 |
 | Havsalt | 3,25 | Havsalt Grovt 4kg Jozo, Joker, 39,90 kr / 4 kg | 9,97 | 0,032 |
 | Pepper | 1,50 | Pepper Sort Malt 13g Pos Hindu, KIWI, 5,90 kr / 13 g | 453,85 | 0,681 |
-| **Sum (linjer med pris)** | 627,25 | | | **95,681** |
-| **Per porsjon (÷ 2)** | | | | **47,840** |
+| **Sum (linjer med pris)** | 627,25 | | | **104,163** |
+| **Per porsjon (÷ 2)** | | | | **52,081** |
 | Massedekning for pris | | | | 100,0 % |
 
 ## Merknader til fasiten
 
-- **Rødløk** har ingen egen rad i snapshotet og låner næring, standardvekt og pris fra gul løk (06.042, 1 stk = 160 g), etter vedtatt datalån (ADR 0130). Matvaretabellens egen rad heter i dag «Løk, gul/rød, norsk, rå», så lånet er faglig dekkende.
+- **Rødløk** har ingen egen rad i snapshotet og låner næring og standardvekt fra gul løk (06.042, 1 stk = 160 g), etter vedtatt datalån (ADR 0130). Prisen er fra 14.12.2026 en egen rødløkpris. Matvaretabellens egen rad heter i dag «Løk, gul/rød, norsk, rå», så lånet er faglig dekkende.
 - **Feta:** Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).
 - **Balsamicoeddik, klima:** AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen brukte eplecidereddik som proxy til #622 ble rettet 14.12.2026; nå bruker den samme rad.
 - **Klima:** Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.
-- **Pris:** Balsamicoen i snapshotet er en dyr vare (Oda, 187,70 kr / 250 ml) og utgjør 59 % av rettens pris. Feta er fra en grossist (Engrosnett, «ca. 800 g»). Tallene følger kildene, men representativiteten bør vurderes ([#623](https://github.com/peohol/etisk-mat/issues/623)).
+- **Pris (#623):** Snapshotet hadde en dyr balsamico (Oda, 187,70 kr / 250 ml, 59 % av rettens pris) og grossistfeta (Engrosnett, «ca. 800 g»). Begge er byttet til vanlige dagligvarer: Il Torrione balsamico (selges hos Coop, Joker, SPAR og Bunnpris) og Kolios gresk feta 200 g (Meny, Coop, SPAR). Feta er nå den største kostnaden (72 % av prisen), og retten blir dyrere: 52,08 kr mot 47,84 kr per porsjon. Prisradene venter på uavhengig kontroll. Testen ser fortsatt snapshotet ([#628](https://github.com/peohol/etisk-mat/issues/628)).
 
 ## Sammenligning med appen
 
@@ -113,7 +115,7 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Protein / fett / karbo | 19,633 / 54,337 / 15,475 g | 19,633 / 54,337 / 15,475 g | likt |
 | Mettet / sukker / fiber / salt | 18,036 / 15,190 / 2,288 / 4,266 g | 18,036 / 15,190 / 2,288 / 4,266 g | likt |
 | Klima | 2,7319 kg CO2e, komplett | 2,7275 kg CO2e, merket «minstemål» | **to avvik:** (1) appen bruker eplecidereddik (0,841) for balsamico, −0,0045 kg per porsjon ([#622](https://github.com/peohol/etisk-mat/issues/622)), mindre enn usikkerheten; (2) «minstemål» selv om bare «ikke aktuelt»-linjer mangler ([#620](https://github.com/peohol/etisk-mat/issues/620)) |
-| Pris | 47,84 kr | 47,8 kr (47,8–51,8) | likt. Spennet kommer fra prisbåndet for olivenolje, løk og pepper |
+| Pris | 52,08 kr | 47,8 kr i testen (snapshot); 52,08 kr regnet lokalt med DB-radene 14.12.2026 | testen ser ikke DB-radene ([#628](https://github.com/peohol/etisk-mat/issues/628)); med dem stemmer appen |
 
 Fasiten mener at klima skal være 2,7 kg CO2e per porsjon **uten** minstemål-merknad.
 
