@@ -68,7 +68,7 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
 - Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.
 - **Egg:** 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.
-- **Pris:** Egg har ingen pris i snapshotet eller databasen. Prisen er derfor **mangler**, ikke 0 kr ([#623](https://github.com/peohol/etisk-mat/issues/623)).
+- **Pris:** Egg har ingen pris som skåringen bruker, så prisen er **mangler**, ikke 0 kr. Kontrollert 14.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): databasen har en eldre redaktørpris (`ingredient_admin_evidence`, 98,33 kr/kg, juli 2026) uten vare eller butikk. Oppskriftsskåringen bruker den ikke, men hull-oversikten teller den som dekket, så agentene kan verken fylle eller oppdatere prisen ([#628](https://github.com/peohol/etisk-mat/issues/628)). Når hullet kan fylles, er forslaget «Egg fra frittgående høner Str M, 18 stk» (Prior), som passer Matvaretabellens 55 g per egg.
 
 ## Sammenligning med appen
 
