@@ -103,7 +103,9 @@ Næring og masse stemmer på alle tre oppskriftene. Avvikene gjelder klima og pr
 | Klima merkes «minstemål» selv når bare «ikke aktuelt»-linjer mangler | Gresk salat | Komplett, uten merknad | [#620](https://github.com/peohol/etisk-mat/issues/620) (Dev) |
 | Pris vises som beløp når 90 % av massen mangler pris | Tzatziki | «Mangler» til yoghurt og agurk har pris | [#621](https://github.com/peohol/etisk-mat/issues/621) (Dev) |
 | Balsamico bruker eplecidereddik som klimaproxy, selv om AGRIBALYSE har en egen rad | Gresk salat | 0,96 kg CO2e/kg (11091). Utgjør 0,0045 kg per porsjon | [#622](https://github.com/peohol/etisk-mat/issues/622) (Dev) |
-| Manglende og lite representative priser | Alle | Pris for yoghurt, agurk og egg. Vanlig balsamico og feta | [#623](https://github.com/peohol/etisk-mat/issues/623) (Kunnskap) |
+| Manglende og lite representative priser | Alle | Vanlig balsamico, feta og egen rødløkpris (lagt inn 14.12.2026). Yoghurt, agurk og egg mangler fortsatt | [#623](https://github.com/peohol/etisk-mat/issues/623) (Kunnskap) |
+| Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Samme pris i test, skåring og hull-oversikt | [#628](https://github.com/peohol/etisk-mat/issues/628) (Dev) |
 
-Dessuten: dillprisen i tzatziki. Fasiten bruker DB-raden «Dill 40g pakke», mens testen bare ser det
-committede snapshotet (potteplante). Det står som kjent avvik til snapshot-raden er erstattet (#623).
+Testen ser bare det committede prissnapshotet, ikke prisradene i databasen. Dill i tzatziki og feta,
+balsamico og rødløk i gresk salat står derfor som kjent avvik til #628 er løst. Regnet lokalt med
+DB-radene injisert (14.12.2026) stemmer appen med fasiten.

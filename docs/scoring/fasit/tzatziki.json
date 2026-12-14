@@ -1,6 +1,6 @@
 {
   "recipeSlug": "tzatziki",
-  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder.",
+  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris kontrollert av Kunnskap 14.12.2026 (#623).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i tzatziki.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -75,7 +75,7 @@
         },
         "nok": {
           "missing": true,
-          "reason": "Mangler pris i snapshotet og databasen (#623)"
+          "reason": "Ingen gjeldende pris skåringen bruker. Databasen har en eldre redaktørpris i ingredient_admin_evidence (49,8 kr/kg, juli 2026), men oppskriftsskåringen leser bare prisrader (DB_ADMIN_EVIDENCE_DIMENSIONS = klima), og den eldre prisen skjuler hullet så agenter ikke kan fylle det (#628)"
         }
       }
     },
@@ -213,8 +213,8 @@
           "source": "Dill 40g pakke, Meny, 39,90 kr / 40 g (997,5 kr/kg)",
           "calculation": "1,8 g × 997,5 kr/kg ÷ 1000 = 1,7955 kr",
           "knownDeviation": {
-            "issue": "#623",
-            "description": "Testen bruker det committede Kassalapp-snapshotet, der dill er potteplanten «Dill 6,5cm Potte» (114,50 kr/kg, vekten omfatter jord og potte). Fasiten bruker DB-raden «Dill 40g pakke» (997,50 kr/kg), som live-appen legger foran. Snapshot-raden skal erstattes i #623."
+            "issue": "#628",
+            "description": "Testen bruker det committede Kassalapp-snapshotet, der dill er potteplanten «Dill 6,5cm Potte» (114,50 kr/kg, vekten omfatter jord og potte). Fasiten bruker DB-raden «Dill 40g pakke» (997,50 kr/kg), som live-appen legger foran."
           }
         }
       }
@@ -415,7 +415,7 @@
         },
         "nok": {
           "missing": true,
-          "reason": "Mangler pris i snapshotet og databasen (#623)"
+          "reason": "Ingen gjeldende pris skåringen bruker. Databasen har en eldre redaktørpris i ingredient_admin_evidence (74,75 kr/kg, juli 2026), men oppskriftsskåringen leser bare prisrader (DB_ADMIN_EVIDENCE_DIMENSIONS = klima), og den eldre prisen skjuler hullet så agenter ikke kan fylle det (#628)"
         }
       }
     },
@@ -623,6 +623,6 @@
     "Salt: Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.",
     "Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.",
     "Klima: Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill (1,8 g) er et dokumentert hull uten miljøkilde. Bidraget er under 0,1 % av massen.",
-    "Pris: Yoghurt og agurk mangler pris, så prisen er bare en delsum av 9,7 % av massen. Det reelle beløpet per porsjon er ukjent. Fasiten bruker den gjeldende DB-prisen for dill («Dill 40g pakke», Meny, 39,90 kr, 2026-12-10). Snapshotet har også en potteplante («Dill 6,5cm Potte», 22,90 kr / 200 g = 114,50 kr/kg), men potteplantens vekt omfatter jord og potte og er ikke representativ."
+    "Pris (oppdatert 14.12.2026, #623): Yoghurt og agurk mangler fortsatt pris i skåringen. Databasen har eldre redaktørpriser for dem (ingredient_admin_evidence, juli 2026), men oppskriftsskåringen bruker dem ikke, mens hull-oversikten teller dem som dekket. Agentene kan derfor verken fylle eller oppdatere prisen (#628). Prisdelsummen er 4,24 kr per porsjon for 9,7 % av massen. Dill bruker DB-raden «Dill 40g pakke» (Meny, 39,90 kr, 2026-12-10); snapshotet har fortsatt potteplanten (#628)."
   ]
 }

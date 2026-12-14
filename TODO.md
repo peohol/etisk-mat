@@ -30,7 +30,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#620](https://github.com/peohol/etisk-mat/issues/620)), pris vises når det meste mangler pris
       ([#621](https://github.com/peohol/etisk-mat/issues/621)), balsamico-proxy
       ([#622](https://github.com/peohol/etisk-mat/issues/622)) og manglende priser
-      ([#623](https://github.com/peohol/etisk-mat/issues/623), Kunnskap).
+      ([#623](https://github.com/peohol/etisk-mat/issues/623), Kunnskap: feta, balsamico og rødløk har
+      fått dagligvarepris; yoghurt, agurk og egg venter på
+      [#628](https://github.com/peohol/etisk-mat/issues/628), der eldre redaktørpriser skjuler hullene
+      og fasittesten ikke ser DB-prisene).
 - [ ] Fullfør adminavviklingen: pilot B og E, første bestilling til utføreren, slå av den gamle
       Routinen og rydd rester etter den ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
 - [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring
