@@ -6,7 +6,7 @@
     "sheet": "Synthese",
     "license": "Etalab Open License (attribusjon «Source ADEME, données AGRIBALYSE v3.2»).",
     "extractedBy": "packages/impact/scripts/extract-agribalyse-fallback.py",
-    "contentHash": "sha256:949c572dd456b7e4671130846c088f90709676ae51025a5c8c7c521a18d697ab",
+    "contentHash": "sha256:3b992c61d791c02cd0e7c10eed4264ff2c409b66b7a4238bd01edde352fe8623",
     "note": "Fransk/EU produksjonskontekst + proxy-produkt – sekundærkilde, lavere confidence enn P&N."
   },
   "products": [
@@ -75,6 +75,18 @@
       "kgCo2ePerKg": 0.746,
       "ctuePerKg": 10.9,
       "m3WaterScarcityPerKg": 1.8
+    },
+    {
+      "product": "Vinaigre",
+      "kgCo2ePerKg": 0.96,
+      "ctuePerKg": 16.1,
+      "m3WaterScarcityPerKg": 0.149
+    },
+    {
+      "product": "Vinaigre balsamique",
+      "kgCo2ePerKg": 0.96,
+      "ctuePerKg": 16.1,
+      "m3WaterScarcityPerKg": 0.149
     },
     {
       "product": "Vinaigre de cidre",

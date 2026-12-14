@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem } from "@etisk-mat/domain";
 import {
   buildPooreNemecekEvidence,
+  isEnvironmentNotApplicable,
   isEnvironmentDocumentedHole,
   POORE_NEMECEK_PRODUCT_NAMES,
   pooreNemecekProductCategory,
@@ -212,6 +213,37 @@ describe("suggestPooreNemecekProduct", () => {
     expect(suggestPooreNemecekProduct("tomat")).toBe("Tomatoes");
     expect(suggestPooreNemecekProduct("løk")).toBe("Onions & Leeks");
     expect(suggestPooreNemecekProduct("hvitløk")).toBe("Onions & Leeks");
+  });
+});
+
+describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () => {
+  it("er sant for salt, vann og tørket krydder (de godkjente «ikke aktuelt»-merkingene)", () => {
+    for (const name of [
+      "Salt",
+      "Havsalt",
+      "Pepper",
+      "Vann",
+      "Chilipulver",
+      "Kajennepepper",
+      "Korianderfrø",
+      "Laurbærblad",
+      "Muskatnøtt",
+      "Spisskummen",
+      "Vaniljeekstrakt",
+      "Italiensk krydder",
+    ]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(true);
+    }
+  });
+
+  it("ferske urter og smør er hull (mangler), ikke «ikke aktuelt»", () => {
+    for (const name of ["Dill", "Basilikum", "Persille", "Urter", "Smør", "Margarin"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(true);
+    }
+    for (const name of ["Vannmelon", "Salat", "Chilipepper", "Gresk yoghurt"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+    }
   });
 });
 

@@ -33,6 +33,8 @@ relevant» (gap hint `dismissed`) er en menneskelig knapp uten begrunnelse eller
 5. Merkingen er **arbeidsflyt-metadata**. Den endrer aldri tall, dekning, confidence eller skårer, og
    betyr ikke at bidraget settes til null. Om et godkjent «ikke aktuelt» senere skal påvirke for
    eksempel dekningsvisningen på ingredienssiden, er en faglig beslutning for Kunnskap.
+   Endret for klima av ADR 20261214-0rc7: salt, vann og tørket krydder (regel a76136bb) teller som
+   dekket i klimasummen. Merkingene i tabellen er fortsatt bare arbeidsflyt; regelen ligger i koden.
 6. Etterprøvbarhet: tabellen `ingredient_gap_not_applicable` lagrer hvem som merket (nøkkelens navn og
    id, aldri nøkkelen), når, grunn og begrunnelse, og for godkjente også kontrollør, tidspunkt og
    kontrollørens begrunnelse. Forkastede merkinger finnes i kontrolloppgavens resultat og i den

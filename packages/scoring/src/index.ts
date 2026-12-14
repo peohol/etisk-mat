@@ -100,6 +100,7 @@ export type {
   RecipeMassLines,
   RecipeServingMassEstimate,
   MassResolutionReason,
+  UnresolvedMassLine,
 } from "./mass";
 
 // Underoppskrift-utflating (ADR 0120): flat-ut-lag som lar foreldrerettens skår beregnes fra
@@ -116,8 +117,16 @@ export type {
   RecipeScoresV2Result,
 } from "./recipeScoresV2";
 export { computeRecipeWelfareV2, WELFARE_RECIPE_POWER_MEAN_R } from "./recipeWelfareV2";
-export type { RecipeWelfareLineV2, RecipeWelfareV2Result, RecipeWelfareV2Options } from "./recipeWelfareV2";
-export { composeRecipeEthicsV2, recipeEthicsScoreV2, ETHICS_RECIPE_V2_EXPONENTS } from "./recipeEthicsV2";
+export type {
+  RecipeWelfareLineV2,
+  RecipeWelfareV2Result,
+  RecipeWelfareV2Options,
+} from "./recipeWelfareV2";
+export {
+  composeRecipeEthicsV2,
+  recipeEthicsScoreV2,
+  ETHICS_RECIPE_V2_EXPONENTS,
+} from "./recipeEthicsV2";
 
 // Faktabaserte per-porsjon-næringsmengder (ingen Score, ingen normalisering). Se ADR 0021.
 export {
@@ -139,6 +148,14 @@ export type {
 
 // Energigrunnlag for kcal-skalering (Fase 8): tilstrekkelig (≥ 0,9) dekning, anti-overdriv, anslagsmerking.
 export { energyBaseForScaling } from "./energyBase";
+// Felles dekningsgate for masse-vektede summer (energi, pris; ADR 20261214-0rc7).
+export {
+  MIN_MASS_DATA_COVERAGE,
+  dataMassCoverage,
+  meetsMassDataCoverage,
+  meetsMassResolutionCoverage,
+} from "./massCoverage";
+export type { MassCoverageBasis } from "./massCoverage";
 export type { EnergyBaseForScaling, EnergyBaseForScalingOptions } from "./energyBase";
 
 // Referanseverdier for «% av anbefalt daglig inntak» (multi-kategori). Se ADR 0102.

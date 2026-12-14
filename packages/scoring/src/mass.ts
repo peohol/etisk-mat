@@ -1,4 +1,5 @@
 import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
+import { isWholeSpiceRemovedBeforeServing } from "@etisk-mat/domain";
 
 /**
  * Tetthetsbasert masseberegning for oppskriftsingredienser (volum → masse).
@@ -37,10 +38,7 @@ import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
  * mens en TELT vare uten kjent standardvekt (`missing_canonical_mass`) kan være en reell mengde.
  */
 export type MassResolutionReason =
-  | "missing_density"
-  | "missing_ingredient"
-  | "missing_canonical_mass"
-  | "unspecified_quantity";
+  "missing_density" | "missing_ingredient" | "missing_canonical_mass" | "unspecified_quantity";
 
 /**
  * Konservativ ØVRE tetthet (g/ml) for å begrense massen til en uløst VOLUM-linje ovenfra. De aller
@@ -233,6 +231,19 @@ export function resolveRecipeIngredientMasses(
   });
 }
 
+/** En linje uten beregnbar masse. */
+export interface UnresolvedMassLine {
+  ingredientId: string;
+  reason: MassResolutionReason;
+  /** Øvre grense (gram) når linjen kan begrenses ovenfra, ellers `undefined`. */
+  upperBoundGrams?: number;
+  /**
+   * Telt helt krydder som tas ut før servering (laurbærblad, kanelstang; regel 4ea97974, ADR 0190
+   * pkt. 8). Trenger ikke vekt og er neglisjerbar i dekningssjekker, som «etter smak»-linjer.
+   */
+  negligible?: boolean;
+}
+
 /** Oppskriftens linjer delt i løste (med gram) og uløste (med årsak), pluss aggregater. */
 export interface RecipeMassLines {
   /** Linjer som fikk masse, i oppskriftens rekkefølge. */
@@ -242,11 +253,7 @@ export interface RecipeMassLines {
    * (`upperBoundGrams`, fra `unresolvedLineUpperBoundGrams`). `undefined` når linjen ikke kan begrenses
    * ovenfra (telt/uspesifisert uten kjent volum). Lar konsumenter veie uløste linjer konservativt.
    */
-  unresolvedMassLines: {
-    ingredientId: string;
-    reason: MassResolutionReason;
-    upperBoundGrams?: number;
-  }[];
+  unresolvedMassLines: UnresolvedMassLine[];
   totalLines: number;
   resolvedLines: number;
   /** Sum av de løste linjenes masse (gram). Delsum når dekningen er ufullstendig. */
@@ -263,11 +270,7 @@ export function resolveRecipeMassLines(
   ingredientsById: ReadonlyMap<string, Ingredient>,
 ): RecipeMassLines {
   const resolvedMassLines: { ingredientId: string; grams: number }[] = [];
-  const unresolvedMassLines: {
-    ingredientId: string;
-    reason: MassResolutionReason;
-    upperBoundGrams?: number;
-  }[] = [];
+  const unresolvedMassLines: UnresolvedMassLine[] = [];
   // `resolveRecipeIngredientMasses` bevarer oppskriftens linjerekkefølge, så `results[i]` ↔
   // `recipe.ingredients[i]`. Linjen trengs for å begrense en uløst volum-/gram-linje ovenfra.
   const results = resolveRecipeIngredientMasses(recipe, ingredientsById);
@@ -276,10 +279,17 @@ export function resolveRecipeMassLines(
       resolvedMassLines.push({ ingredientId: result.ingredientId, grams: result.grams });
     } else {
       const line = recipe.ingredients[i];
+      const reason = result.reason ?? "missing_density";
+      const ingredient = ingredientsById.get(result.ingredientId);
+      const negligible =
+        reason === "missing_canonical_mass" &&
+        ingredient !== undefined &&
+        isWholeSpiceRemovedBeforeServing(ingredient.canonicalName, ingredient.slug);
       unresolvedMassLines.push({
         ingredientId: result.ingredientId,
-        reason: result.reason ?? "missing_density",
+        reason,
         upperBoundGrams: line ? unresolvedLineUpperBoundGrams(line) : undefined,
+        ...(negligible ? { negligible: true } : {}),
       });
     }
   });

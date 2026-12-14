@@ -51,7 +51,7 @@ import {
   nextLineUnit,
   selectedLineOption,
 } from "@/lib/recipe-line-units";
-import { lowerFirst } from "@/lib/text";
+import { ingredientNameList, lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
    Tro port av design/app/desktop2.jsx (DRecipeDetail) + screens2.jsx, koblet til ekte data. */
@@ -426,14 +426,18 @@ export function RecipeDetail({
     nutritionMode === "perServing" ? perServingNutritionRows : per100gNutritionRows;
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittelen + Helsedir-kilden.)
   const showsNutritionPercent = (perServingNutritionRows ?? []).some((row) => row.percent != null);
+  // Klimatallet har egen minstemål-merknad; andre indikatorer som er delsum får †.
+  const isFootnotedEnvironmentRow = (row: { unit: string; partial: boolean }) =>
+    row.partial && row.unit !== "kg_co2e";
+  const hasPartialEnvironmentRow = recipe.environmentRows?.some(isFootnotedEnvironmentRow) ?? false;
   const scaledEnvironmentRows: NutritionRow[] | null = recipe.environmentRows
-    ? recipe.environmentRows.map((row) => ({
-        label: row.label,
-        value: formatEnvironmentValue(
+    ? recipe.environmentRows.map((row) => {
+        const value = formatEnvironmentValue(
           row.unit,
           perServingFromContributions((c) => c.environment[row.unit]),
-        ),
-      }))
+        );
+        return { label: row.label, value: isFootnotedEnvironmentRow(row) ? `${value} †` : value };
+      })
     : null;
 
   // Pris (kr/porsjon): summer per-ingrediens-bidragene (indeks-justert, så gjentatte ingredienser
@@ -1094,7 +1098,13 @@ export function RecipeDetail({
                 ) : null}
                 {!recipe.environmentComplete ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
-                    Noen ingredienser mangler miljøtall ennå, så summen er et minstemål.
+                    Noen ingredienser mangler klimatall ennå, så klimatallet er et minstemål.
+                  </p>
+                ) : null}
+                {hasPartialEnvironmentRow ? (
+                  <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                    † Delsum: bare noen av ingrediensene har tall for dette, så det reelle tallet er
+                    trolig høyere.
                   </p>
                 ) : null}
               </>
@@ -1200,7 +1210,9 @@ export function RecipeDetail({
                 </div>
                 {recipe.priceComplete === false ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
-                    Bare noen av ingrediensene har pris ennå, så tallet er et minstemål.
+                    {recipe.priceMissingIngredients.length > 0
+                      ? `Mangler pris for ${ingredientNameList(recipe.priceMissingIngredients)}, så tallet er et minstemål.`
+                      : "Bare noen av ingrediensene har pris ennå, så tallet er et minstemål."}
                   </p>
                 ) : null}
               </>
@@ -1208,7 +1220,11 @@ export function RecipeDetail({
               <EmptyInline
                 icon="price"
                 title="Mangler prisdata"
-                text="Vi har ikke prisanslag for ingrediensene i denne oppskriften ennå."
+                text={
+                  recipe.priceMissingIngredients.length > 0 && priceBreakdownLines.length > 0
+                    ? `Mangler pris for ${ingredientNameList(recipe.priceMissingIngredients)}. Vi viser ingen pris før det meste av retten har pris.`
+                    : "Vi har ikke prisanslag for ingrediensene i denne oppskriften ennå."
+                }
               />
             )}
           </Section>

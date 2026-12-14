@@ -36,7 +36,12 @@ import type {
   RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
 import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
-import { KASSALAPP_LICENSE, KASSALAPP_TITLE } from "@etisk-mat/public-data";
+import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
+import {
+  KASSALAPP_LICENSE,
+  KASSALAPP_PRICE_DENYLIST,
+  KASSALAPP_TITLE,
+} from "@etisk-mat/public-data";
 import { scoreState } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
@@ -138,6 +143,8 @@ export interface EnvironmentAmountRow {
   /** Per-porsjon-mengde ved oppskriftens egen energi (uskalert). */
   amountPerServing: number;
   unit: EnvironmentUnit;
+  /** Delsum: noen linjer mangler tall for denne indikatoren (og er ikke «ikke aktuelt»). */
+  partial: boolean;
 }
 
 /** Rekkefølge + norske etiketter for næringsradene (energi rapporteres separat først). */
@@ -255,6 +262,20 @@ const ENVIRONMENT_ROW_ORDER: { unit: EnvironmentUnit; label: string }[] = [
 ];
 
 /**
+ * Ingrediensene der miljø er «ikke aktuelt» (salt, vann og tørket krydder, regel a76136bb; ADR
+ * 20261214-0rc7). De bidrar 0 og gjør ikke klimasummen til et minstemål.
+ */
+function environmentNotApplicableIds(
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+): Set<string> {
+  const ids = new Set<string>();
+  for (const [id, ingredient] of ingredientsById) {
+    if (isEnvironmentNotApplicable(ingredient.canonicalName)) ids.add(id);
+  }
+  return ids;
+}
+
+/**
  * Bygger faktabaserte per-porsjon-miljørader fra `estimateRecipeEnvironmentPerServing`. Tar bare med
  * indikatorer som faktisk har bevis. Mengdene er rå (uskalert). `null` når ingen tall kunne beregnes.
  */
@@ -262,15 +283,21 @@ function buildEnvironmentRows(
   environment: RecipeEnvironmentPerServing,
 ): BuiltRows<EnvironmentAmountRow> | null {
   const rows: EnvironmentAmountRow[] = [];
-  let displayedComplete = true;
   for (const def of ENVIRONMENT_ROW_ORDER) {
     const entry = environment.environmentPerServing[def.unit];
     if (!entry) continue;
-    rows.push({ label: def.label, amountPerServing: entry.amountPerServing, unit: def.unit });
-    if (!entry.complete) displayedComplete = false;
+    rows.push({
+      label: def.label,
+      amountPerServing: entry.amountPerServing,
+      unit: def.unit,
+      partial: !(environment.massComplete && entry.complete),
+    });
   }
   if (rows.length === 0) return null;
-  return { rows, complete: environment.unresolvedMassLines.length === 0 && displayedComplete };
+  // Klimatallet er hovedtallet (fasiten og minstemål-merknaden gjelder det). Andre indikatorer kan
+  // mangle for enkeltkilder (AGRIBALYSE har ikke arealbruk) og merkes per rad i stedet.
+  const climate = rows.find((row) => row.unit === "kg_co2e");
+  return { rows, complete: climate !== undefined && !climate.partial };
 }
 
 /**
@@ -498,6 +525,8 @@ export interface RecipeView {
   priceRangeHighNok?: number;
   /** True hvis ALLE linjer har masse og prisbevis (ellers er kr/porsjon en delsum, et minstemål). */
   priceComplete?: boolean;
+  /** Navn på ingrediensene uten pris (tom når alt har pris). */
+  priceMissingIngredients: string[];
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
   priceBreakdown?: RecipePriceLineView[];
   tags: string[];
@@ -518,7 +547,10 @@ export interface RecipeView {
   nutritionComplete: boolean;
   /** Faktabaserte per-porsjon-miljørader med rå mengder (kun der vi har kildebelagte tall). */
   environmentRows: EnvironmentAmountRow[] | null;
-  /** True når alle masse-løste linjer hadde komplette miljøtall (ellers delsum). */
+  /**
+   * True når klimatallet er komplett: alle linjer har klimatall eller er «ikke aktuelt» (ADR
+   * 20261214-0rc7). Ellers er det et minstemål. Andre indikatorer merkes per rad (`partial`).
+   */
   environmentComplete: boolean;
   /** Kilder for miljøskåren (attribution-krav når miljøbevis er i bruk; kan være flere). */
   environmentSources: SourceLike[];
@@ -868,6 +900,7 @@ export function pipelineRecipeView(
     ingredientsById,
     evidenceByIngredientId,
     recipesById,
+    notApplicableIngredientIds: environmentNotApplicableIds(ingredientsById),
   });
   const environmentResult = buildEnvironmentRows(environment);
   const environmentRows = environmentResult?.rows ?? null;
@@ -878,8 +911,13 @@ export function pipelineRecipeView(
     ingredientsById,
     evidenceByIngredientId,
     recipesById,
+    notApplicableIngredientIds: KASSALAPP_PRICE_DENYLIST,
   });
+  // Under dekningsgaten (ADR 20261214-0rc7) gir scoring ingen kr/porsjon; da sier vi hva som mangler.
   const hasPrice = priceResult.price !== undefined;
+  const priceMissingIngredients = priceResult.missingPriceIngredientIds.map(
+    (id) => ingredientsById.get(id)?.canonicalName ?? id,
+  );
   const pricePerServingNok = hasPrice
     ? Math.round((priceResult.price?.nokPerServing ?? 0) * 10) / 10
     : undefined;
@@ -1022,6 +1060,7 @@ export function pipelineRecipeView(
     // Fullstendig bare når ALLE linjer har både masse og pris: en linje uten masse har heller ingen
     // kostnad, så summen er da et minstemål (samme regel som næring og klima, issue #603).
     priceComplete: hasPrice ? priceResult.complete : undefined,
+    priceMissingIngredients,
     priceBreakdown,
     tags: recipe.tags,
     ingredients: ingredientViews,

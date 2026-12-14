@@ -1,5 +1,6 @@
 import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
+import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
+import { dataMassCoverage, meetsMassDataCoverage, normalizeMinCoverage } from "./massCoverage";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
 /**
@@ -15,6 +16,10 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * priser (`per_100g`/`per_kg`) håndteres – per-stk/absolutt pris kombineres ikke via masse og hoppes
  * over. Manglende masse eller manglende prisbevis kaster ikke – det gir delsummer/ufullstendig
  * dekning med tydelige `caveats`.
+ *
+ * Dekningsgate (ADR 20261214-0rc7): kr/porsjon gis bare når minst 90 % av rettens masse er løst og
+ * minst 90 % av den løste massen har pris (samme gate som energigrunnlaget). Under terskelen er
+ * `price` udefinert («mangler»): en delsum av en liten del av retten ser ut som prisen for hele retten.
  */
 
 export interface RecipePriceInput {
@@ -27,6 +32,13 @@ export interface RecipePriceInput {
    * oppslaget (eller uten subRecipeId-linjer) er oppførselen identisk som før.
    */
   recipesById?: ReadonlyMap<string, Recipe>;
+  /** Laveste dekning (masse og pris etter masse) for å gi kr/porsjon. Standard 0,9. */
+  minCoverage?: number;
+  /**
+   * Ingredienser der pris er «ikke aktuelt» (springvann, ADR 0139). De koster 0, teller som dekket og
+   * gjør ikke summen til et minstemål.
+   */
+  notApplicableIngredientIds?: ReadonlySet<string>;
 }
 
 export interface PricePerServing {
@@ -59,9 +71,19 @@ export interface RecipePricePerServing {
   massCoverage: number;
   resolvedLines: number;
   totalLines: number;
-  unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[];
-  /** Kostnad per porsjon, hvis minst én linje hadde prisbevis. */
+  unresolvedMassLines: UnresolvedMassLine[];
+  /** Andel av den løste massen som har pris, i [0, 1]. */
+  priceMassCoverage: number;
+  /**
+   * Kostnad per porsjon, bare når dekningen er tilstrekkelig (se dekningsgaten). Udefinert betyr
+   * «mangler», aldri 0.
+   */
   price?: PricePerServing;
+  /**
+   * Ingredienser i retten uten pris (masse-løste linjer uten prisbevis og linjer uten masse),
+   * hver ingrediens én gang. Lar visningen si hva som mangler.
+   */
+  missingPriceIngredientIds: string[];
   /** Per-ingrediens-oppdeling (kun linjer med både masse og prisbevis), for forklarbar visning. */
   lineItems: RecipePriceLineItem[];
   /** True bare hvis ALL masse er løst OG alle masse-løste linjer hadde prisbevis. */
@@ -93,6 +115,8 @@ export function findPricePerGram(
  */
 export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePricePerServing {
   const { ingredientsById, evidenceByIngredientId } = input;
+  const minCoverage = normalizeMinCoverage(input.minCoverage);
+  const notApplicable = input.notApplicableIngredientIds ?? new Set<string>();
   // Underoppskrift-utflating (ADR 0120): flat ut subRecipeId-linjer FØR kostnaden summeres.
   const flattened = input.recipesById
     ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
@@ -101,28 +125,41 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
   const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
+  const massLines = resolveRecipeMassLines(recipe, ingredientsById);
   const {
     resolvedMassLines,
     unresolvedMassLines,
     totalLines,
     resolvedLines,
     totalResolvedMassGrams,
-  } = resolveRecipeMassLines(recipe, ingredientsById);
+  } = massLines;
   const estimatedServingMassGrams = servings > 0 ? totalResolvedMassGrams / servings : 0;
   const massCoverage = totalLines === 0 ? 0 : resolvedLines / totalLines;
 
   let total = 0;
   let contributingLines = 0;
+  let notApplicableLines = 0;
+  let pricedMassGrams = 0;
+  const missing = new Set<string>();
   const lineItems: RecipePriceLineItem[] = [];
   for (const l of resolvedMassLines) {
     const perGram = findPricePerGram(
       evidenceByIngredientId.get(l.ingredientId) ?? [],
       l.ingredientId,
     );
-    if (perGram === undefined) continue;
+    if (perGram === undefined) {
+      if (notApplicable.has(l.ingredientId)) {
+        notApplicableLines += 1;
+        pricedMassGrams += l.grams;
+      } else {
+        missing.add(l.ingredientId);
+      }
+      continue;
+    }
     const costTotalNok = l.grams * perGram;
     total += costTotalNok;
     contributingLines += 1;
+    pricedMassGrams += l.grams;
     lineItems.push({
       ingredientId: l.ingredientId,
       grams: l.grams,
@@ -131,14 +168,24 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       costPerServingNok: servings > 0 ? costTotalNok / servings : 0,
     });
   }
-  const price: PricePerServing | undefined =
-    contributingLines > 0
-      ? {
-          nokPerServing: servings > 0 ? total / servings : 0,
-          contributingLines,
-          complete: contributingLines === resolvedLines,
-        }
-      : undefined;
+  const blockingUnresolved = unresolvedMassLines.filter((u) => !notApplicable.has(u.ingredientId));
+  for (const u of blockingUnresolved) missing.add(u.ingredientId);
+  // Linjer uten masse der pris er «ikke aktuelt», trekker ikke ned massedekningen.
+  const coverageBasis = {
+    ...massLines,
+    unresolvedMassLines: blockingUnresolved,
+    totalLines: totalLines - (unresolvedMassLines.length - blockingUnresolved.length),
+  };
+  const priceMassCoverage = dataMassCoverage(coverageBasis, pricedMassGrams);
+  const sufficientCoverage =
+    contributingLines > 0 && meetsMassDataCoverage(coverageBasis, pricedMassGrams, minCoverage);
+  const price: PricePerServing | undefined = sufficientCoverage
+    ? {
+        nokPerServing: servings > 0 ? total / servings : 0,
+        contributingLines,
+        complete: contributingLines + notApplicableLines === resolvedLines,
+      }
+    : undefined;
 
   const caveats: string[] = [
     "Faktabasert kostnad per porsjon (ikke en normalisert prisskår). Foreløpig, ikke validert. " +
@@ -155,8 +202,13 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       `Ufullstendig massegrunnlag: ${resolvedLines} av ${totalLines} linjer har masse; kostnaden er en delsum.`,
     );
   }
-  if (price === undefined) {
+  if (contributingLines === 0) {
     caveats.push("nok: ingen prisbevis funnet; ingen kostnad kunne beregnes.");
+  } else if (price === undefined) {
+    caveats.push(
+      `nok: for lav prisdekning (${Math.round(priceMassCoverage * 100)} % av massen har pris, ` +
+        `krav ${Math.round(minCoverage * 100)} %); kr/porsjon mangler.`,
+    );
   } else if (!price.complete) {
     caveats.push(
       `nok: kun ${price.contributingLines} av ${resolvedLines} masse-løste linjer har prisbevis; delsum.`,
@@ -174,9 +226,11 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
     resolvedLines,
     totalLines,
     unresolvedMassLines,
+    priceMassCoverage,
     price,
+    missingPriceIngredientIds: [...missing],
     lineItems,
-    complete: unresolvedMassLines.length === 0 && price !== undefined && price.complete,
+    complete: blockingUnresolved.length === 0 && price !== undefined && price.complete,
     caveats,
   };
 }

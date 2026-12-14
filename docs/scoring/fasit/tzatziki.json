@@ -602,11 +602,7 @@
     },
     "nok": {
       "missing": true,
-      "reason": "Bare 9,7 % av massen har pris (delsum 4,24 kr per porsjon); det reelle beløpet er ukjent",
-      "knownDeviation": {
-        "issue": "#621",
-        "description": "Appen viser i dag en delsum (ca. 3,8 kr per porsjon, merket minstemål) selv om bare 9,7 % av massen har pris. Fasiten mener tallet skal vises som «mangler» til yoghurt og agurk har pris."
-      }
+      "reason": "Bare 9,7 % av massen har pris (delsum 4,24 kr per porsjon); det reelle beløpet er ukjent"
     }
   },
   "completeness": {
