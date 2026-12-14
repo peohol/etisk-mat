@@ -231,6 +231,8 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
       "Spisskummen",
       "Vaniljeekstrakt",
       "Italiensk krydder",
+      "Pepper, sort, malt",
+      "Hvit pepper",
     ]) {
       expect(isEnvironmentNotApplicable(name), name).toBe(true);
     }
@@ -241,7 +243,17 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
       expect(isEnvironmentNotApplicable(name), name).toBe(false);
       expect(isEnvironmentDocumentedHole(name), name).toBe(true);
     }
-    for (const name of ["Vannmelon", "Salat", "Chilipepper", "Gresk yoghurt"]) {
+    for (const name of [
+      "Vannmelon",
+      "Salat",
+      "Chilipepper",
+      "Gresk yoghurt",
+      "Saltet smør",
+      "Laks, saltet",
+      "Saltstenger",
+      "Pepperrot",
+      "Peppermynte",
+    ]) {
       expect(isEnvironmentNotApplicable(name), name).toBe(false);
     }
   });

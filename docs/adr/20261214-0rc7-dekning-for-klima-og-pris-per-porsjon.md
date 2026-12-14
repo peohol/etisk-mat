@@ -32,7 +32,9 @@ for Kunnskap. Kunnskap ba om endringen i #620.
    teller som dekket.
 3. **Klima «ikke aktuelt» teller som dekket.** `isEnvironmentNotApplicable` i `packages/impact` er
    regel a76136bb i kode: salt, vann og tørket krydder. Det er en delmengde av de dokumenterte
-   miljøhullene; ferske urter og smør/margarin er fortsatt hull (mangler). Slike linjer bidrar 0 og
+   miljøhullene; ferske urter og smør/margarin er fortsatt hull (mangler). Matchen er streng: navnets
+   hovedledd (før første komma) eller dets siste ord må være et av ordene, uten bøyning, så «Saltet
+   smør» og «Laks, saltet» aldri gir et klimatall som ser komplett ut, men er for lavt. Slike linjer bidrar 0 og
    gjør ikke klimasummen til et minstemål, heller ikke når de mangler masse. De tolv godkjente
    miljømerkingene i `ingredient_gap_not_applicable` (14.12.2026) faller alle inn under regelen.
 4. **Minstemål-merknaden gjelder klimatallet.** Andre miljøindikatorer som er en delsum (for eksempel

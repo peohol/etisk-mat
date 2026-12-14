@@ -273,7 +273,11 @@ const FOLDED_KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = KEYWORD
   ([stems, product]) => [foldedInflectedPattern(stems), product] as const,
 );
 const FOLDED_NO_MATCH = foldedInflectedPattern(NO_POORE_NEMECEK_MATCH_STEMS);
-const FOLDED_NOT_APPLICABLE = foldedInflectedPattern(ENVIRONMENT_NOT_APPLICABLE_STEMS);
+// Streng match for «ikke aktuelt» (ingen bøyninger): et feiltreff gir et klimatall som ser komplett
+// ut, men er for lavt («Saltet smør», «Laks, saltet»). Hull-lista over beholder det brede mønsteret.
+const NOT_APPLICABLE_WORDS: ReadonlySet<string> = new Set(
+  foldDiacritics(ENVIRONMENT_NOT_APPLICABLE_STEMS).split("|"),
+);
 
 // Generell «-ost»-sammensetning → «Cheese» (ADR 0159). Den eksplisitte navnelista over dekker de
 // vanlige ostene, men ikke ETHVERT sammensatt ostenavn: en låneost som «brieost»/«camembertost», eller
@@ -302,10 +306,15 @@ export function isEnvironmentDocumentedHole(ingredientName: string): boolean {
  * Er miljø «ikke aktuelt» for ingrediensen (redaksjonens regel a76136bb, ADR 20261214-0rc7)? Sant for
  * salt, vann og tørket krydder: bidraget er 0, og en oppskriftssum uten dem er komplett, ikke et
  * minstemål. Alltid en delmengde av `isEnvironmentDocumentedHole`: ferske urter og smør/margarin er
- * hull (mangler), ikke «ikke aktuelt».
+ * hull (mangler), ikke «ikke aktuelt». Streng: hovedleddet eller dets siste ord må være et av ordene,
+ * uten bøyning, så «Saltet smør» og «Laks, saltet» ikke blir «ikke aktuelt».
  */
 export function isEnvironmentNotApplicable(ingredientName: string): boolean {
-  return FOLDED_NOT_APPLICABLE.test(foldDiacritics(ingredientName.toLowerCase().normalize("NFC")));
+  // Hovedleddet er delen før første komma («Pepper, sort, malt» → «pepper»). Det, eller dets siste
+  // ord («Italiensk krydder» → «krydder»), må være et av ordene uten bøyning.
+  const head = foldDiacritics(ingredientName.toLowerCase().normalize("NFC")).split(",")[0]!.trim();
+  const lastWord = head.split(/\s+/).at(-1) ?? "";
+  return NOT_APPLICABLE_WORDS.has(head) || NOT_APPLICABLE_WORDS.has(lastWord);
 }
 
 export function suggestPooreNemecekProduct(
