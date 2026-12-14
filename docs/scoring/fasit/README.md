@@ -67,8 +67,9 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 ## Regler for fasiten
 
-- Bruk kildene appen bruker i repoet (de committede snapshotene), ikke databaseverdier som bare
-  finnes i drift. Oppgi fil, kode/rad og hentedato i `sources` eller i verdiens `source`.
+- Bruk kildene appen bruker i repoet: de committede snapshotene og prisgrunnlaget
+  [`grunnlag/prisrader.json`](grunnlag/prisrader.json) (se under), ikke databaseverdier som ikke er
+  eksportert. Oppgi fil, kode/rad og hentedato i `sources` eller i verdiens `source`.
 - Følg de avgjorte reglene: 1 ts = 5 ml og 1 ss = 15 ml; tetthet fra dl-mål, ellers FAO-alias,
   ellers skjemål (ADR 0126); stk bruker hel-vare-vekt, delenheter som fedd egen vekt (ADR 0099/0123);
   datalån (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029).
@@ -96,8 +97,8 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 ## Funn
 
 Næring og masse stemmer på alle tre oppskriftene. Avvikene som gjaldt Dev er rettet
-([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md)), og
-markørene for dem er fjernet. Prissakene står åpne:
+([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md) og #628), og
+ingen `knownDeviation` står igjen. Bare manglende priser (#623, Kunnskap) er åpen:
 
 | Avvik | Oppskrift | Rettet slik | Sak |
 |---|---|---|---|
@@ -105,12 +106,23 @@ markørene for dem er fjernet. Prissakene står åpne:
 | Pris vist som beløp når 90 % av massen manglet pris | Tzatziki | Kr per porsjon vises først når minst 90 % av massen har pris; ellers «Mangler pris for …» | [#621](https://github.com/peohol/etisk-mat/issues/621) |
 | Balsamico brukte eplecidereddik som klimaproxy | Gresk salat | AGRIBALYSE «Vinaigre balsamique» (11091) og «Vinaigre» (11018) for vineddik | [#622](https://github.com/peohol/etisk-mat/issues/622) |
 | Manglende og lite representative priser | Alle | Åpen (Kunnskap): vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026. Yoghurt, agurk og egg mangler fortsatt | [#623](https://github.com/peohol/etisk-mat/issues/623) |
-| Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Åpen (Dev): samme pris i test, skåring og hull-oversikt | [#628](https://github.com/peohol/etisk-mat/issues/628) |
+| Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Hull-oversikt, ingredientside og agent-API teller bare DB-bevis skåringen bruker; testen regner med eksporterte prisrader | [#628](https://github.com/peohol/etisk-mat/issues/628) |
 
 `completeness.environment` gjelder klimatallet (kg CO2e), som er miljøtallet fasiten regner ut.
 Arealbruk kan være en delsum når en kilde mangler den (AGRIBALYSE har ikke arealbruk); appen merker
 da raden med †, ikke klimatallet.
 
-Testen ser bare det committede prissnapshotet, ikke prisradene i databasen. Dill i tzatziki og feta,
-balsamico og rødløk i gresk salat står derfor som kjent avvik til #628 er løst. Regnet lokalt med
-DB-radene injisert (14.12.2026) stemmer appen med fasiten.
+## Prisgrunnlag
+
+Live-appen legger de versjonerte prisradene i databasen (`ingredient_price_snapshots`, ADR 0177)
+foran det committede Kassalapp-snapshotet. Testen gjør det samme med
+[`grunnlag/prisrader.json`](grunnlag/prisrader.json), en committet eksport av de gjeldende radene, så
+den ser samme pris som live-appen (#628).
+
+- `pnpm fasit:prisgrunnlag` oppdaterer eksporten fra databasen (krever `SUPABASE_URL` og
+  `SUPABASE_SERVICE_ROLE_KEY` i miljøet). Fila skrives bare når radene er endret.
+- `pnpm fasit:prisgrunnlag -- --sjekk` sier om eksporten fortsatt er gjeldende, og hvilke ingredienser
+  som har fått ny pris.
+- Når en pris en fasit bruker er byttet i databasen: kjør eksporten, regn linjen ut på nytt for hånd
+  fra den nye raden og oppdater fasiten i samme PR. Radene er uforanderlige, så rad-id-en i verdiens
+  `source` viser hvilken versjon fasiten bygger på.

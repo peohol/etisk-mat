@@ -1,10 +1,14 @@
 import { cache } from "react";
-import { groupEvidenceByIngredient, type EvidenceItem } from "@etisk-mat/domain";
+import type { EvidenceItem } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminEvidenceRepository } from "@etisk-mat/repository";
 import { ingredientDbIdForFileId, knownIngredientFileIds } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 import { loadPipelineReference } from "@/data/published-recipes";
-import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
+import {
+  expandAdminEvidence,
+  scoredDbAdminEvidenceByIngredientId,
+  type AdminEvidenceExpansion,
+} from "@/data/admin-evidence-expansion";
 
 /**
  * Factory + lesehjelper for admin-godkjente, kildebelagte bevis (ADR 0113/0147), backet av Supabase via
@@ -29,13 +33,14 @@ export async function loadIngredientAdminEvidence(): Promise<EvidenceItem[]> {
 }
 
 /**
- * Admin-godkjente bevis gruppert per ingrediens-id, for én forespørsel. Union-es inn i ingrediensens
- * bevis-sett ved siden av de kuraterte datasettene, så et godkjent «fyll hull»-forslag teller LIVE i
- * skåringen – uten deploy. Request-memoisert (`react`-cache): samme kart innen én forespørsel.
+ * DB-bevisene gruppert per ingrediens-id, for én forespørsel, til ingredienssiden, hull-oversikten og
+ * agent-API-et. Bare dimensjonene skåringen bruker (`relevantDbAdminEvidence`, i dag klima): eldre
+ * redaktørpriser i tabellen teller ikke i oppskriftene, og skal derfor heller ikke skjule et prishull
+ * (#628, «én regel, alle veier»). Request-memoisert (`react`-cache): samme kart innen én forespørsel.
  */
 export const loadActiveAdminEvidenceByIngredientId = cache(
   async (): Promise<ReadonlyMap<string, EvidenceItem[]>> => {
-    return groupEvidenceByIngredient(await loadIngredientAdminEvidence());
+    return scoredDbAdminEvidenceByIngredientId(await loadIngredientAdminEvidence());
   },
 );
 

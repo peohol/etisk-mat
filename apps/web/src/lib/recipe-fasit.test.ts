@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { RecipeFasit, type Recipe } from "@etisk-mat/domain";
+import { FasitPriceBasis, RecipeFasit, type Recipe } from "@etisk-mat/domain";
+import { expandPriceSnapshots } from "@etisk-mat/public-data";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
 import { compareWithFasit, fasitRecipe, formatDeviations } from "@/lib/recipe-fasit";
@@ -12,6 +13,10 @@ import { compareWithFasit, fasitRecipe, formatDeviations } from "@/lib/recipe-fa
  * linjer og krever at hvert tall er innenfor toleransen, og at «mangler» er «mangler» (aldri 0).
  * apps/web leser docs/scoring/fasit/ (`kontrollomfang.leser`), så CI kjører testen når fasiten,
  * beregningen (scoring/domain), mengdedata eller priser endres.
+ *
+ * Pris: live-appen legger de versjonerte prisradene i databasen foran det committede Kassalapp-
+ * snapshotet (ADR 0177). Testen gjør det samme med den committede eksporten av radene
+ * (`grunnlag/prisrader.json`, `pnpm fasit:prisgrunnlag`), så den ser samme pris som live-appen (#628).
  */
 
 const FASIT_DIR = fileURLToPath(new URL("../../../../docs/scoring/fasit/", import.meta.url));
@@ -24,6 +29,11 @@ const fasitFiles = readdirSync(FASIT_DIR)
     fasit: RecipeFasit.parse(JSON.parse(readFileSync(`${FASIT_DIR}${name}`, "utf8"))),
   }));
 
+const priceBasis = FasitPriceBasis.parse(
+  JSON.parse(readFileSync(`${FASIT_DIR}grunnlag/prisrader.json`, "utf8")),
+);
+const prices = expandPriceSnapshots(priceBasis.snapshots);
+
 const corpus = loadFallbackRecipes();
 const recipesById = new Map<string, Recipe>(corpus.map((recipe) => [recipe.id, recipe]));
 
@@ -34,7 +44,14 @@ function viewFor(fasit: RecipeFasit) {
       `Fant ikke den publiserte oppskriften «${fasit.recipeSlug}» i data/pipeline/. Er den avpublisert eller har den fått ny slug? Oppdater eller fjern fasitfila.`,
     );
   }
-  return pipelineRecipeView(fasitRecipe(base, fasit), undefined, recipesById);
+  return pipelineRecipeView(
+    fasitRecipe(base, fasit),
+    undefined,
+    recipesById,
+    undefined,
+    undefined,
+    prices,
+  );
 }
 
 describe("uavhengig fasit for hele oppskrifter", () => {

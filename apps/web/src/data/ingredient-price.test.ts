@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EvidenceItem } from "@etisk-mat/domain";
 import { kassalappPriceSelection } from "@etisk-mat/public-data";
+import { scoredDbAdminEvidenceByIngredientId } from "./admin-evidence-expansion";
 import { ingredientPriceView, priceViewFromEvidence } from "./ingredient-price";
 
 /** Et minimalt admin-innlagt prisbevis (enter_data) for én ingrediens. */
@@ -45,6 +46,22 @@ describe("ingredientPriceView", () => {
 
   it("returnerer null for en ukjent ingrediens", () => {
     expect(ingredientPriceView("ing-finnes-ikke")).toBeNull();
+  });
+
+  it("lar en eldre redaktørpris i databasen ikke skjule prishullet skåringen har (#628)", () => {
+    // Yoghurt hadde 49,8 kr/kg i ingredient_admin_evidence. Skåringen bruker ikke slike priser, så
+    // ingredienssiden og hull-oversikten skal heller ikke vise pris – ellers kan hullet ikke fylles.
+    const climate = priceEvidence({
+      id: "ev-climate",
+      dimension: "environment",
+      valueUnit: "kg_co2e",
+    });
+    const db = scoredDbAdminEvidenceByIngredientId([
+      priceEvidence({ subjectId: "ing-test", value: 49.8 }),
+      { ...climate, subjectId: "ing-test" } as EvidenceItem,
+    ]);
+    expect(db.get("ing-test")?.map((e) => e.dimension)).toEqual(["environment"]);
+    expect(ingredientPriceView("ing-test", db.get("ing-test") ?? [])).toBeNull();
   });
 });
 
