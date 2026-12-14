@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EvidenceValueUnit } from "./evidence";
+import { IngredientPriceSnapshot } from "./priceSnapshot";
 import { RecipeIngredient } from "./recipe";
 
 /**
@@ -150,4 +151,82 @@ export function isWithinTolerance(
   tolerance: FasitTolerance,
 ): boolean {
   return Math.abs(actual - expected) <= allowedDeviation(expected, tolerance) + Number.EPSILON;
+}
+
+/**
+ * Prisgrunnlaget fasiten er regnet mot (issue #628): de gjeldende versjonerte prisradene i databasen
+ * (`ingredient_price_snapshots`, ADR 0177), eksportert og committet. Live-appen legger disse radene
+ * foran det committede Kassalapp-snapshotet; fasittesten gjør det samme med eksporten, så testen ser
+ * samme pris som live-appen. Radene er uforanderlige (ny pris = ny rad), så id-ene alene sier om
+ * eksporten fortsatt er gjeldende. Fil: `docs/scoring/fasit/grunnlag/prisrader.json`.
+ */
+export const FasitPriceBasis = z
+  .object({
+    /** Når eksporten ble tatt (ISO). */
+    exportedAt: z.string().min(1),
+    /** Hvor radene kom fra. */
+    source: z.string().min(1),
+    /** Gjeldende rad per ingrediens, sortert på ingrediens-id. */
+    snapshots: z.array(IngredientPriceSnapshot),
+  })
+  .strict()
+  .superRefine((basis, ctx) => {
+    const seen = new Set<string>();
+    for (const snapshot of basis.snapshots) {
+      if (snapshot.retractedAt !== null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Raden for ${snapshot.ingredientId} er trukket tilbake og hører ikke hjemme i grunnlaget.`,
+        });
+      }
+      if (seen.has(snapshot.ingredientId)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `To rader for ${snapshot.ingredientId}; grunnlaget skal ha én gjeldende rad per ingrediens.`,
+        });
+      }
+      seen.add(snapshot.ingredientId);
+    }
+  });
+export type FasitPriceBasis = z.infer<typeof FasitPriceBasis>;
+
+/** Forskjellen mellom et committet prisgrunnlag og de gjeldende radene, per ingrediens. */
+export interface FasitPriceBasisDiff {
+  /** Ingrediens-id-er som har fått pris siden eksporten. */
+  added: string[];
+  /** Ingrediens-id-er som har fått ny prisversjon siden eksporten. */
+  changed: string[];
+  /** Ingrediens-id-er som ikke lenger har gjeldende rad (trukket tilbake). */
+  removed: string[];
+}
+
+/** Sammenligner på rad-id per ingrediens (radene er uforanderlige). Tom diff = grunnlaget er gjeldende. */
+export function diffFasitPriceBasis(
+  committed: readonly IngredientPriceSnapshot[],
+  current: readonly IngredientPriceSnapshot[],
+): FasitPriceBasisDiff {
+  const before = new Map(committed.map((row) => [row.ingredientId, row.id] as const));
+  const after = new Map(current.map((row) => [row.ingredientId, row.id] as const));
+  const sorted = (ids: Iterable<string>) => [...ids].sort();
+  return {
+    added: sorted([...after.keys()].filter((id) => !before.has(id))),
+    changed: sorted(
+      [...after]
+        .filter(([id, rowId]) => before.has(id) && before.get(id) !== rowId)
+        .map(([id]) => id),
+    ),
+    removed: sorted([...before.keys()].filter((id) => !after.has(id))),
+  };
+}
+
+/** Bygger et prisgrunnlag fra gjeldende rader, sortert så samme rader alltid gir samme fil. */
+export function buildFasitPriceBasis(
+  current: readonly IngredientPriceSnapshot[],
+  exportedAt: string,
+  source: string,
+): FasitPriceBasis {
+  const snapshots = [...current].sort((a, b) =>
+    a.ingredientId < b.ingredientId ? -1 : a.ingredientId > b.ingredientId ? 1 : 0,
+  );
+  return FasitPriceBasis.parse({ exportedAt, source, snapshots });
 }

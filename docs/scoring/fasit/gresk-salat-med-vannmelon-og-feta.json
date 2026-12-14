@@ -143,11 +143,7 @@
         "nok": {
           "value": 74.9,
           "source": "DB-prisrad (ingredient_price_snapshots 6b6d6272, Kassalapp 14.12.2026): «Fetaost Gresk 200g Kolios», Meny, 74,90 kr / 0,2 kg (374,5 kr/kg)",
-          "calculation": "200 g × 374,5 kr/kg ÷ 1000 = 74,9 kr",
-          "knownDeviation": {
-            "issue": "#628",
-            "description": "Testen bruker snapshotets grossistfeta (Engrosnett, 137,5 kr/kg); live-appen bruker DB-raden."
-          }
+          "calculation": "200 g × 374,5 kr/kg ÷ 1000 = 74,9 kr"
         }
       }
     },
@@ -213,11 +209,7 @@
         "nok": {
           "value": 2.632,
           "source": "DB-prisrad (ingredient_price_snapshots df385654, Kassalapp 14.12.2026): «Rødløk 1kg First Price», Meny, 32,90 kr / 1 kg (32,9 kr/kg)",
-          "calculation": "80 g × 32,9 kr/kg ÷ 1000 = 2,632 kr",
-          "knownDeviation": {
-            "issue": "#628",
-            "description": "Testen bruker snapshotets lån fra gul løk (28,875 kr/kg); live-appen bruker DB-raden for rødløk."
-          }
+          "calculation": "80 g × 32,9 kr/kg ÷ 1000 = 2,632 kr"
         }
       }
     },
@@ -351,11 +343,7 @@
         "nok": {
           "value": 17.07,
           "source": "DB-prisrad (ingredient_price_snapshots f11743b1, Kassalapp 14.12.2026): «Balsamico Eddik 250 ml Il Torrione», Bunnpris, 56,90 kr / 0,25 l ÷ 1,00 kg/l (227,6 kr/kg)",
-          "calculation": "75 g × 227,6 kr/kg ÷ 1000 = 17,07 kr",
-          "knownDeviation": {
-            "issue": "#628",
-            "description": "Testen bruker snapshotets Oda-balsamico (750,8 kr/kg); live-appen bruker DB-raden."
-          }
+          "calculation": "75 g × 227,6 kr/kg ÷ 1000 = 17,07 kr"
         }
       }
     },
@@ -541,11 +529,7 @@
     "nok": {
       "value": 52.081344,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "104,162688 kr ÷ 2 porsjoner = 52,0813 kr",
-      "knownDeviation": {
-        "issue": "#628",
-        "description": "Feta, balsamico og rødløk har ny pris bare i databasen. Testens standardsti gir 47,84 kr fra snapshotet."
-      }
+      "calculation": "104,162688 kr ÷ 2 porsjoner = 52,0813 kr"
     }
   },
   "completeness": {

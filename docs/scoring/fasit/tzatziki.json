@@ -211,11 +211,7 @@
         "nok": {
           "value": 1.7955,
           "source": "Dill 40g pakke, Meny, 39,90 kr / 40 g (997,5 kr/kg)",
-          "calculation": "1,8 g × 997,5 kr/kg ÷ 1000 = 1,7955 kr",
-          "knownDeviation": {
-            "issue": "#628",
-            "description": "Testen bruker det committede Kassalapp-snapshotet, der dill er potteplanten «Dill 6,5cm Potte» (114,50 kr/kg, vekten omfatter jord og potte). Fasiten bruker DB-raden «Dill 40g pakke» (997,50 kr/kg), som live-appen legger foran."
-          }
+          "calculation": "1,8 g × 997,5 kr/kg ÷ 1000 = 1,7955 kr"
         }
       }
     },

@@ -25,6 +25,7 @@
     "seed:example-recipes": "pnpm --filter @etisk-mat/repository run seed:example-recipes",
     "seed:published-corpus": "pnpm --filter @etisk-mat/repository run seed:published-corpus",
     "inspect:dev-corpus": "pnpm --filter @etisk-mat/repository run inspect:dev-corpus",
+    "fasit:prisgrunnlag": "pnpm --filter @etisk-mat/repository run fasit:prisgrunnlag",
     "backup:storage": "pnpm --filter @etisk-mat/repository run backup:storage",
     "reset:dev-corpus": "pnpm --filter @etisk-mat/repository run reset:dev-corpus",
     "reset:recipe-catalog": "pnpm --filter @etisk-mat/repository run reset:recipe-catalog",

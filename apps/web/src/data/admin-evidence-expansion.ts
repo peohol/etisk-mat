@@ -42,6 +42,17 @@ function signatureOf(items: readonly EvidenceItem[]): string {
 }
 
 /**
+ * DB-bevisene per ingrediens, avgrenset til dimensjonene skåringen bruker. Samme utvalg som
+ * {@link expandAdminEvidence}, så ingredienssiden, hull-oversikten og agent-API-et ser det skåringen ser:
+ * en eldre redaktørpris i databasen skjuler ikke et prishull den ikke fyller i oppskriftene (#628).
+ */
+export function scoredDbAdminEvidenceByIngredientId(
+  dbEvidence: readonly EvidenceItem[],
+): Map<string, EvidenceItem[]> {
+  return groupEvidenceByIngredient(relevantDbAdminEvidence(dbEvidence));
+}
+
+/**
  * Slår sammen filbevis og DB-bevis. Har databasen bevis for en ingrediens og dimensjon, erstatter de
  * filbevisene for akkurat det paret (databasen er sannheten, ADR 0177), så samme hull aldri telles to
  * ganger. Øvrige filbevis beholdes.
@@ -53,7 +64,7 @@ export function expandAdminEvidence(
   bridge?: { fileIds: Iterable<string>; toDbId: (fileId: string) => string },
 ): AdminEvidenceExpansion {
   const relevant = relevantDbAdminEvidence(dbEvidence);
-  const fromDb = groupEvidenceByIngredient(relevant);
+  const fromDb = scoredDbAdminEvidenceByIngredientId(relevant);
   const merged = groupEvidenceByIngredient(fileEvidence);
   const ingredientIds = new Set(fromDb.keys());
   for (const fileId of bridge?.fileIds ?? []) {
