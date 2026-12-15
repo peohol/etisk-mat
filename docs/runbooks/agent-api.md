@@ -168,8 +168,10 @@ brukt opp forsøkene (`max_attempts`), eller når kontrolløren underkjenner og 
    blir ledig igjen. Neste agent leser svaret i payload. Er oppgaven ikke blokkert lenger, svarer den
    `not_blocked`.
 
-Spørsmål som krever repo-eiers faglige eller normative vurdering, skal ikke besvares av koordinatoren
-på egen hånd; de stilles som spørsmål til repo-eier (under), og svaret blir en regel (ADR 0182).
+Kan svaret utledes forsvarlig av gjeldende regler, ADR-er eller vedtatt metode, svarer koordinatoren
+selv med `answer_blocked_task` og nevner regelen eller vedtaket. Bare nye faglige prinsipper, normative
+vekter og metodeendringer stilles som spørsmål til repo-eier (under), og svaret blir en regel (ADR 0182;
+se «Mandat og godkjenning» i AGENTS.md).
 
 ## Spørsmål til repo-eier og regler
 

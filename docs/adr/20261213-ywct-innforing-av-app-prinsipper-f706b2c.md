@@ -1,6 +1,6 @@
 # ADR 20261213-ywct: Innføring av app-prinsipper f706b2c
 
-- Status: Akseptert
+- Status: Akseptert (versjonslinjen og godkjenningskravene er oppdatert i ADR 20261215-kej1)
 - Dato: 2026-12-13
 - Beslutningstaker: Claude, etter bestilling fra repo-eier 2026-12-13 (innfør åtte nye anbefalinger
   og tre presiseringer fra `peohol/app-prinsipper`, commit `f706b2c`)

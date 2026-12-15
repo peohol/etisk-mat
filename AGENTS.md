@@ -12,14 +12,13 @@ Prosjektinnstillingen i Claude er bare én linje som peker til rollefila på `ma
 - Etisk mat Kunnskap: `Følg gjeldende instrukser i docs/prosjekter/kunnskap.md på main i peohol/etisk-mat.`
 
 Felles regler står bare her. Rollefilene beskriver ansvar, delegering og kontroll for hvert prosjekt.
-«Autonom merge» betyr at prosjektets uavhengige PR-kontrollør (ikke arbeidstråden som skrev PR-en,
-og ikke koordinatoren) merger kontrollert HEAD når vilkårene er oppfylt. Ordinære innholdsleveranser
-gjennom agent-API-et er ikke kode-PR-er. Eksisterende Routines og planlagte oppgaver beholder sitt
-mandat til en kontrollert overgang er vedtatt.
+Ordinære innholdsleveranser gjennom agent-API-et er ikke kode-PR-er. Eksisterende Routines og
+planlagte oppgaver beholder sitt mandat til en kontrollert overgang er vedtatt.
 
-Felles prinsipper: innrettet etter `peohol/app-prinsipper` commit `f706b2c` (13.12.2026). Vesentlige
-avvik og begrunnelser: [ADR 20261213-ywct](docs/adr/20261213-ywct-innforing-av-app-prinsipper-f706b2c.md). Nye
-versjoner av prinsippene innføres bare når repo-eier ber om det.
+Felles prinsipper: innrettet etter `peohol/app-prinsipper` commit `f887958` (15.12.2026). Vesentlige
+avvik og begrunnelser: [ADR 20261213-ywct](docs/adr/20261213-ywct-innforing-av-app-prinsipper-f706b2c.md)
+og [ADR 20261215-kej1](docs/adr/20261215-kej1-storst-mulig-autonomi-og-innforing-av-app-prinsipper-f887958.md).
+Nye versjoner av prinsippene innføres bare når repo-eier ber om det.
 
 ## Hva dette er
 
@@ -72,24 +71,57 @@ veikart: [`TODO.md`](TODO.md). Vi bygger grunnmur før produkt; hold endringer s
   og lagrede utkast ved inkompatible endringer.
 - **Resultatløse forsøk.** Når samme fremgangsmåte feiler gjentatte ganger (kø: `max_attempts`;
   kontroll: samme funn etter to rettingsrunder; kildesøk uten nye treff), stopp, finn årsaken og bytt
-  fremgangsmåte eller eskalér: faglige spørsmål som avklaring med bredest forsvarlige virkeområde
-  (ADR 0182/0190), tekniske hindringer som Issue til Dev, fastlåst uenighet til koordinatoren. Skriv
-  hva som er prøvd, så neste agent ikke gjentar det.
-- **Myndighet.** Agentene tar selv rimelige, reversible avgjørelser innen vedtatt metode,
-  dokumentert kunnskapsgrunnlag og avgjorte regler. Peder avgjør normative vekter, faglige
-  prinsipper, nye fullmakter, nye eksterne tjenester og irreversible operasjoner.
+  fremgangsmåte eller eskalér: tekniske hindringer som Issue til Dev, fastlåst uenighet til
+  koordinatoren, og bare spørsmål som krever Peder (under) som avklaring med bredest forsvarlige
+  virkeområde (ADR 0182/0190). Skriv hva som er prøvd, så neste agent ikke gjentar det.
+
+## Mandat og godkjenning
+
+Peders beslutning 15.12.2026 ([ADR 20261215-kej1](docs/adr/20261215-kej1-storst-mulig-autonomi-og-innforing-av-app-prinsipper-f887958.md)).
+Dette er den eneste lista over godkjenningskrav; rollefiler, runbooks og maler legger ikke til flere.
+
+- **En bestilling er hele leveransen.** En bestilt implementering omfatter ferdigstilling, uavhengig
+  kontroll, sammenslåing og ordinær automatisk utrulling (Vercel og DEV-migrering) uten nytt ja.
+  Uttrykkelige avgrensninger gjelder, som «bare utred», «lag en prototype» eller «hold PR-en åpen».
+- **Autonom merge.** Prosjektets uavhengige PR-kontrollør (aldri tråden som skrev endringen, og ikke
+  koordinatoren) merger kontrollert HEAD når oppdraget er løst, vesentlige funn er lukket og påkrevde
+  kontroller er grønne. Størrelse, nye funksjoner, UI- og designendringer eller sikkerhetsforbedringer
+  innen vedtatt modell krever ikke i seg selv godkjenning. Agentene gjør selv den funksjonelle og
+  visuelle kontrollen; Peders tilbakemeldinger kan komme etter utrulling.
+- **Agentene avgjør selv** rimelige, reversible valg innen bestillingen, vedtatt metode, avgjorte regler
+  og dokumentert kunnskapsgrunnlag, også ordinære, bakoverkompatible migrasjoner med lav risiko. Ved
+  tvil: undersøk bestilling, vedtak (ADR-er, avgjorte regler), kode og kilder, prøv løsningen og
+  avklar med koordinatoren før Peder spørres.
+- **Bare Peder avgjør**, og bare dette krever forhåndsgodkjenning:
+  1. normative vekter, faglige prinsipper og endringer i vedtatt metode;
+  2. uavklarte, vesentlige produkt- og designvalg og vesentlige avvik fra vedtatt plan;
+  3. nye agentfullmakter og nøkler, nye eksterne tjenester, nye kilder i kilderegisteret og
+     betydelige nye kostnader;
+  4. svekket sikkerhet, tilgang eller personvern, også åpning av nettstedet;
+  5. destruktive eller irreversible dataoperasjoner (sletting av innhold, destruktive migrasjoner,
+     produksjonsdata) og publisering utenom publiseringsporten.
+
+  En PR holdes tilbake bare når et av disse kravene gjenstår, eller når Peder har bedt om å vurdere
+  akkurat den PR-en.
+- **Én gang er nok.** En avklart beslutning eller en bestilling som dekker handlingen og risikoen,
+  legges ikke frem på nytt uten vesentlig endrede forutsetninger. Etter en retting vurderer
+  kontrolløren selv om grunnlaget for beslutningen er endret.
+- **En forespørsel om godkjenning** angir kravet over (nummer), den uavklarte beslutningen eller den
+  bekreftede tekniske sperren (med verktøyets melding), hva som gjenstår, konsekvensen og anbefalingen.
+  Egen tvil alene er ikke grunn til å spørre Peder.
 
 ## Sikkerhet og avgrensninger
 
 - Ingen API-nøkler eller hemmeligheter i repoet. Bruk `.env` lokalt og dokumentér i `.env.example`.
-- Eksterne tjenester kobles til bare etter eksplisitt beslutning fra repo-eier. I bruk: Supabase
+- Nye eksterne tjenester krever Peders ja (Mandat og godkjenning, punkt 3). I bruk: Supabase
   (ett DEV-prosjekt, ADR 0047), Vercel og agent-API-et (ADR 0177). Fil-pipelinen kjøres av en
   planlagt oppgave i Claude-prosjektet (ADR 0192, `docs/runbooks/prosjekt-utforer.md`). Den direkte
   Anthropic-adapteren (ADR 0050) og Inngest er ikke i drift.
 - Ingen helse-, miljø- eller etikkpåstander uten kilde. Eksempeldata merkes (`isExampleData: true`)
   og holdes utenfor `published`.
 - Supabase-migrering mot DEV skjer uten manuell handling via `migrate-supabase-development.yml`
-  ([runbook](docs/runbooks/migrate-supabase-agent.md)). Aldri produksjonsdata; secrets bare fra miljøet.
+  ([runbook](docs/runbooks/migrate-supabase-agent.md)) etter merge, og etter Vercel-utrullingen når
+  migrasjonen forutsetter ny kode. Aldri produksjonsdata; secrets bare fra miljøet.
 
 ## Arbeidsflyt og kommandoer
 
@@ -101,11 +133,11 @@ veikart: [`TODO.md`](TODO.md). Vi bygger grunnmur før produkt; hold endringer s
   risiko (felleskode, skåring, publiseringsregler, allergener, sikkerhet, agentfullmakter, database).
   En pakke som leser filer utenfor egen mappe, oppgir dem i `kontrollomfang.leser` i `package.json`.
 - **PR-er:** Opprett PR uten å spørre når arbeidet er pushet, abonner på PR-aktiviteten og følg den
-  til merge: rett CI-feil og svar på review. Spør bare ved tvetydige eller arkitektonisk vesentlige
-  funn. Kontrolløren merger når CI er grønt for HEAD og funn er løst. Eneste unntak: endringer
-  repo-eier bør teste i UI først; da ber du om test og venter på klarsignal.
+  til merge: rett CI-feil og svar på review. Prøv selv brukerflyt og utseende ved UI-endringer.
+  Tvetydige funn avklares med koordinatoren. Kontrolløren merger etter «Mandat og godkjenning».
 - **Vercel (ADR 0186):** bygger bare `main` og grener under `forhandsvisning/`. En forhåndsvisning
-  for UI-test lages ved å skyve samme commit til `forhandsvisning/<navn>`.
+  lages bare når Peder skal vurdere en UI-endring før merge, ved å skyve samme commit til
+  `forhandsvisning/<navn>`.
 - **`TODO.md` oppdateres i samme PR** som endringen (kryss av, før inn nye oppgaver), og holdes i
   takt med [pipeline-/admin-visjonen](docs/architecture/pipeline-admin-vision.md) til den er håndtert.
   Aldri egen PR bare for TODO. Større forbedringer og overleveringer mellom prosjektene er GitHub
@@ -114,15 +146,16 @@ veikart: [`TODO.md`](TODO.md). Vi bygger grunnmur før produkt; hold endringer s
 
 ## Arbeidsmåte med repo-eier
 
-Repo-eier er lege, ikke utvikler. Skriv kort og i hverdagslig språk. Jobb så autonomt som mulig, og stopp bare når en manuell handling
-eller en beslutning bare repo-eier kan ta, faktisk kreves. Når du har nok informasjon, handle. Ikke ta
-opp igjen avgjorte beslutninger, og gi én anbefaling i stedet for en oversikt over alternativer.
-Unngå «Skal jeg …?» for reversible steg som følger av oppdraget. Når repo-eier må gjøre noe, forklar
-steg for steg hvor man klikker eller skriver, hva man skal se og hvordan man vet at det gikk bra.
+Repo-eier er lege, ikke utvikler. Skriv kort og i hverdagslig språk. Jobb så autonomt som mulig, og
+stopp bare når en manuell handling eller et krav under «Mandat og godkjenning» faktisk gjenstår. Når du
+har nok informasjon, handle, og gi én anbefaling i stedet for en oversikt over alternativer. Unngå
+«Skal jeg …?» for steg som følger av oppdraget. Når repo-eier må gjøre noe, forklar steg for steg hvor
+man klikker eller skriver, hva man skal se og hvordan man vet at det gikk bra.
 
 Standard løkke: finn neste naturlige steg (TODO/Issues) → gjør det → verifiser forholdsmessig (ved
 UI også brukerflyt og visuell sjekk) → let kritisk etter feil og sikkerhetshull (gjerne
-`/code-review`, `/security-review`) → commit med TODO-oppdatering → PR → følg CI og review til merge.
+`/code-review`, `/security-review`) → commit med TODO-oppdatering → PR → følg CI og uavhengig kontroll
+til merge og utrulling.
 Før du avslutter en tur: er siste avsnitt en plan eller et løfte, gjør arbeidet nå.
 
 ## Instrukser og kontroll av dem

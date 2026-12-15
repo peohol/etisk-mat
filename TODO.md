@@ -16,6 +16,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
   «Publiseringsklar» betyr at alle hull er lukket (ADR 0190), og samme publiseringsregel gjelder alle
   oppskrifter (ADR 0193).
 - Fil-pipelinen kjøres av en planlagt prosjektoppgave, «utføreren» (ADR 0192).
+- En bestilling følges til merge og utrulling uten nytt ja fra Peder; de få godkjenningskravene står
+  bare i AGENTS.md, «Mandat og godkjenning» (ADR 20261215-kej1).
 - Hele siden er stengt for andre enn admin
   ([ADR 0166](docs/adr/0166-hele-siden-stengt-for-ikke-admin.md)). DEV er eneste miljø.
 
