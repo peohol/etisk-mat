@@ -27,16 +27,19 @@ vesentlig usikkerhet». Peder ba om størst mulig autonomi, også for sammenslå
 2. **En bestilling er hele leveransen:** ferdigstilling, uavhengig kontroll, merge og ordinær
    utrulling (Vercel og DEV-migrering) uten nytt ja, med mindre bestillingen sier noe annet.
 3. **Fjernet** som godkjenningskrav: UI-test og klarsignal fra Peder før merge; generell «menneskelig
-   UI-/produktaksept»; «vesentlige risikoendringer» og «sikkerhetsporter» som egne vage kategorier
-   (erstattet av svekket sikkerhet/tilgang/personvern og destruktive dataoperasjoner); spørsmål ved
-   «vesentlig usikkerhet»; ny godkjenning etter retting når grunnlaget ikke er endret. Agentene gjør
+   UI-/produktaksept»; spørsmål ved «vesentlig usikkerhet»; ny godkjenning etter retting når grunnlaget
+   ikke er endret. **Innsnevret**: «vesentlige risikoendringer» og «sikkerhetsporter» er erstattet av
+   konkrete punkter (vesentlig risiko utenfor bestillingen; svekket sikkerhet, tilgang eller personvern;
+   destruktive, irreversible eller særlig risikofylte dataoperasjoner). Agentene gjør
    selv funksjonell og visuell kontroll, og ordinære, bakoverkompatible migrasjoner med lav risiko
    kjøres autonomt.
 4. **Beholdt** (bare Peder avgjør): normative vekter, faglige prinsipper og metodeendringer;
    uavklarte vesentlige produkt- og designvalg og vesentlige avvik fra vedtatt plan; nye
    agentfullmakter og nøkler, nye eksterne tjenester, nye kilder i kilderegisteret og betydelige nye
-   kostnader; svekket sikkerhet, tilgang eller personvern (også åpning av nettstedet); destruktive
-   eller irreversible dataoperasjoner og publisering utenom publiseringsporten. Kildegrunnlag,
+   kostnader; vesentlig risiko utenfor bestillingen; svekket sikkerhet, tilgang eller personvern (også
+   åpning av nettstedet); destruktive, irreversible eller særlig risikofylte dataoperasjoner
+   (inkludert ikke bakoverkompatible migrasjoner med vesentlig risiko) og publisering utenom
+   publiseringsporten. Kildegrunnlag,
    etterprøvbarhet, faglig kontroll og publiseringsporten er uendret. Routines og planlagte oppgaver
    beholder sitt mandat.
 5. **Kunnskap** avgjør selv kildearbeid blant godkjente kilder, standardisering, produktkoblinger,

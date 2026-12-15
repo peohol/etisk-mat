@@ -94,12 +94,14 @@ Dette er den eneste lista over godkjenningskrav; rollefiler, runbooks og maler l
   avklar med koordinatoren før Peder spørres.
 - **Bare Peder avgjør**, og bare dette krever forhåndsgodkjenning:
   1. normative vekter, faglige prinsipper og endringer i vedtatt metode;
-  2. uavklarte, vesentlige produkt- og designvalg og vesentlige avvik fra vedtatt plan;
+  2. uavklarte, vesentlige produkt- og designvalg, vesentlige avvik fra vedtatt plan og vesentlig
+     risiko utenfor bestillingen;
   3. nye agentfullmakter og nøkler, nye eksterne tjenester, nye kilder i kilderegisteret og
      betydelige nye kostnader;
   4. svekket sikkerhet, tilgang eller personvern, også åpning av nettstedet;
-  5. destruktive eller irreversible dataoperasjoner (sletting av innhold, destruktive migrasjoner,
-     produksjonsdata) og publisering utenom publiseringsporten.
+  5. destruktive, irreversible eller særlig risikofylte dataoperasjoner (sletting av innhold,
+     destruktive eller ikke bakoverkompatible migrasjoner med vesentlig risiko, produksjonsdata) og
+     publisering utenom publiseringsporten.
 
   En PR holdes tilbake bare når et av disse kravene gjenstår, eller når Peder har bedt om å vurdere
   akkurat den PR-en.
