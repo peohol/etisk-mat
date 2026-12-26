@@ -4,7 +4,30 @@ Et avgrenset forsøk, bestilt av repo-eier 2026-12-26. Spørsmålet er om ChatGP
 dem hit uten manuell filhåndtering og uten separat fakturert bildegenerering. Akseptansetestene, promptene og
 resultatene står i [#780](https://github.com/peohol/etisk-mat/issues/780).
 
-**Status 2026-12-26:** Verktøyet er bygget og prøvd med simulerte filer. Ingenting er ennå prøvd fra ChatGPT.
+**Svar 2026-12-26: ja.** Repo-eier kjørte alle fem testene i ChatGPT. Ni av ni bilder kom frem på første forsøk, og
+kontrollsummen ChatGPT regnet av sin egen fil, var lik serverens for alle.
+
+## Resultater
+
+Lest fra `agent_task_events`, ikke fra ChatGPTs egen rapport. Alle bildene var 1536 × 1024.
+
+| Test | Bilder | Format og størrelse | Kontrollsum lik |
+|---|---|---|---|
+| 1 Vedlagt bilde | 1 | WebP, 0,1 MB | Ja |
+| 2 Tidligere generert, fra biblioteket | 1 | PNG, 2,4 MB | Ja |
+| 3 Nytt bilde, sendt i neste melding | 1 | PNG, 2,0 MB | Ja |
+| 4 Generert og sendt i én melding | 1 | PNG, 2,7 MB | Ja |
+| 5 Fem bilder i én melding | 5 | PNG, 2,3–2,5 MB | Ja, alle fem |
+
+- Filene kommer uendret frem, uten konvertering. ChatGPT oppga riktig filtype hver gang.
+- I test 5 ble de fem bildene sendt på 13 sekunder, med hver sin id og hver sin kontrollsum.
+- Alle filene kom fra regionale verter under `*.oaiusercontent.com` (fem ulike). En liste med faste vertsnavn ville
+  altså ha feilet.
+- Vekslingen mellom bildegenerering og verktøykall, som var upålitelig i Slaids, gikk bra i test 4 og 5. Det er én
+  kjøring av hver, så lengre serier (ti bilder eller flere) er ikke vist.
+
+Serveren ser ikke hva bildet forestiller. At motivet hører til id-en, bygger på ChatGPTs egen kontroll og må fanges
+opp i godkjenningen.
 
 ## Valgt mekanisme
 
@@ -40,20 +63,20 @@ Hvorfor denne:
 | Egen MCP-server legges til på chatgpt.com/plugins, og brukes i ChatGPT på nett | Dokumentert [2][3] |
 | Hjelpesiden nevner bare Business og Enterprise/Edu for egne MCP-servere | Dokumentert [4], men Huskis er koblet til repo-eiers konto (Huskis' `docs/mcp.md`) |
 | En plugin-widget kan velge filer fra biblioteket (`selectFiles`) og hente adresse (`getFileDownloadUrl`), når biblioteket er tilgjengelig | Dokumentert [1] |
-| Filene kommer fra `*.oaiusercontent.com` eller `chatgpt.com` | Meldt av andre utviklere [5], ikke dokumentert |
-| Bilder ChatGPT selv har laget, sendes på samme måte | Meldt av andre utviklere, ikke dokumentert. **Må testes** (test 3–5) |
-| Bilder i biblioteket kan sendes uten nytt vedlegg eller widget | Ukjent. **Må testes** (test 2) |
-| Bildene kommer uendret frem | Ukjent. **Må testes** med kontrollsummen |
-| Veksling mellom bildegenerering og verktøykall er pålitelig | Var upålitelig i Slaids (README, «Slaids genererer ikke bilder»). **Må testes** (test 4–5) |
-| Mobilappene sender med fila | Meldt feil: de sendte teksten `chat_upload` i stedet for en adresse [6]. **Må testes** |
+| Filene kommer fra `*.oaiusercontent.com` | Vist i alle testene, ikke dokumentert. `chatgpt.com` er meldt av andre [5], men ikke sett her |
+| Bilder ChatGPT selv har laget, sendes på samme måte | Vist i test 3–5, ikke dokumentert |
+| Bilder i biblioteket kan sendes uten nytt vedlegg eller widget | Vist i test 2, ikke dokumentert |
+| Bildene kommer uendret frem | Vist i alle testene |
+| Veksling mellom bildegenerering og verktøykall er pålitelig | Var upålitelig i Slaids (README, «Slaids genererer ikke bilder»). Gikk bra i test 4–5; lengre serier er ikke prøvd |
+| Mobilappene sender med fila | Meldt feil: de sendte teksten `chat_upload` i stedet for en adresse [6]. Ikke undersøkt særskilt |
 
 **Verifisert lokalt:** de tre formatene, feil oppgitt filtype, ødelagte og for store filer, utløpt adresse,
 tidsavbrudd, sperrede adresser og omdirigeringer, manglende tilgang, kontrollsum og referanse-id. Skjemaet og et
 helt kall er i tillegg prøvd med MCP Inspector mot den ferdig bygde appen, med simulert database og filvert.
 
-**Verifisert i ChatGPT:** ingenting ennå.
+**Verifisert i ChatGPT:** se «Resultater».
 
-## Hvis det ikke virker
+## Hvis det slutter å virke
 
 Kvitteringen og loggen viser hvor det stoppet:
 
@@ -79,7 +102,7 @@ kallet) og OpenAIs bilde-API (separat fakturert; skal ikke tas i bruk i dette fo
 
 ## Anbefaling for permanent løsning
 
-Gjelder hvis testene lykkes. Ikke bygget nå.
+Ikke bygget. Egen sak: [#812](https://github.com/peohol/etisk-mat/issues/812).
 
 - Behold mottaket (`chatgpt-image-transfer.ts`) og bytt testverktøyet med `submit_image`. Bildet lagres som privat
   forslag i WebP til det er godkjent, og kobles med id-en fra `list_missing_images`, ikke med et navn.
@@ -88,7 +111,8 @@ Gjelder hvis testene lykkes. Ikke bygget nå.
   virker med ChatGPT.
 - Godkjenning skal gjøres av et menneske, og et godkjent bilde skal ikke overskrives uten et uttrykkelig valg.
 
-Trekk tilbake forsøksnøkkelen (`revoked_at`) når forsøket er avsluttet.
+Forsøksnøkkelen og `test_image_upload` beholdes til den permanente løsningen overtar, og trekkes da tilbake
+(`revoked_at`).
 
 ## Kilder
 
