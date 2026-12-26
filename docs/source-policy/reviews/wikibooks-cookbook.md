@@ -29,7 +29,7 @@ plattformens **første godkjente oppskrifts-crawlekilde** (ADR 0086).
    systematisk tømming av domenet (databasevern, åvl. § 24). Tak settes av frølisten + crawler-
    rate limits.
 5. **Henteregler (kode, ikke KI):** identifiserende User-Agent med kontaktinfo, robots-respekt,
-   konservativ rate limit (crawl-delay), snapshot + hash (`SourceMetadata`), og forfilteret
+   konservativ rate limit (15 sekunder mellom sidene, eller crawl-delay når den er lengre), snapshot + hash (`SourceMetadata`), og forfilteret
    (`normalizeSourceUrlKey`) hindrer re-henting av kjente kildesider. Svarer Wikibooks «for mange kall»
    (429/503), venter crawleren så lenge som svaret ber om og prøver én gang til; deretter ventes det til
    neste kjøring.

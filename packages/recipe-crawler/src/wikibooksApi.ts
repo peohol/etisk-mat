@@ -20,9 +20,18 @@ export interface FetchOptions {
   origin?: string;
   /** Injiserbar pause i sekunder (test). Default: ekte setTimeout. */
   sleepImpl?: (seconds: number) => Promise<void>;
-  /** Korteste pause mellom to kall (robots `Crawl-delay`/minstegrensen). Gjelder også et nytt forsøk. */
+  /**
+   * Korteste pause mellom to sidekall, også før et nytt forsøk. Crawleren setter den til den lengste av
+   * denne og robots `Crawl-delay`. Default: {@link DEFAULT_MIN_DELAY_SECONDS}.
+   */
   minDelaySeconds?: number;
 }
+
+/**
+ * Pausen mellom sidekall når robots.txt ikke ber om en lengre. Wikibooks avviste oss (429) med 3–7
+ * sekunders mellomrom og slapp oss gjennom med 15 (26.12.2026); hentingen går i bakgrunnen, så den haster ikke.
+ */
+export const DEFAULT_MIN_DELAY_SECONDS = 15;
 
 /** Svar som betyr «prøv igjen senere», ikke at siden mangler eller er sperret. */
 const TEMPORARY_REFUSALS: ReadonlySet<number> = new Set([429, 503]);
@@ -58,7 +67,10 @@ async function requestSource(
     doFetch(url, { headers: { "User-Agent": CRAWLER_USER_AGENT, Accept: accept } });
   const response = await request();
   if (!TEMPORARY_REFUSALS.has(response.status)) return response;
-  const pause = Math.max(retryAfterSeconds(response), options.minDelaySeconds ?? 0);
+  const pause = Math.max(
+    retryAfterSeconds(response),
+    options.minDelaySeconds ?? DEFAULT_MIN_DELAY_SECONDS,
+  );
   if (pause > MAX_RETRY_AFTER_SECONDS) return response;
   await (options.sleepImpl ?? defaultSleep)(pause);
   return request();
@@ -117,6 +129,11 @@ export async function fetchCookbookPage(
 
   let currentTitle = requestedTitle;
   for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+    if (hop > 0) {
+      await (options.sleepImpl ?? defaultSleep)(
+        options.minDelaySeconds ?? DEFAULT_MIN_DELAY_SECONDS,
+      );
+    }
     // `action=raw` på leser-stien gir samme rene wikitekst som API-et, men ligger under det
     // robots-tillatte `/wiki/`-navnerommet (ADR 0087).
     const response = await requestSource(
