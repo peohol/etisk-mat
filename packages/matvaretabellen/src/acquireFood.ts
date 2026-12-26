@@ -88,24 +88,39 @@ export function buildAcquiredRow(food: ApiFood, retrievedAt: string): SnapshotRo
   });
 }
 
-/** Hovedmatvaregruppe (tallet før første punktum, to-sifret) → ingredienskategori. Best-effort. */
+/**
+ * Matvaregruppe i Matvaretabellen → ingredienskategori. Undergruppen («13.1») går foran hovedgruppen.
+ *
+ * Kategorien styrer matgruppe-delen av helseskåren, så bare grupper som er ensartede, står her. Resten
+ * blir «annet» (nøytralt) til en agent har vurdert varen (#674). Det gjelder blant annet
+ * grønnsaksprodukter (6.6, ketchup), fruktprodukter (13.3, syltetøy), frø (14.1, som også har quinoa),
+ * nøtteprodukter (14.3), poteter (15, som kostrådene holder utenfor grønnsakene), sukker (7),
+ * drikke (9) og diverse (10).
+ */
 const FOOD_GROUP_CATEGORY: Readonly<Record<string, IngredientCategory>> = {
   "01": "meieri",
   "02": "egg",
   "03": "kjøtt",
   "04": "fisk_skalldyr",
   "05": "korn",
+  "06.2": "grønnsak",
   "08": "fett_olje",
+  "10.11": "sauser_smakstilsetninger",
+  "12": "belgfrukt",
+  "13.1": "frukt",
+  "13.2": "frukt",
+  "14.2": "nøtter_frø",
+  "16": "krydder_urter",
 };
 
 /**
- * Utleder kategori fra hovedmatvaregruppen. Matvaretabellen oppgir gruppen både som «6.2» og «06»;
- * vi tar tallet før første punktum og null-padder til to sifre («6.2» → «06»). Usikre grupper
- * (06 grønt/frukt/belg, 12 krydder, 16 sukkervarer …) → «annet» (krever manuelt kategori-valg).
+ * Utleder kategori fra matvaregruppen. Matvaretabellen oppgir gruppen både som «6.2» og «06.2», så
+ * hovedgruppen null-paddes til to sifre. Ukjente og blandede grupper gir «annet» (krever vurdering).
  */
 export function inferCategory(food: ApiFood): IngredientCategory {
-  const mainGroup = (food.foodGroupId.split(".")[0] ?? "").padStart(2, "0");
-  return FOOD_GROUP_CATEGORY[mainGroup] ?? "annet";
+  const [main = "", sub] = food.foodGroupId.split(".");
+  const mainGroup = main.padStart(2, "0");
+  return FOOD_GROUP_CATEGORY[`${mainGroup}.${sub}`] ?? FOOD_GROUP_CATEGORY[mainGroup] ?? "annet";
 }
 
 /** Lager en gyldig slug (a–z0–9 + bindestrek) fra et norsk navn (translittererer æ/ø/å m.m.). */
@@ -198,12 +213,6 @@ export interface ProposeSelectionOptions {
   /** Overstyr utledet kategori (review). */
   category?: IngredientCategory;
   /**
-   * Reserve-kategori brukt KUN når matvaregruppe-utledningen gir det grove «annet» (særlig
-   * matvaregruppe 06: grønt/frukt/belg). Lar f.eks. acquire-gaps raffinere kategorien fra
-   * P&N-produktet uten å overstyre en sikker matvaregruppe-utledning (01–08). ADR 0076.
-   */
-  categoryFallback?: IngredientCategory;
-  /**
    * Bruk de TO første komma-segmentene som basisnavn (ADR 0153, Fase A-funn #5): «Pepper, cayenne,
    * rød» → slug «pepper-cayenne»/navn «Pepper, cayenne». Brukes som andre forsøk når det rene
    * basisnavnet kolliderer med en eksisterende mapping (f.eks. «pepper»), slik at varianten kan
@@ -240,7 +249,10 @@ export function proposeSelection(
   food: ApiFood,
   options: ProposeSelectionOptions = {},
 ): IngredientSelection {
-  const segments = food.foodName.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+  const segments = food.foodName
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
   const baseName = options.disambiguate
     ? segments.slice(0, 2).join(", ")
     : (segments[0] ?? food.foodName.trim());
@@ -249,17 +261,8 @@ export function proposeSelection(
     throw new Error(`Kan ikke utlede slug fra matvarenavn «${food.foodName}».`);
   }
   const canonicalName = baseName.charAt(0).toUpperCase() + baseName.slice(1);
-  const inferred = inferCategory(food);
-  const usedFallback =
-    options.category === undefined &&
-    inferred === "annet" &&
-    options.categoryFallback !== undefined;
-  const category = options.category ?? (usedFallback ? options.categoryFallback! : inferred);
-  const categorySource = options.category
-    ? "valgt manuelt"
-    : usedFallback
-      ? "avledet av P&N-produktkategori"
-      : "utledet av matvaregruppe";
+  const category = options.category ?? inferCategory(food);
+  const categorySource = options.category ? "valgt manuelt" : "utledet av matvaregruppe";
   return {
     foodId: food.foodId,
     ingredientId: `ing-mvt-${slug}`,

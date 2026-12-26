@@ -4,6 +4,7 @@
   "slug": "salsa",
   "description": "Frisk meksikansk salsa av hermetisk tomat, koriander, chili og løk, kjørt i blender.",
   "servings": 6,
+  "servingsNotInSource": true,
   "totalTimeMinutes": 10,
   "ingredients": [
     {

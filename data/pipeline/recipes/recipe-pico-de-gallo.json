@@ -5,6 +5,7 @@
     "slug": "pico-de-gallo",
     "description": "Frisk meksikansk salsa av tomat, løk, chili og lime.",
     "servings": 6,
+    "servingsNotInSource": true,
     "totalTimeMinutes": 40,
     "ingredients": [
       {
@@ -98,8 +99,6 @@
         "displayUnit": "stk",
         "countedUnit": "fedd",
         "note": "lite",
-        "canonicalQuantity": 2,
-        "canonicalUnit": "g",
         "optional": false,
         "form": "finhakket",
         "sourceLines": [

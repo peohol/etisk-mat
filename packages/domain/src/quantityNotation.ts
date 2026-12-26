@@ -232,6 +232,12 @@ const COUNT_WORDS: Record<string, number> = {
   ...{ én: 1, ett: 1, to: 2, tre: 3, fire: 4, fem: 5, seks: 6, sju: 7, syv: 7, åtte: 8, ni: 9 },
   ...{ ti: 10, elleve: 11, tolv: 12, femten: 15, tjue: 20 },
 };
+/** Tallet et tallord står for («four», «fire»), eller `undefined`. */
+export function countWordValue(word: string): number | undefined {
+  const lower = word.toLowerCase();
+  return Object.hasOwn(COUNT_WORDS, lower) ? COUNT_WORDS[lower] : undefined;
+}
+
 /** Brøkord og nevneren. De som bare er en mengde sammen med et tall («to tredeler»), står for seg. */
 const FRACTION_WORDS: Record<string, number> = {
   ...{ half: 2, halv: 2, halvt: 2, quarter: 4, kvart: 4 },

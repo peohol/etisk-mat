@@ -1,4 +1,4 @@
-import { ExtractedRecipe, noRecipeFoundReason } from "@etisk-mat/domain";
+import { ExtractedRecipe, noRecipeFoundReason, unsupportedServingsReason } from "@etisk-mat/domain";
 import { PROMPT_VERSIONS, recipeExtractionPrompt } from "@etisk-mat/prompts";
 import { runAgent, type ModelClient, type RunAgentResult } from "@etisk-mat/agents";
 import type { PlannedWorkflow } from "./types";
@@ -63,6 +63,10 @@ export async function extractRecipe(
   const schema = ExtractedRecipe.refine((data) => data.sourceUrl === input.sourceUrl, {
     path: ["sourceUrl"],
     message: `sourceUrl må være nøyaktig input-URL-en (${input.sourceUrl}).`,
+  }).superRefine((data, ctx) => {
+    // Antall porsjoner skal være lest av kilden, ikke anslått av modellen (#674).
+    const message = unsupportedServingsReason(data, input.rawSourceContent);
+    if (message !== null) ctx.addIssue({ code: "custom", path: ["servings"], message });
   });
   // Fang den rå svarteksten (uten å endre den) for å kunne kjenne igjen nødutgangen «ingen komplett
   // oppskrift funnet» (ADR 0134), som ellers bare ser ut som en valideringsfeil for runAgent.
