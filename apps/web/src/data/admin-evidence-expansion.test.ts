@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { EvidenceItem } from "@etisk-mat/domain";
-import { appAdminEvidenceExpansion, expandAdminEvidence } from "./admin-evidence-expansion";
+import {
+  appAdminEvidenceExpansion,
+  expandAdminEvidence,
+  scoredDbAdminEvidenceByIngredientId,
+} from "./admin-evidence-expansion";
+import { ingredientImpactEvidence } from "./ingredient-impact";
 
 const item = (
   id: string,
@@ -33,7 +38,7 @@ describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () =>
     expect(expansion.signature).not.toBe("seed");
   });
 
-  it("lar databasen erstatte filbevis for samme ingrediens og dimensjon, men ikke andre", () => {
+  it("lar databasen erstatte filbevis for samme ingrediens og måltall, men ikke andre", () => {
     const expansion = expandAdminEvidence(
       [item("f-env", "ing-a", "environment"), item("f-price", "ing-a", "price")],
       [item("d-env", "ing-a", "environment")],
@@ -79,5 +84,41 @@ describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () =>
     expect(
       expansion.evidenceByIngredientId.get("ing-bonnespirer")?.map((e) => [e.id, e.value]),
     ).toEqual([["u1", 1.79]]);
+  });
+});
+
+describe("samme miljøbevis i oppskriftene og på ingredienssiden (#764)", () => {
+  // Klima, økotoksisitet og vann for smør (AGRIBALYSE), slik agentkøen lagret dem 26.12.2026.
+  const smor = [
+    { ...item("db-klima", "ing-mvt-smor", "environment", 7.88) },
+    { ...item("db-tox", "ing-mvt-smor", "environment", 99.9), valueUnit: "ctue_ecotox" },
+    { ...item("db-vann", "ing-mvt-smor", "environment", 859), valueUnit: "l_water_scarcity" },
+  ] as EvidenceItem[];
+  const inRecipes = (db: EvidenceItem[], id: string) =>
+    (appAdminEvidenceExpansion(db).evidenceByIngredientId.get(id) ?? []).filter(
+      (e) => e.dimension === "environment",
+    );
+  const onIngredientPage = (db: EvidenceItem[], id: string) =>
+    ingredientImpactEvidence(id, new Map(), scoredDbAdminEvidenceByIngredientId(db)).environment;
+
+  it("smør har klima fra databasen og avskogingsrisiko fra filene", () => {
+    expect(inRecipes(smor, "ing-mvt-smor").map((e) => [e.valueUnit, e.value])).toEqual([
+      ["biodiversity_risk", 55],
+      ["kg_co2e", 7.88],
+      ["ctue_ecotox", 99.9],
+      ["l_water_scarcity", 859],
+    ]);
+    expect(onIngredientPage(smor, "ing-mvt-smor")).toEqual(inRecipes(smor, "ing-mvt-smor"));
+  });
+
+  it("et klimatall i databasen erstatter filenes, så det aldri telles to ganger", () => {
+    const db = [item("db-klima", "ing-mvt-gulrot", "environment", 0.9)];
+    const evidence = inRecipes(db, "ing-mvt-gulrot");
+    expect(evidence.filter((e) => e.valueUnit === "kg_co2e").map((e) => e.id)).toEqual([
+      "db-klima",
+    ]);
+    // De andre miljøtallene for gulrot står i filene og beholdes.
+    expect(evidence.length).toBeGreaterThan(1);
+    expect(onIngredientPage(db, "ing-mvt-gulrot")).toEqual(evidence);
   });
 });
