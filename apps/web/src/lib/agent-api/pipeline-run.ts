@@ -9,6 +9,7 @@ import {
   hoursAgo,
   intakeDeadline,
   listRunRequests,
+  recipeLockRow,
   submissionLockRow,
   type RunRequest,
 } from "./run-locks";
@@ -173,6 +174,8 @@ function submissionsLeftBehind({ runs, imports }: RunState): PipelineRunView[] {
 
 export interface PipelineRunTargets {
   candidateIds?: readonly string[];
+  /** Oppskrifter som skal leses på nytt fra kilden (ADR 20261226-n31x). */
+  refetchIds?: readonly string[];
   submissionIds?: readonly string[];
 }
 
@@ -185,10 +188,12 @@ export interface PipelineRunOutcome {
 
 /** Ber om ÉN kjøring for oppskriftene og innsendingene. Kaster ved lagringsfeil før noe er bestilt. */
 export async function requestPipelineRun(
-  { candidateIds = [], submissionIds = [] }: PipelineRunTargets,
+  { candidateIds: rerunIds = [], refetchIds = [], submissionIds = [] }: PipelineRunTargets,
   reason: string,
   requestedBy: string,
 ): Promise<PipelineRunOutcome> {
+  const refetch = new Set(refetchIds);
+  const candidateIds = [...new Set([...rerunIds, ...refetchIds])];
   const targets = [...candidateIds, ...submissionIds];
   const state = await loadRunState();
   if (runsInProgress(state).length > 0) {
@@ -198,10 +203,7 @@ export async function requestPipelineRun(
   // så en samtidig forespørsel for det samme ikke får dem. Radene vi har sett, er fra ferdige kjøringer; en
   // rad som er kommet til etterpå, er nyere og blir stående.
   const rows = [
-    ...candidateIds.map((candidateId) => ({
-      candidateId,
-      baseline: candidateBaseline(candidateId),
-    })),
+    ...candidateIds.map((id) => recipeLockRow(id, refetch.has(id))),
     ...submissionIds.map(submissionLockRow),
   ];
   const store = getRecipeRerunRequestStore();
@@ -209,7 +211,9 @@ export async function requestPipelineRun(
     ? await store.claim(rows, requestedBy, state.runs[0]?.requestedAt ?? hoursAgo(HISTORY_HOURS))
     : rows.map(({ candidateId }) => ({ id: "", candidateId }));
   const claimedIds = new Set(claimed.map((row) => row.candidateId));
-  const recipesToRun = candidateIds.filter((id) => claimedIds.has(id));
+  const recipesToRun = candidateIds.filter((id) =>
+    claimedIds.has(recipeLockRow(id, refetch.has(id)).candidateId),
+  );
   const submissionsToRun = submissionIds.filter((id) =>
     claimedIds.has(submissionLockRow(id).candidateId),
   );
@@ -221,6 +225,11 @@ export async function requestPipelineRun(
     ...(submissionsToRun.length > 0
       ? [
           `Kjør «pnpm pipeline intake-submissions» og deretter pipelinen for de nye innsendingene (${submissionsToRun.join(", ")}).`,
+        ]
+      : []),
+    ...(recipesToRun.some((id) => refetch.has(id))
+      ? [
+          "Kjør først «pnpm pipeline refetch-ordered» (henter kildesiden på nytt for det som er bestilt).",
         ]
       : []),
     ...(recipesToRun.length > 0

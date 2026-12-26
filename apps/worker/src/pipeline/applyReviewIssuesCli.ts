@@ -6,6 +6,7 @@ import {
   buildRecipeSubmission,
   isRequeueDrivenAction,
   planReviewResolutions,
+  isBeforeRecipeImport,
   resolutionAppliesToIssue,
   type NewRecipeSubmissionInput,
   type ReviewIssue,
@@ -144,6 +145,8 @@ export async function handleApplyReviewIssues(
   const issuesByCandidate = new Map<string, ReviewIssue[]>();
   const candidateByIssueId = new Map<string, string>();
   for (const candidate of candidates) {
+    // Leses oppskriften på nytt fra kilden, hører problemene til versjonen som skal erstattes.
+    if (isBeforeRecipeImport(candidate.status)) continue;
     const issues = await loadReviewIssues(baseDir, candidate.id);
     if (issues.length === 0) continue;
     issuesByCandidate.set(candidate.id, issues);

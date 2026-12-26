@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
+  currentRecipeReviewDecisions,
   openReviewIssues,
   Recipe,
   RecipeReviewDecision,
   RejectedCandidate,
+  resolutionAppliesToIssue,
   type RecipeCandidate,
   type ReviewResolution,
 } from "@etisk-mat/domain";
@@ -186,6 +188,8 @@ export async function handleApplyRecipeReviews(
 
   const candidates = await listCandidates(baseDir);
   const candidateById = new Map<string, RecipeCandidate>(candidates.map((c) => [c.id, c]));
+  // En beslutning om versjonen fra før kilden ble hentet på nytt, gjelder ikke den nye.
+  decisions = currentRecipeReviewDecisions(decisions, candidates);
 
   // Publiserings-guard (ADR 0161, belte-og-bukser til runbookens steg 5 → 6): en godkjent kandidat
   // med lagrede resolusjoner for issues som fortsatt står `open` i fil-køen har admin-beslutninger
@@ -222,11 +226,14 @@ export async function handleApplyRecipeReviews(
         `Har admin lagret beslutninger på problemer, kjør «pnpm pipeline apply-review-issues» FØR publisering.`;
     }
     if (resolutions !== undefined && resolutions.length > 0) {
-      const storedResolutionIssueIds = new Set(resolutions.map((r) => r.issueId));
+      const resolutionByIssue = new Map(resolutions.map((r) => [r.issueId, r]));
       for (const candidateId of approvedCandidateIds) {
         const unapplied = openReviewIssues(await loadReviewIssues(baseDir, candidateId))
-          .map((issue) => issue.id)
-          .filter((issueId) => storedResolutionIssueIds.has(issueId));
+          .filter((issue) => {
+            const resolution = resolutionByIssue.get(issue.id);
+            return resolution !== undefined && resolutionAppliesToIssue(resolution, issue);
+          })
+          .map((issue) => issue.id);
         if (unapplied.length > 0) unappliedResolutionIssueIds.set(candidateId, unapplied);
       }
     }

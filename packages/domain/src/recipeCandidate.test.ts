@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canRefetchCandidate,
   MIN_ETHICS_SCORE,
   RECIPE_CANDIDATE_TRANSITIONS,
   RecipeCandidate,
@@ -74,6 +75,17 @@ describe("statusmaskinen (ADR 0052)", () => {
         canTransitionCandidate(RecipeCandidateStatus.parse(from), RecipeCandidateStatus.parse(to)),
       ).toBe(true);
     }
+  });
+
+  it("lar kilden hentes på nytt når oppskriften er ferdig, venter eller stoppet på kildeteksten", () => {
+    expect(RecipeCandidateStatus.options.filter(canRefetchCandidate)).toEqual([
+      "prefiltered",
+      "extracted",
+      "parsed",
+      "blocked_on_ingredients",
+      "published",
+      "needs_review",
+    ]);
   });
 
   it("tillater forkastningsgrenene og re-inntak, men ikke å hoppe over steg", () => {

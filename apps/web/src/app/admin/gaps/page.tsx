@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { IngredientGapDimension, Ingredient } from "@etisk-mat/domain";
-import { gapDimensionKey, pendingReviewCandidateIds } from "@etisk-mat/domain";
+import {
+  currentRecipeReviewDecisions,
+  gapDimensionKey,
+  pendingReviewCandidateIds,
+} from "@etisk-mat/domain";
 import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
@@ -54,7 +58,7 @@ export default async function AdminGapsPage() {
       pipeline.candidates
         .filter((candidate) => candidate.status === "needs_review")
         .map((candidate) => candidate.id),
-      recipeDecisions,
+      currentRecipeReviewDecisions(recipeDecisions, pipeline.candidates),
     ),
   );
   const candidateRows = pipeline.candidates

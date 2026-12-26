@@ -9,8 +9,10 @@ import {
   hasEstimatedQuantityNote,
   hasPackageWeightNote,
   inventedStepNumbers,
+  isBeforeRecipeImport,
   quantitiesNotInSource,
   Recipe,
+  RecipeCandidate,
   ReviewIssue,
   sourceServings,
   textsWithNumbersNotInSource,
@@ -49,11 +51,19 @@ const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"
 
 const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
   .filter((file) => file.endsWith(".json"))
-  .map((file) => {
-    const entry = readJson(path.join(PIPELINE_DIR, "recipes", file)) as {
-      recipe: unknown;
-      candidateId: string;
-    };
+  .map(
+    (file) =>
+      readJson(path.join(PIPELINE_DIR, "recipes", file)) as {
+        recipe: unknown;
+        candidateId: string;
+      },
+  )
+  // Leses oppskriften på nytt fra kilden, hører arbeidsfilene til en ny versjon og ikke til denne.
+  .filter(({ candidateId }) => {
+    const file = path.join(PIPELINE_DIR, "candidates", `${candidateId}.json`);
+    return !existsSync(file) || !isBeforeRecipeImport(RecipeCandidate.parse(readJson(file)).status);
+  })
+  .map((entry) => {
     const workPath = (file: string) => path.join(PIPELINE_DIR, "work", entry.candidateId, file);
     const extractPath = workPath("extract.json");
     const sourcePath = workPath("source.txt");

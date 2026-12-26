@@ -30,6 +30,19 @@ export function createSupabaseRecipeReviewDecisionStore(
       return ((data as unknown[] | null) ?? []).length > 0;
     },
 
+    async replaceById(previousId: string, row: RecipeReviewDecisionRow): Promise<boolean> {
+      const { data, error } = await client
+        .from(TABLE)
+        .update(row)
+        .eq("id", previousId)
+        .eq("candidate_id", row.candidate_id)
+        .select("id");
+      if (error) {
+        throw new RepositoryError(`Supabase update feilet: ${error.message}`);
+      }
+      return ((data as unknown[] | null) ?? []).length > 0;
+    },
+
     async selectById(id: string): Promise<RecipeReviewDecisionRow | null> {
       const { data, error } = await client.from(TABLE).select("*").eq("id", id).maybeSingle();
       if (error) {

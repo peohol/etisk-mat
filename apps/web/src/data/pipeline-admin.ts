@@ -64,6 +64,9 @@ export interface PipelineCandidateView {
   status: string;
   /** Når oppskriften fikk statusen. */
   statusChangedAt?: string;
+  /** Når kildeteksten ble hentet på nytt, og når kilden sist ble sjekket (ADR 20261226-n31x). */
+  sourceRefetchedAt?: string;
+  sourceCheckedAt?: string;
   sourceUrl: string;
   sourceTitle?: string;
   /** Innsendingen fra admin kandidaten kom fra. */
@@ -158,6 +161,8 @@ export function loadPipelineAdminData(baseDir = findPipelineDir()): PipelineAdmi
       id: candidate.id,
       status: candidate.status,
       statusChangedAt: candidate.statusChangedAt,
+      ...(candidate.sourceRefetchedAt ? { sourceRefetchedAt: candidate.sourceRefetchedAt } : {}),
+      ...(candidate.sourceCheckedAt ? { sourceCheckedAt: candidate.sourceCheckedAt } : {}),
       sourceUrl: candidate.sourceUrl,
       ...(candidate.sourceTitle ? { sourceTitle: candidate.sourceTitle } : {}),
       ...(candidate.submissionId ? { submissionId: candidate.submissionId } : {}),

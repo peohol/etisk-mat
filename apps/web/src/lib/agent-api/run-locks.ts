@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { REFETCH_ORDER_PREFIX } from "@etisk-mat/domain";
 import { candidateById, loadCandidateRecipe } from "@/data/recipe-review";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
@@ -30,9 +31,12 @@ export async function listRunRequests(sinceIso: string): Promise<RunRequest[]> {
   const rows = (await getRecipeRerunRequestStore()?.listSince(sinceIso)) ?? [];
   return rows.map(({ candidateId, baseline, requestedAt }) => {
     const isSubmission = candidateId.startsWith(SUBMISSION_LOCK_PREFIX);
+    const prefix = [SUBMISSION_LOCK_PREFIX, REFETCH_ORDER_PREFIX].find((item) =>
+      candidateId.startsWith(item),
+    );
     return {
       type: isSubmission ? "submission" : "recipe",
-      id: isSubmission ? candidateId.slice(SUBMISSION_LOCK_PREFIX.length) : candidateId,
+      id: candidateId.slice(prefix?.length ?? 0),
       baseline,
       requestedAt,
     };
@@ -45,16 +49,24 @@ export const submissionLockRow = (submissionId: string) => ({
   baseline: createHash("sha256").update(`intake:${submissionId}`).digest("hex"),
 });
 
+/** Låsraden for en oppskrift. `refetch`: kilden skal også hentes på nytt (`refetch-ordered` leser raden). */
+export const recipeLockRow = (candidateId: string, refetch = false) => ({
+  candidateId: `${refetch ? REFETCH_ORDER_PREFIX : ""}${candidateId}`,
+  baseline: candidateBaseline(candidateId),
+});
+
 /**
  * Fingeravtrykk av oppskriftens filer i fil-køen: kandidatens status, oppskriften og problemlista.
  * Statusen er med fordi en kjøring kan ta i bruk en beslutning uten å røre oppskrift eller problemer
  * (forkasting endrer bare kandidatens status). For en oppskrift til vurdering er tidspunktet også med: en
- * kjøring som gir samme utfall uten problemer i lista, ville ellers sett ut som den fortsatt pågår.
+ * kjøring som gir samme utfall uten problemer i lista, ville ellers sett ut som den fortsatt pågår. Det
+ * samme gjelder en sjekk av kilden der siden var uendret.
  */
 export function candidateBaseline(candidateId: string): string {
   const candidate = candidateById(candidateId);
   const hash = createHash("sha256").update(JSON.stringify(candidate?.status ?? null));
   if (candidate?.status === "needs_review") hash.update(candidate.statusChangedAt ?? "");
+  if (candidate?.sourceCheckedAt) hash.update(candidate.sourceCheckedAt);
   return hash
     .update("|")
     .update(JSON.stringify(loadCandidateRecipe(candidateId) ?? null))

@@ -33,6 +33,12 @@ vi.mock("@/lib/supabase/review-resolution", () => ({
     },
   }),
 }));
+const overriddenRecipeIds: string[] = [];
+vi.mock("@/lib/supabase/recipe-override", () => ({
+  getRecipeOverrideRepository: () => ({
+    list: async () => overriddenRecipeIds.map((recipeId) => ({ recipeId })),
+  }),
+}));
 vi.mock("@/lib/supabase/review-resolution-audit", () => ({
   recordReviewAuditEvent: async (snapshot: unknown) => {
     audit.push(snapshot);
@@ -368,6 +374,37 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
     }
+  });
+
+  it("slipper låsen når kilden ble sjekket og siden var uendret (#786)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const port = createWebRecipeIssuePort();
+      await port.requestRerun([], "Siden er endret.", [CANDIDATE]);
+      expect(await port.listRerunsInProgress()).toHaveLength(1);
+      const file = path.join(copy, "data", "pipeline", "candidates", `${CANDIDATE}.json`);
+      const candidate = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+      const sourceCheckedAt = new Date().toISOString();
+      writeFileSync(file, JSON.stringify({ ...candidate, sourceCheckedAt }));
+      expect(await port.listRerunsInProgress()).toEqual([]);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("sier hvorfor kilden ikke kan hentes på nytt", async () => {
+    const port = createWebRecipeIssuePort();
+    expect(await port.checkRefetch([CANDIDATE, "ukjent"])).toEqual([
+      { candidateId: CANDIDATE, recipeTitle: expect.any(String), problem: null },
+      { candidateId: "ukjent", recipeTitle: null, problem: "ukjent oppskrift." },
+    ]);
+    // En redaktørs ingrediensliste ville lagt seg over den nye oppskriften.
+    overriddenRecipeIds.push("recipe-gazpacho");
+    expect((await port.checkRefetch([CANDIDATE]))[0]!.problem).toContain("redaktør");
+    overriddenRecipeIds.length = 0;
   });
 
   it("tar bare porsjoner og uklare mengder for en oppskrift som alt er ferdig vurdert (#674, #728)", async () => {

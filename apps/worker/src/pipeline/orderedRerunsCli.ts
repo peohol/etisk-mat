@@ -68,28 +68,33 @@ export interface OrderedRerunsOptions {
   now?: () => Date;
 }
 
+/**
+ * Når hver gjenstand sist ble bestilt, blant bestillingene som fortsatt gjelder. En streng forklarer hvorfor
+ * de ikke kunne leses.
+ */
+export async function loadLatestOrders({
+  orders = supabaseRerunOrdersPort(),
+  now = () => new Date(),
+}: Pick<OrderedRerunsOptions, "orders" | "now">): Promise<Map<string, number> | string> {
+  try {
+    const since = new Date(now().getTime() - ORDER_VALID_HOURS * 3_600_000).toISOString();
+    const latest = new Map<string, number>();
+    for (const { candidateId, requestedAt } of await orders.listSince(since)) {
+      latest.set(candidateId, Math.max(latest.get(candidateId) ?? 0, Date.parse(requestedAt)));
+    }
+    return latest;
+  } catch (error) {
+    return `Kunne ikke lese bestillingene fra Supabase: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
 export async function handleOrderedReruns(
   baseDir: string,
   options: OrderedRerunsOptions = {},
 ): Promise<CliResult> {
   await ensurePipelineDirs(baseDir);
-  const now = options.now ?? (() => new Date());
-  let orders: RerunOrder[];
-  try {
-    orders = await (options.orders ?? supabaseRerunOrdersPort()).listSince(
-      new Date(now().getTime() - ORDER_VALID_HOURS * 3_600_000).toISOString(),
-    );
-  } catch (error) {
-    return {
-      ok: false,
-      message: `Kunne ikke lese bestillingene fra Supabase: ${error instanceof Error ? error.message : String(error)}`,
-    };
-  }
-
-  const orderedAt = new Map<string, number>();
-  for (const { candidateId, requestedAt } of orders) {
-    orderedAt.set(candidateId, Math.max(orderedAt.get(candidateId) ?? 0, Date.parse(requestedAt)));
-  }
+  const orderedAt = await loadLatestOrders(options);
+  if (typeof orderedAt === "string") return { ok: false, message: orderedAt };
   // Er oppskriften vurdert etter bestillingen, er den alt kjørt: kommandoen kan gjentas uten løkke.
   const waiting = (await listCandidates(baseDir)).filter(
     (candidate) =>

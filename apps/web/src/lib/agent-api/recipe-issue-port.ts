@@ -2,6 +2,8 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import {
   acceptsReviewDecision,
+  canRefetchCandidate,
+  currentRecipeReviewDecisions,
   matchChoicePayload,
   pendingReviewIssues,
   resolutionAppliesToIssue,
@@ -15,6 +17,7 @@ import type {
   RecipeIssueRecipe,
   RecipeIssueView,
 } from "@etisk-mat/agent-api";
+import { crawlableRecipePage } from "@etisk-mat/recipe-crawler";
 import {
   candidateById,
   loadCandidateIngredientNames,
@@ -36,6 +39,7 @@ import {
   loadSubRecipeLinkPreview,
   loadUnresolvedWeightPositions,
 } from "@/data/recipe-readiness";
+import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
@@ -324,11 +328,10 @@ async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
   }
   // Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i
   // bruk ennå: oppskriften står fortsatt til vurdering, eller er holdt tilbake og forkastet.
-  const statusById = new Map(
-    loadPipelineAdminData().candidates.map((candidate) => [candidate.id, candidate.status]),
-  );
+  const { candidates } = loadPipelineAdminData();
+  const statusById = new Map(candidates.map((candidate) => [candidate.id, candidate.status]));
   const decisionByCandidate = new Map(
-    decisions
+    currentRecipeReviewDecisions(decisions, candidates)
       .filter((decision) => {
         const status = statusById.get(decision.candidateId);
         return (
@@ -402,6 +405,23 @@ async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
     ];
   });
   return { awaiting, heldBack };
+}
+
+/**
+ * Hvorfor kilden ikke kan hentes på nytt. En redaktørs endring erstatter hele ingredienslista, så den ville
+ * lagt den gamle lista over den nye oppskriften.
+ */
+function refetchProblem(
+  candidate: ReturnType<typeof candidateById>,
+  editedRecipeIds: ReadonlySet<string>,
+): string | null {
+  if (!candidate) return "ukjent oppskrift.";
+  if (!crawlableRecipePage(candidate.sourceUrl)) return "kilden kan ikke hentes automatisk.";
+  if (!canRefetchCandidate(candidate.status)) return `oppskriften har status ${candidate.status}.`;
+  if (candidate.recipeId && editedRecipeIds.has(candidate.recipeId)) {
+    return "en redaktør har endret ingrediensene. Endringen må fjernes først.";
+  }
+  return null;
 }
 
 export function createWebRecipeIssuePort(): RecipeIssuePort {
@@ -626,7 +646,20 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }));
     },
 
-    requestRerun: (candidateIds, reason) =>
-      requestPipelineRun({ candidateIds }, reason, "Agentkøen (request_recipe_reruns)"),
+    requestRerun: (candidateIds, reason, refetchIds) =>
+      requestPipelineRun({ candidateIds, refetchIds }, reason, "Agentkøen (request_recipe_reruns)"),
+
+    async checkRefetch(candidateIds) {
+      const overrides = (await getRecipeOverrideRepository()?.list()) ?? [];
+      const edited = new Set(overrides.map((override) => override.recipeId));
+      return candidateIds.map((candidateId) => {
+        const candidate = candidateById(candidateId);
+        return {
+          candidateId,
+          recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+          problem: refetchProblem(candidate, edited),
+        };
+      });
+    },
   };
 }

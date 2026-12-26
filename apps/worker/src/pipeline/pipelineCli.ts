@@ -25,6 +25,7 @@ import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
 import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { loadPipelineDbOverlay, withDbOverlay, type PipelineDbOverlay } from "./dbOverlay";
 import {
+  clearRecipeResults,
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
@@ -307,7 +308,36 @@ function echoClient(responseText: string, modelName: string): ModelClient {
   });
 }
 
-function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep): string {
+/** Lagrer kildeteksten i arbeidsmappa. */
+export async function writeSource(
+  baseDir: string,
+  candidateId: string,
+  item: InboxItem,
+): Promise<void> {
+  await writeText(workPath(baseDir, candidateId, "inbox.json"), JSON.stringify(item, null, 2));
+  await writeText(workPath(baseDir, candidateId, "source.txt"), item.rawSourceContent);
+}
+
+/** Kildeteksten kandidaten sist ble lest fra, eller `undefined` når den ikke er lagret. */
+export async function readSource(
+  baseDir: string,
+  candidateId: string,
+): Promise<string | undefined> {
+  return readFile(workPath(baseDir, candidateId, "source.txt"), "utf8").catch(() => undefined);
+}
+
+export async function writeExtractPrompt(
+  baseDir: string,
+  candidateId: string,
+  { rawSourceContent, sourceUrl }: InboxItem,
+): Promise<void> {
+  await writeText(
+    workPath(baseDir, candidateId, "extract.prompt.md"),
+    recipeExtractionPrompt({ rawSourceContent, sourceUrl }),
+  );
+}
+
+export function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep): string {
   // Deterministiske steg har verken prompt eller svar-fil – kjør submit direkte.
   if (DETERMINISTIC_STEPS.has(step)) {
     return `NESTE (deterministisk – ingen svar-fil): kjør pnpm pipeline submit --candidate ${candidateId} --step ${step}`;
@@ -378,8 +408,7 @@ export async function handleStart(
   const candidate = await startCandidate(item, stores);
 
   // Arkiver innboks-elementet i arbeidsmappa og fjern originalen (hindrer dobbel start).
-  await writeText(workPath(baseDir, candidate.id, "inbox.json"), JSON.stringify(item, null, 2));
-  await writeText(workPath(baseDir, candidate.id, "source.txt"), item.rawSourceContent);
+  await writeSource(baseDir, candidate.id, item);
   await rm(inboxPath);
 
   const prefilterStores = createFilePipelineStores(baseDir, {
@@ -397,13 +426,7 @@ export async function handleStart(
     };
   }
 
-  await writeText(
-    workPath(baseDir, candidate.id, "extract.prompt.md"),
-    recipeExtractionPrompt({
-      rawSourceContent: item.rawSourceContent,
-      sourceUrl: item.sourceUrl,
-    }),
-  );
+  await writeExtractPrompt(baseDir, candidate.id, item);
   return {
     ok: true,
     message: `Kandidat ${candidate.id} opprettet (${prefilter.candidate.status}).\n  ${nextInstruction(baseDir, candidate.id, "extract")}`,
@@ -921,6 +944,7 @@ export async function handleSubmit(
   if (result.outcome !== "advanced") {
     return { ok: false, message: describeHalt(result) };
   }
+  await clearRecipeResults(baseDir, candidateId);
   await saveImportedRecipe(baseDir, {
     recipe,
     sourceIngredientLines: extract.ingredientLines,

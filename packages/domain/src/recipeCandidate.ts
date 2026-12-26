@@ -54,6 +54,11 @@ export type RecipeCandidateStatus = z.infer<typeof RecipeCandidateStatus>;
  * set_quantity eller forkaster). Dette er den ENESTE veien inn i needs_review uten skårer; alle andre
  * needs_review-kandidater er skåret først (via reviewed). Overgangen er eksplisitt og ærlig – vi
  * hopper IKKE gjennom mellomstatuser (evidence_gathered/scored/…) retten aldri faktisk passerte.
+ *
+ * Ny henting (ADR 20261226-n31x): er kildesiden endret, går kandidaten tilbake til `prefiltered` med den nye
+ * kildeteksten og leses på nytt. Det gjelder oppskrifter som er ferdige eller venter (published,
+ * needs_review, blocked_on_ingredients), og stegene der en dårlig kildeside kan stanse lesingen
+ * (prefiltered, extracted, parsed), så siden kan hentes igjen når den er rettet.
  */
 export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   Record<RecipeCandidateStatus, readonly RecipeCandidateStatus[]>
@@ -63,20 +68,20 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   // Ekstraksjonssteget kan forkaste når råkilden ikke er en oppskrift (ADR 0134): da svarer agenten
   // med nødutgangen «ingen komplett oppskrift funnet», og kandidaten arkiveres rent (reason
   // `not_a_recipe`) i stedet for å stå fast på en valideringsfeil.
-  prefiltered: ["extracted", "rejected"],
-  extracted: ["standardized"],
+  prefiltered: ["extracted", "rejected", "prefiltered"],
+  extracted: ["standardized", "prefiltered"],
   standardized: ["parsed"],
-  parsed: ["deduped", "rejected"],
+  parsed: ["deduped", "rejected", "prefiltered"],
   deduped: ["canonicalized"],
   canonicalized: ["evidence_gathered", "blocked_on_ingredients", "needs_review"],
-  blocked_on_ingredients: ["canonicalized", "rejected"],
+  blocked_on_ingredients: ["canonicalized", "rejected", "prefiltered"],
   evidence_gathered: ["scored"],
   scored: ["explained", "rejected"],
   explained: ["equipped"],
   equipped: ["reviewed"],
   reviewed: ["published", "needs_review", "rejected"],
-  published: ["evidence_gathered"],
-  needs_review: ["reviewed", "rejected", "evidence_gathered"],
+  published: ["evidence_gathered", "prefiltered"],
+  needs_review: ["reviewed", "rejected", "evidence_gathered", "prefiltered"],
   rejected: [],
 };
 
@@ -92,6 +97,41 @@ export function canTransitionCandidate(
 export function isTerminalCandidateStatus(status: RecipeCandidateStatus): boolean {
   return RECIPE_CANDIDATE_TRANSITIONS[status].length === 0;
 }
+
+/** Statusene som kan gå tilbake til `prefiltered`. `fetched` går dit i den vanlige løypa. */
+const REFETCHABLE: ReadonlySet<string> = new Set(
+  RecipeCandidateStatus.options.filter(
+    (status) => status !== "fetched" && canTransitionCandidate(status, "prefiltered"),
+  ),
+);
+
+/** Kan kilden hentes på nytt for en kandidat med denne statusen? */
+export function canRefetchCandidate(status: string): boolean {
+  return REFETCHABLE.has(status);
+}
+
+const BEFORE_IMPORT: ReadonlySet<RecipeCandidateStatus> = new Set<RecipeCandidateStatus>([
+  "discovered",
+  "fetched",
+  "prefiltered",
+  "extracted",
+  "standardized",
+  "parsed",
+]);
+
+/**
+ * Er oppskriften fortsatt ikke lest ferdig fra kilden? Oppskriftsfila skrives når den er godkjent som egen
+ * rett (`deduped`). Finnes det en fil før det, er den versjonen fra før kilden ble hentet på nytt.
+ */
+export function isBeforeRecipeImport(status: RecipeCandidateStatus): boolean {
+  return BEFORE_IMPORT.has(status);
+}
+
+/**
+ * Prefikset i `recipe_rerun_requests.candidate_id` for en bestilling av ny henting. Nettstedet skriver det,
+ * og pipelinen leser det.
+ */
+export const REFETCH_ORDER_PREFIX = "refetch:";
 
 /**
  * En oppskriftskandidat i pipelinen. Bevisst slank: artefaktene (snapshot, utkast-Recipe,
@@ -122,6 +162,13 @@ export const RecipeCandidate = z.object({
   /** Siste feilmelding når et steg feilet (kandidaten blir stående i forrige status). */
   lastError: z.string().min(1).optional(),
   discoveredAt: IsoDateTime,
+  /**
+   * Når kildeteksten sist ble hentet på nytt og tatt i bruk. Løsninger og beslutninger fra før dette gjaldt
+   * den forrige teksten. Uten feltet er teksten fra `discoveredAt`.
+   */
+  sourceRefetchedAt: IsoDateTime.optional(),
+  /** Når kilden sist ble sjekket etter en bestilling, også når siden var uendret eller ikke kunne brukes. */
+  sourceCheckedAt: IsoDateTime.optional(),
   /** Når statusen sist endret seg. */
   statusChangedAt: IsoDateTime,
 });
