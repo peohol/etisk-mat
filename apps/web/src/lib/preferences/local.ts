@@ -1,9 +1,12 @@
 "use client";
 
+import type { PreferenceChange } from "@etisk-mat/domain";
+import { applyChange } from "./changes";
 import { DEFAULT_PREFERENCES, type PersistedPreferences } from "./types";
 
 export const LOCAL_PREFERENCES_KEY = "etiskmat.preferences.v1";
 const REMEMBER_KEY = "etiskmat.remember.v1";
+const DEVICE_KEY = "etiskmat.device.v1";
 
 /** Reserve når nettleseren nekter lagring (privat modus e.l.): valgene varer så lenge fanen er åpen. */
 const memory = new Map<string, string>();
@@ -38,6 +41,15 @@ export const deviceStorage = {
   },
 };
 
+/** Tilfeldig navn på enheten, så kontoen kan skille valgene herfra fra valg gjort andre steder. */
+export function deviceId(): string {
+  const known = deviceStorage.get(DEVICE_KEY);
+  if (known) return known;
+  const created = Array.from({ length: 2 }, () => Math.random().toString(36).slice(2)).join("");
+  deviceStorage.set(DEVICE_KEY, created);
+  return created;
+}
+
 /** «Husk mine preferanser» (enhetslokalt valg). Default: huskes. */
 export function readRemember(): boolean {
   return deviceStorage.get(REMEMBER_KEY) !== "false";
@@ -64,11 +76,11 @@ export function readLocalPreferences(): PersistedPreferences | null {
   }
 }
 
-/** Lagrer de endrede feltene oppå det som alt er lagret (en annen fane kan ha lagret imens). */
-export function writeLocalPreferences(patch: Partial<PersistedPreferences>): void {
+/** Legger valgene oppå det som alt er lagret (en annen fane kan ha lagret imens). */
+export function saveLocalChange(change: PreferenceChange): void {
   deviceStorage.set(
     LOCAL_PREFERENCES_KEY,
-    JSON.stringify({ ...(readLocalPreferences() ?? DEFAULT_PREFERENCES), ...patch }),
+    JSON.stringify(applyChange(readLocalPreferences() ?? DEFAULT_PREFERENCES, change)),
   );
 }
 

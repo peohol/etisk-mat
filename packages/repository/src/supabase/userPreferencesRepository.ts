@@ -16,6 +16,9 @@ import {
 } from "./userPreferencesRow";
 import { createSupabaseUserPreferencesStore } from "./userPreferencesStore";
 
+/** Lagringer fra samme bruker kolliderer sjelden, og nesten aldri flere ganger på rad. */
+const MAX_UPDATE_ATTEMPTS = 5;
+
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
 };
@@ -23,8 +26,8 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
 /**
  * Repository for brukerpreferanser, backet av `user_preferences` (én rad per bruker).
  *
- * Validerer mot `UserPreferences` (Zod) før lagring, UUID-policy på `userId`. `saveForUser` er en
- * upsert (erstatter brukerens preferanser). Auth-håndheving (bruker kan kun lese/skrive egne
+ * Validerer mot `UserPreferences` (Zod) før lagring, UUID-policy på `userId`. `updateForUser`
+ * bygger alltid på det som ligger lagret, så en lagring ikke skriver over en annen. Auth-håndheving (bruker kan kun lese/skrive egne
  * preferanser) hører til RLS når Supabase Auth kobles på (ADR 0046).
  */
 export class SupabaseUserPreferencesRepository {
@@ -59,18 +62,31 @@ export class SupabaseUserPreferencesRepository {
     return row === null ? null : fromUserPreferencesRow(row);
   }
 
-  /** Validerer og lagrer (erstatter) en brukers preferanser. */
-  async saveForUser(input: unknown): Promise<UserPreferences> {
-    const result = validate(UserPreferences, input);
-    if (!result.ok) throw new RepositoryValidationError(this.name, result.issues);
-    const prefs = result.data;
-    if (!idMeetsPolicy(prefs.userId, this.policy)) {
+  /**
+   * Endrer en brukers preferanser ut fra det som ligger lagret (null = ingenting ennå). Kommer en
+   * annen lagring imellom, regnes endringen ut på nytt fra den. `change` kan derfor bli kalt flere
+   * ganger, og må gi ny `updatedAt` hver gang.
+   */
+  async updateForUser(
+    userId: string,
+    change: (current: UserPreferences | null) => unknown,
+  ): Promise<UserPreferences> {
+    if (!idMeetsPolicy(userId, this.policy)) {
       throw new RepositoryError(
-        `userId "${prefs.userId}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
+        `userId "${userId}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
       );
     }
-    await this.store.upsert(toUserPreferencesRow(prefs));
-    return prefs;
+    for (let attempt = 0; attempt < MAX_UPDATE_ATTEMPTS; attempt += 1) {
+      const current = await this.getForUser(userId);
+      const result = validate(UserPreferences, change(current));
+      if (!result.ok) throw new RepositoryValidationError(this.name, result.issues);
+      const row = toUserPreferencesRow({ ...result.data, userId });
+      const saved = current
+        ? await this.store.replace(row, current.updatedAt)
+        : await this.store.insert(row);
+      if (saved) return result.data;
+    }
+    throw new RepositoryError("Preferansene ble endret av andre lagringer hele tiden.");
   }
 
   /** Sletter en brukers preferanser (f.eks. ved kontosletting). */

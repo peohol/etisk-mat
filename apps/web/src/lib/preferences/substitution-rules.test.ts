@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SubstitutionRule } from "@etisk-mat/domain";
-import {
-  addIngredientSwap,
-  ingredientSwaps,
-  removeIngredientSwap,
-} from "./substitution-rules";
+import { addIngredientSwap, ingredientSwaps, removeIngredientSwap } from "./substitution-rules";
 
 const categoryRule: SubstitutionRule = {
   fromCategory: "kjøtt",
@@ -27,7 +23,10 @@ describe("addIngredientSwap", () => {
   it("legger til en ny regel og bevarer kategori-regler", () => {
     const next = addIngredientSwap([categoryRule], "ing-melk", "ing-havremelk");
     expect(next).toContainEqual(categoryRule);
-    expect(next).toContainEqual({ fromIngredientId: "ing-melk", toIngredientIds: ["ing-havremelk"] });
+    expect(next).toContainEqual({
+      fromIngredientId: "ing-melk",
+      toIngredientIds: ["ing-havremelk"],
+    });
   });
 
   it("erstatter en eksisterende regel for samme kildeingrediens (ingen duplikat)", () => {

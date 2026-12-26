@@ -1,7 +1,9 @@
 "use client";
 
+import type { DeviceChange, PreferenceChange } from "@etisk-mat/domain";
 import { savePreferences } from "@/app/konto/preferences-actions";
-import { deviceStorage } from "./local";
+import { applyChange, outstandingChange } from "./changes";
+import { deviceId, deviceStorage } from "./local";
 import type { PersistedPreferences, ServerPreferences } from "./types";
 
 /* Valgene til en innlogget bruker lagres på kontoen, og det tar litt tid. Går leseren videre imens,
@@ -9,71 +11,75 @@ import type { PersistedPreferences, ServerPreferences } from "./types";
    hvert valg først på enheten (straks), og blir liggende til en side fra tjeneren viser at det er
    lagret. Neste side legger det oppå det tjeneren sendte, og lagrer det på nytt hvis det trengs. */
 
-type Patch = Partial<PersistedPreferences>;
-type Account = Pick<ServerPreferences, "userId" | "savedAt">;
+type Account = Pick<ServerPreferences, "userId" | "savedAt" | "ingredientChanges">;
 
-interface PendingChoices {
-  /** Ny for hvert valg, så svaret på en eldre lagring ikke regnes som svar på et nyere valg. */
-  id: string;
-  patch: Patch;
-  /** Da valget ble gjort (enhetens klokke). */
-  chosenAt: number;
-  /** Siste lagring på kontoen som var kjent da valget ble gjort (tjenerens klokke). */
-  basedOn: string;
+/** Et valg på vei til kontoen. */
+interface PendingChange extends DeviceChange {
   /** Da valget ble lagret på kontoen (tjenerens klokke). Mangler til tjeneren har bekreftet det. */
   savedAt?: string;
 }
 
-/** Så lenge vinner et ubekreftet valg over kontoen, også når kontoen er endret imens. */
-const UNCONFIRMED_WINS_MS = 10 * 60 * 1000;
-
 export const pendingChoicesKey = (userId: string) => `etiskmat.pending-choices.v1.${userId}`;
 
-function read(userId: string): PendingChoices | null {
+function read(userId: string): PendingChange[] {
   try {
     const raw = deviceStorage.get(pendingChoicesKey(userId));
-    return raw ? (JSON.parse(raw) as PendingChoices) : null;
+    const pending: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(pending) ? (pending as PendingChange[]) : [];
   } catch {
-    return null;
+    return [];
   }
 }
 
-function write(userId: string, pending: PendingChoices): void {
-  deviceStorage.set(pendingChoicesKey(userId), JSON.stringify(pending));
+function write(userId: string, pending: PendingChange[]): void {
+  if (pending.length > 0) {
+    deviceStorage.set(pendingChoicesKey(userId), JSON.stringify(pending));
+  } else {
+    deviceStorage.remove(pendingChoicesKey(userId));
+  }
 }
 
-const isBefore = (a: string, b: string) => Date.parse(a) < Date.parse(b);
-
-/** Skriver et valg på enheten med en gang. Må følges av `saveChoices`. */
-export function recordChoice(account: Account, patch: Patch, now = Date.now()): void {
-  const previous = read(account.userId);
-  write(account.userId, {
-    id: `${now}-${Math.random().toString(36).slice(2)}`,
-    patch: { ...previous?.patch, ...patch },
-    chosenAt: now,
-    basedOn: previous?.savedAt ?? previous?.basedOn ?? account.savedAt,
-  });
+/** Skriver valg på enheten med en gang. Må følges av `saveChoices`. */
+export function recordChoice(account: Account, change: PreferenceChange): void {
+  const pending = read(account.userId);
+  // Et nyere valg erstatter et eldre av samme slag, så lista ikke vokser mens leseren prøver seg frem.
+  const earlier = pending
+    .map((entry) => ({
+      ...entry,
+      change: Object.fromEntries(Object.entries(entry.change).filter(([key]) => !(key in change))),
+    }))
+    .filter((entry) => Object.keys(entry.change).length > 0);
+  const lastSeq = Math.max(0, ...pending.map((entry) => entry.seq));
+  write(account.userId, [
+    ...earlier,
+    { seq: Math.max(Date.now(), lastSeq + 1), basedOn: account.savedAt, change },
+  ]);
 }
 
 /**
- * Valgene siden fra tjeneren ennå ikke kjenner til, eller null. `account` er det tjeneren sendte.
- * Rydder bort valg som er kommet på plass.
+ * `prefs` med valgene siden fra tjeneren ennå ikke kjenner til, eller null hvis den har alt.
+ * `account` er det tjeneren sendte. Rydder bort valg som er kommet på plass.
  */
-export function choicesMissingFrom(account: Account, now = Date.now()): Patch | null {
+export function withMissingChoices(
+  account: Account,
+  prefs: PersistedPreferences,
+): PersistedPreferences | null {
   const pending = read(account.userId);
-  if (!pending) return null;
-  const settled = pending.savedAt
-    ? !isBefore(account.savedAt, pending.savedAt)
-    : // Ubekreftet: et gammelt valg skal ikke skrive over noe som er lagret senere, f.eks. fra mobilen.
-      now - pending.chosenAt > UNCONFIRMED_WINS_MS && isBefore(pending.basedOn, account.savedAt);
-  if (!settled) return pending.patch;
-  forgetChoices(account.userId);
-  return null;
+  const missing = pending.filter(
+    (entry) => !entry.savedAt || Date.parse(account.savedAt) < Date.parse(entry.savedAt),
+  );
+  if (missing.length < pending.length) write(account.userId, missing);
+  if (missing.length === 0) return null;
+  const device = deviceId();
+  return missing.reduce(
+    (next, entry) => applyChange(next, outstandingChange(account.ingredientChanges, device, entry)),
+    prefs,
+  );
 }
 
 export function forgetChoices(userId: string): void {
   cancelScheduledSave();
-  deviceStorage.remove(pendingChoicesKey(userId));
+  write(userId, []);
 }
 
 // Felles for hele fanen (ikke per side): et valg på neste side skal erstatte en ventende lagring.
@@ -84,7 +90,7 @@ function cancelScheduledSave(): void {
   scheduled = null;
 }
 
-/** Lagrer valgene på kontoen, straks eller etter `delayMs` (samler f.eks. tastetrykk). */
+/** Sender valgene kontoen ikke har, straks eller etter `delayMs` (samler f.eks. tastetrykk). */
 export function saveChoices(userId: string, delayMs = 0): void {
   cancelScheduledSave();
   if (delayMs > 0) {
@@ -100,18 +106,18 @@ export function flushChoices(): void {
 }
 
 async function sendChoices(userId: string): Promise<void> {
-  const sent = read(userId);
-  if (!sent) return;
+  const changes = read(userId)
+    .filter((entry) => !entry.savedAt)
+    .map(({ seq, basedOn, change }) => ({ seq, basedOn, change }));
+  if (changes.length === 0) return;
   // Feiler lagringen (nettet er borte, tjenesten er nede), ligger valget på enheten og prøves igjen
   // ved neste valg eller neste side.
-  const result = await savePreferences(sent.patch).catch(() => null);
-  if (!result?.ok || !result.savedAt) return;
-  const current = read(userId);
-  if (!current) return;
+  const result = await savePreferences({ device: deviceId(), changes }).catch(() => null);
+  const savedAt = result?.ok ? result.savedAt : undefined;
+  if (!savedAt) return;
+  const sent = new Set(changes.map((entry) => entry.seq));
   write(
     userId,
-    current.id === sent.id
-      ? { ...current, savedAt: result.savedAt }
-      : { ...current, basedOn: result.savedAt },
+    read(userId).map((entry) => (sent.has(entry.seq) ? { ...entry, savedAt } : entry)),
   );
 }

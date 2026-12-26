@@ -1,5 +1,6 @@
 import type {
   IngredientPreferences,
+  PreferenceChangeLog,
   RecipeFilterPreferences,
   UserPreferences,
 } from "@etisk-mat/domain";
@@ -19,6 +20,7 @@ export interface PersistedPreferences {
 export interface ServerPreferences extends PersistedPreferences {
   userId: string;
   savedAt: string;
+  ingredientChanges: PreferenceChangeLog;
 }
 
 /** Oversetter kontoens lagrede preferanser til det klient-komponentene trenger (null = utlogget). */
@@ -27,6 +29,7 @@ export function toServerPreferences(saved: UserPreferences | null): ServerPrefer
   return {
     userId: saved.userId,
     savedAt: saved.updatedAt,
+    ingredientChanges: saved.ingredientChanges,
     pantryIngredientIds: saved.pantryIngredientIds,
     ingredients: saved.ingredients,
     recipeFilters: saved.recipeFilters,

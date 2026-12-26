@@ -1,23 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { PreferenceChange } from "@etisk-mat/domain";
 import { deletePreferences } from "@/app/konto/preferences-actions";
 import {
-  choicesMissingFrom,
   flushChoices,
   forgetChoices,
   pendingChoicesKey,
   recordChoice,
   saveChoices,
+  withMissingChoices,
 } from "./account-choices";
 import {
   LOCAL_PREFERENCES_KEY,
   clearLocalPreferences,
   readLocalPreferences,
   readRemember,
-  writeLocalPreferences,
+  saveLocalChange,
   writeRemember,
 } from "./local";
+import { diffPreferences, isAvoidance } from "./changes";
 import { DEFAULT_PREFERENCES, type PersistedPreferences, type ServerPreferences } from "./types";
 
 export interface UsePreferences {
@@ -55,28 +57,26 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
   // Kontoen slik den var da siden ble laget. Komponenten lages på nytt for hver side.
   const [account] = useState(serverInitial);
 
-  const apply = useCallback((patch: Partial<PersistedPreferences>) => {
-    prefsRef.current = { ...prefsRef.current, ...patch };
-    setPrefs(prefsRef.current);
+  const show = useCallback((next: PersistedPreferences) => {
+    prefsRef.current = next;
+    setPrefs(next);
   }, []);
 
   useEffect(() => {
-    /** Valg som er gjort på enheten, men som siden ikke har med seg. */
-    const missing = () => (account ? choicesMissingFrom(account) : readLocalPreferences());
-    const remembered = readRemember();
-    setRememberState(remembered);
-    const patch = remembered ? missing() : null;
-    if (patch) {
-      apply(patch);
-      if (account) saveChoices(account.userId);
-    }
+    /** Tar med valg som er gjort på enheten, men som siden ikke har med seg. */
+    const sync = () => {
+      if (!readRemember()) return;
+      const latest = account
+        ? withMissingChoices(account, prefsRef.current)
+        : readLocalPreferences();
+      if (latest) show(latest);
+    };
+    setRememberState(readRemember());
+    sync();
+    if (account && readRemember()) saveChoices(account.userId);
     setReady(true);
 
     // En annen fane kan ha lagret nye valg, og «tilbake» kan vise siden slik den var før valget.
-    const sync = () => {
-      const latest = readRemember() ? missing() : null;
-      if (latest) apply(latest);
-    };
     const key = account ? pendingChoicesKey(account.userId) : LOCAL_PREFERENCES_KEY;
     const onStorage = (event: StorageEvent) => {
       if (event.key === key) sync();
@@ -90,16 +90,18 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("pageshow", onPageShow);
     };
-  }, [account, apply]);
+  }, [account, show]);
 
   const persist = useCallback(
-    (patch: Partial<PersistedPreferences>) => {
+    (change: PreferenceChange) => {
+      const keys = Object.keys(change);
+      if (keys.length === 0) return;
       if (account) {
-        recordChoice(account, patch);
+        recordChoice(account, change);
         // Allergener, utelatelser og bytter brukes også på tjeneren, og skal på plass straks.
-        saveChoices(account.userId, patch.ingredients ? 0 : ACCOUNT_SAVE_DELAY_MS);
+        saveChoices(account.userId, keys.some(isAvoidance) ? 0 : ACCOUNT_SAVE_DELAY_MS);
       } else {
-        writeLocalPreferences(patch);
+        saveLocalChange(change);
       }
     },
     [account],
@@ -107,10 +109,12 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
 
   const update = useCallback(
     (patch: Partial<PersistedPreferences>) => {
-      apply(patch);
-      if (readRemember()) persist(patch);
+      const before = prefsRef.current;
+      const after = { ...before, ...patch };
+      show(after);
+      if (readRemember()) persist(diffPreferences(before, after));
     },
-    [apply, persist],
+    [show, persist],
   );
 
   const setRemember = useCallback(
@@ -118,7 +122,8 @@ export function usePreferences(serverInitial: ServerPreferences | null): UsePref
       setRememberState(value);
       writeRemember(value);
       if (value) {
-        persist(prefsRef.current); // begynn å huske gjeldende valg
+        // Begynn å huske gjeldende valg.
+        persist(diffPreferences(DEFAULT_PREFERENCES, prefsRef.current));
       } else if (account) {
         forgetChoices(account.userId);
         void deletePreferences();

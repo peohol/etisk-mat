@@ -6,7 +6,7 @@
  * ellers skjult oppskrifter for dem. Hver test rydder opp etter seg ved å slå av «Husk valgene mine».
  */
 import { expect, test, type Page } from "@playwright/test";
-import { siteIsClosed } from "../support/miljo";
+import { ADMIN_STATE_PATH, siteIsClosed } from "../support/miljo";
 
 const ALLERGEN = "Svoveldioksid og sulfitt";
 
@@ -16,11 +16,11 @@ test.describe.configure({ mode: "default" });
 const isSave = (request: { method(): string }) => request.method() === "POST";
 
 /** Filteret i oppskriftslista viser de valgte allergenene. */
-async function expectFilter(page: Page, active: boolean) {
+async function expectFilter(page: Page, active: boolean, allergen = ALLERGEN) {
   await expect(page.getByRole("heading", { name: "Oppskrifter", level: 1 })).toBeVisible();
   const rail = page.locator("aside.emd-rail");
   await expect(rail.getByRole("checkbox", { name: "Vis allergeninfo" })).toBeEnabled();
-  await expect(rail.getByText(ALLERGEN)).toHaveCount(active ? 1 : 0);
+  await expect(rail.getByText(allergen, { exact: true })).toHaveCount(active ? 1 : 0);
 }
 
 /** Går videre med en vanlig lenke i menyen, uten at siden lastes på nytt. */
@@ -29,9 +29,9 @@ async function followRecipesLink(page: Page) {
   await page.locator('a[href="/oppskrifter"]:visible').first().click();
 }
 
-const chooseAllergen = async (page: Page) => {
+const chooseAllergen = async (page: Page, allergen = ALLERGEN) => {
   await page.goto("/allergener");
-  await page.getByRole("checkbox", { name: ALLERGEN }).check();
+  await page.getByRole("checkbox", { name: allergen }).check();
 };
 
 test.describe("valget gjelder på neste side", () => {
@@ -86,6 +86,22 @@ test.describe("valget gjelder på neste side", () => {
     await page.evaluate(() => window.localStorage.clear());
     await page.goto("/oppskrifter");
     await expectFilter(page, true);
+  });
+
+  test("når det er gjort på en annen enhet mens siden sto åpen her", async ({ page, browser }) => {
+    test.skip(!siteIsClosed, "Uten innlogging er det ingen konto å dele valg på.");
+    await chooseAllergen(page, "Lupin");
+    await page.waitForLoadState("networkidle");
+
+    const phone = await browser.newContext({ storageState: ADMIN_STATE_PATH });
+    const phonePage = await phone.newPage();
+    await chooseAllergen(phonePage);
+    await phonePage.waitForLoadState("networkidle");
+    await phone.close();
+
+    await page.getByRole("checkbox", { name: "Selleri" }).check();
+    await page.goto("/oppskrifter");
+    for (const allergen of ["Lupin", ALLERGEN, "Selleri"]) await expectFilter(page, true, allergen);
   });
 });
 

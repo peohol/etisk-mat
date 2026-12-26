@@ -3,15 +3,29 @@ import { RepositoryError } from "../errors";
 import type { UserPreferencesRow, UserPreferencesRowStore } from "./userPreferencesRow";
 
 const TABLE = "user_preferences";
+const UNIQUE_VIOLATION = "23505";
 
-/** Supabase-adapter for `user_preferences` (én rad per bruker, upsert på user_id). */
+/** Supabase-adapter for `user_preferences` (én rad per bruker). */
 export function createSupabaseUserPreferencesStore(
   client: SupabaseClient,
 ): UserPreferencesRowStore {
   return {
-    async upsert(row: UserPreferencesRow): Promise<void> {
-      const { error } = await client.from(TABLE).upsert(row, { onConflict: "user_id" });
-      if (error) throw new RepositoryError(`Supabase upsert feilet: ${error.message}`);
+    async insert(row: UserPreferencesRow): Promise<boolean> {
+      const { error } = await client.from(TABLE).insert(row);
+      if (error?.code === UNIQUE_VIOLATION) return false;
+      if (error) throw new RepositoryError(`Supabase insert feilet: ${error.message}`);
+      return true;
+    },
+
+    async replace(row: UserPreferencesRow, expectedUpdatedAt: string): Promise<boolean> {
+      const { data, error } = await client
+        .from(TABLE)
+        .update(row)
+        .eq("user_id", row.user_id)
+        .eq("updated_at", expectedUpdatedAt)
+        .select("user_id");
+      if (error) throw new RepositoryError(`Supabase update feilet: ${error.message}`);
+      return ((data as unknown[] | null) ?? []).length > 0;
     },
 
     async selectByUser(userId: string): Promise<UserPreferencesRow | null> {
