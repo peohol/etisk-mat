@@ -12,7 +12,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 800,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "800 g gulrøtter"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -20,7 +23,10 @@
         "displayUnit": "stk",
         "canonicalQuantity": 130,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 løk"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -29,7 +35,10 @@
         "canonicalQuantity": 6,
         "canonicalUnit": "g",
         "countedUnit": "fedd",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 fedd hvitløk"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
@@ -37,7 +46,10 @@
         "displayUnit": "ss",
         "canonicalQuantity": 15,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 ss olivenolje"
+        ]
       },
       {
         "ingredientId": "ing-mvt-vann",
@@ -45,7 +57,10 @@
         "displayUnit": "ml",
         "canonicalQuantity": 1000,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 liter vann"
+        ]
       },
       {
         "ingredientId": "ing-mvt-matflote",
@@ -53,7 +68,10 @@
         "displayUnit": "ml",
         "canonicalQuantity": 200,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 dl matfløte"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -61,7 +79,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 ts salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -69,7 +90,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 2.5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "0,5 ts pepper"
+        ]
       }
     ],
     "equipment": [

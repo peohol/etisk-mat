@@ -378,6 +378,39 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
   });
 
+  it("henter en tapt mengde fra kildelinjen i stedet for å godta linjen uten (#609)", async () => {
+    const { ports, claim, resolveOne } = setup({
+      ingredientId: "ing-mvt-solsikkeolje",
+      name: "Solsikkeolje",
+      note: "til steking",
+      optional: false,
+      sourceLines: ["½ cup vegetable oil (sunflower or corn oil) for frying"],
+    });
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne("issue-q-line8");
+    claim(task.id);
+    const propose = (resolution: Record<string, unknown>) =>
+      dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution,
+          rationale: "Mengden er lest fra kildelinjen.",
+        },
+      });
+    const accepted = await propose({ action: "accept_unspecified", note: "etter smak" });
+    expect(accepted).toMatchObject({ ok: false, code: "source_states_quantity" });
+    expect(JSON.stringify(accepted)).toContain("½ cup vegetable oil");
+    // Et anslag som ikke er kildens mengde, avvises også.
+    expect(
+      await propose({ action: "set_quantity", displayQuantity: 50, displayUnit: "ml" }),
+    ).toMatchObject({ ok: false });
+    expect(
+      await propose({ action: "set_quantity", displayQuantity: 118, displayUnit: "ml" }),
+    ).toMatchObject({ ok: true, data: { action: "set_quantity" } });
+  });
+
   it("finner regelen når den er avgrenset med slug og linjen bærer fil-id-en (ADR 0184)", async () => {
     const { ports, claim, resolveOne } = setup();
     const withRules = {

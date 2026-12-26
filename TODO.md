@@ -36,8 +36,6 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       Routinen og rydd rester etter den ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
 - [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring
       ([#608](https://github.com/peohol/etisk-mat/issues/608), middels).
-- [ ] Deterministisk sjekk når standardiseringen mister en kildemengde («½ cup»)
-      ([#609](https://github.com/peohol/etisk-mat/issues/609), middels).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] Publiseringsklar og linjer uten løst masse: gjenstår å ta med underoppskrifter når den første

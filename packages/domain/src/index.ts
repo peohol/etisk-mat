@@ -38,6 +38,7 @@ export * from "./recipeEdit";
 export * from "./recipeOverride";
 export * from "./recipeOverrideAudit";
 export * from "./quantityCrossCheck";
+export * from "./sourceQuantity";
 export * from "./extractedRecipe";
 export * from "./recipeCandidate";
 export * from "./recipeSubmission";

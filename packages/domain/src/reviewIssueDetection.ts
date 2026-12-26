@@ -1,4 +1,5 @@
 import { foldDiacritics } from "./common";
+import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import {
   canonicalizeEquipmentName,
   equipmentHeadPhrase,
@@ -91,6 +92,8 @@ function buildLineIssue(params: {
  * og ingenting annet på linjenivå (repo-eier-beslutning, ADR 0173).
  *
  *  - `ill_defined_quantity`: `unspecifiedQuantity: true` – mengden er uspesifisert og MÅ defineres.
+ *    Oppgir kilden en mengde for linjen (`lostSourceQuantities`), er den tapt i standardiseringen: da
+ *    står kildelinjen i forklaringen og konteksten, og linjen kan ikke godtas uten mengde.
  *
  * Vi flagger bevisst IKKE lenger `optional` (en valgfri ingrediens med en tydelig mengde er fullt
  * publiserbar; `optional` er rent visning og teller likt i skåringen) eller mengde-tokens i
@@ -105,16 +108,22 @@ export function detectRecipeShapeReviewIssues(
   detectedAt: string,
 ): ReviewIssue[] {
   const issues: ReviewIssue[] = [];
+  const lost = lostSourceQuantities(ingredients);
   ingredients.forEach((line, linePosition) => {
-    // Godtatt uten mengde av redaksjonen (ADR 0184): ikke lenger en mangel.
-    if (line.unspecifiedQuantity && !line.unspecifiedAccepted) {
+    const lostSourceLine = lost.get(linePosition);
+    // Godtatt uten mengde av redaksjonen (ADR 0184): ikke lenger en mangel, med mindre kilden oppgir den.
+    if (line.unspecifiedQuantity && (!line.unspecifiedAccepted || lostSourceLine !== undefined)) {
       issues.push(
         buildLineIssue({
           candidateId,
           ingredientId: line.ingredientId,
           linePosition,
           kind: "ill_defined_quantity",
-          explanation: "Mengden er uspesifisert og må defineres tydelig før publisering.",
+          explanation:
+            lostSourceLine !== undefined
+              ? lostSourceQuantityExplanation(lostSourceLine)
+              : "Mengden er uspesifisert og må defineres tydelig før publisering.",
+          ...(lostSourceLine !== undefined ? { context: { sourceLine: lostSourceLine } } : {}),
           detectedAt,
         }),
       );
@@ -225,7 +234,11 @@ export function detectEquipmentReviewIssues(
     if (!entry.requireListed || listedCanonicalIds.has(entry.id)) continue;
     issues.push(
       ReviewIssue.parse({
-        id: deriveReviewIssueId({ kind: "missing_equipment", candidateId, equipmentName: entry.label }),
+        id: deriveReviewIssueId({
+          kind: "missing_equipment",
+          candidateId,
+          equipmentName: entry.label,
+        }),
         kind: "missing_equipment",
         severity: "blocker",
         subjectType: "equipment",

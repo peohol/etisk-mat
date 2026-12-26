@@ -15,7 +15,10 @@
         "canonicalUnit": "g",
         "note": "ca. 1 brød",
         "optional": false,
-        "form": "i skiver"
+        "form": "i skiver",
+        "sourceLines": [
+          "1 loaf of Italian or French bread, sliced ½ inch thick on the bias"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -24,26 +27,38 @@
         "canonicalQuantity": 25,
         "canonicalUnit": "g",
         "note": "ca. ½ hvitløk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "½ head garlic"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
         "note": "etter behov",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Kosher salt or sea salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
         "note": "etter behov",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "Freshly-ground black pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
         "unspecifiedQuantity": true,
         "note": "til ringling",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Extra-virgin olive oil"
+        ]
       }
     ],
     "equipment": [

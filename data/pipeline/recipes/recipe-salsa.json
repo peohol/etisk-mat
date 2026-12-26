@@ -15,13 +15,19 @@
         "canonicalUnit": "g",
         "note": "1 boks, 14–16 oz",
         "optional": false,
-        "form": "i terninger"
+        "form": "i terninger",
+        "sourceLines": [
+          "1 can (14–16 oz) of peeled, diced tomatoes"
+        ]
       },
       {
         "ingredientId": "ing-mvt-koriander",
         "unspecifiedQuantity": true,
         "note": "1 bunt, hakket",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 bunch of fresh cilantro"
+        ]
       },
       {
         "ingredientId": "ing-mvt-jalape-o",
@@ -29,7 +35,10 @@
         "displayUnit": "stk",
         "note": "3–6 etter ønsket styrke",
         "optional": false,
-        "form": "hakket"
+        "form": "hakket",
+        "sourceLines": [
+          "3–6 fresh serrano chili peppers (start with 3)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -39,7 +48,10 @@
         "canonicalUnit": "g",
         "note": "ca. ½ løk",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "½ finely chopped onion"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -47,13 +59,19 @@
         "displayUnit": "ts",
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 tsp salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
         "note": "og/eller hvitløk, etter smak",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "1 pinch of pepper and/or garlic to taste (optional)"
+        ]
       }
     ],
     "equipment": [

@@ -46,7 +46,7 @@ const RESPONSES: Partial<Record<string, unknown>> = {
   extract: {
     title: "Red Lentil Stew",
     language: "en",
-    ingredientLines: ["1 cup red lentils", "2 carrots, diced"],
+    ingredientLines: ["1 cup red lentils"],
     steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
     servings: 4,
     sourceUrl: INBOX_ITEM.sourceUrl,
@@ -59,6 +59,7 @@ const RESPONSES: Partial<Record<string, unknown>> = {
     ingredients: [
       {
         ingredientId: "ing-rode-linser",
+        sourceLines: ["1 cup red lentils"],
         displayQuantity: 200,
         displayUnit: "g",
         canonicalQuantity: 200,

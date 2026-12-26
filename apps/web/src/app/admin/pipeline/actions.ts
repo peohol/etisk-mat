@@ -11,6 +11,7 @@ import {
   ReviewResolutionAction,
   allowedBasesForValueUnit,
   isRequeueDrivenAction,
+  lostSourceQuantities,
   openBlockerIssues,
   type ReviewResolution,
   type ReviewResolutionAction as ReviewResolutionActionType,
@@ -142,6 +143,18 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   // Belte-og-bukser med UI-filteret (`availableResolutionActions`): avvis lagring også server-side.
   if (isRequeueDrivenAction(action) && !isCandidateAwaitingReview(candidateId)) {
     finish(candidateId, "issue_not_requeueable", { anchor: "problemer" });
+  }
+
+  // Kilden oppgir mengden (#609): apply-laget avviser å godta linjen uten, så en lagret beslutning ville
+  // bare skjult det åpne problemet.
+  if (action === "accept_unspecified") {
+    const position = loadReviewIssuesForCandidate(candidateId).find(
+      (issue) => issue.id === issueId,
+    )?.linePosition;
+    const lost = lostSourceQuantities(loadCandidateRecipe(candidateId)?.ingredients ?? []);
+    if (position !== undefined && lost.has(position)) {
+      finish(candidateId, "issue_source_quantity", { anchor: "problemer" });
+    }
   }
 
   const repo = getReviewResolutionRepository();

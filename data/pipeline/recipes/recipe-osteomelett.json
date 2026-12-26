@@ -12,7 +12,10 @@
         "displayUnit": "stk",
         "note": "romtemperert",
         "optional": false,
-        "form": "vispet"
+        "form": "vispet",
+        "sourceLines": [
+          "2 eggs, room temperature and beaten"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -21,7 +24,10 @@
         "canonicalQuantity": 0.5,
         "canonicalUnit": "g",
         "note": "finkornet",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 pinch of fine-grain salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-gulost",
@@ -31,7 +37,13 @@
         "canonicalUnit": "g",
         "note": "romtemperert blanding av faste oster",
         "optional": false,
-        "form": "revet"
+        "form": "revet",
+        "sourceLines": [
+          "1 cup grated Monterey Jack cheese, room temperature",
+          "½ cup grated mozzarella cheese, room temperature",
+          "¼ cup grated mild Cheddar cheese, room temperature",
+          "2 ½ slices pepper jack cheese, diced extremely fine and at room temperature"
+        ]
       },
       {
         "ingredientId": "ing-mvt-smor",
@@ -40,7 +52,10 @@
         "canonicalQuantity": 15,
         "canonicalUnit": "g",
         "note": "til steking",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Butter"
+        ]
       }
     ],
     "equipment": [

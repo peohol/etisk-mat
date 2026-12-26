@@ -130,6 +130,11 @@ const STATUS_BANNER: Record<
     text: "Denne beslutningen krever at retten settes opp på nytt, men retten er allerede publisert – den ble derfor ikke lagret, og problemet står fortsatt åpent. Manglende data på publiserte retter fylles inn automatisk når nye kilder kommer på plass.",
     section: "issues",
   },
+  issue_source_quantity: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Kilden oppgir en mengde for denne ingrediensen, så linjen kan ikke godtas uten. Beslutningen ble ikke lagret. Sett mengden fra kildelinjen i forklaringen.",
+    section: "issues",
+  },
   issue_error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen for problemet. Sjekk feltene og prøv igjen.",

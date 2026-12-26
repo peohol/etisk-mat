@@ -5,12 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Recipe, ReviewResolution, SourceRecord } from "@etisk-mat/domain";
 import { handleStart, handleStatus, handleSubmit } from "./pipelineCli";
 import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
-import {
-  listCandidates,
-  loadCandidate,
-  loadReviewIssues,
-  saveReviewIssues,
-} from "./fileStores";
+import { listCandidates, loadCandidate, loadReviewIssues, saveReviewIssues } from "./fileStores";
 
 const TS = "2026-06-12T12:00:00.000Z";
 
@@ -90,7 +85,7 @@ const INBOX_ITEM = {
 const VALID_EXTRACT = {
   title: "Red Lentil Stew",
   language: "en",
-  ingredientLines: ["1 cup red lentils", "2 carrots, diced"],
+  ingredientLines: ["1 cup red lentils"],
   steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
   servings: 4,
   sourceUrl: INBOX_ITEM.sourceUrl,
@@ -104,6 +99,7 @@ const VALID_RECIPE = {
   ingredients: [
     {
       ingredientId: "ing-rode-linser",
+      sourceLines: ["1 cup red lentils"],
       displayQuantity: 200,
       displayUnit: "g",
       canonicalQuantity: 200,

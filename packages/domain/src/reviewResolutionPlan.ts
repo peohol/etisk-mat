@@ -1,8 +1,14 @@
 import { z } from "zod";
-import { CanonicalUnit, DisplayUnit, displayToCanonical, hasDeterministicConversion } from "./units";
+import {
+  CanonicalUnit,
+  DisplayUnit,
+  displayToCanonical,
+  hasDeterministicConversion,
+} from "./units";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
+import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
 import type { NewRecipeSubmissionInput } from "./recipeSubmission";
 import type {
@@ -383,6 +389,11 @@ export function planReviewResolutions(
         }
         if (!existing.unspecifiedQuantity) {
           skip(issueId, action, "accept_unspecified gjelder bare en linje uten mengde.");
+          break;
+        }
+        const lostSourceLine = lostSourceQuantities(nextIngredients).get(linePosition);
+        if (lostSourceLine !== undefined) {
+          skip(issueId, action, lostSourceQuantityExplanation(lostSourceLine));
           break;
         }
         const note = UnspecifiedQuantityNote.safeParse(resolution.structuredPayload?.["note"]);

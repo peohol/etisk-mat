@@ -117,6 +117,28 @@ describe("quantityFoundInText (ADR 0181)", () => {
     ).toBe(true);
   });
 
+  it("godtar en riktig omregning av cups, oz og lb, men ikke et annet tall (#609)", () => {
+    const oil = ["½ cup vegetable oil (sunflower or corn oil) for frying"];
+    // ½ × 236,6 ml = 118 ml (US cup), ½ × 240 ml = 120 ml (etikett-cup).
+    expect(quantityFoundInText(oil, { displayQuantity: 118, displayUnit: "ml" })).toBe(true);
+    expect(quantityFoundInText(oil, { displayQuantity: 120, displayUnit: "ml" })).toBe(true);
+    expect(quantityFoundInText(oil, { displayQuantity: 8, displayUnit: "ss" })).toBe(true);
+    expect(quantityFoundInText(oil, { displayQuantity: 173, displayUnit: "ml" })).toBe(false);
+    // Volum er ikke masse, og et mål er ikke et antall.
+    expect(quantityFoundInText(oil, { displayQuantity: 118, displayUnit: "g" })).toBe(false);
+    expect(quantityFoundInText(oil, { displayQuantity: 0.5, displayUnit: "stk" })).toBe(false);
+    // 4 × 28,35 g = 113 g; 1½ × 453,6 g = 680 g.
+    expect(quantityFoundInText(["4 oz butter"], { displayQuantity: 113, displayUnit: "g" })).toBe(
+      true,
+    );
+    expect(quantityFoundInText(["1½ lb beef"], { displayQuantity: 680, displayUnit: "g" })).toBe(
+      true,
+    );
+    expect(quantityFoundInText(["1–2 cups oil"], { displayQuantity: 237, displayUnit: "ml" })).toBe(
+      false,
+    );
+  });
+
   it("gjenfinner ikke anslag, intervaller, relative mengder eller feil tall", () => {
     expect(quantityFoundInText([], { displayQuantity: 1, displayUnit: "ts" })).toBe(false);
     expect(quantityFoundInText(["etter smak"], { displayQuantity: 1, displayUnit: "ts" })).toBe(

@@ -11,33 +11,48 @@
         "ingredientId": "ing-mvt-lok",
         "displayQuantity": 1,
         "displayUnit": "stk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 onion"
+        ]
       },
       {
         "ingredientId": "ing-mvt-nepe",
         "displayQuantity": 1,
         "displayUnit": "stk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 turnip"
+        ]
       },
       {
         "ingredientId": "ing-mvt-potet",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "optional": false,
-        "form": "skrelt"
+        "form": "skrelt",
+        "sourceLines": [
+          "1 potatoes, pared"
+        ]
       },
       {
         "ingredientId": "ing-mvt-gulrot",
         "displayQuantity": 1,
         "displayUnit": "stk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 carrot"
+        ]
       },
       {
         "ingredientId": "ing-mvt-stangselleri",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "note": "helt hode",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 head of celery"
+        ]
       },
       {
         "ingredientId": "ing-mvt-vann",
@@ -45,7 +60,10 @@
         "displayUnit": "ml",
         "canonicalQuantity": 1700,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "3 pints water"
+        ]
       },
       {
         "ingredientId": "ing-mvt-loff",
@@ -55,7 +73,10 @@
         "canonicalUnit": "g",
         "countedUnit": "skive",
         "optional": false,
-        "form": "ristet og smurt med smør"
+        "form": "ristet og smurt med smør",
+        "sourceLines": [
+          "1 slice of bread, toasted and buttered"
+        ]
       },
       {
         "ingredientId": "ing-mvt-smor",
@@ -64,7 +85,10 @@
         "canonicalQuantity": 10,
         "canonicalUnit": "g",
         "note": "til brødskiven",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 slice of bread, toasted and buttered"
+        ]
       }
     ],
     "equipment": [
