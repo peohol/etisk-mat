@@ -5,7 +5,6 @@
   "description": "Kald spansk grønnsakssuppe av tomat, paprika og agurk, kjørt grov i blender og servert iskald med sprøtt brød og finhakket grønnsaksgarnityr.",
   "servings": 4,
   "servingsNotInSource": true,
-  "totalTimeMinutes": 45,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-loff",

@@ -4,7 +4,7 @@
   "slug": "coleslaw",
   "description": "Kålsalat av hvitkål og rødløk i majonesdressing.",
   "servings": 6,
-  "totalTimeMinutes": 30,
+  "totalTimeMinutes": 10,
   "ingredients": [
     {
       "ingredientId": "ing-majones",
