@@ -162,6 +162,27 @@ describe("handleApplyRecipeReviews", () => {
     expect(allowlist.recipeIds).toEqual(["recipe-lasagne"]);
   });
 
+  it("approved etter en ren omregning: oppskriften blir stående utenfor katalogen (ADR 0157)", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, {
+      ...CANDIDATE,
+      keepsCatalogPlacement: true,
+    });
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+    await writeJson("live-catalog-allowlist.json", { recipeIds: ["recipe-annen"] });
+
+    await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      resolutions: staticResolutionsPort([]),
+      now: () => new Date(TS),
+    });
+    expect(await readCandidateStatus()).toBe("published");
+    const allowlist = JSON.parse(
+      await readFile(path.join(baseDir, "live-catalog-allowlist.json"), "utf8"),
+    );
+    expect(allowlist.recipeIds).toEqual(["recipe-annen"]);
+  });
+
   it("rejected: forkaster kandidaten og arkiverer den", async () => {
     await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
     await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
@@ -245,7 +266,10 @@ describe("handleApplyRecipeReviews", () => {
     await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
     await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
     await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
-    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [OPEN_ISSUE] });
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [OPEN_ISSUE],
+    });
 
     const result = await handleApplyRecipeReviews(baseDir, {
       decisions: fakePort([reviewDecision("approved")]),
@@ -263,7 +287,10 @@ describe("handleApplyRecipeReviews", () => {
     await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
     await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
     await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
-    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [OPEN_ISSUE] });
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [OPEN_ISSUE],
+    });
 
     const result = await handleApplyRecipeReviews(baseDir, {
       decisions: staticDecisionsPort(

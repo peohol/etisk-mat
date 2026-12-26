@@ -79,7 +79,7 @@ export async function handleReassess(
   });
   for (const item of plan) {
     const candidate = await loadCandidate(baseDir, item.candidateId);
-    await returnToScoring(baseDir, candidate, stores);
+    await returnToScoring(baseDir, candidate, stores, { recalculationOnly: true });
   }
 
   return { ok: true, message: formatPlan(plan, false) };

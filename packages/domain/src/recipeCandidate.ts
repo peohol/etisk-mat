@@ -177,6 +177,11 @@ export const RecipeCandidate = z.object({
   sourceRefetchedAt: IsoDateTime.optional(),
   /** Når kilden sist ble sjekket etter en bestilling, også når siden var uendret eller ikke kunne brukes. */
   sourceCheckedAt: IsoDateTime.optional(),
+  /**
+   * En ferdig oppskrift som bare regnes ut på nytt, fordi koden eller formelen er endret. Da endrer ikke kjøringen
+   * om den hører til i den offentlige katalogen (ADR 0157). Fjernes når kandidaten er publisert igjen.
+   */
+  keepsCatalogPlacement: z.literal(true).optional(),
   /** Når statusen sist endret seg. */
   statusChangedAt: IsoDateTime,
 });

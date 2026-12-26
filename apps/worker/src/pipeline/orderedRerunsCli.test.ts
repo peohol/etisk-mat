@@ -52,6 +52,8 @@ describe("handleOrderedReruns", () => {
 
     expect((await run(orders)).ok).toBe(true);
     expect(await status("c1")).toBe("evidence_gathered");
+    // Ikke ferdig før: den føres opp i katalogen som vanlig når den blir godkjent.
+    expect((await loadCandidate(baseDir, "c1")).keepsCatalogPlacement).toBeUndefined();
     expect(existsSync(path.join(baseDir, "work/c1/review.response.json"))).toBe(false);
 
     // Vurdert på nytt etter bestillingen: ingen løkke.
@@ -70,6 +72,7 @@ describe("handleOrderedReruns", () => {
     const orders = [{ candidateId: "c2", requestedAt: "2026-12-26T09:00:00.000Z" }];
     await run(orders);
     expect(await status("c2")).toBe("evidence_gathered");
+    expect((await loadCandidate(baseDir, "c2")).keepsCatalogPlacement).toBe(true);
     expect(existsSync(path.join(baseDir, "work/c2/explain.response.json"))).toBe(false);
 
     await writeJson("candidates/c2.json", {

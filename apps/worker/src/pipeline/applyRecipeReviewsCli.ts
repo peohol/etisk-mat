@@ -21,7 +21,7 @@ import {
 import { supabaseResolutionsPort, type ReviewResolutionsPort } from "./applyReviewIssuesCli";
 import { advanceCandidate } from "./steps";
 import {
-  appendToLiveCatalogAllowlist,
+  listPublishedRecipe,
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
@@ -286,7 +286,7 @@ export async function handleApplyRecipeReviews(
     // kandidat med et upublisert oppskriftsutkast (planleggeren ville da hoppet over den for alltid).
     await updateImportedRecipe(baseDir, publishedRecipe);
     // ADR 0157: godkjenn oppskriften for den offentlige live-katalogen (seed projiserer kun disse).
-    await appendToLiveCatalogAllowlist(baseDir, publishedRecipe.id);
+    await listPublishedRecipe(baseDir, candidate, publishedRecipe.id);
     const reviewed = await advanceCandidate(candidate, "reviewed", {}, stores);
     await advanceCandidate(reviewed, "published", {}, stores);
   }

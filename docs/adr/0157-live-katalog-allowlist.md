@@ -96,3 +96,14 @@ gjort begge offentlige, fordi allowlisten bare ble sjekket for retten det ble tr
   ble vist som 64,2 mot 65,5 i kjøringen.
 - **`link_subrecipe` kan bruke en underoppskrift som er holdt tilbake**, bare ikke et utkast. Da blir retten regnet
   ut i samme kjøring, og regelen over hindrer at den vises for tidlig.
+
+## Tillegg 2026-12-26: en ren omregning endrer ikke plassen
+
+`codeFix` kan bestille ferdige oppskrifter på nytt (ADR 20261226-d56f punkt 8). Kjøringen i PR 814 førte da opp
+coleslaw, eggerøre, krydret tomatsuppe og ovnsbakte rotgrønnsaker, som er holdt utenfor katalogen med vilje.
+
+- **En ferdig oppskrift som bare regnes ut på nytt** (`codeFix`, eller `reassess` etter en formelendring), beholder
+  plassen den hadde på eller utenfor lista. Kandidaten merkes med `keepsCatalogPlacement` når kjøringen starter.
+  Merket gjelder til oppskriften er publisert igjen, også om den blir holdt tilbake underveis.
+- **Uendret:** en ny oppskrift, og en eldre som får løst det som manglet (`apply-review-issues`), føres opp når
+  den slippes gjennom kontrollen. Slik kom blant annet tabbouleh og gulrotsuppe inn i katalogen.
