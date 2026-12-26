@@ -95,7 +95,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere. Frityr venter på Peders svar (57c79a60).
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
-      ([#718](https://github.com/peohol/etisk-mat/issues/718)).
+      ([#718](https://github.com/peohol/etisk-mat/issues/718)). En ingrediens som bare låner bort vekt og
+      ikke er i noen oppskrift, vises ikke som datahull.
 - [ ] Følg opp risikobasert CI (ADR 20261212-d125) rundt 19.12: sjekk at nattlig full kjøring ikke
       har funnet feil som PR-utvalget slapp gjennom, og at Vercel-hoppene ikke har holdt tilbake en
       nødvendig utrulling.

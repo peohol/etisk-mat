@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
-import { buildPublishedIngredients } from "./published-ingredients";
+import { buildPublishedIngredients, withoutUnusedWeightLenders } from "./published-ingredients";
 
 // Ingrediens-katalogen reflekterer aktive datalån (ADR 0131, slice 4c): lånt tetthet settes på
 // låntakere, og utlånere tas ALLTID med (så «lånt fra X»-lenken har en gyldig side – sporbarhet).
@@ -42,5 +42,29 @@ describe("buildPublishedIngredients – datalån i katalogen (slice 4c)", () => 
     const limesaft = empty.find((i) => i.id === "ing-limesaft");
     // limesaft har ingen egen tetthet og ingen lån her ⇒ undefined.
     expect(limesaft?.densityGramPerMl).toBeUndefined();
+  });
+});
+
+describe("vektutlånere som ingen oppskrift bruker, måles ikke for hull (#718)", () => {
+  const LENDER = "ing-test-utlaner";
+  const borrows = (fields: { nutritionFromId?: string; densityFromId?: string }) =>
+    expandBorrowsFor([{ ingredientId: "ing-test-lantaker", rationale: "test", ...fields }]);
+  const catalogue = [
+    { ...matvaretabellenImport.ingredients[0]!, id: LENDER, slug: "test-utlaner" },
+  ];
+  const measured = (expansion: ReturnType<typeof expandBorrowsFor>, usedIds: string[] = []) =>
+    withoutUnusedWeightLenders(catalogue, expansion, new Set(usedIds)).map(({ id }) => id);
+
+  it("utelates når den bare låner bort vekt", () => {
+    expect(measured(borrows({ densityFromId: LENDER }))).toEqual([]);
+  });
+
+  it("måles når en oppskrift bruker den", () => {
+    expect(measured(borrows({ densityFromId: LENDER }), [LENDER])).toEqual([LENDER]);
+  });
+
+  it("måles når den låner bort næring", () => {
+    const expansion = borrows({ nutritionFromId: LENDER, densityFromId: LENDER });
+    expect(measured(expansion)).toEqual([LENDER]);
   });
 });
