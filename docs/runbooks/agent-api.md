@@ -89,9 +89,8 @@ næring (som datalån fra en ingrediens med egne Matvaretabellen-tall, se under)
 Hull koden vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
 vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan), vises med `agentCanFill: false` og en
 forklaring. Slike hull legges aldri i køen, og
-`fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem. Har en redaktør skrevet en
-kommentar på et ærlig miljøhull (f.eks. «bruk nærmeste overordnede kategori»), regnes det som en bevisst
-menneskelig overstyring, og agenten kan fylle det. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
+`fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem på ingredienssiden. Et ærlig
+miljøhull kan agenter bare fylle når en avgjort regel gir lov med `fill_environment_hole`. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
 i en oppgave kan være en korpus-id som ikke finnes i databasen.
 
 1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
@@ -130,8 +129,9 @@ næringsinnhold; finnes ingen, gi fra deg oppgaven med `blocked` og forklar hvor
 enn feil tall). En underkjenning fjerner lånet bare hvis det fortsatt er agentens (samme utlåner og
 begrunnelse, ikke utvidet med vekt).
 
-Fjerner en redaktør en automatisk klimaverdi eller pris på ingredienssiden med en begrunnelse, legges hullet
-ut på nytt som `fill_gap` med begrunnelsen i `payload.rejected`, på samme form som ved en underkjenning.
+Fjerner en redaktør en automatisk klimaverdi eller pris på ingredienssiden, legges hullet ut på nytt som
+`fill_gap` hvis det er åpent og agenter kan fylle det. `payload.rejected` har valget som ble fjernet og
+eventuelt redaktørens kommentar, på samme form som ved en underkjenning.
 
 Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning for piloten (ADR 0177,
 tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og
@@ -142,14 +142,20 @@ hendelsesloggen.
 Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fast liste:
 
 1. `price_candidates` med ingrediens (id eller slug) og et søkeord. Prøv synonymer, stavemåter,
-   produktnavn og pakningsstørrelser. Svaret viser strekkode, pakning, pakkepris, kodens kr/kg og flagg for
-   varer som ikke er vanlige hverdagsvarer (økologisk, barnemat …).
+   produktnavn og pakningsstørrelser. Svaret har én kandidat per strekkode med pakning, butikkene og
+   prisene deres, kodens kr/kg (butikken i midten) og flagg for varer som ikke er vanlige hverdagsvarer
+   (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist.
+   Koden henter opptil 100 treff og søker i tillegg i varekategorien med samme navn når det finnes flere.
+   `productsFound`, `moreInKassalapp` og `note` sier om lista er kuttet. `category` avgrenser til
+   Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
+   Varer uten strekkode eller pris vises ikke, fordi de ikke kan velges.
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
    «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
-   `price_candidates` er begrenset til 20 søk i minuttet for å skåne Kassalapp-kvoten.
+   `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (et søk bruker ett eller to).
+   Er grensen nådd, sier svaret hvor mange sekunder du må vente.
 3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
    `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den
    committede fila) gjelder igjen. En underkjent `update_price` legger ikke noe nytt hull i køen.

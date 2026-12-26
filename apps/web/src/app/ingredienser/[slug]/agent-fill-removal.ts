@@ -68,7 +68,19 @@ export type AgentFillRemovalPlan =
   | { kind: "nothing_to_do" }
   | { kind: "refused"; error: string };
 
-export type AgentFillRemovalResult = { ok: true } | { ok: false; error: string };
+export type AgentFillRemovalResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error: string;
+      /** Satt når verdien ER fjernet, men køen ikke fikk vite det: sendes med i neste forsøk. */
+      removed?: RemovedAgentFill;
+    };
+
+/** En fylling redaktøren har fjernet, og valget den bygget på. */
+export interface RemovedAgentFill {
+  lookupKey: string | null;
+}
 
 /**
  * Utfører en sjekket fjerning: bare når noe faktisk skal fjernes, avbrytes den ventende kontrollen

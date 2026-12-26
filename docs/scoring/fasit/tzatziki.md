@@ -107,7 +107,7 @@ Oppdatert 26.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): a
 - **«2 små agurker»:** Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og pris.
 - **Salt:** Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.
 - Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.
-- **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får tallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e), så klimatallet er komplett. Fasittesten ser ikke databasebeviset ennå ([#635](https://github.com/peohol/etisk-mat/issues/635)).
+- **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får tallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e), så klimatallet er komplett. Klimabeviset ligger i databasen og er eksportert til [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json), så fasittesten ser det ([#635](https://github.com/peohol/etisk-mat/issues/635)).
 - **Pris (#623, 26.12.2026):** Alle linjer har pris. Yoghurt og agurk er nye, og dill, hvitløk, olivenolje, sitronsaft, salt og pepper har fått nye prisrader. Agurk er den største kostnaden: 2 stk på 325 g gir 27,76 kr per stykk, litt under hylleprisen på 29,90 kr, fordi Kassalapp oppgir ulik stykkvekt for samme vare (350–400 g).
 
 ## Sammenligning med appen
@@ -120,5 +120,5 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Energi | 142,05 kcal | 142,05 kcal | likt |
 | Protein / fett / karbo | 5,231 / 9,772 / 7,976 g | 5,231 / 9,772 / 7,976 g | likt |
 | Mettet / sukker / fiber / salt | 2,931 / 7,464 / 0,781 / 1,688 g | 2,931 / 7,464 / 0,781 / 1,688 g | likt |
-| Klima | 0,4138 kg CO2e, komplett | 0,4136 kg CO2e, merket «minstemål» | testen ser ikke databasebeviset for dill ([#635](https://github.com/peohol/etisk-mat/issues/635)) |
+| Klima | 0,4138 kg CO2e, komplett | 0,4138 kg CO2e, komplett | likt etter at testen fikk klimabeviset for dill ([#635](https://github.com/peohol/etisk-mat/issues/635)) |
 | Pris (spenn) | 23,57 kr (19,54–24,41) | 23,6 kr (19,5–24,4) | stemmer (samme prisrader 26.12.2026) |

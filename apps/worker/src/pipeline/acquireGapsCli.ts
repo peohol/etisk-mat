@@ -22,6 +22,7 @@ import {
 import {
   kassalappPriceEvidenceByIngredientId,
   runPriceAcquire,
+  type KassalappIngredientMapping,
   type PriceAcquireResult,
 } from "@etisk-mat/public-data";
 import { loadCandidate } from "./fileStores";
@@ -39,9 +40,9 @@ import { recipeCanonicalizationReferences } from "./steps";
  * kanoniseringen og manuell review.
  *
  * PRIS (Kassalapp, ADR 0090) hentes i tillegg som et BEST-EFFORT-steg per ingrediens: når en
- * ingrediens er hentet/finnes, forsøker vi en fersk butikkpris (NOK/kg) og legger den til radens
- * dimensjoner. Pris er IKKE en del av fullstendighets-gaten (ADR 0089) og BLOKKERER ALDRI: mangler
- * nøkkel/egress, finnes ingen produkt-treff, eller feiler nettverket, hopper vi skadefritt over (kort
+ * ingrediens er hentet/finnes OG har en kuratert vare, forsøker vi en fersk butikkpris (NOK/kg) og legger
+ * den til radens dimensjoner. Uten kuratert vare står prisen som et synlig hull til en agent velger vare
+ * (fill_gap). Pris er IKKE en del av fullstendighets-gaten (ADR 0089) og BLOKKERER ALDRI: mangler nøkkel/egress, finnes ingen produkt-treff, eller feiler nettverket, hopper vi skadefritt over (kort
  * notat) – aldri til `needsReview` og aldri endret `outcome`. Vi fabrikkerer aldri priser.
  */
 
@@ -91,6 +92,8 @@ export interface AcquireGapsOptions {
   kassalappBase?: string;
   /** Fixtures-katalog for prislista (test). Default: public-data-pakkens egen. */
   priceFixturesDir?: string;
+  /** Kuraterte varer (pinnet strekkode) per ingrediens (test). Default: `KASSALAPP_INGREDIENT_MAP`. */
+  priceMapping?: readonly KassalappIngredientMapping[];
   /** Allerede prisede ingrediens-id-er (default: det committede prissnapshotet) – hopp over disse. */
   alreadyPricedIds?: ReadonlySet<string>;
 }
@@ -312,7 +315,6 @@ export async function handleAcquireGaps(
       try {
         priceResult = await runPriceAcquire({
           ingredientId,
-          name: parsedName,
           ...(massCtx.densityGramPerMl !== undefined
             ? { densityGramPerMl: massCtx.densityGramPerMl }
             : {}),
@@ -322,6 +324,7 @@ export async function handleAcquireGaps(
           ...(opts.kassalappBase ? { base: opts.kassalappBase } : {}),
           dryRun,
           ...(opts.priceFixturesDir ? { fixturesDir: opts.priceFixturesDir } : {}),
+          ...(opts.priceMapping ? { mapping: opts.priceMapping } : {}),
         });
       } catch (error) {
         // runPriceAcquire skal aldri kaste; defensiv – pris forblir best-effort og blokkerer aldri.
@@ -334,7 +337,7 @@ export async function handleAcquireGaps(
       if (priceResult.status === "acquired") {
         dimensions.push(`pris (${priceResult.nokPerKg} kr/kg)`);
       } else if (priceResult.status !== "already_present" && priceResult.status !== "denied") {
-        // no_match/no_token/error: ikke-blokkerende notat (ikke needsReview, ikke en review-rad).
+        // Ingen kuratert vare/treff/nøkkel, eller feil: ikke-blokkerende notat (ikke needsReview).
         // `denied` (vann o.l., ADR 0139) er en BEVISST utelatelse, ikke en feil – ingen notat/støy.
         priceSkips.push(`${ingredientId}: ${priceResult.message}`);
       }

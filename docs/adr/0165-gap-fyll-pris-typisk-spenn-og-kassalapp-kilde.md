@@ -1,6 +1,6 @@
 # ADR 0165: Gap-fyll-/auto-pris henter «typisk spenn» og refererer Kassalapp (ikke ett enkeltprodukt)
 
-- Status: Vedtatt
+- Status: Delvis erstattet av ADR 20261226-sdbw (automatisk pris bygger ikke lenger på navnesøk)
 - Dato: 2026-07-04
 - Reviderer: ADR 0090 (designvalget «Typisk spenn beregnes IKKE her»).
 - Bygger på: ADR 0080 (hovedtall + typisk spenn per ingrediens), ADR 0090 (best-effort

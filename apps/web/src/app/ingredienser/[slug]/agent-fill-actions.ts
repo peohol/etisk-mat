@@ -15,6 +15,7 @@ import {
   removalReason,
   type AgentFillRemovalPlan,
   type AgentFillRemovalResult,
+  type RemovedAgentFill,
   type RemovableAgentFillDimension,
 } from "./agent-fill-removal";
 
@@ -94,7 +95,12 @@ const REMOVAL_PLANNERS: Record<
 /**
  * Redaktøren fjerner en verdi systemet la inn automatisk (ADR 0177, adminavvikling trinn A). ADMIN-only.
  * Er hullet åpent igjen, får agentkøen en ny oppgave med det forkastede valget og kommentaren, på samme
- * måte som når kontrollen underkjenner en fylling (`rejectedFillTask`). En ventende kontroll av fyllingen avbrytes – men bare når noe faktisk fjernes.
+ * måte som når kontrollen underkjenner en fylling (`rejectedFillTask`). En ventende kontroll av fyllingen
+ * avbrytes, men bare når noe faktisk fjernes.
+ *
+ * Feiler køen etter fjerningen, får redaktøren `removed` tilbake, og siden tegnes ikke på nytt, så
+ * kommentaren står. Neste forsøk sender `removed` med og bestiller bare; det fjerner aldri noe, heller
+ * ikke en verdi en agent har lagt inn i mellomtiden.
  */
 export async function removeAgentFill(input: {
   ingredientId: string;
@@ -103,6 +109,7 @@ export async function removeAgentFill(input: {
   /** Versjonen redaktøren så (pris: id-en til prisraden). */
   expected?: string;
   comment?: string;
+  removed?: RemovedAgentFill;
 }): Promise<AgentFillActionResult> {
   await assertAdminAction();
   const ingredientId = input.ingredientId.trim();
@@ -113,33 +120,47 @@ export async function removeAgentFill(input: {
   const dimension = input.dimension;
   const reason = removalReason(input.comment);
 
-  let plan: AgentFillRemovalPlan;
-  try {
-    plan = await REMOVAL_PLANNERS[dimension](
-      ingredientId,
-      input.expected?.trim() || undefined,
-      reason,
-    );
-  } catch {
-    return { ok: false, error: "Klarte ikke å fjerne verdien. Prøv igjen." };
+  let removed = input.removed;
+  if (!removed) {
+    const removal = await removeStoredFill(ingredientId, dimension, input.expected, reason);
+    if (!removal.ok) return removal;
+    removed = { lookupKey: removal.lookupKey };
   }
-  const removed = await executeAgentFillRemoval(plan, () =>
-    cancelPendingFillReview(ingredientId, dimension, "Fylling fjernet av redaktør."),
-  );
-  if (!removed.ok) return removed;
 
   const requeued = await requeueRemovedFill({
     ingredientId,
     dimension,
-    lookupKey: plan.kind === "remove" ? plan.lookupKey : null,
+    lookupKey: removed.lookupKey,
     reason,
   });
+  if (!requeued) {
+    return {
+      ok: false,
+      error: "Verdien er fjernet, men beskjeden kom ikke fram til systemet. Prøv igjen.",
+      removed,
+    };
+  }
   revalidatePath(`/ingredienser/${input.slug}`);
   revalidatePath("/admin/gaps");
-  return requeued
-    ? { ok: true }
-    : {
-        ok: false,
-        error: "Verdien er fjernet, men kommentaren kom ikke fram til systemet.",
-      };
+  return { ok: true };
+}
+
+/** Selve fjerningen: sjekk, avbryt ventende kontroll, fjern. Gir valget som ble fjernet. */
+async function removeStoredFill(
+  ingredientId: string,
+  dimension: RemovableAgentFillDimension,
+  expected: string | undefined,
+  reason: string,
+): Promise<{ ok: true; lookupKey: string | null } | { ok: false; error: string }> {
+  let plan: AgentFillRemovalPlan;
+  try {
+    plan = await REMOVAL_PLANNERS[dimension](ingredientId, expected?.trim() || undefined, reason);
+  } catch {
+    return { ok: false, error: "Klarte ikke å fjerne verdien. Prøv igjen." };
+  }
+  const result = await executeAgentFillRemoval(plan, () =>
+    cancelPendingFillReview(ingredientId, dimension, "Fylling fjernet av redaktør."),
+  );
+  if (!result.ok) return result;
+  return { ok: true, lookupKey: plan.kind === "remove" ? plan.lookupKey : null };
 }
