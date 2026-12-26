@@ -46,8 +46,11 @@
     },
     {
       "ingredientId": "ing-mvt-smor",
-      "unspecifiedQuantity": true,
-      "note": "til steking; eller margarin eller matolje",
+      "displayQuantity": 9,
+      "displayUnit": "g",
+      "canonicalQuantity": 9,
+      "canonicalUnit": "g",
+      "note": "anslått mengde; til steking; eller margarin eller matolje",
       "section": "Arme riddere",
       "optional": false,
       "sourceLines": [
@@ -164,7 +167,9 @@
         },
         {
           "recipeIngredientPosition": 3,
-          "note": "til steking"
+          "displayQuantity": 9,
+          "displayUnit": "g",
+          "note": "anslått mengde"
         },
         {
           "recipeIngredientPosition": 4,
@@ -324,7 +329,9 @@
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3,
-          "note": "til steking"
+          "displayQuantity": 9,
+          "displayUnit": "g",
+          "note": "anslått mengde"
         }
       ],
       "equipment": [
@@ -424,5 +431,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:52.851Z",
-  "updatedAt": "2026-12-26T10:20:37.753Z"
+  "updatedAt": "2026-12-26T11:15:35.056Z"
 }
