@@ -7,6 +7,7 @@ export {
   findAction,
   normalizeSearchText,
   IMPACT_UNAVAILABLE,
+  MASS_UNAVAILABLE,
   NUTRITION_UNAVAILABLE,
   rejectedFillTask,
 } from "./actions";
@@ -53,6 +54,8 @@ export type {
   NutritionUnavailable,
   DataUnavailable,
   IngredientCurrentImpact,
+  IngredientCurrentMass,
+  IngredientMassFact,
   NutritionValue,
   OpenGap,
   QueueOutcome,
@@ -104,6 +107,7 @@ export {
   type RecipeIssueRecipe,
   type RecipeIssueView,
   type RecipeResolutionRejection,
+  type PackageWeightLookup,
 } from "./recipeIssues";
 export type {
   RecipeDecisionDetail,

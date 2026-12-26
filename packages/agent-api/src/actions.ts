@@ -414,7 +414,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser (synonymer), searchTerms (ord som bare brukes i prissøket), gjeldende pris (kr/kg, vare, strekkoder og søkeordet den ble funnet med), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), environment og welfare: gjeldende klima- og dyrevelferdstall med kilde, confidence og begrunnelsen for valget, også når de er fylt gjennom køen (welfare.classification viser kildedyret og hvorfor det ble valgt; bruk dem når du kontrollerer en fylling; null = ingen tall; unavailable som for næring), øvrige bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
+      "Hent én ingrediens (id eller slug) med aliaser (synonymer), searchTerms (ord som bare brukes i prissøket), gjeldende pris (kr/kg, vare, strekkoder og søkeordet den ble funnet med), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), environment og welfare: gjeldende klima- og dyrevelferdstall med kilde, confidence og begrunnelsen for valget, også når de er fylt gjennom køen (welfare.classification viser kildedyret og hvorfor det ble valgt; bruk dem når du kontrollerer en fylling; null = ingen tall; unavailable som for næring), mass: vekten som gjør ts, ss, dl og stk om til gram i oppskriftene (tetthet i g/ml og gram per stykk) med kilde, grunnlag og om den er lest av en stedfortreder (null = ingen slik vekt, unavailable = kunne ikke leses), øvrige bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -430,15 +430,17 @@ export const ACTIONS = [
         );
       }
       const id = ingredientIdFor(ports, ingredient);
-      const [aliases, searchTerms, evidence, price, nutrition, impact, rules] = await Promise.all([
-        ports.content.listAliases(),
-        searchTermsFor(ports, ingredient.id),
-        ports.content.listEvidenceForSubject(ingredient.id),
-        ingredientPriceForAgent(ports, { id, slug: ingredient.slug }),
-        ingredientNutritionForAgent(ports, { id, slug: ingredient.slug }),
-        ingredientImpactForAgent(ports, { id, slug: ingredient.slug }),
-        applicableRulesForIngredient(ports, ingredient),
-      ]);
+      const [aliases, searchTerms, evidence, price, nutrition, impact, mass, rules] =
+        await Promise.all([
+          ports.content.listAliases(),
+          searchTermsFor(ports, ingredient.id),
+          ports.content.listEvidenceForSubject(ingredient.id),
+          ingredientPriceForAgent(ports, { id, slug: ingredient.slug }),
+          ingredientNutritionForAgent(ports, { id, slug: ingredient.slug }),
+          ingredientImpactForAgent(ports, { id, slug: ingredient.slug }),
+          ingredientMassForAgent(ports, ingredient),
+          applicableRulesForIngredient(ports, ingredient),
+        ]);
       return ok({
         ingredient: { ...ingredient, id, databaseId: ingredient.id },
         aliases: groupAliases(aliases).get(ingredient.id) ?? [],
@@ -446,6 +448,7 @@ export const ACTIONS = [
         price,
         nutrition,
         ...impact,
+        ...mass,
         evidence: summarizeEvidence(evidence),
         ...rules,
       });
@@ -1040,9 +1043,21 @@ async function ingredientImpactForAgent(
   };
 }
 
+/** Vektene for get_ingredient (#700). Feltet mangler når oppslaget ikke finnes her. */
+async function ingredientMassForAgent(ports: AgentApiPorts, ingredient: Ingredient) {
+  if (!ports.gaps?.currentMass) return {};
+  return { mass: await ports.gaps.currentMass(ingredient).catch(() => MASS_UNAVAILABLE) };
+}
+
 const uniqueNotes = (items: readonly EvidenceItem[]) => [
   ...new Set(items.flatMap((item) => (item.notes ? [item.notes] : []))),
 ];
+
+/** Svaret når vektene ikke kunne leses (felles for agent-API-et og web-porten). */
+export const MASS_UNAVAILABLE: DataUnavailable = {
+  unavailable: true,
+  message: "Vektene kunne ikke leses nå. Det betyr ikke at de mangler. Prøv igjen senere.",
+};
 
 /** Svaret når klima- og dyrevelferdstallene ikke kunne leses (felles for agent-API-et og web-porten). */
 export const IMPACT_UNAVAILABLE: DataUnavailable = {

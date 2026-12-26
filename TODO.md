@@ -83,8 +83,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
       og navngis i vurderingene, også i underoppskrifter
-      ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11). Gjenstår: Peders
-      valg av vekt når kilden bare sier «1 pakke».
+      ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
+      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: pris på
+      frossen spinat, så pasta med spinat får vekt.
 - [ ] Følg opp risikobasert CI (ADR 20261212-d125) rundt 19.12: sjekk at nattlig full kjøring ikke
       har funnet feil som PR-utvalget slapp gjennom, og at Vercel-hoppene ikke har holdt tilbake en
       nødvendig utrulling.
@@ -98,6 +99,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       så koden (ikke bare kontrollen) sikrer at agenten velger kategorien redaksjonen bestemte.
 - [x] Agentene kan velge AGRIBALYSE-rader for klima, merke næring som samme matvare eller stedfortreder og
       rette kategorien på nye ingredienser (#683, ADR 20261226-r8cf).
+- [x] `get_ingredient` og ingrediensside viser vekten som faktisk brukes (tetthet, vekt per stykk) med
+      kilde, også fra lagrede rader (#700), og honning regnes ikke lenger for tung per skje, heller ikke i
+      databasens kopi (#694).
 
 ## Senere
 

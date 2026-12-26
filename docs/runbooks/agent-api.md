@@ -125,6 +125,8 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
    før noe fjernes; gi da fra deg kontrolloppgaven (`not_attempted`) og prøv igjen senere.
    Tallene som er lagret nå, står i `get_ingredient`: `nutrition`, `price`, `environment` og `welfare`, de to
    siste med kilde, confidence og begrunnelse (kildedyret står i `welfare.classification`). `unavailable` betyr lesefeil, ikke at tallene mangler.
+   `mass` viser vekten som gjør ts, ss, dl og stk om til gram, med kilde, porsjonsmål og om den er lest av en
+   stedfortreder. Se der før du melder at en vekt mangler (#700).
 
 **Klima fra AGRIBALYSE** (ADR 0107 og 20261226-r8cf). Har Poore & Nemecek ingen forsvarlig kategori, søk
 med `environment_candidates` på engelsk eller fransk («maple syrup», «miel») og bruk `lookupKey`
@@ -327,7 +329,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har
    en mengde, men ingen vekt, f.eks. «1 pakke spinat») krever en mengde som gir vekt, ellers
-   `weight_still_missing` (ADR 0190 pkt. 10). Blokkerende
+   `weight_still_missing` (ADR 0190 pkt. 10). Sier kilden bare «1 pakke» eller «1 boks», foreslås
+   linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
+   mangler prisen, fylles den først. Blokkerende
    problemer kan ikke avvises. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
    admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
    `blocked`.
