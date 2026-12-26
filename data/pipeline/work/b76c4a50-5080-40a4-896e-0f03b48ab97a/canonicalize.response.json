@@ -1,0 +1,150 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-egg",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-egg",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-melk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-melk",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Kilden åpner for melk eller fløte. Melk står først og er valgt."
+    },
+    {
+      "recipeIngredientId": "ing-loff",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-loff",
+      "mergeConfidence": 0.78,
+      "mergeReason": "Kilden sier bare «bread». Loff er nærmeste vanlige brød og er brukt for tilsvarende linjer.",
+      "reviewFlags": [
+        "Kilden oppgir ikke brødtype; notatene anbefaler brød med fast skorpe"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-smor",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-smor",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Smør er kildens førstevalg til steking."
+    },
+    {
+      "recipeIngredientId": "ing-vaniljeekstrakt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-vaniljeekstrakt",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-kanel",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kanel",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kilden lar deg velge muskatnøtt, kanel eller annet krydder. Malt kanel er valgt.",
+      "reviewFlags": [
+        "Kilden åpner for flere krydder"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-sukker",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sukker",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-lonnesirup",
+      "decision": "create_new",
+      "proposedNameNb": "Lønnesirup",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.95,
+      "mergeReason": "Lønnesirup finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "maple syrup"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-syltetoy",
+      "decision": "create_new",
+      "proposedNameNb": "Syltetøy",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.85,
+      "mergeReason": "Syltetøy finnes ikke blant kandidatene. Kilden oppgir ikke bærtype.",
+      "reviewFlags": [
+        "Bærtype er ikke oppgitt i kilden"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-kremflote",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kremflote",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Pisket krem lages av kremfløte."
+    },
+    {
+      "recipeIngredientId": "ing-melis",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-melis",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-notter",
+      "decision": "create_new",
+      "proposedNameNb": "Nøtter",
+      "categories": [
+        "nøtter_frø"
+      ],
+      "mergeConfidence": 0.8,
+      "mergeReason": "Kilden oppgir bare nøtter. Pekannøtter er én bestemt sort og slås ikke sammen med samlebetegnelsen.",
+      "reviewFlags": [
+        "Nøttetype er ikke oppgitt i kilden"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-honning",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-honning",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-bacon",
+      "decision": "create_new",
+      "proposedNameNb": "Bacon",
+      "categories": [
+        "kjøtt"
+      ],
+      "mergeConfidence": 0.95,
+      "mergeReason": "Bacon er saltet og røkt og skiller seg fra svinekjøtt i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-bringebaer",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-bringebaer",
+      "mergeConfidence": 0.92,
+      "mergeReason": "Bringebær er kildens førstevalg blant bær og frukt."
+    }
+  ]
+}

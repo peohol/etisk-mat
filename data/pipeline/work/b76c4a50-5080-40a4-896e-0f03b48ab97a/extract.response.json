@@ -1,0 +1,69 @@
+{
+  "title": "Cookbook:French Toast",
+  "language": "en",
+  "ingredientLines": [
+    "1 egg",
+    "About ¼ cup (60 ml / 2 oz) milk or cream (more for softer, less eggy French toast; less for firmer, more eggy toast)",
+    "2–3 slices bread (see notes)",
+    "Butter, margarine, or cooking oil",
+    "½ teaspoon vanilla extract or similar",
+    "¼–1 teaspoon nutmeg, cinnamon or other powdered spices suitable for sweet foods",
+    "½ teaspoon sugar or honey",
+    "¼ teaspoon salt",
+    "¼ teaspoon pepper",
+    "Maple syrup",
+    "Jam, jelly, fruit syrup",
+    "Whipped cream",
+    "Powdered sugar",
+    "Nuts",
+    "Honey",
+    "Bacon",
+    "Raspberries, strawberries, blueberries, and/or bananas"
+  ],
+  "ingredientSections": [
+    {
+      "name": "French toast",
+      "lines": [
+        "1 egg",
+        "About ¼ cup (60 ml / 2 oz) milk or cream (more for softer, less eggy French toast; less for firmer, more eggy toast)",
+        "2–3 slices bread (see notes)",
+        "Butter, margarine, or cooking oil"
+      ]
+    },
+    {
+      "name": "Optional flavorings",
+      "lines": [
+        "½ teaspoon vanilla extract or similar",
+        "¼–1 teaspoon nutmeg, cinnamon or other powdered spices suitable for sweet foods",
+        "½ teaspoon sugar or honey",
+        "¼ teaspoon salt",
+        "¼ teaspoon pepper"
+      ]
+    },
+    {
+      "name": "Suggested toppings",
+      "lines": [
+        "Maple syrup",
+        "Jam, jelly, fruit syrup",
+        "Whipped cream",
+        "Powdered sugar",
+        "Nuts",
+        "Honey",
+        "Bacon",
+        "Raspberries, strawberries, blueberries, and/or bananas"
+      ]
+    }
+  ],
+  "steps": [
+    "Whisk the eggs, milk, and optional ingredients in a bowl until fully combined and no streaks of egg white remain.",
+    "Heat up a frying pan, skillet, or griddle to medium-low heat.",
+    "Grease the pan with butter, margarine, or cooking spray.",
+    "Soak each side of the bread in the egg mixture only until it is coated and has absorbed a little of the mixture.",
+    "Make sure the bread is not falling apart. Soft breads need only a quick dip; sturdier breads can soak a few seconds longer.",
+    "Cook, turning once, until both sides of the bread are browned and the inside is cooked through.",
+    "Serve on plates, with toppings as desired."
+  ],
+  "totalTimeMinutes": 10,
+  "category": "Breakfast recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Toast"
+}

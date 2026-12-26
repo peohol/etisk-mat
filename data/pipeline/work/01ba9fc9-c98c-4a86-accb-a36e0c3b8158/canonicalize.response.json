@@ -1,0 +1,73 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-jalapeno",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-jalape-o",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-sitronsaft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sitronsaft",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-dijonsennep",
+      "decision": "create_new",
+      "proposedNameNb": "Dijonsennep",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.95,
+      "mergeReason": "Dijonsennep finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "Dijon mustard"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-honning",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-honning",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Honning er kildens førstevalg, sukker er alternativet."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-koriander",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Fersk koriander (cilantro) er samme vare. Ikke korianderfrø."
+    }
+  ]
+}
