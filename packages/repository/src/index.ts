@@ -245,6 +245,11 @@ export { createSupabaseRecipeAdminStateStore } from "./supabase/recipeAdminState
 export { toRecipeAdminStateRow, fromRecipeAdminStateRow } from "./supabase/recipeAdminStateRow";
 export type { RecipeAdminStateRow, RecipeAdminStateRowStore } from "./supabase/recipeAdminStateRow";
 
+// Godkjente «ikke aktuelt»-merkinger av datahull (ADR 0178), bare lesing.
+export {
+  listApprovedNotApplicableGaps,
+  type IngredientGapRef,
+} from "./supabase/ingredientGapNotApplicable";
 // Supabase-backet IngredientAdminState-repository (ADR 0167): slett-overlegg for katalog-ingredienser.
 export { SupabaseIngredientAdminStateRepository } from "./supabase/ingredientAdminStateRepository";
 export { createSupabaseIngredientAdminStateStore } from "./supabase/ingredientAdminStateStore";

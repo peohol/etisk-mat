@@ -40,9 +40,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
       (ADR 20261226-0mm0). Pilot E og første bestilling til utføreren er verifisert, og nye
-      ingredienser fra en kjøring når nå agentkøen (ADR 20261226-gh79). Gjenstår: pilot B, at en
-      tilbakeholdt oppskrift går videre når dataene er på plass, og deretter fjerne
-      `/admin/ingredients` og «Send til ny kjøring».
+      ingredienser fra en kjøring når nå agentkøen (ADR 20261226-gh79). Tilbakeholdte
+      oppskrifter går videre når dataene er på plass (ADR 20261226-z9zq). Gjenstår: pilot B, og
+      deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
       Innholdet i de fire pilotkladdene er lest mot kildene og rettet; de kjøres ikke videre før
       [#674](https://github.com/peohol/etisk-mat/issues/674) er lukket.
 - [ ] Ingen anslåtte tall i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
@@ -50,6 +50,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
       Gjenstår: hvordan et anslått antall skal vises og avklares (Peders valg), også for gresk salat,
       speilegg og tzatziki, som alt ligger på nettstedet.
+- [x] Amerikanske pannekaker og tabbouleh har kildens antall porsjoner, 3 og 8
+      ([#681](https://github.com/peohol/etisk-mat/issues/681)).
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).

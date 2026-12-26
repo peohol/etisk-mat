@@ -14,7 +14,12 @@
 // oppskrifter ved modul-init. «Brukes i»-listen på ingredienssiden er derimot live
 // (`recipesUsingIngredient(await publishedRecipeViews())`).
 
-import type { Ingredient, IngredientCategory, IngredientDisplayOverride } from "@etisk-mat/domain";
+import type {
+  Ingredient,
+  IngredientCategory,
+  IngredientDisplayOverride,
+  IngredientReviewDecision,
+} from "@etisk-mat/domain";
 import {
   applyIngredientDisplayOverride,
   IngredientCategory as IngredientCategoryEnum,
@@ -101,6 +106,23 @@ export interface ReviewableIngredientSource {
   ingredientIds: readonly string[];
   /** Pipeline-utkastene (ingredienser uten Matvaretabellen-motpart). */
   ingredientDrafts: readonly Ingredient[];
+}
+
+/**
+ * Oversetter en ingrediens-id til den ingrediensen gjelder etter kontrollerte sammenslåinger (ADR 0180).
+ * Filene pekes om først i neste kjøring, så fram til da må nettappen gjøre det selv.
+ */
+export function resolveMergedIngredients(
+  decisions: readonly IngredientReviewDecision[],
+): (ingredientId: string) => string {
+  const targetById = new Map(
+    decisions.flatMap((decision) =>
+      decision.decision === "matched_existing" && decision.matchedIngredientId
+        ? [[decision.ingredientId, decision.matchedIngredientId] as const]
+        : [],
+    ),
+  );
+  return (ingredientId) => targetById.get(ingredientId) ?? ingredientId;
 }
 
 /** Oppskriftene på vei gjennom pipelinen, fra fil-køen. */
@@ -293,6 +315,7 @@ export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
     loadIngredientReviewDecisions(),
     loadActiveDisplayOverrides(),
   ]);
+  const source = pipelineReviewableSource();
   const approvedNewDraftIds = new Set(
     decisions
       .filter((decision) => decision.decision === "approved_new")
@@ -301,7 +324,11 @@ export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
   // Overleggene legges på til slutt, så også ingrediensene fra oppskrifter til vurdering får redaktørens
   // navn og kategori (idempotent for resten).
   return applyDisplayOverridesToCatalogue(
-    withReviewableRecipeIngredients(catalogue, borrowExpansion, approvedNewDraftIds, deletedKeys),
+    withReviewableRecipeIngredients(catalogue, borrowExpansion, approvedNewDraftIds, deletedKeys, {
+      ...source,
+      // Et utkast som er slått sammen, måles på ingrediensen det ble slått sammen med.
+      ingredientIds: source.ingredientIds.map(resolveMergedIngredients(decisions)),
+    }),
     overrides,
   );
 }

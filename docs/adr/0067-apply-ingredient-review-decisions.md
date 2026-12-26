@@ -1,6 +1,6 @@
 # ADR 0067: Realisering av ingrediens-review-beslutninger på korpuset
 
-- Status: Akseptert
+- Status: Akseptert (punktet om å slette avgjørelsen etter en sammenslåing er endret av ADR 20261226-z9zq)
 - Dato: 2026-06-13
 - Relatert: ADR 0066 (admin-reviewkø, skrive-path), ADR 0062 (review-beslutnings-persistens),
   ADR 0056 (kanonisering → create_new-utkast), ADR 0053 (fil-kø + `pnpm pipeline`)

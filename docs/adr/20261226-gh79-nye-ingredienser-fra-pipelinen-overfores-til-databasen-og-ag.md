@@ -43,4 +43,4 @@ oppskriftskjøring og agentkøen:
 - En ny kategori eller et nytt navn i filene oppdaterer ikke en ingrediens som alt er overført; det gjøres
   som ellers med redaktørens overlegg.
 - Den manuelle seed-workflowen trengs ikke for nye ingredienser.
-- Gjenstår i #607: at en tilbakeholdt oppskrift går videre av seg selv når dataene er på plass.
+- At en tilbakeholdt oppskrift går videre når dataene er på plass, er beskrevet i ADR 20261226-z9zq.

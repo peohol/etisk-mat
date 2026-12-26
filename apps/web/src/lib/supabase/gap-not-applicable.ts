@@ -1,6 +1,7 @@
 import "server-only";
+import { gapDimensionKey } from "@etisk-mat/domain";
+import { listApprovedNotApplicableGaps } from "@etisk-mat/repository";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
-import { gapDimensionKey } from "@/data/ingredient-gaps-core";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -13,14 +14,9 @@ export async function loadClosedGapKeys(): Promise<Set<string>> {
   const client = createSupabaseAdminClient();
   if (!client) return new Set();
   try {
-    const { data, error } = await client
-      .from("ingredient_gap_not_applicable")
-      .select("ingredient_id, dimension")
-      .eq("status", "approved");
-    if (error || !data) return new Set();
     return new Set(
-      (data as Array<{ ingredient_id: string; dimension: string }>).map((row) =>
-        gapDimensionKey(canonicalIngredientId(row.ingredient_id), row.dimension),
+      (await listApprovedNotApplicableGaps(client)).map((gap) =>
+        gapDimensionKey(canonicalIngredientId(gap.ingredientId), gap.dimension),
       ),
     );
   } catch {

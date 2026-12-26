@@ -81,10 +81,11 @@ describe("persistMatvaretabellenImport (in-memory)", () => {
 
     expect(result.phases.map((p) => p.entity)).toEqual([
       "evidence",
-      "ingredient",
       "attributeProvenance",
+      "ingredient",
     ]);
 
+    // Ingrediensen skrives sist: finnes den, er resten på plass etter et avbrudd.
     // Bevis skrives først, slik at ingrediensenes og attributtenes evidenceIds peker på lagret data.
     const storedEvidenceIds = new Set((await repos.evidence.list()).map((e) => e.id));
     for (const ingredient of await repos.ingredients.list()) {
@@ -244,8 +245,8 @@ describe("persistMatvaretabellenImport med ProvenanceRun", () => {
     expect(result.phases.map((p) => p.entity)).toEqual([
       "provenanceRun",
       "evidence",
-      "ingredient",
       "attributeProvenance",
+      "ingredient",
     ]);
 
     expect(await repos.provenanceRuns.findById(run.id)).not.toBeNull();

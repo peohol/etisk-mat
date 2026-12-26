@@ -168,7 +168,7 @@ export interface RecipeIssuePort {
       decidedAction: ReviewResolutionAction | null;
     }>
   >;
-  /** Oppskrifter med lagrede løsninger som ennå ikke er tatt i bruk av en ny kjøring. */
+  /** Oppskrifter en ny kjøring kan gjøre noe med: ubrukte løsninger eller beslutninger, eller nye data. */
   listAwaitingRerun(): Promise<
     Array<{
       candidateId: string;
@@ -176,6 +176,8 @@ export interface RecipeIssuePort {
       resolutions: number;
       /** Beslutning om hele oppskriften (ADR 0187) som ikke er tatt i bruk ennå. */
       decision?: "approved" | "rejected";
+      /** Holdt tilbake av manglende ingrediensdata, og har nå det den trenger for å gå videre. */
+      dataComplete?: true;
     }>
   >;
   /**
@@ -1042,7 +1044,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk.",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk.",
     roles: ["koordinator"],
     input: rerunInput,
     handler: async (ports) => {
@@ -1058,7 +1060,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       const checks = await activeReviews(ports);
       const result = await port.requestRerun(
         awaiting.map((item) => item.candidateId),
-        `Agentene har løst problemer i eller avgjort ${awaiting.length} oppskrift(er), og den uavhengige kontrollen har godkjent det.`,
+        `${awaiting.length} oppskrift(er) er klare for en ny kjøring: problemer er løst, oppskriften er avgjort, eller manglende ingrediensdata er på plass.`,
       );
       return ok({
         outcome: result.outcome,

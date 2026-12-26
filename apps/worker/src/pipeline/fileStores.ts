@@ -271,7 +271,9 @@ export async function loadAdminInstructions(
   if (!existsSync(file)) return [];
   const raw = (await readJson(file)) as { instructions?: unknown };
   const list = Array.isArray(raw.instructions) ? raw.instructions : [];
-  return list.map((item) => validateOrThrow(ReviewAgentInstruction, item, "ReviewAgentInstruction"));
+  return list.map((item) =>
+    validateOrThrow(ReviewAgentInstruction, item, "ReviewAgentInstruction"),
+  );
 }
 
 /**
@@ -290,7 +292,9 @@ function isSafePathSegment(value: string): boolean {
  */
 function assertSafePathSegment(value: string, label: string): void {
   if (!isSafePathSegment(value)) {
-    throw new Error(`Utrygt ${label} som filnavn (mulig sti-traversering): ${JSON.stringify(value)}`);
+    throw new Error(
+      `Utrygt ${label} som filnavn (mulig sti-traversering): ${JSON.stringify(value)}`,
+    );
   }
 }
 
@@ -443,6 +447,17 @@ export async function saveWorkRecipe(
   const dir = path.join(baseDir, "work", candidateId);
   if (!existsSync(dir)) return;
   await writeJson(path.join(dir, "recipe.json"), validateOrThrow(Recipe, recipe, "Recipe"));
+}
+
+/** Kandidatens arbeidskopi av oppskriften (`work/<id>/recipe.json`), eller `undefined` uten fil. */
+export async function loadWorkRecipe(
+  baseDir: string,
+  candidateId: string,
+): Promise<Recipe | undefined> {
+  assertSafePathSegment(candidateId, "candidateId");
+  const file = path.join(baseDir, "work", candidateId, "recipe.json");
+  if (!existsSync(file)) return undefined;
+  return validateOrThrow(Recipe, await readJson(file), "Recipe");
 }
 
 /**

@@ -254,9 +254,10 @@ export async function persistMatvaretabellenImport(
   const wrote = errors.length === 0 && !dryRun;
 
   // 4) Skriv i avhengighetstrygg rekkefølge. ProvenanceRun FØRST når den er oppgitt (entitetene
-  //    refererer den via `provenanceRunId`), deretter EvidenceItem → Ingredient → AttributeProvenance
-  //    (ingrediensens evidence-kobling og AttributeProvenance refererer bevis; bevisets polymorfe
-  //    `subjectId` FK-sjekkes ikke – se ADR 0020/0022). NB: siden kjøringen skrives først, må den IKKE
+  //    refererer den via `provenanceRunId`), deretter EvidenceItem → AttributeProvenance → Ingredient
+  //    (ingrediensens evidence-kobling og AttributeProvenance refererer bevis; den polymorfe `subjectId`
+  //    FK-sjekkes ikke – se ADR 0020/0022). Ingrediensen skrives SIST: finnes den, er resten på plass,
+  //    så et nytt forsøk etter et avbrudd kan hoppe over den (`syncPipelineIngredients`). NB: siden kjøringen skrives først, må den IKKE
   //    enumerere `evidenceIds`/`sourceIds` som peker på rader skrevet i senere faser – Supabase-repoet
   //    referansesjekker dem. `buildMatvaretabellenImportProvenanceRun` holder dem derfor tomme.
   const phases: PersistPhaseResult[] = [];
@@ -266,7 +267,6 @@ export async function persistMatvaretabellenImport(
     );
   }
   phases.push(await persistPhase("evidence", data.evidence, repositories.evidence, wrote));
-  phases.push(await persistPhase("ingredient", data.ingredients, repositories.ingredients, wrote));
   phases.push(
     await persistPhase(
       "attributeProvenance",
@@ -275,6 +275,7 @@ export async function persistMatvaretabellenImport(
       wrote,
     ),
   );
+  phases.push(await persistPhase("ingredient", data.ingredients, repositories.ingredients, wrote));
 
   if (errors.length > 0) {
     caveats.push("Validering/referansesjekk feilet – ingenting ble skrevet.");

@@ -29,6 +29,7 @@ import {
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
   formatAgentInstructionLines,
+  gapDimensionKey,
   type CompositeIngredientLine,
   type DataCoverageLine,
   type KcalScalingFacts,
@@ -58,6 +59,7 @@ import {
   type SourceLineAccounting,
   type SourceRecord,
   type IngredientDataBorrow,
+  type IngredientGapDimension,
   type IngredientWelfareSource,
   type WelfareSourceAnimal,
   expandIngredientDataBorrows,
@@ -259,6 +261,11 @@ export interface PipelineStores {
    * Velferdstallene er fortsatt deterministiske (prinsipp 9); kildedyret velger kun rubrikk.
    */
   welfareSources?: WelfareSourceStorePort;
+  /**
+   * Datahull som er godkjent som «ikke aktuelt» (ADR 0178), som `gapDimensionKey(ingrediens, område)`.
+   * De holder ikke oppskriften tilbake og meldes ikke som mangel. Endrer aldri tall eller dekning.
+   */
+  closedGaps?: ReadonlySet<string>;
   /** Lesing av admin-beskjeder til neste kjøring (ADR 0160; valgfri – settes av fil-storen). */
   adminInstructions?: AdminInstructionsStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
@@ -1106,7 +1113,7 @@ export async function runGatherEvidenceStep(
   // HOLD TILBAKE når retten enten er for tynn til en skår (ADR 0093) ELLER har en ingrediens med tom
   // side – mangler all næringsdata (ADR 0098 / tilbakemelding #2b) – sistnevnte selv om retten ellers
   // er levedyktig. Begge går til den re-inntakbare admin-køen (blocked_on_ingredients).
-  if (!readiness.viable || readiness.incompleteIngredients.length > 0) {
+  if (readiness.heldBack) {
     const report = describeHeldBack(readiness);
     const parked = await advanceCandidate(
       candidate,
@@ -1179,7 +1186,9 @@ export async function runGatherEvidenceStep(
         dimension: "health",
         covered: false,
         evidenceIds: [],
-        note: "Ingen godkjent ernæringskilde dekker ingrediensen ennå.",
+        note: stores.closedGaps?.has(gapDimensionKey(ingredientId, "nutrition"))
+          ? "Næring er avklart som ikke aktuelt for ingrediensen (ADR 0178)."
+          : "Ingen godkjent ernæringskilde dekker ingrediensen ennå.",
       });
     }
   }
@@ -1848,10 +1857,15 @@ export async function runReviewStep(
       priceLookupAvailable ? await stores.evidence.priceFor!(line.ingredientId) : [],
     ];
     evidenceByIngredientId.set(line.ingredientId, [...nutrition, ...environment, ...welfare]);
+    const isOpenGap = (dimension: IngredientGapDimension) =>
+      !stores.closedGaps?.has(gapDimensionKey(line.ingredientId, dimension));
 
     // Velferd: KUN animalske linjer, og «dekket» = har SKÅRBART velferdsbevis (samme krav som
     // welfareScoreV1) – ellers kunne et ikke-skårbart bevis skjult et hull skåren fortsatt mangler.
-    const welfareRelevant = ingredient ? isWelfareApplicableCategory(ingredient.category) : false;
+    const welfareRelevant =
+      ingredient !== undefined &&
+      isWelfareApplicableCategory(ingredient.category) &&
+      isOpenGap("welfare");
     const hasWelfareEvidence = welfareRelevant
       ? welfare.some((evidence) => isScorableWelfareEvidence(evidence, line.ingredientId))
       : false;
@@ -1867,20 +1881,20 @@ export async function runReviewStep(
     nutritionLines.push({
       ingredientId: line.ingredientId,
       linePosition,
-      relevant: realIngredient,
+      relevant: realIngredient && isOpenGap("nutrition"),
       // Datalån teller som næringsdekning (ADR 0130/0131) – konsistent med skåringen og gaten.
       hasEvidence: nutrition.length > 0 || borrowedNutrition.has(line.ingredientId),
     });
     environmentLines.push({
       ingredientId: line.ingredientId,
       linePosition,
-      relevant: realIngredient,
+      relevant: realIngredient && isOpenGap("environment"),
       hasEvidence: environment.length > 0,
     });
     priceLines.push({
       ingredientId: line.ingredientId,
       linePosition,
-      relevant: realIngredient && priceLookupAvailable,
+      relevant: realIngredient && priceLookupAvailable && isOpenGap("price"),
       hasEvidence: findPricePerGram(price, line.ingredientId) !== undefined,
     });
 
