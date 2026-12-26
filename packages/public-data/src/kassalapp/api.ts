@@ -143,6 +143,7 @@ async function getJson(path: string, options: KassalappClientOptions): Promise<u
       Accept: "application/json",
     },
   });
+  if (response.status === 404) return null; // Ingen slik vare; gir en tom produktliste.
   if (response.status === 429) throw new KassalappRateLimitError(retryAfterSeconds(response));
   if (!response.ok) {
     const hint = response.status === 401 ? " (401 = manglende/ugyldig API-nøkkel)" : "";
@@ -199,16 +200,17 @@ export interface KassalappSearchPage {
 /**
  * Søker etter produkter på navn, eventuelt avgrenset til varekategorier som inneholder `category`.
  * Kassalapp sorterer ikke treffene etter relevans, så vi henter så mange som mulig i ett kall og ber om
- * bare varer som kan brukes (med strekkode og pris). Ufullstendige produkter hoppes over.
+ * bare varer med pris. Varer uten kode er med bare når `includeWithoutCode` er satt. Ufullstendige
+ * produkter hoppes over.
  */
 export async function searchProductPage(
   query: string,
-  options: KassalappClientOptions & { category?: string } = {},
+  options: KassalappClientOptions & { category?: string; includeWithoutCode?: boolean } = {},
 ): Promise<KassalappSearchPage> {
   const params = new URLSearchParams({
     search: query,
     size: String(KASSALAPP_MAX_PAGE_SIZE),
-    exclude_without_ean: "1",
+    ...(options.includeWithoutCode ? {} : { exclude_without_ean: "1" }),
     price_min: "0.01",
     ...(options.category ? { category: options.category } : {}),
   });
@@ -232,4 +234,12 @@ export async function productsByEan(
 ): Promise<KassalappProduct[]> {
   const json = await getJson(`products/ean/${encodeURIComponent(ean)}`, options);
   return parseProducts(json);
+}
+
+/** Henter ett produkt i én butikk på Kassalapps egen id, eller undefined når det ikke finnes. */
+export async function productById(
+  id: number,
+  options: KassalappClientOptions = {},
+): Promise<KassalappProduct | undefined> {
+  return parseProducts(await getJson(`products/id/${id}`, options))[0];
 }
