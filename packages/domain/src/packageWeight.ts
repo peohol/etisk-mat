@@ -1,27 +1,14 @@
 import { ediblePriceFactor } from "./ediblePrice";
+import type { PackageWeightKind } from "./packageWeightNote";
 import type { PriceObservation } from "./priceSnapshot";
 import { lookupUnit } from "./quantityNotation";
-import type { RecipeIngredient } from "./recipe";
+import type { CanonicalUnit } from "./units";
 
 /**
  * Vekten av «1 pakke» når kilden ikke oppgir den (ADR 0184 pkt. 12, issue #582): vekten av en vanlig norsk
  * pakke, hentet fra butikkvaren prisen er regnet ut fra. Tallet kommer alltid fra varen, aldri fra en
  * agent, og bare når en avgjort regel gir lov (`package_weight`).
  */
-
-/** Beholdere en vare selges i. «Glass» er ikke med: det kan like gjerne være et drikkeglass. */
-const PACKAGE_UNITS: ReadonlySet<string> = new Set([
-  "pakke",
-  "boks",
-  "pose",
-  "kartong",
-  "beger",
-  "flaske",
-  "tube",
-]);
-
-export const isPackageUnit = (countedUnit: string | null | undefined): countedUnit is string =>
-  typeof countedUnit === "string" && PACKAGE_UNITS.has(countedUnit);
 
 /** Hvorfor butikkvaren ikke gir en vekt å regne med. */
 export type PackageWeightGap =
@@ -39,34 +26,70 @@ export type PackageWeightGap =
 export type PackageWeight =
   { ok: true; grams: number; kind: PackageWeightKind } | { ok: false; reason: PackageWeightGap };
 
-/** Hva vekten gjelder: hele innholdet, avrent vekt, eller bare det som spises av en hel vare. */
-export type PackageWeightKind = "contents" | "drained" | "edible";
-
 /** Det av prisobservasjonen vekten regnes ut fra. */
 export type PackageItem = Pick<
   PriceObservation,
   "productName" | "packageWeight" | "packageUnit" | "weightSource" | "basis" | "itemForm"
 >;
 
+const SIZE = String.raw`(\d+(?:[.,]\d+)?)\s*(kg|hg|gram|gr|g|liter|l|dl|cl|ml)`;
 /** «Maiskorn 3x198g»: antall beholdere og størrelsen på hver. */
-const MULTIPACK =
-  /(?<![\d.,])(\d+)\s*(?:stk\.?)?\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(\p{L}+)|(?<!\p{L})\d+\s*-?\s*pk(?!\p{L})/iu;
+const COUNT_FIRST = new RegExp(
+  String.raw`(?<![\d.,])(\d+)\s*(?:stk\.?|pk|pakke)?\s*[x×]\s*${SIZE}(?!\p{L})`,
+  "iu",
+);
+/** «Tomater hakket 400gx3»: størrelsen først. */
+const SIZE_FIRST = new RegExp(String.raw`(?<![\d.,])${SIZE}\s*[x×]\s*(\d+)(?![\d.,])`, "iu");
+/** Alt i navnet som tyder på flere beholdere, også når størrelsen på hver ikke står der. */
+const MULTIPACK_HINT =
+  /\d\s*[x×](?!\p{L})|(?<!\p{L})[x×]\s*\d|\d\s*\+\s*\d|(?:\d|multi|fler|duo|tri|twin)[\s-]*(?:pk|pakk|pakn|pack)/iu;
+/** «Pølser 8 stk»: innholdet i en pakke eller pose, men kan være flere bokser eller flasker. */
+const PIECES_HINT = /\d\s*stk(?!\p{L})/iu;
+const HOLDS_PIECES: ReadonlySet<string> = new Set(["pakke", "pose"]);
+
+function containersInName(name: string): { count: number; size: number; unit: string } | null {
+  const number = (text: string | undefined) => Number(text?.replace(",", "."));
+  const countFirst = COUNT_FIRST.exec(name);
+  if (countFirst) {
+    const [, count, size, unit] = countFirst;
+    return { count: number(count), size: number(size), unit: unit ?? "" };
+  }
+  const sizeFirst = SIZE_FIRST.exec(name);
+  if (!sizeFirst) return null;
+  const [, size, unit, count] = sizeFirst;
+  return { count: number(count), size: number(size), unit: unit ?? "" };
+}
 
 /**
- * Andelen av varens vekt som er i én beholder. For en flerpakning er prisens vekt summen av alle, så
- * «1 boks» er bare én av dem. «1 pakke» kan være hele flerpakningen, og da er svaret ukjent (`null`).
+ * Andelen av varens vekt som er i én beholder, eller `null` når vi ikke vet det. For en flerpakning er
+ * prisens vekt summen av alle, så «1 boks» er bare én av dem, og det regnes bare ut når antall og
+ * størrelse i navnet stemmer med vekten. «1 pakke» kan være hele flerpakningen.
  */
-function shareOfItem(item: PackageItem, countedUnit: string, totalCanonical: number) {
-  const multipack = MULTIPACK.exec(item.productName);
-  if (!multipack) return 1;
-  const count = Number(multipack[1]);
-  const size = Number(multipack[2]?.replace(",", "."));
-  const unit = lookupUnit(multipack[3] ?? "");
-  if (countedUnit === "pakke" || !unit || !(count > 0)) return null;
-  const drained = item.weightSource === "drained" || item.weightSource === "drained_estimated";
-  const isTotal = Math.abs(totalCanonical - count * size * unit.factor) <= totalCanonical * 0.02;
-  return drained || isTotal ? 1 / count : null;
+function shareOfItem(
+  item: PackageItem,
+  countedUnit: string,
+  total: { quantity: number; unit: CanonicalUnit },
+): number | null {
+  const containers = containersInName(item.productName);
+  if (containers === null) {
+    const several =
+      MULTIPACK_HINT.test(item.productName) ||
+      (!HOLDS_PIECES.has(countedUnit) && PIECES_HINT.test(item.productName));
+    return several ? null : 1;
+  }
+  const { count } = containers;
+  const unit = lookupUnit(containers.unit);
+  if (countedUnit === "pakke" || !(count > 0) || unit?.unit !== total.unit) return null;
+  const contents = containers.size * unit.factor;
+  if (isDrained(item)) {
+    // En avrent vekt som får plass i én beholder, kan gjelde bare den ene.
+    return total.quantity > contents && total.quantity <= count * contents ? 1 / count : null;
+  }
+  return Math.abs(total.quantity - count * contents) <= total.quantity * 0.02 ? 1 / count : null;
 }
+
+const isDrained = ({ weightSource }: PackageItem): boolean =>
+  weightSource === "drained" || weightSource === "drained_estimated";
 
 /** Spiselig vekt av én beholder (`countedUnit`) av butikkvaren, i hele gram. Ren funksjon. */
 export function packageWeight(
@@ -75,7 +98,7 @@ export function packageWeight(
   facts: { densityGramPerMl?: number; edibleFraction?: number },
 ): PackageWeight {
   if (!observation) return { ok: false, reason: "missing_price" };
-  const { basis, itemForm, weightSource } = observation;
+  const { basis, itemForm } = observation;
   const unit = lookupUnit(observation.packageUnit);
   if (basis === "piece" || !unit) return { ok: false, reason: "sold_by_piece" };
   const gramPerUnit = unit.unit === "g" ? 1 : facts.densityGramPerMl;
@@ -83,7 +106,7 @@ export function packageWeight(
     return { ok: false, reason: "missing_density" };
   }
   const total = observation.packageWeight * unit.factor;
-  const share = shareOfItem(observation, countedUnit, total);
+  const share = shareOfItem(observation, countedUnit, { quantity: total, unit: unit.unit });
   if (share === null) return { ok: false, reason: "multipack" };
   // Mengdene i oppskriftene er spiselig vekt (#645), så en hel vare rettes med samme regel som prisen.
   const { factor, gap } = ediblePriceFactor({
@@ -94,34 +117,6 @@ export function packageWeight(
   if (gap) return { ok: false, reason: "unknown_edible_share" };
   const grams = Math.round((total * share * gramPerUnit) / factor);
   if (!(grams > 0)) return { ok: false, reason: "missing_price" };
-  const drained = weightSource === "drained" || weightSource === "drained_estimated";
-  return { ok: true, grams, kind: factor !== 1 ? "edible" : drained ? "drained" : "contents" };
-}
-
-const KIND_SUFFIX: Record<PackageWeightKind, string> = {
-  contents: "",
-  drained: " avrent",
-  edible: " spiselig vekt",
-};
-
-const packageNoteStart = (countedUnit: string, grams: number): string =>
-  `vanlig norsk ${countedUnit}, ${grams} g`;
-
-/** Notatet leseren ser på linjen («vanlig norsk pakke, 450 g»), foran notatet linjen hadde. */
-export function packageWeightNote(
-  countedUnit: string,
-  weight: { grams: number; kind: PackageWeightKind },
-  existingNote: string | null | undefined,
-): string {
-  const own = `${packageNoteStart(countedUnit, weight.grams)}${KIND_SUFFIX[weight.kind]}`;
-  return existingNote ? `${own}; ${existingNote}` : own;
-}
-
-/** Er linjens vekt satt som en vanlig norsk pakke? Da sier notatet det, med samme vekt per pakke. */
-export function hasPackageWeightNote(line: RecipeIngredient): boolean {
-  const { countedUnit, canonicalQuantity, canonicalUnit, displayQuantity, note } = line;
-  if (!isPackageUnit(countedUnit) || canonicalUnit !== "g" || !canonicalQuantity) return false;
-  if (!displayQuantity || !note) return false;
-  const start = packageNoteStart(countedUnit, Math.round(canonicalQuantity / displayQuantity));
-  return note.startsWith(start);
+  const kind = factor !== 1 ? "edible" : isDrained(observation) ? "drained" : "contents";
+  return { ok: true, grams, kind };
 }

@@ -13,3 +13,13 @@ where id = '553684c7-e158-47e4-96c4-ed4ba67cde64'
   and status = 'decided'
   and chosen_option = 0
   and not (options -> 0 ? 'grants');
+
+-- Regelen ble registrert før koden var ute, og ba agentene gi fra seg oppgaven så lenge. Den setningen
+-- tas bort, også om tillatelsen alt er satt. Resten av svaret er uendret, og en ny kjøring gjør ingenting.
+update agent_clarifications
+set answer = replace(answer, ' Til koden er rullet ut (#582), avviser set_quantity «1 pakke» med weight_still_missing: gi da fra deg oppgaven med henvisning til #582, og still ikke spørsmålet på nytt.', ''),
+    updated_at = now()
+where id = '553684c7-e158-47e4-96c4-ed4ba67cde64'
+  and status = 'decided'
+  and chosen_option = 0
+  and answer like '% Til koden er rullet ut (#582), %';

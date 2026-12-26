@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   hasPackageWeightNote,
   isPackageUnit,
+  lineWeightIncludesInedible,
   packageWeight,
   packageWeightNote,
   statesMassOrVolume,
@@ -70,6 +71,18 @@ describe("packageWeight", () => {
     ["Maiskorn 3x198g Eldorado", "pakke", 594, "field", { ok: false, reason: "multipack" }],
     ["Maiskorn 3x198g Eldorado", "boks", 198, "field", { ok: false, reason: "multipack" }],
     ["Maiskorn 3pk Eldorado", "boks", 594, "field", { ok: false, reason: "multipack" }],
+    ["Tomater Hakket 400gx3", "boks", 1200, "field", { ok: true, grams: 400, kind: "contents" }],
+    ["Tomater 400g x 3", "boks", 1200, "field", { ok: true, grams: 400, kind: "contents" }],
+    ["Tomater 400g x 3", "boks", 400, "field", { ok: false, reason: "multipack" }],
+    ["Mais 3 pack 594g", "boks", 594, "field", { ok: false, reason: "multipack" }],
+    ["Kikerter 3-pakning 1140g", "boks", 1140, "field", { ok: false, reason: "multipack" }],
+    ["Cola 20stk 330ml", "boks", 6600, "field", { ok: false, reason: "multipack" }],
+    // Avrent 56 g får plass i én boks på 80 g, så den kan gjelde bare den ene.
+    ["Tunfisk 3x80g", "boks", 56, "drained", { ok: false, reason: "multipack" }],
+    ["Tunfisk 3x80g", "boks", 168, "drained", { ok: true, grams: 56, kind: "drained" }],
+    // Ikke flerpakninger: «x» i et ord, og antall stykker inni pakken.
+    ["Spinat Max 450g", "pakke", 450, "field", { ok: true, grams: 450, kind: "contents" }],
+    ["Pølser 8stk 600g", "pakke", 600, "field", { ok: true, grams: 600, kind: "contents" }],
   ] as const)(
     "flerpakning: %s, 1 %s av %i g",
     (productName, unit, weight, weightSource, expected) => {
@@ -103,6 +116,10 @@ it("notatet sier vekten per pakke, og kjennes igjen på linjen", () => {
   expect(hasPackageWeightNote(line)).toBe(true);
   expect(hasPackageWeightNote({ ...line, canonicalQuantity: 800 })).toBe(false);
   expect(hasPackageWeightNote({ ...line, note: "frossen" })).toBe(false);
+  // Pakkevekten er alt spiselig vekt, også når kilden nevner skallet.
+  const withShell = { ...line, sourceLines: ["2 packs of shrimp with shells"] };
+  expect(lineWeightIncludesInedible(withShell)).toBe(false);
+  expect(lineWeightIncludesInedible({ ...withShell, note: "frossen" })).toBe(true);
 });
 
 it.each([

@@ -31,6 +31,7 @@ export * from "./ediblePrice";
 export * from "./priceLookup";
 export * from "./priceSnapshot";
 export * from "./packageWeight";
+export * from "./packageWeightNote";
 export * from "./welfareSourceSuggestion";
 export * from "./skepticReview";
 export * from "./publicationGate";
