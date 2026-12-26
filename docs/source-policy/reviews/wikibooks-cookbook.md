@@ -30,7 +30,9 @@ plattformens **første godkjente oppskrifts-crawlekilde** (ADR 0086).
    rate limits.
 5. **Henteregler (kode, ikke KI):** identifiserende User-Agent med kontaktinfo, robots-respekt,
    konservativ rate limit (crawl-delay), snapshot + hash (`SourceMetadata`), og forfilteret
-   (`normalizeSourceUrlKey`) hindrer re-henting av kjente kildesider.
+   (`normalizeSourceUrlKey`) hindrer re-henting av kjente kildesider. Svarer Wikibooks «for mange kall»
+   (429/503), venter crawleren så lenge som svaret ber om og prøver én gang til; deretter ventes det til
+   neste kjøring.
 
 ## Lisens og attribusjon (CC BY-SA 3.0)
 
