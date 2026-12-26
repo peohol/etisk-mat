@@ -293,6 +293,25 @@ describe("seedPublishedCorpus (in-memory)", () => {
     expect(remaining).toEqual(["recipe-demo"]); // spøkelset er borte, kun godkjent oppskrift igjen
   });
 
+  it("lar den godkjente versjonen stå når siste kjøring holdt oppskriften tilbake (#775)", async () => {
+    const repos = makeRepos();
+    const mapId = createFixtureIdToUuidMapper();
+    const allowlist = new Set(["recipe-demo"]);
+    await seedPublishedCorpus(repos, { raw: rawCorpus(), mapId, allowlist });
+    const held: RawPipelineCorpus = {
+      ...rawCorpus(),
+      recipes: [publishedRecipeFixture({ title: "Ikke kontrollert" })],
+      heldRecipeIds: allowlist,
+    };
+
+    const result = await seedPublishedCorpus(repos, { raw: held, mapId, allowlist });
+
+    expect(result.recipesRemoved).toBe(0);
+    const titles = (await repos.recipes.list()).map(({ title }) => title);
+    expect(titles).toHaveLength(1);
+    expect(titles).not.toContain("Ikke kontrollert");
+  });
+
   it("ADR 0157: uten allowlist rører seeden ikke eksisterende rader (additiv)", async () => {
     const repos = makeRepos();
     const mapId = createFixtureIdToUuidMapper();

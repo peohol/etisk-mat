@@ -345,6 +345,7 @@ export type {
 export {
   loadPipelineCorpus,
   loadLiveCatalogAllowlist,
+  loadCatalogReadiness,
   defaultPipelineDir,
   preparePublishedCorpusSeed,
   prepareSinglePublishedRecipeProjection,
@@ -352,6 +353,7 @@ export {
   LIVE_CATALOG_ALLOWLIST_FILE,
 } from "./import/publishedCorpusSeed";
 export type {
+  CatalogReadinessLookup,
   RawPipelineCorpus,
   PreparedPublishedCorpusSeed,
   PublishedCorpusSeedRepositories,

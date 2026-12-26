@@ -847,7 +847,7 @@ const SUB_RECIPE_PROBLEM_TEXT: Record<
   string
 > = {
   not_found: "Fant ikke oppskriften. Bruk id-en til en publisert oppskrift",
-  not_published: "Oppskriften er ikke publisert, så den kan ikke brukes som underoppskrift ennå.",
+  draft: "Oppskriften er bare et utkast, så den kan ikke brukes som underoppskrift ennå.",
   circular: "Oppskriften viser tilbake til retten selv, så den kan ikke brukes som underoppskrift.",
   no_weight:
     "Vekten av linjen kan ikke regnes ut fra oppskriften: linjen må ha en vekt eller et volum, og det meste av underoppskriften må være oppgitt i volum.",

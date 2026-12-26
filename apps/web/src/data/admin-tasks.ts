@@ -1,5 +1,5 @@
 import "server-only";
-import { loadLiveCatalogAllowlist } from "@etisk-mat/repository";
+import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
 import { selectPublishedNotLive } from "@/data/live-catalog-status";
 import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
@@ -37,7 +37,7 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   // Publiseringsklare oppskrifter som kan gjøres synlige (alle datahull lukket, ADR 0190).
   const publishedNotLive = selectPublishedNotLive(
     pipeline.candidates,
-    loadLiveCatalogAllowlist(findPipelineDir()),
+    loadCatalogReadiness(findPipelineDir()),
     new Set(views.map((view) => view.id)),
   );
   const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
@@ -45,7 +45,9 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
     openGaps,
   );
   const gaps = publishedNotLive.filter(
-    (recipe) => (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
+    (recipe) =>
+      recipe.waitingFor.length === 0 &&
+      (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
   ).length;
 
   return { gaps, questions, total: gaps + questions };

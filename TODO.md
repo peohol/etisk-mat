@@ -109,10 +109,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#758](https://github.com/peohol/etisk-mat/issues/758), ADR 0120/0121), og vekt som mangler inne i en
       underoppskrift, navngis i saken ([#748](https://github.com/peohol/etisk-mat/issues/748)). Gjenstår: Kunnskap
       kobler pico de gallo i guacamole når tomaten har fått vekt, og guacamole kjøres på nytt.
-- [ ] En rett kan ikke gjøres synlig før underoppskriften er klar
-      ([#775](https://github.com/peohol/etisk-mat/issues/775), høy). Underoppskriften skrives nå til databasen
-      før retten som bruker den. Gjenstår: «Gjør synlig» og full seed stopper når underoppskriften er holdt
-      tilbake.
+- [x] En rett kan ikke gjøres synlig før underoppskriften er klar
+      ([#775](https://github.com/peohol/etisk-mat/issues/775), høy, ADR 0157 tillegg 26.12.2026). Admin viser
+      hvilken oppskrift den venter på, og full seed følger samme regel.
 - [x] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
       ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Smør er fylt og regnet
       med i de publiserte rettene i katalogen.

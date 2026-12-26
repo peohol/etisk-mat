@@ -356,7 +356,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `review_borrowed_weight` (`approve`/`reject`). Etter godkjenning åpner `enqueue_recipe_issue_tasks`
    oppgaven for linjen igjen. Er «ingrediensen» en egen rett vi har en publisert oppskrift på
    («2 ss pico de gallo»), brukes `link_subrecipe` med `subRecipeId`: koden regner ut vekten fra oppskriften, og
-   råvarene teller i skårene (ADR 0120/0121). Mangler noe i den oppskriften vekt, løses det der først.
+   råvarene teller i skårene (ADR 0120/0121). Mangler noe i den oppskriften vekt, løses det der først. Er den
+   holdt tilbake, kan den kobles, men retten kan ikke gjøres synlig før den er klar (ADR 0157).
    Smør og olje til steking i panne, i eggerøre eller på brød regner koden
    ut når kilden ikke oppgir mengden: legg ved `cookingFat` med `use` (`pan_frying`, `scrambled_eggs` eller
    `bread_spread`) og `positions` (linjene som stekes i fettet eller smøres, ikke fyll og pålegg som strøs

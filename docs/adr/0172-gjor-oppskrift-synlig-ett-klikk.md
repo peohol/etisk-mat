@@ -51,8 +51,8 @@ Ny ren funksjon `projectPublishedRecipe` i `@etisk-mat/repository` (delt med `se
   + deres avhengigheter – ellers ville upserten feilet på FK-en (og admin fått en villedende «prøv
   igjen»). Codex-review PR #499.
 
-**Krav for at en oppskrift kan gjøres synlig:** den må være `published` OG stå på den committede live-
-katalog-allowlisten (ADR 0157). Ellers ville en senere **avstemmende** full seed slettet den igjen –
+**Krav for at en oppskrift kan gjøres synlig:** den og underoppskriftene i den må være `published` OG stå på den
+committede live-katalog-allowlisten (`catalogReadiness`, ADR 0157, tillegg 26.12.2026). Ellers ville en senere **avstemmende** full seed slettet den igjen –
 statusene `not_published` / `not_allowlisted` forklarer dette på menneskelig norsk i UI-et.
 
 ### Sikkerhetsvakter (arver dev-seed-garantiene)

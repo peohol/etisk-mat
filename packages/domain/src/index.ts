@@ -57,6 +57,7 @@ export * from "./recipeTotalTime";
 export * from "./sourceText";
 export * from "./timeAndTemperature";
 export * from "./recipeCandidate";
+export * from "./catalogReadiness";
 export * from "./recipeSubmission";
 export * from "./candidateFingerprint";
 export * from "./recipeDedup";

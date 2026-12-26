@@ -150,6 +150,17 @@ describe("prepareSinglePublishedRecipeProjection", () => {
     ]);
   });
 
+  it.each([
+    ["ikke står på allowlisten", ["recipe-parent"], []],
+    ["er holdt tilbake i siste kjøring", ["recipe-parent", "recipe-sub"], ["recipe-sub"]],
+  ])("venter når underoppskriften %s (#775)", (_, allowed, held) => {
+    const raw = { ...rawCorpusWithSubRecipe(), heldRecipeIds: new Set(held) };
+    const allowlist = new Set(allowed);
+    expect(prepareSinglePublishedRecipeProjection(raw, "recipe-parent", { allowlist })).toEqual({
+      status: "waiting_for_sub_recipe",
+    });
+  });
+
   it("not_found når oppskriften ikke finnes i køen", () => {
     const result = prepareSinglePublishedRecipeProjection(rawCorpus(), "recipe-finnes-ikke");
     expect(result.status).toBe("not_found");
@@ -340,6 +351,17 @@ describe("projectPublishedRecipe (in-memory)", () => {
     expect(result.wrote).toBe(true);
     const written = upsert.mock.calls.map(([recipe]) => Recipe.parse(recipe).externalId);
     expect(written).toEqual(["recipe-sub", "recipe-parent"]);
+  });
+
+  it("skriver ingenting når underoppskriften ikke er klar (#775)", async () => {
+    const repos = makeRepos();
+    const result = await projectPublishedRecipe(repos, {
+      raw: rawCorpusWithSubRecipe(),
+      recipeId: "recipe-parent",
+      allowlist: new Set(["recipe-parent"]),
+    });
+    expect(result).toMatchObject({ status: "waiting_for_sub_recipe", wrote: false });
+    expect(await repos.recipes.list()).toEqual([]);
   });
 
   it("skriver ingenting når oppskriften ikke er allowlistet", async () => {
