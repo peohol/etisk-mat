@@ -10,6 +10,7 @@ import {
   accountForSourceLines,
   crossCheckIngredientQuantities,
   quantitiesNotHighestInRange,
+  withSourceOptional,
   withSourceRange,
   quantitiesNotInSource,
   timesAndTemperaturesNotIn,
@@ -32,6 +33,8 @@ import {
   detectRemovedIngredientInStepsReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
+  detectSuspectedMismatchReviewIssues,
+  detectMissingFryingFatReviewIssues,
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
   formatAgentInstructionLines,
@@ -700,11 +703,15 @@ export async function runStandardizeStep(
     const halted = await haltCandidate(candidate, inventedError, stores);
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
-  // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616), og tar porsjoner og samlet
+  // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616), merker det kilden kaller
+  // valgfritt (#769), og tar porsjoner og samlet
   // tid fra uthentingen, som er kontrollert mot kilden (#674, #689).
   const standardized = withSourceTotalTime(
     withServingsOrigin(
-      { ...standardization.data, ingredients: ingredients.map(withSourceRange) },
+      {
+        ...standardization.data,
+        ingredients: ingredients.map((line) => withSourceOptional(withSourceRange(line))),
+      },
       extract,
     ),
     extract,
@@ -1805,6 +1812,7 @@ export function recipeSkepticEvidenceSummary(
   scores: readonly Score[],
   explanation: Explanation,
   adminInstructions: readonly string[] = [],
+  ingredientLines: readonly string[] = [],
 ): string {
   const lines = [
     `Kilde: ${recipe.source.title}${recipe.source.sourceRecordId ? ` (${recipe.source.sourceRecordId})` : ""}.`,
@@ -1818,6 +1826,13 @@ export function recipeSkepticEvidenceSummary(
   if (explanation.caveats.length > 0) {
     lines.push(`Forbehold: ${explanation.caveats.join(" | ")}`);
   }
+  if (ingredientLines.length > 0) {
+    lines.push(
+      "",
+      "Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:",
+      ...ingredientLines,
+    );
+  }
   if (adminInstructions.length > 0) {
     lines.push(
       "",
@@ -1826,6 +1841,30 @@ export function recipeSkepticEvidenceSummary(
     );
   }
   return lines.join("\n");
+}
+
+/**
+ * Linjene slik skeptikeren trenger dem for å se om en ingrediens er feil (#787): posisjonen, navnet linjen
+ * er koblet til, og kildens egne ord. Koblinger en uavhengig kontroll har bekreftet, er merket.
+ */
+export async function skepticIngredientLines(
+  recipe: Pick<Recipe, "ingredients">,
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<string[]> {
+  const named = await namedIngredients(
+    recipe.ingredients.map(({ ingredientId }) => ingredientId),
+    stores,
+  );
+  return recipe.ingredients.map((line, position) =>
+    [
+      `[${position}] ${named[position]!.name}`,
+      ...(line.note ? [`(${line.note})`] : []),
+      line.sourceLines
+        ? `← «${line.sourceLines.join("», «")}»`
+        : "← ikke i kildens ingrediensliste",
+      ...(line.confirmedIngredientId === line.ingredientId ? ["[koblingen er kontrollert]"] : []),
+    ].join(" "),
+  );
 }
 
 export interface ReviewStepData {
@@ -1897,6 +1936,7 @@ export async function runReviewStep(
         scores,
         explanation,
         await loadAdminInstructionLines(stores, candidate.id),
+        await skepticIngredientLines(recipe, stores),
       ),
     },
     client,
@@ -2091,6 +2131,15 @@ export async function runReviewStep(
           .filter((step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment")
           .map((step) => step.text)
       : recipe.steps;
+  const uncertainMatches = detectUncertainIngredientMatchReviewIssues(
+    candidate.id,
+    uncertainMatchLines,
+    detectedAt,
+  );
+  const ingredientNames = await namedIngredients(
+    recipe.ingredients.map(({ ingredientId }) => ingredientId),
+    stores,
+  );
   const detectedReviewIssues = [
     ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
     ...detectMissingWeightReviewIssues(
@@ -2110,10 +2159,7 @@ export async function runReviewStep(
     ...detectRemovedIngredientInStepsReviewIssues(
       candidate.id,
       await namedIngredients(recipe.removedIngredientIds ?? [], stores),
-      await namedIngredients(
-        recipe.ingredients.map(({ ingredientId }) => ingredientId),
-        stores,
-      ),
+      ingredientNames,
       recipe.structuredSteps?.length
         ? recipe.structuredSteps.map((step) => step.text)
         : [...recipe.preparationSteps, ...recipe.cookingSteps, ...recipe.steps],
@@ -2131,7 +2177,20 @@ export async function runReviewStep(
     ...detectMissingEnvironmentReviewIssues(candidate.id, gatedEnvironmentLines, detectedAt),
     ...detectMissingPriceReviewIssues(candidate.id, gatedPriceLines, detectedAt),
     ...detectCompositeIngredientReviewIssues(candidate.id, compositeLines, detectedAt),
-    ...detectUncertainIngredientMatchReviewIssues(candidate.id, uncertainMatchLines, detectedAt),
+    ...uncertainMatches,
+    ...detectSuspectedMismatchReviewIssues(
+      candidate.id,
+      [...skeptic.data.criticalFindings, ...skeptic.data.noncriticalFindings],
+      recipe.ingredients,
+      new Set(uncertainMatches.flatMap(({ linePosition }) => linePosition ?? [])),
+      detectedAt,
+    ),
+    ...detectMissingFryingFatReviewIssues(
+      candidate.id,
+      ingredientNames.map(({ name }) => name),
+      recipe.structuredSteps,
+      detectedAt,
+    ),
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
   ];
   // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0193) – ellers ville den holdt

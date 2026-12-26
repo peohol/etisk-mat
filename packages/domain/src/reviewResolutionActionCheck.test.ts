@@ -59,11 +59,15 @@ describe("CHECK-er som byttes i flere migrasjoner", () => {
 
 describe("review_resolutions.action-CHECK", () => {
   // En ny handling i domeneskjemaet uten migrasjon gir CHECK-violation ved lagring (ADR 0121, ADR 0184).
-  it("tillater nøyaktig handlingene i ReviewResolutionAction", () => {
-    expect([...latestCheckValues("review_resolutions_action_check", "action")].sort()).toEqual(
-      [...ReviewResolutionAction.options].sort(),
-    );
-  });
+  // Revisjonsloggen må følge med: den skrives etter beste evne, så en for smal liste mister rader stille.
+  it.each(["review_resolutions_action_check", "review_resolution_audit_action_check"])(
+    "%s tillater nøyaktig handlingene i ReviewResolutionAction",
+    (name) => {
+      expect([...latestCheckValues(name, "action")].sort()).toEqual(
+        [...ReviewResolutionAction.options].sort(),
+      );
+    },
+  );
 });
 
 describe("ingredient_price_snapshots.weight_source-CHECK", () => {

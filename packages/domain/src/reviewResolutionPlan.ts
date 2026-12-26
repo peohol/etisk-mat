@@ -11,7 +11,11 @@ import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
 import { hasUndecidedServings, withApprovedServingsEstimate } from "./recipeServings";
 import { gramsForServings } from "./standardPortion";
 import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossCheck";
-import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
+import {
+  lostSourceQuantities,
+  lostSourceQuantityExplanation,
+  withSourceOptional,
+} from "./sourceQuantity";
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
 import type { NewRecipeSubmissionInput } from "./recipeSubmission";
 import {
@@ -90,6 +94,7 @@ export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new S
   "requeue",
   "set_quantity",
   "accept_unspecified",
+  "add_ingredient",
   "set_servings",
   "choose_match",
   "enter_data",
@@ -257,7 +262,50 @@ function buildQuantityLine(
       reason: `Den oppdaterte linjen er ugyldig: ${parsed.error.issues[0]?.message ?? "ukjent feil"}`,
     };
   }
-  return { line: withSourceRange(parsed.data) };
+  return { line: withSourceOptional(withSourceRange(parsed.data)) };
+}
+
+/**
+ * Bygger linjen for `add_ingredient`: en ingrediens kilden bruker, men som mangler på listen (#769).
+ * Mengden går gjennom samme bygging som `set_quantity`. Linjen er garnityr når resten av delen er det.
+ */
+function buildAddedLine(
+  ingredients: readonly RecipeIngredient[],
+  payload: Record<string, unknown> | undefined,
+  kind: ReviewIssueKind,
+  servings: number,
+): { line: RecipeIngredient } | { reason: string } {
+  const ingredientId = stringFrom(payload, "ingredientId");
+  if (ingredientId === undefined) {
+    return { reason: "add_ingredient krever ingredientId i structuredPayload." };
+  }
+  const section = stringFrom(payload, "section");
+  const sameSection = ingredients.filter((line) => line.section === section);
+  if (sameSection.some((line) => line.ingredientId === ingredientId)) {
+    return { reason: "Ingrediensen står alt i denne delen av oppskriften." };
+  }
+  const sourceLine = stringFrom(payload, "sourceLine");
+  return buildQuantityLine(
+    {
+      ingredientId,
+      confirmedIngredientId: ingredientId,
+      optional: false,
+      ...(section !== undefined ? { section } : {}),
+      ...(section !== undefined && sameSection.length > 0 && sameSection.every((l) => l.isGarnish)
+        ? { isGarnish: true }
+        : {}),
+      ...(sourceLine !== undefined ? { sourceLines: [sourceLine] } : {}),
+    },
+    payload,
+    kind,
+    servings,
+  );
+}
+
+/** Notatet med sorten kilden navngir, først («serrano, begynn med 3»), så den vises ved navnet. */
+function withVariety(note: string | undefined, variety: string | undefined): string | undefined {
+  if (variety === undefined || note?.toLowerCase().includes(variety.toLowerCase())) return note;
+  return note === undefined ? variety : `${variety}, ${note}`;
 }
 
 /** Liste av ikke-tomme, trimmede tekster fra payloaden (ikke-array eller ugyldig element ⇒ undefined). */
@@ -311,6 +359,7 @@ export function planReviewResolutions(
   let equipmentChanged = false;
   let nextSteps = recipe.steps;
   let stepsEdited = false;
+  let stepsInvalidated = false;
   const removeIndices = new Set<number>();
   const removedIssueIds = new Set<string>();
   const outcomes: ReviewResolutionOutcome[] = [];
@@ -409,6 +458,37 @@ export function planReviewResolutions(
         // Kritisk for mal-uten-mengder-ruten (ADR 0163/0164): der har kandidaten ingen skårer i det hele
         // tatt (den gikk canonicalized → needs_review), så set_quantity + requeue er nettopp det som tar
         // den gjennom bevis → skåring → review for første gang.
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "add_ingredient": {
+        // Linjen legges alltid sist, så posisjonene til de andre linjene (og problemene som peker på dem)
+        // står. Visningen grupperer etter del. Stegene lages på nytt, så de kan vise til den nye linjen.
+        const built =
+          issue.kind === "missing_ingredient"
+            ? buildAddedLine(
+                nextIngredients,
+                resolution.structuredPayload,
+                issue.kind,
+                recipe.servings,
+              )
+            : { reason: "add_ingredient gjelder bare en manglende ingrediens." };
+        if ("reason" in built) {
+          skip(issueId, action, built.reason);
+          break;
+        }
+        const notHighest = quantitiesNotHighestInRange([...nextIngredients, built.line]).get(
+          nextIngredients.length,
+        );
+        if (notHighest !== undefined) {
+          skip(issueId, action, notHighest.explanation);
+          break;
+        }
+        nextIngredients.push(built.line);
+        stepsInvalidated = true;
+        recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);
         outcomes.push({ issueId, action, applied: true });
@@ -534,8 +614,13 @@ export function planReviewResolutions(
           );
           break;
         }
+        const note = withVariety(
+          existing.note,
+          stringFrom(resolution.structuredPayload, "variety"),
+        );
         const rekeyed: RecipeIngredient = {
           ...existing,
+          ...(note !== undefined ? { note } : {}),
           ingredientId: matchedIngredientId,
           confirmedIngredientId: matchedIngredientId,
         };
@@ -787,7 +872,6 @@ export function planReviewResolutions(
   // (ADR 0104). Da blir de strukturerte stegene stale; vi dropper dem heller enn å re-mappe (visning/
   // matlaging faller tilbake til deterministisk utledede steg, og pipelinen re-genererer dem
   // autoritativt ved neste kjøring).
-  let stepsInvalidated = false;
   if (removeIndices.size > 0) {
     const remaining = planned.ingredients.filter((_, index) => !removeIndices.has(index));
     if (remaining.length < 1) {
@@ -820,7 +904,7 @@ export function planReviewResolutions(
     }
   }
 
-  // Linjefjerning (forskjøvne posisjoner), utstyrsfjerning (stale steg-utstyr) OG steg-retting
+  // Ny linje, linjefjerning (forskjøvne posisjoner), utstyrsfjerning (stale steg-utstyr) OG steg-retting
   // (`edit_steps`) gjør de strukturerte stegene utdaterte – drop dem heller enn å re-mappe.
   const dropStructuredSteps = stepsInvalidated || equipmentChanged || stepsEdited;
   const updatedRecipe =

@@ -11,7 +11,7 @@ export const PROMPT_VERSIONS = {
   ingredientCanonicalization: "ingredient-canonicalization@0.1.1",
   recipeCanonicalization: "recipe-canonicalization@0.1.1",
   evidenceGathering: "evidence-gathering@0.4.1",
-  skepticReview: "skeptic-review@0.1.1",
+  skepticReview: "skeptic-review@0.2.0",
   explanationGeneration: "explanation-generation@0.1.1",
   monitorReview: "monitor-review@0.1.1",
   guidedStepGeneration: "guided-step-generation@0.9.0",

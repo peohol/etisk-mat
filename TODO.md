@@ -122,8 +122,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Ti eldre oppskrifter har fått oppgaver for porsjonsanslag og linjer uten mengde som ingen har avgjort
       (bruschetta, guacamole, pico de gallo, tabbouleh, salsa, bananbrød, gulrotsuppe, potetmos, pannekaker og
       lasagne; ADR 20261226-a2bw). Ingen av dem er synlige på nettstedet. Gjenstår: Kunnskap avgjør dem.
-- [ ] Olje som helles over brød, regnes ut med 8 g per 100 g brød når kilden ikke oppgir mengden (Peder
-      26.12.2026, ADR 0184 pkt. 16). Gjenstår: Kunnskap legger inn 20 g i bruschetta, som så kjøres på nytt.
+- [x] Olje som helles over brød, regnes ut med 8 g per 100 g brød når kilden ikke oppgir mengden (Peder
+      26.12.2026, ADR 0184 pkt. 16). Bruschetta har fått 20 g.
+- [ ] Feil ingrediens på en linje og stekefett som mangler på listen, blir saker agentene kan rette
+      ([#787](https://github.com/peohol/etisk-mat/issues/787),
+      [#769](https://github.com/peohol/etisk-mat/issues/769), ADR 20261226-csfr). Gjenstår: chilien i salsa og
+      oljen i gazpacho rettes i agentkøen, og begge kjøres på nytt.
 - [x] Olje til frityr regnes ut for søtpotetfries, med pommes frites som tydelig merket stedfortreder
       ([#751](https://github.com/peohol/etisk-mat/issues/751), ADR 0184 pkt. 11).
 - [x] Forhåndsvisningen i admin og vekten agentene ser når de anslår porsjoner, bruker databasen på samme måte

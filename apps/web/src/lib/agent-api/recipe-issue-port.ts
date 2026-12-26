@@ -20,6 +20,7 @@ import {
   loadCandidateIngredientNames,
   loadCandidateRecipe,
   loadCandidateSourceIngredientLines,
+  loadCandidateSourceSteps,
   type CandidateIngredientNames,
 } from "@/data/recipe-review";
 import {
@@ -204,6 +205,7 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
     preparationSteps: recipe.preparationSteps,
     cookingSteps: recipe.cookingSteps,
     steps: recipe.steps,
+    ...(recipe.removedIngredientIds ? { removedIngredientIds: recipe.removedIngredientIds } : {}),
   };
 }
 
@@ -225,13 +227,21 @@ async function findOpen(issueId: string) {
 }
 
 /**
- * Et valgt ingrediensnavn i `choose_match` løses mot korpuset, så linjen aldri nøkles om til en ukjent id.
+ * Ingrediensen i `choose_match` og `add_ingredient` løses mot korpuset, så linjen aldri får en ukjent id.
  * Linjens egen ingrediens kan alltid velges: da bekreftes koblingen (#713). Valget bindes til linjen.
  */
 function normalize(
   proposal: ProposedRecipeResolution,
   { recipe, issue }: { recipe: Recipe; issue: ReviewIssue },
 ): ProposedRecipeResolution | null {
+  if (proposal.action === "add_ingredient") {
+    const id = proposal.structuredPayload?.ingredientId;
+    const ingredientId =
+      typeof id === "string" ? resolveCanonicalIngredientId(id.trim()) : undefined;
+    return ingredientId
+      ? { ...proposal, structuredPayload: { ...proposal.structuredPayload, ingredientId } }
+      : null;
+  }
   if (proposal.action !== "choose_match") return proposal;
   const raw = proposal.structuredPayload?.matchedIngredientId;
   const line =
@@ -240,8 +250,16 @@ function normalize(
   const chosen = raw.trim();
   const matchedIngredientId =
     chosen === line.ingredientId ? chosen : resolveCanonicalIngredientId(chosen);
+  const variety = proposal.structuredPayload?.variety;
   return matchedIngredientId
-    ? { ...proposal, structuredPayload: matchChoicePayload(matchedIngredientId, line) }
+    ? {
+        ...proposal,
+        structuredPayload: matchChoicePayload(
+          matchedIngredientId,
+          line,
+          typeof variety === "string" ? variety : undefined,
+        ),
+      }
     : null;
 }
 
@@ -556,6 +574,10 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
 
     async sourceIngredientLines(candidateId) {
       return loadCandidateSourceIngredientLines(candidateId) ?? null;
+    },
+
+    async sourceSteps(candidateId) {
+      return loadCandidateSourceSteps(candidateId) ?? null;
     },
 
     async portionMassFacts(line) {

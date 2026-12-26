@@ -79,6 +79,7 @@ export interface ResolutionPreview {
  */
 const RECIPE_RESCORE_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "set_quantity",
+  "add_ingredient",
   "set_servings",
   "remove",
   "choose_match",

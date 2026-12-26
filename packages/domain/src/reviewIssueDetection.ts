@@ -10,6 +10,7 @@ import {
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
+import type { SkepticFinding } from "./skepticReview";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
 import {
   checkStepContainerConsistency,
@@ -53,6 +54,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_kcal_scaling: "Manglende kcal-skalering",
   missing_weight: "Mangler vekt",
   missing_servings: "Kilden oppgir ikke antall porsjoner",
+  missing_ingredient: "Ingrediens mangler på listen",
 };
 
 /** Kort, ferdig formulert grunn for publiseringsgatens blocker-liste (med linjenr. der relevant). */
@@ -942,6 +944,85 @@ export function detectUncertainIngredientMatchReviewIssues(
     );
   }
   return issues;
+}
+
+/**
+ * Skeptikerens funn om at en bestemt linje er koblet til feil ingrediens (#787), som samme problem en usikker
+ * kobling gir. En linje en uavhengig kontroll har bekreftet, meldes ikke igjen, og heller ikke en linje
+ * pipelinen selv var usikker på. Ren funksjon.
+ */
+export function detectSuspectedMismatchReviewIssues(
+  candidateId: string,
+  findings: readonly SkepticFinding[],
+  ingredients: readonly RecipeIngredient[],
+  alreadyUncertain: ReadonlySet<number>,
+  detectedAt: string,
+): ReviewIssue[] {
+  const byPosition = new Map<number, string>();
+  for (const { category, linePosition, detail } of findings) {
+    const line = linePosition === undefined ? undefined : ingredients[linePosition];
+    if (category !== "merge_identitet" || linePosition === undefined || line === undefined)
+      continue;
+    if (alreadyUncertain.has(linePosition) || byPosition.has(linePosition)) continue;
+    if (line.confirmedIngredientId === line.ingredientId) continue;
+    byPosition.set(linePosition, detail);
+  }
+  return [...byPosition].map(([linePosition, detail]) => {
+    const { ingredientId, sourceLines } = ingredients[linePosition]!;
+    return buildLineIssue({
+      candidateId,
+      ingredientId,
+      linePosition,
+      kind: "uncertain_ingredient_match",
+      explanation:
+        `Kvalitetskontrollen mener linjen kan være koblet til feil ingrediens: ${detail} ` +
+        "Velg ingrediensen linjen skal ha. Er koblingen riktig, velg den samme for å bekrefte den.",
+      detectedAt,
+      context: { matchedIngredientId: ingredientId, ...(sourceLines ? { sourceLines } : {}) },
+    });
+  });
+}
+
+const FAT = String.raw`(?:\p{L}*olje|smør|margarin|smult)(?:en|et|n|t)?`;
+const FAT_WORD = new RegExp(String.raw`(?<!\p{L})${FAT}(?!\p{L})`, "iu");
+const FRYING_WORD = /(?<!\p{L})(?:stek|fres|brun|surr)/iu;
+
+/**
+ * Steg som steker i fett ingen linje i steget dekker («stek brødet i litt olivenolje», #769). Da mangler
+ * fettet på listen, og det teller verken i skårene eller i innkjøpene. `warning`: steget kan mene fett som
+ * alt er i pannen. Ren funksjon; `names` er ingrediensnavnet per linje.
+ */
+export function detectMissingFryingFatReviewIssues(
+  candidateId: string,
+  names: readonly string[],
+  structuredSteps: readonly RecipeStep[] | undefined,
+  detectedAt: string,
+): ReviewIssue[] {
+  return (structuredSteps ?? []).flatMap((step) => {
+    if (step.kind === "gather_ingredients" || step.kind === "gather_equipment") return [];
+    const frying = step.text
+      .split(/(?<=[.!?])\s+/u)
+      .some((sentence) => FAT_WORD.test(sentence) && FRYING_WORD.test(sentence));
+    const covered = step.ingredientRefs.some((ref) =>
+      FAT_WORD.test(names[ref.recipeIngredientPosition] ?? ""),
+    );
+    if (!frying || covered) return [];
+    const kind = "missing_ingredient" as const;
+    return [
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({ kind, candidateId, stepOrder: step.order }),
+        kind,
+        severity: "warning",
+        subjectType: "recipe_step",
+        candidateId,
+        stepOrder: step.order,
+        explanation:
+          `Steget steker i fett som ikke står på ingredienslisten: «${step.text}» ` +
+          "Legg til linjen fra kilden, eller avvis hvis fettet alt er med.",
+        detectedAt,
+      }),
+    ];
+  });
 }
 
 // ── Manglende kcal-skalering på oppskriftsnivå (ADR 0111, Fase 2) ──

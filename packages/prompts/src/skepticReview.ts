@@ -31,6 +31,14 @@ export function skepticReviewPrompt(ctx: SkepticReviewContext): string {
     "- svak eller feilprioritert kildebruk (jf. kildehierarkiet)",
     "- sannsynlige merge-feil i ingrediensidentitet",
     "- oversettelsesfeil",
+    ...(ctx.subjectType === "recipe"
+      ? [
+          "- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,",
+          "  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og",
+          "  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som",
+          "  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet.",
+        ]
+      : []),
     "- ugyldige enhetskonverteringer",
     "- overtolkning av observasjonelle studier",
     "- skjult usikkerhet og confidence som er høyere enn dekningen tilsier",
