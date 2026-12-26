@@ -16,7 +16,7 @@
  */
 
 import type { PriceObservation } from "@etisk-mat/domain";
-import { currentPriceDate, type KassalappProduct } from "./api";
+import { currentPriceDate, currentPriceNok, type KassalappProduct } from "./api";
 import { drainedFractionFor } from "./drainedFraction";
 import { splitByFreshness } from "./priceFreshness";
 
@@ -494,7 +494,15 @@ export interface PricedProductInput extends Partial<
   sharedDrained?: ParsedWeight;
   /** Minste og største størrelse når butikkene er klart uenige for strekkoden (`withSharedPackageSize`). */
   disputedSizes?: readonly [ParsedWeight, ParsedWeight];
+  /** Andre rader for strekkoden oppgir avrent vekt, men ikke helt den samme (`withSharedPackageSize`). */
+  drainedWeightUnclear?: true;
 }
+
+/** Det `withSharedPackageSize` legger til på hver rad. */
+type SharedPackage = Pick<
+  PricedProductInput,
+  "sharedSize" | "sharedDrained" | "disputedSizes" | "drainedWeightUnclear"
+>;
 
 /** Pakkestørrelsen prisen ble delt på, og hvor den kom fra. */
 export interface ResolvedPackageWeight {
@@ -548,10 +556,14 @@ export function productPricePerKg(
   product: PricedProductInput,
   ctx: PricePerKgContext = {},
 ): ProductPricePerKgResult {
+  // Før alt annet: er pakningen omstridt, er også en anslått avrent vekt av den det.
+  if (product.disputedSizes) return { ok: false, reason: "package_size_disputed" };
   const drained = statedDrainedWeight(product) ?? product.sharedDrained;
   let pkg: ResolvedPackageWeight | undefined;
   if (drained) {
     pkg = { ...drained, source: "drained" };
+  } else if (product.drainedWeightUnclear) {
+    return { ok: false, reason: "drained_weight_unknown" };
   } else if (isLiquidPacked(product.name)) {
     const estimated = ctx.allowDrainedFraction ? estimatedDrainedWeight(product) : undefined;
     if (!estimated) return { ok: false, reason: "drained_weight_unknown" };
@@ -565,7 +577,6 @@ export function productPricePerKg(
     if (pkg?.source === "field" && conflictsWithName(pkg, product.name)) {
       return { ok: false, reason: "package_size_conflict", package: pkg };
     }
-    if (product.disputedSizes) return { ok: false, reason: "package_size_disputed" };
     if (product.sharedSize && (!pkg || isOnePiece(pkg))) {
       pkg = { ...product.sharedSize, source: "other_store" };
     }
@@ -607,9 +618,13 @@ const SAME_SIZE_TOLERANCE = 0.02;
 const DISPUTED_SIZE_FACTOR = 1.2;
 
 type BaseSize = NonNullable<ReturnType<typeof baseSize>>;
+interface ComparableSize {
+  size: ParsedWeight;
+  base: BaseSize;
+}
 
 /** Størrelsen raden oppgir, når den sier noe om innholdet og ikke strider mot navnet. */
-function usableSize(offer: PricedProductInput): { size: ParsedWeight; base: BaseSize } | undefined {
+function usableSize(offer: PricedProductInput): ComparableSize | undefined {
   const size = resolveProductWeight({
     weight: offer.weight,
     weightUnit: offer.weight_unit,
@@ -624,46 +639,19 @@ const isSameSize = (a: BaseSize, b: BaseSize): boolean =>
   a.kind === b.kind && Math.abs(a.amount - b.amount) <= b.amount * SAME_SIZE_TOLERANCE;
 
 /** Første størrelse når alle er enige om den, ellers undefined. */
-function agreedSize(
-  sizes: readonly { size: ParsedWeight; base: BaseSize }[],
-): { size: ParsedWeight; base: BaseSize } | undefined {
+function agreedSize(sizes: readonly ComparableSize[]): ParsedWeight | undefined {
   const [first] = sizes;
-  return first && sizes.every(({ base }) => isSameSize(base, first.base)) ? first : undefined;
+  if (!first || !sizes.every(({ base }) => isSameSize(base, first.base))) return undefined;
+  return { weight: first.size.weight, unit: first.size.unit };
 }
 
-/**
- * Avrent vekt som gjelder strekkoden: radene som oppgir den, er enige, og ingen butikk oppgir en klart mindre
- * pakning (da kan vekten gjelde flere enheter).
- */
-function agreedDrainedWeight(offers: readonly PricedProductInput[]): ParsedWeight | undefined {
-  const drained = agreedSize(
-    offers.flatMap((offer) => {
-      const size = statedDrainedWeight(offer);
-      const base = size && baseSize(size);
-      return size && base ? [{ size, base }] : [];
-    }),
-  );
-  if (!drained) return undefined;
-  const fits = offers.every((offer) => {
-    const own = usableSize(offer)?.base;
-    return own?.kind !== "mass" || own.amount * DISPUTED_SIZE_FACTOR >= drained.base.amount;
-  });
-  return fits ? { weight: drained.size.weight, unit: drained.size.unit } : undefined;
-}
-
-/**
- * Minste og største størrelse når butikkene med ferske priser er klart uenige, ellers undefined. Gamle rader
- * kan gjelde en tidligere pakning.
- */
-function disputedSizesOf(
-  offers: readonly PricedProductInput[],
+/** Minste og største størrelse når de er klart uenige, ellers undefined. Bare samme slag kan sammenlignes. */
+function clearlyDifferent(
+  sizes: readonly ComparableSize[],
 ): readonly [ParsedWeight, ParsedWeight] | undefined {
-  const { fresh } = splitByFreshness(offers, currentPriceDate);
-  const sizes = fresh
-    .flatMap((offer) => usableSize(offer) ?? [])
-    .sort((a, b) => a.base.amount - b.base.amount);
-  for (const kind of new Set(sizes.map(({ base }) => base.kind))) {
-    const sameKind = sizes.filter(({ base }) => base.kind === kind);
+  const sorted = [...sizes].sort((a, b) => a.base.amount - b.base.amount);
+  for (const kind of new Set(sorted.map(({ base }) => base.kind))) {
+    const sameKind = sorted.filter(({ base }) => base.kind === kind);
     const smallest = sameKind[0]!;
     const largest = sameKind.at(-1)!;
     if (largest.base.amount > smallest.base.amount * DISPUTED_SIZE_FACTOR) {
@@ -674,8 +662,45 @@ function disputedSizesOf(
 }
 
 /**
+ * Hva oppgitt avrent vekt betyr for alle radene, eller undefined når ingen oppgir den. Ingen rad skal regnes
+ * av nettovekten når en annen oppgir avrent vekt:
+ *  - Enige: vekten gjelder alle.
+ *  - Klart uenige, eller klart mer enn en hel pakning i en butikk (da kan den gjelde flere enheter): omstridt.
+ *  - Litt uenige: radene beholder sin egen, og de andre får ingen.
+ */
+function sharedDrainedWeight(offers: readonly PricedProductInput[]): SharedPackage | undefined {
+  const drained = offers.flatMap((offer): ComparableSize[] => {
+    const size = statedDrainedWeight(offer);
+    const base = size && baseSize(size);
+    return size && base ? [{ size, base }] : [];
+  });
+  if (drained.length === 0) return undefined;
+  const smallestDrained = drained.reduce((a, b) => (b.base.amount < a.base.amount ? b : a));
+  const smallerPackages = offers
+    .flatMap((offer) => usableSize(offer) ?? [])
+    .filter(({ base }) => base.amount < smallestDrained.base.amount);
+  const disputedSizes =
+    clearlyDifferent(drained) ?? clearlyDifferent([...smallerPackages, smallestDrained]);
+  if (disputedSizes) return { disputedSizes };
+  const sharedDrained = agreedSize(drained);
+  return sharedDrained ? { sharedDrained } : { drainedWeightUnclear: true };
+}
+
+const hasPrice = (offer: PricedProductInput): boolean =>
+  (offer.currentPrice ?? currentPriceNok(offer) ?? null) !== null;
+
+/**
+ * Minste og største størrelse når butikkene med ferske priser er klart uenige, ellers undefined. Rader uten
+ * pris og gamle rader kan gjelde en annen pakning.
+ */
+function disputedSizesOf(offers: readonly PricedProductInput[]): SharedPackage["disputedSizes"] {
+  const { fresh } = splitByFreshness(offers.filter(hasPrice), currentPriceDate);
+  return clearlyDifferent(fresh.flatMap((offer) => usableSize(offer) ?? []));
+}
+
+/**
  * Det radene for samme strekkode sier om pakningen til sammen:
- *  - Oppgir én av dem avrent vekt, gjelder den for alle butikkene (#807).
+ *  - Oppgir noen av dem avrent vekt, avgjør den for alle butikkene (#807, `sharedDrainedWeight`).
  *  - Er butikkene klart uenige om størrelsen, merkes alle, så ingen av vektene brukes i det stille.
  *  - Er alle som oppgir en størrelse, enige, får butikkene som mangler den, samme størrelse. Ikke for varer i
  *    lake, der nettovekt og avrent vekt blandes.
@@ -684,17 +709,14 @@ function disputedSizesOf(
 export function withSharedPackageSize<T extends PricedProductInput>(
   ean: string | null | undefined,
   offers: readonly T[],
-): Array<T & Pick<PricedProductInput, "sharedSize" | "sharedDrained" | "disputedSizes">> {
+): Array<T & SharedPackage> {
   if (!isGlobalBarcode(ean?.trim() ?? "")) return [...offers];
-  const sharedDrained = agreedDrainedWeight(offers);
-  if (sharedDrained) return offers.map((offer) => ({ ...offer, sharedDrained }));
+  const forAll = (shared: SharedPackage) => offers.map((offer) => ({ ...offer, ...shared }));
+  const drained = sharedDrainedWeight(offers);
+  if (drained) return forAll(drained);
   const disputedSizes = disputedSizesOf(offers);
-  if (disputedSizes) return offers.map((offer) => ({ ...offer, disputedSizes }));
-  const inLiquid = offers.some(
-    (offer) => isLiquidPacked(offer.name) || statedDrainedWeight(offer) !== undefined,
-  );
-  const agreed = inLiquid ? undefined : agreedSize(offers.flatMap((o) => usableSize(o) ?? []));
-  if (!agreed) return [...offers];
-  const sharedSize = { weight: agreed.size.weight, unit: agreed.size.unit };
-  return offers.map((offer) => ({ ...offer, sharedSize }));
+  if (disputedSizes) return forAll({ disputedSizes });
+  if (offers.some((offer) => isLiquidPacked(offer.name))) return [...offers];
+  const sharedSize = agreedSize(offers.flatMap((offer) => usableSize(offer) ?? []));
+  return sharedSize ? forAll({ sharedSize }) : [...offers];
 }

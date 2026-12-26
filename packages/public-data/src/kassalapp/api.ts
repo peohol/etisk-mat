@@ -64,7 +64,9 @@ export const KassalappProduct = z
 export type KassalappProduct = z.infer<typeof KassalappProduct>;
 
 /** Henter pakkeprisen som et tall, uansett om `current_price` er et tall eller `{ price }`. */
-export function currentPriceNok(product: KassalappProduct): number | undefined {
+export function currentPriceNok(
+  product: Pick<KassalappProduct, "current_price">,
+): number | undefined {
   const cp = product.current_price;
   if (cp === undefined || cp === null) return undefined;
   return typeof cp === "number" ? cp : cp.price;

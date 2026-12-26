@@ -37,11 +37,14 @@ og 130 g hos Oda. Prisen per kilo ble da opptil 45 % for lav.
 
 6. **Oppgitt avrent vekt gjelder strekkoden.** Oppgir én av radene i Kassalapp avrent vekt, brukes den for
    alle butikkene. «(125g) 225g Inklusive Lake» regnes som oppgitt: Navnet har nøyaktig to vekter og sier at
-   den ene har med laken, så den minste er varen. Er de oppgitte vektene uenige, brukes ingen av dem.
+   den ene har med laken, så den minste er varen. Ingen rad regnes av nettovekten når en annen oppgir
+   avrent vekt. Er de oppgitte avrente vektene litt uenige, beholder radene sin egen, og de andre avvises
+   (`drained_weight_unknown`). Er de klart uenige (pkt. 7), avvises hele strekkoden.
 7. **Klar uenighet uten avrent vekt avvises** (`package_size_disputed`). Grensen er en faktor på 1,2 mellom
    butikker med fersk pris. I et utvalg på 1472 strekkoder 26.12.2026 hadde 521 mer enn én oppgitt størrelse.
    Av dem var 25 over grensen, de fleste varer i lake eller olje. Gamle rader og rader uten pris teller ikke
-   med, for de kan gjelde en annen pakning. Regelen anslår aldri hvilken vekt som er riktig.
+   med, for de kan gjelde en annen pakning. Regelen går foran den anslåtte
+   andelen i pkt. 1–3, og anslår aldri hvilken vekt som er riktig.
 8. **`price_candidates` viser begge vektene** når butikkene er uenige, og slår opp strekkoden for inntil fem
    slike varer per søk. Søket utelater nemlig rader uten pris, der den avrente vekten ofte står.
 

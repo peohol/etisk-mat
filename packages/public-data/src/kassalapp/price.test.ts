@@ -592,12 +592,67 @@ describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => 
       });
     });
 
-    it("gjetter ikke når navnet har én vekt, eller når de oppgitte vektene spriker", () => {
+    it("gjetter ikke når navnet bare har én vekt", () => {
       const one = { name: "Mozzarella 225g inkl. lake", currentPrice: 30 };
       expect(productPricePerKg(one)).toEqual({ ok: false, reason: "drained_weight_unknown" });
-      const other = { ...withBrine, name: "Mozzarella (100g) 225g inklusive lake" };
-      const offers = withSharedPackageSize("7038010072864", [...tine, withBrine, other]);
-      expect(productPricePerKg(offers[0]!)).toMatchObject({ reason: "package_size_disputed" });
+    });
+
+    const shop = { name: "Mozzarella 225g", weight: 225, weight_unit: "g", currentPrice: 30 };
+    const stating = (grams: number) => ({
+      ...shop,
+      name: `Mozzarella (${grams}g) 225g inklusive lake`,
+    });
+
+    it("regner aldri av vekten med lake når radene er litt uenige om avrent vekt", () => {
+      const offers = withSharedPackageSize("7038010072864", [stating(120), stating(125), shop]);
+      const [first, second, third] = offers.map((offer) => productPricePerKg(offer));
+      // 30 / 0,12 kg og 30 / 0,125 kg. Av nettovekten ville den tredje blitt 30 / 0,225 = 133 kr/kg.
+      expect(first).toMatchObject({ ok: true, nokPerKg: expect.closeTo(250, 5) as number });
+      expect(second).toMatchObject({ ok: true, nokPerKg: expect.closeTo(240, 5) as number });
+      expect(third).toEqual({ ok: false, reason: "drained_weight_unknown" });
+    });
+
+    it.each([
+      ["radene er klart uenige om avrent vekt", [stating(100), stating(125), shop]],
+      // 200 g avrent kan ikke være i en pakning på 125 g; vekten gjelder trolig flere enheter.
+      [
+        "en pakning er klart mindre enn avrent vekt",
+        [stating(200), { ...shop, weight: 125, name: "Mozzarella" }],
+      ],
+    ])("avviser alle når %s", (_, rows) => {
+      for (const offer of withSharedPackageSize("7038010072864", rows)) {
+        expect(productPricePerKg(offer)).toEqual({ ok: false, reason: "package_size_disputed" });
+      }
+    });
+
+    it("anslår ikke avrent andel av en omstridt pakning", () => {
+      const olives = (grams: number) => ({
+        name: "Grønne oliven uten stein",
+        weight: grams,
+        weight_unit: "g",
+        currentPrice: 30,
+      });
+      const ctx = { allowDrainedFraction: true };
+      const price = (rows: PricedProductInput[]) =>
+        withSharedPackageSize("7038010000737", rows).map((offer) => productPricePerKg(offer, ctx));
+      // Enige butikker anslås som før: 170,1 g av 430,9 g i standarden, altså 30 / (0,3 × 0,3948) = 253 kr/kg.
+      expect(price([olives(300), olives(300)])[0]).toMatchObject({
+        ok: true,
+        nokPerKg: expect.closeTo(253.3, 0) as number,
+        package: { source: "drained_estimated" },
+      });
+      for (const result of price([olives(150), olives(300)])) {
+        expect(result).toEqual({ ok: false, reason: "package_size_disputed" });
+      }
+    });
+
+    it("en rad uten pris gjør ikke vekten omstridt, heller ikke når ingen rad har dato", () => {
+      const offers = withSharedPackageSize("8052080430286", [
+        { name: "Fersk burrata", weight: 125, weight_unit: "g", currentPrice: 50 },
+        { name: "Burrata", weight: 250, weight_unit: "g" },
+      ]);
+      // 50 kr / 0,125 kg.
+      expect(productPricePerKg(offers[0]!)).toMatchObject({ ok: true, nokPerKg: 400 });
     });
   });
 
