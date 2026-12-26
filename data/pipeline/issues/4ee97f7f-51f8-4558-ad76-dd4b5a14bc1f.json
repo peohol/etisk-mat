@@ -1,0 +1,35 @@
+{
+  "candidateId": "4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f",
+  "issues": [
+    {
+      "id": "issue-4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f-missing_weight-line1",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f",
+      "ingredientId": "ing-pico-de-gallo",
+      "linePosition": 1,
+      "explanation": "«Pico de gallo» er ikke med i skårene: mengden er «2 ss», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "2 tablespoons pico de gallo"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T11:05:00.000Z"
+    },
+    {
+      "id": "issue-4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f-missing_weight-line6",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f",
+      "ingredientId": "ing-mvt-hvitlok",
+      "linePosition": 6,
+      "explanation": "«Hvitløk» er ikke med i skårene: mengden er «1,5 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1 ½ teaspoon minced garlic"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T11:05:00.000Z"
+    }
+  ]
+}
