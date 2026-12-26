@@ -94,6 +94,7 @@ describe("felles dekningsgate (ADR 20261214-0rc7)", () => {
     expect(withBay.unresolvedMassLines).toEqual([
       {
         ingredientId: "lb",
+        lineIndex: 6,
         reason: "missing_canonical_mass",
         upperBoundGrams: undefined,
         negligible: true,

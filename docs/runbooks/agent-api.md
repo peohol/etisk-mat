@@ -167,7 +167,7 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord (høyst seks ord per
    kall; `note` sier fra om resten). Med `query` søker du på dine egne ord: stavemåter, produktnavn og
    pakningsstørrelser. `searches` viser antall treff per ord, og `matchedTerms` hvilke ord som fant hver
-   vare. Svaret har én kandidat per strekkode med pakning, butikkene og
+   vare. Svaret har én kandidat per strekkode, og én per butikk for varer uten strekkode, med pakning, butikkene og
    prisene deres, kodens kr/kg (butikken i midten) og flagg for varer som ikke er vanlige hverdagsvarer
    (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist. «Uvanlig kilopris» betyr at
    varen ligger mer enn 20 ganger over eller under de andre treffene, oftest fordi kilden har feil
@@ -176,18 +176,23 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    Koden henter opptil 100 treff og søker i tillegg i varekategorien med samme navn når det finnes flere.
    `productsFound`, `moreInKassalapp` og `note` sier om lista er kuttet. `category` avgrenser til
    Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
-   Varer uten pris eller gyldig strekkode vises ikke, fordi de ikke kan velges.
+   Varer uten pris vises ikke. `lookupCode` er koden varen velges med: strekkoden, ellers Kassalapps id og
+   butikken (`5103@JOKER_NO`). `shortCode` er butikkens korte kode, bare til opplysning.
    `priceDate` er når Kassalapp sist så prisen. Butikker med pris mer enn 90 dager eldre enn den nyeste
    (`outdated: true`) teller ikke med i butikken i midten. Flagget «gammel pris» betyr at ingen butikk har
    fersk pris: let først etter en tilsvarende vare med ferskere pris. Finnes ingen, bruk varen likevel.
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
-   strekkoder skilt med komma, hver merket `:hel` eller `:renset`, f.eks.
+   varer skilt med komma, hver merket `:hel` eller `:renset`, f.eks.
    `2000403200005:hel,2000403100008:hel`. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer
    som gir «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
    `hel` betyr at noe i pakningens vekt vanligvis ikke spises (skall, stein, skrell, bein, stilk);
    `renset` at alt i pakningen kan spises. Koden deler da prisen på hele varer på spiselig andel fra
    Matvaretabellen ([ADR 20261226-v3f7](../adr/20261226-v3f7-pris-per-spiselig-kilo.md)). Skriv i
-   begrunnelsen hva merket bygger på. Kontrolløren sjekker merkene; `get_ingredient` viser dem i
+   begrunnelsen hva merket bygger på.
+   Varer uten strekkode, som løsvekt, oppgis med `lookupCode`. Selges samme vare under flere koder, skill
+   dem med `+`, f.eks. `5251@JOKER_NO+10265@SPAR_NO:hel`, så velges butikken i midten blant de ferske. Slå
+   bare sammen samme slags vare, med høyst én kode per butikk; et oppslag har høyst ti koder. En vare med
+   strekkode velges alltid med strekkoden. Kontrolløren sjekker merkene; `get_ingredient` viser dem i
    `price.lookupKey`, med prisen per spiselig kilo i `nokPerEdibleKg`.
    Oppgi ordet som fant varen i `searchTerm`, så neste oppdatering starter der.
    Mangler en butikk pakningsstørrelsen, brukes den andre butikker er enige om for samme strekkode
@@ -320,6 +325,7 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    (miljø, pris, dyrevelferd, næring) står ikke her; de fylles med `fill_gap`.
 2. `enqueue_recipe_issue_tasks` (koordinator) legger dem inn som `resolve_recipe_issue`-oppgaver
    (`subjectId` = kandidat, `subjectDetail` = problemets id). Blokkerende problemer får prioritet 10.
+   En blokkert oppgave åpnes igjen når linjen har fått vekt, eller problemet ikke er åpent lenger.
 3. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["resolve_recipe_issue"]`), leser
    `get_recipe_issue` (hele oppskriften med linjeposisjoner, utstyr og steg) og foreslår med
    `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`
@@ -332,7 +338,10 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    en mengde, men ingen vekt, f.eks. «1 pakke spinat») krever en mengde som gir vekt, ellers
    `weight_still_missing` (ADR 0190 pkt. 10). Sier kilden bare «1 pakke» eller «1 boks», foreslås
    linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
-   mangler prisen, fylles den først. Blokkerende
+   mangler prisen, fylles den først. Smør og olje til steking i panne, i eggerøre eller på brød regner koden
+   ut når kilden ikke oppgir mengden: legg ved `cookingFat` med `use` (`pan_frying`, `scrambled_eggs` eller
+   `bread_spread`) og `positions` (linjene som stekes eller smøres); `not_derived_quantity` oppgir tallet
+   (ADR 0184 pkt. 13). Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner
    (`missing_servings`, #674): agenten anslår antallet ut fra retten og `recipe.servingsBasis` (hele
    rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser
@@ -376,7 +385,7 @@ Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kj
 ## Oppskriftsflyten: alle leddene i ett kall
 
 `advance_recipe_flow` (koordinator) legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til
-vurdering i køen, og ber om høyst én kjøring når runden er ferdig. Bruk den i stedet for å huske
+vurdering i køen, og ber om høyst én kjøring når minst én oppskrift er klar. Bruk den i stedet for å huske
 `enqueue_*`-kallene og `request_recipe_reruns` hver for seg. Hvem som kaller den, og hva svaret krever, står i
 [oppskriftsflyten](oppskriftsflyten.md). Alle bestillinger av en kjøring svarer `already_running` mens en annen
 kjøring pågår; det nye tas med i den neste.

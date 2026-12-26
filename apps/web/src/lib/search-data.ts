@@ -1,12 +1,8 @@
-import {
-  INGREDIENT_CATEGORY_LABELS_NB,
-  detectAllergensKeepingImported,
-  mergeAllergens,
-} from "@etisk-mat/domain";
-import type { Allergen, Ingredient } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import type { Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
-import { importedIngredientById, type RecipeView } from "@/lib/recipe-data";
+import type { RecipeView } from "@/lib/recipe-data";
 import { aliasesFor } from "@/data/ingredients";
 import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
@@ -16,32 +12,9 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
    oppskriftslisten og den samlede søkesiden (/sok). */
 
 /** Gjør en oppskrifts-visningsmodell om til et flatt listeelement med ferdigbygd søketekst. */
-/**
- * Allergenene en oppskrift inneholder = union av ingrediensenes allergener. Utledes DETERMINISTISK
- * fra navn/kategori (+ synonymer), eller fra ingrediensens eksplisitte fasit når den finnes. Delt av
- * oppskriftslista/søket, forsiden og «Hva kan jeg lage».
- */
-export function recipeAllergens(recipe: RecipeView): Allergen[] {
-  return mergeAllergens(
-    recipe.ingredients.map((line) => {
-      const imported = importedIngredientById(line.ingredientId);
-      return detectAllergensKeepingImported(
-        {
-          canonicalName: line.name,
-          category: line.category,
-          aliases: aliasesFor(line.ingredientId).map((alias) => alias.alias),
-          allergens: line.allergens,
-        },
-        imported && { canonicalName: imported.canonicalName, category: imported.category },
-      );
-    }),
-  );
-}
-
 export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
   const health = scoreState(recipe.scores.find((s) => s.dimension === "health"));
   const ingredientIds = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
-  const allergens = recipeAllergens(recipe);
   return {
     slug: recipe.slug,
     title: recipe.title,
@@ -68,7 +41,7 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
       .join(" ")
       .toLowerCase(),
     ingredientIds,
-    allergens,
+    allergens: recipe.allergens,
   };
 }
 

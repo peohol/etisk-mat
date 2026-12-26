@@ -1,12 +1,12 @@
-import type { Allergen } from "@etisk-mat/domain";
+import { mayContainAnyAllergen, type Allergen, type RecipeAllergens } from "@etisk-mat/domain";
 
-/* Ren, rammeverk-uavhengig logikk for å skjule retter brukeren har valgt bort – enten fordi de
-   inneholder et valgt allergen, eller en bestemt ingrediens brukeren har lagt til i «unngå»-lista.
+/* Ren, rammeverk-uavhengig logikk for å skjule retter brukeren har valgt bort – enten fordi vi ikke kan
+   utelukke et valgt allergen (#722), eller fordi de har en ingrediens brukeren har lagt i «unngå»-lista.
    Holdes adskilt fra React slik at den kan enhetstestes og deles av oppskriftslisten og søket. */
 
 export interface ExcludableRecipe {
-  /** Allergenene retten inneholder (union av ingrediensenes allergener). */
-  allergens: Allergen[];
+  /** Allergenene i retten, også de som varierer mellom merker eller er ukjente. */
+  allergens: RecipeAllergens;
   /** Distinkte ingrediens-id-er i retten. */
   ingredientIds: string[];
 }
@@ -16,23 +16,12 @@ export interface ExclusionPrefs {
   excludedIngredientIds: readonly string[];
 }
 
-/** Allergenene + ingrediensene i retten som treffer en av brukerens utelatelser. */
-export function recipeExclusionHits(
-  recipe: ExcludableRecipe,
-  prefs: ExclusionPrefs,
-): { allergens: Allergen[]; ingredientIds: string[] } {
-  const allergenSet = new Set(prefs.excludedAllergens);
-  const ingredientSet = new Set(prefs.excludedIngredientIds);
-  return {
-    allergens: recipe.allergens.filter((allergen) => allergenSet.has(allergen)),
-    ingredientIds: recipe.ingredientIds.filter((id) => ingredientSet.has(id)),
-  };
-}
-
 /** True når retten skal SKJULES gitt brukerens allergen-/ingrediensutelatelser. */
 export function isRecipeExcluded(recipe: ExcludableRecipe, prefs: ExclusionPrefs): boolean {
-  const hits = recipeExclusionHits(recipe, prefs);
-  return hits.allergens.length > 0 || hits.ingredientIds.length > 0;
+  return (
+    mayContainAnyAllergen(recipe.allergens, prefs.excludedAllergens) ||
+    recipe.ingredientIds.some((id) => prefs.excludedIngredientIds.includes(id))
+  );
 }
 
 /** True når brukeren faktisk har valgt minst én utelatelse (ellers er det ingenting å skjule). */

@@ -33,13 +33,32 @@ innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
    kaloriene kommer fra oljen. Kildedyr kan fortsatt bare settes i de animalske kategoriene.
 4. **Skåringsformlene er uendret** og beholder versjonen. Det er klassifiseringen av ingrediensene som er rettet.
 
+5. **Allergener bruker de samme navnereglene** ([#722](https://github.com/peohol/etisk-mat/issues/722)). En
+   rett har sikre allergener, varer der innholdet varierer mellom merker (loff: melk, soya, egg og sesam) og
+   varer med ukjent innhold. De to siste vises som egne setninger, ikke som «kan inneholde», som på matvarer
+   betyr spor. Filteret skjuler en rett når vi ikke kan utelukke et allergen brukeren unngår, og en rett med
+   ukjent innhold er ikke trygg for noe allergen. En eksplisitt allergenvurdering på ingrediensen er fasit.
+   Allergenene følger det Kunnskap fant i varene bak prisene og i vanlige merker (#722): sulfitt i balsamico,
+   vineddik og dijonsennep er sikkert, mens sennep i majones varierer. Saft på flaske kan ha sulfitt, men ikke
+   når oppskriften ber om nypresset. En vare som er kjent på navnet, får ikke noe forbehold, så allergenene
+   må legges inn samtidig med navnet. Er de usikre, er varen ukjent (vegansk burger). «Chilisaus» er delt i sterk og søt: den sterke varierer, den
+   søte har ingen, og et navn uten type er ukjent.
+   Kjøpte krydderblandinger («tacokrydder») har ukjente allergener, men regnes som plantebaserte.
+
+6. **Et navn regelen ikke kjenner, er ukjent** i «sauser og smakstilsetninger» og «annet», der sammensatte
+   varer havner. Andre kategorier sier selv at varen er en plante. En ukjent vare blir kjent når den får riktig
+   kategori, når `animalOrigin` settes, eller når ordet legges til i `ingredientNameRules.ts`.
+7. **En animalsk ingrediens uten mengde gir «Ikke vurdert» dyrevelferd,** også når den er valgfri. Unntaket er
+   pynt, stekefett og smakssetting, som kjennes på merkingen som garnityr eller notatet («til dryssing»,
+   «etter smak»). Egg uten mengde i stekt ris ga før dyrevelferd 100.
+
 ## Konsekvenser
 
 - I dagens katalog endres opphavet for honning, majones, loff og krydder til stekt ris. Coleslaw og timatim
   fitfit blir vegetariske uten skår for dyrevelferd og etikk. Bruschetta og gazpacho beholder tallene, men
   blir «Vegetarisk» med forbehold.
-- Navneregelen kan ta feil av en ny vare. En sammensatt vare som regelen ikke kjenner igjen, regnes som
-  plantebasert og kan fortsatt gi «Vegansk» uten grunn. Regelen er prøvd mot alle varenavn i Matvaretabellen,
+- Navneregelen kan ta feil av en ny vare. I de åpne kategoriene blir feilen et forbehold for mye, ikke et
+  «Vegansk» uten grunn. En sammensatt vare som legges i en ren plantekategori, kan fortsatt bli feil. Regelen er prøvd mot alle varenavn i Matvaretabellen,
   og en feil rettes i navneregelen eller med `animalOrigin` på ingrediensen. En test lister varene i den
   innebygde katalogen som ikke er rene planteråvarer.
 - Et velferdshull for honning eller majones kan ikke fylles med dagens kilder. Etter ADR 0190 kan slike retter

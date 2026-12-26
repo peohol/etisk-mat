@@ -42,6 +42,24 @@ export const UnspecifiedQuantityNote = z.enum([
 ]);
 export type UnspecifiedQuantityNote = z.infer<typeof UnspecifiedQuantityNote>;
 
+/** Notater som sier at en linje uten mengde er pynt, stekefett eller smakssetting. */
+const MINOR_USE_NOTE =
+  /(^|[\s,;(])(en klype|til (pynt|garnering|garnityr|servering|steking|brødskive|smøring|pensling|dryss|ringl|strø|å (steke|smøre|pensle|dryss|strø|pynt))|etter (smak|behov))/iu;
+
+/**
+ * Er en linje uten mengde bare pynt, stekefett eller smakssetting, og dermed ubetydelig for retten? En
+ * hovedingrediens kilden ikke oppga mengden av (egg i stekt ris), er det ikke: der mangler mengden (#714).
+ */
+export function isMinorUseLine(
+  line: Pick<RecipeIngredient, "note" | "isGarnish" | "unspecifiedAccepted">,
+): boolean {
+  return (
+    line.isGarnish === true ||
+    line.unspecifiedAccepted === true ||
+    (line.note !== undefined && MINOR_USE_NOTE.test(line.note))
+  );
+}
+
 export const RecipeIngredient = z
   .object({
     ingredientId: Id,

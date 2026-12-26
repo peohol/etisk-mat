@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { RecipeStep } from "@etisk-mat/domain";
 import {
   ExtractedRecipe,
+  hasEstimatedQuantityNote,
   hasPackageWeightNote,
   inventedStepNumbers,
   quantitiesNotInSource,
@@ -132,9 +133,11 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
 
   it("har bare mengder kilden oppgir, utenom dem som er avgjort", () => {
     const wrong = imported.flatMap(({ recipe, extract }) =>
-      [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()].map(
-        (position) => `${recipe.id}: ${recipe.ingredients[position]!.ingredientId}`,
-      ),
+      [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()]
+        .map((position) => recipe.ingredients[position]!)
+        // Anslått stekefett er regnet ut av koden etter en regel, og notatet sier det (ADR 0184 pkt. 13).
+        .filter((line) => !hasEstimatedQuantityNote(line))
+        .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());
   });

@@ -11,6 +11,7 @@ import {
   type PackageWeightLookup,
   type RecipeIssueView,
 } from "./recipeIssues";
+import type { GapPort } from "./ports";
 import { fakePorts, KEY_FOR, memoryQueue } from "./testPorts";
 
 const CANDIDATE = "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3";
@@ -128,7 +129,14 @@ function setup(
     rerunOverview: async () => ({ awaiting: await port.listAwaitingRerun(), heldBack: [] }),
     listAwaitingRerun: async () =>
       recorded.length > 0 && !running
-        ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", resolutions: recorded.length }]
+        ? [
+            {
+              candidateId: CANDIDATE,
+              recipeTitle: "Gazpacho",
+              ingredientIds: [],
+              resolutions: recorded.length,
+            },
+          ]
         : [],
     listRerunsInProgress: async () =>
       running
@@ -214,6 +222,66 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       action: "enqueue_recipe_issue_tasks",
     });
     expect(again).toMatchObject({ ok: true, data: { created: 0, alreadyQueued: 2 } });
+  });
+
+  it("åpner en blokkert oppgave igjen når koden ser at det den ventet på, er på plass", async () => {
+    const weightIssue = { ...issue("issue-vekt", "missing_weight") };
+    weightIssue.subject = { ...weightIssue.subject, linePosition: 8 };
+    const { ports, tasks, resolveOne, closeByEditor, claim } = setup(
+      {},
+      [],
+      [QUANTITY, weightIssue],
+    );
+    let unresolved: Set<number> | null = new Set([8]);
+    const target = {
+      ...ports,
+      recipeIssues: { ...ports.recipeIssues, unresolvedWeightPositions: async () => unresolved },
+    };
+    const enqueue = async (input = {}) => {
+      const result = await dispatch(target, KEY_FOR.koordinator, {
+        action: "enqueue_recipe_issue_tasks",
+        input,
+      });
+      if (!result.ok) throw new Error(result.message);
+      return (result.data as { reopened: number }).reopened;
+    };
+    const block = (issueId: string) => {
+      const task = resolveOne(issueId);
+      tasks.set(task.id, { ...task, status: "blocked", blockedReason: "needs_clarification" });
+    };
+    await enqueue();
+    block("issue-vekt");
+    block("issue-q-line8");
+
+    // Vekten mangler fortsatt, eller kan ikke leses: ingenting åpnes.
+    expect(await enqueue()).toBe(0);
+    unresolved = null;
+    expect(await enqueue()).toBe(0);
+    unresolved = new Set();
+    expect(await enqueue({ candidateIds: ["en-annen"] })).toBe(0);
+    expect(await enqueue()).toBe(1);
+    expect(resolveOne("issue-vekt")).toMatchObject({
+      status: "pending",
+      payload: { clarifications: [{ answer: expect.stringContaining("requeue") }] },
+    });
+    expect(resolveOne("issue-q-line8").status).toBe("blocked");
+
+    // Blokkeres den igjen, er det av en annen grunn: ingen løkke.
+    block("issue-vekt");
+    expect(await enqueue()).toBe(0);
+
+    // Et problem som er borte, skal ikke holde oppskriften fast.
+    closeByEditor("issue-q-line8");
+    expect(await enqueue()).toBe(1);
+    expect(resolveOne("issue-q-line8").status).toBe("pending");
+
+    // Under en kjøring er problemlista utdatert: vent.
+    block("issue-q-line8");
+    closeByEditor("issue-vekt");
+    claim(resolveOne("issue-q-line8").id);
+    await target.recipeIssues.requestRerun([CANDIDATE], "test");
+    expect(await enqueue()).toBe(0);
+    expect(resolveOne("issue-vekt").status).toBe("blocked");
   });
 
   it("forslag lagres først når kontrollen godkjenner, og ber om ny kjøring", async () => {
@@ -1267,6 +1335,257 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       const { propose, approve, setLookup, recorded } = await start();
       await propose();
       setLookup(next);
+      expect(await approve()).toMatchObject({ ok: true, data: { verdict: "stale" } });
+      expect(recorded).toEqual([]);
+    });
+  });
+
+  describe("smør og olje til steking i panne eller på brød etter regel (ADR 0184 pkt. 13)", () => {
+    const rule = {
+      id: "ede46865-07a5-47ef-9493-2158722241b8",
+      status: "decided",
+      title: "Hvor mye smør eller olje blir med i maten når vi steker i panne?",
+      answer: "Regn med fett fra Matvaretabellen.",
+      options: [
+        { label: "Regn ut", consequence: "Fra tabellen.", grants: ["cooking_fat_estimate"] },
+        { label: "Tillat uten mengde", consequence: "Regnes ikke med." },
+      ],
+      chosenOption: 0,
+      scope: {
+        ingredients: ["ing-mvt-smor", "ing-mvt-rapsolje"],
+        taskKinds: ["resolve_recipe_issue"],
+      },
+    } as unknown as Clarification;
+    type Line = RecipeIssueRecipe["ingredients"][number];
+    const line = (position: number, name: string, fields: Partial<Line> = {}): Line => ({
+      position,
+      ingredientId: `ing-${name.toLowerCase()}`,
+      name,
+      displayQuantity: null,
+      displayUnit: null,
+      countedUnit: null,
+      note: null,
+      optional: false,
+      unspecifiedQuantity: false,
+      section: null,
+      ...fields,
+    });
+    // Arme riddere: 55 g egg + 60 ml melk × 1,03 g/ml + 3 skiver × 40 g = 55 + 62 + 120 = 237 g.
+    const EGG = line(0, "Egg", { displayQuantity: 1, displayUnit: "stk" });
+    const MILK = line(1, "Melk", { displayQuantity: 60, displayUnit: "ml" });
+    const TOAST = line(2, "Loff", { displayQuantity: 3, displayUnit: "stk", countedUnit: "skive" });
+    const VANILLA = line(4, "Vanilje", { displayQuantity: 1, displayUnit: "ts", optional: true });
+    const FACTS: Record<string, Record<string, unknown>> = {
+      Egg: { gramPerPiece: 55 },
+      Melk: { densityGramPerMl: 1.03 },
+      Loff: { gramPerCountedUnit: { skive: 40 } },
+      Smør: { densityGramPerMl: 0.9, gramPerBreadSlice: 5 },
+    };
+    type LineIssues = Awaited<ReturnType<NonNullable<RecipeIssuePort["openLineIssues"]>>>;
+
+    async function start(
+      options: {
+        rules?: Clarification[];
+        fat?: Partial<Line>;
+        others?: Line[];
+        fatPer100Gram?: number | null;
+      } = {},
+    ) {
+      const { rules = [rule], others = [EGG, MILK, TOAST, VANILLA], fatPer100Gram = 82 } = options;
+      let lineIssues: LineIssues = [];
+      const base = setup(
+        {
+          ingredientId: "ing-mvt-smor",
+          name: "Smør",
+          note: "til steking; eller margarin",
+          optional: false,
+          sourceLines: ["Butter or margarine"],
+          ...options.fat,
+        },
+        others,
+      );
+      const ports = {
+        ...base.ports,
+        recipeIssues: {
+          ...base.ports.recipeIssues,
+          portionMassFacts: async ({ name }: { name: string }) =>
+            FACTS[name] ? { ...FACTS[name], sourceFoodName: name } : null,
+          openLineIssues: async () => lineIssues,
+        },
+        gaps: {
+          currentNutrition: async () =>
+            fatPer100Gram === null
+              ? null
+              : { values: [{ claim: "", value: fatPer100Gram, unit: "g_fat", basis: "per_100g" }] },
+        } as unknown as GapPort,
+        clarifications: {
+          list: async ({ statuses }: { statuses: string[] }) =>
+            rules.filter((item) => statuses.includes(item.status)),
+        } as unknown as ClarificationPort,
+      };
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = base.resolveOne("issue-q-line8");
+      base.claim(task.id);
+      const propose = (
+        displayQuantity: number,
+        cookingFat?: { use: string; positions: number[] },
+      ) =>
+        dispatch(ports, KEY_FOR.kunnskap, {
+          action: "resolve_recipe_issue",
+          input: {
+            taskId: task.id,
+            claimToken: TOKEN,
+            resolution: {
+              action: "set_quantity",
+              displayQuantity,
+              displayUnit: "g",
+              ...(cookingFat ? { cookingFat } : {}),
+            },
+            rationale: "Skivene dyppes i eggeblandingen og stekes i smøret.",
+          },
+        });
+      const check = () => [...base.tasks.values()].find((item) => item.kind === "quality_check")!;
+      const approve = () => {
+        base.claim(check().id);
+        return dispatch(ports, KEY_FOR.kontroll, {
+          action: "review_recipe_issue",
+          input: { taskId: check().id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+        });
+      };
+      const setLineIssues = (next: LineIssues) => {
+        lineIssues = next;
+      };
+      return { ...base, propose, approve, check, setLineIssues };
+    }
+    const TOASTED = { use: "pan_frying", positions: [0, 1, 2] };
+    const noBasis = { ok: false, code: "quantity_not_in_source" };
+
+    it("koden regner ut smøret, merker det som anslag og viser kontrolløren regnestykket", async () => {
+      const { propose, approve, check, recorded } = await start();
+      // 237 g × 3 % = 7,11 g fett; / 0,82 = 8,7 g smør.
+      const wrong = await propose(15, TOASTED);
+      expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+      expect(JSON.stringify(wrong)).toContain("9 g");
+      expect(await propose(9, TOASTED)).toMatchObject({ ok: true });
+      expect(check().payload).toMatchObject({
+        grantingRule: { id: rule.id },
+        derivedQuantity: {
+          method: "cooking_fat_estimate",
+          use: "pan_frying",
+          grams: 9,
+          friedGrams: 237,
+          fatPer100Gram: 82,
+          otherFats: [],
+          notCounted: ["Vanilje"],
+          dependsOnPositions: [0, 1, 2, 4],
+        },
+      });
+      expect(await approve()).toMatchObject({ ok: true, data: { verdict: "approve" } });
+      expect(recorded[0]?.structuredPayload).toEqual({
+        displayQuantity: 9,
+        displayUnit: "g",
+        note: "anslått mengde; til steking; eller margarin",
+      });
+    });
+
+    it("eggerøre tar opp mer fett", async () => {
+      // 3 egg × 55 g = 165 g; × 10 % = 16,5 g fett; / 0,82 = 20,1 g smør.
+      const { propose } = await start({ others: [{ ...EGG, displayQuantity: 3 }] });
+      expect(await propose(20, { use: "scrambled_eggs", positions: [0] })).toMatchObject({
+        ok: true,
+      });
+    });
+
+    it("smør på brød er 5 g per skive, bare for fett kilden har målet for", async () => {
+      const spread = { use: "bread_spread", positions: [2] };
+      const sourceLines = ["3 slices of bread, buttered"];
+      const bread = { ...TOAST, sourceLines };
+      const butter = await start({ fat: { note: "til brødskiven", sourceLines }, others: [bread] });
+      expect(await butter.propose(15, spread)).toMatchObject({ ok: true });
+      const oil = { ingredientId: "ing-mvt-rapsolje", name: "Rapsolje" };
+      expect(await (await start({ fat: oil })).propose(15, spread)).toMatchObject(noBasis);
+      // Et helt brød har ikke et kjent antall skiver.
+      const loaf = { ...TOAST, displayQuantity: 1, countedUnit: null };
+      expect(await (await start({ others: [loaf] })).propose(5, spread)).toMatchObject(noBasis);
+    });
+
+    it("uten regel eller uten at agenten sier hva fettet brukes til, settes ingen mengde", async () => {
+      expect(await (await start({ rules: [] })).propose(9, TOASTED)).toMatchObject(noBasis);
+      const other = { ...rule, chosenOption: 1 };
+      expect(await (await start({ rules: [other] })).propose(9, TOASTED)).toMatchObject(noBasis);
+      const hint = await (await start()).propose(9);
+      expect(hint).toMatchObject(noBasis);
+      expect(JSON.stringify(hint)).toContain("cookingFat");
+    });
+
+    it("gjelder ikke frityr", async () => {
+      for (const fat of [{ note: "til frityrsteking" }, { sourceLines: ["Oil for deep frying"] }]) {
+        expect(await (await start({ fat })).propose(9, TOASTED)).toMatchObject(noBasis);
+      }
+    });
+
+    it("kildens egen mengde går foran", async () => {
+      const { propose } = await start({ fat: { sourceLines: ["2 tbsp butter"] } });
+      expect(await propose(9, TOASTED)).toMatchObject({ code: "source_states_quantity" });
+    });
+
+    it("mangler vekt eller fettinnhold, eller brukes to slags stekefett, gir koden ingen mengde", async () => {
+      const unknown = line(5, "Ukjent", { displayQuantity: 1, displayUnit: "stk" });
+      const salt = line(6, "Salt", { unspecifiedQuantity: true });
+      const more = await start({ others: [EGG, unknown, salt] });
+      expect(await more.propose(9, { use: "pan_frying", positions: [0, 5] })).toMatchObject(
+        noBasis,
+      );
+      expect(await more.propose(9, { use: "pan_frying", positions: [0, 6] })).toMatchObject(
+        noBasis,
+      );
+      expect(await (await start({ fatPer100Gram: null })).propose(9, TOASTED)).toMatchObject(
+        noBasis,
+      );
+      const oil = line(7, "Rapsolje", { ingredientId: "ing-mvt-rapsolje", note: "til steking" });
+      const two = await start({ others: [EGG, MILK, TOAST, oil] });
+      expect(await two.propose(9, TOASTED)).toMatchObject(noBasis);
+    });
+
+    it("annet fett uten nevnt bruk navngis, så agenten og kontrolløren leser stegene", async () => {
+      const oil = line(7, "Rapsolje", {
+        ingredientId: "ing-mvt-rapsolje",
+        displayQuantity: 1,
+        displayUnit: "ss",
+        sourceLines: ["1 ss rapsolje"],
+      });
+      const { propose, check } = await start({ others: [EGG, MILK, TOAST, oil] });
+      const wrong = JSON.stringify(await propose(15, TOASTED));
+      expect(wrong).toContain("«Rapsolje»");
+      expect(wrong).toContain("samme panne");
+      // Oljen kan høre til en dressing, så den stopper ikke smøret av seg selv.
+      expect(await propose(9, TOASTED)).toMatchObject({ ok: true });
+      expect(check().payload).toMatchObject({ derivedQuantity: { otherFats: ["Rapsolje"] } });
+    });
+
+    it("linjene må finnes, ikke være valgfrie og ikke være fettet selv", async () => {
+      const { propose } = await start();
+      for (const position of [4, 8, 99]) {
+        expect(
+          await propose(9, { use: "pan_frying", positions: [0, 1, 2, position] }),
+        ).toMatchObject({ ok: false, code: "invalid" });
+      }
+    });
+
+    it("venter når maten kan bli endret, men ikke når et valg bare bekrefter ingrediensen", async () => {
+      const { propose, approve, recorded, setLineIssues } = await start();
+      const match = {
+        issueId: "issue-loff",
+        linePosition: 2,
+        kind: "uncertain_ingredient_match" as const,
+        decidedAction: "choose_match" as const,
+      };
+      setLineIssues([match]);
+      expect(await propose(9, TOASTED)).toMatchObject({ code: "reference_unsettled" });
+      setLineIssues([{ ...match, confirmsLine: true }]);
+      expect(await propose(9, TOASTED)).toMatchObject({ ok: true });
+      // Endres brødet før kontrollen, er forslaget utdatert.
+      setLineIssues([match]);
       expect(await approve()).toMatchObject({ ok: true, data: { verdict: "stale" } });
       expect(recorded).toEqual([]);
     });

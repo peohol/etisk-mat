@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { describePageError } from "@/lib/page-error";
 
 /**
  * Global feilgrense (ytterste sikkerhetsnett i App Router). Fanger unntak som skjer i rot-layouten
@@ -13,10 +14,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
     console.error("Uventet feil:", error);
   }, [error]);
 
-  const isStale =
-    /server action/i.test(error.message) ||
-    /was not found on the server/i.test(error.message) ||
-    error.name === "UnrecognizedActionError";
+  const { title, text } = describePageError(error);
 
   return (
     <html lang="nb">
@@ -34,14 +32,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         }}
       >
         <div style={{ maxWidth: 520, textAlign: "center" }}>
-          <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>
-            {isStale ? "Siden ble oppdatert" : "Noe gikk galt"}
-          </h1>
-          <p style={{ marginTop: 12, lineHeight: 1.5, color: "#444" }}>
-            {isStale
-              ? "En nyere versjon av siden er tilgjengelig. Last inn siden på nytt for å fortsette – det du fylte inn ble ikke lagret."
-              : "Vi klarte ikke å vise siden akkurat nå. Prøv å laste den inn på nytt."}
-          </p>
+          <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>{title}</h1>
+          <p style={{ marginTop: 12, lineHeight: 1.5, color: "#444" }}>{text}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}

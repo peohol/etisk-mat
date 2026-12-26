@@ -22,8 +22,7 @@ const STATIC_ROUTES = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = resolveSiteUrl();
-  // Begge kildene degraderer til tomme lister uten Supabase (fail-open, se recipe-visibility.ts/
-  // published-ingredients.ts) – sitemapet inneholder da bare de statiske sidene.
+  // Svarer ikke databasen, feiler ruten (#721), så søkemotorene beholder forrige sitemap.
   const [recipes, ingredients] = await Promise.all([
     loadVisibleRecipeViews(),
     loadPublishedIngredients(),

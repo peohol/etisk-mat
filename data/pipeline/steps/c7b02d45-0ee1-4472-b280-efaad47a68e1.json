@@ -6,7 +6,7 @@
         "id": "g-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: tomat, løk, koriander, salt, lime, pepper, jalapeño, hvitløk og chilisaus.",
+        "text": "Finn frem alt: tomat, løk, koriander, salt, lime, pepper, jalapeño, hvitløk og sterk chilisaus.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -207,7 +207,7 @@
         "id": "g-7",
         "order": 7,
         "kind": "combine",
-        "text": "Smak til med chilisaus etter ønske.",
+        "text": "Smak til med sterk chilisaus etter ønske.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 8

@@ -36,8 +36,9 @@ export default async function AllergenerPage() {
             Allergener
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
-            Velg allergener og ingredienser du vil unngå. Retter som inneholder dem skjules som
-            standard i oppskriftslista og søket – du kan alltid vise dem igjen.
+            Velg allergener og ingredienser du vil unngå. Retter som har dem, eller der vi ikke kan
+            utelukke dem, skjules som standard i oppskriftslista og søket. Du kan alltid vise dem
+            igjen.
           </p>
         </div>
       </div>

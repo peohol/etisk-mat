@@ -48,7 +48,7 @@ describe("merker for hel eller renset vare (#645)", () => {
 
   it("samme strekkode er bare merket for ingrediensen den er vurdert for", () => {
     expect(priceItemsOf(observation({ ingredientId: "ing-annen" }))).toEqual([
-      { ean: "2000403200005" },
+      { codes: ["2000403200005"] },
     ]);
   });
 

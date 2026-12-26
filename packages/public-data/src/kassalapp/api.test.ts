@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   searchProductPage,
   searchProducts,
+  productById,
   productsByEan,
   currentPriceNok,
   readApiToken,
@@ -99,6 +100,18 @@ describe("searchProductPage (#637)", () => {
     });
   });
 
+  it("varer uten kode er bare med når kalleren ber om det (#639)", async () => {
+    const fetchImpl = respond(SEARCH_RESPONSE);
+    await searchProductPage("basilikum", {
+      apiToken: "ok",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      includeWithoutCode: true,
+    });
+    expect(new URL(fetchImpl.mock.calls[0]![0]).searchParams.has("exclude_without_ean")).toBe(
+      false,
+    );
+  });
+
   it("siste side har ingen flere treff, og uventet kategoriform forkaster ikke varen", async () => {
     const fetchImpl = respond({
       data: [{ name: "Løk", category: "Løk" }],
@@ -153,6 +166,20 @@ describe("productsByEan – wrapper-svarformen { data: { products: [...] } } med
     const mock = fetchImpl as unknown as ReturnType<typeof vi.fn>;
     const [url] = mock.mock.calls[0] as [string];
     expect(url).toBe("https://kassal.app/api/v1/products/ean/7038010009457");
+  });
+});
+
+describe("productById", () => {
+  it("henter butikkraden på id, og gir undefined når den ikke finnes (#639)", async () => {
+    const answer = (body: object, status: number) =>
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+    const found = answer({ data: { id: 5103, name: "Kålrot pr stk", ean: "4747" } }, 200);
+    const call = (fetchImpl: ReturnType<typeof answer>) =>
+      productById(5103, { apiToken: "ok", fetchImpl: fetchImpl as unknown as typeof fetch });
+    expect(await call(found)).toMatchObject({ id: 5103, ean: "4747" });
+    expect(found.mock.calls[0]![0]).toBe("https://kassal.app/api/v1/products/id/5103");
+    expect(await call(answer({ message: "No query results" }, 404))).toBeUndefined();
+    await expect(call(answer({}, 500))).rejects.toThrow("500");
   });
 });
 

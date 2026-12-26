@@ -4,7 +4,12 @@ import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
-import { quantityText, STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
+import {
+  hasEstimatedQuantityNote,
+  quantityText,
+  STEP_PHASES,
+  stepKindPhaseTitle,
+} from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
   formatReferencePercent,
@@ -24,6 +29,7 @@ import {
   SourceTag,
 } from "@etisk-mat/ui";
 import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
+import { AllergenInfo } from "@/components/AllergenInfo";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
@@ -848,8 +854,14 @@ export function RecipeDetail({
                         derived: false,
                       } as const);
                     const canCycle = options.length > 1;
-                    // Avrundet, tetthets-/standardvekt-utledede mål er anslag ⇒ «~»-prefiks.
-                    const qtyText = `${current.derived ? "~" : ""}${quantityText(current.quantity, current.quantityMin, fmtQty)}`;
+                    // Mengden er anslått (stekefett, ADR 0184): «ca.», som for anslått antall porsjoner.
+                    // Avrundede, tetthets-/standardvekt-utledede mål får «~».
+                    const approximate = hasEstimatedQuantityNote(line)
+                      ? "ca. "
+                      : current.derived
+                        ? "~"
+                        : "";
+                    const qtyText = `${approximate}${quantityText(current.quantity, current.quantityMin, fmtQty)}`;
                     // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
                     // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
@@ -932,6 +944,17 @@ export function RecipeDetail({
                 ? " Der kilden oppgir et intervall («2–3»), er næring, miljø og pris regnet med høyeste verdi."
                 : null}
             </p>
+            <h3 className="em-ingsection">Allergener</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <AllergenInfo allergens={recipe.allergens} />
+              <p className="em-faint" style={{ fontSize: 11.5 }}>
+                {Object.values(recipe.allergens).every((list) => list.length === 0)
+                  ? "Vi fant ingen av de 14 merkepliktige allergenene i ingredienslisten. "
+                  : null}
+                Allergenene er utledet av ingrediensnavnene og kan være ufullstendige. Sjekk alltid
+                pakken hvis du er allergisk.
+              </p>
+            </div>
           </Section>
 
           {recipe.equipment.length > 0 ? (

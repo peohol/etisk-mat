@@ -38,7 +38,7 @@ import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadPackageWeight } from "./gap-fill-price";
-import { lookupMassFacts } from "./mass-facts";
+import { lookupGramPerBreadSlice, lookupMassFacts } from "./mass-facts";
 import { recipeRunHistory, requestPipelineRun, rerunsInProgress } from "./pipeline-run";
 
 /**
@@ -250,6 +250,18 @@ function build(proposal: ProposedRecipeResolution, extra: { reviewedBy?: string;
   );
 }
 
+/** Bekrefter ingrediensvalget bare den ingrediensen linjen alt har (#713)? Da blir ikke linjen endret. */
+function confirmsOwnIngredient(
+  resolution: ReviewResolution | undefined,
+  issue: ReviewIssue,
+): boolean {
+  return (
+    resolution?.action === "choose_match" &&
+    issue.ingredientId !== undefined &&
+    resolution.structuredPayload?.matchedIngredientId === issue.ingredientId
+  );
+}
+
 const NOT_OPEN = {
   ok: false as const,
   code: "not_open" as const,
@@ -340,9 +352,11 @@ async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
     .map((candidateId) => {
       const decision = decisionByCandidate.get(candidateId);
       const tried = lastTried(candidateId);
+      const recipe = loadCandidateRecipe(candidateId);
       return {
         candidateId,
-        recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+        recipeTitle: recipe?.title ?? null,
+        ingredientIds: [...new Set(recipe?.ingredients.map((line) => line.ingredientId))],
         resolutions: byCandidate.get(candidateId) ?? 0,
         ...(decision ? { decision } : {}),
         ...(dataComplete.has(candidateId) ? { dataComplete: true as const } : {}),
@@ -521,15 +535,22 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       const gramPerPiece = facts?.gramPerPiece;
       const gramPerCountedUnit = facts?.gramPerCountedUnit;
       const densityGramPerMl = facts?.densityGramPerMl ?? borrowed?.value;
-      if (gramPerPiece === undefined && !gramPerCountedUnit && densityGramPerMl === undefined) {
+      const gramPerBreadSlice = lookupGramPerBreadSlice(line.name);
+      if (
+        gramPerPiece === undefined &&
+        !gramPerCountedUnit &&
+        densityGramPerMl === undefined &&
+        gramPerBreadSlice === undefined
+      ) {
         return null;
       }
       return {
         ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+        ...(gramPerBreadSlice !== undefined ? { gramPerBreadSlice } : {}),
         sourceFoodName:
-          facts?.matchedFoodName ?? `tetthet lånt fra ${borrowed?.fromId ?? "ukjent"}`,
+          facts?.matchedFoodName ?? (borrowed ? `tetthet lånt fra ${borrowed.fromId}` : line.name),
       };
     },
 
@@ -542,7 +563,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     async openLineIssues(candidateId) {
       // Åpne linjeproblemer for oppskriften, med en eventuell lagret (ikke innført) beslutning.
       const resolutions = await loadResolutions();
-      const decided = new Map(resolutions.map((item) => [item.issueId, item.action]));
+      const decided = new Map(resolutions.map((item) => [item.issueId, item]));
       return loadReviewIssuesForCandidate(candidateId).flatMap((issue) =>
         issue.status === "open" &&
         issue.subjectType === "recipe_line" &&
@@ -552,7 +573,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
                 issueId: issue.id,
                 linePosition: issue.linePosition,
                 kind: issue.kind,
-                decidedAction: decided.get(issue.id) ?? null,
+                decidedAction: decided.get(issue.id)?.action ?? null,
+                confirmsLine: confirmsOwnIngredient(decided.get(issue.id), issue),
               },
             ]
           : [],

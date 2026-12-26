@@ -2,8 +2,9 @@
 //
 // Oppskriftene leses via `SupabaseRecipeRepository` (service-role, omgår RLS) og id-ene brokeres
 // tilbake til fixture-id-er (`recipe-id-bridge.ts`) så overlegg/substitusjoner/vurderinger fortsatt
-// matcher. Returnerer null når Supabase ikke er konfigurert eller lesingen feiler – kaller faller da
-// tilbake til det innebakte bundlet (samme degraderingsmønster som `getLiveRecipeRatings`).
+// matcher. Returnerer null bare når Supabase ikke er konfigurert (lokalt og i CI) – kaller viser da
+// oppskriftene fra filene. Feiler lesingen, kastes `CatalogueUnavailableError`: filene inneholder også
+// oppskrifter som ikke er gjort synlige, så de er ikke en trygg reserve (#721).
 //
 // Funksjonen er IKKE selv `react`-cachet: den kalles via den request-cachede seamen
 // `loadPublishedPipelineData()`, så den kjører maks én gang per forespørsel.
@@ -11,6 +12,7 @@
 import type { Recipe } from "@etisk-mat/domain";
 import { SupabaseRecipeRepository } from "@etisk-mat/repository";
 import { createSupabaseAdminClient } from "./admin";
+import { assertDatabaseOptional, CatalogueUnavailableError } from "./catalogue-unavailable";
 import { bridgeDbRecipes } from "./recipe-id-bridge";
 
 export async function loadLivePublishedRecipes(
@@ -20,7 +22,10 @@ export async function loadLivePublishedRecipes(
     throw new Error("loadLivePublishedRecipes er kun server-side (service-role).");
   }
   const client = createSupabaseAdminClient();
-  if (!client) return null;
+  if (!client) {
+    assertDatabaseOptional();
+    return null;
+  }
   try {
     const all = await SupabaseRecipeRepository.fromSupabaseClient(client).list();
     const published = all.filter((recipe) => recipe.status === "published");
@@ -47,6 +52,6 @@ export async function loadLivePublishedRecipes(
     return recipes;
   } catch (error) {
     console.error("Feil ved live-lesing av publiserte oppskrifter fra Supabase:", error);
-    return null;
+    throw new CatalogueUnavailableError(error);
   }
 }

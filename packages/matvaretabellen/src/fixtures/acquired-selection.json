@@ -163,7 +163,7 @@
     "foodId": "10.177",
     "ingredientId": "ing-mvt-chilisaus",
     "slug": "chilisaus",
-    "canonicalName": "Chilisaus",
+    "canonicalName": "Søt chilisaus",
     "category": "sauser_smakstilsetninger",
     "rationale": "Auto-hentet fra Matvaretabellen («Chilisaus, søt», matvarekode 10.177). Kategori valgt manuelt – mapping bør reviewes."
   },

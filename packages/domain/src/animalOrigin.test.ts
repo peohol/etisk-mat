@@ -28,6 +28,7 @@ describe("animalOriginOf", () => {
     ["Honning", "tørrvarer_bakevarer", "vegetarian"],
     ["Majones", "sauser_smakstilsetninger", "vegetarian"],
     ["Aioli", "sauser_smakstilsetninger", "vegetarian"],
+    ["Tartarsaus", "sauser_smakstilsetninger", "vegetarian"],
     ["Eggnudler", "korn", "vegetarian"],
     ["Smør", "fett_olje", "vegetarian"],
     ["Crème fraîche", "annet", "vegetarian"],
@@ -36,6 +37,10 @@ describe("animalOriginOf", () => {
     ["Laktosefri melk", "annet", "vegetarian"],
     // Kjøtt, fisk og slakteprodukter
     ["Gelatin, plater/pulver", "annet", "non_vegetarian"],
+    ["Pancetta", "annet", "non_vegetarian"],
+    ["Foie gras", "annet", "non_vegetarian"],
+    ["Lakserogn", "annet", "non_vegetarian"],
+    ["Bonitoflak", "annet", "non_vegetarian"],
     ["Smult", "fett_olje", "non_vegetarian"],
     ["Fiskesaus", "sauser_smakstilsetninger", "non_vegetarian"],
     ["Østerssaus", "sauser_smakstilsetninger", "non_vegetarian"],
@@ -49,6 +54,15 @@ describe("animalOriginOf", () => {
     ["Buljongpulver", "sauser_smakstilsetninger", "uncertain"],
     ["Margarin, myk", "fett_olje", "uncertain"],
     ["Mørk sjokolade", "annet", "uncertain"],
+    // Navn regelen ikke kjenner, i kategoriene der sammensatte varer havner (#714)
+    ["Husets saus", "sauser_smakstilsetninger", "uncertain"],
+    ["Chilisaus", "sauser_smakstilsetninger", "uncertain"],
+    ["Sterk chilisaus", "sauser_smakstilsetninger", "none"],
+    ["Søt chilisaus", "sauser_smakstilsetninger", "none"],
+    ["Aspik", "annet", "uncertain"],
+    ["Hjerte i biter", "annet", "uncertain"],
+    ["Potetgrateng", "annet", "uncertain"],
+    ["Tomatsaus", "sauser_smakstilsetninger", "uncertain"],
     ["Krydderblanding til stekt ris", "krydder_urter", "uncertain"],
     ["Pasta, fersk", "korn", "uncertain"],
     ["Pasta, naturell, fersk, rå", "korn", "uncertain"],
@@ -66,6 +80,7 @@ describe("animalOriginOf", () => {
     // Varen vi regner med er uten, men noen merker har melk eller egg
     ["Loff", "korn", "varies"],
     ["Grovbrød", "korn", "varies"],
+    ["Griljermel", "annet", "varies"],
     // Kontrollert av Kunnskap i #714
     ["Pitabrød", "korn", "none"],
     ["Makaroni, tørr", "korn", "none"],
@@ -92,6 +107,9 @@ describe("animalOriginOf", () => {
     ["Vegansk majones", "sauser_smakstilsetninger", "none"],
     ["Plantebasert middagsdeig", "annet", "none"],
     ["Soyasaus", "sauser_smakstilsetninger", "none"],
+    ["Pak choi", "grønnsak", "none"],
+    ["Tamarindpasta", "sauser_smakstilsetninger", "none"],
+    ["Hermetiske tomater", "annet", "none"],
     ["Sukker", "tørrvarer_bakevarer", "none"],
   ])("%s (%s) → %s", (name, category, expected) => {
     expect(animalOriginOf(ingredient(name, category))).toBe(expected);
@@ -111,7 +129,20 @@ describe("animalOriginOf", () => {
     expect(animalOriginOf(ingredient("Husets saus", "annet", { allergens: ["fisk"] }))).toBe(
       "non_vegetarian",
     );
-    expect(animalOriginOf(ingredient("Majones uten egg", "annet", { allergens: [] }))).toBe("none");
+    // Uten egg er ikke det samme som uten noe animalsk.
+    expect(animalOriginOf(ingredient("Majones uten egg", "annet", { allergens: [] }))).toBe(
+      "uncertain",
+    );
+  });
+
+  it("en ukjent vare i «annet» blir kjent når kategorien rettes til grønnsak", () => {
+    const draft = ingredient("Pak choi", "annet");
+    expect(animalOriginOf(draft)).toBe("uncertain");
+    const corrected = applyIngredientDisplayOverride(draft, {
+      ingredientId: "ing-test",
+      category: "grønnsak",
+    });
+    expect(animalOriginOf(corrected)).toBe("none");
   });
 
   it("et nytt visningsnavn skjuler ikke at varen er animalsk", () => {

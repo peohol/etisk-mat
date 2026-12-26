@@ -62,8 +62,8 @@ export const ALLERGEN_DESCRIPTIONS_NB: Record<Allergen, string> = {
   nøtter: "Mandler, hasselnøtter, valnøtter, cashew, pekan, paranøtter, pistasj og makadamia.",
   selleri: "Selleri, sellerirot og selleristang.",
   sennep: "Sennep og sennepsfrø.",
-  sesam: "Sesamfrø og tahini.",
-  sulfitt: "Svoveldioksid og sulfitt (ofte i tørket frukt, vin og enkelte ferdigvarer).",
+  sesam: "Sesamfrø, tahini og hummus.",
+  sulfitt: "Svoveldioksid og sulfitt (ofte i tørket frukt, vin, vineddik og sitronsaft på flaske).",
   lupin: "Lupin og lupinmel.",
   bløtdyr: "Blåskjell, østers, kamskjell, snegler, blekksprut og akkar.",
 };
@@ -73,6 +73,7 @@ export const ALLERGEN_DESCRIPTIONS_NB: Record<Allergen, string> = {
  *
  * - `keywords`: matches som delstreng i hvert navne-/synonym-token (etter lowercasing). Velg ord som
  *   peker entydig på allergenet, og la sammensetninger («hvetemel», «kjernemelk») fanges av delstrengen.
+ * - `words`: som `keywords`, men hele ordet må være likt («øl» er for kort til å letes etter inni andre).
  * - `excludePrefixes`: token som BEGYNNER med ett av disse hoppes over for allergenet – for å unngå
  *   kjente falske treff (f.eks. «kokosmelk»/«havredrikk» er ikke melk; «mandelpotet» er ikke nøtt).
  * - `excludeWords`: ord som tas ut av tokenet før nøkkelordene prøves, fordi de inneholder et av dem
@@ -81,6 +82,7 @@ export const ALLERGEN_DESCRIPTIONS_NB: Record<Allergen, string> = {
  */
 interface AllergenRule {
   keywords: readonly string[];
+  words?: readonly string[];
   excludePrefixes?: readonly string[];
   excludeWords?: readonly string[];
   categories?: readonly IngredientCategory[];
@@ -106,7 +108,17 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "loff",
       "brød",
       "lasagne",
+      "griljermel",
+      "filodeig",
+      "eggnudel",
+      "eggnudler",
+      "lefse",
+      "løkring",
+      "panko",
+      "saltstenger",
+      "udon",
     ],
+    words: ["øl", "gulløl", "lettøl", "pils", "sterkøl", "vørterøl"],
     // Kornkategorien impliserer gluten, MED unntak for naturlig glutenfrie korn under (ris, mais,
     // bokhvete, quinoa, hirse, polenta) – som «bokhvete» (har «hvete» i navnet, men er glutenfri).
     categories: ["korn"],
@@ -128,7 +140,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
     ],
   },
   skalldyr: {
-    keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill"],
+    keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill", "skalldyr"],
   },
   egg: {
     keywords: [
@@ -136,6 +148,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "majones",
       "aioli",
       "remulade",
+      "tartarsaus",
       "bearnaise",
       "bernaise",
       "hollandaise",
@@ -163,15 +176,31 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       // Worcestersaus og dashi lages av ansjos og tørket fisk.
       "worcester",
       "dashi",
+      "bonito",
+      "rogn",
     ],
     excludePrefixes: ["seitan"],
-    excludeWords: ["kviteseid"],
+    excludeWords: ["kviteseid", "rognebær"],
   },
   peanøtter: {
     keywords: ["peanøtt", "jordnøtt"],
   },
   soya: {
-    keywords: ["soya", "soja", "tofu", "edamame", "miso", "tempeh"],
+    keywords: [
+      "soya",
+      "soja",
+      "tofu",
+      "edamame",
+      "miso",
+      "tempeh",
+      "tamari",
+      "teriyaki",
+      "hoisin",
+      "nutella",
+      // Varen vi regner med, er laget av soyabønner (#722).
+      "middagsdeig",
+    ],
+    excludeWords: ["tamarind"],
   },
   melk: {
     keywords: [
@@ -185,6 +214,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "kasein",
       "laktose",
       "kefir",
+      "nutella",
       "kvarg",
       "skyr",
       // Meierivarer uten et melkeord i navnet (kategorien fanger dem bare når varen er alene).
@@ -195,6 +225,16 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "ricotta",
       "mascarpone",
       "halloumi",
+      "brie",
+      "camembert",
+      "paneer",
+      "labneh",
+      // Iskrem uten et melkeord. «Is» alene kan være isbiter, og «saftis» er uten melk.
+      "bæris",
+      "iskrem",
+      "sjokoladeis",
+      "softis",
+      "vaniljeis",
       "fraiche",
       "tzatziki",
       "ghee",
@@ -246,18 +286,29 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
   },
   nøtter: {
     keywords: [
+      "nøtt",
       "mandel",
       // Norsk flertall «mandler»/«mandlene» mister «e»-en, så «mandel» som delstreng bommer.
       "mandl",
-      "hasselnøtt",
-      "valnøtt",
       "cashew",
       "pekan",
-      "paranøtt",
       "pistasj",
       "makadamia",
+      "marsipan",
+      "nutella",
+      "macadamia",
     ],
     excludePrefixes: ["mandelpotet"],
+    // Disse er ikke blant nøttene i allergenlista (peanøtter er et eget allergen).
+    excludeWords: [
+      "peanøtt",
+      "jordnøtt",
+      "kokosnøtt",
+      "muskatnøtt",
+      "tigernøtt",
+      "peppernøtt",
+      "butternøtt",
+    ],
   },
   selleri: {
     keywords: ["selleri"],
@@ -266,16 +317,35 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
     keywords: ["sennep", "dijon"],
   },
   sesam: {
-    keywords: ["sesam", "tahini"],
+    keywords: ["sesam", "tahini", "hummus"],
+    words: ["halva"],
   },
   sulfitt: {
-    keywords: ["sulfitt", "svoveldioksid"],
+    // Kunnskap fant sulfitt i varene bak prisene våre eller i vanlige merker (#722).
+    keywords: [
+      "sulfitt",
+      "svoveldioksid",
+      "balsamico",
+      "vineddik",
+      "vinseddik",
+      "sherryeddik",
+      "dijon",
+    ],
   },
   lupin: {
     keywords: ["lupin"],
   },
   bløtdyr: {
-    keywords: ["blåskjell", "østers", "kamskjell", "snegle", "blekksprut", "akkar", "musling"],
+    keywords: [
+      "blåskjell",
+      "østers",
+      "kamskjell",
+      "snegle",
+      "blekksprut",
+      "akkar",
+      "calamari",
+      "musling",
+    ],
     excludeWords: ["østerssopp"],
   },
 };
@@ -325,6 +395,7 @@ export function detectAllergens(input: AllergenDetectionInput): Allergen[] {
       !!input.category && (rule.categories?.includes(input.category) ?? false) && !anyExcludedToken;
     const keywordHit = tokens.some((token) => {
       if (isExcludedToken(token)) return false;
+      if (rule.words?.includes(token)) return true;
       const rest = (rule.excludeWords ?? []).reduce((t, word) => t.replaceAll(word, " "), token);
       return rule.keywords.some((keyword) => rest.includes(keyword));
     });
