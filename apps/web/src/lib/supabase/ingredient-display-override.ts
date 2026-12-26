@@ -16,18 +16,22 @@ export function getIngredientDisplayOverrideRepository(): SupabaseIngredientDisp
   return client ? SupabaseIngredientDisplayOverrideRepository.fromSupabaseClient(client) : null;
 }
 
-/**
- * Alle lagrede visningsoverlegg, ordnet etter ingrediens-id. Tom liste når Supabase mangler eller
- * kallet feiler – kaster aldri.
- */
-export async function loadIngredientDisplayOverrides(): Promise<IngredientDisplayOverride[]> {
+/** Alle lagrede visningsoverlegg, ordnet etter ingrediens-id. `null` når de ikke kan leses (fail closed). */
+export async function loadIngredientDisplayOverridesStrict(): Promise<
+  IngredientDisplayOverride[] | null
+> {
   const repo = getIngredientDisplayOverrideRepository();
-  if (!repo) return [];
+  if (!repo) return null;
   try {
     return onCanonicalIngredientId(await repo.list());
   } catch {
-    return [];
+    return null;
   }
+}
+
+/** Som over, men tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
+export async function loadIngredientDisplayOverrides(): Promise<IngredientDisplayOverride[]> {
+  return (await loadIngredientDisplayOverridesStrict()) ?? [];
 }
 
 /**
