@@ -52,6 +52,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       speilegg og tzatziki, som alt ligger på nettstedet.
 - [x] Amerikanske pannekaker og tabbouleh har kildens antall porsjoner, 3 og 8
       ([#681](https://github.com/peohol/etisk-mat/issues/681)).
+- [ ] Samlet tid skal komme fra kilden, ellers stå tom ([#689](https://github.com/peohol/etisk-mat/issues/689)).
+      Ti oppskrifter i køen er rettet; importen og tzatziki gjenstår.
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
