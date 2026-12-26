@@ -1,5 +1,6 @@
 import type { EvidenceItem, IngredientWelfareSource } from "@etisk-mat/domain";
 import {
+  buildAgribalyseEcotoxEvidence,
   buildAgribalyseProductEvidence,
   buildPooreNemecekEvidence,
   buildProductBiodiversityEvidence,
@@ -38,9 +39,7 @@ export function agentEnvironmentEvidence(
     items.push(
       ...buildPooreNemecekEvidence({ ...target, product: lookup.product, rationale }),
       ...(risk ? [risk] : []),
-      ...(lookup.ecotox ? buildAgribalyseProductEvidence(lookup.ecotox, target) : []).filter(
-        (item) => item.valueUnit === "ctue_ecotox",
-      ),
+      ...(lookup.ecotox ? buildAgribalyseEcotoxEvidence(lookup.ecotox, target) : []),
     );
   }
   return items.map((item) => ({
@@ -84,8 +83,8 @@ export function agentEnvironmentLookupKey(stored: readonly EvidenceItem[]): stri
 }
 
 /**
- * Samme fylling: nøyaktig de samme bevisene (id, tall, enhet og agentmerknad). Navnet kan ha endret seg, og
- * fyllinger fra før #801 har ikke avskogingsrisiko.
+ * Samme fylling: nøyaktig de samme bevisene (id, tall, enhet og agentmerknad). Navnet og den faste teksten
+ * foran agentmerknaden kan ha endret seg, og fyllinger fra før #801 har ikke avskogingsrisiko.
  */
 export function isSameAgentEnvironmentFill(
   stored: readonly EvidenceItem[],
@@ -99,9 +98,10 @@ export function isSameAgentEnvironmentFill(
   } catch {
     return false;
   }
+  const agentNote = (item: EvidenceItem) => item.notes?.split(AGENT_FILL_NOTE_PREFIX)[1] ?? "";
   const signature = (items: readonly EvidenceItem[]) =>
     items
-      .map((item) => [item.id, item.value, item.valueUnit, item.notes ?? ""].join("|"))
+      .map((item) => [item.id, item.value, item.valueUnit, agentNote(item)].join("|"))
       .sort()
       .join("\n");
   const withoutRisk = expected.filter((item) => item.valueUnit !== "biodiversity_risk");

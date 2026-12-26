@@ -36,21 +36,39 @@ describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
     expect(incomplete.map(([id]) => id)).toEqual([]);
   });
 
-  it("bare varene rubrikken mangler regel for, er uten avskogingsrisiko", () => {
-    // Venter på en faglig vurdering (#805). Får en ny vare klimatall uten risiko, feiler testen: legg
-    // til en rad i BIO_ROWS, eller før varen opp i saken og her.
+  it("alle med klimatall i koden har avskogingsrisiko", () => {
+    // Får en ny vare klimatall uten risiko, feiler testen: legg til en rad i BIO_ROWS, eller be Kunnskap
+    // vurdere trinnet og før varen opp her så lenge.
     const missing = [...pipelineEnvironmentEvidenceByIngredientId]
       .filter(([id, items]) => hasClimateValue(items, id) && !value(id, "biodiversity_risk"))
       .map(([id]) => id)
       .sort();
-    expect(missing).toEqual([
-      "ing-mvt-avokado",
-      "ing-mvt-bakepulver",
-      "ing-mvt-banan",
-      "ing-mvt-chilisaus",
-      "ing-mvt-majones",
-      "ing-mvt-natron",
-    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it("trinnene Kunnskap har avgjort, med kilden de bygger på (#805)", () => {
+    // Verdiene er satt etter tabellen i saken: lav 80, moderat 55, ubetydelig 90 (ADR 0044).
+    const expected: [string, number, string][] = [
+      ["ing-mvt-banan", 80, "src-deduce-deforestation"],
+      ["ing-mvt-majones", 80, "src-deduce-deforestation"],
+      ["ing-dijonsennep", 80, "src-deduce-deforestation"],
+      ["ing-sterk-chilisaus", 80, "src-deduce-deforestation"],
+      ["ing-mvt-chilisaus", 80, "src-deduce-deforestation"],
+      ["ing-mvt-avokado", 55, "src-deduce-deforestation"],
+      ["ing-brunt-sukker", 55, "src-poore-nemecek-2018"],
+      ["ing-mvt-honning", 90, "src-agribalyse"],
+      ["ing-lonnesirup", 90, "src-agribalyse"],
+      ["ing-mvt-bakepulver", 90, "src-deduce-deforestation"],
+      ["ing-mvt-natron", 90, "src-deduce-deforestation"],
+    ];
+    for (const [id, risk, source] of expected) {
+      const item = pipelineEnvironmentEvidenceByIngredientId
+        .get(id)
+        ?.find((candidate) => candidate.valueUnit === "biodiversity_risk");
+      expect([id, item?.value, item?.source.sourceRecordId]).toEqual([id, risk, source]);
+      expect(item?.confidence, id).toBe(0.3);
+      expect(item?.claim, id).not.toContain("temperert");
+    }
   });
 
   it("stedfortredere har lavere sikkerhet og sier hvorfor", () => {

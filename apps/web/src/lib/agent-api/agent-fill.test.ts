@@ -61,6 +61,17 @@ describe("agentfylling kjennes igjen før den fjernes", () => {
     expect(describeEnvironmentLookup(key)).toMatch(/«Cheese», med økotoksisitet fra .*19590/);
   });
 
+  it("en fylling kjennes igjen når bare den faste kildeteksten er endret siden", () => {
+    const key = "Cheese+agb:19590";
+    const stored = agentEnvironmentEvidence("ing-x", "Fersk mozzarella", key, RATIONALE);
+    expect(stored.some((item) => item.notes?.includes("mangler en forsvarlig"))).toBe(false);
+    const olderText = stored.map((item) => ({
+      ...item,
+      notes: `Eldre tekst. ${item.notes?.slice(item.notes.indexOf("Valgt av agent: "))}`,
+    }));
+    expect(isSameAgentEnvironmentFill(olderText, "ing-x", key, RATIONALE)).toBe(true);
+  });
+
   it("en fylling fra før #801, uten avskogingsrisiko, kan fortsatt trekkes tilbake", () => {
     const old = agentEnvironmentEvidence("ing-x", "Mozzarella", "Cheese", RATIONALE).filter(
       (item) => item.valueUnit !== "biodiversity_risk",
@@ -71,8 +82,8 @@ describe("agentfylling kjennes igjen før den fjernes", () => {
   });
 
   it("produkter uten regel i rubrikken får ingen gjettet avskogingsrisiko", () => {
-    const banana = agentEnvironmentEvidence("ing-x", "Kokebanan", "Bananas+agb:13005", RATIONALE);
-    expect(banana.some((item) => item.valueUnit === "biodiversity_risk")).toBe(false);
+    const cassava = agentEnvironmentEvidence("ing-x", "Maniok", "Cassava+agb:13005", RATIONALE);
+    expect(cassava.some((item) => item.valueUnit === "biodiversity_risk")).toBe(false);
   });
 
   it("redaktøren kan bare fjerne klimatall som alle er lagt inn av en agent", () => {

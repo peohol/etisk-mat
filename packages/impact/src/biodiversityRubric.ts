@@ -12,8 +12,16 @@ import type { IngredientCategory } from "@etisk-mat/domain";
  * returnerer `undefined` når ingenting passer trygt (→ manuell review, ikke en gjettet tier).
  */
 
+/** Grunnlaget for et trinn, når det ikke er DeDuCE-rangeringen alene. */
+const BiodiversityBasis = z.object({
+  /** Hvorfor trinnet er valgt. Uten den brukes trinnets faste tekst. */
+  rationale: z.string().min(1).optional(),
+  /** Kilden trinnet bygger på. Uten den er det DeDuCE. */
+  source: z.enum(["poore-nemecek", "agribalyse"]).optional(),
+});
+
 /** Én auto-hentet biodiversitets-mapping – validerer `acquired-biodiversity-selection.json`. */
-export const BiodiversitySelectionSchema = z.object({
+export const BiodiversitySelectionSchema = BiodiversityBasis.extend({
   ingredientId: z.string().min(1),
   risk: z.enum(["very_high", "high", "moderate", "low", "negligible"]),
   /** Råvaren risikoen knyttes til (for sporbarhet i claim-teksten). */
@@ -21,16 +29,16 @@ export const BiodiversitySelectionSchema = z.object({
 });
 export type BiodiversitySelection = z.infer<typeof BiodiversitySelectionSchema>;
 
-export interface BiodiversitySuggestion {
+export interface BiodiversitySuggestion extends z.infer<typeof BiodiversityBasis> {
   risk: DeforestationRisk;
   commodity: string;
 }
 
 // P&N-produkt → (risiko, vare). HELE den faste snapshot-listen er klassifisert eksplisitt: kjente
 // avskogingsdrivere (soya/palme/kaffe/kakao/drøvtygger) og animalske (fôr, indirekte), og tempererte
-// lav-risiko-plantevekster (LOW_PRODUCTS under). Produkter vi IKKE trygt kan tier-sette (tropiske
-// med usikker avskogingskobling: Bananas, Cassava, Cane Sugar) er bevisst UTELATT → `undefined` →
-// manuell review. «low» skal aldri gjettes – derfor er defaulten review, ikke low (code-review).
+// lav-risiko-plantevekster (LOW_PRODUCTS under). Banan og rørsukker er vurdert av Kunnskap (#805).
+// Cassava er ikke vurdert og er bevisst UTELATT → `undefined` → manuell review. «low» skal aldri gjettes –
+// derfor er defaulten review, ikke low (code-review).
 const PRODUCT_RISK: Readonly<Record<string, BiodiversitySuggestion>> = {
   Tofu: { risk: "very_high", commodity: "soya" },
   "Soybean Oil": { risk: "very_high", commodity: "soya" },
@@ -48,6 +56,17 @@ const PRODUCT_RISK: Readonly<Record<string, BiodiversitySuggestion>> = {
   "Crustaceans (farmed)": { risk: "moderate", commodity: "oppdrett (fôr, indirekte)" },
   "Poultry Meat": { risk: "moderate", commodity: "fjørfe (soyafôr, indirekte)" },
   "Pig Meat": { risk: "moderate", commodity: "svin (soyafôr, indirekte)" },
+  Bananas: {
+    risk: "low",
+    commodity: "banan (tropisk)",
+    rationale: "0,6 % av avskogingen i DeDuCE, og per tonn omtrent som raps",
+  },
+  "Cane Sugar": {
+    risk: "moderate",
+    commodity: "rørsukker (tropisk)",
+    rationale: "Arealbruksendring gir 1,25 kg CO2e per kg i Poore & Nemecek, mellom egg og svin",
+    source: "poore-nemecek",
+  },
 };
 
 // Tempererte / lav-avskogingsrisiko plantevekster (resten av snapshot-listen). Eksplisitt opplistet
@@ -78,6 +97,13 @@ const LOW_PRODUCTS: ReadonlySet<string> = new Set([
   "Wheat & Rye (Bread)",
   "Wine",
 ]);
+
+/** Avokado har egen regel: kategorien («grønnsak» eller «frukt») ville gitt lav risiko (#805). */
+const AVOCADO: BiodiversitySuggestion = {
+  risk: "moderate",
+  commodity: "avokado (tropisk)",
+  rationale: "0,4 % av avskogingen i DeDuCE, mest i eksportland. Per tonn ca. ti ganger banan",
+};
 
 // Nøkkelord (norsk) → (risiko, vare), brukt KUN når P&N-produkt ikke er kjent. Avskogings-stammene
 // matches som PREFIKS for å fange sammensatte ord («soyabønner», «palmeolje», «sjokoladekake»); korte
@@ -142,6 +168,7 @@ export function suggestBiodiversityRisk(
   }
   // Diakritikk-folde søkenavn + mønstre (ADR 0086-oppfølging) så ASCII-slugger treffer aksentregler.
   const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
+  if (/\bavokado/.test(normalized)) return AVOCADO;
   for (const [pattern, risk, commodity] of FOLDED_KEYWORD_RISK) {
     if (pattern.test(normalized)) return { risk, commodity };
   }

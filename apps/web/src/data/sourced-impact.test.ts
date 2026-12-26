@@ -113,7 +113,10 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
       expect(ev.valueUnit).toBe("biodiversity_risk");
       expect(ev.value).toBeGreaterThanOrEqual(0);
       expect(ev.value).toBeLessThanOrEqual(100);
-      expect(ev.source.sourceRecordId).toBe("src-deduce-deforestation");
+      // De fleste bygger på DeDuCE; noen få på arealbruksendring i en annen godkjent kilde (#805).
+      expect(["src-deduce-deforestation", "src-poore-nemecek-2018", "src-agribalyse"]).toContain(
+        ev.source.sourceRecordId,
+      );
     }
   });
 

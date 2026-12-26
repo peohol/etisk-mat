@@ -16,16 +16,15 @@ describe("suggestBiodiversityRisk (ADR 0076)", () => {
   });
 
   it("gjetter ALDRI «low» for et usikkert/utelatt produkt – det går til review (undefined)", () => {
-    // Tropiske varer med usikker avskogingskobling er bevisst utelatt → review, ikke silent low.
-    expect(suggestBiodiversityRisk("banan", "frukt", "Bananas")).toBeUndefined();
-    expect(suggestBiodiversityRisk("x", "annet", "Cane Sugar")).toBeUndefined();
+    // Tropisk vare ingen har vurdert, er bevisst utelatt → review, ikke silent low.
+    expect(suggestBiodiversityRisk("maniok", "grønnsak", "Cassava")).toBeUndefined();
     // Et produkt som ikke finnes i snapshotet → review.
     expect(suggestBiodiversityRisk("x", "annet", "Ukjent Produkt")).toBeUndefined();
   });
 
   it("klassifiserer HVERT P&N-produkt i snapshotet (driver/animalsk/low) eller utelater det bevisst", () => {
     // Vern mot at et nytt P&N-produkt smyger seg inn uklassifisert. De bevisst utelatte (→ review).
-    const DELIBERATELY_OMITTED = new Set(["Bananas", "Cassava", "Cane Sugar"]);
+    const DELIBERATELY_OMITTED = new Set(["Cassava"]);
     for (const product of POORE_NEMECEK_PRODUCT_NAMES) {
       const suggestion = suggestBiodiversityRisk("", undefined, product);
       if (DELIBERATELY_OMITTED.has(product)) {
@@ -34,6 +33,17 @@ describe("suggestBiodiversityRisk (ADR 0076)", () => {
         expect(suggestion, `${product} mangler klassifisering`).toBeDefined();
       }
     }
+  });
+
+  it("banan, rørsukker og avokado følger Kunnskaps vurdering (#805)", () => {
+    expect(suggestBiodiversityRisk("banan", "frukt", "Bananas")?.risk).toBe("low");
+    expect(suggestBiodiversityRisk("x", "annet", "Cane Sugar")).toMatchObject({
+      risk: "moderate",
+      source: "poore-nemecek",
+    });
+    // Kategorien alene ville gitt lav risiko.
+    expect(suggestBiodiversityRisk("Avokado", "grønnsak")?.risk).toBe("moderate");
+    expect(suggestBiodiversityRisk("avokadoer", "frukt")?.risk).toBe("moderate");
   });
 
   it("flagger avskogingsdrivere høyt via nøkkelord (uten produkt)", () => {

@@ -61,6 +61,16 @@ sto mozzarella, tomat og basilikum utenfor to av delskårene.
    har lavere sikkerhet (0,5) og sier hvorfor. Skåringsformelen og vektene er uendret. Om en delskår skal
    vises når ingredienser uten tallet er en stor del av vekten, er en endring av metoden og ikke avgjort her.
 
+### Tillegg 26.12.2026 (#805)
+
+10. **Elleve varer har fått et trinn etter faglig vurdering og uavhengig kontroll i Kunnskap**, med de fem
+    trinnene og verdiene som alt er vedtatt. Lav: banan, majones, dijonsennep, sterk og søt chilisaus. Moderat:
+    avokado og brunt sukker. Ubetydelig: honning, lønnesirup, bakepulver og natron. Begrunnelsen står i saken
+    og på hvert bevis. Banan, rørsukker og avokado er regler i rubrikken, så nye varer får samme svar. Kassava
+    er fortsatt ikke vurdert.
+11. **Beviset peker på kilden trinnet bygger på.** For brunt sukker er det arealbruksendringen i Poore &
+    Nemecek, og for honning og lønnesirup AGRIBALYSE, fordi DeDuCE ikke gir grunnlag alene.
+
 Vurdert og valgt bort: å koble de fire AGRIBALYSE-radene i kode. Det ville løst denne piloten, men ikke
 neste, og agentene ville fortsatt ventet på en utrulling for hver nye ingrediens.
 
