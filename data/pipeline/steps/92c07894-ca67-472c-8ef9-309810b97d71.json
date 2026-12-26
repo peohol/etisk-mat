@@ -3,10 +3,10 @@
   "result": {
     "steps": [
       {
-        "id": "g-0",
+        "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: sukker, smør, bananer, egg, hvetemel, natron, kjernemelk, salt og vaniljeekstrakt.",
+        "text": "Finn frem alt: hvetemel, sukker, natron og salt, mykt smør, egg, kjernemelk eller surmelk, vaniljeekstrakt og modne bananer.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -16,12 +16,14 @@
           {
             "recipeIngredientPosition": 1,
             "displayQuantity": 113,
-            "displayUnit": "g"
+            "displayUnit": "g",
+            "note": "romtemperert"
           },
           {
             "recipeIngredientPosition": 2,
             "displayQuantity": 3,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "modne"
           },
           {
             "recipeIngredientPosition": 3,
@@ -41,7 +43,8 @@
           {
             "recipeIngredientPosition": 6,
             "displayQuantity": 81,
-            "displayUnit": "g"
+            "displayUnit": "g",
+            "note": "surmelk eller kjernemelk"
           },
           {
             "recipeIngredientPosition": 7,
@@ -55,27 +58,35 @@
           }
         ],
         "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-1",
+        "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: stekeovn, brødform (ca. 20 × 10 cm), kjøkkenvekt, en stor bolle, en visp eller håndmikser, en gaffel til å mose banan og en slikkepott.",
+        "text": "Finn frem utstyr: stekeovn, en brødform på cirka 20 × 10 cm, kjøkkenvekt, måleskjeer, en stor bolle, gaffel, visp, slikkepott, tannpirker, kniv og skjærefjøl.",
         "ingredientRefs": [],
         "equipment": [
           "Stekeovn",
           "Brødform",
           "Kjøkkenvekt",
+          "Måleskjeer",
           "Stor bolle",
-          "Visp",
           "Gaffel",
-          "Slikkepott"
+          "Visp",
+          "Slikkepott",
+          "Tannpirker",
+          "Kniv",
+          "Skjærefjøl"
         ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-2",
+        "id": "s-2",
         "order": 2,
         "kind": "preheat",
         "text": "Sett stekeovnen på 175 °C.",
@@ -83,10 +94,12 @@
         "equipment": [
           "Stekeovn"
         ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-3",
+        "id": "s-3",
         "order": 3,
         "kind": "prep",
         "text": "Smør brødformen.",
@@ -94,10 +107,12 @@
         "equipment": [
           "Brødform"
         ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-4",
+        "id": "s-4",
         "order": 4,
         "kind": "prep",
         "text": "Mos bananene med en gaffel i den store bollen.",
@@ -106,20 +121,27 @@
             "recipeIngredientPosition": 2,
             "displayQuantity": 3,
             "displayUnit": "stk",
-            "note": "moset"
+            "note": "modne"
           }
         ],
         "equipment": [
-          "Gaffel",
-          "Stor bolle"
+          "Stor bolle",
+          "Gaffel"
         ],
+        "introducesContainers": [
+          {
+            "id": "rorebolle",
+            "label": "stor bolle"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-5",
+        "id": "s-5",
         "order": 5,
         "kind": "combine",
-        "text": "Tilsett resten av ingrediensene i bollen med de mosede bananene og rør til en jevn røre.",
+        "text": "Ha sukker, smør, egg, hvetemel, natron, kjernemelk, salt og vaniljeekstrakt i den store bollen med bananmosen, og rør til en jevn røre.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -164,42 +186,81 @@
         ],
         "equipment": [
           "Stor bolle",
+          "Kjøkkenvekt",
+          "Måleskjeer",
           "Visp"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-4"
+        ],
+        "sensoryCue": "til røren er jevn"
       },
       {
-        "id": "g-6",
+        "id": "s-6",
         "order": 6,
+        "kind": "combine",
+        "text": "Hell røren fra den store bollen i brødformen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stor bolle",
+          "Brødform",
+          "Slikkepott"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-3",
+          "s-5"
+        ]
+      },
+      {
+        "id": "s-7",
+        "order": 7,
         "kind": "bake",
-        "text": "Hell røren i brødformen og stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
+        "text": "Stek bananbrødet i brødformen midt i stekeovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
         "ingredientRefs": [],
         "equipment": [
           "Brødform",
           "Stekeovn",
-          "Slikkepott"
+          "Tannpirker"
         ],
         "timer": {
           "durationSeconds": 3600,
-          "label": "Stek bananbrød",
-          "optional": true
+          "label": "Steking",
+          "optional": false
         },
-        "dependsOn": [],
-        "sensoryCue": "til en tannpirker kommer ut ren"
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-2",
+          "s-6"
+        ],
+        "sensoryCue": "til en tannpirker stukket i midten kommer ut ren"
       },
       {
-        "id": "g-7",
-        "order": 7,
+        "id": "s-8",
+        "order": 8,
         "kind": "serve",
-        "text": "La bananbrødet kjøle seg litt før du skjærer det opp.",
+        "text": "Skjær bananbrødet i skiver og server.",
         "ingredientRefs": [],
         "equipment": [
-          "Brødform"
+          "Kniv",
+          "Skjærefjøl"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-7"
+        ]
       }
     ],
-    "confidence": 0.7,
+    "confidence": 0.8,
     "status": "needs_review"
   }
 }

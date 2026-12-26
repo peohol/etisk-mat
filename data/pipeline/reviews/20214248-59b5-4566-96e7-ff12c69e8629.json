@@ -3,7 +3,24 @@
   "skepticReview": {
     "status": "pass_with_warnings",
     "criticalFindings": [],
-    "noncriticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren (37 %) og dyrevelferdsskåren (30 %) har lav sikkerhet. Det står i forklaringen, og tallene bør leses som grove anslag."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Delskåren for pesticider mangler data for matfløten. De andre miljødelene bygger på gulrot, løk, hvitløk, olivenolje og matfløte. Det står ikke i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Vannet utgjør nesten halvparten av vekten. Tallene per 100 g gjelder suppen før noe koker bort, og den ferdige suppen er derfor litt mer konsentrert."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Antallet på 6 porsjoner er et anslag som redaksjonen har godkjent. 5 er også forsvarlig. Det påvirker mengde per porsjon, men nesten ikke skårene."
+      }
+    ],
     "requiredActions": [],
     "publishBlockers": []
   },
@@ -11,7 +28,7 @@
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.3 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

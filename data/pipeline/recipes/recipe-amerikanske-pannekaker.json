@@ -32,6 +32,7 @@
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "en klype",
         "optional": false,
         "sourceLines": [
@@ -73,13 +74,16 @@
       }
     ],
     "equipment": [
-      "Stor bolle",
-      "Medium bolle",
-      "Visp",
-      "Målebeger",
+      "Kjøkkenvekt",
       "Måleskjeer",
-      "Stekepanne",
-      "Stekespade"
+      "Målebeger",
+      "Stor bolle",
+      "Middels bolle",
+      "Sleiv",
+      "Visp",
+      "Slikkepott",
+      "Stekespade",
+      "Stekepanne"
     ],
     "preparationSteps": [
       "Bland mel, bakepulver og salt i en stor bolle."
@@ -97,6 +101,272 @@
       "Del egget. Ha plommen i røren og hviten i en egen bolle, og rør røren godt.",
       "Visp eggehviten stiv og vend den forsiktig inn i røren.",
       "Hell små slanter av røren i en stekepanne, og stek til kantene er tørre og det danner seg bobler, snu og stek til pannekakene er gylne."
+    ],
+    "structuredSteps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: hvetemel, bakepulver, salt, melk og egg, og sukker hvis du vil ha søtere pannekaker.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 120,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "note": "en klype"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss",
+            "note": "valgfritt"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: kjøkkenvekt, måleskjeer, målebeger, en stor bolle til røren, en middels bolle til eggehviten, sleiv, visp, slikkepott, stekespade og en stekepanne, gjerne med slippbelegg.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Måleskjeer",
+          "Målebeger",
+          "Stor bolle",
+          "Middels bolle",
+          "Sleiv",
+          "Visp",
+          "Slikkepott",
+          "Stekespade",
+          "Stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Bland hvetemel, bakepulver og salt i den store bollen. Ha også i sukkeret hvis du bruker det.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 120,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "note": "en klype"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss",
+            "note": "valgfritt"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Måleskjeer",
+          "Stor bolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "rorebolle",
+            "label": "stor bolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "measure",
+        "text": "Mål opp melken i målebegeret.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger"
+        ],
+        "introducesContainers": [
+          {
+            "id": "melkebeger",
+            "label": "målebeger"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "combine",
+        "text": "Hell melken fra målebegeret i den store bollen, og rør til en glatt røre.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger",
+          "Stor bolle",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "melkebeger",
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-2",
+          "s-3"
+        ],
+        "sensoryCue": "til røren er glatt"
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Del egget. Ha hviten i den middels store bollen og plommen i røren i den store bollen, og rør røren godt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "note": "delt"
+          }
+        ],
+        "equipment": [
+          "Middels bolle",
+          "Stor bolle",
+          "Sleiv"
+        ],
+        "introducesContainers": [
+          {
+            "id": "hvitebolle",
+            "label": "middels bolle"
+          }
+        ],
+        "usesContainerIds": [
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-4"
+        ]
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Visp eggehviten stiv i den middels store bollen, og vend den forsiktig inn i røren i den store bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "note": "hviten"
+          }
+        ],
+        "equipment": [
+          "Middels bolle",
+          "Visp",
+          "Stor bolle",
+          "Slikkepott"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "hvitebolle",
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-5"
+        ],
+        "sensoryCue": "til eggehviten er stiv"
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "cook",
+        "text": "Hell en liten slant røre fra den store bollen i en varm stekepanne, og stek til kantene er tørre og det danner seg bobler på overflaten.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stor bolle",
+          "Stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-6"
+        ],
+        "sensoryCue": "til kantene er tørre og overflaten bobler"
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "cook",
+        "text": "Snu pannekaken i stekepannen og stek til den er gyllen. Stek resten av røren på samme måte, én pannekake om gangen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-7"
+        ],
+        "sensoryCue": "til pannekaken er gyllen"
+      },
+      {
+        "id": "s-9",
+        "order": 9,
+        "kind": "serve",
+        "text": "Server pannekakene.",
+        "ingredientRefs": [],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-8"
+        ]
+      }
     ],
     "source": {
       "id": "srcmeta-amerikanske-pannekaker",
@@ -116,80 +386,307 @@
         "subjectId": "recipe-amerikanske-pannekaker",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 73.0403234166062,
-        "confidence": 0.5666666666666665,
-        "formulaVersion": "health-recipe@1.1.0",
-        "dataVersion": "health-recipe-profile@1.1.0",
-        "computedAt": "2026-06-17T09:14:24.300Z",
+        "value": 66.31358618009382,
+        "confidence": 0.707870377112583,
+        "formulaVersion": "health-recipe@1.3.0",
+        "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+        "computedAt": "2026-12-26T15:11:30.537Z",
         "explanation": {
-          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+          "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
-              "label": "Næringstetthet",
-              "contribution": 35.00984762102208,
-              "value": 64.18472063854048,
-              "weight": 0.5454545454545454,
+              "label": "Gunstig næringstetthet",
+              "contribution": 19.026493492554323,
+              "value": 54.36140997872664,
+              "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-05-010-g-fiber",
+                "ev-mvt-12-018-g-fiber",
                 "ev-mvt-01-291-g-fiber",
                 "ev-mvt-02-001-g-fiber",
                 "ev-mvt-09-002-g-fiber",
+                "ev-mvt-05-010-kcal",
+                "ev-mvt-12-018-kcal",
+                "ev-mvt-01-291-kcal",
+                "ev-mvt-02-001-kcal",
+                "ev-mvt-09-002-kcal",
                 "ev-mvt-05-010-g-protein",
+                "ev-mvt-12-018-g-protein",
                 "ev-mvt-01-291-g-protein",
                 "ev-mvt-02-001-g-protein",
-                "ev-mvt-09-002-g-protein"
+                "ev-mvt-09-002-g-protein",
+                "ev-mvt-05-010-mg-iron",
+                "ev-mvt-12-018-mg-iron",
+                "ev-mvt-01-291-mg-iron",
+                "ev-mvt-02-001-mg-iron",
+                "ev-mvt-09-002-mg-iron",
+                "ev-mvt-05-010-mg-zinc",
+                "ev-mvt-12-018-mg-zinc",
+                "ev-mvt-01-291-mg-zinc",
+                "ev-mvt-02-001-mg-zinc",
+                "ev-mvt-09-002-mg-zinc",
+                "ev-mvt-05-010-mg-calcium",
+                "ev-mvt-12-018-mg-calcium",
+                "ev-mvt-01-291-mg-calcium",
+                "ev-mvt-02-001-mg-calcium",
+                "ev-mvt-09-002-mg-calcium",
+                "ev-mvt-05-010-mg-magnesium",
+                "ev-mvt-12-018-mg-magnesium",
+                "ev-mvt-01-291-mg-magnesium",
+                "ev-mvt-02-001-mg-magnesium",
+                "ev-mvt-09-002-mg-magnesium",
+                "ev-mvt-05-010-mg-potassium",
+                "ev-mvt-12-018-mg-potassium",
+                "ev-mvt-01-291-mg-potassium",
+                "ev-mvt-02-001-mg-potassium",
+                "ev-mvt-09-002-mg-potassium",
+                "ev-mvt-05-010-µg-folate",
+                "ev-mvt-12-018-µg-folate",
+                "ev-mvt-01-291-µg-folate",
+                "ev-mvt-02-001-µg-folate",
+                "ev-mvt-09-002-µg-folate",
+                "ev-mvt-05-010-µg-b12",
+                "ev-mvt-12-018-µg-b12",
+                "ev-mvt-01-291-µg-b12",
+                "ev-mvt-02-001-µg-b12",
+                "ev-mvt-09-002-µg-b12",
+                "ev-mvt-05-010-µg-vitamin-d",
+                "ev-mvt-12-018-µg-vitamin-d",
+                "ev-mvt-01-291-µg-vitamin-d",
+                "ev-mvt-02-001-µg-vitamin-d",
+                "ev-mvt-09-002-µg-vitamin-d",
+                "ev-mvt-05-010-mg-vitamin-c",
+                "ev-mvt-12-018-mg-vitamin-c",
+                "ev-mvt-01-291-mg-vitamin-c",
+                "ev-mvt-02-001-mg-vitamin-c",
+                "ev-mvt-09-002-mg-vitamin-c",
+                "ev-mvt-05-010-mg-vitamin-e",
+                "ev-mvt-12-018-mg-vitamin-e",
+                "ev-mvt-01-291-mg-vitamin-e",
+                "ev-mvt-02-001-mg-vitamin-e",
+                "ev-mvt-09-002-mg-vitamin-e",
+                "ev-mvt-05-010-µg-vitamin-a-rae",
+                "ev-mvt-12-018-µg-vitamin-a-rae",
+                "ev-mvt-01-291-µg-vitamin-a-rae",
+                "ev-mvt-02-001-µg-vitamin-a-rae",
+                "ev-mvt-09-002-µg-vitamin-a-rae",
+                "ev-mvt-05-010-µg-iodine",
+                "ev-mvt-01-291-µg-iodine",
+                "ev-mvt-02-001-µg-iodine",
+                "ev-mvt-09-002-µg-iodine",
+                "ev-mvt-05-010-µg-selenium",
+                "ev-mvt-12-018-µg-selenium",
+                "ev-mvt-01-291-µg-selenium",
+                "ev-mvt-02-001-µg-selenium",
+                "ev-mvt-09-002-µg-selenium"
               ],
-              "note": "Delskår 64.2/100 (rettens profil per 100 g: base 40; fiber 1.3683010262257698 g → +6.8 (tak 35); protein 6.9372862029646525 g → +17.3 (tak 25)); re-normalisert andel 55 %"
+              "note": "Delskår 54.4/100 (rettens profil per 100 g: fiber 1.347557551937114 g/100 g → 22.5/100; fiber 0.90 g/100 kcal → 30.0/100; protein 4.62 g/100 kcal → 92.3/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 72.7/100); renormalisert andel 35 %"
             },
             {
-              "label": "Uheldig belastning",
-              "contribution": 38.03047579558412,
-              "value": 83.66704675028507,
-              "weight": 0.45454545454545453,
+              "label": "Uheldig næringsbelastning",
+              "contribution": 30.752688549085363,
+              "value": 87.86482442595819,
+              "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-05-010-g-salt",
+                "ev-mvt-12-018-g-salt",
                 "ev-mvt-01-291-g-salt",
                 "ev-mvt-02-001-g-salt",
                 "ev-mvt-09-002-g-salt",
-                "ev-mvt-05-010-g-sugar",
-                "ev-mvt-01-291-g-sugar",
-                "ev-mvt-02-001-g-sugar",
-                "ev-mvt-09-002-g-sugar",
                 "ev-mvt-05-010-g-saturated-fat",
+                "ev-mvt-12-018-g-saturated-fat",
+                "ev-mvt-01-291-g-saturated-fat",
+                "ev-mvt-02-001-g-saturated-fat",
+                "ev-mvt-09-002-g-saturated-fat",
+                "ev-mvt-05-010-g-added-sugar",
+                "ev-mvt-12-018-g-added-sugar",
+                "ev-mvt-01-291-g-added-sugar",
+                "ev-mvt-02-001-g-added-sugar",
+                "ev-mvt-09-002-g-added-sugar",
+                "ev-mvt-05-010-kcal",
+                "ev-mvt-12-018-kcal",
+                "ev-mvt-01-291-kcal",
+                "ev-mvt-02-001-kcal",
+                "ev-mvt-09-002-kcal"
+              ],
+              "note": "Delskår 87.9/100 (rettens profil per 100 g: salt 0.5527793374508703 g/100 g → −16.6, salt 0.82 g/porsjon → −24.6; mettet fett 0.8736664795058956 g/100 g → −8.7; tilsatt sukker 3.0320044918585065 g/100 g → −12.1; energitetthet 149.72711959573274 kcal/100 g → 96.3/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Makroprofil/forholdstall",
+              "contribution": 11.534404138454134,
+              "value": 57.672020692270664,
+              "weight": 0.2,
+              "evidenceIds": [
+                "ev-mvt-05-010-g-carbohydrate",
+                "ev-mvt-12-018-g-carbohydrate",
+                "ev-mvt-01-291-g-carbohydrate",
+                "ev-mvt-02-001-g-carbohydrate",
+                "ev-mvt-09-002-g-carbohydrate",
+                "ev-mvt-05-010-g-fiber",
+                "ev-mvt-12-018-g-fiber",
+                "ev-mvt-01-291-g-fiber",
+                "ev-mvt-02-001-g-fiber",
+                "ev-mvt-09-002-g-fiber",
+                "ev-mvt-05-010-g-total-sugar",
+                "ev-mvt-12-018-g-total-sugar",
+                "ev-mvt-01-291-g-total-sugar",
+                "ev-mvt-02-001-g-total-sugar",
+                "ev-mvt-09-002-g-total-sugar",
+                "ev-mvt-05-010-g-fat",
+                "ev-mvt-12-018-g-fat",
+                "ev-mvt-01-291-g-fat",
+                "ev-mvt-02-001-g-fat",
+                "ev-mvt-09-002-g-fat",
+                "ev-mvt-05-010-g-saturated-fat",
+                "ev-mvt-12-018-g-saturated-fat",
                 "ev-mvt-01-291-g-saturated-fat",
                 "ev-mvt-02-001-g-saturated-fat",
                 "ev-mvt-09-002-g-saturated-fat"
               ],
-              "note": "Delskår 83.7/100 (rettens profil per 100 g: base 100; salt 0.1071835803876853 g → −2.1 (tak 50); sukker 5.763968072976054 g → −11.5 (tak 30); mettet fett 0.887115165336374 g → −2.7 (tak 30)); re-normalisert andel 45 %"
+              "note": "Delskår 57.7/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 5.5 % → 27.5; sukker/karbo 23.1 % → 76.9); fettkvalitet (mettet/totalt fett 36.8 % → 63.2/100)); renormalisert andel 20 %"
+            },
+            {
+              "label": "Kostråd-samsvar (matgruppe)",
+              "contribution": 5,
+              "value": 50,
+              "weight": 0.1,
+              "evidenceIds": [],
+              "note": "Delskår 50.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 50.0/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
             "ev-mvt-05-010-g-fiber",
+            "ev-mvt-12-018-g-fiber",
             "ev-mvt-01-291-g-fiber",
             "ev-mvt-02-001-g-fiber",
             "ev-mvt-09-002-g-fiber",
+            "ev-mvt-05-010-kcal",
+            "ev-mvt-12-018-kcal",
+            "ev-mvt-01-291-kcal",
+            "ev-mvt-02-001-kcal",
+            "ev-mvt-09-002-kcal",
             "ev-mvt-05-010-g-protein",
+            "ev-mvt-12-018-g-protein",
             "ev-mvt-01-291-g-protein",
             "ev-mvt-02-001-g-protein",
             "ev-mvt-09-002-g-protein",
+            "ev-mvt-05-010-mg-iron",
+            "ev-mvt-12-018-mg-iron",
+            "ev-mvt-01-291-mg-iron",
+            "ev-mvt-02-001-mg-iron",
+            "ev-mvt-09-002-mg-iron",
+            "ev-mvt-05-010-mg-zinc",
+            "ev-mvt-12-018-mg-zinc",
+            "ev-mvt-01-291-mg-zinc",
+            "ev-mvt-02-001-mg-zinc",
+            "ev-mvt-09-002-mg-zinc",
+            "ev-mvt-05-010-mg-calcium",
+            "ev-mvt-12-018-mg-calcium",
+            "ev-mvt-01-291-mg-calcium",
+            "ev-mvt-02-001-mg-calcium",
+            "ev-mvt-09-002-mg-calcium",
+            "ev-mvt-05-010-mg-magnesium",
+            "ev-mvt-12-018-mg-magnesium",
+            "ev-mvt-01-291-mg-magnesium",
+            "ev-mvt-02-001-mg-magnesium",
+            "ev-mvt-09-002-mg-magnesium",
+            "ev-mvt-05-010-mg-potassium",
+            "ev-mvt-12-018-mg-potassium",
+            "ev-mvt-01-291-mg-potassium",
+            "ev-mvt-02-001-mg-potassium",
+            "ev-mvt-09-002-mg-potassium",
+            "ev-mvt-05-010-µg-folate",
+            "ev-mvt-12-018-µg-folate",
+            "ev-mvt-01-291-µg-folate",
+            "ev-mvt-02-001-µg-folate",
+            "ev-mvt-09-002-µg-folate",
+            "ev-mvt-05-010-µg-b12",
+            "ev-mvt-12-018-µg-b12",
+            "ev-mvt-01-291-µg-b12",
+            "ev-mvt-02-001-µg-b12",
+            "ev-mvt-09-002-µg-b12",
+            "ev-mvt-05-010-µg-vitamin-d",
+            "ev-mvt-12-018-µg-vitamin-d",
+            "ev-mvt-01-291-µg-vitamin-d",
+            "ev-mvt-02-001-µg-vitamin-d",
+            "ev-mvt-09-002-µg-vitamin-d",
+            "ev-mvt-05-010-mg-vitamin-c",
+            "ev-mvt-12-018-mg-vitamin-c",
+            "ev-mvt-01-291-mg-vitamin-c",
+            "ev-mvt-02-001-mg-vitamin-c",
+            "ev-mvt-09-002-mg-vitamin-c",
+            "ev-mvt-05-010-mg-vitamin-e",
+            "ev-mvt-12-018-mg-vitamin-e",
+            "ev-mvt-01-291-mg-vitamin-e",
+            "ev-mvt-02-001-mg-vitamin-e",
+            "ev-mvt-09-002-mg-vitamin-e",
+            "ev-mvt-05-010-µg-vitamin-a-rae",
+            "ev-mvt-12-018-µg-vitamin-a-rae",
+            "ev-mvt-01-291-µg-vitamin-a-rae",
+            "ev-mvt-02-001-µg-vitamin-a-rae",
+            "ev-mvt-09-002-µg-vitamin-a-rae",
+            "ev-mvt-05-010-µg-iodine",
+            "ev-mvt-01-291-µg-iodine",
+            "ev-mvt-02-001-µg-iodine",
+            "ev-mvt-09-002-µg-iodine",
+            "ev-mvt-05-010-µg-selenium",
+            "ev-mvt-12-018-µg-selenium",
+            "ev-mvt-01-291-µg-selenium",
+            "ev-mvt-02-001-µg-selenium",
+            "ev-mvt-09-002-µg-selenium",
             "ev-mvt-05-010-g-salt",
+            "ev-mvt-12-018-g-salt",
             "ev-mvt-01-291-g-salt",
             "ev-mvt-02-001-g-salt",
             "ev-mvt-09-002-g-salt",
-            "ev-mvt-05-010-g-sugar",
-            "ev-mvt-01-291-g-sugar",
-            "ev-mvt-02-001-g-sugar",
-            "ev-mvt-09-002-g-sugar",
             "ev-mvt-05-010-g-saturated-fat",
+            "ev-mvt-12-018-g-saturated-fat",
+            "ev-mvt-01-291-g-saturated-fat",
+            "ev-mvt-02-001-g-saturated-fat",
+            "ev-mvt-09-002-g-saturated-fat",
+            "ev-mvt-05-010-g-added-sugar",
+            "ev-mvt-12-018-g-added-sugar",
+            "ev-mvt-01-291-g-added-sugar",
+            "ev-mvt-02-001-g-added-sugar",
+            "ev-mvt-09-002-g-added-sugar",
+            "ev-mvt-05-010-kcal",
+            "ev-mvt-12-018-kcal",
+            "ev-mvt-01-291-kcal",
+            "ev-mvt-02-001-kcal",
+            "ev-mvt-09-002-kcal",
+            "ev-mvt-05-010-g-carbohydrate",
+            "ev-mvt-12-018-g-carbohydrate",
+            "ev-mvt-01-291-g-carbohydrate",
+            "ev-mvt-02-001-g-carbohydrate",
+            "ev-mvt-09-002-g-carbohydrate",
+            "ev-mvt-05-010-g-fiber",
+            "ev-mvt-12-018-g-fiber",
+            "ev-mvt-01-291-g-fiber",
+            "ev-mvt-02-001-g-fiber",
+            "ev-mvt-09-002-g-fiber",
+            "ev-mvt-05-010-g-total-sugar",
+            "ev-mvt-12-018-g-total-sugar",
+            "ev-mvt-01-291-g-total-sugar",
+            "ev-mvt-02-001-g-total-sugar",
+            "ev-mvt-09-002-g-total-sugar",
+            "ev-mvt-05-010-g-fat",
+            "ev-mvt-12-018-g-fat",
+            "ev-mvt-01-291-g-fat",
+            "ev-mvt-02-001-g-fat",
+            "ev-mvt-09-002-g-fat",
+            "ev-mvt-05-010-g-saturated-fat",
+            "ev-mvt-12-018-g-saturated-fat",
             "ev-mvt-01-291-g-saturated-fat",
             "ev-mvt-02-001-g-saturated-fat",
             "ev-mvt-09-002-g-saturated-fat"
           ],
           "caveats": [
-            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke.",
-            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.",
+            "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+            "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+            "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
           ]
         },
         "isExampleData": false
@@ -199,25 +696,27 @@
         "subjectId": "recipe-amerikanske-pannekaker",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 60.05424847780868,
-        "confidence": 0.6833503370741566,
+        "value": 60.25597809135096,
+        "confidence": 0.6365375257346063,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-06-17T09:14:24.300Z",
+        "computedAt": "2026-12-26T15:11:30.537Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
             {
               "label": "Klimagassutslipp",
-              "contribution": 16.868379879995153,
-              "value": 60.72616756798255,
+              "contribution": 17.02883693766048,
+              "value": 61.30381297557773,
               "weight": 0.2777777777777778,
               "evidenceIds": [
                 "ev-pn-co2e-ing-mvt-hvetemel",
+                "ev-agb-fb-co2e-ing-mvt-bakepulver",
                 "ev-pn-co2e-ing-mvt-melk",
-                "ev-pn-co2e-ing-mvt-egg"
+                "ev-pn-co2e-ing-mvt-egg",
+                "ev-agb-fb-co2e-ing-mvt-sukker"
               ],
-              "note": "Delskår 60.7/100 (rettens massevektede intensitet: 2.900588 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+              "note": "Delskår 61.3/100 (rettens massevektede intensitet: 2.823276 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
             },
             {
               "label": "Arealbeslag",
@@ -233,26 +732,30 @@
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 8.857642121211175,
-              "value": 79.71877909090058,
+              "contribution": 8.796874234217857,
+              "value": 79.1718681079607,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-agb-ecotox-ing-mvt-hvetemel",
-                "ev-agb-ecotox-ing-mvt-melk"
+                "ev-agb-fb-ecotox-ing-mvt-bakepulver",
+                "ev-agb-ecotox-ing-mvt-melk",
+                "ev-agb-fb-ecotox-ing-mvt-sukker"
               ],
-              "note": "Delskår 79.7/100 (rettens massevektede intensitet: 14.075676 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 79.2/100 (rettens massevektede intensitet: 14.652915 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
-              "contribution": 2.918440402158118,
-              "value": 26.26596361942306,
+              "contribution": 3.020480845028397,
+              "value": 27.184327605255575,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-watersc-ing-mvt-hvetemel",
+                "ev-agb-fb-watersc-ing-mvt-bakepulver",
                 "ev-pn-watersc-ing-mvt-melk",
-                "ev-pn-watersc-ing-mvt-egg"
+                "ev-pn-watersc-ing-mvt-egg",
+                "ev-agb-fb-watersc-ing-mvt-sukker"
               ],
-              "note": "Delskår 26.3/100 (rettens massevektede intensitet: 23392.695294 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+              "note": "Delskår 27.2/100 (rettens massevektede intensitet: 22441.281303 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
             },
             {
               "label": "Biodiversitet og avskoging",
@@ -283,16 +786,22 @@
           ],
           "evidenceIds": [
             "ev-pn-co2e-ing-mvt-hvetemel",
+            "ev-agb-fb-co2e-ing-mvt-bakepulver",
             "ev-pn-co2e-ing-mvt-melk",
             "ev-pn-co2e-ing-mvt-egg",
+            "ev-agb-fb-co2e-ing-mvt-sukker",
             "ev-pn-land-ing-mvt-hvetemel",
             "ev-pn-land-ing-mvt-melk",
             "ev-pn-land-ing-mvt-egg",
             "ev-agb-ecotox-ing-mvt-hvetemel",
+            "ev-agb-fb-ecotox-ing-mvt-bakepulver",
             "ev-agb-ecotox-ing-mvt-melk",
+            "ev-agb-fb-ecotox-ing-mvt-sukker",
             "ev-pn-watersc-ing-mvt-hvetemel",
+            "ev-agb-fb-watersc-ing-mvt-bakepulver",
             "ev-pn-watersc-ing-mvt-melk",
             "ev-pn-watersc-ing-mvt-egg",
+            "ev-agb-fb-watersc-ing-mvt-sukker",
             "ev-deduce-bio-ing-mvt-hvetemel",
             "ev-deduce-bio-ing-mvt-melk",
             "ev-pn-so2e-ing-mvt-hvetemel",
@@ -304,7 +813,7 @@
           ],
           "caveats": [
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.",
             "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
           ]
         },
@@ -315,35 +824,37 @@
         "subjectId": "recipe-amerikanske-pannekaker",
         "dimension": "welfare",
         "basis": "unspecified",
-        "value": 48.131147540983605,
-        "confidence": 0.16393442622950818,
-        "formulaVersion": "welfare-recipe@1.0.0",
-        "dataVersion": "welfare-recipe-massweighted@1.0.0",
-        "computedAt": "2026-06-17T09:14:24.300Z",
+        "value": 87.59989128282635,
+        "confidence": 0.26802366499516145,
+        "formulaVersion": "welfare-recipe@2.1.0",
+        "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+        "computedAt": "2026-12-26T15:11:30.537Z",
         "explanation": {
-          "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 2 animalske ingredienser.",
+          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 28.4 % av kaloriene og trekker skåren til 87.6/100.",
           "factors": [
             {
+              "label": "Plantebaserte ingredienser",
+              "contribution": 0.7158221582215821,
+              "value": 100,
+              "weight": 0.715822,
+              "evidenceIds": [],
+              "note": "kaloriandel 71.6 % × velferdsverdi 1,0 (plantebasert)"
+            },
+            {
               "label": "Melk",
-              "contribution": 47.950819672131146,
+              "contribution": 0.12333376782270368,
               "value": 58.5,
-              "weight": 0.8197,
-              "evidenceIds": [
-                "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
-                "ev-animalia-cattle-ing-mvt-melk-wq_environment",
-                "ev-animalia-cattle-ing-mvt-melk-wq_health",
-                "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
-                "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
-              ],
-              "note": "welfare@1.0.0 58.5/100 × masseandel 82 % (confidence 0.30)"
+              "weight": 0.161252,
+              "evidenceIds": [],
+              "note": "kaloriandel 16.1 % × √(velferd 58.5/100) = 0.1233 (welfare@1.0.0, confidence 0.30)"
             },
             {
               "label": "Egg",
-              "contribution": 0.18032786885245902,
-              "value": 1,
-              "weight": 0.1803,
+              "contribution": 0.09679220971338733,
+              "value": 62,
+              "weight": 0.122926,
               "evidenceIds": [],
-              "note": "welfare@1.0.0 1.0/100 × masseandel 18 % (confidence 0.00)"
+              "note": "kaloriandel 12.3 % × √(velferd 62.0/100) = 0.0968 (welfare@1.0.0, confidence 0.35)"
             }
           ],
           "evidenceIds": [
@@ -351,12 +862,17 @@
             "ev-animalia-cattle-ing-mvt-melk-wq_environment",
             "ev-animalia-cattle-ing-mvt-melk-wq_health",
             "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
-            "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
+            "ev-animalia-cattle-ing-mvt-melk-wq_slaughter",
+            "ev-animalia-egg-ing-mvt-egg-wq_feeding",
+            "ev-animalia-egg-ing-mvt-egg-wq_environment",
+            "ev-animalia-egg-ing-mvt-egg-wq_health",
+            "ev-animalia-egg-ing-mvt-egg-wq_behaviour",
+            "ev-animalia-egg-ing-mvt-egg-wq_slaughter"
           ],
           "caveats": [
-            "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+            "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke."
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
           ]
         },
         "isExampleData": false
@@ -366,44 +882,44 @@
         "subjectId": "recipe-amerikanske-pannekaker",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 58.939750045517556,
-        "confidence": 0.3919747143422938,
-        "formulaVersion": "ethics-recipe@1.0.0",
-        "dataVersion": "ethics-recipe-composition@1.0.0",
-        "computedAt": "2026-06-17T09:14:24.300Z",
+        "value": 70.6898486967481,
+        "confidence": 0.48549540642012357,
+        "formulaVersion": "ethics-recipe@2.0.0",
+        "dataVersion": "ethics-recipe-composition@2.0.0",
+        "computedAt": "2026-12-26T15:11:30.537Z",
         "explanation": {
-          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+          "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
             {
               "label": "Helse (rett)",
-              "contribution": 73.0403234166062,
-              "value": 73.0403234166062,
+              "contribution": 66.31358618009382,
+              "value": 66.31358618009382,
               "weight": 0.3,
               "evidenceIds": [],
-              "note": "73.0/100 (health-recipe@1.1.0)"
+              "note": "66.3/100 (health-recipe@1.3.0), eksponent 0.3"
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 60.05424847780868,
-              "value": 60.05424847780868,
+              "contribution": 60.25597809135096,
+              "value": 60.25597809135096,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "60.1/100 (environment-recipe@1.1.0)"
+              "note": "60.3/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
-              "contribution": 48.131147540983605,
-              "value": 48.131147540983605,
+              "contribution": 87.59989128282635,
+              "value": 87.59989128282635,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "48.1/100 (welfare-recipe@1.0.0)"
+              "note": "87.6/100 (welfare-recipe@2.1.0), eksponent 0.35"
             }
           ],
           "evidenceIds": [],
           "caveats": [
             "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke."
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
           ]
         },
         "isExampleData": false
@@ -413,7 +929,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T09:11:49.422Z",
-    "updatedAt": "2026-06-17T09:18:50.470Z"
+    "updatedAt": "2026-12-26T15:11:51.127Z"
   },
   "sourceIngredientLines": [
     "120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)",

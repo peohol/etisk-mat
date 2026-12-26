@@ -1,17 +1,4 @@
 {
   "candidateId": "cb945d13-9619-4ad2-9a4d-dcd391589be7",
-  "issues": [
-    {
-      "id": "issue-cb945d13-9619-4ad2-9a4d-dcd391589be7-ill_defined_quantity-line2",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "cb945d13-9619-4ad2-9a4d-dcd391589be7",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 2,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    }
-  ]
+  "issues": []
 }

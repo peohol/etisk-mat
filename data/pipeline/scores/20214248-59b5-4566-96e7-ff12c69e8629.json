@@ -6,18 +6,18 @@
       "subjectId": "recipe-gulrotsuppe",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 66.00433922061673,
+      "value": 67.23228469629038,
       "confidence": 0.8507462686567133,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-06-30T05:02:16.202Z",
+      "computedAt": "2026-12-26T15:07:54.797Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 17.980517094464957,
-            "value": 51.37290598418559,
+            "contribution": 18.402743619101752,
+            "value": 52.579267483147866,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-036-g-fiber",
@@ -149,12 +149,12 @@
               "ev-mvt-12-022-µg-selenium",
               "ev-mvt-12-111-µg-selenium"
             ],
-            "note": "Delskår 51.4/100 (rettens profil per 100 g: fiber 1.0055619930475088 g/100 g → 16.8/100; fiber 2.90 g/100 kcal → 96.7/100; protein 1.06 g/100 kcal → 21.3/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 70.8/100); renormalisert andel 35 %"
+            "note": "Delskår 52.6/100 (rettens profil per 100 g: fiber 1.0466285714285715 g/100 g → 17.4/100; fiber 3.02 g/100 kcal → 100.0/100; protein 1.09 g/100 kcal → 21.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 71.1/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 31.24625440248216,
-            "value": 89.27501257852046,
+            "contribution": 32.025346052631576,
+            "value": 91.50098872180452,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-036-g-salt",
@@ -190,12 +190,12 @@
               "ev-mvt-12-022-kcal",
               "ev-mvt-12-111-kcal"
             ],
-            "note": "Delskår 89.3/100 (rettens profil per 100 g: salt 0.30549246813441483 g/100 g → −9.2, salt 1.65 g/porsjon → −49.4; mettet fett 1.1456315179606027 g/100 g → −11.5; tilsatt sukker 0 g/100 g → −0.0; energitetthet 34.666743916570105 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 91.5/100 (rettens profil per 100 g: salt 0.30130285714285715 g/100 g → −9.0, salt 1.10 g/porsjon → −33.0; mettet fett 1.12992 g/100 g → −11.3; tilsatt sukker 0 g/100 g → −0.0; energitetthet 34.60274285714286 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 10.128992984388042,
-            "value": 50.6449649219402,
+            "contribution": 10.126115024557052,
+            "value": 50.63057512278525,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-06-036-g-carbohydrate",
@@ -239,15 +239,15 @@
               "ev-mvt-12-022-g-saturated-fat",
               "ev-mvt-12-111-g-saturated-fat"
             ],
-            "note": "Delskår 50.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 38.0 % → 100.0; sukker/karbo 97.5 % → 2.5); fettkvalitet (mettet/totalt fett 50.0 % → 50.0/100)); renormalisert andel 20 %"
+            "note": "Delskår 50.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 39.2 % → 100.0; sukker/karbo 97.5 % → 2.5); fettkvalitet (mettet/totalt fett 50.0 % → 50.0/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 6.6485747392815755,
-            "value": 66.48574739281575,
+            "contribution": 6.6780800000000005,
+            "value": 66.7808,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 66.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 66.5/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 66.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 66.8/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -467,18 +467,18 @@
       "subjectId": "recipe-gulrotsuppe",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 76.1148736642782,
-      "confidence": 0.3697478017858362,
+      "value": 76.33169320004669,
+      "confidence": 0.3744786554621851,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-06-30T05:02:16.202Z",
+      "computedAt": "2026-12-26T15:07:54.797Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 22.342808382317262,
-            "value": 80.43411017634214,
+            "contribution": 22.391604575994005,
+            "value": 80.60977647357842,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-gulrot",
@@ -487,12 +487,12 @@
               "ev-pn-co2e-ing-mvt-olivenolje",
               "ev-pn-co2e-ing-mvt-matflote"
             ],
-            "note": "Delskår 80.4/100 (rettens massevektede intensitet: 0.970135 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 80.6/100 (rettens massevektede intensitet: 0.958177 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 12.262181858299257,
-            "value": 73.57309114979554,
+            "contribution": 12.317135979797289,
+            "value": 73.90281587878374,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-gulrot",
@@ -501,12 +501,12 @@
               "ev-pn-land-ing-mvt-olivenolje",
               "ev-pn-land-ing-mvt-matflote"
             ],
-            "note": "Delskår 73.6/100 (rettens massevektede intensitet: 2.141997 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 73.9/100 (rettens massevektede intensitet: 2.097435 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 8.548634921261801,
-            "value": 76.93771429135622,
+            "contribution": 8.582374490718166,
+            "value": 77.2413704164635,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-gulrot",
@@ -514,12 +514,12 @@
               "ev-agb-ecotox-ing-mvt-hvitlok",
               "ev-agb-ecotox-ing-mvt-olivenolje"
             ],
-            "note": "Delskår 76.9/100 (rettens massevektede intensitet: 17.158294 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 77.2/100 (rettens massevektede intensitet: 16.803369 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 6.018287780938181,
-            "value": 54.16459002844363,
+            "contribution": 6.0666726538261795,
+            "value": 54.60005388443562,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-gulrot",
@@ -528,12 +528,12 @@
               "ev-pn-watersc-ing-mvt-olivenolje",
               "ev-pn-watersc-ing-mvt-matflote"
             ],
-            "note": "Delskår 54.2/100 (rettens massevektede intensitet: 6283.910135 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 54.6/100 (rettens massevektede intensitet: 6147.786944 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 16.811173940360543,
-            "value": 75.65028273162245,
+            "contribution": 16.835759031604727,
+            "value": 75.76091564222128,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-gulrot",
@@ -542,12 +542,12 @@
               "ev-deduce-bio-ing-mvt-olivenolje",
               "ev-deduce-bio-ing-mvt-matflote"
             ],
-            "note": "Delskår 75.7/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 75.7/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 75.8/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 75.8/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 10.13178678110117,
-            "value": 91.18608102991053,
+            "contribution": 10.138146468106317,
+            "value": 91.24331821295686,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-gulrot",
@@ -561,7 +561,7 @@
               "ev-pn-po4e-ing-mvt-olivenolje",
               "ev-pn-po4e-ing-mvt-matflote"
             ],
-            "note": "Delskår 91.2/100 (rettens massevektede intensitet: snitt av 6.370605 g SO2e/kg → 100 − 15·log2(1 + v/10) og 3.794389 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 91.2/100 (rettens massevektede intensitet: snitt av 6.300899 g SO2e/kg → 100 − 15·log2(1 + v/10) og 3.780288 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -612,26 +612,40 @@
       "subjectId": "recipe-gulrotsuppe",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 1,
-      "confidence": 0,
-      "formulaVersion": "welfare-recipe@1.0.0",
-      "dataVersion": "welfare-recipe-massweighted@1.0.0",
-      "computedAt": "2026-06-30T05:02:16.202Z",
+      "value": 77.89327979016014,
+      "confidence": 0.3,
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2026-12-26T15:07:54.797Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 1 animalske ingredienser.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 49.9 % av kaloriene og trekker skåren til 77.9/100.",
         "factors": [
           {
-            "label": "Matfløte",
-            "contribution": 1,
-            "value": 1,
-            "weight": 1,
+            "label": "Plantebaserte ingredienser",
+            "contribution": 0.5006176223850133,
+            "value": 100,
+            "weight": 0.500618,
             "evidenceIds": [],
-            "note": "welfare@1.0.0 1.0/100 × masseandel 100 % (confidence 0.00)"
+            "note": "kaloriandel 50.1 % × velferdsverdi 1,0 (plantebasert)"
+          },
+          {
+            "label": "Matfløte",
+            "contribution": 0.38195407323047675,
+            "value": 58.5,
+            "weight": 0.499382,
+            "evidenceIds": [],
+            "note": "kaloriandel 49.9 % × √(velferd 58.5/100) = 0.3820 (welfare@1.0.0, confidence 0.30)"
           }
         ],
-        "evidenceIds": [],
+        "evidenceIds": [
+          "ev-animalia-cattle-ing-mvt-matflote-wq_feeding",
+          "ev-animalia-cattle-ing-mvt-matflote-wq_environment",
+          "ev-animalia-cattle-ing-mvt-matflote-wq_health",
+          "ev-animalia-cattle-ing-mvt-matflote-wq_behaviour",
+          "ev-animalia-cattle-ing-mvt-matflote-wq_slaughter"
+        ],
         "caveats": [
-          "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
         ]
       },
@@ -642,44 +656,43 @@
       "subjectId": "recipe-gulrotsuppe",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 16.009806469556345,
-      "confidence": 0,
-      "formulaVersion": "ethics-recipe@1.0.2",
-      "dataVersion": "ethics-recipe-composition@1.0.1",
-      "computedAt": "2026-06-30T05:02:16.202Z",
+      "value": 74.00227502638234,
+      "confidence": 0.443232838447285,
+      "formulaVersion": "ethics-recipe@2.0.0",
+      "dataVersion": "ethics-recipe-composition@2.0.0",
+      "computedAt": "2026-12-26T15:07:54.797Z",
       "explanation": {
-        "summary": "Rettens etikkskår (ethics-recipe@1.0.2): geometrisk middel av rettens delskårer, med cap.",
+        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 66.00433922061673,
-            "value": 66.00433922061673,
+            "contribution": 67.23228469629038,
+            "value": 67.23228469629038,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "66.0/100 (health-recipe@1.3.0)"
+            "note": "67.2/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 76.1148736642782,
-            "value": 76.1148736642782,
+            "contribution": 76.33169320004669,
+            "value": 76.33169320004669,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "76.1/100 (environment-recipe@1.1.0)"
+            "note": "76.3/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 1,
-            "value": 1,
+            "contribution": 77.89327979016014,
+            "value": 77.89327979016014,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "1.0/100 (welfare-recipe@1.0.0)"
+            "note": "77.9/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
         "caveats": [
           "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
-          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Cap utløst: Dyrevelferd 1.0 < 20 → tak 25."
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
         ]
       },
       "isExampleData": false
