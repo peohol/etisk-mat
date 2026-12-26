@@ -16,19 +16,37 @@ export function needsWeight(line: Pick<UnresolvedMassLine, "reason">): boolean {
 export interface UnresolvedWeightLineRef extends UnresolvedMassLine {
   /** Indeksen i oppskriftens egne `ingredients`. For en råvare i en underoppskrift: foreldrelinjen. */
   linePosition: number;
+  /** Underoppskriften råvaren står i, når det er der vekten mangler (#748). */
+  subRecipeId?: string;
 }
 
-/** Linjene uten beregnbar vekt, med posisjon. Underoppskrifter flates ut først, som i skåringen. */
+/**
+ * Linjene uten beregnbar vekt, med posisjon. Underoppskrifter flates ut først, som i skåringen. Mangler
+ * en råvare i underoppskriften vekt, er det den som navngis, ikke linjen i hovedoppskriften.
+ */
 export function unresolvedWeightLines(
   recipe: Recipe,
   context: FlattenContext,
 ): UnresolvedWeightLineRef[] {
-  const { effectiveRecipe, lineOrigins } = buildEffectiveRecipe(recipe, context);
-  return effectiveRecipe.ingredients.flatMap((line, index) =>
-    resolveRecipeMassLines({ ...effectiveRecipe, ingredients: [line] }, context.ingredientsById)
-      .unresolvedMassLines.filter(needsWeight)
-      .map((unresolved) => ({ ...unresolved, linePosition: lineOrigins[index] ?? index })),
+  const { effectiveRecipe, lineOrigins, missingWithinSubRecipe } = buildEffectiveRecipe(
+    recipe,
+    context,
   );
+  return effectiveRecipe.ingredients.flatMap((line, index) => {
+    const linePosition = lineOrigins[index] ?? index;
+    const parent = recipe.ingredients[linePosition];
+    const within = missingWithinSubRecipe.get(linePosition);
+    const subRecipeId = within !== undefined || line !== parent ? parent?.subRecipeId : undefined;
+    const unresolved =
+      within ??
+      resolveRecipeMassLines({ ...effectiveRecipe, ingredients: [line] }, context.ingredientsById)
+        .unresolvedMassLines;
+    return unresolved.filter(needsWeight).map((item) => ({
+      ...item,
+      linePosition,
+      ...(subRecipeId !== undefined ? { subRecipeId } : {}),
+    }));
+  });
 }
 
 /**

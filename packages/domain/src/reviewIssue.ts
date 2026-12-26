@@ -405,7 +405,8 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "missing_weight":
       // En blokker: vekten må komme fra kilden, eller fra et kildebelagt faktum om ingrediensen (ny kjøring).
       // Linjen kan ikke fjernes herfra: da ville ingrediensen blitt borte i stedet for å få vekt.
-      return ["set_quantity", "requeue"];
+      // Er ingrediensen en egen rett vi har oppskrift på, får den vekt og råvarer derfra (#758).
+      return ["set_quantity", "link_subrecipe", "requeue"];
     case "missing_servings":
       // En blokker: den kan ikke avvises. Et anslag settes med uavhengig kontroll og vises merket.
       return ["set_servings", "requeue"];

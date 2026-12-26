@@ -110,6 +110,17 @@ I tråd med det vedtatte prinsippet (manglende data ⇒ caveat + lavere confiden
   framfor å skjules – dekningshullet forsvinner IKKE bare fordi linjen lå inne i en underoppskrift.
   Underoppskriftens egen massedekning rapporteres også i rettens caveats.
 
+**Tillegg 2026-12-26 (#758, #748).** Når linjen er oppgitt i volum («2 ss pico de gallo») og plassholderen
+ikke har noen tetthet, regnes tettheten ut fra underoppskriften selv: vekten av linjene som er oppgitt i
+volum, delt på volumet av dem. De må utgjøre minst 80 % av vekten til underoppskriften
+(`MIN_VOLUME_BASED_SHARE`). Pico de gallo er 354 g på 661 ml, altså 0,54 g/ml, så 2 ss veier ca. 16 g.
+Mangler en linje i underoppskriften vekt, blir svaret «mangler», ikke et tall. Saken `missing_weight` på
+hovedoppskriften navngir da råvaren og underoppskriften, for det er der vekten må på plass. Skårene får
+forbeholdet «Vekten av «X» er regnet ut fra mengdene i oppskriften på den». Volumet av hakkede råvarer
+pakker seg litt når de blandes, så tallet er et anslag på den lave siden. Linjer koblet til en
+underoppskrift gir ikke saker om plassholderens egne data, og publiseringsklar (ADR 0190) måler råvarene i
+underoppskriften i stedet for plassholderen.
+
 ### 4. Rekursjon og sykler
 
 Utflatingen er rekursiv (en underoppskrift kan selv ha en underoppskrift) med to vakter:

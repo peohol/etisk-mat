@@ -187,6 +187,8 @@ export interface MissingWeightLine {
   ingredientName: string;
   /** `density`: volum uten kjent tetthet. `piece`: antall uten kjent vekt per stykk, pakke eller del. */
   missing: "density" | "piece";
+  /** Tittelen på underoppskriften ingrediensen står i, når det er der vekten mangler (#748). */
+  subRecipeTitle?: string;
 }
 
 /**
@@ -214,6 +216,12 @@ export function detectMissingWeightReviewIssues(
       ? "vi vet ikke hva det veier"
       : "vi vet ikke hvor mye volumet veier";
     const sourceLine = line.sourceLines?.join(" / ");
+    const subRecipeTitle = items.find((item) => item.subRecipeTitle !== undefined)?.subRecipeTitle;
+    const missingText =
+      subRecipeTitle !== undefined
+        ? `${names} i underoppskriften «${subRecipeTitle}» mangler vekt, så linjen er ikke med i skårene. ` +
+          "Gi ingrediensen vekt der, og kjør denne oppskriften på nytt (requeue). Mengden på denne linjen skal ikke endres. "
+        : `${names} er ikke med i skårene: mengden er «${quantity.trim()}», og ${reason}. `;
     return [
       buildLineIssue({
         candidateId,
@@ -221,7 +229,7 @@ export function detectMissingWeightReviewIssues(
         linePosition,
         kind: "missing_weight",
         explanation:
-          `${names} er ikke med i skårene: mengden er «${quantity.trim()}», og ${reason}. ` +
+          missingText +
           "Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
         ...(sourceLine !== undefined ? { context: { sourceLine } } : {}),
         detectedAt,

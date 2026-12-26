@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import type { Recipe } from "@etisk-mat/domain";
+import { SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
+import { loadFallbackRecipes } from "@/data/pipeline-corpus";
+import { pipelineRecipeView, previewSubRecipeLink } from "./recipe-data";
+
+const template = loadFallbackRecipes()[0]!;
+const milliliters = (ingredientId: string, quantity: number) => ({
+  ingredientId,
+  displayQuantity: quantity,
+  displayUnit: "ml" as const,
+  canonicalQuantity: quantity,
+  canonicalUnit: "ml" as const,
+  optional: false,
+});
+const recipe = (id: string, title: string, ingredients: Recipe["ingredients"]): Recipe => ({
+  ...template,
+  id,
+  title,
+  slug: id,
+  status: "published",
+  servings: 1,
+  ingredients,
+});
+
+// Matvaretabellen: hakket løk 1 dl = 55 g, hakket jalapeño 1 dl = 50 g.
+const relish = recipe("relish", "Løkrelish", [
+  milliliters("ing-mvt-lok", 400),
+  milliliters("ing-mvt-jalape-o", 100),
+]);
+const dip = recipe("dipp", "Dipp", [
+  { ...milliliters("ing-mvt-lok", 0), displayQuantity: 1, displayUnit: "stk" as const },
+  milliliters("ing-pico-de-gallo", 30),
+]);
+delete dip.ingredients[0]!.canonicalQuantity;
+delete dip.ingredients[0]!.canonicalUnit;
+const recipesById = new Map([relish, dip].map((item) => [item.id, item]));
+
+describe("previewSubRecipeLink (#758)", () => {
+  const link = (id: string, recipes = recipesById) =>
+    previewSubRecipeLink(dip, 1, id, SEED_BORROW_EXPANSION, recipes);
+
+  it("viser vekten og råvarene linjen får, og siden viser det samme", () => {
+    // 220 g + 50 g = 270 g på 500 ml, altså 0,54 g/ml: 30 ml = 16,2 g, der 220/270 er løk.
+    expect(link("relish")).toEqual({
+      title: "Løkrelish",
+      grams: 16.2,
+      components: [
+        { name: "Løk", grams: 13.2 },
+        { name: "Jalapeño", grams: 3 },
+      ],
+    });
+    const linked: Recipe = {
+      ...dip,
+      ingredients: [dip.ingredients[0]!, { ...dip.ingredients[1]!, subRecipeId: "relish" }],
+    };
+    const view = pipelineRecipeView(linked, SEED_BORROW_EXPANSION, recipesById);
+    expect(view.ingredientContributions[1]?.grams).toBeCloseTo(16.2, 6);
+    expect(view.ingredients[1]?.subRecipe?.components.map((item) => item.name)).toEqual([
+      "Løk",
+      "Jalapeño",
+    ]);
+  });
+
+  it("sier på norsk hva som mangler", () => {
+    const lacking = recipe("relish", "Løkrelish", [
+      ...relish.ingredients,
+      milliliters("ing-mvt-hvitlok", 50),
+    ]);
+    expect(link("relish", new Map([["relish", lacking]]))).toEqual({
+      problem: expect.stringContaining("«Hvitløk» i oppskriften «Løkrelish» mangler vekt"),
+    });
+    expect(link("finnes-ikke")).toEqual({ problem: expect.stringContaining("relish, dipp") });
+  });
+});

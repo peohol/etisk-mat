@@ -1257,7 +1257,11 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       ...issue("issue-vekt", "missing_weight"),
       context: { sourceLine },
     });
-    expect(agentActionsForIssue(weightIssue(""))).toEqual(["set_quantity", "requeue"]);
+    expect(agentActionsForIssue(weightIssue(""))).toEqual([
+      "set_quantity",
+      "link_subrecipe",
+      "requeue",
+    ]);
 
     const propose = async (
       sourceLine: string,

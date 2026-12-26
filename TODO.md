@@ -101,8 +101,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] En ingrediens uten vekt per volum eller stykk kan låne den fra en lignende matvare, merket som
       stedfortreder ([#723](https://github.com/peohol/etisk-mat/issues/723), Peder 26.12.2026, ADR 0184
       pkt. 15). Gjenstår: Kunnskap legger inn hvitløk (guacamole) og tomat (pico de gallo).
-- [ ] Vekt som mangler inne i en underoppskrift, blir en sak på hovedoppskriften
-      ([#748](https://github.com/peohol/etisk-mat/issues/748), lav, når den første underoppskriften tas i bruk).
+- [ ] En egen rett brukt som ingrediens kobles til oppskriften på den, med vekt regnet ut derfra
+      ([#758](https://github.com/peohol/etisk-mat/issues/758), ADR 0120/0121), og vekt som mangler inne i en
+      underoppskrift, navngis i saken ([#748](https://github.com/peohol/etisk-mat/issues/748)). Gjenstår: Kunnskap
+      kobler pico de gallo i guacamole når tomaten har fått vekt, og guacamole kjøres på nytt.
 - [x] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
       ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Smør er fylt og regnet
       med i de publiserte rettene i katalogen.

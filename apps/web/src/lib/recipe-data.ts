@@ -35,6 +35,8 @@ import {
   resolveIngredientMassGrams,
   buildEffectiveRecipe,
   unresolvedWeightLines,
+  checkSubRecipeLink,
+  type SubRecipeLinkProblem,
 } from "@etisk-mat/scoring";
 import type {
   EnergyUnit,
@@ -826,6 +828,70 @@ export function recipeUnresolvedWeightLines(
       };
     },
   );
+}
+
+/** Det koblingen til en underoppskrift gir: linjens vekt og råvarene den byttes ut med i skårene. */
+export interface SubRecipeLinkPreview {
+  title: string;
+  grams: number;
+  components: { name: string; grams: number }[];
+}
+
+const roundedGrams = (grams: number): number => Number(grams.toPrecision(3));
+
+const SUB_RECIPE_PROBLEM_TEXT: Record<
+  Exclude<SubRecipeLinkProblem["reason"], "missing_within">,
+  string
+> = {
+  not_found: "Fant ikke oppskriften. Bruk id-en til en publisert oppskrift",
+  not_published: "Oppskriften er ikke publisert, så den kan ikke brukes som underoppskrift ennå.",
+  circular: "Oppskriften viser tilbake til retten selv, så den kan ikke brukes som underoppskrift.",
+  no_weight:
+    "Vekten av linjen kan ikke regnes ut fra oppskriften: linjen må ha en vekt eller et volum, og det meste av underoppskriften må være oppgitt i volum.",
+};
+
+/**
+ * Kan linjen kobles til underoppskriften, og hva gir det (#758)? Samme regel og ingrediensdata som
+ * skåringen. `problem` sier på norsk hvorfor den ikke kan kobles.
+ */
+export function previewSubRecipeLink(
+  recipe: Recipe,
+  linePosition: number,
+  subRecipeId: string,
+  borrowExpansion: BorrowExpansion,
+  recipesById: ReadonlyMap<string, Recipe>,
+  displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
+): SubRecipeLinkPreview | { problem: string } {
+  const ingredientsById = ingredientByIdFor(borrowExpansion, displayOverrides);
+  const nameOf = (id: string) => ingredientsById.get(id)?.canonicalName ?? ingredientNameById(id);
+  const title = recipesById.get(subRecipeId)?.title ?? subRecipeId;
+  const link = checkSubRecipeLink(recipe, linePosition, subRecipeId, {
+    recipesById,
+    ingredientsById,
+  });
+  if (link.ok) {
+    return {
+      title,
+      grams: roundedGrams(link.grams),
+      components: link.components.map(({ ingredientId, grams }) => ({
+        name: nameOf(ingredientId),
+        grams: roundedGrams(grams),
+      })),
+    };
+  }
+  if (link.reason === "missing_within") {
+    const names = [...new Set(link.missing.map((item) => `«${nameOf(item.ingredientId)}»`))];
+    return {
+      problem: `${names.join(", ")} i oppskriften «${title}» mangler vekt. Vekten må på plass der før oppskriften kan brukes som underoppskrift.`,
+    };
+  }
+  if (link.reason === "not_found") {
+    const published = [...recipesById.values()].filter((item) => item.status === "published");
+    return {
+      problem: `${SUB_RECIPE_PROBLEM_TEXT.not_found}: ${published.map((item) => item.id).join(", ")}.`,
+    };
+  }
+  return { problem: SUB_RECIPE_PROBLEM_TEXT[link.reason] };
 }
 
 /** En linje med mengde som ikke kan regnes om til gram, og hvorfor (fra masseløsningen). */
