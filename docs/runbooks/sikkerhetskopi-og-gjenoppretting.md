@@ -41,7 +41,9 @@ skrives i repoet, en PR, en logg, en tråd eller en GitHub-hemmelighet.
 
 - **Åpne en kopi:** last ned artefaktet, pakk ut zip-fila, og kjør
   `bash scripts/kryptering/dekrypter.sh <kopi>.tar.gz.age <nøkkelfil> <målmappe>`. Slett den åpnede kopien
-  etter bruk. Samme kommando åpner testrapporten `playwright-report`.
+  etter bruk. Nedlasting av artefakter går via `productionresultssa<tall>.blob.core.windows.net`, som er sperret
+  i prosjektets skymiljø; verten GitHub viser i feilmeldingen, må tillates i miljøets nettverksinnstillinger
+  før en agent kan hente en kopi. Samme kommando åpner testrapporten `playwright-report`.
 - **Bytte nøkkel** (mistet eller på avveie): lag en ny med `age-keygen -o <fil>`, legg den på samme sted, bytt
   linja i `mottaker.txt`, og prøv å åpne neste kopi med den nye. Behold den gamle nøkkelen til de siste kopiene
   den åpner, er slettet (30 dager). Er nøkkelen på avveie, slettes de gamle kopiene.
@@ -103,5 +105,7 @@ Først åpner agenten kopien (se «Nøkkelen til kopiene»).
 ## Kjente begrensninger
 
 - GitHub-kopien slettes etter 30 dager, og kan bare åpnes med den hemmelige nøkkelen.
+- At hovednøkkelen passer til `mottaker.txt`, er prøvd (26.12.2026), og hver kjøring åpner den lagrede fila med en
+  engangsnøkkel. En lagret kopi er ikke lastet ned og åpnet med hovednøkkelen, fordi nedlastingen er sperret.
 - Vei C er beskrevet og testet lokalt, men ikke øvd mot et ekte nytt Supabase-prosjekt.
 - Supabase-kopien (vei A) er ikke testet av oss; Supabase oppgir at den finnes for Pro-plan.
