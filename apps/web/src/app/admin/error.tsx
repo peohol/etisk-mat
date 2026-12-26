@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { describePageError } from "@/lib/page-error";
 
 /**
  * Feilgrense for admin-flaten. Fanger klient-unntak (inkl. «utdatert» server-handling etter en ny
@@ -20,23 +21,12 @@ export default function AdminError({
     console.error("Admin-feil:", error);
   }, [error]);
 
-  // «Utdatert side»-tilfellet: nettleseren hadde en eldre versjon lastet da en ny versjon ble
-  // publisert. Da hjelper det å laste inn på nytt (henter den nye versjonen).
-  const isStale =
-    /server action/i.test(error.message) ||
-    /was not found on the server/i.test(error.message) ||
-    error.name === "UnrecognizedActionError";
+  const { title, text } = describePageError(error);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center">
-      <h1 className="text-2xl font-bold text-gray-900">
-        {isStale ? "Siden ble oppdatert" : "Noe gikk galt"}
-      </h1>
-      <p className="mt-3 text-gray-700">
-        {isStale
-          ? "En nyere versjon av siden er tilgjengelig. Last inn siden på nytt, så kan du fortsette der du var – det du fylte inn ble ikke lagret."
-          : "Vi klarte ikke å vise denne siden akkurat nå. Prøv å laste den inn på nytt."}
-      </p>
+      <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+      <p className="mt-3 text-gray-700">{text}</p>
       <div className="mt-6 flex justify-center gap-3">
         <button
           type="button"

@@ -45,10 +45,10 @@ export interface PublishedPipelineData {
  * Publiserte oppskrifter for lese-stiene (ADR 0141/0143). Leser oppskriftene LIVE fra Supabase per
  * forespørsel og brokeret tilbake til fixture-id (id-broen i `recipe-id-bridge.ts`), så
  * overlegg/substitusjoner/vurderinger fortsatt matcher. `ingredientDrafts`/`reviewable`/`adminEvidence`
- * kommer fra den committede referansedataen. Degraderer til den Node-only filsystem-fallbacken
- * (`loadFallbackRecipes`, `data/pipeline/`) når Supabase mangler/feiler. `data/pipeline/` tracer inn i
- * serverless-bunten (ADR 0059, `next.config.mjs`), så fallbacken serverer build-tids-snapshotet også i
- * prod – men aldri ved modul-init (kalles kun her, ved forespørselstid).
+ * kommer fra den committede referansedataen. Uten Supabase (lokalt og i CI)
+ * brukes den Node-only filsystem-fallbacken (`loadFallbackRecipes`, `data/pipeline/`). Den har med
+ * oppskrifter som ikke er gjort synlige, så på nettstedet brukes den aldri: svarer ikke databasen, kastes
+ * `CatalogueUnavailableError`, og `app/error.tsx` sier fra (#721).
  *
  * Request-memoisert (`react`-cache): live-lesingen + ombrokeringen skjer maks én gang per forespørsel,
  * og nedstrøms (oppskriftsvisninger) deler samme `recipes`-array.
