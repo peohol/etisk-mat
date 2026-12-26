@@ -2,13 +2,16 @@
   "candidateId": "4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Guacamole er en plantebasert avokadodipp og får en helseskår på 65/100, en miljøskår på 48/100 og en samlet etikkskår på 56/100. Tallene er foreløpige: vi klarte bare å regne ut masse for omtrent halvparten av ingredienslinjene (resten er oppgitt i skjeer eller uten mengde), og vi mangler miljødata for hovedråvarene avokado og chili. Helsetallet er moderat sikkert, mens miljø- og etikktallet hviler på svært tynt grunnlag og bør leses som et tidlig anslag.",
-    "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 50 %: 5 av 10 linjer fikk masse). Helse (64,7; konfidens 43 %) bygger på næringsprofil per 100 g fra Matvaretabellen, med delskårene Næringstetthet (vekt 55 %) og Uheldig belastning (vekt 45 %). Miljø (47,7; konfidens 2 %) er massevektet intensitet, men avokado, jalapeño og koriander mangler Poore & Nemecek-mapping, så miljøtallet hviler på nesten ingen kildebelagt masse – derav den svært lave konfidensen. Etikk (55,5; konfidens 8 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt siden retten ikke har animalske ingredienser med løst masse. Uløste linjer (olje, salt, hvitløk og pepper oppgitt i ts/ss uten tetthet, samt pico de gallo og limesaft uten kildebelagt næring/miljø) inngår ikke i beregningen.",
+    "shortText": "Guacamole får rundt 66 av 100 på både helse og miljø. Retten er helt plantebasert og får 100 på dyrevelferd, og samlet etikkskår er rundt 76. Miljøtallet er usikkert. Råvarene i pico de gallo er regnet med ut fra vår egen oppskrift på den.",
+    "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 66 (confidence 70 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 14,4 av 35, uheldig næringsbelastning 28,8 av 35, makroprofil 14,3 av 20 og kostråd-samsvar 8,7 av 10. Miljø 66 (confidence 35 %) dekker 90 av 90 vektpoeng: klimagassutslipp 20,2 av 28, arealbeslag 7,7 av 17, pesticid- og økotoksisk belastning 8,3 av 11, vannbruk 2,8 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 8,8 av 11. Dyrevelferd 100 (confidence 89 %) fordi retten er helt plantebasert. Etikk 76 (confidence 60 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. Vekten av pico de gallo er regnet ut fra mengdene i oppskriften på den.",
     "caveats": [
-      "Massedekning er bare 50 %; mengder oppgitt i teskje/spiseskje uten tetthet og uspesifiserte mengder inngår ikke, så tallene er grovt estimert.",
-      "Avokado, jalapeño og koriander mangler miljømapping (Poore & Nemecek), så miljø- og dermed etikkskåren har svært lav konfidens og vises som foreløpig.",
-      "pico de gallo og limesaft er nye ingrediensutkast uten kildebelagt nærings- eller miljødata.",
-      "Skårene er beregnet fra rå råvarer; tilberedning kan endre nærings- og miljøprofilen noe."
+      "Sterk chilisaus og koriander har ingen mengde i oppskriften og er ikke med i skårene.",
+      "Miljøskåren har lav sikkerhet (35 %).",
+      "Vekten av pico de gallo er regnet ut fra mengdene i oppskriften på den.",
+      "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten.",
+      "Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+      "Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering.",
+      "Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt."
     ]
   }
 }

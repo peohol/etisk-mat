@@ -6,60 +6,159 @@
       "subjectId": "recipe-bruschetta",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 77.84491978609626,
-      "confidence": 0.33999999999999997,
-      "formulaVersion": "health-recipe@1.1.0",
-      "dataVersion": "health-recipe-profile@1.1.0",
-      "computedAt": "2026-06-17T09:04:55.142Z",
+      "value": 69.8650195559738,
+      "confidence": 0.34117647058823564,
+      "formulaVersion": "health-recipe@1.3.0",
+      "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+      "computedAt": "2026-12-26T13:58:35.707Z",
       "explanation": {
-        "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+        "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
-            "label": "Næringstetthet",
-            "contribution": 43.94919786096256,
-            "value": 80.57352941176471,
-            "weight": 0.5454545454545454,
+            "label": "Gunstig næringstetthet",
+            "contribution": 19.348995593670654,
+            "value": 55.28284455334473,
+            "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-05-060-g-fiber",
               "ev-mvt-06-038-g-fiber",
+              "ev-mvt-05-060-kcal",
+              "ev-mvt-06-038-kcal",
               "ev-mvt-05-060-g-protein",
-              "ev-mvt-06-038-g-protein"
+              "ev-mvt-06-038-g-protein",
+              "ev-mvt-05-060-mg-iron",
+              "ev-mvt-06-038-mg-iron",
+              "ev-mvt-05-060-mg-zinc",
+              "ev-mvt-06-038-mg-zinc",
+              "ev-mvt-05-060-mg-calcium",
+              "ev-mvt-06-038-mg-calcium",
+              "ev-mvt-05-060-mg-magnesium",
+              "ev-mvt-06-038-mg-magnesium",
+              "ev-mvt-05-060-mg-potassium",
+              "ev-mvt-06-038-mg-potassium",
+              "ev-mvt-05-060-µg-folate",
+              "ev-mvt-06-038-µg-folate",
+              "ev-mvt-05-060-µg-b12",
+              "ev-mvt-06-038-µg-b12",
+              "ev-mvt-05-060-µg-vitamin-d",
+              "ev-mvt-06-038-µg-vitamin-d",
+              "ev-mvt-05-060-mg-vitamin-c",
+              "ev-mvt-06-038-mg-vitamin-c",
+              "ev-mvt-05-060-mg-vitamin-e",
+              "ev-mvt-06-038-mg-vitamin-e",
+              "ev-mvt-05-060-µg-vitamin-a-rae",
+              "ev-mvt-06-038-µg-vitamin-a-rae",
+              "ev-mvt-05-060-µg-iodine",
+              "ev-mvt-06-038-µg-iodine",
+              "ev-mvt-05-060-µg-selenium",
+              "ev-mvt-06-038-µg-selenium"
             ],
-            "note": "Delskår 80.6/100 (rettens profil per 100 g: base 40; fiber 3.882352941176471 g → +19.4 (tak 35); protein 8.464705882352941 g → +21.2 (tak 25)); re-normalisert andel 55 %"
+            "note": "Delskår 55.3/100 (rettens profil per 100 g: fiber 3.8348623853211006 g/100 g → 63.9/100; fiber 1.58 g/100 kcal → 52.7/100; protein 3.48 g/100 kcal → 69.6/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 34.9/100); renormalisert andel 35 %"
           },
           {
-            "label": "Uheldig belastning",
-            "contribution": 33.89572192513369,
-            "value": 74.57058823529412,
-            "weight": 0.45454545454545453,
+            "label": "Uheldig næringsbelastning",
+            "contribution": 31.018651768469336,
+            "value": 88.62471933848383,
+            "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-05-060-g-salt",
               "ev-mvt-06-038-g-salt",
-              "ev-mvt-05-060-g-sugar",
-              "ev-mvt-06-038-g-sugar",
+              "ev-mvt-05-060-g-saturated-fat",
+              "ev-mvt-06-038-g-saturated-fat",
+              "ev-mvt-05-060-g-added-sugar",
+              "ev-mvt-06-038-g-added-sugar",
+              "ev-mvt-05-060-kcal",
+              "ev-mvt-06-038-kcal"
+            ],
+            "note": "Delskår 88.6/100 (rettens profil per 100 g: salt 1.0091743119266057 g/100 g → −30.3, salt 0.34 g/porsjon → −10.3; mettet fett 0.9256880733944953 g/100 g → −9.3; tilsatt sukker 0.6422018348623854 g/100 g → −2.6; energitetthet 242.69724770642202 kcal/100 g → 82.3/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Makroprofil/forholdstall",
+            "contribution": 14.183610725943911,
+            "value": 70.91805362971955,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-mvt-05-060-g-carbohydrate",
+              "ev-mvt-06-038-g-carbohydrate",
+              "ev-mvt-05-060-g-fiber",
+              "ev-mvt-06-038-g-fiber",
+              "ev-mvt-05-060-g-total-sugar",
+              "ev-mvt-06-038-g-total-sugar",
+              "ev-mvt-05-060-g-fat",
+              "ev-mvt-06-038-g-fat",
               "ev-mvt-05-060-g-saturated-fat",
               "ev-mvt-06-038-g-saturated-fat"
             ],
-            "note": "Delskår 74.6/100 (rettens profil per 100 g: base 100; salt 1.035294117647059 g → −20.7 (tak 50); sukker 0.9411764705882352 g → −1.9 (tak 30); mettet fett 0.9470588235294117 g → −2.8 (tak 30)); re-normalisert andel 45 %"
+            "note": "Delskår 70.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 8.9 % → 44.3; sukker/karbo 2.2 % → 97.8); fettkvalitet (mettet/totalt fett 29.2 % → 70.8/100)); renormalisert andel 20 %"
+          },
+          {
+            "label": "Kostråd-samsvar (matgruppe)",
+            "contribution": 5.3137614678899086,
+            "value": 53.137614678899084,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Delskår 53.1/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 53.1/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
           "ev-mvt-05-060-g-fiber",
           "ev-mvt-06-038-g-fiber",
+          "ev-mvt-05-060-kcal",
+          "ev-mvt-06-038-kcal",
           "ev-mvt-05-060-g-protein",
           "ev-mvt-06-038-g-protein",
+          "ev-mvt-05-060-mg-iron",
+          "ev-mvt-06-038-mg-iron",
+          "ev-mvt-05-060-mg-zinc",
+          "ev-mvt-06-038-mg-zinc",
+          "ev-mvt-05-060-mg-calcium",
+          "ev-mvt-06-038-mg-calcium",
+          "ev-mvt-05-060-mg-magnesium",
+          "ev-mvt-06-038-mg-magnesium",
+          "ev-mvt-05-060-mg-potassium",
+          "ev-mvt-06-038-mg-potassium",
+          "ev-mvt-05-060-µg-folate",
+          "ev-mvt-06-038-µg-folate",
+          "ev-mvt-05-060-µg-b12",
+          "ev-mvt-06-038-µg-b12",
+          "ev-mvt-05-060-µg-vitamin-d",
+          "ev-mvt-06-038-µg-vitamin-d",
+          "ev-mvt-05-060-mg-vitamin-c",
+          "ev-mvt-06-038-mg-vitamin-c",
+          "ev-mvt-05-060-mg-vitamin-e",
+          "ev-mvt-06-038-mg-vitamin-e",
+          "ev-mvt-05-060-µg-vitamin-a-rae",
+          "ev-mvt-06-038-µg-vitamin-a-rae",
+          "ev-mvt-05-060-µg-iodine",
+          "ev-mvt-06-038-µg-iodine",
+          "ev-mvt-05-060-µg-selenium",
+          "ev-mvt-06-038-µg-selenium",
           "ev-mvt-05-060-g-salt",
           "ev-mvt-06-038-g-salt",
-          "ev-mvt-05-060-g-sugar",
-          "ev-mvt-06-038-g-sugar",
+          "ev-mvt-05-060-g-saturated-fat",
+          "ev-mvt-06-038-g-saturated-fat",
+          "ev-mvt-05-060-g-added-sugar",
+          "ev-mvt-06-038-g-added-sugar",
+          "ev-mvt-05-060-kcal",
+          "ev-mvt-06-038-kcal",
+          "ev-mvt-05-060-g-carbohydrate",
+          "ev-mvt-06-038-g-carbohydrate",
+          "ev-mvt-05-060-g-fiber",
+          "ev-mvt-06-038-g-fiber",
+          "ev-mvt-05-060-g-total-sugar",
+          "ev-mvt-06-038-g-total-sugar",
+          "ev-mvt-05-060-g-fat",
+          "ev-mvt-06-038-g-fat",
           "ev-mvt-05-060-g-saturated-fat",
           "ev-mvt-06-038-g-saturated-fat"
         ],
         "caveats": [
-          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ufullstendig masse: 2 av 5 linjer fikk masse; uløste linjer inngår ikke.",
-          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Olivenolje.",
+          "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+          "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+          "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
         ]
       },
       "isExampleData": false
@@ -69,35 +168,35 @@
       "subjectId": "recipe-bruschetta",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 70.68128825620244,
-      "confidence": 0.5147058823529411,
+      "value": 70.91203056485668,
+      "confidence": 0.5206422018348624,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-06-17T09:04:55.142Z",
+      "computedAt": "2026-12-26T13:58:35.707Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 20.411133620509993,
-            "value": 73.48008103383597,
+            "contribution": 20.492776442339416,
+            "value": 73.77399519242189,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-loff",
               "ev-pn-co2e-ing-mvt-hvitlok"
             ],
-            "note": "Delskår 73.5/100 (rettens massevektede intensitet: 1.507059 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 73.8/100 (rettens massevektede intensitet: 1.481651 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 10.756972257087812,
-            "value": 64.54183354252687,
+            "contribution": 10.825606900115767,
+            "value": 64.95364140069461,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-loff",
               "ev-pn-land-ing-mvt-hvitlok"
             ],
-            "note": "Delskår 64.5/100 (rettens massevektede intensitet: 3.646471 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 65.0/100 (rettens massevektede intensitet: 3.564312 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
@@ -111,14 +210,14 @@
           },
           {
             "label": "Vannbruk",
-            "contribution": 2.184307323340906,
-            "value": 19.658765910068155,
+            "contribution": 2.245899608888286,
+            "value": 20.213096479994576,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-loff",
               "ev-pn-watersc-ing-mvt-hvitlok"
             ],
-            "note": "Delskår 19.7/100 (rettens massevektede intensitet: 31476.564706 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 20.2/100 (rettens massevektede intensitet: 30705.944954 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
@@ -132,8 +231,8 @@
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 9.488454587681462,
-            "value": 85.39609128913315,
+            "contribution": 9.50732714593094,
+            "value": 85.56594431337847,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-loff",
@@ -141,7 +240,7 @@
               "ev-pn-po4e-ing-mvt-loff",
               "ev-pn-po4e-ing-mvt-hvitlok"
             ],
-            "note": "Delskår 85.4/100 (rettens massevektede intensitet: snitt av 12.778235 g SO2e/kg → 100 − 15·log2(1 + v/10) og 6.929412 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 85.6/100 (rettens massevektede intensitet: snitt av 12.547431 g SO2e/kg → 100 − 15·log2(1 + v/10) og 6.83633 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -160,8 +259,41 @@
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ufullstendig masse: 2 av 5 linjer fikk masse; uløste linjer inngår ikke.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Olivenolje.",
           "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-bruschetta",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 100,
+      "confidence": 0.4,
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2026-12-26T13:58:35.707Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): 100, regnet med loff uten melk og egg.",
+        "factors": [
+          {
+            "label": "Ingen vesentlig animalsk andel",
+            "contribution": 100,
+            "value": 100,
+            "weight": 1,
+            "evidenceIds": [],
+            "note": "Ingen animalske ingredienser med betydning for skåren (100/100)."
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Olivenolje.",
+          "Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen.",
+          "Regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert."
         ]
       },
       "isExampleData": false
@@ -171,37 +303,45 @@
       "subjectId": "recipe-bruschetta",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 74.17667567828869,
-      "confidence": 0.4183300132670377,
-      "formulaVersion": "ethics-recipe@1.0.0",
-      "dataVersion": "ethics-recipe-composition@1.0.0",
-      "computedAt": "2026-06-17T09:04:55.142Z",
+      "value": 79.62141804523218,
+      "confidence": 0.41821874783559726,
+      "formulaVersion": "ethics-recipe@2.0.0",
+      "dataVersion": "ethics-recipe-composition@2.0.0",
+      "computedAt": "2026-12-26T13:58:35.707Z",
       "explanation": {
-        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 77.84491978609626,
-            "value": 77.84491978609626,
-            "weight": 0.5,
+            "contribution": 69.8650195559738,
+            "value": 69.8650195559738,
+            "weight": 0.3,
             "evidenceIds": [],
-            "note": "77.8/100 (health-recipe@1.1.0)"
+            "note": "69.9/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 70.68128825620244,
-            "value": 70.68128825620244,
-            "weight": 0.5,
+            "contribution": 70.91203056485668,
+            "value": 70.91203056485668,
+            "weight": 0.35,
             "evidenceIds": [],
-            "note": "70.7/100 (environment-recipe@1.1.0)"
+            "note": "70.9/100 (environment-recipe@1.1.0), eksponent 0.35"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 100,
+            "value": 100,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "100.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
         "caveats": [
-          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ufullstendig masse: 2 av 5 linjer fikk masse; uløste linjer inngår ikke.",
-          "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Olivenolje.",
+          "Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
         ]
       },
       "isExampleData": false

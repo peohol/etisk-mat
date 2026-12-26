@@ -1,0 +1,33 @@
+{
+  "candidateId": "28492c60-65af-4ced-823d-73ea874bfc53",
+  "instructions": [
+    {
+      "issueId": "issue-28492c60-65af-4ced-823d-73ea874bfc53-ill_defined_quantity-line8",
+      "action": "remove",
+      "instruction": "Kilden (Cookbook:Tabbouleh_I, råteksten lest 26.12.2026) sier «Sliced ripe olives (optional)», uten mengde verken i ingredienslisten eller i fremgangsmåten («Mix all vegetables along with olives and nutmeg into the wheat»). Ingen mengde kan hentes, og vi skal ikke anslå en.\nIngen avgjort regel lar oliven stå uten mengde: 6b54d4c1 gjelder salt, pepper, olivenolje og balsamicoeddik, og 1170f1de gjelder krydder og urter. Regel ca1e3124 sier at valgfrie urter uten mengde fjernes. Den gjelder ikke oliven direkte, men jeg har brukt samme prinsipp: ingrediensen er valgfri i kilden, og retten er komplett uten.\nKonsekvens og usikkerhet: leseren mister kildens forslag om oliven. Fremgangsmåten nevner oliven i siste steg, og det må falle bort ved ny kjøring. Kontrolløren bør vurdere om prinsippet fra ca1e3124 er riktig å bruke her. Kontroll: Kilden sier «Sliced ripe olives (optional)» uten mengde. Ingen regel dekker oliven direkte, men å fjerne en valgfri ingrediens uten mengde er samme prinsipp som ca1e3124, retten er komplett uten, og valget kan gjøres om. Alternativet ville vært en oppdiktet mengde. Vilkår før retten gjøres synlig: steget «Bland alle grønnsakene sammen med oliven og muskatnøtt inn i bulguren» nevner fortsatt oliven, og forslaget endrer det ikke. Det må sjekkes etter ny kjøring og rettes med edit_steps hvis oliven står igjen.",
+      "context": "Uklar/uspesifisert mengde (linje 9)",
+      "recordedAt": "2026-12-26T13:19:21.905+00:00"
+    },
+    {
+      "issueId": "issue-28492c60-65af-4ced-823d-73ea874bfc53-missing_weight-line5",
+      "action": "set_quantity",
+      "instruction": "Kilden (Cookbook:Tabbouleh_I, råteksten lest 26.12.2026) sier «1 bunch parsley (Italian or curly)», uten vekt eller volum. Regel 4e665527 (avgjort av repo-eier 26.12.2026): en hel salgsenhet som «1 bunt» får vekten av den vanlige norske butikkvaren prisen bygger på, med den spiselige delen. Mengden er derfor uendret, og koden henter vekten.\nVaren er «Bladpersille 40g pakke» fra Bama (EAN 7025990003162). Bladpersille er «Italian parsley», en av de to typene kilden nevner. Spiselig andel er 0,66 fra Matvaretabellen 06.050: 40 × 0,66 = 26,4 g, altså 26 g. Det passer med fremgangsmåten, som sier at de grove stilkene skal fjernes.\nUsikkerhet: en «bunch» i USA er trolig større enn en norsk pakke, så persillemengden kan være for lav. Persillen er en vanlig ingrediens i retten, så regel 4ea97974 om hele krydder som fjernes før servering, gjelder ikke. Kontroll: Kilden (råteksten lest selv) sier «1 bunch parsley (Italian or curly)» uten vekt. Bladpersille 40 g er varen prisen bygger på og en av typene kilden nevner. Spiselig andel 66 % (Matvaretabellen 06.050) gir 26 g, og fremgangsmåten fjerner de grove stilkene. Regel 4e665527 dekker valget. En amerikansk bunt kan være større, så mengden kan være for lav. Produsenten i begrunnelsen er ikke sjekket og er ikke lagt til grunn.",
+      "context": "Mangler vekt (linje 6)",
+      "recordedAt": "2026-12-26T12:44:20.32+00:00"
+    },
+    {
+      "issueId": "issue-28492c60-65af-4ced-823d-73ea874bfc53-ill_defined_quantity-line4",
+      "action": "accept_unspecified",
+      "instruction": "Samme forslag som før, sendt på nytt. Det forrige ble avvist bare fordi oliven ble fjernet fra oppskriften imens, så forhåndsvisningen var utdatert.\nKilden (Cookbook:Tabbouleh_I, råteksten lest 26.12.2026) sier bare «Ground black pepper» i ingredienslisten og «Stir in lemon juice, oil, salt, and pepper» i fremgangsmåten, uten mengde. Regel 6b54d4c1 nevner pepper og lar linjen stå uten mengde, og 1170f1de sier det samme for tørkede krydder. Kilden skriver ikke ordrett «to taste», men uten mengde er det leseren som må smake til. Kontroll: Kilden sier bare «Ground black pepper», uten mengde i liste eller fremgangsmåte. Pepper uten mengde er dekket av 6b54d4c1 og 1170f1de. «Etter smak, etter behov» er dobbelt opp, men ikke feil.",
+      "context": "Uklar/uspesifisert mengde (linje 5)",
+      "recordedAt": "2026-12-26T13:21:45.462+00:00"
+    },
+    {
+      "issueId": "issue-28492c60-65af-4ced-823d-73ea874bfc53-ill_defined_quantity-line9",
+      "action": "accept_unspecified",
+      "instruction": "Samme forslag som før, sendt på nytt. Det forrige ble avvist bare fordi oliven ble fjernet fra oppskriften imens, så forhåndsvisningen var utdatert.\nKilden (Cookbook:Tabbouleh_I, råteksten lest 26.12.2026) sier «1 dash of ground nutmeg (optional)». «Dash» er en klype og ikke et mål med kjent vekt. Regel 1170f1de lar tørkede krydder stå uten mengde. Notatet «en klype, malt» beholdes. Muskatnøtt er ikke en hovedingrediens, og en klype betyr nesten ingenting for skårene.\nUsikkerhet: løsningen gjør linjen ikke-valgfri, mens kilden sier «optional». Alternativet er å fjerne den, men regelen om å fjerne valgfrie urter (ca1e3124) gjelder bare koriander og basilikum. Kontroll: Kilden sier «1 dash of ground nutmeg (optional)». En klype malt krydder har ingen kjent vekt og er uten betydning for skårene; 1170f1de dekker tørkede krydder, og notatet «en klype, malt» bevarer kildens mengde. Kildens «optional» forsvinner fra visningen, et lite tap som følger av hvordan løsningen virker.",
+      "context": "Uklar/uspesifisert mengde (linje 10)",
+      "recordedAt": "2026-12-26T13:21:46.577+00:00"
+    }
+  ]
+}

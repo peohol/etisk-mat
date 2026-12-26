@@ -3,10 +3,10 @@
   "result": {
     "steps": [
       {
-        "id": "g-0",
+        "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: avokado, pico de gallo, lime, jalapeño, hvitløk, olivenolje, salt, pepper og koriander til pynt.",
+        "text": "Finn frem alt: avokadoer, jalapeño, hvitløk og en halv lime, pico de gallo, olivenolje, salt og pepper, og koriander til pynt.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -19,11 +19,19 @@
             "displayUnit": "ss"
           },
           {
-            "recipeIngredientPosition": 2
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 0.5,
+            "displayUnit": "stk",
+            "note": "saft av ½ lime"
           },
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 1,
             "displayUnit": "stk"
           },
           {
@@ -39,47 +47,51 @@
           {
             "recipeIngredientPosition": 6,
             "displayQuantity": 1.5,
-            "displayUnit": "ts"
+            "displayUnit": "ts",
+            "note": "finhakket"
           },
           {
             "recipeIngredientPosition": 7,
             "displayQuantity": 0.5,
-            "displayUnit": "ts"
+            "displayUnit": "ts",
+            "note": "malt"
           },
           {
-            "recipeIngredientPosition": 8,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
-          },
-          {
-            "recipeIngredientPosition": 9
+            "recipeIngredientPosition": 9,
+            "note": "til pynt"
           }
         ],
         "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-1",
+        "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en gaffel eller potetstapper, måleskjeer, en liten bolle til chili og hvitløk og en liten skål til krydderet.",
+        "text": "Finn frem utstyr: kniv, skjærefjøl, skje, måleskjeer, sleiv, stamper, en stor bolle til guacamolen, en liten chiliskål til jalapeño og hvitløk og en liten krydderskål til salt og pepper.",
         "ingredientRefs": [],
         "equipment": [
           "Kniv",
           "Skjærefjøl",
-          "Stor bolle",
-          "Potetstapper",
+          "Skje",
           "Måleskjeer",
-          "Liten bolle",
-          "Liten krydderskål"
+          "Sleiv",
+          "Stamper",
+          "Stor bolle",
+          "Chiliskål",
+          "Krydderskål"
         ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-2",
+        "id": "s-2",
         "order": 2,
         "kind": "prep",
-        "text": "Del avokadoene i to, fjern steinene og skrap kjøttet ut i den store bollen.",
+        "text": "Del avokadoene i to, og fjern steinene. Skrap ut kjøttet med en skje, og ha det i den store bollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -90,15 +102,23 @@
         "equipment": [
           "Kniv",
           "Skjærefjøl",
+          "Skje",
           "Stor bolle"
         ],
+        "introducesContainers": [
+          {
+            "id": "stor-bolle",
+            "label": "stor bolle"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-3",
+        "id": "s-3",
         "order": 3,
         "kind": "prep",
-        "text": "Finhakk hvitløken og begge porsjonene jalapeño, og ha dem i den lille bollen.",
+        "text": "Finhakk hvitløken og all jalapeñoen, og ha alt i chiliskålen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 6,
@@ -110,7 +130,7 @@
             "recipeIngredientPosition": 3,
             "displayQuantity": 2,
             "displayUnit": "stk",
-            "note": "hakket"
+            "note": "finhakket"
           },
           {
             "recipeIngredientPosition": 8,
@@ -122,15 +142,23 @@
         "equipment": [
           "Kniv",
           "Skjærefjøl",
-          "Liten bolle"
+          "Måleskjeer",
+          "Chiliskål"
         ],
+        "introducesContainers": [
+          {
+            "id": "chiliskal",
+            "label": "chiliskål"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-4",
+        "id": "s-4",
         "order": 4,
         "kind": "measure",
-        "text": "Mål opp salt og pepper i den lille krydderskålen.",
+        "text": "Mål opp salt og pepper i krydderskålen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 4,
@@ -145,30 +173,50 @@
         ],
         "equipment": [
           "Måleskjeer",
-          "Liten krydderskål"
+          "Krydderskål"
         ],
+        "introducesContainers": [
+          {
+            "id": "krydderskal",
+            "label": "krydderskål"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-5",
+        "id": "s-5",
         "order": 5,
         "kind": "combine",
-        "text": "Press limesaften over avokadoen i den store bollen og rør slik at den dekkes jevnt.",
+        "text": "Press saften av den halve limen over avokadoen i den store bollen, og rør slik at avokadoen dekkes jevnt.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 2
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 0.5,
+            "displayUnit": "stk",
+            "note": "saft av ½ lime"
+          },
+          {
+            "recipeIngredientPosition": 0
           }
         ],
         "equipment": [
-          "Stor bolle"
+          "Stor bolle",
+          "Sleiv"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-2"
+        ]
       },
       {
-        "id": "g-6",
+        "id": "s-6",
         "order": 6,
         "kind": "combine",
-        "text": "Tilsett pico de gallo, innholdet i chili- og hvitløksbollen, olivenolje og krydderskålen i den store bollen.",
+        "text": "Rør pico de gallo, olivenolje og innholdet i chiliskålen og krydderskålen inn i den store bollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1,
@@ -181,10 +229,10 @@
             "displayUnit": "ts"
           },
           {
-            "recipeIngredientPosition": 3
+            "recipeIngredientPosition": 6
           },
           {
-            "recipeIngredientPosition": 6
+            "recipeIngredientPosition": 3
           },
           {
             "recipeIngredientPosition": 8
@@ -197,40 +245,71 @@
           }
         ],
         "equipment": [
+          "Måleskjeer",
           "Stor bolle",
-          "Måleskjeer"
+          "Chiliskål",
+          "Krydderskål",
+          "Sleiv"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle",
+          "chiliskal",
+          "krydderskal"
+        ],
+        "dependsOn": [
+          "s-3",
+          "s-4",
+          "s-5"
+        ]
       },
       {
-        "id": "g-7",
+        "id": "s-7",
         "order": 7,
         "kind": "combine",
-        "text": "Mos blandingen med gaffel eller potetstapper til ønsket konsistens, men la noen større avokadobiter være igjen for tekstur.",
-        "ingredientRefs": [],
-        "equipment": [
-          "Potetstapper",
-          "Stor bolle"
-        ],
-        "dependsOn": []
-      },
-      {
-        "id": "g-8",
-        "order": 8,
-        "kind": "serve",
-        "text": "Pynt med frisk koriander og server med en gang.",
+        "text": "Mos blandingen i den store bollen til ønsket konsistens, men la noen større avokadobiter være igjen for tekstur.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 9
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Stamper"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-6"
+        ],
+        "sensoryCue": "til ønsket konsistens, med noen større avokadobiter igjen"
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "serve",
+        "text": "Pynt guacamolen i den store bollen med koriander, og server.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 9,
+            "note": "til pynt"
           }
         ],
         "equipment": [
           "Stor bolle"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-7"
+        ]
       }
     ],
-    "confidence": 0.6,
+    "confidence": 0.8,
     "status": "needs_review"
   }
 }

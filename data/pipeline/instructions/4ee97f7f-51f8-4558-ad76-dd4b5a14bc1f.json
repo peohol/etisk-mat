@@ -1,0 +1,40 @@
+{
+  "candidateId": "4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f",
+  "instructions": [
+    {
+      "issueId": "issue-4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f-ill_defined_quantity-line9",
+      "action": "accept_unspecified",
+      "instruction": "Kilden (Cookbook:Guacamole_I, råteksten lest 26.12.2026) nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». Den er ikke i ingredienslisten og har ingen vekt. Regel ca1e3124 og 1170f1de lar friske urter til pynt stå uten mengde. Kilden kaller den ikke valgfri, så den skal ikke fjernes. Notatet «til pynt» beholdes. Koriander er ikke en hovedingrediens her. Kontroll: Kilden nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». En kvist til pynt er dekket av 1170f1de, er ikke valgfri i kilden og ikke en hovedingrediens. Riktig å beholde den uten mengde.",
+      "context": "Uklar/uspesifisert mengde (linje 10)",
+      "recordedAt": "2026-12-26T13:19:26.919+00:00"
+    },
+    {
+      "issueId": "issue-4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f-missing_servings",
+      "action": "set_servings",
+      "instruction": "Kilden (Cookbook:Guacamole_I, råteksten lest 26.12.2026) oppgir ikke antall porsjoner, verken i oppskriftsboksen eller i teksten. Den kaller retten «appetizer» og «dip».\nRegnestykke: servingsBasis er 768 g og 1512 kcal, uten pico de gallo (2 ss), limesaft og hvitløk, som til sammen veier under 50 g. Med 6 porsjoner blir det ca. 130 g og 250 kcal hver, altså to tredeler av en avokado per person. Det er en raus forrett eller dip med tilbehør.\n4 porsjoner ville gitt ca. 190 g og 380 kcal, som er mye for en dip. 8 ville gitt ca. 95 g og 190 kcal, som også er forsvarlig. En vanlig butikkboks med guacamole er på 150 g.\nUsikkerhet: vekten bygger på store avokadoer (220 g hele i Matvaretabellen 06.524). Med små blir det klart mindre per person. Jeg beholder derfor 6. Kontroll: Råteksten oppgir ikke porsjoner; retten er «appetizer» og dip. Eget anslag: 4 avokadoer til 6 er to tredels avokado hver, ca. 130 g og 250 kcal. Rimelig, i øvre del for en dip. Med små avokadoer (130 g i Matvaretabellen) blir det ca. 100 g, også rimelig. 6–8 er forsvarlig, 6 kan stå.",
+      "context": "Kilden oppgir ikke antall porsjoner",
+      "recordedAt": "2026-12-26T13:19:24.86+00:00"
+    },
+    {
+      "issueId": "issue-4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f-ill_defined_quantity-line2",
+      "action": "set_quantity",
+      "instruction": "Kilden (Cookbook:Guacamole_I, råteksten lest 26.12.2026) sier «Juice of ½ lime». Mengden falt bort i standardiseringen og hentes tilbake som 0,5 stk. Notatet «saft av ½ lime» sier hva som telles, så leseren ikke tror det er halve frukten.\nVekten er ikke anslått her. Limesaft har tetthet (1 g/ml), men ingen vekt per stykk, så linjen teller ikke i skårene før en kildebelagt vekt er på plass. Kilden oppgir verken gram eller ml. Kontroll: Kilden sier «Juice of ½ lime», så 0,5 stk med notatet «saft av ½ lime» gjengir kilden riktig. Godkjenningen gjelder bare mengden. Linjen har fortsatt ingen vekt. Den må komme fra en kilde for SAFTEN av en lime, ikke vekten av hele frukten (65 g per stk i Matvaretabellen 06.603), ellers blir saften flere ganger for tung.",
+      "context": "Uklar/uspesifisert mengde (linje 3)",
+      "recordedAt": "2026-12-26T13:19:25.927+00:00"
+    },
+    {
+      "issueId": "issue-4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f-missing_weight-line6",
+      "action": "set_quantity",
+      "instruction": "Mengden er uendret og står i kildelinjen: «1 ½ teaspoon minced garlic» (Cookbook:Guacamole_I). Linjen manglet bare vekt per volum. Hvitløk har nå en lånt vekt etter regel 64783367: 0,55 g/ml fra «Løk, gul, norsk, rå» i Matvaretabellen (1 dl = 55 g, matvare 06.042), merket som stedfortreder med confidence 0,4.\nRegnestykke: 1,5 ts × 5 ml = 7,5 ml. 7,5 ml × 0,55 g/ml = 4,1 g.\nRimelighet: Matvaretabellen har 3 g per fedd, så 4,1 g er ca. 1,4 fedd. Usikkerhet: tallet gjelder løk i biter, og finhakket hvitløk kan pakke seg tettere, så vekten kan være noe lav. Det betyr svært lite for skårene. Kontroll: Kilden (Cookbook:Guacamole_I, lest 26.12.2026) sier «1 ½ teaspoon minced garlic», og mengden er uendret. 1,5 ts × 5 ml × 0,55 g/ml = 4,1 g, med lånt vekt fra løk som er kontrollert for seg. Skårene endres ikke fordi lånet alt er i bruk: min egen kjøring av appens kode gir helse 65,5, miljø 60,2 og etikk 73,7 uten de lånte vektene, og 66,0, 61,3 og 74,4 med dem, det samme som forhåndsvisningen.",
+      "context": "Mangler vekt (linje 7)",
+      "recordedAt": "2026-12-26T13:30:36.91+00:00"
+    },
+    {
+      "issueId": "issue-4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f-missing_weight-line1",
+      "action": "link_subrecipe",
+      "instruction": "Kildelinjen er «2 tablespoons pico de gallo» (Cookbook:Guacamole_I). Pico de gallo er en egen oppskrift hos oss, fra samme kokebok (Cookbook:Pico_de_Gallo). Koblingen gjør at råvarene i den teller med i guacamolen. Mengden 2 ss er uendret.\nRegnet for hånd, uavhengig av koden: linjene i pico de gallo som er oppgitt i volum: tomat 473 ml = 260,2 g, løk 118 ml = 64,9 g, koriander 30 ml = 1,5 g, salt 2,5 ml = 3,3 g, limesaft 10 ml = 10 g, pepper 5 ml = 3 g, jalapeño 22,5 ml = 11,3 g. Til sammen 354 g på 661 ml, altså 0,536 g/ml. 2 ss = 30 ml gir 16,1 g. Hele oppskriften veier ca. 357 g med hvitløksfeddet (3 g), så guacamolen bruker ca. 4,5 % av den.\nFordelt på råvarer: tomat 11,7 g, løk 2,9 g, jalapeño 0,5 g, limesaft 0,45 g, og resten under 0,2 g hver.\nUsikkerhet: vekten av tomaten er lånt fra agurk og trolig noe lav. Volumet av ferdig blandet salsa er regnet som summen av volumene, men bitene pakker seg tettere når de blandes. 2 ss kan derfor veie mer, opp mot ca. 30 g. Det er lite i en rett med fire avokadoer. Sterk chilisaus er valgfri og uten mengde i pico de gallo, og er ikke med. Kontroll: Kilden (Cookbook:Guacamole_I, lest 26.12.2026) sier «2 tablespoons pico de gallo» og lenker til oppskriften vi kobler til. Regnet for hånd før jeg så forslaget: 354 g på 661 ml = 0,536 g/ml, så 2 ss (30 ml) = 16,1 g, ca. 4,5 % av satsen, derav tomat 11,7 g og løk 2,9 g. Forhåndsvisningen er lik. Kjørt i appens kode med koblingen: ingen linje mangler vekt lenger, helse 66,0 → 66,1, miljø 61,3 → 63,7, etikk 74,4 → 75,4, og råvarene kommer med i prisen (løk 0,015 kr per porsjon stemmer med håndregning). Allergener følger med: varselet om sterk chilisaus vises i guacamole, og med smør lagt inn i underoppskriften som prøve ble retten merket med melk og gikk fra vegansk til vegetarisk. 16 g er trolig noe lavt, men betyr lite ved siden av fire avokadoer. Endelige tall må sjekkes etter ny kjøring.",
+      "context": "Mangler vekt (linje 2)",
+      "recordedAt": "2026-12-26T13:31:45.801+00:00"
+    }
+  ]
+}

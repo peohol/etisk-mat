@@ -5,16 +5,24 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (47,7/100) har bare 2 % konfidens og etikkskåren (55,5/100) 8 %, fordi hovedråvarene avokado, jalapeño og koriander mangler Poore & Nemecek-mapping. Usikkerheten er ærlig fremstilt i både kort og teknisk forklaring og bør vises som «Foreløpig»."
+        "category": "enhetskonvertering",
+        "detail": "Limesaften (0,5 stk) er regnet til ca. 17 g fra Matvaretabellens vekt for saft per stykk sitron (33 g), ikke lime. Det er vekten av saft og ikke av hele frukten, men en lime gir ofte mindre saft enn en sitron. Stedfortrederen er ikke nevnt i forklaringen."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Olje, salt, hvitløk og pepper er oppgitt i ts/ss og konverteres til ml uten tetthet, så de gir ikke massebidrag (massedekning 50 %). Konverteringene er korrekte (1 ts = 5 ml, 1 ss = 15 ml); konsekvensen er lavere dekning, ikke feil tall."
+        "detail": "Vekten av pico de gallo (2 ss, ca. 16 g) er regnet ut fra oppskriften på den, der tomatvekten er lånt fra agurk. Tallet er trolig noe lavt, men betyr lite ved siden av fire avokadoer."
       },
       {
-        "category": "merge_identitet",
-        "detail": "pico de gallo og limesaft er opprettet som nye ingrediensutkast uten kildebelagt nærings-/miljødata. Det er riktig håndtert (ikke tvunget match), men de bidrar ikke til skåren."
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren har lav sikkerhet (35 %) og bør leses som et grovt anslag. Det står i forbeholdene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Sterk chilisaus, som følger med fra pico de gallo, og koriander til pynt har ingen mengde og er ikke med i skårene. Det står i forbeholdene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Antallet på 6 porsjoner er et anslag som redaksjonen har godkjent, fordi kilden ikke oppgir noe antall. Avokadovekten er for store frukter, så porsjonene blir mindre med små avokadoer."
       }
     ],
     "requiredActions": [],
@@ -24,7 +32,7 @@
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.01677383282079955 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.35171084165647115 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
