@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { RESEND_WAIT_SECONDS } from "@/lib/auth/login-code";
 import { deleteAccount, sendDeletionCode } from "./actions";
 import { CodeField } from "./CodeField";
 
 /** Sletting bekreftes med en ny engangskode på e-post, så det ikke skjer ved et uhell eller uten eier. */
 export function DeleteAccount() {
   const [confirming, setConfirming] = useState(false);
+  const [sentAt, setSentAt] = useState<number | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -19,10 +21,19 @@ export function DeleteAccount() {
 
   function onStart() {
     setError(null);
+    // Avbrøt man nettopp, gjelder koden fortsatt, og det går ikke an å få en ny ennå.
+    if (sentAt !== null && Date.now() - sentAt < RESEND_WAIT_SECONDS * 1000) {
+      setConfirming(true);
+      return;
+    }
     startTransition(async () => {
       const result = await sendDeletionCode();
-      if (result.email) setConfirming(true);
-      setError(result.error ?? null);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setSentAt(Date.now());
+      setConfirming(true);
     });
   }
 

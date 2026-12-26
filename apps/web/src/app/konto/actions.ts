@@ -27,19 +27,10 @@ const NOT_CONFIGURED: AuthResult = {
 };
 const INVALID_CODE: AuthResult = { error: "Skriv inn alle sifrene i koden fra e-posten." };
 
-/** Sender en engangskode. Koden, varigheten og ventetiden mellom hver kode styres av Supabase. */
-async function sendCode(
-  client: SupabaseClient,
-  email: string,
-  shouldCreateUser: boolean,
-): Promise<SendCodeResult> {
+/** Ber Supabase sende en engangskode. Koden, varigheten og ventetiden mellom hver kode styres der. */
+async function requestCode(client: SupabaseClient, email: string, shouldCreateUser: boolean) {
   const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser } });
-  if (!error) return { email };
-  // Har brukeren nettopp fått en kode, gjelder den fortsatt: gå videre, men si at ingen ny er sendt.
-  if (isSendLimit(error)) {
-    return { email, error: "Ingen ny kode er sendt ennå. Bruk den forrige, eller vent litt." };
-  }
-  return { error: friendlyAuthError(error) };
+  return error;
 }
 
 /**
@@ -51,7 +42,13 @@ export async function sendLoginCode(rawEmail: string): Promise<SendCodeResult> {
   if (!client) return NOT_CONFIGURED;
   const email = normalizeEmail(rawEmail);
   if (!email) return { error: "E-postadressen ser ikke riktig ut." };
-  return sendCode(client, email, true);
+  const error = await requestCode(client, email, true);
+  if (!error) return { email };
+  // Har brukeren nettopp fått en kode, gjelder den fortsatt: gå videre, men si at ingen ny er sendt.
+  if (isSendLimit(error)) {
+    return { email, error: "Ingen ny kode er sendt ennå. Bruk den forrige, eller vent litt." };
+  }
+  return { error: friendlyAuthError(error) };
 }
 
 async function finishLogin(next: string | undefined): Promise<never> {
@@ -110,12 +107,19 @@ const USER_OWNED_TABLES = [
 ] as const;
 
 /** Sender koden som bekrefter sletting. Adressen kommer fra økten, aldri fra klienten. */
-export async function sendDeletionCode(): Promise<SendCodeResult> {
+export async function sendDeletionCode(): Promise<AuthResult> {
   const user = await getAuthenticatedUser();
   if (!user) return { error: "Du er ikke logget inn." };
   const client = await createSupabaseAuthClient();
   if (!client) return NOT_CONFIGURED;
-  return sendCode(client, user.email, false);
+  const error = await requestCode(client, user.email, false);
+  if (!error) return {};
+  // Den forrige koden kan være brukt opp av innloggingen, så her må man vente på en ny.
+  return {
+    error: isSendLimit(error)
+      ? "Vi kan ikke sende en ny kode ennå. Vent et minutt og prøv igjen."
+      : friendlyAuthError(error),
+  };
 }
 
 /**

@@ -6,9 +6,9 @@ prosjekt.
 
 | Hvor (Authentication →) | Innstilling | Verdi |
 |---|---|---|
-| Emails → Templates → Magic Link | Subject | `{{ .Token }} er koden din til Etisk mat` |
+| Emails → Templates → Magic link or OTP | Subject | `{{ .Token }} er koden din til Etisk mat` |
 | | Body | innholdet i `supabase/templates/engangskode.html` |
-| Emails → Templates → Confirm signup | Subject og body | samme som over (brukes første gang en ny adresse logger inn) |
+| Emails → Templates → Confirm sign up | Subject og body | samme som over (brukes første gang en ny adresse logger inn) |
 | Sign In / Providers → Email | Email OTP Expiration | `600` sekunder |
 | | Email OTP Length | `8` |
 | Emails → SMTP Settings | Custom SMTP | på. Uten den sender Supabase bare noen få e-poster i timen, og bare til prosjektets egne medlemmer |
