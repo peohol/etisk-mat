@@ -89,7 +89,10 @@ gjort begge offentlige, fordi allowlisten bare ble sjekket for retten det ble tr
 - **Allowlisten betyr «sluppet gjennom kontrollen».** Pipelinen fører fortsatt opp retten når den selv er godkjent,
   også når underoppskriften venter. Retten blir da klar av seg selv når underoppskriften blir det, uten en
   venteliste som må holdes i takt.
-- **Full seed** skriver ikke en oppskrift som er holdt tilbake, men lar den godkjente versjonen i databasen stå.
-  Bare oppskrifter som ikke er godkjent for katalogen, slettes.
+- **Full seed** skriver ikke en oppskrift som er holdt tilbake eller venter, men lar versjonen som alt ligger i
+  databasen, stå. Bare oppskrifter som ikke står på allowlisten, slettes.
+- **Forhåndsvisningene** i admin og agentkøen (`loadRecipeViewer`) regner ut retten med alle oppskriftene i fil-køen,
+  også dem som er holdt tilbake. Før ble en underoppskrift ikke regnet med der, så miljøskåren til guacamole
+  ble vist som 64,2 mot 65,5 i kjøringen.
 - **`link_subrecipe` kan bruke en underoppskrift som er holdt tilbake**, bare ikke et utkast. Da blir retten regnet
   ut i samme kjøring, og regelen over hindrer at den vises for tidlig.

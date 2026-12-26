@@ -293,23 +293,28 @@ describe("seedPublishedCorpus (in-memory)", () => {
     expect(remaining).toEqual(["recipe-demo"]); // spøkelset er borte, kun godkjent oppskrift igjen
   });
 
-  it("lar den godkjente versjonen stå når siste kjøring holdt oppskriften tilbake (#775)", async () => {
+  it.each([
+    ["holdt tilbake", {}, ["recipe-demo"]],
+    ["holdt tilbake med en ny underoppskrift", { subRecipeId: "recipe-ny" }, ["recipe-demo"]],
+    ["klar, men venter på en underoppskrift", { subRecipeId: "recipe-ny" }, []],
+  ])("lar den godkjente versjonen stå når den nye er %s (#775)", async (_, line, held) => {
     const repos = makeRepos();
     const mapId = createFixtureIdToUuidMapper();
     const allowlist = new Set(["recipe-demo"]);
     await seedPublishedCorpus(repos, { raw: rawCorpus(), mapId, allowlist });
-    const held: RawPipelineCorpus = {
+    const approved = await repos.recipes.list();
+    expect(approved).toHaveLength(1);
+    const next = Recipe.parse(publishedRecipeFixture({ title: "Ny versjon" }));
+    const raw: RawPipelineCorpus = {
       ...rawCorpus(),
-      recipes: [publishedRecipeFixture({ title: "Ikke kontrollert" })],
-      heldRecipeIds: allowlist,
+      recipes: [{ ...next, ingredients: next.ingredients.map((item) => ({ ...item, ...line })) }],
+      heldRecipeIds: new Set(held),
     };
 
-    const result = await seedPublishedCorpus(repos, { raw: held, mapId, allowlist });
+    const result = await seedPublishedCorpus(repos, { raw, mapId, allowlist });
 
-    expect(result.recipesRemoved).toBe(0);
-    const titles = (await repos.recipes.list()).map(({ title }) => title);
-    expect(titles).toHaveLength(1);
-    expect(titles).not.toContain("Ikke kontrollert");
+    expect(result).toMatchObject({ wrote: true, recipesRemoved: 0 });
+    expect(await repos.recipes.list()).toEqual(approved);
   });
 
   it("ADR 0157: uten allowlist rører seeden ikke eksisterende rader (additiv)", async () => {

@@ -82,6 +82,7 @@ const RECIPE_RESCORE_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "set_servings",
   "remove",
   "choose_match",
+  "link_subrecipe",
 ]);
 
 /** Formaterer en visningsenhet + telt delenhet (stk → «fedd»/«skive»/… når satt). */
@@ -197,8 +198,6 @@ const SCORE_NOTE_BY_ACTION: Partial<Record<ReviewResolutionAction, string>> = {
     "Skårene beregnes på nytt fra den lånte næringen ved neste pipeline-kjøring – vises ikke her.",
   incorporate_subrecipe:
     "Underoppskriften tas inn som en egen kandidat gjennom pipelinen – skårene er uendret her.",
-  link_subrecipe:
-    "Skårene beregnes på nytt fra underoppskriftens råvarer ved neste pipeline-kjøring – vises ikke her.",
   dismiss: "Ingen endring – problemet avvises uten å røre oppskriften.",
   requeue: "Kandidaten kjøres gjennom pipelinen på nytt; skårene beregnes da på nytt.",
 };

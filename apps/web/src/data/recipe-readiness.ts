@@ -1,6 +1,7 @@
 import "server-only";
+import type {
+  Recipe} from "@etisk-mat/domain";
 import {
-  Recipe,
   gapDimensionKey,
   isRecipeHeldBack,
   isSubstantialLine,
@@ -9,7 +10,6 @@ import {
   type IngredientReviewDecision,
   type LineReadiness,
 } from "@etisk-mat/domain";
-import { loadPipelineCorpus } from "@etisk-mat/repository";
 import { ingredientIdsWithSubRecipes } from "@etisk-mat/scoring";
 import {
   computeOpenIngredientGaps,
@@ -22,7 +22,7 @@ import {
   withoutHandledWelfareGaps,
   type RecipeDataGap,
 } from "@/data/ingredient-gaps-core";
-import { findPipelineDir } from "@/data/pipeline-admin";
+import { pipelineRecipesById } from "@/data/pipeline-recipes";
 import { resolveMergedIngredients } from "@/data/published-ingredients";
 import { loadCandidateRecipe } from "@/data/recipe-review";
 import { ruleAllowsCountedSpiceWithoutWeight } from "@/lib/agent-api/gap-rules";
@@ -48,18 +48,6 @@ import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review"
  * velferdshull som aldri kan fylles (honning), stopper ikke når skåren er regnet uten ingrediensen eller lånt (#756).
  * Det eneste redaktøren da legger til selv, er bildet. Hullene leses levende (samme mål som ingredienssiden), ikke fra de foreldede problemkortene.
  */
-
-/** Alle oppskriftene i fil-køen, til utflating av underoppskrifter (ADR 0120). Tom uten køen. */
-function pipelineRecipesById(): Map<string, Recipe> {
-  const dir = findPipelineDir();
-  const byId = new Map<string, Recipe>();
-  if (dir === undefined) return byId;
-  for (const raw of loadPipelineCorpus(dir).recipes) {
-    const parsed = Recipe.safeParse(raw);
-    if (parsed.success) byId.set(parsed.data.id, parsed.data);
-  }
-  return byId;
-}
 
 /** Åpne datahull per kandidat. Ukjent kandidat/oppskrift gir ingen oppføring. */
 export async function loadRecipeDataGapsByCandidate(

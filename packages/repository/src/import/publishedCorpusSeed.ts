@@ -393,13 +393,9 @@ export async function seedPublishedCorpus(
   //    FK-ene til recipe_ingredients/-steps/scores cascader ved sletting (samme som reset-skriptet).
   let recipesRemoved = 0;
   if (options.allowlist !== undefined) {
-    //    Er en oppskrift på listen holdt tilbake i siste kjøring, står den godkjente versjonen urørt.
-    const gate = catalogGate({ ...raw, heldRecipeIds: undefined }, options.allowlist);
-    const keepIds = new Set(
-      [...gate.recipesById.keys()]
-        .filter((id) => catalogReadiness(id, gate).status === "ready")
-        .map(mapId),
-    );
+    //    En oppskrift på listen slettes ikke, heller ikke når siste versjon er holdt tilbake eller venter på en
+    //    underoppskrift (#775): da står versjonen som alt er godkjent, urørt.
+    const keepIds = new Set([...options.allowlist].map(mapId));
     const existingRecipes = await repositories.recipes.list();
     for (const existing of existingRecipes) {
       if (!keepIds.has(existing.id)) {
