@@ -8,6 +8,7 @@ import {
 import { crawlDelaySeconds, isPathAllowed, parseRobotsTxt } from "./robots";
 import {
   CRAWLER_USER_AGENT,
+  DEFAULT_MIN_DELAY_SECONDS,
   defaultSleep,
   fetchCookbookPage,
   fetchRobotsTxt,
@@ -133,7 +134,7 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
   // Effektiv pause = max(robots-delay, `minDelaySeconds`), og gjelder alle kall mot kilden.
   const robots = parseRobotsTxt(await fetchRobotsTxt(options));
   const delaySeconds = Math.max(
-    options.minDelaySeconds ?? 1,
+    options.minDelaySeconds ?? DEFAULT_MIN_DELAY_SECONDS,
     crawlDelaySeconds(robots, CRAWLER_USER_AGENT) ?? 0,
   );
 
