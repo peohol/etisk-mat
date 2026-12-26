@@ -74,7 +74,8 @@ export function describeDecisionInput(
     }
     case "set_servings": {
       const servings = payloadNumber(payload, "servings");
-      if (servings !== undefined) lines.push(`Vises som ${servingsLabel(servings, true)}`);
+      if (servings !== undefined)
+        lines.push(`Vises som ${servingsLabel({ servings, servingsEstimated: true })}`);
       break;
     }
     case "choose_match": {

@@ -1,5 +1,11 @@
+import { z } from "zod";
 import type { ExtractedRecipe } from "./extractedRecipe";
-import { countWordValue } from "./quantityNotation";
+import {
+  countWordValue,
+  normalizeQuantityText,
+  numberRanges,
+  withoutNumberRanges,
+} from "./quantityNotation";
 import type { Recipe } from "./recipe";
 import { isQuotedFromSource } from "./sourceText";
 import { gramsForServings } from "./standardPortion";
@@ -8,56 +14,113 @@ import { gramsForServings } from "./standardPortion";
  * Hvor antallet porsjoner kommer fra (#674). Alle tall per porsjon bygger på antallet, så det skal komme
  * fra kilden. Oppgir kilden det ikke, merker koden antallet som et anslag (`servingsNotInSource`), og
  * oppskriften holdes tilbake til anslaget er foreslått av én agent og godkjent av en annen
- * (`servingsEstimateApproved`). Et godkjent anslag vises alltid merket. Rene funksjoner uten LLM.
+ * (`servingsEstimateApproved`). Et godkjent anslag vises alltid merket. Oppgir kilden et intervall, regner
+ * koden ut antallet, og leseren ser hele intervallet (`servingsRange`). Rene funksjoner uten LLM.
  */
+
+/** Et intervall av porsjoner slik kilden oppgir det («6–8 porsjoner»). */
+export const ServingsRange = z
+  .object({ min: z.number().int().positive(), max: z.number().int().positive() })
+  .refine((range) => range.min < range.max, { message: "min må være lavere enn max." });
+export type ServingsRange = z.infer<typeof ServingsRange>;
+
+/**
+ * Antallet vi regner med når kilden oppgir et intervall: midten, rundet opp («1–2» er 2, «6–8» er 7).
+ * Regelen hører til avklaringen 4e3b0f5f og står bare her.
+ */
+export function servingsForRange({ min, max }: ServingsRange): number {
+  return Math.ceil((min + max) / 2);
+}
+
+type ExtractedServings = Pick<ExtractedRecipe, "servings" | "servingsText">;
+
+/** Intervallet i kildens ord om porsjonene, eller `null` når de ikke oppgir nøyaktig ett med hele tall. */
+function statedServingsRange(servingsText: string): ServingsRange | null {
+  const ranges = numberRanges(normalizeQuantityText(servingsText));
+  if (ranges.length !== 1) return null;
+  const { low, high } = ranges[0]!;
+  const parsed = ServingsRange.safeParse({ min: Number(low), max: Number(high) });
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Antallet uthentingen fant i kilden, eller `null`. Et eksakt tall går foran. Har uthentingen bare et
+ * intervall, regner koden ut antallet, og hele intervallet følger med til leseren.
+ */
+export function sourceServings(
+  extract: ExtractedServings,
+): { servings: number; range?: ServingsRange } | null {
+  if (extract.servings !== undefined) return { servings: extract.servings };
+  const range = extract.servingsText ? statedServingsRange(extract.servingsText) : null;
+  return range ? { servings: servingsForRange(range), range } : null;
+}
 
 /**
  * Hvorfor antallet i uthentingen ikke er belagt i kilden, eller `null` når det er det (eller når det
- * ikke er oppgitt). `servingsText` må stå ordrett i råkilden og inneholde antallet, som siffer eller ord.
+ * ikke er oppgitt). `servingsText` må stå ordrett i råkilden og inneholde antallet, som siffer eller ord,
+ * eller et intervall når `servings` er utelatt.
  */
 export function unsupportedServingsReason(
-  extract: Pick<ExtractedRecipe, "servings" | "servingsText">,
+  extract: ExtractedServings,
   rawSource: string,
 ): string | null {
   const { servings, servingsText } = extract;
-  if (servings === undefined) return null;
   if (servingsText === undefined) {
-    return '"servings" krever "servingsText" med kildens egne ord om porsjonene. Oppgir ikke kilden antallet, utelat begge.';
+    return servings === undefined
+      ? null
+      : '"servings" krever "servingsText" med kildens egne ord om porsjonene. Oppgir ikke kilden antallet, utelat begge.';
   }
   if (!isQuotedFromSource(servingsText, rawSource)) {
-    return `"servingsText" («${servingsText}») står ikke ordrett i kilden. Kopier kildens ord, eller utelat "servings".`;
+    return `"servingsText" («${servingsText}») står ikke ordrett i kilden. Kopier kildens ord, eller utelat begge feltene.`;
   }
-  const quoted = servingsText.split(/[^\p{L}\d]+/u);
-  if (!quoted.some((word) => Number(word) === servings || countWordValue(word) === servings)) {
-    return `"servings" er ${servings}, men «${servingsText}» oppgir ikke det tallet.`;
+  if (servings === undefined) {
+    return statedServingsRange(servingsText) !== null
+      ? null
+      : `«${servingsText}» oppgir ikke et intervall av porsjoner. Ta med "servings" når kilden oppgir et tall, eller utelat begge.`;
+  }
+  // Et endepunkt i «6–8» er ikke et antall kilden oppgir.
+  const exact = withoutNumberRanges(normalizeQuantityText(servingsText)).split(/[^\p{L}\d]+/u);
+  if (!exact.some((word) => Number(word) === servings || countWordValue(word) === servings)) {
+    return statedServingsRange(servingsText) !== null
+      ? `«${servingsText}» er et intervall. Utelat "servings", så regner pipelinen ut antallet.`
+      : `"servings" er ${servings}, men «${servingsText}» oppgir ikke det tallet.`;
   }
   return null;
 }
 
-/** Feilmelding når oppskriften har et annet antall porsjoner enn kilden, ellers `null`. */
+/** Feilmelding når oppskriften har et annet antall porsjoner enn det kilden gir, ellers `null`. */
 export function servingsMismatch(
-  extract: Pick<ExtractedRecipe, "servings">,
+  extract: ExtractedServings,
   recipe: Pick<Recipe, "servings">,
 ): string | null {
-  return extract.servings === undefined || extract.servings === recipe.servings
+  const stated = sourceServings(extract);
+  return stated === null || stated.servings === recipe.servings
     ? null
-    : `Kilden oppgir ${extract.servings} porsjoner, men oppskriften har ${recipe.servings}. Bruk kildens antall.`;
+    : `Kilden oppgir ${stated.range ? `et intervall som gir ${stated.servings}` : stated.servings} porsjoner, men oppskriften har ${recipe.servings}. Bruk kildens antall.`;
 }
 
 /**
- * Merker antallet som anslag når uthentingen ikke fant det i kilden, og fjerner merket ellers. En tidligere
- * godkjenning faller alltid bort: den gjaldt antallet i den forrige standardiseringen.
+ * Setter hvor antallet kommer fra: merker det som anslag når uthentingen ikke fant det i kilden, og regner
+ * det ut når kilden oppgir et intervall. En tidligere godkjenning faller alltid bort: den gjaldt antallet i
+ * den forrige standardiseringen.
  */
-export function withServingsOrigin(
-  recipe: Recipe,
-  extract: Pick<ExtractedRecipe, "servings">,
-): Recipe {
-  const { servingsNotInSource: _origin, servingsEstimateApproved: _approval, ...rest } = recipe;
-  return extract.servings === undefined ? { ...rest, servingsNotInSource: true } : rest;
+export function withServingsOrigin(recipe: Recipe, extract: ExtractedServings): Recipe {
+  const {
+    servingsNotInSource: _origin,
+    servingsEstimateApproved: _approval,
+    servingsRange: _range,
+    ...rest
+  } = recipe;
+  const stated = sourceServings(extract);
+  if (stated === null) return { ...rest, servingsNotInSource: true };
+  return stated.range ? { ...rest, servings: stated.servings, servingsRange: stated.range } : rest;
 }
 
 /** Feltene som sier hvor antallet porsjoner kommer fra. */
-export type ServingsOrigin = Pick<Recipe, "servingsNotInSource" | "servingsEstimateApproved">;
+export type ServingsOrigin = Pick<
+  Recipe,
+  "servingsNotInSource" | "servingsEstimateApproved" | "servingsRange"
+>;
 
 /** Er antallet porsjoner et anslag ingen har godkjent ennå? Da holdes oppskriften tilbake (#674). */
 export function hasUndecidedServings(recipe: ServingsOrigin): boolean {

@@ -63,6 +63,7 @@
     "Cook, turning once, until both sides of the bread are browned and the inside is cooked through.",
     "Serve on plates, with toppings as desired."
   ],
+  "servingsText": "Servings=    2-3",
   "totalTimeMinutes": 10,
   "totalTimeText": "time = ~10 minutes",
   "category": "Breakfast recipes",

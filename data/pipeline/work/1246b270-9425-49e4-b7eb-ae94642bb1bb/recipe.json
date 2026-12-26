@@ -3,7 +3,11 @@
   "title": "Grønnsaksuppe",
   "slug": "gronnsaksuppe",
   "description": "Enkel, klassisk grønnsaksuppe med løk, rotgrønnsaker og selleri, servert over ristet brød.",
-  "servings": 6,
+  "servings": 7,
+  "servingsRange": {
+    "min": 6,
+    "max": 8
+  },
   "totalTimeMinutes": 15,
   "ingredients": [
     {

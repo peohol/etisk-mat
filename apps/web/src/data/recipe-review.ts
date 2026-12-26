@@ -13,6 +13,7 @@ import {
 } from "@etisk-mat/domain";
 import { Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
 import {
   findPipelineDir,
   isSafePipelineSegment,
@@ -40,10 +41,8 @@ export interface RecipeScoreSummary {
 /** Alt admin trenger for å vurdere én kandidat: oppskriften, hvorfor den ble holdt tilbake, skårer. */
 export interface RecipeReviewDetail {
   candidate: PipelineCandidateView;
-  recipe?: {
+  recipe?: ServingsInfo & {
     title: string;
-    servings: number;
-    servingsEstimated: boolean;
     ingredientLines: string[];
     steps: string[];
     sourceUrl?: string;
@@ -121,8 +120,7 @@ export function loadRecipeReviewDetail(
           : [];
         detail.recipe = {
           title: recipe.title,
-          servings: recipe.servings,
-          servingsEstimated: recipe.servingsNotInSource === true,
+          ...servingsInfo(recipe),
           ingredientLines,
           steps: recipe.steps,
           ...(recipe.source.url ? { sourceUrl: recipe.source.url } : {}),

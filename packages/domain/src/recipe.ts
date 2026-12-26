@@ -9,6 +9,7 @@ import {
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
 import { RecipeStep } from "./recipeStep";
+import { ServingsRange } from "./recipeServings";
 import { gramsForServings } from "./standardPortion";
 
 /**
@@ -274,6 +275,11 @@ export const Recipe = z
      */
     servingsEstimateApproved: z.literal(true).optional(),
     /**
+     * Intervallet når kilden oppgir porsjonene slik («6–8 porsjoner»). `servings` er da tallet koden regner
+     * med (`servingsForRange`), og leseren ser hele intervallet. Settes av koden, aldri av en modell.
+     */
+    servingsRange: ServingsRange.optional(),
+    /**
      * Samlet tid i minutter, slik kilden oppgir den. Settes av koden (`withSourceTotalTime`) og står tom
      * når kilden ikke oppgir noen (#689).
      */
@@ -325,6 +331,15 @@ export const Recipe = z
     message: "Et godkjent anslag på porsjoner gjelder bare når kilden ikke oppgir antallet.",
     path: ["servingsEstimateApproved"],
   })
+  .refine(
+    ({ servings, servingsRange: range, servingsNotInSource }) =>
+      range === undefined ||
+      (servings >= range.min && servings <= range.max && !servingsNotInSource),
+    {
+      message: "Antallet må ligge i kildens intervall, og er da ikke et anslag uten kilde.",
+      path: ["servingsRange"],
+    },
+  )
   .superRefine((recipe, ctx) => {
     recipe.ingredients.forEach((line, position) => {
       if (line.gramPerServing === undefined) return;
@@ -357,6 +372,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
     structuredSteps: _steps,
     servingsNotInSource: _servingsOrigin,
     servingsEstimateApproved: _servingsApproval,
+    servingsRange: _servingsRange,
     ...rest
   } = recipe;
   return {

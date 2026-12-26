@@ -65,6 +65,7 @@ import {
   type PublishedPipelineData,
 } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
+import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
@@ -534,16 +535,13 @@ export interface RecipeRatingView {
   distribution: number[];
 }
 
-export interface RecipeView {
+export interface RecipeView extends ServingsInfo {
   id: string;
   slug: string;
   title: string;
   description?: string;
   /** ISO-tidsstempel for sist endring (publisering = siste oppdatering). Vises som «Sist oppdatert». */
   updatedAt: string;
-  servings: number;
-  /** Kilden oppgir ikke antall porsjoner, så antallet er et anslag og vises merket (#674). */
-  servingsEstimated: boolean;
   totalTimeMinutes?: number;
   pricePerServingNok?: number;
   /** Typisk kr/porsjon-spenn (lav), aggregert fra ingrediensenes bånd. Kun når et bånd finnes. */
@@ -1120,8 +1118,7 @@ export function pipelineRecipeView(
     title: recipe.title,
     description: recipe.description,
     updatedAt: recipe.updatedAt,
-    servings: recipe.servings,
-    servingsEstimated: recipe.servingsNotInSource === true,
+    ...servingsInfo(recipe),
     totalTimeMinutes: recipe.totalTimeMinutes,
     pricePerServingNok,
     priceRangeLowNok,

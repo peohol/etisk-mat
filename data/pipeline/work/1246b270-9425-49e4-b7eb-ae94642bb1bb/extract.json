@@ -14,7 +14,7 @@
     "Boil the onion, turnip, potatoes, carrot, and celery in the water until the vegetables are cooked.",
     "Insert the bread into a bowl. Pour the soup over it."
   ],
-  "servings": 6,
+  "servingsText": "servings=6–8",
   "totalTimeMinutes": 15,
   "totalTimeText": "time=10–15 minutes",
   "category": "Soup recipes",

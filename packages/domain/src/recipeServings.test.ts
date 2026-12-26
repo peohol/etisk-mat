@@ -4,7 +4,9 @@ import {
   hasUndecidedServings,
   withApprovedServingsEstimate,
   isReadyForCatalog,
+  servingsForRange,
   servingsMismatch,
+  sourceServings,
   unsupportedServingsReason,
   withServingsOrigin,
 } from "./recipeServings";
@@ -36,6 +38,55 @@ describe("unsupportedServingsReason (#674)", () => {
     const extract = { servings: 6, servingsText: "Servings = 8" };
     expect(unsupportedServingsReason(extract, "Servings = 8")).toContain("oppgir ikke det tallet");
   });
+
+  it("krever at et intervall står uten antall, så koden regner det ut", () => {
+    const source = "| Servings = 6–8 |";
+    expect(unsupportedServingsReason({ servingsText: "Servings = 6–8" }, source)).toBeNull();
+    for (const servings of [6, 7, 8]) {
+      expect(
+        unsupportedServingsReason({ servings, servingsText: "Servings = 6–8" }, source),
+      ).toContain('Utelat "servings"');
+    }
+  });
+
+  it("godtar et eksakt tall som står sammen med et intervall", () => {
+    const text = "Serves 4 (6–8 as a starter)";
+    expect(unsupportedServingsReason({ servings: 4, servingsText: text }, text)).toBeNull();
+  });
+
+  it.each(["Serves many", "Serves 4", "Serves 4–4", "Serves 2–3 or 6–8"])(
+    "avviser «%s» uten antall",
+    (text) => {
+      expect(unsupportedServingsReason({ servingsText: text }, text)).toContain("intervall");
+    },
+  );
+});
+
+describe("intervall av porsjoner (#674)", () => {
+  // Fasit etter repo-eiers regel: midten, rundet opp.
+  it.each([
+    [1, 2, 2],
+    [2, 3, 3],
+    [4, 6, 5],
+    [6, 8, 7],
+    [4, 8, 6],
+  ])("regner %i–%i som %i", (min, max, servings) => {
+    expect(servingsForRange({ min, max })).toBe(servings);
+  });
+
+  it.each(["Servings = 1–2", "Servings=    1-2", "serves 1 to 2", "1 – 2 porsjoner"])(
+    "leser «%s»",
+    (servingsText) => {
+      expect(sourceServings({ servingsText })).toEqual({ servings: 2, range: { min: 1, max: 2 } });
+    },
+  );
+
+  it("lar et eksakt tall gå foran, og sier fra når antallet mangler", () => {
+    expect(sourceServings({ servings: 4, servingsText: "Serves 4 (6–8 as a starter)" })).toEqual({
+      servings: 4,
+    });
+    expect(sourceServings({})).toBeNull();
+  });
 });
 
 describe("antallets opprinnelse i oppskriften (#674)", () => {
@@ -65,9 +116,19 @@ describe("antallets opprinnelse i oppskriften (#674)", () => {
     expect(withServingsOrigin({ ...approved, servings: 4 }, { servings: 4 })).toEqual(recipe);
   });
 
+  it("tar med kildens intervall, uten at antallet er et anslag som må kontrolleres", () => {
+    const estimate = withServingsOrigin(recipe, {});
+    const ranged = withServingsOrigin(estimate, { servingsText: "Serves 6–8" });
+    expect(ranged).toEqual({ ...recipe, servings: 7, servingsRange: { min: 6, max: 8 } });
+    expect(isReadyForCatalog(ranged)).toBe(true);
+    expect(withServingsOrigin({ ...ranged, servings: 4 }, { servings: 4 })).toEqual(recipe);
+  });
+
   it("melder avvik bare når kilden oppgir et annet antall", () => {
     expect(servingsMismatch({ servings: 6 }, recipe)).toContain("6 porsjoner");
     expect(servingsMismatch({ servings: 4 }, recipe)).toBeNull();
+    expect(servingsMismatch({ servingsText: "Serves 6–8" }, recipe)).toContain("7 porsjoner");
+    expect(servingsMismatch({ servingsText: "Serves 3–5" }, recipe)).toBeNull();
     expect(servingsMismatch({}, recipe)).toBeNull();
   });
 });
