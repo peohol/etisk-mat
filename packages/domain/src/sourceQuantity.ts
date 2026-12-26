@@ -1,4 +1,11 @@
-import { FRACTION_CHARS, MEASURE_UNIT_WORDS } from "./quantityCrossCheck";
+import {
+  ARTICLE,
+  COUNT_POSITION,
+  normalizeQuantityText,
+  NUMBER,
+  UNIT,
+  VAGUE_UNIT,
+} from "./quantityNotation";
 
 /**
  * Tapte kildemengder (#609, ADR 0101-tillegg): oppdager når en mengde kilden oppgir, forsvinner i
@@ -11,40 +18,6 @@ import { FRACTION_CHARS, MEASURE_UNIT_WORDS } from "./quantityCrossCheck";
  *    Standardiseringen oppgir den, og koden kontrollerer den mot uthentingen. Dermed trengs ingen
  *    gjetting på tvers av språk og rekkefølge, og koblingen følger linjen når andre linjer fjernes.
  */
-
-/** Ett tall, også brøk («1/2», «1 ½»), desimal og intervall («2–3», «2 to 3»). */
-const SINGLE = `(?:\\d+(?:[.,]\\d+)?(?:\\s*[/⁄]\\s*\\d+|\\s+\\d+\\s*[/⁄]\\s*\\d+|\\s?[${FRACTION_CHARS}])?|[${FRACTION_CHARS}])`;
-const NUMBER = `(?<![\\p{L}\\d.,/⁄])${SINGLE}(?:\\s*(?:[-–—]|to|til|or|eller)\\s*${SINGLE})?`;
-
-const alternatives = (words: readonly string[]): string =>
-  [...words]
-    .sort((a, b) => b.length - a.length)
-    .map((word) => word.replace(/\./g, "\\.").replace(/ /g, "\\s*"))
-    .join("|");
-
-/** Mål for masse og volum, og beholdere/deler som telles («en boks», «a bunch of»). */
-const UNIT = `(?:${alternatives([
-  ...MEASURE_UNIT_WORDS,
-  ...["tbs", "tbsps", "tsps", "stick", "sticks", "glass", "glasses"],
-  ...["can", "cans", "tin", "tins", "jar", "jars", "bunch", "bunches", "head", "heads"],
-  ...["package", "packages", "packet", "packets", "pack", "packs", "loaf", "loaves"],
-  ...["clove", "cloves", "slice", "slices", "stalk", "stalks", "sprig", "sprigs"],
-  ...["boks", "bokser", "pakke", "pakker", "pose", "poser", "beger", "bunt", "bunter"],
-  ...["fedd", "skive", "skiver", "stilk", "stilker", "kvist", "kvister", "hode", "hoder", "stk"],
-])})(?![\\p{L}])`;
-
-/** Mål uten målbar størrelse: «1 pinch» og «en klype» er en smaksangivelse, ikke en tapt mengde. */
-const VAGUE_UNIT = `(?:${alternatives([
-  ...["pinch", "pinches", "dash", "dashes", "handful", "handfuls", "splash", "splashes"],
-  ...["drizzle", "sprinkle", "sprinkling", "smidgen", "touch", "knob", "drop", "drops"],
-  ...["klype", "klyper", "neve", "never", "håndfull", "dæsj", "skvett", "skvetter"],
-  ...["knivsodd", "klatt", "dråpe", "dråper", "dryss"],
-])})(?![\\p{L}])`;
-
-const NUMBER_WORD =
-  "(?:half(?!\\s+and)|quarter|one|two|three|four|five|six|seven|eight|nine|ten|twelve|dozen|halv|halvt|halve|seks|åtte|ti|tolv)";
-/** Ord som bare er et tall når et mål følger: «a cup», «to ss», men ikke «to taste» og «a few». */
-const ARTICLE_OR_NUMBER_WORD = `(?:${NUMBER_WORD}|an?|en|et|ei|to|tre|fire|fem|sju|syv|ni)(?:\\s+(?:an?|half|halv|halvt|quarter|kvart))?(?!\\p{L})`;
 
 const flags = "giu";
 
@@ -62,10 +35,13 @@ const NOT_A_QUANTITY: readonly RegExp[] = [
     flags,
   ),
   new RegExp(`${NUMBER}\\s*(?:\\p{L}+\\s+){1,2}(?:per|pr\\.?)\\s`, flags),
+  // «se tips 1», «see recipe 3», og navn der tallet er en del av varen («7-spice mix»).
+  /(?<!\p{L})(?:see|se|jf\.?)\s+\p{L}+\s*\d+/giu,
+  /(?<![\d.,/])(?:[3-9]|1\d)[\s-]*(?:spice|grain|korn|krydder)(?=\s*(?:$|[,;(])|\s+(?:mix|powder|blend|seasoning|bread|brød|flour|mel)(?!\p{L}))/giu,
   /\b(?:type|tipo|note|notes|step|trinn|steg|no\.|nr\.?|number|#)\s*\d+/giu,
 ];
 const VAGUE_AMOUNT = new RegExp(
-  `(?:${NUMBER}|(?<!\\p{L})${ARTICLE_OR_NUMBER_WORD})[\\s-]*(?:\\p{L}+\\s+)?${VAGUE_UNIT}`,
+  `(?:${NUMBER}|(?<!\\p{L})${ARTICLE}(?!\\p{L}))[\\s-]*(?:\\p{L}+\\s+)?${VAGUE_UNIT}`,
   flags,
 );
 /** Lengdemål er en størrelse («sliced ½ inch thick»), ikke en mengde – unntatt først på linjen. */
@@ -74,17 +50,10 @@ const DIMENSION = new RegExp(
   flags,
 );
 
-/** Mengden står først, eller etter skilletegn, bindestrek eller et ord som innleder en mengde. */
-const COUNT = new RegExp(
-  `(?:^|[,;:(]|\\s[–—-]\\s|(?<!\\p{L})(?:of|from|about|approx\\.?|approximately|av|fra|ca\\.?|cirka|omtrent|plus|pluss)\\s)\\s*(?:(?:ca\\.?|about|approx\\.?|omtrent|~|≈)\\s*)?(?:${NUMBER}|${NUMBER_WORD}(?=\\s))`,
-  "iu",
-);
+const COUNT = new RegExp(`${COUNT_POSITION}${NUMBER}`, "iu");
 /** «Egg 3», «Løk, rød 2 stk»: tallet står sist. */
 const TRAILING_COUNT = new RegExp(`\\s${NUMBER}\\s*(?:stk|ea|pcs|pieces?)?\\.?\\s*\\)?\\s*$`, "iu");
-const MEASURED = new RegExp(
-  `(?:${NUMBER}|(?<![\\p{L}\\d])${ARTICLE_OR_NUMBER_WORD})[\\s-]*(?:\\(?\\s*)?(?:(?:level|heaped|heaping|scant|generous|large|small|store?|små|liten|lite|strøkne?|toppede?)\\s+)?${UNIT}`,
-  "iu",
-);
+const MEASURED = new RegExp(`${NUMBER}\\s*\\(?\\s*${UNIT}`, "iu");
 
 /**
  * Oppgir kildelinjen en mengde? Gjelder mål («½ cup», «1 1/2 oz», «200 g»), antall («2 eggs», «saft av
@@ -93,7 +62,7 @@ const MEASURED = new RegExp(
  * regnes ut etter egen regel (`relativeQuantityReference`) og teller heller ikke. Ren funksjon.
  */
 export function statesQuantity(sourceLine: string): boolean {
-  let text = sourceLine.trim();
+  let text = normalizeQuantityText(sourceLine.trim());
   for (const pattern of [...NOT_A_QUANTITY, VAGUE_AMOUNT, DIMENSION]) {
     text = text.replace(pattern, " ");
   }

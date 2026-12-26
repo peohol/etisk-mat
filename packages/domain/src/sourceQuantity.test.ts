@@ -50,6 +50,20 @@ const WITH_QUANTITY = [
   "Egg 3",
   "2 cm fersk ingefær",
   "1 9-inch pie crust",
+  // Norske og engelske tallord uten mål.
+  "to egg",
+  "tre gulrøtter",
+  "fire poteter",
+  "fem tomater",
+  "én løk",
+  "en halv løk",
+  "saft av en halv sitron",
+  "saft av to sitroner",
+  "a dozen eggs",
+  "to eller tre egg",
+  "1 cup half and half",
+  "five eggs",
+  "3 spice bags",
 ];
 
 const WITHOUT_QUANTITY = [
@@ -81,6 +95,20 @@ const WITHOUT_QUANTITY = [
   "Half and half, for serving",
   "Vann, kokt i 10 minutter",
   "Vitamin B12-beriket gjærflak",
+  "to serve: lemon wedges",
+  "To garnish, parsley",
+  "Oil, to coat",
+  "Bread, to slice",
+  "Fire roasted tomatoes",
+  "Fire-roasted tomatoes",
+  "half the weight of the tomato in mozzarella",
+  "salt (se tips 1)",
+  "7-spice mix, to taste",
+  "Five spice powder",
+  "Five-spice powder",
+  // Kjent begrensning: en artikkel rett foran varen kan ikke skilles fra «en god olivenolje».
+  "en god olivenolje",
+  "en løk",
 ];
 
 describe("statesQuantity", () => {

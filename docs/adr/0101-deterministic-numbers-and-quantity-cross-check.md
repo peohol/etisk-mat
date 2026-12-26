@@ -93,8 +93,17 @@ dekker alle mål:
   frityropptak og standardporsjon brukes ikke. Kildens mengde kan settes direkte: `quantityFoundInText`
   godtar en riktig omregning av cups, oz, lb og lignende (3 % slingring, fordi en cup er 237–250 ml).
 
-Begrensning: koden ser at en mengde er oppgitt og beholdt, ikke at en omregnet cup er riktig. Den sjekken
-gjelder bare når en agent retter en tapt mengde.
+- **Samme skrivemåter overalt:** enheter, brøker, engelske og norske tallord («two eggs», «saft av en halv
+  sitron», «a dozen») og intervaller («2 or 3 cups») står ett sted, `quantityNotation.ts`. En mengde som
+  oppdages, kan derfor også leses når den skal rettes. I et intervall godtas ingen av endepunktene.
+
+Begrensninger:
+
+- Koden ser at en mengde er oppgitt og beholdt, ikke at en omregnet cup er riktig. Den sjekken gjelder bare
+  når en agent retter en tapt mengde.
+- En artikkel rett foran varen («en løk», «juice of a lemon») og ubestemte antall («et par egg», «a few
+  leaves») regnes ikke som en mengde. Artikkelen kan ikke skilles fra «en god olivenolje» uten å tolke
+  varen. «Én løk» og «en halv løk» oppdages.
 
 ## Konsekvenser
 

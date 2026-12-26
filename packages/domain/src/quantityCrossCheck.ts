@@ -1,5 +1,15 @@
-import { ML_PER_SS, ML_PER_TS, type CanonicalUnit } from "./units";
+import {
+  containsQuantityRange,
+  FRACTION_CHARS,
+  IMPRECISE_SOURCE_UNITS,
+  IMPRECISE_UNIT_TOLERANCE,
+  normalizeQuantityText,
+  UNICODE_FRACTIONS,
+  UNIT_TO_CANONICAL,
+  withoutQuantityRanges,
+} from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
+import { ML_PER_SS, ML_PER_TS, type CanonicalUnit } from "./units";
 
 /**
  * Deterministisk mengde-kryssjekk for standardiseringssteget (ADR 0101).
@@ -36,81 +46,6 @@ export interface QuantityMismatch {
   readonly unit: CanonicalUnit;
 }
 
-/** Faktor fra en kjent kildeenhet til kanonisk enhet (g eller ml). `null` = ikke deterministisk. */
-const UNIT_TO_CANONICAL: Record<string, { factor: number; unit: CanonicalUnit }> = {
-  // Masse → gram
-  mg: { factor: 0.001, unit: "g" },
-  g: { factor: 1, unit: "g" },
-  gram: { factor: 1, unit: "g" },
-  gr: { factor: 1, unit: "g" },
-  hg: { factor: 100, unit: "g" },
-  kg: { factor: 1000, unit: "g" },
-  kilo: { factor: 1000, unit: "g" },
-  kilogram: { factor: 1000, unit: "g" },
-  // Volum → milliliter
-  ml: { factor: 1, unit: "ml" },
-  cl: { factor: 10, unit: "ml" },
-  dl: { factor: 100, unit: "ml" },
-  l: { factor: 1000, unit: "ml" },
-  liter: { factor: 1000, unit: "ml" },
-  litre: { factor: 1000, unit: "ml" },
-  desiliter: { factor: 100, unit: "ml" },
-  deciliter: { factor: 100, unit: "ml" },
-  milliliter: { factor: 1, unit: "ml" },
-  // Skjeer: norsk konvensjon (samme som visningsenhetene ts/ss)
-  ts: { factor: ML_PER_TS, unit: "ml" },
-  tsp: { factor: ML_PER_TS, unit: "ml" },
-  ss: { factor: ML_PER_SS, unit: "ml" },
-  spsk: { factor: ML_PER_SS, unit: "ml" },
-  msk: { factor: ML_PER_SS, unit: "ml" },
-  tbsp: { factor: ML_PER_SS, unit: "ml" },
-  teaspoon: { factor: ML_PER_TS, unit: "ml" },
-  tablespoon: { factor: ML_PER_SS, unit: "ml" },
-  teskje: { factor: ML_PER_TS, unit: "ml" },
-  teskjeer: { factor: ML_PER_TS, unit: "ml" },
-  spiseskje: { factor: ML_PER_SS, unit: "ml" },
-  spiseskjeer: { factor: ML_PER_SS, unit: "ml" },
-};
-
-/**
- * Kildemål uten én entydig omregning («cup» er 236,6 ml i USA, 240 ml på amerikanske etiketter og
- * 250 ml i Australia). De brukes derfor ALDRI i kryssjekken, som krever eksakt samsvar, men de er nok
- * til å se at en mengde er oppgitt, og til å kjenne igjen en riktig omregnet mengde
- * (`quantityFoundInText`, toleranse {@link IMPRECISE_UNIT_TOLERANCE} rundt hver av verdiene).
- */
-const IMPRECISE_SOURCE_UNITS: readonly {
-  words: readonly string[];
-  factors: readonly number[];
-  unit: CanonicalUnit;
-}[] = [
-  {
-    words: ["cup", "cups", "c", "kopp", "kopper"],
-    factors: [236.588, 240, 250],
-    unit: "ml",
-  },
-  {
-    words: ["fl oz", "fl. oz", "fl. oz.", "fluid ounce", "fluid ounces"],
-    factors: [29.574, 28.413],
-    unit: "ml",
-  },
-  { words: ["oz", "ounce", "ounces", "unse", "unser"], factors: [28.35], unit: "g" },
-  { words: ["lb", "lbs", "pound", "pounds"], factors: [453.592], unit: "g" },
-  { words: ["pund"], factors: [453.592, 500], unit: "g" },
-  { words: ["pint", "pints", "pt"], factors: [473.176, 568.261], unit: "ml" },
-  { words: ["quart", "quarts", "qt"], factors: [946.353, 1136.523], unit: "ml" },
-  { words: ["gallon", "gallons", "gal"], factors: [3785.412, 4546.09], unit: "ml" },
-];
-const IMPRECISE_UNIT_TOLERANCE = 0.03;
-
-/** Alle ord som måler masse eller volum i en kildelinje (entydige og tvetydige mål). */
-export const MEASURE_UNIT_WORDS: readonly string[] = [
-  ...Object.keys(UNIT_TO_CANONICAL),
-  ...Object.keys(UNIT_TO_CANONICAL)
-    .filter((word) => /(?:gram|liter|litre|spoon|tsp|tbsp)$/.test(word))
-    .map((word) => `${word}s`),
-  ...IMPRECISE_SOURCE_UNITS.flatMap((entry) => entry.words),
-];
-
 /** Leser et tvetydig kildemål fra starten av teksten («½ cup oil»), eller `null`. */
 function readImpreciseQuantity(
   text: string,
@@ -131,27 +66,6 @@ function lookupUnit(word: string): { factor: number; unit: CanonicalUnit } | und
   if (lower.endsWith("s")) return UNIT_TO_CANONICAL[lower.slice(0, -1)];
   return undefined;
 }
-
-/** Unicode-brøker vi tolker deterministisk. */
-const UNICODE_FRACTIONS: Record<string, number> = {
-  "½": 0.5,
-  "⅓": 1 / 3,
-  "⅔": 2 / 3,
-  "¼": 0.25,
-  "¾": 0.75,
-  "⅛": 0.125,
-  "⅜": 0.375,
-  "⅝": 0.625,
-  "⅞": 0.875,
-  "⅕": 0.2,
-  "⅖": 0.4,
-  "⅗": 0.6,
-  "⅘": 0.8,
-  "⅙": 1 / 6,
-  "⅚": 5 / 6,
-};
-/** Unicode-brøkene som tegnklasse-innhold, så alle regex-er i domenelaget kjenner de samme. */
-export const FRACTION_CHARS = Object.keys(UNICODE_FRACTIONS).join("");
 
 /**
  * Leser et ledende tall fra starten av teksten: heltall, desimal (komma eller punktum),
@@ -304,20 +218,17 @@ const DISPLAY_UNIT_TO_CANONICAL: Record<string, { factor: number; unit: Canonica
 };
 
 /**
- * Posisjoner der et tall eller en unicode-brøk starter: ikke midt i et tall, og ikke som andre ledd i
- * et intervall («1–2», «1 til 2»), som da ville blitt lest som en eksakt mengde.
+ * Posisjoner der et tall eller en unicode-brøk starter: ikke midt i et tall («½» i «1 ½»), ikke i et ord
+ * («B-12») og ikke som en øvre grense («opp til 2 ss»).
  */
 function numberStarts(text: string): number[] {
-  const starts: number[] = [];
-  const pattern = new RegExp(
-    `(?<!\\d[.,/]|[\\d${FRACTION_CHARS}]|[–—-]\\s*|\\btil\\s+)[\\d${FRACTION_CHARS}]`,
-    "g",
-  );
-  for (let match = pattern.exec(text); match !== null; match = pattern.exec(text)) {
-    starts.push(match.index);
-  }
-  return starts;
+  return [...text.matchAll(NUMBER_START_IN_TEXT)].map((match) => match.index);
 }
+
+const NUMBER_START_IN_TEXT = new RegExp(
+  `(?<!\\d[.,/]|[\\d${FRACTION_CHARS}]|\\p{L}-|\\b(?:til|up\\s+to)\\s+)(?:\\d|[${FRACTION_CHARS}])(?<!\\d\\s+(?:[${FRACTION_CHARS}]|\\d(?=\\d*/\\d)))`,
+  "giu",
+);
 
 /**
  * Finnes mengden igjen i teksten (ADR 0101, ADR 0181)? Når en agent setter en mengde på en
@@ -329,14 +240,17 @@ function numberStarts(text: string): number[] {
  * - tvetydige kildemål («½ cup», «4 oz»): godtas når mengden er en riktig omregning av målet.
  * - stk: et tall som ikke er fulgt av en masse-/volumenhet, med nøyaktig samme verdi («¼ chili»).
  *
- * Intervaller («1–2 ss»), «ca.»-anslag uten tall og relative mengder gjenfinnes ikke. Ren funksjon.
+ * Teksten leses i samme form som i `statesQuantity` («two eggs» er 2 stk, «en halv kopp» er ½ cup), så
+ * en mengde som oppdages, også kan settes. Intervaller («1–2 ss», «2 or 3 cups»), «ca.»-anslag uten tall
+ * og relative mengder gjenfinnes ikke. Ren funksjon.
  */
 export function quantityFoundInText(
   texts: readonly string[],
   quantity: { displayQuantity: number; displayUnit: string },
 ): boolean {
   const target = DISPLAY_UNIT_TO_CANONICAL[quantity.displayUnit];
-  for (const text of texts) {
+  for (const rawText of texts) {
+    const text = withoutQuantityRanges(normalizeQuantityText(rawText));
     for (const start of numberStarts(text)) {
       const tail = text.slice(start);
       if (target) {
@@ -368,18 +282,6 @@ export function quantityFoundInText(
   }
   return false;
 }
-
-/**
- * Inneholder teksten et mengdeintervall («1–2 ss», «1-2», «1 til 2», «½–1»)? Da er en eksakt mengde
- * et valg innenfor intervallet, ikke noe som står i kilden (prinsipp 9, ADR 0101/0181). Ren funksjon.
- */
-export function containsQuantityRange(text: string): boolean {
-  return QUANTITY_RANGE.test(text);
-}
-
-const QUANTITY_RANGE = new RegExp(
-  `[\\d${FRACTION_CHARS}]\\s*(?:[–—-]|\\btil\\b)\\s*[\\d${FRACTION_CHARS}]`,
-);
 
 /**
  * En relativ mengde i oppskriftens tekst («ca. ¾ av tomatens vekt»): andelen (et tall mellom 0 og 1

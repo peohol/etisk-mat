@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   crossCheckIngredientQuantities,
   parseSourceMassOrVolume,
-  containsQuantityRange,
   quantityFoundInText,
 } from "./quantityCrossCheck";
+import { containsQuantityRange } from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
+import { statesQuantity } from "./sourceQuantity";
 
 describe("parseSourceMassOrVolume", () => {
   it("parser heltall + masse-/volumenheter til kanonisk mengde", () => {
@@ -137,6 +138,81 @@ describe("quantityFoundInText (ADR 0181)", () => {
     expect(quantityFoundInText(["1–2 cups oil"], { displayQuantity: 237, displayUnit: "ml" })).toBe(
       false,
     );
+  });
+
+  // Hver linje som oppdages som en tapt mengde, skal kunne rettes med mengden den oppgir. Regnet for hånd
+  // med 1 cup = 237 ml, 1 oz = 28,35 g, 1 ts = 5 ml og 1 ss = 15 ml.
+  it.each([
+    ["a cup of oil", 237, "ml"],
+    ["one cup oil", 237, "ml"],
+    ["half a cup of oil", 118, "ml"],
+    ["a quarter of a cup of oil", 59, "ml"],
+    ["three quarters of a cup of oil", 177, "ml"],
+    ["two-thirds cup sugar", 158, "ml"],
+    ["one and a half cups oil", 355, "ml"],
+    ["1 and a half cups oil", 355, "ml"],
+    ["1-1/2 cups oil", 355, "ml"],
+    ["1 and 1/2 cups oil", 355, "ml"],
+    ["½ a cup of oil", 118, "ml"],
+    ["1⁄2 cup oil", 118, "ml"],
+    ["8-oz package cream cheese", 227, "g"],
+    ["100-g pakke", 100, "g"],
+    ["1 heaped tbsp flour", 1, "ss"],
+    ["1 tbs oil", 1, "ss"],
+    ["Olje – 2 dl", 200, "ml"],
+    ["en halv kopp olje", 118, "ml"],
+    ["to ss olje", 2, "ss"],
+    ["en ts salt", 1, "ts"],
+    ["halvannen dl fløte", 150, "ml"],
+    ["to og en halv dl fløte", 250, "ml"],
+    ["two eggs", 2, "stk"],
+    ["to egg", 2, "stk"],
+    ["tre gulrøtter", 3, "stk"],
+    ["fire poteter", 4, "stk"],
+    ["en halv løk", 0.5, "stk"],
+    ["saft av en halv sitron", 0.5, "stk"],
+    ["juice from two lemons", 2, "stk"],
+    ["a dozen eggs", 12, "stk"],
+    ["half a dozen eggs", 6, "stk"],
+    ["½ a dozen eggs", 6, "stk"],
+    ["to dusin egg", 24, "stk"],
+    ["en boks tomater", 1, "stk"],
+  ])("«%s» oppgir en mengde og kan rettes til %s %s", (text, displayQuantity, displayUnit) => {
+    expect(statesQuantity(text)).toBe(true);
+    expect(quantityFoundInText([text], { displayQuantity, displayUnit })).toBe(true);
+    expect(quantityFoundInText([text], { displayQuantity: displayQuantity * 2, displayUnit })).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    ["2 to 3 cups oil", 474, 711, "ml"],
+    ["2 or 3 cups oil", 474, 711, "ml"],
+    ["2 cups to 3 cups oil", 474, 711, "ml"],
+    ["two or three cups oil", 474, 711, "ml"],
+    ["2 eller 3 dl olje", 200, 300, "ml"],
+    ["2 to 3 tbsp oil", 2, 3, "ss"],
+    ["two to three eggs", 2, 3, "stk"],
+    ["to til tre egg", 2, 3, "stk"],
+    ["en eller to løk", 1, 2, "stk"],
+  ])("«%s» er et intervall: ingen av endepunktene er kildens mengde", (text, low, high, unit) => {
+    expect(statesQuantity(text)).toBe(true);
+    expect(containsQuantityRange(text)).toBe(true);
+    for (const displayQuantity of [low, high]) {
+      expect(quantityFoundInText([text], { displayQuantity, displayUnit: unit })).toBe(false);
+    }
+  });
+
+  it("leser ikke brøken i et blandet tall som en egen mengde", () => {
+    for (const text of ["1 ½ cups oil", "1 1/2 cups oil", "one and a half cups oil"]) {
+      expect(quantityFoundInText([text], { displayQuantity: 118, displayUnit: "ml" })).toBe(false);
+    }
+  });
+
+  it("«½ cup or 4 oz» er to mål for samme mengde, ikke et intervall", () => {
+    const flour = "120 g (½ cup or 4 oz) wheat flour";
+    expect(containsQuantityRange(flour)).toBe(false);
+    expect(quantityFoundInText([flour], { displayQuantity: 113, displayUnit: "g" })).toBe(true);
   });
 
   it("gjenfinner ikke anslag, intervaller, relative mengder eller feil tall", () => {
