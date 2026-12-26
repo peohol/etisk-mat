@@ -6,6 +6,8 @@ import {
   RecipeCandidate,
   type RejectedCandidate,
 } from "@etisk-mat/domain";
+import { buildPipelineDbOverlay, withDbOverlay } from "./dbOverlay";
+import { createFilePipelineStores } from "./fileStores";
 import { runScoreStep } from "./steps";
 import type { PipelineStores } from "./steps";
 
@@ -212,6 +214,68 @@ describe("runScoreStep", () => {
     expect(result.data?.result.environment?.confidence ?? 0).toBeGreaterThan(0);
     // Etikk beregnes fra helse + miljø.
     expect(result.data?.result.ethics).not.toBeNull();
+  });
+
+  it("avskogingsrisikoen for smør teller når databasen har fylt klima (bananbrød, #764)", async () => {
+    // Smørets tre AGRIBALYSE-tall, slik agentkøen lagret dem 26.12.2026.
+    const fromDb = (unit: string, value: number) =>
+      EvidenceItem.parse({
+        id: `db-${unit}`,
+        subjectType: "ingredient",
+        subjectId: "ing-mvt-smor",
+        claim: `${unit}=${value}`,
+        dimension: "environment",
+        value,
+        valueUnit: unit,
+        valueBasis: "per_kg",
+        source: { id: "srcm-test", sourceType: "database", title: "AGRIBALYSE", retrievedAt: TS },
+        confidence: 0.6,
+        retrievedAt: TS,
+      });
+    const overlay = buildPipelineDbOverlay(
+      {
+        welfareSources: [],
+        dataBorrows: [],
+        adminEvidence: [
+          fromDb("kg_co2e", 7.88),
+          fromDb("ctue_ecotox", 99.9),
+          fromDb("l_water_scarcity", 859),
+        ],
+        nutritionSnapshots: [],
+        priceSnapshots: [],
+        displayOverrides: [],
+        deletedIngredients: [],
+        notApplicableGaps: [],
+      },
+      ["ing-mvt-smor", "ing-mvt-hvetemel"],
+    );
+    // De ekte filbevisene; mappen finnes ikke, så ingenting leses fra eller skrives til data/pipeline.
+    const files = {
+      ...createFilePipelineStores("/finnes-ikke/pipeline", { now: () => new Date(TS) }),
+      candidates: { save: () => Promise.resolve() },
+    };
+    const line = (ingredientId: string, grams: number) => ({
+      ingredientId,
+      displayQuantity: grams,
+      displayUnit: "g",
+      canonicalQuantity: grams,
+      canonicalUnit: "g",
+    });
+    const result = await runScoreStep(
+      candidate(),
+      Recipe.parse({
+        ...recipe(),
+        ingredients: [line("ing-mvt-hvetemel", 250), line("ing-mvt-smor", 113)],
+      }),
+      withDbOverlay(files, overlay),
+    );
+    const deforestation = result.data?.result.environment?.explanation.factors.find(
+      (factor) => factor.label === "Biodiversitet og avskoging",
+    );
+    // Regnet for hånd: hvetemel 80 og smør 55 (DeDuCE), (250 × 80 + 113 × 55) ÷ 363 = 72,218.
+    // Uten smørets avskogingsrisiko ble det 80.
+    expect(deforestation?.value).toBeCloseTo(72.218, 2);
+    expect(deforestation?.evidenceIds).toContain("ev-deduce-bio-ing-mvt-smor");
   });
 
   it("normal sak avanserer evidence_gathered → scored", async () => {

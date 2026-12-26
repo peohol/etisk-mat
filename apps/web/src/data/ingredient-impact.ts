@@ -5,7 +5,12 @@
 // Trukket ut hit (fra `published-ingredient-detail.ts`) så både katalog- og live-stien på ingrediens-
 // detaljsiden kan dele NØYAKTIG samme beregning.
 
-import type { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
+import {
+  preferDbEvidence,
+  type EvidenceItem,
+  type Ingredient,
+  type Score,
+} from "@etisk-mat/domain";
 import {
   pipelineEnvironmentEvidenceByIngredientId,
   pipelineWelfareEvidenceByIngredientId,
@@ -159,7 +164,10 @@ export function impactScoresFromEvidence(
   };
 }
 
-/** Bevisene skårene bygger på: impact-datasettene, committede admin-bevis og de fra databasen. */
+/**
+ * Bevisene skårene bygger på: impact-datasettene og committede admin-bevis, med miljøbevisene fra
+ * databasen foran per måltall (`preferDbEvidence`), som i oppskriftene og pipelinen (#764).
+ */
 export function ingredientImpactEvidence(
   ingredientId: string,
   welfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
@@ -167,11 +175,13 @@ export function ingredientImpactEvidence(
 ): { environment: EvidenceItem[]; welfare: EvidenceItem[] } {
   const live = liveAdminEvidenceByIngredientId.get(ingredientId) ?? [];
   return {
-    environment: [
-      ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
-      ...(adminEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
-      ...live.filter((ev) => ev.dimension === "environment"),
-    ],
+    environment: preferDbEvidence(
+      [
+        ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
+        ...(adminEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
+      ],
+      live.filter((ev) => ev.dimension === "environment"),
+    ),
     welfare: [
       ...(welfareEvidenceByIngredientId.get(ingredientId) ?? []),
       ...(adminWelfareEvidenceByIngredientId.get(ingredientId) ?? []),

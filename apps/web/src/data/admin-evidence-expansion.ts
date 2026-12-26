@@ -12,11 +12,15 @@ import {
   stableJson,
   type EvidenceItem,
 } from "@etisk-mat/domain";
+import { pipelineEnvironmentEvidenceByIngredientId } from "@etisk-mat/impact";
 import { ingredientIdentity } from "./ingredient-id-bridge";
 import { loadPipelineReference } from "./pipeline-reference";
 
 export interface AdminEvidenceExpansion {
-  /** Bevisene per ingrediens-id, DB foran filene for samme ingrediens og dimensjon. */
+  /**
+   * Bevisene per ingrediens-id, DB foran filene for samme måltall. Fra {@link appAdminEvidenceExpansion}
+   * er miljødatasettene i `@etisk-mat/impact` med, så de skal ikke legges til en gang til.
+   */
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Innholdssignatur av DB-bevisene (for cache-nøkler). «seed» når databasen ikke har noen. */
   signature: string;
@@ -43,11 +47,7 @@ export function scoredDbAdminEvidenceByIngredientId(
   return groupEvidenceByIngredient(relevantDbAdminEvidence(dbEvidence));
 }
 
-/**
- * Slår sammen filbevis og DB-bevis. Har databasen bevis for en ingrediens og dimensjon, erstatter de
- * filbevisene for akkurat det paret (databasen er sannheten, ADR 0177), så samme hull aldri telles to
- * ganger. Øvrige filbevis beholdes.
- */
+/** Slår sammen filbevis og DB-bevis per ingrediens etter fellesregelen `preferDbEvidence`. */
 export function expandAdminEvidence(
   fileEvidence: readonly EvidenceItem[],
   dbEvidence: readonly EvidenceItem[],
@@ -70,16 +70,19 @@ export function onCanonicalEvidenceIds(dbEvidence: readonly EvidenceItem[]): Evi
   });
 }
 
+/** Filbevisene DB-bevisene legges foran: miljødatasettene og de committede admin-bevisene. */
+const FILE_EVIDENCE: readonly EvidenceItem[] = [
+  ...[...pipelineEnvironmentEvidenceByIngredientId.values()].flat(),
+  ...loadPipelineReference().adminEvidence,
+];
+
 /**
- * Bevisene appen skårer oppskriftene med: DB-bevisene foran de committede filbevisene, på den ene
- * ingrediens-id-en. Felles for live-appen og fasittesten (#635), så testen aldri regner med et annet
- * grunnlag enn brukeren ser.
+ * Bevisene appen skårer oppskriftene med: DB-bevisene foran filbevisene, på den ene ingrediens-id-en.
+ * Felles for live-appen og fasittesten (#635), så testen aldri regner med et annet grunnlag enn
+ * brukeren ser.
  */
 export function appAdminEvidenceExpansion(
   dbEvidence: readonly EvidenceItem[],
 ): AdminEvidenceExpansion {
-  return expandAdminEvidence(
-    loadPipelineReference().adminEvidence,
-    onCanonicalEvidenceIds(dbEvidence),
-  );
+  return expandAdminEvidence(FILE_EVIDENCE, onCanonicalEvidenceIds(dbEvidence));
 }

@@ -115,6 +115,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
       ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Smør er fylt og regnet
       med i de publiserte rettene i katalogen.
+- [ ] Et klimatall fra databasen fjerner ikke lenger de andre miljøtallene ingrediensen har i filene, og
+      pipelinen og nettstedet bruker samme regel ([#764](https://github.com/peohol/etisk-mat/issues/764)).
+      Gjenstår: bananbrød kjøres på nytt, så forklaringsteksten får riktig miljøskår (66, ikke 68).
 - [x] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Smøret er med i arme riddere, grønnsaksuppe og osteomelett. Lasagne har fått
