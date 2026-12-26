@@ -166,13 +166,13 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     expect(flote).toContain("DELVIS");
     expect(flote).toContain("dyrevelferd (kildedyr ukjent");
     expect(result.message).not.toContain("dyrevelferd (melkeku)");
-    // Banan (P&N «Bananas» er bevisst utelatt fra biodiversitets-rubrikken) → biodiversitet til review.
+    // Banan har fått et trinn i biodiversitets-rubrikken (#805), så alt hentes.
     const banan = result.message.split("\n").find((l) => l.includes("ing-banan")) ?? "";
-    expect(banan).toContain("DELVIS");
-    expect(banan).toMatch(/manuell vurdering.*biodiversitet/);
+    expect(banan).toContain("HENTET");
+    expect(banan).not.toContain("manuell vurdering");
     // Paprika (to varianter → tvetydig): review.
     expect(result.message).toMatch(/REVIEW.*ing-paprika/s);
-    expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+    expect(result.message).toMatch(/2 fullt hentet, 1 delvis.*1 til review/);
   });
 
   it("dry-run skriver ingenting til fixturene", async () => {
@@ -524,7 +524,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       expect(result.message).toContain("ing-mvt-brokkoli har ingen kuratert vare");
       expect(readPriceRows()).toHaveLength(0);
       // Pris påvirker aldri gaten.
-      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+      expect(result.message).toMatch(/2 fullt hentet, 1 delvis.*1 til review/);
     });
 
     it("henter og rapporterer pris for den kuraterte varen (legges til radens dimensjoner)", async () => {
@@ -539,7 +539,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       expect(readPriceRows()).toHaveLength(0);
       // Pris endrer ikke kjernedekningen (brokkoli forblir HENTET, ikke nedgradert/review).
       expect(brokkoli).toContain("HENTET");
-      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+      expect(result.message).toMatch(/2 fullt hentet, 1 delvis.*1 til review/);
     });
 
     it("uten nøkkel/deaktivert: pris hoppes over UTEN nettverkskall, og blokkerer ikke (rapporterer best-effort)", async () => {
@@ -561,7 +561,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       expect(result.message).not.toContain("pris (");
       expect(result.message).toContain("Pris (Kassalapp): hoppet over");
       // Dekningstall uendret (samme som uten pris): pris teller ALDRI som review/park.
-      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+      expect(result.message).toMatch(/2 fullt hentet, 1 delvis.*1 til review/);
     });
 
     it("ingen produkt-treff → skadefritt hopp, IKKE needsReview/park, og dekningen er uendret", async () => {
@@ -581,7 +581,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       expect(brokkoli).toContain("HENTET");
       expect(brokkoli).not.toContain("manuell vurdering");
       // Samme dekningsfordeling som uten pris (pris påvirker ALDRI gaten).
-      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+      expect(result.message).toMatch(/2 fullt hentet, 1 delvis.*1 til review/);
     });
 
     it("Kassalapp-API-feil (429) → skadefritt hopp, kaster ikke og blokkerer ikke", async () => {
@@ -595,7 +595,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       expect(result.message).not.toContain("pris (");
       expect(result.message).toContain("Pris (Kassalapp) ikke hentet");
       // Dekningen er uendret – API-feilen påvirker ikke kjerne-outcome/review.
-      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+      expect(result.message).toMatch(/2 fullt hentet, 1 delvis.*1 til review/);
     });
 
     it("allerede priset ingrediens hoppes over (ingen duplikat-rad)", async () => {

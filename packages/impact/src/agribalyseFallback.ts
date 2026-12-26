@@ -156,6 +156,22 @@ const VERIFY_FALLBACK =
   "mangler en forsvarlig produktkategori for varen. Fransk/EU produksjonskontekst + proxy-produkt – " +
   "lavere confidence; norsk overførbarhet vurderes per vare.";
 
+const VERIFY_ECOTOX_ROW =
+  "Økotoksisitet fra AGRIBALYSE v3.2 «Synthese» (EF 3.1), fordi Poore & Nemecek ikke har dette tallet. " +
+  "Fransk/EU produksjonskontekst; norsk overførbarhet vurderes per vare.";
+
+/**
+ * Bare økotoksisiteten fra en AGRIBALYSE-rad, til en ingrediens med klimatall fra Poore & Nemecek (#801).
+ */
+export function buildAgribalyseEcotoxEvidence(
+  product: AgribalyseLcaProduct,
+  target: Pick<AgribalyseFallbackSelection, "ingredientId" | "label">,
+): EvidenceItem[] {
+  return buildAgribalyseProductEvidence(product, target)
+    .filter((item) => item.valueUnit === "ctue_ecotox")
+    .map((item) => ({ ...item, notes: VERIFY_ECOTOX_ROW }));
+}
+
 /**
  * Mapping fra en ingrediens til et AGRIBALYSE-produkt (fallback). `label` er den norske
  * visningsteksten i claim-ene; `product` er nøkkelen inn i snapshotet; `rationale` begrunner

@@ -23,7 +23,11 @@ import {
   type PooreNemecekSelection,
 } from "./pooreNemecek";
 import acquiredEnvironmentJson from "./fixtures/acquired-environment-selection.json";
-import { BiodiversitySelectionSchema, suggestBiodiversityRisk } from "./biodiversityRubric";
+import {
+  BiodiversitySelectionSchema,
+  suggestBiodiversityRisk,
+  type BiodiversitySuggestion,
+} from "./biodiversityRubric";
 import { AGENT_FILLED_PRODUCTS, ECOTOX_SELECTION } from "./environmentCompletion";
 import acquiredBiodiversityJson from "./fixtures/acquired-biodiversity-selection.json";
 import {
@@ -312,11 +316,25 @@ const VERIFY_BIO =
   "Avskogings-RISIKOFLAGG (ikke per-kg) avledet fra DeDuCE-rangeringen av varedrevet avskoging. " +
   "Foreløpig/konservativ tier; lav confidence.";
 
+const VERIFY_BIO_OTHER =
+  "Avskogings-RISIKOFLAGG (ikke per-kg) etter den vedtatte rubrikken. DeDuCE gir ikke grunnlag alene, så " +
+  "trinnet bygger på arealbruksendring i en annen kilde og på hvordan varen lages. Foreløpig; lav confidence.";
+
 interface BioRow {
   ingredientId: string;
   risk: DeforestationRisk;
   /** Råvaren risikoen knyttes til (for sporbarhet). */
   commodity: string;
+  /** Grunnlaget, når det ikke er DeDuCE-rangeringen alene (se `BiodiversitySuggestion`). */
+  rationale?: string;
+  source?: BiodiversitySuggestion["source"];
+}
+
+/** Trinnet rubrikken gir for en vare den kjenner. Kaster når regelen er borte. */
+function ruleFor(name: string, pooreNemecekProduct?: string): BiodiversitySuggestion {
+  const suggestion = suggestBiodiversityRisk(name, undefined, pooreNemecekProduct);
+  if (!suggestion) throw new Error(`Avskogingsrubrikken har ingen regel for «${name}».`);
+  return suggestion;
 }
 
 // Avskogings-risikotier per ingrediens (vare→risiko fra DeDuCE-rangeringen). Animalske produkter med
@@ -374,7 +392,78 @@ const BIO_ROWS: BioRow[] = [
   { ingredientId: "ing-mvt-eplecidereddik", risk: "low", commodity: "epler (temperert)" },
   { ingredientId: "ing-vineddik", risk: "low", commodity: "druer (temperert)" },
   { ingredientId: "ing-mvt-balsamicoeddik", risk: "low", commodity: "druer (temperert)" },
+  // Vurdert av Kunnskap og kontrollert uavhengig (#805). Banan følger av P&N-produktet i rubrikken.
+  { ingredientId: "ing-mvt-avokado", ...ruleFor("avokado") },
+  { ingredientId: "ing-brunt-sukker", ...ruleFor("brunt sukker", "Cane Sugar") },
+  {
+    ingredientId: "ing-mvt-majones",
+    risk: "low",
+    commodity: "raps",
+    rationale: "Hovedråvaren i de norske prisvarene er rapsolje, og ingen av dem har soyaolje",
+  },
+  {
+    ingredientId: "ing-dijonsennep",
+    risk: "low",
+    commodity: "sennepsfrø",
+    rationale: "Nesten ingen avskoging er knyttet til sennepsfrø i DeDuCE",
+  },
+  {
+    ingredientId: "ing-sterk-chilisaus",
+    risk: "low",
+    commodity: "chili",
+    rationale: "Under 0,2 % av avskogingen i DeDuCE er knyttet til chili",
+  },
+  {
+    ingredientId: "ing-mvt-chilisaus",
+    risk: "low",
+    commodity: "sukker og chili",
+    rationale: "Pakningene oppgir vanlig sukker, som regnes som betesukker",
+  },
+  {
+    ingredientId: "ing-mvt-honning",
+    risk: "negligible",
+    commodity: "honning",
+    rationale: "Biehold krever ikke at skog ryddes",
+    source: "agribalyse",
+  },
+  {
+    ingredientId: "ing-lonnesirup",
+    risk: "negligible",
+    commodity: "sevje fra stående lønneskog",
+    rationale: "Tappes uten at skogen hogges",
+    source: "agribalyse",
+  },
+  {
+    ingredientId: "ing-mvt-bakepulver",
+    risk: "negligible",
+    commodity: "fosfat og bikarbonat",
+    rationale: "Mineraler med litt maisstivelse",
+  },
+  {
+    ingredientId: "ing-mvt-natron",
+    risk: "negligible",
+    commodity: "natriumbikarbonat",
+    rationale: "Et mineral",
+  },
 ];
+
+/** Kilden et trinn bygger på, og hvilken del av den. */
+function biodiversitySource(row: BioRow): SourceMetadata {
+  const id = `srcm-deduce-bio-${row.ingredientId}`;
+  if (row.source === "poore-nemecek") {
+    return {
+      ...pooreNemecekSource(id),
+      sourceVersion: "Datasett S2, «Results - Global Totals», utslipp fra arealbruksendring",
+    };
+  }
+  if (row.source === "agribalyse") {
+    return {
+      ...agribalyseSource(id),
+      sourceVersion: "AGRIBALYSE v3.2, ark «Synthese», klimagass fra arealbruksendring",
+    };
+  }
+  return deduceSource(id);
+}
 
 function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
   const mapped = mapDeforestationRisk(row.risk);
@@ -382,51 +471,51 @@ function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
     id: `ev-deduce-bio-${row.ingredientId}`,
     subjectType: "ingredient",
     subjectId: row.ingredientId,
-    claim: `${row.commodity}: avskogingsrisiko ${row.risk} → ${mapped.value}/100 (${mapped.rationale})`,
+    claim: `${row.commodity}: avskogingsrisiko ${row.risk} → ${mapped.value}/100 (${row.rationale ?? mapped.rationale})`,
     dimension: "environment",
     value: mapped.value,
     valueUnit: "biodiversity_risk",
     valueBasis: "absolute",
-    source: deduceSource(`srcm-deduce-bio-${row.ingredientId}`),
+    source: biodiversitySource(row),
     confidence: 0.3,
     retrievedAt: TS,
-    notes: VERIFY_BIO,
+    notes: row.source ? VERIFY_BIO_OTHER : VERIFY_BIO,
   });
 }
 
 /**
- * Avskogingsrisikoen som følger av et P&N-produkt (ADR 0076), eller `null` når rubrikken ikke har en
- * regel for produktet (banan, kassava og rørsukker).
+ * Avskogingsrisikoen som følger av varens navn og P&N-produktet (ADR 0076), eller `null` når rubrikken ikke
+ * har en regel for produktet (kassava).
  */
 export function buildProductBiodiversityEvidence(
   ingredientId: string,
+  name: string,
   pooreNemecekProduct: string,
 ): EvidenceItem | null {
-  const suggestion = suggestBiodiversityRisk("", undefined, pooreNemecekProduct);
+  const suggestion = suggestBiodiversityRisk(name, undefined, pooreNemecekProduct);
   return suggestion ? buildBiodiversityEvidence({ ingredientId, ...suggestion }) : null;
 }
 
 /** Auto-hentede biodiversitets-mappinger (acquire-gaps, ADR 0076). Validert ved innlasting. */
 const ACQUIRED_BIO_ROWS: readonly BioRow[] = z
   .array(BiodiversitySelectionSchema)
-  .parse(acquiredBiodiversityJson)
-  .map((row) => ({ ingredientId: row.ingredientId, risk: row.risk, commodity: row.commodity }));
+  .parse(acquiredBiodiversityJson);
 
 /**
  * Rader for ingredienser med P&N-produkt uten egen rad: risikoen følger av produktet (ADR 0076, #801).
- * Produkter rubrikken ikke har en regel for (banan), får ingen rad.
+ * Produkter rubrikken ikke har en regel for (kassava), får ingen rad.
  */
 const EXPLICIT_BIO_IDS = new Set(
   [...BIO_ROWS, ...ACQUIRED_BIO_ROWS].map((row) => row.ingredientId),
 );
 const PRODUCT_BIO_ROWS: readonly BioRow[] = [
   ...ALL_POORE_NEMECEK_SELECTION.map(
-    ({ ingredientId, product }) => [ingredientId, product] as const,
+    ({ ingredientId, label, product }) => [ingredientId, label, product] as const,
   ),
-  ...Object.entries(AGENT_FILLED_PRODUCTS),
-].flatMap(([ingredientId, product]) => {
+  ...Object.entries(AGENT_FILLED_PRODUCTS).map(([id, product]) => [id, "", product] as const),
+].flatMap(([ingredientId, label, product]) => {
   if (EXPLICIT_BIO_IDS.has(ingredientId)) return [];
-  const suggestion = suggestBiodiversityRisk("", undefined, product);
+  const suggestion = suggestBiodiversityRisk(label, undefined, product);
   return suggestion ? [{ ingredientId, ...suggestion }] : [];
 });
 
@@ -1094,6 +1183,11 @@ const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set([
   "ing-yoghurt",
   "ing-vineddik",
   ...Object.keys(AGENT_FILLED_PRODUCTS),
+  // Klimatallene ligger i databasen; koden har bare avskogingsrisikoen (#805).
+  "ing-brunt-sukker",
+  "ing-dijonsennep",
+  "ing-sterk-chilisaus",
+  "ing-lonnesirup",
 ]);
 
 /**
@@ -1156,6 +1250,7 @@ export {
   ACQUIRED_AGRIBALYSE_FALLBACK_SELECTION,
   agribalyseLookupKey,
   agribalyseProductForLookupKey,
+  buildAgribalyseEcotoxEvidence,
   buildAgribalyseProductEvidence,
   searchAgribalyseProducts,
   type AgribalyseFallbackSelection,

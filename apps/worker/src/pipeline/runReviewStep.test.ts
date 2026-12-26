@@ -538,6 +538,28 @@ describe("runReviewStep", () => {
     expect(env[0]?.severity).toBe("warning");
   });
 
+  it("flagger miljøhullet også når alle ingrediensene har klimatall uten økotoksisitet (#801)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredient(id, "Gulrot")),
+      },
+      evidence: {
+        nutritionFor: () => Promise.resolve([]),
+        environmentFor: (id) => Promise.resolve([envEvidence(id)]),
+        welfareFor: () => Promise.resolve([]),
+      },
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, s);
+
+    const env = (issues.get("cand-1") ?? []).filter((i) => i.kind === "missing_environment");
+    expect(env.map((i) => i.ingredientId)).toEqual(recipe().ingredients.map((l) => l.ingredientId));
+  });
+
   it("et kildedyr som bare finnes i databasen gir velferd i både skår og vurdering (ingen falsk missing_welfare)", async () => {
     // `ing-kjernemelk` er et utkast som IKKE er i kildedyr-seedet; kildedyret (melkeku) finnes bare i DB.
     const kjernemelk = Ingredient.parse({
