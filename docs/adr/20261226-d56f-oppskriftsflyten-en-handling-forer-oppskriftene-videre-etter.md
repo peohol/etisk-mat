@@ -22,7 +22,9 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
    ikke tatt i bruk, bestilles ingen ny; det nye venter i databasen til den neste.
 3. **Når en kjøring bestilles.** Når runden er ferdig: ingen fersk oppgave (under tre timer) om nye
    ingredienser, næring eller oppskrifter står igjen. Nye innsendinger venter ikke på runden. En oppskrift med
-   en oppgave som ikke er avsluttet, også en blokkert som venter på et svar, sendes ikke videre.
+   en oppgave som ikke er avsluttet, også en blokkert som venter på et svar, utløser ingen kjøring alene.
+   En kjøring tar alltid med alt som er klart, også løsninger som alt er lagret på en slik oppskrift, så den
+   låses sammen med de andre.
 4. **Én runde er ferdig når PR-en er merget.** Det som bestilles sammen, får samme tidspunkt i
    `recipe_rerun_requests`. Er minst ett av målene tatt i bruk på main, er hele kjøringen ferdig, også om en
    oppskrift ble stående uendret. Ellers regnes den som mislykket etter 12 timer, eller når en innsending ikke
@@ -32,8 +34,9 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
    viser det sammen med kjøringer eldre enn tre timer, ledd som feilet og innsendinger som står fast.
 6. **Eier:** timesvakten i Etisk mat Dev kaller handlingen hver time og melder fra om det som venter
    ([runbook](../runbooks/oppskriftsflyten.md)). Det er en ny fullmakt for en planlagt oppgave (AGENTS.md,
-   «Mandat og godkjenning» punkt 3). Peder svarte 26.12.2026: på prøve, bare for de fire pilotoppskriftene, og
-   vakten avgrenser kallet til dem (`candidateIds`). Utenfor
+   «Mandat og godkjenning» punkt 3). Peder svarte 26.12.2026: på prøve, bare for de fire pilotoppskriftene. Vakten
+   avgrenser kallet til dem (`candidateIds`). Er noe utenfor avgrensningen klart, bestilles ingenting
+   (`outside_scope`), fordi kjøringen ville tatt det med. Da bestiller koordinatoren en vanlig kjøring. Utenfor
    prøven er koordinatoren i Dev eier. Kunnskap kaller den selv når en runde er ferdig.
 7. **Tilbakeholdte oppskrifter** (`blocked_on_ingredients`) får ingen vurderingsoppgave fra flyten: de trenger
    data, og en slik oppgave ville stoppet kjøringen de venter på. Mangler dataene fortsatt, og ingen ledig

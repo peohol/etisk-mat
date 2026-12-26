@@ -191,19 +191,24 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect([...fresh.requests, ...overdue.requests]).toEqual([]);
   });
 
-  it("sender ikke en oppskrift videre når den har en oppgave som venter på svar", async () => {
+  it("bestiller ingen kjøring bare for en oppskrift som venter på svar, men låser den når andre er klare", async () => {
+    const alone = setup({ awaiting: ["k1"] });
     const { advance, addTask, requests } = setup({ awaiting: ["k1", "k2"] });
-    addTask({
+    const blocked: Partial<AgentTask> = {
       kind: "resolve_recipe_issue",
       subjectType: "candidate",
       subjectId: "k1",
       status: "blocked",
       blockedReason: "needs_clarification",
       updatedAt: hoursAgo(48),
-    });
+    };
+    alone.addTask(blocked);
+    expect((await alone.advance()).run.outcome).toBe("nothing_to_run");
+    addTask(blocked);
     const result = await advance();
     expect(result.run).toMatchObject({ outcome: "sent", waitingForTasks: ["Tittel k1"] });
-    expect(requests).toEqual([{ candidateIds: ["k2"], submissionIds: [] }]);
+    // Kjøringen tar i bruk løsningene som alt er lagret på k1, så den må låses imens.
+    expect(requests).toEqual([{ candidateIds: ["k1", "k2"], submissionIds: [] }]);
     expect(result.waiting.blocked).toHaveLength(1);
   });
 
@@ -221,10 +226,29 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect((await review.advance()).steps.enqueue_recipe_decision_tasks).toEqual({ created: 1 });
   });
 
+  it("bestiller ingen avgrenset kjøring når noe utenfor er klart, for kjøringen ville tatt det med", async () => {
+    const recipe = setup({ awaiting: ["k1", "k2"] });
+    expect((await recipe.advance({ candidateIds: ["k1"] })).run).toMatchObject({
+      outcome: "outside_scope",
+      ready: ["Tittel k1"],
+      outsideScope: ["Tittel k2"],
+    });
+    expect(recipe.requests).toEqual([]);
+    // Også en helt fersk innsending ville blitt tatt inn.
+    const submission = setup({
+      awaiting: ["k1"],
+      imports: [{ submissionId: "s1", submittedAt: hoursAgo(0) }],
+    });
+    expect((await submission.advance({ candidateIds: ["k1"] })).run).toMatchObject({
+      outcome: "outside_scope",
+      outsideScope: ["Oppskrift s1"],
+    });
+    expect(submission.requests).toEqual([]);
+  });
+
   it("rører bare de oppgitte oppskriftene når kallet er avgrenset", async () => {
     const { advance, requests, tasks, addTask } = setup({
-      awaiting: ["k1", "k2"],
-      imports: [{ submissionId: "s1" }],
+      awaiting: ["k1"],
       decidable: [
         { candidateId: "k3", status: "needs_review" },
         { candidateId: "k4", status: "needs_review" },
@@ -243,7 +267,6 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect(
       [...tasks.values()].filter((task) => task.kind === "review_recipe").map((t) => t.subjectId),
     ).toEqual(["k3"]);
-    expect(requests).toHaveLength(1);
   });
 
   it("melder en tilbakeholdt oppskrift som fast først når ingen kan fylle det den mangler", async () => {

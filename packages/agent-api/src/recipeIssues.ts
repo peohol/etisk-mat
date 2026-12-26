@@ -1296,21 +1296,20 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
     },
   };
 
-  const rerunInput = z.object({ candidateIds: CandidateScope }).strict();
+  const rerunInput = z.object({}).strict();
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). candidateIds avgrenser til disse oppskriftene. advance_recipe_flow gjør dette og leddene før i ett kall.",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall.",
     roles: ["koordinator"],
     input: rerunInput,
-    handler: async (ports, _caller, input) => {
+    handler: async (ports) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const [allAwaiting, running] = await Promise.all([
+      const [awaiting, running] = await Promise.all([
         port.listAwaitingRerun(),
         port.listRerunsInProgress(),
       ]);
-      const awaiting = allAwaiting.filter((item) => inScope(item.candidateId, input.candidateIds));
       if (awaiting.length === 0) {
         return ok({ outcome: "nothing_to_run", recipes: [], runningRecipes: running });
       }

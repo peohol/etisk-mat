@@ -32,8 +32,9 @@ handlingen når en kjørings-PR er rullet ut.
 
 0. **Gjelder prøven ennå?** Kall `list_recipe_decisions`. Står ingen av de fire der lenger, er de vurdert og
    prøven over: ikke kall flyten. Si fra til koordinatoren én gang.
-1. Kall `advance_recipe_flow` med `candidateIds` fra fullmakten (connectoren «Etisk mat arbeid»). Svarer den `callAgain`, kall den igjen med en
-   gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et punkt under `attention`.
+1. Kall `advance_recipe_flow` med `candidateIds` fra fullmakten (connectoren «Etisk mat arbeid»). Svarer den
+   `callAgain`, kall den igjen med en gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et
+   punkt under `attention`.
 2. **Oppgaver til Kunnskap:** er `waiting.work` eller `waiting.review` ikke tom, og `waiting.fingerprint` er en
    annen enn i `/mnt/project-files/vakt/oppskriftsflyt.json`: send koordinatoren én melding med
    - antall per type, og om bare kontrollen gjenstår (`onlyReviewLeft`)
@@ -43,8 +44,8 @@ handlingen når en kjørings-PR er rullet ut.
    Lagre fingeravtrykket. Samme fingeravtrykk gir ingen ny melding. Er noe i arbeid (`inWork` over 0), kan
    meldingen vente til neste time, men bare én gang (noter det i samme fil): en lang prisrunde skal ikke
    skjule at oppskriftene venter.
-3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed` eller `skipped`,
-   én gang per sak (nøkkel: grunn og id, i samme fil).
+3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed`, `skipped` eller
+   `outside_scope` (med `run.outsideScope`), én gang per sak (nøkkel: grunn og id, i samme fil).
 4. Ellers: ingenting å melde.
 
 Mangler handlingen i connectoren, søk igjen etter et minutt. En økt som startet før et verktøy kom, får det
@@ -57,6 +58,8 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
 
 - Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
 - `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
+- `outside_scope`: noe utenfor vaktens fullmakt er også klart, og en kjøring tar alltid med alt. Bestill en
+  vanlig kjøring med `request_recipe_reruns`, eller vent til det andre er tatt i bruk.
 - `run_without_effect`: les utførertråden og rett årsaken. Bestill deretter på nytt med
   `request_recipe_reruns` (oppskrift; tar med alle som er klare) eller `follow_up_import` (innsending).
 - `held_back`: oppskriften mangler det som står i `missing`, og ingen ledig oppgave dekker det. Løs den

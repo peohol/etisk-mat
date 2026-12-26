@@ -219,8 +219,19 @@ export function recipeFlowActions(
     ]);
     const awaiting = overview.awaiting.filter((item) => inScope(item.candidateId, scope));
     const heldBack = overview.heldBack.filter((item) => inScope(item.candidateId, scope));
-    // En avgrensning gjelder oppskrifter som alt er tatt inn, så nye innsendinger holdes utenfor.
     const leftBehind = scope ? [] : allLeftBehind;
+    // En kjøring tar alltid med alt som er klart. Er noe utenfor avgrensningen klart, må noen med fullmakt
+    // til det bestille en vanlig kjøring først.
+    const outsideScope = scope
+      ? [
+          ...overview.awaiting
+            .filter((item) => !inScope(item.candidateId, scope))
+            .map((item) => item.recipeTitle ?? item.candidateId),
+          ...imports
+            .filter((view) => view.state === "waiting_for_intake")
+            .map((view) => view.sourceTitle ?? view.submissionId),
+        ]
+      : [];
     // Ga forrige kjøring ingenting, hjelper det neppe å bestille den samme igjen: det må noen se på.
     const leftBehindIds = new Set(leftBehind.map((run) => run.id));
     const withoutEffect: PipelineRunView[] = [
@@ -261,6 +272,7 @@ export function recipeFlowActions(
         ...titles(recipes),
       ],
       waitingForTasks: titles(waitingForTasks),
+      ...(scope ? { outsideScope } : {}),
       inProgress,
     };
     const attention = [
@@ -285,9 +297,12 @@ export function recipeFlowActions(
     if (submissions.length === 0 && roundOpen) {
       return { run: { outcome: "waiting_for_round", ...base }, attention };
     }
+    if (outsideScope.length > 0) return { run: { outcome: "outside_scope", ...base }, attention };
     const result = await runs.request(
       {
-        candidateIds: recipes.map((item) => item.candidateId),
+        // Kjøringen tar i bruk alle lagrede løsninger, også på oppskrifter med oppgaver igjen. Derfor låses
+        // alle, så ingen lagrer noe på dem imens. En slik oppskrift utløser bare ikke en kjøring alene.
+        candidateIds: awaiting.map((item) => item.candidateId),
         submissionIds: submissions.map((view) => view.submissionId),
       },
       `Oppskriftsflyten: ${submissions.length} ny(e) innsending(er) som har ventet i minst ${IMPORT_FOLLOW_UP_AFTER_MINUTES} minutter, og ${recipes.length} oppskrift(er) som er klare for en ny kjøring.`,
@@ -299,7 +314,7 @@ export function recipeFlowActions(
   const advance: ActionDefinition<typeof input> = {
     name: "advance_recipe_flow",
     description:
-      "Før oppskriftene videre etter en kjøring (kun koordinator): legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til vurdering i køen, og ber om HØYST ÉN ny kjøring når runden er ferdig og ingen annen kjøring pågår. Kall den når en runde er ferdig, eller fast hver time; den er idempotent og tar aldri en beslutning, kontrollerer eller publiserer noe. candidateIds avgrenser til disse oppskriftene: bare de får oppskriftsoppgaver og blir med i en kjøring, og nye innsendinger holdes utenfor (oppgaver om ingredienser er felles). callAgain: kall den igjen med en gang, alt rakk ikke å bli med. run.outcome: sent, run_in_progress, waiting_for_round (oppgaver i runden er ikke ferdige), nothing_to_run, skipped/failed. waiting viser oppgaver som venter på arbeid og på kontroll (onlyReviewLeft: bare kontrollen gjenstår), og hva som er blokkert og hvorfor; samme waiting.fingerprint som sist betyr at ingenting er nytt. attention er det som står fast og må følges opp av et menneske eller koordinatoren.",
+      "Før oppskriftene videre etter en kjøring (kun koordinator): legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til vurdering i køen, og ber om HØYST ÉN ny kjøring når runden er ferdig og ingen annen kjøring pågår. Kall den når en runde er ferdig, eller fast hver time; den er idempotent og tar aldri en beslutning, kontrollerer eller publiserer noe. candidateIds avgrenser til disse oppskriftene: bare de får oppskriftsoppgaver (oppgaver om ingredienser er felles). En kjøring tar alltid med alt som er klart, så er noe annet klart (run.outsideScope), bestilles ingenting (outside_scope). callAgain: kall den igjen med en gang, alt rakk ikke å bli med. run.outcome: sent, run_in_progress, waiting_for_round (oppgaver i runden er ikke ferdige), nothing_to_run, outside_scope, skipped/failed. waiting viser oppgaver som venter på arbeid og på kontroll (onlyReviewLeft: bare kontrollen gjenstår), og hva som er blokkert og hvorfor; samme waiting.fingerprint som sist betyr at ingenting er nytt. attention er det som står fast og må følges opp av et menneske eller koordinatoren.",
     roles: ["koordinator"],
     input,
     handler: async (ports, caller, { candidateIds: scope }) => {
