@@ -66,11 +66,18 @@ spinat.
 - **Datahull:** åtte hull ble fylt og ett merket «ikke aktuelt», alle godkjent av kontrollen. Sju kunne
   ikke fylles ennå og ble blokkert med begrunnelse i stedet for å få et dårlig tall (#683). Pris venter
   på #645.
-- **Ikke prøvd på ekte data:** sammenslåing, alias, underkjenning og usikre utkast. De er dekket av tester
-  i `packages/agent-api`, men ingen av de fem utkastene trengte dem.
+- **Beslutningene tas i bruk:** den ordinære kjøringen kl. 07:20 UTC (PR #690) tok to tilbakeholdte
+  oppskrifter videre til vurdering (arme riddere og pasta med spinat og pekannøtter). To lagrede
+  sammenslåinger ble gjennomført: matolje ble rapsolje og stekt tofu ble tofu, i både oppskrift og
+  arbeidskopi. Søtpotetfries og timatim fitfit ble stående, fordi næring mangler (#683).
+- **Ikke prøvd på ekte data:** at agentkøen foreslår sammenslåing, alias, underkjenning eller blokkerer et
+  usikkert utkast. Det er dekket av tester i `packages/agent-api`, men ingen av de fem utkastene trengte det.
 - **Rettet underveis:** ingrediensene nådde ikke køen (ADR 20261226-gh79), og beslutningene ble ikke tatt
   i bruk av utføreren (ADR 20261226-z9zq).
 - **Svakhet:** nære slektninger ble ikke foreslått (chilipulver for chiliflak, lasagneplater for pasta).
   Begge ble funnet med eget søk. Det følges opp som egen sak.
+- **Mangler:** siden hadde «Angre», det har ikke agentkøen. En sammenslåing blir stående (ADR
+  20261226-z9zq), så en feil må rettes med en gjennomgått migrasjon til
+  [#688](https://github.com/peohol/etisk-mat/issues/688) er løst.
 
 Etter piloten er `/admin/ingredients` fjernet. Beslutninger en redaktør har lagret før, gjelder fortsatt.
