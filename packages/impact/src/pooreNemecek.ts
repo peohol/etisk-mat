@@ -233,7 +233,7 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 };
 
 // Ingredienser P&N IKKE har en forsvarlig produktkategori for: krydder/urter (spormengder), salt/
-// mineraler, meierifett (smør/margarin) og vann. ADR 0074 lister disse som ærlige hull, så matcheren
+// mineraler og vann. ADR 0074 lister disse som ærlige hull, så matcheren
 // foreslår dem ALDRI – de skal til eksplisitt review (Codex P2). En operatør kan fortsatt overstyre
 // bevisst med --product, men ingenting fabrikkeres automatisk. Listen er nå LASTBÆRENDE også for
 // fullstendighets-gaten (ADR 0091): den (ikke «P&N fant ingenting») avgjør om miljø er N/A.
@@ -247,8 +247,8 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 //
 // Listen er delt i to (ADR 20261214-0rc7): ENVIRONMENT_NOT_APPLICABLE_STEMS er redaksjonens regel
 // a76136bb (klima for salt, vann og tørket krydder er «ikke aktuelt»: bidraget er 0 og summen er
-// komplett). Resten (ferske urter, smør/margarin) er ekte hull: varen har et klimaavtrykk vi mangler
-// kilde for, så summen er et minstemål.
+// komplett). Resten (ferske urter) er ekte hull: varen har et klimaavtrykk vi mangler kilde for, så
+// summen er et minstemål.
 //
 // Tørket krydder må stå her med navn (#683: «chiliflak» manglet, så det kunne ikke merkes). Ta bare med
 // ord som alltid betyr tørket krydder; «ingefær» og «chili» er også ferske varer og hører ikke hjemme her.
@@ -256,8 +256,11 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 const DRIED_SPICE_STEMS =
   "pepper|kajennepepper|cayennepepper|chilipulver|chiliflak|chiliflakes|paprikapulver|muskat|muskatnøtt|muskatblomme|kanel|kardemomme|nellik|nelliker|allehånde|stjerneanis|anisfrø|fennikelfrø|karvefrø|korianderfrø|sennepsfrø|bukkehornkløver|spisskummen|gurkemeie|karri|safran|sumak|ingefærpulver|laurbær|laurbærblad|krydder";
 const ENVIRONMENT_NOT_APPLICABLE_STEMS = `salt|havsalt|sjøsalt|vann|vaniljeekstrakt|${DRIED_SPICE_STEMS}`;
-const HERB_AND_FAT_STEMS = "urt|basilikum|persille|oregano|timian|dill|smør|margarin";
-const NO_POORE_NEMECEK_MATCH_STEMS = `${ENVIRONMENT_NOT_APPLICABLE_STEMS}|${HERB_AND_FAT_STEMS}`;
+const HERB_STEMS = "urt|basilikum|persille|oregano|timian|dill";
+const DOCUMENTED_HOLE_STEMS = `${ENVIRONMENT_NOT_APPLICABLE_STEMS}|${HERB_STEMS}`;
+// Smør og margarin har ingen kategori i P&N, men egne rader i AGRIBALYSE (#750). De foreslås derfor ikke
+// herfra, men er vanlige hull som skal fylles.
+const NO_POORE_NEMECEK_MATCH_STEMS = `${DOCUMENTED_HOLE_STEMS}|smør|margarin`;
 
 /**
  * Foreslår en P&N-produktkategori for en ingrediens ut fra navn (nøkkelord) og evt. kategori
@@ -279,12 +282,13 @@ const FOLDED_KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = KEYWORD
   ([stems, product]) => [foldedInflectedPattern(stems), product] as const,
 );
 const FOLDED_NO_MATCH = foldedInflectedPattern(NO_POORE_NEMECEK_MATCH_STEMS);
+const FOLDED_DOCUMENTED_HOLE = foldedInflectedPattern(DOCUMENTED_HOLE_STEMS);
 // Sier navnet at varen er fersk («Fersk gurkemeie», «Gurkemeie, rå»), gjelder ikke krydderlista: roten
 // har et klimaavtrykk som skal fylles. Ferske urter, også laurbær, er fortsatt hull.
 const FOLDED_FRESH = new RegExp(
   `\\b(?:${foldDiacritics("fersk|ferske|ferskt|frisk|friske|friskt|rå")})\\b`,
 );
-const FOLDED_FRESH_NO_MATCH = foldedInflectedPattern(`${HERB_AND_FAT_STEMS}|laurbær|laurbærblad`);
+const FOLDED_FRESH_HOLE = foldedInflectedPattern(`${HERB_STEMS}|laurbær|laurbærblad`);
 // Streng match for «ikke aktuelt» (ingen bøyninger): et feiltreff gir et klimatall som ser komplett
 // ut, men er for lavt («Saltet smør», «Laks, saltet»). Hull-lista over beholder det brede mønsteret.
 const NOT_APPLICABLE_WORDS: ReadonlySet<string> = new Set(
@@ -303,8 +307,8 @@ const NOT_APPLICABLE_WORDS: ReadonlySet<string> = new Set(
 const CHEESE_OST_SUFFIX = new RegExp(`[a-ln-z]ost${NORWEGIAN_INFLECTION_SUFFIX}`);
 
 /**
- * Er ingrediensnavnet et DOKUMENTERT miljø-hull (ADR 0074/0091)? Sant for salt/pepper/krydder/urter,
- * smør/margarin og vann (og deres norske bøyninger) – varer P&N bevisst IKKE har en forsvarlig
+ * Er ingrediensnavnet et DOKUMENTERT miljø-hull (ADR 0074/0091)? Sant for
+ * salt/pepper/krydder/urter og vann (og deres norske bøyninger) – varer P&N bevisst IKKE har en forsvarlig
  * produktkategori for, så miljøbevis ikke kan skaffes. Avgrenset (ikke «alt P&N ikke kan mappe»):
  * ekte matvarer som «bønner» er ALDRI hull. Autoritativ for fullstendighets-gatens N/A-regel (ADR
  * 0091): kun et hull gjør manglende miljø til «ikke skaffbart» (slipper forbi); alt annet uten
@@ -312,15 +316,15 @@ const CHEESE_OST_SUFFIX = new RegExp(`[a-ln-z]ost${NORWEGIAN_INFLECTION_SUFFIX}`
  */
 export function isEnvironmentDocumentedHole(ingredientName: string): boolean {
   const name = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
-  return (FOLDED_FRESH.test(name) ? FOLDED_FRESH_NO_MATCH : FOLDED_NO_MATCH).test(name);
+  return (FOLDED_FRESH.test(name) ? FOLDED_FRESH_HOLE : FOLDED_DOCUMENTED_HOLE).test(name);
 }
 
 /**
  * Er miljø «ikke aktuelt» for ingrediensen (redaksjonens regel a76136bb, ADR 20261214-0rc7)? Sant for
  * salt, vann og tørket krydder: bidraget er 0, og en oppskriftssum uten dem er komplett, ikke et
- * minstemål. Alltid en delmengde av `isEnvironmentDocumentedHole`: ferske urter og smør/margarin er
- * hull (mangler), ikke «ikke aktuelt». Streng: hovedleddet eller dets siste ord må være et av ordene,
- * uten bøyning, så «Saltet smør» og «Laks, saltet» ikke blir «ikke aktuelt». Det blir heller ikke en
+ * minstemål. Alltid en delmengde av `isEnvironmentDocumentedHole`: ferske urter er hull (mangler), ikke
+ * «ikke aktuelt», og smør/margarin er vanlige varer som skal ha tall. Streng: hovedleddet eller dets
+ * siste ord må være et av ordene, uten bøyning, så «Saltet smør» og «Laks, saltet» ikke blir «ikke aktuelt». Det blir heller ikke en
  * vare navnet sier er fersk.
  */
 export function isEnvironmentNotApplicable(ingredientName: string): boolean {

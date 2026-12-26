@@ -92,12 +92,16 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
-- [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
+- [x] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
       og navngis i vurderingene, også i publiserte oppskrifter
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
-      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: kjøringen
-      der pasta med spinat får 450 g spinat (#740). Vektene i tabbouleh, guacamole, bruschetta og pico de
-      gallo er vanlige oppgaver for Kunnskap.
+      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12).
+- [ ] Vekt som mangler inne i en underoppskrift, blir en sak på hovedoppskriften
+      ([#748](https://github.com/peohol/etisk-mat/issues/748), lav, når den første underoppskriften tas i bruk).
+- [ ] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
+      ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Gjenstår: Kunnskap
+      fyller smør, oppskriftene med smør kjøres på nytt, og `KNOWN_GAPS_IN_QUEUE` i
+      `environment-coverage.test.ts` tømmes.
 - [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe
@@ -133,6 +137,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       egne ingredienser (#722).
 - [x] Nye varer i sauser og «annet» som navneregelen ikke kjenner, står som ukjente til de er vurdert, og en
       animalsk hovedingrediens uten mengde gir «Ikke vurdert» dyrevelferd (#714).
+- [x] Et allergen eller et annet valg går ikke lenger tapt når leseren går videre med en gang: det skrives på
+      enheten straks og ligger der til kontoen har det (#737).
+- [ ] Slår leseren av «Husk» og går videre før kontoen har svart, kan de lagrede valgene bli liggende på kontoen.
 - [x] Svarer ikke databasen, sier siden fra i stedet for å vise oppskrifter som ikke er gjort synlige (#721,
       ADR 20261226-h56t).
 - [ ] Repo-eier avgjør om en rett kan gjøres synlig med «Ikke vurdert» dyrevelferd når ingen godkjent kilde

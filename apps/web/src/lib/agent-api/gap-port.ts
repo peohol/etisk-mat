@@ -21,6 +21,7 @@ import {
 } from "./agent-fill";
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { loadCatalogueBasisStrict } from "@/data/published-ingredients";
 import { currentImpactFor } from "./current-impact";
 import { currentMassFor } from "./current-mass";
 import { currentNutritionFor } from "./current-nutrition";
@@ -36,7 +37,7 @@ import {
 } from "./gap-fill-nutrition";
 
 const ENVIRONMENT_HOLE_REASON =
-  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det bare når en regel fra redaksjonen eksplisitt gir lov.";
+  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt og vann. Agenter fyller det bare når en regel fra redaksjonen eksplisitt gir lov.";
 
 /**
  * Hvorfor agenter ikke kan fylle dette hullet, eller null. Deterministisk, samme regler som lagringen.
@@ -70,8 +71,15 @@ function agentBlockedReason(
  */
 
 async function loadOpenGaps(): Promise<OpenGap[]> {
+  // Et hull som mangler i lista, er løst for den som leser den: oppgaven avbrytes. Derfor aldri en halv liste.
+  const basis = await loadCatalogueBasisStrict();
+  if (!basis) {
+    throw new Error(
+      "Grunnlaget for datahullene kunne ikke leses fra databasen. Prøv igjen om litt.",
+    );
+  }
   const [gaps, nutritionBlocked, holeRules] = await Promise.all([
-    computeIngredientGaps(),
+    computeIngredientGaps(basis),
     loadNutritionFillBlocker(),
     loadDecidedClarificationRules(),
   ]);

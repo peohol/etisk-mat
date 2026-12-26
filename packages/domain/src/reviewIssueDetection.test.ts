@@ -858,8 +858,7 @@ describe("detectUncertainIngredientMatchReviewIssues", () => {
 describe("detectMissingKcalScalingReviewIssues", () => {
   const base: KcalScalingFacts = {
     hasAnyKcalEvidence: true,
-    kcalComplete: true,
-    massFullyResolved: true,
+    scalable: true,
     contributingLines: 3,
     resolvedLines: 3,
     unresolvedMassLines: 0,
@@ -871,14 +870,14 @@ describe("detectMissingKcalScalingReviewIssues", () => {
     ).toEqual([]);
   });
 
-  it("gir ingen issue når energi er fullt skalerbart (komplett kcal + all masse løst)", () => {
+  it("gir ingen issue når energien kan skaleres", () => {
     expect(detectMissingKcalScalingReviewIssues("cand-1", base, TS)).toEqual([]);
   });
 
   it("flagger (recipe_candidate, warning) når kcal-dekningen er delvis", () => {
     const issues = detectMissingKcalScalingReviewIssues(
       "cand-1",
-      { ...base, kcalComplete: false, contributingLines: 2, resolvedLines: 3 },
+      { ...base, scalable: false, contributingLines: 2, resolvedLines: 3 },
       TS,
     );
     expect(issues).toHaveLength(1);
@@ -893,7 +892,7 @@ describe("detectMissingKcalScalingReviewIssues", () => {
   it("flagger når masse ikke er fullt løst, selv om kcal-bevis finnes på de løste linjene", () => {
     const issues = detectMissingKcalScalingReviewIssues(
       "cand-1",
-      { ...base, massFullyResolved: false, unresolvedMassLines: 1 },
+      { ...base, scalable: false, unresolvedMassLines: 1 },
       TS,
     );
     expect(issues).toHaveLength(1);

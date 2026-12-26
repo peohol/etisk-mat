@@ -91,7 +91,7 @@ nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.
 
 Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø, dyrevelferd,
 næring (som datalån fra en ingrediens med egne Matvaretabellen-tall, se under) og pris (se «Pris» under).
-Hull koden vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
+Hull koden vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt,
 vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan), vises med `agentCanFill: false` og en
 forklaring. Slike hull legges aldri i køen, og
 `fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem på ingredienssiden. Et ærlig
@@ -99,7 +99,7 @@ miljøhull kan agenter bare fylle når en avgjort regel gir lov med `fill_enviro
 godtar `subjectId` fra oppgaven, slug og databasens UUID, og svarer med den samme `id`-en som hull og oppgaver
 bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
 
-1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden, også for oppskrifter som er til vurdering eller holdt tilbake av manglende ingrediensdata.
+1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Samme kall avbryter ledige oppgaver der hullet er borte. Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden, også for oppskrifter som er til vurdering eller holdt tilbake av manglende ingrediensdata.
 2. En kunnskapstråd tar ut en oppgave (`claim_task` med `kinds: ["fill_gap"]`), ser på ingrediensen
    (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier med tall, kildedyr
    eller utlånere for næring; kodens forslag er bare et startpunkt).

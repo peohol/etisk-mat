@@ -8,7 +8,7 @@ import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeListItem } from "@/components/RecipesList";
 import type { IngredientSearchItem } from "@/lib/search-data";
 import { usePreferences } from "@/lib/preferences/usePreferences";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { ServerPreferences } from "@/lib/preferences/types";
 import { partitionByExclusions } from "@/lib/exclusions";
 import { priceEstimateLabel } from "@/lib/format-price";
 
@@ -27,18 +27,16 @@ export function SearchResults({
   recipes,
   ingredients,
   initialQuery,
-  isLoggedIn,
   serverInitial,
 }: {
   recipes: RecipeListItem[];
   ingredients: IngredientSearchItem[];
   initialQuery: string;
-  isLoggedIn: boolean;
-  serverInitial: PersistedPreferences | null;
+  serverInitial: ServerPreferences | null;
 }) {
   const [q, setQ] = useState(initialQuery);
   const [showExcluded, setShowExcluded] = useState(false);
-  const { prefs } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs } = usePreferences(serverInitial);
   const query = q.trim().toLowerCase();
 
   const allRecipeHits = useMemo(

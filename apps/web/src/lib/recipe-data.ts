@@ -588,6 +588,8 @@ export interface RecipeView extends ServingsInfo {
    * 20261214-0rc7). Ellers er det et minstemål. Andre indikatorer merkes per rad (`partial`).
    */
   environmentComplete: boolean;
+  /** Navn på ingrediensene klimatallet mangler (#750). */
+  climateMissingIngredients: string[];
   /** Kilder for miljøskåren (attribution-krav når miljøbevis er i bruk; kan være flere). */
   environmentSources: SourceLike[];
   /** Navn på ingredienser som ikke er med i skårene, fordi mengden ikke kan regnes om til gram (#582). */
@@ -1161,6 +1163,7 @@ export function pipelineRecipeView(
     nutritionComplete: nutrition?.complete ?? false,
     environmentRows,
     environmentComplete: environmentResult?.complete ?? false,
+    climateMissingIngredients: environment.missingClimateIngredientIds.map(nameOf),
     environmentSources,
     weightMissingIngredients,
     energyLabel: null,

@@ -4,7 +4,7 @@ import { loadIngredientSearchItems } from "@/lib/search-data";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import { toServerPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
   title: "Søk – Etisk mat",
@@ -28,21 +28,13 @@ export default async function SearchPage({
   // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage) – for at
   // allergen-/ingrediensfilteret skal gjelde i søket på samme måte som i oppskriftslista.
   const userPrefs = await loadPreferences();
-  const isLoggedIn = userPrefs !== null;
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
+  const serverInitial = toServerPreferences(userPrefs);
 
   return (
     <SearchResults
       recipes={recipes}
       ingredients={await loadIngredientSearchItems("catalogue")}
       initialQuery={q ?? ""}
-      isLoggedIn={isLoggedIn}
       serverInitial={serverInitial}
     />
   );

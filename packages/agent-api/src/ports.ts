@@ -109,6 +109,14 @@ export interface QueuePort {
    * `payload.clarifications`, forsøkene nullstilles og oppgaven blir ledig igjen.
    */
   answerBlocked(keyId: string, taskId: string, answer: string): Promise<QueueOutcome<AgentTask>>;
+  /** Avbryter de aktive oppgavene for én gjenstand (de slettes ikke). Returnerer hvor mange. */
+  cancelSubject(input: {
+    kind: AgentTaskKind;
+    subjectType: AgentTask["subjectType"];
+    subjectId: string;
+    subjectDetail: string;
+    reason: string;
+  }): Promise<number>;
 }
 
 export interface ContentPort {

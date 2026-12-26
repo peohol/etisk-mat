@@ -903,15 +903,13 @@ export function detectUncertainIngredientMatchReviewIssues(
 export interface KcalScalingFacts {
   /** Finnes det kcal-bevis på minst én masse-løst linje (energidata FINNES)? */
   hasAnyKcalEvidence: boolean;
-  /** Har alle masse-løste linjer kcal-bevis? */
-  kcalComplete: boolean;
-  /** Er all masse løst (ingen uløste masselinjer)? */
-  massFullyResolved: boolean;
+  /** Er energien god nok til å skaleres? Samme dekningsregel som på oppskriftssiden. */
+  scalable: boolean;
   /** Antall masse-løste linjer med kcal-bevis (til forklaringen). */
   contributingLines: number;
   /** Antall masse-løste linjer totalt (til forklaringen). */
   resolvedLines: number;
-  /** Antall linjer uten løst masse (til forklaringen). */
+  /** Antall linjer uten løst masse, uten «etter smak» og liknende (til forklaringen). */
   unresolvedMassLines: number;
 }
 
@@ -928,10 +926,12 @@ export function detectMissingKcalScalingReviewIssues(
   detectedAt: string,
 ): ReviewIssue[] {
   if (!facts.hasAnyKcalEvidence) return [];
-  if (facts.kcalComplete && facts.massFullyResolved) return [];
+  if (facts.scalable) return [];
   const reasons: string[] = [];
-  if (!facts.massFullyResolved) reasons.push(`${facts.unresolvedMassLines} linjer mangler masse`);
-  if (!facts.kcalComplete) {
+  if (facts.unresolvedMassLines > 0) {
+    reasons.push(`${facts.unresolvedMassLines} linjer mangler masse`);
+  }
+  if (facts.contributingLines < facts.resolvedLines) {
     reasons.push(
       `bare ${facts.contributingLines} av ${facts.resolvedLines} masse-løste linjer har kcal-bevis`,
     );

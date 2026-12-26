@@ -319,19 +319,27 @@ describe("runReviewStep", () => {
       subjectType: "ingredient",
       subjectId: ingredientId,
       dimension: "environment",
+      valueBasis: "per_kg",
+      valueUnit: "kg_co2e",
+      value: 1,
     } as EvidenceItem;
   }
 
   /** kcal-bevis (health, per_100g) – feltene `findNutrientValue` leser av. */
   function kcalEvidence(ingredientId: string): EvidenceItem {
-    return {
+    return EvidenceItem.parse({
+      id: `ev-kcal-${ingredientId}`,
       subjectType: "ingredient",
       subjectId: ingredientId,
+      claim: "kcal=200",
       dimension: "health",
       valueBasis: "per_100g",
       valueUnit: "kcal",
       value: 200,
-    } as EvidenceItem;
+      source: { id: "srcmeta-test", sourceType: "database", title: "T", retrievedAt: TS },
+      confidence: 0.9,
+      retrievedAt: TS,
+    });
   }
 
   function storesWithIngredients(
@@ -411,10 +419,22 @@ describe("runReviewStep", () => {
         saveDraft: () => Promise.resolve(),
         getById: (id) => Promise.resolve(ingredients.get(id)),
       },
-      // ing-a har miljøbevis, ing-b mangler ⇒ kilden er aktiv, og ing-b er et ekte hull.
+      // ing-a har klimatall, ing-b mangler ⇒ kilden er aktiv, og ing-b er et ekte hull.
       evidence: {
         nutritionFor: () => Promise.resolve([]),
-        environmentFor: (id) => Promise.resolve(id === "ing-a" ? [envEvidence("ing-a")] : []),
+        environmentFor: (id) =>
+          Promise.resolve(
+            id === "ing-a"
+              ? [envEvidence("ing-a")]
+              : // Et avskogingsflagg er ikke klimatall (#750).
+                [
+                  {
+                    ...envEvidence("ing-b"),
+                    valueBasis: "absolute",
+                    valueUnit: "biodiversity_risk",
+                  },
+                ],
+          ),
         welfareFor: () => Promise.resolve([]),
       },
     });
@@ -597,6 +617,55 @@ describe("runReviewStep", () => {
     expect(composite).toHaveLength(1);
     expect(composite[0]?.ingredientId).toBe("ing-pesto");
     expect(composite[0]?.context?.matchedRecipeTitle).toBe("Pesto");
+  });
+
+  it("ingen kcal-advarsel når kaloriene er lånt og resten er «etter smak» (#750)", async () => {
+    // Pasta med spinat: pastaen låner næring, og salt er «etter smak». Helseskåren har alt med.
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([
+      ["ing-pasta-test", ingredient("ing-pasta-test", "Pasta")],
+      ["ing-salt", ingredient("ing-salt", "Salt")],
+    ]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      evidence: {
+        nutritionFor: (id) =>
+          Promise.resolve(id === "ing-utlaner" ? [kcalEvidence("ing-utlaner")] : []),
+        environmentFor: () => Promise.resolve([]),
+        welfareFor: () => Promise.resolve([]),
+      },
+      dataBorrows: {
+        list: () =>
+          Promise.resolve([
+            {
+              ingredientId: "ing-pasta-test",
+              nutritionFromId: "ing-utlaner",
+              rationale: "samme vare (test)",
+            },
+          ]),
+      },
+    });
+    const pasta = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        {
+          ingredientId: "ing-pasta-test",
+          displayQuantity: 500,
+          displayUnit: "g",
+          canonicalQuantity: 500,
+          canonicalUnit: "g",
+        },
+        { ingredientId: "ing-salt", unspecifiedQuantity: true },
+      ],
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    await runReviewStep(candidate(), pasta, [score(0.9)], explanation, client, s);
+    expect((issues.get("cand-1") ?? []).map((i) => i.kind)).not.toContain("missing_kcal_scaling");
   });
 
   it("flagger missing_kcal_scaling når kcal-bevis KUN finnes på en masse-uløst linje (Codex P2)", async () => {

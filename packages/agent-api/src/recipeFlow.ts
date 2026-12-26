@@ -76,6 +76,8 @@ interface StepResult {
   created: number;
   /** Blokkerte oppgaver som er åpnet igjen fordi det de ventet på, er på plass. */
   reopened?: number;
+  /** Ledige oppgaver som er avbrutt fordi hullet er borte. */
+  cancelled?: number;
   /** Det som ikke rakk å bli med i dette kallet. */
   remaining?: number;
   /** Hvorfor leddet ikke ble ferdig. */
@@ -221,6 +223,7 @@ export function recipeFlowActions(
       const data = result.data as {
         created: number;
         reopened?: number;
+        cancelled?: number;
         remaining?: number;
         fromPipeline?: { conflicts: string[]; remaining: number };
       };
@@ -229,6 +232,7 @@ export function recipeFlowActions(
       return {
         created: data.created,
         ...(data.reopened ? { reopened: data.reopened } : {}),
+        ...(data.cancelled ? { cancelled: data.cancelled } : {}),
         ...(remaining > 0 ? { remaining } : {}),
         ...(conflicts.length > 0 ? { conflicts } : {}),
       };

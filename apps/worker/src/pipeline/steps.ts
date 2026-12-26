@@ -83,9 +83,12 @@ import type {
 } from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
 import {
+  energyBaseForScaling,
   estimateRecipeNutrientsPerServing,
   findNutrientValue,
   findPricePerGram,
+  hasClimateValue,
+  isNegligibleMassLine,
   isScorableWelfareEvidence,
   recipeScoresV2,
   type RecipeScoresV2Result,
@@ -1819,13 +1822,11 @@ export interface ReviewStepData {
  * ut før servering, trenger ikke vekt (ADR 0190 pkt. 8). Ukjente ingredienser har sin egen vei
  * (ADR 0180), og eksempeldata publiseres aldri.
  */
-async function missingWeightLines(
+function missingWeightLines(
   recipe: Recipe,
-  stores: PipelineStores,
-  now: string,
-): Promise<MissingWeightLine[]> {
+  { recipesById, ingredientsById }: ScoringBasis,
+): MissingWeightLine[] {
   if (recipe.isExampleData) return [];
-  const { recipesById, ingredientsById } = await loadScoringBasis(recipe, stores, now);
   return unresolvedWeightLines(recipe, { recipesById, ingredientsById }).flatMap((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     if (line.negligible === true || ingredient === undefined) return [];
@@ -1902,8 +1903,6 @@ export async function runReviewStep(
   const priceLines: DataCoverageLine[] = [];
   const compositeLines: CompositeIngredientLine[] = [];
   const uncertainMatchLines: UncertainIngredientMatchLine[] = [];
-  const ingredientsById = new Map<string, Ingredient>();
-  const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
 
   // Datalån (ADR 0130/0131): en låntaker uten egen næring får den fra en utlåner, og skåringen union-er
   // det inn. `missing_nutrition`-detektoren må kjenne de SAMME lånene, ellers gir den en falsk «mangler
@@ -1933,7 +1932,6 @@ export async function runReviewStep(
 
   for (const [linePosition, line] of recipe.ingredients.entries()) {
     const ingredient = await stores.ingredients.getById(line.ingredientId);
-    if (ingredient) ingredientsById.set(line.ingredientId, ingredient);
 
     // Bevis samles én gang per linje og deles av detektorene + kcal-faktaene.
     const [nutrition, environment, welfare, price] = [
@@ -1942,7 +1940,6 @@ export async function runReviewStep(
       resolveWelfare(line.ingredientId, await stores.evidence.welfareFor(line.ingredientId)),
       priceLookupAvailable ? await stores.evidence.priceFor!(line.ingredientId) : [],
     ];
-    evidenceByIngredientId.set(line.ingredientId, [...nutrition, ...environment, ...welfare]);
     const isOpenGap = (dimension: IngredientGapDimension) =>
       !stores.closedGaps?.has(gapDimensionKey(line.ingredientId, dimension));
 
@@ -1973,7 +1970,7 @@ export async function runReviewStep(
       ingredientId: line.ingredientId,
       linePosition,
       relevant: realIngredient && isOpenGap("environment"),
-      hasEvidence: environment.length > 0,
+      hasEvidence: hasClimateValue(environment, line.ingredientId),
     });
     priceLines.push({
       ingredientId: line.ingredientId,
@@ -2037,29 +2034,26 @@ export async function runReviewStep(
   // (f.eks. ml/stk uten tetthet/standardvekt) ville ellers ikke telle, og advarselen ville utebli
   // nettopp i tilfellet den skal fange: energidata finnes, men skalering er umulig pga. manglende masse
   // (Codex P2, #297).
-  const nutrients = estimateRecipeNutrientsPerServing({
-    recipe,
-    ingredientsById,
-    evidenceByIngredientId,
-  });
+  //
+  // Grunnlaget er det samme som skåringens, med datalån og underoppskrifter. Ellers sier advarselen at
+  // en ingrediens mangler kalorier, mens helseskåren har den med (#750).
+  const scoringBasis = await loadScoringBasis(recipe, stores, detectedAt);
+  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ...scoringBasis });
   const kcalEntry = nutrients.energyPerServing.kcal;
   const hasAnyKcalEvidence =
     !recipeIsExample &&
-    recipe.ingredients.some(
-      (line) =>
-        findNutrientValue(
-          evidenceByIngredientId.get(line.ingredientId) ?? [],
-          line.ingredientId,
-          "kcal",
-        ) !== undefined,
+    scoringBasis.distinctIds.some(
+      (id) =>
+        findNutrientValue(scoringBasis.evidenceByIngredientId.get(id) ?? [], id, "kcal") !==
+        undefined,
     );
   const kcalFacts: KcalScalingFacts = {
     hasAnyKcalEvidence,
-    kcalComplete: kcalEntry?.complete ?? false,
-    massFullyResolved: nutrients.unresolvedMassLines.length === 0,
+    scalable: energyBaseForScaling(nutrients) !== null,
     contributingLines: kcalEntry?.contributingLines ?? 0,
     resolvedLines: nutrients.resolvedLines,
-    unresolvedMassLines: nutrients.unresolvedMassLines.length,
+    unresolvedMassLines: nutrients.unresolvedMassLines.filter((line) => !isNegligibleMassLine(line))
+      .length,
   };
 
   // Utstyrsdeteksjonen (ADR 0154) skal se TILBEREDINGS-/forberedelsestrinnene: «finn frem»-stegene
@@ -2076,7 +2070,7 @@ export async function runReviewStep(
     ...detectMissingWeightReviewIssues(
       candidate.id,
       recipe.ingredients,
-      await missingWeightLines(recipe, stores, detectedAt),
+      missingWeightLines(recipe, scoringBasis),
       detectedAt,
     ),
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),

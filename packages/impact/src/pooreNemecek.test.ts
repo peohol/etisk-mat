@@ -13,6 +13,7 @@ import {
   pipelineEnvironmentEvidenceByIngredientId,
   pooreNemecekEnvironmentEvidenceByIngredientId,
   POORE_NEMECEK_SELECTION,
+  searchAgribalyseProducts,
 } from "./index";
 
 describe("Poore & Nemecek-snapshot (uttrukket fra datasett S2)", () => {
@@ -263,8 +264,18 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
     }
   });
 
-  it("ferske urter og smør er hull (mangler), ikke «ikke aktuelt»", () => {
-    for (const name of ["Dill", "Basilikum", "Persille", "Urter", "Smør", "Margarin"]) {
+  it("smør og margarin er vanlige hull: AGRIBALYSE har egne rader (#750)", () => {
+    for (const name of ["Smør", "smor", "Margarin", "Usaltet smør"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+      // P&N har ingen kategori for smør, så melk skal ikke foreslås.
+      expect(suggestPooreNemecekProduct(name, "meieri"), name).toBeUndefined();
+    }
+    expect(searchAgribalyseProducts("butter salted").map(({ code }) => code)).toContain("16403");
+  });
+
+  it("ferske urter er hull (mangler), ikke «ikke aktuelt»", () => {
+    for (const name of ["Dill", "Basilikum", "Persille", "Urter"]) {
       expect(isEnvironmentNotApplicable(name), name).toBe(false);
       expect(isEnvironmentDocumentedHole(name), name).toBe(true);
     }
@@ -285,7 +296,7 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
 });
 
 describe("isEnvironmentDocumentedHole (ADR 0091)", () => {
-  it("er sant for dokumenterte hull og deres bøyninger (salt/pepper/krydder/urter/smør/vann)", () => {
+  it("er sant for dokumenterte hull og deres bøyninger (salt/pepper/krydder/urter/vann)", () => {
     expect(isEnvironmentDocumentedHole("salt")).toBe(true);
     expect(isEnvironmentDocumentedHole("Pepper")).toBe(true);
     expect(isEnvironmentDocumentedHole("krydder")).toBe(true);
@@ -306,9 +317,6 @@ describe("isEnvironmentDocumentedHole (ADR 0091)", () => {
     expect(isEnvironmentDocumentedHole("Chilipepper")).toBe(false);
     // Fersk koriander er en urt med egen regel (ferske urter → «andre grønnsaker»), ikke frø-hullet.
     expect(isEnvironmentDocumentedHole("Koriander")).toBe(false);
-    expect(isEnvironmentDocumentedHole("smør")).toBe(true);
-    expect(isEnvironmentDocumentedHole("smor")).toBe(true); // ASCII-slug (folding)
-    expect(isEnvironmentDocumentedHole("margarin")).toBe(true);
     expect(isEnvironmentDocumentedHole("vann")).toBe(true);
   });
 
@@ -328,7 +336,7 @@ describe("isEnvironmentDocumentedHole (ADR 0091)", () => {
   it("er konsistent med suggest: dokumenterte hull → ingen P&N-mapping (ADR 0091)", () => {
     // Hull-listen er den samme som suggest avviser; men suggest avviser i tillegg via fravær av
     // treff/fallback. Derfor: hull ⊆ {suggest === undefined}, og belgvekstene er IKKE hull.
-    for (const hole of ["salt", "pepper", "krydder", "urter", "smør", "vann"]) {
+    for (const hole of ["salt", "pepper", "krydder", "urter", "vann"]) {
       expect(suggestPooreNemecekProduct(hole)).toBeUndefined();
       expect(isEnvironmentDocumentedHole(hole)).toBe(true);
     }

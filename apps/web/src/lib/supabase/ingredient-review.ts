@@ -14,13 +14,20 @@ export function getIngredientReviewRepository(): SupabaseIngredientReviewDecisio
   return client ? SupabaseIngredientReviewDecisionRepository.fromSupabaseClient(client) : null;
 }
 
-/** Alle review-beslutninger (tom liste hvis Supabase ikke er konfigurert eller oppslaget feiler). */
-export async function loadIngredientReviewDecisions(): Promise<IngredientReviewDecision[]> {
+/** Alle review-beslutninger. `null` når de ikke kan leses (fail closed). */
+export async function loadIngredientReviewDecisionsStrict(): Promise<
+  IngredientReviewDecision[] | null
+> {
   const repo = getIngredientReviewRepository();
-  if (!repo) return [];
+  if (!repo) return null;
   try {
     return await repo.list();
   } catch {
-    return [];
+    return null;
   }
+}
+
+/** Som over, men tom liste når Supabase mangler eller oppslaget feiler – kaster aldri. */
+export async function loadIngredientReviewDecisions(): Promise<IngredientReviewDecision[]> {
+  return (await loadIngredientReviewDecisionsStrict()) ?? [];
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { estimateRecipeEnvironmentPerServing } from "./index";
+import { estimateRecipeEnvironmentPerServing, hasClimateValue } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -242,6 +242,28 @@ describe("estimateRecipeEnvironmentPerServing – «ikke aktuelt» (regel a76136
     );
     expect(r.environmentPerServing.kg_co2e?.complete).toBe(false);
     expect(r.complete).toBe(false);
+  });
+
+  it("sier hvilke ingredienser klimatallet mangler, også når de har et avskogingsflagg (#750)", () => {
+    const risk = EvidenceItem.parse({
+      ...env("smor", "kg_co2e", 1),
+      id: "ev-bio",
+      value: 55,
+      valueUnit: "biodiversity_risk",
+      valueBasis: "absolute",
+    });
+    const r = run(
+      [line("a", "g", 200), line("smor", "g", 100), line("salt", "g", 5), line("olje", "ml", 10)],
+      [ing("a"), ing("smor"), ing("salt"), ing("olje")],
+      [env("a", "kg_co2e", 2), risk],
+      2,
+      new Set(["salt"]),
+    );
+    expect(hasClimateValue([risk], "smor")).toBe(false);
+    expect(r.missingClimateIngredientIds).toEqual(["smor", "olje"]);
+    // 200 g × (2 / 100) / 2 porsjoner = 2: smøret er ikke gjettet på.
+    expect(r.environmentPerServing.kg_co2e?.amountPerServing).toBeCloseTo(2, 6);
+    expect(r.environmentPerServing.kg_co2e?.complete).toBe(false);
   });
 
   it("en «ikke aktuelt»-linje uten masse hindrer ikke komplett sum", () => {

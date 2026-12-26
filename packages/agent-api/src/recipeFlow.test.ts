@@ -315,7 +315,18 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect((await blocked.advance()).attention).toEqual([
       expect.objectContaining({ reason: "held_back", id: "k1", missing: heldBack[0]!.missing }),
     ]);
-    const filling = setup({ heldBack });
+    const filling = setup({
+      heldBack,
+      gaps: [
+        {
+          ingredientId: "ing-lonnesirup",
+          slug: "lonnesirup",
+          name: "Lønnesirup",
+          category: "sotning",
+          dimension: "nutrition",
+        } as unknown as OpenGap,
+      ],
+    });
     filling.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "nutrition" });
     expect((await filling.advance()).attention).toEqual([]);
 
