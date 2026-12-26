@@ -1,11 +1,13 @@
 // Ren kjerne for pris i agentflyten (ADR 0177): kandidatvisning, utregning av en prisversjon fra
-// strekkodene agenten valgte, og gjenkjenning av agentens egen versjon ved underkjenning. Ingen database
+// varene agenten valgte, og gjenkjenning av agentens egen versjon ved underkjenning. Ingen database
 // eller nettverk her (Kassalapp-kallet injiseres), så alt kan enhetstestes.
 import {
   bandItemForm,
   ediblePrice,
   formatPriceLookupKey,
+  formatStoreProduct,
   isEan,
+  parseStoreProduct,
   PRICE_ITEM_FORM_LABELS,
   PRICE_RATIONALE_MAX,
   type EdiblePriceGap,
@@ -215,8 +217,21 @@ function candidateFlags(product: KassalappProduct): string[] {
 }
 
 /**
+ * Koden agenten velger varen med: strekkoden, ellers butikkens rad i Kassalapp (#639). `null` når varen
+ * verken har strekkode eller id og butikk.
+ */
+function lookupCodeOf(product: KassalappProduct): string | null {
+  const ean = product.ean?.trim() ?? "";
+  if (isEan(ean)) return ean;
+  const storeCode = product.store?.code;
+  if (product.id === undefined || !storeCode) return null;
+  const code = formatStoreProduct({ productId: product.id, storeCode });
+  return parseStoreProduct(code) ? code : null;
+}
+
+/**
  * Viser én vare slik agenten trenger den: hva den er, butikkene som har den, og kodens kr/kg (eller hvorfor
- * ikke). `offers` er samme strekkode i ulike butikker.
+ * ikke). `offers` er samme strekkode i ulike butikker, eller én butikkvare uten strekkode.
  */
 export function toPriceCandidate(
   offers: readonly [KassalappProduct, ...KassalappProduct[]],
@@ -239,8 +254,12 @@ export function toPriceCandidate(
   const typical = middle ?? priced[0]!;
   const ignored = new Set(outdated.map((offer) => offer.product));
   const { product, price } = typical;
+  const ownCode = product.ean?.trim() || null;
+  const ean = ownCode && isEan(ownCode) ? ownCode : null;
   return {
-    ean: product.ean ?? null,
+    ean,
+    lookupCode: lookupCodeOf(product),
+    shortCode: ean ? null : ownCode,
     name: product.name,
     brand: product.brand ?? null,
     category: product.category?.map((c) => c.name).join(" › ") || null,
@@ -325,8 +344,9 @@ export interface PriceTermResult extends KassalappSearchPage {
 }
 
 /**
- * Slår sammen treffene på alle søkeordene til én kandidat per strekkode og setter de mest aktuelle først. Varer uten gyldig
- * strekkode (tom kode eller kort butikkode) utelates, fordi de ikke kan velges som `lookupKey`.
+ * Slår sammen treffene på alle søkeordene til én kandidat per vare og setter de mest aktuelle først. En
+ * strekkode er samme vare i alle butikker. Varer uten strekkode slås aldri sammen, for den korte koden kan
+ * bety ulike varer i ulike butikker (#639).
  */
 export function rankPriceCandidates(
   searches: readonly PriceTermResult[],
@@ -340,17 +360,17 @@ export function rankPriceCandidates(
   for (const { product, query } of searches.flatMap(({ products, query }) =>
     products.map((product) => ({ product, query })),
   )) {
-    const ean = product.ean?.trim() ?? "";
-    if (!isEan(ean)) continue;
-    termsByKey.set(ean, (termsByKey.get(ean) ?? new Set()).add(query));
+    const code = lookupCodeOf(product);
+    if (!code) continue;
+    termsByKey.set(code, (termsByKey.get(code) ?? new Set()).add(query));
     // Samme butikkrad kan komme fra flere søk.
     if (product.id !== undefined) {
       if (seen.has(product.id)) continue;
       seen.add(product.id);
     }
-    const offers = offersByKey.get(ean);
+    const offers = offersByKey.get(code);
     if (offers) offers.push(product);
-    else offersByKey.set(ean, [product]);
+    else offersByKey.set(code, [product]);
   }
   const order = (candidate: PriceCandidate): number[] => [
     candidate.flags.length > 0 ? 1 : 0,
@@ -358,9 +378,9 @@ export function rankPriceCandidates(
     bestNameRank(candidate.name, queries),
     -candidate.stores.length,
   ];
-  const candidates = [...offersByKey].map(([ean, offers]) => ({
+  const candidates = [...offersByKey].map(([code, offers]) => ({
     ...toPriceCandidate(offers, ctx, retrievedAt),
-    matchedTerms: [...(termsByKey.get(ean) ?? [])],
+    matchedTerms: [...(termsByKey.get(code) ?? [])],
   }));
   return flagUnusualPrices(candidates, queries)
     .map((candidate) => ({ candidate, key: order(candidate) }))
@@ -464,7 +484,7 @@ export function kassalappErrorMessage(error: unknown): string {
 
 /** Butikkene som ikke teller med i prisen for en vare, og hvorfor; null når alle gjør det. */
 function leftOutStoresNote(
-  ean: string,
+  code: string,
   products: readonly KassalappProduct[],
   ctx: PricePerKgContext,
 ): string | null {
@@ -477,7 +497,7 @@ function leftOutStoresNote(
     ];
   });
   return leftOut.length > 0
-    ? `Butikker som ikke teller med for ${ean}: ${leftOut.join(", ")}.`
+    ? `Butikker som ikke teller med for ${code}: ${leftOut.join(", ")}.`
     : null;
 }
 
@@ -495,87 +515,167 @@ export const EDIBLE_PRICE_GAP_TEXT: Readonly<Record<EdiblePriceGap, string>> = {
     "Varen er hel, men ingrediensen mangler spiselig andel fra Matvaretabellen, så prisen er ikke rettet for skall, stein o.l.",
 };
 
+interface PriceSource {
+  fetchByEan: (ean: string) => Promise<KassalappProduct[]>;
+  fetchById: (id: number) => Promise<KassalappProduct | undefined>;
+}
+
+type ObserveFailure = Extract<ObserveOutcome, { ok: false }>;
+const invalidLookup = (message: string): ObserveFailure => ({
+  ok: false,
+  code: "invalid_lookup",
+  message,
+});
+
+/** Butikkradene for én kode i oppslaget. En butikkvare må fortsatt høre til butikken agenten oppga. */
+async function fetchCode(
+  code: string,
+  source: PriceSource,
+): Promise<{ ok: true; products: KassalappProduct[] } | ObserveFailure> {
+  const wanted = parseStoreProduct(code);
+  try {
+    if (!wanted) {
+      return { ok: true, products: withSharedPackageSize(code, await source.fetchByEan(code)) };
+    }
+    const product = await source.fetchById(wanted.productId);
+    if (!product) return { ok: true, products: [] };
+    if (product.store?.code !== wanted.storeCode) {
+      return invalidLookup(
+        `Vare ${wanted.productId} i Kassalapp er «${product.name}» hos ${product.store?.code ?? "ukjent butikk"}, ikke ${wanted.storeCode}. Bruk lookupCode fra price_candidates.`,
+      );
+    }
+    const own = lookupCodeOf(product);
+    if (own !== null && own !== code) {
+      return invalidLookup(`«${product.name}» har strekkode. Bruk ${own} i stedet for ${code}.`);
+    }
+    return { ok: true, products: [product] };
+  } catch (error) {
+    return { ok: false, code: "error", message: kassalappErrorMessage(error) };
+  }
+}
+
+const storeName = (row: PriceObservation): string => row.store ?? "ukjent butikk";
+
 /**
- * Regner ut en prisversjon fra varene agenten valgte. Hver strekkode hentes på nytt fra Kassalapp
- * (`fetchByEan`), og butikken i midten blant de med fersk pris gjelder for varen. Første vare er
- * hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
+ * Hvorfor kodene agenten slo sammen ikke kan være samme vare, eller null. Hver butikk skal telle én gang,
+ * og en pris langt fra de andre tyder på feil vare.
+ */
+function sameItemProblem(
+  fresh: readonly PriceObservation[],
+  typical: PriceObservation,
+  codeOf: ReadonlyMap<PriceObservation, string>,
+  perEdibleKg: (row: PriceObservation) => number,
+): string | null {
+  const codeByStore = new Map<string, string>();
+  const { lo, hi } = priceBandLimits(perEdibleKg(typical));
+  for (const row of fresh) {
+    const code = codeOf.get(row)!;
+    const other = codeByStore.get(storeName(row));
+    if (other !== undefined && other !== code) {
+      return `${storeName(row)} har fersk pris både på ${other} og ${code}. Behold bare den ene i varen.`;
+    }
+    codeByStore.set(storeName(row), code);
+    const price = perEdibleKg(row);
+    if (price < lo || price > hi) {
+      return `${code} («${row.productName}», ${storeName(row)}, ${row.nokPerKg} kr/kg) ligger for langt fra de andre kodene til å være samme vare. Fjern den fra varen.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Regner ut en prisversjon fra varene agenten valgte. Alle kodene hentes på nytt fra Kassalapp, og
+ * butikken i midten blant de med fersk pris gjelder for varen, også når varen har flere koder (#639).
+ * Første vare er hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
  *
  * Butikker og varer sammenlignes på pris per spiselig kilo (issue #645): samme egg kan stå per stykk i én
  * butikk (uten skall) og per kilo i en annen (med skall). Raden lagrer butikkens egne kilopriser og merkene.
  */
-export async function observeFromEans(input: {
-  ingredientId: string;
-  items: readonly MarkedPriceLookupItem[];
-  /** Spiselig andel av hel vare, når den er kjent. */
-  edibleFraction?: number;
-  ctx: PricePerKgContext;
-  retrievedAt: string;
-  fetchByEan: (ean: string) => Promise<KassalappProduct[]>;
-}): Promise<ObserveOutcome> {
-  const typicalPerEan: PriceObservation[] = [];
+export async function observePrice(
+  input: PriceSource & {
+    ingredientId: string;
+    items: readonly MarkedPriceLookupItem[];
+    /** Spiselig andel av hel vare, når den er kjent. */
+    edibleFraction?: number;
+    ctx: PricePerKgContext;
+    retrievedAt: string;
+  },
+): Promise<ObserveOutcome> {
+  const typicalPerItem: PriceObservation[] = [];
   const notes: string[] = [];
   const perEdibleKg = (row: PriceObservation) => ediblePrice(row, input.edibleFraction).nokPerKg;
-  for (const { ean, itemForm } of input.items) {
-    let products: KassalappProduct[];
-    try {
-      products = withSharedPackageSize(ean, await input.fetchByEan(ean));
-    } catch (error) {
-      return { ok: false, code: "error", message: kassalappErrorMessage(error) };
-    }
-    const rows = products
-      .map((product) =>
-        kassalappProductToObservation(
+  for (const { codes, itemForm } of input.items) {
+    const label = codes.join("+");
+    const rows: PriceObservation[] = [];
+    const codeOf = new Map<PriceObservation, string>();
+    for (const code of codes) {
+      const fetched = await fetchCode(code, input);
+      if (!fetched.ok) return fetched;
+      const { products } = fetched;
+      const priced = products.flatMap((product): PriceObservation[] => {
+        const row = kassalappProductToObservation(
           input.ingredientId,
-          ean,
+          code,
           product,
           input.ctx,
           input.retrievedAt,
-        ),
-      )
-      .flatMap((row): PriceObservation[] => (row ? [{ ...row, itemForm }] : []));
+        );
+        return row ? [{ ...row, ean: isEan(code) ? row.ean : null, itemForm }] : [];
+      });
+      if (priced.length === 0) {
+        const named = isEan(code) ? `strekkode ${code}` : `kode ${code}`;
+        const [first] = products;
+        const failed = first ? priceOf(first, input.ctx) : undefined;
+        const reason = failed && !failed.ok ? `: ${PRICE_PER_KG_REASON_TEXT[failed.reason]}` : "";
+        return invalidLookup(
+          first
+            ? `Varen med ${named} («${first.name}») kan ikke regnes om til kr/kg${reason}. Velg en annen vare, eller fjern den fra lookupKey.`
+            : `Fant ingen vare med ${named} i Kassalapp.`,
+        );
+      }
+      for (const row of priced) codeOf.set(row, code);
+      rows.push(...priced);
+      const leftOut = leftOutStoresNote(code, products, input.ctx);
+      if (leftOut) notes.push(leftOut);
+    }
     const { typical, fresh, outdated } = typicalAmongFresh(
       rows,
       (row) => row.sourcePriceDate,
       perEdibleKg,
     );
-    if (!typical) {
-      const first = products[0];
-      const failed = first ? priceOf(first, input.ctx) : undefined;
-      const reason = failed && !failed.ok ? `: ${PRICE_PER_KG_REASON_TEXT[failed.reason]}` : "";
-      return {
-        ok: false,
-        code: "invalid_lookup",
-        message: first
-          ? `Varen med strekkode ${ean} («${first.name}») kan ikke regnes om til kr/kg${reason}. Velg en annen vare, eller fjern den fra lookupKey.`
-          : `Fant ingen vare med strekkode ${ean} i Kassalapp.`,
-      };
+    if (!typical) return invalidLookup(`Fant ingen pris for ${label} i Kassalapp.`);
+    if (codes.length > 1) {
+      const mismatch = sameItemProblem(fresh, typical, codeOf, perEdibleKg);
+      if (mismatch) return invalidLookup(mismatch);
+      const counted = fresh.map((row) => `${storeName(row)} «${row.productName}» ${row.nokPerKg}`);
+      notes.push(`Butikkene prisen for ${label} er valgt blant (kr/kg): ${counted.join(", ")}.`);
+    } else if (!isEan(label)) {
+      notes.push(
+        `«${typical.productName}» har ikke strekkode, så prisen gjelder bare ${storeName(typical)}.`,
+      );
     }
-    typicalPerEan.push({
+    typicalPerItem.push({
       ...typical,
       sourceStoreCount: new Set(fresh.map((row) => row.store)).size,
     });
-    const leftOut = leftOutStoresNote(ean, products, input.ctx);
-    if (leftOut) notes.push(leftOut);
     if (outdated.length > 0) {
-      const stores = outdated.map(
-        (row) => `${row.store ?? "ukjent butikk"} (${dateOnly(row.sourcePriceDate)})`,
-      );
-      notes.push(`Butikker med gammel pris teller ikke med for ${ean}: ${stores.join(", ")}.`);
+      const stores = outdated.map((row) => `${storeName(row)} (${dateOnly(row.sourcePriceDate)})`);
+      notes.push(`Butikker med gammel pris teller ikke med for ${label}: ${stores.join(", ")}.`);
     }
     if (isOldPrice(typical.sourcePriceDate, input.retrievedAt)) {
       notes.push(
-        `Ingen butikk har en fersk pris for ${ean}. Prisen er fra ${dateOnly(typical.sourcePriceDate)}; velg helst en vare med ferskere pris.`,
+        `Ingen butikk har en fersk pris for ${label}. Prisen er fra ${dateOnly(typical.sourcePriceDate)}; velg helst en vare med ferskere pris.`,
       );
     }
   }
-  const main = { ...typicalPerEan[0]! };
-  const counted: PriceObservation[] = [typicalPerEan[0]!];
+  const main = { ...typicalPerItem[0]! };
+  const counted: PriceObservation[] = [typicalPerItem[0]!];
   const isOld = (row: PriceObservation) => isOldPrice(row.sourcePriceDate, input.retrievedAt);
-  const comparable = typicalPerEan.slice(1);
+  const comparable = typicalPerItem.slice(1);
   const bandRows = isOld(main) ? comparable : comparable.filter((row) => !isOld(row));
   for (const row of comparable.filter((candidate) => !bandRows.includes(candidate))) {
     notes.push(
-      `Spennvaren «${row.productName}» (${row.ean ?? "uten strekkode"}) er utelatt fra «typisk spenn» fordi prisen er gammel.`,
+      `Spennvaren «${row.productName}» (${row.ean ?? storeName(row)}) er utelatt fra «typisk spenn» fordi prisen er gammel.`,
     );
   }
   if (bandRows.length > 0) {
@@ -590,7 +690,7 @@ export async function observeFromEans(input: {
         continue;
       }
       notes.push(
-        `Spennvaren «${row.productName}» (${row.ean ?? "uten strekkode"}, ${round2(price)} kr per spiselig kilo) er utelatt fra «typisk spenn» fordi prisen er under ${round2(lo)} eller over ${round2(hi)} (for langt fra hovedvaren).`,
+        `Spennvaren «${row.productName}» (${row.ean ?? storeName(row)}, ${round2(price)} kr per spiselig kilo) er utelatt fra «typisk spenn» fordi prisen er under ${round2(lo)} eller over ${round2(hi)} (for langt fra hovedvaren).`,
       );
     }
     if (band) {
@@ -725,7 +825,7 @@ export function presentCurrentPrice(
     bandSampleSize: observation.bandSampleSize ?? null,
     productName: observation.productName,
     store: observation.store ?? null,
-    eans: items.map((item) => item.ean),
+    eans: items.flatMap((item) => item.codes).filter(isEan),
     lookupKey: formatPriceLookupKey(items),
     edibleFraction: edibleFraction ?? null,
     nokPerEdibleKg: round2(edible.nokPerKg),
@@ -750,7 +850,7 @@ export function ingredientIdsForBarcode(
   const ids: string[] = [];
   for (const [ingredientId, observation] of observations) {
     const items = priceItemsOf(observation, snapshots.get(ingredientId));
-    if (items.some((item) => item.ean === ean)) ids.push(ingredientId);
+    if (items.some((item) => item.codes.includes(ean))) ids.push(ingredientId);
   }
   return ids;
 }

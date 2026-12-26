@@ -88,3 +88,20 @@ bruker, var 89 av 239 butikkpriser over ett år gamle, blant dem alle fra KIWI o
 - **Virkning:** 16 av de 53 varene får høyere pris, ingen lavere. Snittet øker med 3,9 %, og 12 varer får
   pris fra bare én butikk (før: 2). Uten KIWI og Coop kan prisene bli noe for høye. 30 dager ga nesten samme
   resultat.
+
+## Tillegg 2026-12-26: varer uten strekkode kan velges
+
+Kassalapp har flyttet flere løsvektvarer fra lang kode til butikkens korte kode (PLU), og ferskvarer fra
+Oda har ofte ingen kode. De lange kodene sto igjen med pris fra august
+([#639](https://github.com/peohol/etisk-mat/issues/639)).
+
+- **En vare uten strekkode oppgis med Kassalapps produkt-id og butikken**, f.eks. `5103@JOKER_NO`. Den korte
+  koden kan ikke brukes alene, fordi den kan bety ulike varer i ulike butikker. Koden henter raden på id, og
+  avviser den når butikken ikke stemmer eller varen har strekkode.
+- **Samme vare under flere koder** skilles med `+`, f.eks. `5251@JOKER_NO+10265@SPAR_NO:hel`. Agenten vurderer
+  at det er samme vare, og kontrolløren ser navn og pris per butikk. Butikken i midten velges blant de
+  ferske, som ellers. Koden avviser to ferske priser fra samme butikk, og en pris som ligger utenfor
+  grensene for typisk spenn (0,4–2,5 × midten).
+- Kravene til pakningsvekt, prisdato og uavhengig kontroll er de samme som for strekkoder. Et oppslag har
+  høyst ti koder til sammen. Prisraden har ingen strekkode, og `lookup_key` viser kodene.
+- Bare agentflyten bruker dette. Den gamle filruten henter fortsatt bare varer med kode.

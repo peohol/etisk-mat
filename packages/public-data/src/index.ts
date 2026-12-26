@@ -67,6 +67,7 @@ export {
 export {
   searchProducts,
   searchProductPage,
+  productById,
   productsByEan,
   currentPriceDate,
   currentPriceNok,
