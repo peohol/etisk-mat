@@ -9,10 +9,14 @@ import {
   type PriceObservation,
 } from "@etisk-mat/domain";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
+import { withItemForms } from "./priceItemForms";
 import { buildKassalappPriceEvidenceFromSelection, kassalappPriceSelection } from "./priceList";
 
 export interface PriceExpansion {
-  /** Gjeldende prisobservasjon per ingrediens (DB-versjon foran committet snapshot). */
+  /**
+   * Gjeldende prisobservasjon per ingrediens (DB-versjon foran committet snapshot), med merket for om
+   * varene er hele eller rensede.
+   */
   observationByIngredientId: ReadonlyMap<string, PriceObservation>;
   /** Prisbeviset skåringen leser, bygd deterministisk fra observasjonen. */
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
@@ -33,7 +37,7 @@ function build(
 
 /** Bare det committede snapshotet (lokal utvikling, tester og når databasen mangler). */
 export const SEED_PRICE_EXPANSION: PriceExpansion = build(
-  new Map(kassalappPriceSelection.map((row) => [row.ingredientId, row] as const)),
+  new Map(kassalappPriceSelection.map((row) => [row.ingredientId, withItemForms(row)] as const)),
   "seed",
 );
 
@@ -50,7 +54,7 @@ export function expandPriceSnapshots(
   const ids: string[] = [];
   for (const [ingredientId, snapshot] of current) {
     if (KASSALAPP_PRICE_DENYLIST.has(ingredientId)) continue;
-    merged.set(ingredientId, snapshot);
+    merged.set(ingredientId, withItemForms(snapshot, snapshot));
     ids.push(snapshot.id);
   }
   if (ids.length === 0) return SEED_PRICE_EXPANSION;

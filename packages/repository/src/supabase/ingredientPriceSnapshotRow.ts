@@ -31,6 +31,10 @@ export interface IngredientPriceSnapshotRow {
   source_price_date?: string | null;
   /** Mangler i svaret til migrasjonen er kjørt. */
   source_store_count?: number | null;
+  /** Mangler i svaret til migrasjonen er kjørt. */
+  item_form?: string | null;
+  low_item_form?: string | null;
+  high_item_form?: string | null;
   created_at: string;
   retracted_at: string | null;
   retracted_reason: string | null;
@@ -75,6 +79,9 @@ export function fromIngredientPriceSnapshotRow(
     rationale: row.rationale,
     createdBy: row.created_by,
     ...(row.search_term ? { searchTerm: row.search_term } : {}),
+    ...(row.item_form ? { itemForm: row.item_form } : {}),
+    ...(row.low_item_form ? { lowItemForm: row.low_item_form } : {}),
+    ...(row.high_item_form ? { highItemForm: row.high_item_form } : {}),
     createdAt: row.created_at,
     retractedAt: row.retracted_at,
     retractedReason: row.retracted_reason,

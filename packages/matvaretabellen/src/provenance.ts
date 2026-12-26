@@ -1,9 +1,6 @@
 import { AttributeProvenance, EvidenceItem, Ingredient, ProvenanceRun } from "@etisk-mat/domain";
-import {
-  MATVARETABELLEN_SOURCE_RECORD_ID,
-  MATVARETABELLEN_TITLE,
-  type MatvaretabellenImport,
-} from "./mapFood";
+import { MATVARETABELLEN_SOURCE_RECORD_ID, MATVARETABELLEN_TITLE } from "./sourceInfo";
+import type { MatvaretabellenImport } from "./mapFood";
 import type { Snapshot } from "./rawSchema";
 import { matvaretabellenImport, matvaretabellenTestSnapshot } from "./snapshot";
 import { computeSnapshotHash } from "./snapshotHash";

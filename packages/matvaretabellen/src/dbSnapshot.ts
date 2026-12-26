@@ -1,11 +1,13 @@
 import { z } from "zod";
-import { NutritionMatch, proxyNutritionConfidence, type EvidenceItem } from "@etisk-mat/domain";
-import { SnapshotRow } from "./rawSchema";
 import {
-  faoDensityForName,
-  mapRowWithSelection,
-  MATVARETABELLEN_SOURCE_RECORD_ID,
-} from "./mapFood";
+  NutritionMatch,
+  proxyNutritionConfidence,
+  standInEdibleFraction,
+  type EvidenceItem,
+} from "@etisk-mat/domain";
+import { SnapshotRow } from "./rawSchema";
+import { MATVARETABELLEN_SOURCE_RECORD_ID } from "./sourceInfo";
+import { faoDensityForName, mapRowWithSelection } from "./mapFood";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
 import { headlineNutrients } from "./foodNutrients";
@@ -82,6 +84,8 @@ export interface NutritionSnapshotData {
   gramPerPiece?: number;
   /** Standardvekt per telt delenhet («fedd») fra porsjonsmålene (ADR 0123). */
   gramPerCountedUnit?: Record<string, number>;
+  /** Spiselig andel for matvaren (issue #645). */
+  edibleFraction?: number;
   /** Navnet på matvaren når den er en stedfortreder for ingrediensen (#683). */
   standInFoodName?: string;
 }
@@ -92,7 +96,8 @@ export interface NutritionSnapshotData {
  *
  * Er matvaren en stedfortreder, får tallene samme lavere confidence som et lån fra en lignende
  * ingrediens. Stykkvektene hennes brukes ikke (en annen vare har andre stykker), og ingrediensens egen
- * FAO-tetthet går foran stedfortrederens når den finnes.
+ * FAO-tetthet går foran stedfortrederens når den finnes. Spiselig andel følger regelen for datalån
+ * (`standInEdibleFraction`).
  */
 export function nutritionSnapshotData(
   snapshot: Pick<
@@ -123,6 +128,7 @@ export function nutritionSnapshotData(
   if (snapshot.nutritionMatch === "proxy") {
     const densityGramPerMl =
       faoDensityForName(snapshot.ingredientName) ?? mapped.ingredient.densityGramPerMl;
+    const edibleFraction = standInEdibleFraction(mapped.ingredient.edibleFraction);
     return {
       evidence: evidence.map((item) => ({
         ...item,
@@ -132,6 +138,7 @@ export function nutritionSnapshotData(
           `lavere confidence. ${item.notes ?? ""}`.trim(),
       })),
       ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+      ...(edibleFraction !== undefined ? { edibleFraction } : {}),
       standInFoodName: snapshot.row.raw.foodName,
     };
   }
@@ -145,6 +152,9 @@ export function nutritionSnapshotData(
       : {}),
     ...(mapped.ingredient.gramPerCountedUnit !== undefined
       ? { gramPerCountedUnit: mapped.ingredient.gramPerCountedUnit }
+      : {}),
+    ...(mapped.ingredient.edibleFraction !== undefined
+      ? { edibleFraction: mapped.ingredient.edibleFraction }
       : {}),
   };
 }

@@ -219,7 +219,8 @@ ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
 ## Kort konklusjon
 
 - **Status:** `approved + full` for `nutrition` (besluttet 2026-06-08).
-- **Ikke** brukt for miljø, pris, dyrevelferd, oppskrifter eller etikk.
+- **Ikke** brukt for miljø, priser, dyrevelferd, oppskrifter eller etikk. Spiselig andel brukes når pris
+  per kilo regnes om til spiselig vekt (se «Spiselig andel» under).
 - Implementert som en **kontrollert testimport** med delt pakke, admin-review-side og en
   repository-persistens-orchestrator. Importen er verifisert skrevet gjennom de EKTE Supabase-
   repositoryene mot **ephemeral Postgres** (ADR 0025), og en **guarded dev-seed** er forberedt
@@ -307,6 +308,21 @@ næringstallene. Eksempel: Rapsolje (matvare `08.235`) har 1 dl = 90 g ⇒ **0,9
 - **Gate:** masse-/kildegaten (`assessRecipePublishability`) krever at en `densityGramPerMl`-provenance
   kommer fra en `density`-godkjent kilde; denne utvidelsen er det som gjør Matvaretabellens
   tetthetsverdier publiserbare.
+
+## Spiselig andel 2026-12-26 (issue #645)
+
+Matvaretabellen oppgir hvor stor del av en hel matvare som er spiselig (`ediblePart`, prosent med kildekode).
+Prisberegningen bruker andelen til å regne butikkprisen for en hel vare om til pris per spiselig kilo
+([ADR 20261226-v3f7](../../adr/20261226-v3f7-pris-per-spiselig-kilo.md)). Selve prisene kommer fortsatt fra
+Kassalapp.
+
+- **Grunnlag:** samme kilde, API og lisens som næringstallene. Peders regel i #645 krever andelen fra en
+  godkjent kilde.
+- **Omfang:** ett felt for alle matvarene, hentet i ett kall med
+  `pnpm --filter @etisk-mat/matvaretabellen acquire-edible-part` og lagret i
+  `packages/matvaretabellen/src/fixtures/matvaretabellen-edible-part.json` med tidspunkt og kildekoder. Det
+  er ikke en fullimport av næringstall.
+- **Mangler:** matvarer uten verdi står i `foodsWithoutValue` og regnes som ukjent, aldri 100 %.
 
 ## Datainnhentingsagent 2026-06-14 (ADR 0073)
 

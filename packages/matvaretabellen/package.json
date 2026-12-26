@@ -11,7 +11,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "acquire": "tsx src/scripts/acquire.ts"
+    "acquire": "tsx src/scripts/acquire.ts",
+    "acquire-edible-part": "tsx src/scripts/acquireEdiblePart.ts"
   },
   "dependencies": {
     "@etisk-mat/density": "workspace:*",

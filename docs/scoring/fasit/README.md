@@ -76,6 +76,8 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
   datalån (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029).
 - Næring per porsjon: sum over linjene av gram ÷ 100 × verdi per 100 g, delt på porsjoner. Linjer
   uten masse eller uten verdi bidrar ikke; da er tallet en delsum (`completeness`).
+- Pris: mengdene er spiselig vekt. Selges varen hel, er kr = gram ÷ spiselig andel × kr per kg, med
+  Matvaretabellens «Spiselig del». Hver spennvare vurderes for seg, og en renset vare rettes ikke (#645).
 - Lever fasiten i en PR. Feiler testen fordi appen regner feil, opprett et Issue til Dev
   (`ansvar:dev`) og merk verdien med `knownDeviation` som peker på saken. Var fasiten feil, rett fila
   og forklar i `notes`.
