@@ -1,11 +1,14 @@
 {
   "subjectType": "recipe",
-  "shortText": "Osteomeletten er en enkel egg- og osterett. Den scorer middels på helse (46/100) fordi den er proteinrik, men også fettrik og salt. Miljøavtrykket er forholdsvis lavt (28/100) – egg og ost belaster mindre enn rødt kjøtt, men mer enn rene planteretter. Dyrevelferden (60/100) bygger på at egg, ost og smør kommer fra dyrehold med moderate forhold. Samlet etikkskår er 43/100. Tallene bygger på de rå råvarene, ikke den ferdig stekte retten.",
-  "technicalText": "Skårene er massevektet fra ingrediensenes næringsprofil og miljøintensitet (Matvaretabellen for ernæring; impact-snapshot for miljø/velferd), med full massedekning (alle 4 ingredienslinjer fikk masse). Helse 46,3/100 (health-recipe@1.2.1, confidence 81 %): gunstig næringstetthet bidrar 17,4 (vekt 39 %), uheldig næringsbelastning 24,3 (vekt 39 %), makroprofil 4,6 (vekt 22 %). Miljø 28,5/100 (environment-recipe@1.1.0, confidence 61 %): største bidrag fra biodiversitet/avskoging (12,2) og pesticidbelastning (5,7). Dyrevelferd 59,6/100 (welfare-recipe@1.0.0, confidence 32 %): massevektet over egg (bidrag 19,5, vekt 31 %), gulost (bidrag 37,6, vekt 64 %) og smør (bidrag 2,5, vekt 4 %). Etikk 42,7/100 (ethics-recipe@1.0.1): geometrisk middel 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+  "shortText": "Osteomelett er egg fylt med revet ost og stekt i smør. Retten får omtrent 47 av 100 for helse, 29 for miljø, 59 for dyrevelferd og 43 for etikk samlet. All energien kommer fra egg, ost og smør, og osten står for mest. Det trekker ned dyrevelferden. Mengden smør er anslått, fordi kilden ikke oppgir den. Klypen med salt er ikke med i beregningen. Tallene er usikre, særlig for dyrevelferd.",
+  "technicalText": "Skårene er beregnet over de 6 av 7 ingredienslinjene som har mengde: egg, gulost (tre linjer), mozzarella og smør. Salt (en klype) inngår ikke. Kilden oppgir ikke hvor mye smør som brukes til steking, så det er anslått til 4 g: 3 g fett per 100 g mat som stekes i panne, regnet av eggene alene fordi osten er fyll. Helse (health-recipe@1.3.0): ca. 47, sikkerhet 70 %. Bidrag: gunstig næringstetthet 16 (vekt 35 %), uheldig næringsbelastning 22 (vekt 35 %), makroprofil 4,3 (vekt 20 %) og kostråd-samsvar 5,0 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 29, sikkerhet 59 %, 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 4,7 (vekt 28 %), arealbeslag 1,0 (vekt 17 %), pesticid- og økotoksisk belastning 5,7 (vekt 11 %), vannbruk 0,0 (vekt 11 %), biodiversitet og avskoging 12 (vekt 22 %) og eutrofiering/forsuring 5,5 (vekt 11 %). Dyrevelferd (welfare-recipe@2.0.0, kalorivektet potensmiddel, r = 0,5): ca. 59, sikkerhet 27 %. Animalske ingredienser står for alle kaloriene: gulost ca. 59 %, egg ca. 19 %, mozzarella ca. 18 % og smør ca. 4 %. Etikk (ethics-recipe@2.0.0): ca. 43, sikkerhet 47 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
-    "Beregnet fra rå råvarer; den ferdig stekte retten kan avvike (vanntap, fettopptak, steking).",
-    "Heuristisk nutrient profiling, ikke en validert medisinsk helsevurdering.",
-    "Lav confidence på dyrevelferd (32 %) gjenspeiler et tynt kildegrunnlag for animalske ingredienser.",
-    "Kildens fem ulike oster er kanonisert til samlekategorien «gulost», som forenkler nærings- og miljøprofilen for ostekomponenten."
+    "Smøret til steking er anslått til 4 g, fordi kilden ikke oppgir mengden.",
+    "Saltet er oppgitt som en klype og er ikke med i skårene.",
+    "Kildens Monterey Jack, cheddar og Pepper Jack er regnet som vanlig gulost, så tallene for osten er en forenkling.",
+    "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede."
   ]
 }

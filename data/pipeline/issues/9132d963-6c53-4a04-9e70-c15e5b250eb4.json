@@ -2,18 +2,6 @@
   "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
   "issues": [
     {
-      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-ill_defined_quantity-line6",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
-      "ingredientId": "ing-chiliflak",
-      "linePosition": 6,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T10:21:11.857Z"
-    },
-    {
       "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_kcal_scaling",
       "kind": "missing_kcal_scaling",
       "severity": "warning",
@@ -26,7 +14,7 @@
         "unresolvedMassLines": 2
       },
       "status": "open",
-      "detectedAt": "2026-12-26T10:21:11.857Z"
+      "detectedAt": "2026-12-26T11:16:27.654Z"
     }
   ]
 }

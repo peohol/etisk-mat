@@ -12,19 +12,7 @@
         "estimatedServings": 3
       },
       "status": "open",
-      "detectedAt": "2026-12-26T10:21:23.729Z"
-    },
-    {
-      "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-ill_defined_quantity-line3",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "ingredientId": "ing-mvt-smor",
-      "linePosition": 3,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T10:21:23.729Z"
+      "detectedAt": "2026-12-26T11:16:29.697Z"
     },
     {
       "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-missing_kcal_scaling",
@@ -32,14 +20,14 @@
       "severity": "warning",
       "subjectType": "recipe_candidate",
       "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 2 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
       "context": {
-        "contributingLines": 7,
-        "resolvedLines": 7,
-        "unresolvedMassLines": 2
+        "contributingLines": 8,
+        "resolvedLines": 8,
+        "unresolvedMassLines": 1
       },
       "status": "open",
-      "detectedAt": "2026-12-26T10:21:23.729Z"
+      "detectedAt": "2026-12-26T11:16:29.697Z"
     }
   ]
 }
