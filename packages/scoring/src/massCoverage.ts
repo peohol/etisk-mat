@@ -37,16 +37,21 @@ export function dataMassCoverage(basis: MassCoverageBasis, coveredMassGrams: num
   return Math.min(1, coveredMassGrams / resolved);
 }
 
+/** Holdes linjen utenfor dekningen? «Etter smak» og hele krydder som tas ut før servering. */
+export function isNegligibleMassLine(
+  line: MassCoverageBasis["unresolvedMassLines"][number],
+): boolean {
+  return line.reason === "unspecified_quantity" || line.negligible === true;
+}
+
 /** Er rettens masse tilstrekkelig løst (etter vekt der det går, ellers linjebasert)? */
 export function meetsMassResolutionCoverage(
   basis: MassCoverageBasis,
   minCoverage: number = MIN_MASS_DATA_COVERAGE,
 ): boolean {
   const min = normalizeMinCoverage(minCoverage);
-  const isNegligible = (l: MassCoverageBasis["unresolvedMassLines"][number]) =>
-    l.reason === "unspecified_quantity" || l.negligible === true;
-  const unspecifiedCount = basis.unresolvedMassLines.filter(isNegligible).length;
-  const unresolved = basis.unresolvedMassLines.filter((l) => !isNegligible(l));
+  const unspecifiedCount = basis.unresolvedMassLines.filter(isNegligibleMassLine).length;
+  const unresolved = basis.unresolvedMassLines.filter((l) => !isNegligibleMassLine(l));
   if (unresolved.length === 0) return true;
   if (unresolved.every((l) => l.upperBoundGrams !== undefined)) {
     const upperBound = unresolved.reduce((sum, l) => sum + (l.upperBoundGrams ?? 0), 0);

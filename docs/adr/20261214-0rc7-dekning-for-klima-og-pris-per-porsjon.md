@@ -43,6 +43,18 @@ for Kunnskap. Kunnskap ba om endringen i #620.
 5. **Egne AGRIBALYSE-rader for eddik:** balsamicoeddik bruker «Vinaigre balsamique» (11091) og vineddik
    «Vinaigre» (11018), hentet med ekstraksjonsskriptet. Eplesidereddik beholder «Vinaigre de cidre».
 
+### Tillegg 26.12.2026 (#750)
+
+6. **«Miljø er dekket» betyr at ingrediensen har klimatall** (`hasClimateValue`), i hull-oversikten,
+   agentkøen, pipelinen og oppskriftsvisningen. Et avskogingsflagg eller en annen miljøindikator alene er ikke
+   nok. Smør hadde bare flagget, så hullet var skjult.
+7. **Smør og margarin er vanlige hull.** Poore & Nemecek har ingen kategori for dem, men AGRIBALYSE har egne
+   rader. De er derfor ikke lenger i `isEnvironmentDocumentedHole`, og agentene kan fylle dem med kontroll. Dette
+   erstatter det punkt 3 sier om smør og margarin.
+8. **Miljøkortet navngir det klimatallet er uten**, som priskortet gjør.
+9. **Kaloriadvarselen i vurderingen (`missing_kcal_scaling`)** bruker samme grunnlag og dekningsregel som
+   skåringen og oppskriftssiden (`energyBaseForScaling`), med datalån og uten «etter smak»-linjer.
+
 ## Konsekvenser
 
 - Oppskrifter der en stor del av massen mangler pris, viser «Mangler pris for …» til prisene er

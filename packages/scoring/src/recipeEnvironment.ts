@@ -69,6 +69,11 @@ export interface RecipeEnvironmentPerServing {
    * uansett indikator).
    */
   massComplete: boolean;
+  /**
+   * Ingredienser som ikke er med i klimatallet, hver én gang: uten klimatall eller uten masse, og ikke
+   * «ikke aktuelt». Lar visningen si hva som mangler.
+   */
+  missingClimateIngredientIds: string[];
   /** True bare hvis `massComplete` OG alle indikatorer er fullt dekket. */
   complete: boolean;
   caveats: string[];
@@ -94,6 +99,15 @@ export function findEnvironmentPerGram(
     if (ev.valueBasis === "per_kg") return value / 1000;
   }
   return undefined;
+}
+
+/**
+ * Har ingrediensen klimatall? Det er dette «miljø er dekket» betyr, i hull-oversikten, pipelinen og
+ * oppskriftsvisningen (#750). Et avskogingsflagg eller en annen miljøindikator alene er ikke nok: da
+ * teller ingrediensen 0 i rettens klimatall, uten at noen får beskjed.
+ */
+export function hasClimateValue(evidence: EvidenceItem[], ingredientId: string): boolean {
+  return findEnvironmentPerGram(evidence, ingredientId, "kg_co2e") !== undefined;
 }
 
 /**
@@ -160,6 +174,19 @@ export function estimateRecipeEnvironmentPerServing(
   // En linje uten masse gjør summen til et minstemål, med mindre miljø er «ikke aktuelt» for den.
   const massComplete = unresolvedMassLines.every((u) => notApplicable.has(u.ingredientId));
 
+  const missingClimateIngredientIds = [
+    ...new Set(
+      [
+        ...resolvedMassLines.filter(
+          (l) => !hasClimateValue(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId),
+        ),
+        ...unresolvedMassLines,
+      ]
+        .map((l) => l.ingredientId)
+        .filter((id) => !notApplicable.has(id)),
+    ),
+  ];
+
   const caveats: string[] = [
     "Faktabaserte per-porsjon-miljømengder (ikke en normalisert miljøskår). Foreløpig, ikke validert.",
     ...subRecipeCaveats,
@@ -202,6 +229,7 @@ export function estimateRecipeEnvironmentPerServing(
     unresolvedMassLines,
     environmentPerServing,
     massComplete,
+    missingClimateIngredientIds,
     complete: massComplete && allIndicatorsComplete,
     caveats,
   };

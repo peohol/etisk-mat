@@ -1159,7 +1159,9 @@ export function RecipeDetail({
                 {servingsNote}
                 {!recipe.environmentComplete ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
-                    Noen ingredienser mangler klimatall ennå, så klimatallet er et minstemål.
+                    {recipe.climateMissingIngredients.length > 0
+                      ? `Klimatallet er uten ${ingredientNameList(recipe.climateMissingIngredients)}, så det er et minstemål.`
+                      : "Noen ingredienser mangler klimatall ennå, så klimatallet er et minstemål."}
                   </p>
                 ) : null}
                 {hasPartialEnvironmentRow ? (

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { Recipe, type Ingredient, type RecipeIngredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { SEED_PRICE_EXPANSION, type PriceAdjustment } from "@etisk-mat/public-data";
-import { findPricePerGram } from "@etisk-mat/scoring";
+import {
+  isEnvironmentNotApplicable,
+  pipelineEnvironmentEvidenceByIngredientId,
+} from "@etisk-mat/impact";
+import { findPricePerGram, hasClimateValue } from "@etisk-mat/scoring";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
@@ -132,6 +136,24 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     // Leseren får vite hvilken ingrediens vurderingene er uten (#582).
     expect(view.weightMissingIngredients).toEqual([withoutPieceWeight.canonicalName]);
     expect(viewWith([grams(withPrice.id, 100)]).weightMissingIngredients).toEqual([]);
+  });
+
+  it("ingrediens uten klimatall: klimatallet er et minstemål, og det står hva det er uten (#750)", () => {
+    const hasClimate = (id: string) =>
+      hasClimateValue([...(pipelineEnvironmentEvidenceByIngredientId.get(id) ?? [])], id);
+    const withClimate = pick("har klimatall", (i) => hasClimate(i.id));
+    const withoutClimate = pick(
+      "mangler klimatall",
+      (i) => !hasClimate(i.id) && !isEnvironmentNotApplicable(i.canonicalName),
+    );
+    const complete = viewWith([grams(withClimate.id, 100)]);
+    const partial = viewWith([grams(withClimate.id, 100), grams(withoutClimate.id, 100)]);
+    const climate = (view: typeof partial) =>
+      view.environmentRows?.find((row) => row.unit === "kg_co2e")?.amountPerServing;
+    expect(complete.climateMissingIngredients).toEqual([]);
+    expect(partial.climateMissingIngredients).toEqual([withoutClimate.canonicalName]);
+    expect(partial.environmentComplete).toBe(false);
+    expect(climate(partial)).toBe(climate(complete));
   });
 
   it("ingrediens uten pris i en liten del av retten: kr per porsjon er en delsum, linjen har ingen kostnad (ikke 0)", () => {
