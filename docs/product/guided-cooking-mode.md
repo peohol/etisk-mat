@@ -132,6 +132,12 @@ I veiledet modus blir flyten dermed: **finn frem matvarer → finn frem utstyr �
   (utstyr-seksjon, forberedelser/tilbered-separasjon, skjul/vis-seksjoner) avhenger av agent-generering
   og en utvidet `Recipe`/`RecipeStep`-modell.
 
+### Utstyr i kategorier (#613, ADR 20261226-yheh)
+
+Utstyret vises i faste kategorier med ikon, likt på oppskriftssiden og i matlagingsmodusen. I matlagingsmodusen
+krysses det av, og oversikten kan skjules og vises; valget huskes på enheten. Hvert steg viser bare sitt eget
+utstyr, og beholderne står bare i «Ha klart i»/«Hent fra».
+
 ### Navngitte beholdere koblet til steg (ADR 0145)
 
 Beholder-reglene R1–R11 (ADR 0052) sier at forberedelsesstegene skal legge klargjorte ingredienser i

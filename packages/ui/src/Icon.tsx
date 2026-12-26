@@ -44,13 +44,22 @@ export type IconName =
   | "play"
   | "sound"
   | "monitor"
-  | "spatula"
+  | "pot"
   | "cart"
   | "star"
   | "ban"
   | "help"
   | "gear"
-  | "camera";
+  | "camera"
+  | "restart"
+  // utstyrskategorier (EQUIPMENT_CATEGORIES i packages/domain); gryte = pot over
+  | "knife"
+  | "utensils"
+  | "measuringJug"
+  | "bowl"
+  | "bakingTin"
+  | "blender"
+  | "more";
 
 const PATHS: Record<IconName, ReactNode> = {
   health: (
@@ -222,7 +231,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 16.5V20M8.5 20H15.5" />
     </g>
   ),
-  spatula: (
+  pot: (
     <g>
       <path d="M4.5 10H19.5V14.5A3 3 0 0 1 16.5 17.5H7.5A3 3 0 0 1 4.5 14.5Z" />
       <path d="M3 10H21" />
@@ -263,6 +272,72 @@ const PATHS: Record<IconName, ReactNode> = {
     <g>
       <path d="M3.5 8.5a2 2 0 012-2h2.2l1.4-2h5.8l1.4 2h2.2a2 2 0 012 2v8a2 2 0 01-2 2h-13a2 2 0 01-2-2z" />
       <circle cx="12" cy="12.3" r="3.2" />
+    </g>
+  ),
+  // Pil rundt – begynn på nytt.
+  restart: (
+    <g>
+      <path d="M4.6 12a7.4 7.4 0 0112.7-5.1" />
+      <path d="M17.6 4v3.4h-3.4" />
+      <path d="M19.4 12a7.4 7.4 0 01-12.7 5.1" />
+      <path d="M6.4 20v-3.4h3.4" />
+    </g>
+  ),
+  // Kokkekniv på skrå.
+  knife: (
+    <g>
+      <path d="M20.5 3.5L9.6 14.4l2.6 2.6C16.8 13.6 20.2 9 20.5 3.5z" />
+      <path d="M9.6 14.4l-5.4 5.4a1.2 1.2 0 001.7 1.7l5.4-5.4" />
+    </g>
+  ),
+  // Sleiv og stekespade side om side.
+  utensils: (
+    <g>
+      <ellipse cx="7" cy="6.8" rx="2.9" ry="3.8" />
+      <path d="M7 10.6V21" />
+      <path d="M14 3h6v6.2a1.4 1.4 0 01-1.4 1.4h-3.2A1.4 1.4 0 0114 9.2z" />
+      <path d="M16 5.6v2.4M18 5.6v2.4M17 10.6V21" />
+    </g>
+  ),
+  // Målebeger med tut, hank og målestreker.
+  measuringJug: (
+    <g>
+      <path d="M3.5 4H17v14.5a1.5 1.5 0 01-1.5 1.5h-8A1.5 1.5 0 016 18.5V7.5z" />
+      <path d="M17 7.5h1.5a2 2 0 012 2v4a2 2 0 01-2 2H17" />
+      <path d="M13.5 8.5H17M14.8 12H17M13.5 15.5H17" />
+    </g>
+  ),
+  // Bakebolle på fot.
+  bowl: (
+    <g>
+      <path d="M2.5 8.5h19" />
+      <path d="M4 8.5c0 5 3 9 8 9s8-4 8-9" />
+      <path d="M8.5 20.5h7M9.5 17.2l-1 3.3M14.5 17.2l1 3.3" />
+    </g>
+  ),
+  // Kakeform med riflet kant.
+  bakingTin: (
+    <g>
+      <path d="M2.5 7.5h19" />
+      <path d="M4 7.5l2 9.8a1.5 1.5 0 001.5 1.2h9a1.5 1.5 0 001.5-1.2l2-9.8" />
+      <path d="M8.3 11l.7 4.5M12 11v4.5M15.7 11l-.7 4.5" />
+    </g>
+  ),
+  // Hurtigmikser: kanne på motorfot med bryter.
+  blender: (
+    <g>
+      <path d="M10 2.8h4M7 5h10l-1.4 9H8.4z" />
+      <path d="M8.4 14L7 21h10l-1.4-7" />
+      <circle cx="12" cy="17.6" r="0.9" />
+    </g>
+  ),
+  // Tre prikker i en sirkel – annet.
+  more: (
+    <g>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="8.2" cy="12" r="0.5" fill="currentColor" />
+      <circle cx="12" cy="12" r="0.5" fill="currentColor" />
+      <circle cx="15.8" cy="12" r="0.5" fill="currentColor" />
     </g>
   ),
   // Tannhjul – admin/innstillinger. Åtte tenner (flate topper) rundt et nav med senterhull.

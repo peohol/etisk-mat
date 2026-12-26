@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { RecipeStep, StepKind } from "@etisk-mat/domain";
+import type { EquipmentGroup, RecipeStep, StepKind } from "@etisk-mat/domain";
+import { Icon } from "@etisk-mat/ui";
 import { BreathingLogo } from "@/components/BreathingLogo";
-import { lowerFirst } from "@/lib/text";
+import { EquipmentGroups } from "@/components/EquipmentGroups";
+import { stepEquipmentWithoutContainers } from "@/lib/step-containers";
+import { commaList, lowerFirst } from "@/lib/text";
 import type { LineSubstitutionView } from "@/data/recipe-substitutions";
 import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
 
@@ -42,61 +45,6 @@ const KIND_CHIP: Record<StepKind, "neutral" | "data" | "accent" | "good"> = {
   serve: "good",
   note: "neutral",
 };
-
-type IconName = "close" | "check" | "clock" | "sound" | "swap" | "flask" | "info";
-
-/** Enkle linje-ikoner (designsystemet bruker linjeikoner, ikke emoji). */
-function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.7}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {name === "close" && <path d="M6 6l12 12M18 6L6 18" />}
-      {name === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" />}
-      {name === "clock" && (
-        <>
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7.6V12l3 1.9" />
-        </>
-      )}
-      {name === "sound" && (
-        <>
-          <path d="M5 9.5h2.6L12 6v12l-4.4-3.5H5z" />
-          <path d="M15.6 9.4a4 4 0 010 5.2" />
-        </>
-      )}
-      {name === "swap" && (
-        <>
-          <path d="M4.6 12a7.4 7.4 0 0112.7-5.1" />
-          <path d="M17.6 4v3.4h-3.4" />
-          <path d="M19.4 12a7.4 7.4 0 01-12.7 5.1" />
-          <path d="M6.4 20v-3.4h3.4" />
-        </>
-      )}
-      {name === "flask" && (
-        <>
-          <path d="M9 3h6" />
-          <path d="M10 3v5.6L5.6 17a2 2 0 001.8 3h9.2a2 2 0 001.8-3L14 8.6V3" />
-        </>
-      )}
-      {name === "info" && (
-        <>
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 11v5" />
-          <path d="M12 8h.01" />
-        </>
-      )}
-    </svg>
-  );
-}
 
 export interface GatherItem {
   /** Ingredienslinjens posisjon i oppskriften (stabil nøkkel for avkryssing). */
@@ -147,14 +95,16 @@ function stepPreview(step: RecipeStep | undefined): string {
 }
 
 /**
- * Teksten som skal LESES OPP for et steg. For utstyrssteget speiler vi avkryssingslista
- * (`equipmentItems`) i stedet for `step.text`: lista kan inneholde navngitte mellomlagringsbeholdere
- * som ikke står i stegteksten (ADR 0145, `missingContainerLabels`), så håndfri-modus skal høre nøyaktig
- * det samme som vises. Alle andre steg leses ordrett (beholderbruken står allerede i teksten, R11).
+ * Teksten som skal LESES OPP for et steg. For utstyrssteget speiler vi utstyrsoversikten
+ * (`equipmentGroups`) i stedet for `step.text`: den kan inneholde navngitte mellomlagringsbeholdere
+ * som ikke står i stegteksten (ADR 0145), så håndfri-modus skal høre nøyaktig det samme som vises. Alle andre steg leses ordrett (beholderbruken står allerede i teksten, R11).
  */
-function spokenTextForStep(step: RecipeStep, equipmentItems: readonly string[]): string {
-  if (step.kind === "gather_equipment" && equipmentItems.length > 0) {
-    return `Finn frem utstyret: ${equipmentItems.join(", ")}.`;
+function spokenTextForStep(step: RecipeStep, equipmentGroups: readonly EquipmentGroup[]): string {
+  if (step.kind === "gather_equipment" && equipmentGroups.length > 0) {
+    const groups = equipmentGroups.map(
+      ({ category, items }) => `${category.label}: ${commaList(items.map((item) => item.name))}.`,
+    );
+    return `Finn frem utstyret. ${groups.join(" ")}`;
   }
   return step.text;
 }
@@ -211,20 +161,25 @@ interface SavedProgress {
   completed: number[];
 }
 
+/** Om utstyrsoversikten er skjult. Gjelder alle oppskrifter, så valget gjøres bare én gang. */
+const EQUIPMENT_HIDDEN_KEY = "etisk-mat:cook:skjul-utstyr";
+
+const NO_EQUIPMENT: readonly EquipmentGroup[] = [];
+
 export function CookingMode({
   recipeSlug,
   recipeTitle,
   steps,
   gatherGroups,
-  equipmentItems = [],
+  equipmentGroups = NO_EQUIPMENT,
   containerLabelsById = {},
 }: {
   recipeSlug: string;
   recipeTitle: string;
   steps: RecipeStep[];
   gatherGroups: GatherGroup[];
-  /** Utstyr som kan krysses av i utstyrs-steget (samme mønster som «finn frem»-ingrediensene). */
-  equipmentItems?: readonly string[];
+  /** Utstyrsoversikten som kan krysses av i utstyrs-steget, gruppert som på oppskriftssiden. */
+  equipmentGroups?: readonly EquipmentGroup[];
   /** id→etikett for navngitte mellomlagringsbeholdere (ADR 0145), til «hent fra …»-oppslag per steg. */
   containerLabelsById?: Readonly<Record<string, string>>;
 }) {
@@ -234,6 +189,7 @@ export function CookingMode({
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
   const [gatheredEquipment, setGatheredEquipment] = useState<ReadonlySet<number>>(new Set());
+  const [equipmentHidden, setEquipmentHidden] = useState(false);
   const [completed, setCompleted] = useState<ReadonlySet<number>>(new Set());
   const [finished, setFinished] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
@@ -241,6 +197,14 @@ export function CookingMode({
   const counter = useRef(0);
   // Hvilke steg-indekser som allerede har gått automatisk videre (så man fritt kan navigere tilbake).
   const didAutoAdvance = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    try {
+      setEquipmentHidden(window.localStorage.getItem(EQUIPMENT_HIDDEN_KEY) === "1");
+    } catch {
+      // Ignorer utilgjengelig lagring.
+    }
+  }, []);
 
   // Hent lagret framdrift (lokalt i nettleseren) ved oppstart, så man kan fortsette der man slapp.
   useEffect(() => {
@@ -287,6 +251,14 @@ export function CookingMode({
     () => gatherGroups.reduce((sum, group) => sum + group.items.length, 0),
     [gatherGroups],
   );
+
+  const equipmentItems = useMemo(
+    () => equipmentGroups.flatMap((group) => group.items),
+    [equipmentGroups],
+  );
+  const equipmentFound = equipmentItems.filter((item) =>
+    gatheredEquipment.has(item.position),
+  ).length;
 
   const lastIndex = steps.length - 1;
   const step = steps[current];
@@ -400,11 +372,11 @@ export function CookingMode({
     const active = steps[current];
     if (active === undefined) return;
     // Les hele teksten – for «Finn frem»-steget inneholder den selve lista (mengder + ingredienser),
-    // som er nettopp det håndfri-modus trenger. Utstyrssteget leses fra avkryssingslista, som kan
-    // inneholde navngitte beholdere utenfor stegteksten (ADR 0145).
-    speakText(spokenTextForStep(active, equipmentItems));
+    // som er nettopp det håndfri-modus trenger. Utstyrssteget leses fra utstyrsoversikten, som
+    // kan inneholde navngitte beholdere utenfor stegteksten (ADR 0145).
+    speakText(spokenTextForStep(active, equipmentGroups));
     return () => cancelSpeech();
-  }, [current, readAloud, finished, steps, equipmentItems]);
+  }, [current, readAloud, finished, steps, equipmentGroups]);
 
   // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av
   // (gjelder både ingrediens- og utstyrs-steget, og kun én gang per steg).
@@ -414,7 +386,7 @@ export function CookingMode({
     if (step.kind === "gather_ingredients") {
       allChecked = totalGather > 0 && gathered.size >= totalGather;
     } else if (step.kind === "gather_equipment") {
-      allChecked = equipmentItems.length > 0 && gatheredEquipment.size >= equipmentItems.length;
+      allChecked = equipmentItems.length > 0 && equipmentFound >= equipmentItems.length;
     } else {
       return;
     }
@@ -422,7 +394,7 @@ export function CookingMode({
     didAutoAdvance.current.add(current);
     const id = window.setTimeout(() => goNext(), 500);
     return () => window.clearTimeout(id);
-  }, [gathered, gatheredEquipment, step, current, totalGather, equipmentItems.length, goNext]);
+  }, [gathered, equipmentFound, step, current, totalGather, equipmentItems.length, goNext]);
 
   // Vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene. Nullstill lagret framdrift.
   useEffect(() => {
@@ -444,6 +416,16 @@ export function CookingMode({
       return next;
     });
   }, []);
+
+  const toggleEquipmentHidden = () => {
+    const hidden = !equipmentHidden;
+    setEquipmentHidden(hidden);
+    try {
+      window.localStorage.setItem(EQUIPMENT_HIDDEN_KEY, hidden ? "1" : "0");
+    } catch {
+      // Ignorer.
+    }
+  };
 
   const toggleGatheredEquipment = useCallback((index: number) => {
     setGatheredEquipment((prev) => {
@@ -510,6 +492,7 @@ export function CookingMode({
   const progress = Math.round(((current + 1) / steps.length) * 100);
   const runningTimer = timers.find((timer) => !timer.done);
   const showChecklist = step.kind === "gather_ingredients" && gatherGroups.length > 0;
+  const stepEquipment = stepEquipmentWithoutContainers(step, containerLabelsById);
   const showEquipmentChecklist = step.kind === "gather_equipment" && equipmentItems.length > 0;
 
   return (
@@ -527,7 +510,7 @@ export function CookingMode({
                 gathered.size > 0 ||
                 gatheredEquipment.size > 0 ? (
                   <button type="button" className="emd-cook__ctrl" onClick={resetProgress}>
-                    <Icon name="swap" size={13} /> Start på nytt
+                    <Icon name="restart" size={13} /> Start på nytt
                   </button>
                 ) : null}
                 <button
@@ -648,48 +631,67 @@ export function CookingMode({
                 <p className="emd-cook__steptext em-display">
                   Finn frem utstyret — kryss av etter hvert.
                 </p>
-                <ul className="emd-gather__list">
-                  {equipmentItems.map((item, index) => {
-                    const checked = gatheredEquipment.has(index);
-                    return (
-                      <li key={`${item}-${index}`}>
-                        <button
-                          type="button"
-                          className={`emd-gather__item${checked ? " is-checked" : ""}`}
-                          aria-pressed={checked}
-                          onClick={() => toggleGatheredEquipment(index)}
-                        >
-                          <span className="emd-gather__box">
-                            {checked ? <Icon name="check" size={13} /> : null}
-                          </span>
-                          <span className="emd-gather__label">{item}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <div className="emd-gather__toolbar">
+                  <span className="em-faint">
+                    {equipmentFound} av {equipmentItems.length} funnet frem
+                  </span>
+                  <button
+                    type="button"
+                    className="emd-cook__ctrl"
+                    aria-expanded={!equipmentHidden}
+                    aria-controls="utstyrsoversikt"
+                    onClick={toggleEquipmentHidden}
+                  >
+                    {equipmentHidden ? "Vis utstyret" : "Skjul utstyret"}
+                  </button>
+                </div>
+                <div id="utstyrsoversikt" hidden={equipmentHidden}>
+                  <EquipmentGroups groups={equipmentGroups} heading="h2">
+                    {(items) => (
+                      <ul className="emd-gather__list emd-gather__list--compact">
+                        {items.map(({ name, position }) => {
+                          const checked = gatheredEquipment.has(position);
+                          return (
+                            <li key={position}>
+                              <button
+                                type="button"
+                                className={`emd-gather__item${checked ? " is-checked" : ""}`}
+                                aria-pressed={checked}
+                                onClick={() => toggleGatheredEquipment(position)}
+                              >
+                                <span className="emd-gather__box">
+                                  {checked ? <Icon name="check" size={13} /> : null}
+                                </span>
+                                <span className="emd-gather__label">{lowerFirst(name)}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </EquipmentGroups>
+                </div>
               </div>
             ) : (
               <p className="emd-cook__steptext em-display">{step.text}</p>
             )}
 
-            {step.equipment.length > 0 && !showEquipmentChecklist ? (
+            {stepEquipment.length > 0 && !showEquipmentChecklist ? (
               <p className="emd-cook__meta">
-                <Icon name="flask" size={14} /> Utstyr: {step.equipment.join(", ")}
+                <Icon name="utensils" size={16} /> Utstyr:{" "}
+                {stepEquipment.map(lowerFirst).join(", ")}
               </p>
             ) : null}
             {step.introducesContainers.length > 0 ? (
               <p className="emd-cook__meta">
-                <Icon name="flask" size={14} /> Ha klart i:{" "}
+                <Icon name="bowl" size={16} /> Ha klart i:{" "}
                 {step.introducesContainers.map((container) => container.label).join(", ")}
               </p>
             ) : null}
             {step.usesContainerIds.length > 0 ? (
               <p className="emd-cook__meta">
-                <Icon name="flask" size={14} /> Hent fra:{" "}
-                {step.usesContainerIds
-                  .map((id) => containerLabelsById[id] ?? id)
-                  .join(", ")}
+                <Icon name="bowl" size={16} /> Hent fra:{" "}
+                {step.usesContainerIds.map((id) => containerLabelsById[id] ?? id).join(", ")}
               </p>
             ) : null}
             {step.sensoryCue ? (

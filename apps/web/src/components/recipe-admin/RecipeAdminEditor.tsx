@@ -4,7 +4,12 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import type { CSSProperties, DragEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { DisplayUnit, RecipeStep } from "@etisk-mat/domain";
-import { groupStepsByPhase, isGatherStep, PHASE_TITLES } from "@etisk-mat/domain";
+import {
+  equipmentCategoryOf,
+  groupStepsByPhase,
+  isGatherStep,
+  PHASE_TITLES,
+} from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import {
   saveRecipeAdminEdits,
@@ -590,9 +595,9 @@ export default function RecipeAdminEditor({
         gap: 6,
         userSelect: "none",
       }}
-      title="Dra for å endre rekkefølgen, eller slipp på et steg for å knytte utstyret til steget"
+      title={`${equipmentCategoryOf(name).label}. Dra for å endre rekkefølgen, eller slipp på et steg for å knytte utstyret til steget`}
     >
-      <Icon name="flask" size={12} />
+      <Icon name={equipmentCategoryOf(name).icon} size={13} />
       {name}
       <button
         type="button"
@@ -1017,7 +1022,7 @@ export default function RecipeAdminEditor({
 
       <SectionCard
         title="Utstyr"
-        lede="Legg til, fjern eller endre rekkefølgen (dra). Dra et utstyr bort på et steg for å vise det der – det blir liggende i listen og kan brukes i flere steg."
+        lede="Legg til, fjern eller endre rekkefølgen (dra). Dra et utstyr bort på et steg for å vise det der – det blir liggende i listen og kan brukes i flere steg. Ikonet viser kategorien, som settes ut fra navnet; ukjent utstyr vises under «Annet»."
       >
         <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
           {equipment.length > 0 ? (
@@ -1147,7 +1152,7 @@ export default function RecipeAdminEditor({
                                 className="em-chip"
                                 style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                               >
-                                <Icon name="flask" size={11} />
+                                <Icon name={equipmentCategoryOf(name).icon} size={12} />
                                 {name}
                                 <button
                                   type="button"
@@ -1435,7 +1440,7 @@ export default function RecipeAdminEditor({
                     className="em-chip"
                     style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                   >
-                    <Icon name="flask" size={11} />
+                    <Icon name={equipmentCategoryOf(name).icon} size={12} />
                     {name}
                   </span>
                 ))}
