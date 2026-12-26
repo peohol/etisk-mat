@@ -2,17 +2,49 @@
   "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
   "issues": [
     {
-      "id": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-missing_servings",
-      "kind": "missing_servings",
+      "id": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-ill_defined_quantity-line3",
+      "kind": "ill_defined_quantity",
       "severity": "blocker",
-      "subjectType": "recipe_candidate",
+      "subjectType": "recipe_line",
       "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 4
-      },
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 3,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
+      "detectedAt": "2026-12-26T16:02:34.109Z",
+      "context": {
+        "reopenedAt": "2026-12-26T16:02:09.839Z"
+      }
+    },
+    {
+      "id": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-ill_defined_quantity-line4",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 4,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T16:02:34.109Z",
+      "context": {
+        "reopenedAt": "2026-12-26T16:02:09.839Z"
+      }
+    },
+    {
+      "id": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-ill_defined_quantity-line5",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+      "ingredientId": "ing-mvt-muskatnott",
+      "linePosition": 5,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T16:02:34.109Z",
+      "context": {
+        "reopenedAt": "2026-12-26T16:02:09.839Z"
+      }
     }
   ]
 }

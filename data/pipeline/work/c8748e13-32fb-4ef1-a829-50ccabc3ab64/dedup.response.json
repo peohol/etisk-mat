@@ -1,5 +1,5 @@
 {
   "decision": "unique",
-  "reasoning": "Ovnsbakte poteter med hvitløk er en annen rett (ovnsbakt, med hvitløk/olje); potetmos er kokt og moset med smør og melk. Tilberedning og ingredienser skiller dem.",
-  "confidence": 0.9
+  "reasoning": "Ingen eksisterende oppskrift er kokt og most potet med smør og melk. Nærmest er ovnsbakte poteter med hvitløk, som stekes hele eller i biter i ovn med olje og hvitløk, og er en annen rett.",
+  "confidence": 0.95
 }

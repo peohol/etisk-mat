@@ -1,6 +1,6 @@
 {
   "id": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
-  "status": "published",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Mashed_Potatoes",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:mashed_potatoes",
@@ -16,8 +16,19 @@
     "70ec00fa-a6e7-4d34-b3a2-ae299fc678b8",
     "run-1781686502675-1",
     "run-1781686503907-1",
-    "run-1781686505214-1"
+    "run-1781686505214-1",
+    "run-1798300931511-1",
+    "run-1798300933730-1",
+    "run-1798300935679-1",
+    "run-1798300943932-1",
+    "5ef4f5d8-e330-451c-afd6-f872cd787d02",
+    "deda2bfc-dade-43c3-be6f-5e08dfaafd48",
+    "run-1798300950165-1",
+    "run-1798300951937-1",
+    "run-1798300954108-1"
   ],
   "discoveredAt": "2026-06-17T08:53:04.453Z",
-  "statusChangedAt": "2026-06-17T08:55:05.216Z"
+  "sourceRefetchedAt": "2026-12-26T16:02:09.839Z",
+  "sourceCheckedAt": "2026-12-26T16:02:09.839Z",
+  "statusChangedAt": "2026-12-26T16:02:34.241Z"
 }

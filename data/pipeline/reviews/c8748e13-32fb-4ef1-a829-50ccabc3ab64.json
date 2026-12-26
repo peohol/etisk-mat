@@ -6,21 +6,33 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Potetmengden (800 g) er valgt som basis siden kilden bare oppgir et forhold (½ oz smør + 1 ss melk per pund potet). Forholdet er bevart; potet dominerer massen uansett basis, så relative skårer er robuste. Ærlig dokumentert i beskrivelse og forklaring."
+        "detail": "Salt er ikke med i skårene, verken det i kokevannet (ca. 1 ss) eller det man smaker til med. Potetene trekker noe salt fra vannet, så helseskåren er trolig litt for gunstig. Forklaringen sier at saltet ikke er regnet med, men ikke hvilken vei det slår ut."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (58,5/100, 30 %) bygger på smør og melk uten norsk velferdsbevis; bør vises som foreløpig. Smør mangler dessuten P&N-miljømapping."
+        "detail": "Dyrevelferd på rundt 83 har bare 15 % sikkerhet, og smøret alene avgjør det meste. Skåren må vises som foreløpig. Forbeholdet står i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden lar leseren velge mellom melk og to typer fløte. Skårene er regnet med melk. Med fløte blir det mer mettet fett og flere kalorier fra meieri. Alternativet står på ingredienslinjen, men ikke i forklaringen."
+      },
+      {
+        "category": "merge_identitet",
+        "detail": "Kilden ber om melne poteter, mens tallene gjelder poteter generelt. Sorten står på ingredienslinjen, og forskjellen er trolig liten."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "publish",
-    "blockers": [],
+    "status": "hold",
+    "blockers": [
+      "Uklar/uspesifisert mengde (linje 4)",
+      "Uklar/uspesifisert mengde (linje 5)",
+      "Uklar/uspesifisert mengde (linje 6)"
+    ],
     "notes": [
-      "Lav samlet confidence (0.29999999999999993 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.15 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

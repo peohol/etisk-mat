@@ -1,35 +1,4 @@
 {
   "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
-  "issues": [
-    {
-      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-missing_weight-line1",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
-      "ingredientId": "ing-mvt-koriander",
-      "linePosition": 1,
-      "explanation": "«Koriander» er ikke med i skårene: mengden er «1 stk», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "1 bunch of fresh cilantro"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T15:10:20.589Z"
-    },
-    {
-      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 4,
-        "resolvedLines": 4,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T15:10:20.589Z"
-    }
-  ]
+  "issues": []
 }
