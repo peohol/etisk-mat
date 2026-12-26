@@ -232,7 +232,7 @@ const AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
   {
     ingredientId: "ing-mvt-chilisaus",
     product: "Harissa (sauce condimentaire)",
-    label: "Chilisaus",
+    label: "Søt chilisaus",
     rationale: "Proxy: harissa er nærmeste chilibaserte saus-kondiment i AGRIBALYSE.",
   },
 ];
