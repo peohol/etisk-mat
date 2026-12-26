@@ -7,8 +7,11 @@ import { Id, IsoDateTime } from "./common";
  * Vokabularet her og CHECK-ene i databasen må holdes i takt (testet i `agentTask.test.ts`).
  */
 
-/** Roller følger agentnøkkelen og er aldri en parameter fra agenten. */
-export const AgentRole = z.enum(["les", "kunnskap", "kontroll", "koordinator"]);
+/**
+ * Roller følger agentnøkkelen og er aldri en parameter fra agenten. `bilder` er for ChatGPT og har bare
+ * verktøyet for bildeoverføring: ingen lesing av innhold og ingen tilgang til køen.
+ */
+export const AgentRole = z.enum(["les", "kunnskap", "kontroll", "koordinator", "bilder"]);
 export type AgentRole = z.infer<typeof AgentRole>;
 
 export const AgentTaskKind = z.enum([

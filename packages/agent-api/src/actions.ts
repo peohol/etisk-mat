@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  AgentRole,
+  type AgentRole,
   AgentTaskCompletion,
   AgentTaskKind,
   AgentTaskReleaseReason,
@@ -64,6 +64,7 @@ import {
 import { findIngredient, ingredientIdFor, ingredientKeys } from "./ingredientLookup";
 import { searchTermsFor } from "./ingredientNames";
 import { borrowedWeightActions } from "./borrowedWeight";
+import { imageUploadTestAction } from "./imageUploadTest";
 import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeFlowActions } from "./recipeFlow";
@@ -92,6 +93,15 @@ export interface ActionDefinition<S extends z.ZodTypeAny = z.ZodTypeAny> {
   input: S;
   /** Køhandlinger logges i databasen i samme transaksjon; lesehandlinger logges av dispatch. */
   loggedByQueue?: boolean;
+  /** Hva hendelsesloggen skal ha med om utfallet. Aldri nøkler, kildetekst eller nedlastingsadresser. */
+  auditDetail?: (result: ActionResult) => Record<string, unknown>;
+  /** Ekstra opplysninger MCP-klienter får om verktøyet. Med `output` svarer det også med strukturerte data. */
+  mcp?: {
+    title: string;
+    annotations: { readOnlyHint: boolean; destructiveHint: boolean; openWorldHint: boolean };
+    output: z.ZodTypeAny;
+    meta?: Record<string, unknown>;
+  };
   handler: (ports: AgentApiPorts, caller: Caller, input: z.output<S>) => Promise<ActionResult>;
 }
 
@@ -101,7 +111,13 @@ function defineAction<S extends z.ZodTypeAny>(
   return definition;
 }
 
-const ALL_ROLES = AgentRole.options;
+/** Rollene som arbeider med kunnskapsinnholdet. `bilder` er utelatt: den har bare sitt eget verktøy. */
+const ALL_ROLES = [
+  "les",
+  "kunnskap",
+  "kontroll",
+  "koordinator",
+] as const satisfies readonly AgentRole[];
 const WORKER_ROLES = [
   "kunnskap",
   "kontroll",
@@ -1006,6 +1022,7 @@ export const ACTIONS = [
   }),
   ...PRICE_ACTIONS,
   ...borrowedWeightActions({ ok, fail, fromQueue }),
+  imageUploadTestAction,
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
   ...clarificationActions({ ok, fail, fromQueue, presentTask }),
   ...newIngredientActions({ ok, fail, fromQueue }),

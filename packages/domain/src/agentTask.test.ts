@@ -19,17 +19,25 @@ const QUEUE_MIGRATION = readFileSync(
   "utf8",
 );
 /** Den nyeste migrasjonen som setter oppgavetypene på nytt (ADR 0187), ellers kømigrasjonen. */
-const KIND_MIGRATION =
-  readdirSync(MIGRATIONS_DIR)
-    .filter((file) => file.endsWith(".sql"))
-    .sort()
-    .map((file) => readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"))
-    .filter((sql) => /add constraint agent_tasks_kind_check/.test(sql))
-    .at(-1) ?? QUEUE_MIGRATION;
+const KIND_MIGRATION = newestWithConstraint("agent_tasks_kind_check");
+/** Tilsvarende for rollene (`bilder` kom 2026-12-26). */
+const ROLE_MIGRATION = newestWithConstraint("agent_keys_role_check");
+
+function newestWithConstraint(name: string): string {
+  return (
+    readdirSync(MIGRATIONS_DIR)
+      .filter((file) => file.endsWith(".sql"))
+      .sort()
+      .map((file) => readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"))
+      .filter((sql) => sql.includes(`add constraint ${name}`))
+      .at(-1) ?? QUEUE_MIGRATION
+  );
+}
 
 /** Henter verdilisten i `<kolonne> in ('a', 'b', …)` fra migrasjonens CHECK. */
 function checkValues(column: string): string[] {
-  const sql = column === "kind" ? KIND_MIGRATION : QUEUE_MIGRATION;
+  const sql =
+    column === "kind" ? KIND_MIGRATION : column === "role" ? ROLE_MIGRATION : QUEUE_MIGRATION;
   const match = new RegExp(`${column} in \\(([^)]*)\\)`).exec(sql);
   if (!match?.[1]) throw new Error(`Fant ikke CHECK for ${column}`);
   return [...match[1].matchAll(/'([^']+)'/g)].map((m) => m[1] as string);

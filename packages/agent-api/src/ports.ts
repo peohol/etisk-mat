@@ -16,6 +16,7 @@ import type {
   RecipeOverride,
 } from "@etisk-mat/domain";
 import type { BorrowedWeightPort } from "./borrowedWeight";
+import type { ImageTransferPort } from "./imageUploadTest";
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
@@ -347,4 +348,6 @@ export interface AgentApiPorts {
   recipeImports?: RecipeImportPort;
   /** Valgfri: kjøringene av fil-pipelinen, for oppskriftsflyten (`recipeFlow.ts`). */
   pipelineRuns?: PipelineRunPort;
+  /** Valgfri: tar imot en bildefil fra ChatGPT uten å lagre den (`imageUploadTest.ts`), bare i web-appen. */
+  imageTransfer?: ImageTransferPort;
 }

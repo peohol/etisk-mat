@@ -131,6 +131,14 @@ regler med virkeområde kommer i en senere del. Faglige/normative spørsmål avg
 
 Spørsmål til repo-eier og svar som gjenbrukbare regler med virkeområde er beskrevet i ADR 0182.
 
+## Tillegg 2026-12-26: Egen rolle for bilder fra ChatGPT
+
+Repo-eier bestilte et avgrenset forsøk med overføring av bildefiler fra ChatGPT. ChatGPT får en egen nøkkel med
+rollen `bilder`, som bare har handlingen `test_image_upload`: ingen lesing av innhold, ingen kø og ingen lagring.
+Køfunksjonene i databasen kjenner ikke rollen og avviser nøkkelen. Handlinger kan nå oppgi MCP-metadata og et
+strukturert svar (`mcp` i handlingslista), og hva hendelsesloggen skal ha med (`auditDetail`). Mekanisme, kilder og
+resultater: [chatgpt-bildeoverforing.md](../architecture/chatgpt-bildeoverforing.md).
+
 ## Bevisst ikke kopiert fra referanseprosjektene
 
 Git-gren-håndtrykk som kø (tregt og skjørt, slik dagens fil-håndtrykk også er), flerarkitekt-

@@ -9,6 +9,7 @@ import {
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createWebBorrowedWeightPort } from "./borrowed-weight";
 import { createWebGapPort } from "./gap-port";
+import { createChatGptImageTransferPort } from "./chatgpt-image-transfer";
 import { createWebPipelineRunPort } from "./pipeline-run";
 import { createWebPricePort } from "./gap-fill-price";
 import { syncNewIngredients } from "./new-ingredient-sync";
@@ -20,7 +21,7 @@ import { createWebRecipeIssuePort } from "./recipe-issue-port";
  * Agent-API-ets porter slik web-appen leverer dem: Supabase-portene + hull-porten (ADR 0177),
  * «ikke aktuelt»-merkingene (ADR 0178), prisporten (ADR 0179) oppskriftsproblemene (ADR 0181) og
  * agentkontrollen av oppskrifter til vurdering (ADR 0187) og nye oppskrifter fra admin (ADR 0188),
- * og kjøringene av fil-pipelinen.
+ * kjøringene av fil-pipelinen og mottaket av bildefiler fra ChatGPT.
  */
 export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
   return {
@@ -37,5 +38,6 @@ export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
     recipeDecisions: createWebRecipeDecisionPort(),
     recipeImports: createWebRecipeImportPort(),
     pipelineRuns: createWebPipelineRunPort(),
+    imageTransfer: createChatGptImageTransferPort(),
   };
 }
