@@ -100,7 +100,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       bruschetta.
 - [ ] En ingrediens uten vekt per volum eller stykk kan låne den fra en lignende matvare, merket som
       stedfortreder ([#723](https://github.com/peohol/etisk-mat/issues/723), Peder 26.12.2026, ADR 0184
-      pkt. 15). Gjenstår: Kunnskap legger inn hvitløk (guacamole) og tomat (pico de gallo).
+      pkt. 15). Vekten er lagt inn for hvitløk, lime og tomat, og oppskriften viser hvilke vekter som er
+      lånt. Gjenstår: guacamole og pico de gallo kjøres på nytt.
+- [ ] Et steg som nevner en ingrediens som er tatt ut av oppskriften, blir en sak som holder publisering tilbake
+      (ADR 0102, tillegg 26.12.2026). Gjenstår: tabbouleh kjøres på nytt uten oliven i stegene.
 - [ ] En egen rett brukt som ingrediens kobles til oppskriften på den, med vekt regnet ut derfra
       ([#758](https://github.com/peohol/etisk-mat/issues/758), ADR 0120/0121), og vekt som mangler inne i en
       underoppskrift, navngis i saken ([#748](https://github.com/peohol/etisk-mat/issues/748)). Gjenstår: Kunnskap

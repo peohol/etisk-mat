@@ -228,8 +228,22 @@ describe("recipeGuidedStepContext – admin-beskjeder (ADR 0160)", () => {
     // Uten kandidat-id (eller uten port) utelates feltet helt.
     const withoutId = await recipeGuidedStepContext(recipe(), withInstructions);
     expect(withoutId.adminInstructions).toBeUndefined();
-    const withoutPort = await recipeGuidedStepContext(recipe(), stores({ candidates: [] }), "cand-1");
+    const withoutPort = await recipeGuidedStepContext(
+      recipe(),
+      stores({ candidates: [] }),
+      "cand-1",
+    );
     expect(withoutPort.adminInstructions).toBeUndefined();
+  });
+
+  it("sender med navnet på ingredienser som er tatt ut av oppskriften", async () => {
+    const context = await recipeGuidedStepContext(
+      { ...recipe(), removedIngredientIds: ["ing-oliven"] },
+      stores({ candidates: [] }),
+    );
+    expect(context.removedIngredients).toEqual(["ing-oliven"]);
+    const without = await recipeGuidedStepContext(recipe(), stores({ candidates: [] }));
+    expect(without.removedIngredients).toBeUndefined();
   });
 
   it("svelger lesefeil fra porten (beskjeder er veiledning, aldri blokkerende)", async () => {

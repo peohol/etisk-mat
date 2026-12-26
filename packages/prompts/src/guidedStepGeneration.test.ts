@@ -32,6 +32,13 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("KONVOLUTTEN");
   });
 
+  it("sier fra om ingredienser som er tatt ut, bare når det finnes noen", () => {
+    expect(prompt).not.toContain("Tatt ut av oppskriften");
+    expect(guidedStepGenerationPrompt({ ...ctx, removedIngredients: ["Oliven"] })).toContain(
+      "Tatt ut av oppskriften: Oliven.",
+    );
+  });
+
   it("koder inn fire-faser-flyten og kategorisert finn frem", () => {
     expect(prompt).toContain("INGREDIENSER");
     expect(prompt).toContain("UTSTYR");
@@ -41,7 +48,7 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("koder inn beholder-/utstyrsreglene R1–R13 (ADR 0052/0145/0154)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.8.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.9.0");
     for (const rule of [
       "R1:",
       "R2:",

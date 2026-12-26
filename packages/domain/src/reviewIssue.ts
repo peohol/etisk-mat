@@ -36,6 +36,7 @@ export const ReviewIssueKind = z.enum([
   "unused_equipment", // utstyr/beholder i utstyrslista brukes ikke i stegene
   "missing_equipment", // utstyr brukes i et tilberedingstrinn, men mangler på utstyrslista (R8)
   "unused_ingredient", // ingrediens er oppført, men brukes ikke i noe tilberedningssteg
+  "removed_ingredient_in_steps", // et steg nevner en ingrediens som er tatt ut av oppskriften
   "prep_cook_inconsistency", // steg er feilplassert mellom Forberedelser og Tilbereding
   "container_inconsistency", // navngitt mellomlagringsbeholder henger ikke sammen på tvers av stegene
   "missing_kcal_scaling", // energidata finnes, men kcal-skalering er utilgjengelig
@@ -354,7 +355,7 @@ function refineResolutionPayload(
  * de handlingene apply-laget (`planReviewResolutions`) faktisk EFFEKTUERER, slik at admin aldri tilbys
  * et valg som stille hoppes over. Holdes i synk med apply-laget:
  *  - mengde-linjeissues (optional/uspesifisert/mengde-i-notat): sett mengde, fjern linja, avvis, kjør på nytt;
- *  - feilplassert steg: rett steg (primær), avvis, kjør på nytt;
+ *  - feilplassert steg, eller steg som nevner en fjernet ingrediens: rett steg (primær), avvis, kjør på nytt;
  *  - ubrukt utstyr: rett steg (beskriv bruken) ELLER fjern utstyret, avvis, kjør på nytt;
  *  - manglende vekt: sett mengden med vekten kilden oppgir, kjør på nytt;
  *  - ubrukt ingrediens: fjern linja, avvis, kjør på nytt;
@@ -377,6 +378,7 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "optional_ingredient":
     case "quantity_in_note":
       return ["set_quantity", "remove", "dismiss", "requeue"];
+    case "removed_ingredient_in_steps":
     case "prep_cook_inconsistency":
     case "container_inconsistency":
       // Beholder-koblingen rettes ved å redigere stegteksten (navngi/fylle beholderen konsistent).

@@ -7,6 +7,7 @@ import {
 import {
   resolveIngredientMassGrams,
   resolveRecipeMassLines,
+  weightFactUsed,
   type RecipeMassLines,
   type UnresolvedMassLine,
 } from "./mass";
@@ -89,19 +90,44 @@ export function ingredientIdsWithSubRecipes(
   recipe: Recipe,
   recipesById: ReadonlyMap<string, Recipe>,
 ): string[] {
-  const ids = new Set<string>();
+  return [
+    ...new Set(linesWithSubRecipes(recipe, recipesById).map(({ ingredientId }) => ingredientId)),
+  ];
+}
+
+/** Linjene skårene bygger på, slik de står i oppskriften eller underoppskriften de kommer fra. */
+function linesWithSubRecipes(
+  recipe: Recipe,
+  recipesById: ReadonlyMap<string, Recipe>,
+): RecipeIngredient[] {
   const seen = new Set<string>();
-  const visit = (current: Recipe): void => {
-    if (seen.has(current.id)) return;
+  const visit = (current: Recipe): RecipeIngredient[] => {
+    if (seen.has(current.id)) return [];
     seen.add(current.id);
-    for (const { ingredientId, subRecipeId } of current.ingredients) {
-      const sub = subRecipeId === undefined ? undefined : recipesById.get(subRecipeId);
-      if (sub === undefined) ids.add(ingredientId);
-      else visit(sub);
-    }
+    return current.ingredients.flatMap((line) => {
+      const sub = line.subRecipeId === undefined ? undefined : recipesById.get(line.subRecipeId);
+      return sub === undefined ? [line] : visit(sub);
+    });
   };
-  visit(recipe);
-  return [...ids];
+  return visit(recipe);
+}
+
+/**
+ * Vektfaktaene om ingrediensene som gram i oppskriften bygger på, også inne i underoppskrifter. Uten
+ * duplikater. Brukes til å si fra når et slikt tall er lånt fra en lignende matvare (#723).
+ */
+export function weightFactsUsed(
+  recipe: Recipe,
+  { recipesById, ingredientsById }: FlattenContext,
+): { ingredientId: string; fact: NonNullable<ReturnType<typeof weightFactUsed>> }[] {
+  const used = new Map<string, ReturnType<typeof weightFactsUsed>[number]>();
+  for (const line of linesWithSubRecipes(recipe, recipesById)) {
+    const { ingredientId } = line;
+    const ingredient = ingredientsById.get(ingredientId);
+    const fact = ingredient && weightFactUsed(line, ingredient);
+    if (fact !== undefined) used.set(`${ingredientId}|${fact}`, { ingredientId, fact });
+  }
+  return [...used.values()];
 }
 
 /** Løser én linjes masse i gram, eller undefined når den ikke kan fastsettes. */

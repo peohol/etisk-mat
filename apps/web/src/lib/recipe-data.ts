@@ -35,6 +35,7 @@ import {
   resolveIngredientMassGrams,
   buildEffectiveRecipe,
   unresolvedWeightLines,
+  weightFactsUsed,
   checkSubRecipeLink,
   type SubRecipeLinkProblem,
 } from "@etisk-mat/scoring";
@@ -596,6 +597,8 @@ export interface RecipeView extends ServingsInfo {
   environmentSources: SourceLike[];
   /** Navn på ingredienser som ikke er med i skårene, fordi mengden ikke kan regnes om til gram (#582). */
   weightMissingIngredients: string[];
+  /** Ingrediensene der vekten i oppskriften er lånt fra en lignende matvare (regel 64783367, #723). */
+  weightStandIns: { name: string; from: string }[];
   /** Ingrediensene uten velferdsdata som skåren er regnet uten eller har lånt skår for (#756). */
   welfareGapIngredientIds: string[];
   energyLabel: string | null;
@@ -994,6 +997,15 @@ export function pipelineRecipeView(
         ),
     ),
   ];
+  const weightStandIns = weightFactsUsed(recipe, { recipesById, ingredientsById }).flatMap(
+    ({ ingredientId, fact }) => {
+      const own = mvtIngredientById.get(ingredientId);
+      const from = own && borrowExpansion.weightStandInFor(own, fact);
+      return from === undefined
+        ? []
+        : [{ name: ingredientsById.get(ingredientId)?.canonicalName ?? own!.canonicalName, from }];
+    },
+  );
   // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
   // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
   // ingredienslisten. Ufullstendig grunnlag ville gitt en delsum som ville overdrevet skaleringen.
@@ -1233,6 +1245,7 @@ export function pipelineRecipeView(
     climateMissingIngredients: environment.missingClimateIngredientIds.map(nameOf),
     environmentSources,
     weightMissingIngredients,
+    weightStandIns,
     welfareGapIngredientIds: recipeResult.welfare.assessed
       ? (recipeResult.welfare.gap?.ingredientIds ?? [])
       : [],

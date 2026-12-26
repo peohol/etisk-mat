@@ -89,3 +89,14 @@ Audit-grunnlaget er det uforanderlige `ReviewIssue` + `reviewedBy`/tidsstempler 
   senere, men beholdes uendret inntil videre (ingen brytende endring nå).
 - Ingen endring i eksisterende skjemaer, migrasjoner eller pipeline-steg i denne ADR-en; kun nye,
   additive domenemodeller med tester.
+
+## Tillegg 2026-12-26: steg som nevner en fjernet ingrediens
+
+Når en beslutning tar en ingrediens ut av oppskriften (`remove`), står den fortsatt i den gamle
+fremgangsmåten. Tabbouleh hadde et steg med oliven etter at olivenene var fjernet.
+
+- `planReviewResolutions` husker hva som er tatt ut (`Recipe.removedIngredientIds`), men ikke når ingrediensen
+  står igjen på en annen linje.
+- Agenten som skriver stegene på nytt, får beskjed om å utelate dem.
+- Nevner et steg den likevel, blir det en `removed_ingredient_in_steps`-sak. Den holder publisering tilbake,
+  men er en advarsel som kan avvises, fordi ordet kan bety noe annet («smør formen»). Løses med `edit_steps`.

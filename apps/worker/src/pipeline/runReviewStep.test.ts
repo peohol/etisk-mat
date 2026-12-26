@@ -361,6 +361,39 @@ describe("runReviewStep", () => {
     };
   }
 
+  it("holder retten tilbake når et steg nevner en ingrediens som er tatt ut", async () => {
+    const names = new Map([
+      ["ing-a", ingredient("ing-a", "Bulgur")],
+      ["ing-oliven", ingredient("ing-oliven", "Oliven")],
+    ]);
+    const review = async (steps: string[]) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const result = await runReviewStep(
+        candidate(),
+        Recipe.parse({
+          ...recipe(),
+          ingredients: [{ ...recipe().ingredients[0], ingredientId: "ing-a" }],
+          removedIngredientIds: ["ing-oliven"],
+          steps,
+        }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: (id) => Promise.resolve(names.get(id)),
+          },
+        }),
+      );
+      const kinds = (issues.get("cand-1") ?? []).map((issue) => issue.kind);
+      return [result.data?.published, kinds.includes("removed_ingredient_in_steps")];
+    };
+    expect(await review(["Bland bulgur og oliven i en kjele."])).toEqual([false, true]);
+    expect(await review(["Bland bulgur i en kjele."])).toEqual([true, false]);
+  });
+
   it("holder tilbake en ellers klar rett når en ingrediens mangler vekt (#582)", async () => {
     const review = async (spinach: Partial<Ingredient>, line: Record<string, unknown>) => {
       const issues = new Map<string, ReviewIssue[]>();

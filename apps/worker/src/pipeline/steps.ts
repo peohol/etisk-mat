@@ -29,6 +29,7 @@ import {
   detectMissingWeightReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
+  detectRemovedIngredientInStepsReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   detectUnusedIngredientReviewIssues,
@@ -1646,7 +1647,10 @@ export async function runExplainStep(
  * via `stores.adminInstructions`, så de flettes inn i prompten ved re-kjøring.
  */
 export async function recipeGuidedStepContext(
-  recipe: Pick<Recipe, "title" | "ingredients" | "preparationSteps" | "cookingSteps" | "steps">,
+  recipe: Pick<
+    Recipe,
+    "title" | "ingredients" | "removedIngredientIds" | "preparationSteps" | "cookingSteps" | "steps"
+  >,
   stores: Pick<PipelineStores, "ingredients" | "adminInstructions">,
   candidateId?: string,
 ): Promise<GuidedStepGenerationContext> {
@@ -1668,12 +1672,27 @@ export async function recipeGuidedStepContext(
       ? [...recipe.preparationSteps, ...recipe.cookingSteps]
       : recipe.steps;
   const adminInstructions = await loadAdminInstructionLines(stores, candidateId);
+  const removed = await namedIngredients(recipe.removedIngredientIds ?? [], stores);
   return {
     recipeTitle: recipe.title,
     ingredients,
     freeformSteps,
+    ...(removed.length > 0 ? { removedIngredients: removed.map(({ name }) => name) } : {}),
     ...(adminInstructions.length > 0 ? { adminInstructions } : {}),
   };
+}
+
+/** Ingrediensene med navn, i samme rekkefølge. */
+async function namedIngredients(
+  ingredientIds: readonly string[],
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<{ ingredientId: string; name: string }[]> {
+  return Promise.all(
+    ingredientIds.map(async (ingredientId) => ({
+      ingredientId,
+      name: (await stores.ingredients.getById(ingredientId))?.canonicalName ?? ingredientId,
+    })),
+  );
 }
 
 /**
@@ -2086,6 +2105,18 @@ export async function runReviewStep(
       candidate.id,
       recipe.ingredients,
       recipe.structuredSteps,
+      detectedAt,
+    ),
+    ...detectRemovedIngredientInStepsReviewIssues(
+      candidate.id,
+      await namedIngredients(recipe.removedIngredientIds ?? [], stores),
+      await namedIngredients(
+        recipe.ingredients.map(({ ingredientId }) => ingredientId),
+        stores,
+      ),
+      recipe.structuredSteps?.length
+        ? recipe.structuredSteps.map((step) => step.text)
+        : [...recipe.preparationSteps, ...recipe.cookingSteps, ...recipe.steps],
       detectedAt,
     ),
     ...detectPrepCookInconsistencyReviewIssues(

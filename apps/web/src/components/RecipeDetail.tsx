@@ -941,6 +941,17 @@ export function RecipeDetail({
                 </Fragment>
               ))}
             </div>
+            {recipe.weightStandIns.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 11.5 }}>
+                Omtrentlig vekt, lånt fra en lignende matvare:{" "}
+                {ingredientNameList(
+                  recipe.weightStandIns.map(
+                    ({ name, from }) => `${lowerFirst(name)} fra «${from}»`,
+                  ),
+                )}
+                .
+              </p>
+            ) : null}
             <p className="em-faint" style={{ fontSize: 11.5 }}>
               Trykk på enheten for å veksle mellom alle gyldige mål (g/ml/ts/ss/stk) for linjen.
               «~»-tall er anslag utledet fra tetthet eller standardvekt; volum↔volum regnes om uten

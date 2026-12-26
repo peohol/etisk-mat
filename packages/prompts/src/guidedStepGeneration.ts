@@ -19,6 +19,8 @@ export interface GuidedStepGenerationContext {
   ingredients: GuidedStepIngredientContext[];
   /** Fritekst-fremgangsmåten fra oppskriften (ett steg per element). */
   freeformSteps: string[];
+  /** Ingredienser som er tatt ut av oppskriften, men som fremgangsmåten fortsatt kan nevne. */
+  removedIngredients?: string[];
   /**
    * Beskjeder fra redaksjonen (admin) fra forrige vurderingsrunde (ADR 0160), ferdig formatert som
    * «kontekst: beskjed»-linjer. Flettes inn som en egen, tydelig seksjon i prompten så agenten
@@ -172,6 +174,13 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
     "Ingredienser (posisjon i klammer):",
     ...ctx.ingredients.map(formatIngredient),
     "",
+    ...(ctx.removedIngredients !== undefined && ctx.removedIngredients.length > 0
+      ? [
+          `Tatt ut av oppskriften: ${ctx.removedIngredients.join(", ")}. Fremgangsmåten under kan fortsatt`,
+          "nevne dem. Utelat dem fra alle steg, og la resten av steget stå.",
+          "",
+        ]
+      : []),
     "Fremgangsmåte (fritekst):",
     ...ctx.freeformSteps.map((step, index) => `  ${index + 1}. ${step}`),
   ].join("\n");

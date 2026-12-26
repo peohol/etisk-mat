@@ -178,6 +178,9 @@ regnes med i skårene.
     - Ingrediensens egen vekt går alltid foran, også når den kommer senere. Volum og stykk lånes hver for seg.
     - Merkingen følger hvert tall: den lånte vekten vises med matvarens navn og får lavere confidence, mens
       ingrediensens egen vekt vises umerket ved siden av.
+    - Oppskriften sier det også: under ingredienslista står hvilke vekter som er lånt, og hvorfra. Det gjelder
+      alle lånte vekter (også datalån, pkt. 7) og råvarer i underoppskrifter, men bare når mengden på linjen
+      faktisk er regnet om med den lånte vekten (`weightFactsUsed`).
     - Bare vekt per volum og per helt stykk kan lånes. Vekten av en del («skive», «fedd») vises ikke med egen
       kilde, så et slikt lån ville vært usynlig for leseren.
 

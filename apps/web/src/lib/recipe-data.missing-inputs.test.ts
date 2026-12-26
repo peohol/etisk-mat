@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { Recipe, type Ingredient, type RecipeIngredient } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import {
+  matvaretabellenImport,
+  matvaretabellenTestSnapshot,
+  nutritionSnapshotData,
+} from "@etisk-mat/matvaretabellen";
 import { SEED_PRICE_EXPANSION, type PriceAdjustment } from "@etisk-mat/public-data";
 import {
   isEnvironmentNotApplicable,
@@ -9,7 +13,7 @@ import {
 import { findPricePerGram, hasClimateValue } from "@etisk-mat/scoring";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { loadPipelineReference } from "@/data/published-recipes";
-import { SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
+import { expandBorrowsFor, SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
 import { pipelineRecipeView, recipeUnresolvedWeightLines } from "@/lib/recipe-data";
 
 /**
@@ -102,6 +106,40 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     // Fasit: Matvaretabellen 12.008 «Sennep», 1 dl = 100 g.
     expect(view.ingredientContributions[0]!.grams).toBeCloseTo(5, 5);
     expect(view.ingredientContributions[0]!.nutrients).toEqual({});
+    expect(view.weightStandIns).toEqual([{ name: "Dijonsennep", from: "Sennep" }]);
+  });
+
+  it("en lånt vekt merkes i oppskriften bare når linjen bygger på den (#723)", () => {
+    // Matvaretabellen 06.042 «Løk, gul, norsk, rå»: 1 dl = 55 g. Hvitløk har egen vekt per stykk.
+    const onion = matvaretabellenTestSnapshot.rows.find((row) => row.raw.foodId === "06.042")!;
+    const id = "00000000-0000-4000-8000-000000000723";
+    const loan = nutritionSnapshotData({
+      id,
+      ingredientId: "ing-mvt-hvitlok",
+      ingredientName: "Hvitløk",
+      foodId: "06.042",
+      row: onion,
+      lookupKey: "mvt:06.042",
+      rationale: "Test.",
+      nutritionMatch: "proxy",
+      usedFor: "volume_weight",
+    });
+    const expansion = expandBorrowsFor([], [{ id, ingredientId: "ing-mvt-hvitlok", ...loan }]);
+    const garlic = (line: Partial<RecipeIngredient>) =>
+      pipelineRecipeView(
+        Recipe.parse({ ...base, ingredients: [{ ingredientId: "ing-mvt-hvitlok", ...line }] }),
+        expansion,
+      );
+    const byVolume = garlic({
+      displayQuantity: 1.5,
+      displayUnit: "ts",
+      canonicalQuantity: 7.5,
+      canonicalUnit: "ml",
+    });
+    expect(byVolume.ingredientContributions[0]!.grams).toBeCloseTo(4.125, 6);
+    expect(byVolume.weightStandIns).toEqual([{ name: "Hvitløk", from: "Løk, gul, norsk, rå" }]);
+    expect(garlic({ displayQuantity: 1, displayUnit: "stk" }).weightStandIns).toEqual([]);
+    expect(garlic(grams("ing-mvt-hvitlok", 10)).weightStandIns).toEqual([]);
   });
 
   it("stk-linje uten kildebelagt vekt: ingen gram, og tallene er delsum", () => {

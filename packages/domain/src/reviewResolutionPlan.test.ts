@@ -570,6 +570,24 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.reason).toContain("equipment-issue");
   });
 
+  it("remove husker hva som er tatt ut, men ikke når ingrediensen står igjen på en annen linje", () => {
+    const unspecified = (ingredientId: string) => line({ ingredientId, unspecifiedQuantity: true });
+    const recipe = makeRecipe([
+      line({ ingredientId: "ing-paprika", displayQuantity: 1, displayUnit: "stk" }),
+      unspecified("ing-oliven"),
+      unspecified("ing-paprika"),
+    ]);
+    const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const plan = planReviewResolutions(
+      recipe,
+      issues,
+      issues.map((issue) => resolution(issue.id, "remove")),
+      NOW,
+    );
+    expect(plan.recipe.ingredients.map((item) => item.ingredientId)).toEqual(["ing-paprika"]);
+    expect(plan.recipe.removedIngredientIds).toEqual(["ing-oliven"]);
+  });
+
   it("dismiss markerer issuet dismissed uten å endre oppskriften", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
