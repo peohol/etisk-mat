@@ -244,6 +244,12 @@ function statedAmounts(text: string, unit: CanonicalUnit): StatedAmount[][] {
   });
 }
 
+/** Oppgir teksten en vekt eller et volum («1 pack (10 oz)»)? */
+export function statesMassOrVolume(text: string): boolean {
+  const normalized = normalizeQuantityText(text);
+  return (["g", "ml"] as const).some((unit) => statedAmounts(normalized, unit).length > 0);
+}
+
 /**
  * Finnes mengden igjen i teksten (ADR 0101, ADR 0181)? Når en agent setter en mengde på en
  * oppskriftslinje, skal tallet kunne leses deterministisk ut av oppskriftens egen tekst (notat,

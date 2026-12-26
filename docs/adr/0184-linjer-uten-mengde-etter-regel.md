@@ -101,6 +101,18 @@ regnes med i skårene.
     ingen mengde. Falafel var et slikt tilfelle: standardiseringen mistet «½ cup» og skrev «til
     frityrsteking», så 173 g ble godkjent. Beslutningen er rettet til kildens 118 ml i migrasjon
     20261210050000.
+12. **Vanlig norsk pakke (tillegg 2026-12-26, issue #582).** Repo-eier valgte «Vanlig norsk pakke» for
+    linjer der kilden bare sier «1 pakke», «1 boks» eller «1 pose» (regel 553684c7, for alle
+    ingredienser). `grants: ["package_weight"]` (migrasjon 20261226180000) lar koden løse en
+    `missing_weight`-sak: agenten foreslår linjens mengde uendret, og koden setter vekten av butikkvaren
+    prisen bygger på (`packageWeight` i domenet) og notatet leseren ser («vanlig norsk pakke, 450 g»).
+    Linjen vises fortsatt som «1 pakke». Vekten er spiselig vekt med samme regel som prisen (#645), avrent
+    for varer i lake, og én boks av en flerpakning. Oppgir kilden vekt eller volum, gjelder den
+    (`source_states_quantity`). Uten butikkpris, tetthet for en volumvare, kjent spiselig andel eller kjent
+    innhold per beholder gir koden ingen vekt (`package_weight_unavailable`). «Glass» er ikke med, fordi det
+    også kan være et drikkeglass. Kontrolløren ser varen og vurderer om den er samme type som linjen
+    (frossen eller fersk). Er varen byttet eller trukket tilbake før kontrollen godkjenner, er forslaget
+    utdatert. Endres prisvaren senere, beholder oppskriften vekten som ble kontrollert.
 
 ## Konsekvenser
 

@@ -2,12 +2,14 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import {
   currentPriceSnapshots,
+  packageWeight,
   parseMarkedPriceLookupKey,
   type Ingredient,
 } from "@etisk-mat/domain";
 import {
   PRICE_LOOKUP_KEY_RULE,
   type GapFillOutcome,
+  type PackageWeightLookup,
   type PricePort,
   type PriceUpdateOutcome,
 } from "@etisk-mat/agent-api";
@@ -121,6 +123,53 @@ async function loadPriceState() {
     observations: expandPriceSnapshots(snapshots).observationByIngredientId,
     snapshots: currentPriceSnapshots(snapshots),
   };
+}
+
+/** Som `loadPriceState`, men lest direkte: en lesefeil kaster og gir ikke reservepriser. */
+async function readPriceState() {
+  const repo = getIngredientPriceSnapshotRepository();
+  const current = onCanonicalIngredientId(repo ? await repo.listCurrent() : []);
+  return {
+    observations: expandPriceSnapshots(current).observationByIngredientId,
+    snapshots: currentPriceSnapshots(current),
+  };
+}
+
+/**
+ * Vekten av én pakke av butikkvaren prisen bygger på (ADR 0184 pkt. 12), med samme tetthet og spiselige
+ * andel som prisen. `null` når prisene ikke kan leses, så en reservepris aldri gir vekten.
+ */
+export async function loadPackageWeight(line: {
+  ingredientId: string;
+  countedUnit: string;
+}): Promise<PackageWeightLookup | null> {
+  const ingredient = await findIngredient(line.ingredientId);
+  if (!ingredient) {
+    return { weight: { ok: false, reason: "missing_price" }, product: null };
+  }
+  try {
+    const [{ observations }, massContext, edibleFraction] = await Promise.all([
+      readPriceState(),
+      massContextFor(ingredient),
+      edibleFractionFor(ingredient.id),
+    ]);
+    const observation = observations.get(ingredient.id);
+    return {
+      weight: packageWeight(observation, line.countedUnit, {
+        densityGramPerMl: massContext.densityGramPerMl,
+        edibleFraction,
+      }),
+      product: observation
+        ? {
+            name: observation.productName,
+            ean: observation.ean ?? null,
+            store: observation.store ?? null,
+          }
+        : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -319,16 +368,11 @@ export function createWebPricePort(): PricePort {
     },
 
     async listCurrentPrices() {
-      // Leses direkte, så en lesefeil gir feil og ikke en liste med reservepriser.
-      const repo = getIngredientPriceSnapshotRepository();
-      const [catalogue, borrows, rows] = await Promise.all([
+      const [catalogue, borrows, { observations, snapshots }] = await Promise.all([
         loadIngredientCatalogue(),
         loadActiveBorrowExpansion(),
-        repo ? repo.listCurrent() : [],
+        readPriceState(),
       ]);
-      const current = onCanonicalIngredientId(rows);
-      const observations = expandPriceSnapshots(current).observationByIngredientId;
-      const snapshots = currentPriceSnapshots(current);
       return catalogue.flatMap(({ id, slug, canonicalName }) => {
         const observation = observations.get(id);
         return observation
