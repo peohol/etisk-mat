@@ -231,13 +231,16 @@ export async function searchProducts(
   return (await searchProductPage(query, options)).products;
 }
 
-/** Henter produkter for en strekkode (EAN). Kan gi flere (én per butikk). */
+/**
+ * Henter produkter for en strekkode (EAN). Kan gi flere (én per butikk). Svaret har strekkoden bare øverst,
+ * så hver rad får den det ble søkt på. Da kan radene brukes på samme måte som treffene i et søk (#810).
+ */
 export async function productsByEan(
   ean: string,
   options: KassalappClientOptions = {},
 ): Promise<KassalappProduct[]> {
   const json = await getJson(`products/ean/${encodeURIComponent(ean)}`, options);
-  return parseProducts(json);
+  return parseProducts(json).map((product) => ({ ...product, ean: product.ean ?? ean }));
 }
 
 /** Henter ett produkt i én butikk på Kassalapps egen id, eller undefined når det ikke finnes. */
