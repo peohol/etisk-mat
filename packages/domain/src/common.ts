@@ -80,6 +80,22 @@ export function norwegianStemPattern(stems: string, flags = ""): RegExp {
   return new RegExp(`\\b(?:${stems})${NORWEGIAN_INFLECTION_SUFFIX}`, flags);
 }
 
+/** Teksten slik navnemønstrene leser den: små bokstaver uten diakritiske tegn. */
+export const foldForNameMatch = (text: string): string => foldDiacritics(text.toLowerCase());
+
+/**
+ * Mønster som finner en ingrediens omtalt i foldet tekst (`foldForNameMatch`), med bøyning. Bare ordet foran
+ * første komma teller («Olivenolje, ekstra virgin»). Undefined når navnet ikke har noe å lete etter.
+ */
+export function ingredientNamePattern(name: string): RegExp | undefined {
+  const stem = foldForNameMatch(name.split(",")[0]!)
+    .replace(/[^a-z0-9 -]/g, "")
+    .trim();
+  if (stem.length === 0) return undefined;
+  // Ord på -e får bare -n i bestemt form: «olivenolje» → «olivenoljen».
+  return norwegianStemPattern(stem.endsWith("e") ? `${stem}|${stem}n` : stem);
+}
+
 /**
  * Sant kun for http(s)-URL-er – avviser javascript:/data:/file:-skjema o.l. som ellers kan rendres som
  * en klikkbar lenke (lenke-injeksjon). Brukes som sikkerhetsgate for ALL admin-/kilde-oppgitt URL

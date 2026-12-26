@@ -1,12 +1,13 @@
 import {
   applyRecipeOverride,
   stableJson,
+  type Ingredient,
   type Recipe,
   type RecipeIngredient,
   type RecipeOverride,
 } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-import { canonicalIngredientIdFor } from "./ingredientLookup";
+import { canonicalIngredientIdFor, ingredientIdFor } from "./ingredientLookup";
 import type { AgentApiPorts } from "./ports";
 
 const toStorageId = createFixtureIdToUuidMapper();
@@ -63,8 +64,12 @@ export async function effectiveRecipeForAgent(
 ): Promise<Recipe & { editorOverride: EditorOverrideInfo }> {
   const recipe = { ...stored, ingredients: withAgentIds(ports, stored.ingredients) };
   let overrides: RecipeOverride[];
+  let ingredients: Ingredient[];
   try {
-    overrides = await ports.content.listRecipeOverrides();
+    [overrides, ingredients] = await Promise.all([
+      ports.content.listRecipeOverrides(),
+      ports.content.listIngredients(),
+    ]);
   } catch {
     return {
       ...recipe,
@@ -77,10 +82,14 @@ export async function effectiveRecipeForAgent(
   const override = overrides.find((candidate) => toStorageId(candidate.recipeId) === recipe.id);
   if (!override) return { ...recipe, editorOverride: null };
 
-  const effective = applyRecipeOverride(recipe, {
-    ...override,
-    ingredients: withAgentIds(ports, override.ingredients),
-  });
+  const nameById = new Map(
+    ingredients.map((row) => [ingredientIdFor(ports, row), row.canonicalName] as const),
+  );
+  const effective = applyRecipeOverride(
+    recipe,
+    { ...override, ingredients: withAgentIds(ports, override.ingredients) },
+    (id) => nameById.get(id),
+  );
   return {
     ...effective,
     editorOverride: {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Recipe, RecipeOverride } from "@etisk-mat/domain";
+import { Recipe, RecipeOverride, type Ingredient } from "@etisk-mat/domain";
 import { dispatch } from "./dispatch";
 import { fakePorts, KEY_FOR } from "./testPorts";
 
@@ -7,6 +7,13 @@ import { fakePorts, KEY_FOR } from "./testPorts";
 // omregning som koden den kontrollerer.
 const SPEILEGG_DB_ID = "16b0b4cc-7fa9-5c24-91c7-f35daf2da4ef";
 const EGG_DB_ID = "38fd52ea-ad19-5aa5-bf4e-837188c8c055";
+
+const EGG = {
+  id: EGG_DB_ID,
+  slug: "egg",
+  canonicalName: "Egg",
+  category: "egg",
+} as unknown as Ingredient;
 
 const recipe = Recipe.parse({
   id: SPEILEGG_DB_ID,
@@ -51,7 +58,12 @@ async function getSpeilegg(listRecipeOverrides: () => Promise<RecipeOverride[]>)
   const result = await dispatch(
     {
       ...ports,
-      content: { ...ports.content, listRecipes: async () => [recipe], listRecipeOverrides },
+      content: {
+        ...ports.content,
+        listRecipes: async () => [recipe],
+        listIngredients: async () => [EGG],
+        listRecipeOverrides,
+      },
     },
     KEY_FOR.les,
     { action: "get_recipe", input: { recipe: "speilegg" } },
@@ -94,5 +106,29 @@ describe("get_recipe viser oppskriften leseren får (#649)", () => {
     });
     expect(data.editorOverride).toMatchObject({ unavailable: true });
     expect(data.ingredients).toHaveLength(1);
+  });
+
+  it("ingrediensen følger teksten når redaktøren har flyttet den til et annet steg", async () => {
+    const step = (id: string, order: number, text: string, positions: number[]) => ({
+      id,
+      order,
+      kind: "cook",
+      text,
+      ingredientRefs: positions.map((recipeIngredientPosition) => ({ recipeIngredientPosition })),
+    });
+    const moved = RecipeOverride.parse({
+      ...override,
+      presentation: {
+        structuredSteps: [
+          step("a", 0, "Stek egget.", []),
+          step("b", 1, "Server med salt.", [0, 1]),
+        ],
+      },
+    });
+    const data = await getSpeilegg(async () => [moved]);
+    const positions = data.structuredSteps!.map((s) =>
+      s.ingredientRefs.map((ref) => ref.recipeIngredientPosition),
+    );
+    expect(positions).toEqual([[0], [1]]);
   });
 });

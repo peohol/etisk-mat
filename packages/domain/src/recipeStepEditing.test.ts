@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RecipeStep } from "./recipeStep";
 import {
   adminStepId,
+  alignStepIngredientRefs,
   assembleEditedSteps,
   coerceKindForPhase,
   groupStepsByPhase,
@@ -11,7 +12,9 @@ import {
 } from "./recipeStepEditing";
 
 /** Et komplett steg med defaults (som etter Zod-parse) for testene. */
-function step(partial: Partial<RecipeStep> & Pick<RecipeStep, "id" | "order" | "kind">): RecipeStep {
+function step(
+  partial: Partial<RecipeStep> & Pick<RecipeStep, "id" | "order" | "kind">,
+): RecipeStep {
   return {
     text: `Tekst for ${partial.id}`,
     ingredientRefs: [],
@@ -111,5 +114,91 @@ describe("isGatherStep / adminStepId", () => {
 
   it("bygger lesbare admin-steg-id-er", () => {
     expect(adminStepId("abc123")).toBe("step-admin-abc123");
+  });
+});
+
+describe("alignStepIngredientRefs", () => {
+  const refs = (...positions: number[]) =>
+    positions.map((recipeIngredientPosition) => ({ recipeIngredientPosition }));
+  const positionsById = (steps: readonly RecipeStep[]) =>
+    Object.fromEntries(
+      steps.map((s) => [s.id, s.ingredientRefs.map((ref) => ref.recipeIngredientPosition)]),
+    );
+
+  it("flytter mengden til steget redaktøren flyttet ingrediensen til (gresk salat)", () => {
+    const names = ["Vannmelon", "Feta", "Olivenolje", "Balsamicoeddik", "Havsalt"];
+    const steps = [
+      step({
+        id: "finn",
+        order: 0,
+        kind: "gather_ingredients",
+        ingredientRefs: refs(0, 1, 2, 3, 4),
+      }),
+      step({
+        id: "bland",
+        order: 1,
+        kind: "combine",
+        text: "Ha feta i salatbollen sammen med vannmelonen. Hell over olivenolje og vend forsiktig.",
+        ingredientRefs: refs(0, 1),
+      }),
+      step({
+        id: "server",
+        order: 2,
+        kind: "serve",
+        text: "Server med salt og balsamicoeddik.",
+        ingredientRefs: refs(2, 3, 4),
+      }),
+    ];
+    const aligned = alignStepIngredientRefs(steps, names);
+    // «Salt» er ikke navnet «Havsalt», og ingen andre steg nevner det, så det blir stående.
+    expect(positionsById(aligned)).toEqual({
+      finn: [0, 1, 2, 3, 4],
+      bland: [0, 1, 2],
+      server: [3, 4],
+    });
+    expect(aligned.map((s) => s.text)).toEqual(steps.map((s) => s.text));
+    expect(alignStepIngredientRefs(aligned, names)).toEqual(aligned);
+  });
+
+  it("tar med mengden og notatet koblingen har, og kobler et nytt steg", () => {
+    const oil = {
+      recipeIngredientPosition: 0,
+      displayQuantity: 2,
+      displayUnit: "ss" as const,
+      note: "lunken",
+    };
+    const aligned = alignStepIngredientRefs(
+      [
+        step({ id: "a", order: 0, kind: "cook", text: "Stek løken i olivenoljen." }),
+        step({ id: "b", order: 1, kind: "serve", text: "Server.", ingredientRefs: [oil] }),
+      ],
+      ["Olivenolje, ekstra virgin", "Løk"],
+    );
+    expect(aligned[0]!.ingredientRefs).toEqual([oil, { recipeIngredientPosition: 1 }]);
+    expect(aligned[1]!.ingredientRefs).toEqual([]);
+  });
+
+  it("rører ikke koblinger som stemmer, er delt på flere steg eller er tvetydige", () => {
+    const unchanged = (texts: string[], linked: number[][], names: (string | undefined)[]) => {
+      const steps = texts.map((text, order) =>
+        step({
+          id: `s${order}`,
+          order,
+          kind: "cook",
+          text,
+          ingredientRefs: refs(...linked[order]!),
+        }),
+      );
+      expect(alignStepIngredientRefs(steps, names)).toEqual(steps);
+    };
+    // Steget nevner ingrediensen selv.
+    unchanged(["Mål opp oljen: olivenolje.", "Tilsett olivenolje."], [[], [0]], ["Olivenolje"]);
+    // Delt på to steg.
+    unchanged(["Ha i smør.", "Rør.", "Vend."], [[], [0], [0]], ["Smør"]);
+    // Passer på to linjer.
+    unchanged(["Ha i paprika.", "Rør."], [[], [0, 1]], ["Paprika", "Paprika, rød"]);
+    // Ukjent navn, eller ingen steg nevner den.
+    unchanged(["Ha i smør.", "Rør."], [[], [0]], [undefined]);
+    unchanged(["Ha i melk.", "Rør."], [[], [0]], ["Smør"]);
   });
 });

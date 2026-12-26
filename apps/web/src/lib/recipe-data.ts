@@ -10,6 +10,7 @@ import type {
   IngredientDisplayOverride,
   RecipeAllergens,
   RecipeDiet,
+  RecipeOverride,
 } from "@etisk-mat/domain";
 import {
   applyIngredientDisplayOverride,
@@ -66,6 +67,7 @@ import {
   type PublishedPipelineData,
 } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
+import { nameByIngredientId } from "@/data/recipe-edit-facts";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
@@ -1453,6 +1455,11 @@ function activeBorrowViews(
   return result;
 }
 
+const withEditorOverride = (
+  recipe: Recipe,
+  overrides: ReadonlyMap<string, RecipeOverride>,
+): Recipe => applyRecipeOverrideIfAny(recipe, overrides, (id) => nameByIngredientId.get(id));
+
 /**
  * Effektivt PUBLISERTE oppskrifter PER FORESPØRSEL: de innbakte publiserte + de needs_review-
  * oppskriftene admin har godkjent i appen (ADR 0082). Godkjenningene leses fra Supabase, så en
@@ -1477,13 +1484,11 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
   // aldri skår). Sjelden (admin-redigert), så ingen caching her; den cachede borrow-stien beholdes når
   // det ikke finnes overlegg.
   if (overrides.size > 0) {
-    const embedded = data.recipes.map((recipe) =>
-      viewer(applyRecipeOverrideIfAny(recipe, overrides)),
-    );
+    const embedded = data.recipes.map((recipe) => viewer(withEditorOverride(recipe, overrides)));
     const reviewable = new Map(
       data.reviewable.map(
         (entry) =>
-          [entry.candidateId, viewer(applyRecipeOverrideIfAny(entry.recipe, overrides))] as const,
+          [entry.candidateId, viewer(withEditorOverride(entry.recipe, overrides))] as const,
       ),
     );
     return mergeApprovedReviewableViews(embedded, reviewable, approved);
@@ -1524,6 +1529,6 @@ export async function publishedRecipes(): Promise<Recipe[]> {
   }
   const recipes = [...byId.values()];
   return overrides.size > 0
-    ? recipes.map((recipe) => applyRecipeOverrideIfAny(recipe, overrides))
+    ? recipes.map((recipe) => withEditorOverride(recipe, overrides))
     : recipes;
 }

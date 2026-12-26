@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { foldDiacritics, Id, isFixtureId, isUuid, norwegianStemPattern, Uuid } from "./common";
+import {
+  foldDiacritics,
+  foldForNameMatch,
+  Id,
+  ingredientNamePattern,
+  isFixtureId,
+  isUuid,
+  norwegianStemPattern,
+  Uuid,
+} from "./common";
 
 const UUID = "550e8400-e29b-41d4-a716-446655440000";
 
@@ -53,5 +62,18 @@ describe("norwegianStemPattern (bøynings-tolerant matching, ADR 0091)", () => {
     expect(hit(pattern, "sau")).toBe(true);
     expect(hit(pattern, "sauer")).toBe(true);
     expect(hit(pattern, "saus")).toBe(false);
+  });
+});
+
+describe("ingredientNamePattern", () => {
+  const mentions = (name: string, text: string) =>
+    ingredientNamePattern(name)!.test(foldForNameMatch(text));
+
+  it("finner ingrediensen i bøyd form og ser bort fra det etter komma", () => {
+    expect(mentions("Olivenolje, ekstra virgin", "Hell over olivenoljen.")).toBe(true);
+    expect(mentions("Rødløk", "Ha i rødløken.")).toBe(true);
+    expect(mentions("Løk", "Ha i rødløken.")).toBe(false);
+    expect(mentions("Kål", "Skrell kålroten.")).toBe(false);
+    expect(ingredientNamePattern("–")).toBeUndefined();
   });
 });

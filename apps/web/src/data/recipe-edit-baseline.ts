@@ -13,6 +13,7 @@ import {
   type ReviewResolutionPlan,
 } from "@etisk-mat/domain";
 import { computeSnapshotHash } from "@etisk-mat/matvaretabellen";
+import { nameByIngredientId } from "@/data/recipe-edit-facts";
 
 /** Meldingen admin får når utgangspunktet er endret. Ingenting er skrevet når den vises. */
 export const STALE_RECIPE_EDIT_MESSAGE =
@@ -68,7 +69,7 @@ export function candidateRecipeAsItWillBe(input: {
   }
   if (input.override) {
     try {
-      recipe = applyRecipeOverride(recipe, input.override);
+      recipe = applyRecipeOverride(recipe, input.override, (id) => nameByIngredientId.get(id));
     } catch {
       // Ugyldig overlegg: vis/rediger oppskriften uten det.
     }

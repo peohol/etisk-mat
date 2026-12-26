@@ -1,4 +1,4 @@
-import { foldDiacritics, norwegianStemPattern } from "./common";
+import { foldDiacritics, foldForNameMatch, ingredientNamePattern } from "./common";
 import { quantitiesNotHighestInRange } from "./quantityCrossCheck";
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import {
@@ -422,15 +422,11 @@ export function detectRemovedIngredientInStepsReviewIssues(
   stepTexts: readonly string[],
   detectedAt: string,
 ): ReviewIssue[] {
-  const fold = (text: string) => foldDiacritics(text.toLowerCase());
   return removed.flatMap(({ ingredientId, name }) => {
-    const stem = fold(name.split(",")[0]!)
-      .replace(/[^a-z0-9 -]/g, "")
-      .trim();
-    if (stem.length === 0) return [];
-    const pattern = norwegianStemPattern(stem);
-    if (remaining.some((other) => pattern.test(fold(other.name)))) return [];
-    const step = stepTexts.find((text) => pattern.test(fold(text)));
+    const pattern = ingredientNamePattern(name);
+    if (!pattern) return [];
+    if (remaining.some((other) => pattern.test(foldForNameMatch(other.name)))) return [];
+    const step = stepTexts.find((text) => pattern.test(foldForNameMatch(text)));
     if (step === undefined) return [];
     const kind = "removed_ingredient_in_steps" as const;
     return [

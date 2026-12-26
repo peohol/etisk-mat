@@ -1,3 +1,4 @@
+import { foldForNameMatch, ingredientNamePattern } from "./common";
 import { STEP_PHASES, stepKindPhaseTitle, type RecipeStep, type StepKind } from "./recipeStep";
 
 /**
@@ -63,6 +64,55 @@ export function assembleEditedSteps(
       usesContainerIds,
     };
   });
+}
+
+/**
+ * Flytter ingrediensene (og mengdene de viser) til steget som nevner dem, etter at redaktøren har endret
+ * stegtekstene. Editoren endrer bare teksten, så en ingrediens flyttet fra ett steg til et annet ville ellers
+ * vist mengden på det gamle steget. Tekstene endres aldri.
+ *
+ * Bare sikre tilfeller rettes: ingrediensen er koblet til høyst ett steg, det steget nevner den ikke, og et
+ * annet gjør det. Da flyttes koblingen til det første steget som nevner den. Passer navnet også på en annen
+ * linje («paprika» og «rød paprika»), røres den ikke. «Finn frem»-stegene lister alt og teller ikke.
+ */
+export function alignStepIngredientRefs(
+  steps: readonly RecipeStep[],
+  lineNames: readonly (string | undefined)[],
+): RecipeStep[] {
+  const instructions = steps
+    .filter((step) => !isGatherStep(step))
+    .sort((a, b) => a.order - b.order)
+    .map((step) => ({ step, text: foldForNameMatch(step.text) }));
+  const refsById = new Map(steps.map((step) => [step.id, step.ingredientRefs]));
+
+  lineNames.forEach((name, position) => {
+    const pattern = name === undefined ? undefined : ingredientNamePattern(name);
+    if (!pattern) return;
+    const isAmbiguous = lineNames.some(
+      (other, index) =>
+        index !== position && other !== undefined && pattern.test(foldForNameMatch(other)),
+    );
+    const target = instructions.find(({ text }) => pattern.test(text))?.step;
+    if (isAmbiguous || !target) return;
+    const linked = instructions.filter(({ step }) =>
+      step.ingredientRefs.some((ref) => ref.recipeIngredientPosition === position),
+    );
+    if (linked.length > 1 || linked.some(({ text }) => pattern.test(text))) return;
+    const isThisLine = (ref: RecipeStep["ingredientRefs"][number]) =>
+      ref.recipeIngredientPosition === position;
+    const source = linked[0]?.step;
+    const moved = source?.ingredientRefs.filter(isThisLine) ?? [
+      { recipeIngredientPosition: position },
+    ];
+    if (source) {
+      refsById.set(
+        source.id,
+        refsById.get(source.id)!.filter((ref) => !isThisLine(ref)),
+      );
+    }
+    refsById.set(target.id, [...refsById.get(target.id)!, ...moved]);
+  });
+  return steps.map((step) => ({ ...step, ingredientRefs: refsById.get(step.id)! }));
 }
 
 /**

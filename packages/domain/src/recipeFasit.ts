@@ -365,7 +365,8 @@ export function fasitSiteRecipes(
   return dbRecipes
     .filter((recipe) => recipe.status === "published" && slugs.has(recipe.slug))
     .map((recipe) => {
-      const effective = applyRecipeOverrideIfAny(recipe, byRecipeId);
+      // Bare mengdene brukes her, så stegene trenger ikke ingrediensnavn.
+      const effective = applyRecipeOverrideIfAny(recipe, byRecipeId, () => undefined);
       return FasitSiteRecipe.parse({
         slug: recipe.slug,
         servings: effective.servings,

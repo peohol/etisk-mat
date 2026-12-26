@@ -147,6 +147,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       uenige om vekten, avvises ([#807](https://github.com/peohol/etisk-mat/issues/807),
       [#810](https://github.com/peohol/etisk-mat/issues/810), ADR 0191 pkt. 6–8). Prissøket viser samme kilopris
       som lagringen.
+- [x] Mengden vises på steget som nevner ingrediensen, også når redaktøren har flyttet den i teksten. Oljen i
+      gresk salat står nå på blandesteget (ADR 0152, tillegg 26.12.2026).
 - [x] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
       ([#786](https://github.com/peohol/etisk-mat/issues/786), ADR 20261226-n31x). Potetmos er hentet på nytt og
       kontrollert. Oppgaver om problemer som er borte, avbrytes av seg selv.

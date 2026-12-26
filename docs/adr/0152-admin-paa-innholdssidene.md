@@ -65,3 +65,12 @@
   (migrate-workflowen) før presentasjonsredigering virker i deployet miljø; uten den feiler
   lagringen kontrollert med feilmelding.
 - `/admin/pipeline/[candidateId]` består som vurderingsside, men nås nå fra «Mangler og forslag».
+
+## Tillegg 26.12.2026: ingrediensene følger stegteksten
+
+Editoren endrer teksten i et steg, men ikke hvilke ingredienser steget er koblet til. Da redaktøren flyttet
+oljen i gresk salat fra serveringen til blandingen, ble mengden stående på serveringen. Når overlegget brukes,
+flyttes koblingen derfor til det første steget som nevner ingrediensen (`alignStepIngredientRefs`). Det gjelder
+bare når ingrediensen er koblet til høyst ett steg, det steget ikke nevner den, og navnet passer på bare én
+linje. Redaktørens tekst og det som er lagret, endres ikke, og regelen er den samme på nettstedet, i editoren
+og i `get_recipe`.
