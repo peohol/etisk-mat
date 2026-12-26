@@ -118,7 +118,14 @@ describe.skipIf(!DATABASE_URL)(
         await repos.recipes.upsert({
           ...seeded,
           ingredients: [
-            { ...firstLine, section: "Tomatsaus" },
+            {
+              ingredientId: firstLine.ingredientId,
+              displayQuantity: 3,
+              displayQuantityMin: 2,
+              displayUnit: "stk",
+              optional: false,
+              section: "Tomatsaus",
+            },
             {
               ingredientId: firstLine.ingredientId,
               unspecifiedQuantity: true,
@@ -131,6 +138,12 @@ describe.skipIf(!DATABASE_URL)(
         const restored = await repos.recipes.getById(seeded.id);
         expect(restored.ingredients).toHaveLength(2);
         expect(restored.ingredients[0]?.section).toBe("Tomatsaus");
+        // Intervall (#616): begge verdiene lagres, og linjen uten intervall har ingen nedre verdi.
+        expect(restored.ingredients[0]).toMatchObject({
+          displayQuantity: 3,
+          displayQuantityMin: 2,
+        });
+        expect(restored.ingredients[1]?.displayQuantityMin).toBeUndefined();
         expect(restored.ingredients[1]?.unspecifiedQuantity).toBe(true);
         expect(restored.ingredients[1]?.displayQuantity).toBeUndefined();
         expect(restored.ingredients[1]?.note).toBe("etter behov");

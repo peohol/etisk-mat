@@ -9,6 +9,8 @@ import {
   canTransitionCandidate,
   accountForSourceLines,
   crossCheckIngredientQuantities,
+  quantitiesNotHighestInRange,
+  withSourceRange,
   detectCompositeIngredientReviewIssues,
   detectContainerInconsistencyReviewIssues,
   detectEquipmentReviewIssues,
@@ -610,9 +612,17 @@ export async function runStandardizeStep(
     );
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
+  // Oppgir kilden et intervall, gjelder høyeste verdi (#616). Først, så
+  // meldingen forklarer regelen og oppgir riktig verdi.
+  const notHighest = [...quantitiesNotHighestInRange(standardization.data.ingredients).values()];
+  if (notHighest.length > 0) {
+    const detail = notHighest.map((line) => line.explanation).join(" ");
+    const halted = await haltCandidate(candidate, `Mengdeintervall (ADR 0101): ${detail}`, stores);
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
   // Deterministisk mengde-kryssjekk (ADR 0101): re-parse kildens masse-/volummengder med ren kode
   // og stopp til review hvis et eksplisitt oppgitt tall ikke gjenfinnes i utkastet (mulig feilavlest
-  // tall fra LLM-en). Konservativ – hopper over tellinger, ukjente enheter og intervaller.
+  // tall fra LLM-en). Konservativ – hopper over tellinger og ukjente enheter.
   const mismatches = crossCheckIngredientQuantities(
     extract.ingredientLines,
     standardization.data.ingredients,
@@ -635,12 +645,17 @@ export async function runStandardizeStep(
     const halted = await haltCandidate(candidate, accountingError, stores);
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
+  // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616).
+  const standardized: Recipe = {
+    ...standardization.data,
+    ingredients: standardization.data.ingredients.map(withSourceRange),
+  };
   let advanced = await advanceCandidate(
     candidate,
     "standardized",
     {
       provenanceRunIds: [...candidate.provenanceRunIds, standardization.run.id],
-      recipeId: standardization.data.id,
+      recipeId: standardized.id,
     },
     stores,
   );
@@ -650,7 +665,7 @@ export async function runStandardizeStep(
     candidate: advanced,
     run: standardization.run,
     outcome: "advanced",
-    data: standardization.data,
+    data: standardized,
   };
 }
 

@@ -1,8 +1,13 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Recipe, lostSourceQuantities } from "@etisk-mat/domain";
+import {
+  Recipe,
+  lostSourceQuantities,
+  quantitiesNotHighestInRange,
+  withSourceRange,
+} from "@etisk-mat/domain";
 import { appendToLiveCatalogAllowlist } from "./fileStores";
 
 // ADR 0157: live-katalog-allowlisten som pipelinen legger nypubliserte oppskrifter til.
@@ -61,5 +66,25 @@ describe("oppskriftene i live-katalogen", () => {
       if (lines.length > 0) lost[recipeId] = lines;
     }
     expect(lost).toEqual({});
+  });
+
+  it("følger regelen om høyeste verdi i intervaller, med nedre verdi satt av koden (#616)", async () => {
+    const recipesDir = path.join(pipelineDir, "recipes");
+    const { recipeIds } = JSON.parse(
+      await readFile(path.join(pipelineDir, "live-catalog-allowlist.json"), "utf8"),
+    ) as { recipeIds: string[] };
+    const files = (await readdir(recipesDir)).filter((file) => file.endsWith(".json"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const { recipe } = JSON.parse(await readFile(path.join(recipesDir, file), "utf8")) as {
+        recipe: unknown;
+      };
+      const { id, ingredients } = Recipe.parse(recipe);
+      if (recipeIds.includes(id)) {
+        expect([...quantitiesNotHighestInRange(ingredients).values()], file).toEqual([]);
+      }
+      // `displayQuantityMin` skrives aldri for hånd: den er alltid det kildelinjen gir.
+      expect(ingredients, file).toEqual(ingredients.map(withSourceRange));
+    }
   });
 });

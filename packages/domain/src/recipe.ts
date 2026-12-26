@@ -46,6 +46,12 @@ export const RecipeIngredient = z
     ingredientId: Id,
     /** Visningsmengde. Utelates KUN sammen med `unspecifiedQuantity: true` (ADR 0054). */
     displayQuantity: z.number().positive().optional(),
+    /**
+     * Nedre verdi når kilden oppgir et intervall («2–3 skiver»), i samme enhet som `displayQuantity`.
+     * `displayQuantity` er alltid HØYESTE verdi, og alt regnes med den (ADR 0101 pkt. 5, #616). Nedre
+     * verdi er bare visning. Settes av koden (`withSourceRange`), aldri av en modell.
+     */
+    displayQuantityMin: z.number().positive().optional(),
     /** Visningsenhet. Oppgis sammen med `displayQuantity`. */
     displayUnit: DisplayUnit.optional(),
     /** Eksplisitt markør for uspesifisert mengde (ADR 0054). Se skjemakommentaren. */
@@ -129,6 +135,7 @@ export const RecipeIngredient = z
       // Uspesifisert mengde: ingen mengdefelter tillatt (ADR 0054).
       const quantityFields = [
         "displayQuantity",
+        "displayQuantityMin",
         "displayUnit",
         "canonicalQuantity",
         "canonicalUnit",
@@ -153,6 +160,17 @@ export const RecipeIngredient = z
           "displayQuantity og displayUnit er påkrevd når unspecifiedQuantity ikke er satt (ADR 0054).",
       });
       return;
+    }
+
+    if (
+      ingredient.displayQuantityMin !== undefined &&
+      ingredient.displayQuantityMin >= ingredient.displayQuantity
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["displayQuantityMin"],
+        message: "displayQuantityMin må være lavere enn displayQuantity (høyeste verdi, ADR 0101).",
+      });
     }
 
     if (hasDeterministicConversion(ingredient.displayUnit)) {

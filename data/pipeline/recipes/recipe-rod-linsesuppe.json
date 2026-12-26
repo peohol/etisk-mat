@@ -9,6 +9,7 @@
       {
         "ingredientId": "ing-mvt-olivenolje",
         "displayQuantity": 2,
+        "displayQuantityMin": 1,
         "displayUnit": "ss",
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",

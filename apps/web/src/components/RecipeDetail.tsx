@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
-import { STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
+import { quantityText, STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
   formatReferencePercent,
@@ -825,18 +825,22 @@ export function RecipeDetail({
                         key: lineUnitKey(line.displayUnit, line.countedUnit),
                         label: line.countedUnit ?? line.displayUnit,
                         quantity: line.displayQuantity * scale,
+                        quantityMin:
+                          line.displayQuantityMin !== undefined
+                            ? line.displayQuantityMin * scale
+                            : undefined,
                         derived: false,
                       } as const);
                     const canCycle = options.length > 1;
                     // Avrundet, tetthets-/standardvekt-utledede mål er anslag ⇒ «~»-prefiks.
-                    const qtyText = `${current.derived ? "~" : ""}${fmtQty(current.quantity)}`;
+                    const qtyText = `${current.derived ? "~" : ""}${quantityText(current.quantity, current.quantityMin, fmtQty)}`;
                     // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
                     // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
                     const asideMeasure = lineComplementaryAside(options, current.key);
                     const aside =
                       asideMeasure != null
-                        ? `~${fmtQty(asideMeasure.value)} ${asideMeasure.unit}`
+                        ? `~${quantityText(asideMeasure.value, asideMeasure.minimum, fmtQty)} ${asideMeasure.unit}`
                         : null;
                     return (
                       <div className="em-ingline" key={index}>
@@ -908,6 +912,9 @@ export function RecipeDetail({
               Trykk på enheten for å veksle mellom alle gyldige mål (g/ml/ts/ss/stk) for linjen.
               «~»-tall er anslag utledet fra tetthet eller standardvekt; volum↔volum regnes om uten
               ingrediensdata.
+              {recipe.ingredients.some((line) => line.displayQuantityMin !== undefined)
+                ? " Der kilden oppgir et intervall («2–3»), er næring, miljø og pris regnet med høyeste verdi."
+                : null}
             </p>
           </Section>
 

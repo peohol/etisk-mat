@@ -250,6 +250,42 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     expect(kept.result.recipe?.ingredients[1]?.sourceLines).toEqual([lines[1]]);
   });
 
+  it("stopper når linjen ikke har høyeste verdi i kildens intervall (#616)", async () => {
+    const milk = "2–3 tbsp milk (optional)";
+    const run = async (tablespoons: number) => {
+      const line = {
+        ingredientId: "ing-melk",
+        displayQuantity: tablespoons,
+        displayUnit: "ss",
+        canonicalQuantity: tablespoons * 15,
+        canonicalUnit: "ml",
+        sourceLines: [milk],
+      };
+      const client = stubClient({
+        "recipe-extraction": () =>
+          JSON.stringify({ ...VALID_EXTRACT, ingredientLines: ["1 cup red lentils", milk] }),
+        "recipe-standardization": () =>
+          JSON.stringify({ ...VALID_RECIPE, ingredients: [...VALID_RECIPE.ingredients, line] }),
+      });
+      const { deps, savedCandidates } = memoryDeps({ client });
+      const result = await runImportPipeline(INPUT, deps);
+      return { result, error: savedCandidates.at(-1)?.lastError };
+    };
+    const lowest = await run(2);
+    expect(lowest.result.haltedAt).toBe("standardize");
+    // 3 ss = 45 ml: meldingen oppgir riktig verdi.
+    expect(lowest.error).toContain("høyeste verdi: 3 ss");
+
+    const highest = await run(3);
+    expect(highest.result.haltedAt).not.toBe("standardize");
+    // Koden legger til nedre verdi for visningen.
+    expect(highest.result.recipe?.ingredients[1]).toMatchObject({
+      displayQuantity: 3,
+      displayQuantityMin: 2,
+      canonicalQuantity: 45,
+    });
+  });
+
   it("kjent fingeravtrykk i korpus → forkastes i forfilteret uten modellkall", async () => {
     const { deps, savedCandidates, savedRejected } = memoryDeps({ corpusHasFingerprint: true });
     const result = await runImportPipeline(INPUT, deps);

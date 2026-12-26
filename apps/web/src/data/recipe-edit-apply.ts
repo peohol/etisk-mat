@@ -7,7 +7,12 @@
 // ingrediens (umiddelbart – ny linje bygges deterministisk og legges til på slutten så posisjonene
 // bevares). Utstyr og stegtekst er agent-sporet (klassifiseres, men persisteres ikke i overlegget).
 
-import { RecipeIngredient, displayToCanonical, type DisplayUnit } from "@etisk-mat/domain";
+import {
+  RecipeIngredient,
+  displayToCanonical,
+  minimumOfRange,
+  type DisplayUnit,
+} from "@etisk-mat/domain";
 
 /** Alle visningsenheter, i fast rekkefølge. */
 export const ALL_DISPLAY_UNITS: readonly DisplayUnit[] = ["g", "ml", "ts", "ss", "stk"];
@@ -147,6 +152,23 @@ export function buildAddedIngredientLine(
   });
 }
 
+/** Er mengden den samme, bare i en annen enhet? Volum og masse sammenlignes via tettheten når den er kjent. */
+function isSameAmount(
+  original: RecipeIngredient,
+  edited: { quantity: number; unit: "g" | "ml" },
+  densityGramPerMl: number | undefined,
+): boolean {
+  const { canonicalQuantity, canonicalUnit } = original;
+  if (canonicalQuantity === undefined || canonicalUnit === undefined) return false;
+  if (canonicalUnit !== edited.unit && densityGramPerMl === undefined) return false;
+  const comparable = (quantity: number, unit: "g" | "ml") =>
+    canonicalUnit !== edited.unit && unit === "ml" ? quantity * densityGramPerMl! : quantity;
+  const before = comparable(canonicalQuantity, canonicalUnit);
+  const after = comparable(edited.quantity, edited.unit);
+  // Rom for avrunding når admin skriver inn det omregnede tallet selv.
+  return Math.abs(after - before) <= before * 0.02;
+}
+
 /**
  * Bygger ÉN redigert `RecipeIngredient` fra originalen + admins mengde/enhet. Den kanoniske MASSEN regnes
  * deterministisk: g/ml/ts/ss via `displayToCanonical`; `stk` via delenhet-vekt (delenhet-linje, beholder
@@ -190,9 +212,32 @@ export function buildEditedIngredientLine(
   // `stk` uten oppløselig masse: ingen kanonisk mengde (telt vare, ADR 0029) – men kalleren har gatet
   // bort dette via isUnitUsableForLine, så det skjer i praksis ikke for en «umiddelbar» redigering.
 
+  // En ren enhetsomregning beholder kildens intervall («1–2 ss» → «15–30 ml»); en ny mengde er redaktørens
+  // eget valg og har ikke noe intervall (#616).
+  const keepsRange =
+    original.displayQuantityMin !== undefined &&
+    original.displayQuantity !== undefined &&
+    ((edit.displayUnit === original.displayUnit &&
+      edit.displayQuantity === original.displayQuantity) ||
+      (canonicalQuantity !== undefined &&
+        canonicalUnit !== undefined &&
+        isSameAmount(
+          original,
+          { quantity: canonicalQuantity, unit: canonicalUnit },
+          facts.densityGramPerMl,
+        )));
+
   return RecipeIngredient.parse({
     ingredientId: original.ingredientId,
     displayQuantity: edit.displayQuantity,
+    ...(keepsRange
+      ? {
+          displayQuantityMin: minimumOfRange(edit.displayQuantity, {
+            low: original.displayQuantityMin!,
+            high: original.displayQuantity!,
+          }),
+        }
+      : {}),
     displayUnit: edit.displayUnit,
     ...(countedUnit !== undefined ? { countedUnit } : {}),
     ...(canonicalQuantity !== undefined ? { canonicalQuantity, canonicalUnit } : {}),
