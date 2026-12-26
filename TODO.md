@@ -90,10 +90,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
-      og navngis i vurderingene, også i underoppskrifter
+      og navngis i vurderingene, også i publiserte oppskrifter
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
-      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: pris på
-      frossen spinat, så pasta med spinat får vekt.
+      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: kjøringen
+      der pasta med spinat får 450 g spinat (#740). Vektene i tabbouleh, guacamole, bruschetta og pico de
+      gallo er vanlige oppgaver for Kunnskap.
 - [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe

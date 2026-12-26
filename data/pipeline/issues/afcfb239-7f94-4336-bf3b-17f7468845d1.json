@@ -1,0 +1,20 @@
+{
+  "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
+  "issues": [
+    {
+      "id": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-missing_weight-line0",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
+      "ingredientId": "ing-mvt-loff",
+      "linePosition": 0,
+      "explanation": "«Loff» er ikke med i skårene: mengden er «1 stk», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1 loaf of Italian or French bread, sliced ½ inch thick on the bias"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T11:05:00.000Z"
+    }
+  ]
+}
