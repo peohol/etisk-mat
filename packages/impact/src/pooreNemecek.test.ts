@@ -247,6 +247,20 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
       expect(isEnvironmentNotApplicable(name), name).toBe(false);
       expect(isEnvironmentDocumentedHole(name), name).toBe(false);
     }
+    for (const name of ["Fersk gurkemeie", "Gurkemeie, rå", "Ferske sennepsfrø"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+    }
+    // Ferske urter mangler tall i kildene, så de er fortsatt hull.
+    for (const name of ["Fersk basilikum", "Ferske laurbærblad", "Fersk timian"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(true);
+    }
+    // Tørkede grønnsaker har egne AGRIBALYSE-rader («Ail séché, poudre», «Oignon, séché»).
+    for (const name of ["Løkpulver", "Hvitløkspulver"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+    }
   });
 
   it("ferske urter og smør er hull (mangler), ikke «ikke aktuelt»", () => {

@@ -40,7 +40,8 @@ kunnskapsagentene ikke kunne fylle, selv om tallene finnes i kilder vi alt har g
 5. **Kategorien kan rettes når en ny ingrediens godkjennes.** Forslaget lagres først når kontrollen har
    godkjent det, overskriver aldri en redaktørs valg, og kan ikke flytte kjøtt, fisk, egg eller meieri ut av
    kategorien sin.
-6. **Listen over tørket krydder er utvidet** med blant annet chiliflak. Ferske varianter er ikke berørt.
+6. **Listen over tørket krydder er utvidet** med blant annet chiliflak. Det gjelder ikke varer navnet sier er
+   ferske («Fersk gurkemeie»), og ikke løk- og hvitløkspulver, som har egne AGRIBALYSE-rader.
 
 Vurdert og valgt bort: å koble de fire AGRIBALYSE-radene i kode. Det ville løst denne piloten, men ikke
 neste, og agentene ville fortsatt ventet på en utrulling for hver nye ingrediens.
