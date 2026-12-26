@@ -73,6 +73,7 @@ describe("recipeAllergensOf (#722)", () => {
 
   // Kunnskaps funn i #722 (varene bak prisene og vanlige merker) og kontrollens i PR 732.
   it.each<[string, readonly string[], readonly string[]]>([
+    ["Fersk mozzarella", ["melk"], []],
     ["Balsamicoeddik", ["sulfitt"], []],
     ["Rødvinseddik", ["sulfitt"], []],
     ["Vineddik", ["sulfitt"], []],

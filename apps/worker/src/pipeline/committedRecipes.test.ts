@@ -36,7 +36,7 @@ const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.m
  * av en annen linje (mozzarella), og mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
  */
 const DECIDED_QUANTITIES = [
-  "recipe-caprese-salat: ing-mozzarella",
+  "recipe-caprese-salat: ing-fersk-mozzarella",
   "recipe-falafel: ing-mvt-pitabrod",
   "recipe-gazpacho: ing-mvt-loff",
   "recipe-lasagne-etisk-mat: ing-mvt-miso",
