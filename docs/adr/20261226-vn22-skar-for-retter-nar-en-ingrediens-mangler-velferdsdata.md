@@ -1,7 +1,6 @@
 # ADR 20261226-vn22: Skår for retter når en ingrediens mangler velferdsdata
 
-- Status: Foreslått. Venter på repo-eiers svar i avklaring `89efd1f4`; godtas når svaret er ført i
-  [#756](https://github.com/peohol/etisk-mat/issues/756)
+- Status: Akseptert. Repo-eier valgte «Under 5 % for begge» i avklaring `89efd1f4`, 26.12.2026
 - Dato: 2026-12-26
 - Endrer: ADR 0175 (bare «Ikke vurdert» ved manglende velferdsdata) og ADR 0190 (når et velferdshull stopper
   «Gjør synlig»)

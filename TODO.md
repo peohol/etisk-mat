@@ -149,8 +149,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       stopper ikke «Gjør synlig» (#756, ADR 20261226-vn22).
 - [ ] Står honning bare som pynt uten mengde, er den ikke med i skåren, men velferdshullet stopper fortsatt
       «Gjør synlig», og ingen kan fylle det (#756).
-- [ ] Storfe til kjøtt trenger egen velferdsrubrikk. Til da kan retter med storfe ikke gjøres synlige, og
-      agentene skal ikke kunne fylle hullet med et annet dyr (#760).
+- [ ] Legg inn velferdsrubrikken for storfe til kjøtt (52, godkjent av repo-eier i avklaring `d828e5ce`), og regn
+      medianen for kjøtt på nytt. Til da kan retter med storfe ikke gjøres synlige (#760).
 
 ## Senere
 
