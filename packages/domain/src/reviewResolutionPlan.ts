@@ -219,7 +219,9 @@ function buildQuantityLine(
     };
   } else next.gramPerServing = gramPerServing;
   next.displayUnit = displayUnit;
-  if (displayUnit !== "stk") delete next.countedUnit; // countedUnit gir bare mening for stk (ADR 0006)
+  if (displayUnit !== "stk")
+    delete next.countedUnit; // countedUnit gir bare mening for stk (ADR 0006)
+  else next.countedUnit ??= stringFrom(payload, "countedUnit");
 
   if (hasDeterministicConversion(displayUnit)) {
     // g/ml/ts/ss: kanonisk mengde er deterministisk og PÅKREVD – regn den ut, ikke stol på input.

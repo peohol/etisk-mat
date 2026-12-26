@@ -4,8 +4,10 @@ import {
   isPackageUnit,
   lineWeightIncludesInedible,
   packageWeight,
+  packageWeightGrant,
   packageWeightNote,
   statesMassOrVolume,
+  wholeItemsCountedInText,
   type PackageItem,
   type RecipeIngredient,
 } from "./index";
@@ -94,7 +96,43 @@ describe("packageWeight", () => {
 
 it("bare beholdere varen selges i, er pakker", () => {
   expect(["pakke", "boks", "pose"].every(isPackageUnit)).toBe(true);
-  expect(["skive", "fedd", "bunt", "glass", null, undefined].some(isPackageUnit)).toBe(false);
+  expect(["skive", "fedd", "potte", "glass", null, undefined].some(isPackageUnit)).toBe(false);
+});
+
+it("«1 bunt» og «1 brød» krever regelen for hele salgsenheter, ikke den for pakker", () => {
+  expect(["pakke", "boks"].map(packageWeightGrant)).toEqual(["package_weight", "package_weight"]);
+  expect(["bunt", "brød"].map(packageWeightGrant)).toEqual([
+    "whole_item_weight",
+    "whole_item_weight",
+  ]);
+  // 40 g bladpersille med stilk, 66 % spiselig: 40 × 0,66 = 26,4 g.
+  const parsley = item({ productName: "Bladpersille 40g pakke", packageWeight: 40 });
+  expect(
+    packageWeight({ ...parsley, itemForm: "whole" }, "bunt", { edibleFraction: 0.66 }),
+  ).toEqual({ ok: true, grams: 26, kind: "edible" });
+});
+
+it.each([
+  ["brød", 1, "1 loaf of Italian or French bread, sliced ½ inch thick on the bias", true],
+  ["brød", 2, "2 large baguettes", true],
+  ["brød", 1, "A crusty French baguette, cut into slices", true],
+  ["brød", 0.5, "1/2 loaf Italian bread", true],
+  ["brød", 3, "tre store brød", true],
+  ["bunt", 1, "1 bunch parsley (Italian or curly)", true],
+  // Antallet teller skiver, biter eller mål, ikke hele varer.
+  ["brød", 2, "2 slices of baguette", false],
+  ["brød", 2, "2 skiver brød", false],
+  ["brød", 2, "2 baguette slices", false],
+  ["brød", 2, "2 baguette-skiver", false],
+  ["brød", 2, "2 pieces baguette", false],
+  ["brød", 1, "1 cup bread cubes from a loaf", false],
+  ["brød", 2, "2 slices from 1 loaf", false],
+  ["bunt", 1, "1 cup parsley", false],
+  // Et annet antall enn linjens, og tekst uten antall.
+  ["brød", 2, "1 loaf of bread", false],
+  ["brød", 1, "helt brød", false],
+] as const)("%s × %d i «%s»: %s", (unit, count, sourceLine, expected) => {
+  expect(wholeItemsCountedInText(unit, count, [sourceLine])).toBe(expected);
 });
 
 it("notatet sier vekten per pakke, og kjennes igjen på linjen", () => {

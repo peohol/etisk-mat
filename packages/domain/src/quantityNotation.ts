@@ -180,7 +180,7 @@ export function readLeadingNumber(text: string): { value: number; rest: string }
   return { value, rest: after };
 }
 
-const alternatives = (words: readonly string[]): string =>
+export const alternatives = (words: readonly string[]): string =>
   [...words]
     .sort((a, b) => b.length - a.length)
     .map((word) => word.replace(/\./g, "\\.").replace(/ /g, "\\s*"))
@@ -204,7 +204,7 @@ export const UNIT = `(?:${alternatives([
   ...["fedd", "skive", "skiver", "stilk", "stilker", "kvist", "kvister", "hode", "hoder", "stk"],
 ])})(?![\\p{L}])`;
 /** Størrelsesord mellom tallet og målet («1 heaped tbsp», «en liten boks»). */
-const SIZE = `(?:${alternatives([
+export const SIZE = `(?:${alternatives([
   ...["level", "heaped", "heaping", "scant", "generous", "large", "small", "whole", "full"],
   ...["stor", "store", "stort", "små", "liten", "lite", "hel", "helt", "hele"],
   ...["strøken", "strøkne", "toppet", "toppede"],
