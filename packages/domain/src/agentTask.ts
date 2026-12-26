@@ -30,9 +30,16 @@ export type AgentTaskStatus = z.infer<typeof AgentTaskStatus>;
 
 /**
  * Lukkede grunner for å gi fra seg en oppgave: `blocked` (venter på avklaring/avhengighet),
- * `could_not_complete` (teller mot maks forsøk), `out_of_time` (legges tilbake uten videre).
+ * `could_not_complete` (prøvd uten hell), `out_of_time` (påbegynt, men ikke ferdig) og `not_attempted`
+ * (ikke prøvd, eller kan ikke prøves ennå). Alle uttak teller mot maks forsøk, unntatt `not_attempted`
+ * (migrasjon `20261226160000_agent_queue_choice_and_not_attempted.sql`).
  */
-export const AgentTaskReleaseReason = z.enum(["blocked", "could_not_complete", "out_of_time"]);
+export const AgentTaskReleaseReason = z.enum([
+  "blocked",
+  "could_not_complete",
+  "out_of_time",
+  "not_attempted",
+]);
 export type AgentTaskReleaseReason = z.infer<typeof AgentTaskReleaseReason>;
 
 /** Avvisningskoder fra køfunksjonene – returneres som tilstand, ikke som unntak. */

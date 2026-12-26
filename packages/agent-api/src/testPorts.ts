@@ -55,7 +55,7 @@ export const TASK: AgentTask = {
 
 export function fakePorts() {
   const events: Array<{ action: string; outcome: string; detail: Record<string, unknown> }> = [];
-  const claims: Array<{ keyId: string; kinds: unknown }> = [];
+  const claims: Array<{ keyId: string; kinds: unknown; subjectDetails?: string[] }> = [];
   const ports: AgentApiPorts = {
     audit: {
       findCallerByKeyHash: async (hash) => KEYS[hash] ?? null,
@@ -87,8 +87,8 @@ export function fakePorts() {
       list: async () => [TASK],
       get: async (id) => (id === TASK.id ? TASK : null),
       enqueue: async () => ({ created: true, task: TASK }),
-      claim: async (keyId, kinds) => {
-        claims.push({ keyId, kinds });
+      claim: async (keyId, kinds, _leaseSeconds, subjectDetails) => {
+        claims.push({ keyId, kinds, ...(subjectDetails ? { subjectDetails } : {}) });
         return { ok: true, value: { claimed: false } };
       },
       heartbeat: async () => ({ ok: false, code: "lease_expired" }),

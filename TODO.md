@@ -45,6 +45,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
       Innholdet i de fire pilotkladdene er lest mot kildene og rettet; de kjøres ikke videre før
       [#674](https://github.com/peohol/etisk-mat/issues/674) er lukket.
+- [x] Agentkøen for nye ingredienser etter pilot B
+      ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
+      ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
 - [ ] Ingen anslåtte tall i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
       høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
       kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).

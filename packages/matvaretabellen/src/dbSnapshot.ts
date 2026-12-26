@@ -4,6 +4,7 @@ import { SnapshotRow } from "./rawSchema";
 import { mapRowWithSelection, MATVARETABELLEN_SOURCE_RECORD_ID } from "./mapFood";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
+import { headlineNutrients } from "./foodNutrients";
 import { rankFoodMatches, type FoodMatch } from "./matchFood";
 
 /**
@@ -201,14 +202,24 @@ export async function acquireNutritionSnapshot(
   }
 }
 
+/** Et navnetreff med hovedtallene, så matvaren kan vurderes uten et eget oppslag. */
+export type NutritionCandidate = FoodMatch & { nutrientsPer100g: Record<string, number | null> };
+
 /** Kandidater fra den live katalogen, rangert etter navnet (samme rangering som innhentingen). */
 export async function nutritionCandidates(
   name: string,
   options: FetchCatalogueOptions & { limit?: number } = {},
-): Promise<{ ok: true; candidates: FoodMatch[] } | { ok: false; message: string }> {
+): Promise<{ ok: true; candidates: NutritionCandidate[] } | { ok: false; message: string }> {
   try {
     const foods = await fetchFoodsCatalogue(options);
-    return { ok: true, candidates: rankFoodMatches(foods, name, options.limit ?? 10) };
+    const byId = new Map(foods.map((food) => [food.foodId, food]));
+    return {
+      ok: true,
+      candidates: rankFoodMatches(foods, name, options.limit ?? 10).flatMap((match) => {
+        const food = byId.get(match.foodId);
+        return food ? [{ ...match, nutrientsPer100g: headlineNutrients(food) }] : [];
+      }),
+    };
   } catch {
     return { ok: false, message: "Matvaretabellen svarte ikke. Prøv igjen senere." };
   }
