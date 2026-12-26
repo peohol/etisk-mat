@@ -404,16 +404,16 @@
     "ingredientId": "ing-mvt-kanel",
     "slug": "kanel",
     "canonicalName": "Kanel",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Kanel, malt», matvarekode 06.156). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kanel, malt», matvarekode 06.156). Kategori satt etter faglig vurdering (matvaregruppe 16 krydder og urter)."
   },
   {
     "foodId": "09.004",
     "ingredientId": "ing-mvt-melis",
     "slug": "melis",
     "canonicalName": "Melis",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Melis», matvarekode 09.004). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "tørrvarer_bakevarer",
+    "rationale": "Auto-hentet fra Matvaretabellen («Melis», matvarekode 09.004). Kategori satt etter faglig vurdering (samme som sukker)."
   },
   {
     "foodId": "09.003",
@@ -436,15 +436,15 @@
     "ingredientId": "ing-mvt-sotpotet",
     "slug": "sotpotet",
     "canonicalName": "Søtpotet",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Søtpotet, rå», matvarekode 06.136). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Søtpotet, rå», matvarekode 06.136). Kategori satt etter faglig vurdering (matvaregruppe 6.2 grønnsaker)."
   },
   {
     "foodId": "06.593",
     "ingredientId": "ing-mvt-pekannotter",
     "slug": "pekannotter",
     "canonicalName": "Pekannøtter",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Pekannøtter», matvarekode 06.593). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "nøtter_frø",
+    "rationale": "Auto-hentet fra Matvaretabellen («Pekannøtter», matvarekode 06.593). Kategori satt etter faglig vurdering (matvaregruppe 14.2 nøtter)."
   }
 ]

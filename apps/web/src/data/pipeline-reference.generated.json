@@ -157,17 +157,6 @@
       "updatedAt": "2026-12-26T06:33:49.245Z"
     },
     {
-      "id": "ing-matolje",
-      "canonicalName": "Nøytral matolje",
-      "slug": "matolje",
-      "category": "fett_olje",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-07-02T12:47:01.030Z",
-      "updatedAt": "2026-07-02T12:47:01.030Z"
-    },
-    {
       "id": "ing-mozzarella",
       "canonicalName": "Mozzarella",
       "slug": "mozzarella",
@@ -281,17 +270,6 @@
       "isExampleData": false,
       "createdAt": "2026-12-26T06:34:00.356Z",
       "updatedAt": "2026-12-26T06:34:00.356Z"
-    },
-    {
-      "id": "ing-stekt-tofu",
-      "canonicalName": "Stekt tofu",
-      "slug": "stekt-tofu",
-      "category": "belgfrukt",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-07-02T12:47:01.030Z",
-      "updatedAt": "2026-07-02T12:47:01.030Z"
     },
     {
       "id": "ing-svin-char-siu",
@@ -429,38 +407,26 @@
     "ing-yoghurt"
   ],
   "pendingIngredientIds": [
-    "ing-bacon",
     "ing-brunt-sukker",
     "ing-chiliflak",
     "ing-dijonsennep",
     "ing-lonnesirup",
-    "ing-matolje",
-    "ing-mvt-bringebaer",
-    "ing-mvt-egg",
     "ing-mvt-feta",
     "ing-mvt-honning",
     "ing-mvt-hvitlok",
     "ing-mvt-jalape-o",
     "ing-mvt-kanel",
     "ing-mvt-koriander",
-    "ing-mvt-kremflote",
-    "ing-mvt-loff",
     "ing-mvt-lok",
-    "ing-mvt-melis",
-    "ing-mvt-melk",
     "ing-mvt-olivenolje",
     "ing-mvt-pekannotter",
-    "ing-mvt-pepper",
+    "ing-mvt-rapsolje",
     "ing-mvt-salt",
     "ing-mvt-sitronsaft",
-    "ing-mvt-smor",
     "ing-mvt-sotpotet",
-    "ing-mvt-sukker",
     "ing-mvt-tomat",
-    "ing-notter",
     "ing-pasta",
     "ing-spinat",
-    "ing-syltetoy",
     "ing-vaniljeekstrakt"
   ]
 }
