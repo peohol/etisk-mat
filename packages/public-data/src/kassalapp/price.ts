@@ -16,7 +16,9 @@
  */
 
 import type { PriceObservation } from "@etisk-mat/domain";
+import { currentPriceDate, currentPriceNok, type KassalappProduct } from "./api";
 import { drainedFractionFor } from "./drainedFraction";
+import { splitByFreshness } from "./priceFreshness";
 
 /** Hvorfor en pris ikke kunne regnes om til NOK/kg. */
 export type PricePerKgReason =
@@ -26,6 +28,8 @@ export type PricePerKgReason =
   | "placeholder_price"
   /** Oppgitt pakningsvekt strider klart mot størrelsen i varenavnet. */
   | "package_size_conflict"
+  /** Butikkene oppgir klart ulik pakningsvekt for samme strekkode, og ingen sier hva som er riktig. */
+  | "package_size_disputed"
   /** Kiloprisen er så lav at pris eller pakningsvekt må være feil. */
   | "implausible_price"
   | "unknown_unit"
@@ -44,6 +48,8 @@ export const PRICE_PER_KG_REASON_TEXT: Readonly<Record<PricePerKgReason, string>
   missing_weight: "mangler pakningsstørrelse",
   placeholder_price: "prisen er en plassholder fra butikken (nøyaktig 1000 kr), ikke varens pris",
   package_size_conflict: "pakningsstørrelsen i Kassalapp strider mot størrelsen i varenavnet",
+  package_size_disputed:
+    "butikkene oppgir klart ulik pakningsstørrelse for samme strekkode, ofte med og uten lake, og ingen av dem oppgir avrent vekt",
   implausible_price: "kiloprisen er urimelig lav, så pris eller pakningsstørrelse må være feil",
   unknown_unit: "ukjent enhet på pakningen",
   missing_density:
@@ -344,6 +350,26 @@ const DRAINED_TRAILING = new RegExp(
   `${AMOUNT}\\s*(${DRAINED_UNITS})\\s*\\(?\\s*${DRAINED_WORD}`,
   "iu",
 );
+/** «inklusive lake», «Inkl Lake», «inkl. saltlake»: pakningsvekten har med væsken. */
+const LIQUID_INCLUDED = /(?<![\p{L}])(?:inkl\.?|inklusive|inkludert)\s+\p{L}*lake(?![\p{L}])/iu;
+const NAME_MASS = new RegExp(`${AMOUNT}\\s*(${DRAINED_UNITS})\\b`, "giu");
+
+/**
+ * Vekten uten lake når navnet oppgir begge vektene: «(125g) 225g Inklusive Lake», «9.1kg Inkl Lake 6.3kg
+ * Poteter». Den minste er varen. Er det ikke nøyaktig to ulike vekter, er det uklart hva de gjelder.
+ */
+function weightWithoutIncludedLiquid(name: string): ParsedWeight | undefined {
+  if (!LIQUID_INCLUDED.test(name)) return undefined;
+  const [first, second, ...rest] = [...name.matchAll(NAME_MASS)].map((match) => {
+    const unit = match[3]!.toLowerCase();
+    const weight = Number(match[1] ?? 1) * Number(match[2]!.replace(",", "."));
+    return { weight, unit, kg: weight * MASS_UNIT_TO_KG[unit]! };
+  });
+  if (!first || !second || rest.length > 0 || first.kg === second.kg) return undefined;
+  const { weight, unit, kg } = first.kg < second.kg ? first : second;
+  return kg > 0 ? { weight, unit } : undefined;
+}
+
 /** «per 100 g», «pr. 100 g»: en referansemengde (næringsinnhold), ikke pakningens vekt. */
 const PER_REFERENCE = /(?:^|[^\p{L}])(?:per|pr)\.?\s*$/iu;
 
@@ -400,6 +426,7 @@ function plausiblePrice(
 function statedDrainedWeight(product: PricedProductInput): ParsedWeight | undefined {
   return (
     parseDrainedWeight(product.name, { allowTrailing: true }) ??
+    weightWithoutIncludedLiquid(product.name) ??
     parseDrainedWeight(product.description)
   );
 }
@@ -452,7 +479,9 @@ export function productToPricePerKg(
 }
 
 /** Det en Kassalapp-vare trenger for å regnes om (felt fra `KassalappProduct`). */
-export interface PricedProductInput {
+export interface PricedProductInput extends Partial<
+  Pick<KassalappProduct, "current_price" | "price_history">
+> {
   name: string;
   description?: string | null;
   weight?: number | null;
@@ -461,7 +490,19 @@ export interface PricedProductInput {
   currentPrice?: number | null;
   /** Størrelsen andre butikker oppgir for samme strekkode (`withSharedPackageSize`). */
   sharedSize?: ParsedWeight;
+  /** Avrent vekt en annen rad for samme strekkode oppgir (`withSharedPackageSize`). */
+  sharedDrained?: ParsedWeight;
+  /** Minste og største størrelse når butikkene er klart uenige for strekkoden (`withSharedPackageSize`). */
+  disputedSizes?: readonly [ParsedWeight, ParsedWeight];
+  /** Andre rader for strekkoden oppgir avrent vekt, men ikke helt den samme (`withSharedPackageSize`). */
+  drainedWeightUnclear?: true;
 }
+
+/** Det `withSharedPackageSize` legger til på hver rad. */
+type SharedPackage = Pick<
+  PricedProductInput,
+  "sharedSize" | "sharedDrained" | "disputedSizes" | "drainedWeightUnclear"
+>;
 
 /** Pakkestørrelsen prisen ble delt på, og hvor den kom fra. */
 export interface ResolvedPackageWeight {
@@ -499,12 +540,14 @@ function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWei
 
 /**
  * Én felles vei fra en Kassalapp-vare til kr/kg, brukt av agentflyten, innhentingen og skriptene:
- *  1. Avrent vekt (navn, ellers Kassalapps beskrivelse) går foran nettovekten, fordi lake/olje ikke spises.
+ *  1. Avrent vekt (navn, ellers Kassalapps beskrivelse, ellers en annen rad for samme strekkode) går foran
+ *     nettovekten, fordi lake/olje ikke spises.
  *  2. Ligger varen i væske uten oppgitt avrent vekt, avvises den (`drained_weight_unknown`), med mindre en
  *     regel gir lov til standardens kildebelagte andel (ADR 0191).
  *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk, og en
  *     potteplantes vekt (med jord og potte) brukes aldri (`potted_plant`). Strider feltet klart mot navnet,
- *     brukes det ikke (`package_size_conflict`). Mangler størrelsen, eller står det
+ *     brukes det ikke (`package_size_conflict`). Er butikkene klart uenige om
+ *     størrelsen, brukes ingen av dem (`package_size_disputed`). Mangler størrelsen, eller står det
  *     bare «1 stk», gjelder den andre butikker er enige om
  *     for samme strekkode (`withSharedPackageSize`).
  * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet.
@@ -513,10 +556,14 @@ export function productPricePerKg(
   product: PricedProductInput,
   ctx: PricePerKgContext = {},
 ): ProductPricePerKgResult {
-  const drained = statedDrainedWeight(product);
+  // Før alt annet: er pakningen omstridt, er også en anslått avrent vekt av den det.
+  if (product.disputedSizes) return { ok: false, reason: "package_size_disputed" };
+  const drained = statedDrainedWeight(product) ?? product.sharedDrained;
   let pkg: ResolvedPackageWeight | undefined;
   if (drained) {
     pkg = { ...drained, source: "drained" };
+  } else if (product.drainedWeightUnclear) {
+    return { ok: false, reason: "drained_weight_unknown" };
   } else if (isLiquidPacked(product.name)) {
     const estimated = ctx.allowDrainedFraction ? estimatedDrainedWeight(product) : undefined;
     if (!estimated) return { ok: false, reason: "drained_weight_unknown" };
@@ -563,40 +610,113 @@ function isGlobalBarcode(ean: string): boolean {
 
 /** Største forskjell (andel) mellom to oppgitte størrelser som fortsatt regnes som samme pakning. */
 const SAME_SIZE_TOLERANCE = 0.02;
+/**
+ * Så mange ganger må butikkenes størrelser avvike fra hverandre før de regnes som klart uenige. Avrunding og
+ * små endringer av pakningen ligger under. Av 521 strekkoder 26.12.2026 var 25 over, nesten alle varer i lake
+ * eller olje, der én butikk oppgir vekten uten væsken og resten vekten med.
+ */
+const DISPUTED_SIZE_FACTOR = 1.2;
+
+type BaseSize = NonNullable<ReturnType<typeof baseSize>>;
+interface ComparableSize {
+  size: ParsedWeight;
+  base: BaseSize;
+}
+
+/** Størrelsen raden oppgir, når den sier noe om innholdet og ikke strider mot navnet. */
+function usableSize(offer: PricedProductInput): ComparableSize | undefined {
+  const size = resolveProductWeight({
+    weight: offer.weight,
+    weightUnit: offer.weight_unit,
+    name: offer.name,
+  });
+  const base = size && baseSize(size);
+  if (!size || !base || isOnePiece(size) || conflictsWithName(size, offer.name)) return undefined;
+  return { size, base };
+}
+
+const isSameSize = (a: BaseSize, b: BaseSize): boolean =>
+  a.kind === b.kind && Math.abs(a.amount - b.amount) <= b.amount * SAME_SIZE_TOLERANCE;
+
+/** Første størrelse når alle er enige om den, ellers undefined. */
+function agreedSize(sizes: readonly ComparableSize[]): ParsedWeight | undefined {
+  const [first] = sizes;
+  if (!first || !sizes.every(({ base }) => isSameSize(base, first.base))) return undefined;
+  return { weight: first.size.weight, unit: first.size.unit };
+}
+
+/** Minste og største størrelse når de er klart uenige, ellers undefined. Bare samme slag kan sammenlignes. */
+function clearlyDifferent(
+  sizes: readonly ComparableSize[],
+): readonly [ParsedWeight, ParsedWeight] | undefined {
+  const sorted = [...sizes].sort((a, b) => a.base.amount - b.base.amount);
+  for (const kind of new Set(sorted.map(({ base }) => base.kind))) {
+    const sameKind = sorted.filter(({ base }) => base.kind === kind);
+    const smallest = sameKind[0]!;
+    const largest = sameKind.at(-1)!;
+    if (largest.base.amount > smallest.base.amount * DISPUTED_SIZE_FACTOR) {
+      return [smallest.size, largest.size];
+    }
+  }
+  return undefined;
+}
 
 /**
- * Gir butikkene den størrelsen de andre butikkene oppgir for samme strekkode, når
- * alle som oppgir en, er enige. Gjelder ikke butikkenes egne koder eller varer i lake eller med oppgitt avrent vekt (der blandes netto og
- * avrent vekt). `offers` er samme strekkode i ulike butikker.
+ * Hva oppgitt avrent vekt betyr for alle radene, eller undefined når ingen oppgir den. Ingen rad skal regnes
+ * av nettovekten når en annen oppgir avrent vekt:
+ *  - Enige: vekten gjelder alle.
+ *  - Klart uenige, eller klart mer enn en hel pakning i en butikk (da kan den gjelde flere enheter): omstridt.
+ *  - Litt uenige: radene beholder sin egen, og de andre får ingen.
+ */
+function sharedDrainedWeight(offers: readonly PricedProductInput[]): SharedPackage | undefined {
+  const drained = offers.flatMap((offer): ComparableSize[] => {
+    const size = statedDrainedWeight(offer);
+    const base = size && baseSize(size);
+    return size && base ? [{ size, base }] : [];
+  });
+  if (drained.length === 0) return undefined;
+  const smallestDrained = drained.reduce((a, b) => (b.base.amount < a.base.amount ? b : a));
+  const smallerPackages = offers
+    .flatMap((offer) => usableSize(offer) ?? [])
+    .filter(({ base }) => base.amount < smallestDrained.base.amount);
+  const disputedSizes =
+    clearlyDifferent(drained) ?? clearlyDifferent([...smallerPackages, smallestDrained]);
+  if (disputedSizes) return { disputedSizes };
+  const sharedDrained = agreedSize(drained);
+  return sharedDrained ? { sharedDrained } : { drainedWeightUnclear: true };
+}
+
+const hasPrice = (offer: PricedProductInput): boolean =>
+  (offer.currentPrice ?? currentPriceNok(offer) ?? null) !== null;
+
+/**
+ * Minste og største størrelse når butikkene med ferske priser er klart uenige, ellers undefined. Rader uten
+ * pris og gamle rader kan gjelde en annen pakning.
+ */
+function disputedSizesOf(offers: readonly PricedProductInput[]): SharedPackage["disputedSizes"] {
+  const { fresh } = splitByFreshness(offers.filter(hasPrice), currentPriceDate);
+  return clearlyDifferent(fresh.flatMap((offer) => usableSize(offer) ?? []));
+}
+
+/**
+ * Det radene for samme strekkode sier om pakningen til sammen:
+ *  - Oppgir noen av dem avrent vekt, avgjør den for alle butikkene (#807, `sharedDrainedWeight`).
+ *  - Er butikkene klart uenige om størrelsen, merkes alle, så ingen av vektene brukes i det stille.
+ *  - Er alle som oppgir en størrelse, enige, får butikkene som mangler den, samme størrelse. Ikke for varer i
+ *    lake, der nettovekt og avrent vekt blandes.
+ * Gjelder ikke butikkenes egne koder. `offers` er samme strekkode i ulike butikker.
  */
 export function withSharedPackageSize<T extends PricedProductInput>(
   ean: string | null | undefined,
   offers: readonly T[],
-): Array<T & { sharedSize?: ParsedWeight }> {
-  const isInLiquid = (offer: T) =>
-    isLiquidPacked(offer.name) || statedDrainedWeight(offer) !== undefined;
-  if (!isGlobalBarcode(ean?.trim() ?? "") || offers.some(isInLiquid)) {
-    return [...offers];
-  }
-  const sizes = offers.flatMap((offer) => {
-    const size = resolveProductWeight({
-      weight: offer.weight,
-      weightUnit: offer.weight_unit,
-      name: offer.name,
-    });
-    const base = size && baseSize(size);
-    if (!size || !base || conflictsWithName(size, offer.name)) return [];
-    return isOnePiece(size) ? [] : [{ size, base }];
-  });
-  const [first] = sizes;
-  const agreed =
-    first !== undefined &&
-    sizes.every(
-      ({ base }) =>
-        base.kind === first.base.kind &&
-        Math.abs(base.amount - first.base.amount) <= first.base.amount * SAME_SIZE_TOLERANCE,
-    );
-  if (!agreed) return [...offers];
-  const sharedSize = { weight: first.size.weight, unit: first.size.unit };
-  return offers.map((offer) => ({ ...offer, sharedSize }));
+): Array<T & SharedPackage> {
+  if (!isGlobalBarcode(ean?.trim() ?? "")) return [...offers];
+  const forAll = (shared: SharedPackage) => offers.map((offer) => ({ ...offer, ...shared }));
+  const drained = sharedDrainedWeight(offers);
+  if (drained) return forAll(drained);
+  const disputedSizes = disputedSizesOf(offers);
+  if (disputedSizes) return forAll({ disputedSizes });
+  if (offers.some((offer) => isLiquidPacked(offer.name))) return [...offers];
+  const sharedSize = agreedSize(offers.flatMap((offer) => usableSize(offer) ?? []));
+  return sharedSize ? forAll({ sharedSize }) : [...offers];
 }

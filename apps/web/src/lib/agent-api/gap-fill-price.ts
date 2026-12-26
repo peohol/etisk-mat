@@ -51,6 +51,7 @@ import {
   priceWriteBlocker,
   priceAssumptionNotes,
   rankPriceCandidates,
+  resolveDisputedSizes,
   searchPriceTerms,
   storedPriceRationale,
 } from "./price-fill-core";
@@ -355,6 +356,7 @@ export function createWebPricePort(): PricePort {
           message: blocked,
         };
       }
+      const takeCall = () => searchLimiter.take(Date.now());
       const found = await searchPriceTerms({
         queries,
         ...(category !== undefined ? { category } : {}),
@@ -363,10 +365,14 @@ export function createWebPricePort(): PricePort {
             includeWithoutCode: true,
             ...(within !== undefined ? { category: within } : {}),
           }),
-        takeCall: () => searchLimiter.take(Date.now()),
+        takeCall,
       });
       if (!found.ok) return found;
-      const candidates = rankPriceCandidates(found.searches, await massContextFor(ingredient));
+      const searches = await resolveDisputedSizes(found.searches, {
+        fetchByEan: (ean) => productsByEan(ean),
+        takeCall,
+      });
+      const candidates = rankPriceCandidates(searches, await massContextFor(ingredient));
       return {
         ok: true,
         ingredient: { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName },

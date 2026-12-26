@@ -64,7 +64,9 @@ export const KassalappProduct = z
 export type KassalappProduct = z.infer<typeof KassalappProduct>;
 
 /** Henter pakkeprisen som et tall, uansett om `current_price` er et tall eller `{ price }`. */
-export function currentPriceNok(product: KassalappProduct): number | undefined {
+export function currentPriceNok(
+  product: Pick<KassalappProduct, "current_price">,
+): number | undefined {
   const cp = product.current_price;
   if (cp === undefined || cp === null) return undefined;
   return typeof cp === "number" ? cp : cp.price;
@@ -74,7 +76,9 @@ export function currentPriceNok(product: KassalappProduct): number | undefined {
  * Når Kassalapp sist så prisen i butikken (ISO), eller `null` når datoen mangler eller er uleselig. Kassalapp
  * registrerer prisen på nytt også når den er uendret, så en gammel dato betyr at butikken ikke lenger følges.
  */
-export function currentPriceDate(product: KassalappProduct): string | null {
+export function currentPriceDate(
+  product: Pick<KassalappProduct, "current_price" | "price_history">,
+): string | null {
   const cp = product.current_price;
   const own = typeof cp === "object" && cp !== null ? cp.date : undefined;
   const dates = own ? [own] : (product.price_history ?? []).map((entry) => entry.date);
