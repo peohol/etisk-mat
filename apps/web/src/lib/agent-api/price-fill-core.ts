@@ -531,10 +531,17 @@ export async function observeFromEans(input: {
   }
   const main = { ...typicalPerEan[0]! };
   const counted: PriceObservation[] = [typicalPerEan[0]!];
-  const bandRows = typicalPerEan.slice(1);
+  const isOld = (row: PriceObservation) => isOldPrice(row.sourcePriceDate, input.retrievedAt);
+  const comparable = typicalPerEan.slice(1);
+  const bandRows = isOld(main) ? comparable : comparable.filter((row) => !isOld(row));
+  for (const row of comparable.filter((candidate) => !bandRows.includes(candidate))) {
+    notes.push(
+      `Spennvaren «${row.productName}» (${row.ean ?? "uten strekkode"}) er utelatt fra «typisk spenn» fordi prisen er gammel.`,
+    );
+  }
   if (bandRows.length > 0) {
     const band = computePriceBand(
-      typicalPerEan.map((row) => row.nokPerKg),
+      [main, ...bandRows].map((row) => row.nokPerKg),
       main.nokPerKg,
     );
     const { lo, hi } = priceBandLimits(main.nokPerKg);
