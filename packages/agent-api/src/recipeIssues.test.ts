@@ -216,6 +216,66 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     expect(again).toMatchObject({ ok: true, data: { created: 0, alreadyQueued: 2 } });
   });
 
+  it("åpner en blokkert oppgave igjen når koden ser at det den ventet på, er på plass", async () => {
+    const weightIssue = { ...issue("issue-vekt", "missing_weight") };
+    weightIssue.subject = { ...weightIssue.subject, linePosition: 8 };
+    const { ports, tasks, resolveOne, closeByEditor, claim } = setup(
+      {},
+      [],
+      [QUANTITY, weightIssue],
+    );
+    let unresolved: Set<number> | null = new Set([8]);
+    const target = {
+      ...ports,
+      recipeIssues: { ...ports.recipeIssues, unresolvedWeightPositions: async () => unresolved },
+    };
+    const enqueue = async (input = {}) => {
+      const result = await dispatch(target, KEY_FOR.koordinator, {
+        action: "enqueue_recipe_issue_tasks",
+        input,
+      });
+      if (!result.ok) throw new Error(result.message);
+      return (result.data as { reopened: number }).reopened;
+    };
+    const block = (issueId: string) => {
+      const task = resolveOne(issueId);
+      tasks.set(task.id, { ...task, status: "blocked", blockedReason: "needs_clarification" });
+    };
+    await enqueue();
+    block("issue-vekt");
+    block("issue-q-line8");
+
+    // Vekten mangler fortsatt, eller kan ikke leses: ingenting åpnes.
+    expect(await enqueue()).toBe(0);
+    unresolved = null;
+    expect(await enqueue()).toBe(0);
+    unresolved = new Set();
+    expect(await enqueue({ candidateIds: ["en-annen"] })).toBe(0);
+    expect(await enqueue()).toBe(1);
+    expect(resolveOne("issue-vekt")).toMatchObject({
+      status: "pending",
+      payload: { clarifications: [{ answer: expect.stringContaining("requeue") }] },
+    });
+    expect(resolveOne("issue-q-line8").status).toBe("blocked");
+
+    // Blokkeres den igjen, er det av en annen grunn: ingen løkke.
+    block("issue-vekt");
+    expect(await enqueue()).toBe(0);
+
+    // Et problem som er borte, skal ikke holde oppskriften fast.
+    closeByEditor("issue-q-line8");
+    expect(await enqueue()).toBe(1);
+    expect(resolveOne("issue-q-line8").status).toBe("pending");
+
+    // Under en kjøring er problemlista utdatert: vent.
+    block("issue-q-line8");
+    closeByEditor("issue-vekt");
+    claim(resolveOne("issue-q-line8").id);
+    await target.recipeIssues.requestRerun([CANDIDATE], "test");
+    expect(await enqueue()).toBe(0);
+    expect(resolveOne("issue-vekt").status).toBe("blocked");
+  });
+
   it("forslag lagres først når kontrollen godkjenner, og ber om ny kjøring", async () => {
     const { ports, claim, resolveOne, recorded, reruns, tasks } = setup();
     await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });

@@ -137,6 +137,22 @@ export function memoryQueue(base: QueuePort) {
       tasks.set(taskId, { ...task, status: "done", result: result as AgentTask["result"] });
       return { ok: true as const, value: { alreadyRecorded: false, task } };
     },
+    answerBlocked: async (_key: string, taskId: string, answer: string) => {
+      const task = tasks.get(taskId);
+      if (task?.status !== "blocked") return { ok: false as const, code: "not_blocked" as const };
+      const earlier = task.payload.clarifications;
+      const reopened: AgentTask = {
+        ...task,
+        status: "pending",
+        blockedReason: null,
+        payload: {
+          ...task.payload,
+          clarifications: [...(Array.isArray(earlier) ? earlier : []), { answer }],
+        },
+      };
+      tasks.set(taskId, reopened);
+      return { ok: true as const, value: reopened };
+    },
     enqueue: async (input: EnqueueInput) => {
       const existing = [...tasks.values()].find(
         (task) =>

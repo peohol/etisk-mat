@@ -68,6 +68,8 @@ type QueueStep = (typeof QUEUE_STEPS)[number]["step"];
 
 interface StepResult {
   created: number;
+  /** Blokkerte oppgaver som er åpnet igjen fordi det de ventet på, er på plass. */
+  reopened?: number;
   /** Det som ikke rakk å bli med i dette kallet. */
   remaining?: number;
   /** Hvorfor leddet ikke ble ferdig. */
@@ -189,6 +191,7 @@ export function recipeFlowActions(
       if (!result.ok) return { created: 0, failed: result.message };
       const data = result.data as {
         created: number;
+        reopened?: number;
         remaining?: number;
         fromPipeline?: { conflicts: string[]; remaining: number };
       };
@@ -196,6 +199,7 @@ export function recipeFlowActions(
       const conflicts = data.fromPipeline?.conflicts ?? [];
       return {
         created: data.created,
+        ...(data.reopened ? { reopened: data.reopened } : {}),
         ...(remaining > 0 ? { remaining } : {}),
         ...(conflicts.length > 0 ? { conflicts } : {}),
       };
