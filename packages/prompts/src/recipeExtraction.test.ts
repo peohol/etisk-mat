@@ -47,7 +47,7 @@ describe("recipeStandardizationPrompt (v0.6.0 med stilguide)", () => {
 
   it("inkluderer ny versjon og ALLE stilguide-reglene", () => {
     expect(prompt).toContain(PROMPT_VERSIONS.recipeStandardization);
-    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.8.0");
+    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.9.0");
     for (const rule of RECIPE_STYLE_RULES) {
       expect(prompt).toContain(rule);
     }

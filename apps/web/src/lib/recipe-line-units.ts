@@ -24,6 +24,8 @@ import {
 export interface CycleLine {
   displayUnit?: DisplayUnit;
   displayQuantity?: number;
+  /** Nedre verdi når kilden oppgir et intervall («2–3 skiver»). */
+  displayQuantityMin?: number;
   /** Telt delenhet, f.eks. «fedd»/«skive»/«båt» (ADR 0099). Vises i stedet for «stk». */
   countedUnit?: string;
   /** Linjens egen kanoniske masse i gram (oppgitt direkte, canonicalUnit «g»). */
@@ -56,6 +58,8 @@ export interface LineUnitOption {
   label: string;
   /** Skalert mengde i denne enheten (UAVRUNDET – visningslaget avrunder). */
   quantity: number;
+  /** Nedre verdi i samme enhet, når kilden oppgir et intervall. Skaleres likt. */
+  quantityMin?: number;
   /** Avhenger av ingrediensdata (tetthet/standardvekt) ⇒ vises som anslag («~»). */
   derived: boolean;
   kind: UnitKind;
@@ -137,6 +141,11 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
   if (line.displayQuantity == null || line.displayUnit == null) return [];
   const authoredUnit = line.displayUnit;
   const scaledQuantity = line.displayQuantity * scale;
+  // Nedre verdi er samme andel av høyeste verdi i alle enheter.
+  const minimumShare =
+    line.displayQuantityMin != null ? line.displayQuantityMin / line.displayQuantity : null;
+  const minimumOf = (quantity: number) =>
+    minimumShare === null ? {} : { quantityMin: quantity * minimumShare };
 
   const toOption = (option: DisplayUnitOption): LineUnitOption => ({
     unit: option.unit,
@@ -144,6 +153,7 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
     countedUnit: option.countedUnit,
     label: option.countedUnit ?? option.unit,
     quantity: option.quantity,
+    ...minimumOf(option.quantity),
     derived: option.derived,
     kind: kindOf(option.unit),
   });
@@ -155,6 +165,7 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
       countedUnit: line.countedUnit,
       label: line.countedUnit ?? "stk",
       quantity: scaledQuantity,
+      ...minimumOf(scaledQuantity),
       derived: false,
       kind: "count",
     };
@@ -199,7 +210,17 @@ export function selectedLineOption(
 /** Det komplementære målet for ingredienslista: vis BÅDE masse og volum (visjon-problem 5). */
 export interface ComplementaryAside {
   value: number;
+  /** Nedre verdi når kilden oppgir et intervall. */
+  minimum?: number;
   unit: "g" | "ml";
+}
+
+function asideOf(option: LineUnitOption, unit: ComplementaryAside["unit"]): ComplementaryAside {
+  return {
+    value: option.quantity,
+    ...(option.quantityMin !== undefined ? { minimum: option.quantityMin } : {}),
+    unit,
+  };
 }
 
 /**
@@ -215,13 +236,13 @@ export function lineComplementaryAside(
   if (current == null) return null;
   if (current.kind === "volume") {
     const mass = options.find((option) => option.unit === "g");
-    return mass ? { value: mass.quantity, unit: "g" } : null;
+    return mass ? asideOf(mass, "g") : null;
   }
   // Masse (g) eller telt (stk): vis det komplementære volumet for masse, og massen for et telt stykke.
   if (current.kind === "count") {
     const mass = options.find((option) => option.unit === "g");
-    return mass ? { value: mass.quantity, unit: "g" } : null;
+    return mass ? asideOf(mass, "g") : null;
   }
   const volume = options.find((option) => option.unit === "ml");
-  return volume ? { value: volume.quantity, unit: "ml" } : null;
+  return volume ? asideOf(volume, "ml") : null;
 }

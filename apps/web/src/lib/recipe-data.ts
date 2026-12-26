@@ -443,6 +443,8 @@ export interface RecipeIngredientView {
   ingredientId: string;
   /** Utelatt (sammen med enheten) for linjer med uspesifisert mengde (ADR 0054). */
   displayQuantity?: number;
+  /** Nedre verdi når kilden oppgir et intervall. Alt regnes med `displayQuantity` (høyeste verdi). */
+  displayQuantityMin?: number;
   displayUnit?: DisplayUnit;
   /** Uspesifisert mengde: linjen vises uten mengde og porsjonsskaleres ikke (ADR 0054). */
   unspecifiedQuantity?: true;
@@ -1062,6 +1064,7 @@ export function pipelineRecipeView(
     return {
       ingredientId: line.ingredientId,
       displayQuantity: line.displayQuantity,
+      displayQuantityMin: line.displayQuantityMin,
       displayUnit: line.displayUnit,
       unspecifiedQuantity: line.unspecifiedQuantity,
       section: line.section,

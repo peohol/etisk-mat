@@ -103,6 +103,83 @@ export const UNICODE_FRACTIONS: Record<string, number> = {
 /** Unicode-brøkene som tegnklasse-innhold, så alle regex-er i domenelaget kjenner de samme. */
 export const FRACTION_CHARS = Object.keys(UNICODE_FRACTIONS).join("");
 
+/** Slår opp enhetsordet; faller tilbake til entallsformen (engelsk flertall, f.eks. «grams»). */
+export function lookupUnit(word: string): { factor: number; unit: CanonicalUnit } | undefined {
+  const lower = word.toLowerCase();
+  if (UNIT_TO_CANONICAL[lower]) return UNIT_TO_CANONICAL[lower];
+  if (lower.endsWith("s")) return UNIT_TO_CANONICAL[lower.slice(0, -1)];
+  return undefined;
+}
+
+/** Verdien av en unicode-brøk, eller `undefined` for et annet tegn. */
+export function unicodeFraction(char: string | undefined): number | undefined {
+  return char === undefined ? undefined : UNICODE_FRACTIONS[char];
+}
+
+const BARE_FRACTION = new RegExp(`^([${FRACTION_CHARS}])`);
+const MIXED_FRACTION = new RegExp(`^\\s*([${FRACTION_CHARS}])`);
+
+/**
+ * Leser et ledende tall fra starten av teksten: heltall, desimal (komma eller punktum),
+ * unicode-brøk (½), ascii-brøk (1/2) eller blandet tall (1 ½ / 1 1/2). Returnerer tallet og resten
+ * av strengen, eller `null` når teksten ikke starter med et utvetydig tall. Intervaller (2-3, 2–3,
+ * «2 til 3») gir bevisst `null` – vi gjetter ikke.
+ */
+export function readLeadingNumber(text: string): { value: number; rest: string } | null {
+  const trimmed = text.trimStart();
+
+  // Bare en unicode-brøk («½ dl»).
+  const bareUnicode = BARE_FRACTION.exec(trimmed);
+  if (bareUnicode) {
+    const fraction = unicodeFraction(bareUnicode[1]);
+    if (fraction === undefined) return null;
+    return { value: fraction, rest: trimmed.slice(bareUnicode[0].length) };
+  }
+
+  const numMatch = /^(\d+)(?:[.,](\d+))?/.exec(trimmed);
+  if (numMatch === null || numMatch[1] === undefined) return null;
+  const hasDecimal = numMatch[2] !== undefined;
+  // Tvetydig gruppert tusenskille: «1,000» / «1.000» kan være engelsk tusenskille (1000) ELLER et
+  // desimaltall (1). Et separatorledd på NØYAKTIG tre siffer er nettopp dette tvetydige tilfellet –
+  // vi gjetter ikke, men hopper over linja (konservativ gate, ADR 0101), så en korrekt
+  // standardisering til 1000 ikke feilaktig stoppes.
+  if (numMatch[2] !== undefined && numMatch[2].length === 3) return null;
+  const value = hasDecimal ? Number(`${numMatch[1]}.${numMatch[2]}`) : Number(numMatch[1]);
+  const after = trimmed.slice(numMatch[0].length);
+
+  // Brøker er bare meningsfulle på et rent heltall (ikke på «1,5»).
+  if (!hasDecimal) {
+    // Ren ascii-brøk «1/2» (slash rett etter tallet, ingen mellomrom) → teller/nevner.
+    const pureFraction = /^\/\s*(\d+)/.exec(after);
+    if (pureFraction) {
+      const denominator = Number(pureFraction[1]);
+      if (denominator === 0) return null;
+      return { value: value / denominator, rest: after.slice(pureFraction[0].length) };
+    }
+    // Blandet ascii-brøk «1 1/2» (mellomrom, så teller/nevner).
+    const mixedFraction = /^\s+(\d+)\s*\/\s*(\d+)/.exec(after);
+    if (mixedFraction) {
+      const denominator = Number(mixedFraction[2]);
+      if (denominator === 0) return null;
+      return {
+        value: value + Number(mixedFraction[1]) / denominator,
+        rest: after.slice(mixedFraction[0].length),
+      };
+    }
+    // Blandet unicode-brøk «1 ½» / «1½».
+    const mixedUnicode = MIXED_FRACTION.exec(after);
+    const mixed = mixedUnicode ? unicodeFraction(mixedUnicode[1]) : undefined;
+    if (mixedUnicode && mixed !== undefined) {
+      return { value: value + mixed, rest: after.slice(mixedUnicode[0].length) };
+    }
+  }
+
+  // Intervall (2-3 / 2–3 / «2 til 3»): utvetydig nok til å hoppe over.
+  if (/^\s*(?:[-–—]|til\b)\s*\d/.test(after)) return null;
+
+  return { value, rest: after };
+}
+
 const alternatives = (words: readonly string[]): string =>
   [...words]
     .sort((a, b) => b.length - a.length)
@@ -132,6 +209,14 @@ const SIZE = `(?:${alternatives([
   ...["stor", "store", "stort", "små", "liten", "lite", "hel", "helt", "hele"],
   ...["strøken", "strøkne", "toppet", "toppede"],
 ])})\\s+`;
+
+/** Pakninger der et intervall sier hva pakningen inneholder («1 can (14–16 oz)»). */
+export const PACKAGE_UNIT = `(?:${alternatives([
+  ...["can", "tin", "jar", "package", "packet", "pack", "glass"],
+  ...["boks", "pakke", "pose", "beger"],
+])})(?![\\p{L}])`;
+/** Lengdemål er en størrelse («2–3 inch piece»), ikke en mengde. */
+export const DIMENSION_UNIT = `(?:cm|mm|inch|inches|in\\.|tommer?|["”″])(?![\\p{L}])`;
 
 /** Mål uten målbar størrelse: «1 pinch» og «en klype» er en smaksangivelse, ikke en tapt mengde. */
 export const VAGUE_UNIT = `(?:${alternatives([
@@ -288,20 +373,40 @@ export function normalizeQuantityText(text: string): string {
     .replace(NUMBER_BEFORE_UNIT, "$1 ");
 }
 
-const QUANTITY_RANGE_SOURCE = `(?<!\\d|\\d[.,/])(?:${SINGLE}\\s*${RANGE_LINK}\\s*${SINGLE}|${SINGLE}\\s*(?<unit>\\p{L}+)\\s*${RANGE_LINK}\\s*${SINGLE}\\s*\\k<unit>)`;
-const QUANTITY_RANGE = new RegExp(QUANTITY_RANGE_SOURCE, "iu");
-const QUANTITY_RANGES = new RegExp(QUANTITY_RANGE_SOURCE, "giu");
-
 /**
- * Inneholder teksten et mengdeintervall («1–2 ss», «1 til 2», «2 or 3 cups», «to eller tre egg»)? Da er
- * en eksakt mengde et valg innenfor intervallet, ikke noe som står i kilden (prinsipp 9, ADR 0101/0181).
- * Ren funksjon.
+ * Samme enhet eller vare ved begge tallene («1 cup to 2 cups», «1 onion or 2 onions»). En vare må stå
+ * alene: «1 egg or 2 egg whites» er to ulike varer, ikke et intervall.
  */
-export function containsQuantityRange(text: string): boolean {
-  return QUANTITY_RANGE.test(normalizeQuantityText(text));
+const SAME_UNIT = `(?=${UNIT}|\\p{L}+\\s*(?:$|[,;()]))\\k<unit>(?:e?s|e?r|e)?(?!\\p{L})`;
+/** «2–3 dl», og intervaller der enheten eller varen står ved begge tallene. */
+const NUMBER_RANGE = new RegExp(
+  `(?<!\\d|\\d[.,/])(?:(?<low>${SINGLE})\\s*${RANGE_LINK}\\s*(?<high>${SINGLE})|(?<lowOf>${SINGLE})\\s*(?<unit>\\p{L}+)\\s*${RANGE_LINK}\\s*(?<highOf>${SINGLE})\\s*${SAME_UNIT})`,
+  "giu",
+);
+
+/** Et tallintervall i en normalisert tekst. Tallene er skrevet som i teksten («¼», «1 1/2»). */
+export interface NumberRange {
+  low: string;
+  high: string;
+  /** Teksten fra enheten eller varen og frem til neste intervall. */
+  rest: string;
+}
+
+/** Alle tallintervallene i en normalisert tekst, også alder, tid og mål på biter. Ren funksjon. */
+export function numberRanges(text: string): NumberRange[] {
+  const matches = [...text.matchAll(NUMBER_RANGE)];
+  return matches.map((match, index) => {
+    const { low, high, lowOf, highOf, unit } = match.groups ?? {};
+    const rest = text.slice(match.index + match[0].length, matches[index + 1]?.index);
+    return {
+      low: low ?? lowOf ?? "",
+      high: high ?? highOf ?? "",
+      rest: `${unit === undefined ? "" : ` ${unit}`}${rest}`,
+    };
+  });
 }
 
 /** Fjerner intervallene, så ingen av endepunktene kan leses som en eksakt mengde. */
-export function withoutQuantityRanges(text: string): string {
-  return text.replace(QUANTITY_RANGES, "…");
+export function withoutNumberRanges(text: string): string {
+  return text.replace(NUMBER_RANGE, "…");
 }

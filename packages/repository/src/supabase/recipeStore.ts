@@ -16,6 +16,7 @@ function toLine(row: RecipeIngredientDbRow): RecipeIngredientRow {
   return {
     ingredient_id: row.ingredient_id,
     display_quantity: row.display_quantity,
+    display_quantity_min: row.display_quantity_min,
     display_unit: row.display_unit,
     canonical_quantity: row.canonical_quantity,
     canonical_unit: row.canonical_unit,

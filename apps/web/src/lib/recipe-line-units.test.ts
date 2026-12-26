@@ -1,4 +1,6 @@
+import { quantityText } from "@etisk-mat/domain";
 import { describe, expect, it } from "vitest";
+import { fmtQty } from "./format-quantity";
 import {
   buildLineUnitCycle,
   lineComplementaryAside,
@@ -75,6 +77,28 @@ describe("buildLineUnitCycle", () => {
     expect(units({ displayUnit: "ss", displayQuantity: 1 }, 4)).toEqual(["ml"]);
     // Under terskelen beholdes ss (oppgitt) først.
     expect(units({ displayUnit: "ss", displayQuantity: 1 }, 3)).toEqual(["ss", "ml", "ts"]);
+  });
+
+  it("intervall: begge ender skaleres med porsjonene og følger med i alle enheter (#616)", () => {
+    // 2–3 skiver à 40 g = 80–120 g. Dobbel porsjon: 4–6 skiver, 160–240 g.
+    const bread: CycleLine = {
+      displayUnit: "stk",
+      displayQuantity: 3,
+      displayQuantityMin: 2,
+      countedUnit: "skive",
+      gramPerCountedUnit: { skive: 40 },
+    };
+    const shown = (scale: number) =>
+      buildLineUnitCycle(bread, scale).map(
+        (o) => `${quantityText(o.quantity, o.quantityMin, fmtQty)} ${o.label}`,
+      );
+    expect(shown(1)).toEqual(["2–3 skive", "80–120 g"]);
+    expect(shown(2)).toEqual(["4–6 skive", "160–240 g"]);
+    expect(lineComplementaryAside(buildLineUnitCycle(bread, 1), "stk:skive")).toEqual({
+      value: 120,
+      minimum: 80,
+      unit: "g",
+    });
   });
 
   it("stk uten kjent masse ⇒ bare den oppgitte tellingen", () => {

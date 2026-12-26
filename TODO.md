@@ -82,7 +82,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#614](https://github.com/peohol/etisk-mat/issues/614), lav).
 - [ ] Kilde- og provenance-gaten i faktisk bruk
       ([#615](https://github.com/peohol/etisk-mat/issues/615), lav).
-- [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervallregel, spennvarer for ferske urter,
+- [x] Mengdeintervaller («2–3 skiver») regnes med høyeste verdi og vises i sin helhet
+      ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
+- [ ] Kunnskap: små faglige oppfølginger fra pilotene (rette tre oppskrifter med intervall, spennvarer for ferske urter,
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.
