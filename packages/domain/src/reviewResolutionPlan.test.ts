@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { Recipe, type RecipeIngredient } from "./recipe";
 import { ReviewIssue, ReviewResolution, type ReviewResolutionAction } from "./reviewIssue";
-import { detectEquipmentReviewIssues, detectRecipeShapeReviewIssues } from "./reviewIssueDetection";
+import {
+  detectEquipmentReviewIssues,
+  detectMissingServingsReviewIssues,
+  detectRecipeShapeReviewIssues,
+} from "./reviewIssueDetection";
+import { withServingsOrigin } from "./recipeServings";
 import { isRequeueDrivenAction, planReviewResolutions } from "./reviewResolutionPlan";
 
 const TS = "2026-06-25T00:00:00.000Z";
@@ -1263,5 +1268,46 @@ describe("planReviewResolutions", () => {
     );
     expect(plan.outcomes[0]?.reason).toContain("Fant ikke issuet");
     expect(plan.recipe).toBe(recipe);
+  });
+});
+
+describe("set_servings: et anslag når kilden ikke oppgir porsjoner (#674)", () => {
+  const estimated = withServingsOrigin(
+    makeRecipe([line({ ingredientId: "ing-mel", unspecifiedQuantity: true })]),
+    {},
+  );
+  const issues = detectMissingServingsReviewIssues("cand-1", estimated, TS);
+  const plan = (recipe: Recipe, payload: Record<string, unknown>) =>
+    planReviewResolutions(
+      recipe,
+      issues,
+      [resolution(issues[0]!.id, "set_servings", { structuredPayload: payload })],
+      NOW,
+    );
+
+  it("setter antallet, beholder merket og ber om ny skåring", () => {
+    const result = plan(estimated, { servings: 5 });
+    expect(result.recipe).toMatchObject({
+      servings: 5,
+      servingsNotInSource: true,
+      servingsEstimateApproved: true,
+    });
+    expect(result.requeue).toBe(true);
+    expect(result.resolvedIssueIds).toEqual([issues[0]!.id]);
+    // Et godkjent anslag blir ikke et nytt problem i neste kjøring.
+    expect(detectMissingServingsReviewIssues("cand-1", result.recipe, TS)).toEqual([]);
+  });
+
+  it.each([{ servings: 0 }, { servings: 2.5 }, { servings: "4" }, {}])("avviser %j", (payload) => {
+    const result = plan(estimated, payload);
+    expect(result.recipe).toBe(estimated);
+    expect(result.outcomes[0]?.applied).toBe(false);
+  });
+
+  it("rører ikke et antall som står i kilden", () => {
+    const fromSource = withServingsOrigin(estimated, { servings: 2 });
+    const result = plan(fromSource, { servings: 5 });
+    expect(result.recipe).toBe(fromSource);
+    expect(result.outcomes[0]?.applied).toBe(false);
   });
 });

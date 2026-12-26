@@ -11,6 +11,7 @@ import {
   type Score,
   type ScoreDimension,
 } from "@etisk-mat/domain";
+import type { RecipeServingsBasis } from "@etisk-mat/agent-api";
 import { pipelineRecipeView, ingredientNameById } from "@/lib/recipe-data";
 
 /**
@@ -37,6 +38,14 @@ export interface ScoreChange {
   after: number | null;
 }
 
+/** Nytt antall porsjoner, med det en porsjon da veier og gir av energi. */
+export interface ServingsChange {
+  before: number;
+  after: number;
+  gramsPerServing: number | null;
+  kcalPerServing: number | null;
+}
+
 export interface ResolutionPreview {
   action: ReviewResolutionAction;
   /** Ville resolusjonen faktisk tatt (planleggerens utfall)? Usann ⇒ `reason` forklarer hvorfor ikke. */
@@ -55,6 +64,8 @@ export interface ResolutionPreview {
   equipmentAdded: string[];
   /** True når fremgangsmåten (stegene) skrives om. */
   stepsChanged: boolean;
+  /** Bare for `set_servings`: antallet før og etter, og hva en porsjon da blir. */
+  servingsChange?: ServingsChange;
   /** Skår-endringer per dimensjon, eller `null` når en nøyaktig skår-preview ikke er mulig for handlingen. */
   scoreChanges: ScoreChange[] | null;
   /** Kort forbehold i klartekst (f.eks. når skårene først beregnes på nytt ved neste pipeline-kjøring). */
@@ -68,6 +79,7 @@ export interface ResolutionPreview {
  */
 const RECIPE_RESCORE_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "set_quantity",
+  "set_servings",
   "remove",
   "choose_match",
 ]);
@@ -192,6 +204,42 @@ const SCORE_NOTE_BY_ACTION: Partial<Record<ReviewResolutionAction, string>> = {
 };
 
 /**
+ * Hele rettens vekt og energi, så en agent kan anslå og kontrollere antall porsjoner (#674). Tallene er
+ * regnet ut av koden fra oppskriftens linjer; `null` når de ikke kan regnes ut.
+ */
+export function recipeServingsBasis(recipe: Recipe): RecipeServingsBasis {
+  try {
+    const view = pipelineRecipeView(recipe);
+    const grams = view.ingredientContributions.reduce((sum, line) => sum + (line.grams ?? 0), 0);
+    return {
+      totalGrams: grams > 0 ? Math.round(grams) : null,
+      totalKcal:
+        view.energyPerServingKcal === null
+          ? null
+          : Math.round(view.energyPerServingKcal * recipe.servings),
+      linesWithoutWeight: view.ingredientContributions
+        .filter((line) => line.grams === undefined)
+        .map((line) => line.name),
+    };
+  } catch {
+    // Ukjente ingredienser i et utkast kan ikke regnes ut; da finnes det ikke noe grunnlag å vise.
+    return { totalGrams: null, totalKcal: null, linesWithoutWeight: [] };
+  }
+}
+
+function servingsChange(before: Recipe, after: Recipe): ServingsChange {
+  const { totalGrams, totalKcal } = recipeServingsBasis(before);
+  const perServing = (total: number | null) =>
+    total === null ? null : Math.round(total / after.servings);
+  return {
+    before: before.servings,
+    after: after.servings,
+    gramsPerServing: perServing(totalGrams),
+    kcalPerServing: perServing(totalKcal),
+  };
+}
+
+/**
  * Bygger en full effekt-preview for én foreslått resolusjon. `now` styrer kun `updatedAt`/tidsstempler
  * (påvirker ikke diffen) – oppgi et stabilt tidspunkt i test. Skår-preview kjøres kun for handlinger der
  * re-skåringen er nøyaktig i request-konteksten (recipe-muterende + `enter_data`); ellers `null` + note.
@@ -260,6 +308,9 @@ export function buildResolutionPreview(input: {
     equipmentRemoved,
     equipmentAdded,
     stepsChanged,
+    ...(applied && resolution.action === "set_servings"
+      ? { servingsChange: servingsChange(recipe, plan.recipe) }
+      : {}),
     scoreChanges,
     ...(note !== undefined ? { note } : {}),
   };

@@ -7,7 +7,7 @@
       "severity": "blocker",
       "subjectType": "recipe_candidate",
       "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Antallet må avklares før publisering.",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
       "context": {
         "estimatedServings": 4
       },

@@ -36,11 +36,18 @@ fikk kategorien «annet».
    blandede grupper (ketchup, syltetøy, frø, poteter, sukker, diverse) gir «annet», som er nøytralt i
    helseskåren, og innhentingen melder at kategorien må vurderes. Reservekategorien fra
    Poore & Nemecek (ADR 0076) er fjernet, for den gjettet råvarens kategori på bearbeidede produkter.
+6. **Et kontrollert anslag vises merket.** Peder bestemte 26.12.2026 at leseren skal se et anslag tydelig, for
+   eksempel «ca. 4 porsjoner (anslått)», med forbehold ved tallene per porsjon. Én agent foreslår antallet med
+   `set_servings` ut fra retten og hele rettens vekt og energi, som koden regner ut. En annen agent gjør sitt
+   eget anslag og godkjenner. Da settes `servingsEstimateApproved`, oppskriften kjøres gjennom gaten på nytt,
+   og den kan vises. `servingsNotInSource` blir stående, også når redaktøren endrer antallet. En ny
+   standardisering fjerner godkjenningen, og modellen kan ikke sette noen av merkene. Handlingen gjelder
+   også oppskrifter som ble ferdige før regelen kom (`acceptsReviewDecision`, unntak fra ADR 0170). En
+   standardporsjon per person regnes først ut når antallet er avgjort.
 
 ## Konsekvenser
 
 - Oppskriftene i køen er merket og ryddet etter samme regler, og en test holder dem slik.
-- Tre oppskrifter var alt på nettstedet uten belagt antall (gresk salat, speilegg, tzatziki). De er ikke
-  merket, for da ville seedingen fjernet dem. Hvordan et anslag skal vises og avklares, er Peders valg; til
-  det er avgjort, er kildens tall den eneste veien ut av saken.
-- Oppgir kilden et intervall («6–8 porsjoner»), er regelen ikke avgjort. Denne beslutningen endrer ikke det.
+- Tre oppskrifter var alt på nettstedet uten belagt antall. De er merket som godkjente anslag med samme antall
+  som før: gresk salat 2, speilegg 1 og tzatziki 4. Anslagene er kontrollert i PR-en som innførte pkt. 6.
+- Oppgir kilden et intervall («6–8 porsjoner»), er regelen ikke avgjort. `set_servings` skal ikke brukes for dem før det er bestemt.

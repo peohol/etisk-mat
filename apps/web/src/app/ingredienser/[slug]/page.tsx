@@ -24,6 +24,7 @@ import { edibleFractionOf } from "@/data/ingredient-data-borrow";
 import { ingredientEdiblePrice, ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
+import { servingsLabel } from "@/lib/format-servings";
 import {
   isKnownIngredient,
   loadCatalogueIngredientBySlug,
@@ -765,7 +766,7 @@ export default async function IngredientDetailPage({
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600, fontSize: 14 }}>{recipe.title}</div>
                       <div className="em-faint" style={{ fontSize: 12 }}>
-                        {recipe.servings} porsjoner
+                        {servingsLabel(recipe.servings, recipe.servingsEstimated)}
                       </div>
                     </div>
                     <Icon name="chevron" size={14} style={{ color: "var(--em-ink-3)" }} />

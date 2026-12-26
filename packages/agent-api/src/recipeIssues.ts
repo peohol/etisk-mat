@@ -6,6 +6,7 @@ import {
   FRIED_MASS_ASSUMPTION_NOTE,
   friedLines,
   fryingOilGrams,
+  hasUndecidedServings,
   fryingOilUptakeStudy,
   sourceStatesFryingFatQuantity,
   lostSourceQuantities,
@@ -22,6 +23,7 @@ import {
   type ReviewIssueKind,
   type ReviewIssueSeverity,
   type ReviewResolutionAction,
+  type ServingsOrigin,
 } from "@etisk-mat/domain";
 import type { ActionDefinition, ActionResult } from "./actions";
 import { BLOCKED_BY_REVIEW, decidedRulesGranting } from "./clarification";
@@ -61,10 +63,23 @@ export interface RecipeIssueView {
   context: Record<string, unknown> | null;
 }
 
-/** Oppskriften slik agenten trenger den for å vurdere et problem. */
-export interface RecipeIssueRecipe {
+/** Hele rettens vekt og energi, regnet ut av koden. `null` når det ikke kan regnes ut. */
+export interface RecipeServingsBasis {
+  totalGrams: number | null;
+  totalKcal: number | null;
+  /** Linjer uten kjent vekt; vekten av hele retten er da et minstemål. */
+  linesWithoutWeight: string[];
+}
+
+/**
+ * Oppskriften slik agenten trenger den for å vurdere et problem. Oppgir ikke kilden antall porsjoner, er
+ * `servings` et anslag (`servingsNotInSource`), godkjent eller ikke (`servingsEstimateApproved`).
+ */
+export interface RecipeIssueRecipe extends ServingsOrigin {
   title: string;
   servings: number;
+  /** Grunnlaget for å anslå antall porsjoner, når det er det problemet gjelder. */
+  servingsBasis?: RecipeServingsBasis;
   source: { title: string; url: string | null };
   ingredients: Array<{
     position: number;
@@ -211,6 +226,7 @@ export interface RecipeIssuePort {
  * (trinn A) og tas ikke her; ren informasjon (f.eks. manglende kcal-skalering) heller ikke.
  */
 export const AGENT_RECIPE_ISSUE_KINDS: readonly ReviewIssueKind[] = [
+  "missing_servings",
   "ill_defined_quantity",
   "missing_weight",
   "optional_ingredient",
@@ -231,6 +247,7 @@ export const AGENT_RECIPE_ISSUE_KINDS: readonly ReviewIssueKind[] = [
 const AGENT_RESOLUTION_ACTIONS: readonly ReviewResolutionAction[] = [
   "set_quantity",
   "accept_unspecified",
+  "set_servings",
   "remove",
   "edit_steps",
   "choose_match",
@@ -254,6 +271,9 @@ export function agentActionsForIssue(issue: {
       !(action === "dismiss" && issue.severity === "blocker"),
   );
 }
+
+/** Høyeste antall porsjoner en agent kan anslå. Fanger tastefeil; ingen vanlig oppskrift gir flere. */
+const MAX_ESTIMATED_SERVINGS = 50;
 
 /** Kontrolloppgavene for oppskriftsproblemer skilles fra andre kontroller på `reviewWith`. */
 const REVIEW_WITH = "review_recipe_issue";
@@ -283,6 +303,12 @@ const ResolutionFields = z.discriminatedUnion("action", [
       action: z.literal("edit_steps"),
       steps: z.array(text.max(1000)).min(1).max(60),
       equipment: z.array(text.max(200)).max(40).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("set_servings"),
+      servings: z.number().int().min(1).max(MAX_ESTIMATED_SERVINGS),
     })
     .strict(),
   z.object({ action: z.literal("choose_match"), matchedIngredientId: text.max(200) }).strict(),
@@ -561,6 +587,13 @@ async function deriveQuantity(
 
   const [rule] = await decidedRulesGranting(ports, "standard_portion", line.ingredientId, taskKind);
   const facts = rule ? await port.portionMassFacts(line) : null;
+  // Mengden er antall porsjoner × porsjonsvekt, så antallet må være avgjort først (#674).
+  if (rule && hasUndecidedServings(recipe)) {
+    return fail(
+      "reference_unsettled",
+      "Kilden oppgir ikke antall porsjoner, og anslaget er ikke godkjent og innført ennå. Mengden regnes fra antallet, så løs problemet missing_servings først, og prøv igjen etter neste kjøring.",
+    );
+  }
   const portion = standardServingPortion(facts, recipe.servings);
   if (!rule || !facts || !portion) return fail("quantity_not_in_source", NOT_IN_SOURCE_MESSAGE);
   const ruleRef = { id: rule.id, title: rule.title, answer: rule.answer };
@@ -810,7 +843,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen, eller requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen, eller requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), set_servings (servings: helt tall; bare når kilden ikke oppgir antall porsjoner. Anslå hvor mange porsjoner oppskriften gir ut fra hva slags rett det er, og vekten og energien til hele retten i recipe.servingsBasis fra get_recipe_issue, og skriv regnestykket i rationale. Leseren ser antallet som et anslag. Står det likevel et antall eller et intervall («6–8») i kilden, gi fra deg oppgaven med release_task (blocked) og skriv kildens ord. Har en linje fått mengde som standardporsjon per person, må antallet være det mengden er regnet for), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -969,7 +1002,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const review: ActionDefinition<typeof reviewInput> = {
     name: REVIEW_WITH,
     description:
-      "Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. approve lagrer løsningen (bare hvis problemet fortsatt er åpent); koordinatoren ber om ny kjøring med request_recipe_reruns etter runden. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
+      "Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. For set_servings: gjør ditt eget anslag først, og godkjenn bare når gram og kcal per porsjon i forhåndsvisningen er rimelig for retten og kilden ikke oppgir noe antall. approve lagrer løsningen (bare hvis problemet fortsatt er åpent); koordinatoren ber om ny kjøring med request_recipe_reruns etter runden. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
     roles: ["kontroll"],
     input: reviewInput,
     handler: async (ports, caller, input) => {

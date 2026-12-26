@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptsReviewDecision,
   ReviewIssue,
   ReviewResolution,
   ReviewResolutionAuditEntry,
@@ -563,5 +564,15 @@ describe("isSystemHandledDataGapIssue (ADR 0190)", () => {
     expect(isSystemHandledDataGapIssue({ kind: "ill_defined_quantity", severity: "warning" })).toBe(
       false,
     );
+  });
+});
+
+describe("acceptsReviewDecision", () => {
+  it("tar problemer mens oppskriften vurderes, og bare porsjonene etterpå (#674)", () => {
+    expect(acceptsReviewDecision("needs_review", { kind: "ill_defined_quantity" })).toBe(true);
+    expect(acceptsReviewDecision("published", { kind: "missing_servings" })).toBe(true);
+    expect(acceptsReviewDecision("published", { kind: "ill_defined_quantity" })).toBe(false);
+    expect(acceptsReviewDecision("rejected", { kind: "missing_servings" })).toBe(false);
+    expect(acceptsReviewDecision(undefined, { kind: "missing_servings" })).toBe(false);
   });
 });

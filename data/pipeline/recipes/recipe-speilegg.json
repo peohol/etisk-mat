@@ -5,6 +5,8 @@
     "slug": "speilegg",
     "description": "Enkelt speilegg stekt i panne.",
     "servings": 1,
+    "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-egg",

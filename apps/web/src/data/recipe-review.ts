@@ -43,6 +43,7 @@ export interface RecipeReviewDetail {
   recipe?: {
     title: string;
     servings: number;
+    servingsEstimated: boolean;
     ingredientLines: string[];
     steps: string[];
     sourceUrl?: string;
@@ -68,7 +69,10 @@ export interface RecipeReviewDetail {
 
 /** Henter kandidat-visningen (fra den leste pipeline-køen) for én kandidat-id. */
 /** Kandidaten i fil-køen, eller `undefined` når den mangler. */
-export function candidateById(candidateId: string, baseDir?: string): PipelineCandidateView | undefined {
+export function candidateById(
+  candidateId: string,
+  baseDir?: string,
+): PipelineCandidateView | undefined {
   return loadPipelineAdminData(baseDir).candidates.find((c) => c.id === candidateId);
 }
 
@@ -118,6 +122,7 @@ export function loadRecipeReviewDetail(
         detail.recipe = {
           title: recipe.title,
           servings: recipe.servings,
+          servingsEstimated: recipe.servingsNotInSource === true,
           ingredientLines,
           steps: recipe.steps,
           ...(recipe.source.url ? { sourceUrl: recipe.source.url } : {}),

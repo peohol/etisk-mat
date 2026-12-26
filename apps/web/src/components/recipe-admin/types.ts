@@ -11,9 +11,7 @@ import type { DisplayUnit, RecipeStep } from "@etisk-mat/domain";
  * lest ved visning både før og etter publisering), men uten funksjonene som forutsetter en publisert
  * DB-oppskrift: byttealternativer, skjul/vis/slett og «ny ingrediens»-agentsporet.
  */
-export type RecipeAdminTarget =
-  | { kind: "published" }
-  | { kind: "candidate"; candidateId: string };
+export type RecipeAdminTarget = { kind: "published" } | { kind: "candidate"; candidateId: string };
 
 /** En kjent ingrediens admin kan velge (legge til / bytte til), med enhetene som kan brukes. */
 export interface AdminCorpusItem {
@@ -57,6 +55,8 @@ export interface RecipeAdminData {
   title: string;
   description: string;
   servings: number;
+  /** Kilden oppgir ikke antallet; det vises som et anslag også når redaktøren endrer det. */
+  servingsEstimated: boolean;
   totalTimeMinutes: number | null;
   lines: AdminLineView[];
   /** Hele det gjeldende stegsettet (inkl. «finn fram»-stegene, som bevares urørt). */

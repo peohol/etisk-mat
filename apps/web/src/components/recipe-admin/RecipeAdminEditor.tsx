@@ -650,6 +650,11 @@ export default function RecipeAdminEditor({
                 onChange={(event) => setServings(event.target.value)}
                 style={{ ...inputStyle, width: 90, marginTop: 4, display: "block" }}
               />
+              {data.servingsEstimated ? (
+                <span className="em-faint" style={{ fontSize: 12, fontWeight: 400 }}>
+                  Kilden oppgir ikke antallet. Det vises som et anslag.
+                </span>
+              ) : null}
             </label>
             <label style={{ fontSize: 13, fontWeight: 600 }}>
               Total tid (minutter)

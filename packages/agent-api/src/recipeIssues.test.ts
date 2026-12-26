@@ -38,6 +38,11 @@ const QUANTITY = issue("issue-q-line8", "ill_defined_quantity");
 const EQUIPMENT = issue("issue-kniv", "unused_equipment", "warning");
 const DATA_GAP = issue("issue-miljo", "missing_environment", "warning");
 
+const SERVINGS: RecipeIssueView = {
+  ...issue("issue-servings", "missing_servings"),
+  subject: { linePosition: null, ingredientName: null, stepOrder: null, equipmentName: null },
+};
+
 /** Brødet i «2–3 slices of bread, buttered», med høyeste verdi. */
 const BREAD: RecipeIssueRecipe["ingredients"][number] = {
   position: 9,
@@ -57,6 +62,7 @@ function setup(
   lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> = {},
   otherLines: RecipeIssueRecipe["ingredients"] = [],
   issues: RecipeIssueView[] = [QUANTITY, EQUIPMENT, DATA_GAP],
+  recipeOverride: Partial<RecipeIssueRecipe> = {},
 ) {
   const base = fakePorts();
   const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
@@ -97,6 +103,7 @@ function setup(
               preparationSteps: [],
               cookingSteps: [],
               steps: ["Bland alt."],
+              ...recipeOverride,
             },
           }
         : null;
@@ -591,6 +598,89 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         sourceFoodName: "Loff, kjøpt",
       },
     });
+  });
+
+  it("standardporsjon venter til et anslått antall porsjoner er godkjent (#674)", async () => {
+    const rule = {
+      id: "de91d7cf-0b93-4d6b-8b90-d6e2e870ae71",
+      status: "decided",
+      title: "Tilbehør til servering",
+      answer: "Fast mengde per porsjon.",
+      options: [{ label: "Fast", consequence: "Én per person.", grants: ["standard_portion"] }],
+      chosenOption: 0,
+      scope: { ingredients: ["ing-loff"], taskKinds: ["resolve_recipe_issue"] },
+    } as unknown as Clarification;
+    const propose = async (origin: Partial<RecipeIssueRecipe>) => {
+      const { ports, claim, resolveOne } = setup(
+        { ingredientId: "ing-loff", name: "Loff", note: "til servering", optional: false },
+        [],
+        undefined,
+        origin,
+      );
+      const withRule = {
+        ...ports,
+        recipeIssues: {
+          ...ports.recipeIssues,
+          portionMassFacts: async () => ({
+            gramPerCountedUnit: { skive: 40 },
+            sourceFoodName: "Loff, kjøpt",
+          }),
+        },
+        clarifications: { list: async () => [rule] } as unknown as ClarificationPort,
+      };
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = resolveOne("issue-q-line8");
+      claim(task.id);
+      return dispatch(withRule, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_quantity", displayQuantity: 160, displayUnit: "g" },
+          rationale: "Regelen gir én skive loff per person.",
+        },
+      });
+    };
+    expect(await propose({ servingsNotInSource: true })).toMatchObject({
+      code: "reference_unsettled",
+    });
+    expect(
+      await propose({ servingsNotInSource: true, servingsEstimateApproved: true }),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("anslått antall porsjoner lagres først etter kontroll, og kan ikke avvises bort (#674)", async () => {
+    const { ports, claim, resolveOne, tasks, recorded } = setup({}, [], [SERVINGS], {
+      servingsNotInSource: true,
+    });
+    expect(agentActionsForIssue(SERVINGS)).toEqual(["set_servings", "requeue"]);
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = resolveOne(SERVINGS.issueId);
+    claim(task.id);
+    const propose = (servings: number) =>
+      dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_servings", servings },
+          rationale: "Hele retten er 1000 g og 600 kcal, som er en vanlig forrett til fire.",
+        },
+      });
+    expect(await propose(2.5)).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await propose(4)).toMatchObject({ ok: true });
+    expect(recorded).toEqual([]);
+    const review = [...tasks.values()].find((item) => item.kind === "quality_check")!;
+    claim(review.id);
+    expect(
+      await dispatch(ports, KEY_FOR.kontroll, {
+        action: "review_recipe_issue",
+        input: { taskId: review.id, claimToken: TOKEN, verdict: "approve", reason: REASON },
+      }),
+    ).toMatchObject({ ok: true });
+    expect(recorded).toMatchObject([
+      { issueId: SERVINGS.issueId, action: "set_servings", structuredPayload: { servings: 4 } },
+    ]);
   });
 
   it("relativ mengde etter regel: koden regner ut fra den andre linjens vekt (ADR 0184 pkt. 9)", async () => {

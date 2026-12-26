@@ -5,6 +5,8 @@
     "slug": "tzatziki",
     "description": "Gresk yoghurtsaus med agurk, hvitløk og dill. God som dip, til pita eller som tilbehør til grillmat.",
     "servings": 4,
+    "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "ingredients": [
       {
         "ingredientId": "ing-yoghurt",
@@ -22,8 +24,6 @@
         "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 4,
         "displayUnit": "stk",
-        "canonicalQuantity": 12,
-        "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
         "form": "finhakket",

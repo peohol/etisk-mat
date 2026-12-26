@@ -232,11 +232,16 @@ export const Recipe = z
     servings: z.number().int().positive(),
     /**
      * Kilden oppgir ikke ett bestemt antall porsjoner, så `servings` er et anslag uten kilde (#674).
-     * Settes av koden etter standardiseringen, aldri av en modell. Oppskriften holdes tilbake fra
-     * publisering så lenge markøren står (`missing_servings`), fordi alle tall per porsjon bygger på
-     * antallet.
+     * Settes av koden etter standardiseringen, aldri av en modell. Alle tall per porsjon bygger på
+     * antallet, så leseren ser alltid at det er et anslag.
      */
     servingsNotInSource: z.literal(true).optional(),
+    /**
+     * Anslaget er foreslått av én agent og godkjent av en annen, og kan vises merket på nettstedet. Uten
+     * denne holdes en oppskrift med anslag tilbake fra publisering (`missing_servings`). Settes bare av
+     * beslutningen `set_servings`, aldri av en modell.
+     */
+    servingsEstimateApproved: z.literal(true).optional(),
     /**
      * Samlet tid i minutter, slik kilden oppgir den. Settes av koden (`withSourceTotalTime`) og står tom
      * når kilden ikke oppgir noen (#689).
@@ -284,6 +289,10 @@ export const Recipe = z
   .refine((recipe) => recipe.status !== "published" || !recipe.isExampleData, {
     message: "Eksempeldata kan ikke ha status 'published'.",
     path: ["status"],
+  })
+  .refine((recipe) => !recipe.servingsEstimateApproved || recipe.servingsNotInSource, {
+    message: "Et godkjent anslag på porsjoner gjelder bare når kilden ikke oppgir antallet.",
+    path: ["servingsEstimateApproved"],
   });
 export type Recipe = z.infer<typeof Recipe>;
 
@@ -291,12 +300,20 @@ export type Recipe = z.infer<typeof Recipe>;
  * Fjerner det modellen ikke har lov til å bestemme når den standardiserer en oppskrift:
  *  - `unspecifiedAccepted` settes bare av `planReviewResolutions` etter en regel og uavhengig kontroll
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
+ *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
+ *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - skår og pris regnes ut av koden fra kildebelagte data (prinsipp 9, #689);
  *  - de strukturerte stegene lages og kontrolleres i et eget steg, og publisering skjer gjennom porten.
  * Ren funksjon.
  */
 export function withoutModelDecisions(recipe: Recipe): Recipe {
-  const { pricePerServingNok: _price, structuredSteps: _steps, ...rest } = recipe;
+  const {
+    pricePerServingNok: _price,
+    structuredSteps: _steps,
+    servingsNotInSource: _servingsOrigin,
+    servingsEstimateApproved: _servingsApproval,
+    ...rest
+  } = recipe;
   return {
     ...rest,
     scores: [],

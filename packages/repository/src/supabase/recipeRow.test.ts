@@ -57,6 +57,33 @@ function buildRecipe(): Recipe {
   });
 }
 
+describe("recipeRow: anslått antall porsjoner (#674)", () => {
+  it("bevarer at antallet er et godkjent anslag", () => {
+    const row = toRecipeRow({
+      ...buildRecipe(),
+      servingsNotInSource: true,
+      servingsEstimateApproved: true,
+    });
+    expect(
+      fromRecipeRow(row, [toRecipeIngredientRow(buildRecipe().ingredients[0]!)], SOURCE),
+    ).toMatchObject({ servings: 2, servingsNotInSource: true, servingsEstimateApproved: true });
+  });
+
+  it("leser en rad uten feltene som et antall fra kilden", () => {
+    const {
+      servings_not_in_source: _origin,
+      servings_estimate_approved: _approved,
+      ...old
+    } = toRecipeRow(buildRecipe());
+    const recipe = fromRecipeRow(
+      old as ReturnType<typeof toRecipeRow>,
+      [toRecipeIngredientRow(buildRecipe().ingredients[0]!)],
+      SOURCE,
+    );
+    expect(recipe.servingsNotInSource).toBeUndefined();
+  });
+});
+
 describe("recipeRow visningsfelter (ADR 0136)", () => {
   it("toRecipeRow tar med tilberedningstid, utstyr, prep/cook-steg og strukturerte steg", () => {
     const row = toRecipeRow(buildRecipe());

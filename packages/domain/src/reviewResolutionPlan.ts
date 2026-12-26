@@ -8,6 +8,7 @@ import {
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
+import { hasUndecidedServings, withApprovedServingsEstimate } from "./recipeServings";
 import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossCheck";
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
@@ -86,6 +87,7 @@ export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new S
   "requeue",
   "set_quantity",
   "accept_unspecified",
+  "set_servings",
   "choose_match",
   "enter_data",
   "borrow_data",
@@ -305,6 +307,7 @@ export function planReviewResolutions(
   const borrowNutritionRequests: { targetIngredientId: string; sourceIngredientId: string }[] = [];
   let requeue = false;
   let recipeChanged = false;
+  let approvedServings: number | undefined;
 
   const skip = (issueId: string, action: ReviewResolutionAction, reason: string) => {
     outcomes.push({ issueId, action, applied: false, reason });
@@ -433,6 +436,29 @@ export function planReviewResolutions(
           optional: false,
           ...(nextNote !== undefined ? { note: nextNote } : {}),
         });
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "set_servings": {
+        // Kilden oppgir ikke antallet (#674): et anslag settes og merkes som godkjent. Tallene per porsjon
+        // endres, så retten skåres på nytt.
+        const servings = numberFrom(resolution.structuredPayload, "servings");
+        if (issue.kind !== "missing_servings" || !hasUndecidedServings(recipe)) {
+          skip(
+            issueId,
+            action,
+            "set_servings gjelder bare når kilden ikke oppgir antall porsjoner.",
+          );
+          break;
+        }
+        if (servings === undefined || !Number.isInteger(servings) || servings < 1) {
+          skip(issueId, action, "set_servings krever servings (helt tall, minst 1).");
+          break;
+        }
+        approvedServings = servings;
         recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);
@@ -743,7 +769,9 @@ export function planReviewResolutions(
   const updatedRecipe =
     recipeChanged || equipmentChanged
       ? Recipe.parse({
-          ...recipe,
+          ...(approvedServings === undefined
+            ? recipe
+            : withApprovedServingsEstimate(recipe, approvedServings)),
           ingredients: finalIngredients,
           ...(equipmentChanged ? { equipment: nextEquipment } : {}),
           // edit_steps: den flate lista blir autoritativ; fire-seksjons-feltene nullstilles og

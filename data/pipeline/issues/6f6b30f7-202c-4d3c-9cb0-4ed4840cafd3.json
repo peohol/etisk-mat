@@ -2,6 +2,19 @@
   "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
   "issues": [
     {
+      "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 4
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T08:02:17.747Z"
+    },
+    {
       "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_nutrition-line8",
       "kind": "missing_nutrition",
       "severity": "warning",

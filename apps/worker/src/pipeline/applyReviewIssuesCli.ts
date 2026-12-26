@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  acceptsReviewDecision,
   agentInstructionsFromResolutions,
   buildBorrowedNutritionEvidence,
   buildRecipeSubmission,
@@ -195,10 +196,16 @@ export async function handleApplyReviewIssues(
     }
 
     // Requeue-drevne beslutninger kan bare effektueres hvis kandidaten faktisk kan re-inntas for
-    // re-skåring (needs_review → evidence_gathered). Er den ikke det (f.eks. publisert), fail-closer
+    // re-skåring (`acceptsReviewDecision`). Er den ikke det (f.eks. publisert), fail-closer
     // planleggeren dem (ADR 0170) så datahullet ikke stille forsvinner fra admin-køen (Codex PR #500).
     const candidate = candidateById.get(candidateId);
-    const canRequeue = candidate?.status === "needs_review";
+    const decidedIds = new Set(candidateResolutions.map((resolution) => resolution.issueId));
+    const canRequeue = issues.some(
+      (issue) =>
+        issue.status === "open" &&
+        decidedIds.has(issue.id) &&
+        acceptsReviewDecision(candidate?.status, issue),
+    );
     const plan = planReviewResolutions(
       entry.recipe,
       issues,
@@ -321,7 +328,7 @@ export async function handleApplyReviewIssues(
   if (requeueCandidates.length > 0) {
     if (dryRun) {
       lines.push(
-        `  Ville re-inntatt (requeue): ${requeueCandidates.join(", ")} (needs_review → evidence_gathered).`,
+        `  Ville re-inntatt (requeue): ${requeueCandidates.join(", ")} (→ evidence_gathered).`,
       );
     } else {
       // Requeue = admin korrigerte issuene og ber om ny kjøring. RE-INNTA den korrigerte kandidaten
@@ -329,25 +336,17 @@ export async function handleApplyReviewIssues(
       // KI-svar (forklaring/utstyr/skeptiker) så re-kjøringen krever friske svar mot det korrigerte
       // grunnlaget. Deretter kjøres skåring → forklaring → utstyr → review på nytt.
       const reintaken: string[] = [];
-      const notReintaken: string[] = [];
       for (const candidateId of requeueCandidates) {
         const candidate = await loadCandidate(baseDir, candidateId);
-        if (candidate.status !== "needs_review") {
-          notReintaken.push(`${candidateId} (status ${candidate.status})`);
-          continue;
-        }
         await advanceCandidate(candidate, "evidence_gathered", {}, stores);
         await clearDownstreamResponses(baseDir, candidateId);
         reintaken.push(candidateId);
       }
       if (reintaken.length > 0) {
         lines.push(
-          `  Re-inntatt for ny kjøring (requeue): ${reintaken.join(", ")} (needs_review → evidence_gathered). ` +
+          `  Re-inntatt for ny kjøring (requeue): ${reintaken.join(", ")} (→ evidence_gathered). ` +
             "Neste: kjør skåring → forklaring → utstyr → review på nytt.",
         );
-      }
-      if (notReintaken.length > 0) {
-        lines.push(`  Kunne ikke re-innta (ikke needs_review): ${notReintaken.join(", ")}.`);
       }
     }
   }

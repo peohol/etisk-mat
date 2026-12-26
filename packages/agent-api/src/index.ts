@@ -102,6 +102,7 @@ export {
   type RecipeIssueRecipe,
   type RecipeIssueView,
   type RecipeResolutionRejection,
+  type RecipeServingsBasis,
 } from "./recipeIssues";
 export type {
   RecipeDecisionDetail,

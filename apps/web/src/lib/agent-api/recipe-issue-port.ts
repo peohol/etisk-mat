@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import {
+  acceptsReviewDecision,
   pendingReviewIssues,
   type Recipe,
   type ReviewIssue,
@@ -14,7 +15,6 @@ import type {
 } from "@etisk-mat/agent-api";
 import {
   candidateById,
-  isCandidateAwaitingReview,
   loadCandidateIngredientNames,
   loadCandidateRecipe,
   loadCandidateSourceIngredientLines,
@@ -26,7 +26,7 @@ import {
   loadReviewIssuesForCandidate,
   reviewResolutionSnapshot,
 } from "@/data/review-issue";
-import { buildResolutionPreview } from "@/data/review-preview";
+import { buildResolutionPreview, recipeServingsBasis } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { candidatesReadyToResume, loadUnresolvedWeightPositions } from "@/data/recipe-readiness";
@@ -99,15 +99,21 @@ export async function rerunsInProgress(): Promise<Map<string, string>> {
   return running;
 }
 
-/** Problemer uten beslutning for oppskrifter som venter på vurdering. Kaster ved lagringsfeil. */
+/** Kan problemet avgjøres nå? Samme regel som når løsningen tas i bruk (`apply-review-issues`). */
+function acceptsDecision(issue: ReviewIssue): boolean {
+  return (
+    issue.candidateId !== undefined &&
+    acceptsReviewDecision(candidateById(issue.candidateId)?.status, issue)
+  );
+}
+
+/** Problemer uten beslutning som kan avgjøres nå. Kaster ved lagringsfeil. */
 export async function pendingIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue[]> {
   if (!getReviewResolutionRepository()) return [];
   return pendingReviewIssues(
     loadAllReviewIssues(),
     resolutions ?? (await loadResolutions()),
-  ).filter(
-    (issue) => issue.candidateId !== undefined && isCandidateAwaitingReview(issue.candidateId),
-  );
+  ).filter(acceptsDecision);
 }
 
 /** Åpne problemer: uten beslutning, og uten en pågående kjøring for oppskriften. */
@@ -126,11 +132,12 @@ function candidateResolutions(
 }
 
 /**
- * Hva i oppskriften et problem (og dermed løsningen på det) berører: én ingredienslinje, eller stegene
- * og utstyret. Løsninger på ulike linjer påvirker ikke hverandre; å fjerne en linje flytter derimot
+ * Hva i oppskriften et problem (og dermed løsningen på det) berører: antall porsjoner, én ingredienslinje,
+ * eller stegene og utstyret. Løsninger på ulike linjer påvirker ikke hverandre; å fjerne en linje flytter derimot
  * posisjonene til alle linjene etter den.
  */
 function issueScope(issue: ReviewIssue | undefined): string {
+  if (issue?.kind === "missing_servings") return "servings";
   return issue?.subjectType === "recipe_line" && issue.linePosition !== undefined
     ? `line:${issue.linePosition}`
     : "steps";
@@ -203,6 +210,8 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
   return {
     title: recipe.title,
     servings: recipe.servings,
+    ...(recipe.servingsNotInSource ? { servingsNotInSource: true as const } : {}),
+    ...(recipe.servingsEstimateApproved ? { servingsEstimateApproved: true as const } : {}),
     source: { title: recipe.source.title, url: recipe.source.url ?? null },
     ingredients: recipe.ingredients.map((line, position) => ({
       position,
@@ -310,7 +319,12 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       if (!found) return null;
       return {
         issue: view(found.issue, found.recipe, found.names),
-        recipe: describeRecipe(found.recipe, found.names),
+        recipe: {
+          ...describeRecipe(found.recipe, found.names),
+          ...(found.issue.kind === "missing_servings"
+            ? { servingsBasis: recipeServingsBasis(found.recipe) }
+            : {}),
+        },
       };
     },
 
@@ -471,6 +485,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       const byCandidate = new Map<string, number>();
       for (const issue of loadAllReviewIssues()) {
         if (!issue.candidateId || issue.status !== "open" || !decided.has(issue.id)) continue;
+        if (!acceptsDecision(issue)) continue;
         byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
       }
       // Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i
@@ -503,7 +518,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         ),
       );
       const candidateIds = new Set([
-        ...[...byCandidate.keys()].filter((candidateId) => isCandidateAwaitingReview(candidateId)),
+        ...byCandidate.keys(),
         ...decisionByCandidate.keys(),
         ...dataComplete,
       ]);

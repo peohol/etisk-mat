@@ -3,8 +3,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  Recipe,
   ReviewIssue,
   ReviewResolution,
+  detectMissingServingsReviewIssues,
   detectRecipeShapeReviewIssues,
   type RecipeIngredient,
   type ReviewResolutionAction,
@@ -469,6 +471,35 @@ describe("handleApplyReviewIssues", () => {
     expect(result.message).toContain("0 anvendt");
   });
 
+  it("publisert kandidat uten kjent antall porsjoner: anslaget settes, og retten vurderes på nytt (#674)", async () => {
+    const recipe = Recipe.parse({
+      ...IMPORTED_RECIPE.recipe,
+      servingsNotInSource: true,
+      status: "published",
+    });
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
+    await writeJson("recipes/recipe-test.json", { ...IMPORTED_RECIPE, recipe });
+    const issues = detectMissingServingsReviewIssues(CANDIDATE_ID, recipe, TS);
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues });
+
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      createId: () => "99999999-9999-4999-8999-999999999999",
+      resolutions: staticResolutionsPort([
+        resolution(issues[0]!.id, "set_servings", { structuredPayload: { servings: 6 } }),
+      ]),
+    });
+
+    expect(result.message).toContain("1 anvendt");
+    expect((await readRecipe()).recipe).toMatchObject({
+      servings: 6,
+      servingsNotInSource: true,
+      servingsEstimateApproved: true,
+    });
+    expect((await readIssueStatuses())[issues[0]!.id]).toBe("resolved");
+    expect(await readCandidateStatus()).toBe("evidence_gathered");
+  });
+
   it("publisert kandidat: enter_data skriver IKKE bevis og lar issuet stå open", async () => {
     await writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
     await writeJson("recipes/recipe-test.json", IMPORTED_RECIPE);
@@ -484,7 +515,10 @@ describe("handleApplyReviewIssues", () => {
       status: "open",
       detectedAt: TS,
     };
-    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [envIssue] });
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [envIssue],
+    });
 
     const result = await handleApplyReviewIssues(baseDir, {
       now: () => new Date(NOW),

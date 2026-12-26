@@ -92,6 +92,9 @@ describe("servingsDataGap (#674)", () => {
     expect(hasServingsGap(gaps)).toBe(true);
     expect(servingsDataGap({ servings: 4 })).toEqual([]);
     expect(
+      servingsDataGap({ servings: 4, servingsNotInSource: true, servingsEstimateApproved: true }),
+    ).toEqual([]);
+    expect(
       hasServingsGap(
         recipeOpenDataGaps(
           ["ing-ost"],

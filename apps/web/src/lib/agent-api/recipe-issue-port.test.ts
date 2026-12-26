@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ReviewResolution } from "@etisk-mat/domain";
+import { detectMissingServingsReviewIssues, type ReviewResolution } from "@etisk-mat/domain";
 
 vi.mock("server-only", () => ({}));
 
@@ -93,6 +93,7 @@ function storeResolution(id: string, issue: string, action: ReviewResolution["ac
     ...(action === "set_quantity"
       ? { structuredPayload: { displayQuantity: 50, displayUnit: "g" } }
       : {}),
+    ...(action === "set_servings" ? { structuredPayload: { servings: 6 } } : {}),
     createdAt: "2026-12-09T00:00:00.000Z",
     updatedAt: "2026-12-09T00:00:00.000Z",
   });
@@ -295,6 +296,53 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       const candidate = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
       writeFileSync(file, JSON.stringify({ ...candidate, status: "rejected" }));
       expect(await port.listRerunsInProgress()).toEqual([]);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("tar bare porsjonene for en oppskrift som alt er ferdig vurdert (#674)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    const edit = (rel: string, change: (value: Record<string, unknown>) => unknown) => {
+      const file = path.join(copy, "data", "pipeline", rel);
+      writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, "utf8")))));
+    };
+    try {
+      edit(`candidates/${CANDIDATE}.json`, (value) => ({ ...value, status: "published" }));
+      edit("recipes/recipe-gazpacho.json", (value) => ({
+        ...value,
+        recipe: { ...(value.recipe as object), servingsNotInSource: true },
+      }));
+      edit(`issues/${CANDIDATE}.json`, (value) => ({
+        ...value,
+        issues: [
+          ...detectMissingServingsReviewIssues(
+            CANDIDATE,
+            { servings: 4, servingsNotInSource: true },
+            "2026-12-26T08:00:00.000Z",
+          ),
+          ...(value.issues as unknown[]),
+        ],
+      }));
+      const port = createWebRecipeIssuePort();
+      const open = (await port.listOpenIssues()).filter((item) => item.candidateId === CANDIDATE);
+      expect(open.map((item) => item.kind)).toEqual(["missing_servings"]);
+
+      const found = await port.getIssue(open[0]!.issueId);
+      expect(found).toMatchObject({
+        recipe: { servingsNotInSource: true, servingsBasis: { totalGrams: expect.any(Number) } },
+      });
+      const preview = await port.preview({
+        issueId: open[0]!.issueId,
+        action: "set_servings",
+        structuredPayload: { servings: 6 },
+      });
+      expect(preview).toMatchObject({ ok: true, preview: { servingsChange: { after: 6 } } });
+      storeResolution("00000000-0000-4000-8000-0000000000f1", open[0]!.issueId, "set_servings");
+      expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
