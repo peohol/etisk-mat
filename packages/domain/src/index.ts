@@ -84,3 +84,4 @@ export * from "./agentClarification";
 export * from "./wholeSpice";
 export * from "./standardPortion";
 export * from "./fryingOilUptake";
+export * from "./cookingFat";

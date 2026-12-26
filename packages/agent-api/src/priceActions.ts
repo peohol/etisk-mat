@@ -9,7 +9,7 @@ import {
   priceAge,
   PRICE_ITEM_FORM_LABELS,
   PRICE_LOOKUP_KEY_MAX_LENGTH,
-  PRICE_LOOKUP_MAX_EANS,
+  PRICE_LOOKUP_MAX_CODES,
   SEARCH_TERM_MAX,
   type AgentRole,
 } from "@etisk-mat/domain";
@@ -20,12 +20,12 @@ import type { AgentApiPorts, Caller } from "./ports";
 
 /**
  * Pris i agentflyten (ADR 0177, trinn A del 2). Agenten søker selv i Kassalapp (synonymer, stavemåter,
- * produktnavn), vurderer kandidatene og velger varer med strekkode. Koden henter de valgte varene på
+ * produktnavn), vurderer kandidatene og velger varer. Koden henter de valgte varene på
  * nytt fra Kassalapp, regner ut kr/kg og «typisk spenn» deterministisk, og lagrer resultatet som en ny,
  * uforanderlig prisversjon i databasen. Agenten oppgir aldri tall selv (prinsipp 9).
  *
- * Oppslaget (`lookupKey`) er 1–10 strekkoder skilt med komma, hver merket som hel eller renset vare
- * (`priceLookup.ts` i domenet). Den første er hovedvaren (hverdagsvaren prisen skal stå for); resten er
+ * Oppslaget (`lookupKey`) er varene skilt med komma, hver med strekkode eller butikkvare og merket som hel
+ * eller renset (`priceLookup.ts` i domenet). Den første er hovedvaren (hverdagsvaren prisen skal stå for); resten er
  * sammenlignbare hverdagsvarer som gir «typisk spenn».
  */
 
@@ -34,12 +34,16 @@ const { whole: WHOLE, edible: EDIBLE } = PRICE_ITEM_FORM_LABELS;
 /** Hva merket på hver vare betyr. Vises agenten der den velger varer. */
 const ITEM_FORM_RULE = `Merk hver vare: «:${WHOLE}» når noe i pakningens vekt vanligvis ikke spises (skall, stein, skrell, bein, stilk, kjernehus), «:${EDIBLE}» når alt i pakningen kan spises (skrelt, pillet, uten stein, frosne grønnsaker, juice, mel). Koden regner da om til pris per spiselig kilo. Se etter det i varenavnet, og skriv i begrunnelsen hva merket bygger på.`;
 
+/** Hvordan varer uten strekkode oppgis (#639). */
+const STORE_PRODUCT_RULE =
+  "Varer uten strekkode, som løsvekt, oppgis med lookupCode fra price_candidates: Kassalapps id og butikken, f.eks. «5103@JOKER_NO». Korte butikkoder (PLU) kan ikke brukes alene, for de kan bety ulike varer i ulike butikker. Selges samme vare under flere koder, skill dem med «+» («5251@JOKER_NO+10265@SPAR_NO»), så velges butikken i midten blant dem. Slå bare sammen samme slags vare (ikke økologisk med vanlig, eller hel med oppkuttet), og høyst én kode per butikk.";
+
 /** Regelen for lookupKey i pris, bygd fra grensene (brukes i alle feilmeldinger). */
-export const PRICE_LOOKUP_KEY_RULE = `lookupKey må være 1–${PRICE_LOOKUP_MAX_EANS} ulike strekkoder (${EAN_MIN_DIGITS}–${EAN_MAX_DIGITS} sifre) skilt med komma, hver med «:${WHOLE}» eller «:${EDIBLE}» etter; PLU-koder og andre korte koder kan ikke brukes. Den første er hovedvaren. ${ITEM_FORM_RULE}`;
+export const PRICE_LOOKUP_KEY_RULE = `lookupKey må være 1–${PRICE_LOOKUP_MAX_CODES} ulike strekkoder (${EAN_MIN_DIGITS}–${EAN_MAX_DIGITS} sifre) eller butikkvarer skilt med komma, hver vare med «:${WHOLE}» eller «:${EDIBLE}» etter. Den første er hovedvaren. ${STORE_PRODUCT_RULE} ${ITEM_FORM_RULE}`;
 
 /** Forklaring til gap_options for pris, der valgene ikke er en fast liste. */
 export const PRICE_GAP_OPTIONS_NOTE = {
-  howTo: `Pris har ingen fast liste. Søk med price_candidates (uten query søkes det på navnet, synonymene og søkeordene som er registrert; prøv ellers andre stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. ${ITEM_FORM_RULE} Legg gjerne til opptil ${PRICE_LOOKUP_MAX_EANS - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737:${EDIBLE},7311041013663:${EDIBLE}». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
+  howTo: `Pris har ingen fast liste. Søk med price_candidates (uten query søkes det på navnet, synonymene og søkeordene som er registrert; prøv ellers andre stavemåter og produktnavn), velg en representativ hverdagsvare og gi lookupCode (strekkoden når varen har en) som lookupKey. ${STORE_PRODUCT_RULE} ${ITEM_FORM_RULE} Legg gjerne til opptil ${PRICE_LOOKUP_MAX_CODES - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737:${EDIBLE},7311041013663:${EDIBLE}». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
 };
 
 /** Prisen for en vare i én butikk. */
@@ -54,11 +58,16 @@ export interface PriceCandidateStore {
 }
 
 /**
- * Én vare (strekkode) i Kassalapp. Pakning, pris og kr/kg gjelder butikken i midten (`store`), samme regel
+ * Én vare i Kassalapp: en strekkode i alle butikkene, eller én butikks vare uten strekkode. Pakning, pris og kr/kg gjelder butikken i midten (`store`), samme regel
  * som når prisen lagres; `stores` viser alle butikkene.
  */
 export interface PriceCandidate {
+  /** Strekkoden, eller null når varen ikke har en. */
   ean: string | null;
+  /** Koden varen velges med i `lookupKey`: strekkoden, ellers butikkvaren («5103@JOKER_NO»). */
+  lookupCode: string | null;
+  /** Butikkens egen korte kode (PLU), bare til opplysning. */
+  shortCode: string | null;
   name: string;
   brand: string | null;
   /** Kassalapps varekategori, bred til smal. Mangler for mange varer og er iblant feil. */
@@ -122,9 +131,9 @@ export interface IngredientCurrentPrice {
   bandSampleSize: number | null;
   productName: string;
   store: string | null;
-  /** Strekkodene prisen bygger på (hovedvaren først). */
+  /** Strekkodene prisen bygger på (hovedvaren først). Varer uten strekkode står bare i `lookupKey`. */
   eans: string[];
-  /** Samme varer med merket hel/renset, slik fill_gap og update_price tar imot dem. */
+  /** Alle varene med merket hel/renset, slik fill_gap og update_price tar imot dem. */
   lookupKey: string;
   /** Spiselig andel av en hel vare (0–1) fra Matvaretabellen, eller null når den er ukjent. */
   edibleFraction: number | null;
@@ -357,7 +366,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Hovedvaren kan ikke ha en pris over tre år. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options), og ordet som fant varen som searchTerm.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode, og én per butikk for varer uten strekkode, med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Hovedvaren kan ikke ha en pris over tre år. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk lookupCode med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options; samme løsvektvare i flere butikker slås sammen med «+»), og ordet som fant varen som searchTerm.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z
@@ -497,6 +506,8 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
           lookupKey,
           rationale,
           ...foundWith,
+          // Viser kontrolløren hvilke butikker og varer kodene står for, som i fill_gap.
+          summary: stored.summary,
           update: true,
         },
         priority: 0,

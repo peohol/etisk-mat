@@ -15,6 +15,7 @@ import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
   recipeAllergensOf,
+  isFreshNote,
   recipeDietOf,
 } from "@etisk-mat/domain";
 import {
@@ -1149,6 +1150,9 @@ export function pipelineRecipeView(
         ingredient: ingredientsById.get(id),
         imported: importedIngredientById(id),
         aliases: aliasesFor(id).map((alias) => alias.alias),
+        fresh: effectiveRecipe.ingredients.every(
+          (line) => line.ingredientId !== id || isFreshNote(line.note),
+        ),
       })),
     ),
     // Ingen eksempel-stemmer på ekte publiserte oppskrifter; ekte brukervurderinger legges på

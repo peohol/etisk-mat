@@ -85,6 +85,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Gamle butikkpriser justeres med SSBs prisindeks og vises som «anslått», og priser over tre år brukes
       ikke ([#730](https://github.com/peohol/etisk-mat/issues/730), ADR 20261226-8ene). Indeksen hentes på nytt
       hver måned.
+- [x] Løsvekt og andre varer uten strekkode kan velges som pris
+      ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
@@ -92,6 +94,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
       «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: pris på
       frossen spinat, så pasta med spinat får vekt.
+- [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
+      «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
+      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere. Frityr venter på Peders svar (57c79a60).
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
       ([#718](https://github.com/peohol/etisk-mat/issues/718)).
 - [ ] Følg opp risikobasert CI (ADR 20261212-d125) rundt 19.12: sjekk at nattlig full kjøring ikke
@@ -113,9 +118,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Honning, majones og andre animalske varer utenfor de animalske kategoriene gir ikke lenger «Vegansk»
       eller dyrevelferd 100, og usikre varer som loff får forbehold (#714, ADR 20261226-s80c).
 - [x] Allergener som varierer mellom merker (loff) eller er ukjente (krydderblanding), vises på oppskriften og
-      tas med i allergenfilteret (#722).
-- [ ] Nye varer i sauser og «annet» som navneregelen ikke kjenner, skal stå som ukjente til de er vurdert, og en
-      animalsk hovedingrediens uten mengde skal gi «Ikke vurdert» dyrevelferd (#714).
+      tas med i allergenfilteret, og sulfitt i eddik og saft på flaske og sennep i majones er med. Sterk og søt chilisaus er
+      egne ingredienser (#722).
+- [x] Nye varer i sauser og «annet» som navneregelen ikke kjenner, står som ukjente til de er vurdert, og en
+      animalsk hovedingrediens uten mengde gir «Ikke vurdert» dyrevelferd (#714).
+- [x] Svarer ikke databasen, sier siden fra i stedet for å vise oppskrifter som ikke er gjort synlige (#721,
+      ADR 20261226-h56t).
 - [ ] Repo-eier avgjør om en rett kan gjøres synlig med «Ikke vurdert» dyrevelferd når ingen godkjent kilde
       dekker ingrediensen (honning, majones) (#714, ADR 0190).
 

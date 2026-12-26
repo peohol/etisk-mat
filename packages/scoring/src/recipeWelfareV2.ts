@@ -53,7 +53,7 @@ export interface RecipeWelfareLineV2 {
   /** Alle bevis for ingrediensen (velferd leses herfra via `welfareScoreV1`). */
   evidence: EvidenceItem[];
   /**
-   * BEVISST mengdeløs linje («etter smak»/garnityr, ADR 0054 – masseårsak `unspecified_quantity`).
+   * Mengdeløs pynt, stekefett eller smakssetting (ADR 0054, `isMinorUseLine`).
    * Slike linjer er neglisjerbare i masse og energi: en animalsk garnityr uten oppgitt mengde holdes
    * derfor UTENFOR kaloriberegningen og BLOKKERER ikke vurderingen (i motsetning til et reelt datahull
    * på en substansiell animalsk linje, som gir «Ikke vurdert»).

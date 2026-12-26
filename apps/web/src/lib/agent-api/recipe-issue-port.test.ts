@@ -418,7 +418,12 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       const port = createWebRecipeIssuePort();
       const isOpen = async () =>
         (await port.listOpenIssues()).some((item) => item.issueId === uncertain!.id);
+      // Bekrefter valget linjens egen ingrediens, blir linjen ikke endret (ADR 0184 pkt. 13).
+      const confirmsLine = async () =>
+        (await port.openLineIssues!(CANDIDATE)).find((item) => item.issueId === uncertain!.id)
+          ?.confirmsLine;
       expect(await isOpen()).toBe(true);
+      expect(await confirmsLine()).toBe(false);
       expect(await port.listAwaitingRerun()).toEqual([]);
 
       const proposal = {
@@ -444,6 +449,7 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
         line: { ingredientId },
       });
       expect(await isOpen()).toBe(false);
+      expect(await confirmsLine()).toBe(true);
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
       // En gjeldende beslutning kan fortsatt ikke skrives over.
       expect(await port.record(decision)).toMatchObject({ ok: false });
@@ -451,6 +457,14 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
     }
+  });
+
+  it("oppgir hvor mye smør som går på en brødskive, fra Matvaretabellen", async () => {
+    const facts = await createWebRecipeIssuePort().portionMassFacts!({
+      ingredientId: "ing-mvt-smor",
+      name: "smør",
+    });
+    expect(facts?.gramPerBreadSlice).toBe(5);
   });
 
   it("slipper låsen når kjøringen ikke ble sendt", async () => {

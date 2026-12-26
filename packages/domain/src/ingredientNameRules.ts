@@ -1,4 +1,5 @@
 import { tokenizeIngredientName } from "./allergen";
+import type { IngredientCategory } from "./ingredient";
 
 /**
  * Hva et ingrediensnavn sier, og ikke sier, om innholdet i varen. Felles for kostmerkene
@@ -9,6 +10,8 @@ import { tokenizeIngredientName } from "./allergen";
 export interface NameRule {
   /** Delstrenger i et navneord. Med mellomrom: ord som står etter hverandre. */
   readonly keywords: readonly string[];
+  /** Hele navneord, for ord som er for korte til å letes etter inni andre. */
+  readonly words?: readonly string[];
   /** Navneord som begynner med et av disse, er kjente falske treff. */
   readonly excludePrefixes?: readonly string[];
 }
@@ -173,6 +176,18 @@ const UNKNOWN_CONTENT: NameRule = {
   ],
 };
 
+/**
+ * Chilisaus der navnet sier hvilken type det er. Talt av Kunnskap (#722): ingen av 78 sterke eller 25 søte
+ * sauser har noe animalsk. «Chilisaus» alene er ukjent, for noen har fisk.
+ */
+export const HOT_CHILI_SAUCE: NameRule = { keywords: ["sterk chilisaus", "hot sauce"] };
+export const SWEET_CHILI_SAUCE: NameRule = {
+  keywords: ["søt chilisaus", "chilisaus søt", "sweet chilisaus"],
+};
+export function isKnownChiliSauce(tokens: readonly string[]): boolean {
+  return [HOT_CHILI_SAUCE, SWEET_CHILI_SAUCE].some((rule) => matchesNameRule(rule, tokens));
+}
+
 /** Fersk pasta har ofte egg, tørr pasta er uten. Ordene kan stå i ulik rekkefølge i navnet. */
 const FRESH = /^(fersk|ferske)$/u;
 const PASTA =
@@ -180,6 +195,274 @@ const PASTA =
 
 function isFreshPasta(tokens: readonly string[]): boolean {
   return tokens.some((t) => FRESH.test(t)) && tokens.some((t) => PASTA.test(t));
+}
+
+/** Kategorier der sammensatte varer havner. Et ukjent navn her sier ikke hva varen inneholder. */
+const OPEN_CATEGORIES: ReadonlySet<IngredientCategory> = new Set([
+  "annet",
+  "sauser_smakstilsetninger",
+]);
+
+/**
+ * Planteråvarer og enkle plantevarer som er kjent på navnet. En kjent vare får ikke noe forbehold, så legg
+ * også inn allergenene når du legger til et navn: i `allergen.ts`, eller i `recipeAllergens.ts` når de
+ * varierer eller er ukjente.
+ */
+const KNOWN_PLANTS: NameRule = {
+  keywords: [
+    "agar",
+    "agave",
+    "agurk",
+    "ajvar",
+    "ananas",
+    "appelsin",
+    "aprikos",
+    "artisjokk",
+    "asparges",
+    "aubergine",
+    "avokado",
+    "bakepulver",
+    "bambusskudd",
+    "banan",
+    "basilikum",
+    "brokkoli",
+    "bær",
+    "bønne",
+    "chia",
+    "chili",
+    "cider",
+    "daddel",
+    "dadler",
+    "druejuice",
+    "eddik",
+    "ekstrakt",
+    "eple",
+    "erte",
+    "espresso",
+    "falafel",
+    "fersken",
+    "fennikel",
+    "fiken",
+    "filodeig",
+    "frukt",
+    "frø",
+    "gjær",
+    "glukose",
+    "granateple",
+    "gresskar",
+    "grønnsak",
+    "guacamole",
+    "guava",
+    "gulrot",
+    "gurkemeie",
+    "harissa",
+    "havre",
+    "hjortetakk",
+    "hoisin",
+    "hummus",
+    "hvete",
+    "hvitløk",
+    "hvitvin",
+    "ingefær",
+    "juice",
+    "kaffe",
+    "kakao",
+    "kanel",
+    "kapers",
+    "kardemomme",
+    "karri",
+    "kastanje",
+    "ketchup",
+    "kikert",
+    "kiwi",
+    "kjerner",
+    "kokos",
+    "kompott",
+    "konjakk",
+    "koriander",
+    "kål",
+    "limonade",
+    "linse",
+    "løk",
+    "mais",
+    "maizena",
+    "mandel",
+    "mandl",
+    "mango",
+    "marmelade",
+    "marsipan",
+    "melis",
+    "melon",
+    "mirin",
+    "miso",
+    "mynte",
+    "natron",
+    "nektar",
+    "nori",
+    "nøtt",
+    "oliven",
+    "olje",
+    "oregano",
+    "papaya",
+    "paprika",
+    "pasjonsfrukt",
+    "pastinakk",
+    "pektin",
+    "pepperkorn",
+    "persille",
+    "pico de gallo",
+    "plomme",
+    "pommes",
+    "popcorn",
+    "portvin",
+    "potet",
+    "psyllium",
+    "quinoa",
+    "rabarbra",
+    "rispapir",
+    "rosiner",
+    "rødbete",
+    "rødvin",
+    "saft",
+    "saltstenger",
+    "salsa",
+    "sambal",
+    "seitan",
+    "sellerirot",
+    "sennep",
+    "sesam",
+    "sherry",
+    "sirup",
+    "sitron",
+    "sjampinjong",
+    "sopp",
+    "soya",
+    "spinat",
+    "squash",
+    "sriracha",
+    "stivelse",
+    "sukker",
+    "svisker",
+    "syltetøy",
+    "søtpotet",
+    "tabasco",
+    "tahini",
+    "tamari",
+    "tamarind",
+    "tempeh",
+    "teriyaki",
+    "timian",
+    "tofu",
+    "tomat",
+    "tortilla",
+    "vaniljeekstrakt",
+    "vaniljepulver",
+    "vaniljestang",
+    "vaniljesukker",
+    "vermouth",
+    "wakame",
+    "wasabi",
+    "wokblanding",
+  ],
+  words: [
+    "bordsalt",
+    "brennevin",
+    "brus",
+    "cola",
+    "dessertvin",
+    "druer",
+    "ert",
+    "ferskvann",
+    "gulløl",
+    "havsalt",
+    "hetvin",
+    "iste",
+    "lettøl",
+    "lime",
+    "limesaft",
+    "mineralsalt",
+    "mineralvann",
+    "pepper",
+    "pils",
+    "pære",
+    "ris",
+    "rom",
+    "sake",
+    "salt",
+    "sterkøl",
+    "tang",
+    "te",
+    "urtesalt",
+    "vann",
+    "vin",
+    "vørterøl",
+    "øl",
+  ],
+  // «Hjerte» har «erte» i seg.
+  excludePrefixes: ["hjerte"],
+};
+/** En sammensatt vare er bare kjent når hele ordet er det: «potetsalat» sier mer enn «potet». */
+const COMPOSITE_SUFFIXES = [
+  "blanding",
+  "burger",
+  "deig",
+  "dipp",
+  "farse",
+  "fyll",
+  "grateng",
+  "gratin",
+  "gryte",
+  "miks",
+  "mix",
+  "pai",
+  "pålegg",
+  "rulle",
+  "røre",
+  "salat",
+  "saus",
+  "stuing",
+] as const;
+const KNOWN_COMPOSITES: ReadonlySet<string> = new Set([
+  "agurksalat",
+  "bærblanding",
+  "cashewnøttpålegg",
+  "cashewpålegg",
+  "filodeig",
+  "fruktblanding",
+  "grønnsaksblanding",
+  "hoisinsaus",
+  "kikertpålegg",
+  "lapskausblanding",
+  "mandelpålegg",
+  "nøtteblanding",
+  "nøttepålegg",
+  "paprikafyll",
+  "paprikapålegg",
+  "smoothieblanding",
+  "soyasaus",
+  "sriracha",
+  "tabascosaus",
+  "tacosaus",
+  "teriyakisaus",
+  "wakamesalat",
+  "wokblanding",
+]);
+
+/**
+ * Er varen ukjent for navnereglene? Bare i de åpne kategoriene: en grønnsak eller et krydder er kjent av
+ * kategorien. En ny vare er dermed ukjent til navnet er lagt til her, eller noen gir den riktig kategori.
+ */
+export function isUnrecognizedName(
+  category: IngredientCategory,
+  tokens: readonly string[],
+): boolean {
+  if (!OPEN_CATEGORIES.has(category) || tokens.length === 0 || isKnownChiliSauce(tokens))
+    return false;
+  const composites = tokens.filter((token) =>
+    COMPOSITE_SUFFIXES.some((suffix) => token.endsWith(suffix)),
+  );
+  if (composites.length > 0) return composites.some((token) => !KNOWN_COMPOSITES.has(token));
+  return !matchesNameRule(KNOWN_PLANTS, tokens);
 }
 
 /** «Vegansk majones», «plantebasert deig»: navnet sier selv at varen er uten animalske råvarer. */
@@ -197,9 +480,11 @@ export function contentTokens(name: string): string[] {
 }
 
 export function matchesNameRule(rule: NameRule, tokens: readonly string[]): boolean {
-  const name = tokens
-    .filter((token) => !rule.excludePrefixes?.some((prefix) => token.startsWith(prefix)))
-    .join(" ");
+  const included = tokens.filter(
+    (token) => !rule.excludePrefixes?.some((prefix) => token.startsWith(prefix)),
+  );
+  if (included.some((token) => rule.words?.includes(token))) return true;
+  const name = included.join(" ");
   return rule.keywords.some((keyword) => name.includes(keyword));
 }
 

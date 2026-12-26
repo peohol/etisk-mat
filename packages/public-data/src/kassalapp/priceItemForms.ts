@@ -57,10 +57,11 @@ export function priceItemsOf(
 ): PriceLookupItem[] {
   const items: PriceLookupItem[] =
     (snapshot ? parsePriceLookupKey(snapshot.lookupKey) : null) ??
-    (observation.ean ? [{ ean: observation.ean }] : []);
-  return items.map(({ ean, itemForm }) => {
-    const form = itemForm ?? formByItem.get(key(observation.ingredientId, ean));
-    return { ean, ...(form ? { itemForm: form } : {}) };
+    (observation.ean ? [{ codes: [observation.ean] }] : []);
+  return items.map(({ codes, itemForm }) => {
+    // Rader uten merke er fra før flere koder per vare var mulig.
+    const form = itemForm ?? formByItem.get(key(observation.ingredientId, codes[0]!));
+    return { codes, ...(form ? { itemForm: form } : {}) };
   });
 }
 

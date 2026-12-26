@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRICE_LOOKUP_MAX_EANS, type AgentTask } from "@etisk-mat/domain";
+import { PRICE_LOOKUP_MAX_CODES, type AgentTask } from "@etisk-mat/domain";
 import { dispatch } from "./dispatch";
 import { NUTRITION_UNAVAILABLE } from "./actions";
 import { fakePorts, TASK } from "./testPorts";
@@ -292,11 +292,11 @@ describe("priser som bør fornyes (#640)", () => {
 
 describe("prisoppslag (lookupKey)", () => {
   it("regelen i feilmeldinger og veiledning er bygd fra grensene, ikke skrevet inn for hånd", () => {
-    expect(PRICE_LOOKUP_KEY_RULE).toContain(`1–${PRICE_LOOKUP_MAX_EANS} ulike strekkoder`);
+    expect(PRICE_LOOKUP_KEY_RULE).toContain(`1–${PRICE_LOOKUP_MAX_CODES} ulike strekkoder`);
     expect(PRICE_LOOKUP_KEY_RULE).toContain("8–14 sifre");
     expect(PRICE_LOOKUP_KEY_RULE).toContain("«:hel» eller «:renset»");
     expect(PRICE_GAP_OPTIONS_NOTE.howTo).toContain("7038010000737:renset");
-    expect(PRICE_GAP_OPTIONS_NOTE.howTo).toContain(`opptil ${PRICE_LOOKUP_MAX_EANS - 1}`);
+    expect(PRICE_GAP_OPTIONS_NOTE.howTo).toContain(`opptil ${PRICE_LOOKUP_MAX_CODES - 1}`);
   });
 });
 
@@ -525,7 +525,11 @@ describe("pris i agentflyten", () => {
       kind: "quality_check",
       subjectId: "ing-bulgur",
       subjectDetail: "price",
-      payload: { update: true, lookupKey: "7038010000737:renset" },
+      payload: {
+        update: true,
+        lookupKey: "7038010000737:renset",
+        summary: expect.any(String),
+      },
     });
   });
 

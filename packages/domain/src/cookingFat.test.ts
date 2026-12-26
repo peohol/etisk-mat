@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import {
+  estimatedQuantityNote,
+  FAT_UPTAKE_PER_100_G,
+  fryingFatGrams,
+  hasEstimatedQuantityNote,
+} from "./cookingFat";
+
+/** Matvaretabellen, hentet 26.12.2026: fett og protein i g per 100 g, stekt i fett og stekt uten fett. */
+const PAIRS = {
+  omelett: { fried: { fat: 14.4, protein: 12.1 }, plain: { fat: 11.9, protein: 12.8 } },
+  pannekaker: { fried: { fat: 5.7, protein: 8.1 }, plain: { fat: 2.9, protein: 8.3 } },
+  kyllingfilet: { fried: { fat: 4.7, protein: 27.7 }, plain: { fat: 2.0, protein: 29.1 } },
+  eggerore: { fried: { fat: 20.2, protein: 11.2 }, plain: { fat: 11.8, protein: 12.1 } },
+};
+
+/** Fettet maten har tatt opp per 100 g, når proteinet viser hvor mye vann som har dampet bort. */
+const uptake = ({ fried, plain }: (typeof PAIRS)["omelett"]) =>
+  fried.fat * (plain.protein / fried.protein) - plain.fat;
+
+describe("stekefett fra Matvaretabellen (ADR 0184 pkt. 13, #728)", () => {
+  it("tallene i regelen følger av parene i tabellen", () => {
+    expect(uptake(PAIRS.omelett)).toBeCloseTo(3.3, 1);
+    expect(uptake(PAIRS.pannekaker)).toBeCloseTo(2.9, 1);
+    expect(uptake(PAIRS.kyllingfilet)).toBeCloseTo(2.9, 1);
+    expect(uptake(PAIRS.eggerore)).toBeCloseTo(10.0, 1);
+    expect(FAT_UPTAKE_PER_100_G).toEqual({ pan_frying: 3, scrambled_eggs: 10 });
+  });
+
+  it("regner om fra fett til smør eller olje", () => {
+    // 235 g × 3 % = 7,05 g fett; / 0,82 = 8,6 g smør.
+    expect(fryingFatGrams("pan_frying", 235, 82)).toBe(9);
+    // 600 g × 3 % = 18 g fett; / 0,99 = 18,2 g olje.
+    expect(fryingFatGrams("pan_frying", 600, 99)).toBe(18);
+    // Eggerøre: 160 g × 10 % = 16 g fett; / 0,82 = 19,5 g smør.
+    expect(fryingFatGrams("scrambled_eggs", 160, 82)).toBe(20);
+  });
+
+  it("uten grunnlag finnes det ingen mengde", () => {
+    expect(fryingFatGrams("pan_frying", 0, 82)).toBeNull();
+    expect(fryingFatGrams("pan_frying", Number.NaN, 82)).toBeNull();
+    expect(fryingFatGrams("pan_frying", 235, 0)).toBeNull();
+    expect(fryingFatGrams("pan_frying", 235, 120)).toBeNull();
+    expect(fryingFatGrams("pan_frying", 10, 82)).toBeNull(); // 0,4 g
+  });
+
+  it("notatet sier at mengden er anslått, foran det som sto der", () => {
+    expect(estimatedQuantityNote("til steking")).toBe("anslått mengde; til steking");
+    expect(estimatedQuantityNote(null)).toBe("anslått mengde");
+    expect(hasEstimatedQuantityNote({ note: "anslått mengde; til steking" })).toBe(true);
+    expect(hasEstimatedQuantityNote({ note: "til steking" })).toBe(false);
+    expect(hasEstimatedQuantityNote({})).toBe(false);
+  });
+});

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { INGREDIENT_CATEGORY_LABELS_NB, quantityText } from "@etisk-mat/domain";
+import {
+  INGREDIENT_CATEGORY_LABELS_NB,
+  hasEstimatedQuantityNote,
+  quantityText,
+} from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
@@ -57,7 +61,7 @@ function buildGatherGroups(
     // «fedd»/«skive» i stedet for «stk».
     const quantity =
       line.displayQuantity !== undefined && line.displayUnit !== undefined
-        ? `${quantityText(line.displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? line.displayUnit}`
+        ? `${hasEstimatedQuantityNote(line) ? "ca. " : ""}${quantityText(line.displayQuantity, line.displayQuantityMin)} ${line.countedUnit ?? line.displayUnit}`
         : undefined;
     const substitutions = lineSubstitutions.get(position);
     const globalSubstitution = globalSubstitutions.get(position);

@@ -172,6 +172,19 @@ function fromMatvaretabellen(
   };
 }
 
+/**
+ * Gram av varen på én brødskive, fra Matvaretabellens porsjonsmål «pr brødskive» (smør: 5 g). `undefined`
+ * når tabellen ikke har målet for varen.
+ */
+export function gramPerBreadSliceFor(name: string): number | undefined {
+  const match = bestAutoMatch(MATCHABLE_FOODS, name);
+  if (!match.confident) return undefined;
+  const row = matvaretabellenTestSnapshot.rows.find((r) => r.raw.foodId === match.best?.foodId);
+  return row?.portions?.find(
+    (p) => p.portionName.trim().toLowerCase() === "pr brødskive" && p.unit === "g",
+  )?.quantity;
+}
+
 /** FAO-fallback: tetthet fra en kuratert norsk→FAO-alias når Matvaretabellen mangler den. */
 function fromFao(ingredientId: string, name: string): ResolvedIngredientMassFacts | undefined {
   const sourced = faoSourcedDensityFor(name, ingredientId);

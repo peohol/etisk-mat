@@ -10,6 +10,7 @@ import {
   contentTokens,
   hasUnknownContent,
   isNamedPlantBased,
+  isUnrecognizedName,
   matchesNameRule,
   type NameRule,
 } from "./ingredientNameRules";
@@ -124,7 +125,8 @@ export function animalOriginOf(ingredient: AnimalOriginInput): AnimalOrigin {
     return "vegetarian";
   }
   if (hasUnknownContent(tokens)) return "uncertain";
-  return matchesNameRule(BREAD, tokens) ? "varies" : "none";
+  if (matchesNameRule(BREAD, tokens)) return "varies";
+  return isUnrecognizedName(ingredient.category, tokens) ? "uncertain" : "none";
 }
 
 /** Fra uten til sikkert animalsk (rekkefølgen i `AnimalOrigin`). */

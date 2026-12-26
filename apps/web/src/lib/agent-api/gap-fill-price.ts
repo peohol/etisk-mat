@@ -16,6 +16,7 @@ import {
 } from "@etisk-mat/agent-api";
 import {
   KASSALAPP_PRICE_DENYLIST,
+  productById,
   productsByEan,
   readApiToken,
   searchProductPage,
@@ -40,7 +41,7 @@ import {
   ingredientIdsForBarcode,
   isSameAgentPriceFill,
   kassalappPriceStatus,
-  observeFromEans,
+  observePrice,
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
@@ -62,7 +63,7 @@ import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 const MAX_CANDIDATES = 30;
 /**
  * Søk mot Kassalapp per minutt og serverinstans. Kvoten er 60 kall i minuttet for hele nøkkelen; resten er
- * til strekkodeoppslagene når en pris lagres.
+ * til oppslagene på varene når en pris lagres.
  */
 const SEARCH_LIMIT_PER_MINUTE = 40;
 const searchLimiter = createCallLimiter(SEARCH_LIMIT_PER_MINUTE, 60_000);
@@ -190,8 +191,9 @@ async function currentPriceStatus(
 
 /**
  * Regner ut og lagrer en ny prisversjon. `fill` (fill_gap) krever at ingrediensen ikke har en brukbar
- * Kassalapp-pris; `update` (update_price) krever at den har en, også når den er for gammel, så en agent aldri legger seg over en pris en redaktør
- * har lagt inn (ADR 0177, tillegg: agenter skriver bare i tomme hull eller i sin egen kilde).
+ * Kassalapp-pris; `update` (update_price) krever at den har en, også når den er for gammel, så en agent
+ * aldri legger seg over en pris en redaktør har lagt inn (ADR 0177, tillegg: agenter skriver bare i tomme
+ * hull eller i sin egen kilde).
  */
 async function storePriceVersion(
   ingredient: Ingredient,
@@ -224,13 +226,14 @@ async function storePriceVersion(
     massContextFor(ingredient),
     edibleFractionFor(ingredient.id),
   ]);
-  const observed = await observeFromEans({
+  const observed = await observePrice({
     ingredientId: ingredient.id,
     items,
     edibleFraction,
     ctx,
     retrievedAt: new Date().toISOString(),
     fetchByEan: (ean) => productsByEan(ean),
+    fetchById: (id) => productById(id),
   });
   if (!observed.ok) return observed;
   const assumptions = priceAssumptionNotes(observed.counted, ctx);
@@ -331,7 +334,10 @@ export function createWebPricePort(): PricePort {
         queries,
         ...(category !== undefined ? { category } : {}),
         search: (text, within) =>
-          searchProductPage(text, within !== undefined ? { category: within } : {}),
+          searchProductPage(text, {
+            includeWithoutCode: true,
+            ...(within !== undefined ? { category: within } : {}),
+          }),
         takeCall: () => searchLimiter.take(Date.now()),
       });
       if (!found.ok) return found;

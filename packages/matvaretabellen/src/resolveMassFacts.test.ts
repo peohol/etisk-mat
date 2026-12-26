@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AttributeProvenance, EvidenceItem } from "@etisk-mat/domain";
-import { resolveIngredientMassFacts } from "./resolveMassFacts";
+import { gramPerBreadSliceFor, resolveIngredientMassFacts } from "./resolveMassFacts";
 
 const TS = "2026-06-15T00:00:00.000Z";
 
@@ -82,5 +82,13 @@ describe("resolveIngredientMassFacts", () => {
     expect(result?.gramPerPiece).toBe(80);
     const ap = result?.attributeProvenance.find((a) => a.attribute === "gramPerPiece");
     expect(ap?.value).toBe(80);
+  });
+});
+
+describe("gramPerBreadSliceFor (ADR 0184 pkt. 13)", () => {
+  it("leser smør per brødskive fra Matvaretabellen, og gjetter ikke for andre varer", () => {
+    expect(gramPerBreadSliceFor("Smør")).toBe(5); // 08.005: «pr brødskive» = 5 g
+    expect(gramPerBreadSliceFor("Olivenolje")).toBeUndefined();
+    expect(gramPerBreadSliceFor("Fantasivare uten kilde")).toBeUndefined();
   });
 });
