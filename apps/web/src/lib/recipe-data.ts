@@ -1,5 +1,4 @@
 import type {
-  Allergen,
   DisplayUnit,
   EvidenceItem,
   Ingredient,
@@ -9,11 +8,13 @@ import type {
   Score,
   SourceType,
   IngredientDisplayOverride,
+  RecipeAllergens,
   RecipeDiet,
 } from "@etisk-mat/domain";
 import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
+  recipeAllergensOf,
   recipeDietOf,
 } from "@etisk-mat/domain";
 import {
@@ -70,6 +71,7 @@ import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-so
 import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-data";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
+import { aliasesFor } from "@/data/ingredients";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
@@ -475,8 +477,6 @@ export interface RecipeIngredientView {
    */
   canonicalMl?: number;
   category: IngredientCategory;
-  /** Eksplisitt allergen-fasit fra ingrediensen (når satt). Ellers utledes allergener fra navn/kategori. */
-  allergens?: Allergen[];
   /**
    * Underoppskrift-sammensetning (ADR 0120): satt når linjen egentlig er en sammensatt rett
    * (`subRecipeId`). Viser at retten «inneholder underoppskrift X» og hvilke råvarer den flater ut til
@@ -560,6 +560,8 @@ export interface RecipeView {
   dietChips: RecipeCardChip[];
   /** Forbehold for varer med usikkert innhold: «Vegansk hvis loff er uten melk og egg» (#714). */
   dietCondition: string | null;
+  /** Allergenene i retten, også fra underoppskrifter: sikre, varierende og ukjente (#722). */
+  allergens: RecipeAllergens;
   rating?: RecipeRatingView;
   scores: Score[];
   /** Faktabaserte per-porsjon-næringsrader med rå mengder (kun der vi har kildebelagte tall). */
@@ -1082,7 +1084,6 @@ export function pipelineRecipeView(
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
-      allergens: ingredient?.allergens,
       ...(subRecipe !== undefined ? { subRecipe } : {}),
       ...(substitutions !== undefined ? { substitutions } : {}),
     };
@@ -1122,6 +1123,14 @@ export function pipelineRecipeView(
     priceSource,
     dietChips,
     dietCondition,
+    allergens: recipeAllergensOf(
+      distinctIds.map((id) => ({
+        name: ingredientNameById(id),
+        ingredient: ingredientsById.get(id),
+        imported: importedIngredientById(id),
+        aliases: aliasesFor(id).map((alias) => alias.alias),
+      })),
+    ),
     // Ingen eksempel-stemmer på ekte publiserte oppskrifter; ekte brukervurderinger legges på
     // av detaljsiden (getLiveRecipeRatings) når Supabase er tilgjengelig (Codex P2, PR #165).
     rating: undefined,

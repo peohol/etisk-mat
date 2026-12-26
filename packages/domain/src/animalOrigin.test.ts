@@ -28,6 +28,7 @@ describe("animalOriginOf", () => {
     ["Honning", "tørrvarer_bakevarer", "vegetarian"],
     ["Majones", "sauser_smakstilsetninger", "vegetarian"],
     ["Aioli", "sauser_smakstilsetninger", "vegetarian"],
+    ["Tartarsaus", "sauser_smakstilsetninger", "vegetarian"],
     ["Eggnudler", "korn", "vegetarian"],
     ["Smør", "fett_olje", "vegetarian"],
     ["Crème fraîche", "annet", "vegetarian"],
@@ -36,6 +37,10 @@ describe("animalOriginOf", () => {
     ["Laktosefri melk", "annet", "vegetarian"],
     // Kjøtt, fisk og slakteprodukter
     ["Gelatin, plater/pulver", "annet", "non_vegetarian"],
+    ["Pancetta", "annet", "non_vegetarian"],
+    ["Foie gras", "annet", "non_vegetarian"],
+    ["Lakserogn", "annet", "non_vegetarian"],
+    ["Bonitoflak", "annet", "non_vegetarian"],
     ["Smult", "fett_olje", "non_vegetarian"],
     ["Fiskesaus", "sauser_smakstilsetninger", "non_vegetarian"],
     ["Østerssaus", "sauser_smakstilsetninger", "non_vegetarian"],
@@ -66,6 +71,7 @@ describe("animalOriginOf", () => {
     // Varen vi regner med er uten, men noen merker har melk eller egg
     ["Loff", "korn", "varies"],
     ["Grovbrød", "korn", "varies"],
+    ["Griljermel", "annet", "varies"],
     // Kontrollert av Kunnskap i #714
     ["Pitabrød", "korn", "none"],
     ["Makaroni, tørr", "korn", "none"],

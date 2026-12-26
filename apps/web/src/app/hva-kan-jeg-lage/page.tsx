@@ -6,7 +6,7 @@ import {
   type PantryRecipe,
 } from "@/components/PantryMatcher";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { loadIngredientSearchItems, recipeAllergens } from "@/lib/search-data";
+import { loadIngredientSearchItems } from "@/lib/search-data";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { loadPreferences } from "@/app/konto/preferences-actions";
@@ -44,7 +44,7 @@ export default async function HvaKanJegLagePage() {
       id: recipe.id,
       title: recipe.title,
       slug: recipe.slug,
-      allergens: recipeAllergens(recipe),
+      allergens: recipe.allergens,
       ingredients: recipe.ingredients.map((line) => ({
         ingredientId: line.ingredientId,
         optional: line.optional,

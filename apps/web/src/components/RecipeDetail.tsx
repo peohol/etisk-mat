@@ -24,6 +24,7 @@ import {
   SourceTag,
 } from "@etisk-mat/ui";
 import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
+import { AllergenInfo } from "@/components/AllergenInfo";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
@@ -932,6 +933,17 @@ export function RecipeDetail({
                 ? " Der kilden oppgir et intervall («2–3»), er næring, miljø og pris regnet med høyeste verdi."
                 : null}
             </p>
+            <h3 className="em-ingsection">Allergener</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <AllergenInfo allergens={recipe.allergens} />
+              <p className="em-faint" style={{ fontSize: 11.5 }}>
+                {Object.values(recipe.allergens).every((list) => list.length === 0)
+                  ? "Vi fant ingen av de 14 merkepliktige allergenene i ingredienslisten. "
+                  : null}
+                Allergenene er utledet av ingrediensnavnene og kan være ufullstendige. Sjekk alltid
+                pakken hvis du er allergisk.
+              </p>
+            </div>
           </Section>
 
           {recipe.equipment.length > 0 ? (
