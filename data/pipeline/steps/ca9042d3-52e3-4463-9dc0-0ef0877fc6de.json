@@ -40,11 +40,12 @@
         "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: kniv, skjærefjøl og et serveringsfat.",
+        "text": "Finn frem utstyr: kniv, skjærefjøl, kjøkkenvekt og et serveringsfat.",
         "ingredientRefs": [],
         "equipment": [
           "Kniv",
           "Skjærefjøl",
+          "Kjøkkenvekt",
           "Serveringsfat"
         ],
         "introducesContainers": [],
@@ -55,7 +56,7 @@
         "id": "s-2",
         "order": 2,
         "kind": "prep",
-        "text": "Skjær tomaten i omtrent 5 skiver.",
+        "text": "Skjær tomaten i omtrent 5 skiver, og legg dem utover serveringsfatet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -66,7 +67,8 @@
         ],
         "equipment": [
           "Kniv",
-          "Skjærefjøl"
+          "Skjærefjøl",
+          "Serveringsfat"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -87,7 +89,8 @@
         ],
         "equipment": [
           "Kniv",
-          "Skjærefjøl"
+          "Skjærefjøl",
+          "Kjøkkenvekt"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
@@ -97,7 +100,7 @@
         "id": "s-4",
         "order": 4,
         "kind": "combine",
-        "text": "Legg tomatskivene utover serveringsfatet, og legg en skive mozzarella oppå hver tomatskive.",
+        "text": "Legg en skive mozzarella oppå hver tomatskive på serveringsfatet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -124,6 +127,7 @@
           }
         ],
         "equipment": [
+          "Kniv",
           "Serveringsfat"
         ],
         "introducesContainers": [],

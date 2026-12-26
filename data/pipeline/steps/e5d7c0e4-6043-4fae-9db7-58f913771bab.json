@@ -42,7 +42,7 @@
         "id": "step-gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret du trenger: en sil og et klede, en bolle til å sette under silen, et dørslag og en agurkbolle til agurken, to små skåler (til hvitløk og til dill), et målebeger, en stor blandebolle, lokk eller plastfolie, en visp, en sleiv, en kniv med skjærefjøl og måleskjeer.",
+        "text": "Finn frem utstyret du trenger: en sil og et klede, en bolle til å sette under silen, et dørslag og en agurkbolle til agurken, en liten hvitløksskål, en liten dillskål, et målebeger, en stor blandebolle, lokk eller plastfolie, en visp, en sleiv, en kniv med skjærefjøl og måleskjeer.",
         "ingredientRefs": [],
         "equipment": [
           "sil",
@@ -50,8 +50,8 @@
           "bolle til silen",
           "dørslag",
           "agurkbolle",
-          "liten skål til hvitløk",
-          "liten skål til dill",
+          "hvitløksskål",
+          "dillskål",
           "målebeger",
           "stor blandebolle",
           "lokk eller plastfolie",
@@ -131,7 +131,7 @@
         "id": "step-prep-garlic",
         "order": 4,
         "kind": "prep",
-        "text": "Finhakk de 4 hvitløksfeddene og ha dem i en liten skål.",
+        "text": "Finhakk de 4 hvitløksfeddene og ha dem i hvitløksskålen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1,
@@ -142,7 +142,7 @@
         "equipment": [
           "kniv",
           "skjærefjøl",
-          "liten skål til hvitløk"
+          "hvitløksskål"
         ],
         "introducesContainers": [
           {
@@ -157,7 +157,7 @@
         "id": "step-measure-dill",
         "order": 5,
         "kind": "measure",
-        "text": "Mål opp 1 ss dill og ha den i en egen liten skål.",
+        "text": "Mål opp 1 ss dill og ha den i dillskålen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2,
@@ -167,7 +167,7 @@
         ],
         "equipment": [
           "måleskjeer",
-          "liten skål til dill"
+          "dillskål"
         ],
         "introducesContainers": [
           {

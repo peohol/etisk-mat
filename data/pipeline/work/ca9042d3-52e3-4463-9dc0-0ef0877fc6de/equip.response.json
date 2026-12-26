@@ -6,30 +6,60 @@
       "kind": "gather_ingredients",
       "text": "Finn frem alt: en middels stor tomat, mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 0, "displayQuantity": 1, "displayUnit": "stk" },
-        { "recipeIngredientPosition": 2, "displayQuantity": 71, "displayUnit": "g" },
-        { "recipeIngredientPosition": 1 },
-        { "recipeIngredientPosition": 3 },
-        { "recipeIngredientPosition": 4 },
-        { "recipeIngredientPosition": 5 }
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 71,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
       ]
     },
     {
       "id": "s-1",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyr: kniv, skjærefjøl og et serveringsfat.",
-      "equipment": ["Kniv", "Skjærefjøl", "Serveringsfat"]
+      "text": "Finn frem utstyr: kniv, skjærefjøl, kjøkkenvekt og et serveringsfat.",
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Kjøkkenvekt",
+        "Serveringsfat"
+      ]
     },
     {
       "id": "s-2",
       "order": 2,
       "kind": "prep",
-      "text": "Skjær tomaten i omtrent 5 skiver.",
+      "text": "Skjær tomaten i omtrent 5 skiver, og legg dem utover serveringsfatet.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 0, "displayQuantity": 1, "displayUnit": "stk", "note": "i skiver" }
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "note": "i skiver"
+        }
       ],
-      "equipment": ["Kniv", "Skjærefjøl"]
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Serveringsfat"
+      ]
     },
     {
       "id": "s-3",
@@ -37,20 +67,35 @@
       "kind": "prep",
       "text": "Skjær mozzarellaen i skiver.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 2, "displayQuantity": 71, "displayUnit": "g", "note": "i skiver" }
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 71,
+          "displayUnit": "g",
+          "note": "i skiver"
+        }
       ],
-      "equipment": ["Kniv", "Skjærefjøl"]
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Kjøkkenvekt"
+      ]
     },
     {
       "id": "s-4",
       "order": 4,
       "kind": "combine",
-      "text": "Legg tomatskivene utover serveringsfatet, og legg en skive mozzarella oppå hver tomatskive.",
+      "text": "Legg en skive mozzarella oppå hver tomatskive på serveringsfatet.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 0 },
-        { "recipeIngredientPosition": 2 }
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 2
+        }
       ],
-      "equipment": ["Serveringsfat"]
+      "equipment": [
+        "Serveringsfat"
+      ]
     },
     {
       "id": "s-5",
@@ -58,9 +103,14 @@
       "kind": "combine",
       "text": "Skjær et vannrett snitt halvveis inn i hver skive på serveringsfatet, og legg et basilikumblad oppå hver.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 1 }
+        {
+          "recipeIngredientPosition": 1
+        }
       ],
-      "equipment": ["Serveringsfat"]
+      "equipment": [
+        "Kniv",
+        "Serveringsfat"
+      ]
     },
     {
       "id": "s-6",
@@ -68,9 +118,13 @@
       "kind": "combine",
       "text": "Dryss italiensk krydder over skivene etter smak.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 5 }
+        {
+          "recipeIngredientPosition": 5
+        }
       ],
-      "equipment": ["Serveringsfat"]
+      "equipment": [
+        "Serveringsfat"
+      ]
     },
     {
       "id": "s-7",
@@ -78,10 +132,16 @@
       "kind": "serve",
       "text": "Drypp litt balsamicoeddik og olivenolje over toppen uten å blande dem sammen, og server salaten fersk.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 4 },
-        { "recipeIngredientPosition": 3 }
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
       ],
-      "equipment": ["Serveringsfat"]
+      "equipment": [
+        "Serveringsfat"
+      ]
     }
   ],
   "confidence": 0.6,

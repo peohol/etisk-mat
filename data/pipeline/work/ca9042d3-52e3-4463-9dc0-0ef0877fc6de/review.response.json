@@ -3,20 +3,20 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Bare 2 av 6 ingredienslinjer (tomat og mozzarella) har mengde; olje, balsamico, basilikum og krydder er «etter smak» og inngår ikke. Dette er korrekt gjenspeilet i den lave confidensen (helse 17 %, miljø 31 %), så sikkerheten er ikke overstatt."
+      "category": "annet",
+      "detail": "Redaksjonens beskjeder er fulgt: mozzarellaen står med 71 g, regnet ut av koden som tre firedeler av tomatens standardvekt, og krydderet står «etter smak, eller oregano og pepper» uten å være merket som valgfritt."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd og etikk er ikke beregnet fordi mozzarella er en meieri-ingrediens uten velferdsdata. Redaksjonens beskjed bekrefter at dette er et bevisst, ærlig datahull (osten teller nå med uten velferdsskår, i stedet for å utelates), ikke en feil."
+      "detail": "Bare tomat og mozzarella er med i skårene. Olivenolje til dryssing er ikke regnet med. Den gir mye fett og kalorier, så helseskåren og ostens andel av kaloriene ville endret seg med en mengde. Forbeholdet står i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren mangler bevis for pesticid-/økotoksisk belastning (vekt 11 %) og biodiversitet/avskoging (vekt 22 %), som derfor bidrar 0. Skåren er ufullstendig, og confidensen på 31 % reflekterer dette."
+      "detail": "Dyrevelferd har bare 10 % sikkerhet, helse 28 % og etikk 25 %. Skårene må vises som foreløpige. Det står i forklaringen."
     },
     {
-      "category": "enhetskonvertering",
-      "detail": "Mozzarella-mengden (71 g) er utledet deterministisk av koden som 0,75 × 95 g (tomatens kildebelagte standardvekt fra Matvaretabellen 06.754), i tråd med linjens notat «ca. ¾ av tomatens vekt» og redaksjonens godkjente regel. Konverteringen er sporbar og korrekt."
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren (25) mangler data for pesticider og for biodiversitet og avskoging, og osten avgjør det meste. Det står i forklaringen at skåren er ufullstendig."
     }
   ],
   "requiredActions": [],

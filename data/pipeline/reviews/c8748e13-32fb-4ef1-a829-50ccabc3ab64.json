@@ -5,6 +5,10 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
+        "category": "annet",
+        "detail": "Redaksjonens beskjeder er fulgt: salt, pepper og muskat står uten mengde, slik kilden gjør, og stegene sier fortsatt «eventuelt muskatnøtt» og at den kan sløyfes."
+      },
+      {
         "category": "skjult_usikkerhet",
         "detail": "Salt er ikke med i skårene, verken det i kokevannet (ca. 1 ss) eller det man smaker til med. Potetene trekker noe salt fra vannet, så helseskåren er trolig litt for gunstig. Forklaringen sier at saltet ikke er regnet med, men ikke hvilken vei det slår ut."
       },
@@ -21,12 +25,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 4)",
-      "Uklar/uspesifisert mengde (linje 5)",
-      "Uklar/uspesifisert mengde (linje 6)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.15 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

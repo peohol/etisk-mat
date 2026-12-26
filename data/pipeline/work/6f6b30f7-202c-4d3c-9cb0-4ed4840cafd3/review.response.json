@@ -4,7 +4,11 @@
   "noncriticalFindings": [
     {
       "category": "annet",
-      "detail": "Redaksjonens beskjed er fulgt: antallet står på 4 porsjoner. Kilden oppgir ikke antall porsjoner, så tallet er et anslag, og 5–6 er også mulig hvis suppen er en liten forrett."
+      "detail": "Redaksjonens beskjed er fulgt: stekeoljen til garnityrbrødet står som egen linje (5 g), er med i skårene og brukes i steget der brødet stekes. De 2 ss olivenolje i suppen er urørt."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Mengden stekeolje (5 g) og brød til garnityret (160 g) er anslag, og kilden oppgir ikke antall porsjoner. Anslagene er merket eller begrunnet, men forklaringen nevner dem ikke."
     },
     {
       "category": "skjult_usikkerhet",
@@ -12,11 +16,7 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (74) har bare 47 % sikkerhet og bør leses som et grovt anslag."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Brødterningene stekes i «litt olivenolje» uten oppgitt mengde. Denne oljen er ikke regnet med og ikke nevnt i forbeholdene, men mengden er trolig liten."
+      "detail": "Miljøskåren (73) har bare 47 % sikkerhet og bør leses som et grovt anslag."
     }
   ],
   "requiredActions": [],

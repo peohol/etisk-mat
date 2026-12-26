@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.8.0)
+# Oppgave (versjon guided-step-generation@0.9.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -115,7 +115,7 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Gazpacho på Wikibooks, lest 26.12.2026) oppgir verken antall eller intervall. Kilden skriver at suppen vanligvis serveres sammen med hovedretten eller etterpå, så den er vurdert som forrett eller lett rett, ikke som hel middag. Hele retten er 1661 g og 952 kcal ved 4 porsjoner, hvorav 160 g er brød til garnityr (40 g per person). Uten dette brødet er det 1501 g suppe og grønnsaksgarnityr. Ved 4 porsjoner: 1501/4 = 375 g + 40 g brød = ca. 415 g, og 952/4 = 238 kcal. Det er en god skål kald suppe med garnityr, og energien passer til en forrett eller lett rett. Ved 6 porsjoner blir det 250 g + 40 g brød, en liten forrett, og ved 2 porsjoner 750 g per person, som er for mye. Usikkerhet: 5–6 er også mulig hvis suppen bare er en liten forrett. 4 er valgt fordi garnityret og brødet gjør den til en litt større servering. Kontroll: Mitt eget anslag, notert før jeg så forslaget, var 4 (godtok 3–5). Ca. 1,2 kg suppe gir rundt 3 dl per person pluss garnityr og brød, ca. 240 kcal. Det passer for en forrett eller lett rett, slik kilden beskriver serveringen. Kilden oppgir ikke antall porsjoner.
+- Ingrediens mangler på listen: Kildens trinn for garnityret sier «Dice the bread, and fry it in a little olive oil until brown». Oljen står ikke i kildens ingrediensliste, og kilden oppgir ingen mengde. Linje 7 (2 ss olivenolje) er oljen som kjøres i blenderen med suppen, og går ikke i stekepannen. Derfor trengs en egen linje i garnityret. Regel ede46865 gir 3 g fett per 100 g stekt mat. Bare brødet i garnityret (linje 15, 160 g) stekes. Brødet i suppen (linje 0) bløtlegges, og grønnsakene i garnityret serveres rå. Regnet for hånd: 160 g × 3 % = 4,8 g, altså 5 g. Brødmengden er selv en standardporsjon (40 g × 4 porsjoner), så oljen er også et anslag. Kontroll: Lest mot Cookbook:Gazpacho 26.12.2026: «Dice the bread, and fry it in a little olive oil until brown» står bare under Garnish. Kildens 2 ss olivenolje står under Soup og kjøres i blenderen (linje 7), så stekeoljen er ikke med fra før. Bare garnityrbrødet (linje 15, 160 g) stekes; brødet i suppen bløtlegges, og grønnsakene i garnityret er rå. Kilden oppgir ingen mengde. Regel ede46865: 160 g × 3 % = 4,8 g fett / 0,99 = 4,8 g olje, avrundet 5 g. Linjen legges sist, så de andre posisjonene endres ikke. Etikk regnet for hånd fra forhåndsvisningens helse og miljø: 83,1, stemmer. Mengden er merket som anslag.
 
 ## Oppskrift: Gazpacho
 Ingredienser (posisjon i klammer):
@@ -135,6 +135,7 @@ Ingredienser (posisjon i klammer):
   [13] 0.5 stk Paprika, grønn, kategori: grønnsak
   [14] 0.25 stk Agurk, kategori: grønnsak
   [15] 160 g Loff, kategori: korn
+  [16] 5 g Olivenolje (anslått mengde; til steking av brødet), kategori: fett_olje
 
 Fremgangsmåte (fritekst):
   1. Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt.
