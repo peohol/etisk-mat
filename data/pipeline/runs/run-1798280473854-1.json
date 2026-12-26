@@ -1,0 +1,56 @@
+{
+  "id": "run-1798280473854-1",
+  "runType": "evidence_review",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-12-26T10:21:13.853Z",
+  "completedAt": "2026-12-26T10:21:13.854Z",
+  "promptVersion": {
+    "promptKey": "skeptic-review",
+    "version": "0.1.1"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-44edd632",
+  "steps": [
+    {
+      "id": "run-1798280473854-2",
+      "stepType": "critique",
+      "status": "needs_review",
+      "startedAt": "2026-12-26T10:21:13.853Z",
+      "completedAt": "2026-12-26T10:21:13.854Z",
+      "output": {
+        "schemaName": "SkepticReview",
+        "schemaVersion": "0.1.1",
+        "validated": false,
+        "validationErrors": [
+          "noncriticalFindings.2.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'ingrediensidentitet'"
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "noncriticalFindings.2.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'ingrediensidentitet'"
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "SkepticReview",
+      "schemaVersion": "0.1.1",
+      "validated": false,
+      "validationErrors": [
+        "noncriticalFindings.2.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'ingrediensidentitet'"
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}

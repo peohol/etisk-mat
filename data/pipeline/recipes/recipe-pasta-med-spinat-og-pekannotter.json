@@ -4,8 +4,9 @@
     "title": "Pasta med spinat og pekannøtter",
     "slug": "pasta-med-spinat-og-pekannotter",
     "description": "Pasta med stekt løk, hvitløk, spinat og pekannøtter, med feta om du vil.",
-    "servings": 4,
+    "servings": 5,
     "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "ingredients": [
       {
         "ingredientId": "ing-pasta",
@@ -71,8 +72,10 @@
         "ingredientId": "ing-spinat",
         "displayQuantity": 1,
         "displayUnit": "stk",
+        "canonicalQuantity": 450,
+        "canonicalUnit": "g",
         "countedUnit": "pakke",
-        "note": "eller en moderat mengde fersk spinat",
+        "note": "vanlig norsk pakke, 450 g; eller en moderat mengde fersk spinat",
         "optional": false,
         "condition": "frossen",
         "sourceLines": [
@@ -91,6 +94,7 @@
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -175,7 +179,7 @@
             "recipeIngredientPosition": 5,
             "displayQuantity": 1,
             "displayUnit": "stk",
-            "note": "1 pakke frossen spinat"
+            "note": "1 pakke frossen spinat, 450 g"
           },
           {
             "recipeIngredientPosition": 4,
@@ -586,7 +590,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-12-26T06:31:58.687Z",
-    "updatedAt": "2026-12-26T07:22:20.368Z"
+    "updatedAt": "2026-12-26T10:20:36.191Z"
   },
   "sourceIngredientLines": [
     "500 grams pasta (ideally penne)",

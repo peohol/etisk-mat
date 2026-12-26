@@ -5,6 +5,7 @@
   "description": "Frityrstekte søtpotetstaver med kanel og brunt sukker, vendt i varm lønnesirup.",
   "servings": 4,
   "servingsNotInSource": true,
+  "servingsEstimateApproved": true,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-sotpotet",
@@ -65,6 +66,7 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "en klype",
       "optional": false,
       "sourceLines": [
@@ -492,5 +494,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:56.809Z",
-  "updatedAt": "2026-12-26T08:52:50.527Z"
+  "updatedAt": "2026-12-26T10:20:34.612Z"
 }

@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.7.1)
+# Oppgave (versjon guided-step-generation@0.8.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -92,7 +92,9 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   (se R12). Tom for steg som ikke fyller noen beholder.
 - `usesContainerIds`: id-ene til beholderne steget HENTER FRA (se R12). Tom når steget ikke bruker
   en tidligere fylt beholder.
-- `timer`: `{ durationSeconds, label, optional }` når steget har en varighet. Flere steg kan ha timer.
+- `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge
+  steget varer. Flere steg kan ha timer. Anslå ALDRI tiden: sier fremgangsmåten «til den er mør», bruk
+  `sensoryCue` og utelat `timer`. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `dependsOn`: id-er steget forutsetter (la et steg kunne skje mens en timer går).
 - `sensoryCue`: sensorisk tegn («til løken er blank») der det er bedre enn ren tid.
 
@@ -110,6 +112,12 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Ubrukt utstyr/beholder: Målebeger: Målebegeret trengs til 60 ml melk, så det skal bli stående på utstyrslista. Bare første steg er endret: «Mål opp melken.» er lagt til foran. De andre fem stegene er ordrett uendret, og utstyrslista er den samme. Mengden melk står i kilden (¼ cup / 60 ml). Kontroll: Målebegeret brukes til 60 ml melk, som kilden oppgir. Bare «Mål opp melken.» er lagt til i første steg. De fem andre stegene er sammenlignet med oppskriften og er uendret.
+- Usikker ingrediens-match (linje 3): Bekrefter dagens kobling. Kilden (Cookbook:French_Toast, lest på nytt 26.12.2026) sier «2–3 slices bread (see notes)» og nevner ikke én bestemt brødtype. Notatene anbefaler brød med fast skorpe og lister mest lyse hvetebrød (brioche, panettone, kinesisk loff, portugisisk søtt brød). Loff er det nærmeste vanlige norske brødet. Andre vurdert: databasen har ellers bare pitabrød, som er flatt og ikke passer. Usikkerhet: et søtt gjærbrød som brioche har mer fett og sukker enn loff, og ett av forslagene er grovt rosinbrød, men ingen av dem er kildens hovedvalg. Kontroll: Lest i kilden: «2–3 slices bread (see notes)», uten én bestemt type. Notatene lister mest lyse hvetebrød (surdeig, challah, brioche, panettone, kinesisk loff) og nevner vanlig «sandwich bread». Kildens egen næringstabell har 1,8 g fiber per skive på 85 g, som passer med lyst brød. Loff er derfor en rimelig kobling, og den norske retten lages også vanligvis av loff. Kilden anbefaler fast skorpe, men det endrer ikke valget av ingrediens.
+
 ## Oppskrift: Arme riddere
 Ingredienser (posisjon i klammer):
   [0] 1 stk Egg, kategori: egg
@@ -123,7 +131,7 @@ Ingredienser (posisjon i klammer):
   [8] 0.25 ts Pepper, kategori: krydder_urter
 
 Fremgangsmåte (fritekst):
-  1. Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.
+  1. Mål opp melken. Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.
   2. Varm en stekepanne på middels til lav varme.
   3. Smelt smøret i pannen.
   4. Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.
