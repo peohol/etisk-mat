@@ -35,7 +35,7 @@ handlingen når en kjørings-PR er rullet ut.
 1. Kall `advance_recipe_flow` med `candidateIds` fra fullmakten (connectoren «Etisk mat arbeid»). Svarer den
    `callAgain`, kall den igjen med en gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et
    punkt under `attention`.
-2. **Oppgaver til Kunnskap:** er `waiting.work` eller `waiting.review` ikke tom, og `waiting.fingerprint` er en
+2. **Oppgaver til Kunnskap:** er `waiting.work`, `waiting.review` eller `waiting.blocked` ikke tom, og `waiting.fingerprint` er en
    annen enn i `/mnt/project-files/vakt/oppskriftsflyt.json`: send koordinatoren én melding med
    - antall per type, og om bare kontrollen gjenstår (`onlyReviewLeft`)
    - hvilke oppskrifter runden gjelder (`run.waitingForTasks`, `run.ready`)
