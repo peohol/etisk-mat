@@ -73,9 +73,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Eget felt for antatt tetthet på prisversjonen (i dag sporbart bare i begrunnelsesteksten).
 - [ ] Mulig innstramming: la en regel med `fill_environment_hole` også bære stedfortreder-kategorien,
       så koden (ikke bare kontrollen) sikrer at agenten velger kategorien redaksjonen bestemte.
-- [ ] `gap_options` tilbyr bare Poore & Nemecek for klima. Legg AGRIBALYSE-stedfortredere (ADR 0107)
-      inn i koden når en ingrediens trenger det (tørket krydder er «ikke aktuelt» etter regel
-      a76136bb, eddik har egen AGRIBALYSE-proxy).
+- [x] Agentene kan velge AGRIBALYSE-rader for klima, merke næring som samme matvare eller stedfortreder og
+      rette kategorien på nye ingredienser (#683, ADR 20261226-r8cf).
 
 ## Senere
 

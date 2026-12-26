@@ -1,4 +1,5 @@
 import {
+  type IngredientCategory,
   createIngredientIdentity,
   type Ingredient,
   type IngredientReviewDecision,
@@ -129,7 +130,7 @@ export interface IndexedIngredient {
   fixtureId: string;
   slug: string;
   name: string;
-  category: string;
+  category: IngredientCategory;
   description: string | null;
   role: IngredientRole;
   aliases: string[];

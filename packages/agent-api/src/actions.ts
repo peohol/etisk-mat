@@ -8,13 +8,20 @@ import {
   AgentTaskSubjectType,
   IngredientCategory,
   IngredientGapDimension,
+  NutritionMatch,
   WelfareSourceAnimal,
   type AgentTask,
   type EvidenceItem,
   type Ingredient,
   type Recipe,
 } from "@etisk-mat/domain";
-import { pooreNemecekProducts, suggestPooreNemecekProduct } from "@etisk-mat/impact";
+import {
+  agribalyseLookupKey,
+  agribalyseProductForLookupKey,
+  pooreNemecekProducts,
+  searchAgribalyseProducts,
+  suggestPooreNemecekProduct,
+} from "@etisk-mat/impact";
 import { NUTRITION_LENDERS, nutritionSnapshotFoodId } from "@etisk-mat/matvaretabellen";
 import type {
   AgentApiPorts,
@@ -239,6 +246,35 @@ function gapLookupOptions(dimension: FillableGapDimension): string[] {
   if (dimension === "nutrition") return NUTRITION_LENDERS.map((lender) => lender.id);
   return [...WelfareSourceAnimal.options];
 }
+
+/** Er oppslaget lovlig for dimensjonen? Koden henter tallene; ukjente oppslag avvises før noe skrives. */
+function isValidGapLookup(dimension: FillableGapDimension, lookupKey: string): boolean {
+  if (dimension === "price") return parsePriceLookupKey(lookupKey) !== null;
+  if (gapLookupOptions(dimension).includes(lookupKey)) return true;
+  if (dimension === "nutrition") return nutritionSnapshotFoodId(lookupKey) !== null;
+  return dimension === "environment" && agribalyseProductForLookupKey(lookupKey) !== undefined;
+}
+
+/** Hva agenten skal gjøre når oppslaget ikke er lovlig. */
+const INVALID_LOOKUP_MESSAGES: Record<FillableGapDimension, string> = {
+  price: PRICE_LOOKUP_KEY_RULE,
+  nutrition:
+    "Ukjent oppslag. Gi id-en til en utlåner fra gap_options, eller «mvt:<matvarekode>» fra nutrition_candidates.",
+  environment:
+    "Ukjent oppslag. Gi en kategori fra gap_options, eller «agb:<kode>» fra environment_candidates.",
+  welfare: "Ukjent oppslag. Velg et av valgene fra gap_options.",
+};
+
+/** Klimavalgene med tall, så et valg kan vurderes uten å fylle hullet først. */
+const POORE_NEMECEK_OPTIONS = pooreNemecekProducts.map((product) => ({
+  lookupKey: product.product,
+  kgCo2ePerKg: product.kgCo2ePerKg,
+  m2LandPerKg: product.m2LandPerKg,
+  lWaterScarcityPerKg: product.lWaterScarcityPerKg,
+}));
+
+const NUTRITION_MATCH_RULE =
+  "Næring krever match: «same_food» når matvaren er samme matvare som ingrediensen (samme råvare og bearbeiding, eventuelt under et annet navn), ellers «proxy» (stedfortreder). En stedfortreder lagres med lavere sikkerhet. Er du i tvil, bruk proxy.";
 
 export const ACTIONS = [
   defineAction({
@@ -543,7 +579,7 @@ export const ACTIONS = [
   defineAction({
     name: "gap_options",
     description:
-      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders; passer ingen, søk med nutrition_candidates og gi «mvt:<matvarekode>») eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
+      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø; products viser tallene per kg, og passer ingen forsvarlig, søk i AGRIBALYSE med environment_candidates), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders; passer ingen, søk med nutrition_candidates og gi «mvt:<matvarekode>») eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -561,15 +597,37 @@ export const ACTIONS = [
         dimension: input.dimension,
         options: gapLookupOptions(input.dimension),
         ...(input.dimension === "nutrition" ? { lenders: NUTRITION_LENDERS } : {}),
+        ...(input.dimension === "environment" ? { products: POORE_NEMECEK_OPTIONS } : {}),
         suggested,
         ...(input.dimension === "price" ? PRICE_GAP_OPTIONS_NOTE : {}),
       });
     },
   }),
   defineAction({
+    name: "environment_candidates",
+    description:
+      "Søk i AGRIBALYSE 3.2 (sekundærkilde for klima) etter en rad som passer en ingrediens Poore & Nemecek ikke har en forsvarlig kategori for. Navnene er franske og engelske, så søk med «mustard», «maple syrup» eller «miel». Du får lookupKey («agb:<kode>») til fill_gap og tallene per kg. Bruk bare AGRIBALYSE når ingen P&N-kategori passer, eller når den nærmeste beslektede ingrediensen alt bruker AGRIBALYSE (så like varer måles likt), og skriv hvorfor i begrunnelsen. Tallene lagres med lavere sikkerhet (0,5). Sammenlign med nære rader: avviker ett av tallene mye fra en nesten lik vare, si fra i begrunnelsen. dqr er kildens egen datakvalitet (1 best, 5 dårligst).",
+    roles: ALL_ROLES,
+    input: z.object({ query: z.string().trim().min(2).max(100) }).strict(),
+    handler: async (_ports, _caller, input) =>
+      ok({
+        query: input.query,
+        candidates: searchAgribalyseProducts(input.query).map((product) => ({
+          lookupKey: agribalyseLookupKey(product),
+          name: product.product,
+          nameEn: product.productEn,
+          group: product.group,
+          dqr: product.dqr,
+          kgCo2ePerKg: product.kgCo2ePerKg,
+          ctuePerKg: product.ctuePerKg,
+          lWaterScarcityPerKg: Math.round(product.m3WaterScarcityPerKg * 1000),
+        })),
+      }),
+  }),
+  defineAction({
     name: "nutrition_candidates",
     description:
-      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode og navn, rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen.",
+      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode og navn, rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen, og oppgi i match om den er samme matvare eller en stedfortreder.",
     roles: ["kunnskap", "kontroll", "koordinator"],
     input: z.object({ query: z.string().trim().min(2).max(100) }).strict(),
     handler: async (ports, _caller, input) => {
@@ -638,7 +696,7 @@ export const ACTIONS = [
   defineAction({
     name: "fill_gap",
     description:
-      "Fyll hullet i en fill_gap-oppgave du har reservert: velg oppslag fra gap_options og begrunn valget. Koden bygger tallene fra kildesnapshotet, lagrer dem, leverer oppgaven og legger en kontrolloppgave til en uavhengig kontrollør. For pris: oppgi også searchTerm, ordet som fant varen (matchedTerms i price_candidates). Avvises valget, beholder du oppgaven og kan prøve et annet oppslag eller gi den fra deg.",
+      "Fyll hullet i en fill_gap-oppgave du har reservert: velg oppslag fra gap_options og begrunn valget. Koden bygger tallene fra kildesnapshotet, lagrer dem, leverer oppgaven og legger en kontrolloppgave til en uavhengig kontrollør. For næring: oppgi også match, «same_food» (samme matvare) eller «proxy» (stedfortreder, lagres med lavere sikkerhet). For pris: oppgi også searchTerm, ordet som fant varen (matchedTerms i price_candidates). Avvises valget, beholder du oppgaven og kan prøve et annet oppslag eller gi den fra deg.",
     roles: ["kunnskap", "koordinator"],
     input: z
       .object({
@@ -646,6 +704,7 @@ export const ACTIONS = [
         claimToken: z.string().uuid(),
         lookupKey: z.string().trim().min(1).max(200),
         rationale: z.string().trim().min(10).max(2000),
+        match: NutritionMatch.optional(),
         searchTerm: PriceSearchTerm.optional(),
         attempts: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
       })
@@ -666,20 +725,16 @@ export const ACTIONS = [
       if (input.searchTerm !== undefined && dimension.data !== "price") {
         return fail("invalid_input", "searchTerm gjelder bare pris.");
       }
-      const options = gapLookupOptions(dimension.data);
-      const validLookup =
-        dimension.data === "price"
-          ? parsePriceLookupKey(input.lookupKey) !== null
-          : options.includes(input.lookupKey) ||
-            (dimension.data === "nutrition" && nutritionSnapshotFoodId(input.lookupKey) !== null);
-      if (!validLookup) {
-        const message =
-          dimension.data === "price"
-            ? PRICE_LOOKUP_KEY_RULE
-            : dimension.data === "nutrition"
-              ? "Ukjent oppslag. Gi id-en til en utlåner fra gap_options, eller «mvt:<matvarekode>» fra nutrition_candidates."
-              : "Ukjent oppslag. Velg et av valgene fra gap_options.";
-        return fail("invalid_lookup", message, { dimension: dimension.data });
+      if (input.match !== undefined && dimension.data !== "nutrition") {
+        return fail("invalid_input", "match gjelder bare næring.");
+      }
+      if (!isValidGapLookup(dimension.data, input.lookupKey)) {
+        return fail("invalid_lookup", INVALID_LOOKUP_MESSAGES[dimension.data], {
+          dimension: dimension.data,
+        });
+      }
+      if (input.match === undefined && dimension.data === "nutrition") {
+        return fail("invalid_input", NUTRITION_MATCH_RULE);
       }
       // Bekreft (og forleng) uttaket før noe skrives, så bare den som har oppgaven kan fylle hullet.
       const held = await ports.queue.heartbeat(
@@ -696,6 +751,7 @@ export const ACTIONS = [
         lookupKey: input.lookupKey,
         rationale: input.rationale,
         filledBy: caller.label,
+        ...(input.match !== undefined ? { nutritionMatch: input.match } : {}),
         ...(input.searchTerm !== undefined ? { searchTerm: input.searchTerm } : {}),
       });
       const orderReview = (payload: Record<string, unknown>) =>
@@ -733,12 +789,14 @@ export const ACTIONS = [
         dimension: dimension.data,
         lookupKey: input.lookupKey,
         rationale: input.rationale,
+        ...(input.match !== undefined ? { match: input.match } : {}),
         ...(input.searchTerm !== undefined ? { searchTerm: input.searchTerm } : {}),
         stored: filled.stored,
       };
       // Bestill uavhengig kontroll FØR oppgaven leveres, så en feilet levering aldri etterlater en
       // fylling uten kontroll.
-      const review = await orderReview(fill);
+      // Oppsummeringen sier hvilken rad oppslaget er (navn på matvare eller AGRIBALYSE-rad).
+      const review = await orderReview({ ...fill, summary: filled.summary });
       const completed = await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, {
         summary: filled.summary,
         attempts: input.attempts,
@@ -762,7 +820,7 @@ export const ACTIONS = [
   defineAction({
     name: "review_fill",
     description:
-      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
+      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. Gjelder det næring, kontroller også match i payload: «same_food» gir full sikkerhet og skal bare brukes når det faktisk er samme matvare. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
     roles: ["kontroll"],
     input: z
       .object({

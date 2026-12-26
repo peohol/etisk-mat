@@ -413,6 +413,8 @@ describe("pris i agentflyten", () => {
       source: "Matvaretabellen: «Feta» (matvarekode 01.100)",
       foodId: "01.100",
       lenderId: null,
+      match: "same_food" as const,
+      confidence: 0.85,
       values: [{ claim: "Energi (kcal): 264", value: 264, unit: "kcal", basis: "per_100g" }],
     };
     const withNutrition = {

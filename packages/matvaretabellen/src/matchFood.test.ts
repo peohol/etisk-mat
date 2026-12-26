@@ -241,7 +241,7 @@ describe("bestAutoMatch", () => {
     expect(confidentId(foods, "koriander", "tørket")).toBeUndefined();
   });
 
-  it("finner «brunt sukker» og dijonsennep", () => {
+  it("finner «brunt sukker», men tar ikke søtet sennep som dijonsennep", () => {
     const foods: MatchableFood[] = [
       { foodId: "09.001", foodName: "Sukker, brunt", foodGroupId: "7.1" },
       { foodId: "09.002", foodName: "Sukker, hvitt", foodGroupId: "7.1" },
@@ -250,7 +250,9 @@ describe("bestAutoMatch", () => {
     ];
     expect(confidentId(foods, "brunt sukker")).toBe("09.001");
     expect(confidentId(foods, "sennep")).toBe("12.008");
-    expect(confidentId(foods, "dijonsennep")).toBe("12.008");
+    // «Sennep» i katalogen har 14 g tilsatt sukker per 100 g. Skal den brukes for dijonsennep, må noen
+    // velge den som stedfortreder med lavere sikkerhet (#683).
+    expect(confidentId(foods, "dijonsennep")).toBeUndefined();
   });
 
   it("lar en tørr vare uten «tørr» i navnet stå som trygt treff (havregryn)", () => {

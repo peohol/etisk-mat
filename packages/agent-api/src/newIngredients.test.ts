@@ -147,6 +147,7 @@ function setup(decisions: IngredientReviewDecision[] = []) {
   const base = fakePorts();
   const stored = [...decisions];
   const aliases: Array<{ ingredientId: string; alias: string }> = [];
+  const categories = new Map<string, string>();
   const port: NewIngredientPort = {
     listDecisions: async () => stored,
     recordDecision: async (input) => {
@@ -166,6 +167,11 @@ function setup(decisions: IngredientReviewDecision[] = []) {
       aliases.push(input);
       return { ok: true, created: true };
     },
+    setCategory: async ({ ingredientId, category }) => {
+      if (categories.has(ingredientId)) return { stored: false };
+      categories.set(ingredientId, category);
+      return { stored: true };
+    },
   };
   const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
   const ports = {
@@ -178,7 +184,7 @@ function setup(decisions: IngredientReviewDecision[] = []) {
     },
     queue,
   };
-  return { ports, tasks, stored, aliases, claim, find };
+  return { ports, tasks, stored, aliases, categories, claim, find };
 }
 
 describe("nye ingredienser gjennom agentkøen", () => {
@@ -288,6 +294,65 @@ describe("nye ingredienser gjennom agentkøen", () => {
       }),
     ]);
     expect(aliases).toEqual([{ ingredientId: id("ing-mvt-rapsolje"), alias: "Nøytral matolje" }]);
+  });
+
+  it("kategorien foreslås med create_new og lagres først når kontrollen godkjenner (#683)", async () => {
+    const { ports, find, claim, categories, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-rodlok"));
+    claim(task!.id);
+    const decide = (extra: Record<string, unknown>) =>
+      dispatch(ports, KEY_FOR.kunnskap, {
+        action: "decide_new_ingredient",
+        input: { taskId: task!.id, claimToken: TOKEN, rationale: RATIONALE, ...extra },
+      });
+    // Bare for en ny ingrediens, og bare kjente kategorier.
+    expect(await decide({ choice: "merge", target: "lok", category: "grønnsak" })).toMatchObject({
+      ok: false,
+    });
+    expect(await decide({ choice: "create_new", category: "rotfrukt" })).toMatchObject({
+      ok: false,
+    });
+    expect(tasks.get(task!.id)?.status).toBe("claimed");
+    expect(await decide({ choice: "create_new", category: "grønnsak" })).toMatchObject({
+      ok: true,
+      data: { category: "grønnsak" },
+    });
+    const [check] = find("quality_check", id("ing-rodlok"));
+    expect(check?.payload).toMatchObject({ category: "annet", proposedCategory: "grønnsak" });
+    expect(categories.size).toBe(0);
+    claim(check!.id);
+    expect(
+      await dispatch(ports, KEY_FOR.kontroll, {
+        action: "review_new_ingredient",
+        input: { taskId: check!.id, claimToken: TOKEN, verdict: "approve", reason: RATIONALE },
+      }),
+    ).toMatchObject({ ok: true, data: { category: "grønnsak", categoryStored: true } });
+    expect([...categories]).toEqual([["ing-rodlok", "grønnsak"]]);
+  });
+
+  it("en animalsk kategori kan ikke rettes bort", async () => {
+    const { ports, find, claim } = setup();
+    const milk = { ...ingredient("ing-lefse-ost", "Prim", "draft"), category: "meieri" as const };
+    const withMilk = {
+      ...ports,
+      content: { ...ports.content, listIngredients: async () => [...INGREDIENTS, milk] },
+    };
+    await dispatch(withMilk, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-lefse-ost"));
+    claim(task!.id);
+    expect(
+      await dispatch(withMilk, KEY_FOR.kunnskap, {
+        action: "decide_new_ingredient",
+        input: {
+          taskId: task!.id,
+          claimToken: TOKEN,
+          choice: "create_new",
+          category: "annet",
+          rationale: RATIONALE,
+        },
+      }),
+    ).toMatchObject({ ok: false, code: "invalid_category" });
   });
 
   it("create_new av et eksisterende navn avvises, og agenten beholder oppgaven", async () => {

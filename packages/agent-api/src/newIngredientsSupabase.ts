@@ -98,5 +98,27 @@ export function createSupabaseNewIngredientPort(client: SupabaseClient): NewIngr
       }
       throw new Error(`Lagring av alias feilet: ${error.message}`);
     },
+    setCategory: async ({ ingredientId, category }) => {
+      // Atomisk i begge steg, så en rettelse redaktøren gjør samtidig, aldri overskrives: ny rad bare når
+      // det ikke finnes noen, ellers fylles kategorien bare når den er tom (navnet på raden beholdes).
+      const table = () => client.from("ingredient_display_overrides");
+      const inserted = await table()
+        .upsert(
+          { ingredient_id: ingredientId, category },
+          { onConflict: "ingredient_id", ignoreDuplicates: true },
+        )
+        .select("ingredient_id");
+      if (inserted.error) {
+        throw new Error(`Lagring av kategori feilet: ${inserted.error.message}`);
+      }
+      if ((inserted.data ?? []).length > 0) return { stored: true };
+      const updated = await table()
+        .update({ category, updated_at: new Date().toISOString() })
+        .eq("ingredient_id", ingredientId)
+        .is("category", null)
+        .select("ingredient_id");
+      if (updated.error) throw new Error(`Lagring av kategori feilet: ${updated.error.message}`);
+      return { stored: (updated.data ?? []).length > 0 };
+    },
   };
 }

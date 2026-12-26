@@ -249,8 +249,12 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 // a76136bb (klima for salt, vann og tørket krydder er «ikke aktuelt»: bidraget er 0 og summen er
 // komplett). Resten (ferske urter, smør/margarin) er ekte hull: varen har et klimaavtrykk vi mangler
 // kilde for, så summen er et minstemål.
-const ENVIRONMENT_NOT_APPLICABLE_STEMS =
-  "salt|havsalt|sjøsalt|pepper|muskat|muskatnøtt|kanel|krydder|laurbær|laurbærblad|korianderfrø|spisskummen|chilipulver|paprikapulver|kajennepepper|cayennepepper|vaniljeekstrakt|vann";
+//
+// Tørket krydder må stå her med navn (#683: «chiliflak» manglet, så det kunne ikke merkes). Ta bare med
+// ord som alltid betyr tørket krydder; «ingefær» og «chili» er også ferske varer og hører ikke hjemme her.
+const DRIED_SPICE_STEMS =
+  "pepper|kajennepepper|cayennepepper|chilipulver|chiliflak|chiliflakes|paprikapulver|muskat|muskatnøtt|muskatblomme|kanel|kardemomme|nellik|nelliker|allehånde|stjerneanis|anisfrø|fennikelfrø|karvefrø|korianderfrø|sennepsfrø|bukkehornkløver|spisskummen|gurkemeie|karri|safran|sumak|ingefærpulver|løkpulver|laurbær|laurbærblad|krydder";
+const ENVIRONMENT_NOT_APPLICABLE_STEMS = `salt|havsalt|sjøsalt|vann|vaniljeekstrakt|${DRIED_SPICE_STEMS}`;
 const NO_POORE_NEMECEK_MATCH_STEMS = `${ENVIRONMENT_NOT_APPLICABLE_STEMS}|urt|basilikum|persille|oregano|timian|dill|smør|margarin`;
 
 /**

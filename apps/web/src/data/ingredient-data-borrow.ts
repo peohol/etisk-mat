@@ -9,7 +9,12 @@
 // server-only laget `@/lib/supabase/ingredient-data-borrow`; denne modulen er ren (ingen henting), så
 // den trygt kan deles av både statiske (seed) og per-forespørsel (DB∪seed) stier.
 
-import type { EvidenceItem, Ingredient, IngredientDataBorrow } from "@etisk-mat/domain";
+import type {
+  EvidenceItem,
+  Ingredient,
+  IngredientDataBorrow,
+  NutritionMatch,
+} from "@etisk-mat/domain";
 import { expandIngredientDataBorrows, unionIngredientDataBorrows } from "@etisk-mat/domain";
 import {
   applySnapshotPieceWeights,
@@ -60,7 +65,11 @@ export interface BorrowLender {
 /** «Lånt fra X»-info: hvilken ingrediens næring/tetthet faktisk ble lånt fra (ADR 0130). */
 export interface IngredientDataBorrowInfo {
   nutritionFrom?: BorrowLender;
+  /** Samme matvare eller stedfortreder. Satt sammen med `nutritionFrom` (#683). */
+  nutritionMatch?: NutritionMatch;
   densityFrom?: BorrowLender;
+  /** Matvaren i Matvaretabellen som står i stedet for ingrediensen, når raden er en stedfortreder. */
+  standInFoodName?: string;
 }
 
 /**
@@ -99,12 +108,14 @@ export interface BorrowExpansion {
 }
 
 /**
- * Innholdssignatur for et sett lån: kun feltene som påvirker utvidelsen (låntaker + utlånere), sortert
+ * Innholdssignatur for et sett lån: kun feltene som påvirker utvidelsen (låntaker, utlånere, treff), sortert
  * og uavhengig av rekkefølge. `rationale` utelates (påvirker ikke skåring/visning).
  */
 function borrowSignature(borrows: readonly IngredientDataBorrow[]): string {
   return borrows
-    .map((b) => `${b.ingredientId}|${b.nutritionFromId ?? ""}|${b.densityFromId ?? ""}`)
+    .map((b) =>
+      [b.ingredientId, b.nutritionFromId, b.densityFromId, b.nutritionMatch ?? "proxy"].join("|"),
+    )
     .sort()
     .join(";");
 }
@@ -133,6 +144,7 @@ export function expandBorrowsFor(
   // Versjonerte Matvaretabellen-rader i databasen (ADR 0185) er ingrediensens EGNE næringstall. Et
   // redaktørlån for samme ingrediens går foran (det er et bevisst valg), ellers brukes raden.
   const snapshotPieceWeightsByIngredientId = new Map<string, SnapshotPieceWeights>();
+  const standInFoodNameByIngredientId = new Map<string, string>();
   for (const snapshot of nutritionSnapshots) {
     if (snapshot.gramPerPiece !== undefined || snapshot.gramPerCountedUnit !== undefined) {
       snapshotPieceWeightsByIngredientId.set(snapshot.ingredientId, {
@@ -147,6 +159,9 @@ export function expandBorrowsFor(
       (borrowedEvidenceByIngredientId.get(snapshot.ingredientId) ?? []).length === 0
     ) {
       borrowedEvidenceByIngredientId.set(snapshot.ingredientId, snapshot.evidence);
+      if (snapshot.standInFoodName !== undefined) {
+        standInFoodNameByIngredientId.set(snapshot.ingredientId, snapshot.standInFoodName);
+      }
     }
     if (
       snapshot.densityGramPerMl !== undefined &&
@@ -186,8 +201,10 @@ export function expandBorrowsFor(
       return borrowed ? { ...withWeights, densityGramPerMl: borrowed.value } : withWeights;
     },
     borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
+      const standInFoodName = standInFoodNameByIngredientId.get(ingredientId);
+      const standIn = standInFoodName !== undefined ? { standInFoodName } : {};
       const declaration = borrowByIngredientId.get(ingredientId);
-      if (declaration === undefined) return null;
+      if (declaration === undefined) return standInFoodName !== undefined ? standIn : null;
       const nutritionFrom =
         (borrowedEvidenceByIngredientId.get(ingredientId) ?? []).length > 0
           ? lenderInfo(declaration.nutritionFromId)
@@ -195,9 +212,18 @@ export function expandBorrowsFor(
       const densityFrom = borrowedDensityByIngredientId.has(ingredientId)
         ? lenderInfo(declaration.densityFromId)
         : undefined;
-      if (nutritionFrom === undefined && densityFrom === undefined) return null;
+      if (
+        nutritionFrom === undefined &&
+        densityFrom === undefined &&
+        standInFoodName === undefined
+      ) {
+        return null;
+      }
       return {
-        ...(nutritionFrom ? { nutritionFrom } : {}),
+        ...standIn,
+        ...(nutritionFrom
+          ? { nutritionFrom, nutritionMatch: declaration.nutritionMatch ?? "proxy" }
+          : {}),
         ...(densityFrom ? { densityFrom } : {}),
       };
     },

@@ -178,6 +178,45 @@ describe("fyll hull via agent-API-et", () => {
       input: { dimension: "environment", ingredientName: "Ost", category: "meieri" },
     });
     expect((env as { data: { suggested: string | null } }).data.suggested).toBe("Cheese");
+    // Hvert valg har tall, så det kan vurderes før det lagres.
+    const { options, products } = (
+      env as { data: { options: string[]; products: { lookupKey: string; kgCo2ePerKg: number }[] } }
+    ).data;
+    expect(products.map((product) => product.lookupKey)).toEqual(options);
+    expect(products.every((product) => Number.isFinite(product.kgCo2ePerKg))).toBe(true);
+  });
+
+  it("AGRIBALYSE-rader søkes med environment_candidates og kan fylle hullet (#683)", async () => {
+    const { ports, fills } = gapPorts();
+    const found = await dispatch(ports, LESER, {
+      action: "environment_candidates",
+      input: { query: "maple syrup" },
+    });
+    const [first] = (found as { data: { candidates: Record<string, unknown>[] } }).data.candidates;
+    expect(first).toMatchObject({
+      lookupKey: "agb:31034",
+      name: "Sirop d'érable",
+      kgCo2ePerKg: 2.3,
+      lWaterScarcityPerKg: 2500,
+    });
+    const fill = (extra: Record<string, unknown>) =>
+      dispatch(ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          rationale: "Poore & Nemecek har ingen forsvarlig kategori for sirup.",
+          ...extra,
+        },
+      });
+    expect(await fill({ lookupKey: "agb:0" })).toMatchObject({ code: "invalid_lookup" });
+    // match gjelder bare næring.
+    expect(await fill({ lookupKey: "agb:31034", match: "proxy" })).toMatchObject({
+      code: "invalid_input",
+    });
+    expect(fills).toEqual([]);
+    expect(await fill({ lookupKey: "agb:31034" })).toMatchObject({ ok: true });
+    expect(fills).toEqual([expect.objectContaining({ lookupKey: "agb:31034" })]);
   });
 
   it("enqueue_gap_tasks legger bare fyllbare hull i køen (kun koordinator)", async () => {

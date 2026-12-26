@@ -66,10 +66,7 @@ describe("SupabaseIngredientDataBorrowRepository", () => {
   it("avviser lån uten noen utlåner (domeneskjema)", async () => {
     const store = makeStore();
     await expect(
-      repo(store).upsert(
-        { ingredientId: "ing-limesaft", rationale: "mangler utlåner" },
-        CORPUS,
-      ),
+      repo(store).upsert({ ingredientId: "ing-limesaft", rationale: "mangler utlåner" }, CORPUS),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
     expect(store.upsertCalls).toHaveLength(0);
   });
@@ -78,7 +75,11 @@ describe("SupabaseIngredientDataBorrowRepository", () => {
     const store = makeStore();
     await expect(
       repo(store).upsert(
-        { ingredientId: "ing-mvt-sitronsaft", nutritionFromId: "ing-mvt-sitronsaft", rationale: "x" },
+        {
+          ingredientId: "ing-mvt-sitronsaft",
+          nutritionFromId: "ing-mvt-sitronsaft",
+          rationale: "x",
+        },
         CORPUS,
       ),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
@@ -113,6 +114,7 @@ describe("SupabaseIngredientDataBorrowRepository", () => {
         ingredient_id: "ing-kajennepepper",
         nutrition_from_id: "ing-mvt-chilipulver",
         density_from_id: null,
+        nutrition_match: "same_food",
         rationale: "Kajennepepper låner næring fra chilipulver.",
         created_at: "2026-06-29T00:00:00Z",
         updated_at: "2026-06-29T00:00:00Z",
@@ -122,6 +124,7 @@ describe("SupabaseIngredientDataBorrowRepository", () => {
     expect(borrows).toHaveLength(1);
     expect(borrows[0]?.ingredientId).toBe("ing-kajennepepper");
     expect(borrows[0]?.nutritionFromId).toBe("ing-mvt-chilipulver");
+    expect(borrows[0]?.nutritionMatch).toBe("same_food");
     // density_from_id null → utelatt (ikke satt) i domeneobjektet.
     expect(borrows[0]?.densityFromId).toBeUndefined();
   });

@@ -22,6 +22,8 @@ export interface IngredientNutritionSnapshotRow {
   source_codes: unknown;
   origin: string;
   lookup_key: string;
+  /** «same_food» eller «proxy» (#683). Mangler i rader lest før kolonnen fantes. */
+  nutrition_match?: string;
   rationale: string;
   created_by: string;
   created_at: string;
@@ -46,6 +48,7 @@ export function fromIngredientNutritionSnapshotRow(
     sourceCodes: row.source_codes,
     origin: row.origin,
     lookupKey: row.lookup_key,
+    ...(row.nutrition_match ? { nutritionMatch: row.nutrition_match } : {}),
     rationale: row.rationale,
     createdBy: row.created_by,
   });

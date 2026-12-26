@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   agentEnvironmentEvidence,
-  agentEnvironmentProduct,
+  agentEnvironmentLookupKey,
+  describeEnvironmentLookup,
   isAgentEnvironmentFill,
   isSameAgentEnvironmentFill,
   isSameAgentWelfareFill,
@@ -21,10 +22,26 @@ describe("agentfylling kjennes igjen før den fjernes", () => {
   it("leser kategorien agenten valgte, også når den inneholder punktum eller parentes", () => {
     for (const { product } of pooreNemecekProducts) {
       expect(
-        agentEnvironmentProduct(agentEnvironmentEvidence("ing-x", "X", product, RATIONALE)),
+        agentEnvironmentLookupKey(agentEnvironmentEvidence("ing-x", "X", product, RATIONALE)),
       ).toBe(product);
     }
-    expect(agentEnvironmentProduct([])).toBeNull();
+    expect(agentEnvironmentLookupKey([])).toBeNull();
+  });
+
+  it("AGRIBALYSE-rader kan velges, kjennes igjen og beskrives (#683)", () => {
+    const stored = agentEnvironmentEvidence("ing-x", "Lønnesirup", "agb:31034", RATIONALE);
+    // Klimatallet er lest for hånd fra raden «Sirop d'érable» i AGRIBALYSE 3.2.
+    expect(stored.find((item) => item.valueUnit === "kg_co2e")?.value).toBe(2.3);
+    expect(stored.every((item) => item.source.sourceRecordId === "src-agribalyse")).toBe(true);
+    expect(stored.every((item) => !item.claim.includes(RATIONALE))).toBe(true);
+    expect(isAgentEnvironmentFill(stored)).toBe(true);
+    expect(agentEnvironmentLookupKey(stored)).toBe("agb:31034");
+    expect(isSameAgentEnvironmentFill(stored, "ing-x", "agb:31034", RATIONALE)).toBe(true);
+    expect(isSameAgentEnvironmentFill(stored, "ing-x", "agb:31008", RATIONALE)).toBe(false);
+    expect(describeEnvironmentLookup("agb:31034")).toContain("Sirop d'érable");
+    expect(describeEnvironmentLookup("Cheese")).toContain("Poore & Nemecek");
+    expect(describeEnvironmentLookup("agb:0")).toBeNull();
+    expect(() => agentEnvironmentEvidence("ing-x", "X", "agb:0", RATIONALE)).toThrow();
   });
 
   it("redaktøren kan bare fjerne klimatall som alle er lagt inn av en agent", () => {

@@ -110,6 +110,13 @@ describe("BorrowExpansion.signature (rute-trygg memoiseringsnøkkel)", () => {
     expect(expandBorrowsFor([a]).signature).not.toBe(
       expandBorrowsFor([{ ...a, nutritionFromId: "ing-mvt-sitronsaft" }]).signature,
     );
+    // Samme matvare gir en annen sikkerhet enn en stedfortreder, som er standard (#683).
+    expect(expandBorrowsFor([{ ...a, nutritionMatch: "same_food" }]).signature).not.toBe(
+      expandBorrowsFor([a]).signature,
+    );
+    expect(expandBorrowsFor([{ ...a, nutritionMatch: "proxy" }]).signature).toBe(
+      expandBorrowsFor([a]).signature,
+    );
   });
 });
 
@@ -131,6 +138,24 @@ describe("versjonerte Matvaretabellen-rader fra databasen (ADR 0185)", () => {
     ).toBeGreaterThan(10);
     expect(expansion.applyBorrowedDensity(borrowerIngredient).densityGramPerMl).toBe(0.5);
     expect(expansion.signature).toContain(`snap:${snapshot.id}`);
+    expect(expansion.borrowInfoFor(borrowerIngredient.id)).toBeNull();
+  });
+
+  it("sier hvilken matvare som er brukt når raden er en stedfortreder (#683)", () => {
+    const standIn = { ...snapshot, standInFoodName: "Sirup" };
+    expect(expandBorrowsFor([], [standIn]).borrowInfoFor(borrowerIngredient.id)).toEqual({
+      standInFoodName: "Sirup",
+    });
+    // Et lån går foran raden, så stedfortrederen brukes ikke og nevnes ikke.
+    const borrow: IngredientDataBorrow = {
+      ingredientId: borrowerIngredient.id,
+      nutritionFromId: "ing-mvt-sitronsaft",
+      nutritionMatch: "same_food",
+      rationale: "redaktør",
+    };
+    const info = expandBorrowsFor([borrow], [standIn]).borrowInfoFor(borrowerIngredient.id);
+    expect(info).toMatchObject({ nutritionMatch: "same_food" });
+    expect(info?.standInFoodName).toBeUndefined();
   });
 
   it("et redaktørlån for samme ingrediens går foran raden", () => {

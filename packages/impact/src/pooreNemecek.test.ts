@@ -237,6 +237,18 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
     }
   });
 
+  it("er sant for chiliflak og andre tørkede krydder med eget navn (#683)", () => {
+    for (const name of ["Chiliflak", "Chiliflakes", "Gurkemeie", "Karri", "Stjerneanis, hel"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(true);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(true);
+    }
+    // Ferske varer med beslektet navn har et klimaavtrykk som skal med.
+    for (const name of ["Chili", "Chili, rød, rå", "Chilisaus", "Ingefær", "Sennep", "Fennikel"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+    }
+  });
+
   it("ferske urter og smør er hull (mangler), ikke «ikke aktuelt»", () => {
     for (const name of ["Dill", "Basilikum", "Persille", "Urter", "Smør", "Margarin"]) {
       expect(isEnvironmentNotApplicable(name), name).toBe(false);

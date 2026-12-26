@@ -1,7 +1,11 @@
 import { z } from "zod";
-import type { EvidenceItem } from "@etisk-mat/domain";
+import { NutritionMatch, proxyNutritionConfidence, type EvidenceItem } from "@etisk-mat/domain";
 import { SnapshotRow } from "./rawSchema";
-import { mapRowWithSelection, MATVARETABELLEN_SOURCE_RECORD_ID } from "./mapFood";
+import {
+  faoDensityForName,
+  mapRowWithSelection,
+  MATVARETABELLEN_SOURCE_RECORD_ID,
+} from "./mapFood";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
 import { rankFoodMatches, type FoodMatch } from "./matchFood";
@@ -45,6 +49,8 @@ export const NewIngredientNutritionSnapshot = z
     sourceCodes: z.record(z.string(), z.string().min(1)),
     origin: z.literal("agent"),
     lookupKey: z.string().trim().min(1).max(100),
+    /** Er matvaren ingrediensen selv, eller en stedfortreder med lavere sikkerhet (#683)? */
+    nutritionMatch: NutritionMatch.default("same_food"),
     rationale: z.string().trim().min(1).max(2000),
     createdBy: z.string().trim().min(1).max(200),
   })
@@ -75,17 +81,24 @@ export interface NutritionSnapshotData {
   gramPerPiece?: number;
   /** Standardvekt per telt delenhet («fedd») fra porsjonsmålene (ADR 0123). */
   gramPerCountedUnit?: Record<string, number>;
+  /** Navnet på matvaren når den er en stedfortreder for ingrediensen (#683). */
+  standInFoodName?: string;
 }
 
 /**
  * Bygger næringsbevisene for ingrediensen fra en lagret rad, med samme mapping som korpuset. Id-ene får
  * radens id i seg, så de aldri kolliderer med korpusets bevis for samme matvare.
+ *
+ * Er matvaren en stedfortreder, får tallene samme lavere confidence som et lån fra en lignende
+ * ingrediens. Stykkvektene hennes brukes ikke (en annen vare har andre stykker), og ingrediensens egen
+ * FAO-tetthet går foran stedfortrederens når den finnes.
  */
 export function nutritionSnapshotData(
   snapshot: Pick<
     IngredientNutritionSnapshot,
     "id" | "ingredientId" | "ingredientName" | "foodId" | "row" | "lookupKey" | "rationale"
-  >,
+  > &
+    Partial<Pick<IngredientNutritionSnapshot, "nutritionMatch">>,
 ): NutritionSnapshotData {
   const key = `db-${snapshot.id
     .replace(/[^0-9a-z]/gi, "")
@@ -105,8 +118,24 @@ export function nutritionSnapshotData(
     },
     key,
   );
+  const evidence = mapped.evidence.filter((item) => item.dimension === "health");
+  if (snapshot.nutritionMatch === "proxy") {
+    const densityGramPerMl =
+      faoDensityForName(snapshot.ingredientName) ?? mapped.ingredient.densityGramPerMl;
+    return {
+      evidence: evidence.map((item) => ({
+        ...item,
+        confidence: proxyNutritionConfidence(item.confidence),
+        notes:
+          `Stedfortreder: «${snapshot.row.raw.foodName}» brukt for «${snapshot.ingredientName}» – ` +
+          `lavere confidence. ${item.notes ?? ""}`.trim(),
+      })),
+      ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+      standInFoodName: snapshot.row.raw.foodName,
+    };
+  }
   return {
-    evidence: mapped.evidence.filter((item) => item.dimension === "health"),
+    evidence,
     ...(mapped.ingredient.densityGramPerMl !== undefined
       ? { densityGramPerMl: mapped.ingredient.densityGramPerMl }
       : {}),

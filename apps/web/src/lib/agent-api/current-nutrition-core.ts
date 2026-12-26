@@ -1,4 +1,4 @@
-import type { EvidenceItem } from "@etisk-mat/domain";
+import type { EvidenceItem, NutritionMatch } from "@etisk-mat/domain";
 import type { IngredientCurrentNutrition, NutritionValue } from "@etisk-mat/agent-api";
 import type { IngredientDataBorrowInfo } from "@/data/ingredient-data-borrow";
 
@@ -11,7 +11,7 @@ export interface NutritionSources {
   /** Lånet bak `borrowedEvidence`, eller null når tallene kommer fra en rad. */
   borrow: IngredientDataBorrowInfo | null;
   /** Gjeldende versjonerte rad for ingrediensen, eller null. */
-  snapshot: { foodId: string; foodName: string } | null;
+  snapshot: { foodId: string; foodName: string; nutritionMatch: NutritionMatch } | null;
 }
 
 function toValues(evidence: readonly EvidenceItem[]): NutritionValue[] {
@@ -23,6 +23,13 @@ function toValues(evidence: readonly EvidenceItem[]): NutritionValue[] {
       unit: item.valueUnit ?? "",
       basis: item.valueBasis ?? "",
     }));
+}
+
+/** Den laveste sikkerheten blant næringstallene, så en stedfortreder aldri ser sikrere ut enn den er. */
+function lowestConfidence(evidence: readonly EvidenceItem[]): number {
+  return Math.min(
+    ...evidence.filter((item) => item.dimension === "health").map((item) => item.confidence),
+  );
 }
 
 /**
@@ -40,6 +47,8 @@ export function describeCurrentNutrition(
       source: "Matvaretabellen (i repoet)",
       foodId: null,
       lenderId: null,
+      match: null,
+      confidence: lowestConfidence(sources.corpusEvidence),
       values: own,
     };
   }
@@ -52,6 +61,8 @@ export function describeCurrentNutrition(
       source: `Lånt fra «${lender.name}» (Matvaretabellen)`,
       foodId: null,
       lenderId: lender.id,
+      match: sources.borrow?.nutritionMatch ?? "proxy",
+      confidence: lowestConfidence(sources.borrowedEvidence),
       values: borrowed,
     };
   }
@@ -62,6 +73,8 @@ export function describeCurrentNutrition(
       : `Matvaretabellen (rad i databasen for ${ingredientId})`,
     foodId: sources.snapshot?.foodId ?? null,
     lenderId: null,
+    match: sources.snapshot?.nutritionMatch ?? null,
+    confidence: lowestConfidence(sources.borrowedEvidence),
     values: borrowed,
   };
 }
