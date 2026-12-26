@@ -5,7 +5,6 @@ import { pipelineRecipeView } from "./recipe-data";
 
 vi.mock("server-only", () => ({}));
 const { ingredientMeta } = await import("./shopping-list/shopping-list");
-const { recipeAllergens } = await import("./search-data");
 
 const recipe = (slug: string): Recipe => loadFallbackRecipes().find((r) => r.slug === slug)!;
 const viewWith = (slug: string, overrides: IngredientDisplayOverride[] = []) =>
@@ -14,6 +13,8 @@ const viewWith = (slug: string, overrides: IngredientDisplayOverride[] = []) =>
     ...([undefined, undefined, undefined, undefined, undefined, undefined] as const),
     new Map(overrides.map((override) => [override.ingredientId, override])),
   );
+
+const recipeAllergens = (view: ReturnType<typeof viewWith>) => view.allergens.certain;
 
 const scoreValues = (view: ReturnType<typeof viewWith>) =>
   view.scores.map((score) => [score.dimension, score.value]);

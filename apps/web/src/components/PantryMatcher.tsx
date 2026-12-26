@@ -6,7 +6,9 @@ import {
   matchRecipesByPantry,
   IngredientCategory,
   INGREDIENT_CATEGORY_LABELS_NB,
+  mayContainAnyAllergen,
   type Allergen,
+  type RecipeAllergens,
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
@@ -27,8 +29,8 @@ export interface PantryIngredient {
 export interface PantryRecipe extends MatchRecipeLike {
   title: string;
   slug: string;
-  /** Allergenene retten inneholder, for å skjule den når brukeren filtrerer bort et allergen. */
-  allergens: Allergen[];
+  /** Allergenene i retten, for å skjule den når brukeren filtrerer bort et allergen. */
+  allergens: RecipeAllergens;
   /** Miniatyrbilde (ADR 0150), når oppskriften har ett. */
   imageUrl?: string;
 }
@@ -86,20 +88,19 @@ export function PantryMatcher({
     [recipes, prefs.pantryIngredientIds, ingredientsById, prefs.ingredients],
   );
   const recipeById = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
-  // Skjul forslag som inneholder et allergen brukeren filtrerer bort (satt i profilen/filteret).
+  // Skjul forslag der vi ikke kan utelukke et allergen brukeren filtrerer bort (profilen/filteret).
   // Ingrediensutelatelser håndteres allerede av selve matchingen (dekning/erstatning), så vi rører
   // dem ikke her – det ville brutt «erstatt kjøtt/fisk»-funksjonen.
-  const excludedAllergens = useMemo(
-    () => new Set(prefs.ingredients.excludedAllergens ?? []),
-    [prefs.ingredients.excludedAllergens],
-  );
   const visibleResults = useMemo(
     () =>
       results.filter((match) => {
         const recipe = recipeById.get(match.recipeId);
-        return !recipe || !recipe.allergens.some((allergen) => excludedAllergens.has(allergen));
+        return (
+          !recipe ||
+          !mayContainAnyAllergen(recipe.allergens, prefs.ingredients.excludedAllergens ?? [])
+        );
       }),
-    [results, recipeById, excludedAllergens],
+    [results, recipeById, prefs.ingredients.excludedAllergens],
   );
   const hiddenByAllergen = results.length - visibleResults.length;
 
@@ -319,7 +320,7 @@ export function PantryMatcher({
             {hiddenByAllergen > 0 ? (
               <p className="em-muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
                 {hiddenByAllergen} {hiddenByAllergen === 1 ? "rett er" : "retter er"} skjult fordi
-                de inneholder allergener du unngår.
+                de har, eller kan ha, allergener du unngår.
               </p>
             ) : null}
             <ul
@@ -340,7 +341,12 @@ export function PantryMatcher({
                 return (
                   <li key={match.recipeId} className="em-card em-card--pad">
                     <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                      <EntityThumbnail imageUrl={recipe.imageUrl} icon="book" size={44} radius={8} />
+                      <EntityThumbnail
+                        imageUrl={recipe.imageUrl}
+                        icon="book"
+                        size={44}
+                        radius={8}
+                      />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div
                           style={{
