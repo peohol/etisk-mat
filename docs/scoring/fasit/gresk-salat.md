@@ -87,15 +87,15 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 
 | Linje | Gram | Vare (butikk, hyllepris / pakning) | Hentet | kr per kg | Spiselig andel | kr i oppskriften | Lav | Høy |
 |---|---:|---|---|---:|---:|---:|---:|---:|
-| Vannmelon | 200,00 | Vannmelon hel Rød, SPAR, 99,60 kr / 4 kg | 26.12. | 24,90 | 46 % | 10,826 | 10,826 | 15,174 |
+| Vannmelon | 200,00 | Hel vannmelon ca. 4kg, Meny, 131,60 kr / 4 kg | 26.12. | 32,90 | 46 % | 14,304 | 14,304 | 18,652 |
 | Feta | 200,00 | Gresk feta PDO 200 g, Oda, 74,90 kr / 0,2 kg | 26.12. | 374,50 | – | 74,900 | 49,900 | 74,900 |
 | Rødløk | 80,00 | Rødløk 1kg First Price, SPAR, 39,90 kr / 1 kg | 26.12. | 39,90 | 93 % | 3,432 | 3,432 | 6,566 |
 | Olivenolje | 67,50 | Olivenolje 1l First Price, Meny, 89,90 kr / (1 l × 0,90 kg/l) | 26.12. | 99,89 | – | 6,742 | 6,742 | 14,985 |
 | Balsamicoeddik | 75,00 | Balsamico vineddik 0,25 l, Oda, 59,40 kr / (0,25 l × 1,00 kg/l) | 26.12. | 237,60 | – | 17,820 | 14,070 | 17,820 |
 | Havsalt | 3,25 | Havsalt Fint 1kg Confecta, Meny, 35,90 kr / 1 kg | 26.12. | 35,90 | – | 0,117 | 0,117 | 0,238 |
 | Pepper | 1,50 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,912 | 0,426 | 1,073 |
-| **Sum** | 627,25 |  |  |  |  | **114,749** | 85,514 | 130,756 |
-| **Per porsjon (÷ 2)** |  |  |  |  |  | **57,375** | 42,757 | 65,378 |
+| **Sum** | 627,25 |  |  |  |  | **118,227** | 88,992 | 134,234 |
+| **Per porsjon (÷ 2)** |  |  |  |  |  | **59,114** | 44,496 | 67,117 |
 | Massedekning for pris | | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
@@ -104,7 +104,7 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 - **Feta:** Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).
 - **Balsamicoeddik, klima:** AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen brukte eplecidereddik som proxy til #622 ble rettet 14.12.2026; nå bruker den samme rad.
 - **Klima:** Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.
-- **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Vannmelon har ingen fersk pris hos Kassalapp; prisen er fra 19.8.2026. Vannmelon og rødløk selges hele, så prisen er regnet per spiselig kilo (#645). Feta er den største kostnaden.
+- **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Vannmelon er fornyet samme dag under butikkenes nye koder (#639): hel melon, midten av Meny, SPAR og Joker. Vannmelon og rødløk selges hele, så prisen er regnet per spiselig kilo (#645). Feta er den største kostnaden.
 
 ## Sammenligning med appen
 
@@ -117,7 +117,7 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Protein / fett / karbo | 19,633 / 54,337 / 15,475 g | 19,633 / 54,337 / 15,475 g | likt |
 | Mettet / sukker / fiber / salt | 18,036 / 15,190 / 2,288 / 4,266 g | 18,036 / 15,190 / 2,288 / 4,266 g | likt |
 | Klima | 2,7319 kg CO2e, komplett | 2,7275 kg CO2e, merket «minstemål» | **to avvik:** (1) appen bruker eplecidereddik (0,841) for balsamico, −0,0045 kg per porsjon ([#622](https://github.com/peohol/etisk-mat/issues/622)), mindre enn usikkerheten; (2) «minstemål» selv om bare «ikke aktuelt»-linjer mangler ([#620](https://github.com/peohol/etisk-mat/issues/620)) |
-| Pris (spenn) | 57,37 kr (42,76–65,38) | ikke sammenlignet etter #702 | fasiten er regnet på nytt etter prisfornyingen; fasittesten sammenligner |
+| Pris (spenn) | 59,11 kr (44,50–67,12) | ikke sammenlignet etter #702 | fasiten er regnet på nytt etter prisfornyingen; fasittesten sammenligner |
 
 Fasiten mener at klima skal være 2,7 kg CO2e per porsjon **uten** minstemål-merknad.
 

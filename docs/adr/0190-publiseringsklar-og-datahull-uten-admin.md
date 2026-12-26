@@ -34,7 +34,8 @@ brukte dette.
 3. **Åpne hull = arbeid som gjenstår.** `computeOpenIngredientGaps` er hullene målt som på
    ingredienssiden, minus hull som er avklart som «ikke aktuelt» og godkjent av kontrollen. Dette er
    grunnlaget for admin-oversikten og for publiseringsklar. Kan merkingene ikke leses, regnes hullene
-   som åpne (trygt utfall).
+   som åpne (trygt utfall). En ingrediens som bare låner bort vekten sin og ikke er i noen oppskrift, måles
+   ikke. Den måles som andre så snart en oppskrift bruker den (tillegg 2026-12-26, #718).
 4. **Publiseringsklar.** En publisert oppskrift tilbys «Gjør synlig» bare når ingen av ingrediensene
    har åpne hull. Ellers viser siden «Nesten klar – systemet fyller inn det siste» med hullene, og
    handlingen `makeRecipeLive` avviser selv (`live_waiting_data`). «Mangler og forslag» og
@@ -76,6 +77,8 @@ brukte dette.
     kjøring når linjen fortsatt mangler vekt (`weight_still_missing`). Regelen for
     hvilke linjer som mangler vekt, står bare i `packages/scoring/src/unresolvedWeight.ts`. Pipelinen
     bruker den med samme data som skåringen, også lånt tetthet og underoppskrifter.
+    Oppskrifter som ble publisert før regelen kom, får samme sak åpnet i problemlista og kan avgjøres
+    som andre (`acceptsReviewDecision`). Tabbouleh, guacamole, bruschetta og pico de gallo er åpnet slik.
 11. **Forbeholdene sier hva som mangler (tillegg 2026-12-26, issue #582).** Skårene navngir
     ingrediensene som ikke er med, og skiller manglende vekt fra manglende næringstall. Oppskriftssiden
     viser under vurderingene hvilke ingredienser de er uten. Bare tekstene er endret, ikke formlene.

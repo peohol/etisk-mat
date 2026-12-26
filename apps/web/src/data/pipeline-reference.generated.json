@@ -388,7 +388,8 @@
             "optional": false,
             "sourceLines": [
               "2–3 slices bread (see notes)"
-            ]
+            ],
+            "confirmedIngredientId": "ing-mvt-loff"
           },
           {
             "ingredientId": "ing-mvt-smor",
@@ -475,18 +476,10 @@
           "Eggebolle",
           "Tallerkener"
         ],
-        "preparationSteps": [
-          "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke."
-        ],
-        "cookingSteps": [
-          "Varm en stekepanne på middels til lav varme.",
-          "Smelt smøret i pannen.",
-          "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
-          "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
-          "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan."
-        ],
+        "preparationSteps": [],
+        "cookingSteps": [],
         "steps": [
-          "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.",
+          "Mål opp melken. Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.",
           "Varm en stekepanne på middels til lav varme.",
           "Smelt smøret i pannen.",
           "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
@@ -579,7 +572,7 @@
             "id": "s-2",
             "order": 2,
             "kind": "combine",
-            "text": "Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
+            "text": "Mål opp melken i målebegeret. Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
             "ingredientRefs": [
               {
                 "recipeIngredientPosition": 0,
@@ -778,7 +771,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-26T06:31:52.851Z",
-        "updatedAt": "2026-12-26T07:22:21.434Z"
+        "updatedAt": "2026-12-26T10:20:37.753Z"
       }
     },
     {
@@ -788,8 +781,9 @@
         "title": "Pasta med spinat og pekannøtter",
         "slug": "pasta-med-spinat-og-pekannotter",
         "description": "Pasta med stekt løk, hvitløk, spinat og pekannøtter, med feta om du vil.",
-        "servings": 4,
+        "servings": 5,
         "servingsNotInSource": true,
+        "servingsEstimateApproved": true,
         "ingredients": [
           {
             "ingredientId": "ing-pasta",
@@ -855,8 +849,10 @@
             "ingredientId": "ing-spinat",
             "displayQuantity": 1,
             "displayUnit": "stk",
+            "canonicalQuantity": 450,
+            "canonicalUnit": "g",
             "countedUnit": "pakke",
-            "note": "eller en moderat mengde fersk spinat",
+            "note": "vanlig norsk pakke, 450 g; eller en moderat mengde fersk spinat",
             "optional": false,
             "condition": "frossen",
             "sourceLines": [
@@ -875,6 +871,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -959,7 +956,7 @@
                 "recipeIngredientPosition": 5,
                 "displayQuantity": 1,
                 "displayUnit": "stk",
-                "note": "1 pakke frossen spinat"
+                "note": "1 pakke frossen spinat, 450 g"
               },
               {
                 "recipeIngredientPosition": 4,
@@ -1370,7 +1367,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-26T06:31:58.687Z",
-        "updatedAt": "2026-12-26T07:22:20.368Z"
+        "updatedAt": "2026-12-26T10:20:36.191Z"
       }
     },
     {
@@ -1382,6 +1379,7 @@
         "description": "Frityrstekte søtpotetstaver med kanel og brunt sukker, vendt i varm lønnesirup.",
         "servings": 4,
         "servingsNotInSource": true,
+        "servingsEstimateApproved": true,
         "ingredients": [
           {
             "ingredientId": "ing-mvt-sotpotet",
@@ -1442,6 +1440,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "en klype",
             "optional": false,
             "sourceLines": [
@@ -1869,519 +1868,13 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-26T06:31:56.809Z",
-        "updatedAt": "2026-12-26T08:52:50.527Z"
-      }
-    },
-    {
-      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
-      "recipe": {
-        "id": "recipe-timatim-fitfit",
-        "title": "Timatim fitfit (etiopisk tomatsalat)",
-        "slug": "timatim-fitfit",
-        "description": "Kald tomatsalat med løk, jalapeño og en syrlig dressing med sitron og dijonsennep.",
-        "servings": 4,
-        "ingredients": [
-          {
-            "ingredientId": "ing-mvt-tomat",
-            "displayQuantity": 4,
-            "displayUnit": "stk",
-            "optional": false,
-            "form": "i terninger",
-            "condition": "moden",
-            "sourceLines": [
-              "4 ripe tomatoes, diced"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-lok",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "liten",
-            "optional": false,
-            "form": "finhakket",
-            "sourceLines": [
-              "1 small onion, finely chopped"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-jalape-o",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "uten frø; gir styrke",
-            "optional": true,
-            "form": "finhakket",
-            "sourceLines": [
-              "1 jalapeño pepper, seeded and finely chopped (optional, for spice)"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "displayQuantity": 2,
-            "displayUnit": "ss",
-            "canonicalQuantity": 30,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "2 tablespoons olive oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-sitronsaft",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "note": "ferskpresset",
-            "optional": false,
-            "sourceLines": [
-              "1 tablespoon freshly squeezed lemon juice"
-            ]
-          },
-          {
-            "ingredientId": "ing-dijonsennep",
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "canonicalQuantity": 5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 teaspoon Dijon mustard"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-honning",
-            "displayQuantity": 1,
-            "displayUnit": "ts",
-            "canonicalQuantity": 5,
-            "canonicalUnit": "ml",
-            "note": "eller sukker",
-            "optional": true,
-            "sourceLines": [
-              "1 teaspoon honey or sugar (optional)"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-salt",
-            "unspecifiedQuantity": true,
-            "note": "etter smak",
-            "optional": false,
-            "sourceLines": [
-              "Salt to taste"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-koriander",
-            "unspecifiedQuantity": true,
-            "note": "til pynt; eller persille",
-            "optional": false,
-            "form": "hakket",
-            "condition": "fersk",
-            "isGarnish": true,
-            "sourceLines": [
-              "Fresh cilantro or parsley, chopped, for garnish"
-            ]
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Måleskjeer",
-          "Visp",
-          "Sleiv",
-          "Salatbolle",
-          "Dressingskål",
-          "Urteskål"
-        ],
-        "preparationSteps": [
-          "Skjær tomatene i terninger, og finhakk løken.",
-          "Fjern frøene fra jalapeñoen, og finhakk den."
-        ],
-        "cookingSteps": [
-          "Bland tomat, løk og jalapeño i en bolle.",
-          "Visp sammen olivenolje, sitronsaft, dijonsennep, honning og en klype salt i en liten bolle.",
-          "Hell dressingen over tomatblandingen, og vend forsiktig til alt er dekket.",
-          "Smak til med salt, og eventuelt mer sitronsaft eller honning.",
-          "Dekk til bollen, og sett salaten i kjøleskapet i minst 30 minutter.",
-          "Hakk korianderen, og dryss den over.",
-          "Server salaten kald."
-        ],
-        "steps": [
-          "Skjær tomatene i terninger, og finhakk løken.",
-          "Fjern frøene fra jalapeñoen, og finhakk den.",
-          "Bland tomat, løk og jalapeño i en bolle.",
-          "Visp sammen olivenolje, sitronsaft, dijonsennep, honning og en klype salt i en liten bolle.",
-          "Hell dressingen over tomatblandingen, og vend forsiktig til alt er dekket.",
-          "Smak til med salt, og eventuelt mer sitronsaft eller honning.",
-          "Dekk til bollen, og sett salaten i kjøleskapet i minst 30 minutter.",
-          "Hakk korianderen, og dryss den over.",
-          "Server salaten kald."
-        ],
-        "structuredSteps": [
-          {
-            "id": "s-0",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem alt: tomater, løk og fersk koriander, olivenolje, sitronsaft, dijonsennep og salt, og jalapeño og honning hvis du vil ha det i.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 4,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 1,
-                "displayUnit": "stk",
-                "note": "liten"
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 1,
-                "displayUnit": "stk",
-                "note": "valgfritt"
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 2,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 1,
-                "displayUnit": "ss",
-                "note": "ferskpresset"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 1,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 1,
-                "displayUnit": "ts",
-                "note": "valgfritt; eller sukker"
-              },
-              {
-                "recipeIngredientPosition": 7,
-                "note": "etter smak"
-              },
-              {
-                "recipeIngredientPosition": 8,
-                "note": "til pynt; eller persille"
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-1",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyr: kniv, skjærefjøl, måleskjeer, visp, sleiv, en salatbolle til grønnsakene, en liten dressingskål til dressingen og en liten urteskål til korianderen.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Måleskjeer",
-              "Visp",
-              "Sleiv",
-              "Salatbolle",
-              "Dressingskål",
-              "Urteskål"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-2",
-            "order": 2,
-            "kind": "prep",
-            "text": "Skjær tomatene i terninger og finhakk løken. Ha alt i salatbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 4,
-                "displayUnit": "stk",
-                "note": "i terninger"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 1,
-                "displayUnit": "stk",
-                "note": "finhakket"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Salatbolle"
-            ],
-            "introducesContainers": [
-              {
-                "id": "salatbolle",
-                "label": "salatbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-3",
-            "order": 3,
-            "kind": "prep",
-            "text": "Fjern frøene fra jalapeñoen hvis du bruker den, finhakk den og ha den i salatbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 1,
-                "displayUnit": "stk",
-                "note": "finhakket, uten frø; valgfritt"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Salatbolle"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle"
-            ],
-            "dependsOn": [
-              "s-2"
-            ]
-          },
-          {
-            "id": "s-4",
-            "order": 4,
-            "kind": "prep",
-            "text": "Hakk korianderen og ha den i urteskålen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 8,
-                "note": "hakket"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Urteskål"
-            ],
-            "introducesContainers": [
-              {
-                "id": "urteskal",
-                "label": "urteskål"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-5",
-            "order": 5,
-            "kind": "combine",
-            "text": "Bland tomat, løk og jalapeño i salatbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "note": "valgfritt"
-              }
-            ],
-            "equipment": [
-              "Salatbolle",
-              "Sleiv"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle"
-            ],
-            "dependsOn": [
-              "s-2",
-              "s-3"
-            ]
-          },
-          {
-            "id": "s-6",
-            "order": 6,
-            "kind": "combine",
-            "text": "Mål opp olivenolje, sitronsaft, dijonsennep og eventuelt honning i dressingskålen. Tilsett en klype salt, og visp til dressingen er jevn.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 2,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 1,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 1,
-                "displayUnit": "ts",
-                "note": "valgfritt"
-              },
-              {
-                "recipeIngredientPosition": 7,
-                "note": "en klype"
-              }
-            ],
-            "equipment": [
-              "Måleskjeer",
-              "Visp",
-              "Dressingskål"
-            ],
-            "introducesContainers": [
-              {
-                "id": "dressingskal",
-                "label": "dressingskål"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "sensoryCue": "til dressingen er jevn"
-          },
-          {
-            "id": "s-7",
-            "order": 7,
-            "kind": "combine",
-            "text": "Hell dressingen fra dressingskålen over grønnsakene i salatbollen, og vend forsiktig til alt er dekket.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Salatbolle",
-              "Dressingskål",
-              "Sleiv"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle",
-              "dressingskal"
-            ],
-            "dependsOn": [
-              "s-5",
-              "s-6"
-            ]
-          },
-          {
-            "id": "s-8",
-            "order": 8,
-            "kind": "combine",
-            "text": "Smak til salaten i salatbollen med salt, og eventuelt mer sitronsaft eller honning.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 7,
-                "note": "etter smak"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "note": "mer etter smak"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "note": "mer etter smak"
-              }
-            ],
-            "equipment": [
-              "Salatbolle"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle"
-            ],
-            "dependsOn": [
-              "s-7"
-            ]
-          },
-          {
-            "id": "s-9",
-            "order": 9,
-            "kind": "wait",
-            "text": "Dekk til salatbollen, og sett den i kjøleskapet i minst 30 minutter.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Salatbolle"
-            ],
-            "timer": {
-              "durationSeconds": 1800,
-              "label": "Avkjøl salaten",
-              "optional": false
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle"
-            ],
-            "dependsOn": [
-              "s-8"
-            ]
-          },
-          {
-            "id": "s-10",
-            "order": 10,
-            "kind": "serve",
-            "text": "Dryss korianderen fra urteskålen over salaten i salatbollen, og server salaten kald.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 8,
-                "note": "til pynt"
-              }
-            ],
-            "equipment": [
-              "Salatbolle",
-              "Urteskål"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle",
-              "urteskal"
-            ],
-            "dependsOn": [
-              "s-4",
-              "s-9"
-            ]
-          }
-        ],
-        "source": {
-          "id": "srcmeta-timatim-fitfit",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Timatim Fitfit (Ethiopian Tomato Salad)",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Timatim_Fitfit_(Ethiopian_Tomato_Salad)",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2026-12-26T06:30:14.369Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [
-          "salat",
-          "tilbehør"
-        ],
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2026-12-26T06:31:54.870Z",
-        "updatedAt": "2026-12-26T08:50:37.975Z"
+        "updatedAt": "2026-12-26T10:20:34.612Z"
       }
     }
   ],
   "recipeIngredientIds": [
     "ing-chili",
+    "ing-dijonsennep",
     "ing-italiensk-krydder",
     "ing-kajennepepper",
     "ing-kjernemelk",
@@ -2404,6 +1897,7 @@
     "ing-mvt-havsalt",
     "ing-mvt-hermetiske-tomater",
     "ing-mvt-hodekal",
+    "ing-mvt-honning",
     "ing-mvt-hvetemel",
     "ing-mvt-hvitlok",
     "ing-mvt-hvitlokspulver",
@@ -2458,15 +1952,11 @@
   "pendingIngredientIds": [
     "ing-brunt-sukker",
     "ing-chiliflak",
-    "ing-dijonsennep",
     "ing-lonnesirup",
     "ing-mvt-egg",
     "ing-mvt-feta",
-    "ing-mvt-honning",
     "ing-mvt-hvitlok",
-    "ing-mvt-jalape-o",
     "ing-mvt-kanel",
-    "ing-mvt-koriander",
     "ing-mvt-loff",
     "ing-mvt-lok",
     "ing-mvt-melk",
@@ -2475,11 +1965,9 @@
     "ing-mvt-pepper",
     "ing-mvt-rapsolje",
     "ing-mvt-salt",
-    "ing-mvt-sitronsaft",
     "ing-mvt-smor",
     "ing-mvt-sotpotet",
     "ing-mvt-sukker",
-    "ing-mvt-tomat",
     "ing-pasta",
     "ing-spinat",
     "ing-vaniljeekstrakt"

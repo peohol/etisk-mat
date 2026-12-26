@@ -2,31 +2,6 @@
   "candidateId": "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8",
   "issues": [
     {
-      "id": "issue-648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 4
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T08:52:53.919Z"
-    },
-    {
-      "id": "issue-648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8-ill_defined_quantity-line5",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 5,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T08:52:53.919Z"
-    },
-    {
       "id": "issue-648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8-ill_defined_quantity-line6",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -36,7 +11,7 @@
       "linePosition": 6,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-26T08:52:53.919Z"
+      "detectedAt": "2026-12-26T10:21:09.503Z"
     },
     {
       "id": "issue-648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8-missing_kcal_scaling",
@@ -51,7 +26,7 @@
         "unresolvedMassLines": 3
       },
       "status": "open",
-      "detectedAt": "2026-12-26T08:52:53.919Z"
+      "detectedAt": "2026-12-26T10:21:09.503Z"
     }
   ]
 }

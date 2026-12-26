@@ -62,6 +62,8 @@ export function readJsonFiles(dir: string): { name: string; value: unknown }[] {
 export interface PipelineCandidateView {
   id: string;
   status: string;
+  /** Når oppskriften fikk statusen. */
+  statusChangedAt?: string;
   sourceUrl: string;
   sourceTitle?: string;
   /** Innsendingen fra admin kandidaten kom fra. */
@@ -155,6 +157,7 @@ export function loadPipelineAdminData(baseDir = findPipelineDir()): PipelineAdmi
     candidates.push({
       id: candidate.id,
       status: candidate.status,
+      statusChangedAt: candidate.statusChangedAt,
       sourceUrl: candidate.sourceUrl,
       ...(candidate.sourceTitle ? { sourceTitle: candidate.sourceTitle } : {}),
       ...(candidate.submissionId ? { submissionId: candidate.submissionId } : {}),

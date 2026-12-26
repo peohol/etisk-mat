@@ -247,10 +247,18 @@ export function reviewIssuesForCandidate(
   return issues.filter((issue) => issue.candidateId === candidateId);
 }
 
+/** Problemer som kan avgjøres også når oppskriften er publisert (`acceptsReviewDecision`). */
+const DECIDABLE_AFTER_PUBLICATION: ReadonlySet<ReviewIssueKind> = new Set<ReviewIssueKind>([
+  "missing_servings",
+  "ill_defined_quantity",
+  "missing_weight",
+]);
+
 /**
  * Kan et problem avgjøres nå, så oppskriften kjøres gjennom gaten på nytt? Ja når oppskriften venter på
- * vurdering. Manglende porsjoner kan også avgjøres for en oppskrift som ble ferdig før regelen kom: den
- * holdes ute av katalogen til anslaget er godkjent (`hasUndecidedServings`, #674). Ren funksjon.
+ * vurdering. Noen problemer kan også avgjøres for en oppskrift som ble ferdig før regelen kom: manglende
+ * porsjoner (holdes ute av katalogen til anslaget er godkjent, `hasUndecidedServings`, #674), en linje
+ * uten mengde (stekefett, #728) og en linje uten vekt («1 bunt persille», #582). Ren funksjon.
  */
 export function acceptsReviewDecision(
   candidateStatus: string | undefined,
@@ -258,7 +266,7 @@ export function acceptsReviewDecision(
 ): boolean {
   return (
     candidateStatus === "needs_review" ||
-    (candidateStatus === "published" && issue.kind === "missing_servings")
+    (candidateStatus === "published" && DECIDABLE_AFTER_PUBLICATION.has(issue.kind))
   );
 }
 
@@ -542,11 +550,24 @@ export function matchChoiceAppliesTo(
   );
 }
 
-/** Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje? */
+/**
+ * Ble beslutningen tatt før problemet ble åpnet på nytt (`context.reopenedAt`)? Da er den vraket, og
+ * problemet må avgjøres igjen. Raden blir stående til den nye beslutningen erstatter den (#728).
+ */
+export function decidedBeforeReopening(
+  resolution: Pick<ReviewResolution, "updatedAt">,
+  issue: Pick<ReviewIssue, "context">,
+): boolean {
+  const reopenedAt = IsoDateTime.safeParse(issue.context?.["reopenedAt"]);
+  return reopenedAt.success && Date.parse(resolution.updatedAt) < Date.parse(reopenedAt.data);
+}
+
+/** Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje eller vraket? */
 export function resolutionAppliesToIssue(
-  resolution: Pick<ReviewResolution, "action" | "structuredPayload">,
+  resolution: Pick<ReviewResolution, "action" | "structuredPayload" | "updatedAt">,
   issue: Pick<ReviewIssue, "ingredientId" | "context">,
 ): boolean {
+  if (decidedBeforeReopening(resolution, issue)) return false;
   if (resolution.action !== "choose_match") return true;
   const context = MatchChoiceLine.safeParse(issue.context);
   return matchChoiceAppliesTo(resolution.structuredPayload, {

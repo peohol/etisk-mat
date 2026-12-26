@@ -19,6 +19,10 @@
       {
         "category": "enhetskonvertering",
         "detail": "Lønnesirupen er regnet om fra ¾ amerikansk kopp til 178 ml. Omregningen er riktig, men noe sirup blir trolig igjen i kjelen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Antallet på 4 porsjoner er et anslag, fordi kilden ikke oppgir noe antall. Det påvirker ikke skårene, som er regnet per 100 g, men det påvirker tall per porsjon."
       }
     ],
     "requiredActions": [
@@ -29,8 +33,6 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Kilden oppgir ikke antall porsjoner",
-      "Uklar/uspesifisert mengde (linje 6)",
       "Uklar/uspesifisert mengde (linje 7)"
     ],
     "notes": [

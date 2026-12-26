@@ -1,6 +1,6 @@
 {
   "id": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Timatim_Fitfit_(Ethiopian_Tomato_Salad)",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:timatim_fitfit_(ethiopian_tomato_salad)",
@@ -17,8 +17,12 @@
     "d8b88847-9e50-4b73-9ac6-796dbafae5d8",
     "run-1798274950905-1",
     "run-1798275037975-1",
-    "run-1798275096160-1"
+    "run-1798275096160-1",
+    "36b27ad2-0743-433b-a558-5ae2e129fd24",
+    "run-1798280411035-1",
+    "run-1798280433116-1",
+    "run-1798280467423-1"
   ],
   "discoveredAt": "2026-12-26T06:30:14.369Z",
-  "statusChangedAt": "2026-12-26T08:51:36.264Z"
+  "statusChangedAt": "2026-12-26T10:21:07.530Z"
 }

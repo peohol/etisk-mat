@@ -1,33 +1,28 @@
 {
-  "status": "fail",
-  "criticalFindings": [
-    {
-      "category": "formell_inkonsistens",
-      "detail": "Dyrevelferdsskåren på 100 begrunnes med at retten er «helt plantebasert» uten animalske ingredienser. Oppskriften inneholder honning, som er et animalsk produkt. Påstanden er derfor feil, og den følger med inn i etikkskåren og kan gi retten merket «Vegansk». Årsaken er trolig at honning ligger i en varekategori som ikke regnes som animalsk."
-    }
-  ],
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dijonsennep, salt og koriander er ikke med i skårene. Mengdene er små, og utelatelsen står i forklaringen og forbeholdene."
+      "detail": "Dyrevelferd og etikk er ikke vurdert, fordi honning er en animalsk ingrediens uten velferdsdata. Det er riktigere enn forrige runde, da retten feilaktig ble omtalt som helt plantebasert. Leseren mister likevel to av skårene på grunn av én teskje valgfri honning. Forklaringen sier dette."
     },
     {
       "category": "enhetskonvertering",
       "detail": "Kilden sier én liten løk, men løken er regnet som ett stykk med standardvekt. Vekten av løk er derfor trolig litt for høy."
     },
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Jalapeño og honning er valgfrie i kilden, men regnes med. Uten dem blir tallene litt andre."
+      "category": "enhetskonvertering",
+      "detail": "Vekten av dijonsennep (1 ts = 5 g) bygger på tettheten til vanlig sennep. Mengden er liten, så avviket betyr lite. At vekten er lånt, står ikke i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Skårene vises med én desimal i den tekniske forklaringen, mens sikkerheten bare er 53–67 %. De bør leses som grove anslag."
+      "detail": "Salt og koriander har ingen mengde og er ikke med i skårene. Det står i forklaringen og forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Jalapeño og honning er valgfrie i kilden, men regnes med. Det står ikke i forklaringen."
     }
   ],
-  "requiredActions": [
-    "Avklar hvordan honning skal regnes for dyrevelferd og kostmerking (vegansk/vegetarisk), slik at retten ikke omtales som helt plantebasert, og beregn skårene på nytt."
-  ],
-  "publishBlockers": [
-    "Retten omtales som helt plantebasert, med 100 i dyrevelferd, selv om den inneholder honning."
-  ]
+  "requiredActions": [],
+  "publishBlockers": []
 }

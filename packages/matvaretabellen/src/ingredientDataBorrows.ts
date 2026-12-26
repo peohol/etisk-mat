@@ -56,6 +56,13 @@ export const INGREDIENT_DATA_BORROWS: readonly IngredientDataBorrow[] = [
       "Dijonsennep har ingen egen oppføring i Matvaretabellen; en teskje veier omtrent det samme som " +
       "vanlig sennep. Bare vekten lånes: vanlig sennep er søtet, så næringen passer ikke (#683, #718).",
   },
+  {
+    ingredientId: "ing-sterk-chilisaus",
+    densityFromId: "ing-mvt-eplecidereddik",
+    rationale:
+      "Sterk chilisaus (tabascotypen) har ingen egen oppføring i Matvaretabellen; den er tyntflytende og " +
+      "består mest av eddik. Bare vekten lånes. Saltet gjør sausen trolig litt tyngre enn eddik (#738).",
+  },
 ].map((borrow) => IngredientDataBorrow.parse(borrow));
 
 // Håndhev at hver utlåner finnes i Matvaretabellen-korpuset. Et lån som peker på en ukjent utlåner

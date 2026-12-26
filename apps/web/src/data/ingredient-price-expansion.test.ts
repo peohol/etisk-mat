@@ -39,7 +39,7 @@ function snapshot(extra: Partial<IngredientPriceSnapshot>): IngredientPriceSnaps
 
 describe("prisgrunnlag: database foran committet snapshot", () => {
   it("uten DB-rader brukes det committede snapshotet", () => {
-    expect(expandPriceSnapshots([])).toBe(SEED_PRICE_EXPANSION);
+    expect(expandPriceSnapshots([])).toEqual(SEED_PRICE_EXPANSION);
     expect(ingredientPriceView(seeded.ingredientId)?.nokPerKg).toBe(seeded.nokPerKg);
   });
 
@@ -49,7 +49,7 @@ describe("prisgrunnlag: database foran committet snapshot", () => {
     const evidence = prices.evidenceByIngredientId.get("ing-mvt-bulgur") ?? [];
     expect(evidence).toHaveLength(1);
     expect(evidence[0]).toMatchObject({ dimension: "price", value: 40, valueBasis: "per_kg" });
-    expect(prices.signature).not.toBe("seed");
+    expect(prices.signature).not.toBe(SEED_PRICE_EXPANSION.signature);
   });
 
   it("DB-versjonen vinner over snapshotet for samme ingrediens", () => {
@@ -64,7 +64,7 @@ describe("prisgrunnlag: database foran committet snapshot", () => {
       expandPriceSnapshots([
         snapshot({ retractedAt: "2026-12-09T04:00:00.000Z", retractedReason: "Underkjent." }),
       ]),
-    ).toBe(SEED_PRICE_EXPANSION);
+    ).toEqual(SEED_PRICE_EXPANSION);
     const water = expandPriceSnapshots([snapshot({ ingredientId: "ing-mvt-vann" })]);
     expect(water.observationByIngredientId.has("ing-mvt-vann")).toBe(false);
   });

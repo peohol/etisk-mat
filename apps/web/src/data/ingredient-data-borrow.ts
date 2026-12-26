@@ -94,6 +94,8 @@ export interface BorrowExpansion {
    * katalogen (så «lånt fra X»-lenken alltid har en gyldig side – sporbarhet, ADR 0130).
    */
   lenderIds: ReadonlySet<string>;
+  /** Utlånerne som bare låner bort vekten (tettheten), aldri næring. */
+  weightOnlyLenderIds: ReadonlySet<string>;
   /** Lånte næringsbevis per låntaker-id (union-es inn der næring konsumeres). */
   borrowedHealthEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Lånt tetthet per låntaker-id (brukes når låntakeren selv mangler tetthet). */
@@ -197,18 +199,18 @@ export function expandBorrowsFor(
   const borrowByIngredientId = new Map(
     borrows.map((borrow) => [borrow.ingredientId, borrow] as const),
   );
-  const lenderIds = new Set<string>();
-  for (const borrow of borrows) {
-    if (borrow.nutritionFromId !== undefined) lenderIds.add(borrow.nutritionFromId);
-    if (borrow.densityFromId !== undefined) lenderIds.add(borrow.densityFromId);
-  }
+  const idsOf = (field: "nutritionFromId" | "densityFromId") =>
+    new Set(borrows.flatMap((borrow) => borrow[field] ?? []));
+  const nutritionLenderIds = idsOf("nutritionFromId");
+  const weightLenderIds = idsOf("densityFromId");
 
   return {
     signature: [
       borrowSignature(borrows),
       ...nutritionSnapshots.map((snapshot) => `snap:${snapshot.id}`).sort(),
     ].join(";"),
-    lenderIds,
+    lenderIds: new Set([...nutritionLenderIds, ...weightLenderIds]),
+    weightOnlyLenderIds: new Set([...weightLenderIds].filter((id) => !nutritionLenderIds.has(id))),
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,
     snapshotPieceWeightsByIngredientId,

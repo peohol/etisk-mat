@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.7.1)
+# Oppgave (versjon guided-step-generation@0.8.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -92,7 +92,9 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   (se R12). Tom for steg som ikke fyller noen beholder.
 - `usesContainerIds`: id-ene til beholderne steget HENTER FRA (se R12). Tom når steget ikke bruker
   en tidligere fylt beholder.
-- `timer`: `{ durationSeconds, label, optional }` når steget har en varighet. Flere steg kan ha timer.
+- `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge
+  steget varer. Flere steg kan ha timer. Anslå ALDRI tiden: sier fremgangsmåten «til den er mør», bruk
+  `sensoryCue` og utelat `timer`. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `dependsOn`: id-er steget forutsetter (la et steg kunne skje mens en timer går).
 - `sensoryCue`: sensorisk tegn («til løken er blank») der det er bedre enn ren tid.
 
@@ -110,6 +112,13 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Mangler vekt (linje 6): Kilden sier bare «1 pack of frozen spinach» (eller en moderat mengde fersk spinat) uten vekt. Mengden foreslås uendret (1 pakke) etter regel 553684c7 «vanlig norsk pakke», og koden henter vekten fra butikkvaren prisen bygger på: «Spinatblader 450g Eldorado» (450 g, SPAR). Kontrolløren må bekrefte at varen er frossen, slik kilden sier; varenavnet alene sier det ikke. Kontroll: Kilden sier «1 pack of frozen spinach» uten vekt, så regelen om vanlig norsk pakke gjelder. Butikkvaren (7035620025716, Eldorado spinatblader 450 g) ligger i kategorien «Grønnsaker, frosne» hos SPAR og selges i fire butikker. Den er altså frossen, som kilden krever, og 450 g er pakkevekten.
+- Uklar/uspesifisert mengde (linje 8): Kilden (Cookbook:Pecan_Spinach_Pasta på Wikibooks, lest 26.12.2026) sier «Salt to taste» og oppgir ingen mengde noe sted, heller ikke i stegene («add salt»). Regel 6b54d4c1 tillater salt «etter smak» uten mengde. Kontroll: Kildelinjen er «Salt to taste» uten mengde. Regel 6b54d4c1 tillater salt «etter smak» uten mengde, og linjen vises slik og regnes ikke med i skårene.
+- Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Pecan_Spinach_Pasta på Wikibooks, lest 26.12.2026) oppgir verken antall eller intervall, men sier at retten kan være et helt måltid («stand-alone meal»). Vurdert som middag. Hele retten er 929 g uten spinat, og med 450 g spinat 1379 g, regnet med tørr pasta. Systemet viser ingen samlet energi ennå. Mitt grove overslag er ca. 3300 kcal: pasta 1775, pekannøtter ca. 600, fetaost ca. 400, olje ca. 370, spinat og løk ca. 140. Ved 5 porsjoner: 1379/5 = ca. 276 g før pastaen trekker vann, 100 g tørr pasta og ca. 660 kcal per person. 100 g tørr pasta er en vanlig, god middagsporsjon. Ved 4 porsjoner blir det 125 g tørr pasta og ca. 825 kcal, som er mye når nøtter, ost og spinat kommer i tillegg. Ved 6 blir det 83 g og ca. 550 kcal, også mulig, men mindre naturlig for en rett uten annet tilbehør. Usikkerhet: 4–6 er rimelig. Energien bør kontrolleres mot forhåndsvisningen. Kontroll: Mitt eget anslag, notert før jeg åpnet forslaget, var 5 (godtok 4–6). 500 g tørr pasta gir 100 g per person. Med 450 g spinat er retten ca. 1380 g, og jeg regnet ca. 3240 kcal totalt med feta, altså ca. 650 kcal per person. Det passer for en middagsrett.
+
 ## Oppskrift: Pasta med spinat og pekannøtter
 Ingredienser (posisjon i klammer):
   [0] 500 g Pasta (helst penne), kategori: korn
@@ -117,7 +126,7 @@ Ingredienser (posisjon i klammer):
   [2] 2 stk Hvitløk (store fedd), kategori: grønnsak
   [3] 1 stk Løk (helst rødløk), kategori: grønnsak
   [4] 178 ml Pekannøtter, kategori: nøtter_frø
-  [5] 1 stk Spinat (eller en moderat mengde fersk spinat), kategori: grønnsak
+  [5] 1 stk Spinat (vanlig norsk pakke, 450 g; eller en moderat mengde fersk spinat), kategori: grønnsak
   [6] Chiliflak (etter smak), kategori: krydder_urter
   [7] Salt (etter smak), kategori: krydder_urter
   [8] 237 ml Feta (eller et alternativ til feta), kategori: meieri

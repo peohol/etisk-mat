@@ -47,7 +47,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#688](https://github.com/peohol/etisk-mat/issues/688), lav).
 - [ ] Stegene etter en kjøring går av seg selv ([#696](https://github.com/peohol/etisk-mat/issues/696),
       høy): `advance_recipe_flow` fører oppskriftene videre, og det bestilles høyst én kjøring om gangen
-      (ADR 20261226-d56f). Gjenstår: timesvakten fører de fire pilotoppskriftene på prøve (Peders ja 26.12), og et nytt ja før den store piloten.
+      (ADR 20261226-d56f). Fastlåste oppgaver åpnes igjen når årsaken er borte,
+      og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Gjenstår: timesvakten fører de fire
+      pilotoppskriftene på prøve (Peders ja 26.12), og et nytt ja før den store piloten.
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
@@ -80,22 +82,30 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Prissøket kjenner butikkenes navn på ingrediensene, som «cayennepepper»
       ([#638](https://github.com/peohol/etisk-mat/issues/638), ADR 20261226-zbfb).
       Nye navn legges inn med en gjennomgått migrasjon; agentene har ingen fullmakt til det (Peder 26.12.2026).
-- [ ] Bare ferske butikkpriser teller, og gamle priser kan listes og fornyes
-      ([#640](https://github.com/peohol/etisk-mat/issues/640)). Gjenstår: Kunnskap fornyer prisene.
+- [x] Bare ferske butikkpriser teller, og gamle priser kan listes og fornyes
+      ([#640](https://github.com/peohol/etisk-mat/issues/640)).
+- [x] Gamle butikkpriser justeres med SSBs prisindeks og vises som «anslått», og priser over tre år brukes
+      ikke ([#730](https://github.com/peohol/etisk-mat/issues/730), ADR 20261226-8ene). Indeksen hentes på nytt
+      hver måned.
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
-      og navngis i vurderingene, også i underoppskrifter
+      og navngis i vurderingene, også i publiserte oppskrifter
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
-      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: pris på
-      frossen spinat, så pasta med spinat får vekt.
+      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: kjøringen
+      der pasta med spinat får 450 g spinat (#740). Vektene i tabbouleh, guacamole, bruschetta og pico de
+      gallo er vanlige oppgaver for Kunnskap.
 - [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
-      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere. Frityr venter på Peders svar (57c79a60).
+      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe
+      og osteomelett. Lasagne får oppgave når middagsdeigen har vekt. Frityr venter på Peders svar (57c79a60).
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
-      ([#718](https://github.com/peohol/etisk-mat/issues/718)).
+      ([#718](https://github.com/peohol/etisk-mat/issues/718)). En ingrediens som bare låner bort vekt og
+      ikke er i noen oppskrift, vises ikke som datahull.
+- [x] Sterk chilisaus har vekt per ml, lånt fra eplecidereddik, så prisen kan fylles
+      ([#738](https://github.com/peohol/etisk-mat/issues/738)).
 - [ ] Følg opp risikobasert CI (ADR 20261212-d125) rundt 19.12: sjekk at nattlig full kjøring ikke
       har funnet feil som PR-utvalget slapp gjennom, og at Vercel-hoppene ikke har holdt tilbake en
       nødvendig utrulling.

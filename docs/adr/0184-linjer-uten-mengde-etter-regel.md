@@ -120,8 +120,11 @@ regnes med i skårene.
     ikke passer for stekefett. Tallene er fettet maten tar opp: 3 g per 100 g mat stekt i panne, 10 g for
     eggerøre, og 5 g smør per brødskive (`cookingFat` i domenet). De kommer fra Matvaretabellens par
     «stekt i fett» og «stekt uten fett», justert for vanntap med proteininnholdet, og fra målet
-    «pr brødskive» for smør. Agenten leser hva fettet brukes til og hvilke linjer det gjelder. Koden
-    ganger med den kildebelagte vekten av linjene og deler på fettinnholdet i varen (smør 82 %), så det
+    «pr brødskive» for smør. Agenten leser hva fettet brukes til og hvilke linjer det gjelder. Bare det som
+    ligger i kontakt med fettet, regnes med, også det som er blandet eller trukket inn i det (melken i arme
+    riddere). Fyll og pålegg som strøs på, brettes inn eller tilsettes etterpå, regnes ikke med: i en
+    osteomelett teller egget, ikke osten. Koden ganger med den kildebelagte vekten av linjene og deler på
+    fettinnholdet i varen (smør 82 %), så det
     er smøret, ikke fettet, som står på linjen. Leseren ser «ca. 9 g smør» og «anslått mengde». Koden gir
     ingen mengde når kilden oppgir den selv, ved frityr (pkt. 11), når noe av det som stekes mangler vekt
     eller er valgfritt, eller når en annen linje også er fett til steking (tallet gjelder alt fettet
@@ -131,6 +134,14 @@ regnes med i skårene.
     stegene. Endres mengden av det som stekes etterpå, regnes ikke stekefettet om av seg selv. En linje
     med åpent spørsmål om ingredienskoblingen kan brukes når det lagrede svaret bare bekrefter den
     ingrediensen linjen har (ADR 0117), fordi linjen da ikke endres.
+
+    **Oppskrifter som alt er publisert (tillegg 2026-12-26).** Noen eldre oppskrifter ble publisert med
+    stekefett uten mengde, før porten stoppet slike linjer. En uklar mengde kan derfor avgjøres også for en
+    publisert oppskrift (`acceptsReviewDecision`), når problemet er lagt åpent i problemlista. Den får da
+    vanlig oppgave, uavhengig kontroll og ny kjøring gjennom porten, og går til vurdering hvis porten
+    stopper den. Er linjen avgjort før, åpnes problemet med `context.reopenedAt`: beslutninger som er eldre,
+    gjelder ikke lenger, og raden erstattes når den nye lagres. Grønnsaksuppe og osteomelett er åpnet slik.
+    Lasagne venter til den plantebaserte middagsdeigen har vekt.
 
 ## Konsekvenser
 

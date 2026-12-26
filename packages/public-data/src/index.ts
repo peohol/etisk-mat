@@ -11,17 +11,19 @@
 
 export * from "./snapshotHash";
 
-// SSB – pris
+// SSB – prisindeksen gamle butikkpriser justeres med
 export * from "./ssb/jsonStat";
 export * from "./ssb/rawSchema";
 export * from "./ssb/buildSnapshot";
+export * from "./ssb/ingredientGroups";
+export * from "./ssb/priceIndex";
 export {
-  buildFoodGroupQuery,
-  fetchKpiFoodGroups,
+  buildPriceIndexQuery,
+  fetchPriceIndex,
   type FetchKpiOptions,
   type FetchKpiResult,
 } from "./ssb/api";
-export { ssbPriceSnapshot } from "./ssb/snapshot";
+export { ssbPriceIndexSnapshot } from "./ssb/snapshot";
 
 // Helsedirektoratet – scoring_methodology (nøkkel-gated)
 export {
@@ -49,6 +51,7 @@ export * from "./kassalapp/priceBand";
 export * from "./kassalapp/priceFreshness";
 export * from "./kassalapp/evidence";
 export * from "./kassalapp/priceList";
+export * from "./kassalapp/priceAdjustment";
 export * from "./kassalapp/priceExpansion";
 export * from "./kassalapp/priceItemForms";
 export {

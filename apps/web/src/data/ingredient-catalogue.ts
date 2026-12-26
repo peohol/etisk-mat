@@ -1,7 +1,7 @@
 // Ingrediens-katalogen nettsiden viser (#608): ÉN liste for oversikten, ingredienssiden, søket og
 // favorittene, med samme id, navn og kategori overalt. Den består av
-//  1. ingrediensene i publiserte oppskrifter og i oppskrifter til vurdering (samme liste som hullene måles
-//     på), og
+//  1. ingrediensene i publiserte oppskrifter og i oppskrifter til vurdering, og ingrediensene de låner tall
+//     fra (hullene måles på samme liste uten rene vektutlånere, se `loadGapCatalogueIngredients`), og
 //  2. øvrige ingredienser i databasen, f.eks. en ny ingrediens som nettopp er godkjent.
 //
 // Nye ingredienser fra pipelinen (utkast) følger beslutningen i køen for nye ingredienser (ADR 0180):
@@ -22,7 +22,7 @@ import { resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import {
   applyDisplayOverridesToCatalogue,
-  loadGapCatalogueIngredients,
+  loadRecipeCatalogueIngredients,
 } from "@/data/published-ingredients";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -85,7 +85,7 @@ export function mergeIngredientCatalogue(input: {
 /** Katalogen for denne forespørselen, sortert på kategori og navn. Uten databasen: bare del 1. */
 export const loadIngredientCatalogue = cache(async (): Promise<Ingredient[]> => {
   const [catalogue, live, decisions, overrides, borrowExpansion] = await Promise.all([
-    loadGapCatalogueIngredients(),
+    loadRecipeCatalogueIngredients(),
     getLiveIngredients(),
     loadIngredientReviewDecisions(),
     loadActiveDisplayOverrides(),
