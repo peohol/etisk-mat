@@ -1,6 +1,12 @@
-import { Score, type Ingredient, type ScoreExplanation, type ScoreFactor } from "@etisk-mat/domain";
+import {
+  Score,
+  isWelfareRelevant,
+  type Ingredient,
+  type ScoreExplanation,
+  type ScoreFactor,
+} from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
-import { isWelfareApplicableCategory, type WelfareScoreV1Result } from "./welfareV1";
+import type { WelfareScoreV1Result } from "./welfareV1";
 
 /**
  * Etikkskår for én ingrediens, versjon `ethics@1.0.0`.
@@ -148,11 +154,11 @@ export function ethicsScoreV1(
   assertComponent(environment, "environment", ingredient.id);
   if (welfare.applicable) {
     assertComponent(welfare.score, "welfare", ingredient.id);
-  } else if (isWelfareApplicableCategory(ingredient.category)) {
+  } else if (isWelfareRelevant(ingredient)) {
     // Animalsk ingrediens UTEN velferdsskår skal aldri stille få den mildere planteformelen –
     // det ville omgått velferds-cap og veto. Manglende/feilet velferdsskåring er kontraktsbrudd.
     throw new Error(
-      `ethicsScoreV1: ingrediensen (kategori «${ingredient.category}») krever dyrevelferdsskår; not_applicable gjelder kun ikke-animalske kategorier.`,
+      `ethicsScoreV1: «${ingredient.canonicalName}» er animalsk og krever dyrevelferdsskår; not_applicable gjelder kun ikke-animalske ingredienser.`,
     );
   }
 

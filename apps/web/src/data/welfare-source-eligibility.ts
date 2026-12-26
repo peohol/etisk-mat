@@ -5,9 +5,10 @@ import { loadPipelineReference } from "@/data/published-recipes";
 
 /**
  * Delt regel for HVILKE ingredienser som kan få et kildedyr (ADR 0136). Kildedyr-klassifisering gjelder
- * KUN animalske ingredienser (`isAnimalCategory`, samme regel som `welfareScoreV1`), og utenlandske
+ * KUN varer som er ett dyreslag alene (`isAnimalCategory`), og utenlandske
  * meieriprodukter (f.eks. parmesan) holdes bevisst ute – de norske velferdsrubrikkene gjelder ikke for
- * dem (Codex P2). Én kilde til denne regelen, delt av kildedyr-modulen på ingredienssiden og
+ * dem (Codex P2). Honning og sammensatte varer som majones er animalske og har et velferdshull, men kan
+ * ikke fylles med et kildedyr: rubrikkene dekker ikke bier, og majones er mest olje (#714). Én kilde til denne regelen, delt av kildedyr-modulen på ingredienssiden og
  * «fyll hull»-godkjenningen, så de tre stedene aldri kan divergere.
  */
 /** Kan denne ingrediensen få et kildedyr? (Animalsk kategori, og ikke et utenlandsk meieriprodukt.) */

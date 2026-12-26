@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Id } from "./common";
+import { animalOriginOf, strictestAnimalOrigin } from "./animalOrigin";
 import { IngredientCategory, isAnimalCategory } from "./ingredient";
 import type { Ingredient } from "./ingredient";
 
@@ -47,7 +48,8 @@ export function isCategoryCorrection(own: IngredientCategory, wanted: Ingredient
 /**
  * Legger et visningsoverlegg OPPÅ en ingrediens: setter nytt navn og/eller kategori når overlegget
  * har dem, ellers uendret. Ren og idempotent (samme overlegg gir samme resultat). `slug` og alle
- * øvrige felter (næring, tetthet, status …) bevares. Returnerer den samme ingrediensen uendret når
+ * øvrige felter (næring, tetthet, status …) bevares. Et nytt navn skjuler aldri at varen er animalsk:
+ * «Majones» vist som «Dressing» har fortsatt egg. Returnerer den samme ingrediensen uendret når
  * `override` mangler, så kalleren trygt kan kalle den for hver ingrediens.
  */
 export function applyIngredientDisplayOverride(
@@ -55,7 +57,7 @@ export function applyIngredientDisplayOverride(
   override: IngredientDisplayOverride | undefined,
 ): Ingredient {
   if (override === undefined) return ingredient;
-  return {
+  const shown: Ingredient = {
     ...ingredient,
     ...(override.displayName !== undefined ? { canonicalName: override.displayName } : {}),
     ...(override.category !== undefined &&
@@ -63,6 +65,9 @@ export function applyIngredientDisplayOverride(
       ? { category: override.category }
       : {}),
   };
+  const shownOrigin = animalOriginOf(shown);
+  const origin = strictestAnimalOrigin(animalOriginOf(ingredient), shownOrigin);
+  return origin === shownOrigin ? shown : { ...shown, animalOrigin: origin };
 }
 
 /**

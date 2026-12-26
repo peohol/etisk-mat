@@ -1,0 +1,44 @@
+# ADR 20261226-s80c: Animalsk opphav som egenskap ved ingrediensen
+
+- Status: Akseptert
+- Dato: 2026-12-26
+- Bygger på: ADR 0034 (dyrevelferd), ADR 0054 (garnityr uten mengde), ADR 0074 (ærlige hull),
+  ADR 0190 (publiseringsklar), ADR 20261226-ggqg (én ingrediens-id og kategori)
+
+## Kontekst
+
+Om en rett er vegansk, og om dyrevelferd gjelder, ble lest av kategorien alene: kjøtt, fisk, egg og meieri.
+Honning er en tørrvare og majones er en saus, så coleslaw og timatim fitfit ble «Vegansk» med dyrevelferd
+100 ([#714](https://github.com/peohol/etisk-mat/issues/714)). Vi manglet også et svar for varer der
+innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
+
+## Beslutning
+
+1. **Én regel, `animalOriginOf` i domenepakken,** gir hver ingrediens ett opphav. Kostmerkene, dyrevelferden,
+   etikken og velferdshullene bruker den samme regelen.
+
+   | Opphav | Eksempel | Kostmerke | Dyrevelferd |
+   | --- | --- | --- | --- |
+   | `none` | tomat, tørr pasta | vegansk | gjelder ikke |
+   | `varies` | loff | vegetarisk, «Vegansk hvis loff er uten melk og egg» | regnes uten animalsk bidrag, og det sies |
+   | `uncertain` | pesto, krydderblanding | bare forbeholdet, ikke noe merke | «Ikke vurdert» |
+   | `vegetarian` | egg, ost, honning, majones | vegetarisk | krever velferdsdata |
+   | `non_vegetarian` | kjøtt, fisk, gelatin | ikke noe merke | krever velferdsdata |
+
+2. **Rekkefølgen er** animalsk kategori, så en eksplisitt vurdering (`animalOrigin` eller `diet`), så
+   allergener, så navnet. En ny ingrediens klassifiseres dermed med en gang, uten en liste over enkeltvarer.
+   Et nytt visningsnavn kan ikke gjøre opphavet mildere.
+3. **Mangler velferdsdata, er det et synlig hull,** også for honning og majones (Kunnskaps avgjørelse i #714).
+   «Ikke aktuelt» er feil for en animalsk vare. Majones arver ikke velferden til egg, fordi nesten alle
+   kaloriene kommer fra oljen. Kildedyr kan fortsatt bare settes i de animalske kategoriene.
+4. **Skåringsformlene er uendret** og beholder versjonen. Det er klassifiseringen av ingrediensene som er rettet.
+
+## Konsekvenser
+
+- I dagens katalog endres opphavet for honning, majones, loff og krydder til stekt ris. Coleslaw og timatim
+  fitfit blir vegetariske uten skår for dyrevelferd og etikk. Bruschetta og gazpacho beholder tallene, men
+  blir «Vegetarisk» med forbehold.
+- Navneregelen kan ta feil av en ny vare. Usikre varer gir derfor aldri et kostmerke, og en feil rettes med
+  `animalOrigin` på ingrediensen. En test lister varene i katalogen som er rammet, så nye blir sett.
+- Et velferdshull for honning eller majones kan ikke fylles med dagens kilder. Etter ADR 0190 kan slike retter
+  ikke gjøres synlige før repo-eier har avgjort om «Ikke vurdert» er godt nok da.

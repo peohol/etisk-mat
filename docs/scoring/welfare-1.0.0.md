@@ -6,8 +6,10 @@
 
 ## Virkeområde
 
-Gjelder kun ingredienser med **direkte animalsk produksjon** (kategoriene `kjøtt`, `fisk_skalldyr`,
-`egg`, `meieri`). Øvrige kategorier får `not_applicable` med begrunnelse – indirekte
+Gjelder ingredienser med **direkte animalsk produksjon**: kategoriene `kjøtt`, `fisk_skalldyr`, `egg` og
+`meieri`, og animalske varer i andre kategorier, som honning, majones og gelatin (`isWelfareRelevant`,
+[ADR 20261226-s80c](../adr/20261226-s80c-animalsk-opphav-som-egenskap-ved-ingrediensen.md)). Varer med ukjent
+innhold regnes med til det er avklart. Øvrige ingredienser får `not_applicable` med begrunnelse – indirekte
 natur-/dyrepåvirkning fanges av miljøskåren (særlig biodiversitet/habitat). Resultattypen er derfor
 `WelfareScoreV1Result`: enten `{ applicable: true, score, criticalFlags }` eller
 `{ applicable: false, reason }`.

@@ -104,7 +104,11 @@ function recipeOf(lines: Record<string, unknown>[]): Recipe {
   });
 }
 
-function run(lines: Record<string, unknown>[], ingredients: Ingredient[], evidence: EvidenceItem[]) {
+function run(
+  lines: Record<string, unknown>[],
+  ingredients: Ingredient[],
+  evidence: EvidenceItem[],
+) {
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
   for (const item of evidence) {
     const key = item.subjectId ?? "";
@@ -137,7 +141,9 @@ describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => 
     expect(result.welfare.applicable).toBe(true);
     expect(result.welfare.assessed).toBe(true);
     if (result.welfare.assessed) {
-      expect(() => Score.parse(result.welfare.assessed ? result.welfare.score : null)).not.toThrow();
+      expect(() =>
+        Score.parse(result.welfare.assessed ? result.welfare.score : null),
+      ).not.toThrow();
       expect(result.welfare.score.value).toBe(100);
       expect(result.welfare.score.formulaVersion).toBe("welfare-recipe@2.0.0");
     }
@@ -244,9 +250,9 @@ describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => 
       [ing("plant"), ing("meat", { category: "kjøtt" })],
       [kcal("plant", 100), kcal("meat", 100), wq("meat", "wq_health", 40)],
     );
-    expect(oneLine.welfare.assessed && twoLines.welfare.assessed && threeLines.welfare.assessed).toBe(
-      true,
-    );
+    expect(
+      oneLine.welfare.assessed && twoLines.welfare.assessed && threeLines.welfare.assessed,
+    ).toBe(true);
     if (oneLine.welfare.assessed && twoLines.welfare.assessed && threeLines.welfare.assessed) {
       expect(twoLines.welfare.score.value).toBeCloseTo(oneLine.welfare.score.value, 10);
       expect(threeLines.welfare.score.value).toBeCloseTo(oneLine.welfare.score.value, 10);
@@ -397,7 +403,11 @@ describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => 
     const envCap = run(
       [gLine("plant", 100)],
       [ing("plant")],
-      [kcal("plant", 100), ev("plant", "health", "g_fiber", 6), ev("plant", "environment", "kg_co2e", 25, "per_kg")],
+      [
+        kcal("plant", 100),
+        ev("plant", "health", "g_fiber", 6),
+        ev("plant", "environment", "kg_co2e", 25, "per_kg"),
+      ],
     );
     expect(envCap.environment).not.toBeNull();
     expect(envCap.environment!.value).toBeLessThan(15);
@@ -452,6 +462,40 @@ describe("recipeScoresV2 – øvrige egenskaper", () => {
     if (result.welfare.assessed) {
       expect(result.welfare.score.value).toBe(100);
       expect(result.welfare.score.explanation.caveats.join(" ")).toMatch(/garnityr/);
+      expect(result.welfare.score.explanation.summary).not.toMatch(/: helt plantebasert/);
+    }
+  });
+
+  // Animalske varer i andre kategorier (#714). Regelen «uten velferdsdata → ikke vurdert» står i
+  // docs/scoring/recipe-aggregation-2.0.0.md.
+  it.each([
+    ["Honning", "tørrvarer_bakevarer"],
+    ["Majones", "sauser_smakstilsetninger"],
+    ["Pesto", "sauser_smakstilsetninger"],
+  ])("planter + %s: dyrevelferd er ikke vurdert og etikk uteblir", (name, category) => {
+    const extra = { ...ing("extra", { category }), canonicalName: name };
+    const result = run(
+      [gLine("plant", 100), gLine("extra", 5)],
+      [ing("plant"), extra],
+      [kcal("plant", 100), kcal("extra", 300)],
+    );
+    expect(result.welfare.kind).toBe("unassessed_missing_welfare");
+    if (result.welfare.kind === "unassessed_missing_welfare") {
+      expect(result.welfare.unassessedIngredientIds).toEqual(["extra"]);
+      expect(result.welfare.reason).toContain(name);
+    }
+    expect(result.ethics).toBeNull();
+  });
+
+  it("planter + loff: 100 regnet uten melk og egg, men aldri omtalt som helt plantebasert", () => {
+    const loff = { ...ing("loff", { category: "korn" }), canonicalName: "Loff" };
+    const result = run([gLine("plant", 100), gLine("loff", 50)], [ing("plant"), loff], []);
+    expect(result.welfare.kind).toBe("vegan");
+    if (result.welfare.assessed) {
+      expect(result.welfare.score.value).toBe(100);
+      const { summary, caveats } = result.welfare.score.explanation;
+      expect(summary).toContain("regnet med loff uten melk og egg");
+      expect(`${summary} ${caveats.join(" ")}`).not.toMatch(/helt plantebasert rett(?! får)/i);
     }
   });
 

@@ -1,10 +1,13 @@
-import { Score, type EvidenceItem, type Ingredient, type ScoreFactor } from "@etisk-mat/domain";
-import { FORMULA_VERSIONS } from "./versions";
 import {
-  isScorableWelfareEvidence,
-  isWelfareApplicableCategory,
-  welfareScoreV1,
-} from "./welfareV1";
+  Score,
+  animalOriginOf,
+  isWelfareRelevant,
+  type EvidenceItem,
+  type Ingredient,
+  type ScoreFactor,
+} from "@etisk-mat/domain";
+import { FORMULA_VERSIONS } from "./versions";
+import { isScorableWelfareEvidence, welfareScoreV1 } from "./welfareV1";
 import { clamp, MISSING_DATA_CAVEAT, SCORE_CEIL } from "./recipeAggregateCommon";
 
 /**
@@ -72,7 +75,7 @@ export interface RecipeWelfareV2Options {
 /**
  * Diskriminert union som skiller de fire velferdstilstandene tydelig, slik at `applicable`/`assessed`/
  * `score` aldri kan havne i selvmotsigende tilstander:
- *  - `vegan`:  vurdert plantebasert rett (score = 100).
+ *  - `vegan`:  ingen vesentlig animalsk andel (score = 100). Er ikke et kostmerke; se `recipeDietOf`.
  *  - `animal`: vurdert animalsk rett (kalorivektet potensmiddel).
  *  - `unassessed_missing_welfare`:  animalsk ingrediens mangler gyldig velferdsvurdering.
  *  - `unassessed_missing_calories`: animalsk ingrediens mangler kalori-/massegrunnlag.
@@ -124,6 +127,11 @@ const VEGAN_SUMMARY =
   "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferds" +
   "belastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.";
 
+/** Samme skår, men retten har animalsk garnityr uten mengde og skal ikke kalles plantebasert. */
+const NEGLIGIBLE_ANIMAL_SUMMARY =
+  "Rettens dyrevelferd (welfare-recipe@2.0.0): de animalske ingrediensene har ingen oppgitt mengde og " +
+  "regnes som ubetydelige, så skåren er 100. Retten er ikke helt plantebasert.";
+
 const WELFARE_EXPLAINER =
   "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferds" +
   "belastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser " +
@@ -152,11 +160,12 @@ export function computeRecipeWelfareV2(
   const { computedAt, recipeId, recipeIsExampleData, massCoverage } = options;
   const extraCaveats = options.extraCaveats ?? [];
 
-  // Animalske linjer = kjente ingredienser i en direkte animalsk kategori. Ukjente ingredienser (ikke i
-  // korpuset) kan IKKE klassifiseres som animalske; de senker i stedet confidence via massCoverage.
+  // Animalske linjer = kjente ingredienser som er, eller kan være, animalske (`animalOriginOf`, #714):
+  // også honning og majones, som ligger i andre kategorier. Ukjente ingredienser (ikke i korpuset) kan
+  // IKKE klassifiseres som animalske; de senker i stedet confidence via massCoverage.
   const animalLines = lines.filter(
     (line): line is RecipeWelfareLineV2 & { ingredient: Ingredient } =>
-      line.ingredient !== undefined && isWelfareApplicableCategory(line.ingredient.category),
+      line.ingredient !== undefined && isWelfareRelevant(line.ingredient),
   );
   // Neglisjerbare animalske garnityrlinjer (bevisst mengdeløse, ADR 0054) er unntatt både velferds- og
   // kalorikravet: de holdes utenfor beregningen i stedet for å blokkere hele vurderingen.
@@ -177,7 +186,24 @@ export function computeRecipeWelfareV2(
       );
     }
     const negligibleGarnish = animalLines.filter((line) => line.negligible === true);
-    if (negligibleGarnish.length > 0) {
+    const hasGarnish = negligibleGarnish.length > 0;
+    const varying = [
+      ...new Set(
+        lines.flatMap((line) =>
+          line.ingredient !== undefined && animalOriginOf(line.ingredient) === "varies"
+            ? [line.ingredient.canonicalName.toLocaleLowerCase("nb")]
+            : [],
+        ),
+      ),
+    ];
+    const plantBased = !hasGarnish && varying.length === 0;
+    if (varying.length > 0) {
+      caveats.push(
+        `Regnet med ${varying.join(", ")} uten melk og egg. Noen merker har det, så retten er ikke ` +
+          "sikkert plantebasert.",
+      );
+    }
+    if (hasGarnish) {
       caveats.push(
         `Animalsk garnityr uten oppgitt mengde er neglisjerbart og ikke tatt med i skåren: ` +
           `${[...new Set(negligibleGarnish.map((line) => line.ingredientId))].join(", ")}.`,
@@ -195,15 +221,21 @@ export function computeRecipeWelfareV2(
       dataVersion: WELFARE_RECIPE_V2_DATA_VERSION,
       computedAt,
       explanation: {
-        summary: VEGAN_SUMMARY,
+        summary: plantBased
+          ? VEGAN_SUMMARY
+          : hasGarnish
+            ? NEGLIGIBLE_ANIMAL_SUMMARY
+            : `Rettens dyrevelferd (welfare-recipe@2.0.0): 100, regnet med ${varying.join(", ")} uten melk og egg.`,
         factors: [
           {
-            label: "Plantebasert rett",
+            label: plantBased ? "Plantebasert rett" : "Ingen vesentlig animalsk andel",
             contribution: 100,
             value: 100,
             weight: 1,
             evidenceIds: [],
-            note: "Ingen animalske ingredienser – ingen direkte dyrevelferdsbelastning (100/100).",
+            note: plantBased
+              ? "Ingen animalske ingredienser – ingen direkte dyrevelferdsbelastning (100/100)."
+              : "Ingen animalske ingredienser med betydning for skåren (100/100).",
           },
         ],
         evidenceIds: [],
@@ -260,12 +292,18 @@ export function computeRecipeWelfareV2(
     const names = distinctIds(missingWelfare).map(
       (id) => missingWelfare.find((l) => l.ingredientId === id)!.ingredient.canonicalName,
     );
+    // Pesto og buljong kan være uten animalske råvarer, så teksten sier ikke mer enn vi vet.
+    const kindOfMissing = missingWelfare.some(
+      (line) => animalOriginOf(line.ingredient) === "uncertain",
+    )
+      ? "ingredienser som er eller kan være animalske,"
+      : "animalske ingredienser";
     return {
       kind: "unassessed_missing_welfare",
       applicable: true,
       assessed: false,
       reason:
-        `Retten har animalske ingredienser uten kildebelagt velferdsdata (${names.join(", ")}); ` +
+        `Retten har ${kindOfMissing} uten kildebelagt velferdsdata (${names.join(", ")}); ` +
         "dyrevelferd er ikke vurdert (ikke en dårlig skår). Retten får ingen endelig dyrevelferds- eller " +
         "etikkskår før velferden er vurdert.",
       unassessedIngredientIds: distinctIds(missingWelfare),
@@ -320,8 +358,7 @@ export function computeRecipeWelfareV2(
   const negligibleAnimalIds: string[] = [];
 
   for (const line of lines) {
-    const isAnimal =
-      line.ingredient !== undefined && isWelfareApplicableCategory(line.ingredient.category);
+    const isAnimal = line.ingredient !== undefined && isWelfareRelevant(line.ingredient);
     const hasCalories = line.massGrams !== undefined && line.kcalPer100g !== undefined;
     if (line.negligible === true) {
       // Bevisst mengdeløs garnityr (ADR 0054): neglisjerbar i masse/energi, holdes utenfor.
@@ -412,7 +449,8 @@ export function computeRecipeWelfareV2(
   // Confidence: kaloriveid velferds-confidence × kalori-dekning × massedekning. Uten substansielle
   // animalske kalorier (kun neglisjerbare garnityr igjen) er velferdsbelastningen forsvinnende, så
   // velferds-confidencen settes nøytralt til 1 (dekningsfaktorene bærer usikkerheten).
-  const animalWelfareConfidence = animalCalories > 0 ? weightedWelfareConfidence / animalCalories : 1;
+  const animalWelfareConfidence =
+    animalCalories > 0 ? weightedWelfareConfidence / animalCalories : 1;
   const resolvedMass = lines.reduce((sum, l) => sum + (l.massGrams ?? 0), 0);
   const massWithKcal = lines.reduce(
     (sum, l) => sum + (l.massGrams !== undefined && l.kcalPer100g !== undefined ? l.massGrams : 0),

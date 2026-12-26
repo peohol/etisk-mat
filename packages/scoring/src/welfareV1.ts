@@ -1,8 +1,7 @@
 import {
   Score,
-  isAnimalCategory,
+  isWelfareRelevant,
   type EvidenceItem,
-  type Ingredient,
   type ScoreExplanation,
   type ScoreFactor,
 } from "@etisk-mat/domain";
@@ -137,10 +136,10 @@ export function welfareScoreV1(
 ): WelfareScoreV1Result {
   const { ingredient } = input;
 
-  if (!isAnimalCategory(ingredient.category)) {
+  if (!isWelfareRelevant(ingredient)) {
     return {
       applicable: false,
-      reason: `Ingrediensen (kategori «${ingredient.category}») har ikke direkte animalsk produksjon; indirekte naturpåvirkning fanges av miljøskåren.`,
+      reason: `Ingrediensen er ikke animalsk; indirekte naturpåvirkning fanges av miljøskåren.`,
     };
   }
 
@@ -291,11 +290,6 @@ export function welfareScoreV1(
   });
 
   return { applicable: true, score, criticalFlags };
-}
-
-/** Eksportert for ethicsV1 og tester: er kategorien direkte animalsk? */
-export function isWelfareApplicableCategory(category: Ingredient["category"]): boolean {
-  return isAnimalCategory(category);
 }
 
 /** wq_*-enhetene `welfare@1.0.0` faktisk skårer på. */

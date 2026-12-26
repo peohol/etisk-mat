@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+import { isAnimalCategory, isWelfareRelevant, Recipe } from "@etisk-mat/domain";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { describe, expect, it } from "vitest";
+import { loadPipelineReference } from "@/data/pipeline-reference";
+import { pipelineRecipeView } from "./recipe-data";
 import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
@@ -39,5 +44,57 @@ describe("web-skårvisning: velferdsbevis er koblet inn (animalsk oppskrift)", (
     // Helse/miljø er upåvirket og vises som normalt.
     expect(dims.has("health")).toBe(true);
     expect(dims.has("environment")).toBe(true);
+  });
+});
+
+describe("animalske varer utenfor de animalske kategoriene (#714)", () => {
+  const timatim = Recipe.parse(
+    JSON.parse(
+      readFileSync(
+        new URL("../../../../data/pipeline/recipes/recipe-timatim-fitfit.json", import.meta.url),
+        "utf8",
+      ),
+    ).recipe,
+  );
+
+  it.each([
+    ["Coleslaw (majones)", () => recipeViewBySlug("coleslaw")!],
+    ["Timatim fitfit (honning)", () => pipelineRecipeView(timatim)],
+  ])("%s er vegetarisk, uten skår for dyrevelferd og etikk", (_name, load) => {
+    const view = load();
+    expect(view.dietChips.map((chip) => chip.label)).toEqual(["Vegetarisk"]);
+    const dims = new Set(view.scores.map((score) => score.dimension));
+    expect(dims.has("welfare")).toBe(false);
+    expect(dims.has("ethics")).toBe(false);
+    expect(dims.has("health")).toBe(true);
+  });
+
+  it.each(["bruschetta", "gazpacho"])(
+    "%s har loff: vegetarisk med forbehold, dyrevelferd 100 uten å kalles plantebasert",
+    (slug) => {
+      const view = recipeViewBySlug(slug)!;
+      expect(view.dietChips.map((chip) => chip.label)).toEqual(["Vegetarisk"]);
+      expect(view.dietCondition).toBe("Vegansk hvis loff er uten melk og egg");
+      const welfare = view.scores.find((score) => score.dimension === "welfare");
+      expect(welfare?.value).toBe(100);
+      expect(JSON.stringify(view.scores)).not.toMatch(/helt plantebasert rett(?! får)/i);
+    },
+  );
+
+  // Hele katalogen er gått gjennom for hånd 26.12.2026. Slår testen ut, er en ny vare kommet til:
+  // kontrollér at den faktisk er animalsk, og oppdater lista.
+  it("bare disse varene i dagens katalog er, eller kan være, animalske", () => {
+    const outside = [
+      ...matvaretabellenImport.ingredients,
+      ...loadPipelineReference().ingredientDrafts,
+    ]
+      .filter((ingredient) => !isAnimalCategory(ingredient.category))
+      .filter(isWelfareRelevant)
+      .map((ingredient) => ingredient.id);
+    expect(outside.sort()).toEqual([
+      "ing-krydder-til-stekt-ris",
+      "ing-mvt-honning",
+      "ing-mvt-majones",
+    ]);
   });
 });

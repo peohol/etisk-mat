@@ -105,6 +105,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] `get_ingredient` og ingrediensside viser vekten som faktisk brukes (tetthet, vekt per stykk) med
       kilde, også fra lagrede rader (#700), og honning regnes ikke lenger for tung per skje, heller ikke i
       databasens kopi (#694).
+- [x] Honning, majones og andre animalske varer utenfor de animalske kategoriene gir ikke lenger «Vegansk»
+      eller dyrevelferd 100, og usikre varer som loff får forbehold (#714, ADR 20261226-s80c).
+- [ ] Repo-eier avgjør om en rett kan gjøres synlig med «Ikke vurdert» dyrevelferd når ingen godkjent kilde
+      dekker ingrediensen (honning, majones) (#714, ADR 0190).
 
 ## Senere
 
