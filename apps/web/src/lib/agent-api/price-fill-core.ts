@@ -9,6 +9,7 @@ import {
   type PriceObservation,
 } from "@etisk-mat/domain";
 import {
+  isEan,
   parsePriceLookupKey,
   type IngredientCurrentPrice,
   type PriceCandidate,
@@ -220,7 +221,10 @@ function nameRank(name: string, query: string): number {
   return rest.some(isTerm) ? 2 : 3;
 }
 
-/** Slår sammen treffene til én kandidat per strekkode og setter de mest aktuelle først. */
+/**
+ * Slår sammen treffene til én kandidat per strekkode og setter de mest aktuelle først. Varer uten gyldig
+ * strekkode (tom kode eller kort butikkode) utelates, fordi de ikke kan velges som `lookupKey`.
+ */
 export function rankPriceCandidates(
   products: readonly KassalappProduct[],
   query: string,
@@ -229,15 +233,16 @@ export function rankPriceCandidates(
   const offersByKey = new Map<string, [KassalappProduct, ...KassalappProduct[]]>();
   const seen = new Set<number>();
   for (const product of products) {
+    const ean = product.ean?.trim() ?? "";
+    if (!isEan(ean)) continue;
     // Samme butikkrad kan komme fra begge søkene.
     if (product.id !== undefined) {
       if (seen.has(product.id)) continue;
       seen.add(product.id);
     }
-    const key = product.ean ?? `uten strekkode: ${product.name}`;
-    const offers = offersByKey.get(key);
+    const offers = offersByKey.get(ean);
     if (offers) offers.push(product);
-    else offersByKey.set(key, [product]);
+    else offersByKey.set(ean, [product]);
   }
   const order = (candidate: PriceCandidate): number[] => [
     candidate.flags.length > 0 ? 1 : 0,

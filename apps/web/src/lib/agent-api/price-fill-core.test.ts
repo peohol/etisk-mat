@@ -221,6 +221,20 @@ describe("kandidater og underkjenning", () => {
     });
   });
 
+  it("varer uten strekkode som kan velges, utelates og slås ikke sammen (#637)", () => {
+    // Faktiske treff på «sukker» 26.12.2026: tom kode og kort butikkode.
+    const candidates = rankPriceCandidates(
+      [
+        offer("Kakemiks uten sukker glutenfri", "", 58, 440),
+        offer("Fanta Lemon u/Sukker 0,33l", "1277", 309, 6600),
+        offer("Sukker 1kg Eldorado", "7311041000359", 38, 1000),
+      ],
+      "sukker",
+      {},
+    );
+    expect(candidates.map((c) => c.name)).toEqual(["Sukker 1kg Eldorado"]);
+  });
+
   it("hverdagsvaren kommer først og barnemat sist, uansett rekkefølgen i Kassalapp (#637)", () => {
     const candidates = rankPriceCandidates(
       [
