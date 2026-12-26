@@ -61,10 +61,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       kilden, står den tom.
 - [x] Mengder kilden ikke oppgir, er rettet i ti eldre oppskrifter
       ([#695](https://github.com/peohol/etisk-mat/issues/695)). Tre varer mangler kildebelagt vekt for
-      målet kilden bruker (helt brød, bunt persille og hakket fersk tomat). Revet mozzarella har vekt i
-      Matvaretabellen, men koden bruker den ikke ennå
-      ([#700](https://github.com/peohol/etisk-mat/issues/700)). Cheddar i osteomelett står som gulost og
-      byttes når cheddar har miljøtall.
+      målet kilden bruker (helt brød, bunt persille og hakket fersk tomat). Cheddar i osteomelett står som
+      gulost og byttes når cheddar har miljøtall.
+- [x] Forny 76 gamle priser og fyll ti prishull med prisdato og merket hel eller renset
+      ([#702](https://github.com/peohol/etisk-mat/issues/702)). Fasiten for tzatziki, gresk salat og
+      speilegg er regnet på nytt med de nye prisene.
 - [x] Amerikanske pannekaker og tabbouleh har kildens antall porsjoner, 3 og 8
       ([#681](https://github.com/peohol/etisk-mat/issues/681)).
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
