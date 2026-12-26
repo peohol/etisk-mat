@@ -36,15 +36,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       havsalt, som på nettstedet. `get_recipe` viser oppskriften med redaktørendringer, og fasittesten
       krever at linjene er de leseren får (`pnpm fasit:sjekk`,
       [#649](https://github.com/peohol/etisk-mat/issues/649)). Kunnskap har prøvd testen og lukket saken.
-- [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
+- [x] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
-      (ADR 20261226-0mm0). Pilot E og første bestilling til utføreren er verifisert, og nye
-      ingredienser fra en kjøring når nå agentkøen (ADR 20261226-gh79). Tilbakeholdte
-      oppskrifter går videre når dataene er på plass (ADR 20261226-z9zq). Gjenstår: pilot B, og
-      deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
-      Innholdet i de fire pilotkladdene er lest mot kildene og rettet; de kjøres ikke videre før
-      [#674](https://github.com/peohol/etisk-mat/issues/674) er lukket.
+      (ADR 20261226-0mm0). Pilot B, pilot E og første bestilling til utføreren er gjennomført
+      (resultater i ADR 0180, 0188 og 0192), nye ingredienser når agentkøen (ADR 20261226-gh79), og
+      `/admin/ingredients` og «Send til ny kjøring» er fjernet. Tilbakeholdte oppskrifter går videre
+      når dataene er på plass (ADR 20261226-z9zq), vist i PR #690.
+- [ ] Gjøre om en beslutning om en ny ingrediens gjennom agentkøen
+      ([#688](https://github.com/peohol/etisk-mat/issues/688), lav).
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.

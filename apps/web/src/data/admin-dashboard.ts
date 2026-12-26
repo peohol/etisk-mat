@@ -1,7 +1,6 @@
-import { pendingReviewCandidateIds, pendingReviewIngredientIds } from "@etisk-mat/domain";
+import { pendingReviewCandidateIds } from "@etisk-mat/domain";
 import { loadPipelineAdminData } from "./pipeline-admin";
 import { publishedRecipes } from "@/lib/recipe-data";
-import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { countOpenClarifications } from "@/lib/supabase/clarifications";
 
@@ -30,8 +29,6 @@ const IN_PROGRESS_STATUSES = new Set([
 export interface AdminDashboard {
   /** Fant vi pipeline-køen i det hele tatt? */
   available: boolean;
-  /** Ingrediens-utkast som venter på admins review (ikke avgjort i Supabase ennå). */
-  pendingIngredientReviews: number;
   /** Oppskrifter holdt tilbake av publiseringsgaten som ennå ikke er vurdert av admin. */
   needsReviewRecipes: number;
   /** Ubehandlede innboks-elementer (ikke startet i pipelinen ennå). */
@@ -51,13 +48,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
   // «Publiserte oppskrifter» telles LIVE fra DB (ADR 0142) – inkl. oppskrifter admin har godkjent i
   // appen (ADR 0082) – så tallet speiler det brukeren faktisk ser. Degraderer til bundlet uten Supabase.
   const liveRecipes = await publishedRecipes();
-  const decisions = await loadIngredientReviewDecisions();
   const recipeDecisions = await loadRecipeReviewDecisions();
-
-  const pendingIngredientReviews = pendingReviewIngredientIds(
-    pipeline.ingredientDrafts.map((draft) => draft.id),
-    decisions,
-  ).length;
 
   const counts = countCandidateStatuses(pipeline.candidates.map((candidate) => candidate.status));
 
@@ -72,7 +63,6 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
 
   return {
     available: pipeline.available,
-    pendingIngredientReviews,
     needsReviewRecipes: pendingNeedsReviewRecipes,
     inboxItems: pipeline.inbox.length,
     openQuestions: await countOpenClarifications(),
