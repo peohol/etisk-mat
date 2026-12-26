@@ -18,9 +18,10 @@
       },
       {
         "ingredientId": "ing-mvt-melk",
-        "displayQuantity": 2,
+        "displayQuantity": 3,
+        "displayQuantityMin": 2,
         "displayUnit": "ss",
-        "canonicalQuantity": 30,
+        "canonicalQuantity": 45,
         "canonicalUnit": "ml",
         "note": "valgfritt",
         "optional": true,

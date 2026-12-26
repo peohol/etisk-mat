@@ -21,11 +21,12 @@
       },
       {
         "ingredientId": "ing-mvt-eplecidereddik",
-        "displayQuantity": 75,
+        "displayQuantity": 100,
+        "displayQuantityMin": 50,
         "displayUnit": "ml",
-        "canonicalQuantity": 75,
+        "canonicalQuantity": 100,
         "canonicalUnit": "ml",
-        "note": "valgfritt, ca. ¼–½ kopp",
+        "note": "valgfritt",
         "optional": true,
         "sourceLines": [
           "¼–½ cup (about 50–100 ml) cider vinegar (optional)"
