@@ -48,7 +48,8 @@ handlingen når en kjørings-PR er rullet ut.
 3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed`, `skipped` eller
    `outside_scope` (med `run.outsideScope`), én gang per sak (nøkkel: grunn og id, i samme fil).
 4. **Kjørings-PR som har stoppet** (gjelder alltid, også når prøven er over). En åpen PR med tittel som
-   begynner med «Oppskriftskjøring», er rød, i konflikt med `main` eller har et kontrollfunn uten svar:
+   begynner med «Oppskriftskjøring», er rød, i konflikt med `main` eller har et kontrollfunn uten svar.
+   Dette gjelder i stedet for den vanlige purringen av skrivetråden:
    - Finnes det alt en åpen PR eller en tråd i arbeid som retter årsaken: ikke gjør noe.
    - Er årsaken borte på `main`, eller er det bare konflikt: be utførertråden (lenken øverst i PR-en) flette
      inn `main`. Meldingen åpner tråden igjen.
