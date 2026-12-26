@@ -1,0 +1,14 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Arme riddere er brødskiver vendt i egg og melk og stekt gylne i panne. Retten får omtrent 73 av 100 for helse, 59 for miljø, 89 for dyrevelferd og 73 for etikk samlet. Egg og melk er det som trekker ned dyrevelferden. Smøret til steking har ingen oppgitt mengde og er ikke med i beregningen, og det er heller ikke vaniljeekstrakten eller tilbehør du serverer til. Tallene er derfor usikre, særlig for dyrevelferd.",
+  "technicalText": "Skårene er beregnet over de 7 av 9 ingredienslinjene som fikk masse: egg, melk, loff, kanel, sukker, salt og pepper. Smør til steking (uten oppgitt mengde) og vaniljeekstrakt inngår ikke. Næringsdata er fra Matvaretabellen. Der kilden oppgir et intervall, er høyeste verdi brukt (3 skiver loff, 1 ts kanel). Helse (health-recipe@1.3.0): ca. 73, sikkerhet 66 %. Bidrag: gunstig næringstetthet 24 (vekt 35 %), uheldig næringsbelastning 29 (vekt 35 %), makroprofil 14 (vekt 20 %) og kostråd-samsvar 5,0 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 59, sikkerhet 53 %, 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 17 (vekt 28 %), arealbeslag 9,3 (vekt 17 %), pesticid- og økotoksisk belastning 8,8 (vekt 11 %), vannbruk 2,7 (vekt 11 %), biodiversitet og avskoging 12 (vekt 22 %) og eutrofiering/forsuring 8,7 (vekt 11 %). Dyrevelferd (welfare-recipe@2.0.0, kalorivektet potensmiddel, r = 0,5): ca. 89, sikkerhet 26 %. Animalske ingredienser står for ca. 25 % av kaloriene som er med, egg ca. 19 % og melk ca. 6 %. Etikk (ethics-recipe@2.0.0): ca. 73, sikkerhet 44 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
+  "caveats": [
+    "Smøret til steking har ingen oppgitt mengde og er holdt utenfor. Bruker du mye smør, blir skårene for gode.",
+    "Vaniljeekstrakt er ikke med i beregningen. De andre valgfrie smakstilsetningene er regnet med.",
+    "Tilbehør som lønnesirup, syltetøy eller bacon er ikke med i skårene.",
+    "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede."
+  ]
+}
