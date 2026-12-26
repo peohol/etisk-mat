@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Smøret til steking har ingen oppgitt mengde og er holdt utenfor alle skårene. For en stekt rett kan det bety noe for både helse, miljø og dyrevelferd. Forklaringen sier at smøret ikke er med."
+    },
+    {
+      "category": "overtolkning",
+      "detail": "Forbeholdet «Bruker du mye smør, blir skårene for gode» sier noe om retningen på feilen som ikke er beregnet i evidenspakken. Det bør leses som en advarsel om et datahull, ikke som et resultat."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Vaniljeekstrakt inngår ikke i skårene. Mengden er liten (½ ts) og valgfri, så virkningen er trolig liten."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir intervaller for brød (2–3 skiver) og krydder (¼–1 ts). Skårene bruker høyeste verdi, og alle de valgfrie smakstilsetningene med vekt er regnet med. Lager man retten med mindre salt eller sukker, blir resultatet et annet."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (89) og etikk (73) har lav sikkerhet, 26 % og 44 %. Tallene bør leses som et grovt anslag, slik forklaringen sier."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

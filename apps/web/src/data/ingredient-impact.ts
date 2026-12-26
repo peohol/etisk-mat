@@ -149,6 +149,27 @@ export function impactScoresFromEvidence(
   };
 }
 
+/** Bevisene skårene bygger på: impact-datasettene, committede admin-bevis og de fra databasen. */
+export function ingredientImpactEvidence(
+  ingredientId: string,
+  welfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
+  liveAdminEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
+): { environment: EvidenceItem[]; welfare: EvidenceItem[] } {
+  const live = liveAdminEvidenceByIngredientId.get(ingredientId) ?? [];
+  return {
+    environment: [
+      ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
+      ...(adminEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
+      ...live.filter((ev) => ev.dimension === "environment"),
+    ],
+    welfare: [
+      ...(welfareEvidenceByIngredientId.get(ingredientId) ?? []),
+      ...(adminWelfareEvidenceByIngredientId.get(ingredientId) ?? []),
+      ...live.filter((ev) => ev.dimension === "welfare"),
+    ],
+  };
+}
+
 /**
  * Miljø- og velferdsskår for en ingrediens, beregnet fra de kildebelagte `@etisk-mat/impact`-
  * datasettene UNION admin-innlagte bevis (enter_data), nøklet på `ingredient.id`. Returnerer `null`-skår
@@ -170,20 +191,13 @@ export function ingredientImpactScores(
   // deploy). Default tomt kart – statiske stier/tester upåvirket. Filtreres per dimensjon her.
   liveAdminEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = EMPTY_EVIDENCE_MAP,
 ): IngredientImpactScores {
-  const live = liveAdminEvidenceByIngredientId.get(ingredient.id) ?? [];
-  const environmentEvidence = [
-    ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
-    ...(adminEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
-    ...live.filter((ev) => ev.dimension === "environment"),
-  ];
-  const welfareEvidence = [
-    ...(welfareEvidenceByIngredientId.get(ingredient.id) ?? []),
-    ...(adminWelfareEvidenceByIngredientId.get(ingredient.id) ?? []),
-    ...live.filter((ev) => ev.dimension === "welfare"),
-  ];
-  return impactScoresFromEvidence(ingredient, environmentEvidence, welfareEvidence);
+  const evidence = ingredientImpactEvidence(
+    ingredient.id,
+    welfareEvidenceByIngredientId,
+    liveAdminEvidenceByIngredientId,
+  );
+  return impactScoresFromEvidence(ingredient, evidence.environment, evidence.welfare);
 }
 
 /** Delt tomt kart, så default-argumentet ikke lager et nytt objekt per kall. */
 const EMPTY_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
-

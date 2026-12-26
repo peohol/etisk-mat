@@ -75,7 +75,7 @@ spinat.
 - **Rettet underveis:** ingrediensene nådde ikke køen (ADR 20261226-gh79), og beslutningene ble ikke tatt
   i bruk av utføreren (ADR 20261226-z9zq).
 - **Svakhet:** nære slektninger ble ikke foreslått (chilipulver for chiliflak, lasagneplater for pasta).
-  Begge ble funnet med eget søk. Det følges opp som egen sak.
+  Begge ble funnet med eget søk. Rettet etterpå (#684).
 - **Mangler:** siden hadde «Angre», det har ikke agentkøen. En sammenslåing blir stående (ADR
   20261226-z9zq), så en feil må rettes med en gjennomgått migrasjon til
   [#688](https://github.com/peohol/etisk-mat/issues/688) er løst.

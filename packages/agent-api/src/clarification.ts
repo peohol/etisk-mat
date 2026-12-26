@@ -144,6 +144,22 @@ function stringField(record: Record<string, unknown>, key: string): string | nul
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
+/** Hva slags arbeid en kontrolloppgave gjelder, lest av handlingen den avgjøres med. */
+const REVIEWED_TASK_KIND: Readonly<Record<string, AgentTask["kind"]>> = {
+  review_not_applicable: "fill_gap",
+  review_new_ingredient: "review_ingredient",
+  review_recipe_issue: "resolve_recipe_issue",
+  review_recipe_decision: "review_recipe",
+};
+
+/** Oppgavetypen kontrollen gjelder, eller null når den ikke kan leses (da brukes bare `quality_check`). */
+function reviewedTaskKind(task: AgentTask, isGap: boolean): AgentTask["kind"] | null {
+  if (task.kind !== "quality_check") return null;
+  const reviewWith = stringField(task.payload, "reviewWith");
+  // Kontroll av en fylling har ingen `reviewWith`, bare dimensjonen i `subjectDetail`.
+  return reviewWith ? (REVIEWED_TASK_KIND[reviewWith] ?? null) : isGap ? "fill_gap" : null;
+}
+
 /**
  * Målet for en oppgave: ingrediensen (id/slug fra oppgaven, kategori fra innholdet når den finnes),
  * dimensjonen i `subjectDetail` (også `<dimensjon>:not_applicable`) og oppgavetypen.
@@ -156,6 +172,7 @@ export async function taskTarget(
   const base: ClarificationTarget = {
     dimension: dimension.success ? dimension.data : null,
     taskKind: task.kind,
+    reviewedTaskKind: reviewedTaskKind(task, dimension.success),
   };
   if (task.kind === "resolve_recipe_issue" && ports.recipeIssues) {
     // Et oppskriftsproblem på en ingredienslinje: regelen gjelder linjens ingrediens.
@@ -227,6 +244,10 @@ async function safeRules(
   }
 }
 
+/** Regler som bare er avgrenset til oppgavetyper, handler om arbeidet med oppskrifter, ikke ingrediensen. */
+const concernsIngredients = ({ scope }: Clarification) =>
+  Boolean(scope.ingredients || scope.categories || scope.dimensions);
+
 /** Gjeldende regler for en ingrediens (alle dimensjoner og oppgavetyper). */
 export function applicableRulesForIngredient(
   ports: AgentApiPorts,
@@ -234,7 +255,7 @@ export function applicableRulesForIngredient(
 ) {
   return safeRules(async () =>
     applicableClarificationRules(
-      await loadDecidedRules(ports),
+      (await loadDecidedRules(ports)).filter(concernsIngredients),
       ingredientTarget(ports, ingredient),
     ).map(presentRule),
   );

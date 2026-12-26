@@ -142,6 +142,95 @@ describe("deterministisk dedup", () => {
   });
 });
 
+describe("nære slektninger (#684)", () => {
+  const names = (list: Array<{ name: string }>) => list.map((match) => match.name);
+  const corpus = [
+    ingredient("ing-mvt-chilipulver", "Chilipulver", "needs_review"),
+    ingredient("ing-mvt-lasagneplater", "Lasagneplater", "needs_review"),
+    ingredient("ing-mvt-squash", "Squash", "needs_review"),
+    ingredient("ing-mvt-hvitlok", "Hvitløk", "needs_review"),
+    ingredient("ing-mvt-balsamicoeddik", "Balsamicoeddik", "needs_review"),
+    ingredient("ing-mvt-gulrot", "Gulrot", "needs_review"),
+    ingredient("ing-pasta", "Pasta", "draft"),
+  ];
+  const index = buildIngredientIndex({
+    ingredients: corpus,
+    aliases: [],
+    decisions: [],
+    corpusIds: corpus.map((row) => `ing-mvt-${row.slug}`).filter((id) => id !== "ing-mvt-pasta"),
+    mapId,
+    // Navnene er lest fra Matvaretabellen (05.016, 06.085 og 06.036).
+    sourceNames: [
+      { ingredientId: "ing-mvt-lasagneplater", name: "Pasta, naturell, tørr" },
+      { ingredientId: "ing-mvt-squash", name: "Squash, zucchini, rå" },
+      { ingredientId: "ing-mvt-gulrot", name: "Gulrot, norsk, rå" },
+    ],
+  });
+
+  it("finner slektninger med samme orddel, og siste ledd går foran første", () => {
+    expect(nearMatches(index, "Chiliflak")).toMatchObject([
+      { name: "Chilipulver", why: "har orddelen «chili» felles", canBeTarget: true },
+    ]);
+    expect(names(nearMatches(index, "Hvitvinseddik"))).toEqual(["Balsamicoeddik", "Hvitløk"]);
+  });
+
+  it("finner ingrediensen som bruker matvaren i næringskilden, uten å sperre for en ny", () => {
+    const [pasta] = nearMatches(index, "Pasta", { excludeId: id("ing-pasta") });
+    expect(pasta).toMatchObject({ name: "Lasagneplater", matchedName: "Pasta, naturell, tørr" });
+    expect(pasta!.score).toBeLessThan(1);
+    expect(
+      checkChoice(index, index.byLookup.get("ing-pasta")!, { choice: "create_new" }, []),
+    ).toMatchObject({ ok: true });
+    expect(names(nearMatches(index, "Zucchini"))).toEqual(["Squash"]);
+  });
+
+  it("beskrivelser i matvarenavnet gir ikke treff", () => {
+    expect(nearMatches(index, "Norsk ost")).toEqual([]);
+  });
+
+  it("samme kategori går foran ved lik score", () => {
+    const two = buildIngredientIndex({
+      ingredients: [
+        { ...ingredient("ing-mvt-chilisaus", "Chilisaus", "needs_review") },
+        {
+          ...ingredient("ing-mvt-chilipulver", "Chilitopp", "needs_review"),
+          category: "krydder_urter",
+        },
+      ],
+      aliases: [],
+      decisions: [],
+      corpusIds: ["ing-mvt-chilisaus", "ing-mvt-chilipulver"],
+      mapId,
+    });
+    expect(names(nearMatches(two, "Chiliflak", { category: "krydder_urter" }))).toEqual([
+      "Chilitopp",
+      "Chilisaus",
+    ]);
+  });
+
+  it("new_ingredient_candidates bruker matvarenavnene fra korpuset i repoet", async () => {
+    const { ports } = fakePorts();
+    const result = await dispatch(
+      {
+        ...ports,
+        content: { ...ports.content, listIngredients: async () => corpus },
+        newIngredients: {
+          listDecisions: async () => [],
+          recordDecision: async () => ({ ok: true }),
+          addAlias: async () => ({ ok: true, created: true }),
+        },
+        queue: { ...ports.queue, list: async () => [] },
+      },
+      KEY_FOR.kontroll,
+      { action: "new_ingredient_candidates", input: { ingredient: "pasta" } },
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      data: { nearMatches: [{ name: "Lasagneplater" }], createNewAllowed: true },
+    });
+  });
+});
+
 /** Køen og beslutningene i minnet, så hele flyten kan kjøres gjennom dispatch. */
 function setup(decisions: IngredientReviewDecision[] = []) {
   const base = fakePorts();

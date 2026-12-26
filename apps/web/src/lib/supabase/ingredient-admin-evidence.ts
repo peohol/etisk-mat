@@ -20,15 +20,20 @@ export function getIngredientAdminEvidenceRepository(): SupabaseIngredientAdminE
   return client ? SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client) : null;
 }
 
-/** Alle lagrede admin-bevis, på den ene ingrediens-id-en (#608). Tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
-export async function loadIngredientAdminEvidence(): Promise<EvidenceItem[]> {
+/** Alle lagrede admin-bevis, på den ene ingrediens-id-en (#608). `null` når de ikke kan leses (fail closed). */
+export async function loadIngredientAdminEvidenceStrict(): Promise<EvidenceItem[] | null> {
   const repo = getIngredientAdminEvidenceRepository();
-  if (!repo) return [];
+  if (!repo) return null;
   try {
     return onCanonicalEvidenceIds(await repo.list());
   } catch {
-    return [];
+    return null;
   }
+}
+
+/** Som over, men tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
+export async function loadIngredientAdminEvidence(): Promise<EvidenceItem[]> {
+  return (await loadIngredientAdminEvidenceStrict()) ?? [];
 }
 
 /**

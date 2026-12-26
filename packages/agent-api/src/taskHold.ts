@@ -42,24 +42,30 @@ export function createTaskHolder({ fail, fromQueue }: TaskHelpers) {
   };
 }
 
-/** Alle aktive kontrolloppgaver for én `subjectDetail`-gruppe, lest side for side. */
+/** Alle oppgaver som passer filteret, lest side for side så ingen faller bort. */
+export async function listAllTasks(
+  ports: AgentApiPorts,
+  filter: Omit<Parameters<AgentApiPorts["queue"]["list"]>[0], "limit" | "offset">,
+): Promise<AgentTask[]> {
+  const pageSize = 200;
+  const all: AgentTask[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const page = await ports.queue.list({ ...filter, limit: pageSize, offset });
+    all.push(...page);
+    if (page.length < pageSize) return all;
+  }
+}
+
+/** Alle aktive kontrolloppgaver for én `subjectDetail`-gruppe. */
 export async function listActiveReviews(
   ports: AgentApiPorts,
   subjectDetails: string[] | undefined,
   reviewWith: string,
 ): Promise<AgentTask[]> {
-  const pageSize = 200;
-  const all: AgentTask[] = [];
-  for (let offset = 0; ; offset += pageSize) {
-    const page = await ports.queue.list({
-      statuses: ["pending", "claimed", "blocked"],
-      kinds: ["quality_check"],
-      ...(subjectDetails ? { subjectDetails } : {}),
-      limit: pageSize,
-      offset,
-    });
-    all.push(...page);
-    if (page.length < pageSize) break;
-  }
+  const all = await listAllTasks(ports, {
+    statuses: ["pending", "claimed", "blocked"],
+    kinds: ["quality_check"],
+    ...(subjectDetails ? { subjectDetails } : {}),
+  });
   return all.filter((task) => task.payload.reviewWith === reviewWith);
 }

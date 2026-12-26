@@ -344,13 +344,13 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
       if (found.detail.unappliedResolutions > 0) {
         return fail(
           "awaiting_rerun",
-          "Oppskriften har lagrede løsninger som ikke er innført ennå, så fila gjelder ikke lenger. Gi fra deg oppgaven med release_task (out_of_time); den avgjøres etter neste kjøring.",
+          "Oppskriften har lagrede løsninger som ikke er innført ennå, så fila gjelder ikke lenger. Gi fra deg oppgaven med release_task (not_attempted); den avgjøres etter neste kjøring.",
         );
       }
       if (found.detail.rerunInProgress) {
         return fail(
           "rerun_in_progress",
-          "Oppskriften er sendt til en ny kjøring som ikke er ferdig. Gi fra deg oppgaven med release_task (out_of_time).",
+          "Oppskriften er sendt til en ny kjøring som ikke er ferdig. Gi fra deg oppgaven med release_task (not_attempted).",
         );
       }
       if (input.proposal.verdict === "keep") {

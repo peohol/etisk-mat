@@ -1,0 +1,117 @@
+{
+  "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+  "issues": [
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Antallet må avklares før publisering.",
+      "context": {
+        "estimatedServings": 4
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-ill_defined_quantity-line6",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-chiliflak",
+      "linePosition": 6,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-ill_defined_quantity-line7",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 7,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_environment-line6",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-chiliflak",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_price-line0",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-pasta",
+      "linePosition": 0,
+      "explanation": "Ingrediensen på linje 1 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_price-line4",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-mvt-pekannotter",
+      "linePosition": 4,
+      "explanation": "Ingrediensen på linje 5 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_price-line5",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-spinat",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_price-line6",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-chiliflak",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    },
+    {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse; bare 5 av 6 masse-løste linjer har kcal-bevis. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 5,
+        "resolvedLines": 6,
+        "unresolvedMassLines": 3
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T07:23:03.076Z"
+    }
+  ]
+}
