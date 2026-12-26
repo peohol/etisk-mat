@@ -74,6 +74,67 @@ describe("versjonerte Matvaretabellen-snapshots i databasen (ADR 0185)", () => {
     expect(data.evidence.every((item) => item.subjectId === "ing-ny")).toBe(true);
     const corpusIds = new Set(matvaretabellenImport.evidence.map((item) => item.id));
     expect(data.evidence.some((item) => corpusIds.has(item.id))).toBe(false);
+    // Uten merking er raden samme matvare (rader fra før #683), med uendret sikkerhet.
+    expect(snapshot.nutritionMatch).toBe("same_food");
+    expect(data.evidence.map((item) => item.confidence)).toEqual(
+      corpus.map((item) => item.confidence),
+    );
+    expect(data.standInFoodName).toBeUndefined();
+  });
+
+  it("en stedfortreder gir samme tall med lavere sikkerhet, og ikke sine egne stykkvekter (#683)", () => {
+    const row = matvaretabellenTestSnapshot.rows.find((candidate) =>
+      ["stk", "dl"].every((unit) =>
+        (candidate.portions ?? []).some(
+          (p) => p.portionUnit === unit && (unit === "dl" || /^stk\b/i.test(p.portionName)),
+        ),
+      ),
+    )!;
+    const base = {
+      id: "00000000-0000-4000-8000-000000000002",
+      ingredientId: "ing-ny",
+      ingredientName: "Ny ingrediens",
+      foodId: row.raw.foodId,
+      row,
+      lookupKey: `mvt:${row.raw.foodId}`,
+      rationale: "Nærmeste matvare.",
+    };
+    const same = nutritionSnapshotData(base);
+    const proxy = nutritionSnapshotData({ ...base, nutritionMatch: "proxy" });
+    expect(proxy.evidence.map((item) => item.value)).toEqual(same.evidence.map((i) => i.value));
+    // 0,85 × 0,6 = 0,51 → taket på 0,4.
+    expect(new Set(same.evidence.map((item) => item.confidence))).toEqual(new Set([0.85]));
+    expect(new Set(proxy.evidence.map((item) => item.confidence))).toEqual(new Set([0.4]));
+    expect(proxy.evidence[0]?.notes).toContain(`Stedfortreder: «${row.raw.foodName}»`);
+    expect(proxy.standInFoodName).toBe(row.raw.foodName);
+    expect(same.gramPerPiece).toBeGreaterThan(0);
+    expect(proxy.gramPerPiece).toBeUndefined();
+    expect(proxy.densityGramPerMl).toBe(same.densityGramPerMl);
+    // Ingrediensens egen tetthet i FAO/INFOODS («Syrup, maple», 1,32 g/ml) går foran stedfortrederens.
+    expect(
+      nutritionSnapshotData({ ...base, ingredientName: "Lønnesirup", nutritionMatch: "proxy" })
+        .densityGramPerMl,
+    ).toBe(1.32);
+  });
+
+  it("en stedfortreder gir spiselig andel, men ikke når den er 100 % (#645)", () => {
+    const fractionOf = (foodId: string, nutritionMatch: "same_food" | "proxy") => {
+      const row = matvaretabellenTestSnapshot.rows.find((r) => r.raw.foodId === foodId)!;
+      return nutritionSnapshotData({
+        id: "00000000-0000-4000-8000-000000000003",
+        ingredientId: "ing-ny",
+        ingredientName: "Ny ingrediens",
+        foodId,
+        row,
+        lookupKey: `mvt:${foodId}`,
+        rationale: "Test.",
+        nutritionMatch,
+      }).edibleFraction;
+    };
+    expect(fractionOf("02.001", "same_food")).toBe(0.88);
+    expect(fractionOf("02.001", "proxy")).toBe(0.88);
+    expect(fractionOf("01.291", "same_food")).toBe(1);
+    expect(fractionOf("01.291", "proxy")).toBeUndefined();
   });
 
   it("avviser rådata uten beskrevne kildekoder", () => {
@@ -97,6 +158,21 @@ describe("versjonerte Matvaretabellen-snapshots i databasen (ADR 0185)", () => {
   it("rangerer kandidater fra katalogen", async () => {
     const result = await nutritionCandidates(sample.raw.foodName, { fetchImpl: fakeFetch() });
     expect(result).toMatchObject({ ok: true, candidates: [{ foodId: sample.raw.foodId }] });
+  });
+
+  it("viser hovedtallene for kandidatene, og «ikke oppgitt» i stedet for 0", async () => {
+    // Tallene er skrevet av fra Matvaretabellens katalog for «Tofu» (06.704).
+    const tofu = matvaretabellenTestSnapshot.rows.find((row) => row.raw.foodId === "06.704")!.raw;
+    const withoutFiber = {
+      ...tofu,
+      constituents: tofu.constituents.filter((item) => item.nutrientId !== "Fiber"),
+    };
+    const fetchImpl = (async () =>
+      new Response(JSON.stringify({ foods: [withoutFiber] }))) as unknown as typeof fetch;
+    const result = await nutritionCandidates("tofu", { fetchImpl });
+    expect(result).toMatchObject({
+      candidates: [{ nutrientsPer100g: { kcal: 133, g_fat: 8.5, g_fiber: null } }],
+    });
   });
 });
 

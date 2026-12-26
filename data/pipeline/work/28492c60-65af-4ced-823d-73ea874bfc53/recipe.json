@@ -3,8 +3,7 @@
   "title": "Tabbouleh",
   "slug": "tabbouleh",
   "description": "Libanesisk urtesalat med bulgur, mye persille, tomat, sitron og olivenolje.",
-  "servings": 6,
-  "totalTimeMinutes": 30,
+  "servings": 8,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-bulgurgryn",

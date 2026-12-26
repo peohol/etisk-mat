@@ -4,31 +4,42 @@
   "slug": "salsa",
   "description": "Frisk meksikansk salsa av hermetisk tomat, koriander, chili og løk, kjørt i blender.",
   "servings": 6,
-  "totalTimeMinutes": 10,
+  "servingsNotInSource": true,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-hermetiske-tomater",
-      "displayQuantity": 400,
+      "displayQuantity": 454,
+      "displayQuantityMin": 397,
       "displayUnit": "g",
-      "canonicalQuantity": 400,
+      "canonicalQuantity": 454,
       "canonicalUnit": "g",
-      "note": "1 boks, 14–16 oz",
+      "note": "1 boks",
       "optional": false,
-      "form": "i terninger"
+      "form": "i terninger",
+      "sourceLines": [
+        "1 can (14–16 oz) of peeled, diced tomatoes"
+      ]
     },
     {
       "ingredientId": "ing-mvt-koriander",
       "unspecifiedQuantity": true,
       "note": "1 bunt, hakket",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "1 bunch of fresh cilantro"
+      ]
     },
     {
       "ingredientId": "ing-mvt-jalape-o",
-      "displayQuantity": 3,
+      "displayQuantity": 6,
+      "displayQuantityMin": 3,
       "displayUnit": "stk",
-      "note": "3–6 etter ønsket styrke",
+      "note": "etter ønsket styrke, begynn med 3",
       "optional": false,
-      "form": "hakket"
+      "form": "hakket",
+      "sourceLines": [
+        "3–6 fresh serrano chili peppers (start with 3)"
+      ]
     },
     {
       "ingredientId": "ing-mvt-lok",
@@ -38,7 +49,10 @@
       "canonicalUnit": "g",
       "note": "ca. ½ løk",
       "optional": false,
-      "form": "finhakket"
+      "form": "finhakket",
+      "sourceLines": [
+        "½ finely chopped onion"
+      ]
     },
     {
       "ingredientId": "ing-mvt-salt",
@@ -46,13 +60,19 @@
       "displayUnit": "ts",
       "canonicalQuantity": 5,
       "canonicalUnit": "ml",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "1 tsp salt"
+      ]
     },
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
       "note": "og/eller hvitløk, etter smak",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "1 pinch of pepper and/or garlic to taste (optional)"
+      ]
     }
   ],
   "equipment": [

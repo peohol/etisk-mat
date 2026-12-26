@@ -1,10 +1,16 @@
 import { z } from "zod";
-import type { EvidenceItem } from "@etisk-mat/domain";
+import {
+  NutritionMatch,
+  proxyNutritionConfidence,
+  standInEdibleFraction,
+  type EvidenceItem,
+} from "@etisk-mat/domain";
 import { SnapshotRow } from "./rawSchema";
 import { MATVARETABELLEN_SOURCE_RECORD_ID } from "./sourceInfo";
-import { mapRowWithSelection } from "./mapFood";
+import { faoDensityForName, mapRowWithSelection } from "./mapFood";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
+import { headlineNutrients } from "./foodNutrients";
 import { rankFoodMatches, type FoodMatch } from "./matchFood";
 
 /**
@@ -46,6 +52,8 @@ export const NewIngredientNutritionSnapshot = z
     sourceCodes: z.record(z.string(), z.string().min(1)),
     origin: z.literal("agent"),
     lookupKey: z.string().trim().min(1).max(100),
+    /** Er matvaren ingrediensen selv, eller en stedfortreder med lavere sikkerhet (#683)? */
+    nutritionMatch: NutritionMatch.default("same_food"),
     rationale: z.string().trim().min(1).max(2000),
     createdBy: z.string().trim().min(1).max(200),
   })
@@ -78,17 +86,25 @@ export interface NutritionSnapshotData {
   gramPerCountedUnit?: Record<string, number>;
   /** Spiselig andel for matvaren (issue #645). */
   edibleFraction?: number;
+  /** Navnet på matvaren når den er en stedfortreder for ingrediensen (#683). */
+  standInFoodName?: string;
 }
 
 /**
  * Bygger næringsbevisene for ingrediensen fra en lagret rad, med samme mapping som korpuset. Id-ene får
  * radens id i seg, så de aldri kolliderer med korpusets bevis for samme matvare.
+ *
+ * Er matvaren en stedfortreder, får tallene samme lavere confidence som et lån fra en lignende
+ * ingrediens. Stykkvektene hennes brukes ikke (en annen vare har andre stykker), og ingrediensens egen
+ * FAO-tetthet går foran stedfortrederens når den finnes. Spiselig andel følger regelen for datalån
+ * (`standInEdibleFraction`).
  */
 export function nutritionSnapshotData(
   snapshot: Pick<
     IngredientNutritionSnapshot,
     "id" | "ingredientId" | "ingredientName" | "foodId" | "row" | "lookupKey" | "rationale"
-  >,
+  > &
+    Partial<Pick<IngredientNutritionSnapshot, "nutritionMatch">>,
 ): NutritionSnapshotData {
   const key = `db-${snapshot.id
     .replace(/[^0-9a-z]/gi, "")
@@ -108,8 +124,26 @@ export function nutritionSnapshotData(
     },
     key,
   );
+  const evidence = mapped.evidence.filter((item) => item.dimension === "health");
+  if (snapshot.nutritionMatch === "proxy") {
+    const densityGramPerMl =
+      faoDensityForName(snapshot.ingredientName) ?? mapped.ingredient.densityGramPerMl;
+    const edibleFraction = standInEdibleFraction(mapped.ingredient.edibleFraction);
+    return {
+      evidence: evidence.map((item) => ({
+        ...item,
+        confidence: proxyNutritionConfidence(item.confidence),
+        notes:
+          `Stedfortreder: «${snapshot.row.raw.foodName}» brukt for «${snapshot.ingredientName}» – ` +
+          `lavere confidence. ${item.notes ?? ""}`.trim(),
+      })),
+      ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+      ...(edibleFraction !== undefined ? { edibleFraction } : {}),
+      standInFoodName: snapshot.row.raw.foodName,
+    };
+  }
   return {
-    evidence: mapped.evidence.filter((item) => item.dimension === "health"),
+    evidence,
     ...(mapped.ingredient.densityGramPerMl !== undefined
       ? { densityGramPerMl: mapped.ingredient.densityGramPerMl }
       : {}),
@@ -207,14 +241,24 @@ export async function acquireNutritionSnapshot(
   }
 }
 
+/** Et navnetreff med hovedtallene, så matvaren kan vurderes uten et eget oppslag. */
+export type NutritionCandidate = FoodMatch & { nutrientsPer100g: Record<string, number | null> };
+
 /** Kandidater fra den live katalogen, rangert etter navnet (samme rangering som innhentingen). */
 export async function nutritionCandidates(
   name: string,
   options: FetchCatalogueOptions & { limit?: number } = {},
-): Promise<{ ok: true; candidates: FoodMatch[] } | { ok: false; message: string }> {
+): Promise<{ ok: true; candidates: NutritionCandidate[] } | { ok: false; message: string }> {
   try {
     const foods = await fetchFoodsCatalogue(options);
-    return { ok: true, candidates: rankFoodMatches(foods, name, options.limit ?? 10) };
+    const byId = new Map(foods.map((food) => [food.foodId, food]));
+    return {
+      ok: true,
+      candidates: rankFoodMatches(foods, name, options.limit ?? 10).flatMap((match) => {
+        const food = byId.get(match.foodId);
+        return food ? [{ ...match, nutrientsPer100g: headlineNutrients(food) }] : [];
+      }),
+    };
   } catch {
     return { ok: false, message: "Matvaretabellen svarte ikke. Prøv igjen senere." };
   }

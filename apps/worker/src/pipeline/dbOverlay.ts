@@ -10,9 +10,12 @@
 //  - pris: databasens prisrad foran det committede Kassalapp-utvalget (ADR 0179),
 //  - navn og kategori: redaktørens overlegg foran det importerte (#608), så skåringen her og på
 //    nettsiden bruker samme kategori, og slettede ingredienser (ADR 0167) foreslås ikke for nye linjer.
+//  - datahull godkjent som «ikke aktuelt» (ADR 0178) holder ikke en oppskrift tilbake og meldes ikke
+//    som mangel.
 // Alle rader leses på den ene ingrediens-id-en (fil-id-en), også eldre rader lagret på databasens UUID.
 // Uten databasen (lokalt/CI) eller ved lesefeil gjelder filene alene, som før.
 import {
+  gapDimensionKey,
   applyIngredientDisplayOverride,
   canonicalizeDataBorrows,
   canonicalizeIngredientRows,
@@ -42,6 +45,8 @@ import {
 import {
   createFixtureIdToUuidMapper,
   createSupabaseServerClient,
+  listApprovedNotApplicableGaps,
+  type IngredientGapRef,
   SupabaseIngredientAdminEvidenceRepository,
   SupabaseIngredientAdminStateRepository,
   SupabaseIngredientDataBorrowRepository,
@@ -67,6 +72,8 @@ export interface PipelineDbData {
   displayOverrides: IngredientDisplayOverride[];
   /** Ingredienser redaktøren har slettet fra katalogen (ADR 0167). */
   deletedIngredients: IngredientAdminState[];
+  /** Datahull merket «ikke aktuelt» og godkjent av kontrollen (ADR 0178). */
+  notApplicableGaps: IngredientGapRef[];
 }
 
 /** Ferdig tolket overlegg, bygd én gang per kjøring. */
@@ -85,6 +92,8 @@ export interface PipelineDbOverlay {
   priceEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   displayOverrideByIngredientId: ReadonlyMap<string, IngredientDisplayOverride>;
   deletedIngredientIds: ReadonlySet<string>;
+  /** Avklarte datahull («ikke aktuelt», ADR 0178) som `gapDimensionKey`. */
+  closedGaps: ReadonlySet<string>;
 }
 
 /** Rådataene med alle rader på den ene ingrediens-id-en (#608). */
@@ -104,6 +113,10 @@ function onCanonicalIds(data: PipelineDbData, fileIds: Iterable<string>): Pipeli
     deletedIngredients: data.deletedIngredients.map((state) => ({
       ...state,
       ingredientKey: identity.canonicalId(state.ingredientKey),
+    })),
+    notApplicableGaps: data.notApplicableGaps.map((gap) => ({
+      ...gap,
+      ingredientId: identity.canonicalId(gap.ingredientId),
     })),
   };
 }
@@ -166,6 +179,9 @@ export function buildPipelineDbOverlay(
     priceEvidenceByIngredientId: expandPriceSnapshots(data.priceSnapshots).evidenceByIngredientId,
     displayOverrideByIngredientId: indexIngredientDisplayOverrides(data.displayOverrides),
     deletedIngredientIds,
+    closedGaps: new Set(
+      data.notApplicableGaps.map((gap) => gapDimensionKey(gap.ingredientId, gap.dimension)),
+    ),
   };
 }
 
@@ -182,6 +198,7 @@ export function withDbOverlay(
   const fileEvidence = stores.evidence;
   return {
     ...stores,
+    closedGaps: overlay.closedGaps,
     ingredients: {
       ...stores.ingredients,
       listCanonical: async () =>
@@ -258,6 +275,7 @@ export async function loadPipelineDbOverlay(
       priceSnapshots,
       displayOverrides,
       deletedIngredients,
+      notApplicableGaps,
       known,
     ] = await Promise.all([
       SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client).list(),
@@ -267,6 +285,7 @@ export async function loadPipelineDbOverlay(
       SupabaseIngredientPriceSnapshotRepository.fromSupabaseClient(client).listCurrent(),
       SupabaseIngredientDisplayOverrideRepository.fromSupabaseClient(client).list(),
       SupabaseIngredientAdminStateRepository.fromSupabaseClient(client).list(),
+      listApprovedNotApplicableGaps(client),
       ingredients.listCanonical(),
     ]);
     return buildPipelineDbOverlay(
@@ -278,6 +297,7 @@ export async function loadPipelineDbOverlay(
         priceSnapshots,
         displayOverrides,
         deletedIngredients,
+        notApplicableGaps,
       },
       known.map((candidate) => candidate.id),
     );

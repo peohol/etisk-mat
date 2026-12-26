@@ -5,7 +5,6 @@
     "slug": "tzatziki",
     "description": "Gresk yoghurtsaus med agurk, hvitløk og dill. God som dip, til pita eller som tilbehør til grillmat.",
     "servings": 4,
-    "totalTimeMinutes": 250,
     "ingredients": [
       {
         "ingredientId": "ing-yoghurt",

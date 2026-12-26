@@ -46,6 +46,15 @@ export function ediblePriceFactor(input: {
   return { factor: 1 / edibleFraction };
 }
 
+/**
+ * Spiselig andel når matvaren er en stedfortreder for ingrediensen (datalån eller hentet rad). Andelen er
+ * et forhold, som tettheten, og kan brukes. Unntaket er 100 %: en stedfortreder kan være en annen
+ * bearbeiding (frossen, tørket, renset), og sier da ingenting om skall og stein på ingrediensen selv.
+ */
+export function standInEdibleFraction(edibleFraction: number | undefined): number | undefined {
+  return edibleFraction === 1 ? undefined : edibleFraction;
+}
+
 /** Kilopris per spiselig kilo: hovedtall og typisk spenn. */
 export interface EdiblePrice {
   nokPerKg: number;

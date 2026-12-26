@@ -48,6 +48,9 @@ varer P&N ikke dekker (f.eks. «Avocat, pulpe, cru»).
   miljø-hull (salt/krydder/urter/smør/vann), får en miljøskår med faktisk bevis. Avgrenset til den
   brukervendte flaten (publiserte oppskrifter, som alt har passert fullstendighets-gaten) for å fange
   den reelle defekten uten å blokkere den inkrementelle innhentingen (næring før miljø).
+- **Oppdatert av [ADR 20261226-r8cf](20261226-r8cf-agentene-velger-klimarad-og-naeringsmatch-og-koden-setter-ta.md):**
+  agentene velger nå AGRIBALYSE-rader selv med `environment_candidates`. Koblingen i kode under brukes bare
+  for ingredienser i korpuset.
 - **Arbeidsflyt for nye hull:** legg ingrediensen til `AGRIBALYSE_FALLBACK_SELECTION` (eller den
   auto-hentede `acquired-agribalyse-fallback.json`) med et AGRIBALYSE-produktnavn, kjør
   `python3 packages/impact/scripts/extract-agribalyse-fallback.py` for å regenerere det verifiserte

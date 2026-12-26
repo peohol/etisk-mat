@@ -9,6 +9,11 @@
   },
   "items": [
     { "ingredientId": "ing-chili", "ean": "7031540008303", "form": "whole", "support": "inferred", "productName": "Chilipepper Rød pakke" },
+    { "ingredientId": "ing-italiensk-krydder", "ean": "7045010003323", "form": "edible", "support": "inferred", "productName": "Pizzakrydder 12g glass Hindu" },
+    { "ingredientId": "ing-kajennepepper", "ean": "7311311014598", "form": "edible", "support": "inferred", "productName": "Cayennepepper 30g Santa Maria" },
+    { "ingredientId": "ing-kajennepepper", "ean": "7045010001053", "form": "edible", "support": "inferred", "productName": "Cayennepepper 10g Pos Hindu" },
+    { "ingredientId": "ing-kjernemelk", "ean": "7090058690523", "form": "edible", "support": "inferred", "productName": "Kjernemjølk 5dl Jerseymeieriet" },
+    { "ingredientId": "ing-limesaft", "ean": "76106026", "form": "edible", "support": "inferred", "productName": "Limesaft 115ml Sicilia" },
     { "ingredientId": "ing-mvt-agurk", "ean": "7031540001625", "form": "whole", "support": "documented", "productName": "Agurk hel Norsk" },
     { "ingredientId": "ing-mvt-agurk", "ean": "2000459500005", "form": "whole", "support": "documented", "productName": "Norsk agurk Hel" },
     { "ingredientId": "ing-mvt-avokado", "ean": "7035620041143", "form": "edible", "support": "documented", "productName": "Avokado i skiver 300g Eldorado", "note": "Beskrivelsen: «Skivet, moden avokado uten skall»." },
@@ -50,7 +55,8 @@
     { "ingredientId": "ing-rodlok", "ean": "2000532300003", "form": "whole", "support": "inferred", "productName": "Stjernerødløk 250g" },
     { "ingredientId": "ing-rodlok", "ean": "2000501400000", "form": "whole", "support": "inferred", "productName": "X-tra Rødløk 1kg" },
     { "ingredientId": "ing-rodlok", "ean": "2000435800006", "form": "whole", "support": "inferred", "productName": "Løk Gul pr Kg First price" },
-    { "ingredientId": "ing-vaniljeekstrakt", "ean": "5701073067277", "form": "edible", "support": "inferred", "productName": "Vanilla Bean Extract Økol 50ml" }
+    { "ingredientId": "ing-vaniljeekstrakt", "ean": "5701073067277", "form": "edible", "support": "inferred", "productName": "Vanilla Bean Extract Økol 50ml" },
+    { "ingredientId": "ing-vineddik", "ean": "8014347107911", "form": "edible", "support": "inferred", "productName": "Rødvinseddik 250 ml" }
   ],
   "snapshotBands": [
     { "ingredientId": "ing-mvt-banan", "form": "whole", "note": "Alle treff som passer utvalgsregelen for spennet, er hele bananer." },

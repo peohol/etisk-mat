@@ -230,7 +230,17 @@ export const Recipe = z
     slug: Slug,
     description: z.string().optional(),
     servings: z.number().int().positive(),
-    /** Anslått total tilberedningstid i minutter (valgfri metadata). */
+    /**
+     * Kilden oppgir ikke ett bestemt antall porsjoner, så `servings` er et anslag uten kilde (#674).
+     * Settes av koden etter standardiseringen, aldri av en modell. Oppskriften holdes tilbake fra
+     * publisering så lenge markøren står (`missing_servings`), fordi alle tall per porsjon bygger på
+     * antallet.
+     */
+    servingsNotInSource: z.literal(true).optional(),
+    /**
+     * Samlet tid i minutter, slik kilden oppgir den. Settes av koden (`withSourceTotalTime`) og står tom
+     * når kilden ikke oppgir noen (#689).
+     */
     totalTimeMinutes: z.number().int().positive().optional(),
     /**
      * Anslått pris per porsjon i norske kroner. Faktatall (grovt anslag) – bør på sikt
@@ -278,18 +288,22 @@ export const Recipe = z
 export type Recipe = z.infer<typeof Recipe>;
 
 /**
- * Fjerner redaksjonelle markører som bare en kontrollert beslutning kan sette (ADR 0184):
- * `unspecifiedAccepted` settes kun av `planReviewResolutions` etter en regel og uavhengig kontroll. En
- * modell som standardiserer en oppskrift, kan ikke godta sin egen mengdeløse linje. Ren funksjon.
+ * Fjerner det modellen ikke har lov til å bestemme når den standardiserer en oppskrift:
+ *  - `unspecifiedAccepted` settes bare av `planReviewResolutions` etter en regel og uavhengig kontroll
+ *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
+ *  - skår og pris regnes ut av koden fra kildebelagte data (prinsipp 9, #689);
+ *  - de strukturerte stegene lages og kontrolleres i et eget steg, og publisering skjer gjennom porten.
+ * Ren funksjon.
  */
-export function withoutEditorialMarkers(recipe: Recipe): Recipe {
-  if (!recipe.ingredients.some((line) => line.unspecifiedAccepted)) return recipe;
+export function withoutModelDecisions(recipe: Recipe): Recipe {
+  const { pricePerServingNok: _price, structuredSteps: _steps, ...rest } = recipe;
   return {
-    ...recipe,
+    ...rest,
+    scores: [],
+    status: "draft",
     ingredients: recipe.ingredients.map((line) => {
-      if (!line.unspecifiedAccepted) return line;
-      const { unspecifiedAccepted: _dropped, ...rest } = line;
-      return rest;
+      const { unspecifiedAccepted: _dropped, ...kept } = line;
+      return kept;
     }),
   };
 }

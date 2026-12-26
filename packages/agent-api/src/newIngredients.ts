@@ -1,6 +1,11 @@
 import { z } from "zod";
-import type { AgentTask, IngredientReviewDecision } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import {
+  IngredientCategory,
+  isCategoryCorrection,
+  type AgentTask,
+  type IngredientReviewDecision,
+} from "@etisk-mat/domain";
+import { corpusFoodNames, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ActionDefinition, ActionResult } from "./actions";
 import { BLOCKED_BY_REVIEW } from "./clarification";
@@ -22,14 +27,17 @@ import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers }
 /**
  * Nye ingredienser som agentoppgave (ADR 0180, adminavvikling trinn B).
  *
- * Pipelinen foreslår nye ingredienser som utkast (status `draft`). I stedet for at en redaktør
- * godkjenner, slår sammen eller avviser dem i `/admin/ingredients`, tar en agent en `review_ingredient`-
+ * Pipelinen foreslår nye ingredienser som utkast (status `draft`). En agent tar en `review_ingredient`-
  * oppgave, søker i eksisterende ingredienser og aliaser og velger én av tre: slå sammen med en
  * eksisterende (`merge`), legge navnet til som alias på en eksisterende (`alias`) eller opprette ny
  * (`create_new`). Koden avgjør deterministisk hva som er et duplikat (`ingredientDedup.ts`), og ingenting
  * lagres før en uavhengig kontrollør har godkjent valget med `review_new_ingredient`. Da skrives
- * beslutningen til samme tabell som admin bruker (`ingredient_review_decisions`), så fil-køen og
- * adminsiden ser den som vanlig. Usikre tilfeller går til avklaringskøen.
+ * beslutningen til `ingredient_review_decisions`, som fil-køen og katalogen leser. Usikre tilfeller går
+ * til avklaringskøen.
+ *
+ * Pipelinen gjetter en grov kategori på utkastet (ofte «annet»). Sammen med `create_new` kan agenten
+ * foreslå en riktigere kategori (#683). Den kontrolleres og lagres sammen med valget, som samme
+ * kategorirettelse redaktøren kan gjøre på ingredienssiden.
  */
 
 /** Utfallet av overføringen fra fil-pipelinen (`syncFromPipeline`). */
@@ -44,6 +52,8 @@ export interface NewIngredientPort {
    */
   syncFromPipeline?(): Promise<PipelineIngredientSync>;
   listDecisions(): Promise<IngredientReviewDecision[]>;
+  /** Hva Matvaretabellen kaller matvaren, for ingredienser med næring lagret i databasen (ADR 0185). */
+  listSourceNames?(): Promise<Array<{ ingredientId: string; name: string }>>;
   /** Lagrer beslutningen bare når ingrediensen ikke er vurdert fra før (en admin kan ha rukket det). */
   recordDecision(input: {
     ingredientId: string;
@@ -59,6 +69,14 @@ export interface NewIngredientPort {
     ingredientId: string;
     alias: string;
   }): Promise<{ ok: true; created: boolean } | { ok: false; code: "alias_taken"; message: string }>;
+  /**
+   * Lagrer kategorien for ingrediensen (fil-id). En kategori som alt er rettet, røres aldri; da er
+   * `stored` false.
+   */
+  setCategory(input: {
+    ingredientId: string;
+    category: IngredientCategory;
+  }): Promise<{ stored: boolean }>;
 }
 
 /** Kontrolloppgavene for nye ingredienser skilles fra fyllkontroller på `subjectDetail`. */
@@ -73,12 +91,20 @@ function corpusIds(): string[] {
 }
 
 async function loadIndex(ports: AgentApiPorts, port: NewIngredientPort): Promise<IngredientIndex> {
-  const [ingredients, aliases, decisions] = await Promise.all([
+  const [ingredients, aliases, decisions, sourceNames] = await Promise.all([
     ports.content.listIngredients(),
     ports.content.listAliases(),
     port.listDecisions(),
+    port.listSourceNames?.() ?? [],
   ]);
-  return buildIngredientIndex({ ingredients, aliases, decisions, corpusIds: corpusIds(), mapId });
+  return buildIngredientIndex({
+    ingredients,
+    aliases,
+    decisions,
+    corpusIds: corpusIds(),
+    mapId,
+    sourceNames: [...corpusFoodNames(), ...sourceNames],
+  });
 }
 
 /**
@@ -188,7 +214,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
   const candidates: ActionDefinition<typeof candidatesInput> = {
     name: "new_ingredient_candidates",
     description:
-      "For et nytt ingrediensutkast (id, slug eller fil-id fra oppgavens payload): eksisterende ingredienser med samme navn (exactMatches – da er create_new ulovlig), nære treff rangert etter likhet (nearMatches, bare til vurdering) og om create_new er lov nå. canBeTarget sier om en ingrediens kan brukes som mål for merge/alias. Søk gjerne videre med search (synonymer, andre stavemåter).",
+      "For et nytt ingrediensutkast (id, slug eller fil-id fra oppgavens payload): eksisterende ingredienser med samme navn (exactMatches – da er create_new ulovlig), nære treff rangert etter likhet (nearMatches, bare til vurdering; why sier om det er navnet, en felles orddel eller matvaren i Matvaretabellen som ligner) og om create_new er lov nå. canBeTarget sier om en ingrediens kan brukes som mål for merge/alias. Lista bygger på navn og fanger ikke alle synonymer: søk også med search, og med nutrition_candidates (lenderId viser at matvaren alt brukes av en ingrediens).",
     roles: ["les", "kunnskap", "kontroll", "koordinator"],
     input: candidatesInput,
     handler: async (ports, _caller, input) => {
@@ -204,7 +230,10 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
       return ok({
         draft: { ...describeDraft(draft), role: draft.role, decision: draft.decision },
         exactMatches: exactMatches(index, draft.name, draft.id),
-        nearMatches: nearMatches(index, draft.name, { excludeId: draft.id }),
+        nearMatches: nearMatches(index, draft.name, {
+          excludeId: draft.id,
+          category: draft.category,
+        }),
         createNewAllowed: createCheck.ok,
         ...(createCheck.ok ? {} : { createNewBlocked: createCheck.message }),
         awaitingReview: reviews.some((task) => task.subjectId === draft.id),
@@ -219,6 +248,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
       choice: Choice,
       target: z.string().trim().min(1).max(200).optional(),
       alias: z.string().trim().min(1).max(200).optional(),
+      category: IngredientCategory.optional(),
       rationale: z.string().trim().min(10).max(2000),
       attempts: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
     })
@@ -226,11 +256,15 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
     .refine((input) => input.alias === undefined || input.choice === "alias", {
       message: "alias kan bare oppgis sammen med choice=alias.",
       path: ["alias"],
+    })
+    .refine((input) => input.category === undefined || input.choice === "create_new", {
+      message: "category kan bare oppgis sammen med choice=create_new.",
+      path: ["category"],
     });
   const decide: ActionDefinition<typeof decideInput> = {
     name: "decide_new_ingredient",
     description:
-      "Avgjør en review_ingredient-oppgave du har reservert: merge (utkastet er samme ingrediens som target), alias (samme som target, og navnet skal huskes som alias; alias er standard utkastets navn) eller create_new (en ny ingrediens). Koden avviser create_new når navnet finnes fra før, og mål som ikke er godkjente ingredienser. Ingenting lagres ennå: valget går til uavhengig kontroll, og oppgaven leveres. Er du usikker (f.eks. ikke en ekte ingrediens, eller flere mulige mål), gi fra deg oppgaven med release_task (blocked) og forklar – den havner i avklaringskøen.",
+      "Avgjør en review_ingredient-oppgave du har reservert: merge (utkastet er samme ingrediens som target), alias (samme som target, og navnet skal huskes som alias; alias er standard utkastets navn) eller create_new (en ny ingrediens). Er kategorien på utkastet feil eller «annet», oppgi riktig category sammen med create_new; se hvilken kategori lignende ingredienser har. Koden avviser create_new når navnet finnes fra før, og mål som ikke er godkjente ingredienser. Ingenting lagres ennå: valget går til uavhengig kontroll, og oppgaven leveres. Er du usikker (f.eks. ikke en ekte ingrediens, eller flere mulige mål), gi fra deg oppgaven med release_task (blocked) og forklar – den havner i avklaringskøen.",
     roles: ["kunnskap", "koordinator"],
     input: decideInput,
     handler: async (ports, caller, input) => {
@@ -259,6 +293,13 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
       const check = checkChoice(index, draft, input, proposals);
       if (!check.ok) return fail(check.code, check.message, check.matches);
 
+      if (input.category !== undefined && !isCategoryCorrection(draft.category, input.category)) {
+        return fail(
+          "invalid_category",
+          `Utkastet har kategorien «${draft.category}». Kjøtt, fisk, egg og meieri kan ikke rettes til noe annet, fordi kategorien styrer allergener og dyrevelferd.`,
+        );
+      }
+
       const review = await ports.queue.enqueue({
         kind: "quality_check",
         subjectType: "ingredient",
@@ -272,11 +313,14 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
           choice: input.choice,
           target: describeTarget(check.target),
           alias: check.alias,
+          ...(input.category !== undefined ? { proposedCategory: input.category } : {}),
           rationale: input.rationale,
           exactMatches: exactMatches(index, draft.name, draft.id).map((m) => m.name),
-          nearMatches: nearMatches(index, draft.name, { excludeId: draft.id, limit: 5 }).map(
-            (m) => ({ name: m.name, slug: m.slug, why: m.why }),
-          ),
+          nearMatches: nearMatches(index, draft.name, {
+            excludeId: draft.id,
+            category: input.category ?? draft.category,
+            limit: 5,
+          }).map((m) => ({ name: m.name, slug: m.slug, why: m.why })),
         },
         priority: 0,
         createdBy: caller.label,
@@ -289,6 +333,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
           choice: input.choice,
           target: describeTarget(check.target),
           alias: check.alias,
+          ...(input.category !== undefined ? { category: input.category } : {}),
           rationale: input.rationale,
         },
       });
@@ -296,6 +341,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
         choice: input.choice,
         target: describeTarget(check.target),
         alias: check.alias,
+        ...(input.category !== undefined ? { category: input.category } : {}),
         qualityCheckTaskId: review.task.id,
         completed: completed.ok,
       });
@@ -318,7 +364,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
   const review: ActionDefinition<typeof reviewInput> = {
     name: REVIEW_WITH,
     description:
-      "Uavhengig kontroll av et valg for en ny ingrediens (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_new_ingredient). Sjekk valget mot new_ingredient_candidates og search. approve kjører dedup-reglene på nytt og lagrer beslutningen (og aliaset). reject legger utkastet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
+      "Uavhengig kontroll av et valg for en ny ingrediens (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_new_ingredient). Sjekk valget mot new_ingredient_candidates og search, og kategorien (proposedCategory, ellers category). approve kjører dedup-reglene på nytt og lagrer beslutningen (og aliaset eller den foreslåtte kategorien). reject legger utkastet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
     roles: ["kontroll"],
     input: reviewInput,
     handler: async (ports, caller, input) => {
@@ -408,10 +454,22 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
           });
           if (!added.ok) aliasProblem = added.message;
         }
+        // Som aliaset: etter beslutningen, og et nytt forsøk endrer ikke en kategori som alt er lagret.
+        const category = IngredientCategory.safeParse(task.payload.proposedCategory);
+        const categoryStored =
+          proposal.choice === "create_new" && category.success
+            ? (
+                await port.setCategory({
+                  ingredientId: draft.fixtureId,
+                  category: category.data,
+                })
+              ).stored
+            : null;
         outcome = {
           verdict: "approve",
           decision: expected,
           alias: proposal.alias,
+          ...(category.success ? { category: category.data, categoryStored } : {}),
           ...(aliasProblem ? { aliasProblem } : {}),
         };
       } else if (

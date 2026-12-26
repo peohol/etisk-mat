@@ -23,7 +23,7 @@ const GREEK_SALAD = "gresk-salat-med-vannmelon-og-feta";
 
 describe("oppskrift, skåring og handleliste bruker redaktørens navn og kategori (#608)", () => {
   it("vannmelon som frukt teller som frukt i helseskåren, og bare der", () => {
-    const before = viewWith(GREEK_SALAD);
+    const before = viewWith(GREEK_SALAD, [{ ...MELON, category: "annet" }]);
     const after = viewWith(GREEK_SALAD, [MELON]);
     const value = (view: typeof before, dimension: string) =>
       view.scores.find((score) => score.dimension === dimension)?.value ?? NaN;

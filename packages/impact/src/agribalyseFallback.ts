@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EvidenceItem } from "@etisk-mat/domain";
+import { EvidenceItem, foldDiacritics } from "@etisk-mat/domain";
 import type { SourceMetadata } from "@etisk-mat/domain";
 import acquiredAgribalyseFallbackJson from "./fixtures/acquired-agribalyse-fallback.json";
 import snapshotJson from "./fixtures/agribalyse-lca-fallback.json";
@@ -19,7 +19,9 @@ import snapshotJson from "./fixtures/agribalyse-lca-fallback.json";
  * formelens `m2_land`/`g_so2e`/`g_po4e`, og utelates bevisst (ærlig hull, ikke feil enhet).
  *
  * Verdiene kommer fra ÉN verifisert kilde: det committede snapshotet
- * `fixtures/agribalyse-lca-fallback.json`, uttrukket av `scripts/extract-agribalyse-fallback.py`.
+ * `fixtures/agribalyse-lca-fallback.json`, uttrukket av `scripts/extract-agribalyse-fallback.py`. Det
+ * inneholder alle råvare- og ingrediensradene, og en rad velges på to måter: kuratert i koden (under)
+ * eller av en agent med oppslaget `agb:<kode>` (#683). Tallene bygges likt.
  * Ingen nettverk/runtime-avhengighet. Sekundærkilde + proxy-produkt → lavere confidence enn P&N.
  */
 
@@ -30,7 +32,16 @@ const FALLBACK_CONFIDENCE = 0.5;
 
 /** Én AGRIBALYSE-produktrad med de tre indikatorene vi bruker (rå kildenheter). */
 export const AgribalyseLcaProduct = z.object({
+  /** «Code AGB», unik per rad. */
+  code: z.string().regex(/^[0-9A-Za-z_]+$/),
+  /** Fransk produktnavn. */
   product: z.string().min(1),
+  /** Engelsk navn («LCI Name»). */
+  productEn: z.string().min(1),
+  /** AGRIBALYSE-varegruppen (fransk). */
+  group: z.string().min(1),
+  /** Kildens egen datakvalitet (DQR): 1 er best, 5 er dårligst. */
+  dqr: z.number(),
   /** kg CO2e per kg produkt (klima, EF 3.1 «Changement climatique»). */
   kgCo2ePerKg: z.number(),
   /** CTUe per kg produkt (ferskvanns-økotoksisitet, EF 3.1). */
@@ -53,13 +64,73 @@ const AgribalyseLcaSnapshot = z.object({
 
 const SNAPSHOT = AgribalyseLcaSnapshot.parse(snapshotJson);
 
-/** Oppslag AGRIBALYSE-produktnavn → verdier. */
-const PRODUCT_BY_NAME = new Map(SNAPSHOT.products.map((p) => [p.product, p] as const));
+const PRODUCT_BY_CODE = new Map(SNAPSHOT.products.map((p) => [p.code, p] as const));
 
-/** Gyldige AGRIBALYSE-produktnavn i fallback-snapshotet. */
-export const AGRIBALYSE_FALLBACK_PRODUCT_NAMES: readonly string[] = SNAPSHOT.products.map(
-  (p) => p.product,
-);
+/** Oppslag på fransk produktnavn. Navn som står på flere rader er tvetydige og må velges med kode. */
+const PRODUCT_BY_NAME = new Map<string, AgribalyseLcaProduct>();
+{
+  const ambiguous = new Set<string>();
+  for (const product of SNAPSHOT.products) {
+    if (PRODUCT_BY_NAME.has(product.product)) ambiguous.add(product.product);
+    PRODUCT_BY_NAME.set(product.product, product);
+  }
+  for (const name of ambiguous) PRODUCT_BY_NAME.delete(name);
+}
+
+/** Oppslagsnøkkelen for en AGRIBALYSE-rad: «agb:<kode>», f.eks. «agb:31034». */
+const AGRIBALYSE_LOOKUP_PREFIX = "agb:";
+
+export function agribalyseLookupKey(product: Pick<AgribalyseLcaProduct, "code">): string {
+  return `${AGRIBALYSE_LOOKUP_PREFIX}${product.code}`;
+}
+
+/** Raden en oppslagsnøkkel «agb:<kode>» peker på, eller `undefined` når den ikke finnes. */
+export function agribalyseProductForLookupKey(lookupKey: string): AgribalyseLcaProduct | undefined {
+  return lookupKey.startsWith(AGRIBALYSE_LOOKUP_PREFIX)
+    ? PRODUCT_BY_CODE.get(lookupKey.slice(AGRIBALYSE_LOOKUP_PREFIX.length))
+    : undefined;
+}
+
+function searchWords(text: string): string[] {
+  return foldDiacritics(text.toLowerCase().normalize("NFC").replaceAll("œ", "oe"))
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length > 0);
+}
+
+const SEARCH_INDEX = SNAPSHOT.products.map((product) => ({
+  product,
+  // Hovedleddet står før første komma («Honey, …»); treff der veier tyngst.
+  heads: [product.product, product.productEn].map((name) => searchWords(name.split(",")[0] ?? "")),
+  words: searchWords(`${product.product} ${product.productEn}`),
+}));
+
+/**
+ * Søk i AGRIBALYSE-radene på franske og engelske navn. Alle søkeordene må finnes i navnet (som starten på
+ * et ord). Rangert: navn som er nettopp søkeordene først, så hele ord, så korte navn. Bare et
+ * søkeresultat; om raden passer ingrediensen, er en faglig vurdering.
+ */
+export function searchAgribalyseProducts(query: string, limit = 20): AgribalyseLcaProduct[] {
+  const wanted = searchWords(query);
+  if (wanted.length === 0) return [];
+  return SEARCH_INDEX.filter(({ words }) =>
+    wanted.every((word) => words.some((candidate) => candidate.startsWith(word))),
+  )
+    .map(({ product, heads, words }) => ({
+      product,
+      exactHead: heads.some((head) => head.join(" ") === wanted.join(" ")) ? 1 : 0,
+      wholeWords: wanted.filter((word) => words.includes(word)).length,
+      length: words.length,
+    }))
+    .sort(
+      (a, b) =>
+        b.exactHead - a.exactHead ||
+        b.wholeWords - a.wholeWords ||
+        a.length - b.length ||
+        a.product.code.localeCompare(b.product.code),
+    )
+    .slice(0, limit)
+    .map(({ product }) => product);
+}
 
 /** Felles kildemetadata for AGRIBALYSE-fallback (peker på den godkjente SourceRecord-en). */
 function agribalyseFallbackSource(id: string): SourceMetadata {
@@ -197,11 +268,19 @@ export function buildAgribalyseFallbackEvidence(
   if (product === undefined) {
     throw new Error(
       `Ukjent AGRIBALYSE-fallback-produkt «${selection.product}» for ${selection.ingredientId}. ` +
-        "Må være et av produktene i agribalyse-lca-fallback.json (kjør extract-agribalyse-fallback.py).",
+        "Må være et entydig produktnavn i agribalyse-lca-fallback.json (kjør extract-agribalyse-fallback.py).",
     );
   }
-  const { ingredientId, label } = selection;
-  const proxyNote = selection.rationale ? ` ${selection.rationale}` : "";
+  return buildAgribalyseProductEvidence(product, selection);
+}
+
+/** De tre miljøbevisene for en ingrediens fra én AGRIBALYSE-rad (samme for kuraterte valg og agentvalg). */
+export function buildAgribalyseProductEvidence(
+  product: AgribalyseLcaProduct,
+  target: Pick<AgribalyseFallbackSelection, "ingredientId" | "label" | "rationale">,
+): EvidenceItem[] {
+  const { ingredientId, label } = target;
+  const proxyNote = target.rationale ? ` ${target.rationale}` : "";
   const rows: [string, "kg_co2e" | "l_water_scarcity" | "ctue_ecotox", number, string][] = [
     ["co2e", "kg_co2e", product.kgCo2ePerKg, `${product.kgCo2ePerKg} kg CO2e per kg (klima)`],
     [

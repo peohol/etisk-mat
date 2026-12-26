@@ -5,7 +5,7 @@
     "slug": "potetmos",
     "description": "Klassisk potetmos med smør og melk. Mengdene følger kildens forhold (½ oz smør og 1 ss melk per pund potet), skalert til 800 g potet.",
     "servings": 4,
-    "totalTimeMinutes": 30,
+    "servingsNotInSource": true,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-potet",

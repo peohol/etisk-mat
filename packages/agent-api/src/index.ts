@@ -6,6 +6,7 @@ export {
   AGENT_FILLABLE_GAP_DIMENSIONS,
   findAction,
   normalizeSearchText,
+  IMPACT_UNAVAILABLE,
   NUTRITION_UNAVAILABLE,
   rejectedFillTask,
 } from "./actions";
@@ -50,6 +51,8 @@ export type {
   GapPort,
   IngredientCurrentNutrition,
   NutritionUnavailable,
+  DataUnavailable,
+  IngredientCurrentImpact,
   NutritionValue,
   OpenGap,
   QueueOutcome,

@@ -186,10 +186,7 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
   it("mal uten mengder (alle linjer «etter smak») → egen ærlig forklaring, ikke tom mangelliste (ADR 0163)", async () => {
     // «Stekt ris»-klassen (Fase A-funn #3): ALLE linjer er uspesifiserte. Retten er ikke levedyktig,
     // men arbeidslista er TOM – fill-in har ingenting å fylle. describeHeldBack skal si det eksplisitt.
-    const ingredients = [
-      ingredient("ing-ris", "ris", "korn"),
-      ingredient("ing-egg", "egg", "egg"),
-    ];
+    const ingredients = [ingredient("ing-ris", "ris", "korn"), ingredient("ing-egg", "egg", "egg")];
     const recipe = Recipe.parse({
       id: "recipe-stekt-ris",
       title: "Stekt ris",
@@ -307,6 +304,40 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     expect(assessment.gaps[0]?.missing).toContain("masse");
     expect(assessment.viable).toBe(false);
   });
+
+  it.each([
+    [{ skive: 40 }, false],
+    [undefined, true],
+  ])(
+    "veier en skive med delvekten, aldri med hele brødet (delvekt %j, #674)",
+    async (parts, missing) => {
+      const loaf = {
+        ...ingredient("ing-loff", "loff", "korn"),
+        gramPerPiece: 750,
+        ...(parts ? { gramPerCountedUnit: parts } : {}),
+      };
+      const recipe = Recipe.parse({
+        id: "recipe-toast",
+        title: "Toast",
+        slug: "toast",
+        servings: 2,
+        ingredients: [
+          {
+            ingredientId: "ing-loff",
+            displayQuantity: 3,
+            displayUnit: "stk",
+            countedUnit: "skive",
+          },
+        ],
+        steps: ["Rist brødet."],
+        source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+        createdAt: TS,
+        updatedAt: TS,
+      });
+      const assessment = await assessIngredientReadiness(recipe, stores([loaf], [], []));
+      expect(assessment.gaps[0]?.missing.includes("masse")).toBe(missing);
+    },
+  );
 
   it("vann unntas fra ernæringskravet, og N/A-miljø (salt) er ikke et hull", async () => {
     // Vann: har masse, ingen ernæring (unntatt), miljø N/A (dokumentert hull) ⇒ ingen hull.

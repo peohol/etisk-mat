@@ -50,8 +50,6 @@
       "ingredientId": "ing-mvt-loff",
       "displayQuantity": 1,
       "displayUnit": "stk",
-      "canonicalQuantity": 30,
-      "canonicalUnit": "g",
       "countedUnit": "skive",
       "optional": false,
       "form": "ristet og smurt med smør"
@@ -226,11 +224,6 @@
       "equipment": [
         "stor kjele"
       ],
-      "timer": {
-        "durationSeconds": 900,
-        "label": "Koking av grønnsaker",
-        "optional": true
-      },
       "introducesContainers": [],
       "usesContainerIds": [
         "gronnsaksbolle"

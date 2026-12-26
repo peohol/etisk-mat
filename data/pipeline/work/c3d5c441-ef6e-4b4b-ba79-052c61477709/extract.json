@@ -15,6 +15,7 @@
   ],
   "servings": 1,
   "totalTimeMinutes": 15,
+  "totalTimeText": "time=15 minutes",
   "category": "Breakfast recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Oat_Porridge"
 }

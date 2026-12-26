@@ -1,4 +1,5 @@
 import "server-only";
+import type { NutritionMatch } from "@etisk-mat/domain";
 import { isNutritionLender, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
@@ -54,6 +55,8 @@ export async function storeDataBorrow(input: {
   lenderId: string;
   borrowNutrition: boolean;
   borrowDensity: boolean;
+  /** Samme matvare eller stedfortreder (#683). Utelatt = stedfortreder, med lavere sikkerhet. */
+  nutritionMatch?: NutritionMatch;
   rationale: string;
 }): Promise<DataBorrowStoreResult> {
   const ingredientId = canonicalIngredientId(input.ingredientId);
@@ -104,7 +107,9 @@ export async function storeDataBorrow(input: {
     await repo.upsert(
       {
         ingredientId,
-        ...(input.borrowNutrition ? { nutritionFromId: lenderId } : {}),
+        ...(input.borrowNutrition
+          ? { nutritionFromId: lenderId, nutritionMatch: input.nutritionMatch ?? "proxy" }
+          : {}),
         ...(input.borrowDensity ? { densityFromId: lenderId } : {}),
         rationale,
       },

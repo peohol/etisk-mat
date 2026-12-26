@@ -1,6 +1,6 @@
 {
   "id": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Toast",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:french_toast",
@@ -12,9 +12,13 @@
     "run-1798266640766-1",
     "run-1798266712852-1",
     "run-1798266727527-1",
-    "run-1798266829244-1"
+    "run-1798266829244-1",
+    "1eb003aa-433b-4ba3-8905-ffee45daec48",
+    "b2f81b11-7006-4f6d-9883-41a47c2ea63d",
+    "run-1798269688445-1",
+    "run-1798269741434-1",
+    "run-1798269770143-1"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Vaniljeekstrakt mangler næringsdata (tom ingrediensside). Fyll inn næringsdata (admin-utfylling / acquire-gaps) eller merk ingrediensen «ikke mulig å fylle ut», og kjør på nytt.",
   "discoveredAt": "2026-12-26T06:30:13.002Z",
-  "statusChangedAt": "2026-12-26T06:34:04.346Z"
+  "statusChangedAt": "2026-12-26T07:22:50.235Z"
 }

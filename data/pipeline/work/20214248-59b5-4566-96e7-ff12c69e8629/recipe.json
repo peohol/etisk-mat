@@ -3,7 +3,7 @@
   "title": "Gulrotsuppe",
   "slug": "gulrotsuppe",
   "servings": 4,
-  "totalTimeMinutes": 35,
+  "servingsNotInSource": true,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-gulrot",
@@ -17,16 +17,12 @@
       "ingredientId": "ing-mvt-lok",
       "displayQuantity": 1,
       "displayUnit": "stk",
-      "canonicalQuantity": 130,
-      "canonicalUnit": "g",
       "optional": false
     },
     {
       "ingredientId": "ing-mvt-hvitlok",
       "displayQuantity": 2,
       "displayUnit": "stk",
-      "canonicalQuantity": 6,
-      "canonicalUnit": "g",
       "countedUnit": "fedd",
       "optional": false
     },

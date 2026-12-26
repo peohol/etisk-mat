@@ -36,13 +36,30 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       havsalt, som på nettstedet. `get_recipe` viser oppskriften med redaktørendringer, og fasittesten
       krever at linjene er de leseren får (`pnpm fasit:sjekk`,
       [#649](https://github.com/peohol/etisk-mat/issues/649)). Kunnskap har prøvd testen og lukket saken.
-- [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
+- [x] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
-      (ADR 20261226-0mm0). Pilot E og første bestilling til utføreren er verifisert, og nye
-      ingredienser fra en kjøring når nå agentkøen (ADR 20261226-gh79). Gjenstår: pilot B, at en
-      tilbakeholdt oppskrift går videre når dataene er på plass, og deretter fjerne
-      `/admin/ingredients` og «Send til ny kjøring».
+      (ADR 20261226-0mm0). Pilot B, pilot E og første bestilling til utføreren er gjennomført
+      (resultater i ADR 0180, 0188 og 0192), nye ingredienser når agentkøen (ADR 20261226-gh79), og
+      `/admin/ingredients` og «Send til ny kjøring» er fjernet. Tilbakeholdte oppskrifter går videre
+      når dataene er på plass (ADR 20261226-z9zq), vist i PR #690.
+- [ ] Gjøre om en beslutning om en ny ingrediens gjennom agentkøen
+      ([#688](https://github.com/peohol/etisk-mat/issues/688), lav).
+- [x] Agentkøen for nye ingredienser etter pilot B
+      ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
+      ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
+- [ ] Ingen anslåtte tall i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
+      høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
+      kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
+      Gjenstår: hvordan et anslått antall skal vises og avklares (Peders valg), også for gresk salat,
+      speilegg og tzatziki, som alt ligger på nettstedet.
+- [x] Tider, grader og mengder i importerte oppskrifter må stå i kilden
+      ([#689](https://github.com/peohol/etisk-mat/issues/689), ADR 20261226-hp95). Mangler samlet tid i
+      kilden, står den tom.
+- [ ] 25 eldre linjer har mengder kilden ikke oppgir ([#695](https://github.com/peohol/etisk-mat/issues/695),
+      Kunnskap).
+- [x] Amerikanske pannekaker og tabbouleh har kildens antall porsjoner, 3 og 8
+      ([#681](https://github.com/peohol/etisk-mat/issues/681)).
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
@@ -69,13 +86,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Eget felt for antatt tetthet på prisversjonen (i dag sporbart bare i begrunnelsesteksten).
 - [ ] Mulig innstramming: la en regel med `fill_environment_hole` også bære stedfortreder-kategorien,
       så koden (ikke bare kontrollen) sikrer at agenten velger kategorien redaksjonen bestemte.
-- [ ] `gap_options` tilbyr bare Poore & Nemecek for klima. Legg AGRIBALYSE-stedfortredere (ADR 0107)
-      inn i koden når en ingrediens trenger det (tørket krydder er «ikke aktuelt» etter regel
-      a76136bb, eddik har egen AGRIBALYSE-proxy).
+- [x] Agentene kan velge AGRIBALYSE-rader for klima, merke næring som samme matvare eller stedfortreder og
+      rette kategorien på nye ingredienser (#683, ADR 20261226-r8cf).
 
 ## Senere
 
-- [ ] Pipeline-funn: porsjoner, kanonisering, DB-aliaser og regler pipelinen ikke leser
+- [ ] Pipeline-funn: kanonisering, DB-aliaser og regler pipelinen ikke leser
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
 - [ ] Avpublisering av oppskrifter ([#612](https://github.com/peohol/etisk-mat/issues/612), lav).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
@@ -86,7 +102,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#615](https://github.com/peohol/etisk-mat/issues/615), lav).
 - [x] Mengdeintervaller («2–3 skiver») regnes med høyeste verdi og vises i sin helhet
       ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
-- [ ] Kunnskap: små faglige oppfølginger fra pilotene (rette tre oppskrifter med intervall, spennvarer for ferske urter,
+- [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter,
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.

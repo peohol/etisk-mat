@@ -142,11 +142,102 @@ describe("deterministisk dedup", () => {
   });
 });
 
+describe("nære slektninger (#684)", () => {
+  const names = (list: Array<{ name: string }>) => list.map((match) => match.name);
+  const corpus = [
+    ingredient("ing-mvt-chilipulver", "Chilipulver", "needs_review"),
+    ingredient("ing-mvt-lasagneplater", "Lasagneplater", "needs_review"),
+    ingredient("ing-mvt-squash", "Squash", "needs_review"),
+    ingredient("ing-mvt-hvitlok", "Hvitløk", "needs_review"),
+    ingredient("ing-mvt-balsamicoeddik", "Balsamicoeddik", "needs_review"),
+    ingredient("ing-mvt-gulrot", "Gulrot", "needs_review"),
+    ingredient("ing-pasta", "Pasta", "draft"),
+  ];
+  const index = buildIngredientIndex({
+    ingredients: corpus,
+    aliases: [],
+    decisions: [],
+    corpusIds: corpus.map((row) => `ing-mvt-${row.slug}`).filter((id) => id !== "ing-mvt-pasta"),
+    mapId,
+    // Navnene er lest fra Matvaretabellen (05.016, 06.085 og 06.036).
+    sourceNames: [
+      { ingredientId: "ing-mvt-lasagneplater", name: "Pasta, naturell, tørr" },
+      { ingredientId: "ing-mvt-squash", name: "Squash, zucchini, rå" },
+      { ingredientId: "ing-mvt-gulrot", name: "Gulrot, norsk, rå" },
+    ],
+  });
+
+  it("finner slektninger med samme orddel, og siste ledd går foran første", () => {
+    expect(nearMatches(index, "Chiliflak")).toMatchObject([
+      { name: "Chilipulver", why: "har orddelen «chili» felles", canBeTarget: true },
+    ]);
+    expect(names(nearMatches(index, "Hvitvinseddik"))).toEqual(["Balsamicoeddik", "Hvitløk"]);
+  });
+
+  it("finner ingrediensen som bruker matvaren i næringskilden, uten å sperre for en ny", () => {
+    const [pasta] = nearMatches(index, "Pasta", { excludeId: id("ing-pasta") });
+    expect(pasta).toMatchObject({ name: "Lasagneplater", matchedName: "Pasta, naturell, tørr" });
+    expect(pasta!.score).toBeLessThan(1);
+    expect(
+      checkChoice(index, index.byLookup.get("ing-pasta")!, { choice: "create_new" }, []),
+    ).toMatchObject({ ok: true });
+    expect(names(nearMatches(index, "Zucchini"))).toEqual(["Squash"]);
+  });
+
+  it("beskrivelser i matvarenavnet gir ikke treff", () => {
+    expect(nearMatches(index, "Norsk ost")).toEqual([]);
+  });
+
+  it("samme kategori går foran ved lik score", () => {
+    const two = buildIngredientIndex({
+      ingredients: [
+        { ...ingredient("ing-mvt-chilisaus", "Chilisaus", "needs_review") },
+        {
+          ...ingredient("ing-mvt-chilipulver", "Chilitopp", "needs_review"),
+          category: "krydder_urter",
+        },
+      ],
+      aliases: [],
+      decisions: [],
+      corpusIds: ["ing-mvt-chilisaus", "ing-mvt-chilipulver"],
+      mapId,
+    });
+    expect(names(nearMatches(two, "Chiliflak", { category: "krydder_urter" }))).toEqual([
+      "Chilitopp",
+      "Chilisaus",
+    ]);
+  });
+
+  it("new_ingredient_candidates bruker matvarenavnene fra korpuset i repoet", async () => {
+    const { ports } = fakePorts();
+    const result = await dispatch(
+      {
+        ...ports,
+        content: { ...ports.content, listIngredients: async () => corpus },
+        newIngredients: {
+          listDecisions: async () => [],
+          recordDecision: async () => ({ ok: true }),
+          addAlias: async () => ({ ok: true, created: true }),
+          setCategory: async () => ({ stored: true }),
+        },
+        queue: { ...ports.queue, list: async () => [] },
+      },
+      KEY_FOR.kontroll,
+      { action: "new_ingredient_candidates", input: { ingredient: "pasta" } },
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      data: { nearMatches: [{ name: "Lasagneplater" }], createNewAllowed: true },
+    });
+  });
+});
+
 /** Køen og beslutningene i minnet, så hele flyten kan kjøres gjennom dispatch. */
 function setup(decisions: IngredientReviewDecision[] = []) {
   const base = fakePorts();
   const stored = [...decisions];
   const aliases: Array<{ ingredientId: string; alias: string }> = [];
+  const categories = new Map<string, string>();
   const port: NewIngredientPort = {
     listDecisions: async () => stored,
     recordDecision: async (input) => {
@@ -166,6 +257,11 @@ function setup(decisions: IngredientReviewDecision[] = []) {
       aliases.push(input);
       return { ok: true, created: true };
     },
+    setCategory: async ({ ingredientId, category }) => {
+      if (categories.has(ingredientId)) return { stored: false };
+      categories.set(ingredientId, category);
+      return { stored: true };
+    },
   };
   const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
   const ports = {
@@ -178,7 +274,7 @@ function setup(decisions: IngredientReviewDecision[] = []) {
     },
     queue,
   };
-  return { ports, tasks, stored, aliases, claim, find };
+  return { ports, tasks, stored, aliases, categories, claim, find };
 }
 
 describe("nye ingredienser gjennom agentkøen", () => {
@@ -288,6 +384,65 @@ describe("nye ingredienser gjennom agentkøen", () => {
       }),
     ]);
     expect(aliases).toEqual([{ ingredientId: id("ing-mvt-rapsolje"), alias: "Nøytral matolje" }]);
+  });
+
+  it("kategorien foreslås med create_new og lagres først når kontrollen godkjenner (#683)", async () => {
+    const { ports, find, claim, categories, tasks } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-rodlok"));
+    claim(task!.id);
+    const decide = (extra: Record<string, unknown>) =>
+      dispatch(ports, KEY_FOR.kunnskap, {
+        action: "decide_new_ingredient",
+        input: { taskId: task!.id, claimToken: TOKEN, rationale: RATIONALE, ...extra },
+      });
+    // Bare for en ny ingrediens, og bare kjente kategorier.
+    expect(await decide({ choice: "merge", target: "lok", category: "grønnsak" })).toMatchObject({
+      ok: false,
+    });
+    expect(await decide({ choice: "create_new", category: "rotfrukt" })).toMatchObject({
+      ok: false,
+    });
+    expect(tasks.get(task!.id)?.status).toBe("claimed");
+    expect(await decide({ choice: "create_new", category: "grønnsak" })).toMatchObject({
+      ok: true,
+      data: { category: "grønnsak" },
+    });
+    const [check] = find("quality_check", id("ing-rodlok"));
+    expect(check?.payload).toMatchObject({ category: "annet", proposedCategory: "grønnsak" });
+    expect(categories.size).toBe(0);
+    claim(check!.id);
+    expect(
+      await dispatch(ports, KEY_FOR.kontroll, {
+        action: "review_new_ingredient",
+        input: { taskId: check!.id, claimToken: TOKEN, verdict: "approve", reason: RATIONALE },
+      }),
+    ).toMatchObject({ ok: true, data: { category: "grønnsak", categoryStored: true } });
+    expect([...categories]).toEqual([["ing-rodlok", "grønnsak"]]);
+  });
+
+  it("en animalsk kategori kan ikke rettes bort", async () => {
+    const { ports, find, claim } = setup();
+    const milk = { ...ingredient("ing-lefse-ost", "Prim", "draft"), category: "meieri" as const };
+    const withMilk = {
+      ...ports,
+      content: { ...ports.content, listIngredients: async () => [...INGREDIENTS, milk] },
+    };
+    await dispatch(withMilk, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const [task] = find("review_ingredient", id("ing-lefse-ost"));
+    claim(task!.id);
+    expect(
+      await dispatch(withMilk, KEY_FOR.kunnskap, {
+        action: "decide_new_ingredient",
+        input: {
+          taskId: task!.id,
+          claimToken: TOKEN,
+          choice: "create_new",
+          category: "annet",
+          rationale: RATIONALE,
+        },
+      }),
+    ).toMatchObject({ ok: false, code: "invalid_category" });
   });
 
   it("create_new av et eksisterende navn avvises, og agenten beholder oppgaven", async () => {

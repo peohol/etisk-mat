@@ -3,7 +3,9 @@ import path from "node:path";
 import { handleCrawl, type CrawlCliOptions } from "./crawlCli";
 import { handleStart, handleSubmit, type CliResult, type SubmitStep } from "./pipelineCli";
 import { handleAcquireGaps, type AcquireGapsOptions } from "./acquireGapsCli";
+import { hasSupabaseEnv } from "./dbOverlay";
 import { listCandidates, loadCandidate } from "./fileStores";
+import { handleResumeHeldBack } from "./resumeHeldBackCli";
 
 /**
  * Orkestratoren (`pnpm pipeline run`, ADR 0086): én kommando som driver hele import-/vurderings-
@@ -11,7 +13,8 @@ import { listCandidates, loadCandidate } from "./fileStores";
  *
  *  1. (valgfritt) crawler Wikibooks Cookbook → fyller innboksen.
  *  2. `start`-er hvert innboks-element (forfilter + ekstraksjons-prompt).
- *  3. avanserer hver kandidat: DETERMINISTISKE steg (acquire-gaps, bevis, skåring) kjøres direkte;
+ *  3. slipper tilbakeholdte oppskrifter videre når dataene de manglet er på plass (`resume-held-back`).
+ *  4. avanserer hver kandidat: DETERMINISTISKE steg (acquire-gaps, bevis, skåring) kjøres direkte;
  *     KI-steg kjøres via en injisert `respond`-funksjon (modellklient). Uten `respond` stopper den
  *     ved hvert KI-steg og rapporterer nøyaktig hvilke prompt-filer som venter på svar – da tar en
  *     Claude Code Routine over (fil-håndtrykket, ADR 0053). Med `respond` (f.eks. den sovende
@@ -23,7 +26,7 @@ import { listCandidates, loadCandidate } from "./fileStores";
  * Levedyktighets-gaten (ADR 0093, reviderer ADR 0089): bevissteget kan HOLDE TILBAKE en kandidat
  * (canonicalized → blocked_on_ingredients) når retten er for tynn til å gi noen skår. Tilbakeholdt er
  * et stopp for orkestratoren (ingen `STEP_BY_STATUS`-oppføring ⇒ løkka avanserer den ikke videre); den
- * rapporteres tydelig i oppsummeringen og venter på data-påfyll + re-inntak, ikke på en agent.
+ * rapporteres tydelig i oppsummeringen og venter på data fra agentkøen.
  */
 
 type CliIo = Parameters<typeof handleStart>[2];
@@ -201,7 +204,10 @@ export async function handleOrchestrate(
     log.push(`start ${file}: ${firstLine(started.message)}`);
   }
 
-  // 3) Avanser hver kandidat så langt det går.
+  // 3) Slipp tilbakeholdte oppskrifter videre når agentene har fylt det de manglet (i databasen).
+  if (hasSupabaseEnv()) log.push((await handleResumeHeldBack(baseDir)).message);
+
+  // 4) Avanser hver kandidat så langt det går.
   const acquireAttempted = new Set<string>();
   const blocked = new Set<string>();
   const awaiting = new Map<string, SubmitStep>();
@@ -239,7 +245,7 @@ export async function handleOrchestrate(
     if (!progressed) break;
   }
 
-  // 4) Oppsummering.
+  // 5) Oppsummering.
   const finalCandidates = await listCandidates(baseDir);
   const byStatus = new Map<string, number>();
   for (const c of finalCandidates) byStatus.set(c.status, (byStatus.get(c.status) ?? 0) + 1);
@@ -258,14 +264,13 @@ export async function handleOrchestrate(
   // Levedyktighets-gaten (ADR 0093, reviderer ADR 0089): tilbakeholdte kandidater
   // (blocked_on_ingredients) er et stopp for orkestratoren – de er for tynne til noen skår og kan
   // ikke avanseres autonomt (status mangler i STEP_BY_STATUS, så løkka rører dem ikke). Rapportér dem
-  // tydelig, separat fra KI-handoff og manuell review: de venter på data-påfyll (admin-utfylling),
-  // ikke på en agent eller et menneske.
+  // tydelig, separat fra KI-handoff og manuell review: de venter på data fra agentkøen.
   const parkedLines = finalCandidates
     .filter((c) => c.status === "blocked_on_ingredients")
     .map((c) => `  - ${c.id}: ${c.lastError ?? "for tynn til noen skår"}`);
   if (parkedLines.length) {
     log.push(
-      `Holdt tilbake (for tynn til noen skår – fyll data, re-innta til canonicalized, kjør på nytt):\n${parkedLines.join("\n")}`,
+      `Holdt tilbake (venter på ingrediensdata fra agentkøen; slippes videre av «resume-held-back»):\n${parkedLines.join("\n")}`,
     );
   }
 

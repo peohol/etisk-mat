@@ -20,7 +20,11 @@ melon for å få 200 g å spise, så riktig pris er 10,83 kr.
 2. **Regelen står ett sted**, `ediblePrice` i `packages/domain`. Oppskriften, handlelista, ingredienssiden
    og agentenes prisoppslag bruker den. Ingen ingredienser har egne unntak.
 3. **Andelen kommer fra Matvaretabellen** (`ediblePart`), hentet av kode som en versjonert tabell for alle
-   matvarene med kildekode. Kilden er alt godkjent. En ingrediens som låner næring, låner også andelen.
+   matvarene med kildekode. Kilden er alt godkjent. En ingrediens som får næringen fra
+   en annen matvare, får også andelen derfra, enten det er et datalån eller en hentet rad (ADR 20261226-r8cf).
+   Er matvaren en stedfortreder, brukes andelen likevel ikke når den er 100 %: stedfortrederen kan være
+   frossen, tørket eller renset, og sier da ingenting om skall og stein. Andelen regnes da som ukjent
+   (punkt 7). Stykkvekter overtas aldri fra en stedfortreder, fordi de avhenger av hvor stor varen er.
 4. **Hver butikkvare er merket hel eller renset.** Merket er en del av oppslaget
    (`2000403200005:hel`), så agenten må ta stilling til det, og kontrolløren ser det i kontrolloppgaven.
    Prisrader kan ikke endres, så varene bak dagens priser er merket i `price-item-forms.json`, med om

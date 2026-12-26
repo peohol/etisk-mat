@@ -191,4 +191,75 @@ describe("bestAutoMatch", () => {
     const result = bestAutoMatch([{ foodId: "06.718", foodName: "Gulrot, kokt" }], "gulrot");
     expect(result.confident).toBe(false);
   });
+
+  // --- #674: navn og varianter pilotkjøringen ikke fant (utdrag av katalogen, med ekte koder) ---
+
+  const PASTA: MatchableFood[] = [
+    { foodId: "05.016", foodName: "Pasta, naturell, tørr", foodGroupId: "5.2" },
+    { foodId: "05.226", foodName: "Pasta, naturell, fersk, rå", foodGroupId: "5.2" },
+    { foodId: "05.227", foodName: "Pasta, grønn, fersk, rå", foodGroupId: "5.2" },
+    { foodId: "05.332", foodName: "Pasta, fullkorn, tørr", foodGroupId: "5.2" },
+    { foodId: "05.130", foodName: "Pasta, naturell, kokt", foodGroupId: "5.2" },
+    { foodId: "10.226", foodName: "Pasta carbonara", foodGroupId: "3.7" },
+  ];
+  const SPINACH: MatchableFood[] = [
+    { foodId: "06.065", foodName: "Spinat, fryst, rå", foodGroupId: "6.2" },
+    { foodId: "06.286", foodName: "Spinat, importert, rå", foodGroupId: "6.2" },
+    { foodId: "06.285", foodName: "Spinat, norsk, rå", foodGroupId: "6.2" },
+    { foodId: "06.064", foodName: "Spinat, rå", foodGroupId: "6.2" },
+    { foodId: "06.254", foodName: "Spinat, kremet", foodGroupId: "6.6" },
+  ];
+  const confidentId = (foods: MatchableFood[], name: string, condition?: string) => {
+    const result = bestAutoMatch(foods, name, condition ? { condition } : {});
+    return result.confident ? result.best?.foodId : undefined;
+  };
+
+  it("velger varianten oppskriften ber om: frossen spinat og tørket pasta", () => {
+    expect(confidentId(SPINACH, "spinat", "frossen")).toBe("06.065");
+    expect(confidentId(PASTA, "pasta", "tørket")).toBe("05.016");
+  });
+
+  it("regner tørr som grunnformen for pasta, men ikke når oppskriften ber om fersk", () => {
+    expect(confidentId(PASTA, "pasta")).toBe("05.016");
+    expect(confidentId(PASTA, "pasta", "fersk")).toBeUndefined();
+  });
+
+  it("er ikke usikker bare fordi varen finnes med ulik opprinnelse, og antar ikke opprinnelsen", () => {
+    expect(confidentId(SPINACH, "spinat")).toBe("06.064");
+  });
+
+  it("er fortsatt usikker når sortene er ulike varer (ris)", () => {
+    const rice: MatchableFood[] = [
+      { foodId: "05.339", foodName: "Ris, villris, tørr", foodGroupId: "5.2" },
+      { foodId: "05.305", foodName: "Ris, polert, basmatiris, tørr", foodGroupId: "5.2" },
+    ];
+    expect(confidentId(rice, "ris")).toBeUndefined();
+  });
+
+  it("henter ikke den ferske varen når oppskriften ber om tørket", () => {
+    const foods = [{ foodId: "06.121", foodName: "Koriander, rå" }];
+    expect(confidentId(foods, "koriander", "tørket")).toBeUndefined();
+  });
+
+  it("finner «brunt sukker», men tar ikke søtet sennep som dijonsennep", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "09.001", foodName: "Sukker, brunt", foodGroupId: "7.1" },
+      { foodId: "09.002", foodName: "Sukker, hvitt", foodGroupId: "7.1" },
+      { foodId: "12.008", foodName: "Sennep", foodGroupId: "10.7" },
+      { foodId: "06.170", foodName: "Sennepsfrø", foodGroupId: "16" },
+    ];
+    expect(confidentId(foods, "brunt sukker")).toBe("09.001");
+    expect(confidentId(foods, "sennep")).toBe("12.008");
+    // «Sennep» i katalogen har 14 g tilsatt sukker per 100 g. Skal den brukes for dijonsennep, må noen
+    // velge den som stedfortreder med lavere sikkerhet (#683).
+    expect(confidentId(foods, "dijonsennep")).toBeUndefined();
+  });
+
+  it("lar en tørr vare uten «tørr» i navnet stå som trygt treff (havregryn)", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "05.003", foodName: "Havregryn", foodGroupId: "5.2" },
+    ];
+    expect(confidentId(foods, "havregryn")).toBe("05.003");
+    expect(confidentId(foods, "havregryn", "tørket")).toBe("05.003");
+  });
 });

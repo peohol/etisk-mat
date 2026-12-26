@@ -181,7 +181,11 @@ export function prepareMatvaretabellenTestImport(
     ),
   };
 
-  const narrowed = narrowImportToIngredients(importData, sourceSnapshots, options.retainIngredientIds);
+  const narrowed = narrowImportToIngredients(
+    importData,
+    sourceSnapshots,
+    options.retainIngredientIds,
+  );
 
   return {
     sourceRecord,
@@ -256,12 +260,12 @@ export interface SeedMatvaretabellenResult {
 
 /**
  * Seeder kilde-record + snapshots og skriver deretter testimporten via `persistMatvaretabellenImport`
- * (run → bevis → ingrediens → attributt-provenance). Idempotent: alt skrives med `upsert`.
+ * (run → bevis → attributt-provenance → ingrediens). Idempotent: alt skrives med `upsert`.
  *
  * Rekkefølge er bevisst (jf. Supabase-repositoryenes referansesjekk):
  *  1. SourceRecord (kilden persist refererer; opprettes ikke av persist selv).
  *  2. SourceSnapshots (EvidenceItem-repoet validerer mot lagret snapshot før beviset skrives).
- *  3. persist: ProvenanceRun → EvidenceItem → Ingredient → AttributeProvenance.
+ *  3. persist: ProvenanceRun → EvidenceItem → AttributeProvenance → Ingredient.
  */
 export async function seedMatvaretabellenTestImport(
   repositories: MatvaretabellenSeedRepositories,

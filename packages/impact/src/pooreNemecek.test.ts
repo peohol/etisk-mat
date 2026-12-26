@@ -5,7 +5,6 @@ import {
   isEnvironmentNotApplicable,
   isEnvironmentDocumentedHole,
   POORE_NEMECEK_PRODUCT_NAMES,
-  pooreNemecekProductCategory,
   pooreNemecekProducts,
   suggestPooreNemecekProduct,
 } from "./pooreNemecek";
@@ -238,6 +237,32 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
     }
   });
 
+  it("er sant for chiliflak og andre tørkede krydder med eget navn (#683)", () => {
+    for (const name of ["Chiliflak", "Chiliflakes", "Gurkemeie", "Karri", "Stjerneanis, hel"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(true);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(true);
+    }
+    // Ferske varer med beslektet navn har et klimaavtrykk som skal med.
+    for (const name of ["Chili", "Chili, rød, rå", "Chilisaus", "Ingefær", "Sennep", "Fennikel"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+    }
+    for (const name of ["Fersk gurkemeie", "Gurkemeie, rå", "Ferske sennepsfrø"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+    }
+    // Ferske urter mangler tall i kildene, så de er fortsatt hull.
+    for (const name of ["Fersk basilikum", "Ferske laurbærblad", "Fersk timian"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(true);
+    }
+    // Tørkede grønnsaker har egne AGRIBALYSE-rader («Ail séché, poudre», «Oignon, séché»).
+    for (const name of ["Løkpulver", "Hvitløkspulver"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(false);
+    }
+  });
+
   it("ferske urter og smør er hull (mangler), ikke «ikke aktuelt»", () => {
     for (const name of ["Dill", "Basilikum", "Persille", "Urter", "Smør", "Margarin"]) {
       expect(isEnvironmentNotApplicable(name), name).toBe(false);
@@ -348,27 +373,5 @@ describe("korpus-dekning + integritet (ADR 0074)", () => {
       expect(units.has("ctue_ecotox")).toBe(true); // AGRIBALYSE (økotoksisitet/pesticider)
       expect(units.has("biodiversity_risk")).toBe(true); // DeDuCE (biodiversitet)
     }
-  });
-});
-
-describe("pooreNemecekProductCategory (ADR 0076)", () => {
-  it("avleder entydig ingredienskategori fra P&N-produktet", () => {
-    expect(pooreNemecekProductCategory("Root Vegetables")).toBe("grønnsak");
-    expect(pooreNemecekProductCategory("Brassicas")).toBe("grønnsak");
-    expect(pooreNemecekProductCategory("Apples")).toBe("frukt");
-    expect(pooreNemecekProductCategory("Other Pulses")).toBe("belgfrukt");
-    expect(pooreNemecekProductCategory("Oatmeal")).toBe("korn");
-    expect(pooreNemecekProductCategory("Olive Oil")).toBe("fett_olje");
-    expect(pooreNemecekProductCategory("Milk")).toBe("meieri");
-    expect(pooreNemecekProductCategory("Fish (farmed)")).toBe("fisk_skalldyr");
-    expect(pooreNemecekProductCategory("Bovine Meat (beef herd)")).toBe("kjøtt");
-  });
-
-  it("returnerer undefined for produkter uten entydig kategori (→ behold «annet»)", () => {
-    expect(pooreNemecekProductCategory("Coffee")).toBeUndefined();
-    expect(pooreNemecekProductCategory("Dark Chocolate")).toBeUndefined();
-    expect(pooreNemecekProductCategory("Tofu")).toBeUndefined();
-    expect(pooreNemecekProductCategory("Cane Sugar")).toBeUndefined();
-    expect(pooreNemecekProductCategory("Ukjent Produkt")).toBeUndefined();
   });
 });

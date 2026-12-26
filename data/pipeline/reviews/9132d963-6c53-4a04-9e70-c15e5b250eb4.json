@@ -1,0 +1,45 @@
+{
+  "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Spinaten er en hovedingrediens, men er oppgitt som «1 pakke» uten vekt og inngår ikke i noen av skårene. Forklaringen sier dette tydelig, men helse- og miljøskåren beskriver dermed retten uten spinat."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Forbeholdet i dyrevelferdsskåren sier at spinat mangler kaloridata. Bevisinnsamlingen fant næringsdata for spinat; det som mangler, er vekten på pakken."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Fetaen er valgfri i oppskriften, men er regnet med og er den eneste ingrediensen som trekker ned dyrevelferden. Uten feta blir retten helt plantebasert. Forbeholdet om at fetaen er regnet med, står i forklaringen."
+      },
+      {
+        "category": "kildevalg",
+        "detail": "Næringsverdiene for pasta er lånt fra lasagneplater. Det er samme type vare, men pasta er den tyngste ingrediensen, så lånet betyr mye for helseskåren. Det står i den tekniske forklaringen."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Pekannøtter (178 ml) og feta (237 ml) er omregnet fra amerikanske kopper og videre fra volum til vekt. Vekten av halve nøtter og smuldret ost i et volummål varierer, så massen er omtrentlig."
+      }
+    ],
+    "requiredActions": [
+      "Finn en sporbar vekt for én pakke frossen spinat, så spinaten kan regnes med i skårene."
+    ],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Uklar/uspesifisert mengde (linje 7)",
+      "Uklar/uspesifisert mengde (linje 8)"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.19999999999999998 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

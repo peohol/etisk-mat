@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Confidence, LifecycleStatus } from "./common";
 import { RecipeStep } from "./recipeStep";
+import { isStatedDuration, timesAndTemperaturesNotIn } from "./timeAndTemperature";
 
 /**
  * Konvolutten den veiledede steg-genereringen (guided-step-generation, ADR 0027/0064) produserer:
@@ -61,14 +62,40 @@ export const RecipeStepGenerationResult = z
   });
 export type RecipeStepGenerationResult = z.infer<typeof RecipeStepGenerationResult>;
 
+/** Feilmeldinger for tider, nedtellinger og grader i stegene som oppskriften ikke oppgir. Ren funksjon. */
+export function inventedStepNumbers(
+  steps: readonly Pick<RecipeStep, "id" | "text" | "timer" | "sensoryCue">[],
+  recipeTexts: readonly string[],
+): string[] {
+  return steps.flatMap(({ id, text, timer, sensoryCue }) => [
+    ...timesAndTemperaturesNotIn([text, sensoryCue ?? ""], recipeTexts).map(
+      (stated) => `Steg '${id}' oppgir «${stated}», men det står ikke i oppskriften.`,
+    ),
+    ...(timer && !isStatedDuration(timer.durationSeconds, recipeTexts)
+      ? [
+          `Steg '${id}' har en nedtelling på ${timer.durationSeconds} sekunder, men oppskriften oppgir ikke den tiden. Utelat "timer".`,
+        ]
+      : []),
+  ]);
+}
+
 /**
  * Bygger et `RecipeStepGenerationResult`-skjema bundet til oppskriftens ANTALL ingredienslinjer: hver
  * `ingredientRefs[].recipeIngredientPosition` må peke på en gyldig linje (0..count-1), slik at et steg
  * aldri refererer en ingrediens som ikke finnes. Håndheves på validering, ikke bare i prompten (samme
- * mønster som `explanationSchemaFor`).
+ * mønster som `explanationSchemaFor`). Med `recipeTexts` (fremgangsmåten og notatene) må også tider,
+ * nedtellinger og grader stå i oppskriften (#689).
  */
-export function recipeStepGenerationSchemaFor(recipeIngredientCount: number) {
+export function recipeStepGenerationSchemaFor(
+  recipeIngredientCount: number,
+  recipeTexts?: readonly string[],
+) {
   return RecipeStepGenerationResult.superRefine((result, ctx) => {
+    if (recipeTexts !== undefined) {
+      for (const message of inventedStepNumbers(result.steps, recipeTexts)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["steps"], message });
+      }
+    }
     for (const step of result.steps) {
       for (const ref of step.ingredientRefs) {
         if (ref.recipeIngredientPosition >= recipeIngredientCount) {

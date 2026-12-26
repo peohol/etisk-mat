@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { IngredientGapDimension, Ingredient } from "@etisk-mat/domain";
-import { pendingReviewCandidateIds } from "@etisk-mat/domain";
+import { gapDimensionKey, pendingReviewCandidateIds } from "@etisk-mat/domain";
 import { loadLiveCatalogAllowlist } from "@etisk-mat/repository";
 import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
@@ -11,7 +11,7 @@ import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { selectPublishedNotLive } from "@/data/live-catalog-status";
 import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
-import { gapDimensionKey } from "@/data/ingredient-gaps-core";
+import { hasServingsGap } from "@/data/ingredient-gaps-core";
 import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../_components/labels";
 import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
 import {
@@ -78,9 +78,12 @@ export default async function AdminGapsPage() {
   const readyForCatalog = publishedNotLive.filter(
     (recipe) => (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
   );
-  const waitingForData = publishedNotLive.filter(
-    (recipe) => (dataGapsByCandidate.get(recipe.candidateId) ?? []).length > 0,
+  // Porsjoner som ikke står i kilden må avklares; resten av hullene fyller systemet selv (#674).
+  const waiting = publishedNotLive.filter((recipe) => !readyForCatalog.includes(recipe));
+  const waitingForServings = waiting.filter((recipe) =>
+    hasServingsGap(dataGapsByCandidate.get(recipe.candidateId) ?? []),
   );
+  const waitingForData = waiting.filter((recipe) => !waitingForServings.includes(recipe));
 
   // ── 3) Innsyn: det systemet fyller selv ──────────────────────────────────────────────────────
   const ingredientById = new Map<string, Ingredient>();
@@ -146,6 +149,14 @@ export default async function AdminGapsPage() {
             ))}
           </ul>
         </Section>
+      ) : null}
+
+      {waitingForServings.length > 0 ? (
+        <p className="mt-6 text-sm text-gray-600">
+          Kilden oppgir ikke ett bestemt antall porsjoner for disse oppskriftene:{" "}
+          {waitingForServings.map((recipe) => recipe.title).join(", ")}. De vises ikke på nettstedet
+          før det er bestemt hvordan et anslag skal vises.
+        </p>
       ) : null}
 
       {waitingForData.length > 0 ? (
@@ -220,7 +231,7 @@ export default async function AdminGapsPage() {
               stillFilled && isRemovableAgentFillDimension(row.dimension)
                 ? `#${agentFillRemovalAnchor(row.dimension)}`
                 : "";
-            return slug ? `/ingredienser/${slug}${anchor}` : "/admin/ingredients";
+            return slug ? `/ingredienser/${slug}${anchor}` : "/ingredienser";
           }}
         />
       </Section>

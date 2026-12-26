@@ -31,8 +31,6 @@
         "displayQuantity": 2,
         "displayUnit": "stk",
         "countedUnit": "fedd",
-        "canonicalQuantity": 6,
-        "canonicalUnit": "g",
         "section": "Tomatsaus",
         "optional": false,
         "form": "finhakket",

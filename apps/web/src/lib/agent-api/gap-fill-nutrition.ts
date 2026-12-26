@@ -1,5 +1,5 @@
 import "server-only";
-import type { IngredientDataBorrow } from "@etisk-mat/domain";
+import type { IngredientDataBorrow, NutritionMatch } from "@etisk-mat/domain";
 import {
   acquireNutritionSnapshot,
   INGREDIENT_DATA_BORROWS,
@@ -30,6 +30,11 @@ import {
  * matvaren live fra Matvaretabellen og lagrer den som en ny, uforanderlig rad i databasen (ADR 0185).
  */
 
+const MATCH_SUMMARY: Record<NutritionMatch, string> = {
+  same_food: "Samme matvare.",
+  proxy: "Stedfortreder, lagret med lavere sikkerhet.",
+};
+
 type Rejection = { ok: false; code: GapFillRejection; message: string };
 
 /**
@@ -59,6 +64,7 @@ export async function fillNutritionGap(input: {
   name: string;
   /** Utlåner-id (datalån) eller «mvt:<matvarekode>» (ny matvare fra Matvaretabellen). */
   lenderId: string;
+  match: NutritionMatch;
   rationale: string;
   filledBy: string;
 }): Promise<GapFillOutcome> {
@@ -91,6 +97,7 @@ export async function fillNutritionGap(input: {
     lenderId: input.lenderId,
     borrowNutrition: true,
     borrowDensity: false,
+    nutritionMatch: input.match,
     rationale: input.rationale,
   });
   if (!result.ok) return { ok: false, code: result.code, message: result.error };
@@ -98,7 +105,7 @@ export async function fillNutritionGap(input: {
   return {
     ok: true,
     stored: 1,
-    summary: `Næringsinnhold for «${input.name}» lånt fra «${lender?.name ?? input.lenderId}» (Matvaretabellen).`,
+    summary: `Næringsinnhold for «${input.name}» lånt fra «${lender?.name ?? input.lenderId}» (Matvaretabellen). ${MATCH_SUMMARY[input.match]}`,
   };
 }
 
@@ -107,6 +114,7 @@ async function fillFromMatvaretabellen(input: {
   ingredientId: string;
   name: string;
   foodId: string;
+  match: NutritionMatch;
   rationale: string;
   filledBy: string;
 }): Promise<GapFillOutcome> {
@@ -131,6 +139,7 @@ async function fillFromMatvaretabellen(input: {
       sourceCodes: acquired.sourceCodes,
       origin: "agent",
       lookupKey: `${NUTRITION_SNAPSHOT_LOOKUP_PREFIX}${input.foodId}`,
+      nutritionMatch: input.match,
       rationale: input.rationale,
       createdBy: input.filledBy,
     });
@@ -140,7 +149,7 @@ async function fillFromMatvaretabellen(input: {
   return {
     ok: true,
     stored: 1,
-    summary: `Næringsinnhold for «${input.name}» hentet fra Matvaretabellen («${acquired.foodName}», matvarekode ${input.foodId}).`,
+    summary: `Næringsinnhold for «${input.name}» hentet fra Matvaretabellen («${acquired.foodName}», matvarekode ${input.foodId}). ${MATCH_SUMMARY[input.match]}`,
   };
 }
 

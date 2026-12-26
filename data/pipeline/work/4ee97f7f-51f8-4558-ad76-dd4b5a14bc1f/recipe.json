@@ -4,6 +4,7 @@
   "slug": "guacamole",
   "description": "Meksikansk avokadodipp med lime, hvitløk og chili.",
   "servings": 6,
+  "servingsNotInSource": true,
   "totalTimeMinutes": 10,
   "ingredients": [
     {

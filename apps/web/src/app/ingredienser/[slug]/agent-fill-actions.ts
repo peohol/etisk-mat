@@ -5,7 +5,7 @@ import { currentPriceSnapshots } from "@etisk-mat/domain";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientPriceSnapshotRepository } from "@/lib/supabase/ingredient-price-snapshot";
-import { agentEnvironmentProduct, isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
+import { agentEnvironmentLookupKey, isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
 import { cancelPendingFillReview } from "@/lib/agent-api/cancel-fill-review";
 import { requeueRemovedFill } from "@/lib/agent-api/requeue-removed-fill";
 import {
@@ -52,7 +52,7 @@ const REMOVAL_PLANNERS: Record<
     }
     return {
       kind: "remove",
-      lookupKey: agentEnvironmentProduct(stored),
+      lookupKey: agentEnvironmentLookupKey(stored),
       apply: () => repo.deleteFor(ingredientId, "environment"),
     };
   },

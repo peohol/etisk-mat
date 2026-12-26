@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
+import { gapDimensionKey, type EvidenceItem, type Ingredient } from "@etisk-mat/domain";
 import {
   INGREDIENT_DATA_BORROWS,
   matvaretabellenTestSnapshot,
@@ -12,6 +12,7 @@ import {
   type PipelineDbData,
 } from "./dbOverlay";
 import { kassalappPriceSelection } from "@etisk-mat/public-data";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { recipeBorrowedNutrition, type PipelineStores } from "./steps";
 
 const TS = "2026-12-10T07:00:00.000Z";
@@ -66,6 +67,7 @@ const EMPTY: PipelineDbData = {
   priceSnapshots: [],
   displayOverrides: [],
   deletedIngredients: [],
+  notApplicableGaps: [],
 };
 
 /** Overlegget uten kjente utkast; id-oversettelsen har egne tester under. */
@@ -344,6 +346,19 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
       category: "krydder_urter",
     });
     expect((await stores.ingredients.listCanonical()).map((c) => c.id)).toEqual(["ing-mvt-dill"]);
+  });
+
+  it("avklarte datahull følger ingrediensen, også når de er lagret på databasens UUID", () => {
+    const { closedGaps } = overlayFrom(
+      {
+        ...EMPTY,
+        notApplicableGaps: [
+          { ingredientId: createFixtureIdToUuidMapper()("ing-sirup"), dimension: "nutrition" },
+        ],
+      },
+      ["ing-sirup"],
+    );
+    expect([...closedGaps]).toEqual([gapDimensionKey("ing-sirup", "nutrition")]);
   });
 
   it("leser bare databasen når miljøet har adresse og nøkkel", () => {

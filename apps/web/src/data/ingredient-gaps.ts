@@ -104,6 +104,14 @@ function ingredientDimensionCoverage(
  * sortert på navn.
  */
 export async function computeIngredientGaps(): Promise<IngredientGap[]> {
+  return (await measureIngredientGaps()).gaps;
+}
+
+/** Hullene sammen med ingrediensene de er målt for: en ingrediens som ikke er målt, er ikke dekket. */
+export async function measureIngredientGaps(): Promise<{
+  measuredIds: ReadonlySet<string>;
+  gaps: IngredientGap[];
+}> {
   const [inputs, ingredients] = await Promise.all([
     loadCoverageInputs(),
     loadGapCatalogueIngredients(),
@@ -122,7 +130,10 @@ export async function computeIngredientGaps(): Promise<IngredientGap[]> {
       });
     }
   }
-  return gaps.sort((a, b) => a.name.localeCompare(b.name, "nb"));
+  return {
+    measuredIds: new Set(ingredients.map((ingredient) => ingredient.id)),
+    gaps: gaps.sort((a, b) => a.name.localeCompare(b.name, "nb")),
+  };
 }
 
 /**

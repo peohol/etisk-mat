@@ -5,6 +5,7 @@
     "slug": "bananbrod",
     "description": "Saftig bananbrød bakt med modne bananer.",
     "servings": 10,
+    "servingsNotInSource": true,
     "totalTimeMinutes": 60,
     "ingredients": [
       {

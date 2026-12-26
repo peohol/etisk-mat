@@ -15,11 +15,13 @@ import {
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import {
   agentEnvironmentEvidence,
+  describeEnvironmentLookup,
   isSameAgentEnvironmentFill,
   isSameAgentWelfareFill,
 } from "./agent-fill";
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { currentImpactFor } from "./current-impact";
 import { currentNutritionFor } from "./current-nutrition";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
@@ -62,7 +64,7 @@ function agentBlockedReason(
 /**
  * Web-appens implementasjon av agent-API-ets «fyll hull» (ADR 0177, adminavvikling trinn A). Bruker
  * NØYAKTIG samme dekningsberegning som ingredienssiden og admin-oversikten (`computeIngredientGaps`), og
- * samme lagring som admin-godkjenningen: miljø blir P&N-bevis i `ingredient_admin_evidence`, dyrevelferd
+ * samme lagring som admin-godkjenningen: miljø blir P&N- eller AGRIBALYSE-bevis i `ingredient_admin_evidence`, dyrevelferd
  * blir kildedyr i registeret. Tallene bygges deterministisk fra versjonerte snapshots (prinsipp 9).
  */
 
@@ -111,6 +113,8 @@ export function createWebGapPort(): GapPort {
 
     currentNutrition: currentNutritionFor,
 
+    currentImpact: currentImpactFor,
+
     async nutritionCandidates(query) {
       const result = await nutritionCandidates(query);
       if (!result.ok) return { ok: false, code: "unavailable", message: result.message };
@@ -120,6 +124,7 @@ export function createWebGapPort(): GapPort {
           foodId: candidate.foodId,
           foodName: candidate.foodName,
           lenderId: lenderIdByFoodId.get(candidate.foodId) ?? null,
+          nutrientsPer100g: candidate.nutrientsPer100g,
         })),
       };
     },
@@ -131,6 +136,7 @@ export function createWebGapPort(): GapPort {
       rationale,
       filledBy,
       searchTerm,
+      nutritionMatch,
     }): Promise<GapFillOutcome> {
       // Mål dekningen på nytt rett før skriving: et hull som er fylt i mellomtiden skal ikke overskrives.
       const gap = (await loadOpenGaps()).find(
@@ -149,11 +155,15 @@ export function createWebGapPort(): GapPort {
         if (gap.agentBlockedReason) {
           return { ok: false, code: "ineligible", message: gap.agentBlockedReason };
         }
+        const source = describeEnvironmentLookup(lookupKey);
+        if (source === null) {
+          return { ok: false, code: "invalid_lookup", message: "Ukjent produkt eller kategori." };
+        }
         let items;
         try {
           items = agentEnvironmentEvidence(ingredientId, gap.name, lookupKey, rationale);
         } catch {
-          return { ok: false, code: "invalid_lookup", message: "Ukjent produktkategori." };
+          return { ok: false, code: "invalid_lookup", message: "Ukjent produkt eller kategori." };
         }
         const repo = getIngredientAdminEvidenceRepository();
         if (!repo)
@@ -167,7 +177,7 @@ export function createWebGapPort(): GapPort {
         return {
           ok: true,
           stored: items.length,
-          summary: `Klima- og miljøtall for «${gap.name}» fra Poore & Nemecek-kategorien «${lookupKey}».`,
+          summary: `Klima- og miljøtall for «${gap.name}» fra ${source}.`,
         };
       }
 
@@ -192,6 +202,7 @@ export function createWebGapPort(): GapPort {
           ingredientId,
           name: gap.name,
           lenderId: lookupKey,
+          match: nutritionMatch ?? "proxy",
           rationale,
           filledBy: filledBy ?? "agent-api",
         });

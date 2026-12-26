@@ -9,6 +9,8 @@ export interface IngredientDataBorrowRow {
   ingredient_id: string;
   nutrition_from_id: string | null;
   density_from_id: string | null;
+  /** «same_food» eller «proxy» (#683). Mangler i rader lest før kolonnen fantes. */
+  nutrition_match?: string | null;
   rationale: string;
   created_at: string;
   updated_at: string;
@@ -34,6 +36,7 @@ export function fromIngredientDataBorrowRow(row: IngredientDataBorrowRow): Ingre
     ingredientId: row.ingredient_id,
     ...(row.nutrition_from_id !== null ? { nutritionFromId: row.nutrition_from_id } : {}),
     ...(row.density_from_id !== null ? { densityFromId: row.density_from_id } : {}),
+    ...(row.nutrition_match ? { nutritionMatch: row.nutrition_match } : {}),
     rationale: row.rationale,
   });
 }

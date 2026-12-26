@@ -11,6 +11,12 @@ import {
   crossCheckIngredientQuantities,
   quantitiesNotHighestInRange,
   withSourceRange,
+  quantitiesNotInSource,
+  timesAndTemperaturesNotIn,
+  withServingsOrigin,
+  withSourceTotalTime,
+  withoutEstimatedPieceMass,
+  servingsMismatch,
   detectCompositeIngredientReviewIssues,
   detectContainerInconsistencyReviewIssues,
   detectEquipmentReviewIssues,
@@ -18,6 +24,7 @@ import {
   detectMissingKcalScalingReviewIssues,
   detectMissingNutritionReviewIssues,
   detectMissingPriceReviewIssues,
+  detectMissingServingsReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
@@ -25,6 +32,7 @@ import {
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
   formatAgentInstructionLines,
+  gapDimensionKey,
   type CompositeIngredientLine,
   type DataCoverageLine,
   type KcalScalingFacts,
@@ -54,6 +62,7 @@ import {
   type SourceLineAccounting,
   type SourceRecord,
   type IngredientDataBorrow,
+  type IngredientGapDimension,
   type IngredientWelfareSource,
   type WelfareSourceAnimal,
   expandIngredientDataBorrows,
@@ -255,6 +264,11 @@ export interface PipelineStores {
    * Velferdstallene er fortsatt deterministiske (prinsipp 9); kildedyret velger kun rubrikk.
    */
   welfareSources?: WelfareSourceStorePort;
+  /**
+   * Datahull som er godkjent som «ikke aktuelt» (ADR 0178), som `gapDimensionKey(ingrediens, område)`.
+   * De holder ikke oppskriften tilbake og meldes ikke som mangel. Endrer aldri tall eller dekning.
+   */
+  closedGaps?: ReadonlySet<string>;
   /** Lesing av admin-beskjeder til neste kjøring (ADR 0160; valgfri – settes av fil-storen). */
   adminInstructions?: AdminInstructionsStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
@@ -577,6 +591,28 @@ function describeSourceLineAccounting(accounting: SourceLineAccounting): string 
     : null;
 }
 
+/** Feilmelding når oppskriften har mengder, tider eller grader kilden ikke oppgir (#689), ellers `null`. */
+function describeInventedNumbers(
+  recipe: Recipe,
+  ingredients: Recipe["ingredients"],
+  extract: ExtractedRecipe,
+): string | null {
+  const quantities = [...quantitiesNotInSource(ingredients, extract.steps).values()];
+  const times = timesAndTemperaturesNotIn(
+    [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps],
+    [...extract.steps, ...extract.ingredientLines],
+  );
+  const problems = [
+    quantities.length > 0
+      ? `${quantities.join(" ")} Bruk kildens mengde og mål (antall som "stk"), eller "unspecifiedQuantity" når kilden ikke oppgir noen.`
+      : null,
+    times.length > 0
+      ? `Trinnene oppgir ${[...new Set(times)].map((time) => `«${time}»`).join(", ")}, men det står ikke i kildens trinn. Bruk kildens tid og temperatur, eller skriv trinnet uten tall.`
+      : null,
+  ].filter((problem) => problem !== null);
+  return problems.length > 0 ? `Tall som ikke står i kilden (#689). ${problems.join(" ")}` : null;
+}
+
 /** Steg 5 (+6): standardisering til bokmål/stilguide – fyller også parser-feltene (v1). */
 export async function runStandardizeStep(
   candidate: RecipeCandidate,
@@ -612,9 +648,16 @@ export async function runStandardizeStep(
     );
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
+  const wrongServings = servingsMismatch(extract, standardization.data);
+  if (wrongServings !== null) {
+    const halted = await haltCandidate(candidate, wrongServings, stores);
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  // Vekten av et stykke eller en del kommer fra kildebelagte fakta, aldri fra modellen (#674).
+  const ingredients = standardization.data.ingredients.map(withoutEstimatedPieceMass);
   // Oppgir kilden et intervall, gjelder høyeste verdi (#616). Først, så
   // meldingen forklarer regelen og oppgir riktig verdi.
-  const notHighest = [...quantitiesNotHighestInRange(standardization.data.ingredients).values()];
+  const notHighest = [...quantitiesNotHighestInRange(ingredients).values()];
   if (notHighest.length > 0) {
     const detail = notHighest.map((line) => line.explanation).join(" ");
     const halted = await haltCandidate(candidate, `Mengdeintervall (ADR 0101): ${detail}`, stores);
@@ -623,10 +666,7 @@ export async function runStandardizeStep(
   // Deterministisk mengde-kryssjekk (ADR 0101): re-parse kildens masse-/volummengder med ren kode
   // og stopp til review hvis et eksplisitt oppgitt tall ikke gjenfinnes i utkastet (mulig feilavlest
   // tall fra LLM-en). Konservativ – hopper over tellinger og ukjente enheter.
-  const mismatches = crossCheckIngredientQuantities(
-    extract.ingredientLines,
-    standardization.data.ingredients,
-  );
+  const mismatches = crossCheckIngredientQuantities(extract.ingredientLines, ingredients);
   if (mismatches.length > 0) {
     const detail = mismatches.map((m) => `«${m.line}» (${m.sourceQuantity} ${m.unit})`).join(", ");
     const halted = await haltCandidate(
@@ -639,17 +679,26 @@ export async function runStandardizeStep(
   // Regnskap for kildelinjene (#609): kryssjekken over hopper over cups, oz og antall. Her skal hver
   // kildelinje som oppgir en mengde, uansett mål, gjenfinnes i en oppskriftslinje som har mengde.
   const accountingError = describeSourceLineAccounting(
-    accountForSourceLines(extract.ingredientLines, standardization.data.ingredients),
+    accountForSourceLines(extract.ingredientLines, ingredients),
   );
   if (accountingError !== null) {
     const halted = await haltCandidate(candidate, accountingError, stores);
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
-  // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616).
-  const standardized: Recipe = {
-    ...standardization.data,
-    ingredients: standardization.data.ingredients.map(withSourceRange),
-  };
+  const inventedError = describeInventedNumbers(standardization.data, ingredients, extract);
+  if (inventedError !== null) {
+    const halted = await haltCandidate(candidate, inventedError, stores);
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616), og tar porsjoner og samlet
+  // tid fra uthentingen, som er kontrollert mot kilden (#674, #689).
+  const standardized = withSourceTotalTime(
+    withServingsOrigin(
+      { ...standardization.data, ingredients: ingredients.map(withSourceRange) },
+      extract,
+    ),
+    extract,
+  );
   let advanced = await advanceCandidate(
     candidate,
     "standardized",
@@ -1049,7 +1098,7 @@ export async function recipeBorrowedNutrition(
  */
 export async function runGatherEvidenceStep(
   candidate: RecipeCandidate,
-  recipe: Pick<Recipe, "id" | "ingredients">,
+  recipe: Pick<Recipe, "id" | "ingredients" | "servings" | "servingsNotInSource">,
   stores: PipelineStores,
 ): Promise<StepResult<RecipeEvidenceGatheringResult>> {
   const startedAt = nowOf(stores)().toISOString();
@@ -1079,7 +1128,10 @@ export async function runGatherEvidenceStep(
     !readiness.viable && readiness.substantialLines === 0 && readiness.unspecifiedLines > 0;
   if (isUnspecifiedTemplate && stores.reviewIssues) {
     const detectedAt = nowOf(stores)().toISOString();
-    const shapeIssues = detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt);
+    const shapeIssues = [
+      ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
+      ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
+    ];
     await stores.reviewIssues.save(candidate.id, shapeIssues);
     // Ingen `lastError`: dette er en normal ruting til vurdering, ikke et stoppet forsøk – forklaringen
     // ligger i review-issuene admin faktisk løser, ikke i en feiltekst.
@@ -1095,7 +1147,7 @@ export async function runGatherEvidenceStep(
   // HOLD TILBAKE når retten enten er for tynn til en skår (ADR 0093) ELLER har en ingrediens med tom
   // side – mangler all næringsdata (ADR 0098 / tilbakemelding #2b) – sistnevnte selv om retten ellers
   // er levedyktig. Begge går til den re-inntakbare admin-køen (blocked_on_ingredients).
-  if (!readiness.viable || readiness.incompleteIngredients.length > 0) {
+  if (readiness.heldBack) {
     const report = describeHeldBack(readiness);
     const parked = await advanceCandidate(
       candidate,
@@ -1168,7 +1220,9 @@ export async function runGatherEvidenceStep(
         dimension: "health",
         covered: false,
         evidenceIds: [],
-        note: "Ingen godkjent ernæringskilde dekker ingrediensen ennå.",
+        note: stores.closedGaps?.has(gapDimensionKey(ingredientId, "nutrition"))
+          ? "Næring er avklart som ikke aktuelt for ingrediensen (ADR 0178)."
+          : "Ingen godkjent ernæringskilde dekker ingrediensen ennå.",
       });
     }
   }
@@ -1837,10 +1891,15 @@ export async function runReviewStep(
       priceLookupAvailable ? await stores.evidence.priceFor!(line.ingredientId) : [],
     ];
     evidenceByIngredientId.set(line.ingredientId, [...nutrition, ...environment, ...welfare]);
+    const isOpenGap = (dimension: IngredientGapDimension) =>
+      !stores.closedGaps?.has(gapDimensionKey(line.ingredientId, dimension));
 
     // Velferd: KUN animalske linjer, og «dekket» = har SKÅRBART velferdsbevis (samme krav som
     // welfareScoreV1) – ellers kunne et ikke-skårbart bevis skjult et hull skåren fortsatt mangler.
-    const welfareRelevant = ingredient ? isWelfareApplicableCategory(ingredient.category) : false;
+    const welfareRelevant =
+      ingredient !== undefined &&
+      isWelfareApplicableCategory(ingredient.category) &&
+      isOpenGap("welfare");
     const hasWelfareEvidence = welfareRelevant
       ? welfare.some((evidence) => isScorableWelfareEvidence(evidence, line.ingredientId))
       : false;
@@ -1856,20 +1915,20 @@ export async function runReviewStep(
     nutritionLines.push({
       ingredientId: line.ingredientId,
       linePosition,
-      relevant: realIngredient,
+      relevant: realIngredient && isOpenGap("nutrition"),
       // Datalån teller som næringsdekning (ADR 0130/0131) – konsistent med skåringen og gaten.
       hasEvidence: nutrition.length > 0 || borrowedNutrition.has(line.ingredientId),
     });
     environmentLines.push({
       ingredientId: line.ingredientId,
       linePosition,
-      relevant: realIngredient,
+      relevant: realIngredient && isOpenGap("environment"),
       hasEvidence: environment.length > 0,
     });
     priceLines.push({
       ingredientId: line.ingredientId,
       linePosition,
-      relevant: realIngredient && priceLookupAvailable,
+      relevant: realIngredient && priceLookupAvailable && isOpenGap("price"),
       hasEvidence: findPricePerGram(price, line.ingredientId) !== undefined,
     });
 
@@ -1962,6 +2021,7 @@ export async function runReviewStep(
           .map((step) => step.text)
       : recipe.steps;
   const detectedReviewIssues = [
+    ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, equipmentStepTexts, detectedAt),
     ...detectUnusedIngredientReviewIssues(

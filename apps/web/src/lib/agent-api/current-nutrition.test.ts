@@ -24,11 +24,12 @@ describe("næringstallene kontrolløren ser (get_ingredient)", () => {
     const result = describeCurrentNutrition("ing-mozzarella", {
       ...NONE,
       borrowedEvidence: [kcal("db-1", "ing-mozzarella", 255)],
-      snapshot: { foodId: "01.066", foodName: "Mozzarella, norsk" },
+      snapshot: { foodId: "01.066", foodName: "Mozzarella, norsk", nutritionMatch: "same_food" },
     });
     expect(result?.origin).toBe("matvaretabellen_rad");
     expect(result?.foodId).toBe("01.066");
     expect(result?.source).toContain("Mozzarella, norsk");
+    expect(result).toMatchObject({ match: "same_food", confidence: 0.85 });
     expect(result?.values).toEqual([
       { claim: "Energi (kcal): 255 kcal per 100 g", value: 255, unit: "kcal", basis: "per_100g" },
     ]);
@@ -39,10 +40,12 @@ describe("næringstallene kontrolløren ser (get_ingredient)", () => {
       ...NONE,
       borrowedEvidence: [kcal("b-1", "ing-kjernemelk", 64)],
       borrow: { nutritionFrom: { id: "ing-mvt-melk", name: "Melk", slug: "melk" } },
-      snapshot: { foodId: "01.001", foodName: "Noe annet" },
+      snapshot: { foodId: "01.001", foodName: "Noe annet", nutritionMatch: "same_food" },
     });
     expect(result?.origin).toBe("lån");
     expect(result?.lenderId).toBe("ing-mvt-melk");
+    // Utlåneren er en stedfortreder når ingenting annet er sagt (#683).
+    expect(result?.match).toBe("proxy");
   });
 
   it("korpusets egne tall går først, og uten tall gis null", () => {

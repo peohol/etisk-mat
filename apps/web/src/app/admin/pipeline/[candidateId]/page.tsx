@@ -42,7 +42,7 @@ import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { BackLink, Pill } from "../../_components/admin-ui";
 import { candidateStatusLabel, READINESS_GAP_LABEL } from "../../_components/labels";
-import { decideRecipe, makeRecipeLive, requestPipelineRun, undoRecipeDecision } from "../actions";
+import { decideRecipe, makeRecipeLive, undoRecipeDecision } from "../actions";
 import { loadCatalogVisibility } from "@/data/live-catalog-status";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
 import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
@@ -66,52 +66,31 @@ const DECISION_LABEL: Record<string, string> = {
   rejected: "Forkastet",
 };
 
-/** Status-tilbakemeldinger, med hvilken seksjon de hører hjemme i (vises der handlingen skjedde). */
-const STATUS_BANNER: Record<string, { tone: string; text: string; section: "top" | "run" }> = {
+/** Status-tilbakemeldinger øverst på siden. */
+const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
   ok: {
     tone: "bg-green-50 text-green-800 border-green-200",
     text: "Beslutningen er lagret.",
-    section: "top",
   },
   undone: {
     tone: "bg-gray-50 text-gray-700 border-gray-200",
     text: "Beslutningen er angret – oppskriften er tilbake i køen.",
-    section: "top",
   },
   nostore: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Databasen er ikke tilgjengelig i dette miljøet – beslutningen ble ikke lagret.",
-    section: "top",
   },
   stale: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Kandidaten står ikke lenger til vurdering (pipelinen har flyttet den) – beslutningen ble ikke lagret.",
-    section: "top",
   },
   approval_retired: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Vanlig godkjenning er avviklet. Oppskriften publiseres av seg selv når problemene er løst og en ny kjøring godkjenner den. Vil du publisere likevel, bruk «Overstyr og publiser likevel».",
-    section: "top",
   },
   error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
-    section: "top",
-  },
-  run_sent: {
-    tone: "bg-green-50 text-green-800 border-green-200",
-    text: "Systemet er varslet og setter oppskriften opp på nytt ved neste kjøring (starter normalt innen kort tid).",
-    section: "run",
-  },
-  run_skipped: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Automatisk varsling er ikke slått på i dette miljøet. Oppskriften tas ved neste kjøring.",
-    section: "run",
-  },
-  run_failed: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Varselet kom ikke fram til systemet. Oppskriften tas ved neste kjøring, eller du kan prøve igjen.",
-    section: "run",
   },
 };
 
@@ -159,7 +138,7 @@ function LiveStatusBanner({ status }: { status?: string }) {
     },
     live_waiting_data: {
       tone: amber,
-      text: "Noen ingredienser mangler fortsatt data. Systemet fyller det inn selv, og oppskriften kan vises når alt er på plass.",
+      text: "Oppskriften mangler fortsatt noe, og kan vises når alt er på plass. Under ser du hva som gjenstår.",
     },
     live_blocked_data: {
       tone: amber,
@@ -174,6 +153,9 @@ function LiveStatusBanner({ status }: { status?: string }) {
   if (!banner) return null;
   return <p className={`mt-3 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>;
 }
+
+const SERVINGS_GAP_TEXT =
+  "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet vi har, er et anslag, og næring, klima og pris per porsjon bygger på det. Oppskriften vises ikke på nettstedet før det er bestemt hvordan slike anslag skal vises.";
 
 /** Kort oversikt over åpne datahull, gruppert per område («Klima: Vann, Laurbærblad»). */
 function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
@@ -308,7 +290,6 @@ export default async function AdminRecipeReviewPage({
   const repo = getRecipeReviewRepository();
   const decision = repo ? await repo.findByCandidate(candidateId).catch(() => null) : null;
   const title = detail.recipe?.title ?? detail.candidate.sourceTitle ?? candidateId;
-  const bannerSection = status ? STATUS_BANNER[status]?.section : undefined;
 
   // Review-issues (ADR 0102/0103): fil-artefaktene + lagrede løsninger (Supabase).
   const issues = loadReviewIssuesForCandidate(candidateId);
@@ -337,7 +318,6 @@ export default async function AdminRecipeReviewPage({
   // linjeposisjonene editoren sender tilbake peker på de samme linjene (issue #601).
   const fileRecipe = loadCandidateRecipe(candidateId);
   const extraEvidence = new Map<string, EvidenceItem[]>();
-  let requeuePending = false;
   let effectiveRecipe: Recipe | undefined;
   if (fileRecipe) {
     const overrides = await loadActiveRecipeOverrides();
@@ -349,7 +329,6 @@ export default async function AdminRecipeReviewPage({
       now: new Date().toISOString(),
     });
     effectiveRecipe = recipe;
-    requeuePending = plan?.requeue ?? false;
     for (const evidence of plan?.evidenceToWrite ?? []) {
       if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
       const list = extraEvidence.get(evidence.subjectId) ?? [];
@@ -372,6 +351,9 @@ export default async function AdminRecipeReviewPage({
   // Publiseringsklar (ADR 0190): åpne datahull i oppskriftens ingredienser, målt levende.
   const dataGaps: RecipeDataGap[] =
     detail.candidate.status === "rejected" ? [] : await loadRecipeDataGaps(candidateId);
+  // Porsjoner kan ikke hentes fra en datakilde: står antallet ikke i oppskriftens kilde, må det avklares.
+  const servingsGaps = dataGaps.filter((gap) => gap.dimension === "servings");
+  const fillableGaps = dataGaps.filter((gap) => gap.dimension !== "servings");
 
   let recipePreview: ReactNode = null;
   if (effectiveRecipe) {
@@ -423,11 +405,8 @@ export default async function AdminRecipeReviewPage({
       </div>
       <p className="mt-1 break-all text-xs text-gray-500">{detail.candidate.sourceUrl}</p>
 
-      {bannerSection === "top" ? <StatusBanner status={status} /> : null}
+      <StatusBanner status={status} />
       {/* Next dropper #anker ved server-action-redirect – rull klient-side til seksjonen med banneret. */}
-      {bannerSection === "run" ? (
-        <ScrollToSection targetId="ny-kjoring" nonce={Date.now()} />
-      ) : null}
       {status?.startsWith("live_") ? (
         <ScrollToSection targetId="synlighet" nonce={Date.now()} />
       ) : null}
@@ -509,16 +488,29 @@ export default async function AdminRecipeReviewPage({
               ) : null}
             </div>
           ) : catalogVisibility?.isAllowlisted && dataGaps.length > 0 ? (
-            <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
-              <p className="font-medium text-gray-900">
-                Nesten klar – systemet fyller inn det siste.
-              </p>
-              <p className="mt-1">
-                Noen ingredienser mangler fortsatt data. Systemet henter det selv fra godkjente
-                kilder, og knappen for å vise oppskriften kommer her når alt er på plass. Du trenger
-                ikke gjøre noe.
-              </p>
-              <DataGapSummary gaps={dataGaps} />
+            <div className="mt-1 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+              {servingsGaps.length > 0 ? (
+                <div>
+                  <p className="font-medium text-gray-900">Antall porsjoner er ikke avklart.</p>
+                  <p className="mt-1">{SERVINGS_GAP_TEXT}</p>
+                  <DataGapSummary gaps={servingsGaps} />
+                </div>
+              ) : null}
+              {fillableGaps.length > 0 ? (
+                <div>
+                  <p className="font-medium text-gray-900">
+                    {servingsGaps.length > 0
+                      ? "Systemet fyller inn resten."
+                      : "Nesten klar – systemet fyller inn det siste."}
+                  </p>
+                  <p className="mt-1">
+                    Noen ingredienser mangler fortsatt data. Systemet henter det selv fra godkjente
+                    kilder, og knappen for å vise oppskriften kommer her når alt er på plass. Du
+                    trenger ikke gjøre noe med dem.
+                  </p>
+                  <DataGapSummary gaps={fillableGaps} />
+                </div>
+              ) : null}
             </div>
           ) : catalogVisibility?.isAllowlisted ? (
             <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
@@ -568,7 +560,7 @@ export default async function AdminRecipeReviewPage({
             <Link href="/admin/sporsmal" className="font-medium text-gray-900 underline">
               Spørsmål til deg
             </Link>
-            .
+            .{solvedCount > 0 ? " Løsningene legges inn ved neste kjøring." : ""}
           </p>
           <ProblemList
             issues={listedProblems}
@@ -619,44 +611,19 @@ export default async function AdminRecipeReviewPage({
 
       {/* Datahull (ADR 0190): systemet fyller dem selv. Bare innsyn, ingen handling for redaktøren.
           For publiserte oppskrifter står samme oversikt under «Synlighet i katalogen». */}
-      {detail.candidate.status !== "published" && dataGaps.length > 0 ? (
+      {detail.candidate.status !== "published" && servingsGaps.length > 0 ? (
+        <Section id="porsjoner" title="Antall porsjoner er ikke avklart">
+          <p className="text-sm text-gray-600">{SERVINGS_GAP_TEXT}</p>
+          <DataGapSummary gaps={servingsGaps} />
+        </Section>
+      ) : null}
+      {detail.candidate.status !== "published" && fillableGaps.length > 0 ? (
         <Section id="data" title="Data systemet fyller inn">
           <p className="text-sm text-gray-600">
             Disse ingrediensene mangler fortsatt noe. Systemet henter det selv fra godkjente kilder,
             eller avklarer at det ikke trengs. Du trenger ikke gjøre noe.
           </p>
-          <DataGapSummary gaps={dataGaps} />
-        </Section>
-      ) : null}
-
-      {/* «Send til ny kjøring» (ADR 0158/0159): eksplisitt bekreftelse med ærlig utfall – aldri
-          stille automatikk. Agentene bestiller selv kjøring for løsningene sine. */}
-      {canEditCandidate ? (
-        <Section id="ny-kjoring" title="Send til ny kjøring">
-          {bannerSection === "run" ? <StatusBanner status={status} /> : null}
-          <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <p className="text-sm text-gray-700">
-              {resolutions.length === 0
-                ? "Systemet tar oppskriften ved neste kjøring. Du kan be om at den tas nå, for eksempel etter at du har redigert den."
-                : requeuePending
-                  ? `${resolutions.length === 1 ? "1 løsning er lagret og gjør" : `${resolutions.length} løsninger er lagret og gjør`} at oppskriften settes opp på nytt ved neste kjøring. Du kan be om at den tas nå.`
-                  : `${resolutions.length === 1 ? "1 løsning er lagret og legges" : `${resolutions.length} løsninger er lagret og legges`} inn ved neste kjøring. Du kan be om at den tas nå.`}
-            </p>
-            <form action={requestPipelineRun} className="mt-3">
-              <input type="hidden" name="candidateId" value={candidateId} />
-              <input type="hidden" name="recipeTitle" value={title} />
-              <FormBusyIndicator />
-              <button
-                type="submit"
-                className="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700"
-              >
-                Send til ny kjøring nå
-              </button>
-              <span className="ml-2 align-middle text-xs text-gray-500">
-                Du får beskjed her om varselet kom fram.
-              </span>
-            </form>
-          </div>
+          <DataGapSummary gaps={fillableGaps} />
         </Section>
       ) : null}
 

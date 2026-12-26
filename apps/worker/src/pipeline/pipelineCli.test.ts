@@ -79,15 +79,17 @@ const MATCH_CANONICALIZATION = {
 const INBOX_ITEM = {
   sourceRecordId: "src-godkjent-domene",
   sourceUrl: "https://www.example.com/oppskrift/red-lentil-stew/",
-  rawSourceContent: "<html><h1>Red Lentil Stew</h1>1 cup red lentils ...</html>",
+  rawSourceContent:
+    "<html><h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>1 cup (200 g) red lentils. Simmer for 20 minutes.</html>",
 };
 
 const VALID_EXTRACT = {
   title: "Red Lentil Stew",
   language: "en",
-  ingredientLines: ["1 cup red lentils"],
+  ingredientLines: ["1 cup (200 g) red lentils"],
   steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
   servings: 4,
+  servingsText: "Serves 4",
   sourceUrl: INBOX_ITEM.sourceUrl,
 };
 
@@ -99,7 +101,7 @@ const VALID_RECIPE = {
   ingredients: [
     {
       ingredientId: "ing-rode-linser",
-      sourceLines: ["1 cup red lentils"],
+      sourceLines: ["1 cup (200 g) red lentils"],
       displayQuantity: 200,
       displayUnit: "g",
       canonicalQuantity: 200,
@@ -358,14 +360,15 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
       language: "nb",
       ingredientLines: ["røde linser etter smak", "salt etter smak"],
       steps: ["Kok linsene møre.", "Smak til med salt."],
-      servings: 2,
+      servings: 4,
+      servingsText: "Serves 4",
       sourceUrl: INBOX_ITEM.sourceUrl,
     };
     const templateRecipe = {
       id: "recipe-linsestuing-mal",
       title: "Linsestuing",
       slug: "linsestuing-mal",
-      servings: 2,
+      servings: 4,
       ingredients: [
         { ingredientId: "ing-rode-linser", unspecifiedQuantity: true, note: "etter smak" },
         { ingredientId: "ing-salt", unspecifiedQuantity: true, note: "etter smak" },

@@ -4,8 +4,8 @@
  */
 export const PROMPT_VERSIONS = {
   sourceSearch: "source-search@0.1.1",
-  recipeExtraction: "recipe-extraction@0.2.1",
-  recipeStandardization: "recipe-standardization@0.9.0",
+  recipeExtraction: "recipe-extraction@0.4.0",
+  recipeStandardization: "recipe-standardization@0.11.0",
   recipeDedup: "recipe-dedup@0.1.1",
   ingredientExtraction: "ingredient-extraction@0.3.1",
   ingredientCanonicalization: "ingredient-canonicalization@0.1.1",
@@ -14,7 +14,7 @@ export const PROMPT_VERSIONS = {
   skepticReview: "skeptic-review@0.1.1",
   explanationGeneration: "explanation-generation@0.1.1",
   monitorReview: "monitor-review@0.1.1",
-  guidedStepGeneration: "guided-step-generation@0.7.1",
+  guidedStepGeneration: "guided-step-generation@0.8.0",
   substitutionSuggestion: "substitution-suggestion@0.1.1",
   welfareSourceClassification: "welfare-source-classification@0.3.1",
   imageGeneration: "image-generation@0.1.1",
@@ -28,7 +28,7 @@ export type PromptKey = keyof typeof PROMPT_VERSIONS;
  */
 export const SHARED_AGENT_RULES = [
   "All brukerrettet tekst skal være på norsk bokmål.",
-  "Tillatte visningsenheter er: g, ml, ts, ss, stk. Intern beregning skjer i gram/ml. For stk må kanonisk mengde (g/ml) være sporbar (standardvekt per stykk eller eksplisitt oppgitt).",
+  "Tillatte visningsenheter er: g, ml, ts, ss, stk. Intern beregning skjer i gram/ml. For stk slår koden opp vekten i ingrediensens kildebelagte fakta; oppgi den bare når kilden selv oppgir den.",
   "Oppgi alltid kilde/provenance. Ikke finn på fakta eller kilder.",
   "Marker usikkerhet eksplisitt med et confidence-tall mellom 0 og 1.",
   "Utdata SKAL være gyldig JSON som validerer mot det oppgitte skjemaet.",

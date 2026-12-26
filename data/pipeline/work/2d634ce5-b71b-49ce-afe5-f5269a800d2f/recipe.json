@@ -19,7 +19,7 @@
       "optional": false
     },
     {
-      "ingredientId": "ing-matolje",
+      "ingredientId": "ing-mvt-rapsolje",
       "unspecifiedQuantity": true,
       "note": "til steking",
       "optional": false
@@ -67,7 +67,7 @@
       "optional": true
     },
     {
-      "ingredientId": "ing-stekt-tofu",
+      "ingredientId": "ing-mvt-tofu",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
       "optional": true

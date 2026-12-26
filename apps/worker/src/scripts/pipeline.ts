@@ -7,6 +7,7 @@ import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pip
 import { handleCrawl } from "../pipeline/crawlCli";
 import { handleOrchestrate } from "../pipeline/orchestrateCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
+import { handleResumeHeldBack } from "../pipeline/resumeHeldBackCli";
 import {
   buildLocalRecipeReviewDecisions,
   handleApplyRecipeReviews,
@@ -27,6 +28,7 @@ import { handleFillIn } from "../pipeline/fillInCli";
  *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
  *   pnpm pipeline acquire-gaps --candidate <id> [--dry-run]   (auto-innhent nye ingredienser før kanonisering, ADR 0076)
  *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins ingrediens-review-beslutninger fra Supabase)
+ *   pnpm pipeline resume-held-back [--dry-run]   (ta i bruk ingrediensavgjørelsene og slipp tilbakeholdte oppskrifter videre når dataene er på plass)
  *   pnpm pipeline apply-recipe-reviews [--approve <id[,id]>] [--reject <id[,id]>] [--note <tekst>] [--resolutions-file <sti>] [--dry-run]
  *       (publiser/forkast oppskrifter admin har vurdert; --approve/--reject = lokal beslutning uten Supabase, ADR 0082/0097;
  *        publisering nektes for kandidater med lagrede, ennå ikke anvendte resolusjoner – kjør apply-review-issues først, ADR 0161)
@@ -159,6 +161,14 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "resume-held-back") {
+    const result = await handleResumeHeldBack(baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "apply-recipe-reviews") {
     // Lokal beslutningskilde (ADR 0097): admin avgir godkjenn/forkast direkte på CLI-en, uten
     // Supabase-nøkler. `--approve`/`--reject` tar komma-separerte kandidat-id-er. Uten dem brukes
@@ -265,7 +275,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|apply-review-issues|intake-submissions|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|intake-submissions|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

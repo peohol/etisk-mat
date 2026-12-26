@@ -64,6 +64,7 @@
     "Serve on plates, with toppings as desired."
   ],
   "totalTimeMinutes": 10,
+  "totalTimeText": "time = ~10 minutes",
   "category": "Breakfast recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Toast"
 }

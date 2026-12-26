@@ -396,7 +396,15 @@ export default async function IngredientDetailPage({
   // Deklarativt datalån (ADR 0130): «lånt fra X»-forklaring når næring/tetthet er lånt fra en lignende
   // ingrediens (f.eks. limesaft ← sitronsaft). Bygges til menneskelesbare setninger med kildelenke.
   const borrow = corpus?.borrow ?? null;
-  const borrowSentences: { text: string; lender: { name: string; slug: string } }[] = [];
+  const borrowSentences: {
+    text: string;
+    lender: { name: string; slug: string };
+    likeness: string;
+  }[] = [];
+  const similar = "som er svært lik";
+  // Samme matvare under et annet navn (#683) skal ikke omtales som en lignende vare.
+  const nutritionLikeness =
+    borrow?.nutritionMatch === "same_food" ? "som er samme matvare" : similar;
   if (
     borrow?.nutritionFrom &&
     borrow.densityFrom &&
@@ -405,18 +413,21 @@ export default async function IngredientDetailPage({
     borrowSentences.push({
       text: `Vi mangler egne nærings- og tetthetsdata for ${ingredient.canonicalName}, så vi har lånt dem fra`,
       lender: borrow.nutritionFrom,
+      likeness: nutritionLikeness,
     });
   } else {
     if (borrow?.nutritionFrom) {
       borrowSentences.push({
         text: `Vi mangler næringsinnhold for ${ingredient.canonicalName}, så vi har lånt det fra`,
         lender: borrow.nutritionFrom,
+        likeness: nutritionLikeness,
       });
     }
     if (borrow?.densityFrom) {
       borrowSentences.push({
         text: `Vi mangler tetthetsdata for ${ingredient.canonicalName}, så vi har lånt dem fra`,
         lender: borrow.densityFrom,
+        likeness: similar,
       });
     }
   }
@@ -615,11 +626,18 @@ export default async function IngredientDetailPage({
         />
       ) : null}
 
-      {borrowSentences.length > 0 ? (
+      {borrowSentences.length > 0 || borrow?.standInFoodName ? (
         <div
           className="em-card em-card--pad"
           style={{ marginBottom: 22, maxWidth: 760, borderLeft: "3px solid var(--em-clay)" }}
         >
+          {borrow?.standInFoodName ? (
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+              Matvaretabellen har ikke {ingredient.canonicalName.toLowerCase()}, så vi bruker
+              næringsinnholdet i «{borrow.standInFoodName}», som er det nærmeste vi har funnet.
+              Tallene er derfor mer usikre.
+            </p>
+          ) : null}
           {borrowSentences.map((sentence) => (
             <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
               {sentence.text}{" "}
@@ -629,7 +647,7 @@ export default async function IngredientDetailPage({
               >
                 {sentence.lender.name} →
               </Link>
-              , som er svært lik.
+              , {sentence.likeness}.
             </p>
           ))}
         </div>

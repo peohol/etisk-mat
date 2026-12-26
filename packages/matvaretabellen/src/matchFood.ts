@@ -26,6 +26,13 @@ export interface MatchableFood {
   foodId: string;
   foodName: string;
   searchKeywords?: string[];
+  /** Matvaregruppen («5.2»). Brukes til å kjenne igjen varer som selges tørre. */
+  foodGroupId?: string;
+}
+
+export interface FoodMatchOptions {
+  /** Tilstanden oppskriften ber om («frossen», «tørket», «hermetisk» …), fra oppskriftslinja. */
+  condition?: string;
 }
 
 export interface FoodMatch {
@@ -166,8 +173,65 @@ function compoundEqualsCores(query: string, cores: readonly string[]): boolean {
   return false;
 }
 
+/** En konserveringstilstand: ordene oppskrifter og katalogen bruker om den (FOLDEDE). */
+interface PreservedState {
+  tokens: ReadonlySet<string>;
+  /**
+   * Endrer tilstanden næringsinnholdet vesentlig? Tørking og hermetisering gjør det, så da er en vare
+   * uten tilstanden feil vare. En frossen råvare er omtrent som den ferske, så den kan stå i for den.
+   */
+  changesComposition: boolean;
+}
+
+const DRY: PreservedState = {
+  tokens: new Set(["torket", "torkede", "torr", "torre", "tort"]),
+  changesComposition: true,
+};
+const PRESERVED_STATES: readonly PreservedState[] = [
+  DRY,
+  {
+    tokens: new Set(["frossen", "frosne", "frosset", "fryst", "fryste"]),
+    changesComposition: false,
+  },
+  {
+    tokens: new Set(["hermetisk", "hermetiske", "hermetisert", "hermetiserte"]),
+    changesComposition: true,
+  },
+];
+
+/** Matvaregruppen «Gryn, ris og pasta»: varene selges tørre, og «tørr» er derfor grunnformen. */
+const DRY_STAPLE_FOOD_GROUP = "5.2";
+
+const hasState = (tokens: ReadonlySet<string>, state: PreservedState): boolean =>
+  [...tokens].some((token) => state.tokens.has(token));
+
+const foldedWords = (value: string): Set<string> => new Set([...words(value)].map(foldAlias));
+
+/**
+ * Passer matvarens tilstand til det oppskriften ber om? Uten oppgitt tilstand er «tørr» grunnformen for
+ * pasta, ris og gryn; da er bare varer merket som ferske feil («Havregryn» er tørr uten at det står).
+ */
+function stateFit(
+  food: MatchableFood,
+  condition: string | undefined,
+): "match" | "wrong" | "neutral" {
+  const foodTokens = foldedWords(normalize(food.foodName));
+  const isDryStaple = food.foodGroupId === DRY_STAPLE_FOOD_GROUP;
+  const conditionTokens = foldedWords(normalize(condition ?? ""));
+  const requested =
+    condition === undefined
+      ? isDryStaple
+        ? DRY
+        : undefined
+      : PRESERVED_STATES.find((state) => hasState(conditionTokens, state));
+  if (requested === undefined) return "neutral";
+  if (hasState(foodTokens, requested)) return "match";
+  if (requested === DRY && isDryStaple) return foodTokens.has("fersk") ? "wrong" : "neutral";
+  return requested.changesComposition ? "wrong" : "neutral";
+}
+
 /** Scorer én matvare mot et normalisert navn. 0 = ingen relevans. */
-function scoreFood(food: MatchableFood, normalizedName: string): number {
+function scoreFood(food: MatchableFood, normalizedName: string, options: FoodMatchOptions): number {
   const foodName = normalize(food.foodName);
   const base = foodName.split(",")[0]?.trim() ?? foodName;
   const keywords = (food.searchKeywords ?? []).map(normalize);
@@ -187,15 +251,16 @@ function scoreFood(food: MatchableFood, normalizedName: string): number {
   const formCompatible = queryWantsForm && tokenMatch && foodParts.forms.length > 0;
   // Sammensatt-ord: «cayennepepper» ↔ kjerne-tokens {pepper, cayenne}.
   const compoundMatch =
-    query.cores.length === 1 &&
-    !queryWantsForm &&
-    compoundEqualsCores(foldedName, foodParts.cores);
+    query.cores.length === 1 && !queryWantsForm && compoundEqualsCores(foldedName, foodParts.cores);
 
   let score = 0;
   if (foldedFoodName === foldedName) score += 100;
   else if (foldedBase === foldedName) score += 80;
   else if (compoundMatch) score += 80;
   else if (formCompatible) score += 90;
+  // Flere like ord i en annen rekkefølge («brunt sukker» ↔ «Sukker, brunt») er samme navn.
+  else if (tokenMatch && query.cores.length > 1 && query.forms.length === foodParts.forms.length)
+    score += 85;
   else if (tokenMatch) score += 72;
   else if (foldedBase.startsWith(`${foldedName} `)) score += 35;
   else if (foldedKeywords.includes(foldedName)) score += 30;
@@ -206,7 +271,13 @@ function scoreFood(food: MatchableFood, normalizedName: string): number {
   const tokens = words(foodName);
   // Rå-bonusen gjelder kun når spørringen IKKE ber om en hylleform («koriander malt» skal ikke løfte
   // «Koriander, rå»); en fersk vare er tvert imot en form-KONFLIKT da (straffes under).
-  if (tokens.has("rå") && !queryWantsForm) score += 25; // foretrekk råvaren
+  // Et sammensatt ord treffer løsere («eggnudler» ↔ «Nudler, uten egg»), så tilstanden løfter det ikke.
+  const fit = compoundMatch ? "neutral" : stateFit(food, options.condition);
+  if (tokens.has("rå") && !queryWantsForm && fit !== "wrong") score += 25; // foretrekk råvaren
+  if (fit === "match") score += 25; // oppskriften ber om nettopp denne tilstanden
+  if (fit === "wrong") score -= 25;
+  // «Naturell» er katalogens ord for grunnvarianten («Pasta, naturell» mot fullkorn og glutenfri).
+  if (fit === "match" && tokens.has("naturell")) score += 20;
   if (tokens.has("norsk")) score += 4; // norsk kontekst, lett vekt
   if (queryWantsForm && foodParts.fresh) score -= 22; // form-konflikt: bedt om malt/tørket, varen er rå
 
@@ -225,6 +296,7 @@ function scoreFood(food: MatchableFood, normalizedName: string): number {
     PROCESSED_MARKERS.test(foodName) &&
     !PROCESSED_MARKERS.test(normalizedName) &&
     !formCompatible &&
+    fit !== "match" &&
     !shelfOnlyBaseMatch
   ) {
     score -= 22;
@@ -237,6 +309,7 @@ export function rankFoodMatches(
   foods: readonly MatchableFood[],
   name: string,
   limit = 5,
+  options: FoodMatchOptions = {},
 ): FoodMatch[] {
   const normalizedName = normalize(name);
   if (normalizedName.length === 0) return [];
@@ -245,7 +318,7 @@ export function rankFoodMatches(
       .map((food) => ({
         foodId: food.foodId,
         foodName: food.foodName,
-        score: scoreFood(food, normalizedName),
+        score: scoreFood(food, normalizedName, options),
       }))
       .filter((match) => match.score > 0)
       // Synkende score; ved lik score vinner det korteste/enkleste navnet (tie-break).
@@ -263,16 +336,39 @@ export interface AutoMatchResult {
   candidates: FoodMatch[];
 }
 
+/** Opprinnelsesord i katalogen. De skiller samme vare etter hvor den er dyrket, ikke ulike varer. */
+const ORIGIN_SEGMENTS = new Set(["norsk", "importert", "uspesifisert"]);
+
+/** Matvarenavnet uten opprinnelse: «Spinat, norsk, rå» og «Spinat, rå» er samme vare. */
+function nameWithoutOrigin(foodName: string): string {
+  return normalize(foodName)
+    .split(",")
+    .map((segment) => segment.trim())
+    .filter((segment) => !ORIGIN_SEGMENTS.has(segment))
+    .join(", ");
+}
+
 /**
  * Avgjør om vi trygt kan auto-hente: topptreffet må være et tydelig basisvare-treff (score ≥ 80,
  * dvs. eksakt navn, basisnavn, sammensatt-ord eller form-kompatibelt token-treff) OG ha klar margin
- * (≥ 15) til nest beste. Ellers → review.
+ * (≥ 15) til nest beste. Ellers → review. Varianter som bare skiller seg på opprinnelse, regnes som
+ * samme vare og gjør ikke treffet usikkert; da velges varianten som ikke forutsetter en opprinnelse
+ * oppskriften ikke har oppgitt.
  */
-export function bestAutoMatch(foods: readonly MatchableFood[], name: string): AutoMatchResult {
-  const candidates = rankFoodMatches(foods, name);
-  const best = candidates[0] ?? null;
-  const second = candidates[1];
-  const confident =
-    best !== null && best.score >= 80 && (second === undefined || best.score - second.score >= 15);
-  return { best, confident, candidates };
+export function bestAutoMatch(
+  foods: readonly MatchableFood[],
+  name: string,
+  options: FoodMatchOptions = {},
+): AutoMatchResult {
+  const ranked = rankFoodMatches(foods, name, foods.length, options);
+  const top = ranked[0];
+  if (top === undefined) return { best: null, confident: false, candidates: [] };
+
+  const topName = nameWithoutOrigin(top.foodName);
+  const isSameFood = (match: FoodMatch) => nameWithoutOrigin(match.foodName) === topName;
+  const assumesOrigin = (match: FoodMatch) => /\b(norsk|importert)\b/i.test(match.foodName);
+  const best = ranked.find((match) => isSameFood(match) && !assumesOrigin(match)) ?? top;
+  const second = ranked.find((match) => !isSameFood(match));
+  const confident = top.score >= 80 && (second === undefined || top.score - second.score >= 15);
+  return { best, confident, candidates: ranked.slice(0, 5) };
 }

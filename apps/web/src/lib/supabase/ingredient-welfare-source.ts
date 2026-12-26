@@ -22,18 +22,22 @@ export function getIngredientWelfareSourceRepository(): SupabaseIngredientWelfar
   return client ? SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client) : null;
 }
 
-/**
- * Alle lagrede kildedyr-klassifiseringer, ordnet etter ingrediens-id. Tom liste når Supabase mangler
- * eller kallet feiler – kaster aldri.
- */
-export async function loadIngredientWelfareSources(): Promise<IngredientWelfareSource[]> {
+/** Alle lagrede kildedyr-klassifiseringer, ordnet etter ingrediens-id. `null` når de ikke kan leses (fail closed). */
+export async function loadIngredientWelfareSourcesStrict(): Promise<
+  IngredientWelfareSource[] | null
+> {
   const repo = getIngredientWelfareSourceRepository();
-  if (!repo) return [];
+  if (!repo) return null;
   try {
     return onCanonicalIngredientId(await repo.list());
   } catch {
-    return [];
+    return null;
   }
+}
+
+/** Som over, men tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
+export async function loadIngredientWelfareSources(): Promise<IngredientWelfareSource[]> {
+  return (await loadIngredientWelfareSourcesStrict()) ?? [];
 }
 
 /**
@@ -49,7 +53,13 @@ export async function loadIngredientWelfareSources(): Promise<IngredientWelfareS
  * Speiler `loadActiveBorrowExpansion` (datalån) NØYAKTIG.
  */
 export const loadActiveWelfareExpansion = cache(async (): Promise<WelfareEvidenceExpansion> => {
-  const fromDb = await loadIngredientWelfareSources();
+  return welfareExpansionFrom(await loadIngredientWelfareSources());
+});
+
+/** Velferdsbevis-utvidelsen for et sett DB-klassifiseringer (DB vinner over kode-seedet). */
+export function welfareExpansionFrom(
+  fromDb: readonly IngredientWelfareSource[],
+): WelfareEvidenceExpansion {
   if (fromDb.length === 0) return SEED_WELFARE_EXPANSION;
   return expandWelfareSources(unionWelfareSources(INGREDIENT_WELFARE_SOURCES, fromDb));
-});
+}

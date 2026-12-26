@@ -26,15 +26,17 @@ const TEST_SOURCE_RECORD = SourceRecord.parse({
 const INPUT = {
   sourceRecordId: "src-godkjent-domene",
   sourceUrl: "https://www.example.com/oppskrift/red-lentil-stew/",
-  rawSourceContent: "<html><h1>Red Lentil Stew</h1>1 cup red lentils ...</html>",
+  rawSourceContent:
+    "<html><h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>1 cup (200 g) red lentils. Simmer for 20 minutes.</html>",
 };
 
 const VALID_EXTRACT = {
   title: "Red Lentil Stew",
   language: "en",
-  ingredientLines: ["1 cup red lentils"],
+  ingredientLines: ["1 cup (200 g) red lentils"],
   steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
   servings: 4,
+  servingsText: "Serves 4",
   sourceUrl: INPUT.sourceUrl,
 };
 
@@ -46,7 +48,7 @@ const VALID_RECIPE = {
   ingredients: [
     {
       ingredientId: "ing-rode-linser",
-      sourceLines: ["1 cup red lentils"],
+      sourceLines: ["1 cup (200 g) red lentils"],
       displayQuantity: 200,
       displayUnit: "g",
       canonicalQuantity: 200,
@@ -65,6 +67,12 @@ const VALID_RECIPE = {
   createdAt: TS,
   updatedAt: TS,
 };
+
+/** Samme kilde, med disse ingredienslinjene i tillegg, så uthentingens tall står i råkilden. */
+const inputWith = (...lines: string[]) => ({
+  ...INPUT,
+  rawSourceContent: `${INPUT.rawSourceContent}\n${lines.join("\n")}`,
+});
 
 const UNIQUE_DECISION = {
   decision: "unique",
@@ -166,6 +174,113 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     });
   });
 
+  it("merker antallet porsjoner som anslag når kilden ikke oppgir det (#674)", async () => {
+    const { servings: _servings, servingsText: _text, ...withoutServings } = VALID_EXTRACT;
+    const client = stubClient({ "recipe-extraction": () => JSON.stringify(withoutServings) });
+    const result = await runImportPipeline(INPUT, memoryDeps({ client }).deps);
+    expect(result.outcome).toBe("imported");
+    expect(result.recipe).toMatchObject({ servings: 4, servingsNotInSource: true });
+  });
+
+  it("stopper når oppskriften har et annet antall porsjoner enn kilden (#674)", async () => {
+    const client = stubClient({
+      "recipe-standardization": () => JSON.stringify({ ...VALID_RECIPE, servings: 2 }),
+    });
+    const { deps, savedCandidates } = memoryDeps({ client });
+    const result = await runImportPipeline(INPUT, deps);
+    expect(result.haltedAt).toBe("standardize");
+    expect(savedCandidates.at(-1)?.lastError).toContain("Kilden oppgir 4 porsjoner");
+  });
+
+  it("tar samlet tid fra uthentingen, aldri fra modellens eget svar (#689)", async () => {
+    const importWith = async (extract: object, source = INPUT) => {
+      const client = stubClient({
+        "recipe-extraction": () => JSON.stringify({ ...VALID_EXTRACT, ...extract }),
+        "recipe-standardization": () => JSON.stringify({ ...VALID_RECIPE, totalTimeMinutes: 35 }),
+      });
+      return (await runImportPipeline(source, memoryDeps({ client }).deps)).recipe;
+    };
+    const untimed = await importWith({});
+    expect(untimed).toBeDefined();
+    expect(untimed?.totalTimeMinutes).toBeUndefined();
+    const time = { totalTimeMinutes: 60, totalTimeText: "Time: 1 hour" };
+    expect((await importWith(time, inputWith("Time: 1 hour")))?.totalTimeMinutes).toBe(60);
+  });
+
+  it("stopper mengder, tider og grader kilden ikke oppgir, og sier hva som er feil (#689)", async () => {
+    const butter = {
+      ingredientId: "ing-smor",
+      sourceLines: ["Butter"],
+      displayQuantity: 15,
+      displayUnit: "g",
+      canonicalQuantity: 15,
+      canonicalUnit: "g",
+    };
+    const client = stubClient({
+      "recipe-extraction": () =>
+        JSON.stringify({
+          ...VALID_EXTRACT,
+          ingredientLines: [...VALID_EXTRACT.ingredientLines, "Butter"],
+        }),
+      "recipe-standardization": () =>
+        JSON.stringify({
+          ...VALID_RECIPE,
+          ingredients: [...VALID_RECIPE.ingredients, butter],
+          steps: ["Stek smøret i 5 minutter.", "Sett i ovnen på 200 °C i 20 minutter."],
+        }),
+    });
+    const { deps, savedCandidates } = memoryDeps({ client });
+    const result = await runImportPipeline(INPUT, deps);
+    expect(result.haltedAt).toBe("standardize");
+    const error = savedCandidates.at(-1)?.lastError;
+    for (const invented of ["15 g", "«5 minutter»", "«200 °C»"]) expect(error).toContain(invented);
+    expect(error).not.toContain("«20 minutter»");
+  });
+
+  it("lar ikke modellen sette skår, pris eller publisering (#689)", async () => {
+    const client = stubClient({
+      "recipe-standardization": () =>
+        JSON.stringify({ ...VALID_RECIPE, pricePerServingNok: 12, status: "published" }),
+    });
+    const { recipe } = await runImportPipeline(INPUT, memoryDeps({ client }).deps);
+    expect(recipe).toMatchObject({ status: "draft", scores: [] });
+    expect(recipe?.pricePerServingNok).toBeUndefined();
+  });
+
+  it("fjerner vekt modellen har anslått for en del, og beholder vekt kilden oppgir (#674)", async () => {
+    const ingredientLines = ["3 slices bread", "2 cans (400 g each) tomatoes"];
+    const line = (
+      ingredientId: string,
+      index: number,
+      count: number,
+      mass: number,
+      part: string,
+    ) => ({
+      ingredientId,
+      sourceLines: [ingredientLines[index]],
+      displayQuantity: count,
+      displayUnit: "stk",
+      countedUnit: part,
+      canonicalQuantity: mass,
+      canonicalUnit: "g",
+    });
+    const client = stubClient({
+      "recipe-extraction": () => JSON.stringify({ ...VALID_EXTRACT, ingredientLines }),
+      "recipe-standardization": () =>
+        JSON.stringify({
+          ...VALID_RECIPE,
+          ingredients: [line("ing-loff", 0, 3, 90, "skive"), line("ing-tomat", 1, 2, 800, "boks")],
+        }),
+    });
+    const { deps, savedCandidates } = memoryDeps({ client });
+    const result = await runImportPipeline(inputWith(...ingredientLines), deps);
+    expect(savedCandidates.at(-1)?.lastError).toBeUndefined();
+    expect(result.recipe?.ingredients.map((item) => item.canonicalQuantity)).toEqual([
+      undefined,
+      800,
+    ]);
+  });
+
   it("ikke-godkjent kilde stopper standardiseringen (defense-in-depth, ADR 0051/0055)", async () => {
     const { deps, savedCandidates } = memoryDeps({ sourceRecords: [] });
     const result = await runImportPipeline(INPUT, deps);
@@ -198,7 +313,7 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
         }),
     });
     const { deps, savedCandidates } = memoryDeps({ client });
-    const result = await runImportPipeline(INPUT, deps);
+    const result = await runImportPipeline(inputWith("2 dl fløte"), deps);
 
     expect(result.outcome).toBe("halted");
     expect(result.haltedAt).toBe("standardize");
@@ -209,7 +324,7 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
 
   it("stopper når en kildemengde i cups er falt bort eller linjen mangler (#609)", async () => {
     const lines = [
-      "1 cup red lentils",
+      "1 cup (200 g) red lentils",
       "½ cup vegetable oil (sunflower or corn oil) for frying",
       "salt etter smak",
     ];
@@ -221,7 +336,7 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
           JSON.stringify({ ...VALID_RECIPE, ingredients: [lentils, ...rest] }),
       });
       const { deps, savedCandidates } = memoryDeps({ client });
-      const result = await runImportPipeline(INPUT, deps);
+      const result = await runImportPipeline(inputWith(...lines), deps);
       return { result, error: savedCandidates.at(-1)?.lastError };
     };
     const oil = { ingredientId: "ing-solsikkeolje", note: "til steking", sourceLines: [lines[1]] };
@@ -263,12 +378,15 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
       };
       const client = stubClient({
         "recipe-extraction": () =>
-          JSON.stringify({ ...VALID_EXTRACT, ingredientLines: ["1 cup red lentils", milk] }),
+          JSON.stringify({
+            ...VALID_EXTRACT,
+            ingredientLines: ["1 cup (200 g) red lentils", milk],
+          }),
         "recipe-standardization": () =>
           JSON.stringify({ ...VALID_RECIPE, ingredients: [...VALID_RECIPE.ingredients, line] }),
       });
       const { deps, savedCandidates } = memoryDeps({ client });
-      const result = await runImportPipeline(INPUT, deps);
+      const result = await runImportPipeline(inputWith(milk), deps);
       return { result, error: savedCandidates.at(-1)?.lastError };
     };
     const lowest = await run(2);

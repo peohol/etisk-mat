@@ -13,6 +13,7 @@ pnpm kall overview                                  # rolle, kø og innhold i ta
 pnpm kall search '{"query":"feta"}'                 # søk før du oppretter noe
 pnpm kall get_ingredient '{"ingredient":"feta"}'    # bevis per dimensjon
 pnpm kall claim_task '{"kinds":["fill_gap"]}'        # ta én oppgave med leie (15 min)
+pnpm kall claim_task '{"kinds":["fill_gap"],"subjectDetails":["price"]}'   # bare prishull
 pnpm kall heartbeat_task '{"taskId":"…","claimToken":"…"}'
 pnpm kall release_task '{"taskId":"…","claimToken":"…","reason":"could_not_complete","note":"Prøvde …"}'
 pnpm kall complete_task '{"taskId":"…","claimToken":"…","result":{"summary":"…","attempts":[],"references":[]}}'
@@ -27,8 +28,12 @@ Nøkkelen leses fra `ETISK_MAT_AGENT_KEY` eller fila i `ETISK_MAT_AGENT_KEY_FILE
 - Rollen følger nøkkelen (`les`, `kunnskap`, `kontroll`, `koordinator`), aldri forespørselen.
 - Ukjente felt avvises. Køavvisninger (`stale_claim`, `lease_expired` …) er tilstand med forklaring.
 - Én aktiv oppgave per gjenstand og type; uttak med `FOR UPDATE SKIP LOCKED`; nytt håndtak per uttak.
-- `could_not_complete` teller mot maks forsøk (standard 3) og blokkerer deretter; `blocked` betyr at
-  oppgaven venter på avklaring.
+- Hvert uttak teller mot maks forsøk (standard 3), og deretter blokkeres oppgaven. Unntaket er
+  `not_attempted` (ikke prøvd, eller må vente litt): da får oppgaven forsøket tilbake. `could_not_complete`
+  = prøvd uten hell, `out_of_time` = påbegynt, `blocked` = venter på avklaring. En oppgave som legges
+  tilbake, går bakerst blant oppgavene med samme prioritet.
+- `overview` viser i `ready` hva rollen din kan ta ut nå. For kontrolløren er det kontrollene som venter;
+  køen sender ingen varsler, så start hver kontrollrunde der.
 - Alle kall logges i `agent_task_events` (append-only), uten nøkler eller kildetekst.
 
 ## Utstede en nøkkel (krever repo-eiers ja)
@@ -96,8 +101,8 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
 
 1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden, også for oppskrifter som er til vurdering eller holdt tilbake av manglende ingrediensdata.
 2. En kunnskapstråd tar ut en oppgave (`claim_task` med `kinds: ["fill_gap"]`), ser på ingrediensen
-   (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier, kildedyr eller
-   utlånere for næring; kodens forslag er bare et startpunkt).
+   (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier med tall, kildedyr
+   eller utlånere for næring; kodens forslag er bare et startpunkt).
 3. `fill_gap` med `taskId`, `claimToken`, `lookupKey` og en begrunnelse. Koden bekrefter uttaket, måler
    dekningen på nytt (et hull som er fylt i mellomtiden overskrives aldri), bygger tallene deterministisk
    fra snapshotet og lagrer dem med de samme vaktene som admin-godkjenningen (f.eks. aldri velferd for
@@ -117,7 +122,21 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
    begrunnelsen. Bruk det når et nytt forsøk trolig gjør samme feil, eller spørsmålet trenger en faglig
    avgjørelse. Hullet venter da i avklaringskøen (se under). Står det allerede en ledig `fill_gap` på
    hullet, blokkeres den. Har en agent reservert hullet akkurat nå, avvises kallet med `fill_in_progress`
-   før noe fjernes; gi da fra deg kontrolloppgaven (`out_of_time`) og prøv igjen senere.
+   før noe fjernes; gi da fra deg kontrolloppgaven (`not_attempted`) og prøv igjen senere.
+   Tallene som er lagret nå, står i `get_ingredient`: `nutrition`, `price`, `environment` og `welfare`, de to
+   siste med kilde, confidence og begrunnelse (kildedyret står i `welfare.classification`). `unavailable` betyr lesefeil, ikke at tallene mangler.
+
+**Klima fra AGRIBALYSE** (ADR 0107 og 20261226-r8cf). Har Poore & Nemecek ingen forsvarlig kategori, søk
+med `environment_candidates` på engelsk eller fransk («maple syrup», «miel») og bruk `lookupKey`
+(`agb:<kode>`) i `fill_gap`. Bruk også AGRIBALYSE når den nærmeste beslektede ingrediensen alt gjør det, så
+like varer måles likt. Tallene lagres med lavere sikkerhet (0,5). Sammenlign med nære rader før du velger:
+ett tall som avviker mye, må vurderes og nevnes i begrunnelsen.
+
+**Samme matvare eller stedfortreder.** `fill_gap` for næring krever `match`. Bruk `same_food` når matvaren er
+samme råvare med samme bearbeiding, eventuelt under et annet navn. Ellers er den en stedfortreder (`proxy`),
+for eksempel «Sirup» for lønnesirup. Koden setter sikkerheten: `same_food` beholder kildens, `proxy` får 60 %
+av den og aldri over 0,4, og ingredienssiden sier hvilken matvare som er brukt. Er du i tvil, bruk `proxy`.
+Kontrolløren ser valget i `payload.match`.
 
 **Næring som datalån.** For næring er `lookupKey` id-en til en korpus-ingrediens med egne
 Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer et næringslån i
@@ -222,7 +241,8 @@ se «Mandat og godkjenning» i AGENTS.md).
    inn (ellers `scope_wider`), og en merknad kan være høyst 1400 tegn.
 4. Svaret blir en gjeldende regel. Tilknyttede oppgaver som fortsatt er blokkert, blir ledige med svaret i
    `payload.clarifications`. Regelen følger med `claim_task`, `get_task` og `get_ingredient` (`rules`)
-   der virkeområdet treffer; agentene skal følge den.
+   der virkeområdet treffer; agentene skal følge den. En kontroll får de samme reglene som arbeidet den
+   kontrollerer. `get_ingredient` viser ikke regler som bare er avgrenset til oppgavetyper.
 5. `close_clarification` trekker et åpent spørsmål som ikke trengs lenger, eller avvikler en regel.
 
 ## «Ikke aktuelt» for hull
@@ -244,7 +264,7 @@ aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall ell
 
 ## Nye ingredienser (trinn B)
 
-Nye ingrediensutkast fra pipelinen avgjøres i agentkøen i stedet for i `/admin/ingredients` (ADR 0180).
+Nye ingrediensutkast fra pipelinen avgjøres i agentkøen (ADR 0180).
 Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godkjent.
 
 1. `enqueue_new_ingredient_tasks` (koordinator) legger utkast uten beslutning inn som
@@ -255,18 +275,26 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
 2. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["review_ingredient"]`) og ser på
    `new_ingredient_candidates` (`ingredient` = slug eller id fra payload): `exactMatches` (samme navn,
    da er `create_new` ulovlig), `nearMatches` (rangerte nære treff, til vurdering), `createNewAllowed` og
-   `canBeTarget` per kandidat. Søk gjerne videre med `search`.
+   `canBeTarget` per kandidat. Nære treff bygger på navn, felles orddel («chiliflak»/«chilipulver») og hva
+   Matvaretabellen kaller matvaren (lasagneplater er «Pasta, naturell, tørr»); `why` sier hvilken. Rene
+   synonymer fanges ikke, så søk videre med `search` og `nutrition_candidates`.
 3. Avgjør med `decide_new_ingredient`: `choice` `merge` (med `target`), `alias` (med `target`, og
-   eventuelt `alias`; standard er utkastets navn) eller `create_new`, og en `rationale`. Avvist valg
-   (`duplicate_exists`, `duplicate_pending`, `invalid_target`, `alias_known`, `alias_taken`): du beholder
+   eventuelt `alias`; standard er utkastets navn) eller `create_new`, og en `rationale`. Har utkastet feil
+   kategori eller «annet», oppgi riktig `category` sammen med `create_new`. Avvist valg
+   (`duplicate_exists`, `duplicate_pending`, `invalid_target`, `alias_known`, `alias_taken`,
+   `invalid_category`): du beholder
    oppgaven og kan velge annerledes. Usikker, eller ikke en ekte ingrediens: `release_task` med `blocked`
    og en forklaring; oppgaven havner i avklaringskøen.
 4. Valget blir en `quality_check` med `payload.reviewWith = "review_new_ingredient"`. Kontrolløren
    avgjør med `review_new_ingredient` (`approve`/`reject`, `reason`, eventuelt `block: true`). `approve`
-   kjører dedup på nytt og lagrer beslutningen i `ingredient_review_decisions` (samme tabell som admin)
-   og aliaset i `ingredient_aliases`. Har en redaktør rukket å vurdere utkastet, svarer den
+   kjører dedup på nytt og lagrer beslutningen i `ingredient_review_decisions` og aliaset i
+   `ingredient_aliases`. En foreslått kategori (`payload.proposedCategory`) lagres samtidig, men
+   overskriver aldri en redaktørs valg (`categoryStored: false`). Er utkastet allerede avgjort, svarer den
    `already_decided` og endrer ingenting. `reject` legger utkastet tilbake i køen med begrunnelsen.
-5. `pnpm apply-reviews` realiserer beslutningene i fil-køen som før.
+5. Neste oppskriftskjøring tar beslutningene i bruk i fil-køen (`pnpm pipeline resume-held-back`).
+6. En ny ingrediens får hullene sine (næring, klima, dyrevelferd, pris) i køen som andre
+   (`enqueue_gap_tasks`). Oppskrifter som var holdt tilbake, tas med i neste `request_recipe_reruns` når
+   næringen er fylt eller avklart som «ikke aktuelt» (`dataComplete` i svaret, ADR 20261226-z9zq).
 
 ## Andre navn på ingredienser
 

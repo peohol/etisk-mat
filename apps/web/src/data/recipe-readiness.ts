@@ -1,15 +1,33 @@
 import "server-only";
-import { Recipe } from "@etisk-mat/domain";
+import {
+  Recipe,
+  gapDimensionKey,
+  isRecipeHeldBack,
+  isSubstantialLine,
+  type IngredientReviewDecision,
+  type LineReadiness,
+} from "@etisk-mat/domain";
 import { loadPipelineCorpus } from "@etisk-mat/repository";
-import { computeOpenIngredientGaps, type IngredientGap } from "@/data/ingredient-gaps";
-import { recipeOpenDataGaps, type RecipeDataGap } from "@/data/ingredient-gaps-core";
+import {
+  computeOpenIngredientGaps,
+  measureIngredientGaps,
+  type IngredientGap,
+} from "@/data/ingredient-gaps";
+import {
+  recipeOpenDataGaps,
+  servingsDataGap,
+  type RecipeDataGap,
+} from "@/data/ingredient-gaps-core";
 import { findPipelineDir } from "@/data/pipeline-admin";
+import { resolveMergedIngredients } from "@/data/published-ingredients";
 import { loadCandidateRecipe } from "@/data/recipe-review";
 import { ruleAllowsCountedSpiceWithoutWeight } from "@/lib/agent-api/gap-rules";
 import { recipeUnresolvedWeightLines, type UnresolvedWeightLine } from "@/lib/recipe-data";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
+import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
+import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 
 /*
  * Publiseringsklar (ADR 0190): en oppskrift er klar for katalogen først når hver ingrediens har alt på
@@ -50,16 +68,16 @@ export async function loadRecipeDataGapsByCandidate(
   for (const candidateId of candidateIds) {
     const recipe = loadCandidateRecipe(candidateId);
     if (!recipe) continue;
-    result.set(
-      candidateId,
-      recipeOpenDataGaps(
+    result.set(candidateId, [
+      ...recipeOpenDataGaps(
         recipe.ingredients.map((line) => line.ingredientId),
         gaps,
         recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById, displayOverrides).filter(
           needsWeight,
         ),
       ),
-    );
+      ...servingsDataGap(recipe),
+    ]);
   }
   return result;
 }
@@ -67,4 +85,92 @@ export async function loadRecipeDataGapsByCandidate(
 /** Åpne datahull for én kandidat (tom liste = publiseringsklar på data). */
 export async function loadRecipeDataGaps(candidateId: string): Promise<RecipeDataGap[]> {
   return (await loadRecipeDataGapsByCandidate([candidateId])).get(candidateId) ?? [];
+}
+
+/** Dekningen nettappen har målt, i den formen `isReadyToResume` trenger. */
+export interface MeasuredCoverage {
+  /** Ingrediensene som er målt. Et utkast som ikke er vurdert ennå, er ikke med. */
+  measuredIds: ReadonlySet<string>;
+  /** Alle datahull, også de avklarte, som `gapDimensionKey`. */
+  gapKeys: ReadonlySet<string>;
+  /** Hullene som er godkjent som «ikke aktuelt» (ADR 0178). */
+  closedKeys: ReadonlySet<string>;
+  /** Avgjørelsene om nye ingredienser (ADR 0180). */
+  decisions: readonly IngredientReviewDecision[];
+}
+
+/**
+ * Ville en tilbakeholdt oppskrift gått videre i en ny kjøring? Samme regel som pipelinen
+ * (`isRecipeHeldBack`), målt med nettappens egne data. Et sammenslått utkast pekes om først, så vekt,
+ * næring og klima måles på samme ingrediens. `unresolvedWeight` gir linjene uten beregnbar vekt.
+ * Pipelinen avgjør til slutt; her velges bare hvem det er verdt å kjøre. Ren funksjon.
+ */
+export function isReadyToResume(
+  recipe: Recipe,
+  unresolvedWeight: (recipe: Recipe) => readonly Pick<UnresolvedWeightLine, "ingredientId">[],
+  coverage: MeasuredCoverage,
+): boolean {
+  const resolve = resolveMergedIngredients(coverage.decisions);
+  const merged: Recipe = {
+    ...recipe,
+    ingredients: recipe.ingredients.map((line) => ({
+      ...line,
+      ingredientId: resolve(line.ingredientId),
+    })),
+  };
+  const unresolvedWeightIds = new Set(unresolvedWeight(merged).map((line) => line.ingredientId));
+  const lines = merged.ingredients.filter(isSubstantialLine).map((line): LineReadiness => {
+    // En underoppskrift er publisert og har egne data (ADR 0120).
+    if (line.subRecipeId !== undefined) {
+      return {
+        massResolvable: true,
+        hasNutrition: true,
+        hasEnvironment: true,
+        nutritionNotNeeded: false,
+      };
+    }
+    const id = line.ingredientId;
+    const has = (dimension: "nutrition" | "environment") =>
+      coverage.measuredIds.has(id) && !coverage.gapKeys.has(gapDimensionKey(id, dimension));
+    return {
+      massResolvable: !unresolvedWeightIds.has(id),
+      hasNutrition: has("nutrition"),
+      hasEnvironment: has("environment"),
+      nutritionNotNeeded: coverage.closedKeys.has(gapDimensionKey(id, "nutrition")),
+    };
+  });
+  return !isRecipeHeldBack(lines);
+}
+
+/** De av de tilbakeholdte kandidatene som nå har dataene de trenger for å gå videre. */
+export async function candidatesReadyToResume(candidateIds: readonly string[]): Promise<string[]> {
+  if (candidateIds.length === 0) return [];
+  const [measured, closedKeys, decisions, borrowExpansion, displayOverrides] = await Promise.all([
+    measureIngredientGaps(),
+    loadClosedGapKeys(),
+    loadIngredientReviewDecisions(),
+    loadActiveBorrowExpansion(),
+    loadActiveDisplayOverrides(),
+  ]);
+  const coverage: MeasuredCoverage = {
+    measuredIds: measured.measuredIds,
+    gapKeys: new Set(
+      measured.gaps.flatMap((gap) =>
+        gap.missing.map((dimension) => gapDimensionKey(gap.ingredientId, dimension)),
+      ),
+    ),
+    closedKeys,
+    decisions,
+  };
+  const recipesById = pipelineRecipesById();
+  return candidateIds.filter((candidateId) => {
+    const recipe = loadCandidateRecipe(candidateId);
+    if (!recipe) return false;
+    return isReadyToResume(
+      recipe,
+      (merged) =>
+        recipeUnresolvedWeightLines(merged, borrowExpansion, recipesById, displayOverrides),
+      coverage,
+    );
+  });
 }

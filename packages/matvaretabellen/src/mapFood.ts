@@ -76,7 +76,20 @@ export const NORWEGIAN_TO_FAO: Readonly<Record<string, string>> = {
   // Pris (ADR 0179): kjernemelk selges i liter og trenger tetthet for kr/kg. Matvaretabellen-snapshotet
   // har ikke kjernemelk; FAO har den samme varen direkte («Milk, buttermilk», 1,022 g/ml).
   kjernemelk: "Milk, buttermilk",
+  // Lønnesirup finnes ikke i Matvaretabellen (#683); FAO har varen direkte («Syrup, maple», 1,32 g/ml).
+  lønnesirup: "Syrup, maple",
 };
+
+/** Tettheten FAO/INFOODS har for navnet via aliasen over, eller `undefined` uten en entydig rad. */
+export function faoDensityForName(name: string): number | undefined {
+  const foodName = NORWEGIAN_TO_FAO[normalizeName(name)];
+  if (foodName === undefined) return undefined;
+  try {
+    return resolveSourcedDensity({ ingredientId: "fao", foodName, label: name }).densityGramPerMl;
+  } catch {
+    return undefined; // Ingen entydig FAO-rad → ingen tetthet (ingen påstand uten kilde).
+  }
+}
 
 /**
  * Eksplisitt utvalg: hvilken Matvaretabellen-matvare som mappes til hvilken `Ingredient`. Ved
@@ -777,18 +790,8 @@ export function mapRowWithSelection(
   // Matvaretabellen-importen bevares (ingen FAO-bevis smugles inn i bunten). Provenansen re-utledes
   // deterministisk fra navnet i web-laget (`ingredient-mass-provenance`, ADR 0084). Bare ved entydig rad.
   if (portionMeasures.densityGramPerMl === undefined) {
-    const faoFoodName = NORWEGIAN_TO_FAO[normalizeName(selection.canonicalName)];
-    if (faoFoodName !== undefined) {
-      try {
-        portionMeasures.densityGramPerMl = resolveSourcedDensity({
-          ingredientId: selection.ingredientId,
-          foodName: faoFoodName,
-          label: selection.canonicalName,
-        }).densityGramPerMl;
-      } catch {
-        // Ingen entydig FAO-rad → ingen tetthet (ingen påstand uten kilde).
-      }
-    }
+    const density = faoDensityForName(selection.canonicalName);
+    if (density !== undefined) portionMeasures.densityGramPerMl = density;
   }
 
   const ingredient = Ingredient.parse({

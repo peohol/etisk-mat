@@ -107,15 +107,24 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
           taskId: FILL_TASK.id,
           claimToken: TOKEN,
           lookupKey: LENDER.id,
+          match: "proxy",
           rationale: "Nærmeste meieriprodukt med egne tall i Matvaretabellen.",
         },
       }),
     ).toMatchObject({ ok: true, data: { completed: true } });
     expect(good.fills).toEqual([
-      expect.objectContaining({ dimension: "nutrition", lookupKey: LENDER.id }),
+      expect.objectContaining({
+        dimension: "nutrition",
+        lookupKey: LENDER.id,
+        nutritionMatch: "proxy",
+      }),
     ]);
     expect(good.enqueued).toEqual([
-      expect.objectContaining({ kind: "quality_check", subjectDetail: "nutrition" }),
+      expect.objectContaining({
+        kind: "quality_check",
+        subjectDetail: "nutrition",
+        payload: expect.objectContaining({ match: "proxy", summary: "lånt" }),
+      }),
     ]);
 
     const bad = nutritionPorts();
@@ -133,6 +142,22 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
     expect(bad.fills).toEqual([]);
   });
 
+  it("fill_gap krever at agenten sier om matvaren er samme matvare eller en stedfortreder (#683)", async () => {
+    const { ports, fills } = nutritionPorts();
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          lookupKey: "mvt:09.015",
+          rationale: "Sirup er det nærmeste i Matvaretabellen.",
+        },
+      }),
+    ).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/proxy/) });
+    expect(fills).toEqual([]);
+  });
+
   it("fill_gap godtar «mvt:<matvarekode>» for en ny matvare fra Matvaretabellen (ADR 0185)", async () => {
     const { ports, fills } = nutritionPorts();
     expect(
@@ -142,6 +167,7 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
           taskId: FILL_TASK.id,
           claimToken: TOKEN,
           lookupKey: "mvt:01.329",
+          match: "same_food",
           rationale: "Mozzarella finnes ikke i korpuset; hentet fra Matvaretabellen.",
         },
       }),
@@ -170,7 +196,14 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
         ...ports.gaps,
         nutritionCandidates: async (query: string) => ({
           ok: true as const,
-          candidates: [{ foodId: "01.329", foodName: `Ost, ${query}`, lenderId: null }],
+          candidates: [
+            {
+              foodId: "01.329",
+              foodName: `Ost, ${query}`,
+              lenderId: null,
+              nutrientsPer100g: { kcal: 280 },
+            },
+          ],
         }),
       },
     };
@@ -181,7 +214,16 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
       }),
     ).toMatchObject({
       ok: true,
-      data: { candidates: [{ foodId: "01.329", foodName: "Ost, mozzarella", lenderId: null }] },
+      data: {
+        candidates: [
+          {
+            foodId: "01.329",
+            foodName: "Ost, mozzarella",
+            lenderId: null,
+            nutrientsPer100g: { kcal: 280 },
+          },
+        ],
+      },
     });
     expect(
       await dispatch(ports, KUNNSKAP, { action: "nutrition_candidates", input: { query: "ost" } }),

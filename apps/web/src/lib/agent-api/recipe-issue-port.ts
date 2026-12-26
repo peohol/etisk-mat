@@ -29,6 +29,7 @@ import {
 import { buildResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
+import { candidatesReadyToResume } from "@/data/recipe-readiness";
 import { triggerPipelineRun } from "@/lib/pipeline-trigger";
 import { SUBMISSION_LOCK_PREFIX } from "./recipe-import-port";
 import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
@@ -337,7 +338,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
           ok: false,
           code: "awaiting_rerun",
           message:
-            "Stegene i denne oppskriften er alt rettet, og rettelsen er ikke tatt i bruk ennå. Gi fra deg oppgaven med release_task (out_of_time) og prøv igjen etter neste kjøring.",
+            "Stegene i denne oppskriften er alt rettet, og rettelsen er ikke tatt i bruk ennå. Gi fra deg oppgaven med release_task (not_attempted) og prøv igjen etter neste kjøring.",
         };
       }
       try {
@@ -484,9 +485,23 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
           })
           .map((decision) => [decision.candidateId, decision.decision] as const),
       );
+      // Tilbakeholdte oppskrifter der agentene har fylt det som manglet.
+      const dataComplete = new Set(
+        await candidatesReadyToResume(
+          [...statusById]
+            .filter(
+              ([candidateId, status]) =>
+                status === "blocked_on_ingredients" &&
+                !decisionByCandidate.has(candidateId) &&
+                !running.has(candidateId),
+            )
+            .map(([candidateId]) => candidateId),
+        ),
+      );
       const candidateIds = new Set([
         ...[...byCandidate.keys()].filter((candidateId) => isCandidateAwaitingReview(candidateId)),
         ...decisionByCandidate.keys(),
+        ...dataComplete,
       ]);
       return [...candidateIds]
         .filter((candidateId) => !running.has(candidateId))
@@ -497,6 +512,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
             recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
             resolutions: byCandidate.get(candidateId) ?? 0,
             ...(decision ? { decision } : {}),
+            ...(dataComplete.has(candidateId) ? { dataComplete: true as const } : {}),
           };
         });
     },
@@ -530,7 +546,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         return title ? `«${title}» (${candidateId})` : candidateId;
       });
       const result = await triggerPipelineRun(
-        `${reason} Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter), og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
+        `${reason} Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter) og «pnpm pipeline resume-held-back» (tilbakeholdte oppskrifter), og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
       );
       if (result.outcome !== "sent" && store) {
         // Ingen kjøring ble sendt: slipp egne låser, ellers ville oppskriftene vært låst i 12 timer.
