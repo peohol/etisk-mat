@@ -29,13 +29,17 @@ const LIVE_BEFORE_RULE = new Set(["recipe-gresk-salat", "recipe-speilegg", "reci
 
 /**
  * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: standardporsjon (pitabrød, loff), en andel
- * av en annen linje (mozzarella) og mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
+ * av en annen linje (mozzarella), ett pund potet når kilden oppgir smør og melk per pund (potetmos), og
+ * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-mozzarella",
   "recipe-falafel: ing-mvt-pitabrod",
   "recipe-gazpacho: ing-mvt-loff",
   "recipe-lasagne-etisk-mat: ing-mvt-miso",
+  "recipe-potetmos: ing-mvt-potet",
+  "recipe-potetmos: ing-mvt-smor",
+  "recipe-potetmos: ing-mvt-melk",
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
 ];
