@@ -410,3 +410,27 @@ describe("unresolvedLineUpperBoundGrams", () => {
     expect(unresolvedLineUpperBoundGrams(countLine)).toBeUndefined();
   });
 });
+
+describe("masse for linjer med intervall (#616)", () => {
+  it.each([
+    // «1–2 tablespoons olive oil»: 2 × 15 ml × 90 g/dl = 27 g.
+    [
+      "olivenolje",
+      { ...makeLine("olje", "ml", 30), displayQuantity: 2, displayUnit: "ss" as const },
+      makeIngredient("olje", 0.9),
+      1,
+      27,
+    ],
+    // «2–3 ripe tomatoes»: 3 × 95 g = 285 g.
+    [
+      "tomat",
+      { ingredientId: "tomat", displayQuantity: 3, displayUnit: "stk" as const, optional: false },
+      makeIngredient("tomat", undefined, 95),
+      2,
+      285,
+    ],
+  ])("%s regnes av høyeste verdi, uansett nedre", (_name, line, ingredient, minimum, grams) => {
+    const result = resolveIngredientMassGrams({ ...line, displayQuantityMin: minimum }, ingredient);
+    expect(result.ok && result.grams).toBeCloseTo(grams, 6);
+  });
+});

@@ -241,9 +241,6 @@ function buildQuantityLine(
       reason: `Den oppdaterte linjen er ugyldig: ${parsed.error.issues[0]?.message ?? "ukjent feil"}`,
     };
   }
-  // Oppgir kilden et intervall, gjelder høyeste verdi, uansett hvem som setter mengden (#616).
-  const range = quantitiesNotHighestInRange([parsed.data]).get(0);
-  if (range !== undefined) return { reason: range.explanation };
   return { line: withSourceRange(parsed.data) };
 }
 
@@ -363,6 +360,15 @@ export function planReviewResolutions(
         const built = buildQuantityLine(existing, resolution.structuredPayload, issue.kind);
         if ("reason" in built) {
           skip(issueId, action, built.reason);
+          break;
+        }
+        // Oppgir kilden et intervall, gjelder høyeste verdi, uansett hvem som setter mengden (#616). Hele
+        // oppskriften vurderes, fordi en annen linje fra samme kildelinje kan være den intervallet gjelder.
+        const notHighest = quantitiesNotHighestInRange(
+          nextIngredients.map((line, position) => (position === linePosition ? built.line : line)),
+        ).get(linePosition);
+        if (notHighest !== undefined) {
+          skip(issueId, action, notHighest.explanation);
           break;
         }
         nextIngredients[linePosition] = built.line;

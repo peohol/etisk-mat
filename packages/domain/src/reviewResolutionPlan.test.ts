@@ -118,6 +118,54 @@ describe("planReviewResolutions", () => {
     expect(detectRecipeShapeReviewIssues("cand-1", set.recipe.ingredients, TS)).toEqual([]);
   });
 
+  it("set_quantity krever høyeste verdi når kilden oppgir et intervall (#616)", () => {
+    const source = "2–3 slices of bread, buttered";
+    const recipe = makeRecipe([
+      line({ ingredientId: "ing-brod", unspecifiedQuantity: true, sourceLines: [source] }),
+    ]);
+    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const set = (displayQuantity: number) =>
+      planReviewResolutions(
+        recipe,
+        [issue!],
+        [
+          resolution(issue!.id, "set_quantity", {
+            structuredPayload: { displayQuantity, displayUnit: "stk" },
+          }),
+        ],
+        NOW,
+      );
+    for (const wrong of [2, 2.5, 4]) {
+      expect(set(wrong).outcomes[0]).toMatchObject({ applied: false });
+      expect(set(wrong).outcomes[0]?.reason).toContain("høyeste verdi: 3 stk");
+    }
+    expect(set(3).recipe.ingredients[0]).toMatchObject({
+      displayQuantity: 3,
+      displayQuantityMin: 2,
+    });
+
+    // Smøret deler kildelinjen med brødet, som alt har høyeste verdi, og kan få sin egen mengde.
+    const shared = makeRecipe([
+      set(3).recipe.ingredients[0]!,
+      line({ ingredientId: "ing-smor", unspecifiedQuantity: true, sourceLines: [source] }),
+    ]);
+    const butterIssue = detectRecipeShapeReviewIssues("cand-1", shared.ingredients, TS).find(
+      (found) => found.linePosition === 1,
+    );
+    const butter = planReviewResolutions(
+      shared,
+      [butterIssue!],
+      [
+        resolution(butterIssue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 10, displayUnit: "g" },
+        }),
+      ],
+      NOW,
+    );
+    expect(butter.outcomes[0]).toMatchObject({ applied: true });
+    expect(butter.recipe.ingredients[1]?.displayQuantityMin).toBeUndefined();
+  });
+
   it("accept_unspecified godtar en linje uten mengde, og den flagges ikke igjen (ADR 0184)", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);

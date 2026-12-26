@@ -100,6 +100,15 @@ describe("buildGuidedSteps", () => {
     expect(gather.text).not.toContain("2 stk");
   });
 
+  it("viser hele intervallet i mise en place (#616)", () => {
+    const [onion, ...rest] = recipe.ingredients;
+    const [gather] = buildGuidedSteps({
+      recipe: { ...recipe, ingredients: [{ ...onion!, displayQuantityMin: 50 }, ...rest] },
+      ingredientsById: new Map([["ing-lok", ingredient("ing-lok", "Løk")]]),
+    });
+    expect(gather?.text).toContain("50–100 g Løk");
+  });
+
   it("gir fortløpende order og ett steg per fremgangsmåte-linje + mise en place", () => {
     expect(steps).toHaveLength(recipe.steps.length + 1);
     expect(steps.map((step) => step.order)).toEqual([0, 1, 2, 3, 4]);
