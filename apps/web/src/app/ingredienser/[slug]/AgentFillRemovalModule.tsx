@@ -8,6 +8,7 @@ import {
   AGENT_FILL_REMOVAL_TEXT,
   agentFillRemovalAnchor,
   type RemovableAgentFillDimension,
+  type RemovedAgentFill,
 } from "./agent-fill-removal";
 
 /* Admin-modul i et dimensjonskort (klima, pris) når verdien er lagt inn automatisk av systemet
@@ -32,6 +33,8 @@ export function AgentFillRemovalModule({
   useActionLoading(pending);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  // Verdien er fjernet, men beskjeden kom ikke fram: neste trykk sender bare beskjeden.
+  const [removed, setRemoved] = useState<RemovedAgentFill>();
 
   const remove = async () => {
     setPending(true);
@@ -42,10 +45,14 @@ export function AgentFillRemovalModule({
       dimension,
       ...(expected ? { expected } : {}),
       ...(comment.trim() ? { comment: comment.trim() } : {}),
+      ...(removed ? { removed } : {}),
     });
     setPending(false);
     if (result.ok) setDone(true);
-    else setError(result.error);
+    else {
+      setError(result.error);
+      if (result.removed) setRemoved(result.removed);
+    }
   };
 
   return (
@@ -87,7 +94,7 @@ export function AgentFillRemovalModule({
                   disabled={pending}
                   onClick={remove}
                 >
-                  {text.confirm}
+                  {removed ? "Send på nytt" : text.confirm}
                 </button>
                 <button
                   type="button"

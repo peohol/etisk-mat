@@ -138,15 +138,6 @@ export type {
   IngredientCategoryPlacementRow,
 } from "./supabase/foodCategoryRow";
 
-// Supabase-backet IngredientGapHint-repository («fyll hull»-hint til agent-innboksen; Fase 5).
-export { SupabaseIngredientGapHintRepository } from "./supabase/ingredientGapHintRepository";
-export { createSupabaseIngredientGapHintStore } from "./supabase/ingredientGapHintStore";
-export { fromIngredientGapHintRow } from "./supabase/ingredientGapHintRow";
-export type {
-  IngredientGapHintRow,
-  IngredientGapHintRowStore,
-} from "./supabase/ingredientGapHintRow";
-
 // Supabase-backet EntityImage-repository (bilder for oppskrifter/ingredienser; ADR 0150).
 export { SupabaseEntityImageRepository } from "./supabase/entityImageRepository";
 export { createSupabaseEntityImageStore } from "./supabase/entityImageStore";

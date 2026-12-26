@@ -2,11 +2,8 @@ import path from "node:path";
 import {
   ReviewIssue,
   ReviewResolution,
-  isRequeueDrivenAction,
   isSystemHandledDataGapIssue,
   pendingReviewIssues,
-  resolutionActionsForIssueKind,
-  type ReviewIssueKind,
   type ReviewResolutionAction,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
@@ -16,31 +13,6 @@ import {
   readJsonFile,
   readJsonFiles,
 } from "./pipeline-admin";
-
-/**
- * Resolusjons-handlingene admin faktisk kan velge for ETT issue, gitt issue-typen OG om kandidaten kan
- * re-inntas. `canRequeue` skal være sann KUN når kandidaten er `needs_review` (apply-CLI-et re-inntar
- * ikke andre statuser).
- *
- * ALLE requeue-drevne handlinger (`requeue`, `set_quantity`, `choose_match`, `enter_data`, `borrow_data`,
- * `link_subrecipe` – se `isRequeueDrivenAction`/ADR 0170) forutsetter en re-skåring: de setter
- * `requeue = true` og/eller skriver oppskrift-/bevis-endringer som først blir korrekte etter at pipelinen
- * kjører på nytt. Tilbys de på en kandidat som IKKE kan re-inntas (f.eks. publisert), ville admin lagret
- * en resolusjon apply-laget fail-closer, mens `pendingReviewIssues` samtidig skjuler det åpne issuet (det
- * har nå en lagret resolusjon) – datahullet forsvinner fra køen uten å bli tettet (Codex P1 på PR #500/501).
- * Derfor filtreres HELE det requeue-drevne settet bort når `canRequeue` er usann.
- *
- * Handlinger som IKKE krever re-skåring (`dismiss`, `remove`, `edit_steps`, `incorporate_subrecipe`)
- * virker uavhengig av status og filtreres ikke. Ren funksjon.
- */
-export function availableResolutionActions(
-  kind: ReviewIssueKind,
-  canRequeue: boolean,
-): ReviewResolutionAction[] {
-  return resolutionActionsForIssueKind(kind).filter(
-    (action) => canRequeue || !isRequeueDrivenAction(action),
-  );
-}
 
 /**
  * Web-data-laget for review-issues (ADR 0102/0103, Fase 3).
@@ -82,11 +54,10 @@ export function loadAllReviewIssues(): ReviewIssue[] {
 }
 
 /**
- * Åpne problemer (uten en resolusjon) som redaktøren faktisk skal ta stilling til. Datahull i
- * ingrediensene (klima, pris, næring, dyrevelferd, kcal-skalering) løses av systemet i agentkøen og er
- * aldri et spørsmål til redaktøren (ADR 0190), så de er tatt ut. Ren funksjon.
+ * Oppskriftens åpne problemer (uten en lagret løsning). Datahull i ingrediensene (klima, pris, næring,
+ * dyrevelferd, kcal-skalering) er et eget spor i agentkøen (ADR 0190) og er tatt ut. Ren funksjon.
  */
-export function pendingEditorIssues(
+export function openRecipeProblems(
   issues: readonly ReviewIssue[],
   resolutions: readonly ReviewResolution[],
 ): ReviewIssue[] {
@@ -96,25 +67,8 @@ export function pendingEditorIssues(
 }
 
 /**
- * Antall åpne problemer redaktøren skal ta stilling til (`pendingEditorIssues`), gruppert per
- * kandidat-id. Issues uten `candidateId` utelates. Ren funksjon.
- */
-export function openIssueCountByCandidate(
-  issues: readonly ReviewIssue[],
-  resolutions: readonly ReviewResolution[],
-): Map<string, number> {
-  const counts = new Map<string, number>();
-  for (const issue of pendingEditorIssues(issues, resolutions)) {
-    if (issue.candidateId === undefined) continue;
-    counts.set(issue.candidateId, (counts.get(issue.candidateId) ?? 0) + 1);
-  }
-  return counts;
-}
-
-/**
- * Bygger et audit-snapshot (ADR 0122) fra en resolusjon + kandidat-id. Ren funksjon, delt av
- * `resolveIssue` (event `applied`) og `undoIssueResolution` (event `undone`) i admin-server-actions:
- * begge skal logge nøyaktig hva resolusjonen var. Tomme felt utelates, slik at
+ * Bygger et audit-snapshot (ADR 0122) fra en resolusjon + kandidat-id. Ren funksjon, brukt av
+ * agent-API-et når en løsning lagres. Tomme felt utelates, slik at
  * `buildReviewAuditEntry` (som krever payload for data-/strukturerte handlinger) håndhever kravene.
  */
 export function reviewResolutionSnapshot(

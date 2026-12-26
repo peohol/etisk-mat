@@ -1,7 +1,6 @@
 import "server-only";
 import { isNutritionLender, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
-import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
 import { loadPipelineReference } from "@/data/published-recipes";
 
 /**
@@ -114,13 +113,5 @@ export async function storeDataBorrow(input: {
     return fail("error", "Klarte ikke å lagre lånet. Prøv igjen.");
   }
 
-  // Et næringslån fyller nærings-hullet, så et ev. innsendt «fyll hull»-hint lukkes best-effort.
-  if (input.borrowNutrition) {
-    try {
-      await getIngredientGapHintRepository()?.delete(ingredientId, "nutrition");
-    } catch {
-      // Ignorer: lånet er lagret; en gjenliggende hint-rad er kun kosmetikk.
-    }
-  }
   return { ok: true };
 }

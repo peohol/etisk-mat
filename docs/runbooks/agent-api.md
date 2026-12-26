@@ -89,13 +89,11 @@ næring (som datalån fra en ingrediens med egne Matvaretabellen-tall, se under)
 Hull koden vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt, smør/margarin,
 vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan), vises med `agentCanFill: false` og en
 forklaring. Slike hull legges aldri i køen, og
-`fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem. Har en redaktør skrevet en
-kommentar på et ærlig miljøhull (f.eks. «bruk nærmeste overordnede kategori»), regnes det som en bevisst
-menneskelig overstyring, og agenten kan fylle det. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
+`fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem på ingredienssiden. Et ærlig
+miljøhull kan agenter bare fylle når en avgjort regel gir lov med `fill_environment_hole`. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
 i en oppgave kan være en korpus-id som ikke finnes i databasen.
 
-1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent; hull med redaktørhint får
-   høyere prioritet). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
+1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
 2. En kunnskapstråd tar ut en oppgave (`claim_task` med `kinds: ["fill_gap"]`), ser på ingrediensen
    (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier, kildedyr eller
    utlånere for næring; kodens forslag er bare et startpunkt).
@@ -130,6 +128,10 @@ deploy. Har ingrediensen allerede et lån (f.eks. for vekt, lagt inn av en redak
 næringsinnhold; finnes ingen, gi fra deg oppgaven med `blocked` og forklar hvorfor (et ærlig hull er bedre
 enn feil tall). En underkjenning fjerner lånet bare hvis det fortsatt er agentens (samme utlåner og
 begrunnelse, ikke utvidet med vekt).
+
+Fjerner en redaktør en automatisk klimaverdi eller pris på ingredienssiden, legges hullet ut på nytt som
+`fill_gap` hvis det er åpent og agenter kan fylle det. `payload.rejected` har valget som ble fjernet og
+eventuelt redaktørens kommentar, på samme form som ved en underkjenning.
 
 Fyllingen lagres direkte og vises med en gang; det er en uttrykkelig beslutning for piloten (ADR 0177,
 tillegg). Agenten produserer aldri tall selv; den tolker og velger, og alt spores i oppgaveresultatet og
@@ -291,12 +293,12 @@ Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kj
 3. Kontroll: `claim_task` (`quality_check`, `reviewWith: review_recipe_decision`) →
    `review_recipe_decision` (`approve` lagrer forkastingen i `recipe_review_decisions` hvis ingen
    beslutning finnes og oppskriften er uendret; `reject`/`block` legger den tilbake).
-4. Koordinatoren: én `request_recipe_reruns` etter runden. Routinen kjører `apply-recipe-reviews`,
+4. Koordinatoren: én `request_recipe_reruns` etter runden. Utføreren kjører `apply-recipe-reviews`,
    som forkaster oppskriften og arkiverer den.
 
 ## Nye oppskrifter fra admin (trinn E)
 
-ADR 0188. Routinen importerer fortsatt; agentkøen passer på at innsendingen ikke blir stående.
+ADR 0188. Utføreren importerer; agentkøen passer på at innsendingen ikke blir stående.
 
 1. `/admin/recipes/new` legger selv inn en `import_recipe`-oppgave. Koordinatoren kjører
    `enqueue_recipe_import_tasks` hver runde; den fanger opp eldre innsendinger og legger inn igjen dem som

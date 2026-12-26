@@ -21,10 +21,6 @@ import {
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
 import { currentNutritionFor } from "./current-nutrition";
-import {
-  getIngredientGapHintRepository,
-  loadIngredientGapHints,
-} from "@/lib/supabase/ingredient-gap-hint";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
@@ -37,27 +33,23 @@ import {
 } from "./gap-fill-nutrition";
 
 const ENVIRONMENT_HOLE_REASON =
-  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det ikke uten at en redaktør har bedt om det i en kommentar på hullet, eller en regel fra redaksjonen eksplisitt gir lov.";
+  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det bare når en regel fra redaksjonen eksplisitt gir lov.";
 
 /**
  * Hvorfor agenter ikke kan fylle dette hullet, eller null. Deterministisk, samme regler som lagringen.
- * Et ærlig miljøhull kan bare overstyres bevisst av et menneske (ADR 0074): har en redaktør lagt en
- * kommentar på hullet, er det redaktørens bestilling, og agenten kan følge den (kontrolløren vurderer).
+ * Et ærlig miljøhull kan bare overstyres bevisst av et menneske (ADR 0074), med en avgjort regel som gir
+ * lov til det (`fill_environment_hole`, ADR 0184).
  */
 function agentBlockedReason(
   ingredientId: string,
   name: string,
   dimension: IngredientGapDimension,
-  editorComment: string | null | undefined,
   nutritionBlocked: (ingredientId: string) => string | null,
   ruleAllowsHole: boolean,
   foreignDairyProxyAllowed: boolean,
 ): string | null {
   if (dimension === "environment") {
-    const editorAsked = Boolean(editorComment?.trim());
-    return isEnvironmentDocumentedHole(name) && !editorAsked && !ruleAllowsHole
-      ? ENVIRONMENT_HOLE_REASON
-      : null;
+    return isEnvironmentDocumentedHole(name) && !ruleAllowsHole ? ENVIRONMENT_HOLE_REASON : null;
   }
   if (dimension === "welfare") {
     return welfareSourceIneligibility(ingredientId, { foreignDairyProxyAllowed });
@@ -74,38 +66,25 @@ function agentBlockedReason(
  * blir kildedyr i registeret. Tallene bygges deterministisk fra versjonerte snapshots (prinsipp 9).
  */
 
-function hintKey(ingredientId: string, dimension: string): string {
-  return `${ingredientId}::${dimension}`;
-}
-
 async function loadOpenGaps(): Promise<OpenGap[]> {
-  const [gaps, hints, nutritionBlocked, holeRules] = await Promise.all([
+  const [gaps, nutritionBlocked, holeRules] = await Promise.all([
     computeIngredientGaps(),
-    loadIngredientGapHints(),
     loadNutritionFillBlocker(),
     loadDecidedClarificationRules(),
   ]);
-  const hintByKey = new Map(
-    hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]),
-  );
   const open: OpenGap[] = [];
   for (const gap of gaps) {
     for (const dimension of gap.missing) {
-      const hint = hintByKey.get(hintKey(gap.ingredientId, dimension));
-      // Et hull en redaktør har skjult som ikke relevant, er ikke arbeid for agentene.
-      if (hint?.status === "dismissed") continue;
       open.push({
         ingredientId: gap.ingredientId,
         slug: gap.slug,
         name: gap.name,
         category: gap.category,
         dimension,
-        hint: hint ? { comment: hint.comment ?? null, sourceUrl: hint.sourceUrl ?? null } : null,
         agentBlockedReason: agentBlockedReason(
           gap.ingredientId,
           gap.name,
           dimension,
-          hint?.comment,
           nutritionBlocked,
           dimension === "environment" && ruleAllowsEnvironmentHole(holeRules, gap),
           dimension === "welfare" && ruleAllowsForeignDairyProxy(holeRules, gap),
@@ -117,14 +96,6 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
     }
   }
   return open;
-}
-
-async function closeHint(ingredientId: string, dimension: IngredientGapDimension): Promise<void> {
-  try {
-    await getIngredientGapHintRepository()?.delete(ingredientId, dimension);
-  } catch {
-    // Kosmetisk: dataen er lagret, så hullet forsvinner uansett fra oversikten.
-  }
 }
 
 /** Korpus-ingrediensen (utlåneren) per matvarekode, så et treff som alt finnes, lånes i stedet. */
@@ -191,7 +162,6 @@ export function createWebGapPort(): GapPort {
         } catch {
           return { ok: false, code: "error", message: "Klarte ikke å lagre. Prøv igjen." };
         }
-        await closeHint(ingredientId, dimension);
         revalidatePath(`/ingredienser/${gap.slug}`);
         return {
           ok: true,
@@ -208,7 +178,6 @@ export function createWebGapPort(): GapPort {
           { foreignDairyProxyAllowed: gap.agentBlockedReason === null },
         );
         if (!result.ok) return { ok: false, code: result.code, message: result.error };
-        await closeHint(ingredientId, dimension);
         revalidatePath(`/ingredienser/${gap.slug}`);
         return {
           ok: true,
@@ -233,9 +202,7 @@ export function createWebGapPort(): GapPort {
         if (gap.agentBlockedReason) {
           return { ok: false, code: "ineligible", message: gap.agentBlockedReason };
         }
-        const filled = await fillPriceGap({ ingredientId, lookupKey, rationale, filledBy });
-        if (filled.ok) await closeHint(ingredientId, dimension);
-        return filled;
+        return fillPriceGap({ ingredientId, lookupKey, rationale, filledBy });
       }
 
       return {

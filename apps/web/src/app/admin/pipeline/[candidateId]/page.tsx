@@ -3,17 +3,13 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  auditEntriesForIssue,
   openBlockerIssues,
-  isSystemHandledDataGapIssue,
   parseAgentRejectionNotes,
   type EvidenceItem,
   type Recipe,
   type ReviewIssue,
   type ReviewResolution,
-  type ReviewResolutionAuditEntry,
 } from "@etisk-mat/domain";
-import { Icon } from "@etisk-mat/ui";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { RecipeDetail } from "@/components/RecipeDetail";
 import {
@@ -22,24 +18,20 @@ import {
   loadRecipeReviewDetail,
   type CandidateIngredientNames,
 } from "@/data/recipe-review";
-import { resolveIssueIngredientName, reviewIssueHeadline } from "@/data/review-issue-name";
+import {
+  resolveIssueIngredientName,
+  reviewIssueExplanationText,
+  reviewIssueHeadline,
+} from "@/data/review-issue-name";
 import {
   DECISION_ACTION_LABEL,
-  decisionNextStepText,
   describeDecisionInput,
-  sortIssuesForCards,
+  sortBlockersFirst,
 } from "@/data/review-decision-summary";
-import {
-  availableResolutionActions,
-  loadReviewIssuesForCandidate,
-  pendingEditorIssues,
-} from "@/data/review-issue";
+import { loadReviewIssuesForCandidate, openRecipeProblems } from "@/data/review-issue";
 import { groupRecipeDataGaps, type RecipeDataGap } from "@/data/ingredient-gaps-core";
 import { loadRecipeDataGaps } from "@/data/recipe-readiness";
-import { canonicalIngredientOptions } from "@/data/published-ingredients";
 import { candidateRecipeAsItWillBe } from "@/data/recipe-edit-baseline";
-import { ReviewIssueForm, type PreviousResolutionInput } from "../_components/ReviewIssueForm";
-import { IssueAccordion, type IssueAccordionCard } from "../_components/IssueAccordion";
 import { ScrollToSection } from "../_components/ScrollToSection";
 import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
 import { deriveLabels, ingredientNameById, pipelineRecipeView } from "@/lib/recipe-data";
@@ -47,16 +39,9 @@ import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
-import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-audit";
 import { BackLink, Pill } from "../../_components/admin-ui";
 import { candidateStatusLabel, READINESS_GAP_LABEL } from "../../_components/labels";
-import {
-  decideRecipe,
-  makeRecipeLive,
-  requestPipelineRun,
-  undoIssueResolution,
-  undoRecipeDecision,
-} from "../actions";
+import { decideRecipe, makeRecipeLive, requestPipelineRun, undoRecipeDecision } from "../actions";
 import { loadCatalogVisibility } from "@/data/live-catalog-status";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
 import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
@@ -81,10 +66,7 @@ const DECISION_LABEL: Record<string, string> = {
 };
 
 /** Status-tilbakemeldinger, med hvilken seksjon de hører hjemme i (vises der handlingen skjedde). */
-const STATUS_BANNER: Record<
-  string,
-  { tone: string; text: string; section: "top" | "issues" | "run" }
-> = {
+const STATUS_BANNER: Record<string, { tone: string; text: string; section: "top" | "run" }> = {
   ok: {
     tone: "bg-green-50 text-green-800 border-green-200",
     text: "Beslutningen er lagret.",
@@ -115,26 +97,6 @@ const STATUS_BANNER: Record<
     text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
     section: "top",
   },
-  issue_ok: {
-    tone: "bg-green-50 text-green-800 border-green-200",
-    text: "Beslutningen er lagret – kortet er grønt og viser hva som skjer videre.",
-    section: "issues",
-  },
-  issue_reopened: {
-    tone: "bg-blue-50 text-blue-800 border-blue-200",
-    text: "Problemet er gjenåpnet for redigering – det du la inn sist er fylt inn i skjemaet.",
-    section: "issues",
-  },
-  issue_not_requeueable: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Denne beslutningen krever at retten settes opp på nytt, men retten er allerede publisert – den ble derfor ikke lagret, og problemet står fortsatt åpent. Manglende data på publiserte retter fylles inn automatisk når nye kilder kommer på plass.",
-    section: "issues",
-  },
-  issue_error: {
-    tone: "bg-red-50 text-red-800 border-red-200",
-    text: "Klarte ikke å lagre beslutningen for problemet. Sjekk feltene og prøv igjen.",
-    section: "issues",
-  },
   run_sent: {
     tone: "bg-green-50 text-green-800 border-green-200",
     text: "Systemet er varslet og setter oppskriften opp på nytt ved neste kjøring (starter normalt innen kort tid).",
@@ -142,12 +104,12 @@ const STATUS_BANNER: Record<
   },
   run_skipped: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Automatisk varsling er ikke slått på i dette miljøet. Beslutningene er trygt lagret, og oppskriften tas ved neste planlagte kjøring.",
+    text: "Automatisk varsling er ikke slått på i dette miljøet. Oppskriften tas ved neste kjøring.",
     section: "run",
   },
   run_failed: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Varselet kom ikke fram til systemet. Beslutningene er trygt lagret, og oppskriften tas uansett ved neste planlagte kjøring.",
+    text: "Varselet kom ikke fram til systemet. Oppskriften tas ved neste kjøring, eller du kan prøve igjen.",
     section: "run",
   },
 };
@@ -227,88 +189,60 @@ function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
   );
 }
 
-/** Chip i kort-overskriften: rød «Må løses», gul «Bør sjekkes», grønn «Avgjort». */
-function severityChip(issue: ReviewIssue, decided: boolean): ReactNode {
-  if (decided) {
-    return (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
-        <Icon name="check" size={11} /> Avgjort
-      </span>
-    );
-  }
+/** Merkelapp for et problem: rød «Må løses», gul «Bør sjekkes», grønn «Løst». */
+function ProblemPill({ issue, solved }: { issue: ReviewIssue; solved: boolean }) {
+  if (solved) return <Pill tone="success">Løst</Pill>;
   return issue.severity === "blocker" ? (
-    <span className="shrink-0 rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">
-      Må løses
-    </span>
+    <Pill tone="danger">Må løses</Pill>
   ) : (
-    <span className="shrink-0 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-      Bør sjekkes
-    </span>
+    <Pill tone="warning">Bør sjekkes</Pill>
   );
 }
 
-/** Innholdet i et AVGJORT (grønt) kort: hva som ble besluttet, hva som skjer videre, og gjenåpning. */
-function DecidedIssueBody({
-  candidateId,
-  issue,
-  resolution,
+/**
+ * Innsyn i oppskriftens problemer (ADR 0181/0189): agentene løser dem med uavhengig kontroll, og
+ * spørsmål bare et menneske kan avgjøre kommer på «Spørsmål til deg». Derfor ingen skjema her.
+ */
+function ProblemList({
+  issues,
+  resolutionByIssue,
+  names,
 }: {
-  candidateId: string;
-  issue: ReviewIssue;
-  resolution: ReviewResolution;
+  issues: readonly ReviewIssue[];
+  resolutionByIssue: ReadonlyMap<string, ReviewResolution>;
+  names: CandidateIngredientNames;
 }) {
-  const inputLines = describeDecisionInput(resolution, ingredientNameById);
   return (
-    <div className="text-sm text-gray-800">
-      <p className="font-medium text-green-900">
-        Din beslutning: {DECISION_ACTION_LABEL[resolution.action] ?? resolution.action}
-      </p>
-      {inputLines.length > 0 ? (
-        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-gray-700">
-          {inputLines.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="mt-2 rounded border border-green-200 bg-white/70 p-2 text-xs text-gray-700">
-        <span className="font-medium text-gray-900">Hva skjer videre: </span>
-        {decisionNextStepText(resolution)}
-      </div>
-      <form action={undoIssueResolution} className="mt-3">
-        <input type="hidden" name="candidateId" value={candidateId} />
-        <input type="hidden" name="issueId" value={issue.id} />
-        <FormBusyIndicator />
-        <button
-          type="submit"
-          className="inline-flex items-center gap-1.5 rounded border border-green-300 bg-white px-2.5 py-1 text-xs font-medium text-green-900 hover:bg-green-100"
-        >
-          <Icon name="swap" size={12} /> Gjenåpne og rediger
-        </button>
-        <span className="ml-2 text-xs text-gray-500">
-          Åpner kortet igjen med det du la inn sist ferdig utfylt.
-        </span>
-      </form>
-    </div>
+    <ul className="space-y-2">
+      {issues.map((issue) => {
+        const resolution = resolutionByIssue.get(issue.id);
+        const name = resolveIssueIngredientName(issue, names);
+        const details = resolution
+          ? describeDecisionInput(resolution, ingredientNameById)
+          : [reviewIssueExplanationText(issue, name)];
+        return (
+          <li key={issue.id} className="em-card p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <ProblemPill issue={issue} solved={resolution !== undefined} />
+              <span className="text-sm font-medium text-gray-900">
+                {reviewIssueHeadline(issue, name)}
+              </span>
+            </div>
+            {resolution ? (
+              <p className="mt-2 text-sm text-gray-700">
+                {DECISION_ACTION_LABEL[resolution.action]}. Tas i bruk ved neste kjøring.
+              </p>
+            ) : null}
+            {details.map((line, i) => (
+              <p key={i} className="mt-1 text-sm text-gray-600">
+                {line}
+              </p>
+            ))}
+          </li>
+        );
+      })}
+    </ul>
   );
-}
-
-/** Siste lagrede input for et issue fra audit-loggen (til forhåndsutfylling ved gjenåpning). */
-function previousInputFromAudit(
-  auditEntries: readonly ReviewResolutionAuditEntry[],
-  issueId: string,
-): PreviousResolutionInput | undefined {
-  const lastApplied = auditEntriesForIssue(auditEntries, issueId).find(
-    (entry) => entry.event === "applied",
-  );
-  if (!lastApplied) return undefined;
-  return {
-    action: lastApplied.action,
-    ...(lastApplied.freeText !== undefined ? { freeText: lastApplied.freeText } : {}),
-    ...(lastApplied.structuredPayload !== undefined
-      ? { structuredPayload: lastApplied.structuredPayload }
-      : {}),
-    ...(lastApplied.notes !== undefined ? { notes: lastApplied.notes } : {}),
-  };
 }
 
 /** Hva som er avgjort for oppskriften, og av hvem (ADR 0189). Agentkontrollens grunn vises for seg. */
@@ -363,10 +297,10 @@ export default async function AdminRecipeReviewPage({
   searchParams,
 }: {
   params: Promise<{ candidateId: string }>;
-  searchParams: Promise<{ status?: string; open?: string }>;
+  searchParams: Promise<{ status?: string }>;
 }) {
   const { candidateId } = await params;
-  const { status, open } = await searchParams;
+  const { status } = await searchParams;
   const detail = loadRecipeReviewDetail(candidateId);
   if (!detail) notFound();
 
@@ -375,8 +309,7 @@ export default async function AdminRecipeReviewPage({
   const title = detail.recipe?.title ?? detail.candidate.sourceTitle ?? candidateId;
   const bannerSection = status ? STATUS_BANNER[status]?.section : undefined;
 
-  // Review-issues (ADR 0102/0103): fil-artefaktene + admins resolusjoner (Supabase). Kortene viser
-  // åpne problemer (rød/gul) og avgjorte (grønn – har en lagret resolusjon).
+  // Review-issues (ADR 0102/0103): fil-artefaktene + lagrede løsninger (Supabase).
   const issues = loadReviewIssuesForCandidate(candidateId);
   const issueIds = new Set(issues.map((issue) => issue.id));
   const resolutions =
@@ -386,18 +319,12 @@ export default async function AdminRecipeReviewPage({
   const resolutionByIssue = new Map(
     resolutions.map((resolution) => [resolution.issueId, resolution]),
   );
-  // Bare det redaktøren skal ta stilling til: datahull i ingrediensene løser systemet selv (ADR 0190) og
-  // vises i stedet som en rolig oversikt fra de levende hullene (`dataGaps` under).
-  const openIssues = pendingEditorIssues(issues, resolutions);
   // Åpne blokkere (ADR 0148): godkjenning omgår publiseringsgaten (ADR 0082) og publiserer oppskriftsfila
   // som den er, så disse manglene ville fulgt med. Signalet leses fra selve issue-artefaktet, ikke fra
   // Supabase-resolusjonene: en lagret, men ikke-anvendt resolusjon endrer ikke fila før pipelinen kjører
   // på nytt, og skal derfor ikke skjule advarselen (Codex P1).
   const openBlockers = openBlockerIssues(issues);
 
-  // Audit-loggen (ADR 0122) brukes nå til å forhåndsutfylle gjenåpnede kort (siste lagrede input) –
-  // tilbakemeldingen bor på selve kortene, ikke i en egen historikk-seksjon (ADR 0160).
-  const auditEntries = await loadAuditEntriesForCandidate(candidateId);
   const ingredientNames: CandidateIngredientNames = loadCandidateIngredientNames(candidateId);
 
   // ── Oppskriften «slik den blir» (ADR 0160): fil-oppskriften + lagrede beslutninger + admin-overlegg ──
@@ -472,58 +399,17 @@ export default async function AdminRecipeReviewPage({
     }
   }
 
-  // ── Problemkortene (trekkspill): blokkere øverst; avgjorte kort blir grønne på plass ──
-  // Uavgjorte datahull-kort vises ikke: de er ikke et spørsmål til redaktøren (ADR 0190). Allerede
-  // avgjorte kort står som før, så historikken ikke forsvinner.
-  const cardIssues = sortIssuesForCards(
-    issues.filter(
-      (issue) =>
-        resolutionByIssue.has(issue.id) ||
-        (issue.status === "open" && !isSystemHandledDataGapIssue(issue)),
-    ),
+  // ── Problemene, blokkere øverst ──
+  // Åpne datahull i ingrediensene vises for seg (`dataGaps`, ADR 0190), så de er ikke med her.
+  const openProblems = openRecipeProblems(issues, resolutions);
+  const listedProblems = sortBlockersFirst(
+    issues.filter((issue) => resolutionByIssue.has(issue.id) || openProblems.includes(issue)),
   );
-  const isUndecided = (issue: ReviewIssue) =>
-    issue.status === "open" && !resolutionByIssue.has(issue.id);
-  const openParamValid = typeof open === "string" && cardIssues.some((issue) => issue.id === open);
-  const initialOpenId = openParamValid ? open! : (cardIssues.find(isUndecided)?.id ?? null);
-
-  const cards: IssueAccordionCard[] = cardIssues.map((issue) => {
-    const resolution = resolutionByIssue.get(issue.id);
-    const ingredientName = resolveIssueIngredientName(issue, ingredientNames);
-    const headline = reviewIssueHeadline(issue, ingredientName);
-    return {
-      id: issue.id,
-      tone: resolution ? "decided" : issue.severity === "blocker" ? "blocker" : "warning",
-      summary: (
-        <>
-          {severityChip(issue, resolution !== undefined)}
-          <span className="text-sm font-medium text-gray-900">{headline}</span>
-          {resolution ? (
-            <span className="hidden text-xs text-green-800 sm:inline">
-              {DECISION_ACTION_LABEL[resolution.action] ?? resolution.action}
-            </span>
-          ) : null}
-        </>
-      ),
-      children: resolution ? (
-        <DecidedIssueBody candidateId={candidateId} issue={issue} resolution={resolution} />
-      ) : (
-        <ReviewIssueForm
-          candidateId={candidateId}
-          issue={issue}
-          actions={availableResolutionActions(issue.kind, canEditCandidate)}
-          ingredientOptions={canonicalIngredientOptions}
-          ingredientName={ingredientName}
-          previous={previousInputFromAudit(auditEntries, issue.id)}
-        />
-      ),
-    };
-  });
-  const decidedCount = cardIssues.length - cardIssues.filter(isUndecided).length;
+  const solvedCount = listedProblems.length - openProblems.length;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <BackLink href="/admin/gaps">Mangler og forslag</BackLink>
+      <BackLink href="/admin/gaps">Oppskrifter og data</BackLink>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
         {(() => {
@@ -535,11 +421,8 @@ export default async function AdminRecipeReviewPage({
 
       {bannerSection === "top" ? <StatusBanner status={status} /> : null}
       {/* Next dropper #anker ved server-action-redirect – rull klient-side til seksjonen med banneret. */}
-      {bannerSection === "issues" || bannerSection === "run" ? (
-        <ScrollToSection
-          targetId={bannerSection === "issues" ? "problemer" : "ny-kjoring"}
-          nonce={Date.now()}
-        />
+      {bannerSection === "run" ? (
+        <ScrollToSection targetId="ny-kjoring" nonce={Date.now()} />
       ) : null}
       {status?.startsWith("live_") ? (
         <ScrollToSection targetId="synlighet" nonce={Date.now()} />
@@ -549,7 +432,7 @@ export default async function AdminRecipeReviewPage({
           innebygd redigering (ADR 0152/0159). */}
       <Section id="oppskrift" title="Slik blir oppskriften">
         <p className="text-sm text-gray-600">
-          Dette er oppskriften slik den vil se ut for besøkende, med beslutningene dine regnet inn.
+          Dette er oppskriften slik den vil se ut for besøkende, med løsningene under regnet inn.
           {canEditCandidate
             ? " Du kan endre steg, ingredienser og detaljer direkte med «Rediger oppskriften»."
             : ""}
@@ -669,19 +552,25 @@ export default async function AdminRecipeReviewPage({
         </Section>
       ) : null}
 
-      {/* Problemkortene (ADR 0160): trekkspill der ett kort er åpent om gangen. Røde kort må løses
-          før publisering, gule bør sjekkes, grønne er avgjort. */}
-      {cardIssues.length > 0 ? (
+      {/* Problemene løses av agentene med uavhengig kontroll (ADR 0181). Bare innsyn her. */}
+      {listedProblems.length > 0 ? (
         <Section
           id="problemer"
-          title={`Problemer som krever vurdering (${openIssues.length} åpne${decidedCount > 0 ? `, ${decidedCount} avgjort` : ""})`}
+          title={`Problemer i oppskriften (${openProblems.length} åpne${solvedCount > 0 ? `, ${solvedCount} løst` : ""})`}
         >
-          {bannerSection === "issues" ? <StatusBanner status={status} /> : null}
           <p className="mb-3 mt-1 text-sm text-gray-600">
-            Ta ett kort om gangen: rødt må løses før publisering, gult bør sjekkes. Når du lagrer en
-            beslutning blir kortet grønt og viser hva som skjer videre.
+            Systemet løser disse selv, og en uavhengig kontroll sjekker hver løsning. Du trenger
+            ikke gjøre noe. Må du avgjøre noe, kommer det på{" "}
+            <Link href="/admin/sporsmal" className="font-medium text-gray-900 underline">
+              Spørsmål til deg
+            </Link>
+            .
           </p>
-          <IssueAccordion cards={cards} initialOpenId={initialOpenId} />
+          <ProblemList
+            issues={listedProblems}
+            resolutionByIssue={resolutionByIssue}
+            names={ingredientNames}
+          />
           {detail.explanationShort || detail.requiredActions.length > 0 ? (
             <AnimatedDetails
               className="mt-4 text-sm text-gray-600"
@@ -714,7 +603,7 @@ export default async function AdminRecipeReviewPage({
           ) : null}
         </Section>
       ) : detail.blockers.length > 0 ? (
-        // Ingen problemkort, men gaten holdt kandidaten tilbake av andre grunner – vis dem.
+        // Ingen registrerte problemer, men gaten holdt kandidaten tilbake av andre grunner – vis dem.
         <Section id="problemer" title="Hvorfor holdt tilbake">
           <ul className="list-disc space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-4 pl-8 text-sm text-amber-900">
             {detail.blockers.map((blocker, i) => (
@@ -737,17 +626,17 @@ export default async function AdminRecipeReviewPage({
       ) : null}
 
       {/* «Send til ny kjøring» (ADR 0158/0159): eksplisitt bekreftelse med ærlig utfall – aldri
-          stille automatikk. Beslutningene er lagret uansett; tidsplan-kjøringen er fallback. */}
+          stille automatikk. Agentene bestiller selv kjøring for løsningene sine. */}
       {canEditCandidate ? (
         <Section id="ny-kjoring" title="Send til ny kjøring">
           {bannerSection === "run" ? <StatusBanner status={status} /> : null}
           <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
             <p className="text-sm text-gray-700">
               {resolutions.length === 0
-                ? "Når du har lagret beslutninger på kortene over, legges de inn i oppskriften ved neste kjøring. Du kan be systemet ta oppskriften nå."
+                ? "Systemet tar oppskriften ved neste kjøring. Du kan be om at den tas nå, for eksempel etter at du har redigert den."
                 : requeuePending
-                  ? `${resolutions.length === 1 ? "Beslutningen din er lagret og ber" : `${resolutions.length} beslutninger er lagret, og minst én ber`} om at oppskriften settes opp på nytt. Systemet tar den ved neste kjøring – eller du kan be om at den tas nå.`
-                  : `${resolutions.length === 1 ? "Beslutningen din er lagret og legges" : `${resolutions.length} beslutninger er lagret og legges`} inn ved neste kjøring. Du kan be systemet ta oppskriften nå.`}
+                  ? `${resolutions.length === 1 ? "1 løsning er lagret og gjør" : `${resolutions.length} løsninger er lagret og gjør`} at oppskriften settes opp på nytt ved neste kjøring. Du kan be om at den tas nå.`
+                  : `${resolutions.length === 1 ? "1 løsning er lagret og legges" : `${resolutions.length} løsninger er lagret og legges`} inn ved neste kjøring. Du kan be om at den tas nå.`}
             </p>
             <form action={requestPipelineRun} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />

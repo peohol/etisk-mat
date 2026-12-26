@@ -1,6 +1,6 @@
 # ADR 0147 – Agent-kjøring som fyller ingrediens-hull fra hint-køen
 
-- Status: akseptert
+- Status: Erstattet av agentkøen (ADR 0177) og ADR 20261226-14sp
 - Dato: 2026-07-01
 - Kontekst-ADR-er: 0051 (crawling-policy), 0053/0140 (Routine-håndtrykk for frakoblede
   forslags-workflows), 0101 (deterministisk kryssjekk), 0113 (`enter_data`-apply), 0135/0138

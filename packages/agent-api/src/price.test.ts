@@ -68,7 +68,6 @@ function pricePorts(activeTasks: AgentTask[] = []) {
           name: "Bulgur",
           category: "grain",
           dimension: "price" as const,
-          hint: null,
         },
       ],
       fillGap: async (input: Parameters<GapPort["fillGap"]>[0]) => {
