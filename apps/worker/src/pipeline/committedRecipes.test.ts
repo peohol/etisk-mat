@@ -29,46 +29,15 @@ const LIVE_BEFORE_RULE = new Set(["recipe-gresk-salat", "recipe-speilegg", "reci
 
 /**
  * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: standardporsjon (pitabrød, loff), en andel
- * av en annen linje (mozzarella) og mengder repo-eier har satt selv (tzatziki).
+ * av en annen linje (mozzarella) og mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-mozzarella",
   "recipe-falafel: ing-mvt-pitabrod",
   "recipe-gazpacho: ing-mvt-loff",
+  "recipe-lasagne-etisk-mat: ing-mvt-miso",
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
-];
-
-/**
- * Eldre linjer der modellen anslo mengden før kontrollen kom. De rettes i #695 og fjernes herfra etter
- * hvert; testen feiler når en rettet linje blir stående. Nye oppskrifter skal ikke inn her.
- */
-const WAITING_FOR_CORRECTION = [
-  "recipe-bruschetta: ing-mvt-loff",
-  "recipe-bruschetta: ing-mvt-hvitlok",
-  "recipe-coleslaw: ing-mvt-hodekal",
-  "recipe-coleslaw: ing-mvt-lok",
-  "recipe-gazpacho: ing-mvt-agurk",
-  "recipe-gazpacho: ing-mvt-agurk",
-  "recipe-gazpacho: ing-mvt-lok",
-  "recipe-gazpacho: ing-mvt-paprika-gronn",
-  "recipe-gronnsaksuppe: ing-mvt-smor",
-  "recipe-krydret-tomatsuppe: ing-mvt-hermetiske-tomater",
-  "recipe-krydret-tomatsuppe: ing-mvt-kremflote",
-  "recipe-lasagne-etisk-mat: ing-mvt-miso",
-  "recipe-osteomelett: ing-mvt-salt",
-  "recipe-osteomelett: ing-mvt-gulost",
-  "recipe-osteomelett: ing-mvt-smor",
-  "recipe-pico-de-gallo: ing-mvt-tomat",
-  "recipe-pico-de-gallo: ing-mvt-lok",
-  "recipe-potetmos: ing-mvt-potet",
-  "recipe-potetmos: ing-mvt-smor",
-  "recipe-potetmos: ing-mvt-melk",
-  "recipe-salsa: ing-mvt-lok",
-  "recipe-tabbouleh: ing-mvt-bulgurgryn",
-  "recipe-tabbouleh: ing-mvt-persille",
-  "recipe-tabbouleh: ing-mvt-paprika",
-  "recipe-tabbouleh: ing-mvt-paprika",
 ];
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));
@@ -156,12 +125,12 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("har bare mengder kilden oppgir, utenom dem som er avgjort eller venter på retting", () => {
+  it("har bare mengder kilden oppgir, utenom dem som er avgjort", () => {
     const wrong = imported.flatMap(({ recipe, extract }) =>
       [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()].map(
         (position) => `${recipe.id}: ${recipe.ingredients[position]!.ingredientId}`,
       ),
     );
-    expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES, ...WAITING_FOR_CORRECTION].sort());
+    expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());
   });
 });

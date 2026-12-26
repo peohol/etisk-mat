@@ -9,11 +9,10 @@
     "ingredients": [
       {
         "ingredientId": "ing-mvt-hermetiske-tomater",
-        "displayQuantity": 800,
-        "displayUnit": "g",
-        "canonicalQuantity": 800,
-        "canonicalUnit": "g",
-        "note": "ca. 4 kopper",
+        "displayQuantity": 946,
+        "displayUnit": "ml",
+        "canonicalQuantity": 946,
+        "canonicalUnit": "ml",
         "optional": false,
         "form": "i terninger",
         "sourceLines": [
@@ -22,11 +21,10 @@
       },
       {
         "ingredientId": "ing-mvt-kremflote",
-        "displayQuantity": 930,
-        "displayUnit": "g",
-        "canonicalQuantity": 930,
-        "canonicalUnit": "g",
-        "note": "ca. 4 kopper kremfløte",
+        "displayQuantity": 946,
+        "displayUnit": "ml",
+        "canonicalQuantity": 946,
+        "canonicalUnit": "ml",
         "optional": false,
         "sourceLines": [
           "4 cups heavy cream"

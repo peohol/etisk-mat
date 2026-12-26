@@ -56,8 +56,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Tider, grader og mengder i importerte oppskrifter må stå i kilden
       ([#689](https://github.com/peohol/etisk-mat/issues/689), ADR 20261226-hp95). Mangler samlet tid i
       kilden, står den tom.
-- [ ] 25 eldre linjer har mengder kilden ikke oppgir ([#695](https://github.com/peohol/etisk-mat/issues/695),
-      Kunnskap).
+- [x] Mengder kilden ikke oppgir, er rettet i ti eldre oppskrifter
+      ([#695](https://github.com/peohol/etisk-mat/issues/695)). Fire varer mangler kildebelagt vekt for
+      målet kilden bruker (helt brød, bunt persille, hakket tomat og revet mozzarella), og potetmos
+      mangler mengde for poteten.
 - [x] Amerikanske pannekaker og tabbouleh har kildens antall porsjoner, 3 og 8
       ([#681](https://github.com/peohol/etisk-mat/issues/681)).
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og

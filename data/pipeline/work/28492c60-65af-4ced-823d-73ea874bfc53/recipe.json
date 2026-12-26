@@ -7,11 +7,11 @@
   "ingredients": [
     {
       "ingredientId": "ing-mvt-bulgurgryn",
-      "displayQuantity": 140,
-      "displayUnit": "g",
-      "canonicalQuantity": 140,
-      "canonicalUnit": "g",
-      "note": "1 kopp, tørr",
+      "displayQuantity": 240,
+      "displayUnit": "ml",
+      "canonicalQuantity": 240,
+      "canonicalUnit": "ml",
+      "note": "tørr",
       "optional": false
     },
     {
@@ -49,31 +49,25 @@
     },
     {
       "ingredientId": "ing-mvt-persille",
-      "displayQuantity": 50,
-      "displayUnit": "g",
-      "canonicalQuantity": 50,
-      "canonicalUnit": "g",
-      "note": "1 bunt",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "bunt",
       "optional": false,
       "form": "finhakket"
     },
     {
       "ingredientId": "ing-gronn-paprika",
-      "displayQuantity": 75,
-      "displayUnit": "g",
-      "canonicalQuantity": 75,
-      "canonicalUnit": "g",
-      "note": "ca. ½ grønn paprika",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "note": "grønn",
       "optional": true,
       "form": "finhakket"
     },
     {
       "ingredientId": "ing-rod-paprika",
-      "displayQuantity": 75,
-      "displayUnit": "g",
-      "canonicalQuantity": 75,
-      "canonicalUnit": "g",
-      "note": "ca. ½ rød paprika",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "note": "rød",
       "optional": true,
       "form": "finhakket"
     },
