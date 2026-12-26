@@ -4,8 +4,8 @@
  */
 export const PROMPT_VERSIONS = {
   sourceSearch: "source-search@0.1.1",
-  recipeExtraction: "recipe-extraction@0.3.0",
-  recipeStandardization: "recipe-standardization@0.10.0",
+  recipeExtraction: "recipe-extraction@0.4.0",
+  recipeStandardization: "recipe-standardization@0.11.0",
   recipeDedup: "recipe-dedup@0.1.1",
   ingredientExtraction: "ingredient-extraction@0.3.1",
   ingredientCanonicalization: "ingredient-canonicalization@0.1.1",
@@ -14,7 +14,7 @@ export const PROMPT_VERSIONS = {
   skepticReview: "skeptic-review@0.1.1",
   explanationGeneration: "explanation-generation@0.1.1",
   monitorReview: "monitor-review@0.1.1",
-  guidedStepGeneration: "guided-step-generation@0.7.1",
+  guidedStepGeneration: "guided-step-generation@0.8.0",
   substitutionSuggestion: "substitution-suggestion@0.1.1",
   welfareSourceClassification: "welfare-source-classification@0.3.1",
   imageGeneration: "image-generation@0.1.1",

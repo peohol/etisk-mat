@@ -20,6 +20,7 @@
     "Bake on middle shelf of oven for 60 minutes, or until a toothpick inserted into the center of the loaf comes out clean."
   ],
   "totalTimeMinutes": 60,
+  "totalTimeText": "Time = 1 hour",
   "category": "Bread recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I"
 }

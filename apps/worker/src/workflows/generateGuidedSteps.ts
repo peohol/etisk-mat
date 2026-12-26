@@ -57,7 +57,12 @@ export function generateGuidedSteps(
     promptVersion,
     prompt: guidedStepGenerationPrompt(input),
     // Bundet til oppskriftens ingredienslinjer: et steg som refererer en posisjon utenfor området avvises.
-    schema: recipeStepGenerationSchemaFor(input.ingredients.length),
+    // Tider og grader skal stå i oppskriften, så en nedtelling aldri viser et anslag (#689).
+    schema: recipeStepGenerationSchemaFor(input.ingredients.length, [
+      ...input.freeformSteps,
+      ...input.ingredients.flatMap((line) => line.note ?? []),
+      ...(input.adminInstructions ?? []),
+    ]),
     schemaName: "RecipeStepGenerationResult",
     schemaVersion: promptVersion.version,
     client,

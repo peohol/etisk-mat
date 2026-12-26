@@ -1,4 +1,5 @@
 import {
+  ARTICLE,
   FRACTION_CHARS,
   IMPRECISE_SOURCE_UNITS,
   IMPRECISE_UNIT_TOLERANCE,
@@ -6,6 +7,7 @@ import {
   normalizeQuantityText,
   numberRanges,
   readLeadingNumber,
+  UNIT,
   unicodeFraction,
   withoutNumberRanges,
 } from "./quantityNotation";
@@ -50,16 +52,25 @@ export interface QuantityMismatch {
 }
 
 /** Leser et tvetydig kildemål fra starten av teksten («½ cup oil»), eller `null`. */
-function readImpreciseQuantity(
-  text: string,
-): { value: number; factors: readonly number[]; unit: CanonicalUnit } | null {
+function readImpreciseQuantity(text: string): {
+  value: number;
+  factors: readonly number[];
+  unit: CanonicalUnit;
+  /** Antall tegn målet opptar, fra starten av teksten. */
+  length: number;
+} | null {
   const leading = readLeadingNumber(text);
   if (leading === null || !(leading.value > 0)) return null;
   const rest = leading.rest.toLowerCase().replace(/^[\s-]+/, "");
-  const entry = IMPRECISE_SOURCE_UNITS.find(({ words }) =>
-    words.some((word) => rest.startsWith(word) && !/^\p{L}/u.test(rest.slice(word.length))),
-  );
-  return entry ? { value: leading.value, factors: entry.factors, unit: entry.unit } : null;
+  for (const { words, factors, unit } of IMPRECISE_SOURCE_UNITS) {
+    const word = words.find(
+      (candidate) => rest.startsWith(candidate) && !/^\p{L}/u.test(rest.slice(candidate.length)),
+    );
+    if (word === undefined) continue;
+    const length = text.length - rest.length + word.length;
+    return { value: leading.value, factors, unit, length };
+  }
+  return null;
 }
 
 /**
@@ -68,7 +79,15 @@ function readImpreciseQuantity(
  * volumenhet (da hopper kryssjekken over linjen – ingen gjetting, ingen falske treff).
  */
 export function parseSourceMassOrVolume(line: string): ParsedSourceQuantity | null {
-  const leading = readLeadingNumber(line);
+  const measure = readMeasure(line);
+  return measure && { line, quantity: measure.quantity, unit: measure.unit };
+}
+
+/** Som {@link parseSourceMassOrVolume}, med hvor mange tegn mengden opptar fra starten av teksten. */
+function readMeasure(
+  text: string,
+): { quantity: number; unit: CanonicalUnit; length: number } | null {
+  const leading = readLeadingNumber(text);
   if (leading === null || !(leading.value > 0)) return null;
 
   // Første «ord» etter tallet skal være enheten. Tillat at enheten henger på tallet (200g).
@@ -78,9 +97,9 @@ export function parseSourceMassOrVolume(line: string): ParsedSourceQuantity | nu
   if (!conversion) return null;
 
   return {
-    line,
     quantity: leading.value * conversion.factor,
     unit: conversion.unit,
+    length: text.length - leading.rest.length + unitMatch[0].length,
   };
 }
 
@@ -160,6 +179,71 @@ const NUMBER_START_IN_TEXT = new RegExp(
   "giu",
 );
 
+/** En mengde i gram eller milliliter, med slingringsmonnet omregningen gir. */
+interface StatedAmount {
+  value: number;
+  tolerance: number;
+}
+
+/** «1 lb 4 oz» og «1 cup + 2 tbsp»: to mål rett etter hverandre er én mengde. */
+const ADDED_MEASURE = /^\s*(?:(?:\+|&|,|plus|pluss|and|og)\s*)?$/iu;
+/** «2 x 400 g» og «2 cans (400 g each)»: målet gjelder hver enhet. */
+const PER_PACKAGE = new RegExp(`^\\s*(?:[x×*]|${UNIT})?\\s*(?:of|med|à)?\\s*\\(?$`, "iu");
+
+/** Mengdene teksten oppgir i enheten, hver med de mulige omregningene: enkeltvis, summert og ganget opp. */
+function statedAmounts(text: string, unit: CanonicalUnit): StatedAmount[][] {
+  const measures: { start: number; end: number; amounts: StatedAmount[] }[] = [];
+  const counts: { value: number; end: number }[] = [];
+  for (const start of numberStarts(text)) {
+    const tail = text.slice(start);
+    const parsed = readMeasure(tail);
+    const imprecise = readImpreciseQuantity(tail);
+    if (parsed?.unit === unit) {
+      const tolerance = Math.max(0.5, parsed.quantity * 0.005);
+      const amounts = [{ value: parsed.quantity, tolerance }];
+      measures.push({ start, end: start + parsed.length, amounts });
+    } else if (imprecise?.unit === unit) {
+      const amounts = imprecise.factors.map((factor) => {
+        const value = imprecise.value * factor;
+        return { value, tolerance: value * IMPRECISE_UNIT_TOLERANCE };
+      });
+      measures.push({ start, end: start + imprecise.length, amounts });
+    } else if (!parsed && !imprecise) {
+      const leading = readLeadingNumber(tail);
+      if (leading) counts.push({ value: leading.value, end: text.length - leading.rest.length });
+    }
+  }
+  return measures.flatMap(({ start, amounts }) => {
+    const before = measures.find(
+      (other) => other.end <= start && ADDED_MEASURE.test(text.slice(other.end, start)),
+    );
+    const count = counts.find(
+      (other) => other.end <= start && PER_PACKAGE.test(text.slice(other.end, start)),
+    );
+    return [
+      amounts,
+      ...(before
+        ? [
+            amounts.flatMap((amount) =>
+              before.amounts.map((first) => ({
+                value: first.value + amount.value,
+                tolerance: first.tolerance + amount.tolerance,
+              })),
+            ),
+          ]
+        : []),
+      ...(count
+        ? [
+            amounts.map(({ value, tolerance }) => ({
+              value: value * count.value,
+              tolerance: tolerance * count.value,
+            })),
+          ]
+        : []),
+    ];
+  });
+}
+
 /**
  * Finnes mengden igjen i teksten (ADR 0101, ADR 0181)? Når en agent setter en mengde på en
  * oppskriftslinje, skal tallet kunne leses deterministisk ut av oppskriftens egen tekst (notat,
@@ -179,39 +263,23 @@ export function quantityFoundInText(
   quantity: { displayQuantity: number; displayUnit: string },
 ): boolean {
   const target = DISPLAY_UNIT_TO_CANONICAL[quantity.displayUnit];
-  for (const rawText of texts) {
+  return texts.some((rawText) => {
     const text =
       sourceQuantityRange(rawText)?.highText ?? withoutNumberRanges(normalizeQuantityText(rawText));
-    for (const start of numberStarts(text)) {
-      const tail = text.slice(start);
-      if (target) {
-        const targetQuantity = quantity.displayQuantity * target.factor;
-        const parsed = parseSourceMassOrVolume(tail);
-        if (
-          parsed &&
-          parsed.unit === target.unit &&
-          quantitiesMatch(parsed.quantity, targetQuantity)
-        ) {
-          return true;
-        }
-        const imprecise = readImpreciseQuantity(tail);
-        if (
-          imprecise?.unit === target.unit &&
-          imprecise.factors.some((factor) => {
-            const expected = imprecise.value * factor;
-            return Math.abs(targetQuantity - expected) <= expected * IMPRECISE_UNIT_TOLERANCE;
-          })
-        ) {
-          return true;
-        }
-      } else if (quantity.displayUnit === "stk") {
-        if (parseSourceMassOrVolume(tail) || readImpreciseQuantity(tail)) continue;
-        const leading = readLeadingNumber(tail);
-        if (leading && Math.abs(leading.value - quantity.displayQuantity) < 1e-9) return true;
-      }
+    if (target) {
+      const wanted = quantity.displayQuantity * target.factor;
+      return statedAmounts(text, target.unit).some((amounts) =>
+        amounts.some(({ value, tolerance }) => Math.abs(wanted - value) <= tolerance),
+      );
     }
-  }
-  return false;
+    if (quantity.displayUnit !== "stk") return false;
+    return numberStarts(text).some((start) => {
+      const tail = text.slice(start);
+      if (parseSourceMassOrVolume(tail) || readImpreciseQuantity(tail)) return false;
+      const leading = readLeadingNumber(tail);
+      return leading !== null && Math.abs(leading.value - quantity.displayQuantity) < 1e-9;
+    });
+  });
 }
 
 /**
@@ -228,6 +296,47 @@ export function withoutEstimatedPieceMass(line: RecipeIngredient): RecipeIngredi
     quantityFoundInText(line.sourceLines ?? [], { displayQuantity, displayUnit: canonicalUnit }),
   );
   return statedInSource ? line : rest;
+}
+
+/** «a lemon», «saft av en sitron»: artikkelen er antallet når modellen har skrevet ett stykk. */
+const SINGLE_ITEM = new RegExp(`(?<!\\p{L})(?:${ARTICLE}|én|ett|one)(?!\\p{L})`, "iu");
+/** «et par egg» er to, og «1,000 g» er tusen gram når det er slik mengden er skrevet av. */
+const loosely = (text: string): string =>
+  text
+    .replace(/(?<!\p{L})(?:a\s+(?:couple|pair)(?:\s+of)?|et\s+par)(?!\p{L})/giu, "2")
+    .replace(/(\d)[.,](?=\d{3}(?!\d))/gu, "$1");
+
+/**
+ * Oppskriftslinjer med en mengde kilden ikke oppgir (#689): posisjon → forklaring. Mengden skal kunne
+ * leses ut av kildelinjene linjen bygger på, eller av trinnene når ingrediensen bare er nevnt der. Ellers
+ * har modellen anslått den («Potatoes» → 800 g), eller gjort volum eller antall om til en gjettet vekt.
+ * Ren funksjon.
+ */
+export function quantitiesNotInSource(
+  ingredients: readonly QuantifiedLine[],
+  sourceSteps: readonly string[],
+): Map<number, string> {
+  const unsupported = new Map<number, string>();
+  ingredients.forEach(({ sourceLines, displayQuantity, displayUnit }, position) => {
+    if (!displayQuantity || !displayUnit) return;
+    const texts = sourceLines ?? sourceSteps;
+    if (
+      quantityFoundInText([...texts, ...texts.map(loosely)], { displayQuantity, displayUnit }) ||
+      (displayUnit === "stk" &&
+        displayQuantity === 1 &&
+        texts.some((text) => SINGLE_ITEM.test(text)))
+    ) {
+      return;
+    }
+    const written = `${displayQuantity} ${displayUnit}`;
+    unsupported.set(
+      position,
+      sourceLines
+        ? `Kilden sier «${sourceLines.join("», «")}», men linjen har ${written}.`
+        : `En linje uten kildelinje har ${written}, men trinnene oppgir ikke mengden.`,
+    );
+  });
+  return unsupported;
 }
 
 /** Høyeste verdi i intervallet, i visningsenheter («14–16 oz» → 454 g, «2–3 tbsp» → 3 ss). */

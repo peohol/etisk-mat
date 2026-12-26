@@ -1,23 +1,13 @@
 import type { ExtractedRecipe } from "./extractedRecipe";
 import { countWordValue } from "./quantityNotation";
 import type { Recipe } from "./recipe";
+import { isQuotedFromSource } from "./sourceText";
 
 /**
  * Hvor antallet porsjoner kommer fra (#674). Alle tall per porsjon bygger på antallet, så det skal komme
  * fra kilden. Oppgir kilden det ikke, merker koden antallet som et anslag (`servingsNotInSource`), og
  * oppskriften holdes tilbake. Rene funksjoner uten LLM.
  */
-
-const words = (text: string): string[] =>
-  text
-    .toLowerCase()
-    .normalize("NFC")
-    .split(/[^\p{L}\d]+/u)
-    .filter(Boolean);
-
-/** Råkilden uten HTML-merking, som ord, slik at «<b>4</b> porsjoner» finnes igjen som «4 porsjoner». */
-const sourceWords = (rawSource: string): string =>
-  ` ${words(rawSource.replace(/<[^>]*>|&nbsp;/g, " ")).join(" ")} `;
 
 /**
  * Hvorfor antallet i uthentingen ikke er belagt i kilden, eller `null` når det er det (eller når det
@@ -32,10 +22,10 @@ export function unsupportedServingsReason(
   if (servingsText === undefined) {
     return '"servings" krever "servingsText" med kildens egne ord om porsjonene. Oppgir ikke kilden antallet, utelat begge.';
   }
-  const quoted = words(servingsText);
-  if (quoted.length === 0 || !sourceWords(rawSource).includes(` ${quoted.join(" ")} `)) {
+  if (!isQuotedFromSource(servingsText, rawSource)) {
     return `"servingsText" («${servingsText}») står ikke ordrett i kilden. Kopier kildens ord, eller utelat "servings".`;
   }
+  const quoted = servingsText.split(/[^\p{L}\d]+/u);
   if (!quoted.some((word) => Number(word) === servings || countWordValue(word) === servings)) {
     return `"servings" er ${servings}, men «${servingsText}» oppgir ikke det tallet.`;
   }

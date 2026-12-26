@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { isStatedDuration, statedDurations, timesAndTemperaturesNotIn } from "./timeAndTemperature";
+
+describe("statedDurations (#689)", () => {
+  it.each([
+    ["Time = 1 hour", 60, 60],
+    ["time=10–15 minutes", 10, 15],
+    ["10 to 15 minutes", 10, 15],
+    ["1 hour 30 minutes", 90, 90],
+    ["1 time og 30 minutter", 90, 90],
+    ["1½ hours", 90, 90],
+    ["1 1/2 hours", 90, 90],
+    ["one and a half hours", 90, 90],
+    ["an hour and a half", 90, 90],
+    ["halvannen time", 90, 90],
+    ["half an hour", 30, 30],
+    ["en halv time", 30, 30],
+    ["to og en halv time", 150, 150],
+    ["et kvarter", 15, 15],
+    ["After five minutes, stir", 5, 5],
+    ["la den hvile i to timer", 120, 120],
+    ["i en time", 60, 60],
+    ["for an hour", 60, 60],
+    ["a 10-minute rest", 10, 10],
+    ["30 sekunder", 0.5, 0.5],
+    ["2 døgn", 2880, 2880],
+  ])("«%s» er %s–%s minutter", (text, low, high) => {
+    const durations = statedDurations(text);
+    expect(durations).toHaveLength(1);
+    expect(durations[0]!.low).toBeCloseTo(low);
+    expect(durations[0]!.high).toBeCloseTo(high);
+  });
+
+  it.each([
+    "one at a time",
+    "a couple of minutes",
+    "et par minutter",
+    "a few minutes",
+    "every minute or so",
+    "Set a timer",
+    "1 t salt",
+    "Cook over medium heat",
+    "La stå over natten",
+  ])("«%s» oppgir ingen tid", (text) => {
+    expect(statedDurations(text)).toEqual([]);
+  });
+
+  it("holder to ulike tider fra hverandre", () => {
+    const minutes = statedDurations("Prep: 10 minutes, cook: 1 hour").map(({ high }) => high);
+    expect(minutes).toEqual([10, 60]);
+  });
+});
+
+describe("timesAndTemperaturesNotIn (#689)", () => {
+  // Regnet for hånd: 375 °F = 190,6 °C, 350 °F = 176,7 °C, 400 °F = 204,4 °C.
+  it.each([
+    ["Varm oljen til 190 °C.", "Heat oil to 375°F"],
+    ["Stek på 175 °C i 60 minutter.", "Preheat to 350°F. Bake for 1 hour."],
+    ["Stek på 200 grader.", "Bake at 400 degrees"],
+    ["Stek på 180–200 °C.", "Bake at 180–200 °C"],
+    ["Kok i 20–30 minutter.", "Simmer, 20–30 minutes."],
+    ["La hvile i 90 minutter.", "Rest for an hour and a half"],
+    ["Kok til linsene er møre.", "Simmer for 20 minutes"],
+  ])("godtar «%s» når kilden sier «%s»", (text, source) => {
+    expect(timesAndTemperaturesNotIn([text], [source])).toEqual([]);
+  });
+
+  it.each([
+    ["Kok i 15 minutter.", "Cook until tender", "15 minutter"],
+    ["Kok i 25 minutter.", "Simmer, 20–30 minutes.", "25 minutter"],
+    ["Stek på 200 °C.", "Bake in a hot oven", "200 °C"],
+    ["Stek på 200 °C.", "Preheat to 350°F", "200 °C"],
+    ["Stek på 350 °C.", "Preheat to 350°F", "350 °C"],
+  ])("finner det oppdiktede tallet i «%s» når kilden sier «%s»", (text, source, invented) => {
+    expect(timesAndTemperaturesNotIn([text], [source])).toEqual([invented]);
+  });
+});
+
+describe("isStatedDuration (#689)", () => {
+  it("godtar en nedtelling teksten oppgir, også innenfor et intervall", () => {
+    expect(isStatedDuration(1800, ["Bløtlegg i 30 minutter"])).toBe(true);
+    expect(isStatedDuration(1500, ["Småkok i 20–30 minutter"])).toBe(true);
+  });
+
+  it("avviser en anslått nedtelling", () => {
+    expect(isStatedDuration(900, ["Kok til de er møre"])).toBe(false);
+    expect(isStatedDuration(2400, ["Småkok i 20–30 minutter"])).toBe(false);
+  });
+});

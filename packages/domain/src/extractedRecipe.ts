@@ -41,6 +41,8 @@ export const ExtractedRecipe = z
     /** Kildens egne ord om porsjonene («Serves 4»), ordrett. Kontrolleres mot råkilden (#674). */
     servingsText: z.string().min(1).optional(),
     totalTimeMinutes: z.number().int().positive().optional(),
+    /** Kildens egne ord om samlet tid («Time: 30 minutes»), ordrett. Kontrolleres mot råkilden (#689). */
+    totalTimeText: z.string().min(1).optional(),
     /** Kategori slik kilden oppgir den (fritekst, kildespråk). */
     category: z.string().min(1).optional(),
     /** URL-en innholdet ble hentet fra (provenance). */
