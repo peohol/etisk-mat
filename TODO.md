@@ -41,6 +41,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
       (ADR 20261226-0mm0). Gjenstår: pilot E med første
       bestilling til utføreren, pilot B, og deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
+      Innholdet i de fire pilotkladdene er lest mot kildene og rettet; de kjøres ikke videre før
+      [#674](https://github.com/peohol/etisk-mat/issues/674) er lukket.
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
