@@ -106,6 +106,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "loff",
       "brød",
       "lasagne",
+      "griljermel",
     ],
     // Kornkategorien impliserer gluten, MED unntak for naturlig glutenfrie korn under (ris, mais,
     // bokhvete, quinoa, hirse, polenta) – som «bokhvete» (har «hvete» i navnet, men er glutenfri).
@@ -136,6 +137,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "majones",
       "aioli",
       "remulade",
+      "tartarsaus",
       "bearnaise",
       "bernaise",
       "hollandaise",
@@ -163,9 +165,11 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       // Worcestersaus og dashi lages av ansjos og tørket fisk.
       "worcester",
       "dashi",
+      "bonito",
+      "rogn",
     ],
     excludePrefixes: ["seitan"],
-    excludeWords: ["kviteseid"],
+    excludeWords: ["kviteseid", "rognebær"],
   },
   peanøtter: {
     keywords: ["peanøtt", "jordnøtt"],
@@ -246,18 +250,27 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
   },
   nøtter: {
     keywords: [
+      "nøtt",
       "mandel",
       // Norsk flertall «mandler»/«mandlene» mister «e»-en, så «mandel» som delstreng bommer.
       "mandl",
-      "hasselnøtt",
-      "valnøtt",
       "cashew",
       "pekan",
-      "paranøtt",
       "pistasj",
       "makadamia",
+      "macadamia",
     ],
     excludePrefixes: ["mandelpotet"],
+    // Disse er ikke blant nøttene i allergenlista (peanøtter er et eget allergen).
+    excludeWords: [
+      "peanøtt",
+      "jordnøtt",
+      "kokosnøtt",
+      "muskatnøtt",
+      "tigernøtt",
+      "peppernøtt",
+      "butternøtt",
+    ],
   },
   selleri: {
     keywords: ["selleri"],

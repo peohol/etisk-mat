@@ -22,7 +22,7 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
     healthValue: null,
     searchText: "",
     ingredientIds: [],
-    allergens: [],
+    allergens: { certain: [], varying: [], unknown: [] },
     ...partial,
   };
 }

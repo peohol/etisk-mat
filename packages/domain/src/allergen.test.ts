@@ -165,6 +165,19 @@ describe("ord som ligner et allergen, og varer uten allergenordet i navnet (#714
     expect(detectAllergens({ canonicalName: "Baconpostei" })).toContain("melk");
   });
 
+  it.each([
+    ["Nøtter", ["nøtter"]],
+    ["Nøtteblanding", ["nøtter"]],
+    ["Macadamianøtter", ["nøtter"]],
+    ["Peanøtter", ["peanøtter"]],
+    ["Kokosnøtt", []],
+    ["Muskatnøtt", []],
+    ["Butternøttgresskar", []],
+    ["Rognebær", []],
+  ] as const)("%s → %j (ord med nøtt eller rogn i seg)", (canonicalName, expected) => {
+    expect(detectAllergens({ canonicalName })).toEqual(expected);
+  });
+
   it("Kviteseidsmør er melk, ikke fisk", () => {
     expect(detectAllergens({ canonicalName: "Kviteseidsmør" })).toEqual(["melk"]);
   });

@@ -93,7 +93,7 @@ export function AllergenFilterControl({
       {open ? (
         <Sheet
           title="Allergener og ingredienser jeg vil unngå"
-          subtitle="Retter som inneholder disse skjules som standard."
+          subtitle="Retter som har, eller kan ha, disse skjules som standard."
           centered
           onClose={() => setOpen(false)}
         >
