@@ -55,7 +55,9 @@ fikk kategorien «annet».
 
 ## Konsekvenser
 
-- Oppskriftene i køen er merket og ryddet etter samme regler, og en test holder dem slik.
+- Oppskriftene i køen er merket og ryddet etter samme regler, og en test holder dem slik. En oppskrift som ble
+  publisert før en regel om porsjoner eller mengder kom, får også åpen sak, så agentene ser den før neste
+  kjøring. Testen krever saken for hver publisert oppskrift. Ti eldre oppskrifter fikk saker slik 26.12.2026.
 - Tre oppskrifter var alt på nettstedet uten belagt antall. De er merket som godkjente anslag med samme antall
   som før: gresk salat 2, speilegg 1 og tzatziki 4. Anslagene er kontrollert i PR-en som innførte pkt. 6.
 - `set_servings` brukes ikke når kilden oppgir et intervall. Tre oppskrifter er rettet: caprese (1–2, regnet

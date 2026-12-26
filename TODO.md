@@ -60,8 +60,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
       Et anslått antall foreslås og kontrolleres av agenter og vises som «ca. 4 porsjoner (anslått)».
 - [x] Oppgir kilden et intervall av porsjoner («6–8»), ser leseren hele, og koden regner med midten, rundet
-      opp (#674, avklaring 4e3b0f5f). Gjelder caprese, arme riddere og grønnsaksuppe. De to siste skåres i
-      neste oppskriftskjøring.
+      opp (#674, avklaring 4e3b0f5f). Gjelder caprese, arme riddere og grønnsaksuppe. Alle tre er skåret slik.
 - [x] Tider, grader og mengder i importerte oppskrifter må stå i kilden
       ([#689](https://github.com/peohol/etisk-mat/issues/689), ADR 20261226-hp95). Mangler samlet tid i
       kilden, står den tom.
@@ -107,8 +106,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       `environment-coverage.test.ts` tømmes.
 - [x] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
-      pkt. 13). Smøret er med i arme riddere, grønnsaksuppe og osteomelett. Lasagne får oppgave når
-      middagsdeigen har vekt.
+      pkt. 13). Smøret er med i arme riddere, grønnsaksuppe og osteomelett. Lasagne har fått
+      oppgaver.
+- [ ] Ti eldre oppskrifter har fått oppgaver for porsjonsanslag og linjer uten mengde som ingen har avgjort
+      (bruschetta, guacamole, pico de gallo, tabbouleh, salsa, bananbrød, gulrotsuppe, potetmos, pannekaker og
+      lasagne; ADR 20261226-a2bw). Ingen av dem er synlige på nettstedet. Gjenstår: Kunnskap avgjør dem.
 - [x] Olje til frityr regnes ut for søtpotetfries, med pommes frites som tydelig merket stedfortreder
       ([#751](https://github.com/peohol/etisk-mat/issues/751), ADR 0184 pkt. 11).
 - [x] Forhåndsvisningen i admin og vekten agentene ser når de anslår porsjoner, bruker databasen på samme måte

@@ -1,0 +1,80 @@
+{
+  "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+  "issues": [
+    {
+      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-ill_defined_quantity-line0",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+      "ingredientId": "ing-mvt-plantebasert-middagsdeig",
+      "linePosition": 0,
+      "explanation": "Kilden oppgir en mengde («1 pakke vegansk kjøttdeig»), men linjen står uten mengde. Mengden er trolig falt bort i standardiseringen og skal hentes fra kilden.",
+      "context": {
+        "sourceLine": "1 pakke vegansk kjøttdeig"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-ill_defined_quantity-line8",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+      "ingredientId": "ing-mvt-basilikum",
+      "linePosition": 8,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-ill_defined_quantity-line9",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 9,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-ill_defined_quantity-line11",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+      "ingredientId": "ing-mvt-olivenolje",
+      "linePosition": 11,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-ill_defined_quantity-line19",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+      "ingredientId": "ing-mvt-lasagneplater",
+      "linePosition": 19,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-e3f7502e-7586-44b0-bb6f-fc7d8651c468-ill_defined_quantity-line20",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+      "ingredientId": "ing-mvt-gulost",
+      "linePosition": 20,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    }
+  ]
+}

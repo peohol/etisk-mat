@@ -2,6 +2,42 @@
   "candidateId": "28492c60-65af-4ced-823d-73ea874bfc53",
   "issues": [
     {
+      "id": "issue-28492c60-65af-4ced-823d-73ea874bfc53-ill_defined_quantity-line4",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "28492c60-65af-4ced-823d-73ea874bfc53",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 4,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-28492c60-65af-4ced-823d-73ea874bfc53-ill_defined_quantity-line8",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "28492c60-65af-4ced-823d-73ea874bfc53",
+      "ingredientId": "ing-mvt-oliven",
+      "linePosition": 8,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-28492c60-65af-4ced-823d-73ea874bfc53-ill_defined_quantity-line9",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "28492c60-65af-4ced-823d-73ea874bfc53",
+      "ingredientId": "ing-mvt-muskatnott",
+      "linePosition": 9,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
       "id": "issue-28492c60-65af-4ced-823d-73ea874bfc53-missing_weight-line5",
       "kind": "missing_weight",
       "severity": "blocker",

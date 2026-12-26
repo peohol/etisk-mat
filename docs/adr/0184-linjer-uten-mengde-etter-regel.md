@@ -155,7 +155,7 @@ regnes med i skårene.
     vanlig oppgave, uavhengig kontroll og ny kjøring gjennom porten, og går til vurdering hvis porten
     stopper den. Er linjen avgjort før, åpnes problemet med `context.reopenedAt`: beslutninger som er eldre,
     gjelder ikke lenger, og raden erstattes når den nye lagres. Grønnsaksuppe og osteomelett er åpnet slik.
-    Lasagne venter til den plantebaserte middagsdeigen har vekt.
+    Senere samme dag fikk alle publiserte oppskrifter sak for hver linje uten avgjort mengde, også lasagne.
 14. **«1 bunt», «1 brød» og andre hele salgsenheter (tillegg 2026-12-26).** Repo-eier valgte «Ja, også bunt
     og brød» (regel 4e665527, for alle ingredienser). `grants: ["whole_item_weight"]` (migrasjon
     20261226230000) gir samme behandling som pkt. 12 for bunt, brød, eske, kurv og nett. «Potte» er ikke

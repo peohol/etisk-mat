@@ -1,0 +1,18 @@
+{
+  "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+  "issues": [
+    {
+      "id": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 4
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    }
+  ]
+}

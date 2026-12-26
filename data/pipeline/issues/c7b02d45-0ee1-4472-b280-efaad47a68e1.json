@@ -2,6 +2,31 @@
   "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
   "issues": [
     {
+      "id": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 6 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 6
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
+      "id": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-ill_defined_quantity-line8",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
+      "ingredientId": "ing-sterk-chilisaus",
+      "linePosition": 8,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
       "id": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-missing_weight-line0",
       "kind": "missing_weight",
       "severity": "blocker",
