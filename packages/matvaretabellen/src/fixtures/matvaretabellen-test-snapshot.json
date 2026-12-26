@@ -6,7 +6,7 @@
     "locale": "nb",
     "license": "Bruk tillatt med kildeangivelse (matvaretabellen.no/api); mellomlagring tillatt.",
     "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
-    "retrievedAt": "2026-07-03T07:17:47.677Z",
+    "retrievedAt": "2026-12-26T06:33:18.258Z",
     "snapshotHashAlgorithm": "sha256 over kanonisk JSON (rekursivt alfabetisk sorterte objektnøkler; konstituenter sortert på nutrientId) av hver rads `raw`-objekt, prefikset 'sha256:'. Reproduserbar via computeSnapshotHash i snapshotHash.ts.",
     "isFullImport": false,
     "sourceCodes": {
@@ -30,6 +30,7 @@
       "336": "Reksten, AM, Wiech, M, Aakre, I, Markhus, MW, Nøstbakken, OJ, Hannisdal, R, Madsen, L, Dahl, L. Exploring the nutrient composition of various shellfish available in Norway and their role in providing key nutrients. Journal of Food Composition and Analysis, 128 (2024). https://doi.org/10.1016/j.jfca.2024.106003",
       "602": "Pearson, M., Engman, J., Rundberg, B., von Malmborg, A., Wretling, S., Öhrvik V. Grönsaker och rotfrukter – analys av näringsämnen [Rapport 10-2013]. Livsmedelsverket, Uppsala, 2013. Nettversjon, http://www.livsmedelsverket.se/globalassets/rapporter/2013/2013_livsmedelsverket_10_gronsaker_och_rotfrukter_analys_av_naringsamnen.pdf",
       "610": "Public Health England. Nutrient analysis of fresh and processed fruit and vegetables with respect to fibre. Analytical report. Public Health England, London, 2017. Nettversjon, https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/603483/fruit_and_vegetable_survey_2015_analytical_report.pdf",
+      "614": "Axelsson, C., Sipinen, JP. Nötter, frön och gryn 2018 - analys av näringsämnen. Livsmedelsverket, Uppsala, 2018. Nettversjon, https://www.livsmedelsverket.se/globalassets/publikationsdatabas/pm/2020/pm-2020-notter-fron-och-gryn-2018.pdf",
       "616": "Jacobsen, J., Danielsen, M., Langwagen, M., Poulsen, A., Trolle, E. Næringsstofindhold i bælgfrukter. DTU Fødevareinstitutet, 2023. Nettversjon, https://www.food.dtu.dk/-/media/institutter/foedevareinstituttet/publikationer/pub-2023/naeringsstofindhold-i-baelgfrugter_070823.pdf",
       "618": "Jacobsen, J., Danielsen, M., Langwagen, M., Poulsen, A., Trolle, E. Næringsstofindhold i frugter. DTU Fødevareinstitutet, 2023. Nettversjon, https://www.food.dtu.dk/-/media/institutter/foedevareinstituttet/publikationer/pub-2023/rapport-naeringsstofindhold-i-frugter.pdf",
       "620": "Bysted, A., Trolle, E., Jacobsen, J. Næringsstofindhold i mejeriprodukter 2010-2012. DTU Fødevareinstituttet, 2021. Nettversjon, https://www.food.dtu.dk/-/media/institutter/foedevareinstituttet/publikationer/pub-2021/rapport-naeringsstofindhold-i-mejeriprodukter-2010-2012.pdf?la=da&hash=769B68D07107760199D0BDB4A074288B46CF6534",
@@ -72,7 +73,10 @@
       "MI_SUGAR_NO": "Beregnet ut fra summering av mono- og disakkarider",
       "460h": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019. https://fdc.nal.usda.gov/",
       "400b": "Omregnet verdi fra referanse 400a: Livsmedelsverket. Livsmedelsdatabas, versjon 2008.05.05. ",
-      "60c": "Beregnet verdi ut fra at resultatet ligger mellom deteksjonsgrensen og kvantifiseringsgrensen (bestemmelsesgrensen for metoden), og innholdet er derfor beregnet til å være halvparten av kvantifiseringsgrensen."
+      "60c": "Beregnet verdi ut fra at resultatet ligger mellom deteksjonsgrensen og kvantifiseringsgrensen (bestemmelsesgrensen for metoden), og innholdet er derfor beregnet til å være halvparten av kvantifiseringsgrensen.",
+      "410a": "Institutet för hälsa och välfärd. Fineli livsmedelsdatabasen, versjon 9 (2008).",
+      "104a": "Data levert av industrien til Matvaretabellen 2011, uspesifisert grunnlag.",
+      "460b": "US Department of Agriculture, Agricultural Research Service. USDA Nutrient Database for Standard Reference, versjon 23 (2010). "
     },
     "note": "Generert av packages/matvaretabellen/src/scripts/buildSnapshot.ts mot en lokalt nedlastet foods.json (ingen live API-avhengighet i runtime). Se docs/source-policy/reviews/matvaretabellen.md. Beriket 2026-06-21 (ADR 0100) med tilsatt sukker + mikronæring via src/scripts/enrichSnapshot.ts mot lokalt nedlastet foods.json (ingen runtime-avhengighet)."
   },
@@ -11513,6 +11517,978 @@
           "portionName": "desiliter",
           "portionUnit": "dl",
           "quantity": 130,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-12-26T06:32:59.073Z",
+      "snapshotHash": "sha256:8e256397dc3115f758fd7c6d91b2195ae7e7ca4eb20411dcfe6d08caf140d03c",
+      "raw": {
+        "foodId": "06.156",
+        "foodName": "Kanel, malt",
+        "foodGroupId": "16",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1016.21,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 246,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "460f",
+            "quantity": 1002,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "460f",
+            "quantity": 8.3,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460f",
+            "quantity": 1.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460f",
+            "quantity": 53,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "460f",
+            "quantity": 6,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "325",
+            "quantity": 0.5,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "460f",
+            "quantity": 431,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 28.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460f",
+            "quantity": 0.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "460f",
+            "quantity": 60,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 2.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460f",
+            "quantity": 4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "460f",
+            "quantity": 3,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 9,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "460f",
+            "quantity": 4,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "460f",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "460f",
+            "quantity": 2.3,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "460f",
+            "quantity": 1.8,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-12-26T06:32:59.212Z",
+      "snapshotHash": "sha256:a6e1fec911a1fb1c1a9eb63727cd896ed785189df59fb3d7299791f4e09ee9af",
+      "raw": {
+        "foodId": "09.004",
+        "foodName": "Melis",
+        "foodGroupId": "7.1",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1700,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 400,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "410a",
+            "quantity": 0,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "20",
+            "quantity": 0,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "410a",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "325",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "410a",
+            "quantity": 2,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 100,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "410a",
+            "quantity": 0,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 100,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "20",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "331",
+            "quantity": 100,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 0,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "400a",
+            "quantity": 0,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 8,
+          "unit": "g"
+        },
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 55,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-12-26T06:32:59.491Z",
+      "snapshotHash": "sha256:dc330f4e814b5973620b802cb5901187ce3c43129c881ec554005b1eb558dbba",
+      "raw": {
+        "foodId": "09.003",
+        "foodName": "Honning",
+        "foodGroupId": "7.1",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1346.4,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 317,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "460b",
+            "quantity": 6,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "460b",
+            "quantity": 0.4,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "460b",
+            "quantity": 2,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "325",
+            "quantity": 0.5,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "460b",
+            "quantity": 52,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 78.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "460b",
+            "quantity": 2,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 78.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "104a",
+            "quantity": 0.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "20",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "331",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 0,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "460b",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "460b",
+            "quantity": 1,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "460b",
+            "quantity": 0.2,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "pr brødskive",
+          "portionUnit": "stk",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 22,
+          "unit": "g"
+        },
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 11,
+          "unit": "g"
+        },
+        {
+          "portionName": "beger",
+          "portionUnit": "stk",
+          "quantity": 15,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-12-26T06:32:59.711Z",
+      "snapshotHash": "sha256:15ebb38bac1d6c99cad264c8e24af7d4308b84d280a4f8f15eba45a0428d84c0",
+      "raw": {
+        "foodId": "06.503",
+        "foodName": "Bringebær, rå",
+        "foodGroupId": "13.1",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 122,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 29,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "202",
+            "quantity": 16,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "202",
+            "quantity": 0.4,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "202",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "202",
+            "quantity": 4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "202",
+            "quantity": 28,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "325",
+            "quantity": 0.5,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "202",
+            "quantity": 186,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 3.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "20",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "202",
+            "quantity": 21,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 3.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "202",
+            "quantity": 1.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "60a",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 0,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "202",
+            "quantity": 17,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "202",
+            "quantity": 1.7,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "202",
+            "quantity": 0.3,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 50,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-12-26T06:33:15.252Z",
+      "snapshotHash": "sha256:b0d435db2057758d89731808ec754a1d91e355af2a331f4140eb0bde2ea7460a",
+      "raw": {
+        "foodId": "06.136",
+        "foodName": "Søtpotet, rå",
+        "foodGroupId": "6.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 338,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 80,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "460e",
+            "quantity": 30,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "460e",
+            "quantity": 0.6,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460e",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460e",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "460e",
+            "quantity": 11,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "325",
+            "quantity": 2,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "460e",
+            "quantity": 337,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 16.8,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460e",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "460e",
+            "quantity": 25,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 4.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460e",
+            "quantity": 1.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "450a",
+            "quantity": 1,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 551,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "460e",
+            "quantity": 2,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "460e",
+            "quantity": 0.3,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "460e",
+            "quantity": 0.3,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 130,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-12-26T06:33:18.258Z",
+      "snapshotHash": "sha256:b8857062d4d5816b3f248c2520665b7db2b60e96043dc4cd2e638d64a3687f42",
+      "raw": {
+        "foodId": "06.593",
+        "foodName": "Pekannøtter",
+        "foodGroupId": "14.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 3035.845,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 737,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "614",
+            "quantity": 53,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "614",
+            "quantity": 2.5,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "614",
+            "quantity": 73.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "614",
+            "quantity": 13,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "614",
+            "quantity": 33,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "614",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "614",
+            "quantity": 662,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "614",
+            "quantity": 6.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "614",
+            "quantity": 173,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "614",
+            "quantity": 4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "701G",
+            "quantity": 8.8,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "614",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 2,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "614",
+            "quantity": 0,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "614",
+            "quantity": 1.4,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "614",
+            "quantity": 4.1,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 2,
+          "unit": "g"
+        },
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 45,
+          "unit": "g"
+        },
+        {
+          "portionName": "neve",
+          "portionUnit": "stk",
+          "quantity": 20,
           "unit": "g"
         }
       ]

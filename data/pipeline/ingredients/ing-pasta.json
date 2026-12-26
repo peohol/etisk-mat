@@ -1,0 +1,12 @@
+{
+  "id": "ing-pasta",
+  "canonicalName": "Pasta",
+  "slug": "pasta",
+  "category": "korn",
+  "densityGramPerMl": 0.35,
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-26T06:34:00.356Z",
+  "updatedAt": "2026-12-26T06:34:00.356Z"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pecan_Spinach_Pasta",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:pecan_spinach_pasta",
+  "recipeId": "recipe-pasta-med-spinat-og-pekannotter",
+  "submissionId": "268dc451-80a7-4779-8592-490b6e7073bd",
+  "sourceTitle": "Cookbook:Pecan Spinach Pasta",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798266644856-1",
+    "run-1798266718688-1",
+    "run-1798266784271-1",
+    "run-1798266840356-1"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Pasta, Spinat mangler næringsdata (tom ingrediensside). Fyll inn næringsdata (admin-utfylling / acquire-gaps) eller merk ingrediensen «ikke mulig å fylle ut», og kjør på nytt.",
+  "discoveredAt": "2026-12-26T06:30:11.738Z",
+  "statusChangedAt": "2026-12-26T06:34:09.490Z"
+}

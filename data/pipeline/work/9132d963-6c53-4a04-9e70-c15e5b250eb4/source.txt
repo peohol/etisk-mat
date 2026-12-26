@@ -1,0 +1,41 @@
+{{Recipe summary
+| Category = Pasta recipes
+| Difficulty = 3
+}}
+
+{{recipe}} | [[Cookbook:Vegan cuisine|Vegan Cuisine]]
+
+This recipe can be a stand-alone meal; it's also good cold as a leftover. It sometimes turns out a bit dry.
+
+== Ingredients ==
+* 500 [[Cookbook:Gram|grams]] [[Cookbook:pasta|pasta]] (ideally penne)
+* 3 generous [[Cookbook:Tablespoon|tablespoons]] [[Cookbook:Olive Oil|olive oil]]
+* 2 large [[Cookbook:Garlic|garlic]] cloves, [[Cookbook:Chopping|chopped]]
+* 1 [[Cookbook:Onion|onion]] (ideally red), [[Cookbook:Slicing|sliced]]
+* ¾ [[Cookbook:Cup|cup]] [[Cookbook:Pecan|pecan]] halves
+* 1 pack of frozen [[Cookbook:Spinach|spinach]], or, better, a moderate amount of fresh spinach
+* Crushed [[Cookbook:Red pepper flakes|red pepper flakes]], to taste
+* [[Cookbook:Salt|Salt]] to taste
+* 1 cup [[Cookbook:Feta Cheese|feta cheese]] or feta substitute (optional)
+
+== Procedure ==
+
+# Bring a pan of water to a boil and once it has a good rolling boil, put in the pasta. Start checking it about 2 minutes before the amount of time specified on the package by tasting a piece. A commonly held ideal for pasta is that it should be ''[[Cookbook:Al Dente|al dente]]'', which means a tiny, tiny bit undercooked, rather than soft and mushy; it does not mean raw. Drain the pasta once it's done.
+# While the pasta is cooking, combine the olive oil, red pepper flakes, and garlic in a cold [[Cookbook:Frying Pan|skillet]]. Put them on medium heat.
+# After a brief amount of time, add the onion slices.
+# Once the onion is slightly browned, add the pecan halves and [[Cookbook:Sautéing|sauté]] them for two minutes.
+# Add the spinach.  
+# Once the spinach is done, add salt.
+# Put the sauce on the drained pasta and serve.  
+
+== Notes, tips, and variations ==
+
+* If frozen spinach is used, consider [[Cookbook:Steaming|steaming]] it quickly before using it in this recipe.
+
+[[Category:Vegan recipes]]
+[[Category:Recipes using pecan]]
+[[Category:Recipes using spinach]]
+[[Category:Recipes using pasta and noodles]]
+[[Category:Recipes using feta]]
+[[Category:Recipes using chile flake]]
+[[Category:Recipes using garlic]]

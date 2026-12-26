@@ -1,0 +1,143 @@
+{
+  "recipe": {
+    "id": "recipe-sotpotetfries-med-lonnesirup",
+    "title": "Søtpotetfries med lønnesirup",
+    "slug": "sotpotetfries-med-lonnesirup",
+    "description": "Frityrstekte søtpotetstaver med kanel og brunt sukker, vendt i varm lønnesirup.",
+    "servings": 4,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-sotpotet",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "i tynne staver",
+        "sourceLines": [
+          "4 sweet potatoes, julienned"
+        ]
+      },
+      {
+        "ingredientId": "ing-lonnesirup",
+        "displayQuantity": 178,
+        "displayUnit": "ml",
+        "canonicalQuantity": 178,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "¾ cup maple syrup"
+        ]
+      },
+      {
+        "ingredientId": "ing-brunt-sukker",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "note": "mørkt",
+        "optional": false,
+        "sourceLines": [
+          "2 tbsp dark brown sugar"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-kanel",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": [
+          "1 tsp cinnamon"
+        ]
+      },
+      {
+        "ingredientId": "ing-vaniljeekstrakt",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 tsp vanilla"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "en klype",
+        "optional": false,
+        "sourceLines": [
+          "1 pinch of salt"
+        ]
+      },
+      {
+        "ingredientId": "ing-matolje",
+        "unspecifiedQuantity": true,
+        "note": "til frityrsteking",
+        "optional": false,
+        "sourceLines": [
+          "Oil for deep frying"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Skjær søtpotetene i tynne staver.",
+      "Bland lønnesirup og vaniljeekstrakt, og sett blandingen til side.",
+      "Bland brunt sukker, kanel og salt."
+    ],
+    "cookingSteps": [
+      "Legg søtpotetene i en kjele, dekk dem med vann og kok dem møre.",
+      "Hell av vannet, avkjøl søtpotetene i isvann og la dem renne godt av seg.",
+      "Varm matoljen til 190 °C.",
+      "Frityrstek søtpotetene i flere omganger til de er gylne og sprø, og la dem renne av seg på en rist.",
+      "Dryss sukkerblandingen over søtpotetene.",
+      "Varm sirupsblandingen på lav varme i en stor kjele.",
+      "Vend søtpotetene i sirupen, og server."
+    ],
+    "steps": [
+      "Skjær søtpotetene i tynne staver.",
+      "Bland lønnesirup og vaniljeekstrakt, og sett blandingen til side.",
+      "Bland brunt sukker, kanel og salt.",
+      "Legg søtpotetene i en kjele, dekk dem med vann og kok dem møre.",
+      "Hell av vannet, avkjøl søtpotetene i isvann og la dem renne godt av seg.",
+      "Varm matoljen til 190 °C.",
+      "Frityrstek søtpotetene i flere omganger til de er gylne og sprø, og la dem renne av seg på en rist.",
+      "Dryss sukkerblandingen over søtpotetene.",
+      "Varm sirupsblandingen på lav varme i en stor kjele.",
+      "Vend søtpotetene i sirupen, og server."
+    ],
+    "source": {
+      "id": "srcmeta-sotpotetfries-med-lonnesirup",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Crispy Sweet Potato Fries",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Sweet_Potato_Fries",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-12-26T06:30:15.627Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [
+      "tilbehør",
+      "søtpotet"
+    ],
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-12-26T06:31:56.809Z",
+    "updatedAt": "2026-12-26T06:33:56.818Z"
+  },
+  "sourceIngredientLines": [
+    "4 sweet potatoes, julienned",
+    "¾ cup maple syrup",
+    "2 tbsp dark brown sugar",
+    "1 tsp cinnamon",
+    "1 tsp vanilla",
+    "1 pinch of salt",
+    "Oil for deep frying"
+  ],
+  "candidateId": "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8"
+}

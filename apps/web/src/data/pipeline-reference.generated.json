@@ -1,6 +1,17 @@
 {
   "ingredientDrafts": [
     {
+      "id": "ing-bacon",
+      "canonicalName": "Bacon",
+      "slug": "bacon",
+      "category": "kjøtt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:33:49.245Z",
+      "updatedAt": "2026-12-26T06:33:49.245Z"
+    },
+    {
       "id": "ing-bonnespirer",
       "canonicalName": "Bønnespirer",
       "slug": "bonnespirer",
@@ -12,6 +23,17 @@
       "updatedAt": "2026-07-02T12:47:01.030Z"
     },
     {
+      "id": "ing-brunt-sukker",
+      "canonicalName": "Brunt sukker",
+      "slug": "brunt-sukker",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:33:56.818Z",
+      "updatedAt": "2026-12-26T06:33:56.818Z"
+    },
+    {
       "id": "ing-chili",
       "canonicalName": "Chilipepper",
       "slug": "chili",
@@ -21,6 +43,28 @@
       "isExampleData": false,
       "createdAt": "2026-07-02T12:47:01.030Z",
       "updatedAt": "2026-07-02T12:47:01.030Z"
+    },
+    {
+      "id": "ing-chiliflak",
+      "canonicalName": "Chiliflak",
+      "slug": "chiliflak",
+      "category": "krydder_urter",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:34:00.356Z",
+      "updatedAt": "2026-12-26T06:34:00.356Z"
+    },
+    {
+      "id": "ing-dijonsennep",
+      "canonicalName": "Dijonsennep",
+      "slug": "dijonsennep",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:33:53.123Z",
+      "updatedAt": "2026-12-26T06:33:53.123Z"
     },
     {
       "id": "ing-italiensk-krydder",
@@ -102,6 +146,17 @@
       "updatedAt": "2026-06-29T00:00:00.000Z"
     },
     {
+      "id": "ing-lonnesirup",
+      "canonicalName": "Lønnesirup",
+      "slug": "lonnesirup",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:33:49.245Z",
+      "updatedAt": "2026-12-26T06:33:49.245Z"
+    },
+    {
       "id": "ing-matolje",
       "canonicalName": "Nøytral matolje",
       "slug": "matolje",
@@ -124,6 +179,18 @@
       "updatedAt": "2026-07-02T12:47:53.357Z"
     },
     {
+      "id": "ing-notter",
+      "canonicalName": "Nøtter",
+      "slug": "notter",
+      "category": "nøtter_frø",
+      "description": "Kanoniseringsforbehold: Nøttetype er ikke oppgitt i kilden.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:33:49.245Z",
+      "updatedAt": "2026-12-26T06:33:49.245Z"
+    },
+    {
       "id": "ing-oksekjott",
       "canonicalName": "Oksekjøtt",
       "slug": "oksekjott",
@@ -144,6 +211,18 @@
       "isExampleData": false,
       "createdAt": "2026-07-02T12:47:01.030Z",
       "updatedAt": "2026-07-02T12:47:01.030Z"
+    },
+    {
+      "id": "ing-pasta",
+      "canonicalName": "Pasta",
+      "slug": "pasta",
+      "category": "korn",
+      "densityGramPerMl": 0.35,
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:34:00.356Z",
+      "updatedAt": "2026-12-26T06:34:00.356Z"
     },
     {
       "id": "ing-pico-de-gallo",
@@ -193,6 +272,17 @@
       "updatedAt": "2026-07-02T12:47:01.030Z"
     },
     {
+      "id": "ing-spinat",
+      "canonicalName": "Spinat",
+      "slug": "spinat",
+      "category": "grønnsak",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:34:00.356Z",
+      "updatedAt": "2026-12-26T06:34:00.356Z"
+    },
+    {
       "id": "ing-stekt-tofu",
       "canonicalName": "Stekt tofu",
       "slug": "stekt-tofu",
@@ -224,6 +314,18 @@
       "isExampleData": false,
       "createdAt": "2026-07-02T12:47:01.030Z",
       "updatedAt": "2026-07-02T12:47:01.030Z"
+    },
+    {
+      "id": "ing-syltetoy",
+      "canonicalName": "Syltetøy",
+      "slug": "syltetoy",
+      "category": "annet",
+      "description": "Kanoniseringsforbehold: Bærtype er ikke oppgitt i kilden.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-26T06:33:49.245Z",
+      "updatedAt": "2026-12-26T06:33:49.245Z"
     },
     {
       "id": "ing-vaniljeekstrakt",

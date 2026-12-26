@@ -1,0 +1,158 @@
+{
+  "id": "recipe-pasta-med-spinat-og-pekannotter",
+  "title": "Pasta med spinat og pekannøtter",
+  "slug": "pasta-med-spinat-og-pekannotter",
+  "description": "Pasta med stekt løk, hvitløk, spinat og pekannøtter, med feta om du vil.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-pasta",
+      "displayQuantity": 500,
+      "displayUnit": "g",
+      "canonicalQuantity": 500,
+      "canonicalUnit": "g",
+      "note": "helst penne",
+      "optional": false,
+      "condition": "tørket",
+      "sourceLines": [
+        "500 grams pasta (ideally penne)"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 3,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "note": "rause spiseskjeer",
+      "optional": false,
+      "sourceLines": [
+        "3 generous tablespoons olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "canonicalQuantity": 6,
+      "canonicalUnit": "g",
+      "countedUnit": "fedd",
+      "note": "store fedd",
+      "optional": false,
+      "form": "hakket",
+      "sourceLines": [
+        "2 large garlic cloves, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "helst rødløk",
+      "optional": false,
+      "form": "i skiver",
+      "sourceLines": [
+        "1 onion (ideally red), sliced"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pekannotter",
+      "displayQuantity": 178,
+      "displayUnit": "ml",
+      "canonicalQuantity": 178,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "halve",
+      "sourceLines": [
+        "¾ cup pecan halves"
+      ]
+    },
+    {
+      "ingredientId": "ing-spinat",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "pakke",
+      "note": "eller en moderat mengde fersk spinat",
+      "optional": false,
+      "condition": "frossen",
+      "sourceLines": [
+        "1 pack of frozen spinach, or, better, a moderate amount of fresh spinach"
+      ]
+    },
+    {
+      "ingredientId": "ing-chiliflak",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Crushed red pepper flakes, to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-feta",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "eller et alternativ til feta",
+      "optional": true,
+      "sourceLines": [
+        "1 cup feta cheese or feta substitute (optional)"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Hakk hvitløken, og skjær løken i skiver."
+  ],
+  "cookingSteps": [
+    "Kok opp en kjele med vann, og kok pastaen al dente. Smak på den omtrent 2 minutter før tiden på pakken.",
+    "Hell vannet av pastaen.",
+    "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
+    "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
+    "Tilsett pekannøttene, og stek dem i 2 minutter.",
+    "Tilsett spinaten, og stek til den er gjennomvarm.",
+    "Smak til med salt.",
+    "Ha sausen over pastaen, og server med fetaost om du ønsker."
+  ],
+  "steps": [
+    "Hakk hvitløken, og skjær løken i skiver.",
+    "Kok opp en kjele med vann, og kok pastaen al dente. Smak på den omtrent 2 minutter før tiden på pakken.",
+    "Hell vannet av pastaen.",
+    "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
+    "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
+    "Tilsett pekannøttene, og stek dem i 2 minutter.",
+    "Tilsett spinaten, og stek til den er gjennomvarm.",
+    "Smak til med salt.",
+    "Ha sausen over pastaen, og server med fetaost om du ønsker."
+  ],
+  "source": {
+    "id": "srcmeta-pasta-med-spinat-og-pekannotter",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Pecan Spinach Pasta",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Pecan_Spinach_Pasta",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-26T06:30:11.738Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [
+    "pasta"
+  ],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-26T06:31:58.687Z",
+  "updatedAt": "2026-12-26T06:34:00.356Z"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Toast",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:french_toast",
+  "recipeId": "recipe-arme-riddere",
+  "submissionId": "7ea60bbc-e6a3-4783-96ea-7629318906aa",
+  "sourceTitle": "Cookbook:French Toast",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798266640766-1",
+    "run-1798266712852-1",
+    "run-1798266727527-1",
+    "run-1798266829244-1"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Vaniljeekstrakt mangler næringsdata (tom ingrediensside). Fyll inn næringsdata (admin-utfylling / acquire-gaps) eller merk ingrediensen «ikke mulig å fylle ut», og kjør på nytt.",
+  "discoveredAt": "2026-12-26T06:30:13.002Z",
+  "statusChangedAt": "2026-12-26T06:34:04.346Z"
+}
