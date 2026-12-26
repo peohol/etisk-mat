@@ -144,7 +144,6 @@ describe("productsByEan – wrapper-svarformen { data: { products: [...] } } med
         products: [
           {
             name: "TINE Lettmelk 1 l",
-            ean: "7038010009457",
             current_price: { price: 21.9, date: "2026-06-14" },
             weight: 1,
             weight_unit: "l",
@@ -162,6 +161,8 @@ describe("productsByEan – wrapper-svarformen { data: { products: [...] } } med
     const products = await productsByEan("7038010009457", { apiToken: "ok", fetchImpl });
     expect(products).toHaveLength(1);
     expect(currentPriceNok(products[0] as KassalappProduct)).toBe(21.9);
+    // Radene i svaret har ikke strekkoden selv (#810).
+    expect(products[0]!.ean).toBe("7038010009457");
 
     const mock = fetchImpl as unknown as ReturnType<typeof vi.fn>;
     const [url] = mock.mock.calls[0] as [string];

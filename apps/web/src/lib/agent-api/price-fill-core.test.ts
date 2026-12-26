@@ -8,6 +8,7 @@ import {
 import {
   expandPriceSnapshots,
   KassalappRateLimitError,
+  productsByEan,
   SEED_PRICE_EXPANSION,
   type KassalappProduct,
   type KassalappSearchPage,
@@ -989,11 +990,22 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
     row(3, "Oda", "Norsk mozzarella 225 g", 130, 31.8),
     row(4, "Joker", "Mozzarella Norsk 225g Tine", 225, 35.9),
   ];
-  // Kassalapps egen rad uten butikk og pris er ikke med i søket, bare i oppslaget på strekkoden.
-  const allRows = [
-    row(5, null, "Norsk Mozzarella (125g) 225g Inklusive Lake Tine", 225, null),
-    ...inSearch,
-  ];
+  // Kassalapps egen rad uten butikk og pris er ikke med i søket, bare i oppslaget på strekkoden. Der står
+  // strekkoden bare øverst i svaret, ikke på radene (#810).
+  const eanResponse = {
+    data: {
+      ean: EAN,
+      products: [
+        row(5, null, "Norsk Mozzarella (125g) 225g Inklusive Lake Tine", 225, null),
+        ...inSearch,
+      ].map(({ ean: _ean, ...withoutEan }) => withoutEan),
+    },
+  };
+  const fetchByEan = (ean: string) =>
+    productsByEan(ean, {
+      apiToken: "test",
+      fetchImpl: async () => new Response(JSON.stringify(eanResponse)),
+    });
   const searches = [found("mozzarella", inSearch)];
 
   it("sier fra når butikkene oppgir klart ulik pakningsvekt", () => {
@@ -1005,10 +1017,7 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
   });
 
   it("slår opp strekkoden, så kandidaten og fyllingen får samme kilopris", async () => {
-    const resolved = await resolveDisputedSizes(searches, {
-      fetchByEan: async () => allRows,
-      takeCall: () => 0,
-    });
+    const resolved = await resolveDisputedSizes(searches, { fetchByEan, takeCall: () => 0 });
     const [candidate] = rankPriceCandidates(resolved, {});
     // Butikken i midten av 31,80 / 33,50 / 33,90 / 35,90 er 33,50 kr. 33,50 / 0,125 kg = 268 kr/kg.
     expect(candidate).toMatchObject({ nokPerKg: 268, drainedWeight: true, flags: [] });
@@ -1020,7 +1029,7 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
       ctx: {},
       retrievedAt: "2026-12-26T17:00:00.000Z",
       fetchById: noStoreProduct,
-      fetchByEan: async () => allRows,
+      fetchByEan,
     });
     expect(filled).toMatchObject({
       ok: true,
@@ -1031,7 +1040,7 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
 
   it("lar varen stå som uenig når kvoten er brukt opp eller oppslaget feiler", async () => {
     const attempts = [
-      { fetchByEan: async () => allRows, takeCall: () => 30 },
+      { fetchByEan, takeCall: () => 30 },
       { fetchByEan: () => Promise.reject(new Error("nede")), takeCall: () => 0 },
     ];
     for (const attempt of attempts) {
@@ -1041,8 +1050,11 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
 
   it("slår ikke opp varer butikkene er enige om", async () => {
     const agreed = [found("mozzarella", [inSearch[0]!, inSearch[1]!])];
-    const fetchByEan = () => Promise.reject(new Error("skal ikke kalles"));
-    expect(await resolveDisputedSizes(agreed, { fetchByEan, takeCall: () => 0 })).toEqual(agreed);
+    const unexpected = {
+      fetchByEan: () => Promise.reject(new Error("skal ikke kalles")),
+      takeCall: () => expect.unreachable("skal ikke bruke av kvoten"),
+    };
+    expect(await resolveDisputedSizes(agreed, unexpected)).toEqual(agreed);
   });
 });
 

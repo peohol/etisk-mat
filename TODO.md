@@ -141,7 +141,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#802](https://github.com/peohol/etisk-mat/issues/802)). Næring, klima, dyrevelferd og
       pris er på plass. Gjenstår: caprese kjøres på nytt.
 - [x] Prisen på varer i lake bygger på vekten uten lake når Kassalapp oppgir den, og varer der butikkene er klart
-      uenige om vekten, avvises ([#807](https://github.com/peohol/etisk-mat/issues/807), ADR 0191 pkt. 6–8).
+      uenige om vekten, avvises ([#807](https://github.com/peohol/etisk-mat/issues/807),
+      [#810](https://github.com/peohol/etisk-mat/issues/810), ADR 0191 pkt. 6–8). Prissøket viser samme kilopris
+      som lagringen.
 - [x] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
       ([#786](https://github.com/peohol/etisk-mat/issues/786), ADR 20261226-n31x). Potetmos er hentet på nytt og
       kontrollert. Oppgaver om problemer som er borte, avbrytes av seg selv.
