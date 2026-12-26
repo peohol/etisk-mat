@@ -1434,6 +1434,17 @@
       }
     ],
     "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett",
+        "smarett"
+      ],
+      "dishTypes": []
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-01T12:14:05.321Z",

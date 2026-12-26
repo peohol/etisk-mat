@@ -22,14 +22,33 @@ export const RECIPE_CATEGORY_DIMENSIONS = [
     label: "Måltid",
     description: "Måltidene retten naturlig hører til. Tom når den ikke er knyttet til et måltid.",
     categories: [
-      { id: "frokost", label: "Frokost", criterion: "Spises vanligvis til frokost." },
-      { id: "lunsj", label: "Lunsj", criterion: "Egner seg som lunsj." },
-      { id: "middag", label: "Middag", criterion: "Egner seg til middag." },
-      { id: "kveldsmat", label: "Kveldsmat", criterion: "Egner seg som et lett kveldsmåltid." },
+      {
+        id: "frokost",
+        label: "Frokost",
+        criterion:
+          "Spises vanligvis til frokost, som grøt, egg og pannekaker. Middagsrester teller ikke.",
+      },
+      {
+        id: "lunsj",
+        label: "Lunsj",
+        criterion:
+          "Spises vanligvis til lunsj, som suppe, salat og eggeretter, eller hører til slik mat.",
+      },
+      {
+        id: "middag",
+        label: "Middag",
+        criterion: "Spises vanligvis til middag, eller er tilbehør til middagsmat.",
+      },
+      {
+        id: "kveldsmat",
+        label: "Kveldsmat",
+        criterion: "Enkel mat som vanligvis spises sent på kvelden, som grøt og eggeretter.",
+      },
       {
         id: "mellommaltid",
         label: "Mellommåltid",
-        criterion: "Liten og enkel nok til å spises mellom måltidene.",
+        criterion:
+          "Spises vanligvis mellom måltidene, som kaffebakst. Ikke bare fordi porsjonen er liten.",
       },
     ],
   },
@@ -38,21 +57,44 @@ export const RECIPE_CATEGORY_DIMENSIONS = [
     label: "Serveringsrolle",
     description: "Rollen retten har i måltidet. Minst én.",
     categories: [
-      { id: "forrett", label: "Forrett", criterion: "Serveres før hovedretten." },
-      { id: "hovedrett", label: "Hovedrett", criterion: "Metter som et selvstendig måltid." },
+      {
+        id: "forrett",
+        label: "Forrett",
+        criterion:
+          "Serveres naturlig før en hovedrett. En mindre porsjon av en hovedrett teller ikke.",
+      },
+      {
+        id: "hovedrett",
+        label: "Hovedrett",
+        criterion:
+          "Porsjonen kan være den sentrale delen av et måltid, også til frokost eller lunsj.",
+      },
       {
         id: "smarett",
         label: "Smårett",
-        criterion: "Liten rett som serveres alene eller sammen med andre.",
+        criterion: "Mindre rett som vanligvis serveres alene eller sammen med andre småretter.",
       },
       {
         id: "tilbehor",
         label: "Tilbehør",
-        criterion: "Serveres ved siden av eller sammen med en annen rett.",
+        criterion: "Serveres vanligvis sammen med en annen rett, som sideretter, sauser og dipper.",
       },
-      { id: "dessert", label: "Dessert", criterion: "Søt avslutning på et måltid." },
-      { id: "snacks", label: "Snacks", criterion: "Småspising utenom måltidene." },
-      { id: "drikke", label: "Drikke", criterion: "Drikkes.", tags: ["drikk"] },
+      {
+        id: "dessert",
+        label: "Dessert",
+        criterion: "Serveres naturlig som avslutning på et måltid. Kaffebakst teller ikke.",
+      },
+      {
+        id: "snacks",
+        label: "Snacks",
+        criterion: "Typisk småspising, også dipp som vanligvis spises med chips.",
+      },
+      {
+        id: "drikke",
+        label: "Drikke",
+        criterion: "Sluttproduktet er først og fremst en drikk.",
+        tags: ["drikk"],
+      },
     ],
   },
   {
@@ -63,65 +105,81 @@ export const RECIPE_CATEGORY_DIMENSIONS = [
       {
         id: "suppe",
         label: "Suppe",
-        criterion: "Flytende rett som spises med skje.",
+        criterion: "Flytende rett som spises med skje, varm eller kald.",
         tags: ["supper"],
       },
       {
         id: "gryterett",
         label: "Gryterett",
-        criterion: "Kokt eller småkokt i saus eller kraft i en gryte.",
+        criterion:
+          "Småkokt i gryte til en tykk rett. Ikke suppe, og ikke bare fordi en gryte brukes.",
         tags: ["gryte"],
       },
       {
         id: "salat",
         label: "Salat",
-        criterion: "Blandet, som regel kald rett med grønnsaker, korn eller belgvekster.",
+        criterion:
+          "Blandet, som regel kald rett av grønnsaker, frukt, korn eller belgvekster, med eller uten dressing.",
         tags: ["salater"],
       },
       {
         id: "pastarett",
         label: "Pastarett",
-        criterion: "Pasta er hovedingrediensen.",
+        criterion: "Pasta er en bærende del av retten, også i lasagne.",
         tags: ["pasta"],
       },
-      { id: "risrett", label: "Risrett", criterion: "Ris er hovedingrediensen." },
+      {
+        id: "risrett",
+        label: "Risrett",
+        criterion: "Ris er en bærende del av retten, ikke bare tilbehør.",
+      },
       {
         id: "ovnsrett",
         label: "Ovnsrett",
-        criterion: "Stekes eller gratineres i ovnen som en del av selve tilberedningen.",
+        criterion:
+          "Ovnen kjennetegner retten, som i lasagne og ovnsbakte grønnsaker. Gjelder ikke brød og kaker.",
       },
       { id: "grot", label: "Grøt", criterion: "Korn eller gryn kokt til grøt." },
       {
         id: "brod",
         label: "Brød og rundstykker",
-        criterion: "Matbrød, rundstykker og flatbrød.",
+        criterion: "Matbrød, rundstykker og flatbrød som bakes i oppskriften.",
         tags: ["brød", "rundstykker"],
       },
       {
         id: "annen_bakst",
         label: "Annen bakst",
-        criterion: "Bakst som verken er matbrød eller kake.",
+        criterion: "Bakst som verken er matbrød eller kake, som boller og scones.",
       },
       {
         id: "pannekaker_vafler",
         label: "Pannekaker og vafler",
-        criterion: "Røre stekt i panne eller jern.",
+        criterion: "Røre av mel, egg og væske stekt i panne eller vaffeljern.",
         tags: ["pannekaker", "vafler"],
       },
-      { id: "palegg", label: "Pålegg", criterion: "Spises på brød eller knekkebrød." },
+      {
+        id: "palegg",
+        label: "Pålegg",
+        criterion: "Laget for å ha på brød. Mat som bare kan ligge på en brødskive, teller ikke.",
+      },
       {
         id: "saus_dressing",
         label: "Saus og dressing",
-        criterion: "Helles over eller blandes i en annen rett.",
+        criterion: "Helles, skjes eller blandes i annen mat, også salsa.",
         tags: ["saus", "dressing"],
       },
       {
         id: "dipp_rore",
         label: "Dipp og røre",
-        criterion: "Tykk, kald blanding til å dyppe i eller ha ved siden av.",
+        criterion: "Tykk nok til å dyppe i eller ha ved siden av.",
         tags: ["dipp", "dip", "røre"],
       },
-      { id: "kake", label: "Kake", criterion: "Søt kake.", tags: ["kaker"] },
+      {
+        id: "kake",
+        label: "Kake",
+        criterion: "Søt kake, også når den heter brød, som bananbrød.",
+        tags: ["kaker"],
+      },
       {
         id: "smoothie",
         label: "Smoothie",

@@ -1265,9 +1265,18 @@
       "isExampleData": false
     }
   ],
-  "tags": [
-    "pasta"
-  ],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "pastarett"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:58.687Z",

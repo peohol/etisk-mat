@@ -441,5 +441,374 @@
     "ing-yoghurt"
   ],
   "pendingIngredientIds": [],
-  "recipeCategories": {}
+  "recipeCategories": {
+    "recipe-amerikanske-pannekaker": {
+      "meals": [
+        "frokost",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett",
+        "dessert"
+      ],
+      "dishTypes": [
+        "pannekaker_vafler"
+      ]
+    },
+    "recipe-arme-riddere": {
+      "meals": [
+        "frokost",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett",
+        "dessert"
+      ],
+      "dishTypes": []
+    },
+    "recipe-bananbrod": {
+      "meals": [
+        "mellommaltid"
+      ],
+      "servingRoles": [
+        "snacks"
+      ],
+      "dishTypes": [
+        "kake"
+      ]
+    },
+    "recipe-bruschetta": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "forrett",
+        "smarett"
+      ],
+      "dishTypes": []
+    },
+    "recipe-caprese-salat": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "forrett",
+        "smarett"
+      ],
+      "dishTypes": [
+        "salat"
+      ]
+    },
+    "recipe-coleslaw": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "salat"
+      ]
+    },
+    "recipe-eggerore": {
+      "meals": [
+        "frokost",
+        "lunsj",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": []
+    },
+    "recipe-falafel": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett",
+        "smarett"
+      ],
+      "dishTypes": []
+    },
+    "recipe-gazpacho": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "forrett",
+        "smarett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "recipe-gresk-salat": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "smarett",
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "salat"
+      ]
+    },
+    "recipe-gronnsaksuppe": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "forrett",
+        "smarett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "recipe-guacamole": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor",
+        "snacks"
+      ],
+      "dishTypes": [
+        "dipp_rore"
+      ]
+    },
+    "recipe-gulrotsuppe": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "forrett",
+        "smarett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "recipe-havregrot": {
+      "meals": [
+        "frokost",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "grot"
+      ]
+    },
+    "recipe-krydret-tomatsuppe": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "recipe-lasagne-etisk-mat": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "pastarett",
+        "ovnsrett"
+      ]
+    },
+    "recipe-osteomelett": {
+      "meals": [
+        "frokost",
+        "lunsj",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": []
+    },
+    "recipe-ovnsbakte-poteter": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "ovnsrett"
+      ]
+    },
+    "recipe-ovnsbakte-rotgronnsaker": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "ovnsrett"
+      ]
+    },
+    "recipe-pasta-med-spinat-og-pekannotter": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "pastarett"
+      ]
+    },
+    "recipe-pico-de-gallo": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "saus_dressing"
+      ]
+    },
+    "recipe-potetmos": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": []
+    },
+    "recipe-rod-linsegryte": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
+    "recipe-rod-linsesuppe": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "suppe"
+      ]
+    },
+    "recipe-salsa": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor",
+        "snacks"
+      ],
+      "dishTypes": [
+        "saus_dressing",
+        "dipp_rore"
+      ]
+    },
+    "recipe-sotpotetfries-med-lonnesirup": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor",
+        "snacks"
+      ],
+      "dishTypes": []
+    },
+    "recipe-speilegg": {
+      "meals": [
+        "frokost",
+        "lunsj",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett",
+        "tilbehor"
+      ],
+      "dishTypes": []
+    },
+    "recipe-stekt-ris": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "risrett"
+      ]
+    },
+    "recipe-tabbouleh": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "smarett",
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "salat"
+      ]
+    },
+    "recipe-timatim-fitfit": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "salat"
+      ]
+    },
+    "recipe-tzatziki": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "saus_dressing",
+        "dipp_rore"
+      ]
+    }
+  }
 }

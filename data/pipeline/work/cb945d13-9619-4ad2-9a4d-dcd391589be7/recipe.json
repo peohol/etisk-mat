@@ -933,6 +933,19 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "frokost",
+      "kveldsmat"
+    ],
+    "servingRoles": [
+      "hovedrett",
+      "dessert"
+    ],
+    "dishTypes": [
+      "pannekaker_vafler"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T09:11:49.422Z",

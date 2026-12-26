@@ -1089,9 +1089,21 @@
     }
   ],
   "tags": [
-    "suppe",
     "grønnsaker"
   ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "forrett",
+      "smarett"
+    ],
+    "dishTypes": [
+      "suppe"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-02T21:13:31.305Z",

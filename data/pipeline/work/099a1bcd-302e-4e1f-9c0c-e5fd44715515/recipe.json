@@ -352,6 +352,17 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "tilbehor"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-14T09:27:21.770Z",

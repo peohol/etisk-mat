@@ -1201,6 +1201,19 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "forrett",
+      "smarett"
+    ],
+    "dishTypes": [
+      "suppe"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-30T05:00:36.540Z",

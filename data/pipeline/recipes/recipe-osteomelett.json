@@ -1009,6 +1009,17 @@
       }
     ],
     "tags": [],
+    "categories": {
+      "meals": [
+        "frokost",
+        "lunsj",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": []
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-26T11:53:26.292Z",

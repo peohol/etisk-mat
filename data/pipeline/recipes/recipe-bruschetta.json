@@ -731,6 +731,17 @@
       }
     ],
     "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "forrett",
+        "smarett"
+      ],
+      "dishTypes": []
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T09:04:24.285Z",

@@ -373,6 +373,18 @@
       }
     ],
     "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-13T19:37:33.525Z",

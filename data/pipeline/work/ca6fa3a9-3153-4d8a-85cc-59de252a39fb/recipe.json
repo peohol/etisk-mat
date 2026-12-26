@@ -966,6 +966,18 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "suppe"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-01T12:13:43.623Z",

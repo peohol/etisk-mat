@@ -1147,6 +1147,17 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "mellommaltid"
+    ],
+    "servingRoles": [
+      "snacks"
+    ],
+    "dishTypes": [
+      "kake"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T08:36:26.976Z",

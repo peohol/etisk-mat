@@ -1189,6 +1189,19 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "smarett",
+      "tilbehor"
+    ],
+    "dishTypes": [
+      "salat"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T09:11:54.528Z",
