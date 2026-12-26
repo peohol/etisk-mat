@@ -188,11 +188,11 @@ describe("ord som ligner et allergen, og varer uten allergenordet i navnet (#714
 });
 
 describe("detectAllergensKeepingImported", () => {
-  it("filodeig flyttet fra korn til tørrvarer har fortsatt gluten", () => {
-    const shown = { canonicalName: "Filodeig", category: "tørrvarer_bakevarer" } as const;
+  it("en kringle flyttet fra korn til tørrvarer har fortsatt gluten", () => {
+    const shown = { canonicalName: "Kringle", category: "tørrvarer_bakevarer" } as const;
     expect(detectAllergens(shown)).toEqual([]);
     expect(
-      detectAllergensKeepingImported(shown, { canonicalName: "Filodeig", category: "korn" }),
+      detectAllergensKeepingImported(shown, { canonicalName: "Kringle", category: "korn" }),
     ).toEqual(["gluten"]);
   });
 

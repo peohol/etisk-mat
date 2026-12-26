@@ -10,6 +10,8 @@ import type { IngredientCategory } from "./ingredient";
 export interface NameRule {
   /** Delstrenger i et navneord. Med mellomrom: ord som står etter hverandre. */
   readonly keywords: readonly string[];
+  /** Hele navneord, for ord som er for korte til å letes etter inni andre. */
+  readonly words?: readonly string[];
   /** Navneord som begynner med et av disse, er kjente falske treff. */
   readonly excludePrefixes?: readonly string[];
 }
@@ -189,7 +191,11 @@ const OPEN_CATEGORIES: ReadonlySet<IngredientCategory> = new Set([
   "sauser_smakstilsetninger",
 ]);
 
-/** Planteråvarer og enkle plantevarer som er kjent på navnet. */
+/**
+ * Planteråvarer og enkle plantevarer som er kjent på navnet. En kjent vare får ikke noe forbehold, så legg
+ * også inn allergenene når du legger til et navn: i `allergen.ts`, eller i `recipeAllergens.ts` når de
+ * varierer eller er ukjente.
+ */
 const KNOWN_PLANTS: NameRule = {
   keywords: [
     "agar",
@@ -346,44 +352,43 @@ const KNOWN_PLANTS: NameRule = {
     "wasabi",
     "wokblanding",
   ],
+  words: [
+    "bordsalt",
+    "brennevin",
+    "brus",
+    "cola",
+    "dessertvin",
+    "druer",
+    "ert",
+    "ferskvann",
+    "gulløl",
+    "havsalt",
+    "hetvin",
+    "iste",
+    "lettøl",
+    "lime",
+    "limesaft",
+    "mineralsalt",
+    "mineralvann",
+    "pepper",
+    "pils",
+    "pære",
+    "ris",
+    "rom",
+    "sake",
+    "salt",
+    "sterkøl",
+    "tang",
+    "te",
+    "urtesalt",
+    "vann",
+    "vin",
+    "vørterøl",
+    "øl",
+  ],
   // «Hjerte» har «erte» i seg.
   excludePrefixes: ["hjerte"],
 };
-/** Som over, men ord som er for korte eller vanlige til å letes etter inni andre ord. */
-const KNOWN_PLANT_WORDS: ReadonlySet<string> = new Set([
-  "bordsalt",
-  "brennevin",
-  "brus",
-  "cola",
-  "dessertvin",
-  "druer",
-  "ert",
-  "ferskvann",
-  "gulløl",
-  "havsalt",
-  "hetvin",
-  "iste",
-  "lettøl",
-  "lime",
-  "limesaft",
-  "mineralsalt",
-  "mineralvann",
-  "pepper",
-  "pils",
-  "pære",
-  "ris",
-  "rom",
-  "sake",
-  "salt",
-  "sterkøl",
-  "tang",
-  "te",
-  "urtesalt",
-  "vann",
-  "vin",
-  "vørterøl",
-  "øl",
-]);
 /** En sammensatt vare er bare kjent når hele ordet er det: «potetsalat» sier mer enn «potet». */
 const COMPOSITE_SUFFIXES = [
   "blanding",
@@ -445,9 +450,7 @@ export function isUnrecognizedName(
     COMPOSITE_SUFFIXES.some((suffix) => token.endsWith(suffix)),
   );
   if (composites.length > 0) return composites.some((token) => !KNOWN_COMPOSITES.has(token));
-  return (
-    !matchesNameRule(KNOWN_PLANTS, tokens) && !tokens.some((token) => KNOWN_PLANT_WORDS.has(token))
-  );
+  return !matchesNameRule(KNOWN_PLANTS, tokens);
 }
 
 /** «Vegansk majones», «plantebasert deig»: navnet sier selv at varen er uten animalske råvarer. */
@@ -465,9 +468,11 @@ export function contentTokens(name: string): string[] {
 }
 
 export function matchesNameRule(rule: NameRule, tokens: readonly string[]): boolean {
-  const name = tokens
-    .filter((token) => !rule.excludePrefixes?.some((prefix) => token.startsWith(prefix)))
-    .join(" ");
+  const included = tokens.filter(
+    (token) => !rule.excludePrefixes?.some((prefix) => token.startsWith(prefix)),
+  );
+  if (included.some((token) => rule.words?.includes(token))) return true;
+  const name = included.join(" ");
   return rule.keywords.some((keyword) => name.includes(keyword));
 }
 

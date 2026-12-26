@@ -38,6 +38,10 @@ innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
    varer med ukjent innhold. De to siste vises som egne setninger, ikke som «kan inneholde», som på matvarer
    betyr spor. Filteret skjuler en rett når vi ikke kan utelukke et allergen brukeren unngår, og en rett med
    ukjent innhold er ikke trygg for noe allergen. En eksplisitt allergenvurdering på ingrediensen er fasit.
+   Allergenene følger det Kunnskap fant i varene bak prisene og i vanlige merker (#722): sulfitt i balsamico,
+   vineddik og dijonsennep er sikkert, mens sennep i majones varierer. Saft på flaske kan ha sulfitt, men ikke
+   når oppskriften ber om nypresset. En vare som er kjent på navnet, får ikke noe forbehold, så allergenene
+   må legges inn samtidig med navnet. Er de usikre, er varen ukjent (chilisaus, vegansk burger).
    Kjøpte krydderblandinger («tacokrydder») har ukjente allergener, men regnes som plantebaserte.
 
 6. **Et navn regelen ikke kjenner, er ukjent** i «sauser og smakstilsetninger» og «annet», der sammensatte
