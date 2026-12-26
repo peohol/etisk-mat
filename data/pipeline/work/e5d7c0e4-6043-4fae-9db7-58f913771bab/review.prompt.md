@@ -45,9 +45,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 15.8, vekt 35 %); Uheldig næringsbelastning (bidrag 30.9, vekt 35 %); Makroprofil/forholdstall (bidrag 9.8, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.5, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 69.1/100 (confidence 58 %, environment-recipe@1.1.0)
+### environment = 69.9/100 (confidence 71 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 20.5, vekt 28 %); Arealbeslag (bidrag 10.6, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.4, vekt 11 %); Vannbruk (bidrag 4.2, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.6, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 20.5, vekt 28 %); Arealbeslag (bidrag 10.6, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 9.0, vekt 11 %); Vannbruk (bidrag 4.2, vekt 11 %); Biodiversitet og avskoging (bidrag 16.0, vekt 22 %); Eutrofiering og forsuring (bidrag 9.6, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 80.5/100 (confidence 30 %, welfare-recipe@2.1.0)
@@ -55,24 +55,24 @@ Skårer:
   Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 56 %); Yoghurt naturell (bidrag 0.3, vekt 44 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 71.2/100 (confidence 52 %, ethics-recipe@2.0.0)
+### ethics = 71.5/100 (confidence 55 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 63.9, vekt 30 %); Miljø (rett) (bidrag 69.1, vekt 35 %); Dyrevelferd (rett) (bidrag 80.5, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 63.9, vekt 30 %); Miljø (rett) (bidrag 69.9, vekt 35 %); Dyrevelferd (rett) (bidrag 80.5, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-Forklaring (kort): Tzatziki er en gresk yoghurtdipp med agurk og hvitløk. Den får rundt 64 av 100 på helse og 69 på miljø. Dyrevelferd er rundt 80, og det er yoghurten som trekker ned. Samlet etikkskår er rundt 71. Helsetallet er ganske sikkert, mens miljøtallet er mer usikkert og dyrevelferdstallet er svært usikkert.
-Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 64 (confidence 85 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 15,8 av 35, uheldig næringsbelastning 30,9 av 35, makroprofil 9,8 av 20 og kostråd-samsvar 7,5 av 10. Miljø 69 (confidence 58 %) dekker 90 av 90 vektpoeng: klimagassutslipp 20,5 av 28, arealbeslag 10,6 av 17, pesticid- og økotoksisk belastning 6,4 av 11, vannbruk 4,2 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,6 av 11. Dyrevelferd 80 (80,5 før avrunding, confidence 30 %) er kalorivektet med potensmiddel (r = 0,5). Yoghurten står for rundt 44 % av kaloriene. Etikk 71 (confidence 52 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.
-Forbehold: Dyrevelferdsskåren har lav sikkerhet (30 %) og bør leses som et grovt anslag. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
+Forklaring (kort): Tzatziki er en gresk yoghurtdipp med agurk og hvitløk. Den får rundt 64 av 100 på helse og 70 på miljø. Dyrevelferd er rundt 80, og det er yoghurten som trekker ned. Samlet etikkskår er rundt 71. Helsetallet er ganske sikkert, miljøtallet er middels sikkert, og dyrevelferdstallet er usikkert.
+Forklaring (teknisk): Alle 8 ingredienslinjer har mengde. Helse (health-recipe@1.3.0): ca. 64, sikkerhet 85 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 16 (vekt 35 %), uheldig næringsbelastning 31 (vekt 35 %), makroprofil/forholdstall 9,8 (vekt 20 %), kostråd-samsvar (matgruppe) 7,5 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 70, sikkerhet 71 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 20 (vekt 28 %), arealbeslag 11 (vekt 17 %), pesticid- og økotoksisk belastning 9,0 (vekt 11 %), vannbruk 4,2 (vekt 11 %), biodiversitet og avskoging 16 (vekt 22 %), eutrofiering og forsuring 9,6 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 80, sikkerhet 30 %. Yoghurt er eneste animalske ingrediens og står for ca. 44 % av kaloriene. Etikk (ethics-recipe@2.0.0): ca. 71, sikkerhet 55 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).
+Forbehold: Sitronsaft og pepper er valgfrie i oppskriften, men er regnet med i skårene. | Agurkene er regnet med vanlig vekt per stykk, som er et anslag. | Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den. | Kilden oppgir ikke antall porsjoner. Antallet er et anslag. | Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt.
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
-[0] Yoghurt naturell ← kildelinjen er ikke registrert
-[1] Hvitløk ← kildelinjen er ikke registrert
-[2] Dill (kan byttes med ¼ ss estragon) ← kildelinjen er ikke registrert
-[3] Olivenolje ← kildelinjen er ikke registrert
-[4] Sitronsaft ← kildelinjen er ikke registrert
-[5] Agurk (små) ← kildelinjen er ikke registrert
-[6] Salt (etter smak) ← kildelinjen er ikke registrert
-[7] Pepper (etter smak) ← kildelinjen er ikke registrert
+[0] Yoghurt naturell ← «1½ cups yogurt»
+[1] Hvitløk ← «4 cloves garlic, minced»
+[2] Dill (kan byttes med ¼ ss estragon) ← «1 tablespoon dill (sub. ¼ tablespoon of tarragon if no dill is available)»
+[3] Olivenolje ← «2 tablespoons olive oil»
+[4] Sitronsaft ← «4 tablespoons lemon juice (optional)»
+[5] Agurk (små) ← «2 small cucumbers, diced»
+[6] Salt (etter smak) ← «Salt»
+[7] Pepper (etter smak) ← «White pepper, to taste (optional)»
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Mangler dyrevelferdsdata (linje 1): Bruk dyrevelferdsdata for melkeku.

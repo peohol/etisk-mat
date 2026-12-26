@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.1.1)
+# Oppgave (versjon skeptic-review@0.2.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -16,6 +16,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - svak eller feilprioritert kildebruk (jf. kildehierarkiet)
 - sannsynlige merge-feil i ingrediensidentitet
 - oversettelsesfeil
+- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,
+  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og
+  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
+  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
+  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -40,9 +45,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 16.4, vekt 35 %); Uheldig næringsbelastning (bidrag 29.9, vekt 35 %); Makroprofil/forholdstall (bidrag 15.2, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 5.3, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 65.1/100 (confidence 53 %, environment-recipe@1.1.0)
+### environment = 66.8/100 (confidence 71 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 19.7, vekt 28 %); Arealbeslag (bidrag 9.7, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.2, vekt 11 %); Vannbruk (bidrag 1.5, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.3, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 19.7, vekt 28 %); Arealbeslag (bidrag 9.7, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.8, vekt 11 %); Vannbruk (bidrag 1.5, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.3, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 100.0/100 (confidence 60 %, welfare-recipe@2.1.0)
@@ -50,14 +55,21 @@ Skårer:
   Delskårer: Ingen vesentlig animalsk andel (bidrag 100.0, vekt 100 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen. | Regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert.
 
-### ethics = 76.3/100 (confidence 55 %, ethics-recipe@2.0.0)
+### ethics = 77.0/100 (confidence 61 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 66.9, vekt 30 %); Miljø (rett) (bidrag 65.1, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 66.9, vekt 30 %); Miljø (rett) (bidrag 66.8, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
 
-Forklaring (kort): Bruschetta får rundt 67 av 100 på helse og 65 på miljø. Dyrevelferd er satt til 100 fordi vi har regnet med loff uten melk og egg, og samlet etikkskår er rundt 76. Tallene er usikre. Mengden olivenolje er anslått, og salt og pepper er ikke regnet med fordi de ikke har noen mengde i oppskriften.
-Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 67 (confidence 51 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 16,4 av 35, uheldig næringsbelastning 29,9 av 35, makroprofil 15,2 av 20 og kostråd-samsvar 5,3 av 10. Miljø 65 (confidence 53 %) dekker 90 av 90 vektpoeng: klimagassutslipp 19,7 av 28, arealbeslag 9,7 av 17, pesticid- og økotoksisk belastning 7,2 av 11, vannbruk 1,5 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,3 av 11. Dyrevelferd 100 (confidence 60 %) fordi retten ikke har noen vesentlig animalsk andel, regnet med loff uten melk og egg. Etikk 76 (confidence 55 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.
-Forbehold: Mengden olivenolje er anslått, fordi kilden ikke oppgir den. | Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene. | Noen loffmerker inneholder melk eller egg, så retten er ikke sikkert plantebasert. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
+Forklaring (kort): Bruschetta får rundt 67 av 100 på både helse og miljø. Dyrevelferd er satt til 100 fordi vi har regnet med loff uten melk og egg, og samlet etikkskår er rundt 77. Tallene er middels sikre. Mengden olivenolje er anslått, og salt og pepper er ikke regnet med fordi de ikke har noen mengde i oppskriften.
+Forklaring (teknisk): Salt og pepper er uten mengde og inngår ikke. Brødet er regnet som et vanlig norsk brød på 250 g, og oljen til å ringle over er anslått til 20 g. Helse (health-recipe@1.3.0): ca. 67, sikkerhet 51 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 16 (vekt 35 %), uheldig næringsbelastning 30 (vekt 35 %), makroprofil/forholdstall 15 (vekt 20 %), kostråd-samsvar (matgruppe) 5,3 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 67, sikkerhet 71 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 20 (vekt 28 %), arealbeslag 9,7 (vekt 17 %), pesticid- og økotoksisk belastning 8,8 (vekt 11 %), vannbruk 1,5 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %), eutrofiering og forsuring 9,3 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): 100, sikkerhet 60 %. Ingen vesentlig animalsk andel, regnet med loff uten melk og egg. Etikk (ethics-recipe@2.0.0): ca. 77, sikkerhet 61 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).
+Forbehold: Mengden olivenolje er anslått til 20 g, fordi kilden ikke oppgir den. | Brødet er regnet som et vanlig norsk brød på 250 g, fordi kilden bare sier «1 brød». | Salt og pepper har ingen oppgitt mengde og er ikke med i skårene. | Noen loffmerker inneholder melk eller egg, så retten er ikke sikkert plantebasert. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i dyrevelferdsvurderingen. | Kilden oppgir ikke antall porsjoner. Antallet er et anslag. | Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt.
+
+Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
+[0] Loff (vanlig norsk brød, 250 g; helt brød) ← «1 loaf of Italian or French bread, sliced ½ inch thick on the bias»
+[1] Hvitløk (halvt hode) ← «½ head garlic»
+[2] Salt (til dryssing, etter behov) ← «Kosher salt or sea salt»
+[3] Pepper (til dryssing, etter behov) ← «Freshly-ground black pepper»
+[4] Olivenolje (anslått mengde; til ringling) ← «Extra-virgin olive oil»
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 5): Nytt forslag etter at regel e0431b1b ble avgjort: når olje helles over brød og kilden ikke oppgir mengden, regnes det med 8 g olje per 100 g brød, vist som anslag.

@@ -1,14 +1,15 @@
 {
   "subjectType": "recipe",
-  "shortText": "Pasta med stekt løk, hvitløk, spinat og pekannøtter, med feta om du vil. Retten får omtrent 75 av 100 for helse, 56 for miljø, 95 for dyrevelferd og 73 for etikk samlet. Dyrevelferden er høy fordi det meste av energien kommer fra planter, og fetaen er det eneste som trekker ned. Tallene er usikre, særlig for dyrevelferd. Salt og chiliflak har ingen oppgitt mengde og er ikke med i beregningen.",
-  "technicalText": "Skårene er beregnet over de 7 av 9 ingredienslinjene som har mengde: pasta, olivenolje, hvitløk, løk, pekannøtter, spinat og feta. Chiliflak og salt (etter smak) inngår ikke. Kilden oppgir spinaten som «1 pakke» uten vekt, så den er regnet som en vanlig norsk pakke på 450 g. Helse (health-recipe@1.3.0): ca. 75, sikkerhet 66 %. Bidrag: gunstig næringstetthet 22 (vekt 35 %), uheldig næringsbelastning 31 (vekt 35 %), makroprofil 16 (vekt 20 %) og kostråd-samsvar 6,8 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 56, sikkerhet 55 %, 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 16 (vekt 28 %), arealbeslag 6,8 (vekt 17 %), pesticid- og økotoksisk belastning 8,4 (vekt 11 %), vannbruk 1,0 (vekt 11 %), biodiversitet og avskoging 16 (vekt 22 %) og eutrofiering/forsuring 8,3 (vekt 11 %). Dyrevelferd (welfare-recipe@2.0.0, kalorivektet potensmiddel, r = 0,5): ca. 95, sikkerhet 23 %. Feta står for ca. 12 % av kaloriene. Etikk (ethics-recipe@2.0.0): ca. 73, sikkerhet 43 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
+  "shortText": "Pasta med stekt løk, hvitløk, spinat og pekannøtter, med feta om du vil. Retten får omtrent 75 av 100 for helse, 58 for miljø, 95 for dyrevelferd og 74 for etikk samlet. Dyrevelferden er høy fordi det meste av energien kommer fra planter, og fetaen er det eneste som trekker ned. Helse og miljø er middels sikre, mens dyrevelferdstallet er svært usikkert. Salt og chiliflak har ingen oppgitt mengde og er ikke med i beregningen.",
+  "technicalText": "Chiliflak og salt (etter smak) er uten mengde og inngår ikke. Kilden oppgir spinaten som «1 pakke» uten vekt, så den er regnet som en vanlig norsk pakke på 450 g. Helse (health-recipe@1.3.0): ca. 75, sikkerhet 66 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 22 (vekt 35 %), uheldig næringsbelastning 30 (vekt 35 %), makroprofil/forholdstall 16 (vekt 20 %), kostråd-samsvar (matgruppe) 6,8 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 58, sikkerhet 71 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 16 (vekt 28 %), arealbeslag 6,8 (vekt 17 %), pesticid- og økotoksisk belastning 8,5 (vekt 11 %), vannbruk 1,0 (vekt 11 %), biodiversitet og avskoging 17 (vekt 22 %), eutrofiering og forsuring 8,3 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 95, sikkerhet 23 %. Feta er eneste animalske ingrediens og står for ca. 12 % av kaloriene. Etikk (ethics-recipe@2.0.0): ca. 74, sikkerhet 47 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
     "Spinaten er regnet som en vanlig norsk pakke på 450 g, fordi kilden bare sier «1 pakke».",
-    "Chiliflak og salt er oppgitt uten mengde og er ikke med i skårene.",
+    "Chiliflak og salt har ingen oppgitt mengde og er ikke med i skårene.",
     "Fetaen er valgfri i oppskriften, men er regnet med i skårene.",
     "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
-    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Kilden oppgir ikke antall porsjoner. Antallet er et anslag.",
     "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
-    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede."
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
   ]
 }

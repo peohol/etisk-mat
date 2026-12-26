@@ -6,11 +6,19 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (15,8/100, 6 %) bygger på en intensiv-antakelse uten norsk velferdsbevis for egg/melk/smør, og drar etikkskåren (25/100) ned. Ærlig fremstilt; bør vises som «Foreløpig»/«Ikke vurdert» til velferdsbevis finnes."
+        "detail": "Dyrevelferd (60) har bare 33 % sikkerhet, og nesten alle kaloriene er fra dyr. Skåren må leses som et grovt anslag. Det står i forbeholdene."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Kilden oppgir 2–3 ss melk, og høyeste verdi er brukt. Melken er valgfri, men er regnet med. Det står i forklaringen og forbeholdene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Smør mangler P&N-miljømapping (egg og melk er mappet). Miljøskåren reberegnes uansett live i nettlaget fra gjeldende mapping."
+        "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler data for smør. Det står ikke i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Alt smøret (2 ss) er regnet som spist, men noe blir igjen i pannen. Smør gir ca. 43 % av kaloriene, så det kan ha noe å si. Det står ikke i forklaringen."
       }
     ],
     "requiredActions": [],
@@ -20,7 +28,7 @@
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.06162162162162163 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.3263742276004119 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

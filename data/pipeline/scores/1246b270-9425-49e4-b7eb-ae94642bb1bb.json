@@ -10,7 +10,7 @@
       "confidence": 0.8507462686567133,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T12:19:26.268Z",
+      "computedAt": "2026-12-26T17:38:31.983Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -467,11 +467,11 @@
       "subjectId": "recipe-gronnsaksuppe",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 82.81567426565506,
-      "confidence": 0.20252587626440846,
+      "value": 82.89483681890408,
+      "confidence": 0.24047666533705636,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T12:19:26.268Z",
+      "computedAt": "2026-12-26T17:38:31.983Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -508,16 +508,19 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 9.265522721965299,
-            "value": 83.3897044976877,
+            "contribution": 9.38123498281665,
+            "value": 84.43111484534985,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-lok",
+              "ev-agb-ecotox-ing-mvt-nepe",
               "ev-agb-ecotox-ing-mvt-potet",
               "ev-agb-ecotox-ing-mvt-gulrot",
+              "ev-agb-ecotox-ing-mvt-stangselleri",
+              "ev-agb-ecotox-ing-mvt-loff",
               "ev-agb-fb-ecotox-ing-mvt-smor"
             ],
-            "note": "Delskår 83.4/100 (rettens massevektede intensitet: 10.535833 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 84.4/100 (rettens massevektede intensitet: 9.629934 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
@@ -537,15 +540,19 @@
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.77777777777778,
-            "value": 80.00000000000001,
+            "contribution": 17.741228070175435,
+            "value": 79.83552631578947,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-lok",
+              "ev-deduce-bio-ing-mvt-nepe",
               "ev-deduce-bio-ing-mvt-potet",
-              "ev-deduce-bio-ing-mvt-gulrot"
+              "ev-deduce-bio-ing-mvt-gulrot",
+              "ev-deduce-bio-ing-mvt-stangselleri",
+              "ev-deduce-bio-ing-mvt-loff",
+              "ev-deduce-bio-ing-mvt-smor"
             ],
-            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 79.8/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 79.8/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
@@ -584,8 +591,11 @@
           "ev-pn-land-ing-mvt-stangselleri",
           "ev-pn-land-ing-mvt-loff",
           "ev-agb-ecotox-ing-mvt-lok",
+          "ev-agb-ecotox-ing-mvt-nepe",
           "ev-agb-ecotox-ing-mvt-potet",
           "ev-agb-ecotox-ing-mvt-gulrot",
+          "ev-agb-ecotox-ing-mvt-stangselleri",
+          "ev-agb-ecotox-ing-mvt-loff",
           "ev-agb-fb-ecotox-ing-mvt-smor",
           "ev-pn-watersc-ing-mvt-lok",
           "ev-pn-watersc-ing-mvt-nepe",
@@ -595,8 +605,12 @@
           "ev-pn-watersc-ing-mvt-loff",
           "ev-agb-fb-watersc-ing-mvt-smor",
           "ev-deduce-bio-ing-mvt-lok",
+          "ev-deduce-bio-ing-mvt-nepe",
           "ev-deduce-bio-ing-mvt-potet",
           "ev-deduce-bio-ing-mvt-gulrot",
+          "ev-deduce-bio-ing-mvt-stangselleri",
+          "ev-deduce-bio-ing-mvt-loff",
+          "ev-deduce-bio-ing-mvt-smor",
           "ev-pn-so2e-ing-mvt-lok",
           "ev-pn-so2e-ing-mvt-nepe",
           "ev-pn-so2e-ing-mvt-potet",
@@ -626,7 +640,7 @@
       "confidence": 0.3,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-26T12:19:26.268Z",
+      "computedAt": "2026-12-26T17:38:31.983Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 11.5 % av kaloriene og trekker skåren til 94.7/100.",
         "factors": [
@@ -666,11 +680,11 @@
       "subjectId": "recipe-gronnsaksuppe",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 84.44758397088928,
-      "confidence": 0.357437930542124,
+      "value": 84.47582806531578,
+      "confidence": 0.37958407548623296,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T12:19:26.268Z",
+      "computedAt": "2026-12-26T17:38:31.983Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
@@ -684,11 +698,11 @@
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 82.81567426565506,
-            "value": 82.81567426565506,
+            "contribution": 82.89483681890408,
+            "value": 82.89483681890408,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "82.8/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "82.9/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",

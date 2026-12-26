@@ -4,11 +4,11 @@
   "noncriticalFindings": [
     {
       "category": "enhetskonvertering",
-      "detail": "Vannmengden på 1420 ml forutsetter amerikanske pints (3 × 473 ml). Kilden sier ikke hvilken pint den mener. Med britiske pints (3 × 568 ml) blir det omtrent 1700 ml. Vann er den tyngste linjen, så valget kan påvirke tallene litt. Usikkerheten er ikke nevnt i forklaringen."
+      "detail": "Vannmengden på 1420 ml forutsetter amerikanske pints (3 × 473 ml). Med britiske pints blir det omtrent 1700 ml. Vann er den tyngste linjen, så valget kan påvirke tallene litt. Det står ikke i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (83) har bare 20 % sikkerhet og må leses som et grovt anslag. Forklaringen sier dette tydelig."
+      "detail": "Miljøskåren (83) har bare 24 % sikkerhet og må leses som et grovt anslag. Forklaringen sier dette tydelig."
     },
     {
       "category": "skjult_usikkerhet",
@@ -16,11 +16,11 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir 6–8 porsjoner, og oppskriften regner med 7. Skårene påvirkes ikke, men tall per porsjon avhenger av antallet. Kilden har bare én brødskive til hele suppen."
+      "detail": "Kilden oppgir et intervall for porsjoner, og oppskriften regner med 7. Skårene påvirkes ikke, men tall per porsjon avhenger av antallet."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (95) og etikk (84) har lav sikkerhet, 30 % og 36 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
+      "detail": "Dyrevelferd (95) og etikk (84) har lav sikkerhet, 30 % og 38 %. Det står i forbeholdene."
     }
   ],
   "requiredActions": [],

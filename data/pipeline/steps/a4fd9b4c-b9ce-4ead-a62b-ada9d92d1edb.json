@@ -3,7 +3,7 @@
   "result": {
     "steps": [
       {
-        "id": "g-0",
+        "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
         "text": "Finn frem alt: gulrot, pastinakk, kålrot, løk, olivenolje, salt og pepper.",
@@ -45,91 +45,116 @@
           }
         ],
         "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-1",
+        "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: stekeovn, stekebrett med bakepapir, skrellekniv, kniv, skjærefjøl, en stor bolle og en spiseskje.",
+        "text": "Finn frem utstyr: stekeovn, stekebrett, bakepapir, kjøkkenvekt, skreller, kniv, skjærefjøl, sleiv, en stor bolle til grønnsakene, en liten krydderskål og et lite glass til olivenoljen.",
         "ingredientRefs": [],
         "equipment": [
           "Stekeovn",
           "Stekebrett",
           "Bakepapir",
-          "Skrellekniv",
+          "Kjøkkenvekt",
+          "Skreller",
           "Kniv",
           "Skjærefjøl",
+          "Sleiv",
           "Stor bolle",
-          "Spiseskje"
+          "Krydderskål",
+          "Lite glass"
         ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-2",
+        "id": "s-2",
         "order": 2,
-        "kind": "prep",
+        "kind": "preheat",
         "text": "Sett stekeovnen på 200 °C.",
         "ingredientRefs": [],
         "equipment": [
           "Stekeovn"
         ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-3",
+        "id": "s-3",
         "order": 3,
         "kind": "prep",
-        "text": "Skrell gulrot, pastinakk og kålrot, og skjær dem i grove biter.",
+        "text": "Skrell gulrot, pastinakk og kålrot, skjær dem i grove biter og ha dem i den store bollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "note": "i grove biter"
+            "displayQuantity": 400,
+            "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 1,
-            "note": "i grove biter"
+            "displayQuantity": 300,
+            "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 2,
-            "note": "i grove biter"
+            "displayQuantity": 300,
+            "displayUnit": "g"
           }
         ],
         "equipment": [
-          "Skrellekniv",
+          "Kjøkkenvekt",
+          "Skreller",
           "Kniv",
-          "Skjærefjøl"
+          "Skjærefjøl",
+          "Stor bolle"
         ],
+        "introducesContainers": [
+          {
+            "id": "stor-bolle",
+            "label": "stor bolle"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-4",
+        "id": "s-4",
         "order": 4,
         "kind": "prep",
-        "text": "Skrell løken og del den i båter.",
+        "text": "Skrell løken, del den i båter og ha dem i den store bollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
-            "note": "i båter"
+            "displayQuantity": 150,
+            "displayUnit": "g"
           }
         ],
         "equipment": [
+          "Kjøkkenvekt",
           "Kniv",
-          "Skjærefjøl"
+          "Skjærefjøl",
+          "Stor bolle"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-3"
+        ]
       },
       {
-        "id": "g-5",
+        "id": "s-5",
         "order": 5,
-        "kind": "combine",
-        "text": "Ha grønnsakene i den store bollen og vend dem med olivenolje, salt og pepper.",
+        "kind": "measure",
+        "text": "Vei opp salt og pepper i krydderskålen.",
         "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 30,
-            "displayUnit": "g"
-          },
           {
             "recipeIngredientPosition": 5,
             "displayQuantity": 5,
@@ -142,16 +167,94 @@
           }
         ],
         "equipment": [
-          "Stor bolle",
-          "Spiseskje"
+          "Kjøkkenvekt",
+          "Krydderskål"
         ],
+        "introducesContainers": [
+          {
+            "id": "krydderskal",
+            "label": "krydderskål"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-6",
+        "id": "s-6",
         "order": 6,
+        "kind": "measure",
+        "text": "Vei opp olivenoljen i det lille glasset.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 30,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Lite glass"
+        ],
+        "introducesContainers": [
+          {
+            "id": "oljeglass",
+            "label": "lite glass"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 7,
         "kind": "combine",
-        "text": "Fordel grønnsakene utover stekebrettet med bakepapir i ett lag.",
+        "text": "Hell olivenoljen fra det lille glasset over grønnsakene i den store bollen, tilsett innholdet i krydderskålen, og bland godt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Lite glass",
+          "Krydderskål",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle",
+          "krydderskal",
+          "oljeglass"
+        ],
+        "dependsOn": [
+          "s-4",
+          "s-5",
+          "s-6"
+        ]
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "combine",
+        "text": "Legg bakepapir på stekebrettet, og fordel grønnsakene fra den store bollen utover.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -168,15 +271,22 @@
         ],
         "equipment": [
           "Stekebrett",
-          "Bakepapir"
+          "Bakepapir",
+          "Stor bolle"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-7"
+        ]
       },
       {
-        "id": "g-7",
-        "order": 7,
-        "kind": "cook",
-        "text": "Stek midt i ovnen i cirka 40 minutter til grønnsakene er møre og gylne.",
+        "id": "s-9",
+        "order": 9,
+        "kind": "bake",
+        "text": "Sett stekebrettet midt i stekeovnen, og stek i cirka 40 minutter, til grønnsakene er møre og gylne.",
         "ingredientRefs": [],
         "equipment": [
           "Stekeovn",
@@ -184,25 +294,34 @@
         ],
         "timer": {
           "durationSeconds": 2400,
-          "label": "Stek rotgrønnsaker",
-          "optional": true
+          "label": "Stek rotgrønnsakene",
+          "optional": false
         },
-        "dependsOn": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-2",
+          "s-8"
+        ],
         "sensoryCue": "til grønnsakene er møre og gylne"
       },
       {
-        "id": "g-8",
-        "order": 8,
+        "id": "s-10",
+        "order": 10,
         "kind": "serve",
-        "text": "Server rotgrønnsakene varme.",
+        "text": "Server rotgrønnsakene fra stekebrettet.",
         "ingredientRefs": [],
         "equipment": [
           "Stekebrett"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-9"
+        ]
       }
     ],
-    "confidence": 0.6,
+    "confidence": 0.85,
     "status": "needs_review"
   }
 }

@@ -387,7 +387,7 @@
         "confidence": 0.7030415677559454,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-26T12:21:23.342Z",
+        "computedAt": "2026-12-26T17:39:08.270Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
@@ -733,11 +733,11 @@
         "subjectId": "recipe-osteomelett",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 29.1044116845979,
-        "confidence": 0.591894866942181,
+        "value": 29.325440228658984,
+        "confidence": 0.6841714789186887,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-26T12:21:23.342Z",
+        "computedAt": "2026-12-26T17:39:08.270Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
@@ -772,16 +772,18 @@
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 5.687860465381463,
-              "value": 51.190744188433165,
+              "contribution": 5.908889009442549,
+              "value": 53.18000108498295,
               "weight": 0.1111111111111111,
               "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-egg",
                 "ev-agb-ecotox-ing-mvt-gulost",
+                "ev-agb-ecotox-ing-mozzarella",
                 "ev-agb-ecotox-ing-mvt-gulost",
                 "ev-agb-ecotox-ing-mvt-gulost",
                 "ev-agb-fb-ecotox-ing-mvt-smor"
               ],
-              "note": "Delskår 51.2/100 (rettens massevektede intensitet: 72.85441 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 53.2/100 (rettens massevektede intensitet: 66.013198 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
@@ -800,13 +802,16 @@
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 12.222222222222221,
-              "value": 55,
+              "contribution": 12.22222222222222,
+              "value": 54.99999999999999,
               "weight": 0.2222222222222222,
               "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-egg",
+                "ev-deduce-bio-ing-mvt-gulost",
+                "ev-deduce-bio-ing-mozzarella",
                 "ev-deduce-bio-ing-mvt-gulost",
                 "ev-deduce-bio-ing-mvt-gulost",
-                "ev-deduce-bio-ing-mvt-gulost"
+                "ev-deduce-bio-ing-mvt-smor"
               ],
               "note": "Delskår 55.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 55.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
             },
@@ -842,7 +847,9 @@
             "ev-pn-land-ing-mozzarella",
             "ev-pn-land-ing-mvt-gulost",
             "ev-pn-land-ing-mvt-gulost",
+            "ev-agb-ecotox-ing-mvt-egg",
             "ev-agb-ecotox-ing-mvt-gulost",
+            "ev-agb-ecotox-ing-mozzarella",
             "ev-agb-ecotox-ing-mvt-gulost",
             "ev-agb-ecotox-ing-mvt-gulost",
             "ev-agb-fb-ecotox-ing-mvt-smor",
@@ -852,9 +859,12 @@
             "ev-pn-watersc-ing-mvt-gulost",
             "ev-pn-watersc-ing-mvt-gulost",
             "ev-agb-fb-watersc-ing-mvt-smor",
+            "ev-deduce-bio-ing-mvt-egg",
+            "ev-deduce-bio-ing-mvt-gulost",
+            "ev-deduce-bio-ing-mozzarella",
             "ev-deduce-bio-ing-mvt-gulost",
             "ev-deduce-bio-ing-mvt-gulost",
-            "ev-deduce-bio-ing-mvt-gulost",
+            "ev-deduce-bio-ing-mvt-smor",
             "ev-pn-so2e-ing-mvt-egg",
             "ev-pn-so2e-ing-mvt-gulost",
             "ev-pn-so2e-ing-mozzarella",
@@ -883,7 +893,7 @@
         "confidence": 0.2654821095306613,
         "formulaVersion": "welfare-recipe@2.1.0",
         "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-        "computedAt": "2026-12-26T12:21:23.342Z",
+        "computedAt": "2026-12-26T17:39:08.270Z",
         "explanation": {
           "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 100.0 % av kaloriene og trekker skåren til 59.2/100.",
           "factors": [
@@ -955,11 +965,11 @@
         "subjectId": "recipe-osteomelett",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 43.67370746802086,
-        "confidence": 0.4707520748601863,
+        "value": 43.789507552652196,
+        "confidence": 0.4952384778567061,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-26T12:21:23.342Z",
+        "computedAt": "2026-12-26T17:39:08.270Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
@@ -973,11 +983,11 @@
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 29.1044116845979,
-              "value": 29.1044116845979,
+              "contribution": 29.325440228658984,
+              "value": 29.325440228658984,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "29.1/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "29.3/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
@@ -1002,7 +1012,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-26T11:53:26.292Z",
-    "updatedAt": "2026-12-26T12:21:45.784Z"
+    "updatedAt": "2026-12-26T17:45:01.456Z"
   },
   "sourceIngredientLines": [
     "2 eggs, room temperature and beaten",

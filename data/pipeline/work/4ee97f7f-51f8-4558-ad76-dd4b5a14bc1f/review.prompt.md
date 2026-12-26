@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.1.1)
+# Oppgave (versjon skeptic-review@0.2.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -16,6 +16,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - svak eller feilprioritert kildebruk (jf. kildehierarkiet)
 - sannsynlige merge-feil i ingrediensidentitet
 - oversettelsesfeil
+- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,
+  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og
+  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
+  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
+  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -40,9 +45,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 14.4, vekt 35 %); Uheldig næringsbelastning (bidrag 28.8, vekt 35 %); Makroprofil/forholdstall (bidrag 14.3, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.7, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Vekten av «Pico de gallo» er regnet ut fra mengdene i oppskriften på den. | Uten mengde i oppskriften, og derfor ikke med i skåren: Sterk chilisaus, Koriander. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 65.5/100 (confidence 35 %, environment-recipe@1.1.0)
+### environment = 60.6/100 (confidence 43 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 20.2, vekt 28 %); Arealbeslag (bidrag 7.7, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.3, vekt 11 %); Vannbruk (bidrag 2.8, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 8.8, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 20.2, vekt 28 %); Arealbeslag (bidrag 7.7, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.3, vekt 11 %); Vannbruk (bidrag 2.8, vekt 11 %); Biodiversitet og avskoging (bidrag 12.9, vekt 22 %); Eutrofiering og forsuring (bidrag 8.8, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Vekten av «Pico de gallo» er regnet ut fra mengdene i oppskriften på den. | Uten mengde i oppskriften, og derfor ikke med i skåren: Sterk chilisaus, Koriander. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 100.0/100 (confidence 89 %, welfare-recipe@2.1.0)
@@ -50,14 +55,26 @@ Skårer:
   Delskårer: Plantebasert rett (bidrag 100.0, vekt 100 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Vekten av «Pico de gallo» er regnet ut fra mengdene i oppskriften på den. | Uten mengde i oppskriften, og derfor ikke med i skåren: Sterk chilisaus, Koriander. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen.
 
-### ethics = 76.2/100 (confidence 60 %, ethics-recipe@2.0.0)
+### ethics = 74.1/100 (confidence 64 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 66.1, vekt 30 %); Miljø (rett) (bidrag 65.5, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 66.1, vekt 30 %); Miljø (rett) (bidrag 60.6, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Vekten av «Pico de gallo» er regnet ut fra mengdene i oppskriften på den. | Uten mengde i oppskriften, og derfor ikke med i skåren: Sterk chilisaus, Koriander. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
 
-Forklaring (kort): Guacamole får rundt 66 av 100 på både helse og miljø. Retten er helt plantebasert og får 100 på dyrevelferd, og samlet etikkskår er rundt 76. Miljøtallet er usikkert. Råvarene i pico de gallo er regnet med ut fra vår egen oppskrift på den.
-Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 66 (confidence 70 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 14,4 av 35, uheldig næringsbelastning 28,8 av 35, makroprofil 14,3 av 20 og kostråd-samsvar 8,7 av 10. Miljø 66 (confidence 35 %) dekker 90 av 90 vektpoeng: klimagassutslipp 20,2 av 28, arealbeslag 7,7 av 17, pesticid- og økotoksisk belastning 8,3 av 11, vannbruk 2,8 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 8,8 av 11. Dyrevelferd 100 (confidence 89 %) fordi retten er helt plantebasert. Etikk 76 (confidence 60 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. Vekten av pico de gallo er regnet ut fra mengdene i oppskriften på den.
-Forbehold: Sterk chilisaus og koriander har ingen mengde i oppskriften og er ikke med i skårene. | Miljøskåren har lav sikkerhet (35 %). | Vekten av pico de gallo er regnet ut fra mengdene i oppskriften på den. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
+Forklaring (kort): Guacamole får rundt 66 av 100 på helse og 61 på miljø. Retten er helt plantebasert og får 100 på dyrevelferd, og samlet etikkskår er rundt 74. Helsetallet er middels sikkert, mens miljøtallet er usikkert. Råvarene i pico de gallo er regnet med ut fra vår egen oppskrift på den.
+Forklaring (teknisk): Sterk chilisaus (i pico de gallo) og koriander (til pynt) er uten mengde og inngår ikke. Vekten av pico de gallo er regnet ut fra mengdene i oppskriften på den. Helse (health-recipe@1.3.0): ca. 66, sikkerhet 70 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 14 (vekt 35 %), uheldig næringsbelastning 29 (vekt 35 %), makroprofil/forholdstall 14 (vekt 20 %), kostråd-samsvar (matgruppe) 8,7 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 61, sikkerhet 43 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 20 (vekt 28 %), arealbeslag 7,7 (vekt 17 %), pesticid- og økotoksisk belastning 8,3 (vekt 11 %), vannbruk 2,8 (vekt 11 %), biodiversitet og avskoging 13 (vekt 22 %), eutrofiering og forsuring 8,8 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): 100, sikkerhet 89 %. Retten er helt plantebasert. Etikk (ethics-recipe@2.0.0): ca. 74, sikkerhet 64 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).
+Forbehold: Sterk chilisaus og koriander har ingen oppgitt mengde og er ikke med i skårene. | Vekten av pico de gallo er regnet ut fra mengdene i oppskriften på den. | Flere ingredienser er oppgitt i antall, ikke vekt. De er regnet med vanlig vekt per stykk, som er et anslag. | Miljøskåren har lav sikkerhet og bør leses som et grovt anslag. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i dyrevelferdsvurderingen. | Kilden oppgir ikke antall porsjoner. Antallet er et anslag. | Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt.
+
+Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
+[0] Avokado ← «4 avocados»
+[1] Pico de gallo ← «2 tablespoons pico de gallo»
+[2] Limesaft (saft av ½ lime) ← «Juice of ½ lime»
+[3] Jalapeño ← «2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper»
+[4] Salt ← «1 teaspoon salt»
+[5] Olivenolje ← «4 teaspoons olive oil»
+[6] Hvitløk ← «1 ½ teaspoon minced garlic»
+[7] Pepper ← «½ teaspoon of ground black pepper»
+[8] Jalapeño ← «1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)»
+[9] Koriander (til pynt) ← kildelinjen er ikke registrert
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 10): Kilden (Cookbook:Guacamole_I, råteksten lest 26.12.2026) nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». Den er ikke i ingredienslisten og har ingen vekt. Regel ca1e3124 og 1170f1de lar friske urter til pynt stå uten mengde. Kilden kaller den ikke valgfri, så den skal ikke fjernes. Notatet «til pynt» beholdes. Koriander er ikke en hovedingrediens her. Kontroll: Kilden nevner koriander bare i siste steg: «Garnish with a sprig of cilantro». En kvist til pynt er dekket av 1170f1de, er ikke valgfri i kilden og ikke en hovedingrediens. Riktig å beholde den uten mengde.

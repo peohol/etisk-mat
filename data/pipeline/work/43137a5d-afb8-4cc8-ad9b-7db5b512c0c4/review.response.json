@@ -4,15 +4,19 @@
   "noncriticalFindings": [
     {
       "category": "annet",
-      "detail": "Redaksjonens beskjed er fulgt: antallet er satt til 6 porsjoner, og pitabrødet er økt til 450 g (75 g per person). Kilden oppgir ikke antall porsjoner, så tallet er et anslag."
+      "detail": "Redaksjonens beskjed er fulgt: Antallet er satt til 6 porsjoner, og pitabrødet er 450 g (75 g per person). Begge deler er anslag, og det står i forbeholdene."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "All stekeoljen (118 ml) er regnet med, men noe blir igjen i pannen. Den ferdige retten kan derfor ha mindre fett enn tallene tilsier."
+      "detail": "All stekeoljen (118 ml) er regnet med, men noe blir igjen i pannen. Den ferdige retten kan derfor ha mindre fett enn tallene tilsier. Det står i forbeholdene."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Helseskåren (sikkerhet 81 %) bygger på heuristisk nutrient profiling med foreløpige terskler. Sikkerheten gjelder datagrunnlaget og er ikke en medisinsk vurdering."
+      "detail": "Malt koriander, spisskummen og kajennepepper mangler miljødata. Mengdene er små. Det står ikke i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Sikkerheten på 81 % for helse gjelder datagrunnlaget og er ikke en medisinsk vurdering."
     }
   ],
   "requiredActions": [],

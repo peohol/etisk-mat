@@ -594,7 +594,7 @@
         "confidence": 0.6609727148918816,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-26T11:13:53.423Z",
+        "computedAt": "2026-12-26T17:47:42.227Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
@@ -1002,11 +1002,11 @@
         "subjectId": "recipe-pasta-med-spinat-og-pekannotter",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 55.81455848552484,
-        "confidence": 0.546839441704542,
+        "value": 57.620162559836885,
+        "confidence": 0.7142857142857144,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-26T11:13:53.423Z",
+        "computedAt": "2026-12-26T17:47:42.227Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
@@ -1044,15 +1044,19 @@
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 8.410420395339916,
-              "value": 75.69378355805925,
+              "contribution": 8.523428679527928,
+              "value": 76.71085811575135,
               "weight": 0.1111111111111111,
               "evidenceIds": [
+                "ev-agb-ecotox-ing-pasta",
                 "ev-agb-ecotox-ing-mvt-olivenolje",
                 "ev-agb-ecotox-ing-mvt-hvitlok",
-                "ev-agb-ecotox-ing-mvt-lok"
+                "ev-agb-ecotox-ing-mvt-lok",
+                "ev-agb-ecotox-ing-mvt-pekannotter",
+                "ev-agb-ecotox-ing-spinat",
+                "ev-agb-ecotox-ing-mvt-feta"
               ],
-              "note": "Delskår 75.7/100 (rettens massevektede intensitet: 18.661985 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 76.7/100 (rettens massevektede intensitet: 17.426516 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
@@ -1072,16 +1076,19 @@
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 15.512219991715257,
-              "value": 69.80498996271866,
+              "contribution": 17.20481578183928,
+              "value": 77.42167101827675,
               "weight": 0.2222222222222222,
               "evidenceIds": [
+                "ev-deduce-bio-ing-pasta",
                 "ev-deduce-bio-ing-mvt-olivenolje",
                 "ev-deduce-bio-ing-mvt-hvitlok",
                 "ev-deduce-bio-ing-mvt-lok",
+                "ev-deduce-bio-ing-mvt-pekannotter",
+                "ev-deduce-bio-ing-spinat",
                 "ev-deduce-bio-ing-mvt-feta"
               ],
-              "note": "Delskår 69.8/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 69.8/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+              "note": "Delskår 77.4/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 77.4/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
             },
             {
               "label": "Eutrofiering og forsuring",
@@ -1122,9 +1129,13 @@
             "ev-pn-land-ing-mvt-pekannotter",
             "ev-pn-land-ing-spinat",
             "ev-pn-land-ing-mvt-feta",
+            "ev-agb-ecotox-ing-pasta",
             "ev-agb-ecotox-ing-mvt-olivenolje",
             "ev-agb-ecotox-ing-mvt-hvitlok",
             "ev-agb-ecotox-ing-mvt-lok",
+            "ev-agb-ecotox-ing-mvt-pekannotter",
+            "ev-agb-ecotox-ing-spinat",
+            "ev-agb-ecotox-ing-mvt-feta",
             "ev-pn-watersc-ing-pasta",
             "ev-pn-watersc-ing-mvt-olivenolje",
             "ev-pn-watersc-ing-mvt-hvitlok",
@@ -1132,9 +1143,12 @@
             "ev-pn-watersc-ing-mvt-pekannotter",
             "ev-pn-watersc-ing-spinat",
             "ev-pn-watersc-ing-mvt-feta",
+            "ev-deduce-bio-ing-pasta",
             "ev-deduce-bio-ing-mvt-olivenolje",
             "ev-deduce-bio-ing-mvt-hvitlok",
             "ev-deduce-bio-ing-mvt-lok",
+            "ev-deduce-bio-ing-mvt-pekannotter",
+            "ev-deduce-bio-ing-spinat",
             "ev-deduce-bio-ing-mvt-feta",
             "ev-pn-so2e-ing-pasta",
             "ev-pn-so2e-ing-mvt-olivenolje",
@@ -1166,11 +1180,11 @@
         "basis": "unspecified",
         "value": 94.53015971967143,
         "confidence": 0.23333333333333334,
-        "formulaVersion": "welfare-recipe@2.0.0",
-        "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-        "computedAt": "2026-12-26T11:13:53.423Z",
+        "formulaVersion": "welfare-recipe@2.1.0",
+        "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+        "computedAt": "2026-12-26T17:47:42.227Z",
         "explanation": {
-          "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 11.6 % av kaloriene og trekker skåren til 94.5/100.",
+          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 11.6 % av kaloriene og trekker skåren til 94.5/100.",
           "factors": [
             {
               "label": "Plantebaserte ingredienser",
@@ -1209,11 +1223,11 @@
         "subjectId": "recipe-pasta-med-spinat-og-pekannotter",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 73.47683646490921,
-        "confidence": 0.4296332407773994,
+        "value": 74.30018489274856,
+        "confidence": 0.4717393692099572,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-26T11:13:53.423Z",
+        "computedAt": "2026-12-26T17:47:42.227Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
@@ -1227,11 +1241,11 @@
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 55.81455848552484,
-              "value": 55.81455848552484,
+              "contribution": 57.620162559836885,
+              "value": 57.620162559836885,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "55.8/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "57.6/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
@@ -1239,7 +1253,7 @@
               "value": 94.53015971967143,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "94.5/100 (welfare-recipe@2.0.0), eksponent 0.35"
+              "note": "94.5/100 (welfare-recipe@2.1.0), eksponent 0.35"
             }
           ],
           "evidenceIds": [],
@@ -1258,7 +1272,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-26T06:31:58.687Z",
-    "updatedAt": "2026-12-26T11:16:27.753Z"
+    "updatedAt": "2026-12-26T17:47:47.594Z"
   },
   "sourceIngredientLines": [
     "500 grams pasta (ideally penne)",

@@ -5,24 +5,24 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren (61) har bare 43 % sikkerhet og bør leses som et grovt anslag. Det står i forbeholdene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler egne data for avokado, som er den tyngste ingrediensen. Disse to delskårene bygger derfor på en liten del av retten. Det står ikke i forklaringen."
+      },
+      {
         "category": "enhetskonvertering",
-        "detail": "Limesaften (0,5 stk) er regnet til ca. 17 g fra Matvaretabellens vekt for saft per stykk sitron (33 g), ikke lime. Det er vekten av saft og ikke av hele frukten, men en lime gir ofte mindre saft enn en sitron. Stedfortrederen er ikke nevnt i forklaringen."
+        "detail": "Limesaften (0,5 stk) er regnet fra vekten av saft per sitron, ikke lime. Det er vekten av saft og ikke av hele frukten, men en lime gir ofte mindre saft. Stedfortrederen er ikke nevnt i forklaringen."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Vekten av pico de gallo (2 ss, ca. 16 g) er regnet ut fra oppskriften på den, der tomatvekten er lånt fra agurk. Tallet er trolig noe lavt, men betyr lite ved siden av fire avokadoer."
+        "detail": "Vekten av pico de gallo (2 ss) er regnet ut fra oppskriften på den, der tomatvekten er lånt fra agurk. Tallet er trolig noe lavt, men betyr lite ved siden av fire avokadoer."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren har lav sikkerhet (35 %) og bør leses som et grovt anslag. Det står i forbeholdene."
-      },
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Sterk chilisaus, som følger med fra pico de gallo, og koriander til pynt har ingen mengde og er ikke med i skårene. Det står i forbeholdene."
-      },
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Antallet på 6 porsjoner er et anslag som redaksjonen har godkjent, fordi kilden ikke oppgir noe antall. Avokadovekten er for store frukter, så porsjonene blir mindre med små avokadoer."
+        "detail": "Antallet på 6 porsjoner er et anslag som redaksjonen har godkjent. Avokadovekten er for store frukter, så porsjonene blir mindre med små."
       }
     ],
     "requiredActions": [],
@@ -32,7 +32,6 @@
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.35171084165647115 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

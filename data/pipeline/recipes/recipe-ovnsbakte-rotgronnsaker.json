@@ -88,11 +88,14 @@
       "Stekeovn",
       "Stekebrett",
       "Bakepapir",
-      "Skrellekniv",
+      "Kjøkkenvekt",
+      "Skreller",
       "Kniv",
       "Skjærefjøl",
+      "Sleiv",
       "Stor bolle",
-      "Spiseskje"
+      "Krydderskål",
+      "Lite glass"
     ],
     "preparationSteps": [
       "Sett stekeovnen på 200 °C.",
@@ -112,6 +115,326 @@
       "Fordel grønnsakene utover et stekebrett med bakepapir.",
       "Stek midt i ovnen i cirka 40 minutter til grønnsakene er møre og gylne."
     ],
+    "structuredSteps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: gulrot, pastinakk, kålrot, løk, olivenolje, salt og pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 400,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 300,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 300,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 150,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 30,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 5,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 2,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: stekeovn, stekebrett, bakepapir, kjøkkenvekt, skreller, kniv, skjærefjøl, sleiv, en stor bolle til grønnsakene, en liten krydderskål og et lite glass til olivenoljen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekeovn",
+          "Stekebrett",
+          "Bakepapir",
+          "Kjøkkenvekt",
+          "Skreller",
+          "Kniv",
+          "Skjærefjøl",
+          "Sleiv",
+          "Stor bolle",
+          "Krydderskål",
+          "Lite glass"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "preheat",
+        "text": "Sett stekeovnen på 200 °C.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekeovn"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skrell gulrot, pastinakk og kålrot, skjær dem i grove biter og ha dem i den store bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 400,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 300,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 300,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Skreller",
+          "Kniv",
+          "Skjærefjøl",
+          "Stor bolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "stor-bolle",
+            "label": "stor bolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Skrell løken, del den i båter og ha dem i den store bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 150,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Kniv",
+          "Skjærefjøl",
+          "Stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-3"
+        ]
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "measure",
+        "text": "Vei opp salt og pepper i krydderskålen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 5,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 2,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Krydderskål"
+        ],
+        "introducesContainers": [
+          {
+            "id": "krydderskal",
+            "label": "krydderskål"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "measure",
+        "text": "Vei opp olivenoljen i det lille glasset.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 30,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Lite glass"
+        ],
+        "introducesContainers": [
+          {
+            "id": "oljeglass",
+            "label": "lite glass"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "combine",
+        "text": "Hell olivenoljen fra det lille glasset over grønnsakene i den store bollen, tilsett innholdet i krydderskålen, og bland godt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Lite glass",
+          "Krydderskål",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle",
+          "krydderskal",
+          "oljeglass"
+        ],
+        "dependsOn": [
+          "s-4",
+          "s-5",
+          "s-6"
+        ]
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "combine",
+        "text": "Legg bakepapir på stekebrettet, og fordel grønnsakene fra den store bollen utover.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "Stekebrett",
+          "Bakepapir",
+          "Stor bolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-7"
+        ]
+      },
+      {
+        "id": "s-9",
+        "order": 9,
+        "kind": "bake",
+        "text": "Sett stekebrettet midt i stekeovnen, og stek i cirka 40 minutter, til grønnsakene er møre og gylne.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekeovn",
+          "Stekebrett"
+        ],
+        "timer": {
+          "durationSeconds": 2400,
+          "label": "Stek rotgrønnsakene",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-2",
+          "s-8"
+        ],
+        "sensoryCue": "til grønnsakene er møre og gylne"
+      },
+      {
+        "id": "s-10",
+        "order": 10,
+        "kind": "serve",
+        "text": "Server rotgrønnsakene fra stekebrettet.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekebrett"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-9"
+        ]
+      }
+    ],
     "source": {
       "id": "srcmeta-ovnsbakte-rotgronnsaker",
       "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
@@ -130,19 +453,19 @@
         "subjectId": "recipe-ovnsbakte-rotgronnsaker",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 66.41326491537106,
-        "confidence": 0.8500000000000005,
-        "formulaVersion": "health-recipe@1.1.0",
-        "dataVersion": "health-recipe-profile@1.1.0",
-        "computedAt": "2026-06-17T06:21:54.243Z",
+        "value": 76.3274880642017,
+        "confidence": 0.8508522727272699,
+        "formulaVersion": "health-recipe@1.3.0",
+        "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+        "computedAt": "2026-12-26T17:38:53.122Z",
         "explanation": {
-          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+          "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
-              "label": "Næringstetthet",
-              "contribution": 29.557478747032242,
-              "value": 54.18871103622578,
-              "weight": 0.5454545454545454,
+              "label": "Gunstig næringstetthet",
+              "contribution": 20.563134067894982,
+              "value": 58.75181162255709,
+              "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-036-g-fiber",
                 "ev-mvt-06-049-g-fiber",
@@ -151,21 +474,119 @@
                 "ev-mvt-08-019-g-fiber",
                 "ev-mvt-12-022-g-fiber",
                 "ev-mvt-12-111-g-fiber",
+                "ev-mvt-06-036-kcal",
+                "ev-mvt-06-049-kcal",
+                "ev-mvt-06-041-kcal",
+                "ev-mvt-06-042-kcal",
+                "ev-mvt-08-019-kcal",
+                "ev-mvt-12-022-kcal",
+                "ev-mvt-12-111-kcal",
                 "ev-mvt-06-036-g-protein",
                 "ev-mvt-06-049-g-protein",
                 "ev-mvt-06-041-g-protein",
                 "ev-mvt-06-042-g-protein",
                 "ev-mvt-08-019-g-protein",
                 "ev-mvt-12-022-g-protein",
-                "ev-mvt-12-111-g-protein"
+                "ev-mvt-12-111-g-protein",
+                "ev-mvt-06-036-mg-iron",
+                "ev-mvt-06-049-mg-iron",
+                "ev-mvt-06-041-mg-iron",
+                "ev-mvt-06-042-mg-iron",
+                "ev-mvt-08-019-mg-iron",
+                "ev-mvt-12-022-mg-iron",
+                "ev-mvt-12-111-mg-iron",
+                "ev-mvt-06-036-mg-zinc",
+                "ev-mvt-06-049-mg-zinc",
+                "ev-mvt-06-041-mg-zinc",
+                "ev-mvt-06-042-mg-zinc",
+                "ev-mvt-08-019-mg-zinc",
+                "ev-mvt-12-022-mg-zinc",
+                "ev-mvt-12-111-mg-zinc",
+                "ev-mvt-06-036-mg-calcium",
+                "ev-mvt-06-049-mg-calcium",
+                "ev-mvt-06-041-mg-calcium",
+                "ev-mvt-06-042-mg-calcium",
+                "ev-mvt-08-019-mg-calcium",
+                "ev-mvt-12-022-mg-calcium",
+                "ev-mvt-12-111-mg-calcium",
+                "ev-mvt-06-036-mg-magnesium",
+                "ev-mvt-06-049-mg-magnesium",
+                "ev-mvt-06-041-mg-magnesium",
+                "ev-mvt-06-042-mg-magnesium",
+                "ev-mvt-08-019-mg-magnesium",
+                "ev-mvt-12-022-mg-magnesium",
+                "ev-mvt-12-111-mg-magnesium",
+                "ev-mvt-06-036-mg-potassium",
+                "ev-mvt-06-049-mg-potassium",
+                "ev-mvt-06-041-mg-potassium",
+                "ev-mvt-06-042-mg-potassium",
+                "ev-mvt-08-019-mg-potassium",
+                "ev-mvt-12-022-mg-potassium",
+                "ev-mvt-12-111-mg-potassium",
+                "ev-mvt-06-036-µg-folate",
+                "ev-mvt-06-049-µg-folate",
+                "ev-mvt-06-041-µg-folate",
+                "ev-mvt-06-042-µg-folate",
+                "ev-mvt-08-019-µg-folate",
+                "ev-mvt-12-022-µg-folate",
+                "ev-mvt-12-111-µg-folate",
+                "ev-mvt-06-036-µg-b12",
+                "ev-mvt-06-049-µg-b12",
+                "ev-mvt-06-041-µg-b12",
+                "ev-mvt-06-042-µg-b12",
+                "ev-mvt-08-019-µg-b12",
+                "ev-mvt-12-022-µg-b12",
+                "ev-mvt-12-111-µg-b12",
+                "ev-mvt-06-036-µg-vitamin-d",
+                "ev-mvt-06-049-µg-vitamin-d",
+                "ev-mvt-06-041-µg-vitamin-d",
+                "ev-mvt-06-042-µg-vitamin-d",
+                "ev-mvt-08-019-µg-vitamin-d",
+                "ev-mvt-12-022-µg-vitamin-d",
+                "ev-mvt-12-111-µg-vitamin-d",
+                "ev-mvt-06-036-mg-vitamin-c",
+                "ev-mvt-06-049-mg-vitamin-c",
+                "ev-mvt-06-041-mg-vitamin-c",
+                "ev-mvt-06-042-mg-vitamin-c",
+                "ev-mvt-08-019-mg-vitamin-c",
+                "ev-mvt-12-022-mg-vitamin-c",
+                "ev-mvt-12-111-mg-vitamin-c",
+                "ev-mvt-06-036-mg-vitamin-e",
+                "ev-mvt-06-049-mg-vitamin-e",
+                "ev-mvt-06-041-mg-vitamin-e",
+                "ev-mvt-06-042-mg-vitamin-e",
+                "ev-mvt-08-019-mg-vitamin-e",
+                "ev-mvt-12-022-mg-vitamin-e",
+                "ev-mvt-12-111-mg-vitamin-e",
+                "ev-mvt-06-036-µg-vitamin-a-rae",
+                "ev-mvt-06-049-µg-vitamin-a-rae",
+                "ev-mvt-06-041-µg-vitamin-a-rae",
+                "ev-mvt-06-042-µg-vitamin-a-rae",
+                "ev-mvt-08-019-µg-vitamin-a-rae",
+                "ev-mvt-12-022-µg-vitamin-a-rae",
+                "ev-mvt-12-111-µg-vitamin-a-rae",
+                "ev-mvt-06-036-µg-iodine",
+                "ev-mvt-06-049-µg-iodine",
+                "ev-mvt-06-041-µg-iodine",
+                "ev-mvt-06-042-µg-iodine",
+                "ev-mvt-08-019-µg-iodine",
+                "ev-mvt-12-022-µg-iodine",
+                "ev-mvt-12-111-µg-iodine",
+                "ev-mvt-06-036-µg-selenium",
+                "ev-mvt-06-049-µg-selenium",
+                "ev-mvt-06-041-µg-selenium",
+                "ev-mvt-06-042-µg-selenium",
+                "ev-mvt-08-019-µg-selenium",
+                "ev-mvt-12-022-µg-selenium",
+                "ev-mvt-12-111-µg-selenium"
               ],
-              "note": "Delskår 54.2/100 (rettens profil per 100 g: base 40; fiber 2.485256950294861 g → +12.4 (tak 35); protein 0.7049705139005897 g → +1.8 (tak 25)); re-normalisert andel 55 %"
+              "note": "Delskår 58.8/100 (rettens profil per 100 g: fiber 2.485256950294861 g/100 g → 41.4/100; fiber 4.42 g/100 kcal → 100.0/100; protein 1.25 g/100 kcal → 25.1/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 68.5/100); renormalisert andel 35 %"
             },
             {
-              "label": "Uheldig belastning",
-              "contribution": 36.85578616833882,
-              "value": 81.0827295703454,
-              "weight": 0.45454545454545453,
+              "label": "Uheldig næringsbelastning",
+              "contribution": 32.37804201492041,
+              "value": 92.50869147120117,
+              "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-036-g-salt",
                 "ev-mvt-06-049-g-salt",
@@ -174,13 +595,64 @@
                 "ev-mvt-08-019-g-salt",
                 "ev-mvt-12-022-g-salt",
                 "ev-mvt-12-111-g-salt",
-                "ev-mvt-06-036-g-sugar",
-                "ev-mvt-06-049-g-sugar",
-                "ev-mvt-06-041-g-sugar",
-                "ev-mvt-06-042-g-sugar",
-                "ev-mvt-08-019-g-sugar",
-                "ev-mvt-12-022-g-sugar",
-                "ev-mvt-12-111-g-sugar",
+                "ev-mvt-06-036-g-saturated-fat",
+                "ev-mvt-06-049-g-saturated-fat",
+                "ev-mvt-06-041-g-saturated-fat",
+                "ev-mvt-06-042-g-saturated-fat",
+                "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-12-022-g-saturated-fat",
+                "ev-mvt-12-111-g-saturated-fat",
+                "ev-mvt-06-036-g-added-sugar",
+                "ev-mvt-06-049-g-added-sugar",
+                "ev-mvt-06-041-g-added-sugar",
+                "ev-mvt-06-042-g-added-sugar",
+                "ev-mvt-08-019-g-added-sugar",
+                "ev-mvt-12-022-g-added-sugar",
+                "ev-mvt-12-111-g-added-sugar",
+                "ev-mvt-06-036-kcal",
+                "ev-mvt-06-049-kcal",
+                "ev-mvt-06-041-kcal",
+                "ev-mvt-06-042-kcal",
+                "ev-mvt-08-019-kcal",
+                "ev-mvt-12-022-kcal",
+                "ev-mvt-12-111-kcal"
+              ],
+              "note": "Delskår 92.5/100 (rettens profil per 100 g: salt 0.4142375737152485 g/100 g → −12.4, salt 1.23 g/porsjon → −36.9; mettet fett 0.38146588037068235 g/100 g → −3.8; tilsatt sukker 0 g/100 g → −0.0; energitetthet 56.20387531592248 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Makroprofil/forholdstall",
+              "contribution": 14.704761855017313,
+              "value": 73.52380927508656,
+              "weight": 0.2,
+              "evidenceIds": [
+                "ev-mvt-06-036-g-carbohydrate",
+                "ev-mvt-06-049-g-carbohydrate",
+                "ev-mvt-06-041-g-carbohydrate",
+                "ev-mvt-06-042-g-carbohydrate",
+                "ev-mvt-08-019-g-carbohydrate",
+                "ev-mvt-12-022-g-carbohydrate",
+                "ev-mvt-12-111-g-carbohydrate",
+                "ev-mvt-06-036-g-fiber",
+                "ev-mvt-06-049-g-fiber",
+                "ev-mvt-06-041-g-fiber",
+                "ev-mvt-06-042-g-fiber",
+                "ev-mvt-08-019-g-fiber",
+                "ev-mvt-12-022-g-fiber",
+                "ev-mvt-12-111-g-fiber",
+                "ev-mvt-06-036-g-total-sugar",
+                "ev-mvt-06-049-g-total-sugar",
+                "ev-mvt-06-041-g-total-sugar",
+                "ev-mvt-06-042-g-total-sugar",
+                "ev-mvt-08-019-g-total-sugar",
+                "ev-mvt-12-022-g-total-sugar",
+                "ev-mvt-12-111-g-total-sugar",
+                "ev-mvt-06-036-g-fat",
+                "ev-mvt-06-049-g-fat",
+                "ev-mvt-06-041-g-fat",
+                "ev-mvt-06-042-g-fat",
+                "ev-mvt-08-019-g-fat",
+                "ev-mvt-12-022-g-fat",
+                "ev-mvt-12-111-g-fat",
                 "ev-mvt-06-036-g-saturated-fat",
                 "ev-mvt-06-049-g-saturated-fat",
                 "ev-mvt-06-041-g-saturated-fat",
@@ -189,7 +661,15 @@
                 "ev-mvt-12-022-g-saturated-fat",
                 "ev-mvt-12-111-g-saturated-fat"
               ],
-              "note": "Delskår 81.1/100 (rettens profil per 100 g: base 100; salt 0.4142375737152485 g → −8.3 (tak 50); sukker 4.744060657118787 g → −9.5 (tak 30); mettet fett 0.38146588037068235 g → −1.1 (tak 30)); re-normalisert andel 45 %"
+              "note": "Delskår 73.5/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 40.6 % → 100.0; sukker/karbo 77.5 % → 22.5); fettkvalitet (mettet/totalt fett 14.2 % → 85.8/100)); renormalisert andel 20 %"
+            },
+            {
+              "label": "Kostråd-samsvar (matgruppe)",
+              "contribution": 8.681550126368998,
+              "value": 86.81550126368998,
+              "weight": 0.1,
+              "evidenceIds": [],
+              "note": "Delskår 86.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 86.8/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
@@ -200,6 +680,13 @@
             "ev-mvt-08-019-g-fiber",
             "ev-mvt-12-022-g-fiber",
             "ev-mvt-12-111-g-fiber",
+            "ev-mvt-06-036-kcal",
+            "ev-mvt-06-049-kcal",
+            "ev-mvt-06-041-kcal",
+            "ev-mvt-06-042-kcal",
+            "ev-mvt-08-019-kcal",
+            "ev-mvt-12-022-kcal",
+            "ev-mvt-12-111-kcal",
             "ev-mvt-06-036-g-protein",
             "ev-mvt-06-049-g-protein",
             "ev-mvt-06-041-g-protein",
@@ -207,6 +694,97 @@
             "ev-mvt-08-019-g-protein",
             "ev-mvt-12-022-g-protein",
             "ev-mvt-12-111-g-protein",
+            "ev-mvt-06-036-mg-iron",
+            "ev-mvt-06-049-mg-iron",
+            "ev-mvt-06-041-mg-iron",
+            "ev-mvt-06-042-mg-iron",
+            "ev-mvt-08-019-mg-iron",
+            "ev-mvt-12-022-mg-iron",
+            "ev-mvt-12-111-mg-iron",
+            "ev-mvt-06-036-mg-zinc",
+            "ev-mvt-06-049-mg-zinc",
+            "ev-mvt-06-041-mg-zinc",
+            "ev-mvt-06-042-mg-zinc",
+            "ev-mvt-08-019-mg-zinc",
+            "ev-mvt-12-022-mg-zinc",
+            "ev-mvt-12-111-mg-zinc",
+            "ev-mvt-06-036-mg-calcium",
+            "ev-mvt-06-049-mg-calcium",
+            "ev-mvt-06-041-mg-calcium",
+            "ev-mvt-06-042-mg-calcium",
+            "ev-mvt-08-019-mg-calcium",
+            "ev-mvt-12-022-mg-calcium",
+            "ev-mvt-12-111-mg-calcium",
+            "ev-mvt-06-036-mg-magnesium",
+            "ev-mvt-06-049-mg-magnesium",
+            "ev-mvt-06-041-mg-magnesium",
+            "ev-mvt-06-042-mg-magnesium",
+            "ev-mvt-08-019-mg-magnesium",
+            "ev-mvt-12-022-mg-magnesium",
+            "ev-mvt-12-111-mg-magnesium",
+            "ev-mvt-06-036-mg-potassium",
+            "ev-mvt-06-049-mg-potassium",
+            "ev-mvt-06-041-mg-potassium",
+            "ev-mvt-06-042-mg-potassium",
+            "ev-mvt-08-019-mg-potassium",
+            "ev-mvt-12-022-mg-potassium",
+            "ev-mvt-12-111-mg-potassium",
+            "ev-mvt-06-036-µg-folate",
+            "ev-mvt-06-049-µg-folate",
+            "ev-mvt-06-041-µg-folate",
+            "ev-mvt-06-042-µg-folate",
+            "ev-mvt-08-019-µg-folate",
+            "ev-mvt-12-022-µg-folate",
+            "ev-mvt-12-111-µg-folate",
+            "ev-mvt-06-036-µg-b12",
+            "ev-mvt-06-049-µg-b12",
+            "ev-mvt-06-041-µg-b12",
+            "ev-mvt-06-042-µg-b12",
+            "ev-mvt-08-019-µg-b12",
+            "ev-mvt-12-022-µg-b12",
+            "ev-mvt-12-111-µg-b12",
+            "ev-mvt-06-036-µg-vitamin-d",
+            "ev-mvt-06-049-µg-vitamin-d",
+            "ev-mvt-06-041-µg-vitamin-d",
+            "ev-mvt-06-042-µg-vitamin-d",
+            "ev-mvt-08-019-µg-vitamin-d",
+            "ev-mvt-12-022-µg-vitamin-d",
+            "ev-mvt-12-111-µg-vitamin-d",
+            "ev-mvt-06-036-mg-vitamin-c",
+            "ev-mvt-06-049-mg-vitamin-c",
+            "ev-mvt-06-041-mg-vitamin-c",
+            "ev-mvt-06-042-mg-vitamin-c",
+            "ev-mvt-08-019-mg-vitamin-c",
+            "ev-mvt-12-022-mg-vitamin-c",
+            "ev-mvt-12-111-mg-vitamin-c",
+            "ev-mvt-06-036-mg-vitamin-e",
+            "ev-mvt-06-049-mg-vitamin-e",
+            "ev-mvt-06-041-mg-vitamin-e",
+            "ev-mvt-06-042-mg-vitamin-e",
+            "ev-mvt-08-019-mg-vitamin-e",
+            "ev-mvt-12-022-mg-vitamin-e",
+            "ev-mvt-12-111-mg-vitamin-e",
+            "ev-mvt-06-036-µg-vitamin-a-rae",
+            "ev-mvt-06-049-µg-vitamin-a-rae",
+            "ev-mvt-06-041-µg-vitamin-a-rae",
+            "ev-mvt-06-042-µg-vitamin-a-rae",
+            "ev-mvt-08-019-µg-vitamin-a-rae",
+            "ev-mvt-12-022-µg-vitamin-a-rae",
+            "ev-mvt-12-111-µg-vitamin-a-rae",
+            "ev-mvt-06-036-µg-iodine",
+            "ev-mvt-06-049-µg-iodine",
+            "ev-mvt-06-041-µg-iodine",
+            "ev-mvt-06-042-µg-iodine",
+            "ev-mvt-08-019-µg-iodine",
+            "ev-mvt-12-022-µg-iodine",
+            "ev-mvt-12-111-µg-iodine",
+            "ev-mvt-06-036-µg-selenium",
+            "ev-mvt-06-049-µg-selenium",
+            "ev-mvt-06-041-µg-selenium",
+            "ev-mvt-06-042-µg-selenium",
+            "ev-mvt-08-019-µg-selenium",
+            "ev-mvt-12-022-µg-selenium",
+            "ev-mvt-12-111-µg-selenium",
             "ev-mvt-06-036-g-salt",
             "ev-mvt-06-049-g-salt",
             "ev-mvt-06-041-g-salt",
@@ -214,13 +792,55 @@
             "ev-mvt-08-019-g-salt",
             "ev-mvt-12-022-g-salt",
             "ev-mvt-12-111-g-salt",
-            "ev-mvt-06-036-g-sugar",
-            "ev-mvt-06-049-g-sugar",
-            "ev-mvt-06-041-g-sugar",
-            "ev-mvt-06-042-g-sugar",
-            "ev-mvt-08-019-g-sugar",
-            "ev-mvt-12-022-g-sugar",
-            "ev-mvt-12-111-g-sugar",
+            "ev-mvt-06-036-g-saturated-fat",
+            "ev-mvt-06-049-g-saturated-fat",
+            "ev-mvt-06-041-g-saturated-fat",
+            "ev-mvt-06-042-g-saturated-fat",
+            "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-12-022-g-saturated-fat",
+            "ev-mvt-12-111-g-saturated-fat",
+            "ev-mvt-06-036-g-added-sugar",
+            "ev-mvt-06-049-g-added-sugar",
+            "ev-mvt-06-041-g-added-sugar",
+            "ev-mvt-06-042-g-added-sugar",
+            "ev-mvt-08-019-g-added-sugar",
+            "ev-mvt-12-022-g-added-sugar",
+            "ev-mvt-12-111-g-added-sugar",
+            "ev-mvt-06-036-kcal",
+            "ev-mvt-06-049-kcal",
+            "ev-mvt-06-041-kcal",
+            "ev-mvt-06-042-kcal",
+            "ev-mvt-08-019-kcal",
+            "ev-mvt-12-022-kcal",
+            "ev-mvt-12-111-kcal",
+            "ev-mvt-06-036-g-carbohydrate",
+            "ev-mvt-06-049-g-carbohydrate",
+            "ev-mvt-06-041-g-carbohydrate",
+            "ev-mvt-06-042-g-carbohydrate",
+            "ev-mvt-08-019-g-carbohydrate",
+            "ev-mvt-12-022-g-carbohydrate",
+            "ev-mvt-12-111-g-carbohydrate",
+            "ev-mvt-06-036-g-fiber",
+            "ev-mvt-06-049-g-fiber",
+            "ev-mvt-06-041-g-fiber",
+            "ev-mvt-06-042-g-fiber",
+            "ev-mvt-08-019-g-fiber",
+            "ev-mvt-12-022-g-fiber",
+            "ev-mvt-12-111-g-fiber",
+            "ev-mvt-06-036-g-total-sugar",
+            "ev-mvt-06-049-g-total-sugar",
+            "ev-mvt-06-041-g-total-sugar",
+            "ev-mvt-06-042-g-total-sugar",
+            "ev-mvt-08-019-g-total-sugar",
+            "ev-mvt-12-022-g-total-sugar",
+            "ev-mvt-12-111-g-total-sugar",
+            "ev-mvt-06-036-g-fat",
+            "ev-mvt-06-049-g-fat",
+            "ev-mvt-06-041-g-fat",
+            "ev-mvt-06-042-g-fat",
+            "ev-mvt-08-019-g-fat",
+            "ev-mvt-12-022-g-fat",
+            "ev-mvt-12-111-g-fat",
             "ev-mvt-06-036-g-saturated-fat",
             "ev-mvt-06-049-g-saturated-fat",
             "ev-mvt-06-041-g-saturated-fat",
@@ -230,9 +850,11 @@
             "ev-mvt-12-111-g-saturated-fat"
           ],
           "caveats": [
-            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+            "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+            "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+            "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
           ]
         },
         "isExampleData": false
@@ -242,11 +864,11 @@
         "subjectId": "recipe-ovnsbakte-rotgronnsaker",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 81.23065901123982,
-        "confidence": 0.6506854560772003,
+        "value": 81.08609718107468,
+        "confidence": 0.7100734143699606,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-06-17T06:21:54.243Z",
+        "computedAt": "2026-12-26T17:38:53.122Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
@@ -280,15 +902,17 @@
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 8.494550497979217,
-              "value": 76.45095448181296,
+              "contribution": 8.349988667814072,
+              "value": 75.14989801032665,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-agb-ecotox-ing-mvt-gulrot",
+                "ev-agb-ecotox-ing-mvt-pastinakk",
+                "ev-agb-ecotox-ing-mvt-kalrot",
                 "ev-agb-ecotox-ing-mvt-lok",
                 "ev-agb-ecotox-ing-mvt-olivenolje"
               ],
-              "note": "Delskår 76.5/100 (rettens massevektede intensitet: 17.737069 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 75.1/100 (rettens massevektede intensitet: 19.345339 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
@@ -350,6 +974,8 @@
             "ev-pn-land-ing-mvt-lok",
             "ev-pn-land-ing-mvt-olivenolje",
             "ev-agb-ecotox-ing-mvt-gulrot",
+            "ev-agb-ecotox-ing-mvt-pastinakk",
+            "ev-agb-ecotox-ing-mvt-kalrot",
             "ev-agb-ecotox-ing-mvt-lok",
             "ev-agb-ecotox-ing-mvt-olivenolje",
             "ev-pn-watersc-ing-mvt-gulrot",
@@ -383,38 +1009,76 @@
       {
         "subjectType": "recipe",
         "subjectId": "recipe-ovnsbakte-rotgronnsaker",
-        "dimension": "ethics",
+        "dimension": "welfare",
         "basis": "unspecified",
-        "value": 73.44925647114233,
-        "confidence": 0.7436952586010083,
-        "formulaVersion": "ethics-recipe@1.0.0",
-        "dataVersion": "ethics-recipe-composition@1.0.0",
-        "computedAt": "2026-06-17T06:21:54.243Z",
+        "value": 100,
+        "confidence": 1,
+        "formulaVersion": "welfare-recipe@2.1.0",
+        "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+        "computedAt": "2026-12-26T17:38:53.122Z",
         "explanation": {
-          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
           "factors": [
             {
-              "label": "Helse (rett)",
-              "contribution": 66.41326491537106,
-              "value": 66.41326491537106,
-              "weight": 0.5,
+              "label": "Plantebasert rett",
+              "contribution": 100,
+              "value": 100,
+              "weight": 1,
               "evidenceIds": [],
-              "note": "66.4/100 (health-recipe@1.1.0)"
-            },
-            {
-              "label": "Miljø (rett)",
-              "contribution": 81.23065901123982,
-              "value": 81.23065901123982,
-              "weight": 0.5,
-              "evidenceIds": [],
-              "note": "81.2/100 (environment-recipe@1.1.0)"
+              "note": "Ingen animalske ingredienser – ingen direkte dyrevelferdsbelastning (100/100)."
             }
           ],
           "evidenceIds": [],
           "caveats": [
-            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+            "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-ovnsbakte-rotgronnsaker",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 85.69106296889876,
+        "confidence": 0.8451083396561337,
+        "formulaVersion": "ethics-recipe@2.0.0",
+        "dataVersion": "ethics-recipe-composition@2.0.0",
+        "computedAt": "2026-12-26T17:38:53.122Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 76.3274880642017,
+              "value": 76.3274880642017,
+              "weight": 0.3,
+              "evidenceIds": [],
+              "note": "76.3/100 (health-recipe@1.3.0), eksponent 0.3"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 81.08609718107468,
+              "value": 81.08609718107468,
+              "weight": 0.35,
+              "evidenceIds": [],
+              "note": "81.1/100 (environment-recipe@1.1.0), eksponent 0.35"
+            },
+            {
+              "label": "Dyrevelferd (rett)",
+              "contribution": 100,
+              "value": 100,
+              "weight": 0.35,
+              "evidenceIds": [],
+              "note": "100.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+            "Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
           ]
         },
         "isExampleData": false
@@ -424,7 +1088,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-14T14:09:55.048Z",
-    "updatedAt": "2026-06-17T06:22:19.829Z"
+    "updatedAt": "2026-12-26T17:45:32.463Z"
   },
   "sourceIngredientLines": [
     "400 g gulrot",

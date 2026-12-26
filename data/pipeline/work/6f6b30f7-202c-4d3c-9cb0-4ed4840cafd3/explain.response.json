@@ -1,13 +1,15 @@
 {
   "subjectType": "recipe",
-  "shortText": "Gazpacho er en kald suppe av tomat, paprika, agurk, løk, hvitløk og loff, med olivenolje, eddik og chili. Den får omtrent 77 av 100 for helse, 73 for miljø, 100 for dyrevelferd og 83 samlet for etikk. Dyrevelferden er regnet med loff uten melk og egg. Salt og pepper har ingen oppgitt mengde og er ikke med i tallene. Miljøskåren er mer usikker enn de andre.",
-  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Salt og pepper er uten mengde, så de inngår ikke. Helse (77,3; sikkerhet 72 %) bygger på massevektet næringsprofil per 100 g med delskårene gunstig næringstetthet (bidrag 19,0, vekt 35 %), uheldig næringsbelastning (bidrag 33,6, vekt 35 %), makroprofil/forholdstall (bidrag 17,0, vekt 20 %) og kostråd-samsvar for matgruppe (bidrag 7,7, vekt 10 %). Miljø (73,5; sikkerhet 47 %) er massevektet intensitet med 90 av 90 vektpoeng dekket: klimagassutslipp (bidrag 20,8, vekt 28 %), arealbeslag (bidrag 12,9, vekt 17 %), pesticid- og økotoksisk belastning (bidrag 8,0, vekt 11 %), vannbruk (bidrag 4,4, vekt 11 %), biodiversitet og avskoging (bidrag 17,8, vekt 22 %) og eutrofiering og forsuring (bidrag 9,6, vekt 11 %). Dyrevelferd (100; sikkerhet 88 %) følger av at retten ikke har noen vesentlig animalsk andel når loffen regnes uten melk og egg. Etikk (83,1; sikkerhet 67 %) er det vektede geometriske middelet 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35, og velferdsleddet blir 1 når dyrevelferd er 100.",
+  "shortText": "Gazpacho er en kald suppe av tomat, paprika, agurk, løk, hvitløk og loff, med olivenolje, eddik og chili. Den får omtrent 77 av 100 for helse, 75 for miljø, 100 for dyrevelferd og 84 for etikk samlet. Dyrevelferden er regnet med loff uten melk og egg. Helse og miljø er middels sikre. Salt og pepper har ingen oppgitt mengde og er ikke med i tallene.",
+  "technicalText": "Salt og pepper er uten mengde og inngår ikke. Brødet til garnityr er regnet med 40 g per porsjon, og oljen til å steke det i er anslått til 5 g. Helse (health-recipe@1.3.0): ca. 77, sikkerhet 72 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 19 (vekt 35 %), uheldig næringsbelastning 34 (vekt 35 %), makroprofil/forholdstall 17 (vekt 20 %), kostråd-samsvar (matgruppe) 7,7 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 75, sikkerhet 60 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 21 (vekt 28 %), arealbeslag 13 (vekt 17 %), pesticid- og økotoksisk belastning 9,3 (vekt 11 %), vannbruk 4,4 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %), eutrofiering og forsuring 9,6 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): 100, sikkerhet 88 %. Ingen vesentlig animalsk andel, regnet med loff uten melk og egg. Etikk (ethics-recipe@2.0.0): ca. 84, sikkerhet 73 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
-    "Salt og pepper er oppgitt uten mengde og er ikke med i skårene.",
+    "Salt og pepper har ingen oppgitt mengde og er ikke med i skårene.",
     "Dyrevelferd er regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert.",
-    "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i den plantebaserte vurderingen.",
-    "Skårene er beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn tallene viser.",
-    "Helsevurderingen er heuristisk nutrient profiling, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
-    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren ennå (gjelder alle oppskrifter likt)."
+    "Brødet til garnityr (40 g per porsjon) og oljen til å steke det i (5 g) er anslag, fordi kilden ikke oppgir mengdene.",
+    "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i dyrevelferdsvurderingen.",
+    "Kilden oppgir ikke antall porsjoner. Antallet er et anslag.",
+    "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
   ]
 }

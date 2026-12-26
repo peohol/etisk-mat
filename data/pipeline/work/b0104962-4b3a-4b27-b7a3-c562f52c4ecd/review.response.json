@@ -2,9 +2,26 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "enhetskonvertering", "detail": "Hvitkål (1 hode → ca. 900 g) og rødløk (1 middels → 150 g) er kuratert porsjonsomregning med kildemål i note. Begge bærer massen og er ernærings- og miljøbelagt." },
-    { "category": "skjult_usikkerhet", "detail": "Massedekning 50 %: majones og eplesidereddik mangler kildedata og masse. Samlet confidence (42–54 %) er ærlig fremstilt." },
-    { "category": "merge_identitet", "detail": "Rødløk matchet til løk (samme art) og hvitkål til hodekål – defensible. Majones/eplesidereddik opprettet som create_new uten data." }
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (99) har bare 35 % sikkerhet. Den bygger på at bare eggeplommen i majonesen teller som animalsk. Det betyr lite for skåren, fordi andelen er ca. 1,5 % av kaloriene."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Kålhodet og løken er oppgitt i antall. Kålen er langt den tyngste ingrediensen, og kålhoder varierer mye i vekt, så blandingsforholdet mellom kål og dressing er usikkert. Det står i forbeholdene at vekten er et anslag."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Kilden oppgir 50–100 ml eplesidereddik, og høyeste verdi er brukt. Eddiken er valgfri, men er regnet med. Det står i forklaringen og forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden lar leseren velge mellom majones og 2 dl olivenolje. Med olivenolje blir retten klart feitere, og skårene gjelder ikke da. Det står i forbeholdene at skårene er regnet med majones."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler data for majones og eplesidereddik. Det står ikke i forklaringen."
+    }
   ],
   "requiredActions": [],
   "publishBlockers": []

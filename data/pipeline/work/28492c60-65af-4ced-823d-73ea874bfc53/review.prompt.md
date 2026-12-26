@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.1.1)
+# Oppgave (versjon skeptic-review@0.2.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -16,6 +16,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - svak eller feilprioritert kildebruk (jf. kildehierarkiet)
 - sannsynlige merge-feil i ingrediensidentitet
 - oversettelsesfeil
+- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,
+  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og
+  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
+  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
+  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -40,9 +45,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 16.5, vekt 35 %); Uheldig næringsbelastning (bidrag 26.7, vekt 35 %); Makroprofil/forholdstall (bidrag 17.9, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.0, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 65.1/100 (confidence 49 %, environment-recipe@1.1.0)
+### environment = 65.7/100 (confidence 61 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 19.3, vekt 28 %); Arealbeslag (bidrag 9.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.3, vekt 11 %); Vannbruk (bidrag 2.2, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.1, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 19.3, vekt 28 %); Arealbeslag (bidrag 9.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.9, vekt 11 %); Vannbruk (bidrag 2.2, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.1, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 100.0/100 (confidence 80 %, welfare-recipe@2.1.0)
@@ -50,14 +55,26 @@ Skårer:
   Delskårer: Plantebasert rett (bidrag 100.0, vekt 100 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen.
 
-### ethics = 77.0/100 (confidence 64 %, ethics-recipe@2.0.0)
+### ethics = 77.3/100 (confidence 69 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 69.1, vekt 30 %); Miljø (rett) (bidrag 65.1, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 69.1, vekt 30 %); Miljø (rett) (bidrag 65.7, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Pepper, Muskatnøtt. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
 
-Forklaring (kort): Tabbouleh får rundt 69 av 100 på helse og 65 på miljø. Retten er helt plantebasert og får 100 på dyrevelferd, og samlet etikkskår er rundt 77. Miljøtallet er det mest usikre. Pepper og muskatnøtt har ingen mengde i oppskriften og er ikke regnet med.
-Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 69 (confidence 68 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 16,5 av 35, uheldig næringsbelastning 26,7 av 35, makroprofil 17,9 av 20 og kostråd-samsvar 8,0 av 10. Miljø 65 (confidence 49 %) dekker 90 av 90 vektpoeng: klimagassutslipp 19,3 av 28, arealbeslag 9,5 av 17, pesticid- og økotoksisk belastning 7,3 av 11, vannbruk 2,2 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,1 av 11. Dyrevelferd 100 (confidence 80 %) fordi retten er helt plantebasert. Etikk 77 (confidence 64 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.
-Forbehold: Pepper og muskatnøtt har ingen mengde i oppskriften og er ikke med i skårene. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
+Forklaring (kort): Tabbouleh får rundt 69 av 100 på helse og 66 på miljø. Retten er helt plantebasert og får 100 på dyrevelferd, og samlet etikkskår er rundt 77. Helse og miljø er middels sikre. Pepper og muskatnøtt har ingen mengde i oppskriften og er ikke regnet med.
+Forklaring (teknisk): Pepper og muskatnøtt er uten mengde og inngår ikke. Persillen er oppgitt som «1 bunt» og er regnet som en vanlig norsk bunt på 26 g. Kilden oppgir 2–3 tomater, og høyeste verdi er brukt. Helse (health-recipe@1.3.0): ca. 69, sikkerhet 68 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 17 (vekt 35 %), uheldig næringsbelastning 27 (vekt 35 %), makroprofil/forholdstall 18 (vekt 20 %), kostråd-samsvar (matgruppe) 8,0 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 66, sikkerhet 61 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 19 (vekt 28 %), arealbeslag 9,5 (vekt 17 %), pesticid- og økotoksisk belastning 7,9 (vekt 11 %), vannbruk 2,2 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %), eutrofiering og forsuring 9,1 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): 100, sikkerhet 80 %. Retten er helt plantebasert. Etikk (ethics-recipe@2.0.0): ca. 77, sikkerhet 69 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).
+Forbehold: Pepper og muskatnøtt har ingen oppgitt mengde og er ikke med i skårene. | Persillen er regnet som en vanlig norsk bunt på 26 g, fordi kilden bare sier «1 bunt». | Paprikaen er valgfri i oppskriften, men er regnet med i skårene. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i dyrevelferdsvurderingen. | Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt.
+
+Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
+[0] Bulgurgryn (tørr) ← «1 cup (240 ml) bulgur wheat (medium grind)»
+[1] Olivenolje (½ kopp) ← «½ cup (120 ml) olive oil»
+[2] Sitronsaft (½ kopp) ← «½ cup (120 ml) lemon juice»
+[3] Salt ← «1 tbsp salt»
+[4] Pepper (etter smak, etter behov) ← «Ground black pepper»
+[5] Persille (vanlig norsk bunt, 26 g spiselig vekt) ← «1 bunch parsley (Italian or curly)»
+[6] Paprika (grønn) ← «½ green bell pepper (optional)»
+[7] Paprika (rød) ← «½ red bell pepper (optional)»
+[8] Muskatnøtt (en klype, malt) ← «1 dash of ground nutmeg (optional)»
+[9] Tomat (2–3 modne, uten frø) ← «2–3 ripe tomatoes (optionally peeled)»
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 9): Kilden (Cookbook:Tabbouleh_I, råteksten lest 26.12.2026) sier «Sliced ripe olives (optional)», uten mengde verken i ingredienslisten eller i fremgangsmåten («Mix all vegetables along with olives and nutmeg into the wheat»). Ingen mengde kan hentes, og vi skal ikke anslå en.

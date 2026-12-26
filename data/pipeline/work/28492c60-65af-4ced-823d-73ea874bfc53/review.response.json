@@ -4,23 +4,23 @@
   "noncriticalFindings": [
     {
       "category": "enhetskonvertering",
-      "detail": "Persillebunten er regnet som en vanlig norsk pakke (26 g spiselig vekt). En amerikansk bunt er trolig større, så persillemengden kan være for lav."
+      "detail": "Persillebunten er regnet som en vanlig norsk pakke (26 g spiselig vekt). En amerikansk bunt er trolig større, så mengden kan være for lav. At vekten er en norsk bunt, står i forbeholdene."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Kilden sier 2–3 tomater, og det høyeste tallet er brukt. Vekten er for hele tomater, mens frøene fjernes i oppskriften, så tomatvekten er trolig noe for høy."
+      "detail": "Kilden sier 2–3 tomater, og det høyeste tallet er brukt. Frøene fjernes i oppskriften, så tomatvekten er trolig noe for høy."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Bulguren er regnet som tørr. Vannet den trekker til seg, er ikke med, så tallene per 100 g gjelder råvarene og ikke den ferdige salaten. Det dekkes bare av det generelle forbeholdet om rå råvarer."
+      "detail": "Bulguren er regnet som tørr. Vannet den trekker til seg, er ikke med, så tallene per 100 g gjelder råvarene og ikke den ferdige salaten."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Grønn og rød paprika er valgfrie i kilden, men regnes med. Det står ikke i forklaringen."
+      "detail": "Muskatnøtten er valgfri i kilden, men vises ikke som valgfri. Notatet «en klype, malt» er beholdt."
     },
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Pepper og muskatnøtt har ingen mengde og er ikke med i skårene. Det står i forklaringen. Oliven er tatt ut etter redaksjonens avgjørelse og nevnes ikke lenger i de veiledede stegene."
+      "category": "annet",
+      "detail": "Oliven er tatt ut etter redaksjonens avgjørelse og nevnes ikke i de veiledede stegene. Pepper og muskatnøtt har ingen mengde og er ikke med i skårene. Det står i forklaringen."
     }
   ],
   "requiredActions": [],

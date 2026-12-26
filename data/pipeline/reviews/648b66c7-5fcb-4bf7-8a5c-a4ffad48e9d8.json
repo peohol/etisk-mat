@@ -6,15 +6,15 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Frityroljen på 39 g er et anslag på det søtpotetene trekker til seg, med pommes frites som stedfortreder. Målinger av søtpotetfries spenner vidt (ca. 4–14 g per 100 g), og fett betyr mye for helseskåren. Beskjeden fra redaksjonen er fulgt, og anslaget står i forbeholdene."
+        "detail": "Frityroljen på 39 g er et anslag på det søtpotetene trekker til seg, med pommes frites som stedfortreder. Målinger av søtpotetfries spenner vidt, og fett betyr mye for helseskåren. Beskjeden fra redaksjonen er fulgt, og anslaget står i forbeholdene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (79) har bare 42 % sikkerhet, selv om alle delområdene er dekket. Den bør leses som et grovt anslag, slik forbeholdene sier."
+        "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler data for lønnesirup og brunt sukker. Det står ikke i forklaringen."
       },
       {
-        "category": "enhetskonvertering",
-        "detail": "Lønnesirupen er regnet om fra ¾ amerikansk kopp til 178 ml. Omregningen er riktig, men hele mengden er regnet som spist. Noe sirup blir trolig igjen i kjelen, og forklaringen nevner ikke dette."
+        "category": "skjult_usikkerhet",
+        "detail": "All lønnesirupen er regnet som spist. Noe blir trolig igjen i kjelen, og forklaringen nevner ikke dette."
       },
       {
         "category": "kildevalg",
@@ -22,7 +22,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Antallet på 4 porsjoner er et godkjent anslag, fordi kilden ikke oppgir noe antall. Det påvirker ikke skårene, som er regnet fra hele retten, men det påvirker tall per porsjon."
+        "detail": "Antallet på 4 porsjoner er et godkjent anslag. Det påvirker ikke skårene, men det påvirker tall per porsjon."
       }
     ],
     "requiredActions": [],
