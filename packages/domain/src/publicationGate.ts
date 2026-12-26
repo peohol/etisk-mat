@@ -76,6 +76,8 @@ export interface PublicationGateInput {
    * confidence-gulvet er av (ADR 0093/0094).
    */
   hasComputedScore?: boolean;
+  /** Har oppskriften minst én serveringsrolle (#825)? Utelates for innhold som ikke er en oppskrift. */
+  hasServingRole?: boolean;
   /** Status fra skeptiker-agenten, hvis kjørt. */
   skepticStatus?: SkepticReviewStatus;
   /** Antall åpne publiseringsblokkere fra skeptiker-agenten. */
@@ -118,6 +120,7 @@ export function evaluatePublication(input: PublicationGateInput): PublicationDec
   }
 
   if (!input.hasSource) blockers.push("Mangler kilde (provenance).");
+  if (input.hasServingRole === false) blockers.push("Mangler serveringsrolle.");
   if (input.isExampleData) blockers.push("Eksempeldata kan ikke publiseres.");
   if (!confidenceCheck.success) {
     // En ugyldig confidence (NaN/feil skala) er en bug og blokkerer ALLTID – også uten gulv.

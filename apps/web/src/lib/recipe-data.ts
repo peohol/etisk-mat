@@ -16,6 +16,7 @@ import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
   currentRecipeReviewDecisions,
+  hasServingRole,
   recipeAllergensOf,
   isFreshNote,
   recipeDietOf,
@@ -1325,7 +1326,8 @@ export function recipesUsingIngredient(
 
 /**
  * Slår sammen de innbakte publiserte oppskriftene med de needs_review-oppskriftene admin har
- * godkjent (`approvedCandidateIds`). Ren funksjon – deduplisert på oppskrift-id (innbakt vinner).
+ * godkjent (`approvedCandidateIds`). Ren funksjon – deduplisert på oppskrift-id (innbakt vinner). En oppskrift
+ * uten serveringsrolle (#825) vises ikke.
  */
 export function mergeApprovedReviewableViews(
   published: readonly RecipeView[],
@@ -1338,7 +1340,12 @@ export function mergeApprovedReviewableViews(
   // (innbakt vinner), så vi aldri får duplikatkort eller kolliderende React-nøkler/slug-oppslag.
   const slugs = new Set(published.map((view) => view.slug));
   for (const [candidateId, view] of reviewableByCandidateId) {
-    if (approvedCandidateIds.has(candidateId) && !byId.has(view.id) && !slugs.has(view.slug)) {
+    if (
+      approvedCandidateIds.has(candidateId) &&
+      hasServingRole(view) &&
+      !byId.has(view.id) &&
+      !slugs.has(view.slug)
+    ) {
       byId.set(view.id, view);
       slugs.add(view.slug);
     }

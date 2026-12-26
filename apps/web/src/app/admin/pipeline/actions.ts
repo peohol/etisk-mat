@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { loadRecipeDataGaps } from "@/data/recipe-readiness";
-import { RecipeReviewDecisionType, openBlockerIssues } from "@etisk-mat/domain";
+import { RecipeReviewDecisionType, hasServingRole, openBlockerIssues } from "@etisk-mat/domain";
 import {
   buildPublishedCorpusRepositoriesFromClient,
   createFixtureIdToUuidMapper,
@@ -64,6 +64,7 @@ export async function decideRecipe(formData: FormData): Promise<void> {
       decision.data === "approved"
         ? openBlockerIssues(loadReviewIssuesForCandidate(candidateId)).length
         : 0,
+    hasServingRole: hasServingRole(loadCandidateRecipe(candidateId) ?? {}),
   });
   if (!check.ok) finish(candidateId, check.status);
 

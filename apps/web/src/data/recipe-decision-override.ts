@@ -5,15 +5,18 @@
  * godkjenne (review_recipe_decision lagrer bare forkasting).
  */
 export type RecipeDecisionCheck =
-  { ok: true; marker: string } | { ok: false; status: "approval_retired" };
+  { ok: true; marker: string } | { ok: false; status: "approval_retired" | "missing_serving_role" };
 
 export function checkRecipeDecision(input: {
   decision: "approved" | "rejected";
   overrideRequested: boolean;
   openBlockerCount: number;
+  /** Har oppskriften en serveringsrolle (#825)? Kravet kan ikke overstyres. */
+  hasServingRole: boolean;
 }): RecipeDecisionCheck {
   if (input.decision === "rejected") return { ok: true, marker: "" };
   if (!input.overrideRequested) return { ok: false, status: "approval_retired" };
+  if (!input.hasServingRole) return { ok: false, status: "missing_serving_role" };
   const count = input.openBlockerCount;
   return {
     ok: true,

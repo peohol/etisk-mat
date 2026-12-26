@@ -210,7 +210,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       (#613, ADR 20261226-yheh).
 - [x] Oppskrifter har måltid, serveringsrolle og rettstype, med eget filter for hver
       ([#825](https://github.com/peohol/etisk-mat/issues/825), ADR 20261226-j4cn).
-- [ ] Krev serveringsrolle for alt som publiseres, når oppskriftene som finnes har fått kategorier
+- [x] Alt som publiseres, må ha serveringsrolle, også ved overstyring i admin
       ([#825](https://github.com/peohol/etisk-mat/issues/825)).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).

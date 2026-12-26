@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { Recipe } from "@etisk-mat/domain";
+import { hasServingRole, Recipe } from "@etisk-mat/domain";
 import { findPipelineDir } from "./pipeline-admin";
 import { loadPipelineReference, withRecipeCategories } from "./pipeline-reference";
 
@@ -25,6 +25,13 @@ const files = readdirSync(recipesDir)
   });
 
 describe("kategoriene i oppskriftsfilene", () => {
+  it("har minst én serveringsrolle på alt som er publisert", () => {
+    const missing = files.filter(
+      ({ recipe }) => recipe.status === "published" && !hasServingRole(recipe),
+    );
+    expect(missing.map(({ recipe }) => recipe.id)).toEqual([]);
+  });
+
   it("er de samme i arbeidskopien (rett med «pnpm pipeline set-categories»)", () => {
     const different = files
       .filter(({ workFile }) => existsSync(workFile))

@@ -7,6 +7,7 @@ import {
   withoutNumberRanges,
 } from "./quantityNotation";
 import type { Recipe } from "./recipe";
+import { hasServingRole } from "./recipeCategory";
 import { isQuotedFromSource } from "./sourceText";
 import { gramsForServings } from "./standardPortion";
 
@@ -175,9 +176,11 @@ export function withApprovedServingsEstimate(recipe: Recipe, servings: number): 
 }
 
 /**
- * Kan oppskriften stå i katalogen? Den må være publisert, og antallet porsjoner må komme fra kilden eller
- * være et godkjent anslag (#674).
+ * Kan oppskriften stå i katalogen? Den må være publisert og ha en serveringsrolle (#825), og antallet porsjoner
+ * må komme fra kilden eller være et godkjent anslag (#674).
  */
-export function isReadyForCatalog(recipe: Pick<Recipe, "status"> & ServingsOrigin): boolean {
-  return recipe.status === "published" && !hasUndecidedServings(recipe);
+export function isReadyForCatalog(
+  recipe: Pick<Recipe, "status" | "categories"> & ServingsOrigin,
+): boolean {
+  return recipe.status === "published" && hasServingRole(recipe) && !hasUndecidedServings(recipe);
 }

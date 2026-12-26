@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-Filteret i oppskriftsoversikten hadde fire faste «måltider» (Middag, Lunsj, Suppe, Gryterett) som ble slått opp
+Filteret i oppskriftsoversikten hadde fire faste «måltider» (Frokost, Middag, Suppe, Gryterett) som ble slått opp
 i frie emneknagger. Måltid og rettstype var blandet, de fleste oppskriftene manglet emneknaggen, og ingenting
 kontrollerte at en ny oppskrift fikk den.
 
@@ -25,7 +25,9 @@ kontrollerte at en ny oppskrift fikk den.
 5. **Serveringsrolle er obligatorisk ved import.** Standardiseringssteget stopper uten minst én. Måltid og
    rettstype kan være tomme. Kategorier som alt er vurdert, beholdes når kilden hentes på nytt.
 6. **Innføres i tre trinn**, så ingen publisert oppskrift forsvinner: verktøy og filter, så verdiene for
-   oppskriftene som finnes, så kravet om serveringsrolle for alt som publiseres.
+   oppskriftene som finnes, så kravet om serveringsrolle for alt som publiseres. Kravet ligger i publiseringsreglene
+   (`evaluatePublication`, `isReadyForCatalog` og overstyringen i admin), ikke i `Recipe`-skjemaet: oppskriftene i
+   databasen har ikke kategorier, og et skjemakrav ville stoppet hele katalogen. Kravet kan ikke overstyres.
 7. **Filteret:** ELLER innen en dimensjon, OG mellom dem og de andre filtrene. Antallet per kategori regnes uten
    valgene i egen dimensjon, så det viser hva kategorien ville gitt. Null treff vises nedtonet, men et valg kan
    alltid fjernes. Lagrede valg fra det gamle filteret flyttes til riktig dimensjon når de leses.

@@ -50,6 +50,7 @@ const IMPORTED_RECIPE = {
     title: "Lasagne",
     slug: "lasagne",
     servings: 4,
+    categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
     ingredients: [
       {
         ingredientId: "ing-mvt-lok",
@@ -160,6 +161,21 @@ describe("handleApplyRecipeReviews", () => {
       await readFile(path.join(baseDir, "live-catalog-allowlist.json"), "utf8"),
     );
     expect(allowlist.recipeIds).toEqual(["recipe-lasagne"]);
+  });
+
+  it("approved uten serveringsrolle: publiserer ikke, og sier hva som må gjøres (#825)", async () => {
+    const { categories: _categories, ...recipe } = IMPORTED_RECIPE.recipe;
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", { ...IMPORTED_RECIPE, recipe });
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      resolutions: staticResolutionsPort([]),
+    });
+    expect(result.message).toContain("set-categories");
+    expect((await readRecipeFile()).recipe.status).toBe("draft");
+    expect(await readCandidateStatus()).toBe("needs_review");
   });
 
   it("approved etter en ren omregning: oppskriften blir stående utenfor katalogen (ADR 0157)", async () => {

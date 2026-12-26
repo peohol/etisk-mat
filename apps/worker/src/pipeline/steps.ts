@@ -2275,6 +2275,7 @@ export async function runReviewStep(
 
   const decision = evaluatePublication({
     hasSource: Boolean(recipe.source),
+    hasServingRole: hasServingRole(recipe),
     // Eksempeldata-sjekken må dekke BÅDE oppskriften OG skårene: recipeScoresV2 propagerer en
     // ingrediens' isExampleData ut på skåren, så en ekte rett kan ha eksempeldata-skårer. Slike
     // skårer skal aldri publiseres (CLAUDE.md: published ≠ eksempeldata). (Codex P2, PR #159.)

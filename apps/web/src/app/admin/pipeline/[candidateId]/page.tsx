@@ -90,6 +90,10 @@ const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Vanlig godkjenning er avviklet. Oppskriften publiseres av seg selv når problemene er løst og en ny kjøring godkjenner den. Vil du publisere likevel, bruk «Overstyr og publiser likevel».",
   },
+  missing_serving_role: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Oppskriften mangler serveringsrolle, for eksempel hovedrett eller tilbehør, og kan ikke publiseres ennå. Beslutningen ble ikke lagret.",
+  },
   error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen. Prøv igjen.",

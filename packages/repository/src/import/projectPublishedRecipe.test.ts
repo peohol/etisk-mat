@@ -54,6 +54,7 @@ function publishedRecipeFixture(overrides: Record<string, unknown> = {}): unknow
     slug: "demo-rett",
     description: "En demo-rett for testing.",
     servings: 2,
+    categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
     ingredients: [
       { ingredientId: "ing-mvt-gulrot", displayQuantity: 1, displayUnit: "stk", optional: false },
       { ingredientId: "ing-demo-utkast", displayQuantity: 1, displayUnit: "stk", optional: false },
@@ -99,7 +100,12 @@ function rawCorpus(): RawPipelineCorpus {
         id: "recipe-annen",
         slug: "annen-rett",
         ingredients: [
-          { ingredientId: "ing-mvt-gulrot", displayQuantity: 2, displayUnit: "stk", optional: false },
+          {
+            ingredientId: "ing-mvt-gulrot",
+            displayQuantity: 2,
+            displayUnit: "stk",
+            optional: false,
+          },
         ],
       }),
     ],
@@ -115,7 +121,12 @@ function rawCorpusWithSubRecipe(): RawPipelineCorpus {
         id: "recipe-parent",
         slug: "parent-rett",
         ingredients: [
-          { ingredientId: "ing-mvt-gulrot", displayQuantity: 1, displayUnit: "stk", optional: false },
+          {
+            ingredientId: "ing-mvt-gulrot",
+            displayQuantity: 1,
+            displayUnit: "stk",
+            optional: false,
+          },
           {
             ingredientId: "ing-demo-utkast",
             subRecipeId: "recipe-sub",
@@ -129,7 +140,12 @@ function rawCorpusWithSubRecipe(): RawPipelineCorpus {
         id: "recipe-sub",
         slug: "sub-rett",
         ingredients: [
-          { ingredientId: "ing-mvt-gulrot", displayQuantity: 3, displayUnit: "stk", optional: false },
+          {
+            ingredientId: "ing-mvt-gulrot",
+            displayQuantity: 3,
+            displayUnit: "stk",
+            optional: false,
+          },
         ],
       }),
     ],
@@ -139,10 +155,14 @@ function rawCorpusWithSubRecipe(): RawPipelineCorpus {
 
 describe("prepareSinglePublishedRecipeProjection", () => {
   it("tar med refererte underoppskrifter transitivt (FK sub_recipe_id)", () => {
-    const result = prepareSinglePublishedRecipeProjection(rawCorpusWithSubRecipe(), "recipe-parent", {
-      mapId: createFixtureIdToUuidMapper(),
-      allowlist: new Set(["recipe-parent", "recipe-sub"]),
-    });
+    const result = prepareSinglePublishedRecipeProjection(
+      rawCorpusWithSubRecipe(),
+      "recipe-parent",
+      {
+        mapId: createFixtureIdToUuidMapper(),
+        allowlist: new Set(["recipe-parent", "recipe-sub"]),
+      },
+    );
     expect(result.status).toBe("ready");
     expect(result.projection!.recipes.map((r) => r.externalId).sort()).toEqual([
       "recipe-parent",
@@ -192,7 +212,9 @@ describe("prepareSinglePublishedRecipeProjection", () => {
     const projection = result.projection!;
     expect(projection.recipes.map((recipe) => recipe.externalId)).toEqual(["recipe-demo"]);
     // Kun utkastet demo-retten faktisk bruker – ikke det andre utkastet.
-    expect(projection.ingredientDrafts.map((draft) => draft.id)).toEqual([mapId("ing-demo-utkast")]);
+    expect(projection.ingredientDrafts.map((draft) => draft.id)).toEqual([
+      mapId("ing-demo-utkast"),
+    ]);
     // Kilde-record/snapshot for nettopp denne oppskriften.
     expect(projection.sourceSnapshots.map((snapshot) => snapshot.id)).toEqual([
       mapId("src-snapshot-demo"),
@@ -223,7 +245,9 @@ describe("projectPublishedRecipe (in-memory)", () => {
     expect(recipes.map((recipe) => recipe.externalId)).toEqual(["recipe-demo"]);
     // Ytelse (ADR 0172): KUN den refererte Matvaretabellen-ingrediensen grunnlegges (ikke hele
     // korpuset) + det ene refererte utkastet. Demo-retten peker på `ing-mvt-gulrot` + `ing-demo-utkast`.
-    const ingredientIds = (await repos.ingredients.list()).map((ingredient) => ingredient.id).sort();
+    const ingredientIds = (await repos.ingredients.list())
+      .map((ingredient) => ingredient.id)
+      .sort();
     expect(ingredientIds).toEqual([mapId("ing-mvt-gulrot"), mapId("ing-demo-utkast")].sort());
     expect(ingredientIds).not.toContain(mapId("ing-annen-utkast"));
     // Ingen unødvendige korpus-ingredienser (langt færre enn hele korpuset).
@@ -313,13 +337,23 @@ describe("projectPublishedRecipe (in-memory)", () => {
           externalId: "recipe-annen",
           slug: "annen-rett",
           ingredients: [
-            { ingredientId: mapId("ing-mvt-gulrot"), displayQuantity: 2, displayUnit: "stk", optional: false },
+            {
+              ingredientId: mapId("ing-mvt-gulrot"),
+              displayQuantity: 2,
+              displayUnit: "stk",
+              optional: false,
+            },
           ],
         }),
       ),
     );
 
-    await projectPublishedRecipe(repos, { raw: rawCorpus(), recipeId: "recipe-demo", mapId, allowlist });
+    await projectPublishedRecipe(repos, {
+      raw: rawCorpus(),
+      recipeId: "recipe-demo",
+      mapId,
+      allowlist,
+    });
     const afterFirst = (await repos.recipes.list()).map((recipe) => recipe.externalId).sort();
     expect(afterFirst).toEqual(["recipe-annen", "recipe-demo"]); // den andre er urørt
 
@@ -384,7 +418,12 @@ describe("projectPublishedRecipe (in-memory)", () => {
       recipes: [
         publishedRecipeFixture({
           ingredients: [
-            { ingredientId: "ing-finnes-ikke", displayQuantity: 1, displayUnit: "stk", optional: false },
+            {
+              ingredientId: "ing-finnes-ikke",
+              displayQuantity: 1,
+              displayUnit: "stk",
+              optional: false,
+            },
           ],
         }),
       ],

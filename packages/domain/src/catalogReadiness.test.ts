@@ -7,8 +7,9 @@ const recipe = (id: string, subRecipeId?: string, status = "published") =>
   ({
     id,
     status,
+    categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
     ingredients: [{ ingredientId: "ing-tomat" }, { ingredientId: "ing-x", subRecipeId }],
-  }) as Recipe;
+  }) as unknown as Recipe;
 
 const recipes = (...list: Recipe[]) => new Map(list.map((item) => [item.id, item]));
 const recipesById = recipes(recipe("guacamole", "pico"), recipe("pico", "saus"), recipe("saus"));

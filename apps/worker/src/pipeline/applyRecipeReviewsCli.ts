@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   currentRecipeReviewDecisions,
+  hasServingRole,
   openReviewIssues,
   Recipe,
   RecipeReviewDecision,
@@ -239,12 +240,19 @@ export async function handleApplyRecipeReviews(
     }
   }
 
+  const recipeById = new Map(
+    (await listImportedRecipes(baseDir)).map((entry) => [entry.recipe.id, entry.recipe]),
+  );
   const plan = planRecipeReviewApplication({
-    candidates: candidates.map((c) => ({
-      id: c.id,
-      status: c.status,
-      ...(c.recipeId ? { recipeId: c.recipeId } : {}),
-    })),
+    candidates: candidates.map((c) => {
+      const recipe = c.recipeId ? recipeById.get(c.recipeId) : undefined;
+      return {
+        id: c.id,
+        status: c.status,
+        ...(c.recipeId ? { recipeId: c.recipeId } : {}),
+        ...(recipe && !hasServingRole(recipe) ? { missingServingRole: true } : {}),
+      };
+    }),
     decisions,
     unappliedResolutionIssueIds,
   });
@@ -256,9 +264,6 @@ export async function handleApplyRecipeReviews(
 
   const now = options.now ?? (() => new Date());
   const stores = createFilePipelineStores(baseDir, { now });
-  const recipeById = new Map(
-    (await listImportedRecipes(baseDir)).map((entry) => [entry.recipe.id, entry.recipe]),
-  );
 
   // Publiser: needs_review → reviewed → published, påfør skårene og sett status `published`.
   for (const { candidateId, recipeId } of plan.publish) {
