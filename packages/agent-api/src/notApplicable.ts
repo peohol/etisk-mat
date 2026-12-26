@@ -8,6 +8,7 @@ import {
 } from "@etisk-mat/domain";
 import type { ActionDefinition, ActionResult } from "./actions";
 import type { AgentApiPorts, OpenGap, QueueOutcome } from "./ports";
+import { listAllTasks } from "./taskHold";
 
 /**
  * «Ikke aktuelt» for datahull (ADR 0178). Et hull agenter ikke kan fylle (ærlig hull, ikke-kvalifisert
@@ -77,6 +78,43 @@ export async function loadMarksByGap(
     // hullene som før i stedet for at hele oversikten feiler. Merkede hull er aldri fyllbare uansett.
   }
   return new Map(marks.map((mark) => [gapKey(mark.ingredientId, mark.dimension), mark]));
+}
+
+/**
+ * Avbryter ledige `fill_gap`-oppgaver der hullet er borte (fylt på annen vei, eller ingrediensen er ikke
+ * lenger i bruk) eller godkjent som «ikke aktuelt». Ellers blir de liggende i køen. Reserverte oppgaver
+ * leverer agenten selv, og blokkerte venter på et svar, så de røres ikke. Kommer hullet tilbake, lages en ny
+ * oppgave. Returnerer hvor mange som ble avbrutt.
+ */
+export async function cancelTasksWithoutGap(
+  ports: AgentApiPorts,
+  dimensions: readonly string[],
+  gaps: readonly OpenGap[],
+  marks: ReadonlyMap<string, GapNotApplicableMark>,
+): Promise<number> {
+  const stillOpen = new Set(
+    gaps
+      .map((gap) => gapKey(gap.ingredientId, gap.dimension))
+      .filter((key) => marks.get(key)?.status !== "approved"),
+  );
+  const pending = await listAllTasks(ports, {
+    statuses: ["pending"],
+    kinds: ["fill_gap"],
+    subjectDetails: [...dimensions],
+  });
+  let cancelled = 0;
+  for (const task of pending) {
+    if (task.subjectType !== "ingredient") continue;
+    if (stillOpen.has(gapKey(task.subjectId, task.subjectDetail))) continue;
+    cancelled += await ports.queue.cancelSubject({
+      kind: task.kind,
+      subjectType: task.subjectType,
+      subjectId: task.subjectId,
+      subjectDetail: task.subjectDetail,
+      reason: "Hullet finnes ikke lenger, så det er ingenting å fylle.",
+    });
+  }
+  return cancelled;
 }
 
 /** Tilstand + forklaring for ett hull. En merking går foran alt annet, så hullet ikke tas opp igjen. */

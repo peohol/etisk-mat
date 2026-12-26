@@ -51,6 +51,10 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
 9. **En kjørings-PR som stopper, får en eier.** Utførertråden er avsluttet når PR-en er laget. Timesvakten finner
    derfor røde PR-er, konflikter og ubesvarte funn hver time: utførertråden vekkes når det holder å flette inn
    `main`, og koordinatoren peker ut hvem som retter når det trengs kode. (PR 740 ble stående uten eier.)
+10. **Oppgaver for hull som er borte, avbrytes av seg selv.** Et hull kan forsvinne uten at noen leverer oppgaven:
+    fylt på annen vei, ingrediensen er slått sammen eller ute av bruk, eller godkjent som «ikke aktuelt».
+    `enqueue_gap_tasks` avbryter derfor ledige oppgaver uten et åpent hull (de slettes ikke) og melder antallet i
+    `cancelled`. Reserverte og blokkerte røres ikke. Kommer hullet tilbake, lages en ny oppgave.
 
 ## Konsekvenser
 

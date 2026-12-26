@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { AgentTask } from "@etisk-mat/domain";
+import type { AgentTask, GapNotApplicableMark } from "@etisk-mat/domain";
 import { dispatch } from "./dispatch";
-import { fakePorts, TASK } from "./testPorts";
-import type { EnqueueInput, GapPort, OpenGap } from "./ports";
+import { fakePorts, memoryQueue, TASK } from "./testPorts";
+import type { AgentApiPorts, EnqueueInput, GapPort, OpenGap } from "./ports";
 
 const KUNNSKAP = "nokkel-kunnskap-000000000";
 const KOORDINATOR = "nokkel-koordinator-000000";
@@ -526,6 +526,88 @@ describe("fyll hull via agent-API-et", () => {
       data: { created: 1, alreadyQueued: 2, remaining: 0 },
     });
     expect(enqueued.map((task) => task.subjectId)).toContain("ing-kalkun");
+  });
+
+  describe("enqueue_gap_tasks rydder bort oppgaver uten hull", () => {
+    const gap = (ingredientId: string, dimension: OpenGap["dimension"]): OpenGap => ({
+      ...GAPS[0]!,
+      ingredientId,
+      dimension,
+    });
+
+    /** Køen fylt med én oppgave per hull; `setGaps` endrer hvilke hull som finnes etterpå. */
+    async function queued(...initial: OpenGap[]) {
+      const base = gapPorts().ports;
+      const memory = memoryQueue(base.queue);
+      let gaps = initial;
+      const ports: AgentApiPorts = {
+        ...base,
+        queue: memory.queue,
+        gaps: { ...base.gaps, listOpenGaps: async () => gaps },
+      };
+      const run = (input = {}) =>
+        dispatch(ports, KOORDINATOR, { action: "enqueue_gap_tasks", input });
+      await run();
+      const status = (id: string, detail: string) =>
+        [...memory.tasks.values()]
+          .filter((task) => task.subjectId === id && task.subjectDetail === detail)
+          .map((task) => task.status);
+      return { ports, memory, run, status, setGaps: (next: OpenGap[]) => (gaps = next) };
+    }
+
+    it("avbryter bare oppgaven for hullet som er borte, og lager en ny om det kommer tilbake", async () => {
+      const both = [gap("ing-sennep", "environment"), gap("ing-sennep", "price")];
+      const { run, status, setGaps } = await queued(...both);
+      setGaps([both[1]!]);
+      expect(await run()).toMatchObject({ ok: true, data: { created: 0, cancelled: 1 } });
+      expect(status("ing-sennep", "environment")).toEqual(["cancelled"]);
+      expect(status("ing-sennep", "price")).toEqual(["pending"]);
+      setGaps(both);
+      expect(await run()).toMatchObject({ ok: true, data: { created: 1, cancelled: 0 } });
+      expect(status("ing-sennep", "environment")).toEqual(["cancelled", "pending"]);
+    });
+
+    it("lar reserverte og blokkerte oppgaver og andre dimensjoner stå", async () => {
+      const { memory, run, status, setGaps } = await queued(
+        gap("ing-a", "environment"),
+        gap("ing-b", "environment"),
+        gap("ing-c", "price"),
+      );
+      const [a, b] = [...memory.tasks.values()];
+      memory.claim(a!.id);
+      memory.tasks.set(b!.id, { ...b!, status: "blocked" });
+      setGaps([]);
+      expect(await run({ dimensions: ["environment"] })).toMatchObject({ data: { cancelled: 0 } });
+      expect(status("ing-a", "environment")).toEqual(["claimed"]);
+      expect(status("ing-b", "environment")).toEqual(["blocked"]);
+      expect(status("ing-c", "price")).toEqual(["pending"]);
+    });
+
+    it("avbryter når hullet er godkjent som «ikke aktuelt», men ikke mens merkingen venter", async () => {
+      const { ports, run, status } = await queued(gap("ing-a", "environment"));
+      const mark = {
+        ingredientId: "ing-a",
+        dimension: "environment",
+        status: "pending_review",
+      } as unknown as GapNotApplicableMark;
+      ports.notApplicable = {
+        list: async () => [mark],
+      } as unknown as NonNullable<typeof ports.notApplicable>;
+      expect(await run()).toMatchObject({ data: { cancelled: 0 } });
+      mark.status = "approved";
+      expect(await run()).toMatchObject({ data: { cancelled: 1 } });
+      expect(status("ing-a", "environment")).toEqual(["cancelled"]);
+    });
+
+    it("avbryter ingenting når hullene ikke kan leses", async () => {
+      const { ports, run, status } = await queued(gap("ing-a", "environment"));
+      ports.gaps = {
+        ...ports.gaps!,
+        listOpenGaps: async () => Promise.reject(new Error("database nede")),
+      };
+      await run().catch(() => undefined);
+      expect(status("ing-a", "environment")).toEqual(["pending"]);
+    });
   });
 
   it("review_fill reject avvises når opphavet er ukjent, og ingenting fjernes", async () => {

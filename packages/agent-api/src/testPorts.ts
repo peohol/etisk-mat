@@ -95,6 +95,7 @@ export function fakePorts() {
       release: async () => ({ ok: true, value: TASK }),
       complete: async () => ({ ok: true, value: { alreadyRecorded: false, task: TASK } }),
       answerBlocked: async () => ({ ok: false, code: "not_blocked" }),
+      cancelSubject: async () => 0,
     },
   };
   return { ports, events, claims };
@@ -152,6 +153,17 @@ export function memoryQueue(base: QueuePort) {
       };
       tasks.set(taskId, reopened);
       return { ok: true as const, value: reopened };
+    },
+    cancelSubject: async ({ kind, subjectId, subjectDetail }) => {
+      const hits = [...tasks.values()].filter(
+        (task) =>
+          active(task) &&
+          task.kind === kind &&
+          task.subjectId === subjectId &&
+          task.subjectDetail === subjectDetail,
+      );
+      for (const task of hits) tasks.set(task.id, { ...task, status: "cancelled" });
+      return hits.length;
     },
     enqueue: async (input: EnqueueInput) => {
       const existing = [...tasks.values()].find(

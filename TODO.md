@@ -91,12 +91,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
-- [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
+- [x] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
       og navngis i vurderingene, også i publiserte oppskrifter
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
-      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: kjøringen
-      der pasta med spinat får 450 g spinat (#740). Vektene i tabbouleh, guacamole, bruschetta og pico de
-      gallo er vanlige oppgaver for Kunnskap.
+      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12).
+- [ ] Vekt som mangler inne i en underoppskrift, blir en sak på hovedoppskriften
+      ([#748](https://github.com/peohol/etisk-mat/issues/748), lav, når den første underoppskriften tas i bruk).
 - [ ] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
       ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Gjenstår: Kunnskap
       fyller smør, oppskriftene med smør kjøres på nytt, og `KNOWN_GAPS_IN_QUEUE` i
