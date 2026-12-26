@@ -308,11 +308,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
   it("åpner en blokkert oppgave igjen når koden ser at det den ventet på, er på plass", async () => {
     const weightIssue = { ...issue("issue-vekt", "missing_weight") };
     weightIssue.subject = { ...weightIssue.subject, linePosition: 8 };
-    const { ports, tasks, resolveOne, closeByEditor, claim } = setup(
-      {},
-      [],
-      [QUANTITY, weightIssue],
-    );
+    const { ports, tasks, resolveOne } = setup({}, [], [QUANTITY, weightIssue]);
     let unresolved: Set<number> | null = new Set([8]);
     const target = {
       ...ports,
@@ -350,19 +346,33 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     // Blokkeres den igjen, er det av en annen grunn: ingen løkke.
     block("issue-vekt");
     expect(await enqueue()).toBe(0);
+  });
 
-    // Et problem som er borte, skal ikke holde oppskriften fast.
-    closeByEditor("issue-q-line8");
-    expect(await enqueue()).toBe(1);
-    expect(resolveOne("issue-q-line8").status).toBe("pending");
+  it("avbryter en ledig eller blokkert oppgave når problemet er borte, men ikke under en kjøring (#786)", async () => {
+    for (const status of ["pending", "blocked", "claimed"] as const) {
+      for (const running of [false, true]) {
+        const { ports, tasks, resolveOne, closeByEditor } = setup();
+        const enqueue = (input = {}) =>
+          dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks", input });
+        await enqueue();
+        const task = resolveOne("issue-q-line8");
+        tasks.set(task.id, { ...task, status });
+        closeByEditor("issue-q-line8");
+        if (running) await ports.recipeIssues!.requestRerun([CANDIDATE], "test");
 
-    // Under en kjøring er problemlista utdatert: vent.
-    block("issue-q-line8");
-    closeByEditor("issue-vekt");
-    claim(resolveOne("issue-q-line8").id);
-    await target.recipeIssues.requestRerun([CANDIDATE], "test");
-    expect(await enqueue()).toBe(0);
-    expect(resolveOne("issue-vekt").status).toBe("blocked");
+        expect(await enqueue({ candidateIds: ["en-annen"] })).toMatchObject({
+          data: { cancelled: 0 },
+        });
+        // En reservert oppgave leverer agenten selv.
+        const cancels = !running && status !== "claimed";
+        expect(await enqueue()).toMatchObject({
+          data: { reopened: 0, cancelled: cancels ? 1 : 0 },
+        });
+        expect(tasks.get(task.id)!.status).toBe(cancels ? "cancelled" : status);
+        // Problemet som fortsatt er åpent, beholder oppgaven sin.
+        expect(resolveOne("issue-kniv").status).toBe("pending");
+      }
+    }
   });
 
   it("forslag lagres først når kontrollen godkjenner, og ber om ny kjøring", async () => {

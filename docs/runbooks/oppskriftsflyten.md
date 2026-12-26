@@ -72,8 +72,9 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
   vakttråden med den samme id-en som vedlegg, så Peders eget svar følger med.
   Når pilotens oppskrifter er vurdert, eller Peder ber om stopp: sett `finished`. Fortsettelse krever et nytt ja.
 - Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
-- **En kodefeil som holdt en oppskrift fast, er rettet og ute:** mangler en linje vekt, eller er problemet
-  borte, åpner flyten den blokkerte oppgaven selv (`steps.enqueue_recipe_issue_tasks.reopened`). Alt annet
+- **En kodefeil som holdt en oppskrift fast, er rettet og ute:** har linjen fått vekt, åpner flyten den
+  blokkerte oppgaven selv (`steps.enqueue_recipe_issue_tasks.reopened`), og er problemet borte, avbryter den
+  oppgaven (`cancelled`). Alt annet
   svarer den som rettet feilen på med `answer_blocked_task`, med lenke til PR-en.
   Har oppskriften ingen oppgave eller lagret løsning, og bare holdes av kontrollens funn: bestill den med
   `request_recipe_reruns` og `codeFix` (PR-nummeret og oppskriftene). Timesvakten gjør ikke dette.

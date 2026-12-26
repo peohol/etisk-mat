@@ -62,6 +62,8 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
     fylt på annen vei, ingrediensen er slått sammen eller ute av bruk, eller godkjent som «ikke aktuelt».
     `enqueue_gap_tasks` avbryter derfor ledige oppgaver uten et åpent hull (de slettes ikke) og melder antallet i
     `cancelled`. Reserverte og blokkerte røres ikke. Kommer hullet tilbake, lages en ny oppgave.
+    `enqueue_recipe_issue_tasks` gjør det samme når et oppskriftsproblem er borte, også for blokkerte oppgaver, fordi
+    en oppgave om oppskriften selv holder den igjen. Under en kjøring røres ingenting: da er problemlista utdatert.
     Kan ikke hele grunnlaget for hullista leses, feiler kallet: en halv liste ville sett ut som at hullene er borte.
 
 ## Konsekvenser

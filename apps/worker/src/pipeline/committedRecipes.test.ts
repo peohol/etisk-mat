@@ -33,8 +33,7 @@ const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.m
 
 /**
  * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: standardporsjon (pitabrød, loff), en andel
- * av en annen linje (mozzarella), ett pund potet når kilden oppgir smør og melk per pund (potetmos), og
- * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
+ * av en annen linje (mozzarella), og mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-mozzarella",
