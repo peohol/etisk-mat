@@ -77,6 +77,8 @@ brukte dette.
     kjøring når linjen fortsatt mangler vekt (`weight_still_missing`). Regelen for
     hvilke linjer som mangler vekt, står bare i `packages/scoring/src/unresolvedWeight.ts`. Pipelinen
     bruker den med samme data som skåringen, også lånt tetthet og underoppskrifter.
+    Oppskrifter som ble publisert før regelen kom, får samme sak åpnet i problemlista og kan avgjøres
+    som andre (`acceptsReviewDecision`). Tabbouleh, guacamole, bruschetta og pico de gallo er åpnet slik.
 11. **Forbeholdene sier hva som mangler (tillegg 2026-12-26, issue #582).** Skårene navngir
     ingrediensene som ikke er med, og skiller manglende vekt fra manglende næringstall. Oppskriftssiden
     viser under vurderingene hvilke ingredienser de er uten. Bare tekstene er endret, ikke formlene.

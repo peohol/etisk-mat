@@ -91,8 +91,8 @@ regnes med i skårene.
     datalån for tetthet), og ALLE andre linjer må være avklart, også de som ikke telles, fordi et vedtak
     kan gjøre en valgfri linje til noe som stekes (ellers `reference_unsettled`, og kontrollen sjekker
     det samme). Studien oppgir ikke vekt før og etter steking, så koden antar at
-    stekt vekt ≈ rå vekt. Antakelsen følger ordrett med i forslaget. Andre retter trenger egen
-    godkjent kilde.
+    stekt vekt ≈ rå vekt. Antakelsen følger ordrett med i forslaget. Andre retter trenger eget
+    opptakstall fra en godkjent kilde.
 
     **Kildens mengde går foran (tillegg 2026-12-10).** Opptaket kan ikke være større enn oljen
     oppskriften bruker. Oppgir kildens egen ingrediensliste (uthentingen før standardisering) en mengde
@@ -101,6 +101,20 @@ regnes med i skårene.
     ingen mengde. Falafel var et slikt tilfelle: standardiseringen mistet «½ cup» og skrev «til
     frityrsteking», så 173 g ble godkjent. Beslutningen er rettet til kildens 118 ml i migrasjon
     20261210050000.
+
+    **All frityrolje, og lignende rett som stedfortreder (tillegg 2026-12-26, issue #751).** Repo-eier
+    valgte «Ja, all frityrolje» (regel 57c79a60): regelen gjelder all olje og alt fett til frityrsteking,
+    og finnes ikke retten i kilden, brukes nærmeste lignende rett, tydelig merket. Søtpotetfries bruker
+    «Pommes frites, gatekjøkken» fra Matvaretabellen (06.738). Poteter mister mye mer vann enn de tar opp
+    olje, så antakelsen stekt vekt ≈ rå vekt gjelder ikke der (16,2 % av rå vekt ville gitt over dobbelt så
+    mye). Tallet er derfor regnet om til rå vekt (`basis: "raw"`) med det fettfrie tørrstoffet, som er likt
+    før og etter: 20,9 / 44,8 × 16,2 − 0,1 = 7,5 g olje per 100 g rå søtpotet. Kunnskap har
+    kontrollregnet tallet. Usikkerheten er stor: målinger av søtpotetfries gir omtrent 4–14 g. De er bare
+    brukt som kontroll, for kildene er ikke godkjent. Gjelder tallet
+    én råvare (`friedIngredientId`), teller bare linjene med den. Sirup og sukker som tilsettes etter
+    stekingen, regnes ikke med, og trenger ikke vekt. Kontrolløren ser hva som er regnet med
+    (`friedLines`), hva som er utelatt (`notCounted`) og hvilken rett tallet er hentet fra (`standIn`).
+    Leseren ser «ca. 39 g rapsolje» og «anslått mengde ut fra pommes frites».
 12. **Vanlig norsk pakke (tillegg 2026-12-26, issue #582).** Repo-eier valgte «Vanlig norsk pakke» for
     linjer der kilden bare sier «1 pakke», «1 boks» eller «1 pose» (regel 553684c7, for alle
     ingredienser). `grants: ["package_weight"]` (migrasjon 20261226180000) lar koden løse en
@@ -120,8 +134,11 @@ regnes med i skårene.
     ikke passer for stekefett. Tallene er fettet maten tar opp: 3 g per 100 g mat stekt i panne, 10 g for
     eggerøre, og 5 g smør per brødskive (`cookingFat` i domenet). De kommer fra Matvaretabellens par
     «stekt i fett» og «stekt uten fett», justert for vanntap med proteininnholdet, og fra målet
-    «pr brødskive» for smør. Agenten leser hva fettet brukes til og hvilke linjer det gjelder. Koden
-    ganger med den kildebelagte vekten av linjene og deler på fettinnholdet i varen (smør 82 %), så det
+    «pr brødskive» for smør. Agenten leser hva fettet brukes til og hvilke linjer det gjelder. Bare det som
+    ligger i kontakt med fettet, regnes med, også det som er blandet eller trukket inn i det (melken i arme
+    riddere). Fyll og pålegg som strøs på, brettes inn eller tilsettes etterpå, regnes ikke med: i en
+    osteomelett teller egget, ikke osten. Koden ganger med den kildebelagte vekten av linjene og deler på
+    fettinnholdet i varen (smør 82 %), så det
     er smøret, ikke fettet, som står på linjen. Leseren ser «ca. 9 g smør» og «anslått mengde». Koden gir
     ingen mengde når kilden oppgir den selv, ved frityr (pkt. 11), når noe av det som stekes mangler vekt
     eller er valgfritt, eller når en annen linje også er fett til steking (tallet gjelder alt fettet

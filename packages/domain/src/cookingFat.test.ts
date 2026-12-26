@@ -47,6 +47,9 @@ describe("stekefett fra Matvaretabellen (ADR 0184 pkt. 13, #728)", () => {
   it("notatet sier at mengden er anslått, foran det som sto der", () => {
     expect(estimatedQuantityNote("til steking")).toBe("anslått mengde; til steking");
     expect(estimatedQuantityNote(null)).toBe("anslått mengde");
+    const standIn = estimatedQuantityNote("til frityrsteking", "pommes frites");
+    expect(standIn).toBe("anslått mengde ut fra pommes frites; til frityrsteking");
+    expect(hasEstimatedQuantityNote({ note: standIn })).toBe(true);
     expect(hasEstimatedQuantityNote({ note: "anslått mengde; til steking" })).toBe(true);
     expect(hasEstimatedQuantityNote({ note: "til steking" })).toBe(false);
     expect(hasEstimatedQuantityNote({})).toBe(false);

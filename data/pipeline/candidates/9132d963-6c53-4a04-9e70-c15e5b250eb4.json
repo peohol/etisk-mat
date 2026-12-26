@@ -1,6 +1,6 @@
 {
   "id": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pecan_Spinach_Pasta",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:pecan_spinach_pasta",
@@ -17,8 +17,16 @@
     "603195f0-6b7d-40bb-99e1-cea1a63fe421",
     "run-1798269687366-1",
     "run-1798269740368-1",
-    "run-1798269783076-1"
+    "run-1798269783076-1",
+    "3820cda0-faa2-4dbf-ac52-d5793c4a4930",
+    "run-1798280414427-1",
+    "run-1798280436191-1",
+    "run-1798280471857-1",
+    "827517b9-0dc2-4093-b615-16bed777484b",
+    "run-1798283681933-1",
+    "run-1798283733582-1",
+    "run-1798283787654-1"
   ],
   "discoveredAt": "2026-12-26T06:30:11.738Z",
-  "statusChangedAt": "2026-12-26T07:23:03.153Z"
+  "statusChangedAt": "2026-12-26T11:16:27.754Z"
 }

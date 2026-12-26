@@ -1,0 +1,26 @@
+{
+  "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
+  "instructions": [
+    {
+      "issueId": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-ill_defined_quantity-line8",
+      "action": "accept_unspecified",
+      "instruction": "Kilden (Cookbook:Timatim_Fitfit_(Ethiopian_Tomato_Salad), lest 26.12.2026) sier «Fresh cilantro or parsley, chopped, for garnish», altså ferske blader, ikke korianderfrø. Trinn 6 sier «garnish with freshly chopped cilantro or parsley». Verken ingredienslinjen eller trinnene oppgir mengde. Urten er ikke merket som valgfri i kilden. Regel ca1e3124 gir lov til å publisere fersk koriander uten mengde. Notatet «til pynt; eller persille» beholdes. Linjen regnes ikke med i skårene. Kontroll: Lest i kilden: «Fresh cilantro or parsley, chopped, for garnish», og steget «garnish with freshly chopped cilantro or parsley». Urten er fersk, uten mengde og ikke merket som valgfri, så regel ca1e3124 gjelder. Notatet «til pynt; eller persille» gjengir kilden og beholdes.",
+      "context": "Uklar/uspesifisert mengde (linje 9)",
+      "recordedAt": "2026-12-26T09:01:49.067+00:00"
+    },
+    {
+      "issueId": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-ill_defined_quantity-line7",
+      "action": "accept_unspecified",
+      "instruction": "Kilden (Cookbook:Timatim_Fitfit_(Ethiopian_Tomato_Salad), lest 26.12.2026) sier «Salt to taste», uten mengde. Trinn 2 nevner «a pinch of salt» og trinn 4 sier at man smaker til med salt, så ingen målbar mengde står noe sted. Regel 6b54d4c1 gir lov til å publisere salt «etter smak» uten mengde. Linjen har alt notatet «etter smak» og regnes ikke med i skårene. Kontroll: Lest i kilden: «Salt to taste». Stegene sier bare «a pinch of salt» og at man smaker til, så ingen målbar mengde går tapt. Regel 6b54d4c1 dekker salt «etter smak», og linjen har alt det notatet.",
+      "context": "Uklar/uspesifisert mengde (linje 8)",
+      "recordedAt": "2026-12-26T09:01:50.227+00:00"
+    },
+    {
+      "issueId": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-missing_weight-line5",
+      "action": "requeue",
+      "instruction": "Dijonsennep har nå fått en kildebelagt tetthet (#718, PR 724): 1 g/ml, lånt fra «Sennep» i Matvaretabellen (12.008, 1 dl = 100 g) og merket som stedfortreder. Sjekket med get_ingredient 26.12.2026. Kildelinjen «1 teaspoon Dijon mustard» (1 ts = 5 ml) blir dermed 5 g. Kryssjekk i samme rad: 1 ss = 16 g gir ca. 5,3 g per ts. Mengden i oppskriften er uendret, og næringen lånes ikke. En ny kjøring skal ta linjen med i skårene. Kontroll: «Sennep» (12.008) er en forsvarlig stedfortreder for vekten: begge er tyktflytende, vannbaserte senneper. Raden har 1 dl = 100 g, altså 1 g/ml og 5 g per ts. Samme rad har 1 ss = 16 g, som gir ca. 5,3 g per ts, så avviket er lite (ca. 0,3 g i hele retten). Lånet i koden (PR 724) gjelder bare tettheten, ikke næringen, og det er riktig, fordi 12.008 er søtet (14 g sukker per 100 g). Kildelinjen «1 teaspoon Dijon mustard» er uendret.",
+      "context": "Mangler vekt (linje 6)",
+      "recordedAt": "2026-12-26T09:30:46.168+00:00"
+    }
+  ]
+}

@@ -47,7 +47,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#688](https://github.com/peohol/etisk-mat/issues/688), lav).
 - [ ] Stegene etter en kjøring går av seg selv ([#696](https://github.com/peohol/etisk-mat/issues/696),
       høy): `advance_recipe_flow` fører oppskriftene videre, og det bestilles høyst én kjøring om gangen
-      (ADR 20261226-d56f). Gjenstår: timesvakten fører de fire pilotoppskriftene på prøve (Peders ja 26.12), og et nytt ja før den store piloten.
+      (ADR 20261226-d56f). Fastlåste oppgaver åpnes igjen når årsaken er borte,
+      og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Gjenstår: timesvakten fører de fire
+      pilotoppskriftene på prøve (Peders ja 26.12), og et nytt ja før den store piloten.
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
@@ -57,8 +59,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
       kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
       Et anslått antall foreslås og kontrolleres av agenter og vises som «ca. 4 porsjoner (anslått)».
-- [ ] Oppgir kilden et intervall av porsjoner («6–8»), ser leseren hele, og koden regner med midten, rundet
-      opp (#674). Gjelder caprese, arme riddere og grønnsaksuppe. Venter på Peders svar (avklaring 4e3b0f5f).
+- [x] Oppgir kilden et intervall av porsjoner («6–8»), ser leseren hele, og koden regner med midten, rundet
+      opp (#674, avklaring 4e3b0f5f). Gjelder caprese, arme riddere og grønnsaksuppe. De to siste skåres i
+      neste oppskriftskjøring.
 - [x] Tider, grader og mengder i importerte oppskrifter må stå i kilden
       ([#689](https://github.com/peohol/etisk-mat/issues/689), ADR 20261226-hp95). Mangler samlet tid i
       kilden, står den tom.
@@ -90,14 +93,18 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
-      og navngis i vurderingene, også i underoppskrifter
+      og navngis i vurderingene, også i publiserte oppskrifter
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
-      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: pris på
-      frossen spinat, så pasta med spinat får vekt.
+      «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: kjøringen
+      der pasta med spinat får 450 g spinat (#740). Vektene i tabbouleh, guacamole, bruschetta og pico de
+      gallo er vanlige oppgaver for Kunnskap.
 - [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe
-      og osteomelett. Lasagne får oppgave når middagsdeigen har vekt. Frityr venter på Peders svar (57c79a60).
+      og osteomelett. Lasagne får oppgave når middagsdeigen har vekt.
+- [ ] Olje til frityr regnes ut for søtpotetfries, med pommes frites som tydelig merket stedfortreder
+      ([#751](https://github.com/peohol/etisk-mat/issues/751), ADR 0184 pkt. 11). Gjenstår: Kunnskap legger
+      inn 39 g rapsolje og får det kontrollert.
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
       ([#718](https://github.com/peohol/etisk-mat/issues/718)). En ingrediens som bare låner bort vekt og
       ikke er i noen oppskrift, vises ikke som datahull.

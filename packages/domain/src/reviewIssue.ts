@@ -251,13 +251,14 @@ export function reviewIssuesForCandidate(
 const DECIDABLE_AFTER_PUBLICATION: ReadonlySet<ReviewIssueKind> = new Set<ReviewIssueKind>([
   "missing_servings",
   "ill_defined_quantity",
+  "missing_weight",
 ]);
 
 /**
  * Kan et problem avgjøres nå, så oppskriften kjøres gjennom gaten på nytt? Ja når oppskriften venter på
  * vurdering. Noen problemer kan også avgjøres for en oppskrift som ble ferdig før regelen kom: manglende
- * porsjoner (holdes ute av katalogen til anslaget er godkjent, `hasUndecidedServings`, #674) og en linje
- * uten mengde (stekefett, #728). Ren funksjon.
+ * porsjoner (holdes ute av katalogen til anslaget er godkjent, `hasUndecidedServings`, #674), en linje
+ * uten mengde (stekefett, #728) og en linje uten vekt («1 bunt persille», #582). Ren funksjon.
  */
 export function acceptsReviewDecision(
   candidateStatus: string | undefined,

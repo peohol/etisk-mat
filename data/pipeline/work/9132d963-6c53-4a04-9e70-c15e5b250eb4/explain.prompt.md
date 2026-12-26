@@ -17,25 +17,25 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 - Ikke få tall til å se mer presise ut enn grunnlaget tillater.
 
 ## Subjekt (oppskrift)
-Pasta med spinat og pekannøtter (4 porsjoner, 9 ulike ingredienser).
+Pasta med spinat og pekannøtter (5 porsjoner, 9 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 67.4/100 (confidence 52 %, health-recipe@1.3.0)
+### health = 75.5/100 (confidence 66 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 18.0, vekt 35 %); Uheldig næringsbelastning (bidrag 28.4, vekt 35 %); Makroprofil/forholdstall (bidrag 15.2, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 5.9, vekt 10 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 9 linjer fikk masse; uløste linjer inngår ikke. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
+  Delskårer: Gunstig næringstetthet (bidrag 22.1, vekt 35 %); Uheldig næringsbelastning (bidrag 30.5, vekt 35 %); Makroprofil/forholdstall (bidrag 16.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.8, vekt 10 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Chiliflak, Salt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 50.7/100 (confidence 57 %, environment-recipe@1.1.0)
+### environment = 55.8/100 (confidence 55 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 13.6, vekt 28 %); Arealbeslag (bidrag 5.4, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.4, vekt 11 %); Vannbruk (bidrag 0.1, vekt 11 %); Biodiversitet og avskoging (bidrag 15.5, vekt 22 %); Eutrofiering og forsuring (bidrag 7.8, vekt 11 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 9 linjer fikk masse; uløste linjer inngår ikke. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
+  Delskårer: Klimagassutslipp (bidrag 15.8, vekt 28 %); Arealbeslag (bidrag 6.8, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.4, vekt 11 %); Vannbruk (bidrag 1.0, vekt 11 %); Biodiversitet og avskoging (bidrag 15.5, vekt 22 %); Eutrofiering og forsuring (bidrag 8.3, vekt 11 %)
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Chiliflak, Salt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 94.4/100 (confidence 20 %, welfare-recipe@2.0.0)
-  Rettens dyrevelferd (welfare-recipe@2.0.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 11.9 % av kaloriene og trekker skåren til 94.4/100.
+### welfare = 94.5/100 (confidence 23 %, welfare-recipe@2.0.0)
+  Rettens dyrevelferd (welfare-recipe@2.0.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 11.6 % av kaloriene og trekker skåren til 94.5/100.
   Delskårer: Plantebaserte ingredienser (bidrag 0.9, vekt 88 %); Feta (bidrag 0.1, vekt 12 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 9 linjer fikk masse; uløste linjer inngår ikke. | Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: ing-spinat.
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Chiliflak, Salt.
 
-### ethics = 68.7/100 (confidence 38 %, ethics-recipe@2.0.0)
+### ethics = 73.5/100 (confidence 43 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 67.4, vekt 30 %); Miljø (rett) (bidrag 50.7, vekt 35 %); Dyrevelferd (rett) (bidrag 94.4, vekt 35 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ufullstendig masse: 6 av 9 linjer fikk masse; uløste linjer inngår ikke.
+  Delskårer: Helse (rett) (bidrag 75.5, vekt 30 %); Miljø (rett) (bidrag 55.8, vekt 35 %); Dyrevelferd (rett) (bidrag 94.5, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Chiliflak, Salt.

@@ -1,0 +1,114 @@
+import type { RecipeCandidate } from "@etisk-mat/domain";
+import { createSupabaseServerClient } from "@etisk-mat/repository";
+import type { CliResult } from "./pipelineCli";
+import {
+  clearDownstreamResponses,
+  createFilePipelineStores,
+  ensurePipelineDirs,
+  listCandidates,
+} from "./fileStores";
+import { advanceCandidate, type PipelineStores } from "./steps";
+
+/**
+ * Kjører bestilte oppskrifter på nytt når det ikke er noe annet å ta i bruk enn rettet kode (#726).
+ *
+ * En oppskrift med lagrede løsninger, en beslutning eller nye ingrediensdata flyttes av de andre stegene
+ * (`apply-review-issues`, `apply-recipe-reviews`, `resume-held-back`). Står en bestilt oppskrift fortsatt til
+ * vurdering etter dem, er den bestilt fordi en feil i koden er rettet. Da skåres og kontrolleres den på
+ * nytt gjennom den samme publiseringsgaten. Bestillingene leses fra databasen, aldri fra teksten som fulgte
+ * med kjøringen.
+ */
+
+/** Eldre bestillinger regnes som mislykket (samme grense som kjøringslåsen, ADR 0181). */
+const ORDER_VALID_HOURS = 12;
+
+export interface RerunOrder {
+  candidateId: string;
+  requestedAt: string;
+}
+
+export interface RerunOrdersPort {
+  listSince(sinceIso: string): Promise<RerunOrder[]>;
+}
+
+export function supabaseRerunOrdersPort(): RerunOrdersPort {
+  return {
+    async listSince(sinceIso) {
+      const { data, error } = await createSupabaseServerClient()
+        .from("recipe_rerun_requests")
+        .select("candidate_id, requested_at")
+        .gte("requested_at", sinceIso)
+        .order("requested_at", { ascending: false })
+        .limit(1000);
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((row) => ({
+        candidateId: String(row.candidate_id),
+        requestedAt: String(row.requested_at),
+      }));
+    },
+  };
+}
+
+/**
+ * Setter en oppskrift til vurdering tilbake til skåring (needs_review → evidence_gathered) og sletter de
+ * gamle KI-svarene, som ble laget mot de forrige skårene.
+ */
+export async function returnToScoring(
+  baseDir: string,
+  candidate: RecipeCandidate,
+  stores: PipelineStores,
+): Promise<void> {
+  await advanceCandidate(candidate, "evidence_gathered", {}, stores);
+  await clearDownstreamResponses(baseDir, candidate.id);
+}
+
+export interface OrderedRerunsOptions {
+  dryRun?: boolean;
+  orders?: RerunOrdersPort;
+  now?: () => Date;
+}
+
+export async function handleOrderedReruns(
+  baseDir: string,
+  options: OrderedRerunsOptions = {},
+): Promise<CliResult> {
+  await ensurePipelineDirs(baseDir);
+  const now = options.now ?? (() => new Date());
+  let orders: RerunOrder[];
+  try {
+    orders = await (options.orders ?? supabaseRerunOrdersPort()).listSince(
+      new Date(now().getTime() - ORDER_VALID_HOURS * 3_600_000).toISOString(),
+    );
+  } catch (error) {
+    return {
+      ok: false,
+      message: `Kunne ikke lese bestillingene fra Supabase: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+
+  const orderedAt = new Map<string, number>();
+  for (const { candidateId, requestedAt } of orders) {
+    orderedAt.set(candidateId, Math.max(orderedAt.get(candidateId) ?? 0, Date.parse(requestedAt)));
+  }
+  // Er oppskriften vurdert etter bestillingen, er den alt kjørt: kommandoen kan gjentas uten løkke.
+  const waiting = (await listCandidates(baseDir)).filter(
+    (candidate) =>
+      candidate.status === "needs_review" &&
+      Date.parse(candidate.statusChangedAt) < (orderedAt.get(candidate.id) ?? 0),
+  );
+  if (waiting.length === 0) {
+    return { ok: true, message: "Ingen bestilte oppskrifter venter på å bli kjørt på nytt." };
+  }
+  if (!options.dryRun) {
+    const stores = createFilePipelineStores(baseDir, { now: options.now });
+    for (const candidate of waiting) await returnToScoring(baseDir, candidate, stores);
+  }
+  return {
+    ok: true,
+    message: [
+      `${options.dryRun ? "Ville kjørt" : "Kjøres"} på nytt (→ evidence_gathered): ${waiting.length}`,
+      ...waiting.map((candidate) => `  - ${candidate.recipeId ?? candidate.id} (${candidate.id})`),
+      ...(options.dryRun ? [] : ["  Neste: skåring → forklaring → utstyr → review."]),
+    ].join("\n"),
+  };
+}

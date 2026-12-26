@@ -1,0 +1,12 @@
+{
+  "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
+  "instructions": [
+    {
+      "issueId": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-ill_defined_quantity-line3",
+      "action": "set_quantity",
+      "instruction": "Regel ede46865: 3 g fett per 100 g mat som stekes i panne. Kilden sier bare «Butter, margarine, or cooking oil», uten mengde. Brødskivene dyppes i egg og melk og stekes på begge sider i smøret (steg 3–5), så egg, melk og loff er maten som stekes. Regnet for hånd fra Matvaretabellen: egg 55 g + melk 60 ml = 60 g + 3 skiver loff à 40 g = 120 g, til sammen 235 g. 3 % er 7,05 g fett, og med 82 % fett i smør blir det 8,6 g, altså 9 g smør. Ikke annet fett i pannen ifølge stegene; bacon og pisket krem er bare forslag til servering. Smakstilsetningene er valgfrie og veier nesten ingenting. Litt eggeblanding kan bli igjen i bollen. Kontroll: Godkjent. Kilden (Cookbook:French_Toast) er lest på nytt 26.12.2026: «Butter, margarine, or cooking oil» uten mengde, og pannen smøres før brødet, som er dyppet i egg og melk, stekes på begge sider. Egg, melk og loff er altså maten som stekes. Regnet selv: 55 g egg + 60 g melk + 3 skiver × 40 g loff = 235 g. 3 % er 7,05 g fett, delt på 82 % fett i smør = 8,6 g, avrundet 9 g. Stegene nevner ikke annet fett i pannen; bacon og krem er bare forslag til servering. Tre skiver følger regel cf5bb804 (høyeste verdi). Usikkerhet: noe av eggeblandingen kan bli igjen i bollen, og mengden vises som anslag. Antall porsjoner (3) er ikke vurdert her.",
+      "context": "Uklar/uspesifisert mengde (linje 4)",
+      "recordedAt": "2026-12-26T11:10:47.694+00:00"
+    }
+  ]
+}

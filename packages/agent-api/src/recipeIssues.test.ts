@@ -185,6 +185,54 @@ describe("samlet ny kjøring", () => {
   });
 });
 
+describe("ny kjøring etter en koderettelse", () => {
+  const withDecidable = (views: Array<{ candidateId: string; status: string }>) => {
+    const base = setup();
+    return {
+      ...base,
+      order: (input: Record<string, unknown>) =>
+        dispatch(
+          {
+            ...base.ports,
+            recipeDecisions: {
+              list: async () => views.map((view) => ({ ...view, recipeTitle: "Gazpacho" })),
+            } as never,
+          },
+          KEY_FOR.koordinator,
+          { action: "request_recipe_reruns", input },
+        ),
+    };
+  };
+
+  it("bestiller en oppskrift til vurdering uten noe annet å ta i bruk, men aldri under en kjøring", async () => {
+    const { order, reruns } = withDecidable([{ candidateId: CANDIDATE, status: "needs_review" }]);
+    expect(await order({})).toMatchObject({ ok: true, data: { outcome: "nothing_to_run" } });
+    const codeFix = { pullRequest: 720, candidateIds: [CANDIDATE, CANDIDATE] };
+    expect(await order({ codeFix })).toMatchObject({
+      ok: true,
+      data: { outcome: "sent", recipes: [{ candidateId: CANDIDATE, codeFix: 720 }] },
+    });
+    expect(await order({ codeFix })).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run", runningRecipes: [{ candidateId: CANDIDATE }] },
+    });
+    expect(reruns).toEqual([[CANDIDATE]]);
+  });
+
+  it("bestiller ingenting når en av oppskriftene er publisert, forkastet eller holdt tilbake", async () => {
+    const { order, reruns } = withDecidable([
+      { candidateId: CANDIDATE, status: "needs_review" },
+      { candidateId: "holdt", status: "blocked_on_ingredients" },
+    ]);
+    for (const other of ["holdt", "publisert"]) {
+      expect(
+        await order({ codeFix: { pullRequest: 720, candidateIds: [CANDIDATE, other] } }),
+      ).toMatchObject({ ok: false, code: "not_rerunnable" });
+    }
+    expect(reruns).toEqual([]);
+  });
+});
+
 describe("lovlige handlinger for agenter", () => {
   it("datahull og tall-handlinger er ikke med, og blokkerende problemer kan ikke avvises", () => {
     expect(agentActionsForIssue(QUANTITY)).toEqual([
@@ -1073,11 +1121,116 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         method: "frying_oil_uptake",
         grams: 127,
         friedGrams: 530,
-        oilFractionOfFried: 0.2396,
+        oilFraction: 0.2396,
+        basis: "fried",
         sourceId: "src-angor-2023-falafel",
         dependsOnPositions: [0, 1, 2, 3],
       },
     });
+  });
+
+  it("frityr med en lignende rett som stedfortreder: bare råvaren teller, og leseren ser anslaget (#751)", async () => {
+    const line = (position: number, ingredientId: string, name: string) => ({
+      position,
+      ingredientId,
+      name,
+      displayQuantity: 178,
+      displayUnit: "ml" as const,
+      countedUnit: null,
+      note: null,
+      optional: false,
+      unspecifiedQuantity: false,
+      section: null,
+    });
+    const start = async (sweetPotatoes: RecipeIssueRecipe["ingredients"]) => {
+      const { ports, claim, resolveOne, tasks } = setup(
+        {
+          ingredientId: "ing-mvt-rapsolje",
+          name: "Rapsolje",
+          note: "til frityrsteking",
+          optional: false,
+        },
+        [...sweetPotatoes, line(1, "ing-lonnesirup", "Lønnesirup")],
+        undefined,
+        { title: "Søtpotetfries med lønnesirup" },
+      );
+      const rule = {
+        id: "57c79a60-8403-4158-b39d-b657eef6bcf1",
+        status: "decided",
+        title: "Skal regelen om olje i frityrstekt mat gjelde alle oljer?",
+        answer: "Ja, all frityrolje.",
+        options: [{ label: "Ja", consequence: "Alle.", grants: ["frying_oil_uptake"] }],
+        chosenOption: 0,
+        scope: { ingredients: ["ing-mvt-rapsolje"], taskKinds: ["resolve_recipe_issue"] },
+      } as unknown as Clarification;
+      const target = {
+        ...ports,
+        recipeIssues: {
+          ...ports.recipeIssues!,
+          // Matvaretabellen: én søtpotet veier 130 g. Sirupen har ingen vekt og skal ikke trenge en.
+          portionMassFacts: async (item: { ingredientId: string }) =>
+            item.ingredientId === "ing-mvt-sotpotet"
+              ? { gramPerPiece: 130, sourceFoodName: "Søtpotet, rå" }
+              : null,
+          openLineIssues: async () => [],
+          sourceIngredientLines: async () => ["4 sweet potatoes, julienned", "Oil for deep frying"],
+        },
+        clarifications: {
+          list: async ({ statuses }: { statuses: string[] }) =>
+            [rule].filter((item) => statuses.includes(item.status)),
+        } as unknown as ClarificationPort,
+      };
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = resolveOne("issue-q-line8");
+      claim(task.id);
+      const propose = (grams: number) =>
+        dispatch(target, KEY_FOR.kunnskap, {
+          action: "resolve_recipe_issue",
+          input: {
+            taskId: task.id,
+            claimToken: TOKEN,
+            resolution: { action: "set_quantity", displayQuantity: grams, displayUnit: "g" },
+            rationale: "Olje tatt opp ved frityrsteking, etter regelen.",
+          },
+        });
+      return { propose, tasks };
+    };
+    const sweetPotato = {
+      ...line(0, "ing-mvt-sotpotet", "Søtpotet"),
+      displayQuantity: 4,
+      displayUnit: "stk" as const,
+    };
+    const { propose, tasks } = await start([sweetPotato]);
+    // 4 × 130 g × 7,5 g per 100 g rå = 39 g. Med andelen i ferdig vare (16,2 %) ville det blitt 84 g.
+    const wrong = await propose(84);
+    expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+    expect(JSON.stringify(wrong)).toContain(
+      "39 g (7.5 g olje per 100 g rå vare × 520 g som stekes (Søtpotet); stedfortreder: pommes frites",
+    );
+    expect(await propose(39)).toMatchObject({ ok: true });
+    const review = [...tasks.values()].find((item) => item.kind === "quality_check");
+    expect(review?.payload).toMatchObject({
+      resolution: {
+        structuredPayload: { note: "anslått mengde ut fra pommes frites; til frityrsteking" },
+      },
+      derivedQuantity: {
+        method: "frying_oil_uptake",
+        grams: 39,
+        basis: "raw",
+        standIn: "pommes frites",
+        sourceId: "src-matvaretabellen",
+        friedLines: [{ position: 0, name: "Søtpotet", grams: 520 }],
+        notCounted: ["Lønnesirup"],
+      },
+    });
+    expect(review?.payload.derivedQuantity).not.toHaveProperty("assumption");
+
+    // Mangler råvaren, eller er den valgfri, gjelder ikke tallet.
+    for (const lines of [[], [{ ...sweetPotato, optional: true }]]) {
+      expect(await (await start(lines)).propose(39)).toMatchObject({
+        code: "quantity_not_in_source",
+      });
+    }
   });
 
   it("en mengde som ikke står i oppskriftens tekst, er et anslag og avvises", async () => {
@@ -1493,6 +1646,17 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       const { propose } = await start({ others: [{ ...EGG, displayQuantity: 3 }] });
       expect(await propose(20, { use: "scrambled_eggs", positions: [0] })).toMatchObject({
         ok: true,
+      });
+    });
+
+    it("fyll som ikke ligger i fettet, regnes ikke med, men vises for kontrolløren", async () => {
+      // Osteomelett: 2 egg × 55 g = 110 g; × 3 % = 3,3 g fett; / 0,82 = 4,0 g smør. Osten strøs på toppen.
+      const cheese = line(3, "Ost", { displayQuantity: 190, displayUnit: "g" });
+      const { propose, check } = await start({ others: [{ ...EGG, displayQuantity: 2 }, cheese] });
+      const omelette = { use: "pan_frying", positions: [0] };
+      expect(await propose(4, omelette)).toMatchObject({ ok: true });
+      expect(check().payload).toMatchObject({
+        derivedQuantity: { friedGrams: 110, notCounted: ["Ost"] },
       });
     });
 

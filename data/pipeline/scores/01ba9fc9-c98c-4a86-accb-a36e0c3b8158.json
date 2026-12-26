@@ -6,11 +6,11 @@
       "subjectId": "recipe-timatim-fitfit",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 74.3793790828729,
-      "confidence": 0.5668000141959948,
+      "value": 74.34992356286546,
+      "confidence": 0.6560411005970609,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T08:48:32.939Z",
+      "computedAt": "2026-12-26T10:19:17.648Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -192,11 +192,11 @@
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 8.583755916089528,
-            "value": 85.83755916089527,
+            "contribution": 8.554300396082084,
+            "value": 85.54300396082084,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 85.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 85.8/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 85.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 85.5/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -353,7 +353,6 @@
         "caveats": [
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Dijonsennep.",
           "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.",
           "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
           "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
@@ -367,18 +366,18 @@
       "subjectId": "recipe-timatim-fitfit",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 72.84518653544117,
-      "confidence": 0.5278497084892093,
+      "value": 72.87015196338047,
+      "confidence": 0.5136889116404274,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T08:48:32.939Z",
+      "computedAt": "2026-12-26T10:19:17.648Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 19.70817505326074,
-            "value": 70.94943019173866,
+            "contribution": 19.711710550003026,
+            "value": 70.96215798001089,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-tomat",
@@ -386,9 +385,10 @@
               "ev-agb-fb-co2e-ing-mvt-jalape-o",
               "ev-pn-co2e-ing-mvt-olivenolje",
               "ev-pn-co2e-ing-mvt-sitronsaft",
+              "ev-agb-fb-co2e-ing-dijonsennep",
               "ev-agb-fb-co2e-ing-mvt-honning"
             ],
-            "note": "Delskår 70.9/100 (rettens massevektede intensitet: 1.736873 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 71.0/100 (rettens massevektede intensitet: 1.735666 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
@@ -405,21 +405,22 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 8.781693267180945,
-            "value": 79.03523940462851,
+            "contribution": 8.78435921799802,
+            "value": 79.05923296198219,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-lok",
               "ev-agb-fb-ecotox-ing-mvt-jalape-o",
               "ev-agb-ecotox-ing-mvt-olivenolje",
+              "ev-agb-fb-ecotox-ing-dijonsennep",
               "ev-agb-fb-ecotox-ing-mvt-honning"
             ],
-            "note": "Delskår 79.0/100 (rettens massevektede intensitet: 14.799268 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 79.1/100 (rettens massevektede intensitet: 14.773504 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 4.593910562832676,
-            "value": 41.34519506549408,
+            "contribution": 4.612674543212603,
+            "value": 41.51407088891343,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-tomat",
@@ -427,9 +428,10 @@
               "ev-agb-fb-watersc-ing-mvt-jalape-o",
               "ev-pn-watersc-ing-mvt-olivenolje",
               "ev-pn-watersc-ing-mvt-sitronsaft",
+              "ev-agb-fb-watersc-ing-dijonsennep",
               "ev-agb-fb-watersc-ing-mvt-honning"
             ],
-            "note": "Delskår 41.3/100 (rettens massevektede intensitet: 11692.684345 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 41.5/100 (rettens massevektede intensitet: 11600.163677 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
@@ -467,6 +469,7 @@
           "ev-agb-fb-co2e-ing-mvt-jalape-o",
           "ev-pn-co2e-ing-mvt-olivenolje",
           "ev-pn-co2e-ing-mvt-sitronsaft",
+          "ev-agb-fb-co2e-ing-dijonsennep",
           "ev-agb-fb-co2e-ing-mvt-honning",
           "ev-pn-land-ing-mvt-tomat",
           "ev-pn-land-ing-mvt-lok",
@@ -475,12 +478,14 @@
           "ev-agb-ecotox-ing-mvt-lok",
           "ev-agb-fb-ecotox-ing-mvt-jalape-o",
           "ev-agb-ecotox-ing-mvt-olivenolje",
+          "ev-agb-fb-ecotox-ing-dijonsennep",
           "ev-agb-fb-ecotox-ing-mvt-honning",
           "ev-pn-watersc-ing-mvt-tomat",
           "ev-pn-watersc-ing-mvt-lok",
           "ev-agb-fb-watersc-ing-mvt-jalape-o",
           "ev-pn-watersc-ing-mvt-olivenolje",
           "ev-pn-watersc-ing-mvt-sitronsaft",
+          "ev-agb-fb-watersc-ing-dijonsennep",
           "ev-agb-fb-watersc-ing-mvt-honning",
           "ev-deduce-bio-ing-mvt-lok",
           "ev-deduce-bio-ing-mvt-olivenolje",
@@ -496,91 +501,8 @@
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Dijonsennep.",
           "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.",
           "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
-        ]
-      },
-      "isExampleData": false
-    },
-    {
-      "subjectType": "recipe",
-      "subjectId": "recipe-timatim-fitfit",
-      "dimension": "welfare",
-      "basis": "unspecified",
-      "value": 100,
-      "confidence": 0.6666666666666666,
-      "formulaVersion": "welfare-recipe@2.0.0",
-      "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-      "computedAt": "2026-12-26T08:48:32.939Z",
-      "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
-        "factors": [
-          {
-            "label": "Plantebasert rett",
-            "contribution": 100,
-            "value": 100,
-            "weight": 1,
-            "evidenceIds": [],
-            "note": "Ingen animalske ingredienser – ingen direkte dyrevelferdsbelastning (100/100)."
-          }
-        ],
-        "evidenceIds": [],
-        "caveats": [
-          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
-          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Dijonsennep.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.",
-          "Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen."
-        ]
-      },
-      "isExampleData": false
-    },
-    {
-      "subjectType": "recipe",
-      "subjectId": "recipe-timatim-fitfit",
-      "dimension": "ethics",
-      "basis": "unspecified",
-      "value": 81.89852223357033,
-      "confidence": 0.5851613257493208,
-      "formulaVersion": "ethics-recipe@2.0.0",
-      "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T08:48:32.939Z",
-      "explanation": {
-        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
-        "factors": [
-          {
-            "label": "Helse (rett)",
-            "contribution": 74.3793790828729,
-            "value": 74.3793790828729,
-            "weight": 0.3,
-            "evidenceIds": [],
-            "note": "74.4/100 (health-recipe@1.3.0), eksponent 0.3"
-          },
-          {
-            "label": "Miljø (rett)",
-            "contribution": 72.84518653544117,
-            "value": 72.84518653544117,
-            "weight": 0.35,
-            "evidenceIds": [],
-            "note": "72.8/100 (environment-recipe@1.1.0), eksponent 0.35"
-          },
-          {
-            "label": "Dyrevelferd (rett)",
-            "contribution": 100,
-            "value": 100,
-            "weight": 0.35,
-            "evidenceIds": [],
-            "note": "100.0/100 (welfare-recipe@2.0.0), eksponent 0.35"
-          }
-        ],
-        "evidenceIds": [],
-        "caveats": [
-          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
-          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Dijonsennep.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.",
-          "Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
         ]
       },
       "isExampleData": false

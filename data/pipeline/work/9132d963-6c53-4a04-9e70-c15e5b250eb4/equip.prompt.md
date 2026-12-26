@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.7.1)
+# Oppgave (versjon guided-step-generation@0.8.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -92,7 +92,9 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   (se R12). Tom for steg som ikke fyller noen beholder.
 - `usesContainerIds`: id-ene til beholderne steget HENTER FRA (se R12). Tom når steget ikke bruker
   en tidligere fylt beholder.
-- `timer`: `{ durationSeconds, label, optional }` når steget har en varighet. Flere steg kan ha timer.
+- `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge
+  steget varer. Flere steg kan ha timer. Anslå ALDRI tiden: sier fremgangsmåten «til den er mør», bruk
+  `sensoryCue` og utelat `timer`. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `dependsOn`: id-er steget forutsetter (la et steg kunne skje mens en timer går).
 - `sensoryCue`: sensorisk tegn («til løken er blank») der det er bedre enn ren tid.
 
@@ -110,6 +112,11 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 7): Regel 1170f1de (avgjort av repo-eier 26.12.2026): tørkede krydder kan stå uten mengde når kilden sier «etter smak» uten tall. Kildelinjen er «Crushed red pepper flakes, to taste». Chiliflak er et tørket krydder (kategori krydder og urter) og smakstilsetning, ikke hovedingrediens. Det brukes i steg 3 (varmes i oljen med hvitløken), så linjen skal ikke fjernes. Kilden oppgir ingen mengde noe sted i linjen. Kontroll: Godkjent. Kilden (Cookbook:Pecan_Spinach_Pasta) er lest direkte 26.12.2026: «Crushed red pepper flakes, to taste». Verken ingredienslinjen, stegene eller notatene oppgir en mengde. Chiliflak er et tørket krydder som varmes i oljen med hvitløken, og er smakstilsetning, ikke hovedingrediens. Regel 1170f1de (avgjort 26.12.2026) lar slike linjer stå uten mengde når kilden sier «etter smak». Linjen vises som «etter smak» og er ikke med i skårene.
+
 ## Oppskrift: Pasta med spinat og pekannøtter
 Ingredienser (posisjon i klammer):
   [0] 500 g Pasta (helst penne), kategori: korn
@@ -117,7 +124,7 @@ Ingredienser (posisjon i klammer):
   [2] 2 stk Hvitløk (store fedd), kategori: grønnsak
   [3] 1 stk Løk (helst rødløk), kategori: grønnsak
   [4] 178 ml Pekannøtter, kategori: nøtter_frø
-  [5] 1 stk Spinat (eller en moderat mengde fersk spinat), kategori: grønnsak
+  [5] 1 stk Spinat (vanlig norsk pakke, 450 g; eller en moderat mengde fersk spinat), kategori: grønnsak
   [6] Chiliflak (etter smak), kategori: krydder_urter
   [7] Salt (etter smak), kategori: krydder_urter
   [8] 237 ml Feta (eller et alternativ til feta), kategori: meieri

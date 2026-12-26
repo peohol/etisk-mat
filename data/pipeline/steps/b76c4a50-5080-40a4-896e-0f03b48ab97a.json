@@ -26,7 +26,9 @@
           },
           {
             "recipeIngredientPosition": 3,
-            "note": "til steking"
+            "displayQuantity": 9,
+            "displayUnit": "g",
+            "note": "anslått mengde"
           },
           {
             "recipeIngredientPosition": 4,
@@ -87,7 +89,7 @@
         "id": "s-2",
         "order": 2,
         "kind": "combine",
-        "text": "Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
+        "text": "Mål opp melken i målebegeret. Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -186,7 +188,9 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
-            "note": "til steking"
+            "displayQuantity": 9,
+            "displayUnit": "g",
+            "note": "anslått mengde"
           }
         ],
         "equipment": [

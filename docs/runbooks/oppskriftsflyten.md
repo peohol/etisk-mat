@@ -6,6 +6,7 @@ Hvem som gjør hva mellom kjøringene (ADR 20261226-d56f). Repo-eier trenger ikk
 |---|---|---|
 | Importere og kjøre oppskrifter, lage kjørings-PR | Utføreren | Innsending eller `advance_recipe_flow` |
 | Kontrollere og merge kjørings-PR-en | Kontrolltråden i Dev | Melding fra utføreren; timesvakten purrer |
+| Få i gang en kjørings-PR som har stoppet | Timesvakten finner den, koordinatoren i Dev peker ut hvem som retter | Rød CI, konflikt eller funn uten svar |
 | Legge oppgaver i køen og bestille neste kjøring | `advance_recipe_flow` | Timesvakten, og Kunnskap etter hver runde |
 | Løse oppgavene | Arbeidstråd i Kunnskap | Melding fra koordinatoren i Dev |
 | Kontrollere løsningene | Egen kontrolltråd i Kunnskap | Kunnskaps koordinator |
@@ -46,7 +47,16 @@ handlingen når en kjørings-PR er rullet ut.
    skjule at oppskriftene venter.
 3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed`, `skipped` eller
    `outside_scope` (med `run.outsideScope`), én gang per sak (nøkkel: grunn og id, i samme fil).
-4. Ellers: ingenting å melde.
+4. **Kjørings-PR som har stoppet** (gjelder alltid, også når prøven er over). En åpen PR med tittel som
+   begynner med «Oppskriftskjøring», er rød, i konflikt med `main` eller har et kontrollfunn uten svar.
+   Dette gjelder i stedet for den vanlige purringen av skrivetråden:
+   - Finnes det alt en åpen PR eller en tråd i arbeid som retter årsaken: ikke gjør noe.
+   - Er årsaken borte på `main`, eller er det bare konflikt: be utførertråden (lenken øverst i PR-en) flette
+     inn `main`. Meldingen åpner tråden igjen.
+   - Ellers: send koordinatoren PR-en og feilen, og be om en eier.
+
+   Én melding per sak og HEAD. Står PR-en like stille etter to runder, si fra til koordinatoren igjen.
+5. Ellers: ingenting å melde.
 
 Mangler handlingen i connectoren, søk igjen etter et minutt. En økt som startet før et verktøy kom, får det
 aldri: da må vakten flyttes til en ny tråd. Si fra til koordinatoren. Blir `candidateIds` avvist, gjelder det
@@ -60,6 +70,11 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
 - **En kodefeil som holdt en oppskrift fast, er rettet og ute:** mangler en linje vekt, eller er problemet
   borte, åpner flyten den blokkerte oppgaven selv (`steps.enqueue_recipe_issue_tasks.reopened`). Alt annet
   svarer den som rettet feilen på med `answer_blocked_task`, med lenke til PR-en.
+  Har oppskriften ingen oppgave eller lagret løsning, og bare holdes av kontrollens funn: bestill den med
+  `request_recipe_reruns` og `codeFix` (PR-nummeret og oppskriftene). Timesvakten gjør ikke dette.
+- **En kjørings-PR er rød på grunn av en kodefeil:** utførertråden retter ikke kode. Kontrolltråden
+  eller timesvakten sier fra til koordinatoren, som setter en ledig tråd til å rette feilen i en egen PR. Når
+  den er merget, får utførertråden (som eier grenen) beskjed om å flette `main` inn, uten ny kjøring.
 - `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
 - `outside_scope`: noe utenfor vaktens fullmakt er også klart, og en kjøring tar alltid med alt. Bestill en
   vanlig kjøring med `request_recipe_reruns`, eller vent til det andre er tatt i bruk.

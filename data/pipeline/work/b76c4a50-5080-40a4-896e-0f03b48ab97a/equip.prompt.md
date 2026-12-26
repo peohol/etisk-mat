@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.7.1)
+# Oppgave (versjon guided-step-generation@0.8.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -92,7 +92,9 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   (se R12). Tom for steg som ikke fyller noen beholder.
 - `usesContainerIds`: id-ene til beholderne steget HENTER FRA (se R12). Tom når steget ikke bruker
   en tidligere fylt beholder.
-- `timer`: `{ durationSeconds, label, optional }` når steget har en varighet. Flere steg kan ha timer.
+- `timer`: `{ durationSeconds, label, optional }` når fremgangsmåten oppgir hvor lenge
+  steget varer. Flere steg kan ha timer. Anslå ALDRI tiden: sier fremgangsmåten «til den er mør», bruk
+  `sensoryCue` og utelat `timer`. Tider og grader i `text` skal også stå i fremgangsmåten.
 - `dependsOn`: id-er steget forutsetter (la et steg kunne skje mens en timer går).
 - `sensoryCue`: sensorisk tegn («til løken er blank») der det er bedre enn ren tid.
 
@@ -110,12 +112,17 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 4): Regel ede46865: 3 g fett per 100 g mat som stekes i panne. Kilden sier bare «Butter, margarine, or cooking oil», uten mengde. Brødskivene dyppes i egg og melk og stekes på begge sider i smøret (steg 3–5), så egg, melk og loff er maten som stekes. Regnet for hånd fra Matvaretabellen: egg 55 g + melk 60 ml = 60 g + 3 skiver loff à 40 g = 120 g, til sammen 235 g. 3 % er 7,05 g fett, og med 82 % fett i smør blir det 8,6 g, altså 9 g smør. Ikke annet fett i pannen ifølge stegene; bacon og pisket krem er bare forslag til servering. Smakstilsetningene er valgfrie og veier nesten ingenting. Litt eggeblanding kan bli igjen i bollen. Kontroll: Godkjent. Kilden (Cookbook:French_Toast) er lest på nytt 26.12.2026: «Butter, margarine, or cooking oil» uten mengde, og pannen smøres før brødet, som er dyppet i egg og melk, stekes på begge sider. Egg, melk og loff er altså maten som stekes. Regnet selv: 55 g egg + 60 g melk + 3 skiver × 40 g loff = 235 g. 3 % er 7,05 g fett, delt på 82 % fett i smør = 8,6 g, avrundet 9 g. Stegene nevner ikke annet fett i pannen; bacon og krem er bare forslag til servering. Tre skiver følger regel cf5bb804 (høyeste verdi). Usikkerhet: noe av eggeblandingen kan bli igjen i bollen, og mengden vises som anslag. Antall porsjoner (3) er ikke vurdert her.
+
 ## Oppskrift: Arme riddere
 Ingredienser (posisjon i klammer):
   [0] 1 stk Egg, kategori: egg
   [1] 60 ml Melk (eller fløte; mer gir mykere arme riddere, mindre gir fastere), kategori: meieri
   [2] 3 stk Loff (helst brød med fast skorpe), kategori: korn
-  [3] Smør (til steking; eller margarin eller matolje), kategori: meieri
+  [3] 9 g Smør (anslått mengde; til steking; eller margarin eller matolje), kategori: meieri
   [4] 0.5 ts Vaniljeekstrakt, kategori: krydder_urter
   [5] 1 ts Kanel (eller muskatnøtt eller annet malt krydder som passer til søt mat), kategori: krydder_urter
   [6] 0.5 ts Sukker (eller honning), kategori: tørrvarer_bakevarer
@@ -123,7 +130,7 @@ Ingredienser (posisjon i klammer):
   [8] 0.25 ts Pepper, kategori: krydder_urter
 
 Fremgangsmåte (fritekst):
-  1. Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.
+  1. Mål opp melken. Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.
   2. Varm en stekepanne på middels til lav varme.
   3. Smelt smøret i pannen.
   4. Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.

@@ -566,10 +566,11 @@ describe("isSystemHandledDataGapIssue (ADR 0190)", () => {
 });
 
 describe("acceptsReviewDecision", () => {
-  it("tar problemer mens oppskriften vurderes, og bare porsjoner og linjer uten mengde etterpå (#674, #728)", () => {
+  it("tar problemer mens oppskriften vurderes, og bare porsjoner og linjer uten mengde eller vekt etterpå (#674, #728, #582)", () => {
     expect(acceptsReviewDecision("needs_review", { kind: "ill_defined_quantity" })).toBe(true);
     expect(acceptsReviewDecision("published", { kind: "missing_servings" })).toBe(true);
     expect(acceptsReviewDecision("published", { kind: "ill_defined_quantity" })).toBe(true);
+    expect(acceptsReviewDecision("published", { kind: "missing_weight" })).toBe(true);
     expect(acceptsReviewDecision("published", { kind: "unused_equipment" })).toBe(false);
     expect(acceptsReviewDecision("rejected", { kind: "missing_servings" })).toBe(false);
     expect(acceptsReviewDecision(undefined, { kind: "missing_servings" })).toBe(false);

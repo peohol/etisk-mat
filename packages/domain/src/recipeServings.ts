@@ -26,7 +26,7 @@ export type ServingsRange = z.infer<typeof ServingsRange>;
 
 /**
  * Antallet vi regner med når kilden oppgir et intervall: midten, rundet opp («1–2» er 2, «6–8» er 7).
- * Regelen hører til avklaringen 4e3b0f5f og står bare her.
+ * Regelen er avgjort av repo-eier (avklaring 4e3b0f5f) og står bare her.
  */
 export function servingsForRange({ min, max }: ServingsRange): number {
   return Math.ceil((min + max) / 2);

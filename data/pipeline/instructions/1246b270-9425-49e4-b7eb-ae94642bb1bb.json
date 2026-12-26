@@ -4,9 +4,9 @@
     {
       "issueId": "issue-1246b270-9425-49e4-b7eb-ae94642bb1bb-ill_defined_quantity-line7",
       "action": "set_quantity",
-      "instruction": "Kilden sier «toasted and buttered» uten mengde; 10 g er en normal mengde smør til én brødskive.",
+      "instruction": "Regel ede46865: smør på brød regnes med 5 g per skive. Kildelinjen sier «1 slice of bread, toasted and buttered», altså én skive smurt med smør, uten mengde. Linje 6 er 1 skive loff, så 1 × 5 g = 5 g. Tallet er målet «pr brødskive» for smør i Matvaretabellen (08.005). Skiven ristes i brødrister og smøres etterpå (steg 3), så smøret er pålegg og ikke stekefett. Det er ikke annet fett i oppskriften. Kontroll: Godkjent. Kildelinjen «1 slice of bread, toasted and buttered» gir én smurt skive uten mengde smør. Regel ede46865 sier 5 g per skive, så 1 × 5 g = 5 g. Smøret er pålegg: skiven ristes først og smøres etterpå (steg 3), og ingenting stekes i oppskriften. Det er ikke annet fett i retten. Kilden: Wikibooks svarte ikke på direkte oppslag i dag (for mange forespørsler). En lagret kopi av siden bekreftet stegene (grønnsakene kokes i vann, brødet legges i bollen, suppen helles over), men viste ikke ingredienslista. Mengden bygger derfor på kildelinjen som er lagret i oppskriften.",
       "context": "Uklar/uspesifisert mengde (linje 8)",
-      "recordedAt": "2026-07-02T21:37:13.530162+00:00"
+      "recordedAt": "2026-12-26T11:11:01.712+00:00"
     }
   ]
 }

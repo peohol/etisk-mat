@@ -348,8 +348,11 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
    mangler prisen, fylles den først. Smør og olje til steking i panne, i eggerøre eller på brød regner koden
    ut når kilden ikke oppgir mengden: legg ved `cookingFat` med `use` (`pan_frying`, `scrambled_eggs` eller
-   `bread_spread`) og `positions` (linjene som stekes eller smøres); `not_derived_quantity` oppgir tallet
-   (ADR 0184 pkt. 13). Blokkerende
+   `bread_spread`) og `positions` (linjene som stekes i fettet eller smøres, ikke fyll og pålegg som strøs
+   på, brettes inn eller tilsettes etterpå); `not_derived_quantity` oppgir tallet
+   (ADR 0184 pkt. 13). Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
+   (`FRYING_OIL_UPTAKE_STUDIES`); mangler tallet for retten, gis oppgaven fra seg som `blocked` med et Issue
+   til Dev med kilde og regnestykke per 100 g rå vekt (ADR 0184 pkt. 11). Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner
    (`missing_servings`, #674): agenten anslår antallet ut fra retten og `recipe.servingsBasis` (hele
    rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser

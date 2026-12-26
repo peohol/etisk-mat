@@ -4,25 +4,31 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Smøret til steking har ingen oppgitt mengde og er holdt utenfor alle skårene. For en stekt rett kan det bety noe for både helse, miljø og dyrevelferd. Forklaringen sier at smøret ikke er med."
+      "detail": "Smøret på 9 g er et anslag (3 g fett per 100 g mat som stekes) og ikke et tall fra kilden. Det står for omtrent 13 % av kaloriene, så det betyr noe for alle skårene. Noe av eggeblandingen kan bli igjen i bollen, og kilden åpner også for margarin eller olje. Anslaget står i forbeholdene, og beskjeden fra redaksjonen er fulgt."
     },
     {
       "category": "overtolkning",
-      "detail": "Forbeholdet «Bruker du mye smør, blir skårene for gode» sier noe om retningen på feilen som ikke er beregnet i evidenspakken. Det bør leses som en advarsel om et datahull, ikke som et resultat."
+      "detail": "Forbeholdet «Bruker du mer smør, blir skårene for gode» sier noe om retningen på feilen som ikke er beregnet i evidenspakken. Det bør leses som en advarsel, ikke som et resultat."
+    },
+    {
+      "category": "merge_identitet",
+      "detail": "Kilden sier bare «brød» og anbefaler brød med fast skorpe. Loff er en rimelig tolkning og er bekreftet av redaksjonen, men et søtere eller grovere brød ville gitt andre tall."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Vaniljeekstrakt inngår ikke i skårene. Mengden er liten (½ ts) og valgfri, så virkningen er trolig liten."
+      "detail": "Kilden oppgir intervaller for brød (2–3 skiver) og krydder (¼–1 ts). Skårene bruker høyeste verdi, og alle de valgfrie smakstilsetningene er regnet med. Lager man retten med mindre salt eller sukker, blir resultatet et annet."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir intervaller for brød (2–3 skiver) og krydder (¼–1 ts). Skårene bruker høyeste verdi, og alle de valgfrie smakstilsetningene med vekt er regnet med. Lager man retten med mindre salt eller sukker, blir resultatet et annet."
+      "detail": "Kilden sier at oppskriften gir 2–3 skiver. Antallet på 3 porsjoner er et anslag som ikke er godkjent ennå."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (89) og etikk (73) har lav sikkerhet, 26 % og 44 %. Tallene bør leses som et grovt anslag, slik forklaringen sier."
+      "detail": "Dyrevelferd (85) og etikk (70) har lav sikkerhet, 32 % og 50 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
     }
   ],
-  "requiredActions": [],
+  "requiredActions": [
+    "Få antallet porsjoner foreslått og kontrollert."
+  ],
   "publishBlockers": []
 }

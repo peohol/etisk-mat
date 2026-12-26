@@ -4,11 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Spinaten er en hovedingrediens, men er oppgitt som «1 pakke» uten vekt og inngår ikke i noen av skårene. Forklaringen sier dette tydelig, men helse- og miljøskåren beskriver dermed retten uten spinat."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Forbeholdet i dyrevelferdsskåren sier at spinat mangler kaloridata. Bevisinnsamlingen fant næringsdata for spinat; det som mangler, er vekten på pakken."
+      "detail": "Vekten på 450 g for spinaten er en vanlig norsk pakke og ikke et tall fra kilden. Spinat er en av de tyngste ingrediensene, så en annen pakkestørrelse ville endret både helse- og miljøskåren. Det står i forbeholdene."
     },
     {
       "category": "skjult_usikkerhet",
@@ -16,15 +12,21 @@
     },
     {
       "category": "kildevalg",
-      "detail": "Næringsverdiene for pasta er lånt fra lasagneplater. Det er samme type vare, men pasta er den tyngste ingrediensen, så lånet betyr mye for helseskåren. Det står i den tekniske forklaringen."
+      "detail": "Næringsverdiene for pasta er lånt fra lasagneplater. Det er samme type vare, men pasta er den tyngste ingrediensen, så lånet betyr mye for helseskåren. Lånet er ikke nevnt i forklaringen."
     },
     {
       "category": "enhetskonvertering",
       "detail": "Pekannøtter (178 ml) og feta (237 ml) er omregnet fra amerikanske kopper og videre fra volum til vekt. Vekten av halve nøtter og smuldret ost i et volummål varierer, så massen er omtrentlig."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (95) og etikk (73) har lav sikkerhet, 23 % og 43 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Chiliflak og salt står uten mengde fordi kilden sier «etter smak», og er ikke med i skårene. Det er godtatt av redaksjonen og står i forbeholdene. Antallet på 5 porsjoner er et anslag, fordi kilden ikke oppgir noe antall."
     }
   ],
-  "requiredActions": [
-    "Finn en sporbar vekt for én pakke frossen spinat, så spinaten kan regnes med i skårene."
-  ],
+  "requiredActions": [],
   "publishBlockers": []
 }

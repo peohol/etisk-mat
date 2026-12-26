@@ -1,0 +1,95 @@
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it } from "vitest";
+import { loadCandidate } from "./fileStores";
+import { handleOrderedReruns, type RerunOrder } from "./orderedRerunsCli";
+
+const REVIEWED = "2026-12-26T08:00:00.000Z";
+const NOW = "2026-12-26T10:00:00.000Z";
+
+let baseDir: string;
+
+async function writeJson(rel: string, value: unknown) {
+  const file = path.join(baseDir, rel);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, JSON.stringify(value), "utf8");
+}
+
+const addCandidate = (id: string, status: string) =>
+  writeJson(`candidates/${id}.json`, {
+    id,
+    status,
+    sourceRecordId: "src-test",
+    sourceUrl: "https://www.example.com/x",
+    fingerprint: `url:example.com/${id}`,
+    recipeId: `recipe-${id}`,
+    provenanceRunIds: [],
+    discoveredAt: REVIEWED,
+    statusChangedAt: REVIEWED,
+  });
+
+const run = (orders: RerunOrder[], dryRun = false, now = NOW) =>
+  handleOrderedReruns(baseDir, {
+    dryRun,
+    now: () => new Date(now),
+    orders: { listSince: async (since) => orders.filter((order) => order.requestedAt >= since) },
+  });
+const status = async (id: string) => (await loadCandidate(baseDir, id)).status;
+
+beforeEach(async () => {
+  baseDir = await mkdtemp(path.join(tmpdir(), "ordered-reruns-"));
+  await addCandidate("c1", "needs_review");
+  await writeJson("work/c1/review.response.json", { status: "fail" });
+});
+
+describe("handleOrderedReruns", () => {
+  it("setter en bestilt oppskrift til vurdering tilbake til skåring, bare én gang per bestilling", async () => {
+    const orders = [{ candidateId: "c1", requestedAt: "2026-12-26T09:00:00.000Z" }];
+    expect((await run(orders, true)).message).toContain("Ville kjørt");
+    expect(await status("c1")).toBe("needs_review");
+
+    expect((await run(orders)).ok).toBe(true);
+    expect(await status("c1")).toBe("evidence_gathered");
+    expect(existsSync(path.join(baseDir, "work/c1/review.response.json"))).toBe(false);
+
+    // Vurdert på nytt etter bestillingen: ingen løkke.
+    await writeJson("candidates/c1.json", {
+      ...(await loadCandidate(baseDir, "c1")),
+      status: "needs_review",
+      statusChangedAt: NOW,
+    });
+    await run(orders);
+    expect(await status("c1")).toBe("needs_review");
+  });
+
+  it("rører ikke det som ikke er bestilt, er bestilt for lenge siden eller ikke står til vurdering", async () => {
+    await addCandidate("c2", "published");
+    await addCandidate("c3", "blocked_on_ingredients");
+    await run([
+      { candidateId: "c2", requestedAt: "2026-12-26T09:00:00.000Z" },
+      { candidateId: "c3", requestedAt: "2026-12-26T09:00:00.000Z" },
+      { candidateId: "submission:s1", requestedAt: "2026-12-26T09:00:00.000Z" },
+    ]);
+    expect(await status("c1")).toBe("needs_review");
+    expect(await status("c2")).toBe("published");
+    expect(await status("c3")).toBe("blocked_on_ingredients");
+
+    const old = [{ candidateId: "c1", requestedAt: "2026-12-26T09:00:00.000Z" }];
+    await run(old, false, "2026-12-26T21:30:00.000Z");
+    expect(await status("c1")).toBe("needs_review");
+  });
+
+  it("stopper uten å endre noe når bestillingene ikke kan leses", async () => {
+    const result = await handleOrderedReruns(baseDir, {
+      orders: {
+        listSince: async () => {
+          throw new Error("ingen kontakt");
+        },
+      },
+    });
+    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("ingen kontakt") });
+    expect(await status("c1")).toBe("needs_review");
+  });
+});

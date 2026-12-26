@@ -50,8 +50,8 @@ fikk kategorien «annet».
 7. **Et intervall vises helt, og koden regner med midten, rundet opp.** Sier kilden «6–8 porsjoner», ser
    leseren «6–8 porsjoner», og tallene per porsjon er regnet med 7 og merket som omtrentlige («1–2» er 2,
    «2–3» er 3). Uthentingen siterer bare kildens ord (`servingsText`), og `servingsForRange` regner ut
-   antallet. Et eksakt tall i kilden går foran. Regelen gjelder alle oppskrifter.
-   **Foreslått:** Peder avgjør i avklaringen 4e3b0f5f, og PR-en holdes åpen til han har svart.
+   antallet. Et eksakt tall i kilden går foran. Regelen gjelder alle oppskrifter
+   (avgjort i appen 26.12.2026, avklaring 4e3b0f5f).
 
 ## Konsekvenser
 

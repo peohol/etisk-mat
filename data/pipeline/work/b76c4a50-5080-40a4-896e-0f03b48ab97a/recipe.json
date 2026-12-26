@@ -44,12 +44,16 @@
       "optional": false,
       "sourceLines": [
         "2–3 slices bread (see notes)"
-      ]
+      ],
+      "confirmedIngredientId": "ing-mvt-loff"
     },
     {
       "ingredientId": "ing-mvt-smor",
-      "unspecifiedQuantity": true,
-      "note": "til steking; eller margarin eller matolje",
+      "displayQuantity": 9,
+      "displayUnit": "g",
+      "canonicalQuantity": 9,
+      "canonicalUnit": "g",
+      "note": "anslått mengde; til steking; eller margarin eller matolje",
       "section": "Arme riddere",
       "optional": false,
       "sourceLines": [
@@ -131,18 +135,10 @@
     "Eggebolle",
     "Tallerkener"
   ],
-  "preparationSteps": [
-    "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke."
-  ],
-  "cookingSteps": [
-    "Varm en stekepanne på middels til lav varme.",
-    "Smelt smøret i pannen.",
-    "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
-    "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
-    "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan."
-  ],
+  "preparationSteps": [],
+  "cookingSteps": [],
   "steps": [
-    "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.",
+    "Mål opp melken. Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.",
     "Varm en stekepanne på middels til lav varme.",
     "Smelt smøret i pannen.",
     "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
@@ -174,7 +170,9 @@
         },
         {
           "recipeIngredientPosition": 3,
-          "note": "til steking"
+          "displayQuantity": 9,
+          "displayUnit": "g",
+          "note": "anslått mengde"
         },
         {
           "recipeIngredientPosition": 4,
@@ -235,7 +233,7 @@
       "id": "s-2",
       "order": 2,
       "kind": "combine",
-      "text": "Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
+      "text": "Mål opp melken i målebegeret. Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -334,7 +332,9 @@
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3,
-          "note": "til steking"
+          "displayQuantity": 9,
+          "displayUnit": "g",
+          "note": "anslått mengde"
         }
       ],
       "equipment": [
@@ -434,5 +434,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:52.851Z",
-  "updatedAt": "2026-12-26T07:22:21.434Z"
+  "updatedAt": "2026-12-26T11:15:35.056Z"
 }

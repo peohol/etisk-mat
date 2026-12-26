@@ -225,7 +225,7 @@ export async function requestPipelineRun(
       : []),
     ...(recipesToRun.length > 0
       ? [
-          `Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter) og «pnpm pipeline resume-held-back» (tilbakeholdte oppskrifter), og deretter pipelinen for ${recipesToRun
+          `Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter) og «pnpm pipeline resume-held-back» (tilbakeholdte oppskrifter) og «pnpm pipeline rerun-ordered» (rettet i koden), og deretter pipelinen for ${recipesToRun
             .map((id) => {
               const title = loadCandidateRecipe(id)?.title;
               return title ? `«${title}» (${id})` : id;
