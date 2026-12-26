@@ -1,9 +1,10 @@
 import { JsonStatDataset, parseKpiDataset, type ParsedKpiDataset } from "./jsonStat";
+import { SSB_PRICE_GROUP_CODES } from "./ingredientGroups";
 import {
   PxQuery,
-  SSB_CONTENT_CODES,
-  SSB_FOOD_GROUP_CODES,
   SSB_GROUP_DIMENSION,
+  SSB_INDEX_CONTENT_CODE,
+  SSB_INDEX_MONTHS,
   SSB_KPI_TABLE_ENDPOINT,
 } from "./rawSchema";
 
@@ -18,20 +19,20 @@ import {
 const USER_AGENT =
   "etisk-mat/0.1 (kildebelagt oppskriftsplattform; price-import; +https://www.etiskmat.no)";
 
-/** Bygger PxWebApi-spørringen: de kuraterte matvaregruppene, alle fire statistikkvariablene, siste måned. */
-export function buildFoodGroupQuery(): PxQuery {
+/** Bygger PxWebApi-spørringen: indeksen for de koblede varegruppene, siste `SSB_INDEX_MONTHS` måneder. */
+export function buildPriceIndexQuery(): PxQuery {
   return PxQuery.parse({
     query: [
       {
         code: SSB_GROUP_DIMENSION,
-        selection: { filter: "item", values: [...SSB_FOOD_GROUP_CODES] },
+        selection: { filter: "item", values: [...SSB_PRICE_GROUP_CODES] },
       },
       {
         code: "ContentsCode",
-        selection: { filter: "item", values: Object.values(SSB_CONTENT_CODES) },
+        selection: { filter: "item", values: [SSB_INDEX_CONTENT_CODE] },
       },
-      // `top 1` = siste tilgjengelige måned.
-      { code: "Tid", selection: { filter: "top", values: ["1"] } },
+      // `top N` = de N siste tilgjengelige månedene.
+      { code: "Tid", selection: { filter: "top", values: [String(SSB_INDEX_MONTHS)] } },
     ],
     response: { format: "json-stat2" },
   });
@@ -42,7 +43,7 @@ export interface FetchKpiOptions {
   endpoint?: string;
   /** Injiserbar fetch (test). Default: global fetch. */
   fetchImpl?: typeof fetch;
-  /** Overstyr spørringen (test). Default: buildFoodGroupQuery(). */
+  /** Overstyr spørringen (test). Default: buildPriceIndexQuery(). */
   query?: PxQuery;
 }
 
@@ -52,12 +53,12 @@ export interface FetchKpiResult {
 }
 
 /**
- * Henter konsumprisindeksen for de kuraterte matvaregruppene fra SSBs PxWebApi og parser svaret.
+ * Henter konsumprisindeksen for de koblede matvaregruppene fra SSBs PxWebApi og parser svaret.
  * Validerer JSON-stat2-strukturen før parsing; kaster med en forklarende feil ved ikke-2xx-svar.
  */
-export async function fetchKpiFoodGroups(options: FetchKpiOptions = {}): Promise<FetchKpiResult> {
+export async function fetchPriceIndex(options: FetchKpiOptions = {}): Promise<FetchKpiResult> {
   const endpoint = options.endpoint ?? SSB_KPI_TABLE_ENDPOINT;
-  const query = options.query ?? buildFoodGroupQuery();
+  const query = options.query ?? buildPriceIndexQuery();
   const doFetch = options.fetchImpl ?? fetch;
   const response = await doFetch(endpoint, {
     method: "POST",

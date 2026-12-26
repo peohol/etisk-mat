@@ -1,6 +1,8 @@
 import { EvidenceItem } from "@etisk-mat/domain";
 import { currentPriceNok, type KassalappProduct } from "./api";
+import { SSB_ATTRIBUTION } from "../ssb/rawSchema";
 import type { PricePerKgOk, ResolvedPackageWeight } from "./price";
+import type { AdjustedPrice } from "./priceAdjustment";
 
 /**
  * Bygger et `price`-bevis (NOK per kg) for en ingrediens fra et Kassalapp-produkt + den rene
@@ -17,6 +19,12 @@ export const KASSALAPP_LICENSE =
 
 /** Standard confidence for et Kassalapp-prisbevis: konkret, men butikk-/tidspunktspesifikt. */
 export const DEFAULT_KASSALAPP_PRICE_CONFIDENCE = 0.5;
+
+/**
+ * Confidence for en gammel pris justert med SSB-indeksen. Lavere enn en fersk pris, fordi indeksen gjelder en
+ * hel varegruppe og ikke varen selv («svakt» i rubrikken, docs/scoring/principles.md).
+ */
+export const ADJUSTED_PRICE_CONFIDENCE = 0.35;
 
 /** Avrunding til to desimaler for et ryddig, men sporbart pristall. */
 function round2(value: number): number {
@@ -47,6 +55,8 @@ export interface KassalappPriceEvidenceCoreInput {
   retrievedAt: string;
   /** Overstyr confidence (default 0.5). */
   confidence?: number;
+  /** Satt når `nokPerKg` er en gammel butikkpris justert med SSB-indeksen. */
+  adjustment?: AdjustedPrice;
 }
 
 /**
@@ -60,12 +70,16 @@ export function buildKassalappPriceEvidenceCore(
   const storeName = input.storeName ?? "ukjent butikk";
   const pkg = `${input.packageWeight} ${input.packageUnit}`;
   const eanNote = input.ean ? `, EAN ${input.ean}` : "";
+  const details = `(${storeName}; ${pkg} til ${input.sourcePrice ?? "?"} kr${eanNote})`;
+  const { adjustment } = input;
 
   return EvidenceItem.parse({
     id: `ev-kassalapp-price-${input.ingredientId}`,
     subjectType: "ingredient",
     subjectId: input.ingredientId,
-    claim: `Veiledende butikkpris for «${input.productName}»: ${nokPerKg} kr/kg (${storeName}; ${pkg} til ${input.sourcePrice ?? "?"} kr${eanNote}).`,
+    claim: adjustment
+      ? `Anslått pris for «${input.productName}»: ${nokPerKg} kr/kg, regnet fra butikkprisen ${adjustment.storeNokPerKg} kr/kg ${adjustment.priceDate.slice(0, 10)} ${details}.`
+      : `Veiledende butikkpris for «${input.productName}»: ${nokPerKg} kr/kg ${details}.`,
     dimension: "price",
     value: nokPerKg,
     valueUnit: "nok",
@@ -82,9 +96,18 @@ export function buildKassalappPriceEvidenceCore(
       reliabilityTier: "medium",
       license: KASSALAPP_LICENSE,
     },
-    confidence: input.confidence ?? DEFAULT_KASSALAPP_PRICE_CONFIDENCE,
+    confidence:
+      input.confidence ??
+      (adjustment ? ADJUSTED_PRICE_CONFIDENCE : DEFAULT_KASSALAPP_PRICE_CONFIDENCE),
     retrievedAt: input.retrievedAt,
-    notes: `Omregnet til kr/kg fra ${pkg} (${input.basis}). ${KASSALAPP_ATTRIBUTION}.`,
+    notes: [
+      `Omregnet til kr/kg fra ${pkg} (${input.basis}). ${KASSALAPP_ATTRIBUTION}.`,
+      ...(adjustment
+        ? [
+            `Justert for prisutviklingen i «${adjustment.groupLabel}» (${adjustment.groupCode}) fra ${adjustment.fromMonth} til ${adjustment.toMonth}. Kilde: ${SSB_ATTRIBUTION}, konsumprisindeksen.`,
+          ]
+        : []),
+    ].join(" "),
   });
 }
 

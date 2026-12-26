@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PriceObservation, type EvidenceItem } from "@etisk-mat/domain";
 import { buildKassalappPriceEvidenceCore } from "./evidence";
+import type { AdjustedPrice } from "./priceAdjustment";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
 import selectionJson from "./fixtures/kassalapp-price-selection.json";
 
@@ -32,9 +33,10 @@ export const kassalappPriceSelection: KassalappPriceSelectionRow[] = KassalappPr
   selectionJson,
 ).filter((row) => !KASSALAPP_PRICE_DENYLIST.has(row.ingredientId));
 
-/** Bygger ett `price`-`EvidenceItem` (NOK/kg) fra én snapshot-rad. */
+/** Bygger ett `price`-`EvidenceItem` (NOK/kg) fra én snapshot-rad, eventuelt med justert pris. */
 export function buildKassalappPriceEvidenceFromSelection(
   row: KassalappPriceSelectionRow,
+  adjustment?: AdjustedPrice,
 ): EvidenceItem {
   return buildKassalappPriceEvidenceCore({
     ingredientId: row.ingredientId,
@@ -48,6 +50,7 @@ export function buildKassalappPriceEvidenceFromSelection(
     basis: row.basis,
     url: row.url,
     retrievedAt: row.retrievedAt,
+    ...(adjustment ? { adjustment } : {}),
   });
 }
 

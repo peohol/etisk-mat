@@ -1,71 +1,53 @@
 import { describe, expect, it } from "vitest";
-import snapshotJson from "./fixtures/ssb-kpi-food-snapshot.json";
-import { SsbPriceSnapshot, SSB_SOURCE_RECORD_ID } from "./rawSchema";
-import { ssbPriceSnapshot } from "./snapshot";
+import { IngredientCategory } from "@etisk-mat/domain";
 import { computeSnapshotHash } from "../snapshotHash";
+import {
+  parentSsbGroup,
+  SSB_GROUP_BY_CATEGORY,
+  SSB_GROUP_BY_INGREDIENT,
+  SSB_PRICE_GROUP_CODES,
+  ssbGroupFor,
+} from "./ingredientGroups";
+import { SsbPriceIndexSnapshot } from "./rawSchema";
+import { ssbPriceIndexSnapshot } from "./snapshot";
 
-/** De ni matvare-undergruppene (01.1.1–01.1.9) snapshoten skal dekke, pluss kontekst-radene. */
-const FOOD_SUBGROUPS = [
-  "01.1.1",
-  "01.1.2",
-  "01.1.3",
-  "01.1.4",
-  "01.1.5",
-  "01.1.6",
-  "01.1.7",
-  "01.1.8",
-  "01.1.9",
-];
+const { _meta, months, rows } = ssbPriceIndexSnapshot;
 
-describe("SSB-pris-snapshot (kildebelagt, KUN price)", () => {
-  it("validerer mot SsbPriceSnapshot-schemaet", () => {
-    expect(() => SsbPriceSnapshot.parse(snapshotJson)).not.toThrow();
+describe("SSB-indeksen (kildebelagt, KUN price)", () => {
+  it("er et kontrollert utvalg fra SSB med attribusjon og reproduserbar hash", () => {
+    expect(_meta).toMatchObject({ isFullImport: false, sourceRecordId: "src-ssb", tableId: "14700" });
+    expect(_meta.attribution).toContain("SSB");
+    expect(_meta.license).toMatch(/NLOD|CC BY/);
+    expect(computeSnapshotHash({ months, rows })).toBe(_meta.snapshotHash);
   });
 
-  it("er merket som kontrollert utvalg (ikke fullimport) fra SSB med attribusjon", () => {
-    expect(ssbPriceSnapshot._meta.isFullImport).toBe(false);
-    expect(ssbPriceSnapshot._meta.sourceRecordId).toBe(SSB_SOURCE_RECORD_ID);
-    expect(ssbPriceSnapshot._meta.sourceRecordId).toBe("src-ssb");
-    expect(ssbPriceSnapshot._meta.endpoint).toContain("data.ssb.no");
-    expect(ssbPriceSnapshot._meta.tableId).toBe("14700");
-    expect(ssbPriceSnapshot._meta.attribution).toContain("SSB");
-    expect(ssbPriceSnapshot._meta.license).toMatch(/NLOD|CC BY/);
-    expect(ssbPriceSnapshot._meta.period).toMatch(/^\d{4}M\d{2}$/);
+  it("har alle gruppene ingrediensene er koblet til, også gruppene over", () => {
+    expect(rows.map((row) => row.groupCode)).toEqual([...SSB_PRICE_GROUP_CODES]);
   });
 
-  it("har en reproduserbar snapshotHash over radene", () => {
-    expect(computeSnapshotHash(ssbPriceSnapshot.rows)).toBe(ssbPriceSnapshot._meta.snapshotHash);
-    expect(ssbPriceSnapshot._meta.retrievedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(ssbPriceSnapshot._meta.sourceUpdated).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  it("avviser måneder i feil rekkefølge og serier med feil lengde", () => {
+    const valid = (snapshot: unknown) => SsbPriceIndexSnapshot.safeParse(snapshot).success;
+    expect(valid(ssbPriceIndexSnapshot)).toBe(true);
+    expect(valid({ _meta, months: [...months].reverse(), rows })).toBe(false);
+    expect(valid({ _meta, months: months.slice(1), rows })).toBe(false);
   });
+});
 
-  it("dekker alle ni matvare-undergruppene + matvarer (01.1) + totalindeks (00)", () => {
-    const codes = new Set(ssbPriceSnapshot.rows.map((r) => r.groupCode));
-    for (const code of [...FOOD_SUBGROUPS, "01", "01.1", "00"]) {
-      expect(codes.has(code)).toBe(true);
+describe("koblingen mellom ingrediens og SSB-gruppe", () => {
+  it("bruker egen kobling, ellers kategorien, ellers alle matvarer", () => {
+    expect(ssbGroupFor("ing-mvt-tomat", "grønnsak")).toBe(SSB_GROUP_BY_INGREDIENT["ing-mvt-tomat"]);
+    expect(ssbGroupFor("ing-ny", "egg")).toBe(SSB_GROUP_BY_CATEGORY.egg);
+    expect(ssbGroupFor("ing-ny")).toBe("01.1");
+    for (const category of IngredientCategory.options) {
+      expect(SSB_PRICE_GROUP_CODES).toContain(ssbGroupFor("ing-ny", category));
     }
-    // Rader er sortert på COICOP-kode (stabil for hashing).
-    const sorted = [...ssbPriceSnapshot.rows]
-      .map((r) => r.groupCode)
-      .sort((a, b) => a.localeCompare(b));
-    expect(ssbPriceSnapshot.rows.map((r) => r.groupCode)).toEqual(sorted);
   });
 
-  it("bærer prisnivå (indeks) + utvikling (12 mnd) + forbruksvekt per gruppe, uendret fra SSB", () => {
-    for (const row of ssbPriceSnapshot.rows) {
-      expect(typeof row.index).toBe("number");
-      expect(row.groupLabel.length).toBeGreaterThan(0);
-      // 12-måneders endring og vekt kan i prinsippet mangle, men er tall når satt.
-      if (row.yearlyChangePct !== null) expect(typeof row.yearlyChangePct).toBe("number");
-      if (row.weightPerMille !== null) expect(typeof row.weightPerMille).toBe("number");
-    }
-    // Totalindeksens vekt er 1000 promille (hele forbruket) – en enkel sanitetssjekk på at vi leser
-    // riktig celle.
-    const total = ssbPriceSnapshot.rows.find((r) => r.groupCode === "00");
-    expect(total?.weightPerMille).toBe(1000);
-    // SSBs egne etiketter er gjengitt uendret (NLOD: ikke endre faglig innhold).
-    expect(ssbPriceSnapshot.rows.find((r) => r.groupCode === "01.1.2")?.groupLabel).toContain(
-      "Kjøtt",
-    );
+  it("går oppover i SSBs inndeling og stopper på matvarer eller drikkevarer", () => {
+    expect(parentSsbGroup("01.1.7.2_2")).toBe("01.1.7.2");
+    expect(parentSsbGroup("01.1.7.2")).toBe("01.1.7");
+    expect(parentSsbGroup("01.1.7")).toBe("01.1");
+    expect(parentSsbGroup("01.1")).toBeNull();
+    expect(parentSsbGroup("01.2")).toBeNull();
   });
 });
