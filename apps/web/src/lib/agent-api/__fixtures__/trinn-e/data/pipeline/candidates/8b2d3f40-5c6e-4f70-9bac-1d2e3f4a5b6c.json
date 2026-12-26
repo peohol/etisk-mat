@@ -1,0 +1,23 @@
+{
+  "id": "8b2d3f40-5c6e-4f70-9bac-1d2e3f4a5b6c",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Lenket_Suppe",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:lenket_suppe",
+  "sourceTitle": "Mormors suppe",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1783026658833-1",
+    "run-1783026811306-1",
+    "run-1783026893040-1",
+    "run-1783027523752-1",
+    "3aeb4cbc-aeb9-4f28-a9b7-6c1ae93f72c6",
+    "d0c60372-0599-41f1-a1b5-016d25843d06",
+    "run-1783027554672-1",
+    "run-1783027579828-1",
+    "run-1783027619441-1"
+  ],
+  "discoveredAt": "2026-07-02T21:09:53.215Z",
+  "statusChangedAt": "2026-07-02T21:37:51.088Z",
+  "submissionId": "sub-lenket"
+}

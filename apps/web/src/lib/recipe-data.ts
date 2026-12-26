@@ -10,7 +10,11 @@ import type {
   SourceType,
   IngredientDisplayOverride,
 } from "@etisk-mat/domain";
-import { applyIngredientDisplayOverride, isAnimalCategory } from "@etisk-mat/domain";
+import {
+  applyIngredientDisplayOverride,
+  applyRecipeOverrideIfAny,
+  isAnimalCategory,
+} from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -65,7 +69,6 @@ import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapsh
 import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
-import { applyRecipeOverrideIfAny } from "@/data/recipe-override";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
   substitutionsByRecipeId,

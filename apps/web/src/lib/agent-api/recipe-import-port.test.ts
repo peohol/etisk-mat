@@ -24,7 +24,11 @@ vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
       return claimed;
     },
     release: async (ids: string[]) => {
-      for (const id of ids) locks.splice(locks.findIndex((item) => item.id === id), 1);
+      for (const id of ids)
+        locks.splice(
+          locks.findIndex((item) => item.id === id),
+          1,
+        );
     },
   }),
 }));
@@ -85,6 +89,27 @@ describe("nye oppskrifter fra admin (ADR 0188)", () => {
       candidateId: "7a1c2e3f-4b5d-4e6f-8a9b-0c1d2e3f4a5b",
       status: "needs_review",
     });
+  });
+
+  it("følger en lenke til en godkjent kilde, og kandidaten når siden alt er hentet", async () => {
+    submissions.push(
+      submission("sub-ny-lenke", {
+        sourceUrl: "https://en.wikibooks.org/wiki/Cookbook:Finnes_Ikke",
+      }),
+      submission("sub-kjent-lenke", {
+        sourceUrl: "https://en.wikibooks.org/wiki/Cookbook:Lenket_Suppe",
+      }),
+      submission("sub-lenket", {
+        sourceUrl: "https://en.wikibooks.org/wiki/Cookbook:Omdirigert",
+        status: "queued",
+      }),
+    );
+    const views = await createWebRecipeImportPort().list();
+    expect(views.map((view) => [view.state, view.candidate?.candidateId])).toEqual([
+      ["waiting_for_intake", undefined],
+      ["in_pipeline", "8b2d3f40-5c6e-4f70-9bac-1d2e3f4a5b6c"],
+      ["in_pipeline", "8b2d3f40-5c6e-4f70-9bac-1d2e3f4a5b6c"],
+    ]);
   });
 
   it("ber om én kjøring per innsending i låsevinduet, og slipper låsen når varselet feiler", async () => {

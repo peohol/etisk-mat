@@ -37,9 +37,16 @@ export interface CrawlPlanEntry {
   path: string;
 }
 
+export interface CrawlSkip {
+  title: string;
+  reason: string;
+  /** Satt når siden alt er i kø, korpus eller arkiv (også når det først ses etter en redirect). */
+  known?: true;
+}
+
 export interface CrawlPlan {
   toFetch: CrawlPlanEntry[];
-  skipped: { title: string; reason: string }[];
+  skipped: CrawlSkip[];
 }
 
 /** Sti-delen av side-URL-en (robots.txt vurderes mot stien). */
@@ -61,7 +68,7 @@ export function planCrawl(params: {
   const seen = params.seenUrlKeys ?? new Set<string>();
   const origin = params.origin ?? WIKIBOOKS_COOKBOOK_ORIGIN;
   const toFetch: CrawlPlanEntry[] = [];
-  const skipped: { title: string; reason: string }[] = [];
+  const skipped: CrawlSkip[] = [];
   for (const seed of seeds) {
     if (params.limit !== undefined && toFetch.length >= params.limit) {
       skipped.push({ title: seed.title, reason: "over grensen (--limit)" });
@@ -69,7 +76,11 @@ export function planCrawl(params: {
     }
     const url = cookbookPageUrl(seed.title, origin);
     if (seen.has(normalizeSourceUrlKey(url))) {
-      skipped.push({ title: seed.title, reason: "allerede sett (i kø/korpus/arkiv)" });
+      skipped.push({
+        title: seed.title,
+        reason: "allerede sett (i kø/korpus/arkiv)",
+        known: true,
+      });
       continue;
     }
     toFetch.push({ seed, url, path: pagePath(url) });
@@ -110,7 +121,7 @@ export interface CrawlOptions extends FetchOptions {
 
 export interface CrawlResult {
   items: CrawledInboxItem[];
-  skipped: { title: string; reason: string }[];
+  skipped: CrawlSkip[];
   /** Effektiv pause mellom kall (sekunder) – robots-delay eller minstegrensen. */
   delaySeconds: number;
 }
@@ -180,6 +191,7 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
       skipped.push({
         title: entry.seed.title,
         reason: `allerede sett (kanonisk «${page.title}» etter redirect)`,
+        known: true,
       });
       continue;
     }

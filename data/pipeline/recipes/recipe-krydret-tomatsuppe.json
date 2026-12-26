@@ -15,7 +15,10 @@
         "canonicalUnit": "g",
         "note": "ca. 4 kopper",
         "optional": false,
-        "form": "i terninger"
+        "form": "i terninger",
+        "sourceLines": [
+          "4 cups diced tomatoes (canned is fine)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-kremflote",
@@ -24,7 +27,10 @@
         "canonicalQuantity": 930,
         "canonicalUnit": "g",
         "note": "ca. 4 kopper kremfløte",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "4 cups heavy cream"
+        ]
       },
       {
         "ingredientId": "ing-mvt-sukker",
@@ -32,7 +38,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 tsp sugar"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -42,7 +51,10 @@
         "canonicalUnit": "ml",
         "note": "hvit pepper",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "½ tsp ground white pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -50,7 +62,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 1.25,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "¼ tsp salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlokspulver",
@@ -58,7 +73,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 1.25,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "¼ tsp granulated garlic"
+        ]
       },
       {
         "ingredientId": "ing-kajennepepper",
@@ -66,7 +84,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 0.625,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "⅛ tsp cayenne"
+        ]
       }
     ],
     "equipment": [

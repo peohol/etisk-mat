@@ -13,7 +13,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 200,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "White sugar, 1 cup (200 g)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-smor",
@@ -22,7 +25,10 @@
         "canonicalQuantity": 113,
         "canonicalUnit": "g",
         "optional": false,
-        "condition": "romtemperert"
+        "condition": "romtemperert",
+        "sourceLines": [
+          "Butter, softened, ½ cup (113 g)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-banan",
@@ -30,13 +36,19 @@
         "displayUnit": "stk",
         "optional": false,
         "form": "moset",
-        "condition": "moden"
+        "condition": "moden",
+        "sourceLines": [
+          "Bananas (the riper the better), mashed, 3 ea. (243–456 g)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-egg",
         "displayQuantity": 2,
         "displayUnit": "stk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Eggs, 2 ea. (100 g)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvetemel",
@@ -44,7 +56,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 250,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "All-purpose flour, 2 cups (250 g)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-natron",
@@ -52,7 +67,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 2.3,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Baking soda, ½ tsp (2.3 g)"
+        ]
       },
       {
         "ingredientId": "ing-kjernemelk",
@@ -61,7 +79,10 @@
         "canonicalQuantity": 81,
         "canonicalUnit": "g",
         "note": "surmelk eller kjernemelk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Sour milk or buttermilk, ⅓ cup (81 g)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -70,7 +91,10 @@
         "canonicalQuantity": 1.25,
         "canonicalUnit": "ml",
         "note": "¼ ts",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Salt, ¼ tsp (1.5 g)"
+        ]
       },
       {
         "ingredientId": "ing-vaniljeekstrakt",
@@ -78,7 +102,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 4.2,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Vanilla extract, 1 tsp (4.2 g)"
+        ]
       }
     ],
     "equipment": [

@@ -378,6 +378,47 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
   });
 
+  it.each([
+    ["½ cup vegetable oil (sunflower or corn oil) for frying", 118, true],
+    ["half a cup of oil for frying", 118, true],
+    // Valget i et intervall er et spørsmål til redaksjonen, ikke en mengde agenten kan sette.
+    ["2 or 3 cups oil for frying", 711, false],
+  ])(
+    "henter en tapt mengde fra kildelinjen «%s» (#609)",
+    async (sourceLine, millilitres, found) => {
+      const { ports, claim, resolveOne } = setup({
+        ingredientId: "ing-mvt-solsikkeolje",
+        name: "Solsikkeolje",
+        note: "til steking",
+        optional: false,
+        sourceLines: [sourceLine],
+      });
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = resolveOne("issue-q-line8");
+      claim(task.id);
+      const propose = (resolution: Record<string, unknown>) =>
+        dispatch(ports, KEY_FOR.kunnskap, {
+          action: "resolve_recipe_issue",
+          input: {
+            taskId: task.id,
+            claimToken: TOKEN,
+            resolution,
+            rationale: "Mengden er lest fra kildelinjen.",
+          },
+        });
+      const accepted = await propose({ action: "accept_unspecified", note: "etter smak" });
+      expect(accepted).toMatchObject({ ok: false, code: "source_states_quantity" });
+      expect(JSON.stringify(accepted)).toContain(sourceLine);
+      // Et anslag som ikke er kildens mengde, avvises også.
+      expect(
+        await propose({ action: "set_quantity", displayQuantity: 50, displayUnit: "ml" }),
+      ).toMatchObject({ ok: false });
+      expect(
+        await propose({ action: "set_quantity", displayQuantity: millilitres, displayUnit: "ml" }),
+      ).toMatchObject(found ? { ok: true, data: { action: "set_quantity" } } : { ok: false });
+    },
+  );
+
   it("finner regelen når den er avgrenset med slug og linjen bærer fil-id-en (ADR 0184)", async () => {
     const { ports, claim, resolveOne } = setup();
     const withRules = {

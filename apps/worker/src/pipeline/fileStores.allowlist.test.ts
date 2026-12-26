@@ -2,6 +2,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { Recipe, lostSourceQuantities } from "@etisk-mat/domain";
 import { appendToLiveCatalogAllowlist } from "./fileStores";
 
 // ADR 0157: live-katalog-allowlisten som pipelinen legger nypubliserte oppskrifter til.
@@ -42,5 +43,23 @@ describe("appendToLiveCatalogAllowlist", () => {
     const allowlist = await readAllowlist();
     expect(allowlist.description).toBe("Egen beskrivelse.");
     expect(allowlist.recipeIds).toEqual(["recipe-a", "recipe-b"]);
+  });
+});
+
+describe("oppskriftene i live-katalogen", () => {
+  const pipelineDir = path.resolve(__dirname, "../../../../data/pipeline");
+
+  it("har ingen linjer uten mengde der kilden oppgir en (#609)", async () => {
+    const { recipeIds } = JSON.parse(
+      await readFile(path.join(pipelineDir, "live-catalog-allowlist.json"), "utf8"),
+    ) as { recipeIds: string[] };
+    const lost: Record<string, string[]> = {};
+    for (const recipeId of recipeIds) {
+      const file = path.join(pipelineDir, "recipes", `${recipeId}.json`);
+      const { recipe } = JSON.parse(await readFile(file, "utf8")) as { recipe: unknown };
+      const lines = [...lostSourceQuantities(Recipe.parse(recipe).ingredients).values()];
+      if (lines.length > 0) lost[recipeId] = lines;
+    }
+    expect(lost).toEqual({});
   });
 });

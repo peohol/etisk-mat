@@ -11,6 +11,7 @@ import type {
   IngredientGapDimension,
   IngredientIdentity,
   Recipe,
+  RecipeOverride,
 } from "@etisk-mat/domain";
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
@@ -105,7 +106,10 @@ export interface QueuePort {
 }
 
 export interface ContentPort {
+  /** Oppskriftene slik databasen har dem, uten redaktørendringene. */
   listRecipes(): Promise<Recipe[]>;
+  /** Redaktørendringene nettstedet legger oppå oppskriftene (ADR 0132/0152). Kaster når de ikke kan leses. */
+  listRecipeOverrides(): Promise<RecipeOverride[]>;
   /**
    * Ingrediensene i databasen (`id` = databasens UUID), med redaktørens navn og kategori og uten slettede.
    * Id-en agentene skal se, gir `ingredientIdFor` (`ingredientLookup.ts`).

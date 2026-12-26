@@ -16,7 +16,10 @@
         "note": "til suppen",
         "section": "Suppe",
         "optional": false,
-        "condition": "et par dager gammelt"
+        "condition": "et par dager gammelt",
+        "sourceLines": [
+          "2 oz (50 g) 2–3 day-old white bread (optional—leave out for a thinner soup)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-tomat",
@@ -26,7 +29,10 @@
         "canonicalUnit": "g",
         "section": "Suppe",
         "optional": false,
-        "form": "flådd og delt i båter"
+        "form": "flådd og delt i båter",
+        "sourceLines": [
+          "1 lb (450 g) tomatoes, skinned and quartered"
+        ]
       },
       {
         "ingredientId": "ing-mvt-paprika-gronn",
@@ -36,7 +42,10 @@
         "canonicalUnit": "g",
         "section": "Suppe",
         "optional": false,
-        "form": "renset for frø og stilk"
+        "form": "renset for frø og stilk",
+        "sourceLines": [
+          "½ lb (225 g) green bell peppers, seeded and trimmed"
+        ]
       },
       {
         "ingredientId": "ing-mvt-agurk",
@@ -47,7 +56,10 @@
         "note": "½ agurk",
         "section": "Suppe",
         "optional": false,
-        "form": "skrelt og i biter"
+        "form": "skrelt og i biter",
+        "sourceLines": [
+          "½ cucumber, peeled and cut in chunks"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -57,7 +69,10 @@
         "canonicalUnit": "g",
         "countedUnit": "fedd",
         "section": "Suppe",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 clove of garlic"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -68,7 +83,10 @@
         "note": "½ mild løk",
         "section": "Suppe",
         "optional": false,
-        "form": "hakket"
+        "form": "hakket",
+        "sourceLines": [
+          "½ mild Spanish onion, chopped"
+        ]
       },
       {
         "ingredientId": "ing-vineddik",
@@ -78,7 +96,10 @@
         "canonicalUnit": "ml",
         "note": "hvit eller rød",
         "section": "Suppe",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 tbsp white or red wine vinegar"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
@@ -87,7 +108,10 @@
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
         "section": "Suppe",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 tbsp olive oil"
+        ]
       },
       {
         "ingredientId": "ing-chili",
@@ -96,7 +120,10 @@
         "note": "¼ chili",
         "section": "Suppe",
         "optional": false,
-        "form": "renset for frø"
+        "form": "renset for frø",
+        "sourceLines": [
+          "¼ chile pepper, seeds removed (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-vann",
@@ -106,7 +133,10 @@
         "canonicalUnit": "ml",
         "section": "Suppe",
         "optional": false,
-        "condition": "iskaldt"
+        "condition": "iskaldt",
+        "sourceLines": [
+          "⅓ pt (2.4 dl) iced water"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -114,7 +144,10 @@
         "unspecifiedAccepted": true,
         "note": "havsalt, etter smak",
         "section": "Suppe",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Sea salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -122,7 +155,10 @@
         "unspecifiedAccepted": true,
         "note": "sort, etter smak",
         "section": "Suppe",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Black pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-tomat",
@@ -131,7 +167,10 @@
         "section": "Garnityr",
         "optional": false,
         "form": "flådd og i fine terninger",
-        "isGarnish": true
+        "isGarnish": true,
+        "sourceLines": [
+          "1 tomato, skinned and diced fine"
+        ]
       },
       {
         "ingredientId": "ing-mvt-paprika-gronn",
@@ -143,7 +182,10 @@
         "section": "Garnityr",
         "optional": false,
         "form": "i fine terninger",
-        "isGarnish": true
+        "isGarnish": true,
+        "sourceLines": [
+          "½ green bell pepper, diced fine"
+        ]
       },
       {
         "ingredientId": "ing-mvt-agurk",
@@ -155,7 +197,10 @@
         "section": "Garnityr",
         "optional": false,
         "form": "skrelt og i fine terninger",
-        "isGarnish": true
+        "isGarnish": true,
+        "sourceLines": [
+          "¼ peeled cucumber, diced fine"
+        ]
       },
       {
         "ingredientId": "ing-mvt-loff",
@@ -166,7 +211,10 @@
         "section": "Garnityr",
         "optional": false,
         "form": "i terninger, stekt sprø",
-        "isGarnish": true
+        "isGarnish": true,
+        "sourceLines": [
+          "bread"
+        ]
       }
     ],
     "equipment": [

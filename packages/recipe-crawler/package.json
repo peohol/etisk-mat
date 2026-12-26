@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@etisk-mat/domain": "workspace:*"
+    "@etisk-mat/domain": "workspace:*",
+    "@etisk-mat/sources": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

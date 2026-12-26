@@ -18,13 +18,13 @@ import { createTaskHolder, isActionResult, type TaskHelpers } from "./taskHold";
 export type RecipeImportState =
   /** Ikke tatt inn av utføreren ennå. */
   | "waiting_for_intake"
-  /** Har en ekstern kilde-URL; utføreren tar den ikke inn (prinsipp 2). Trenger redaktøren. */
+  /** Lenker til en kilde som ikke er godkjent; utføreren tar den ikke inn (prinsipp 2). Trenger redaktøren. */
   | "external_source"
   /** Tatt inn av en kjøring, men kjørings-PR-en er ikke merget ennå. */
   | "taken_in"
   /** Finnes som kandidat i pipelinen. */
   | "in_pipeline"
-  /** Forkastet av redaktøren før behandling. */
+  /** Avsluttet før behandling: forkastet av redaktøren, eller lenken pekte til en kjent oppskrift. */
   | "discarded";
 
 export interface RecipeImportView {
@@ -121,7 +121,7 @@ export function recipeImportActions(
   const list: ActionDefinition<typeof listInput> = {
     name: "list_recipe_imports",
     description:
-      "Oppskrifter redaktøren har limt inn, og hvor de er: waiting_for_intake (ikke tatt inn), external_source (ekstern kilde-URL; trenger redaktøren), taken_in (kjørings-PR ikke merget), in_pipeline (kandidat finnes; trinn C/D tar over) eller discarded. needsRun og stuck viser hva som må følges opp.",
+      "Oppskrifter redaktøren har limt inn, og hvor de er: waiting_for_intake (ikke tatt inn), external_source (lenke til en kilde som ikke er godkjent; trenger redaktøren), taken_in (kjørings-PR ikke merget), in_pipeline (kandidat finnes; trinn C/D tar over) eller discarded. needsRun og stuck viser hva som må følges opp.",
     roles: ["les", "kunnskap", "kontroll", "koordinator"],
     input: listInput,
     handler: async (ports, _caller, input) => {
@@ -163,7 +163,7 @@ export function recipeImportActions(
   const follow: ActionDefinition<typeof followInput> = {
     name: "follow_up_import",
     description:
-      "Følg opp en import_recipe-oppgave du har reservert. Koden ser hvor innsendingen er og gjør det som trengs: er den i pipelinen (eller forkastet), leveres oppgaven. Er den ikke tatt inn etter 30 minutter, bes utføreren om én ny kjøring (låst i to timer), og oppgaven leveres; neste runde legger den inn igjen hvis den fortsatt venter. Har den en ekstern kilde-URL, eller står den fast i over et døgn, gis oppgaven fra seg som blokkert med forklaring, så koordinatoren kan spørre redaksjonen (raise_clarification). Du trenger ikke vurdere selve oppskriften; det gjør trinn C og D.",
+      "Følg opp en import_recipe-oppgave du har reservert. Koden ser hvor innsendingen er og gjør det som trengs: er den i pipelinen (eller forkastet), leveres oppgaven. Er den ikke tatt inn etter 30 minutter, bes utføreren om én ny kjøring (låst i to timer), og oppgaven leveres; neste runde legger den inn igjen hvis den fortsatt venter. Lenker den til en kilde som ikke er godkjent, eller står den fast i over et døgn, gis oppgaven fra seg som blokkert med forklaring, så koordinatoren kan spørre redaksjonen (raise_clarification). Du trenger ikke vurdere selve oppskriften; det gjør trinn C og D.",
     roles: ["kunnskap", "koordinator"],
     input: followInput,
     handler: async (ports, caller, input) => {
@@ -209,11 +209,14 @@ export function recipeImportActions(
         );
       }
       if (view.state === "discarded") {
-        return complete("Forkastet av redaktøren før behandling.", { state: view.state });
+        return complete(
+          "Avsluttet før behandling: forkastet, eller lenken pekte til en oppskrift vi alt har.",
+          { state: view.state },
+        );
       }
       if (view.state === "external_source") {
         return block(
-          "Innsendingen har en ekstern kilde-URL, så den tas ikke inn som eget bidrag (prinsipp 2). Redaktøren må fjerne URL-en hvis det er eget bidrag, eller kilden må godkjennes.",
+          "Innsendingen lenker til en kilde som ikke er godkjent for oppskrifter, så den tas ikke inn som eget bidrag (prinsipp 2). Redaktøren må fjerne URL-en hvis det er eget bidrag, eller kilden må godkjennes.",
           { state: view.state },
         );
       }

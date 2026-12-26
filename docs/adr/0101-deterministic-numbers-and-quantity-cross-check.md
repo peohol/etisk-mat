@@ -71,6 +71,40 @@ Kryssjekken **hopper over** og gjetter aldri på:
 Slik gir normal restrukturering (oversettelse, enhetsnormalisering, seksjonsinndeling, sammenslåing
 av tellinger) ingen falske treff – bare et utvetydig avlest masse-/volumtall uten samsvar flagges.
 
+### 4. Tapte kildemengder (tillegg 2026-12-26, #609)
+
+Kryssjekken over sier ingenting om cups, oz og antall. Falafel viste hvorfor det ikke holder: «½ cup
+vegetable oil … for frying» ble til en linje uten mengde. Regelen i `packages/domain/src/sourceQuantity.ts`
+dekker alle mål:
+
+- `statesQuantity(line)` leser bare **om** kildelinjen oppgir en mengde (mål, antall, brøk, intervall,
+  tallord), ikke hvor stor den er. «Salt etter smak», «1 pinch», «½ inch thick», «2 % milk» og
+  forholdstall («¾ the weight of the tomato», egen regel i ADR 0184 pkt. 9) teller ikke.
+- Hver oppskriftslinje har `sourceLines`: kildelinjene den bygger på, ordrett. Standardiseringen
+  (`recipe-standardization@0.8.0`) oppgir dem, og koden sjekker at de står i uthentingen. Vi valgte en
+  kontrollert kobling fremfor å gjette på rekkefølge og ord på tvers av språk: gjetting ville tatt feil når
+  linjer er fjernet, lagt til eller fått en mengde senere. Eksisterende oppskrifter er koblet én gang for
+  hånd.
+- **Standardisering:** kandidaten stoppes når en kildelinje med mengde mangler (`missing`), står uten
+  mengde (`lost`), eller en kobling ikke finnes i kilden (`unknown`). Meldingen sier hva som skal rettes,
+  så agenten kan svare på nytt. En kildelinje uten mengde kan utelates.
+- **Vurdering:** en slik linje gir et blokkerende `ill_defined_quantity` med kildelinjen i forklaringen.
+  Den kan ikke godtas uten mengde (`accept_unspecified`), verken i agent-API-et eller kjøringen, og
+  frityropptak og standardporsjon brukes ikke. Kildens mengde kan settes direkte: `quantityFoundInText`
+  godtar en riktig omregning av cups, oz, lb og lignende (3 % slingring, fordi en cup er 237–250 ml).
+
+- **Samme skrivemåter overalt:** enheter, brøker, engelske og norske tallord («two eggs», «saft av en halv
+  sitron», «a dozen») og intervaller («2 or 3 cups») står ett sted, `quantityNotation.ts`. En mengde som
+  oppdages, kan derfor også leses når den skal rettes. I et intervall godtas ingen av endepunktene.
+
+Begrensninger:
+
+- Koden ser at en mengde er oppgitt og beholdt, ikke at en omregnet cup er riktig. Den sjekken gjelder bare
+  når en agent retter en tapt mengde.
+- En artikkel rett foran varen («en løk», «juice of a lemon») og ubestemte antall («et par egg», «a few
+  leaves») regnes ikke som en mengde. Artikkelen kan ikke skilles fra «en god olivenolje» uten å tolke
+  varen. «Én løk» og «en halv løk» oppdages.
+
 ## Konsekvenser
 
 - **Positivt:** Hallusinasjon/feilavlesning av masse-/volummengder fanges deterministisk før import,

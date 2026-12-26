@@ -64,6 +64,8 @@ export interface PipelineCandidateView {
   status: string;
   sourceUrl: string;
   sourceTitle?: string;
+  /** Innsendingen fra admin kandidaten kom fra. */
+  submissionId?: string;
   recipeId?: string;
   lastError?: string;
   /** Bevisdekning når bevis-steget er kjørt (ADR 0057). */
@@ -155,6 +157,7 @@ export function loadPipelineAdminData(baseDir = findPipelineDir()): PipelineAdmi
       status: candidate.status,
       sourceUrl: candidate.sourceUrl,
       ...(candidate.sourceTitle ? { sourceTitle: candidate.sourceTitle } : {}),
+      ...(candidate.submissionId ? { submissionId: candidate.submissionId } : {}),
       ...(candidate.recipeId ? { recipeId: candidate.recipeId } : {}),
       ...(candidate.lastError ? { lastError: candidate.lastError } : {}),
       ...(report

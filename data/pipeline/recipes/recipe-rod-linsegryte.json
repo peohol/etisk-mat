@@ -13,7 +13,10 @@
         "canonicalQuantity": 250,
         "canonicalUnit": "g",
         "optional": false,
-        "condition": "tørket"
+        "condition": "tørket",
+        "sourceLines": [
+          "250 g røde linser"
+        ]
       },
       {
         "ingredientId": "ing-mvt-gulrot",
@@ -22,7 +25,10 @@
         "canonicalQuantity": 250,
         "canonicalUnit": "g",
         "optional": false,
-        "form": "revet"
+        "form": "revet",
+        "sourceLines": [
+          "250 g gulrot"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -31,7 +37,10 @@
         "canonicalQuantity": 75,
         "canonicalUnit": "g",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "75 g løk"
+        ]
       },
       {
         "ingredientId": "ing-mvt-rapsolje",
@@ -39,7 +48,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 20,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "20 g rapsolje"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -47,7 +59,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 4,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "4 g salt"
+        ]
       }
     ],
     "equipment": [

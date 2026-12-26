@@ -32,7 +32,7 @@ const INPUT = {
 const VALID_EXTRACT = {
   title: "Red Lentil Stew",
   language: "en",
-  ingredientLines: ["1 cup red lentils", "2 carrots, diced"],
+  ingredientLines: ["1 cup red lentils"],
   steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
   servings: 4,
   sourceUrl: INPUT.sourceUrl,
@@ -46,6 +46,7 @@ const VALID_RECIPE = {
   ingredients: [
     {
       ingredientId: "ing-rode-linser",
+      sourceLines: ["1 cup red lentils"],
       displayQuantity: 200,
       displayUnit: "g",
       canonicalQuantity: 200,
@@ -206,6 +207,49 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     expect(last?.lastError).toContain("Mengde-kryssjekk");
   });
 
+  it("stopper når en kildemengde i cups er falt bort eller linjen mangler (#609)", async () => {
+    const lines = [
+      "1 cup red lentils",
+      "½ cup vegetable oil (sunflower or corn oil) for frying",
+      "salt etter smak",
+    ];
+    const [lentils] = VALID_RECIPE.ingredients;
+    const run = async (rest: object[]) => {
+      const client = stubClient({
+        "recipe-extraction": () => JSON.stringify({ ...VALID_EXTRACT, ingredientLines: lines }),
+        "recipe-standardization": () =>
+          JSON.stringify({ ...VALID_RECIPE, ingredients: [lentils, ...rest] }),
+      });
+      const { deps, savedCandidates } = memoryDeps({ client });
+      const result = await runImportPipeline(INPUT, deps);
+      return { result, error: savedCandidates.at(-1)?.lastError };
+    };
+    const oil = { ingredientId: "ing-solsikkeolje", note: "til steking", sourceLines: [lines[1]] };
+    const salt = { ingredientId: "ing-salt", unspecifiedQuantity: true, sourceLines: [lines[2]] };
+
+    const lost = await run([{ ...oil, unspecifiedQuantity: true }, salt]);
+    expect(lost.result.haltedAt).toBe("standardize");
+    expect(lost.error).toContain("½ cup vegetable oil");
+    expect(lost.error).not.toContain("salt etter smak");
+
+    const dropped = await run([salt]);
+    expect(dropped.result.haltedAt).toBe("standardize");
+    expect(dropped.error).toContain("½ cup vegetable oil");
+
+    const kept = await run([
+      {
+        ...oil,
+        displayQuantity: 118,
+        displayUnit: "ml",
+        canonicalQuantity: 118,
+        canonicalUnit: "ml",
+      },
+      salt,
+    ]);
+    expect(kept.result.haltedAt).not.toBe("standardize");
+    expect(kept.result.recipe?.ingredients[1]?.sourceLines).toEqual([lines[1]]);
+  });
+
   it("kjent fingeravtrykk i korpus → forkastes i forfilteret uten modellkall", async () => {
     const { deps, savedCandidates, savedRejected } = memoryDeps({ corpusHasFingerprint: true });
     const result = await runImportPipeline(INPUT, deps);
@@ -276,8 +320,7 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
   it("ikke-oppskrift (nødutgang) forkastes rent og arkiveres (ADR 0134)", async () => {
     const { deps, savedCandidates, savedRejected } = memoryDeps({
       client: stubClient({
-        "recipe-extraction": () =>
-          JSON.stringify({ error: "ingen komplett oppskrift funnet" }),
+        "recipe-extraction": () => JSON.stringify({ error: "ingen komplett oppskrift funnet" }),
       }),
     });
     const result = await runImportPipeline(INPUT, deps);

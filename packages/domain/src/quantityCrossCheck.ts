@@ -1,5 +1,15 @@
-import { ML_PER_SS, ML_PER_TS, type CanonicalUnit } from "./units";
+import {
+  containsQuantityRange,
+  FRACTION_CHARS,
+  IMPRECISE_SOURCE_UNITS,
+  IMPRECISE_UNIT_TOLERANCE,
+  normalizeQuantityText,
+  UNICODE_FRACTIONS,
+  UNIT_TO_CANONICAL,
+  withoutQuantityRanges,
+} from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
+import { ML_PER_SS, ML_PER_TS, type CanonicalUnit } from "./units";
 
 /**
  * Deterministisk mengde-kryssjekk for standardiseringssteget (ADR 0101).
@@ -36,31 +46,18 @@ export interface QuantityMismatch {
   readonly unit: CanonicalUnit;
 }
 
-/** Faktor fra en kjent kildeenhet til kanonisk enhet (g eller ml). `null` = ikke deterministisk. */
-const UNIT_TO_CANONICAL: Record<string, { factor: number; unit: CanonicalUnit }> = {
-  // Masse → gram
-  mg: { factor: 0.001, unit: "g" },
-  g: { factor: 1, unit: "g" },
-  gram: { factor: 1, unit: "g" },
-  gr: { factor: 1, unit: "g" },
-  hg: { factor: 100, unit: "g" },
-  kg: { factor: 1000, unit: "g" },
-  // Volum → milliliter
-  ml: { factor: 1, unit: "ml" },
-  cl: { factor: 10, unit: "ml" },
-  dl: { factor: 100, unit: "ml" },
-  l: { factor: 1000, unit: "ml" },
-  liter: { factor: 1000, unit: "ml" },
-  // Skjeer: norsk konvensjon (samme som visningsenhetene ts/ss)
-  ts: { factor: ML_PER_TS, unit: "ml" },
-  tsp: { factor: ML_PER_TS, unit: "ml" },
-  ss: { factor: ML_PER_SS, unit: "ml" },
-  spsk: { factor: ML_PER_SS, unit: "ml" },
-  msk: { factor: ML_PER_SS, unit: "ml" },
-  tbsp: { factor: ML_PER_SS, unit: "ml" },
-  teaspoon: { factor: ML_PER_TS, unit: "ml" },
-  tablespoon: { factor: ML_PER_SS, unit: "ml" },
-};
+/** Leser et tvetydig kildemål fra starten av teksten («½ cup oil»), eller `null`. */
+function readImpreciseQuantity(
+  text: string,
+): { value: number; factors: readonly number[]; unit: CanonicalUnit } | null {
+  const leading = readLeadingNumber(text);
+  if (leading === null || !(leading.value > 0)) return null;
+  const rest = leading.rest.toLowerCase().replace(/^[\s-]+/, "");
+  const entry = IMPRECISE_SOURCE_UNITS.find(({ words }) =>
+    words.some((word) => rest.startsWith(word) && !/^\p{L}/u.test(rest.slice(word.length))),
+  );
+  return entry ? { value: leading.value, factors: entry.factors, unit: entry.unit } : null;
+}
 
 /** Slår opp enhetsordet; faller tilbake til entallsformen (engelsk flertall, f.eks. «grams»). */
 function lookupUnit(word: string): { factor: number; unit: CanonicalUnit } | undefined {
@@ -69,16 +66,6 @@ function lookupUnit(word: string): { factor: number; unit: CanonicalUnit } | und
   if (lower.endsWith("s")) return UNIT_TO_CANONICAL[lower.slice(0, -1)];
   return undefined;
 }
-
-/** Unicode-brøker vi tolker deterministisk. */
-const UNICODE_FRACTIONS: Record<string, number> = {
-  "½": 0.5,
-  "⅓": 1 / 3,
-  "⅔": 2 / 3,
-  "¼": 0.25,
-  "¾": 0.75,
-  "⅛": 0.125,
-};
 
 /**
  * Leser et ledende tall fra starten av teksten: heltall, desimal (komma eller punktum),
@@ -90,11 +77,14 @@ function unicodeFraction(char: string | undefined): number | undefined {
   return char === undefined ? undefined : UNICODE_FRACTIONS[char];
 }
 
+const BARE_FRACTION = new RegExp(`^([${FRACTION_CHARS}])`);
+const MIXED_FRACTION = new RegExp(`^\\s*([${FRACTION_CHARS}])`);
+
 function readLeadingNumber(text: string): { value: number; rest: string } | null {
   const trimmed = text.trimStart();
 
   // Bare en unicode-brøk («½ dl»).
-  const bareUnicode = /^([½⅓⅔¼¾⅛])/.exec(trimmed);
+  const bareUnicode = BARE_FRACTION.exec(trimmed);
   if (bareUnicode) {
     const fraction = unicodeFraction(bareUnicode[1]);
     if (fraction === undefined) return null;
@@ -132,7 +122,7 @@ function readLeadingNumber(text: string): { value: number; rest: string } | null
       };
     }
     // Blandet unicode-brøk «1 ½» / «1½».
-    const mixedUnicode = /^\s*([½⅓⅔¼¾⅛])/.exec(after);
+    const mixedUnicode = MIXED_FRACTION.exec(after);
     const mixed = mixedUnicode ? unicodeFraction(mixedUnicode[1]) : undefined;
     if (mixedUnicode && mixed !== undefined) {
       return { value: value + mixed, rest: after.slice(mixedUnicode[0].length) };
@@ -228,17 +218,17 @@ const DISPLAY_UNIT_TO_CANONICAL: Record<string, { factor: number; unit: Canonica
 };
 
 /**
- * Posisjoner der et tall eller en unicode-brøk starter: ikke midt i et tall, og ikke som andre ledd i
- * et intervall («1–2», «1 til 2»), som da ville blitt lest som en eksakt mengde.
+ * Posisjoner der et tall eller en unicode-brøk starter: ikke midt i et tall («½» i «1 ½»), ikke i et ord
+ * («B-12») og ikke som en øvre grense («opp til 2 ss»).
  */
 function numberStarts(text: string): number[] {
-  const starts: number[] = [];
-  const pattern = /(?<!\d[.,/]|[\d½⅓⅔¼¾⅛]|[–—-]\s*|\btil\s+)[\d½⅓⅔¼¾⅛]/g;
-  for (let match = pattern.exec(text); match !== null; match = pattern.exec(text)) {
-    starts.push(match.index);
-  }
-  return starts;
+  return [...text.matchAll(NUMBER_START_IN_TEXT)].map((match) => match.index);
 }
+
+const NUMBER_START_IN_TEXT = new RegExp(
+  `(?<!\\d[.,/]|[\\d${FRACTION_CHARS}]|\\p{L}-|\\b(?:til|up\\s+to)\\s+)(?:\\d|[${FRACTION_CHARS}])(?<!\\d\\s+(?:[${FRACTION_CHARS}]|\\d(?=\\d*/\\d)))`,
+  "giu",
+);
 
 /**
  * Finnes mengden igjen i teksten (ADR 0101, ADR 0181)? Når en agent setter en mengde på en
@@ -247,43 +237,50 @@ function numberStarts(text: string): number[] {
  *
  * - g/ml/ts/ss: et tall fulgt av en kjent masse-/volumenhet som gir samme kanoniske mengde
  *   («2 ss» = 30 ml, «0,3 dl» = 30 ml).
+ * - tvetydige kildemål («½ cup», «4 oz»): godtas når mengden er en riktig omregning av målet.
  * - stk: et tall som ikke er fulgt av en masse-/volumenhet, med nøyaktig samme verdi («¼ chili»).
  *
- * Intervaller («1–2 ss»), «ca.»-anslag uten tall og relative mengder gjenfinnes ikke. Ren funksjon.
+ * Teksten leses i samme form som i `statesQuantity` («two eggs» er 2 stk, «en halv kopp» er ½ cup), så
+ * en mengde som oppdages, også kan settes. Intervaller («1–2 ss», «2 or 3 cups»), «ca.»-anslag uten tall
+ * og relative mengder gjenfinnes ikke. Ren funksjon.
  */
 export function quantityFoundInText(
   texts: readonly string[],
   quantity: { displayQuantity: number; displayUnit: string },
 ): boolean {
   const target = DISPLAY_UNIT_TO_CANONICAL[quantity.displayUnit];
-  for (const text of texts) {
+  for (const rawText of texts) {
+    const text = withoutQuantityRanges(normalizeQuantityText(rawText));
     for (const start of numberStarts(text)) {
       const tail = text.slice(start);
       if (target) {
+        const targetQuantity = quantity.displayQuantity * target.factor;
         const parsed = parseSourceMassOrVolume(tail);
         if (
           parsed &&
           parsed.unit === target.unit &&
-          quantitiesMatch(parsed.quantity, quantity.displayQuantity * target.factor)
+          quantitiesMatch(parsed.quantity, targetQuantity)
+        ) {
+          return true;
+        }
+        const imprecise = readImpreciseQuantity(tail);
+        if (
+          imprecise?.unit === target.unit &&
+          imprecise.factors.some((factor) => {
+            const expected = imprecise.value * factor;
+            return Math.abs(targetQuantity - expected) <= expected * IMPRECISE_UNIT_TOLERANCE;
+          })
         ) {
           return true;
         }
       } else if (quantity.displayUnit === "stk") {
-        if (parseSourceMassOrVolume(tail)) continue;
+        if (parseSourceMassOrVolume(tail) || readImpreciseQuantity(tail)) continue;
         const leading = readLeadingNumber(tail);
         if (leading && Math.abs(leading.value - quantity.displayQuantity) < 1e-9) return true;
       }
     }
   }
   return false;
-}
-
-/**
- * Inneholder teksten et mengdeintervall («1–2 ss», «1-2», «1 til 2», «½–1»)? Da er en eksakt mengde
- * et valg innenfor intervallet, ikke noe som står i kilden (prinsipp 9, ADR 0101/0181). Ren funksjon.
- */
-export function containsQuantityRange(text: string): boolean {
-  return /[\d½⅓⅔¼¾⅛]\s*(?:[–—-]|\btil\b)\s*[\d½⅓⅔¼¾⅛]/.test(text);
 }
 
 /**
@@ -317,8 +314,8 @@ export function relativeQuantityReference(
   return matches.length === 1 ? { factor, position: matches[0]!.position } : null;
 }
 
-const NUMBER_CHARS = /[\d½⅓⅔¼¾⅛.,/ ]/u;
-const NUMBER_START = /[\d½⅓⅔¼¾⅛]/u;
+const NUMBER_CHARS = new RegExp(`[\\d${FRACTION_CHARS}.,/ ]`, "u");
+const NUMBER_START = new RegExp(`[\\d${FRACTION_CHARS}]`, "u");
 
 /** Hele tallutrykket rett foran en posisjon («ca. ¾ » → «¾», «1 ¼ » → «1 ¼»), eller null. */
 function trailingNumberExpression(before: string): string | null {

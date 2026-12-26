@@ -11,7 +11,10 @@
         "ingredientId": "ing-mvt-egg",
         "displayQuantity": 3,
         "displayUnit": "stk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "3 eggs"
+        ]
       },
       {
         "ingredientId": "ing-mvt-melk",
@@ -20,7 +23,10 @@
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
         "note": "valgfritt",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "2–3 tbsp milk (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-smor",
@@ -28,7 +34,10 @@
         "displayUnit": "ss",
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 tbsp butter"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -37,7 +46,10 @@
         "canonicalQuantity": 1.25,
         "canonicalUnit": "ml",
         "note": "etter behov",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "¼ tsp salt (or to taste)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -47,7 +59,10 @@
         "canonicalUnit": "ml",
         "note": "etter behov",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "⅛ tsp black pepper (or to taste)"
+        ]
       }
     ],
     "equipment": [

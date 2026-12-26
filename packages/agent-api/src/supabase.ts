@@ -15,6 +15,7 @@ import {
   SupabaseIngredientAliasRepository,
   SupabaseIngredientDisplayOverrideRepository,
   SupabaseIngredientRepository,
+  SupabaseRecipeOverrideRepository,
   SupabaseRecipeRepository,
   type SupabaseClient,
 } from "@etisk-mat/repository";
@@ -236,6 +237,7 @@ function createSupabaseContentPort(
   identity: IngredientIdentity,
 ): ContentPort {
   const recipes = SupabaseRecipeRepository.fromSupabaseClient(client);
+  const recipeOverrides = SupabaseRecipeOverrideRepository.fromSupabaseClient(client);
   const ingredients = SupabaseIngredientRepository.fromSupabaseClient(client);
   const aliases = SupabaseIngredientAliasRepository.fromSupabaseClient(client);
   const evidence = SupabaseEvidenceItemRepository.fromSupabaseClient(client);
@@ -243,6 +245,7 @@ function createSupabaseContentPort(
   const displayOverrides = SupabaseIngredientDisplayOverrideRepository.fromSupabaseClient(client);
   return {
     listRecipes: () => recipes.list(),
+    listRecipeOverrides: () => recipeOverrides.list(),
     // Redaktørens overlegg (navn/kategori) og slettinger gjelder også for agentene. Kan de ikke leses,
     // brukes databasens verdier som før.
     listIngredients: async () => {
