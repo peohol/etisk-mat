@@ -39,6 +39,13 @@ describe("unsupportedServingsReason (#674)", () => {
     expect(unsupportedServingsReason(extract, "Servings = 8")).toContain("oppgir ikke det tallet");
   });
 
+  it("tar ikke tallet foran et mål for antallet", () => {
+    const text = "Makes 12oz";
+    expect(unsupportedServingsReason({ servings: 12, servingsText: text }, text)).toContain(
+      "oppgir ikke det tallet",
+    );
+  });
+
   it("krever at et intervall står uten antall, så koden regner det ut", () => {
     const source = "| Servings = 6–8 |";
     expect(unsupportedServingsReason({ servingsText: "Servings = 6–8" }, source)).toBeNull();
