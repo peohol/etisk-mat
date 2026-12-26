@@ -373,9 +373,14 @@ export function normalizeQuantityText(text: string): string {
     .replace(NUMBER_BEFORE_UNIT, "$1 ");
 }
 
-/** «2–3 dl», og «1 cup to 2 cups» der enheten står ved begge tallene. */
+/**
+ * Samme enhet eller vare ved begge tallene («1 cup to 2 cups», «1 onion or 2 onions»). En vare må stå
+ * alene: «1 egg or 2 egg whites» er to ulike varer, ikke et intervall.
+ */
+const SAME_UNIT = `(?=${UNIT}|\\p{L}+\\s*(?:$|[,;()]))\\k<unit>(?:e?s|e?r|e)?(?!\\p{L})`;
+/** «2–3 dl», og intervaller der enheten eller varen står ved begge tallene. */
 const NUMBER_RANGE = new RegExp(
-  `(?<!\\d|\\d[.,/])(?:(?<low>${SINGLE})\\s*${RANGE_LINK}\\s*(?<high>${SINGLE})|(?<lowOf>${SINGLE})\\s*(?<unit>\\p{L}+)\\s*${RANGE_LINK}\\s*(?<highOf>${SINGLE})\\s*\\k<unit>)`,
+  `(?<!\\d|\\d[.,/])(?:(?<low>${SINGLE})\\s*${RANGE_LINK}\\s*(?<high>${SINGLE})|(?<lowOf>${SINGLE})\\s*(?<unit>\\p{L}+)\\s*${RANGE_LINK}\\s*(?<highOf>${SINGLE})\\s*${SAME_UNIT})`,
   "giu",
 );
 

@@ -940,6 +940,15 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       expect(await propose(1.5, current)).toMatchObject(rejected);
       expect(await propose(2, current)).toMatchObject({ ok: true });
     }
+    // Bygger linjen på flere kildelinjer, er mengden en sum: 2 ss + 1 ss = 3 ss.
+    const sum = {
+      displayQuantity: 3,
+      displayUnit: "ss",
+      unspecifiedQuantity: false,
+      sourceLines: ["1–2 tbsp oil", "1 tbsp oil"],
+    };
+    expect(await propose(3, sum)).toMatchObject({ ok: true });
+    expect(await propose(2, sum)).toMatchObject(rejected);
     // Uten intervall kan en valgfri linje beholde mengden den har.
     expect(
       await propose(2, { displayQuantity: 2, displayUnit: "ss", note: "valgfritt" }),

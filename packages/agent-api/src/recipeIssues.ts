@@ -576,6 +576,10 @@ function lostSourceLineFor(
 const lostQuantityMessage = (sourceLine: string): string =>
   `${lostSourceQuantityExplanation(sourceLine)} Foreslå set_quantity med kildens mengde: g, ml, ts og ss som de står, cups, oz og lignende regnet om til ml eller g (1 cup = 237 ml, 1 oz = 28 g, 1 lb = 454 g), og antall som stk. Oppgir kilden et intervall («2–3 cups»), regner vi med høyeste verdi (3 cups = 710 ml). Er linjen overflødig, kan remove være riktig.`;
 
+/** Kildelinjen når den oppgir et intervall. Bygger linjen på flere, er mengden en sum (ADR 0101 pkt. 5). */
+const rangeSourceLines = (line: RecipeIssueRecipe["ingredients"][number] | undefined): string[] =>
+  line?.sourceLines?.length === 1 ? line.sourceLines.filter(containsQuantityRange) : [];
+
 /**
  * Oppskriftens egen tekst for linjen problemet gjelder: mengden linjen har, notatet, tekstverdiene i
  * problemets kontekst (f.eks. notatet pipelinen fant mengden i) og kildelinjen når mengden er tapt. Ikke
@@ -594,7 +598,7 @@ function lineTexts(issue: RecipeIssueView, recipe: RecipeIssueRecipe): string[] 
     ...(line?.note ? [line.note] : []),
     ...contextTexts,
     ...(lostSourceLine !== undefined ? [lostSourceLine] : []),
-    ...(line?.sourceLines ?? []).filter((text) => containsQuantityRange(text)),
+    ...rangeSourceLines(line),
   ];
   // Mengden linjen allerede har (tolket av pipelinen og kryssjekket mot kilden, ADR 0101), f.eks. for
   // en valgfri ingrediens som skal beholdes med samme mengde. Står det et intervall i kilden («1–2 ss»),

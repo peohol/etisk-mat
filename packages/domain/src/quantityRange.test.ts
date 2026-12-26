@@ -22,6 +22,9 @@ describe("sourceQuantityRange (#616)", () => {
     ["2–3 skiver brød", 2, 3],
     ["1 1/2–2 dl melk", 1.5, 2],
     ["½–1 chili", 0.5, 1],
+    ["1 cup to 2 cups flour", 1, 2],
+    ["1 onion or 2 onions, chopped", 1, 2],
+    ["1 tomat eller 2 tomater", 1, 2],
     ["2 cm fersk ingefær (10–15 g)", 10, 15],
     ["1 boks tomater, 400–500 g", 400, 500],
   ])("«%s» er %s til %s", (line, low, high) => {
@@ -44,6 +47,10 @@ describe("sourceQuantityRange (#616)", () => {
     // Andel av en annen linje (ADR 0184 pkt. 9) og størrelser uten mål.
     "½–¾ av tomatens vekt",
     "2–3 pinches salt",
+    // To ulike varer, der den ene begynner med samme ord.
+    "1 egg or 2 egg whites",
+    "1 egg eller 2 eggehviter",
+    "1 lemon or 2 lemon halves",
     // Ikke et intervall.
     "2 ss",
     "1,5 dl",
@@ -95,8 +102,10 @@ describe("høyeste verdi på oppskriftslinjen (#616)", () => {
     [line("2–3 tbsp milk (optional)", 45, "ml"), 30],
     [line("2–3 ripe tomatoes (optionally peeled)", 3, "stk"), 2],
     [line("3–6 fresh serrano chili peppers (start with 3)", 6, "stk"), 3],
-    // 16 oz = 454 g, og 14/16 av det er 397 g.
-    [line("1 can (14–16 oz) of peeled, diced tomatoes", 454, "g"), 397.25],
+    // 16 oz = 454 g, og 14/16 av det er 397 g. Nedre verdi er avrundet for visning.
+    [line("1 can (14–16 oz) of peeled, diced tomatoes", 454, "g"), 397],
+    // 1 cup = 236,6 ml, så 2–3 cups er 473–710 ml.
+    [line("2–3 cups water", 710, "ml"), 473],
     [line("¼–½ cup (about 50–100 ml) cider vinegar (optional)", 100, "ml"), 50],
     [line("2–3 slices bread", 3, "stk", { countedUnit: "skive" }), 2],
   ])("%j følger regelen, og koden legger til nedre verdi", (correct, minimum) => {

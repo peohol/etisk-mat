@@ -115,7 +115,7 @@ belastningen, men gir for høy energi, klima og pris, så retter med intervall k
   velger verdien, aldri modellen. Den gjelder alle mål: skjeer, stykk, deler og pakninger («1 can
   (14–16 oz)» er 454 g). Oppgir kilden flere mål for intervallet, brukes det metriske («¼–½ cup (50–100 ml)»
   er 100 ml).
-- **Ikke et mengdeintervall:** en eksakt mengde går foran («3 ea. (243–456 g)» er 3 stk). Alder, tid,
+- **Ikke et mengdeintervall:** to ulike varer («1 egg or 2 egg whites»). En eksakt mengde går foran («3 ea. (243–456 g)» er 3 stk). Alder, tid,
   temperatur, mål på biter («2–3 day-old», «2–3 inch piece») og andeler («½–¾ av tomatens vekt») følger
   reglene de hadde fra før. Åpne grenser («opptil 3») og antall porsjoner er ikke dekket.
 - **Standardisering:** kandidaten stoppes når linjen har en annen verdi, og meldingen oppgir den riktige.
@@ -123,8 +123,8 @@ belastningen, men gir for høy energi, klima og pris, så retter med intervall k
 - **Vurdering, agent-API og kjøring:** en annen verdi gir et blokkerende `ill_defined_quantity`.
   `set_quantity` godtar bare høyeste verdi.
 - **Visning:** leseren ser hele intervallet, og begge ender skaleres med porsjonene. `displayQuantity` er
-  alltid høyeste verdi, og den nedre lagres i `displayQuantityMin`, som koden setter fra kildelinjen
-  (`withSourceRange`). Under ingredienslista står det at næring, miljø og pris er regnet med høyeste verdi.
+  alltid høyeste verdi, og den nedre lagres avrundet i `displayQuantityMin`, som koden setter fra
+  kildelinjen (`withSourceRange`). Under ingredienslista står det at næring, miljø og pris er regnet med høyeste verdi.
 
 En linje som bygger på flere kildelinjer, er en sum og kontrolleres ikke. Det samme gjelder når kilden
 oppgir både et intervall og en tilleggsmengde («1–2 tbsp, plus 1 tbsp»).

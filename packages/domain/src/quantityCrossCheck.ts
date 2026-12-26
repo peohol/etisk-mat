@@ -280,6 +280,10 @@ export function quantitiesNotHighestInRange(
   return wrong;
 }
 
+/** Bare til visning, og rundes derfor av her: hele tall fra 100, ellers tre sifre («2–3 cups» → 473 ml). */
+const roundMinimum = (value: number): number =>
+  value >= 100 ? Math.round(value) : Number(value.toPrecision(3));
+
 /**
  * Setter nedre verdi (`displayQuantityMin`) fra kildelinjen på en linje som regnes med høyeste verdi, så
  * leseren ser hele intervallet. Koden bestemmer den alltid: en verdi som ikke følger av kildelinjen,
@@ -290,7 +294,7 @@ export function withSourceRange(line: RecipeIngredient): RecipeIngredient {
   const found = lineRange(line);
   if (!found?.followsRule || rest.displayQuantity === undefined) return rest;
   const minimum = (rest.displayQuantity * found.range.low) / found.range.high;
-  return { ...rest, displayQuantityMin: Number(minimum.toPrecision(6)) };
+  return { ...rest, displayQuantityMin: roundMinimum(minimum) };
 }
 
 /**
