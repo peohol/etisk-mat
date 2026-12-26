@@ -101,7 +101,7 @@ const FIXTURE_ROOT = path.join(
 );
 vi.spyOn(process, "cwd").mockReturnValue(FIXTURE_ROOT);
 
-const { createWebRecipeIssuePort } = await import("./recipe-issue-port");
+const { createWebRecipeIssuePort, describeRecipe } = await import("./recipe-issue-port");
 
 const CANDIDATE = "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3";
 const issueId = (suffix: string) => `issue-${CANDIDATE}-${suffix}`;
@@ -621,6 +621,21 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       name: "smør",
     });
     expect(facts?.gramPerBreadSlice).toBe(5);
+  });
+
+  it("tar med vekten linjen har i gram, men ikke et volum (ADR 0184 pkt. 14 og 16)", () => {
+    const line = { ingredientId: "ing-mvt-loff", displayQuantity: 1, optional: false };
+    const recipe = {
+      source: { title: "Kilde" },
+      ingredients: [
+        { ...line, countedUnit: "brød", canonicalQuantity: 250, canonicalUnit: "g" },
+        { ...line, canonicalQuantity: 15, canonicalUnit: "ml" },
+      ],
+    } as unknown as Parameters<typeof describeRecipe>[0];
+    const names = { byLinePosition: new Map() } as Parameters<typeof describeRecipe>[1];
+    const [loaf, oil] = describeRecipe(recipe, names).ingredients;
+    expect(loaf?.canonicalGrams).toBe(250);
+    expect(oil).not.toHaveProperty("canonicalGrams");
   });
 
   it("oppgir vekten av én søtpotet, som frityroljen i søtpotetfries regnes fra (#751)", async () => {

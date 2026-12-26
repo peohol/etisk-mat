@@ -88,4 +88,10 @@ describe("relative mengder (ADR 0184 pkt. 9)", () => {
     expect(lineGrams({ ...line, displayUnit: "ss" }, {})).toBeNull();
     expect(lineGrams({ ...line, displayQuantity: null }, tomato)).toBeNull();
   });
+
+  it("vekten linjen alt har i oppskriften, går foran («1 brød» på 250 g)", () => {
+    const loaf = { displayQuantity: 1, displayUnit: "stk", countedUnit: "brød" };
+    expect(lineGrams({ ...loaf, canonicalGrams: 250 }, null)).toBe(250);
+    expect(lineGrams(loaf, { gramPerCountedUnit: { skive: 40 } })).toBeNull();
+  });
 });

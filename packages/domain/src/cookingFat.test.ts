@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  BREAD_OIL_PER_100_G,
+  breadOilGrams,
+  cookingFatGrant,
   estimatedQuantityNote,
   FAT_UPTAKE_PER_100_G,
   fryingFatGrams,
   hasEstimatedQuantityNote,
+  isBread,
 } from "./cookingFat";
 
 /** Matvaretabellen, hentet 26.12.2026: fett og protein i g per 100 g, stekt i fett og stekt uten fett. */
@@ -42,6 +46,34 @@ describe("stekefett fra Matvaretabellen (ADR 0184 pkt. 13, #728)", () => {
     expect(fryingFatGrams("pan_frying", 235, 0)).toBeNull();
     expect(fryingFatGrams("pan_frying", 235, 120)).toBeNull();
     expect(fryingFatGrams("pan_frying", 10, 82)).toBeNull(); // 0,4 g
+  });
+
+  it("oljen over brød følger av tabellens bruschetta (pkt. 16)", () => {
+    // 05.504 bruschetta og 05.060 loff, hentet 26.12.2026. All stivelsen kommer fra brødet.
+    const bruschetta = { fat: 3.4, starch: 13.3 };
+    const loaf = { fat: 3.4, starch: 44.8 };
+    const bread = bruschetta.starch / loaf.starch;
+    expect((bruschetta.fat - bread * loaf.fat) / bread).toBeCloseTo(BREAD_OIL_PER_100_G, 0);
+    // 250 g × 8 / 100 = 20 g; 3 skiver à 40 g: 9,6 g.
+    expect(breadOilGrams(250)).toBe(20);
+    expect(breadOilGrams(120)).toBe(10);
+    for (const grams of [0, 5, Number.NaN]) expect(breadOilGrams(grams)).toBeNull();
+  });
+
+  it("olje over brød har egen tillatelse, så regelen om stekefett utvides ikke til alle oljer", () => {
+    expect(cookingFatGrant("bread_drizzle")).toBe("bread_oil_estimate");
+    for (const use of ["pan_frying", "scrambled_eggs", "bread_spread"] as const) {
+      expect(cookingFatGrant(use)).toBe("cooking_fat_estimate");
+    }
+  });
+
+  it("kjenner igjen brød, men ikke pasta, knekkebrød eller brødsmuler", () => {
+    for (const name of ["Loff", "Pitabrød", "Brød, grovt", "Baguette", "Ciabatta", "Rundstykker"]) {
+      expect(isBread(name), name).toBe(true);
+    }
+    for (const name of ["Pasta", "Knekkebrød", "Flatbrød", "Brødsmuler", "Tomat", "Hvetemel"]) {
+      expect(isBread(name), name).toBe(false);
+    }
   });
 
   it("notatet sier at mengden er anslått, foran det som sto der", () => {
