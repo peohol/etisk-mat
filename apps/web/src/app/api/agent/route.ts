@@ -12,6 +12,8 @@ import { createWebAgentApiPorts } from "@/lib/agent-api/ports";
  */
 
 export const dynamic = "force-dynamic";
+/** Overføringen av nye ingredienser kan ta tid (`new-ingredient-sync.ts`). */
+export const maxDuration = 60;
 
 /** Øvre grense for forespørselens størrelse; handlingene tar bare små JSON-objekter. */
 const MAX_BODY_BYTES = 64 * 1024;

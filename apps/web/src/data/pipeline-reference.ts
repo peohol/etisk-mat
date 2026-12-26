@@ -19,7 +19,12 @@ export interface PipelineReference {
   reviewable: ReviewableRecipe[];
   /** Distinkte ingrediens-id-er brukt i de publiserte oppskriftene (ingrediens-katalogens kilde). */
   recipeIngredientIds: string[];
+  /** Ingrediens-id-ene i oppskrifter til vurdering eller holdt tilbake av manglende ingrediensdata. */
+  pendingIngredientIds: string[];
 }
+
+const stringsIn = (raw: unknown[] | undefined): string[] =>
+  (raw ?? []).filter((value): value is string => typeof value === "string");
 
 let cachedReference: PipelineReference | undefined;
 
@@ -35,6 +40,7 @@ export function loadPipelineReference(): PipelineReference {
     adminEvidence?: unknown[];
     reviewable?: unknown[];
     recipeIngredientIds?: unknown[];
+    pendingIngredientIds?: unknown[];
   };
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
     const parsed = Ingredient.safeParse(raw);
@@ -51,9 +57,12 @@ export function loadPipelineReference(): PipelineReference {
     const parsed = Recipe.safeParse(entry.recipe);
     return parsed.success ? [{ candidateId: entry.candidateId, recipe: parsed.data }] : [];
   });
-  const recipeIngredientIds = (source.recipeIngredientIds ?? []).flatMap((raw) =>
-    typeof raw === "string" ? [raw] : [],
-  );
-  cachedReference = { ingredientDrafts, adminEvidence, reviewable, recipeIngredientIds };
+  cachedReference = {
+    ingredientDrafts,
+    adminEvidence,
+    reviewable,
+    recipeIngredientIds: stringsIn(source.recipeIngredientIds),
+    pendingIngredientIds: stringsIn(source.pendingIngredientIds),
+  };
   return cachedReference;
 }

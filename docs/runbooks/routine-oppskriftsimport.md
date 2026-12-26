@@ -132,7 +132,7 @@ hentingen av beslutningene i standardløpet, stopper kommandoen uten å publiser
 Supabase-frie løpet kan resolusjonene oppgis med `--resolutions-file <sti>` (JSON-array); uten det
 degraderer guarden til en advarsel der.
 
-Commit de endrede filene (`data/pipeline/` og eventuelt `published-recipes.generated.json` fra
+Commit de endrede filene (`data/pipeline/` og eventuelt `pipeline-reference.generated.json` fra
 `sync:reference`). Krever `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (leser
 beslutningene). Idempotent: kandidater som ikke står til vurdering hoppes over.
 
@@ -190,7 +190,7 @@ GJØR DETTE:
 7. Hvis NOE ble endret (ny import, auto-hentede ingredienser eller en effektuert vurdering): commit
    endringene under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`)
    og den genererte referansedataen fra `sync:reference`
-   (`apps/web/src/data/published-recipes.generated.json`) til en gren med prefiks claude/,
+   (`apps/web/src/data/pipeline-reference.generated.json`) til en gren med prefiks claude/,
    push, og opprett en PR med tittel «Oppskriftskjøring: <kort sammendrag>» og en kort norsk
    oppsummering (importert/forkastet/stoppet/publisert + hvorfor; nevn auto-hentede ingredienser). Ikke kjør lint, typecheck eller testene selv: CLI-en har validert
    hvert steg mot skjemaene, og CI kjører på PR-en de kontrollene innholdet berører (testene som

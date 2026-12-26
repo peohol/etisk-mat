@@ -10,6 +10,8 @@
 //   - recipeIngredientIds: de DISTINKTE ingrediens-id-ene som brukes i de publiserte oppskriftene –
 //                         ingrediens-katalogens (søk/handleliste/«hva kan jeg lage») prod-trygge kilde,
 //                         uten å dra med selve oppskriftene.
+//   - pendingIngredientIds: ingrediens-id-ene i oppskrifter på vei gjennom pipelinen (til vurdering eller
+//                         holdt tilbake av manglende ingrediensdata), så hullene deres kan fylles nå.
 //
 // Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
 // `pnpm --filter @etisk-mat/web sync:reference` (eller `pnpm sync:reference` fra repo-roten), og commit
@@ -41,12 +43,14 @@ function readJsonDir(dir) {
 // Kandidater som venter på admins vurdering (needs_review). Koblingen går via oppskriftsfilas egen
 // `candidateId` (autoritativ), ikke via filnavn/recipe.id. Oppskriftene deres bakes med som `reviewable`,
 // slik at admins «Godkjenn» kan vise dem i runtime uten ny deploy (ADR 0082).
-const needsReviewCandidateIds = new Set();
+const statusByCandidateId = new Map();
 for (const raw of readJsonDir(path.join(pipelineDir, "candidates"))) {
-  if (raw && typeof raw === "object" && raw.status === "needs_review" && typeof raw.id === "string") {
-    needsReviewCandidateIds.add(raw.id);
+  if (raw && typeof raw === "object" && typeof raw.id === "string") {
+    statusByCandidateId.set(raw.id, raw.status);
   }
 }
+// Oppskrifter som trenger data for ingrediensene sine før de kan publiseres.
+const PENDING_STATUSES = new Set(["needs_review", "blocked_on_ingredients"]);
 
 // Strukturerte steg (ADR 0104): join inn på reviewable-oppskriftene slik visningen forventer.
 const stepsByCandidateId = new Map();
@@ -58,18 +62,25 @@ for (const raw of readJsonDir(path.join(pipelineDir, "steps"))) {
   }
 }
 
+const ingredientIdsOf = (recipe) =>
+  (Array.isArray(recipe.ingredients) ? recipe.ingredients : []).flatMap((line) =>
+    line && typeof line.ingredientId === "string" ? [line.ingredientId] : [],
+  );
 const recipeIngredientIds = new Set();
+const pendingIngredientIds = new Set();
 const reviewable = [];
 for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
   if (!recipe) continue;
   const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
-  if (recipe.status === "published" && Array.isArray(recipe.ingredients)) {
-    for (const line of recipe.ingredients) {
-      if (line && typeof line.ingredientId === "string") recipeIngredientIds.add(line.ingredientId);
-    }
+  const candidateStatus = statusByCandidateId.get(candidateId);
+  if (recipe.status === "published") {
+    for (const id of ingredientIdsOf(recipe)) recipeIngredientIds.add(id);
   }
-  if (typeof candidateId === "string" && needsReviewCandidateIds.has(candidateId)) {
+  if (PENDING_STATUSES.has(candidateStatus)) {
+    for (const id of ingredientIdsOf(recipe)) pendingIngredientIds.add(id);
+  }
+  if (candidateStatus === "needs_review") {
     if (recipe.structuredSteps === undefined && stepsByCandidateId.has(candidateId)) {
       recipe.structuredSteps = stepsByCandidateId.get(candidateId);
     }
@@ -93,6 +104,7 @@ writeFileSync(
       adminEvidence,
       reviewable,
       recipeIngredientIds: [...recipeIngredientIds].sort(),
+      pendingIngredientIds: [...pendingIngredientIds].sort(),
     },
     null,
     2,
