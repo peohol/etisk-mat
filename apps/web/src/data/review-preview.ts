@@ -257,9 +257,16 @@ export function buildResolutionPreview(input: {
   const outcome = plan.outcomes[0];
   const applied = outcome?.applied ?? false;
 
-  const ingredientChanges = applied
-    ? diffIngredientLines(recipe.ingredients, plan.recipe.ingredients, nameOf)
-    : [];
+  const matchConfirmed =
+    applied &&
+    resolution.action === "choose_match" &&
+    issue.linePosition !== undefined &&
+    recipe.ingredients[issue.linePosition]?.ingredientId ===
+      plan.recipe.ingredients[issue.linePosition]?.ingredientId;
+  const ingredientChanges =
+    applied && !matchConfirmed
+      ? diffIngredientLines(recipe.ingredients, plan.recipe.ingredients, nameOf)
+      : [];
   const equipmentRemoved = applied
     ? recipe.equipment.filter((item) => !plan.recipe.equipment.includes(item))
     : [];
@@ -270,7 +277,9 @@ export function buildResolutionPreview(input: {
     applied && JSON.stringify(recipe.steps) !== JSON.stringify(plan.recipe.steps);
 
   let scoreChanges: ScoreChange[] | null = null;
-  let note = SCORE_NOTE_BY_ACTION[resolution.action];
+  let note = matchConfirmed
+    ? "Bekrefter at linjen er koblet til riktig ingrediens. Oppskriften og skårene er uendret."
+    : SCORE_NOTE_BY_ACTION[resolution.action];
   if (applied) {
     try {
       if (RECIPE_RESCORE_ACTIONS.has(resolution.action)) {

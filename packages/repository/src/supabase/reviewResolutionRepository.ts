@@ -86,6 +86,15 @@ export class SupabaseReviewResolutionRepository {
     return this.store.insertIfAbsent(toReviewResolutionRow(resolution));
   }
 
+  /**
+   * Erstatter en utdatert beslutning (tatt for en annen linje, `resolutionAppliesToIssue`) med en ny for
+   * samme issue. Treffer bare den oppgitte raden: `false` når den er byttet ut eller fjernet imens.
+   */
+  async replaceOutdated(previousId: string, input: unknown): Promise<boolean> {
+    const resolution = this.validateAndCheck(input);
+    return this.store.replaceById(previousId, toReviewResolutionRow(resolution));
+  }
+
   async findById(id: string): Promise<ReviewResolution | null> {
     if (!idMeetsPolicy(id, this.policy)) {
       return null;

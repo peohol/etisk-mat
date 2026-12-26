@@ -3,7 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { detectMissingServingsReviewIssues, type ReviewResolution } from "@etisk-mat/domain";
+import {
+  detectMissingServingsReviewIssues,
+  detectUncertainIngredientMatchReviewIssues,
+  matchChoicePayload,
+  type ReviewResolution,
+} from "@etisk-mat/domain";
 
 vi.mock("server-only", () => ({}));
 
@@ -16,6 +21,12 @@ vi.mock("@/lib/supabase/review-resolution", () => ({
     insertIfAbsent: async (resolution: ReviewResolution) => {
       if (stored.some((item) => item.issueId === resolution.issueId)) return false;
       stored.push(resolution);
+      return true;
+    },
+    replaceOutdated: async (previousId: string, resolution: ReviewResolution) => {
+      const at = stored.findIndex((item) => item.id === previousId);
+      if (at === -1) return false;
+      stored[at] = resolution;
       return true;
     },
   }),
@@ -362,6 +373,80 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       expect(preview).toMatchObject({ ok: true, preview: { servingsChange: { after: 6 } } });
       storeResolution("00000000-0000-4000-8000-0000000000f1", open[0]!.issueId, "set_servings");
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("bekrefter en riktig, usikker kobling, og lar et utdatert valg erstattes (#713)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const recipeFile = path.join(copy, "data", "pipeline", "recipes", "recipe-gazpacho.json");
+      const { recipe } = JSON.parse(readFileSync(recipeFile, "utf8")) as {
+        recipe: { ingredients: Array<{ ingredientId: string }> };
+      };
+      const { ingredientId } = recipe.ingredients[0]!;
+      const file = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(file, "utf8")) as { issues: unknown[] };
+      const [uncertain] = detectUncertainIngredientMatchReviewIssues(
+        CANDIDATE,
+        [
+          {
+            ingredientId,
+            linePosition: 0,
+            matchedIngredientName: "Ingrediensen",
+            mergeConfidence: 0.78,
+            mergeReason: "Kilden er upresis.",
+          },
+        ],
+        "2026-12-26T08:00:00.000Z",
+      );
+      writeFileSync(file, JSON.stringify({ ...artifact, issues: [uncertain, ...artifact.issues] }));
+
+      // Et valg som ble tatt da en annen ingrediens sto på linjen, skjuler ikke problemet.
+      stored.push({
+        id: "00000000-0000-4000-8000-0000000000a1",
+        issueId: uncertain!.id,
+        action: "choose_match",
+        structuredPayload: matchChoicePayload("ing-gammel", { ingredientId: "ing-gammel" }),
+        createdAt: "2026-12-09T00:00:00.000Z",
+        updatedAt: "2026-12-09T00:00:00.000Z",
+      });
+      const port = createWebRecipeIssuePort();
+      const isOpen = async () =>
+        (await port.listOpenIssues()).some((item) => item.issueId === uncertain!.id);
+      expect(await isOpen()).toBe(true);
+      expect(await port.listAwaitingRerun()).toEqual([]);
+
+      const proposal = {
+        issueId: uncertain!.id,
+        action: "choose_match" as const,
+        structuredPayload: { matchedIngredientId: ingredientId },
+      };
+      const preview = await port.preview(proposal);
+      if (!preview.ok) throw new Error(preview.message);
+      expect(preview.preview.ingredientChanges).toEqual([]);
+      expect(preview.preview.note).toContain("Bekrefter at linjen er koblet");
+
+      const decision = {
+        ...proposal,
+        fingerprint: preview.fingerprint,
+        notes: "Kildelinjen gjelder denne varen.",
+        reviewedBy: "Kontroll",
+      };
+      expect(await port.record(decision)).toMatchObject({ ok: true });
+      expect(stored).toHaveLength(1);
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        matchedIngredientId: ingredientId,
+        line: { ingredientId },
+      });
+      expect(await isOpen()).toBe(false);
+      expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
+      // En gjeldende beslutning kan fortsatt ikke skrives over.
+      expect(await port.record(decision)).toMatchObject({ ok: false });
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });

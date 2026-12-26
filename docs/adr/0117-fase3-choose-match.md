@@ -54,3 +54,21 @@ Denne ADR-en kobler på **resolusjons-halvdelen** (effektuering + UI), etter sam
   faktisk opprettes og UI-et kan vise en nedtrekksmeny i stedet for fritekst-id.
 - **Gjenstår fortsatt (dypt):** den dype underoppskrift-aggregeringen (foreldrerett ← underoppskriftens
   skår, ADR 0114).
+
+## Tillegg 2026-12-26: bekrefte en riktig kobling (#713)
+
+En usikker kobling som er riktig, kunne ikke lukkes: `choose_match` med samme ingrediens ble avvist,
+`dismiss` er ikke lov for en blokker, og en ny kjøring gir samme sikkerhet og dermed samme problem.
+
+- **`choose_match` med ingrediensen linjen alt har, bekrefter koblingen.** Det er samme handling, samme
+  rolle og samme uavhengige kontroll som før, så ingen får nye fullmakter. Bare
+  `uncertain_ingredient_match` kan bekreftes. Den er nå også eneste handling for problemtypen.
+- **Valget merkes på linjen** (`confirmedIngredientId`), både når ingrediensen bekreftes og når den byttes.
+  Detektoren hopper over linjen så lenge merket er likt linjens ingrediens. Merket forsvinner ved ny
+  standardisering, settes aldri av en modell og lagres ikke i databasen.
+- **Valget er bundet til linjen det ble tatt for** (ingrediens og kildelinjer i `structuredPayload.line`).
+  Problem-id-er bygger på posisjon, så en fjernet linje kan gi id-en til en annen linje. Da gjelder ikke
+  valget: problemet kommer i køen igjen, og et nytt valg erstatter det gamle. Revisjonsloggen beholder begge.
+- **Treffet fra kanoniseringen må gjelde linjens ingrediens.** Før ble det slått opp bare på posisjon, så en
+  byttet ingrediens fikk den gamle sikkerheten, i strid med det ADR 0118 beskriver. Er en linje fjernet,
+  brukes det minst sikre treffet på ingrediensen, så en usikker kobling ikke slipper unna.

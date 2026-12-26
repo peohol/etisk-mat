@@ -118,6 +118,12 @@ export const RecipeIngredient = z
      * `set_quantity`, aldri av en modell. Intern sporbarhet: vises ikke og lagres ikke i databasen.
      */
     gramPerServing: z.number().positive().optional(),
+    /**
+     * Ingrediensen en uavhengig kontroll har bekreftet at linjen skal ha (`choose_match`, #713). Gjelder
+     * bare så lenge den er lik `ingredientId`: byttes ingrediensen, må koblingen vurderes på nytt. Settes
+     * aldri av en modell. Intern sporbarhet: vises ikke og lagres ikke i databasen.
+     */
+    confirmedIngredientId: Id.optional(),
   })
   .superRefine((ingredient, ctx) => {
     // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
@@ -320,6 +326,7 @@ export type Recipe = z.infer<typeof Recipe>;
  *  - `unspecifiedAccepted` settes bare av `planReviewResolutions` etter en regel og uavhengig kontroll
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
  *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
+ *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - skår og pris regnes ut av koden fra kildebelagte data (prinsipp 9, #689);
@@ -339,7 +346,12 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
     scores: [],
     status: "draft",
     ingredients: recipe.ingredients.map((line) => {
-      const { unspecifiedAccepted: _accepted, gramPerServing: _portion, ...kept } = line;
+      const {
+        unspecifiedAccepted: _accepted,
+        gramPerServing: _portion,
+        confirmedIngredientId: _confirmed,
+        ...kept
+      } = line;
       return kept;
     }),
   };

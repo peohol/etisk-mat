@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Recipe, type RecipeIngredient } from "./recipe";
-import { ReviewIssue, ReviewResolution, type ReviewResolutionAction } from "./reviewIssue";
+import {
+  matchChoicePayload,
+  ReviewIssue,
+  ReviewResolution,
+  type ReviewResolutionAction,
+} from "./reviewIssue";
 import {
   detectEquipmentReviewIssues,
   detectMissingServingsReviewIssues,
@@ -1240,22 +1245,71 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.reason).toContain("matchedIngredientId");
   });
 
-  it("choose_match hoppes over når valgt ingrediens er den samme som linjen allerede har", () => {
-    const recipe = makeRecipe([line({ ingredientId: "ing-uklar", unspecifiedQuantity: true })]);
-    const issue = uncertainMatchIssue(0, "ing-uklar");
+  it("choose_match med linjens egen ingrediens bekrefter koblingen uten å endre linjen (#713)", () => {
+    const recipe = makeRecipe([
+      line({
+        ingredientId: "ing-loff",
+        displayQuantity: 3,
+        displayUnit: "stk",
+        countedUnit: "skive",
+        canonicalQuantity: 90,
+        canonicalUnit: "g",
+        sourceLines: ["2–3 slices bread"],
+      }),
+    ]);
+    const issue = uncertainMatchIssue(0, "ing-loff");
     const plan = planReviewResolutions(
       recipe,
       [issue],
       [
         resolution(issue.id, "choose_match", {
-          structuredPayload: { matchedIngredientId: "ing-uklar" },
+          structuredPayload: matchChoicePayload("ing-loff", recipe.ingredients[0]!),
+        }),
+      ],
+      NOW,
+    );
+    expect(plan.outcomes[0]?.applied).toBe(true);
+    expect(plan.resolvedIssueIds).toEqual([issue.id]);
+    expect(plan.requeue).toBe(true);
+    expect(plan.recipe.ingredients[0]).toEqual({
+      ...recipe.ingredients[0],
+      confirmedIngredientId: "ing-loff",
+    });
+  });
+
+  it("choose_match kan bare bekrefte en usikker kobling, ikke lukke andre problemer", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const plan = planReviewResolutions(
+      recipe,
+      [issue!],
+      [
+        resolution(issue!.id, "choose_match", {
+          structuredPayload: { matchedIngredientId: "ing-salt" },
         }),
       ],
       NOW,
     );
     expect(plan.recipe).toBe(recipe);
-    expect(plan.outcomes[0]?.applied).toBe(false);
     expect(plan.outcomes[0]?.reason).toContain("allerede");
+  });
+
+  it("et valg tatt for en annen linje, brukes ikke på linjen som nå har posisjonen (#713)", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-smor", unspecifiedQuantity: true })]);
+    const issue = uncertainMatchIssue(0, "ing-smor");
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "choose_match", {
+          structuredPayload: matchChoicePayload("ing-loff", { ingredientId: "ing-loff" }),
+        }),
+      ],
+      NOW,
+    );
+    expect(plan.recipe).toBe(recipe);
+    expect(plan.resolvedIssueIds).toEqual([]);
+    expect(plan.outcomes[0]?.reason).toContain("vurderes på nytt");
   });
 
   it("hopper over beslutning på ukjent issue", () => {

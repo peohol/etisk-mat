@@ -14,11 +14,12 @@ import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossChe
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
 import type { NewRecipeSubmissionInput } from "./recipeSubmission";
-import type {
-  ReviewIssue,
-  ReviewIssueKind,
-  ReviewResolution,
-  ReviewResolutionAction,
+import {
+  matchChoiceAppliesTo,
+  type ReviewIssue,
+  type ReviewIssueKind,
+  type ReviewResolution,
+  type ReviewResolutionAction,
 } from "./reviewIssue";
 
 /**
@@ -487,6 +488,9 @@ export function planReviewResolutions(
         // velferd). Apply-laget er rent (ingen stores), så vi validerer ikke at id-en finnes i korpuset –
         // gjør den ikke det, faller kandidaten til blocked_on_ingredients ved re-skåring (eksisterende
         // håndtering), og admin får et tydelig signal.
+        //
+        // Velges ingrediensen linjen alt har, bekreftes koblingen (#713): oppskriften er ellers uendret.
+        // Valget merkes på linjen i begge tilfeller, så neste kjøring ikke spør om det samme igjen.
         const linePosition = requireLine(issue);
         const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
         if (linePosition === undefined || existing === undefined) {
@@ -502,7 +506,16 @@ export function planReviewResolutions(
           );
           break;
         }
-        if (matchedIngredientId === existing.ingredientId) {
+        if (!matchChoiceAppliesTo(resolution.structuredPayload, existing)) {
+          skip(
+            issueId,
+            action,
+            "choose_match: linjen eller koblingen er endret siden valget, så den må vurderes på nytt.",
+          );
+          break;
+        }
+        const confirms = matchedIngredientId === existing.ingredientId;
+        if (confirms && issue.kind !== "uncertain_ingredient_match") {
           skip(
             issueId,
             action,
@@ -510,14 +523,18 @@ export function planReviewResolutions(
           );
           break;
         }
-        const rekeyed: RecipeIngredient = { ...existing, ingredientId: matchedIngredientId };
+        const rekeyed: RecipeIngredient = {
+          ...existing,
+          ingredientId: matchedIngredientId,
+          confirmedIngredientId: matchedIngredientId,
+        };
         // `stk`-masse er INGREDIENS-avhengig (standardvekt `gramPerPiece`): en kanonisk masse på linjen
         // er regnet for den FORRIGE ingrediensen. La den stå, og re-skåringen ville brukt den gamle
         // (f.eks. løk skåret med hvitløk-gram). Nullstill den for `stk` så `resolveIngredientMassGrams`
         // regner massen på nytt fra den NYE ingrediensens standardvekt (eller degraderer ærlig til
         // «mangler kanonisk masse»). `g`/`ml` er ingrediens-uavhengige (ml→g slår opp tetthet på nytt)
         // og beholdes. Codex P2.
-        if (rekeyed.displayUnit === "stk") {
+        if (!confirms && rekeyed.displayUnit === "stk") {
           delete rekeyed.canonicalQuantity;
           delete rekeyed.canonicalUnit;
         }

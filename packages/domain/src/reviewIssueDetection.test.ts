@@ -18,6 +18,7 @@ import {
   detectUncertainIngredientMatchReviewIssues,
   detectUnusedIngredientReviewIssues,
   reviewIssueGateLabel,
+  unconfirmedLineMatches,
   UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD,
   type DataCoverageLine,
   type KcalScalingFacts,
@@ -996,5 +997,56 @@ describe("detectMissingWeightReviewIssues (#582)", () => {
 
   it("kan ikke fjernes eller avvises, bare få en vekt", () => {
     expect(resolutionActionsForIssueKind("missing_weight")).toEqual(["set_quantity", "requeue"]);
+  });
+});
+
+describe("unconfirmedLineMatches (#713)", () => {
+  const match = (linePosition: number, ingredientId: string, mergeConfidence: number) => ({
+    linePosition,
+    ingredientId,
+    decision: "match_existing" as const,
+    mergeConfidence,
+    mergeReason: "Test.",
+    reviewFlags: [],
+  });
+  const confidences = (...args: Parameters<typeof unconfirmedLineMatches>) =>
+    [...unconfirmedLineMatches(...args)].map(([position, item]) => [
+      position,
+      item.mergeConfidence,
+    ]);
+
+  it("hopper over en bekreftet kobling, men ikke når ingrediensen er byttet etterpå", () => {
+    const matches = [match(0, "ing-loff", 0.78)];
+    const confirmed = { ingredientId: "ing-loff", confirmedIngredientId: "ing-loff" };
+    expect(confidences([confirmed], matches)).toEqual([]);
+    expect(confidences([{ ...confirmed, confirmedIngredientId: "ing-pitabrod" }], matches)).toEqual(
+      [[0, 0.78]],
+    );
+  });
+
+  it("bruker ikke den gamle sikkerheten på en linje som har fått en annen ingrediens", () => {
+    expect(confidences([{ ingredientId: "ing-pitabrod" }], [match(0, "ing-loff", 0.78)])).toEqual(
+      [],
+    );
+  });
+
+  it("følger ingrediensen når en linje er fjernet, og velger det minst sikre treffet", () => {
+    const matches = [
+      match(0, "ing-egg", 0.97),
+      match(1, "ing-lok", 0.95),
+      match(2, "ing-lok", 0.72),
+      match(3, "ing-smor", 0.95),
+    ];
+    // Egg er fjernet: løk står nå på 0 og 1, smør på 2 (der den usikre løken sto).
+    expect(
+      confidences(
+        [{ ingredientId: "ing-lok" }, { ingredientId: "ing-lok" }, { ingredientId: "ing-smor" }],
+        matches,
+      ),
+    ).toEqual([
+      [0, 0.72],
+      [1, 0.72],
+      [2, 0.95],
+    ]);
   });
 });

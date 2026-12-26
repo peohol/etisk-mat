@@ -2,7 +2,9 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import {
   acceptsReviewDecision,
+  matchChoicePayload,
   pendingReviewIssues,
+  resolutionAppliesToIssue,
   type Recipe,
   type ReviewIssue,
   type ReviewResolution,
@@ -45,9 +47,17 @@ import { recipeRunHistory, requestPipelineRun, rerunsInProgress } from "./pipeli
  * samme deterministiske som admin ser, og en ny kjøring bes om på samme måte som admins knapp.
  */
 
-/** Alle lagrede beslutninger (tom uten lager). Kaster ved lagringsfeil. */
-async function loadResolutions(): Promise<ReviewResolution[]> {
-  return (await getReviewResolutionRepository()?.list()) ?? [];
+/**
+ * Alle lagrede beslutninger som gjelder (tom uten lager). Et ingrediensvalg som ble tatt for en annen linje
+ * enn den problemet nå peker på, er utdatert og teller ikke (#713). Kaster ved lagringsfeil.
+ */
+export async function loadResolutions(): Promise<ReviewResolution[]> {
+  const stored = (await getReviewResolutionRepository()?.list()) ?? [];
+  const issues = new Map(loadAllReviewIssues().map((issue) => [issue.id, issue]));
+  return stored.filter((resolution) => {
+    const issue = issues.get(resolution.issueId);
+    return issue === undefined || resolutionAppliesToIssue(resolution, issue);
+  });
 }
 
 /** Så mange ganger prøves en tilbakeholdt oppskrift igjen på en uke bare fordi dataene er på plass. */
@@ -206,15 +216,24 @@ async function findOpen(issueId: string) {
 }
 
 /**
- * Samme tolkning som admin-skjemaet: et valgt ingrediensnavn i `choose_match` løses mot korpuset, så
- * linjen aldri nøkles om til en ukjent id.
+ * Et valgt ingrediensnavn i `choose_match` løses mot korpuset, så linjen aldri nøkles om til en ukjent id.
+ * Linjens egen ingrediens kan alltid velges: da bekreftes koblingen (#713). Valget bindes til linjen.
  */
-function normalize(proposal: ProposedRecipeResolution): ProposedRecipeResolution | null {
+function normalize(
+  proposal: ProposedRecipeResolution,
+  { recipe, issue }: { recipe: Recipe; issue: ReviewIssue },
+): ProposedRecipeResolution | null {
   if (proposal.action !== "choose_match") return proposal;
   const raw = proposal.structuredPayload?.matchedIngredientId;
+  const line =
+    issue.linePosition === undefined ? undefined : recipe.ingredients[issue.linePosition];
+  if (typeof raw !== "string" || !line) return null;
+  const chosen = raw.trim();
   const matchedIngredientId =
-    typeof raw === "string" ? resolveCanonicalIngredientId(raw.trim()) : undefined;
-  return matchedIngredientId ? { ...proposal, structuredPayload: { matchedIngredientId } } : null;
+    chosen === line.ingredientId ? chosen : resolveCanonicalIngredientId(chosen);
+  return matchedIngredientId
+    ? { ...proposal, structuredPayload: matchChoicePayload(matchedIngredientId, line) }
+    : null;
 }
 
 function build(proposal: ProposedRecipeResolution, extra: { reviewedBy?: string; notes?: string }) {
@@ -388,7 +407,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       const found = await findOpen(proposal.issueId);
       if (found === RUNNING) return RERUN_IN_PROGRESS;
       if (!found) return NOT_OPEN;
-      const normalized = normalize(proposal);
+      const normalized = normalize(proposal, found);
       if (!normalized) {
         return {
           ok: false,
@@ -449,7 +468,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
             "Oppskriften eller de lagrede løsningene for den er endret siden forslaget ble laget, så forhåndsvisningen gjelder ikke lenger.",
         };
       }
-      const normalized = normalize(proposal);
+      const normalized = normalize(proposal, found);
       if (!normalized)
         return { ok: false, code: "invalid", message: "Fant ikke den valgte ingrediensen." };
       let resolution;
@@ -462,8 +481,15 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
           message: "Handlingen er ikke gyldig for dette problemet.",
         };
       }
-      // Bare når problemet er uten beslutning: en redaktør kan ha avgjort det imens.
-      if (!(await repo.insertIfAbsent(resolution))) {
+      // Bare når problemet er uten beslutning: en redaktør kan ha avgjort det imens. En utdatert
+      // beslutning (tatt for en annen linje) erstattes; den gamle står fortsatt i revisjonsloggen.
+      const outdated = (await repo.list()).find(
+        (item) => item.issueId === found.issue.id && !resolutionAppliesToIssue(item, found.issue),
+      );
+      const saved = outdated
+        ? await repo.replaceOutdated(outdated.id, resolution)
+        : await repo.insertIfAbsent(resolution);
+      if (!saved) {
         return {
           ok: false,
           code: "already_resolved",

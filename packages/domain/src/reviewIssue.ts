@@ -353,15 +353,17 @@ function refineResolutionPayload(
  *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
  *  - porsjoner som ikke står i kilden: sett et anslag, kjør på nytt;
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
- *  - alt annet (usikker match m.fl.): kun avvis / kjør på nytt inntil deres egne
+ *  - usikker ingrediens-match: velg en annen ingrediens, eller bekreft den linjen har;
+ *  - alt annet: kun avvis / kjør på nytt inntil deres egne
  *    effektuerings-handlinger kobles på.
  * Første element er den naturlige PRIMÆRhandlingen (brukes som standardvalg i skjemaet). Ren funksjon.
  */
 export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewResolutionAction[] {
   switch (kind) {
     case "uncertain_ingredient_match":
-      // Admin velger riktig kanonisk ingrediens (re-nøkler linjen) ELLER avviser/kjører på nytt.
-      return ["choose_match", "dismiss", "requeue"];
+      // En blokker: velg riktig ingrediens, eller den linjen alt har for å bekrefte koblingen (#713). En
+      // ny kjøring alene endrer ikke sikkerheten, så den ville bare gitt det samme problemet igjen.
+      return ["choose_match"];
     case "ill_defined_quantity":
       return ["set_quantity", "accept_unspecified", "remove", "dismiss", "requeue"];
     case "optional_ingredient":
@@ -502,6 +504,57 @@ export function auditEntriesForIssue(
     });
 }
 
+/** Det et ingrediensvalg (`choose_match`) ble gjort for: linjens ingrediens da, og kildelinjene bak den. */
+const MatchChoiceLine = z.object({
+  ingredientId: Id.optional(),
+  sourceLines: z.array(z.string()).optional(),
+});
+type MatchChoiceLine = z.infer<typeof MatchChoiceLine>;
+
+/** `structuredPayload` for `choose_match`: den valgte ingrediensen, bundet til linjen den ble valgt for. */
+export function matchChoicePayload(
+  matchedIngredientId: string,
+  { ingredientId, sourceLines }: MatchChoiceLine,
+): Record<string, unknown> {
+  return {
+    matchedIngredientId,
+    line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) },
+  };
+}
+
+/**
+ * Gjelder ingrediensvalget denne linjen? Issue-id-er bygger på linjens posisjon, så en fjernet linje
+ * eller en ny kanonisering kan gi id-en til en annen linje. Da må koblingen vurderes på nytt (#713).
+ * Kildelinjene sammenlignes når begge sider har dem; et valg uten linje (lagret før #713) gjelder.
+ */
+export function matchChoiceAppliesTo(
+  payload: Record<string, unknown> | undefined,
+  line: MatchChoiceLine,
+): boolean {
+  if (payload?.["line"] === undefined) return true;
+  const chosenFor = MatchChoiceLine.safeParse(payload["line"]);
+  if (!chosenFor.success || chosenFor.data.ingredientId !== line.ingredientId) return false;
+  const before = chosenFor.data.sourceLines;
+  return (
+    before === undefined ||
+    line.sourceLines === undefined ||
+    JSON.stringify(before) === JSON.stringify(line.sourceLines)
+  );
+}
+
+/** Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje? */
+export function resolutionAppliesToIssue(
+  resolution: Pick<ReviewResolution, "action" | "structuredPayload">,
+  issue: Pick<ReviewIssue, "ingredientId" | "context">,
+): boolean {
+  if (resolution.action !== "choose_match") return true;
+  const context = MatchChoiceLine.safeParse(issue.context);
+  return matchChoiceAppliesTo(resolution.structuredPayload, {
+    ingredientId: issue.ingredientId,
+    sourceLines: context.success ? context.data.sourceLines : undefined,
+  });
+}
+
 /**
  * Åpne issues uten en beslutning ennå – den faktiske admin-køen, som join mellom fil-issues og
  * Supabase-resolusjoner («filer som innboks, Supabase som fasit»). Ren funksjon.
@@ -510,8 +563,14 @@ export function pendingReviewIssues(
   issues: readonly ReviewIssue[],
   resolutions: readonly ReviewResolution[],
 ): ReviewIssue[] {
-  const resolved = new Set(resolutions.map((resolution) => resolution.issueId));
-  return issues.filter((issue) => issue.status === "open" && !resolved.has(issue.id));
+  const byIssue = new Map(resolutions.map((resolution) => [resolution.issueId, resolution]));
+  return issues.filter((issue) => {
+    const resolution = byIssue.get(issue.id);
+    return (
+      issue.status === "open" &&
+      (resolution === undefined || !resolutionAppliesToIssue(resolution, issue))
+    );
+  });
 }
 
 /**

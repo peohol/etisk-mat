@@ -70,6 +70,7 @@ import {
   expandIngredientDataBorrows,
   dropBorrowsFromDeletedLenders,
   unionIngredientDataBorrows,
+  unconfirmedLineMatches,
   unionIngredientWelfareSources,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
@@ -1907,17 +1908,12 @@ export async function runReviewStep(
   // næring»-review for en ingrediens skåringen faktisk dekker (Codex P2 på PR #440).
   const borrowedNutrition = await recipeBorrowedNutrition(recipe, stores);
 
-  // Usikker-match-deteksjon (ADR 0118): kanoniseringens PER-LINJE match-resultat, nøklet på POSISJON
-  // (ikke kanonisk id – to kildeingredienser kan matche samme ingrediens med ulik confidence; en
-  // id-nøkkel ville skjult den ene, Codex P1). Tomt artefakt (eldre kandidat / smal test uten porten) ⇒
-  // ingen usikker-match-deteksjon.
-  const lineMatches = stores.canonicalizations
-    ? await stores.canonicalizations.listFor(candidate.id)
-    : [];
-  const matchByLinePosition = new Map<number, (typeof lineMatches)[number]>();
-  for (const match of lineMatches) {
-    if (match.decision === "match_existing") matchByLinePosition.set(match.linePosition, match);
-  }
+  // Usikker-match-deteksjon (ADR 0118): kanoniseringens treff per linje, uten koblingene som er bekreftet.
+  // Tomt artefakt (eldre kandidat / smal test uten porten) ⇒ ingen usikker-match-deteksjon.
+  const matchByLinePosition = unconfirmedLineMatches(
+    recipe.ingredients,
+    (await stores.canonicalizations?.listFor(candidate.id)) ?? [],
+  );
 
   // Kjente oppskriftstitler (eksakt tittelnøkkel → original tittel) for sammensatt-deteksjon. Fil-
   // korpus-porten returnerer hele (begrensede) lista; vi nøkler den på `normalizeTitleKey`.
@@ -2010,6 +2006,7 @@ export async function runReviewStep(
         mergeConfidence: lineMatch.mergeConfidence,
         mergeReason: lineMatch.mergeReason,
         reviewFlags: lineMatch.reviewFlags,
+        ...(line.sourceLines ? { sourceLines: line.sourceLines } : {}),
       });
     }
   }
