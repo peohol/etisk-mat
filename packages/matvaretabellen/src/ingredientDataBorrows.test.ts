@@ -31,12 +31,16 @@ describe("INGREDIENT_DATA_BORROWS (ADR 0130)", () => {
     expect(lender?.densityGramPerMl).toBe(1);
   });
 
-  it("dijonsennep låner bare vekten fra sennep: 1 ts (5 ml) = 5 g (#718)", () => {
-    const borrow = INGREDIENT_DATA_BORROWS.find((b) => b.ingredientId === "ing-dijonsennep");
+  // Fasit fra Matvaretabellen: «Sennep» 12.008 og «Eplecidereddik» 10.178 har begge 1 dl = 100 g.
+  it.each([
+    ["ing-dijonsennep", "ing-mvt-sennep"], // #718
+    ["ing-sterk-chilisaus", "ing-mvt-eplecidereddik"], // #738
+  ])("%s låner bare vekten, fra %s: 1 dl = 100 g", (borrowerId, lenderId) => {
+    const borrow = INGREDIENT_DATA_BORROWS.find((b) => b.ingredientId === borrowerId);
+    expect(borrow).toMatchObject({ densityFromId: lenderId });
     expect(borrow?.nutritionFromId).toBeUndefined();
-    const lender = matvaretabellenImport.ingredients.find((i) => i.id === borrow?.densityFromId);
-    // Fasit fra Matvaretabellen 12.008 «Sennep»: 1 dl = 100 g.
-    expect(5 * (lender?.densityGramPerMl ?? Number.NaN)).toBeCloseTo(5, 5);
+    const lender = matvaretabellenImport.ingredients.find((i) => i.id === lenderId);
+    expect(100 * (lender?.densityGramPerMl ?? Number.NaN)).toBeCloseTo(100, 5);
   });
 
   it("rødløk låner næring og tetthet fra løk (ADR 0130)", () => {
