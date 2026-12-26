@@ -19,6 +19,9 @@ describe("olje til frityr (ADR 0184 pkt. 11)", () => {
   it("finner studien bare for retten den gjelder", () => {
     expect(fryingOilUptakeStudy("Falafel")?.id).toBe("angor-2023-falafel");
     expect(fryingOilUptakeStudy("Hjemmelagde falafler med tahini")?.id).toBe("angor-2023-falafel");
+    expect(fryingOilUptakeStudy("Søtpotetfries med lønnesirup")?.id).toBe(
+      "mvt-06.738-sotpotetfries",
+    );
     expect(fryingOilUptakeStudy("Pommes frites")).toBeNull();
   });
 
@@ -55,7 +58,16 @@ describe("olje til frityr (ADR 0184 pkt. 11)", () => {
     const [study] = FRYING_OIL_UPTAKE_STUDIES;
     expect(fryingOilGrams(study!, 700)).toBe(168);
     expect(fryingOilGrams(study!, 0)).toBeNull();
-    expect(fryingOilGrams({ ...study!, oilFractionOfFried: 1.2 }, 700)).toBeNull();
+    expect(fryingOilGrams({ ...study!, oilFraction: 1.2 }, 700)).toBeNull();
+  });
+
+  it("regner opptaket for søtpotet per rå vekt, fra Matvaretabellens tall (#751)", () => {
+    const study = fryingOilUptakeStudy("Søtpotetfries")!;
+    // Regnet for hånd fra 06.738 (39 g vann, 16,2 g fett) og 06.136 (79 g vann, 0,1 g fett):
+    // tørrstoff 44,8 og 20,9 g → 46,65 g ferdig vare per 100 g rå → 7,56 g fett − 0,1 g = 7,46 g.
+    expect(study).toMatchObject({ basis: "raw", oilFraction: 0.075, standIn: true });
+    // 4 stk × 130 g = 520 g → 39 g, ikke 16,2 % av rå vekt (84 g).
+    expect(fryingOilGrams(study, 520)).toBe(39);
   });
 
   it("ser «frityr» i linjens tekst", () => {

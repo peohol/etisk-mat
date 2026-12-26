@@ -9,16 +9,28 @@ import { statesQuantity } from "./sourceQuantity";
  * Rene funksjoner.
  */
 
-/** Et kildebelagt oljeinnhold i en bestemt frityrstekt matrett. */
+/** Et kildebelagt oljeopptak for en bestemt frityrstekt matrett. */
 export interface FryingOilUptakeStudy {
   /** Kort id som lagres i forslaget, så kontrolløren ser hvilket tall som er brukt. */
   id: string;
-  /** Matretten tallet gjelder, slik den står i oppskriftens tittel. */
+  /** Matretten tallet er målt på. */
   product: string;
-  /** Treffer oppskriftens tittel (hele ord, uten hensyn til store og små bokstaver). */
+  /** Oppskriftene tallet brukes for (treffer tittelen, uten hensyn til store og små bokstaver). */
   titlePattern: RegExp;
-  /** Andelen olje i den ferdig stekte maten (masse olje / masse stekt mat), mellom 0 og 1. */
-  oilFractionOfFried: number;
+  /**
+   * Settes når retten ikke står i kilden og `product` er nærmeste lignende rett (regel 57c79a60). Da
+   * ser kontrolløren og leseren hvilken rett tallet er hentet fra.
+   */
+  standIn?: true;
+  /** Masse olje delt på massen av maten i `basis`, mellom 0 og 1. */
+  oilFraction: number;
+  /** Hva andelen regnes av: den ferdig stekte maten, eller den rå maten som legges i oljen. */
+  basis: "fried" | "raw";
+  /**
+   * Ingrediensen som stekes (id), når tallet gjelder én råvare. Da teller bare linjene med den, ikke det
+   * som tilsettes etter stekingen. Uten feltet stekes hele blandingen (`friedLines`).
+   */
+  friedIngredientId?: string;
   /** Kilde-id i kilderegisteret (packages/sources). */
   sourceId: string;
   /** Presis henvisning (tabell, rad) for kontroll. */
@@ -30,22 +42,38 @@ export interface FryingOilUptakeStudy {
 /**
  * Godkjente opptakstall. Nye retter legges til her med kilde når redaksjonen har godkjent kilden.
  * Angor 2023: ukledd falafel (kontroll), 23,96 % olje, tabell 1 («0% C») og tabell 2 («Control»).
+ * Søtpotetfries (#751): pommes frites fra gatekjøkken som stedfortreder, regnet om til rå vekt med det
+ * fettfrie tørrstoffet (100 − vann − fett), som er det samme før og etter steking.
  */
 export const FRYING_OIL_UPTAKE_STUDIES: readonly FryingOilUptakeStudy[] = [
   {
     id: "angor-2023-falafel",
     product: "falafel",
     titlePattern: /\bfalaf(?:el|l)/i,
-    oilFractionOfFried: 0.2396,
+    oilFraction: 0.2396,
+    basis: "fried",
     sourceId: "src-angor-2023-falafel",
     citation:
       "Angor 2023, «Reducing oil absorption of falafel balls …», Front. Sustain. Food Syst. 7:1156316, tabell 1 (0 % C) og tabell 2 (Control): 23,96 % olje i ukledd frityrstekt falafel.",
     conditions: "solsikkeolje, 180 ± 5 °C, 3 minutter",
   },
+  {
+    id: "mvt-06.738-sotpotetfries",
+    product: "pommes frites",
+    titlePattern: /\bsøtpotetfries/i,
+    standIn: true,
+    oilFraction: 0.075,
+    basis: "raw",
+    friedIngredientId: "ing-mvt-sotpotet",
+    sourceId: "src-matvaretabellen",
+    citation:
+      "Matvaretabellen, «Pommes frites, gatekjøkken» (06.738: 39 g vann, 16,2 g fett) mot «Søtpotet, rå» (06.136: 79 g vann, 0,1 g fett). Fettfritt tørrstoff 20,9 / 44,8 × 16,2 − 0,1 = 7,5 g olje per 100 g rå søtpotet.",
+    conditions: "gatekjøkken, ikke nærmere oppgitt",
+  },
 ];
 
 /**
- * Antakelsen bak utregningen, ordrett i forslaget: studien oppgir oljeandelen i den stekte maten, ikke
+ * Antakelsen når andelen gjelder den stekte maten (`basis: "fried"`), ordrett i forslaget: studien oppgir oljeandelen i den stekte maten, ikke
  * vekten før og etter. Koden regner derfor at stekt vekt ≈ rå vekt (vannet som damper bort ≈ oljen som
  * tas opp).
  */
@@ -67,7 +95,7 @@ export function fryingOilUptakeStudy(
 }
 
 /**
- * Linjene som stekes: alle andre linjer enn oljen, unntatt valgfrie linjer og tilbehør med en fast
+ * Linjene som stekes når hele blandingen legges i oljen (`friedIngredientId` mangler): alle andre linjer enn oljen, unntatt valgfrie linjer og tilbehør med en fast
  * formulering («til servering», «etter smak» …), som ikke er en del av det som stekes.
  * Konservativt: har oppskriften mer enn én seksjon (f.eks. en egen saus), kan koden ikke vite hva som
  * stekes, og funksjonen gir `null` (et menneske avgjør). Ingen seksjon teller som en egen verdi.
@@ -87,7 +115,7 @@ export function friedLines<
 
 /** Oljen den stekte maten tar opp, i hele gram, fra rå vekt av det som stekes. */
 export function fryingOilGrams(study: FryingOilUptakeStudy, friedGrams: number): number | null {
-  const fraction = study.oilFractionOfFried;
+  const fraction = study.oilFraction;
   if (!(fraction > 0 && fraction < 1) || !(friedGrams > 0)) return null;
   return Math.round(fraction * friedGrams);
 }
