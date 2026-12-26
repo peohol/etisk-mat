@@ -4,6 +4,7 @@ import {
   IngredientDisplayOverride,
   applyIngredientDisplayOverride,
   indexIngredientDisplayOverrides,
+  isCategoryCorrection,
 } from "./ingredientDisplayOverride";
 
 const baseIngredient: Ingredient = {
@@ -68,12 +69,13 @@ describe("applyIngredientDisplayOverride", () => {
     expect(renamed.category).toBe("meieri");
     expect(renamed.slug).toBe("melk-lettmelk");
 
-    const recategorised = applyIngredientDisplayOverride(baseIngredient, {
-      ingredientId: "ing-mvt-melk",
-      category: "annet",
+    const plant: Ingredient = { ...baseIngredient, category: "annet" };
+    const recategorised = applyIngredientDisplayOverride(plant, {
+      ingredientId: "ing-mvt-dill",
+      category: "krydder_urter",
     });
     expect(recategorised.canonicalName).toBe("Melk, lettmelk 1,0 %");
-    expect(recategorised.category).toBe("annet");
+    expect(recategorised.category).toBe("krydder_urter");
   });
 
   it("er en no-op uten overlegg og idempotent med samme overlegg", () => {
@@ -86,6 +88,41 @@ describe("applyIngredientDisplayOverride", () => {
     const once = applyIngredientDisplayOverride(baseIngredient, override);
     const twice = applyIngredientDisplayOverride(once, override);
     expect(twice).toEqual(once);
+  });
+});
+
+describe("retting av kategori", () => {
+  it("egg forblir egg (eget allergen), også med et eldre overlegg til meieri", () => {
+    const egg: Ingredient = { ...baseIngredient, id: "ing-mvt-egg", category: "egg" };
+    const shown = applyIngredientDisplayOverride(egg, {
+      ingredientId: "ing-mvt-egg",
+      displayName: "Egg",
+      category: "meieri",
+    });
+    expect(shown).toMatchObject({ category: "egg", canonicalName: "Egg" });
+    expect(isCategoryCorrection("egg", "meieri")).toBe(false);
+    expect(isCategoryCorrection("annet", "krydder_urter")).toBe(true);
+  });
+
+  // Fasit: matinformasjonsforordningens melk/egg/fisk og hva som kommer fra dyr, skrevet for hånd.
+  it.each([
+    ["meieri", "annet"],
+    ["meieri", "fett_olje"],
+    ["meieri", "kjøtt"],
+    ["kjøtt", "annet"],
+    ["fisk_skalldyr", "tørrvarer_bakevarer"],
+  ] as const)("%s kan ikke rettes til %s", (own, wanted) => {
+    expect(isCategoryCorrection(own, wanted)).toBe(false);
+    const shown = applyIngredientDisplayOverride(
+      { ...baseIngredient, category: own },
+      { ingredientId: baseIngredient.id, category: wanted },
+    );
+    expect(shown.category).toBe(own);
+  });
+
+  it("en plante kan rettes til en animalsk kategori, og egen kategori er alltid gyldig", () => {
+    expect(isCategoryCorrection("annet", "meieri")).toBe(true);
+    expect(isCategoryCorrection("meieri", "meieri")).toBe(true);
   });
 });
 

@@ -6,8 +6,8 @@ import {
   type PantryRecipe,
 } from "@/components/PantryMatcher";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { ingredientSearchItems, recipeAllergens, withIngredientImages } from "@/lib/search-data";
-import { publishedIngredients } from "@/data/published-ingredients";
+import { loadIngredientSearchItems, recipeAllergens } from "@/lib/search-data";
+import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { loadPlannedRecipeIds } from "@/lib/shopping-list/shopping-list";
@@ -26,11 +26,13 @@ export default async function HvaKanJegLagePage() {
   // Kurvens ingredienser = ingrediens-katalogen, dvs. ingrediensene i de publiserte oppskriftene
   // (delt kilde med "Ingredienser"-modulen). Slik viser de to modulene alltid nøyaktig samme sett,
   // og kurven får samme kategori som ingrediensvisningen ellers (for gruppering i UI-et).
-  const pantryIngredients: PantryIngredient[] = publishedIngredients.map((ingredient) => ({
-    id: ingredient.id,
-    name: ingredient.canonicalName,
-    category: ingredient.category,
-  }));
+  const pantryIngredients: PantryIngredient[] = (await loadPublishedIngredients()).map(
+    (ingredient) => ({
+      id: ingredient.id,
+      name: ingredient.canonicalName,
+      category: ingredient.category,
+    }),
+  );
 
   // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Inkluderer admin-godkjente
   // (ADR 0082), men ikke skjulte/slettede (ADR 0085).
@@ -89,7 +91,7 @@ export default async function HvaKanJegLagePage() {
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
         plannedRecipeIds={plannedRecipeIds}
-        searchIngredients={await withIngredientImages(ingredientSearchItems)}
+        searchIngredients={await loadIngredientSearchItems("published")}
       />
     </div>
   );

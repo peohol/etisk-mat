@@ -7,9 +7,11 @@ import {
   AgentTask,
   AgentTaskKind,
   AgentTaskStatus,
+  type IngredientIdentity,
 } from "@etisk-mat/domain";
 import {
   SupabaseEvidenceItemRepository,
+  SupabaseIngredientAdminStateRepository,
   SupabaseIngredientAliasRepository,
   SupabaseIngredientDisplayOverrideRepository,
   SupabaseIngredientRepository,
@@ -19,6 +21,7 @@ import {
 } from "@etisk-mat/repository";
 import type { AgentApiPorts, AuditPort, ContentPort, QueueOutcome, QueuePort } from "./ports";
 import { applyDisplayOverrides } from "./displayOverrides";
+import { corpusIngredientIdentity } from "./ingredientLookup";
 
 /**
  * Supabase-adapterne for agent-API-et (server-side, service-role). Køens tilstandsoverganger går
@@ -229,24 +232,34 @@ function createSupabaseQueuePort(client: SupabaseClient): QueuePort {
   });
 }
 
-function createSupabaseContentPort(client: SupabaseClient): ContentPort {
+function createSupabaseContentPort(
+  client: SupabaseClient,
+  identity: IngredientIdentity,
+): ContentPort {
   const recipes = SupabaseRecipeRepository.fromSupabaseClient(client);
   const recipeOverrides = SupabaseRecipeOverrideRepository.fromSupabaseClient(client);
   const ingredients = SupabaseIngredientRepository.fromSupabaseClient(client);
   const aliases = SupabaseIngredientAliasRepository.fromSupabaseClient(client);
   const evidence = SupabaseEvidenceItemRepository.fromSupabaseClient(client);
+  const adminStates = SupabaseIngredientAdminStateRepository.fromSupabaseClient(client);
   const displayOverrides = SupabaseIngredientDisplayOverrideRepository.fromSupabaseClient(client);
   return {
     listRecipes: () => recipes.list(),
     listRecipeOverrides: () => recipeOverrides.list(),
-    // Redaktørens overlegg (navn/kategori) gjelder også for agentene. Kan de ikke leses, brukes
-    // databasens verdier som før.
+    // Redaktørens overlegg (navn/kategori) og slettinger gjelder også for agentene. Kan de ikke leses,
+    // brukes databasens verdier som før.
     listIngredients: async () => {
-      const [rows, overrides] = await Promise.all([
+      const [rows, overrides, states] = await Promise.all([
         ingredients.list(),
         displayOverrides.list().catch(() => []),
+        adminStates.list().catch(() => []),
       ]);
-      return applyDisplayOverrides(rows, overrides);
+      const deleted = new Set(states.map((state) => identity.databaseId(state.ingredientKey)));
+      return applyDisplayOverrides(
+        rows.filter((row) => !deleted.has(row.id)),
+        overrides,
+        identity,
+      );
     },
     listAliases: async () =>
       (await aliases.list()).map((alias) => ({
@@ -287,10 +300,14 @@ function createSupabaseAuditPort(client: SupabaseClient): AuditPort {
   };
 }
 
-export function createSupabaseAgentApiPorts(client: SupabaseClient): AgentApiPorts {
+export function createSupabaseAgentApiPorts(
+  client: SupabaseClient,
+  ingredientIdentity: IngredientIdentity = corpusIngredientIdentity,
+): AgentApiPorts {
   return {
+    ingredientIdentity,
     queue: createSupabaseQueuePort(client),
-    content: createSupabaseContentPort(client),
+    content: createSupabaseContentPort(client, ingredientIdentity),
     audit: createSupabaseAuditPort(client),
     newIngredients: createSupabaseNewIngredientPort(client),
     clarifications: createSupabaseClarificationPort(client),

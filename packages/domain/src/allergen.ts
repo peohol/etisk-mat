@@ -274,6 +274,19 @@ export function detectAllergens(input: AllergenDetectionInput): Allergen[] {
   return ALLERGEN_ORDER.filter((allergen) => found.has(allergen));
 }
 
+/**
+ * Allergenene til en ingrediens redaktøren kan ha gitt nytt navn eller ny kategori. Det importerte navnet
+ * og kategorien teller alltid med, så en redaktørendring aldri skjuler et allergen (filodeig flyttet fra
+ * korn til tørrvarer har fortsatt gluten).
+ */
+export function detectAllergensKeepingImported(
+  shown: AllergenDetectionInput,
+  imported: Pick<AllergenDetectionInput, "canonicalName" | "category"> | undefined,
+): Allergen[] {
+  if (imported === undefined) return detectAllergens(shown);
+  return mergeAllergens([detectAllergens(shown), detectAllergens({ ...shown, ...imported })]);
+}
+
 /** Slår sammen flere allergenlister til én, i kanonisk rekkefølge og uten duplikater. */
 export function mergeAllergens(lists: readonly (readonly Allergen[])[]): Allergen[] {
   const set = new Set<Allergen>();

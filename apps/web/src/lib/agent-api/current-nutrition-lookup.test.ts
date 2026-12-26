@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NUTRITION_UNAVAILABLE } from "@etisk-mat/agent-api";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
-import { ingredientDbIdForFileId } from "@/data/ingredient-id-bridge";
+import { resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
 
 vi.mock("server-only", () => ({}));
 
@@ -29,7 +29,7 @@ describe("currentNutritionFor (get_ingredient for kontrolløren)", () => {
   it("finner korpusets tall via database-id-en, også for ingredienser utenfor hull-katalogen", async () => {
     const corpus = matvaretabellenImport.ingredients[0]!;
     const result = await currentNutritionFor({
-      id: ingredientDbIdForFileId(corpus.id),
+      id: resolveIngredientStorageId(corpus.id),
       slug: "annen-slug-som-ikke-finnes",
     });
     expect(result).toMatchObject({ origin: "korpus" });

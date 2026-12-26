@@ -8,8 +8,13 @@ import type {
   RecipeIngredient,
   Score,
   SourceType,
+  IngredientDisplayOverride,
 } from "@etisk-mat/domain";
-import { applyRecipeOverrideIfAny } from "@etisk-mat/domain";
+import {
+  applyIngredientDisplayOverride,
+  applyRecipeOverrideIfAny,
+  isAnimalCategory,
+} from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -62,6 +67,7 @@ import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-so
 import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-data";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
+import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
@@ -574,13 +580,7 @@ export interface RecipeView {
   ingredientContributions: IngredientContribution[];
 }
 
-/** Animalske ingredienskategorier (for å utlede Vegansk/Vegetarisk fra rettens ingredienser). */
-const ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<IngredientCategory>([
-  "kjøtt",
-  "fisk_skalldyr",
-  "egg",
-  "meieri",
-]);
+/** Animalske kategorier som er forenlige med «Vegetarisk». */
 const VEGETARIAN_ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<IngredientCategory>([
   "egg",
   "meieri",
@@ -592,7 +592,7 @@ const VEGETARIAN_ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<In
  */
 function deriveDietChipsFromCategories(categories: IngredientCategory[]): RecipeCardChip[] {
   if (categories.length === 0) return [];
-  const animal = categories.filter((category) => ANIMAL_CATEGORIES.has(category));
+  const animal = categories.filter(isAnimalCategory);
   if (animal.length === 0) return [{ kind: "neutral", icon: "leaf", label: "Vegansk" }];
   if (animal.every((category) => VEGETARIAN_ANIMAL_CATEGORIES.has(category))) {
     return [{ kind: "neutral", icon: "leaf", label: "Vegetarisk" }];
@@ -635,7 +635,12 @@ const EMPTY_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
  * id-en for ukjente ingredienser. Brukes bl.a. av effekt-forhåndsvisningen (ADR 0149) til lesbare linjer.
  */
 export function ingredientNameById(ingredientId: string): string {
-  return mvtIngredientById.get(ingredientId)?.canonicalName ?? ingredientId;
+  return importedIngredientById(ingredientId)?.canonicalName ?? ingredientId;
+}
+
+/** Ingrediensen slik den ble importert, uten redaktørens navn og kategori. */
+export function importedIngredientById(ingredientId: string): Ingredient | undefined {
+  return mvtIngredientById.get(ingredientId);
 }
 
 /**
@@ -675,7 +680,7 @@ const seedDensityIngredientById: ReadonlyMap<string, Ingredient> = (() => {
 // Avledede korpus-kart per datalån-utvidelse, memoisert på utvidelses-referansen (én korpus-kopi per
 // utvidelse, ikke per oppskrift). Seed-utvidelsen bruker det forhåndsbygde kartet over.
 const ingredientByIdCache = new WeakMap<BorrowExpansion, ReadonlyMap<string, Ingredient>>();
-function ingredientByIdFor(expansion: BorrowExpansion): ReadonlyMap<string, Ingredient> {
+function ingredientsWithBorrowedMass(expansion: BorrowExpansion): ReadonlyMap<string, Ingredient> {
   if (expansion === SEED_BORROW_EXPANSION) return seedDensityIngredientById;
   const cached = ingredientByIdCache.get(expansion);
   if (cached) return cached;
@@ -692,6 +697,36 @@ function ingredientByIdFor(expansion: BorrowExpansion): ReadonlyMap<string, Ingr
   }
   ingredientByIdCache.set(expansion, map);
   return map;
+}
+
+/** Redaktørens navn og kategori per ingrediens-id (#608). */
+export type DisplayOverrides = ReadonlyMap<string, IngredientDisplayOverride>;
+const NO_DISPLAY_OVERRIDES: DisplayOverrides = new Map();
+
+/**
+ * Ingrediensene oppskriftene skåres og vises med: korpuset og utkastene med lånt masse, og redaktørens
+ * navn og kategori oppå (samme kategori som hullene, agent-API-et og ingredienssiden bruker).
+ */
+function ingredientByIdFor(
+  expansion: BorrowExpansion,
+  overrides: DisplayOverrides,
+): ReadonlyMap<string, Ingredient> {
+  const base = ingredientsWithBorrowedMass(expansion);
+  if (overrides.size === 0) return base;
+  const map = new Map(base);
+  for (const [id, override] of overrides) {
+    const ingredient = base.get(id);
+    if (ingredient) map.set(id, applyIngredientDisplayOverride(ingredient, override));
+  }
+  return map;
+}
+
+/** Innholdssignatur av overleggene (for cache-nøkler), uavhengig av rekkefølgen. */
+function displayOverridesSignature(overrides: DisplayOverrides): string {
+  return [...overrides.values()]
+    .map((o) => JSON.stringify([o.ingredientId, o.displayName ?? null, o.category ?? null]))
+    .sort()
+    .join("|");
 }
 
 /**
@@ -753,8 +788,9 @@ export function recipeUnresolvedWeightLines(
   // Oppskrift-oppslag for underoppskrifter (ADR 0120). Kalleren sender inn de faktiske oppskriftene, så
   // vekten inne i en underoppskrift også sjekkes.
   recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
+  displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
 ): UnresolvedWeightLine[] {
-  const ingredientById = ingredientByIdFor(borrowExpansion);
+  const ingredientById = ingredientByIdFor(borrowExpansion, displayOverrides);
   // Underoppskrifter flates ut først, som i skåringen (ADR 0120).
   const { effectiveRecipe } = buildEffectiveRecipe(recipe, {
     recipesById,
@@ -817,8 +853,11 @@ export function pipelineRecipeView(
   // Kildebelagte bevis for ingredienser (ADR 0113/0177): DB-fyllinger foran de committede filbevisene.
   // Default = bare filene; `publishedRecipeViews()` sender inn DB-utvidelsen per forespørsel.
   adminEvidence: AdminEvidenceExpansion = SEED_ADMIN_EVIDENCE,
+  // Redaktørens navn og kategori (#608). Default = ingen; `publishedRecipeViews()` sender dem inn per
+  // forespørsel.
+  displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
 ): RecipeView {
-  const ingredientById = ingredientByIdFor(borrowExpansion);
+  const ingredientById = ingredientByIdFor(borrowExpansion, displayOverrides);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
   // foreldrerettens egne linjer OG underoppskriftens råvarer. Uten dette ville en utflatet
   // underoppskrift-ingrediens mangle bevis i web-skåringen. Vanlige oppskrifter er upåvirket (no-op).
@@ -1217,11 +1256,12 @@ function activeBorrowViews(
   welfare: WelfareEvidenceExpansion,
   prices: PriceExpansion,
   adminEvidence: AdminEvidenceExpansion,
+  displayOverrides: DisplayOverrides,
 ): {
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const key = `${expansion.signature}#${welfare.signature}#${prices.signature}#${adminEvidence.signature}#${recipesContentSignature(
+  const key = `${expansion.signature}#${welfare.signature}#${prices.signature}#${adminEvidence.signature}#${displayOverridesSignature(displayOverrides)}#${recipesContentSignature(
     data.recipes,
   )}#${recipesContentSignature(data.reviewable.map((entry) => entry.recipe))}`;
   const cached = activeBorrowViewsCache.get(key);
@@ -1237,6 +1277,7 @@ function activeBorrowViews(
         undefined,
         prices,
         adminEvidence,
+        displayOverrides,
       ),
     ),
     reviewable: new Map(
@@ -1252,6 +1293,7 @@ function activeBorrowViews(
               undefined,
               prices,
               adminEvidence,
+              displayOverrides,
             ),
           ] as const,
       ),
@@ -1276,15 +1318,17 @@ function activeBorrowViews(
  * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  const [data, expansion, welfare, approved, overrides, prices, adminEvidence] = await Promise.all([
-    loadPublishedPipelineData(),
-    loadActiveBorrowExpansion(),
-    loadActiveWelfareExpansion(),
-    approvedCandidateIds(),
-    loadActiveRecipeOverrides(),
-    loadActivePriceExpansion(),
-    loadActiveAdminEvidenceExpansion(),
-  ]);
+  const [data, expansion, welfare, approved, overrides, prices, adminEvidence, displayOverrides] =
+    await Promise.all([
+      loadPublishedPipelineData(),
+      loadActiveBorrowExpansion(),
+      loadActiveWelfareExpansion(),
+      approvedCandidateIds(),
+      loadActiveRecipeOverrides(),
+      loadActivePriceExpansion(),
+      loadActiveAdminEvidenceExpansion(),
+      loadActiveDisplayOverrides(),
+    ]);
   // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0141).
   const recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe] as const));
   // Admin-overlegg (ADR 0132) endrer ingredienslista per oppskrift → rebygg de berørte visningene med
@@ -1302,6 +1346,7 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
         undefined,
         prices,
         adminEvidence,
+        displayOverrides,
       ),
     );
     const reviewable = new Map(
@@ -1317,6 +1362,7 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
               undefined,
               prices,
               adminEvidence,
+              displayOverrides,
             ),
           ] as const,
       ),
@@ -1330,6 +1376,7 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
     welfare,
     prices,
     adminEvidence,
+    displayOverrides,
   );
   return mergeApprovedReviewableViews(embedded, reviewable, approved);
 }

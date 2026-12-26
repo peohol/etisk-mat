@@ -1,8 +1,8 @@
 import {
   Score,
+  isAnimalCategory,
   type EvidenceItem,
   type Ingredient,
-  type IngredientCategory,
   type ScoreExplanation,
   type ScoreFactor,
 } from "@etisk-mat/domain";
@@ -56,14 +56,6 @@ const FISH_STRICT_DEFAULT = 20;
 
 /** Beskriver inndata-kontrakten formelen brukte (for reproduserbarhet via `dataVersion`). */
 const WELFARE_V1_DATA_VERSION = "welfare-quality@1.0.0";
-
-/** Kategorier med direkte animalsk produksjon → velferdsskår gjelder. */
-const ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set([
-  "kjøtt",
-  "fisk_skalldyr",
-  "egg",
-  "meieri",
-]);
 
 const SUBSCORE_DEFS = [
   { key: "feeding", label: "God fôring", unit: "wq_feeding" },
@@ -145,7 +137,7 @@ export function welfareScoreV1(
 ): WelfareScoreV1Result {
   const { ingredient } = input;
 
-  if (!ANIMAL_CATEGORIES.has(ingredient.category)) {
+  if (!isAnimalCategory(ingredient.category)) {
     return {
       applicable: false,
       reason: `Ingrediensen (kategori «${ingredient.category}») har ikke direkte animalsk produksjon; indirekte naturpåvirkning fanges av miljøskåren.`,
@@ -303,7 +295,7 @@ export function welfareScoreV1(
 
 /** Eksportert for ethicsV1 og tester: er kategorien direkte animalsk? */
 export function isWelfareApplicableCategory(category: Ingredient["category"]): boolean {
-  return ANIMAL_CATEGORIES.has(category);
+  return isAnimalCategory(category);
 }
 
 /** wq_*-enhetene `welfare@1.0.0` faktisk skårer på. */

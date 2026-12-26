@@ -9,6 +9,7 @@ import { ruleAllowsCountedSpiceWithoutWeight } from "@/lib/agent-api/gap-rules";
 import { recipeUnresolvedWeightLines, type UnresolvedWeightLine } from "@/lib/recipe-data";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 
 /*
  * Publiseringsklar (ADR 0190): en oppskrift er klar for katalogen først når hver ingrediens har alt på
@@ -36,10 +37,11 @@ export async function loadRecipeDataGapsByCandidate(
 ): Promise<Map<string, RecipeDataGap[]>> {
   const result = new Map<string, RecipeDataGap[]>();
   if (candidateIds.length === 0) return result;
-  const [gaps, borrowExpansion, rules] = await Promise.all([
+  const [gaps, borrowExpansion, rules, displayOverrides] = await Promise.all([
     openGaps ?? computeOpenIngredientGaps(),
     loadActiveBorrowExpansion(),
     loadDecidedClarificationRules(),
+    loadActiveDisplayOverrides(),
   ]);
   // Et helt krydder i stykk (laurbærblad) trenger ikke vekt når en avgjort regel sier det (ADR 0190 pkt. 8).
   const needsWeight = (line: UnresolvedWeightLine) =>
@@ -53,7 +55,9 @@ export async function loadRecipeDataGapsByCandidate(
       recipeOpenDataGaps(
         recipe.ingredients.map((line) => line.ingredientId),
         gaps,
-        recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById).filter(needsWeight),
+        recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById, displayOverrides).filter(
+          needsWeight,
+        ),
       ),
     );
   }

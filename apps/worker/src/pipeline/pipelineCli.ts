@@ -132,8 +132,18 @@ interface CliIo {
   dbOverlay?: PipelineDbOverlay | null;
 }
 
-/** Stegene som leser bevis, og som derfor må se databasens fyllinger. */
-const DB_OVERLAY_STEPS: ReadonlySet<SubmitStep> = new Set(["evidence", "score", "review"]);
+/**
+ * Stegene som leser bevis, og som derfor må se databasens fyllinger, og stegene som velger blant
+ * ingrediensene (`standardize` skriver kanoniserings-prompten, `canonicalize` kontrollerer svaret), som må
+ * utelate slettede ingredienser likt.
+ */
+const DB_OVERLAY_STEPS: ReadonlySet<SubmitStep> = new Set([
+  "standardize",
+  "canonicalize",
+  "evidence",
+  "score",
+  "review",
+]);
 
 function workDir(baseDir: string, candidateId: string): string {
   return path.join(baseDir, "work", candidateId);
@@ -425,19 +435,20 @@ export async function handleSubmit(
     };
   }
 
+  const fileStores = createFilePipelineStores(baseDir, {
+    excludeCandidateId: candidateId,
+    now: io.now,
+    createId: io.createId,
+    sourceRecords: io.sourceRecords,
+    canonicalIngredients: io.canonicalIngredients,
+    nutritionEvidence: io.nutritionEvidence,
+    environmentEvidence: io.environmentEvidence,
+  });
   const stores = withDbOverlay(
-    createFilePipelineStores(baseDir, {
-      excludeCandidateId: candidateId,
-      now: io.now,
-      createId: io.createId,
-      sourceRecords: io.sourceRecords,
-      canonicalIngredients: io.canonicalIngredients,
-      nutritionEvidence: io.nutritionEvidence,
-      environmentEvidence: io.environmentEvidence,
-    }),
+    fileStores,
     DB_OVERLAY_STEPS.has(step)
       ? io.dbOverlay === undefined
-        ? await loadPipelineDbOverlay()
+        ? await loadPipelineDbOverlay(fileStores.ingredients)
         : (io.dbOverlay ?? undefined)
       : undefined,
   );

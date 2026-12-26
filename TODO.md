@@ -41,8 +41,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
       (ADR 20261226-0mm0). Gjenstår: pilot E med første
       bestilling til utføreren, pilot B, og deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
-- [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring
-      ([#608](https://github.com/peohol/etisk-mat/issues/608), middels).
+- [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
+      skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
+      [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
 - [ ] Prissøket kjenner butikkenes navn på ingrediensene, som «cayennepepper»
       ([#638](https://github.com/peohol/etisk-mat/issues/638), middels).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP

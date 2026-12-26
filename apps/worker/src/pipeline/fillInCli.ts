@@ -306,12 +306,13 @@ export async function handleFillIn(
     "Recipe",
   );
   // Hull som allerede er fylt i databasen (ADR 0177) skal ikke havne i utfyllingsmalen.
+  const fileStores = createFilePipelineStores(baseDir, {
+    now: options.now,
+    createId: options.createId,
+  });
   const stores =
     options.stores ??
-    withDbOverlay(
-      createFilePipelineStores(baseDir, { now: options.now, createId: options.createId }),
-      await loadPipelineDbOverlay(),
-    );
+    withDbOverlay(fileStores, await loadPipelineDbOverlay(fileStores.ingredients));
   const templatePath = workPath(baseDir, candidateId, "fill-in.json");
 
   // MAL-SKRIVING: skriv en utfyllingsmal fra arbeidslista.

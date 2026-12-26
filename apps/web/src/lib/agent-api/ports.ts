@@ -5,6 +5,7 @@ import {
   createSupabaseNotApplicablePort,
   type AgentApiPorts,
 } from "@etisk-mat/agent-api";
+import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createWebGapPort } from "./gap-port";
 import { createWebPricePort } from "./gap-fill-price";
 import { createWebRecipeDecisionPort } from "./recipe-decision-port";
@@ -18,7 +19,7 @@ import { createWebRecipeIssuePort } from "./recipe-issue-port";
  */
 export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
   return {
-    ...createSupabaseAgentApiPorts(client),
+    ...createSupabaseAgentApiPorts(client, ingredientIdentity),
     gaps: createWebGapPort(),
     prices: createWebPricePort(),
     notApplicable: createSupabaseNotApplicablePort(client),

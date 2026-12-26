@@ -1,3 +1,4 @@
+import { canonicalizeIngredientRows, type IngredientIdentity } from "./ingredientIdentity";
 import { z } from "zod";
 import { Id } from "./common";
 import type { EvidenceItem } from "./evidence";
@@ -64,6 +65,22 @@ export function unionIngredientDataBorrows(
   return [...byId.values()];
 }
 
+/** Lagrede lån med både låntakeren og utlånerne på den ene ingrediens-id-en (#608). */
+export function canonicalizeDataBorrows(
+  borrows: readonly IngredientDataBorrow[],
+  identity: Pick<IngredientIdentity, "canonicalId">,
+): IngredientDataBorrow[] {
+  return canonicalizeIngredientRows(borrows, identity).map((borrow) => ({
+    ...borrow,
+    ...(borrow.nutritionFromId !== undefined
+      ? { nutritionFromId: identity.canonicalId(borrow.nutritionFromId) }
+      : {}),
+    ...(borrow.densityFromId !== undefined
+      ? { densityFromId: identity.canonicalId(borrow.densityFromId) }
+      : {}),
+  }));
+}
+
 /**
  * Fjern lånedeler som peker på en UTLÅNER som ikke lenger finnes (ADR 0174).
  *
@@ -72,7 +89,7 @@ export function unionIngredientDataBorrows(
  * de stå igjen med et HULL som fanges av mangler-systemet på helt vanlig måte. Denne rene funksjonen
  * beskjærer et sett lån mot settet av slettede ingrediens-id-er: en nærings- eller tetthetsdel hvis
  * utlåner er i `deletedLenderIds` strykes, og forsvinner begge delene faller HELE lånet bort (låntakeren
- * mister lånet fullstendig). Delt av web (og evt. worker) så beskjæringen er lik overalt.
+ * mister lånet fullstendig). Delt av web og worker, så beskjæringen er lik overalt.
  */
 export function dropBorrowsFromDeletedLenders(
   borrows: readonly IngredientDataBorrow[],

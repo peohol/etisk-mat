@@ -24,6 +24,13 @@ export function createSupabaseIngredientAdminStateStore(
       }
     },
 
+    async deleteByKey(ingredientKey: string): Promise<void> {
+      const { error } = await client.from(TABLE).delete().eq("ingredient_key", ingredientKey);
+      if (error) {
+        throw new RepositoryError(`Supabase delete feilet: ${error.message}`);
+      }
+    },
+
     async selectAll(): Promise<IngredientAdminStateRow[]> {
       const { data, error } = await client.from(TABLE).select("*");
       if (error) {

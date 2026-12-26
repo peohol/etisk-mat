@@ -1,7 +1,8 @@
 import { cache } from "react";
-import type { StoredEntityImage, EntityImageType } from "@etisk-mat/domain";
+import { canonicalizeRows, type EntityImageType, type StoredEntityImage } from "@etisk-mat/domain";
 import { SupabaseEntityImageRepository } from "@etisk-mat/repository";
 import type { EntityImageView } from "@/lib/image-format";
+import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -38,7 +39,12 @@ export const loadAllEntityImages = cache(
     const repo = getEntityImageRepository();
     if (!repo) return new Map();
     try {
-      const images = await repo.list();
+      // Ingrediensbilder leses på den ene ingrediens-id-en (#608); oppskrifts-id-er er uberørt.
+      const images = canonicalizeRows(await repo.list(), ingredientIdentity, {
+        idOf: (image) => image.entityId,
+        withId: (image, entityId) => ({ ...image, entityId }),
+        discriminator: (image) => image.entityType,
+      });
       return new Map(images.map((image) => [`${image.entityType}:${image.entityId}`, image]));
     } catch {
       return new Map();

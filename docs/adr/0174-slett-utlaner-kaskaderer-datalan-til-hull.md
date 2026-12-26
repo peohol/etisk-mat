@@ -9,6 +9,9 @@
   Endrer ADR 0167 (slett-vakt). Bygger på ADR 0130/0131 (deklarative datalån) og «Mangler»-systemet
   (ADR om automatisk hull-deteksjon, `ingredient-gaps.ts`).
 
+> **Oppdatert av ADR 20261226-ggqg:** lagrede lån fjernes ikke lenger når utlåneren slettes; de beskjæres ved
+> lesing, så en angret sletting gir dem tilbake.
+
 ## Kontekst
 
 Et deklarativt datalån (ADR 0130/0131) lar en ingrediens som mangler egen næring/tetthet i
