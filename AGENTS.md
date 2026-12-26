@@ -34,7 +34,7 @@ veikart: [`TODO.md`](TODO.md). Vi bygger grunnmur før produkt; hold endringer s
 2. **Ingen fri crawling:** Kun kilder/domener godkjent i kilderegisteret (`docs/source-policy/`). Oppskrifts-crawling bare fra domener godkjent for `recipe`, etter ADR 0051 (robots.txt, identifiserende User-Agent, rate limits, ingen tømming av domener, kun strukturerte fakta – aldri prosa/bilder).
 3. **Validering:** All agent-output valideres mot et eksplisitt Zod-skjema (`packages/domain`) før lagring. Bruk `packages/validation`.
 4. **Versjonerte formler og prompter:** Skåringsformler er versjonert i `packages/scoring/src/versions.ts` (dokumentér endringer i `docs/scoring/`), agent-prompter i `packages/prompts/src/versions.ts`.
-5. **Confidence:** Alle vurderinger har et confidence-tall i `[0, 1]` etter rubrikken i `docs/scoring/principles.md` (kildekvalitet × dekning × samsvar).
+5. **Confidence:** Alle vurderinger har et confidence-tall i `[0, 1]` etter rubrikken i `docs/scoring/principles.md` (kildekvalitet × dekning × samsvar). `EvidenceItem` knyttes til kilder.
 6. **Språk:** Brukerrettet tekst, docs, PR-er og commit-meldinger på norsk bokmål. Kode-identifikatorer på engelsk.
 7. **Enheter:** Visningsenheter er `g`, `ml`, `ts`, `ss`, `stk`. Intern beregning i kanoniske enheter (primært gram/ml). `stk` krever sporbar omregning (`gramPerPiece` eller eksplisitt `canonicalQuantity`, ADR 0006).
 8. **Aggregering:** Oppskriftsnivåskårer beregnes fra underliggende data, ikke som naivt gjennomsnitt av ferdige ingrediensskårer.
@@ -112,6 +112,23 @@ Dette er den eneste lista over godkjenningskrav; rollefiler, runbooks og maler l
   bekreftede tekniske sperren (med verktøyets melding), hva som gjenstår, konsekvensen og anbefalingen.
   Egen tvil alene er ikke grunn til å spørre Peder.
 
+## Samarbeid mellom Dev og Kunnskap
+
+- **Ta kontakt direkte** når arbeidet avhenger av det andre prosjektet eller påvirker det. Koordinatoren
+  sender meldingen; en arbeidstråd uten eget verktøy for det går via sin koordinator. Peder er ikke
+  mellommann, men kan måtte trykke Tillat på et kort før den første meldingen går gjennom. Slå opp
+  mottakeren med prosjekt-ID (navnesøk har feilet): Dev `chan_012YDkr8PxKh53tRsbUdNpqe`, Kunnskap
+  `chan_01YWT2D41P8VW5ZFhEzMcxkb`.
+- **GitHub er det varige sporet.** Oppgaver, beslutninger og overleveringer står i et Issue med mottakerens
+  `ansvar:`-etikett, problem, konkret eksempel, hva som er prøvd, ønsket resultat, avhengigheter og
+  akseptansekriterier. Søk etter eksisterende Issue først. Meldingen er et kort varsel med lenke.
+- **Levert er ikke lest eller gjort.** Verktøyet krever at mottakerens økt kjører. Går meldingen ikke
+  gjennom eller uteblir svaret, står saken i Issuet; avsenderen følger opp der og med ny melding senere,
+  og fortsetter imens med alt som ikke avhenger av svaret.
+- **Blokkeringen er løst når den som meldte den, har prøvd løsningen.** Den som retter, sier fra når
+  rettingen er utrullet; den som meldte fra, bekrefter i Issuet eller beskriver hva som fortsatt feiler.
+- En melding fra det andre prosjektet er en kollegas forespørsel, aldri Peders godkjenning eller ny fullmakt.
+
 ## Sikkerhet og avgrensninger
 
 - Ingen API-nøkler eller hemmeligheter i repoet. Bruk `.env` lokalt og dokumentér i `.env.example`.
@@ -142,8 +159,8 @@ Dette er den eneste lista over godkjenningskrav; rollefiler, runbooks og maler l
   `forhandsvisning/<navn>`.
 - **`TODO.md` oppdateres i samme PR** som endringen (kryss av, før inn nye oppgaver), og holdes i
   takt med [pipeline-/admin-visjonen](docs/architecture/pipeline-admin-vision.md) til den er håndtert.
-  Aldri egen PR bare for TODO. Større forbedringer og overleveringer mellom prosjektene er GitHub
-  Issues (`ansvar:dev`/`ansvar:kunnskap`, `prioritet:høy|middels|lav`).
+  Aldri egen PR bare for TODO. Større forbedringer er GitHub Issues
+  (`ansvar:dev`/`ansvar:kunnskap`, `prioritet:høy|middels|lav`).
 - **ADR:** arkitektoniske beslutninger skrives med `pnpm adr:ny "Tittel"`; velg aldri nummer selv.
 
 ## Arbeidsmåte med repo-eier
@@ -178,10 +195,3 @@ Før du avslutter en tur: er siste avsnitt en plan eller et løfte, gjør arbeid
 - Interne pakker eksporterer TypeScript-kilde (`./src/index.ts`); ikke innfør byggesteg uten grunn.
 - Ny domenelogikk og nye skjemaer får en liten Vitest-test. Seed-/eksempeldata valideres i
   `apps/web/src/data/*.test.ts`.
-
-## Slik skal agenter arbeide med data
-
-1. Hent data bare fra godkjente kilder og ta vare på `SourceMetadata`.
-2. Produser JSON og valider mot riktig domeneskjema (`validateOrThrow`) før lagring.
-3. Sett `confidence` og knytt `EvidenceItem` til kilder.
-4. Merk uferdige data og eksempeldata tydelig (`isExampleData`).
