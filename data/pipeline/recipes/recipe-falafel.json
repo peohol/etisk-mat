@@ -13,7 +13,10 @@
         "canonicalQuantity": 480,
         "canonicalUnit": "g",
         "note": "tørre, bløtlagt over natten",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 cups (480 g) chickpeas, drained"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -23,7 +26,10 @@
         "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
-        "form": "i skiver"
+        "form": "i skiver",
+        "sourceLines": [
+          "4 cloves of garlic, peeled and sliced"
+        ]
       },
       {
         "ingredientId": "ing-mvt-persille",
@@ -32,14 +38,20 @@
         "canonicalQuantity": 60,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "hakket"
+        "form": "hakket",
+        "sourceLines": [
+          "4 tablespoon parsley, chopped"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "optional": false,
-        "form": "i biter"
+        "form": "i biter",
+        "sourceLines": [
+          "1 onion, cut into chunks"
+        ]
       },
       {
         "ingredientId": "ing-mvt-korianderfro",
@@ -48,7 +60,10 @@
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "1 teaspoon (0.25 g) ground coriander"
+        ]
       },
       {
         "ingredientId": "ing-mvt-spisskummen",
@@ -57,7 +72,10 @@
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "1 teaspoon (0.75 g) ground cumin"
+        ]
       },
       {
         "ingredientId": "ing-kajennepepper",
@@ -65,7 +83,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 teaspoon (0.46 g) cayenne pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-bakepulver",
@@ -73,7 +94,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 teaspoon baking powder"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvetemel",
@@ -81,7 +105,10 @@
         "displayUnit": "ss",
         "canonicalQuantity": 90,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "6 tablespoon flour"
+        ]
       },
       {
         "ingredientId": "ing-mvt-solsikkeolje",
@@ -90,7 +117,10 @@
         "canonicalQuantity": 118,
         "canonicalUnit": "ml",
         "note": "til steking (solsikke- eller maisolje)",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "½ cup vegetable oil (sunflower or corn oil) for frying"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pitabrod",

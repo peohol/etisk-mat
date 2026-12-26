@@ -42,8 +42,6 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       bestilling til utføreren, pilot B, og deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
 - [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring
       ([#608](https://github.com/peohol/etisk-mat/issues/608), middels).
-- [ ] Deterministisk sjekk når standardiseringen mister en kildemengde («½ cup»)
-      ([#609](https://github.com/peohol/etisk-mat/issues/609), middels).
 - [ ] Prissøket henter flere treff: Kunnskap kjører de 18 søkene på nytt og lukker saken
       ([#637](https://github.com/peohol/etisk-mat/issues/637), høy).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP

@@ -12,7 +12,10 @@
         "displayQuantity": 4,
         "displayUnit": "stk",
         "optional": false,
-        "form": "moset"
+        "form": "moset",
+        "sourceLines": [
+          "4 avocados"
+        ]
       },
       {
         "ingredientId": "ing-pico-de-gallo",
@@ -20,20 +23,29 @@
         "displayUnit": "ss",
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 tablespoons pico de gallo"
+        ]
       },
       {
         "ingredientId": "ing-limesaft",
         "unspecifiedQuantity": true,
         "note": "saft av ½ lime",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Juice of ½ lime"
+        ]
       },
       {
         "ingredientId": "ing-mvt-jalape-o",
         "displayQuantity": 2,
         "displayUnit": "stk",
         "optional": false,
-        "form": "hakket"
+        "form": "hakket",
+        "sourceLines": [
+          "2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -41,7 +53,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 teaspoon salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
@@ -49,7 +64,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 20,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "4 teaspoons olive oil"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -58,7 +76,10 @@
         "canonicalQuantity": 7.5,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "1 ½ teaspoon minced garlic"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -67,14 +88,20 @@
         "canonicalQuantity": 2.5,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "½ teaspoon of ground black pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-jalape-o",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-koriander",

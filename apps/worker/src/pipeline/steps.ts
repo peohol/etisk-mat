@@ -7,6 +7,7 @@ import {
   RejectedCandidate,
   Slug,
   canTransitionCandidate,
+  accountForSourceLines,
   crossCheckIngredientQuantities,
   detectCompositeIngredientReviewIssues,
   detectContainerInconsistencyReviewIssues,
@@ -48,6 +49,7 @@ import {
   type ReviewIssue,
   type Score,
   type SkepticReview,
+  type SourceLineAccounting,
   type SourceRecord,
   type IngredientDataBorrow,
   type IngredientWelfareSource,
@@ -545,6 +547,25 @@ export async function runExtractStep(
   return { candidate: advanced, run: extraction.run, outcome: "advanced", data: extraction.data };
 }
 
+/** Feilmelding agenten kan rette svaret sitt etter, eller `null` når alle kildelinjene er gjort rede for. */
+function describeSourceLineAccounting(accounting: SourceLineAccounting): string | null {
+  const quote = (lines: readonly string[]) => lines.map((line) => `«${line}»`).join(", ");
+  const problems = [
+    accounting.unknown.length > 0
+      ? `"sourceLines" må være ordrett lik en linje i ekstraktets ingredientLines; dette er det ikke: ${quote(accounting.unknown)}.`
+      : null,
+    accounting.missing.length > 0
+      ? `Kilden oppgir en mengde for ${quote(accounting.missing)}, men ingen ingredienslinje viser til kildelinjen i "sourceLines". Legg til linjen, eller koble den.`
+      : null,
+    accounting.lost.length > 0
+      ? `Kilden oppgir en mengde for ${quote(accounting.lost)}, men linjen står uten mengde. Regn målet om (cups, oz m.m.) eller bruk "stk" med "countedUnit".`
+      : null,
+  ].filter((problem) => problem !== null);
+  return problems.length > 0
+    ? `Kildemengder er ikke gjort rede for (ADR 0101). ${problems.join(" ")}`
+    : null;
+}
+
 /** Steg 5 (+6): standardisering til bokmål/stilguide – fyller også parser-feltene (v1). */
 export async function runStandardizeStep(
   candidate: RecipeCandidate,
@@ -594,6 +615,15 @@ export async function runStandardizeStep(
       `Mengde-kryssjekk: kilden oppgir ${detail}, men ingen ingrediens i utkastet har tilsvarende kanonisk mengde – mulig feiltolket tall (ADR 0101).`,
       stores,
     );
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  // Regnskap for kildelinjene (#609): kryssjekken over hopper over cups, oz og antall. Her skal hver
+  // kildelinje som oppgir en mengde, uansett mål, gjenfinnes i en oppskriftslinje som har mengde.
+  const accountingError = describeSourceLineAccounting(
+    accountForSourceLines(extract.ingredientLines, standardization.data.ingredients),
+  );
+  if (accountingError !== null) {
+    const halted = await haltCandidate(candidate, accountingError, stores);
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
   let advanced = await advanceCandidate(

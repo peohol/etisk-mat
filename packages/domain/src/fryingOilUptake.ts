@@ -1,4 +1,5 @@
 import { UnspecifiedQuantityNote } from "./recipe";
+import { statesQuantity } from "./sourceQuantity";
 
 /**
  * Olje til frityr (ADR 0184 pkt. 11). Oppskrifter skriver ofte bare «olje til frityrsteking», men
@@ -96,14 +97,14 @@ export function fryingOilGrams(study: FryingOilUptakeStudy, friedGrams: number):
  * «2 dl olje til steking»)? Da er kildens mengde fasit, og et utregnet opptak brukes ikke: opptaket kan
  * ikke være større enn oljen oppskriften bruker, og ofte er det grunn steking i panne, ikke frityr.
  * Standardiseringen kan miste en ikke-metrisk mengde og skrive «til frityrsteking», så sjekken leser
- * kildelinjene, ikke linjens notat. Ren funksjon: en linje teller når den starter med et tall eller en
- * brøk og nevner både fett og steking.
+ * kildelinjene, ikke linjens notat. Ren funksjon: en linje teller når den oppgir en mengde
+ * (`statesQuantity`) og nevner både fett og steking.
  */
 export function sourceStatesFryingFatQuantity(sourceIngredientLines: readonly string[]): boolean {
   // Norske sammensetninger («rapsolje», «frityrfett») har fettordet til slutt.
   const fat = /\b(?:oil|fat|lard|shortening|ghee)\b|(?:olje|fett|smult)\b/i;
   const frying = /\b(?:fry|frying|fried|deep[- ]?fry\w*|frityr\w*|steking|steke|stek)\b/i;
   return sourceIngredientLines.some(
-    (line) => /^\s*[\d½⅓⅔¼¾⅛]/.test(line) && fat.test(line) && frying.test(line),
+    (line) => statesQuantity(line) && fat.test(line) && frying.test(line),
   );
 }

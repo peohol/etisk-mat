@@ -87,6 +87,37 @@ function uncertainMatchIssue(linePosition: number, ingredientId: string): Review
 }
 
 describe("planReviewResolutions", () => {
+  it("accept_unspecified avvises når kilden oppgir mengden, men set_quantity går (#609)", () => {
+    const recipe = makeRecipe([
+      line({
+        ingredientId: "ing-mvt-solsikkeolje",
+        unspecifiedQuantity: true,
+        sourceLines: ["½ cup vegetable oil for frying"],
+      }),
+    ]);
+    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const accept = planReviewResolutions(
+      recipe,
+      [issue!],
+      [resolution(issue!.id, "accept_unspecified")],
+      NOW,
+    );
+    expect(accept.outcomes[0]).toMatchObject({ applied: false });
+    expect(accept.outcomes[0]?.reason).toContain("½ cup vegetable oil for frying");
+    const set = planReviewResolutions(
+      recipe,
+      [issue!],
+      [
+        resolution(issue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 118, displayUnit: "ml" },
+        }),
+      ],
+      NOW,
+    );
+    expect(set.outcomes[0]?.applied).toBe(true);
+    expect(detectRecipeShapeReviewIssues("cand-1", set.recipe.ingredients, TS)).toEqual([]);
+  });
+
   it("accept_unspecified godtar en linje uten mengde, og den flagges ikke igjen (ADR 0184)", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
