@@ -157,17 +157,6 @@
       "updatedAt": "2026-12-26T06:33:49.245Z"
     },
     {
-      "id": "ing-matolje",
-      "canonicalName": "Nøytral matolje",
-      "slug": "matolje",
-      "category": "fett_olje",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-07-02T12:47:01.030Z",
-      "updatedAt": "2026-07-02T12:47:01.030Z"
-    },
-    {
       "id": "ing-mozzarella",
       "canonicalName": "Mozzarella",
       "slug": "mozzarella",
@@ -283,17 +272,6 @@
       "updatedAt": "2026-12-26T06:34:00.356Z"
     },
     {
-      "id": "ing-stekt-tofu",
-      "canonicalName": "Stekt tofu",
-      "slug": "stekt-tofu",
-      "category": "belgfrukt",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-07-02T12:47:01.030Z",
-      "updatedAt": "2026-07-02T12:47:01.030Z"
-    },
-    {
       "id": "ing-svin-char-siu",
       "canonicalName": "Char siu (kinesisk bbq-svin)",
       "slug": "svin-char-siu",
@@ -352,7 +330,1038 @@
     }
   ],
   "adminEvidence": [],
-  "reviewable": [],
+  "reviewable": [
+    {
+      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
+      "recipe": {
+        "id": "recipe-arme-riddere",
+        "title": "Arme riddere",
+        "slug": "arme-riddere",
+        "description": "Brødskiver vendt i egg og melk og stekt gylne i panne, med valgfritt krydder og tilbehør.",
+        "servings": 3,
+        "servingsNotInSource": true,
+        "totalTimeMinutes": 10,
+        "ingredients": [
+          {
+            "ingredientId": "ing-mvt-egg",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "section": "Arme riddere",
+            "optional": false,
+            "sourceLines": [
+              "1 egg"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-melk",
+            "displayQuantity": 60,
+            "displayUnit": "ml",
+            "canonicalQuantity": 60,
+            "canonicalUnit": "ml",
+            "note": "eller fløte; mer gir mykere arme riddere, mindre gir fastere",
+            "section": "Arme riddere",
+            "optional": false,
+            "sourceLines": [
+              "About ¼ cup (60 ml / 2 oz) milk or cream (more for softer, less eggy French toast; less for firmer, more eggy toast)"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-loff",
+            "displayQuantity": 3,
+            "displayQuantityMin": 2,
+            "displayUnit": "stk",
+            "countedUnit": "skive",
+            "note": "helst brød med fast skorpe",
+            "section": "Arme riddere",
+            "optional": false,
+            "sourceLines": [
+              "2–3 slices bread (see notes)"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-smor",
+            "unspecifiedQuantity": true,
+            "note": "til steking; eller margarin eller matolje",
+            "section": "Arme riddere",
+            "optional": false,
+            "sourceLines": [
+              "Butter, margarine, or cooking oil"
+            ]
+          },
+          {
+            "ingredientId": "ing-vaniljeekstrakt",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "section": "Smakstilsetninger",
+            "optional": true,
+            "sourceLines": [
+              "½ teaspoon vanilla extract or similar"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-kanel",
+            "displayQuantity": 1,
+            "displayQuantityMin": 0.25,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
+            "note": "eller muskatnøtt eller annet malt krydder som passer til søt mat",
+            "section": "Smakstilsetninger",
+            "optional": true,
+            "form": "malt",
+            "sourceLines": [
+              "¼–1 teaspoon nutmeg, cinnamon or other powdered spices suitable for sweet foods"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-sukker",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "note": "eller honning",
+            "section": "Smakstilsetninger",
+            "optional": true,
+            "sourceLines": [
+              "½ teaspoon sugar or honey"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "canonicalQuantity": 1.25,
+            "canonicalUnit": "ml",
+            "section": "Smakstilsetninger",
+            "optional": true,
+            "sourceLines": [
+              "¼ teaspoon salt"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "canonicalQuantity": 1.25,
+            "canonicalUnit": "ml",
+            "section": "Smakstilsetninger",
+            "optional": true,
+            "form": "malt",
+            "sourceLines": [
+              "¼ teaspoon pepper"
+            ]
+          }
+        ],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade",
+          "Visp",
+          "Målebeger",
+          "Måleskjeer",
+          "Eggebolle",
+          "Tallerkener"
+        ],
+        "preparationSteps": [
+          "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke."
+        ],
+        "cookingSteps": [
+          "Varm en stekepanne på middels til lav varme.",
+          "Smelt smøret i pannen.",
+          "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
+          "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
+          "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan."
+        ],
+        "steps": [
+          "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.",
+          "Varm en stekepanne på middels til lav varme.",
+          "Smelt smøret i pannen.",
+          "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
+          "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
+          "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan."
+        ],
+        "structuredSteps": [
+          {
+            "id": "s-0",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem alt: egg, melk, loff og smør. Finn også frem smakstilsetningene du vil bruke: vaniljeekstrakt, kanel, sukker, salt og pepper.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 60,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 3,
+                "displayUnit": "stk",
+                "note": "2–3 skiver"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "note": "til steking"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "ts",
+                "note": "valgfritt, ¼–1 ts"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "displayQuantity": 0.25,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              },
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 0.25,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-1",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyr: stekepanne, stekespade, visp, målebeger, måleskjeer, tallerkener og en vid bolle til eggeblandingen.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Stekepanne",
+              "Stekespade",
+              "Visp",
+              "Målebeger",
+              "Måleskjeer",
+              "Eggebolle",
+              "Tallerkener"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-2",
+            "order": 2,
+            "kind": "combine",
+            "text": "Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 60,
+                "displayUnit": "ml"
+              }
+            ],
+            "equipment": [
+              "Eggebolle",
+              "Målebeger",
+              "Visp"
+            ],
+            "introducesContainers": [
+              {
+                "id": "eggebolle",
+                "label": "eggebolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": [],
+            "sensoryCue": "til det ikke er striper av eggehvite igjen"
+          },
+          {
+            "id": "s-3",
+            "order": 3,
+            "kind": "combine",
+            "text": "Mål smakstilsetningene du vil bruke, rett i eggebollen: vaniljeekstrakt, kanel, sukker, salt og pepper. Visp dem inn.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "ts",
+                "note": "valgfritt, ¼–1 ts"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "displayQuantity": 0.25,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              },
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 0.25,
+                "displayUnit": "ts",
+                "note": "valgfritt"
+              }
+            ],
+            "equipment": [
+              "Eggebolle",
+              "Måleskjeer",
+              "Visp"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "eggebolle"
+            ],
+            "dependsOn": [
+              "s-2"
+            ]
+          },
+          {
+            "id": "s-4",
+            "order": 4,
+            "kind": "cook",
+            "text": "Varm stekepannen på middels til lav varme.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Stekepanne"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-5",
+            "order": 5,
+            "kind": "cook",
+            "text": "Smelt smøret i stekepannen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 3,
+                "note": "til steking"
+              }
+            ],
+            "equipment": [
+              "Stekepanne"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-4"
+            ],
+            "sensoryCue": "til smøret er smeltet"
+          },
+          {
+            "id": "s-6",
+            "order": 6,
+            "kind": "combine",
+            "text": "Vend loffskivene i eggebollen til begge sider er dekket og har trukket til seg litt av eggeblandingen. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 3,
+                "displayUnit": "stk",
+                "note": "2–3 skiver"
+              }
+            ],
+            "equipment": [
+              "Eggebolle"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "eggebolle"
+            ],
+            "dependsOn": [
+              "s-3"
+            ],
+            "sensoryCue": "til begge sider er dekket"
+          },
+          {
+            "id": "s-7",
+            "order": 7,
+            "kind": "cook",
+            "text": "Legg skivene i stekepannen og stek dem til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2
+              }
+            ],
+            "equipment": [
+              "Stekepanne",
+              "Stekespade"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-5",
+              "s-6"
+            ],
+            "sensoryCue": "til skivene er gylne på begge sider og gjennomstekte"
+          },
+          {
+            "id": "s-8",
+            "order": 8,
+            "kind": "serve",
+            "text": "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2
+              }
+            ],
+            "equipment": [
+              "Tallerkener"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-7"
+            ]
+          }
+        ],
+        "source": {
+          "id": "srcmeta-arme-riddere",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:French Toast",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:French_Toast",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-12-26T06:30:13.002Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [
+          "frokost",
+          "egg"
+        ],
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-12-26T06:31:52.851Z",
+        "updatedAt": "2026-12-26T07:22:21.434Z"
+      }
+    },
+    {
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "recipe": {
+        "id": "recipe-pasta-med-spinat-og-pekannotter",
+        "title": "Pasta med spinat og pekannøtter",
+        "slug": "pasta-med-spinat-og-pekannotter",
+        "description": "Pasta med stekt løk, hvitløk, spinat og pekannøtter, med feta om du vil.",
+        "servings": 4,
+        "servingsNotInSource": true,
+        "ingredients": [
+          {
+            "ingredientId": "ing-pasta",
+            "displayQuantity": 500,
+            "displayUnit": "g",
+            "canonicalQuantity": 500,
+            "canonicalUnit": "g",
+            "note": "helst penne",
+            "optional": false,
+            "condition": "tørket",
+            "sourceLines": [
+              "500 grams pasta (ideally penne)"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-olivenolje",
+            "displayQuantity": 3,
+            "displayUnit": "ss",
+            "canonicalQuantity": 45,
+            "canonicalUnit": "ml",
+            "note": "rause spiseskjeer",
+            "optional": false,
+            "sourceLines": [
+              "3 generous tablespoons olive oil"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hvitlok",
+            "displayQuantity": 2,
+            "displayUnit": "stk",
+            "countedUnit": "fedd",
+            "note": "store fedd",
+            "optional": false,
+            "form": "hakket",
+            "sourceLines": [
+              "2 large garlic cloves, chopped"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-lok",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "note": "helst rødløk",
+            "optional": false,
+            "form": "i skiver",
+            "sourceLines": [
+              "1 onion (ideally red), sliced"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pekannotter",
+            "displayQuantity": 178,
+            "displayUnit": "ml",
+            "canonicalQuantity": 178,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "form": "halve",
+            "sourceLines": [
+              "¾ cup pecan halves"
+            ]
+          },
+          {
+            "ingredientId": "ing-spinat",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "countedUnit": "pakke",
+            "note": "eller en moderat mengde fersk spinat",
+            "optional": false,
+            "condition": "frossen",
+            "sourceLines": [
+              "1 pack of frozen spinach, or, better, a moderate amount of fresh spinach"
+            ]
+          },
+          {
+            "ingredientId": "ing-chiliflak",
+            "unspecifiedQuantity": true,
+            "note": "etter smak",
+            "optional": false,
+            "sourceLines": [
+              "Crushed red pepper flakes, to taste"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "unspecifiedQuantity": true,
+            "note": "etter smak",
+            "optional": false,
+            "sourceLines": [
+              "Salt to taste"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-feta",
+            "displayQuantity": 237,
+            "displayUnit": "ml",
+            "canonicalQuantity": 237,
+            "canonicalUnit": "ml",
+            "note": "eller et alternativ til feta",
+            "optional": true,
+            "sourceLines": [
+              "1 cup feta cheese or feta substitute (optional)"
+            ]
+          }
+        ],
+        "equipment": [
+          "Kjele",
+          "Stekepanne",
+          "Dørslag",
+          "Kniv",
+          "Skjærefjøl",
+          "Kjøkkenvekt",
+          "Målebeger",
+          "Måleskjeer",
+          "Sleiv",
+          "Pastabolle",
+          "Hvitløksskål",
+          "Løkbolle",
+          "Nøtteskål",
+          "Fetaskål"
+        ],
+        "preparationSteps": [
+          "Hakk hvitløken, og skjær løken i skiver."
+        ],
+        "cookingSteps": [
+          "Kok opp en kjele med vann, og kok pastaen al dente. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
+          "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
+          "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
+          "Tilsett pekannøttene, og stek dem i 2 minutter.",
+          "Tilsett spinaten, og stek til den er gjennomvarm.",
+          "Smak til med salt.",
+          "Ha sausen over pastaen, og server med fetaost om du ønsker."
+        ],
+        "steps": [
+          "Hakk hvitløken, og skjær løken i skiver.",
+          "Kok opp en kjele med vann, og kok pastaen al dente. Smak på den omtrent 2 minutter før tiden på pakken, og hell av vannet når den er ferdig.",
+          "Ha olivenolje, chiliflak og hvitløk i en kald stekepanne mens pastaen koker, og sett den på middels varme.",
+          "Tilsett løken etter kort tid, og stek den til den er lett brunet.",
+          "Tilsett pekannøttene, og stek dem i 2 minutter.",
+          "Tilsett spinaten, og stek til den er gjennomvarm.",
+          "Smak til med salt.",
+          "Ha sausen over pastaen, og server med fetaost om du ønsker."
+        ],
+        "structuredSteps": [
+          {
+            "id": "s-0",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem alt: pasta, hvitløk, løk, spinat, pekannøtter, olivenolje, chiliflak og salt, og feta hvis du vil ha det til.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 500,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 2,
+                "displayUnit": "stk",
+                "note": "store fedd"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "stk",
+                "note": "1 pakke frossen spinat"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 178,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 3,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "note": "etter smak"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "note": "etter smak"
+              },
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 237,
+                "displayUnit": "ml",
+                "note": "valgfritt"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-1",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyr: kjele, stekepanne, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en stor bolle til pastaen, en liten skål til hvitløken, en bolle til løken, en skål til nøttene og en skål til fetaen.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Kjele",
+              "Stekepanne",
+              "Dørslag",
+              "Kniv",
+              "Skjærefjøl",
+              "Kjøkkenvekt",
+              "Målebeger",
+              "Måleskjeer",
+              "Sleiv",
+              "Pastabolle",
+              "Hvitløksskål",
+              "Løkbolle",
+              "Nøtteskål",
+              "Fetaskål"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-2",
+            "order": 2,
+            "kind": "prep",
+            "text": "Hakk hvitløken og ha den i hvitløksskålen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 2,
+                "displayUnit": "stk",
+                "note": "hakket"
+              }
+            ],
+            "equipment": [
+              "Kniv",
+              "Skjærefjøl",
+              "Hvitløksskål"
+            ],
+            "introducesContainers": [
+              {
+                "id": "hvitloksskal",
+                "label": "hvitløksskål"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-3",
+            "order": 3,
+            "kind": "prep",
+            "text": "Skjær løken i skiver og ha dem i løkbollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 1,
+                "displayUnit": "stk",
+                "note": "i skiver"
+              }
+            ],
+            "equipment": [
+              "Kniv",
+              "Skjærefjøl",
+              "Løkbolle"
+            ],
+            "introducesContainers": [
+              {
+                "id": "lokbolle",
+                "label": "løkbolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-4",
+            "order": 4,
+            "kind": "measure",
+            "text": "Mål opp pekannøttene og ha dem i nøtteskålen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 178,
+                "displayUnit": "ml"
+              }
+            ],
+            "equipment": [
+              "Målebeger",
+              "Nøtteskål"
+            ],
+            "introducesContainers": [
+              {
+                "id": "notteskal",
+                "label": "nøtteskål"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-5",
+            "order": 5,
+            "kind": "measure",
+            "text": "Mål opp fetaen og ha den i fetaskålen, hvis du vil ha feta til.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 237,
+                "displayUnit": "ml",
+                "note": "valgfritt"
+              }
+            ],
+            "equipment": [
+              "Målebeger",
+              "Fetaskål"
+            ],
+            "introducesContainers": [
+              {
+                "id": "fetaskal",
+                "label": "fetaskål"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-6",
+            "order": 6,
+            "kind": "measure",
+            "text": "Vei opp pastaen i pastabollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 500,
+                "displayUnit": "g"
+              }
+            ],
+            "equipment": [
+              "Kjøkkenvekt",
+              "Pastabolle"
+            ],
+            "introducesContainers": [
+              {
+                "id": "pastabolle",
+                "label": "pastabolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-7",
+            "order": 7,
+            "kind": "cook",
+            "text": "Kok opp rikelig med vann i kjelen.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Kjele"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [],
+            "sensoryCue": "til vannet fosskoker"
+          },
+          {
+            "id": "s-8",
+            "order": 8,
+            "kind": "cook",
+            "text": "Hell pastaen fra pastabollen i kjelen og kok den al dente. Smak på den omtrent 2 minutter før tiden på pakken. Lag sausen i stekepannen mens pastaen koker.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              }
+            ],
+            "equipment": [
+              "Kjele"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "pastabolle"
+            ],
+            "dependsOn": [
+              "s-7"
+            ],
+            "sensoryCue": "til pastaen er mør, men fortsatt har litt motstand"
+          },
+          {
+            "id": "s-9",
+            "order": 9,
+            "kind": "cook",
+            "text": "Ha olivenoljen, chiliflak etter smak og hvitløken fra hvitløksskålen i en kald stekepanne. Sett stekepannen på middels varme.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 3,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "note": "etter smak"
+              },
+              {
+                "recipeIngredientPosition": 2
+              }
+            ],
+            "equipment": [
+              "Stekepanne",
+              "Måleskjeer"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "hvitloksskal"
+            ],
+            "dependsOn": []
+          },
+          {
+            "id": "s-10",
+            "order": 10,
+            "kind": "cook",
+            "text": "Tilsett løken fra løkbollen etter kort tid, og stek den til den er lett brunet.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 3
+              }
+            ],
+            "equipment": [
+              "Stekepanne",
+              "Sleiv"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "lokbolle"
+            ],
+            "dependsOn": [
+              "s-9"
+            ],
+            "sensoryCue": "til løken er lett brunet"
+          },
+          {
+            "id": "s-11",
+            "order": 11,
+            "kind": "cook",
+            "text": "Tilsett pekannøttene fra nøtteskålen, og stek dem i 2 minutter.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 4
+              }
+            ],
+            "equipment": [
+              "Stekepanne",
+              "Sleiv"
+            ],
+            "timer": {
+              "durationSeconds": 120,
+              "label": "Stek pekannøttene",
+              "optional": false
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "notteskal"
+            ],
+            "dependsOn": [
+              "s-10"
+            ]
+          },
+          {
+            "id": "s-12",
+            "order": 12,
+            "kind": "cook",
+            "text": "Tilsett spinaten rett fra pakken, og stek til den er gjennomvarm.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "stk",
+                "note": "1 pakke"
+              }
+            ],
+            "equipment": [
+              "Stekepanne",
+              "Sleiv"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-11"
+            ],
+            "sensoryCue": "til spinaten er gjennomvarm"
+          },
+          {
+            "id": "s-13",
+            "order": 13,
+            "kind": "cook",
+            "text": "Smak til sausen i stekepannen med salt.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 7,
+                "note": "etter smak"
+              }
+            ],
+            "equipment": [
+              "Stekepanne"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-12"
+            ]
+          },
+          {
+            "id": "s-14",
+            "order": 14,
+            "kind": "cook",
+            "text": "Hell av pastavannet i dørslaget når pastaen er al dente, og ha pastaen tilbake i kjelen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              }
+            ],
+            "equipment": [
+              "Dørslag",
+              "Kjele"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-8"
+            ]
+          },
+          {
+            "id": "s-15",
+            "order": 15,
+            "kind": "serve",
+            "text": "Ha sausen fra stekepannen over pastaen, og server. Dryss over fetaen fra fetaskålen om du ønsker.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 8,
+                "note": "valgfritt"
+              }
+            ],
+            "equipment": [
+              "Kjele",
+              "Stekepanne"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "fetaskal"
+            ],
+            "dependsOn": [
+              "s-13",
+              "s-14"
+            ]
+          }
+        ],
+        "source": {
+          "id": "srcmeta-pasta-med-spinat-og-pekannotter",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Pecan Spinach Pasta",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Pecan_Spinach_Pasta",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-12-26T06:30:11.738Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [
+          "pasta"
+        ],
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-12-26T06:31:58.687Z",
+        "updatedAt": "2026-12-26T07:22:20.368Z"
+      }
+    }
+  ],
   "recipeIngredientIds": [
     "ing-chili",
     "ing-italiensk-krydder",
@@ -433,7 +1442,6 @@
     "ing-chiliflak",
     "ing-dijonsennep",
     "ing-lonnesirup",
-    "ing-matolje",
     "ing-mvt-egg",
     "ing-mvt-feta",
     "ing-mvt-honning",
@@ -447,6 +1455,7 @@
     "ing-mvt-olivenolje",
     "ing-mvt-pekannotter",
     "ing-mvt-pepper",
+    "ing-mvt-rapsolje",
     "ing-mvt-salt",
     "ing-mvt-sitronsaft",
     "ing-mvt-smor",
