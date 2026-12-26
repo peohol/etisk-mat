@@ -128,6 +128,13 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     expect(issues.every((issue) => issue.candidateId === CANDIDATE)).toBe(true);
   });
 
+  it("måler hvilke linjer som mangler vekt nå, og sier fra når oppskriften ikke finnes (#582)", async () => {
+    const port = createWebRecipeIssuePort();
+    // Linjene i gazpachoen har vekt eller er bevisst uten mengde.
+    expect(await port.unresolvedWeightPositions!(CANDIDATE)).toEqual(new Set());
+    expect(await port.unresolvedWeightPositions!("finnes-ikke")).toBeNull();
+  });
+
   it("forhåndsviser og lagrer en mengde bare én gang, og aldri på et utdatert grunnlag", async () => {
     const port = createWebRecipeIssuePort();
     const preview = await port.preview(CHILI_QUANTITY);

@@ -48,8 +48,9 @@ regnes med i skårene.
    regelen. En kildebelagt tetthet går alltid foran. Når prisen faktisk er regnet fra volum, får den
    lagrede prisversjonen en fast merknad om antakelsen i begrunnelsen, så den er sporbar på
    ingredienssiden og for kontrolløren. Regelen om vaniljeekstrakt (c2f57179) fikk `grants` med
-   migrasjon 20261209980000. Gjelder foreløpig bare pris; omregning av volum i oppskrifter
-   (pipelinen) bruker ikke regelen ennå.
+   migrasjon 20261209980000. Volum i oppskrifter bruker samme antakelse (tillegg
+   2026-12-26, #582): vaniljeekstrakt låner tettheten fra vann i registeret over datalån (ADR 0130), så
+   nettsiden, pipelinen og agentene regner likt, og lånet vises på ingredienssiden.
 8. **Standardporsjon for tilbehør (tillegg 2026-12-09).** Repo-eier valgte «Standardporsjon fra kilde»
    for tilbehør «til servering» (loff, pitabrød). `grants: ["standard_portion"]` gir agenten lov til
    `set_quantity` uten tall i oppskriftsteksten, men bare med nøyaktig mengden koden regner ut:

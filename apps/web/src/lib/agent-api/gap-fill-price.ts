@@ -93,7 +93,10 @@ async function findIngredient(key: string): Promise<Ingredient | undefined> {
  * kall; kan de ikke leses, antas ingenting.
  */
 async function massContextFor(ingredient: Ingredient) {
-  const rules = await loadDecidedClarificationRules();
+  const [rules, borrowExpansion] = await Promise.all([
+    loadDecidedClarificationRules(),
+    loadActiveBorrowExpansion(),
+  ]);
   const subject = {
     ingredientId: ingredient.id,
     slug: ingredient.slug,
@@ -102,6 +105,7 @@ async function massContextFor(ingredient: Ingredient) {
   return priceMassContext(ingredient, {
     assumeWaterDensity: ruleAllowsWaterDensity(rules, subject),
     allowDrainedFraction: ruleAllowsDrainedFraction(rules, subject),
+    borrowedDensity: borrowExpansion.borrowedDensityByIngredientId.get(ingredient.id)?.value,
   });
 }
 

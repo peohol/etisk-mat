@@ -47,13 +47,26 @@ import {
  */
 export function priceMassContext(
   ingredient: Pick<Ingredient, "id" | "canonicalName" | "densityGramPerMl" | "gramPerPiece">,
-  options: { assumeWaterDensity?: boolean; allowDrainedFraction?: boolean } = {},
+  options: {
+    assumeWaterDensity?: boolean;
+    allowDrainedFraction?: boolean;
+    /** Tettheten ingrediensen har fått via et datalån (ADR 0130), når den har det. */
+    borrowedDensity?: number;
+  } = {},
 ): PriceMassContext {
+  // Regelen om å regne som vann er også lagt inn som et datalån fra vann, så oppskriftene bruker den
+  // (ADR 0184 pkt. 7). Da er tettheten på ingrediensen den samme antakelsen, og prisen skal merkes.
+  const ownDensity =
+    options.assumeWaterDensity === true &&
+    options.borrowedDensity === WATER_DENSITY_GRAM_PER_ML &&
+    ingredient.densityGramPerMl === options.borrowedDensity
+      ? undefined
+      : ingredient.densityGramPerMl;
   const sourced =
-    ingredient.densityGramPerMl === undefined || ingredient.gramPerPiece === undefined
+    ownDensity === undefined || ingredient.gramPerPiece === undefined
       ? lookupMassFacts(ingredient.id, ingredient.canonicalName)
       : undefined;
-  const knownDensity = ingredient.densityGramPerMl ?? sourced?.densityGramPerMl;
+  const knownDensity = ownDensity ?? sourced?.densityGramPerMl;
   // Redaksjonens regel (ADR 0184, `assume_water_density`) gjelder bare når ingen kilde har tettheten.
   const densityAssumed = knownDensity === undefined && options.assumeWaterDensity === true;
   const densityGramPerMl = densityAssumed ? WATER_DENSITY_GRAM_PER_ML : knownDensity;

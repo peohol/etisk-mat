@@ -28,7 +28,7 @@ import {
 import { buildResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
-import { loadResumeStatus } from "@/data/recipe-readiness";
+import { loadResumeStatus, loadUnresolvedWeightPositions } from "@/data/recipe-readiness";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
@@ -487,6 +487,10 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         sourceFoodName:
           facts?.matchedFoodName ?? `tetthet lånt fra ${borrowed?.fromId ?? "ukjent"}`,
       };
+    },
+
+    async unresolvedWeightPositions(candidateId) {
+      return loadUnresolvedWeightPositions(candidateId);
     },
 
     async openLineIssues(candidateId) {

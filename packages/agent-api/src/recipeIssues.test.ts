@@ -56,10 +56,11 @@ const BREAD: RecipeIssueRecipe["ingredients"][number] = {
 function setup(
   lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> = {},
   otherLines: RecipeIssueRecipe["ingredients"] = [],
+  issues: RecipeIssueView[] = [QUANTITY, EQUIPMENT, DATA_GAP],
 ) {
   const base = fakePorts();
   const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
-  let open = [QUANTITY, EQUIPMENT, DATA_GAP];
+  let open = issues;
   const recorded: Array<ProposedRecipeResolution & { reviewedBy: string }> = [];
   const reruns: string[][] = [];
   let fingerprint = "v1";
@@ -934,6 +935,93 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
     expect(guessed).toMatchObject({ ok: false, code: "quantity_not_in_source" });
     expect([...tasks.values()].some((item) => item.kind === "quality_check")).toBe(false);
+  });
+
+  it("en linje uten vekt løses bare med en vekt fra kilden, aldri med samme mengde eller et anslag (#582)", async () => {
+    const weightIssue = (sourceLine: string): RecipeIssueView => ({
+      ...issue("issue-vekt", "missing_weight"),
+      context: { sourceLine },
+    });
+    expect(agentActionsForIssue(weightIssue(""))).toEqual(["set_quantity", "requeue"]);
+
+    const propose = async (
+      sourceLine: string,
+      resolution: { displayQuantity: number; displayUnit: string } | { action: "requeue" },
+      facts: { densityGramPerMl?: number; gramPerPiece?: number } | null = null,
+      stillMissing?: number[] | null,
+    ) => {
+      const { ports, claim, resolveOne } = setup(
+        {
+          ingredientId: "ing-spinat",
+          name: "Spinat",
+          displayQuantity: 1,
+          displayUnit: "stk",
+          countedUnit: "pakke",
+          note: null,
+          optional: false,
+          unspecifiedQuantity: false,
+        },
+        [],
+        [weightIssue(sourceLine)],
+      );
+      const target = {
+        ...ports,
+        recipeIssues: {
+          ...ports.recipeIssues,
+          portionMassFacts: async () => (facts ? { ...facts, sourceFoodName: "Spinat" } : null),
+          ...(stillMissing !== undefined
+            ? { unresolvedWeightPositions: async () => stillMissing && new Set(stillMissing) }
+            : {}),
+        },
+      };
+      await dispatch(target, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = resolveOne("issue-vekt");
+      claim(task.id);
+      return dispatch(target, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_quantity", ...resolution },
+          rationale: "Mengden er lest av kildelinjen.",
+        },
+      });
+    };
+
+    const rejected = { ok: false, code: "weight_still_missing" };
+    // «1 pakke» på nytt gir fortsatt ingen vekt, heller ikke når vekten av ett helt stykke er kjent.
+    const onePack = { displayQuantity: 1, displayUnit: "stk" };
+    expect(await propose("1 pack of frozen spinach", onePack)).toMatchObject(rejected);
+    expect(await propose("1 pack of frozen spinach", onePack, { gramPerPiece: 20 })).toMatchObject(
+      rejected,
+    );
+    // En vekt som ikke står i kilden, er et anslag.
+    expect(
+      await propose("1 pack of frozen spinach", { displayQuantity: 450, displayUnit: "g" }),
+    ).toMatchObject(rejected);
+    // Volum i kilden gir bare vekt når tettheten er kjent.
+    const volume = { displayQuantity: 200, displayUnit: "ml" };
+    expect(await propose("1 pack (200 ml) spinach", volume)).toMatchObject(rejected);
+    expect(
+      await propose("1 pack (200 ml) spinach", volume, { densityGramPerMl: 0.4 }),
+    ).toMatchObject({ ok: true });
+    // Kilden oppgir vekten.
+    expect(
+      await propose("1 pack (300 g) of frozen spinach", {
+        displayQuantity: 300,
+        displayUnit: "g",
+      }),
+    ).toMatchObject({ ok: true, data: { action: "set_quantity" } });
+    // En ny kjøring hjelper bare når linjen (posisjon 8) har fått vekt siden sist.
+    const requeue = { action: "requeue" } as const;
+    const source = "1 pack of frozen spinach";
+    expect(await propose(source, requeue, null, [8])).toMatchObject(rejected);
+    expect(await propose(source, requeue, null, null)).toMatchObject(rejected);
+    expect(await propose(source, requeue)).toMatchObject(rejected);
+    expect(await propose(source, requeue, null, [3])).toMatchObject({
+      ok: true,
+      data: { action: "requeue" },
+    });
   });
 
   it("av et intervall i oppskriften kan bare høyeste verdi settes (#616)", async () => {

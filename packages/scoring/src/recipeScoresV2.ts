@@ -1,5 +1,6 @@
 import { type EvidenceItem, type Ingredient, type Recipe, type Score } from "@etisk-mat/domain";
 import { resolveRecipeMassLines } from "./mass";
+import { missingMassCaveats } from "./unresolvedWeight";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
 import { recipeHealthScoreV2 } from "./recipeHealthV2";
 import { recipeEnvironment, type ResolvedLine } from "./recipeAggregateCommon";
@@ -104,12 +105,7 @@ export function recipeScoresV2(
   }
   const totalMass = lines.reduce((sum, line) => sum + line.massGrams, 0);
   const massCoverage = massLines.totalLines === 0 ? 0 : lines.length / massLines.totalLines;
-  const massCaveats: string[] = [...subRecipeCaveats];
-  if (massCoverage < 1) {
-    massCaveats.push(
-      `Ufullstendig masse: ${lines.length} av ${massLines.totalLines} linjer fikk masse; uløste linjer inngår ikke.`,
-    );
-  }
+  const massCaveats = [...subRecipeCaveats, ...missingMassCaveats(massLines, ingredientsById)];
 
   // Helse (`health-recipe@1.3.0`) – uendret; flater ut selv via recipesById-gjennomstrømmingen.
   const health = recipeHealthScoreV2(

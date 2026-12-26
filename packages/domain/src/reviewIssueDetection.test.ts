@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "./recipe";
 import { RecipeStep } from "./recipeStep";
-import { ReviewIssue } from "./reviewIssue";
+import { openBlockerIssues, resolutionActionsForIssueKind, ReviewIssue } from "./reviewIssue";
 import type { StepKind } from "./recipeStep";
 import {
   detectCompositeIngredientReviewIssues,
@@ -11,6 +11,7 @@ import {
   detectMissingKcalScalingReviewIssues,
   detectMissingNutritionReviewIssues,
   detectMissingPriceReviewIssues,
+  detectMissingWeightReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
@@ -926,5 +927,74 @@ describe("reviewIssueGateLabel", () => {
       detectedAt: TS,
     });
     expect(reviewIssueGateLabel(issue)).toBe("Ubrukt utstyr/beholder: Liten bolle");
+  });
+});
+
+describe("detectMissingWeightReviewIssues (#582)", () => {
+  const lines = [
+    line({ ingredientId: "ing-pasta", displayQuantity: 300, displayUnit: "g" }),
+    line({
+      ingredientId: "ing-spinat",
+      displayQuantity: 1,
+      displayUnit: "stk",
+      countedUnit: "pakke",
+      sourceLines: ["1 pack of frozen spinach"],
+    }),
+    line({ ingredientId: "ing-vanilje", displayQuantity: 0.5, displayUnit: "ts" }),
+  ];
+
+  it("navngir ingrediensen, mengden og grunnen, og holder publisering tilbake", () => {
+    const issues = detectMissingWeightReviewIssues(
+      "cand-1",
+      lines,
+      [
+        {
+          linePosition: 1,
+          ingredientId: "ing-spinat",
+          ingredientName: "Spinat",
+          missing: "piece",
+        },
+        {
+          linePosition: 2,
+          ingredientId: "ing-vanilje",
+          ingredientName: "Vaniljeekstrakt",
+          missing: "density",
+        },
+      ],
+      TS,
+    );
+    expect(issues).toHaveLength(2);
+    expect(issues.map((issue) => ReviewIssue.parse(issue).severity)).toEqual([
+      "blocker",
+      "blocker",
+    ]);
+    expect(issues[0]).toMatchObject({
+      kind: "missing_weight",
+      ingredientId: "ing-spinat",
+      linePosition: 1,
+      context: { sourceLine: "1 pack of frozen spinach" },
+    });
+    expect(issues[0]!.explanation).toContain("«Spinat»");
+    expect(issues[0]!.explanation).toContain("«1 pakke»");
+    expect(issues[0]!.explanation).toContain("hva det veier");
+    expect(issues[1]!.explanation).toContain("«0,5 ts»");
+    expect(issues[1]!.explanation).toContain("volum");
+    expect(openBlockerIssues(issues)).toHaveLength(2);
+  });
+
+  it("gir én sak når flere råvarer i en underoppskrift mangler vekt", () => {
+    const missing = ["Chili", "Hvitløk"].map((ingredientName) => ({
+      linePosition: 1,
+      ingredientId: `ing-${ingredientName}`,
+      ingredientName,
+      missing: "piece" as const,
+    }));
+    const issues = detectMissingWeightReviewIssues("cand-1", lines, missing, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.explanation).toContain("«Chili», «Hvitløk»");
+  });
+
+  it("kan ikke fjernes eller avvises, bare få en vekt", () => {
+    expect(resolutionActionsForIssueKind("missing_weight")).toEqual(["set_quantity", "requeue"]);
   });
 });

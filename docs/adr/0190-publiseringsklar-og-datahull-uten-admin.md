@@ -67,6 +67,18 @@ brukte dette.
    (kategori sauser og smakstilsetninger, næring) får `grants: ["allow_not_applicable"]`. Da kan hullet
    merkes «ikke aktuelt» selv om det i prinsippet kan fylles, og kontrolløren vurderer om vilkåret er
    oppfylt. Finnes en Matvaretabellen-rad, fylles hullet i stedet.
+10. **En linje uten vekt er en egen sak (tillegg 2026-12-26, issue #582).** Har linjen en mengde, men
+    ingen vekt («1 pakke spinat»), lager vurderingssteget saken `missing_weight` med ingrediensen,
+    mengden, grunnen og kildelinjen. Den holder publisering tilbake i alle veier og kan ikke avvises
+    eller løses ved å fjerne ingrediensen. Agentene tar den i `resolve_recipe_issue`: enten står en vekt i
+    kilden, eller så har ingrediensen fått en kildebelagt vekt og oppskriften kjøres på nytt. Ellers blir
+    det et spørsmål. Koden avviser samme mengde på nytt, anslag, og en ny
+    kjøring når linjen fortsatt mangler vekt (`weight_still_missing`). Regelen for
+    hvilke linjer som mangler vekt, står bare i `packages/scoring/src/unresolvedWeight.ts`. Pipelinen
+    bruker den med samme data som skåringen, også lånt tetthet og underoppskrifter.
+11. **Forbeholdene sier hva som mangler (tillegg 2026-12-26, issue #582).** Skårene navngir
+    ingrediensene som ikke er med, og skiller manglende vekt fra manglende næringstall. Oppskriftssiden
+    viser under vurderingene hvilke ingredienser de er uten. Bare tekstene er endret, ikke formlene.
 
 ## Konsekvenser
 
