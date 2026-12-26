@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { normalizeSourceUrlKey } from "@etisk-mat/domain";
 import { buildInboxItem, crawlWikibooksCookbook, inboxFileName, planCrawl } from "./crawl";
 import { cookbookPageUrl } from "./seed";
-import type { CookbookPage } from "./wikibooksApi";
+import { DEFAULT_MIN_DELAY_SECONDS, type CookbookPage } from "./wikibooksApi";
 
 const SEEDS = [
   { title: "Cookbook:Guacamole", note: "a" },
@@ -133,6 +133,7 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
   });
 
   it("følger #REDIRECT til den kanoniske tittelen og bruker den i url + tittel", async () => {
+    const sleep = vi.fn(async () => {});
     const result = await crawlWikibooksCookbook({
       sourceRecordId: "src-wikibooks-cookbook",
       seeds: [{ title: "Cookbook:Guacamole", note: "a" }],
@@ -143,7 +144,7 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
           "Cookbook:Guacamole I": { wikitext: "== Ingredients ==\n* 2 avocados" },
         },
       }),
-      sleepImpl: async () => {},
+      sleepImpl: sleep,
     });
     expect(result.items).toHaveLength(1);
     expect(result.items[0]).toEqual({
@@ -152,6 +153,8 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
       sourceTitle: "Cookbook:Guacamole I",
       rawSourceContent: "== Ingredients ==\n* 2 avocados",
     });
+    // Samme pause som mellom to frø, også når siden peker videre.
+    expect(sleep.mock.calls).toEqual([[DEFAULT_MIN_DELAY_SECONDS]]);
   });
 
   it("hopper over et frø som redirecter til en allerede-sett kanonisk side (post-redirect dedup)", async () => {
@@ -277,6 +280,7 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
         sourceRecordId: "src-wikibooks-cookbook",
         seeds: [SEEDS[1]],
         fetchImpl: refusingFetch(refusals, robots),
+        minDelaySeconds: 1,
         sleepImpl,
       });
     const refusal = (retryAfter?: string) =>

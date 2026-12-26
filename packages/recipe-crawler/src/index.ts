@@ -7,6 +7,7 @@ export {
 export { parseRobotsTxt, isPathAllowed, crawlDelaySeconds, type RobotsTxt } from "./robots";
 export {
   CRAWLER_USER_AGENT,
+  DEFAULT_MIN_DELAY_SECONDS,
   fetchRobotsTxt,
   fetchCookbookPage,
   type CookbookPage,

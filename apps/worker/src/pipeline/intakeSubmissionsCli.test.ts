@@ -9,6 +9,7 @@ import {
   type RecipeSubmission,
   type RecipeSubmissionStatus,
 } from "@etisk-mat/domain";
+import { DEFAULT_MIN_DELAY_SECONDS } from "@etisk-mat/recipe-crawler";
 import {
   buildInboxItemFromSubmission,
   handleIntakeSubmissions,
@@ -278,7 +279,8 @@ describe("handleIntakeSubmissions", () => {
 
       expect(first.result.message).toContain("siden finnes ikke");
       expect(first.result.message).toContain("siden peker videre til");
-      expect(first.pauses).toEqual([1]);
+      // Én pause mellom sidene og én før siden lenken peker videre til.
+      expect(first.pauses).toEqual([DEFAULT_MIN_DELAY_SECONDS, DEFAULT_MIN_DELAY_SECONDS]);
       expect(denied.result.message).toContain("nektet av robots.txt");
       expect(denied.requested).toEqual(["/robots.txt"]);
       expect(await inboxFiles()).toEqual([]);

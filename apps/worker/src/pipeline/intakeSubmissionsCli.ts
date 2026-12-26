@@ -14,6 +14,7 @@ import {
   createSupabaseServerClient,
 } from "@etisk-mat/repository";
 import {
+  DEFAULT_MIN_DELAY_SECONDS,
   crawlWikibooksCookbook,
   crawlableRecipePage,
   submissionRoute,
@@ -91,9 +92,6 @@ export function buildInboxItemFromSubmission(submission: RecipeSubmission): Inbo
 /** Tak på sider hentet per kjøring (ingen tømming av kilden, ADR 0051). Resten tas i neste kjøring. */
 export const MAX_LINKED_PAGES_PER_RUN = 10;
 
-/** Pause før neste side når robots.txt ikke ber om mer (sekunder). */
-const MIN_PAGE_DELAY_SECONDS = 1;
-
 type LinkedIntake =
   | { kind: "item"; item: InboxItem; delaySeconds: number }
   /** Siden er kjent fra før; `redirected` når lenken peker videre til den kjente siden. */
@@ -141,7 +139,7 @@ async function fetchLinkedPage(
     return {
       kind: "failed",
       reason: error instanceof Error ? error.message : String(error),
-      delaySeconds: MIN_PAGE_DELAY_SECONDS,
+      delaySeconds: DEFAULT_MIN_DELAY_SECONDS,
     };
   }
 }
