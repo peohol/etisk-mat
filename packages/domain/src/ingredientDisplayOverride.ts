@@ -66,7 +66,10 @@ export function applyIngredientDisplayOverride(
       : {}),
   };
   const shownOrigin = animalOriginOf(shown);
-  const origin = strictestAnimalOrigin(animalOriginOf(ingredient), shownOrigin);
+  // Bare NAVNET kan skjule noe. Den nye kategorien er redaktørens vurdering, så en ukjent vare i «annet»
+  // blir en kjent plante når den rettes til grønnsak.
+  const importedOrigin = animalOriginOf({ ...ingredient, category: shown.category });
+  const origin = strictestAnimalOrigin(importedOrigin, shownOrigin);
   return origin === shownOrigin ? shown : { ...shown, animalOrigin: origin };
 }
 

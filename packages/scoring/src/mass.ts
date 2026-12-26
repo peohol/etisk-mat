@@ -234,6 +234,8 @@ export function resolveRecipeIngredientMasses(
 /** En linje uten beregnbar masse. */
 export interface UnresolvedMassLine {
   ingredientId: string;
+  /** Linjens plass i `recipe.ingredients`. */
+  lineIndex: number;
   reason: MassResolutionReason;
   /** Øvre grense (gram) når linjen kan begrenses ovenfra, ellers `undefined`. */
   upperBoundGrams?: number;
@@ -291,6 +293,7 @@ export function resolveRecipeMassLines(
         isWholeSpiceRemovedBeforeServing(ingredient.canonicalName, ingredient.slug);
       unresolvedMassLines.push({
         ingredientId: result.ingredientId,
+        lineIndex: i,
         reason,
         upperBoundGrams: line ? unresolvedLineUpperBoundGrams(line) : undefined,
         ...(negligible ? { negligible: true } : {}),

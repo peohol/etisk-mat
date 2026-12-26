@@ -1,4 +1,10 @@
-import { type EvidenceItem, type Ingredient, type Recipe, type Score } from "@etisk-mat/domain";
+import {
+  isMinorUseLine,
+  type EvidenceItem,
+  type Ingredient,
+  type Recipe,
+  type Score,
+} from "@etisk-mat/domain";
 import { resolveRecipeMassLines } from "./mass";
 import { missingMassCaveats } from "./unresolvedWeight";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
@@ -63,7 +69,10 @@ export interface RecipeScoresV2Result {
 }
 
 /** Ingrediensens kcal per 100 g fra helsebevis (per_100g, unit `kcal`), eller undefined. */
-function kcalPer100gOf(evidence: readonly EvidenceItem[], ingredientId: string): number | undefined {
+function kcalPer100gOf(
+  evidence: readonly EvidenceItem[],
+  ingredientId: string,
+): number | undefined {
   for (const ev of evidence) {
     if (ev.subjectType !== "ingredient" || ev.subjectId !== ingredientId) continue;
     if (ev.dimension !== "health" || ev.valueBasis !== "per_100g") continue;
@@ -142,10 +151,12 @@ export function recipeScoresV2(
       massGrams: undefined,
       kcalPer100g: undefined,
       evidence: evidenceByIngredientId.get(unresolved.ingredientId) ?? [],
-      // Bevisst mengdeløs linje («etter smak»/garnityr, ADR 0054): neglisjerbar. En slik animalsk linje
-      // holdes utenfor kaloriberegningen i stedet for å blokkere hele velferdsvurderingen (til forskjell
-      // fra et reelt massehull på en substansiell animalsk linje).
-      negligible: unresolved.reason === "unspecified_quantity",
+      // Mengdeløs pynt, stekefett eller smakssetting (ADR 0054) er neglisjerbar: en slik animalsk linje
+      // holdes utenfor kaloriberegningen i stedet for å blokkere hele velferdsvurderingen. En animalsk
+      // hovedingrediens uten mengde er et reelt hull (#714).
+      negligible:
+        unresolved.reason === "unspecified_quantity" &&
+        isMinorUseLine(recipe.ingredients[unresolved.lineIndex]!),
     });
   }
   const welfare = computeRecipeWelfareV2(welfareLines, {

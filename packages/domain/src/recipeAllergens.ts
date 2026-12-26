@@ -1,4 +1,10 @@
-import { detectAllergensKeepingImported, mergeAllergens, type Allergen } from "./allergen";
+import {
+  detectAllergensKeepingImported,
+  mergeAllergens,
+  tokenizeIngredientName,
+  type Allergen,
+} from "./allergen";
+import { animalOriginOf } from "./animalOrigin";
 import type { Ingredient } from "./ingredient";
 import {
   BREAD,
@@ -15,13 +21,61 @@ import {
  * inneholde» brukes ikke, fordi det på matvarer betyr utilsiktede spor.
  */
 
+interface VaryingRule {
+  rule: NameRule;
+  allergens: readonly Allergen[];
+  /** Setningen som vises. Uten: «Noen typer … inneholder …». */
+  text?: (name: string) => string;
+  /** Gjelder ikke når oppskriften ber om fersk vare («nypresset», «saft av ½ lime»). */
+  unlessFresh?: true;
+  /** Animalske allergener teller også i varer som er kalt plantebaserte. */
+  evenIfPlantBased?: true;
+}
+
 /** Varer der noen merker har et allergen som ingrediens, med de vanligste allergenene først. */
-const VARYING_ALLERGENS: readonly { rule: NameRule; allergens: readonly Allergen[] }[] = [
+const VARYING_ALLERGENS: readonly VaryingRule[] = [
   // Talt av Kunnskap blant 123 loffvarer med ingrediensliste (#722).
   { rule: BREAD, allergens: ["melk", "soya", "egg", "sesam"] },
-  // Soyasaus brygges oftest med hvete; tamari er uten.
-  { rule: { keywords: ["soyasaus"] }, allergens: ["gluten"] },
-  { rule: { keywords: ["sjømat"] }, allergens: ["skalldyr", "bløtdyr", "fisk"] },
+  // Brygges oftest med hvete; tamari er uten.
+  {
+    rule: { keywords: ["soyasaus", "teriyaki", "hoisin"] },
+    allergens: ["gluten"],
+    text: (name) => `De fleste typer ${name} inneholder hvete (gluten).`,
+  },
+  { rule: { keywords: ["hoisin"] }, allergens: ["sesam"] },
+  { rule: { keywords: ["miso"] }, allergens: ["gluten"] },
+  { rule: { keywords: ["sjømat"] }, allergens: ["skalldyr", "bløtdyr", "fisk", "egg"] },
+  { rule: { keywords: ["middagsdeig"] }, allergens: ["gluten", "egg"], evenIfPlantBased: true },
+  { rule: { keywords: ["majones", "remulade", "aioli", "tartarsaus"] }, allergens: ["sennep"] },
+  {
+    rule: { keywords: ["sitronsaft", "limesaft"] },
+    allergens: ["sulfitt"],
+    text: (name) =>
+      `${name.charAt(0).toLocaleUpperCase("nb")}${name.slice(1)} på flaske kan være tilsatt sulfitt. Ferskpresset er uten.`,
+    unlessFresh: true,
+  },
+  {
+    rule: {
+      keywords: ["cider", "hetvin", "hvitvin", "portvin", "rødvin", "sherry", "vermouth"],
+      words: ["dessertvin", "musserende", "vin"],
+      excludePrefixes: ["cidereddik", "eplecidereddik"],
+    },
+    allergens: ["sulfitt"],
+    text: (name) => `De fleste typer ${name} inneholder sulfitt.`,
+  },
+  {
+    rule: { keywords: ["rosiner", "tørket aprikos", "tørkede aprikos", "aprikos tørket"] },
+    allergens: ["sulfitt"],
+  },
+  // Kotányi bruker hvetemel, Freia maisstivelse.
+  { rule: { keywords: ["bakepulver"] }, allergens: ["gluten"] },
+  { rule: { keywords: ["ketchup"] }, allergens: ["selleri"] },
+  { rule: { keywords: ["wasabi"] }, allergens: ["sennep"] },
+  { rule: { keywords: ["nøtteblanding"] }, allergens: ["peanøtter"] },
+  {
+    rule: { keywords: ["tortilla"], excludePrefixes: ["tortillachips", "maistortilla"] },
+    allergens: ["gluten"],
+  },
 ];
 
 const ANIMAL_ALLERGENS: ReadonlySet<Allergen> = new Set([
@@ -37,13 +91,37 @@ const ANIMAL_ALLERGENS: ReadonlySet<Allergen> = new Set([
  * ofte soya eller hvete.
  */
 const UNKNOWN_PLANT_CONTENT: NameRule = {
-  keywords: ["buljong", "grønnsaksfond", "grønnsakskraft", "soppfond", "soppkraft", "plantebasert"],
+  keywords: [
+    "buljong",
+    "chilisaus",
+    "falafel",
+    "grønnsaksfond",
+    "grønnsakskraft",
+    "guacamole",
+    "harissa",
+    "karri",
+    "kikertpålegg",
+    "paprikapålegg",
+    "sambal",
+    "soppfond",
+    "soppkraft",
+    "sriracha",
+    "tacosaus",
+    "wakamesalat",
+  ],
 };
+/** Plantebaserte varer som er kjent likevel: brød har egne tall, og olje og fett er rene. */
+const PLAIN_PLANT_BASED: NameRule = { keywords: [...BREAD.keywords, "olje", "fett"] };
+
+/** «Tacokrydder», «grillkrydder»: en blanding, i motsetning til «krydder» som eget ord. */
+const SPICE_MIX = /[\p{L}]krydder$/u;
 
 export interface VaryingAllergens {
   /** Varens navn slik det står i oppskriften, med liten forbokstav. */
   name: string;
   allergens: Allergen[];
+  /** Setningen som vises på oppskriften. */
+  text: string;
 }
 
 export interface RecipeAllergens {
@@ -55,7 +133,10 @@ export interface RecipeAllergens {
   unknown: string[];
 }
 
-type AllergenSource = Pick<Ingredient, "canonicalName" | "category" | "allergens" | "animalOrigin">;
+type AllergenSource = Pick<
+  Ingredient,
+  "canonicalName" | "category" | "allergens" | "animalOrigin" | "diet"
+>;
 
 export interface RecipeAllergenItem {
   /** Navnet som vises når ingrediensen ikke finnes. */
@@ -65,20 +146,53 @@ export interface RecipeAllergenItem {
   /** Ingrediensen slik den ble importert, så et nytt navn aldri skjuler et allergen. */
   imported?: Pick<Ingredient, "canonicalName" | "category">;
   aliases?: readonly string[];
+  /** Ber oppskriften om fersk vare på alle linjene (`isFreshNote`)? */
+  fresh?: boolean;
 }
 
-function varyingAllergensIn(tokens: readonly string[]): Allergen[] {
-  const plantBased = isNamedPlantBased(tokens);
-  return VARYING_ALLERGENS.filter(({ rule }) => matchesNameRule(rule, tokens))
-    .flatMap(({ allergens }) => allergens)
-    .filter((allergen) => !plantBased || !ANIMAL_ALLERGENS.has(allergen));
-}
-
-function hasUnknownAllergens(tokens: readonly string[]): boolean {
-  return hasUnknownContent(tokens) || matchesNameRule(UNKNOWN_PLANT_CONTENT, tokens);
+/** Sier notatet på linja at varen er fersk, ikke på flaske? */
+export function isFreshNote(note: string | undefined): boolean {
+  return note !== undefined && /(^|[^\p{L}])(fersk|nypress|saft(en)? av )/iu.test(note);
 }
 
 const unique = <T>(items: readonly T[]): T[] => [...new Set(items)];
+
+const orList = new Intl.ListFormat("nb", { type: "disjunction" });
+
+/** Forbeholdene for én vare. Det retten uansett inneholder (`certain`), trenger ikke et forbehold. */
+function varyingIn(
+  name: string,
+  tokenLists: readonly (readonly string[])[],
+  fresh: boolean,
+  certain: readonly Allergen[],
+): VaryingAllergens[] {
+  const notes: VaryingAllergens[] = [];
+  const some: Allergen[] = [];
+  for (const { rule, allergens, text, unlessFresh, evenIfPlantBased } of VARYING_ALLERGENS) {
+    if (unlessFresh && fresh) continue;
+    const matching = tokenLists.filter((tokens) => matchesNameRule(rule, tokens));
+    if (matching.length === 0) continue;
+    const plantBased = !evenIfPlantBased && matching.every(isNamedPlantBased);
+    const relevant = allergens.filter(
+      (allergen) => !certain.includes(allergen) && !(plantBased && ANIMAL_ALLERGENS.has(allergen)),
+    );
+    if (relevant.length === 0) continue;
+    if (text) notes.push({ name, allergens: relevant, text: `${text(name)} Sjekk pakken.` });
+    else some.push(...relevant);
+  }
+  if (some.length === 0) return notes;
+  const allergens = unique(some);
+  const text = `Noen typer ${name} inneholder ${orList.format(allergens)}. Sjekk pakken.`;
+  return [{ name, allergens, text }, ...notes];
+}
+
+function hasUnknownAllergens(tokens: readonly string[]): boolean {
+  return (
+    hasUnknownContent(tokens) ||
+    matchesNameRule(UNKNOWN_PLANT_CONTENT, tokens) ||
+    (isNamedPlantBased(tokens) && !matchesNameRule(PLAIN_PLANT_BASED, tokens))
+  );
+}
 
 /** Allergenene i en rett med disse ingrediensene. Ren og deterministisk. */
 export function recipeAllergensOf(items: readonly RecipeAllergenItem[]): RecipeAllergens {
@@ -97,9 +211,9 @@ export function recipeAllergensOf(items: readonly RecipeAllergenItem[]): RecipeA
           ),
     ),
   );
-  const varying = new Map<string, Allergen[]>();
+  const varying = new Map<string, VaryingAllergens>();
   const unknown: string[] = [];
-  for (const { name, ingredient, imported } of items) {
+  for (const { name, ingredient, imported, fresh = false } of items) {
     const shownName = (ingredient?.canonicalName ?? name).toLocaleLowerCase("nb");
     if (ingredient === undefined) {
       unknown.push(shownName);
@@ -109,19 +223,19 @@ export function recipeAllergensOf(items: readonly RecipeAllergenItem[]): RecipeA
     if (ingredient.allergens !== undefined) continue;
     const names = [ingredient.canonicalName, ...(imported ? [imported.canonicalName] : [])];
     const tokenLists = names.map(contentTokens);
-    if (tokenLists.some(hasUnknownAllergens) || ingredient.animalOrigin === "uncertain") {
+    if (
+      tokenLists.some(hasUnknownAllergens) ||
+      names.some((n) => tokenizeIngredientName(n).some((token) => SPICE_MIX.test(token))) ||
+      animalOriginOf(ingredient) === "uncertain"
+    ) {
       unknown.push(shownName);
-      continue;
     }
-    // Det retten uansett inneholder, trenger ikke et forbehold.
-    const allergens = unique(tokenLists.flatMap(varyingAllergensIn)).filter(
-      (allergen) => !certain.includes(allergen),
-    );
-    if (allergens.length > 0) varying.set(shownName, allergens);
+    for (const note of varyingIn(shownName, tokenLists, fresh, certain))
+      varying.set(note.text, note);
   }
   return {
     certain,
-    varying: [...varying].map(([name, allergens]) => ({ name, allergens })),
+    varying: [...varying.values()],
     unknown: unique(unknown),
   };
 }
@@ -143,15 +257,11 @@ export interface AllergenNote {
   text: string;
 }
 
-const orList = new Intl.ListFormat("nb", { type: "disjunction" });
 const andList = new Intl.ListFormat("nb", { type: "conjunction" });
 
 /** Forbeholdene som vises sammen med de sikre allergenene, på norsk bokmål. */
 export function allergenNotesNb({ varying, unknown }: RecipeAllergens): AllergenNote[] {
-  const notes = varying.map(({ name, allergens }) => ({
-    label: "Varierer mellom merker",
-    text: `Noen typer ${name} inneholder ${orList.format(allergens)}. Sjekk pakken.`,
-  }));
+  const notes = varying.map(({ text }) => ({ label: "Varierer mellom merker", text }));
   if (unknown.length === 0) return notes;
   return [
     ...notes,

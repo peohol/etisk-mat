@@ -450,6 +450,35 @@ describe("recipeScoresV2 – øvrige egenskaper", () => {
     }
   });
 
+  it.each([
+    ["uten notat", {}],
+    ["valgfri", { optional: true }],
+    ["med et notat som ikke sier at den er pynt", { note: "kinesisk bbq-svin" }],
+  ])("en animalsk hovedingrediens uten mengde, %s → ikke vurdert (#714)", (_name, extra) => {
+    const result = run(
+      [
+        gLine("plant", 100),
+        { ingredientId: "egg", unspecifiedQuantity: true, optional: false, ...extra },
+      ],
+      [ing("plant"), ing("egg", { category: "egg" })],
+      [kcal("plant", 100), kcal("egg", 140), wq("egg", "wq_health", 60)],
+    );
+    expect(result.welfare.kind).toBe("unassessed_missing_calories");
+    expect(result.ethics).toBeNull();
+  });
+
+  it.each(["til steking; eller margarin", "Til pynt", "en klype", "til brødskiven", "etter smak"])(
+    "en animalsk linje uten mengde med notatet «%s» er neglisjerbar",
+    (note) => {
+      const result = run(
+        [gLine("plant", 100), { ...garnishLine("smor"), note }],
+        [ing("plant"), ing("smor", { category: "meieri" })],
+        [kcal("plant", 100)],
+      );
+      expect(result.welfare.assessed).toBe(true);
+    },
+  );
+
   it("neglisjerbar animalsk garnityr (mengdeløs «til dryssing») blokkerer ikke – rett skåres ~plantebasert", () => {
     // Plantebasert rett + ost «til dryssing» uten mengde: garnityret er neglisjerbart og holdes utenfor,
     // så retten får en vurdert velferd 100 (ikke «Ikke vurdert» pga. den mengdeløse animalske linjen).
