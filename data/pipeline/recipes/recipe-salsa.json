@@ -5,15 +5,17 @@
     "slug": "salsa",
     "description": "Frisk meksikansk salsa av hermetisk tomat, koriander, chili og løk, kjørt i blender.",
     "servings": 6,
+    "servingsNotInSource": true,
     "totalTimeMinutes": 10,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-hermetiske-tomater",
-        "displayQuantity": 400,
+        "displayQuantity": 454,
+        "displayQuantityMin": 397,
         "displayUnit": "g",
-        "canonicalQuantity": 400,
+        "canonicalQuantity": 454,
         "canonicalUnit": "g",
-        "note": "1 boks, 14–16 oz",
+        "note": "1 boks",
         "optional": false,
         "form": "i terninger",
         "sourceLines": [
@@ -31,9 +33,10 @@
       },
       {
         "ingredientId": "ing-mvt-jalape-o",
-        "displayQuantity": 3,
+        "displayQuantity": 6,
+        "displayQuantityMin": 3,
         "displayUnit": "stk",
-        "note": "3–6 etter ønsket styrke",
+        "note": "etter ønsket styrke, begynn med 3",
         "optional": false,
         "form": "hakket",
         "sourceLines": [

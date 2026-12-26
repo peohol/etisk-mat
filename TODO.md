@@ -45,6 +45,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
       Innholdet i de fire pilotkladdene er lest mot kildene og rettet; de kjøres ikke videre før
       [#674](https://github.com/peohol/etisk-mat/issues/674) er lukket.
+- [ ] Ingen anslåtte tall i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
+      høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
+      kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
+      Gjenstår: hvordan et anslått antall skal vises og avklares (Peders valg), også for gresk salat,
+      speilegg og tzatziki, som alt ligger på nettstedet.
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
@@ -74,7 +79,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 ## Senere
 
-- [ ] Pipeline-funn: porsjoner, kanonisering, DB-aliaser og regler pipelinen ikke leser
+- [ ] Pipeline-funn: kanonisering, DB-aliaser og regler pipelinen ikke leser
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
 - [ ] Avpublisering av oppskrifter ([#612](https://github.com/peohol/etisk-mat/issues/612), lav).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
@@ -85,7 +90,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#615](https://github.com/peohol/etisk-mat/issues/615), lav).
 - [x] Mengdeintervaller («2–3 skiver») regnes med høyeste verdi og vises i sin helhet
       ([ADR 0101](docs/adr/0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5, #616).
-- [ ] Kunnskap: små faglige oppfølginger fra pilotene (rette tre oppskrifter med intervall, spennvarer for ferske urter,
+- [ ] Kunnskap: små faglige oppfølginger fra pilotene (intervall i antall porsjoner, spennvarer for ferske urter,
       «ikke aktuelt» på ingredienssiden) ([#616](https://github.com/peohol/etisk-mat/issues/616), lav).
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver og pakker vokser, og byggesteg for pakker hvis rene
       Node-konsumenter trenger kompilat.

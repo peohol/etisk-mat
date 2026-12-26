@@ -5,6 +5,7 @@
     "slug": "falafel",
     "description": "Pannestekte kikertboller med hvitløk, løk, persille og krydder.",
     "servings": 4,
+    "servingsNotInSource": true,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-kikerter",
@@ -22,8 +23,6 @@
         "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 4,
         "displayUnit": "stk",
-        "canonicalQuantity": 12,
-        "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
         "form": "i skiver",

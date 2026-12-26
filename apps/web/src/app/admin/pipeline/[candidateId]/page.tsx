@@ -159,7 +159,7 @@ function LiveStatusBanner({ status }: { status?: string }) {
     },
     live_waiting_data: {
       tone: amber,
-      text: "Noen ingredienser mangler fortsatt data. Systemet fyller det inn selv, og oppskriften kan vises når alt er på plass.",
+      text: "Oppskriften mangler fortsatt noe, og kan vises når alt er på plass. Under ser du hva som gjenstår.",
     },
     live_blocked_data: {
       tone: amber,
@@ -174,6 +174,9 @@ function LiveStatusBanner({ status }: { status?: string }) {
   if (!banner) return null;
   return <p className={`mt-3 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>;
 }
+
+const SERVINGS_GAP_TEXT =
+  "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet vi har, er et anslag, og næring, klima og pris per porsjon bygger på det. Oppskriften vises ikke på nettstedet før det er bestemt hvordan slike anslag skal vises.";
 
 /** Kort oversikt over åpne datahull, gruppert per område («Klima: Vann, Laurbærblad»). */
 function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
@@ -372,6 +375,9 @@ export default async function AdminRecipeReviewPage({
   // Publiseringsklar (ADR 0190): åpne datahull i oppskriftens ingredienser, målt levende.
   const dataGaps: RecipeDataGap[] =
     detail.candidate.status === "rejected" ? [] : await loadRecipeDataGaps(candidateId);
+  // Porsjoner kan ikke hentes fra en datakilde: står antallet ikke i oppskriftens kilde, må det avklares.
+  const servingsGaps = dataGaps.filter((gap) => gap.dimension === "servings");
+  const fillableGaps = dataGaps.filter((gap) => gap.dimension !== "servings");
 
   let recipePreview: ReactNode = null;
   if (effectiveRecipe) {
@@ -509,16 +515,29 @@ export default async function AdminRecipeReviewPage({
               ) : null}
             </div>
           ) : catalogVisibility?.isAllowlisted && dataGaps.length > 0 ? (
-            <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
-              <p className="font-medium text-gray-900">
-                Nesten klar – systemet fyller inn det siste.
-              </p>
-              <p className="mt-1">
-                Noen ingredienser mangler fortsatt data. Systemet henter det selv fra godkjente
-                kilder, og knappen for å vise oppskriften kommer her når alt er på plass. Du trenger
-                ikke gjøre noe.
-              </p>
-              <DataGapSummary gaps={dataGaps} />
+            <div className="mt-1 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+              {servingsGaps.length > 0 ? (
+                <div>
+                  <p className="font-medium text-gray-900">Antall porsjoner er ikke avklart.</p>
+                  <p className="mt-1">{SERVINGS_GAP_TEXT}</p>
+                  <DataGapSummary gaps={servingsGaps} />
+                </div>
+              ) : null}
+              {fillableGaps.length > 0 ? (
+                <div>
+                  <p className="font-medium text-gray-900">
+                    {servingsGaps.length > 0
+                      ? "Systemet fyller inn resten."
+                      : "Nesten klar – systemet fyller inn det siste."}
+                  </p>
+                  <p className="mt-1">
+                    Noen ingredienser mangler fortsatt data. Systemet henter det selv fra godkjente
+                    kilder, og knappen for å vise oppskriften kommer her når alt er på plass. Du
+                    trenger ikke gjøre noe med dem.
+                  </p>
+                  <DataGapSummary gaps={fillableGaps} />
+                </div>
+              ) : null}
             </div>
           ) : catalogVisibility?.isAllowlisted ? (
             <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
@@ -619,13 +638,19 @@ export default async function AdminRecipeReviewPage({
 
       {/* Datahull (ADR 0190): systemet fyller dem selv. Bare innsyn, ingen handling for redaktøren.
           For publiserte oppskrifter står samme oversikt under «Synlighet i katalogen». */}
-      {detail.candidate.status !== "published" && dataGaps.length > 0 ? (
+      {detail.candidate.status !== "published" && servingsGaps.length > 0 ? (
+        <Section id="porsjoner" title="Antall porsjoner er ikke avklart">
+          <p className="text-sm text-gray-600">{SERVINGS_GAP_TEXT}</p>
+          <DataGapSummary gaps={servingsGaps} />
+        </Section>
+      ) : null}
+      {detail.candidate.status !== "published" && fillableGaps.length > 0 ? (
         <Section id="data" title="Data systemet fyller inn">
           <p className="text-sm text-gray-600">
             Disse ingrediensene mangler fortsatt noe. Systemet henter det selv fra godkjente kilder,
             eller avklarer at det ikke trengs. Du trenger ikke gjøre noe.
           </p>
-          <DataGapSummary gaps={dataGaps} />
+          <DataGapSummary gaps={fillableGaps} />
         </Section>
       ) : null}
 

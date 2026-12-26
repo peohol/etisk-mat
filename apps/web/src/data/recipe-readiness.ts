@@ -13,7 +13,11 @@ import {
   measureIngredientGaps,
   type IngredientGap,
 } from "@/data/ingredient-gaps";
-import { recipeOpenDataGaps, type RecipeDataGap } from "@/data/ingredient-gaps-core";
+import {
+  recipeOpenDataGaps,
+  servingsDataGap,
+  type RecipeDataGap,
+} from "@/data/ingredient-gaps-core";
 import { findPipelineDir } from "@/data/pipeline-admin";
 import { resolveMergedIngredients } from "@/data/published-ingredients";
 import { loadCandidateRecipe } from "@/data/recipe-review";
@@ -64,16 +68,16 @@ export async function loadRecipeDataGapsByCandidate(
   for (const candidateId of candidateIds) {
     const recipe = loadCandidateRecipe(candidateId);
     if (!recipe) continue;
-    result.set(
-      candidateId,
-      recipeOpenDataGaps(
+    result.set(candidateId, [
+      ...recipeOpenDataGaps(
         recipe.ingredients.map((line) => line.ingredientId),
         gaps,
         recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById, displayOverrides).filter(
           needsWeight,
         ),
       ),
-    );
+      ...servingsDataGap(recipe),
+    ]);
   }
   return result;
 }

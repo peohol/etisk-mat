@@ -4,6 +4,7 @@
   "slug": "osteomelett",
   "description": "Omelett av egg fylt med revet ost, stekt i smør.",
   "servings": 1,
+  "servingsNotInSource": true,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-egg",

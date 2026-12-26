@@ -42,8 +42,6 @@
         "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 2,
         "displayUnit": "stk",
-        "canonicalQuantity": 6,
-        "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
         "form": "finhakket",

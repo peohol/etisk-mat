@@ -154,6 +154,23 @@ describe("runReviewStep", () => {
     expect(result.data?.recipe.status).toBe("published");
   });
 
+  it("holder tilbake en ellers klar rett når antallet porsjoner er et anslag (#674)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const result = await runReviewStep(
+      candidate(),
+      { ...recipe(), servingsNotInSource: true },
+      [score(0.8)],
+      explanation,
+      createStubModelClient(() => PASS),
+      stores(saved),
+    );
+    expect(result.data?.published).toBe(false);
+    expect(result.candidate.status).toBe("needs_review");
+    expect(result.data?.decision.blockers.join(" ")).toContain(
+      "Kilden oppgir ikke antall porsjoner",
+    );
+  });
+
   it("lav confidence ⇒ PUBLISERES med notat (ADR 0093/0094: «Ikke vurdert» + rangeres sist bærer ærligheten)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => PASS_WARN);

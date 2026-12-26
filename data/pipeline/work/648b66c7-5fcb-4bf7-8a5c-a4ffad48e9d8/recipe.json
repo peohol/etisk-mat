@@ -4,6 +4,7 @@
   "slug": "sotpotetfries-med-lonnesirup",
   "description": "Frityrstekte søtpotetstaver med kanel og brunt sukker, vendt i varm lønnesirup.",
   "servings": 4,
+  "servingsNotInSource": true,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-sotpotet",

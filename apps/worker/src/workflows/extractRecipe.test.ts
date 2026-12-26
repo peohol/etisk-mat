@@ -8,7 +8,8 @@ let counter = 0;
 const seqId = () => `id-${(counter += 1)}`;
 
 const input = {
-  rawSourceContent: "<html><h1>Red Lentil Stew</h1>1 cup red lentils ... Simmer 20 minutes.</html>",
+  rawSourceContent:
+    "<html><h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>1 cup red lentils ... Simmer 20 minutes.</html>",
   sourceUrl: "https://example.com/red-lentil-stew",
 };
 
@@ -18,6 +19,7 @@ const validExtract = {
   ingredientLines: ["1 cup red lentils", "2 carrots, diced"],
   steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
   servings: 4,
+  servingsText: "Serves 4",
   sourceUrl: "https://example.com/red-lentil-stew",
 };
 
@@ -54,9 +56,7 @@ describe("extractRecipe (frakoblet)", () => {
   it("urelatert modell-feilsvar feiltolkes IKKE som nødutgang (Codex P2)", async () => {
     // {"error": "..."} av en ANNEN grunn → ingen noRecipe (kalleren stopper for nytt forsøk, ikke
     // terminal forkastning).
-    const client = createStubModelClient(() =>
-      JSON.stringify({ error: "kunne ikke lese siden" }),
-    );
+    const client = createStubModelClient(() => JSON.stringify({ error: "kunne ikke lese siden" }));
     const result = await extractRecipe(input, client, { now: fixedNow, createId: seqId });
 
     expect(result.run.status).toBe("needs_review");

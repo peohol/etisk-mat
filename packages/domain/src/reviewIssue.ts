@@ -39,6 +39,7 @@ export const ReviewIssueKind = z.enum([
   "prep_cook_inconsistency", // steg er feilplassert mellom Forberedelser og Tilbereding
   "container_inconsistency", // navngitt mellomlagringsbeholder henger ikke sammen på tvers av stegene
   "missing_kcal_scaling", // energidata finnes, men kcal-skalering er utilgjengelig
+  "missing_servings", // kilden oppgir ikke antall porsjoner, så tallet er et anslag
 ]);
 export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
 
@@ -371,6 +372,9 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
       // Lenk til en publisert underoppskrift (primær, prinsipp-8-fiksen når den finnes), ELLER flett inn
       // underoppskriftens tekst (oppretter den i innboksen når den ikke finnes ennå), avvis, kjør på nytt.
       return ["link_subrecipe", "incorporate_subrecipe", "dismiss", "requeue"];
+    case "missing_servings":
+      // En blokker: den kan ikke avvises, og antallet må komme fra kilden (ny kjøring).
+      return ["requeue"];
     default:
       return ["dismiss", "requeue"];
   }

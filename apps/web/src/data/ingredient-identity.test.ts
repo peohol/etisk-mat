@@ -32,10 +32,10 @@ const IDS_IN_DATABASE: ReadonlyArray<[fileId: string, slug: string, databaseId: 
 const CATEGORIES: ReadonlyArray<
   [ingredientId: string, imported: string, override: string, effective: string]
 > = [
-  ["ing-mvt-dill", "annet", "krydder_urter", "krydder_urter"],
-  ["ing-mvt-vannmelon", "annet", "frukt", "frukt"],
+  ["ing-mvt-dill", "krydder_urter", "krydder_urter", "krydder_urter"],
+  ["ing-mvt-vannmelon", "frukt", "frukt", "frukt"],
   ["ing-vaniljeekstrakt", "krydder_urter", "sauser_smakstilsetninger", "sauser_smakstilsetninger"],
-  ["ing-mvt-nepe", "annet", "grønnsak", "grønnsak"],
+  ["ing-mvt-nepe", "grønnsak", "grønnsak", "grønnsak"],
   // Egg er en egen gruppe (allergen): plasseringen under «Meieri og egg» gjør ikke egg til meieri.
   ["ing-mvt-egg", "egg", "meieri", "egg"],
 ];

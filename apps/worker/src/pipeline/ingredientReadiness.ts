@@ -73,15 +73,18 @@ export interface ReadinessAssessment {
 /**
  * Kan linjens masse løses kanonisk? Sant når `canonicalQuantity` er satt (g/ml/ts/ss avledes
  * deterministisk ved standardisering), eller når linjen er `stk` OG ingrediensen har en sporbar
- * standardvekt (`gramPerPiece`). Ellers er massen uløst (ADR 0006).
+ * standardvekt (`gramPerPiece`, eller `gramPerCountedUnit` for en telt del). Ellers er massen uløst (ADR 0006).
  */
 function isMassResolvable(
   line: Recipe["ingredients"][number],
   ingredient: Ingredient | undefined,
 ): boolean {
   if (line.canonicalQuantity !== undefined) return true;
-  if (line.displayUnit === "stk" && ingredient?.gramPerPiece !== undefined) return true;
-  return false;
+  if (line.displayUnit !== "stk") return false;
+  // En telt del («skive») veies med delvekten, aldri med vekten av hele varen (ADR 0099).
+  return line.countedUnit !== undefined
+    ? ingredient?.gramPerCountedUnit?.[line.countedUnit] !== undefined
+    : ingredient?.gramPerPiece !== undefined;
 }
 
 /** Ernæringsmessig inert vann (unntatt fra ernæringskravet). */

@@ -44,6 +44,7 @@ export { containsQuantityRange, quantityText } from "./quantityRange";
 export * from "./quantityCrossCheck";
 export * from "./sourceQuantity";
 export * from "./extractedRecipe";
+export * from "./recipeServings";
 export * from "./recipeCandidate";
 export * from "./recipeSubmission";
 export * from "./candidateFingerprint";

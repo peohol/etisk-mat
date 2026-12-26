@@ -5,6 +5,7 @@
     "slug": "arme-riddere",
     "description": "Brødskiver vendt i egg og melk og stekt gylne i panne, med valgfritt krydder og tilbehør.",
     "servings": 3,
+    "servingsNotInSource": true,
     "totalTimeMinutes": 10,
     "ingredients": [
       {
