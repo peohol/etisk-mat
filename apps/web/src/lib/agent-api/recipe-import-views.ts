@@ -9,7 +9,7 @@ import type { RecipeImportView } from "@etisk-mat/agent-api";
 import { loadPipelineAdminData, type PipelineCandidateView } from "@/data/pipeline-admin";
 import { loadCandidateRecipe } from "@/data/recipe-review";
 import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
-import { submissionLockSince, submissionRunRequests } from "./run-locks";
+import { intakeDeadline, listRunRequests } from "./run-locks";
 
 /**
  * Hvor innsendte oppskrifter er (ADR 0188): innsendingene leses fra `recipe_submissions`, og tilstanden
@@ -78,10 +78,17 @@ function describe(
 
 /** Alle innsendinger med hvor de er nå. Kaster ved lagringsfeil. */
 export async function loadRecipeImportViews(): Promise<RecipeImportView[]> {
-  const [submissions, requested] = await Promise.all([
+  const [submissions, requests] = await Promise.all([
     loadSubmissions(),
-    submissionRunRequests(submissionLockSince()),
+    listRunRequests(intakeDeadline()),
   ]);
+  // Lista er nyeste først, og den nyeste bestillingen per innsending gjelder.
+  const requested = new Map(
+    requests
+      .filter((request) => request.type === "submission")
+      .reverse()
+      .map((request) => [request.id, request.requestedAt] as const),
+  );
   const candidates = indexCandidates(loadPipelineAdminData().candidates);
   return submissions.map((submission) => describe(submission, candidates, requested));
 }

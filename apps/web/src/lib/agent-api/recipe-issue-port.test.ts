@@ -43,7 +43,7 @@ vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
         );
         if (taken) continue;
         const id = `lock-${rerunRequests.length + 1}`;
-        rerunRequests.push({ id, ...row, requestedAt: "2026-12-09T16:05:00Z" });
+        rerunRequests.push({ id, ...row, requestedAt: new Date().toISOString() });
         claimed.push({ id, candidateId: row.candidateId });
       }
       return claimed;
@@ -276,6 +276,22 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     rerunRequests[0]!.baseline = "0".repeat(64);
     expect(await port.listRerunsInProgress()).toEqual([]);
     expect(await port.preview(proposal)).toMatchObject({ ok: true });
+  });
+
+  it("merker en oppskrift som alt er kjørt med de samme løsningene, til det kommer en nyere", async () => {
+    const port = createWebRecipeIssuePort();
+    const [first, second] = [issueId("optional_ingredient-line0"), CHILI];
+    storeResolution("00000000-0000-4000-8000-0000000000e2", first, "set_quantity");
+    expect((await port.listAwaitingRerun())[0]).not.toHaveProperty("triedAt");
+    await port.requestRerun([CANDIDATE], "Runde ferdig.");
+    // Kjørings-PR-en er merget med nye filer, men problemet er åpent igjen med samme id.
+    rerunRequests[0]!.baseline = "0".repeat(64);
+    expect(await port.listAwaitingRerun()).toEqual([
+      expect.objectContaining({ candidateId: CANDIDATE, triedAt: rerunRequests[0]!.requestedAt }),
+    ]);
+    storeResolution("00000000-0000-4000-8000-0000000000e3", second, "set_quantity");
+    stored.at(-1)!.updatedAt = new Date(Date.now() + 60_000).toISOString();
+    expect((await port.listAwaitingRerun())[0]).not.toHaveProperty("triedAt");
   });
 
   it("slipper låsen når kjøringen bare endret kandidatens status (forkasting)", async () => {

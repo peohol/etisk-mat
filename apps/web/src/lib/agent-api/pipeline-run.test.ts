@@ -16,15 +16,27 @@ interface Lock {
   requestedAt: string;
 }
 const locks: Lock[] = [];
+let nextLock = 0;
 vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
   getRecipeRerunRequestStore: () => ({
     listSince: async (since: string) => locks.filter((lock) => lock.requestedAt >= since).reverse(),
-    claim: async (rows: Array<{ candidateId: string; baseline: string }>) =>
-      rows.map((row) => {
-        const lock = { id: `lock-${locks.length}`, ...row, requestedAt: new Date().toISOString() };
-        locks.push(lock);
-        return { id: lock.id, candidateId: lock.candidateId };
-      }),
+    // Som databasen: rydder ferdige rader for de samme filene, og alle nye rader får samme tidspunkt.
+    claim: async (
+      rows: Array<{ candidateId: string; baseline: string }>,
+      _by: string,
+      finishedUntil: string,
+    ) => {
+      const same = (lock: Lock) =>
+        rows.some((row) => row.candidateId === lock.candidateId && row.baseline === lock.baseline);
+      const kept = locks.filter((lock) => !(same(lock) && lock.requestedAt <= finishedUntil));
+      locks.splice(0, locks.length, ...kept);
+      const requestedAt = new Date().toISOString();
+      const added = rows
+        .filter((row) => !locks.some((lock) => lock.candidateId === row.candidateId && same(lock)))
+        .map((row) => ({ id: `lock-${(nextLock += 1)}`, ...row, requestedAt }));
+      locks.push(...added);
+      return added.map(({ id, candidateId }) => ({ id, candidateId }));
+    },
     release: async (ids: string[]) => {
       for (const id of ids)
         locks.splice(
@@ -47,17 +59,19 @@ vi.spyOn(process, "cwd").mockReturnValue(
   path.join(path.dirname(fileURLToPath(import.meta.url)), "__fixtures__", "trinn-c"),
 );
 
-const { createWebPipelineRunPort, requestPipelineRun } = await import("./pipeline-run");
+const { createWebPipelineRunPort, recipeRunHistory, requestPipelineRun, rerunsInProgress } =
+  await import("./pipeline-run");
 
+const OTHER = "1246b270-9425-49e4-b7eb-ae94642bb1bb";
 const CANDIDATE = "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3";
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
-const submission = (id: string, status: RecipeSubmission["status"] = "inbox") =>
+const submission = (id: string, status: RecipeSubmission["status"] = "inbox", age = 1) =>
   ({
     id,
     rawText: "Suppe: 1 l vann, 2 gulrøtter.",
     status,
-    createdAt: hoursAgo(1),
-    updatedAt: hoursAgo(1),
+    createdAt: hoursAgo(age),
+    updatedAt: hoursAgo(age),
   }) as RecipeSubmission;
 
 beforeEach(() => {
@@ -83,7 +97,7 @@ describe("én vei til en ny pipelinekjøring", () => {
     });
     expect(triggers).toHaveLength(1);
     expect(
-      (await createWebPipelineRunPort().listInProgress()).map((run) => [run.type, run.id]),
+      (await createWebPipelineRunPort().listInProgress()).map((run) => [run.type, run.id]).sort(),
     ).toEqual([
       ["recipe", CANDIDATE],
       ["submission", "s1"],
@@ -107,16 +121,52 @@ describe("én vei til en ny pipelinekjøring", () => {
     expect(await requestPipelineRun(targets, "Test.", "t")).toEqual({ outcome: "sent" });
   });
 
-  it("viser kjøringer som ikke ga resultat da låsen løp ut", async () => {
+  it("regner kjøringen som ferdig når ett av målene er tatt i bruk, og slipper de andre til", async () => {
     submissions.push(submission("s1"));
-    await requestPipelineRun({ candidateIds: [CANDIDATE], submissionIds: ["s1"] }, "Test.", "t");
-    const port = createWebPipelineRunPort();
-    expect(await port.listWithoutEffect()).toEqual([]);
-    for (const lock of locks) lock.requestedAt = hoursAgo(13);
-    expect(await port.listInProgress()).toEqual([]);
-    expect((await port.listWithoutEffect()).map((run) => run.id)).toEqual([CANDIDATE, "s1"]);
-    // Er filene endret siden, ga kjøringen resultat.
+    await requestPipelineRun({ candidateIds: [CANDIDATE, OTHER] }, "Test.", "t");
+    expect(await requestPipelineRun({ submissionIds: ["s1"] }, "Test.", "t")).toMatchObject({
+      outcome: "already_running",
+    });
+    // PR-en er merget: den ene er endret, den andre ble stående uendret.
     locks[0]!.baseline = "en-annen-versjon";
-    expect((await port.listWithoutEffect()).map((run) => run.id)).toEqual(["s1"]);
+    expect(await rerunsInProgress()).toEqual(new Map());
+    expect((await recipeRunHistory()).get(OTHER)).toMatchObject({ unchanged: true, count: 1 });
+    expect(await requestPipelineRun({ submissionIds: ["s1"] }, "Test.", "t")).toEqual({
+      outcome: "sent",
+    });
+  });
+
+  it("kan bestille en uendret oppskrift på nytt når den forrige kjøringen er ferdig", async () => {
+    await requestPipelineRun({ candidateIds: [CANDIDATE, OTHER] }, "Test.", "t");
+    for (const lock of locks) lock.requestedAt = hoursAgo(1);
+    locks[0]!.baseline = "en-annen-versjon";
+    expect(await requestPipelineRun({ candidateIds: [OTHER] }, "Test.", "t")).toEqual({
+      outcome: "sent",
+    });
+    // Historikken for den andre er beholdt.
+    expect(locks.map((lock) => lock.candidateId)).toEqual([CANDIDATE, OTHER]);
+  });
+
+  it("holder igjen for en eldre innsending så lenge kjøringen den er med i, pågår", async () => {
+    submissions.push(submission("s-gammel", "inbox", 20), submission("s2"));
+    await requestPipelineRun({ submissionIds: ["s-gammel"] }, "Test.", "t");
+    submissions[0] = submission("s-gammel", "queued", 20);
+    locks[0]!.requestedAt = hoursAgo(5);
+    expect(await requestPipelineRun({ submissionIds: ["s2"] }, "Test.", "t")).toMatchObject({
+      outcome: "already_running",
+    });
+  });
+
+  it("viser en innsending som ikke ble tatt inn, og slipper andre til", async () => {
+    submissions.push(submission("s1"), submission("s2"));
+    await requestPipelineRun({ submissionIds: ["s1"] }, "Test.", "t");
+    const port = createWebPipelineRunPort();
+    expect(await port.listSubmissionsLeftBehind()).toEqual([]);
+    locks[0]!.requestedAt = hoursAgo(3);
+    expect(await port.listInProgress()).toEqual([]);
+    expect((await port.listSubmissionsLeftBehind()).map((run) => run.id)).toEqual(["s1"]);
+    expect(await requestPipelineRun({ submissionIds: ["s2"] }, "Test.", "t")).toEqual({
+      outcome: "sent",
+    });
   });
 });

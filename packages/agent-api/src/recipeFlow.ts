@@ -33,8 +33,8 @@ export interface PipelineRunView {
 export interface PipelineRunPort {
   /** Kjøringer som ikke er tatt i bruk ennå (kjørings-PR-en er ikke merget og rullet ut). */
   listInProgress(): Promise<PipelineRunView[]>;
-  /** Kjøringer der låsen er utløpt uten at oppskriften eller innsendingen kom videre. */
-  listWithoutEffect(): Promise<PipelineRunView[]>;
+  /** Innsendinger som er bestilt, men fortsatt venter etter at kjøringen er ferdig eller feilet. */
+  listSubmissionsLeftBehind(): Promise<PipelineRunView[]>;
   /** Ber om ÉN kjøring for alt sammen. Bestiller ingenting mens en annen kjøring pågår. */
   request(
     targets: { candidateIds: string[]; submissionIds: string[] },
@@ -183,25 +183,37 @@ export function recipeFlowActions(
     tasks: AgentTask[],
     now: Date,
   ) {
-    const [inProgress, withoutEffect, awaiting] = await Promise.all([
+    const [inProgress, leftBehind, awaiting] = await Promise.all([
       runs.listInProgress(),
-      runs.listWithoutEffect(),
+      runs.listSubmissionsLeftBehind(),
       issues.listAwaitingRerun(),
     ]);
     // Ga forrige kjøring ingenting, hjelper det neppe å bestille den samme igjen: det må noen se på.
-    const failedIds = new Set(withoutEffect.map((run) => run.id));
+    const leftBehindIds = new Set(leftBehind.map((run) => run.id));
+    const withoutEffect: PipelineRunView[] = [
+      ...awaiting.flatMap((item) =>
+        item.triedAt
+          ? [
+              {
+                type: "recipe" as const,
+                id: item.candidateId,
+                title: item.recipeTitle,
+                requestedAt: item.triedAt,
+              },
+            ]
+          : [],
+      ),
+      ...leftBehind,
+    ];
     const busy = new Set(
       tasks.filter((task) => task.subjectType === "candidate").map((task) => task.subjectId),
     );
     const submissions = imports.filter(
-      (view) => needsImportRun(view, now) && !failedIds.has(view.submissionId),
+      (view) => needsImportRun(view, now) && !leftBehindIds.has(view.submissionId),
     );
-    const recipes = awaiting.filter(
-      (item) => !failedIds.has(item.candidateId) && !busy.has(item.candidateId),
-    );
-    const waitingForTasks = awaiting.filter(
-      (item) => !failedIds.has(item.candidateId) && busy.has(item.candidateId),
-    );
+    const untried = awaiting.filter((item) => !item.triedAt);
+    const recipes = untried.filter((item) => !busy.has(item.candidateId));
+    const waitingForTasks = untried.filter((item) => busy.has(item.candidateId));
     const roundOpen = tasks.some(
       (task) =>
         task.status !== "blocked" &&
@@ -222,12 +234,7 @@ export function recipeFlowActions(
       ...inProgress
         .filter((run) => hoursSince(run.requestedAt, now) >= RUN_OVERDUE_HOURS)
         .map((run) => ({ reason: "run_overdue" as const, ...run })),
-      ...withoutEffect
-        .filter(
-          (run) =>
-            run.type === "submission" || awaiting.some((item) => item.candidateId === run.id),
-        )
-        .map((run) => ({ reason: "run_without_effect" as const, ...run })),
+      ...withoutEffect.map((run) => ({ reason: "run_without_effect" as const, ...run })),
     ];
 
     if (inProgress.length > 0) return { run: { outcome: "run_in_progress", ...base }, attention };

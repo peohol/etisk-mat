@@ -6,13 +6,11 @@ import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests
 import { loadRecipeImportViews } from "./recipe-import-views";
 import {
   candidateBaseline,
-  RERUN_LOCK_HOURS,
-  rerunLockSince,
-  rerunsInProgress,
+  hoursAgo,
+  intakeDeadline,
+  listRunRequests,
   submissionLockRow,
-  submissionLockSince,
-  submissionRunRequests,
-  unchangedSinceRequest,
+  type RunRequest,
 } from "./run-locks";
 
 /**
@@ -21,65 +19,156 @@ import {
  * bruk. Det som venter imens, står trygt i databasen og tas med i neste kjøring.
  */
 
+/** En kjøring som ikke er tatt i bruk så lenge etter bestillingen, regnes som mislykket. */
+const RUN_LOCK_HOURS = 12;
 /** Hvor langt tilbake det sees etter kjøringer som ikke ga resultat. */
-const HISTORY_DAYS = 7;
+const HISTORY_HOURS = 7 * 24;
 
-const recipeRun = ([id, requestedAt]: [string, string]): PipelineRunView => ({
-  type: "recipe",
-  id,
-  title: loadCandidateRecipe(id)?.title ?? null,
-  requestedAt,
-});
+/** Er tidspunktet før grensen? Databasen og koden skriver samme tid på ulik form, så tekst duger ikke. */
+const isBefore = (iso: string, limitIso: string) => Date.parse(iso) < Date.parse(limitIso);
 
-const submissionRun = (view: RecipeImportView, requestedAt: string): PipelineRunView => ({
-  type: "submission",
-  id: view.submissionId,
-  title: view.sourceTitle,
-  requestedAt,
-});
-
-/**
- * Kjøringer som er bedt om, og ikke tatt i bruk ennå: oppskrifter med uendrede filer, og innsendinger som
- * er sendt til eller tatt inn av en kjøring uten å være i fil-køen på main. Kaster ved lagringsfeil.
- */
-async function runsInProgress(): Promise<PipelineRunView[]> {
-  const [recipes, imports] = await Promise.all([rerunsInProgress(), loadRecipeImportViews()]);
-  return [
-    ...[...recipes].map(recipeRun),
-    ...imports.flatMap((view) => {
-      if (view.state !== "taken_in" && view.state !== "waiting_for_intake") return [];
-      const requestedAt =
-        view.runRequestedAt ?? (view.state === "taken_in" ? view.submittedAt : null);
-      return requestedAt && Date.parse(requestedAt) >= Date.parse(rerunLockSince())
-        ? [submissionRun(view, requestedAt)]
-        : [];
-    }),
-  ];
+/** Alt som ble bestilt sammen. */
+interface PipelineRun {
+  requestedAt: string;
+  targets: RunRequest[];
+  inProgress: boolean;
 }
 
-/** Kjøringer der låsen er utløpt uten at oppskriften eller innsendingen kom videre. */
-async function runsWithoutEffect(): Promise<PipelineRunView[]> {
-  const since = new Date(Date.now() - HISTORY_DAYS * 24 * 3_600_000).toISOString();
-  const [recipes, submissions, imports] = await Promise.all([
-    unchangedSinceRequest(since),
-    submissionRunRequests(since),
+interface RunState {
+  imports: RecipeImportView[];
+  /** Kjøringene i historikkvinduet, nyeste først. */
+  runs: PipelineRun[];
+}
+
+/**
+ * Kjøringene, og om de pågår. En kjøring er ferdig når minst ett av målene er tatt i bruk på main: den
+ * leveres som én PR, så da er hele kjøringen merget, også når noe i den ble stående uendret. Den regnes som
+ * mislykket etter 12 timer, eller når en innsending ikke er tatt inn etter to. Kaster ved lagringsfeil.
+ */
+async function loadRunState(): Promise<RunState> {
+  const [requests, imports] = await Promise.all([
+    listRunRequests(hoursAgo(HISTORY_HOURS)),
     loadRecipeImportViews(),
   ]);
-  const expired = (requestedAt: string, lockSince: string) =>
-    Date.parse(requestedAt) < Date.parse(lockSince);
-  return [
-    ...[...recipes]
-      .filter(([, requestedAt]) => expired(requestedAt, rerunLockSince()))
-      .map(recipeRun),
-    ...imports.flatMap((view) => {
-      const requestedAt = submissions.get(view.submissionId);
-      return view.state === "waiting_for_intake" &&
-        requestedAt &&
-        expired(requestedAt, submissionLockSince())
-        ? [submissionRun(view, requestedAt)]
-        : [];
-    }),
-  ];
+  const importState = new Map(imports.map((view) => [view.submissionId, view.state]));
+  const byTime = new Map<string, RunRequest[]>();
+  for (const request of requests) {
+    byTime.set(request.requestedAt, [...(byTime.get(request.requestedAt) ?? []), request]);
+  }
+  const inUse = (target: RunRequest) =>
+    target.type === "recipe"
+      ? candidateBaseline(target.id) !== target.baseline
+      : !["waiting_for_intake", "taken_in"].includes(importState.get(target.id) ?? "");
+  const intakeFailed = (target: RunRequest) =>
+    target.type === "submission" &&
+    importState.get(target.id) === "waiting_for_intake" &&
+    isBefore(target.requestedAt, intakeDeadline());
+  return {
+    imports,
+    runs: [...byTime].map(([requestedAt, targets]) => ({
+      requestedAt,
+      targets,
+      inProgress:
+        !isBefore(requestedAt, hoursAgo(RUN_LOCK_HOURS)) &&
+        !targets.some(inUse) &&
+        !targets.some(intakeFailed),
+    })),
+  };
+}
+
+function describeTarget(target: RunRequest, imports: RecipeImportView[]): PipelineRunView {
+  const title =
+    target.type === "recipe"
+      ? loadCandidateRecipe(target.id)?.title
+      : imports.find((view) => view.submissionId === target.id)?.sourceTitle;
+  return {
+    type: target.type,
+    id: target.id,
+    title: title ?? null,
+    requestedAt: target.requestedAt,
+  };
+}
+
+function runsInProgress({ runs, imports }: RunState): PipelineRunView[] {
+  const active = runs.filter((run) => run.inProgress);
+  if (active.length > 0) {
+    return active.flatMap((run) => run.targets.map((target) => describeTarget(target, imports)));
+  }
+  // En kjøring startet uten bestilling herfra (for hånd) kjennes bare på at den har tatt inn innsendinger.
+  // Er det bestilt en kjøring etterpå, er innsendingen blitt liggende, og holder ikke andre igjen.
+  return imports
+    .filter(
+      (view) =>
+        view.state === "taken_in" &&
+        !isBefore(view.submittedAt, hoursAgo(RUN_LOCK_HOURS)) &&
+        !runs.some((run) => !isBefore(run.requestedAt, view.submittedAt)),
+    )
+    .map((view) => ({
+      type: "submission",
+      id: view.submissionId,
+      title: view.sourceTitle,
+      requestedAt: view.submittedAt,
+    }));
+}
+
+/**
+ * Oppskrifter med en pågående kjøring (ADR 0181), med når den ble bedt om. Kjøringen lager problemlista på
+ * nytt, så en løsning lagret imens ville verken blitt tatt med eller fanget opp etterpå. Kaster ved
+ * lagringsfeil.
+ */
+export async function rerunsInProgress(): Promise<Map<string, string>> {
+  return new Map(
+    runsInProgress(await loadRunState())
+      .filter((run) => run.type === "recipe")
+      .map((run) => [run.id, run.requestedAt]),
+  );
+}
+
+/** Tidligere bestillinger av en oppskrift i historikkvinduet. */
+export interface RecipeRunHistory {
+  lastRequestedAt: string;
+  count: number;
+  /** Filene er like som ved siste bestilling. */
+  unchanged: boolean;
+}
+
+export async function recipeRunHistory(): Promise<Map<string, RecipeRunHistory>> {
+  const history = new Map<string, RecipeRunHistory>();
+  for (const request of await listRunRequests(hoursAgo(HISTORY_HOURS))) {
+    if (request.type !== "recipe") continue;
+    const seen = history.get(request.id);
+    if (seen) seen.count += 1;
+    else {
+      history.set(request.id, {
+        lastRequestedAt: request.requestedAt,
+        count: 1,
+        unchanged: candidateBaseline(request.id) === request.baseline,
+      });
+    }
+  }
+  return history;
+}
+
+/** Innsendinger som er bestilt, men fortsatt venter etter at kjøringen er ferdig eller feilet. */
+function submissionsLeftBehind({ runs, imports }: RunState): PipelineRunView[] {
+  return imports.flatMap((view) => {
+    if (view.state !== "waiting_for_intake") return [];
+    const run = runs.find((item) =>
+      item.targets.some(
+        (target) => target.type === "submission" && target.id === view.submissionId,
+      ),
+    );
+    return run && !run.inProgress
+      ? [
+          {
+            type: "submission" as const,
+            id: view.submissionId,
+            title: view.sourceTitle,
+            requestedAt: run.requestedAt,
+          },
+        ]
+      : [];
+  });
 }
 
 export interface PipelineRunTargets {
@@ -101,23 +190,24 @@ export async function requestPipelineRun(
   requestedBy: string,
 ): Promise<PipelineRunOutcome> {
   const targets = [...candidateIds, ...submissionIds];
-  if ((await runsInProgress()).length > 0) {
+  const state = await loadRunState();
+  if (runsInProgress(state).length > 0) {
     return { outcome: "already_running", alreadyRunning: targets };
   }
-  // Fingeravtrykket tas FØR kjøringen bes om: det er filene slik kjøringen finner dem. Låsen tas atomisk
-  // før kjøringen sendes, så en samtidig forespørsel for det samme ikke får den.
-  const candidateRows = candidateIds.map((candidateId) => ({
-    candidateId,
-    baseline: candidateBaseline(candidateId),
-  }));
-  const submissionRows = submissionIds.map(submissionLockRow);
+  // Fingeravtrykket tas FØR kjøringen bes om: det er filene slik kjøringen finner dem. Alle låsene tas i ett,
+  // så en samtidig forespørsel for det samme ikke får dem. Radene vi har sett, er fra ferdige kjøringer; en
+  // rad som er kommet til etterpå, er nyere og blir stående.
+  const rows = [
+    ...candidateIds.map((candidateId) => ({
+      candidateId,
+      baseline: candidateBaseline(candidateId),
+    })),
+    ...submissionIds.map(submissionLockRow),
+  ];
   const store = getRecipeRerunRequestStore();
   const claimed = store
-    ? [
-        ...(await store.claim(candidateRows, requestedBy, rerunLockSince())),
-        ...(await store.claim(submissionRows, requestedBy, submissionLockSince())),
-      ]
-    : [...candidateRows, ...submissionRows].map(({ candidateId }) => ({ id: "", candidateId }));
+    ? await store.claim(rows, requestedBy, state.runs[0]?.requestedAt ?? hoursAgo(HISTORY_HOURS))
+    : rows.map(({ candidateId }) => ({ id: "", candidateId }));
   const claimedIds = new Set(claimed.map((row) => row.candidateId));
   const recipesToRun = candidateIds.filter((id) => claimedIds.has(id));
   const submissionsToRun = submissionIds.filter((id) =>
@@ -153,7 +243,7 @@ export async function requestPipelineRun(
       await store.release(claimed.map((row) => row.id));
     } catch (error) {
       console.warn(
-        `[pipeline-run] kjøringslåsen ble ikke sluppet (utløper av seg selv innen ${RERUN_LOCK_HOURS} timer): ${error instanceof Error ? error.message : String(error)}`,
+        `[pipeline-run] kjøringslåsen ble ikke sluppet (utløper av seg selv innen ${RUN_LOCK_HOURS} timer): ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
@@ -162,8 +252,8 @@ export async function requestPipelineRun(
 
 export function createWebPipelineRunPort(): PipelineRunPort {
   return {
-    listInProgress: runsInProgress,
-    listWithoutEffect: runsWithoutEffect,
+    listInProgress: async () => runsInProgress(await loadRunState()),
+    listSubmissionsLeftBehind: async () => submissionsLeftBehind(await loadRunState()),
     request: (targets, reason) =>
       requestPipelineRun(targets, reason, "Agentkøen (advance_recipe_flow)"),
   };

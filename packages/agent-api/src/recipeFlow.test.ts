@@ -17,7 +17,8 @@ function setup(
     awaiting?: string[];
     imports?: Array<Partial<RecipeImportView> & { submissionId: string }>;
     inProgress?: PipelineRunView[];
-    withoutEffect?: PipelineRunView[];
+    leftBehind?: PipelineRunView[];
+    tried?: string[];
     gaps?: OpenGap[];
     syncRemaining?: number;
     gapsFail?: boolean;
@@ -30,10 +31,11 @@ function setup(
     candidateId,
     recipeTitle: `Tittel ${candidateId}`,
     resolutions: 1,
+    ...(state.tried?.includes(candidateId) ? { triedAt: hoursAgo(2) } : {}),
   }));
   const pipelineRuns: PipelineRunPort = {
     listInProgress: async () => state.inProgress ?? [],
-    listWithoutEffect: async () => state.withoutEffect ?? [],
+    listSubmissionsLeftBehind: async () => state.leftBehind ?? [],
     request: async (targets) => {
       requests.push(targets);
       return { outcome: "sent" };
@@ -212,7 +214,8 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     const { advance, requests } = setup({
       awaiting: ["k1"],
       imports: [{ submissionId: "s1", submittedAt: hoursAgo(5) }],
-      withoutEffect: [run("k1", 13), run("s1", 4, "submission"), run("ferdig", 20)],
+      tried: ["k1"],
+      leftBehind: [run("s1", 4, "submission")],
     });
     const result = await advance();
     expect(result.run.outcome).toBe("nothing_to_run");

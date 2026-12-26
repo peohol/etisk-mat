@@ -178,6 +178,8 @@ export interface RecipeIssuePort {
       decision?: "approved" | "rejected";
       /** Holdt tilbake av manglende ingrediensdata, og har nå det den trenger for å gå videre. */
       dataComplete?: true;
+      /** Når oppskriften sist ble kjørt med det samme uten å komme videre. Mangler når det er noe nytt. */
+      triedAt?: string;
     }>
   >;
   /**

@@ -35,8 +35,7 @@ import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { lookupMassFacts } from "./mass-facts";
-import { requestPipelineRun } from "./pipeline-run";
-import { rerunsInProgress } from "./run-locks";
+import { recipeRunHistory, requestPipelineRun, rerunsInProgress } from "./pipeline-run";
 
 /**
  * Oppskriftsproblemer for agentkøen (ADR 0181, trinn C), på samme data og regler som admin-flaten:
@@ -48,6 +47,9 @@ import { rerunsInProgress } from "./run-locks";
 async function loadResolutions(): Promise<ReviewResolution[]> {
   return (await getReviewResolutionRepository()?.list()) ?? [];
 }
+
+/** Så mange ganger prøves en tilbakeholdt oppskrift igjen på en uke bare fordi dataene er på plass. */
+const MAX_DATA_RUNS = 2;
 
 /** Problemer uten beslutning for oppskrifter som venter på vurdering. Kaster ved lagringsfeil. */
 export async function pendingIssues(resolutions?: ReviewResolution[]): Promise<ReviewIssue[]> {
@@ -408,15 +410,25 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     },
 
     async listAwaitingRerun() {
-      const [resolutions, running, decisions] = await Promise.all([
+      const [resolutions, running, decisions, history] = await Promise.all([
         loadResolutions(),
         rerunsInProgress(),
         getRecipeReviewRepository()?.list() ?? [],
+        recipeRunHistory(),
       ]);
-      const decided = new Set(resolutions.map((item) => item.issueId));
+      const decided = new Map(resolutions.map((item) => [item.issueId, item.updatedAt]));
+      /** Når det siste som en ny kjøring kan ta i bruk, ble lagret. */
+      const newestInput = new Map<string, number>();
+      const noteInput = (candidateId: string, savedAt: string) =>
+        newestInput.set(
+          candidateId,
+          Math.max(newestInput.get(candidateId) ?? 0, Date.parse(savedAt)),
+        );
       const byCandidate = new Map<string, number>();
       for (const issue of loadAllReviewIssues()) {
-        if (!issue.candidateId || issue.status !== "open" || !decided.has(issue.id)) continue;
+        const decidedAt = decided.get(issue.id);
+        if (!issue.candidateId || issue.status !== "open" || !decidedAt) continue;
+        noteInput(issue.candidateId, decidedAt);
         byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
       }
       // Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i
@@ -433,7 +445,10 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
               (status === "blocked_on_ingredients" && decision.decision === "rejected")
             );
           })
-          .map((decision) => [decision.candidateId, decision.decision] as const),
+          .map((decision) => {
+            noteInput(decision.candidateId, decision.updatedAt);
+            return [decision.candidateId, decision.decision] as const;
+          }),
       );
       // Tilbakeholdte oppskrifter der agentene har fylt det som manglet.
       const dataComplete = new Set(
@@ -453,16 +468,31 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         ...decisionByCandidate.keys(),
         ...dataComplete,
       ]);
+      /**
+       * Oppskriften er alt kjørt med det den venter på, og venter fortsatt. Datahull har ikke noe tidspunkt:
+       * der gjelder det når filene er uendret, eller når to kjøringer ikke har hjulpet.
+       */
+      const lastTried = (candidateId: string): string | null => {
+        const last = history.get(candidateId);
+        if (!last) return null;
+        const input = newestInput.get(candidateId);
+        if (input !== undefined) {
+          return input <= Date.parse(last.lastRequestedAt) ? last.lastRequestedAt : null;
+        }
+        return last.unchanged || last.count >= MAX_DATA_RUNS ? last.lastRequestedAt : null;
+      };
       return [...candidateIds]
         .filter((candidateId) => !running.has(candidateId))
         .map((candidateId) => {
           const decision = decisionByCandidate.get(candidateId);
+          const tried = lastTried(candidateId);
           return {
             candidateId,
             recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
             resolutions: byCandidate.get(candidateId) ?? 0,
             ...(decision ? { decision } : {}),
             ...(dataComplete.has(candidateId) ? { dataComplete: true as const } : {}),
+            ...(tried ? { triedAt: tried } : {}),
           };
         });
     },

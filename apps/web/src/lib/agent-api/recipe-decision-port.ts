@@ -25,7 +25,8 @@ import { loadAllReviewIssues } from "@/data/review-issue";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { describeRecipe, pendingIssues } from "./recipe-issue-port";
-import { candidateBaseline, rerunsInProgress } from "./run-locks";
+import { rerunsInProgress } from "./pipeline-run";
+import { candidateBaseline } from "./run-locks";
 
 /**
  * Oppskrifter til vurdering for agentkontrollen (ADR 0187, trinn D), på samme data som admin-flaten:

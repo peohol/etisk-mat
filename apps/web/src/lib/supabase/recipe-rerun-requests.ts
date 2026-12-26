@@ -17,14 +17,15 @@ export interface RecipeRerunRequestStore {
   /** Forespørsler gjort etter `sinceIso`, nyeste først. Kaster ved lagringsfeil. */
   listSince(sinceIso: string): Promise<RecipeRerunRequest[]>;
   /**
-   * Tar låsen for oppskriftene: rydder først utløpte rader (eldre enn `expiredBeforeIso`) for dem, og
-   * setter så inn én rad per oppskrift der ingen har samme fingeravtrykk. Returnerer radene som ble satt
-   * inn (de andre kjører alt). Kaster ved lagringsfeil.
+   * Tar låsen for alt som skal med i én kjøring, med samme `requestedAt`: rydder først rader for de samme
+   * filene fra kjøringer som er ferdige (til og med `finishedUntilIso`), og setter så inn én rad per
+   * gjenstand der ingen har samme fingeravtrykk. Eldre rader med andre fingeravtrykk beholdes som
+   * historikk. Returnerer radene som ble satt inn (de andre kjører alt). Kaster ved lagringsfeil.
    */
   claim(
     rows: ReadonlyArray<{ candidateId: string; baseline: string }>,
     requestedBy: string,
-    expiredBeforeIso: string,
+    finishedUntilIso: string,
   ): Promise<Array<{ id: string; candidateId: string }>>;
   /** Slipper egne låser (kjøringen ble ikke sendt). Kaster ved lagringsfeil. */
   release(ids: readonly string[]): Promise<void>;
@@ -50,18 +51,22 @@ export function getRecipeRerunRequestStore(): RecipeRerunRequestStore | null {
         requestedAt: String(row.requested_at),
       }));
     },
-    async claim(rows, requestedBy, expiredBeforeIso) {
+    async claim(rows, requestedBy, finishedUntilIso) {
       if (rows.length === 0) return [];
-      const expired = await client
+      const finished = await client
         .from(TABLE)
         .delete()
         .in(
           "candidate_id",
           rows.map((row) => row.candidateId),
         )
-        .lt("requested_at", expiredBeforeIso);
-      if (expired.error) {
-        throw new Error(`Kunne ikke rydde utløpte kjøringslåser: ${expired.error.message}`);
+        .in(
+          "baseline",
+          rows.map((row) => row.baseline),
+        )
+        .lte("requested_at", finishedUntilIso);
+      if (finished.error) {
+        throw new Error(`Kunne ikke rydde ferdige kjøringslåser: ${finished.error.message}`);
       }
       const { data, error } = await client
         .from(TABLE)
