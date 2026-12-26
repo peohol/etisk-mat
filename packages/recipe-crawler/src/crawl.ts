@@ -8,6 +8,7 @@ import {
 import { crawlDelaySeconds, isPathAllowed, parseRobotsTxt } from "./robots";
 import {
   CRAWLER_USER_AGENT,
+  defaultSleep,
   fetchCookbookPage,
   fetchRobotsTxt,
   type CookbookPage,
@@ -115,8 +116,6 @@ export interface CrawlOptions extends FetchOptions {
   limit?: number;
   /** Nedre grense for pause mellom kall (sekunder). Effektiv pause = max(robots-delay, dette). */
   minDelaySeconds?: number;
-  /** Injiserbar pause (test). Default: ekte setTimeout. */
-  sleepImpl?: (seconds: number) => Promise<void>;
 }
 
 export interface CrawlResult {
@@ -125,9 +124,6 @@ export interface CrawlResult {
   /** Effektiv pause mellom kall (sekunder) – robots-delay eller minstegrensen. */
   delaySeconds: number;
 }
-
-const defaultSleep = (seconds: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, Math.round(seconds * 1000)));
 
 /**
  * Henter de planlagte sidene fra Wikibooks (robots-respekt, identifiserende UA, rate limit,

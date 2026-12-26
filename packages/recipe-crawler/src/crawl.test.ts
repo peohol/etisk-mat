@@ -255,4 +255,50 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
     });
     expect(result.delaySeconds).toBe(5);
   });
+
+  describe("når kilden midlertidig avviser oss", () => {
+    /** Svarer med `refusals` i tur og orden på sidekallene, deretter med siden. */
+    function refusingFetch(refusals: Response[]): typeof fetch {
+      const page = fakeFetch({ pages: { "Cookbook:Hummus": { wikitext: "* 1 can chickpeas" } } });
+      return (async (input: string | URL) =>
+        String(input).endsWith("/robots.txt")
+          ? page(input)
+          : (refusals.shift() ?? page(input))) as unknown as typeof fetch;
+    }
+    const crawl = (refusals: Response[], sleepImpl: (seconds: number) => Promise<void>) =>
+      crawlWikibooksCookbook({
+        sourceRecordId: "src-wikibooks-cookbook",
+        seeds: [SEEDS[1]],
+        fetchImpl: refusingFetch(refusals),
+        sleepImpl,
+      });
+    const refusal = (retryAfter?: string) =>
+      new Response("Too many requests", {
+        status: 429,
+        headers: retryAfter === undefined ? {} : { "Retry-After": retryAfter },
+      });
+
+    it("venter så lenge kilden ber om, og prøver én gang til", async () => {
+      const sleep = vi.fn(async () => {});
+      const result = await crawl([refusal("7")], sleep);
+      expect(result.items).toHaveLength(1);
+      expect(sleep.mock.calls).toEqual([[7]]);
+    });
+
+    it("venter et minutt når kilden ikke sier hvor lenge", async () => {
+      const sleep = vi.fn(async () => {});
+      await crawl([refusal()], sleep);
+      expect(sleep.mock.calls).toEqual([[60]]);
+    });
+
+    it("gir seg etter ett nytt forsøk", async () => {
+      await expect(crawl([refusal("1"), refusal("1")], async () => {})).rejects.toThrow("429");
+    });
+
+    it("venter ikke når kilden vil ha en lang pause", async () => {
+      const sleep = vi.fn(async () => {});
+      await expect(crawl([refusal("3600")], sleep)).rejects.toThrow("429");
+      expect(sleep).not.toHaveBeenCalled();
+    });
+  });
 });

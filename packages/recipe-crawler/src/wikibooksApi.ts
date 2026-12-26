@@ -18,15 +18,53 @@ export interface FetchOptions {
   fetchImpl?: typeof fetch;
   /** Overstyr origin (test). Default: en.wikibooks.org. */
   origin?: string;
+  /** Injiserbar pause i sekunder (test). Default: ekte setTimeout. */
+  sleepImpl?: (seconds: number) => Promise<void>;
+}
+
+/** Svar som betyr «prøv igjen senere», ikke at siden mangler eller er sperret. */
+const TEMPORARY_REFUSALS: ReadonlySet<number> = new Set([429, 503]);
+/** Pause når kilden ikke oppgir `Retry-After`. */
+const DEFAULT_RETRY_AFTER_SECONDS = 60;
+/** Ber kilden om lengre pause enn dette, venter siden til neste kjøring i stedet. */
+const MAX_RETRY_AFTER_SECONDS = 120;
+
+export const defaultSleep = (seconds: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, Math.round(seconds * 1000)));
+
+/** `Retry-After` som sekunder. Headeren kan være et antall sekunder eller et tidspunkt. */
+function retryAfterSeconds(response: Response): number {
+  const header = response.headers.get("Retry-After")?.trim();
+  if (!header) return DEFAULT_RETRY_AFTER_SECONDS;
+  const seconds = /^\d+$/.test(header) ? Number(header) : (Date.parse(header) - Date.now()) / 1000;
+  if (Number.isNaN(seconds)) return DEFAULT_RETRY_AFTER_SECONDS;
+  return Math.max(1, Math.ceil(seconds));
+}
+
+/**
+ * Ett kall mot kilden, med ETT nytt forsøk når kilden midlertidig avviser oss (429/503). Pausen er den
+ * kilden selv ber om. Avvises vi igjen, eller vil kilden ha en lang pause, returneres avvisningen.
+ */
+async function requestSource(
+  url: string,
+  accept: string,
+  options: FetchOptions,
+): Promise<Response> {
+  const doFetch = options.fetchImpl ?? fetch;
+  const request = () =>
+    doFetch(url, { headers: { "User-Agent": CRAWLER_USER_AGENT, Accept: accept } });
+  const response = await request();
+  if (!TEMPORARY_REFUSALS.has(response.status)) return response;
+  const pause = retryAfterSeconds(response);
+  if (pause > MAX_RETRY_AFTER_SECONDS) return response;
+  await (options.sleepImpl ?? defaultSleep)(pause);
+  return request();
 }
 
 /** Henter robots.txt for origin som rå tekst. Kaster med forklarende melding ved ikke-OK svar. */
 export async function fetchRobotsTxt(options: FetchOptions = {}): Promise<string> {
   const origin = options.origin ?? WIKIBOOKS_COOKBOOK_ORIGIN;
-  const doFetch = options.fetchImpl ?? fetch;
-  const response = await doFetch(`${origin}/robots.txt`, {
-    headers: { "User-Agent": CRAWLER_USER_AGENT, Accept: "text/plain" },
-  });
+  const response = await requestSource(`${origin}/robots.txt`, "text/plain", options);
   if (!response.ok) {
     throw new Error(`robots.txt for ${origin} svarte ${response.status} ${response.statusText}.`);
   }
@@ -73,15 +111,16 @@ export async function fetchCookbookPage(
   options: FetchOptions = {},
 ): Promise<CookbookPage | null> {
   const origin = options.origin ?? WIKIBOOKS_COOKBOOK_ORIGIN;
-  const doFetch = options.fetchImpl ?? fetch;
 
   let currentTitle = requestedTitle;
   for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
     // `action=raw` på leser-stien gir samme rene wikitekst som API-et, men ligger under det
     // robots-tillatte `/wiki/`-navnerommet (ADR 0087).
-    const response = await doFetch(`${cookbookPageUrl(currentTitle, origin)}?action=raw`, {
-      headers: { "User-Agent": CRAWLER_USER_AGENT, Accept: "text/x-wiki" },
-    });
+    const response = await requestSource(
+      `${cookbookPageUrl(currentTitle, origin)}?action=raw`,
+      "text/x-wiki",
+      options,
+    );
     if (response.status === 404) return null;
     if (!response.ok) {
       throw new Error(
