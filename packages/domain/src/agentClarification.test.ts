@@ -76,6 +76,23 @@ describe("virkeområde for regler fra avklaringskøen", () => {
     expect(clarificationScopeMatches(scope, { ingredientKeys: ["pepper"] })).toBe(false);
   });
 
+  it("en kontroll følger reglene for arbeidet den kontrollerer (#684)", () => {
+    // Virkeområdet til den avgjorte regelen om mengdeintervaller (#616).
+    const interval: ClarificationScope = {
+      taskKinds: ["resolve_recipe_issue", "import_recipe", "review_recipe", "quality_check"],
+    };
+    const check = (scope: ClarificationScope, reviewedTaskKind: string | null) =>
+      clarificationScopeMatches(scope, { taskKind: "quality_check", reviewedTaskKind });
+    expect(check(interval, "review_ingredient")).toBe(false);
+    expect(check(interval, "fill_gap")).toBe(false);
+    expect(check(interval, "resolve_recipe_issue")).toBe(true);
+    // Kontrolløren ser regelen agenten fulgte, også når den ikke nevner kontroller.
+    expect(check({ taskKinds: ["resolve_recipe_issue"] }, "resolve_recipe_issue")).toBe(true);
+    // En regel for alle kontroller, og en kontroll av ukjent type, virker som før.
+    expect(check({ taskKinds: ["quality_check"] }, "review_ingredient")).toBe(true);
+    expect(check(interval, null)).toBe(true);
+  });
+
   it("virkeområdet kan bare snevres inn, aldri utvides", () => {
     const original = { ingredients: ["oliven", "kapers"], dimensions: ["price" as const] };
     expect(isScopeNarrowerOrEqual(original, original)).toBe(true);

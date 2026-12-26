@@ -13,6 +13,7 @@ pnpm kall overview                                  # rolle, kø og innhold i ta
 pnpm kall search '{"query":"feta"}'                 # søk før du oppretter noe
 pnpm kall get_ingredient '{"ingredient":"feta"}'    # bevis per dimensjon
 pnpm kall claim_task '{"kinds":["fill_gap"]}'        # ta én oppgave med leie (15 min)
+pnpm kall claim_task '{"kinds":["fill_gap"],"subjectDetails":["price"]}'   # bare prishull
 pnpm kall heartbeat_task '{"taskId":"…","claimToken":"…"}'
 pnpm kall release_task '{"taskId":"…","claimToken":"…","reason":"could_not_complete","note":"Prøvde …"}'
 pnpm kall complete_task '{"taskId":"…","claimToken":"…","result":{"summary":"…","attempts":[],"references":[]}}'
@@ -27,8 +28,12 @@ Nøkkelen leses fra `ETISK_MAT_AGENT_KEY` eller fila i `ETISK_MAT_AGENT_KEY_FILE
 - Rollen følger nøkkelen (`les`, `kunnskap`, `kontroll`, `koordinator`), aldri forespørselen.
 - Ukjente felt avvises. Køavvisninger (`stale_claim`, `lease_expired` …) er tilstand med forklaring.
 - Én aktiv oppgave per gjenstand og type; uttak med `FOR UPDATE SKIP LOCKED`; nytt håndtak per uttak.
-- `could_not_complete` teller mot maks forsøk (standard 3) og blokkerer deretter; `blocked` betyr at
-  oppgaven venter på avklaring.
+- Hvert uttak teller mot maks forsøk (standard 3), og deretter blokkeres oppgaven. Unntaket er
+  `not_attempted` (ikke prøvd, eller må vente litt): da får oppgaven forsøket tilbake. `could_not_complete`
+  = prøvd uten hell, `out_of_time` = påbegynt, `blocked` = venter på avklaring. En oppgave som legges
+  tilbake, går bakerst blant oppgavene med samme prioritet.
+- `overview` viser i `ready` hva rollen din kan ta ut nå. For kontrolløren er det kontrollene som venter;
+  køen sender ingen varsler, så start hver kontrollrunde der.
 - Alle kall logges i `agent_task_events` (append-only), uten nøkler eller kildetekst.
 
 ## Utstede en nøkkel (krever repo-eiers ja)
@@ -117,7 +122,9 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
    begrunnelsen. Bruk det når et nytt forsøk trolig gjør samme feil, eller spørsmålet trenger en faglig
    avgjørelse. Hullet venter da i avklaringskøen (se under). Står det allerede en ledig `fill_gap` på
    hullet, blokkeres den. Har en agent reservert hullet akkurat nå, avvises kallet med `fill_in_progress`
-   før noe fjernes; gi da fra deg kontrolloppgaven (`out_of_time`) og prøv igjen senere.
+   før noe fjernes; gi da fra deg kontrolloppgaven (`not_attempted`) og prøv igjen senere.
+   Tallene som er lagret nå, står i `get_ingredient`: `nutrition`, `price`, `environment` og `welfare`, de to
+   siste med kilde, confidence og agentens begrunnelse. `unavailable` betyr lesefeil, ikke at tallene mangler.
 
 **Næring som datalån.** For næring er `lookupKey` id-en til en korpus-ingrediens med egne
 Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer et næringslån i
@@ -216,7 +223,8 @@ se «Mandat og godkjenning» i AGENTS.md).
    inn (ellers `scope_wider`), og en merknad kan være høyst 1400 tegn.
 4. Svaret blir en gjeldende regel. Tilknyttede oppgaver som fortsatt er blokkert, blir ledige med svaret i
    `payload.clarifications`. Regelen følger med `claim_task`, `get_task` og `get_ingredient` (`rules`)
-   der virkeområdet treffer; agentene skal følge den.
+   der virkeområdet treffer; agentene skal følge den. En kontroll får de samme reglene som arbeidet den
+   kontrollerer. `get_ingredient` viser ikke regler som bare er avgrenset til oppgavetyper.
 5. `close_clarification` trekker et åpent spørsmål som ikke trengs lenger, eller avvikler en regel.
 
 ## «Ikke aktuelt» for hull
@@ -249,7 +257,9 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
 2. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["review_ingredient"]`) og ser på
    `new_ingredient_candidates` (`ingredient` = slug eller id fra payload): `exactMatches` (samme navn,
    da er `create_new` ulovlig), `nearMatches` (rangerte nære treff, til vurdering), `createNewAllowed` og
-   `canBeTarget` per kandidat. Søk gjerne videre med `search`.
+   `canBeTarget` per kandidat. Nære treff bygger på navn, felles orddel («chiliflak»/«chilipulver») og hva
+   Matvaretabellen kaller matvaren (lasagneplater er «Pasta, naturell, tørr»); `why` sier hvilken. Rene
+   synonymer fanges ikke, så søk videre med `search` og `nutrition_candidates`.
 3. Avgjør med `decide_new_ingredient`: `choice` `merge` (med `target`), `alias` (med `target`, og
    eventuelt `alias`; standard er utkastets navn) eller `create_new`, og en `rationale`. Avvist valg
    (`duplicate_exists`, `duplicate_pending`, `invalid_target`, `alias_known`, `alias_taken`): du beholder

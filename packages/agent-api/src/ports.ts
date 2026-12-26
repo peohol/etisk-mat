@@ -79,6 +79,8 @@ export interface QueuePort {
     keyId: string,
     kinds: AgentTaskKind[] | null,
     leaseSeconds: number,
+    /** Bare oppgaver med en av disse `subjectDetail`-verdiene (f.eks. «price»). */
+    subjectDetails?: string[],
   ): Promise<QueueOutcome<ClaimOutcome>>;
   heartbeat(
     keyId: string,
@@ -198,10 +200,17 @@ export interface IngredientCurrentNutrition {
   values: NutritionValue[];
 }
 
-/** Næringstallene kunne ikke leses nå (databasen svarte ikke). Ikke det samme som «har ikke næring». */
-export interface NutritionUnavailable {
+/** Tallene kunne ikke leses nå (databasen svarte ikke). Ikke det samme som at de mangler. */
+export interface DataUnavailable {
   unavailable: true;
   message: string;
+}
+export type NutritionUnavailable = DataUnavailable;
+
+/** Bevisene klima- og dyrevelferdsskåren faktisk bygger på for ingrediensen. Tom liste = ingen tall. */
+export interface IngredientCurrentImpact {
+  environment: EvidenceItem[];
+  welfare: EvidenceItem[];
 }
 
 export interface GapPort {
@@ -214,6 +223,14 @@ export interface GapPort {
     id: string;
     slug: string;
   }): Promise<IngredientCurrentNutrition | NutritionUnavailable | null>;
+  /**
+   * Gjeldende klima- og dyrevelferdstall (id eller slug), også de som er fylt gjennom køen, eller
+   * `{ unavailable: true }` når de ikke kunne leses.
+   */
+  currentImpact?(ingredient: {
+    id: string;
+    slug: string;
+  }): Promise<IngredientCurrentImpact | DataUnavailable>;
   fillGap(input: {
     ingredientId: string;
     dimension: IngredientGapDimension;
@@ -243,7 +260,13 @@ export interface GapPort {
   nutritionCandidates?(query: string): Promise<
     | {
         ok: true;
-        candidates: Array<{ foodId: string; foodName: string; lenderId: string | null }>;
+        candidates: Array<{
+          foodId: string;
+          foodName: string;
+          lenderId: string | null;
+          /** Hovedtallene per 100 g, med samme enhetsnavn som næringsbevisene. Null = ikke oppgitt. */
+          nutrientsPer100g: Record<string, number | null>;
+        }>;
       }
     | { ok: false; code: "unavailable"; message: string }
   >;

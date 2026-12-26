@@ -3,6 +3,7 @@ import type { AgentTask } from "@etisk-mat/domain";
 import { hashAgentKey, parseBearer, generateAgentKey } from "./auth";
 import { describeActions, dispatch, httpStatusFor } from "./dispatch";
 import { normalizeSearchText } from "./actions";
+import type { AgentApiPorts } from "./ports";
 import { fakePorts, KEY_FOR, TASK } from "./testPorts";
 
 describe("dispatch – autentisering og handlingsliste", () => {
@@ -60,6 +61,50 @@ describe("dispatch – autentisering og handlingsliste", () => {
       input: { kinds: ["fill_gap"] },
     });
     expect(claims).toEqual([{ keyId: "k-kun", kinds: ["fill_gap"] }]);
+  });
+
+  it("claim kan avgrenses til type hull (#684)", async () => {
+    const { ports, claims } = fakePorts();
+    await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "claim_task",
+      input: { kinds: ["fill_gap"], subjectDetails: ["price"] },
+    });
+    expect(claims).toEqual([{ keyId: "k-kun", kinds: ["fill_gap"], subjectDetails: ["price"] }]);
+  });
+
+  it("overview viser hva rollen kan ta ut nå, og bare det", async () => {
+    const { ports } = fakePorts();
+    const task = (over: Partial<AgentTask>): AgentTask => ({ ...TASK, status: "pending", ...over });
+    const waiting = [
+      task({ createdAt: "2026-12-26T07:02:00.000Z" }),
+      task({ createdAt: "2026-12-26T07:01:00.000Z" }),
+      task({ kind: "quality_check", subjectDetail: "new_ingredient" }),
+      task({ kind: "quality_check", subjectType: "candidate", subjectDetail: "intern-id" }),
+    ];
+    const queue: AgentApiPorts["queue"] = {
+      ...ports.queue,
+      list: async ({ statuses, kinds, offset = 0 }) =>
+        offset > 0
+          ? []
+          : waiting.filter((t) => statuses.includes(t.status) && kinds!.includes(t.kind)),
+    };
+    const ready = async (role: "les" | "kunnskap" | "kontroll") => {
+      const result = await dispatch({ ...ports, queue }, KEY_FOR[role], { action: "overview" });
+      return (result as { data: { ready: unknown } }).data.ready;
+    };
+    expect(await ready("kunnskap")).toEqual([
+      {
+        kind: "fill_gap",
+        subjectDetail: "price",
+        count: 2,
+        oldestCreatedAt: "2026-12-26T07:01:00.000Z",
+      },
+    ]);
+    expect(await ready("kontroll")).toMatchObject([
+      { kind: "quality_check", subjectDetail: "new_ingredient", count: 1 },
+      { kind: "quality_check", count: 1 },
+    ]);
+    expect(await ready("les")).toEqual([]);
   });
 
   it("køavvisninger blir forklarende tilstand med 409", async () => {

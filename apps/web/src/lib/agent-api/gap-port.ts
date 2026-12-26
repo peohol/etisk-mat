@@ -20,6 +20,7 @@ import {
 } from "./agent-fill";
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { currentImpactFor } from "./current-impact";
 import { currentNutritionFor } from "./current-nutrition";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
@@ -111,6 +112,8 @@ export function createWebGapPort(): GapPort {
 
     currentNutrition: currentNutritionFor,
 
+    currentImpact: currentImpactFor,
+
     async nutritionCandidates(query) {
       const result = await nutritionCandidates(query);
       if (!result.ok) return { ok: false, code: "unavailable", message: result.message };
@@ -120,6 +123,7 @@ export function createWebGapPort(): GapPort {
           foodId: candidate.foodId,
           foodName: candidate.foodName,
           lenderId: lenderIdByFoodId.get(candidate.foodId) ?? null,
+          nutrientsPer100g: candidate.nutrientsPer100g,
         })),
       };
     },

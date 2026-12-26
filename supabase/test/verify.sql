@@ -59,7 +59,7 @@ declare
     'agent_key_role(uuid)',
     'agent_log_event(uuid, uuid, text, text, jsonb)',
     'agent_enqueue_task(text, text, text, text, jsonb, integer, text)',
-    'agent_claim_task(uuid, text[], integer)',
+    'agent_claim_task(uuid, text[], integer, text[])',
     'agent_check_claim(agent_tasks, uuid, uuid)',
     'agent_heartbeat_task(uuid, uuid, uuid, integer)',
     'agent_release_task(uuid, uuid, uuid, text, text)',

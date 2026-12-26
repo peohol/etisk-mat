@@ -337,7 +337,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
           ok: false,
           code: "awaiting_rerun",
           message:
-            "Stegene i denne oppskriften er alt rettet, og rettelsen er ikke tatt i bruk ennå. Gi fra deg oppgaven med release_task (out_of_time) og prøv igjen etter neste kjøring.",
+            "Stegene i denne oppskriften er alt rettet, og rettelsen er ikke tatt i bruk ennå. Gi fra deg oppgaven med release_task (not_attempted) og prøv igjen etter neste kjøring.",
         };
       }
       try {
