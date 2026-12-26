@@ -318,7 +318,7 @@ export const ACTIONS = [
     handler: async (ports, _caller, input) => {
       const recipe = findByIdOrSlug(await ports.content.listRecipes(), input.recipe);
       if (!recipe) return fail("not_found", `Fant ingen oppskrift «${input.recipe}». Bruk search.`);
-      return ok(await effectiveRecipeForAgent(ports.content, recipe));
+      return ok(await effectiveRecipeForAgent(ports, recipe));
     },
   }),
   defineAction({
