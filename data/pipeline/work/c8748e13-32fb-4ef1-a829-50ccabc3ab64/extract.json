@@ -2,16 +2,23 @@
   "title": "Cookbook:Mashed Potatoes",
   "language": "en",
   "ingredientLines": [
-    "Potatoes",
-    "Butter",
-    "Milk"
+    "About 1 kg/2¼ lb starchy (floury) potatoes",
+    "60 g/4 tablespoons butter",
+    "60 ml/¼ cup milk, half-and-half, or light cream",
+    "Salt",
+    "Pepper",
+    "Nutmeg (optional)"
   ],
   "steps": [
-    "Boil the potatoes until tender, then drain.",
-    "While hot, rub the potatoes through a colander into a clean pan.",
-    "For every pound of potatoes, mix in ½ ounce butter and 1 tablespoon milk; do not make them too moist.",
+    "Peel the potatoes and dice them into pieces about 2–3 cm/1 inch thick.",
+    "Place the potatoes with about 1 tablespoon of salt into a pot and add about 1.5 liters/1½ quarts of water.",
+    "Boil the potatoes for about 15–20 minutes or until tender, then drain.",
+    "Either: Put through a potato ricer, then stir in the butter and milk or cream; or add the butter and milk or cream, then mash with a potato masher.",
+    "Add salt, pepper and (if you like) nutmeg to taste.",
     "Serve hot."
   ],
+  "servings": 4,
+  "servingsText": "Yields 4 servings",
   "category": "Potato recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Mashed_Potatoes"
 }

@@ -1,7 +1,10 @@
 {
   "decisions": [
-    { "recipeIngredientId": "ing-potet", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-potet", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (potet)." },
-    { "recipeIngredientId": "ing-smor", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-smor", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (smør)." },
-    { "recipeIngredientId": "ing-melk", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-melk", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (melk)." }
+    { "recipeIngredientId": "ing-potet", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-potet", "mergeConfidence": 0.95, "mergeReason": "Samme råvare. Melne poteter er en potettype, og korpuset har én potet." },
+    { "recipeIngredientId": "ing-smor", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-smor", "mergeConfidence": 0.97, "mergeReason": "Samme vare (butter)." },
+    { "recipeIngredientId": "ing-melk", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-melk", "mergeConfidence": 0.95, "mergeReason": "Melk er kildens førstevalg; fløte er bare et alternativ." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme vare (salt)." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.95, "mergeReason": "Samme vare (pepper)." },
+    { "recipeIngredientId": "ing-muskat", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-muskatnott", "mergeConfidence": 0.95, "mergeReason": "Nutmeg er muskatnøtt." }
   ]
 }

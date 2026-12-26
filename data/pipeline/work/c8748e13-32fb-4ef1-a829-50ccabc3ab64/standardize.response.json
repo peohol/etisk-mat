@@ -2,27 +2,72 @@
   "id": "recipe-potetmos",
   "title": "Potetmos",
   "slug": "potetmos",
-  "description": "Klassisk potetmos med smør og melk. Mengdene følger kildens forhold (½ oz smør og 1 ss melk per pund potet), skalert til 800 g potet.",
+  "description": "Klassisk potetmos med smør og melk, smakt til med salt, pepper og litt muskat om du vil.",
   "servings": 4,
-  "totalTimeMinutes": 30,
   "ingredients": [
-    { "ingredientId": "ing-potet", "displayQuantity": 800, "displayUnit": "g", "canonicalQuantity": 800, "canonicalUnit": "g" },
-    { "ingredientId": "ing-smor", "displayQuantity": 25, "displayUnit": "g", "canonicalQuantity": 25, "canonicalUnit": "g", "note": "½ oz per pund potet" },
-    { "ingredientId": "ing-melk", "displayQuantity": 26, "displayUnit": "ml", "canonicalQuantity": 26, "canonicalUnit": "ml", "note": "1 ss per pund potet" }
+    {
+      "ingredientId": "ing-potet",
+      "displayQuantity": 1000,
+      "displayUnit": "g",
+      "canonicalQuantity": 1000,
+      "canonicalUnit": "g",
+      "form": "i terninger",
+      "note": "melne poteter, ca. mengde",
+      "sourceLines": ["About 1 kg/2¼ lb starchy (floury) potatoes"]
+    },
+    {
+      "ingredientId": "ing-smor",
+      "displayQuantity": 60,
+      "displayUnit": "g",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "g",
+      "sourceLines": ["60 g/4 tablespoons butter"]
+    },
+    {
+      "ingredientId": "ing-melk",
+      "displayQuantity": 60,
+      "displayUnit": "ml",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "note": "eller kaffefløte eller matfløte",
+      "sourceLines": ["60 ml/¼ cup milk, half-and-half, or light cream"]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak, og ca. 1 ss i kokevannet",
+      "sourceLines": ["Salt"]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": ["Pepper"]
+    },
+    {
+      "ingredientId": "ing-muskat",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": true,
+      "sourceLines": ["Nutmeg (optional)"]
+    }
   ],
   "preparationSteps": [
-    "Skrell og del potetene i grove biter."
+    "Skrell potetene, og skjær dem i terninger på 2–3 cm."
   ],
   "cookingSteps": [
-    "Kok potetene møre og hell av kokevannet.",
-    "Press de varme potetene gjennom et dørslag ned i en ren kjele.",
-    "Rør inn smør og melk til en jevn mos; ikke gjør den for bløt.",
-    "Server varm."
+    "Ha potetene i en kjele med ca. 1500 ml vann og ca. 1 ss salt.",
+    "Kok potetene i 15–20 minutter til de er møre, og hell av vannet.",
+    "Press potetene gjennom en potetpresse, og rør inn smør og melk. Uten potetpresse tilsetter du smør og melk først og moser alt med en potetstapper.",
+    "Smak til med salt, pepper og eventuelt muskat.",
+    "Server potetmosen varm."
   ],
   "steps": [
-    "Skrell og del potetene i grove biter.",
-    "Kok potetene møre og hell av kokevannet.",
-    "Press de varme potetene gjennom et dørslag ned i en ren kjele.",
-    "Rør inn smør og melk til en jevn mos; ikke gjør den for bløt, og server varm."
+    "Skrell potetene, og skjær dem i terninger på 2–3 cm.",
+    "Ha potetene i en kjele med ca. 1500 ml vann og ca. 1 ss salt.",
+    "Kok potetene i 15–20 minutter til de er møre, og hell av vannet.",
+    "Press potetene gjennom en potetpresse, og rør inn smør og melk. Uten potetpresse tilsetter du smør og melk først og moser alt med en potetstapper.",
+    "Smak til med salt, pepper og eventuelt muskat.",
+    "Server potetmosen varm."
   ]
 }

@@ -41,9 +41,6 @@ const DECIDED_QUANTITIES = [
   "recipe-falafel: ing-mvt-pitabrod",
   "recipe-gazpacho: ing-mvt-loff",
   "recipe-lasagne-etisk-mat: ing-mvt-miso",
-  "recipe-potetmos: ing-mvt-potet",
-  "recipe-potetmos: ing-mvt-smor",
-  "recipe-potetmos: ing-mvt-melk",
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
 ];

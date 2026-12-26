@@ -3,12 +3,12 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "enhetskonvertering",
-      "detail": "Koriander er satt til 1 bunt som i kilden, men har ingen vekt og er ikke med i skårene. Redaksjonen har bestemt at vekten skal settes i en egen sak, og at salsaen ikke er ferdig før det er gjort."
+      "category": "merge_identitet",
+      "detail": "Kilden bruker serrano, mens oppskriften er koblet til jalapeño. Serrano er mindre, så vekten av chilien er trolig for høy (84 g mot rundt 42 g), og det samme er prisen. Leseren får også feil navn på chilien. Skårene endres lite, men koblingen bør rettes før oppskriften vises på nettstedet. Det står ikke i forklaringen."
     },
     {
-      "category": "merge_identitet",
-      "detail": "Kilden bruker serrano, mens oppskriften er koblet til jalapeño. Serrano er mindre, så vekten av chilien er trolig for høy. Det står ikke i forklaringen."
+      "category": "enhetskonvertering",
+      "detail": "Bunten med koriander er regnet som en vanlig norsk pakke, 34 g spiselig vekt. En amerikansk bunt kan være større. Forklaringen sier at vekten er et anslag."
     },
     {
       "category": "enhetskonvertering",
@@ -20,11 +20,7 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Delskårene for areal, biodiversitet og eutrofiering bygger bare på tomat og løk, fordi chilien mangler data. Det står ikke i forklaringen."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Antallet på 10 porsjoner er et anslag som redaksjonen har godkjent, med rundt 60–66 g per porsjon."
+      "detail": "Antallet på 10 porsjoner er et anslag som redaksjonen har godkjent. Kilden oppgir det ikke."
     }
   ],
   "requiredActions": [],
