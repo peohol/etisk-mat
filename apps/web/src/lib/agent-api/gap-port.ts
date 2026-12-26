@@ -21,6 +21,7 @@ import {
 } from "./agent-fill";
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { loadCatalogueBasisStrict } from "@/data/published-ingredients";
 import { currentImpactFor } from "./current-impact";
 import { currentMassFor } from "./current-mass";
 import { currentNutritionFor } from "./current-nutrition";
@@ -70,8 +71,15 @@ function agentBlockedReason(
  */
 
 async function loadOpenGaps(): Promise<OpenGap[]> {
+  // Et hull som mangler i lista, er løst for den som leser den: oppgaven avbrytes. Derfor aldri en halv liste.
+  const basis = await loadCatalogueBasisStrict();
+  if (!basis) {
+    throw new Error(
+      "Grunnlaget for datahullene kunne ikke leses fra databasen. Prøv igjen om litt.",
+    );
+  }
   const [gaps, nutritionBlocked, holeRules] = await Promise.all([
-    computeIngredientGaps(),
+    computeIngredientGaps(basis),
     loadNutritionFillBlocker(),
     loadDecidedClarificationRules(),
   ]);
