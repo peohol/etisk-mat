@@ -95,8 +95,8 @@ describe("handleApplyReviews", () => {
     expect(result.ok).toBe(true);
     expect(result.message).toContain("Slått sammen");
 
-    // Vedtaket er konsumert (slettet), så en fremtidig draft med samme id må reviewes på nytt.
-    expect(port.deleted).toEqual(["ing-rode-linser"]);
+    // Vedtaket står: ellers kom samme ingrediens i køen på nytt.
+    expect(port.deleted).toEqual([]);
     // Utkastet er fjernet.
     expect(existsSync(path.join(baseDir, "ingredients", "ing-rode-linser.json"))).toBe(false);
     // Oppskriftslinjen peker nå på match-målet.

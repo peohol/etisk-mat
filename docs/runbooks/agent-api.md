@@ -260,7 +260,10 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
    kjører dedup på nytt og lagrer beslutningen i `ingredient_review_decisions` (samme tabell som admin)
    og aliaset i `ingredient_aliases`. Har en redaktør rukket å vurdere utkastet, svarer den
    `already_decided` og endrer ingenting. `reject` legger utkastet tilbake i køen med begrunnelsen.
-5. `pnpm apply-reviews` realiserer beslutningene i fil-køen som før.
+5. Neste oppskriftskjøring tar beslutningene i bruk i fil-køen (`pnpm pipeline resume-held-back`).
+6. En ny ingrediens får hullene sine (næring, klima, dyrevelferd, pris) i køen som andre
+   (`enqueue_gap_tasks`). Oppskrifter som var holdt tilbake, tas med i neste `request_recipe_reruns` når
+   næringen er fylt eller avklart som «ikke aktuelt» (`dataComplete` i svaret, ADR 20261226-z9zq).
 
 ## Andre navn på ingredienser
 

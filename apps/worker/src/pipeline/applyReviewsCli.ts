@@ -11,6 +11,8 @@ import {
   ensurePipelineDirs,
   listImportedRecipes,
   listIngredientDrafts,
+  loadWorkRecipe,
+  saveWorkRecipe,
   updateImportedRecipe,
 } from "./fileStores";
 
@@ -19,7 +21,7 @@ import {
  *
  * Henter beslutningene fra Supabase («fasit»), leser ingrediens-/oppskriftsutkastene fra fil-køen
  * («innboks»), planlegger deterministisk (planReviewApplication), og anvender: peker oppskriftslinjer
- * om ved sammenslåing og sletter sammenslåtte/avviste utkast. `--dry-run` viser planen uten å skrive.
+ * om ved sammenslåing (både utkastet og arbeidskopien) og sletter sammenslåtte/avviste utkast. `--dry-run` viser planen uten å skrive.
  */
 
 export interface ApplyReviewsResult {
@@ -51,6 +53,21 @@ function supabaseDecisionsPort(): ReviewDecisionsPort {
     list: () => get().list(),
     deleteByIngredient: (id) => get().deleteByIngredient(id),
   };
+}
+
+/** Oppskriften med linjene pekt om til ingrediensene utkastene ble slått sammen med. */
+function remapIngredients(recipe: Recipe, remap: Readonly<Record<string, string>>): Recipe {
+  return validateOrThrow(
+    Recipe,
+    {
+      ...recipe,
+      ingredients: recipe.ingredients.map((line) => ({
+        ...line,
+        ingredientId: remap[line.ingredientId] ?? line.ingredientId,
+      })),
+    },
+    "Recipe",
+  );
 }
 
 function formatPlan(plan: ReviewApplicationPlan, dryRun: boolean, consumed = 0): string {
@@ -124,27 +141,21 @@ export async function handleApplyReviews(
   for (const entry of imported) {
     const remap = remapByRecipe.get(entry.recipe.id);
     if (!remap) continue;
-    const updated = validateOrThrow(
-      Recipe,
-      {
-        ...entry.recipe,
-        ingredients: entry.recipe.ingredients.map((line) => ({
-          ...line,
-          ingredientId: remap[line.ingredientId] ?? line.ingredientId,
-        })),
-      },
-      "Recipe",
-    );
-    await updateImportedRecipe(baseDir, updated);
+    await updateImportedRecipe(baseDir, remapIngredients(entry.recipe, remap));
+    // Stegene leser arbeidskopien, så den må pekes om også. Den pekes om for seg (ikke overskrives med
+    // utkastet): den kan ha en utfylt vekt som bare ligger der (fill-in, ADR 0095).
+    const work = entry.candidateId ? await loadWorkRecipe(baseDir, entry.candidateId) : undefined;
+    if (work) await saveWorkRecipe(baseDir, entry.candidateId, remapIngredients(work, remap));
   }
 
-  // KONSUMER de anvendte vedtakene (sammenslått + avvist) og slett utkastene. Utkastet er borte, så
-  // vedtaket er brukt opp; å la raden ligge ville latt en fremtidig draft med SAMME deterministiske
-  // id (canonicalize gjenbruker `ing-<slug>`) arve et gammelt vedtak og bli auto-slettet/-flyttet
-  // uten ny review (Codex P2, PR #161). approved_new beholdes (holder utkastet ute av køen).
+  // Slett utkastene som er slått sammen eller avvist. En sammenslåing beholdes i databasen: raden der
+  // ville ellers stått uten beslutning og kommet i køen på nytt, og samme navn skal gi samme svar neste
+  // gang. En avvisning KONSUMERES: den peker ikke på noen erstatning, så et senere utkast med samme id
+  // må vurderes på nytt i stedet for å slettes stille (Codex P2, PR #161).
+  const rejected = new Set(plan.rejectedIds);
   let consumed = 0;
   for (const draftId of plan.removeDraftIds) {
-    if (await port.deleteByIngredient(draftId)) consumed += 1;
+    if (rejected.has(draftId) && (await port.deleteByIngredient(draftId))) consumed += 1;
     await deleteIngredientDraft(baseDir, draftId);
   }
 

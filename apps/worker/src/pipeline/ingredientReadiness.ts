@@ -1,4 +1,14 @@
-import type { Ingredient, Recipe } from "@etisk-mat/domain";
+import {
+  gapDimensionKey,
+  isRecipeHeldBack,
+  isSubstantialLine,
+  lineGivesScore,
+  lineLacksNutrition,
+  type Ingredient,
+  type IngredientGapDimension,
+  type LineReadiness,
+  type Recipe,
+} from "@etisk-mat/domain";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
 import type { PipelineStores } from "./steps";
 
@@ -35,6 +45,8 @@ export interface IngredientGap {
 }
 
 export interface ReadinessAssessment {
+  /** Skal retten holdes tilbake? Den felles regelen (`isRecipeHeldBack`): ikke `viable`, eller `incompleteIngredients`. */
+  heldBack: boolean;
   /**
    * Kan retten skåres i det hele tatt? Sant når ≥1 substansiell linje har BÅDE løst masse OG minst
    * ett dimensjonsbevis. Usant ⇒ hold tilbake (`blocked_on_ingredients`) – for tynn til en skår.
@@ -102,7 +114,7 @@ function isEnvironmentNotApplicable(ingredient: Ingredient | undefined): boolean
  */
 export async function assessIngredientReadiness(
   recipe: Pick<Recipe, "ingredients">,
-  stores: Pick<PipelineStores, "ingredients" | "evidence">,
+  stores: Pick<PipelineStores, "ingredients" | "evidence" | "closedGaps">,
   options: {
     /**
      * Ingredient-id-er som får NÆRING via et datalån (ADR 0130/0131): en låntaker uten egen
@@ -115,14 +127,14 @@ export async function assessIngredientReadiness(
   } = {},
 ): Promise<ReadinessAssessment> {
   const gaps: IngredientGap[] = [];
-  let viable = false;
+  const lines: LineReadiness[] = [];
   let substantialLines = 0;
   let unspecifiedLines = 0;
   const nutritionFromBorrow = options.nutritionFromBorrow ?? new Set<string>();
 
   for (const line of recipe.ingredients) {
     // Unntatte linjer (spor/garnityr) teller verken i viable eller gaps.
-    if (line.unspecifiedQuantity === true || line.isGarnish === true) {
+    if (!isSubstantialLine(line)) {
       if (line.unspecifiedQuantity === true) unspecifiedLines += 1;
       continue;
     }
@@ -134,7 +146,12 @@ export async function assessIngredientReadiness(
     // gates IKKE mot den (tomme) plassholderen – ellers ville en sammensatt rett blitt holdt tilbake på
     // plassholderens manglende næring og aldri nådd skåringen.
     if (line.subRecipeId !== undefined) {
-      viable = true;
+      lines.push({
+        massResolvable: true,
+        hasNutrition: true,
+        hasEnvironment: true,
+        nutritionNotNeeded: false,
+      });
       continue;
     }
 
@@ -148,17 +165,31 @@ export async function assessIngredientReadiness(
     // blitt sett som en tom ingrediensside og holdt retten tilbake selv om skåringen straks fyller hullet.
     const hasNutrition = nutrition.length > 0 || nutritionFromBorrow.has(line.ingredientId);
 
-    // Levedyktighet (ADR 0093): minst én substansiell linje med løst masse OG ≥1 dimensjonsbevis
-    // (ernæring eller miljø) – da kan retten gi minst én delskår, så den skal ikke holdes tilbake.
-    if (massResolvable && (hasNutrition || environment.length > 0)) viable = true;
+    // Et område godkjent som «ikke aktuelt» (ADR 0178) er avklart og skal ikke holde retten tilbake.
+    const closed = (dimension: IngredientGapDimension) =>
+      stores.closedGaps?.has(gapDimensionKey(line.ingredientId, dimension)) ?? false;
+    const readiness: LineReadiness = {
+      massResolvable,
+      hasNutrition,
+      hasEnvironment: environment.length > 0,
+      nutritionNotNeeded: isNutritionExempt(ingredient) || closed("nutrition"),
+    };
+
+    lines.push(readiness);
 
     const missing: string[] = [];
     // Masse (vekt/volum).
     if (!massResolvable) missing.push("masse");
-    // Ernæring (health) – vann er unntatt, og et datalån teller som næringsdekning.
-    if (!isNutritionExempt(ingredient) && !hasNutrition) missing.push("ernæring");
-    // Miljø (environment) – unntatt når miljø er N/A (dokumentert hull) for ingrediensen.
-    if (!isEnvironmentNotApplicable(ingredient) && environment.length === 0) missing.push("miljø");
+    // Ernæring (health) – vann og «ikke aktuelt» er unntatt, og et datalån teller som næringsdekning.
+    if (lineLacksNutrition(readiness)) missing.push("ernæring");
+    // Miljø (environment) – unntatt når miljø er N/A (dokumentert hull eller «ikke aktuelt»).
+    if (
+      !readiness.hasEnvironment &&
+      !isEnvironmentNotApplicable(ingredient) &&
+      !closed("environment")
+    ) {
+      missing.push("miljø");
+    }
 
     if (missing.length > 0) gaps.push({ ingredientId: line.ingredientId, name, missing });
   }
@@ -168,7 +199,14 @@ export async function assessIngredientReadiness(
   // MILJØ eller uløst masse, som fortsatt publiseres som «Ikke vurdert» (ADR 0093/0094).
   const incompleteIngredients = gaps.filter((gap) => gap.missing.includes("ernæring"));
 
-  return { viable, gaps, incompleteIngredients, substantialLines, unspecifiedLines };
+  return {
+    heldBack: isRecipeHeldBack(lines),
+    viable: lines.some(lineGivesScore),
+    gaps,
+    incompleteIngredients,
+    substantialLines,
+    unspecifiedLines,
+  };
 }
 
 /**
@@ -201,8 +239,8 @@ export function describeHeldBack(assessment: ReadinessAssessment): string {
     const names = incompleteIngredients.map((gap) => gap.name).join(", ");
     return (
       `HOLDT TILBAKE (ufullstendige ingredienser): ${names} mangler næringsdata (tom ingrediensside). ` +
-      "Fyll inn næringsdata (admin-utfylling / acquire-gaps) eller merk ingrediensen «ikke mulig å " +
-      "fylle ut», og kjør på nytt."
+      "Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre " +
+      "i neste kjøring."
     );
   }
   const perIngredient = gaps
@@ -213,7 +251,7 @@ export function describeHeldBack(assessment: ReadinessAssessment): string {
   // med kun vann (unntatt fra både ernærings- og miljøkravet) eller kun garnityr. Si det ærlig.
   const advice =
     gaps.length > 0
-      ? " Fyll inn manglende data (admin-utfylling / acquire-gaps) og kjør på nytt."
+      ? " Agentkøen fyller manglende data; da går oppskriften videre i neste kjøring."
       : " Arbeidslista er tom – ingen datautfylling kan løse dette (se ADR 0163 for håndtering).";
   return "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)." + detail + advice;
 }
