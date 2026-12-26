@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  searchProductPage,
   searchProducts,
   productsByEan,
   currentPriceNok,
   readApiToken,
+  KassalappRateLimitError,
   MissingKassalappKeyError,
   KassalappProduct,
   KASSALAPP_KEY_ENV,
@@ -55,7 +57,8 @@ describe("searchProducts (nøkkel-gated)", () => {
 
     const mock = fetchImpl as unknown as ReturnType<typeof vi.fn>;
     const [url, init] = mock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("https://kassal.app/api/v1/products?search=melk");
+    expect(url.startsWith("https://kassal.app/api/v1/products?")).toBe(true);
+    expect(new URL(url).searchParams.get("search")).toBe("melk");
     const headers = init.headers as Record<string, string>;
     expect(headers["Authorization"]).toBe("Bearer hemmelig");
     expect(headers["User-Agent"]).toContain("etisk-mat");
@@ -68,6 +71,55 @@ describe("searchProducts (nøkkel-gated)", () => {
         new Response("denied", { status: 401, statusText: "Unauthorized" }),
       ) as unknown as typeof fetch;
     await expect(searchProducts("melk", { apiToken: "feil", fetchImpl })).rejects.toThrow(/401/);
+  });
+});
+
+describe("searchProductPage (#637)", () => {
+  const respond = (body: unknown, init: ResponseInit = { status: 200 }) =>
+    vi.fn(async (_url: string) => new Response(JSON.stringify(body), init));
+
+  it("ber om 100 brukbare treff, avgrenser på kategori og sier fra når det finnes flere", async () => {
+    const fetchImpl = respond({
+      ...SEARCH_RESPONSE,
+      links: { next: "https://kassal.app/api/v1/products?page=2" },
+    });
+    const page = await searchProductPage("rød løk", {
+      apiToken: "ok",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      category: "grønnsaker",
+    });
+    expect(page.hasMore).toBe(true);
+    expect(page.products).toHaveLength(1);
+    expect(Object.fromEntries(new URL(fetchImpl.mock.calls[0]![0]).searchParams)).toEqual({
+      search: "rød løk",
+      size: "100",
+      exclude_without_ean: "1",
+      price_min: "0.01",
+      category: "grønnsaker",
+    });
+  });
+
+  it("siste side har ingen flere treff, og uventet kategoriform forkaster ikke varen", async () => {
+    const fetchImpl = respond({
+      data: [{ name: "Løk", category: "Løk" }],
+      links: { next: null },
+    });
+    const page = await searchProductPage("løk", {
+      apiToken: "ok",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(page).toMatchObject({ hasMore: false, products: [{ name: "Løk", category: null }] });
+  });
+
+  it("429 gir ventetiden fra Kassalapp, ellers et helt minutt", async () => {
+    const call = (headers: Record<string, string>) =>
+      searchProductPage("løk", {
+        apiToken: "ok",
+        fetchImpl: respond({}, { status: 429, headers }) as unknown as typeof fetch,
+      });
+    await expect(call({ "Retry-After": "23" })).rejects.toMatchObject({ retryAfterSeconds: 23 });
+    await expect(call({})).rejects.toBeInstanceOf(KassalappRateLimitError);
+    await expect(call({})).rejects.toMatchObject({ retryAfterSeconds: 60 });
   });
 });
 
