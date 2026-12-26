@@ -7,7 +7,7 @@ import type { CanonicalUnit } from "./units";
 /**
  * Vekten av «1 pakke» når kilden ikke oppgir den (ADR 0184 pkt. 12, issue #582): vekten av en vanlig norsk
  * pakke, hentet fra butikkvaren prisen er regnet ut fra. Tallet kommer alltid fra varen, aldri fra en
- * agent, og bare når en avgjort regel gir lov (`package_weight`).
+ * agent, og bare når en avgjort regel gir lov (`packageWeightGrant`).
  */
 
 /** Hvorfor butikkvaren ikke gir en vekt å regne med. */

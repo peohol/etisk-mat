@@ -128,6 +128,30 @@ describe("planReviewResolutions", () => {
     expect(detectRecipeShapeReviewIssues("cand-1", set.recipe.ingredients, TS)).toEqual([]);
   });
 
+  it("set_quantity setter enheten på en stk-linje som mangler den, men bytter den aldri (ADR 0184)", () => {
+    const loaf = line({
+      ingredientId: "ing-mvt-loff",
+      displayQuantity: 1,
+      displayUnit: "stk",
+      sourceLines: ["1 loaf of Italian or French bread"],
+    });
+    const plan = (existing: RecipeIngredient) => {
+      const issue = shapeIssue("ill_defined_quantity", 0, existing.ingredientId);
+      const structuredPayload = {
+        displayQuantity: 1,
+        displayUnit: "stk",
+        canonicalQuantity: 250,
+        canonicalUnit: "g",
+        countedUnit: "brød",
+      };
+      const decided = [resolution(issue.id, "set_quantity", { structuredPayload })];
+      return planReviewResolutions(makeRecipe([existing]), [issue], decided, NOW).recipe
+        .ingredients[0];
+    };
+    expect(plan(loaf)).toMatchObject({ countedUnit: "brød", canonicalQuantity: 250 });
+    expect(plan({ ...loaf, countedUnit: "skive" })).toMatchObject({ countedUnit: "skive" });
+  });
+
   it("set_quantity krever høyeste verdi når kilden oppgir et intervall (#616)", () => {
     const source = "2–3 slices of bread, buttered";
     const recipe = makeRecipe([

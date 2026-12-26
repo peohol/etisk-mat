@@ -1,3 +1,13 @@
+import { z } from "zod";
+import type { ClarificationGrant } from "./agentClarification";
+import {
+  alternatives,
+  ARTICLE,
+  normalizeQuantityText,
+  readLeadingNumber,
+  SIZE,
+  UNIT,
+} from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
 
 /**
@@ -16,8 +26,72 @@ const PACKAGE_UNITS: ReadonlySet<string> = new Set([
   "tube",
 ]);
 
+/**
+ * Andre hele salgsenheter («1 bunt», «1 brød»), med ordene kildene bruker (ADR 0184 pkt. 14). «Potte» er
+ * ikke med, fordi vekten av en potteplante også er jord og potte.
+ */
+const WHOLE_ITEM_WORDS = {
+  bunt: ["bunch", "bunches", "bunt", "bunter"],
+  brød: ["loaf", "loaves", "baguette", "baguettes", "brød"],
+  eske: ["box", "boxes", "punnet", "punnets", "eske", "esker"],
+  kurv: ["basket", "baskets", "punnet", "punnets", "kurv", "kurver"],
+  nett: ["net", "nets", "nett"],
+} satisfies Record<string, string[]>;
+
+export const WholeItemUnit = z.enum(
+  Object.keys(WHOLE_ITEM_WORDS) as [WholeItemUnit, ...WholeItemUnit[]],
+);
+export type WholeItemUnit = keyof typeof WHOLE_ITEM_WORDS;
+
+/** Regelen som må gi lov til å hente vekten av enheten fra butikkvaren, eller `null` når ingen kan det. */
+export function packageWeightGrant(
+  countedUnit: string | null | undefined,
+): Extract<ClarificationGrant, "package_weight" | "whole_item_weight"> | null {
+  if (typeof countedUnit !== "string") return null;
+  if (PACKAGE_UNITS.has(countedUnit)) return "package_weight";
+  return WholeItemUnit.safeParse(countedUnit).success ? "whole_item_weight" : null;
+}
+
 export const isPackageUnit = (countedUnit: string | null | undefined): countedUnit is string =>
-  typeof countedUnit === "string" && PACKAGE_UNITS.has(countedUnit);
+  packageWeightGrant(countedUnit) !== null;
+
+/** Ord som kan stå mellom antallet og enheten uten å endre hva som telles («2 crusty baguettes»). */
+const DESCRIPTION = `(?:${SIZE}|(?:${alternatives([
+  ...["medium", "big", "thin", "long", "fresh", "good", "crusty", "rustic", "day-old", "sourdough"],
+  ...["french", "italian", "white", "whole-wheat", "wholegrain"],
+  ...["middels", "tynn", "lang", "lange", "fersk", "ferskt", "ferske", "god", "godt", "gode"],
+  ...["fransk", "franske", "italiensk", "italienske", "grov", "grovt", "grove", "lyst", "lyse"],
+])})\\s+)`;
+/** En del av varen rett etter enheten betyr at delene telles («2 baguette slices»). */
+const PART = `(?:${UNIT}|(?:${alternatives([
+  ...["piece", "pieces", "half", "halves", "quarters", "cube", "cubes", "chunk", "chunks"],
+  ...["crumb", "crumbs", "crouton", "croutons", "end", "ends", "round", "rounds"],
+  ...["bit", "biter", "stykke", "stykker", "terning", "terninger", "smuler", "ender"],
+])})(?!\\p{L}))`;
+
+const LEADING_ARTICLE = new RegExp(`^\\s*${ARTICLE}\\s+`, "iu");
+
+/**
+ * Sier kildeteksten at `count` teller hele salgsenheter («1 loaf of Italian bread, sliced» → 1 «brød»)?
+ * Antallet må stå først i teksten med enheten rett etter. Skiver, biter, «cup» og ukjente ord mellom dem
+ * gir nei: da teller antallet noe annet enn hele varer.
+ */
+export function wholeItemsCountedInText(
+  countedUnit: WholeItemUnit,
+  count: number,
+  texts: readonly string[],
+): boolean {
+  const words = alternatives(WHOLE_ITEM_WORDS[countedUnit]);
+  const unitFirst = new RegExp(
+    `^\\s*(?:${DESCRIPTION})*(?:${words})(?!\\p{L}|[\\s-]+${PART})`,
+    "iu",
+  );
+  return texts.some((text) => {
+    const normalized = normalizeQuantityText(text).replace(LEADING_ARTICLE, "1 ");
+    const counted = readLeadingNumber(normalized);
+    return counted?.value === count && unitFirst.test(counted.rest);
+  });
+}
 
 /** Hva vekten gjelder: hele innholdet, avrent vekt, eller bare det som spises av en hel vare. */
 export type PackageWeightKind = "contents" | "drained" | "edible";
