@@ -21,6 +21,7 @@ import {
   matvaretabellenImport,
   INGREDIENT_DATA_BORROWS,
   type NutritionSnapshotData,
+  type MassAttribute,
   type SnapshotMassSource,
   type SnapshotPieceWeights,
 } from "@etisk-mat/matvaretabellen";
@@ -116,6 +117,11 @@ export interface BorrowExpansion {
    * (no-op ellers).
    */
   applyBorrowedDensity(ingredient: Ingredient): Ingredient;
+  /**
+   * Navnet på matvaren en vekt er lånt fra når den er en stedfortreder, ellers `undefined`. `own` er
+   * ingrediensen med bare sine egne tall: en egen vekt går alltid foran.
+   */
+  weightStandInFor(own: Ingredient, attribute: MassAttribute): string | undefined;
   /** «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. */
   borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null;
 }
@@ -235,6 +241,25 @@ export function expandBorrowsFor(
       if (withWeights.densityGramPerMl !== undefined) return withWeights;
       const borrowed = borrowedDensityByIngredientId.get(ingredient.id);
       return borrowed ? { ...withWeights, densityGramPerMl: borrowed.value } : withWeights;
+    },
+    weightStandInFor(own: Ingredient, attribute: MassAttribute): string | undefined {
+      if (own[attribute] !== undefined) return undefined;
+      const declaration = borrowByIngredientId.get(own.id);
+      const densityFrom =
+        attribute === "densityGramPerMl"
+          ? borrowedDensityByIngredientId.get(own.id)?.fromId
+          : undefined;
+      if (densityFrom !== undefined && densityFrom !== own.id) {
+        const sameFood =
+          declaration?.nutritionMatch === "same_food" &&
+          declaration.nutritionFromId === densityFrom;
+        return sameFood ? undefined : (lenderInfo(densityFrom)?.name ?? densityFrom);
+      }
+      // Den første raden som gir vekten, er den som brukes.
+      const source = snapshotMassSourcesByIngredientId
+        .get(own.id)
+        ?.find((item) => item.attribute === attribute);
+      return source?.standIn ? source.standInFoodName : undefined;
     },
     borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
       const standInFoodName = standInFoodNameByIngredientId.get(ingredientId);

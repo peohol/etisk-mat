@@ -209,6 +209,25 @@ export function resolveIngredientMassGrams(
 }
 
 /**
+ * Vektfaktaet om ingrediensen som linjens gram bygger på: tettheten for et volum, standardvekten for hele
+ * stykker. `undefined` når linjen har vekten selv, teller deler eller ikke kan løses. En stk-linje der
+ * antallet alt er regnet om til gram med standardvekten, bygger fortsatt på den.
+ */
+export function weightFactUsed(
+  line: RecipeIngredient,
+  ingredient: Ingredient,
+): "densityGramPerMl" | "gramPerPiece" | undefined {
+  const mass = resolveIngredientMassGrams(line, ingredient);
+  if (!mass.ok || mass.grams === undefined) return undefined;
+  if (line.canonicalUnit === "ml") return "densityGramPerMl";
+  if (line.displayUnit !== "stk" || line.countedUnit !== undefined) return undefined;
+  const byPiece = (line.displayQuantity ?? 0) * (ingredient.gramPerPiece ?? 0);
+  return byPiece > 0 && Math.abs(mass.grams - byPiece) < 1e-6 * byPiece
+    ? "gramPerPiece"
+    : undefined;
+}
+
+/**
  * Løser massen for alle linjene i en oppskrift. `ingredientsById` må inneholde ingrediensdataene
  * linjene peker på (via `ingredientId`). Linjer uten matchende ingrediens får
  * `reason: "missing_ingredient"`.

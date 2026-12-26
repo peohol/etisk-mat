@@ -290,6 +290,12 @@ export const Recipe = z
      */
     pricePerServingNok: z.number().nonnegative().optional(),
     ingredients: z.array(RecipeIngredient).min(1),
+    /**
+     * Ingredienser en vurdering har tatt ut av oppskriften. Kilden og stegene kan fortsatt nevne dem, så
+     * steg-genereringen får beskjed om å utelate dem, og kontrollen melder fra hvis de står der likevel.
+     * Settes bare av `planReviewResolutions`.
+     */
+    removedIngredientIds: z.array(Id).min(1).optional(),
     /** Utstyr som trengs (valgfritt). Norsk bokmål. */
     equipment: z.array(z.string().min(1)).default([]),
     /** Forberedelser (mise en place), ett steg per element. Norsk bokmål. */
@@ -362,6 +368,7 @@ export type Recipe = z.infer<typeof Recipe>;
  *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
+ *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`;
  *  - skår og pris regnes ut av koden fra kildebelagte data (prinsipp 9, #689);
  *  - de strukturerte stegene lages og kontrolleres i et eget steg, og publisering skjer gjennom porten.
  * Ren funksjon.
@@ -373,6 +380,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
     servingsNotInSource: _servingsOrigin,
     servingsEstimateApproved: _servingsApproval,
     servingsRange: _servingsRange,
+    removedIngredientIds: _removed,
     ...rest
   } = recipe;
   return {

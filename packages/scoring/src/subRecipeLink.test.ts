@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Ingredient, Recipe } from "@etisk-mat/domain";
-import { ingredientIdsWithSubRecipes } from "./subRecipeFlatten";
+import { ingredientIdsWithSubRecipes, weightFactsUsed } from "./subRecipeFlatten";
 import { checkSubRecipeLink } from "./subRecipeLink";
 import { unresolvedWeightLines } from "./unresolvedWeight";
 
@@ -142,5 +142,34 @@ describe("kobling til en underoppskrift (#758)", () => {
     ]);
     // Kan underoppskriften ikke leses, gjelder linjens egen ingrediens.
     expect(ingredientIdsWithSubRecipes(linked, new Map())).toEqual(["avokado", "salsa"]);
+  });
+});
+
+describe("weightFactsUsed: hvilke vekter om ingrediensene oppskriften bygger på (#723)", () => {
+  it("tar med volum og hele stykker, også i underoppskriften, men ikke linjer som har vekten selv", () => {
+    const facts = new Map([
+      ...ingredientsById,
+      ["lime", ingredient("lime", { gramPerPiece: 33, densityGramPerMl: 1 })] as const,
+    ]);
+    const lime = { ingredientId: "lime", displayQuantity: 0.5, displayUnit: "stk" };
+    const main = recipe("dipp", [
+      line("løk", 20, "g"),
+      lime,
+      { ...TWO_TABLESPOONS, subRecipeId: SALSA.id },
+    ]);
+    expect(
+      weightFactsUsed(main, { recipesById: context(SALSA).recipesById, ingredientsById: facts }),
+    ).toEqual([
+      { ingredientId: "lime", fact: "gramPerPiece" },
+      { ingredientId: "tomat", fact: "densityGramPerMl" },
+      { ingredientId: "løk", fact: "densityGramPerMl" },
+    ]);
+    // Antallet er alt regnet om til gram med standardvekten; en annen vekt på linjen er kildens egen.
+    const grams = (canonicalQuantity: number) =>
+      weightFactsUsed(recipe("a", [{ ...lime, canonicalQuantity, canonicalUnit: "g" }]), {
+        recipesById: new Map(),
+        ingredientsById: facts,
+      }).length;
+    expect([grams(16.5), grams(20)]).toEqual([1, 0]);
   });
 });

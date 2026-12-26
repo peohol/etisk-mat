@@ -301,6 +301,7 @@ export const AGENT_RECIPE_ISSUE_KINDS: readonly ReviewIssueKind[] = [
   "unused_equipment",
   "missing_equipment",
   "unused_ingredient",
+  "removed_ingredient_in_steps",
   "prep_cook_inconsistency",
   "container_inconsistency",
   "uncertain_ingredient_match",

@@ -804,7 +804,17 @@ export function planReviewResolutions(
         if (at !== -1) resolvedIssueIds.splice(at, 1);
       }
     } else {
-      planned = { ...planned, ingredients: remaining };
+      const kept = new Set(remaining.map(({ ingredientId }) => ingredientId));
+      const removed = [
+        ...(planned.removedIngredientIds ?? []),
+        ...planned.ingredients.map(({ ingredientId }) => ingredientId),
+      ].filter((id) => !kept.has(id));
+      planned = {
+        ...planned,
+        ingredients: remaining,
+        // Står ingrediensen fortsatt på en annen linje, kan stegene nevne den.
+        ...(removed.length > 0 ? { removedIngredientIds: [...new Set(removed)] } : {}),
+      };
       recipeChanged = true;
       stepsInvalidated = true;
     }

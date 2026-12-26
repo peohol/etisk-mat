@@ -15,6 +15,7 @@ import {
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectRemovedIngredientInStepsReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   detectUnusedIngredientReviewIssues,
   reviewIssueGateLabel,
@@ -1070,5 +1071,39 @@ describe("unconfirmedLineMatches (#713)", () => {
       [1, 0.72],
       [2, 0.95],
     ]);
+  });
+});
+
+describe("detectRemovedIngredientInStepsReviewIssues", () => {
+  const OLIVES = [{ ingredientId: "ing-oliven", name: "Oliven, svart" }];
+  const detect = (steps: string[], removed = OLIVES, remaining = [{ name: "Olivenolje" }]) =>
+    detectRemovedIngredientInStepsReviewIssues("cand-1", removed, remaining, steps, TS);
+
+  it("melder et steg som nevner ingrediensen, også i bøyd form, og kan avvises", () => {
+    const step = "Bland alle grønnsakene sammen med olivenene inn i bulguren.";
+    const [issue, ...rest] = detect(["Finhakk persillen.", step]);
+    expect(rest).toEqual([]);
+    expect(issue).toMatchObject({
+      kind: "removed_ingredient_in_steps",
+      severity: "warning",
+      ingredientId: "ing-oliven",
+    });
+    expect(issue!.explanation).toContain(step);
+    expect(resolutionActionsForIssueKind(issue!.kind)).toEqual([
+      "edit_steps",
+      "dismiss",
+      "requeue",
+    ]);
+  });
+
+  it("melder ikke et annet ord som begynner likt, eller en ingrediens som fortsatt er med", () => {
+    expect(detect(["Rør olivenolje inn i bulguren."])).toEqual([]);
+    expect(
+      detect(
+        ["Finhakk paprikaen."],
+        [{ ingredientId: "ing-paprika-gronn", name: "Paprika" }],
+        [{ name: "Rød paprika" }],
+      ),
+    ).toEqual([]);
   });
 });

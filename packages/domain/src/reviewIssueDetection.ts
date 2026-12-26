@@ -1,4 +1,4 @@
-import { foldDiacritics } from "./common";
+import { foldDiacritics, norwegianStemPattern } from "./common";
 import { quantitiesNotHighestInRange } from "./quantityCrossCheck";
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import {
@@ -47,6 +47,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   unused_equipment: "Ubrukt utstyr/beholder",
   missing_equipment: "Utstyr brukt i steg mangler på utstyrslista",
   unused_ingredient: "Ubrukt ingrediens",
+  removed_ingredient_in_steps: "Steg nevner en fjernet ingrediens",
   prep_cook_inconsistency: "Feil i forberedelser/tilbereding",
   container_inconsistency: "Uklar beholder mellom stegene",
   missing_kcal_scaling: "Manglende kcal-skalering",
@@ -404,6 +405,47 @@ export function detectUnusedIngredientReviewIssues(
     );
   });
   return issues;
+}
+
+/**
+ * Steg som fortsatt nevner en ingrediens som er tatt ut av oppskriften (oliven i tabbouleh). Leseren får da
+ * en instruks om noe som ikke står på lista. `warning`: ordet kan bety noe annet i teksten («smør formen»),
+ * så funnet kan avvises, men det holder publisering tilbake til noen har sett på det (ADR 0193). Navn som
+ * også passer på en ingrediens som er igjen («paprika» og «rød paprika»), hoppes over. Ren funksjon.
+ */
+export function detectRemovedIngredientInStepsReviewIssues(
+  candidateId: string,
+  removed: readonly { ingredientId: string; name: string }[],
+  remaining: readonly { name: string }[],
+  stepTexts: readonly string[],
+  detectedAt: string,
+): ReviewIssue[] {
+  const fold = (text: string) => foldDiacritics(text.toLowerCase());
+  return removed.flatMap(({ ingredientId, name }) => {
+    const stem = fold(name.split(",")[0]!)
+      .replace(/[^a-z0-9 -]/g, "")
+      .trim();
+    if (stem.length === 0) return [];
+    const pattern = norwegianStemPattern(stem);
+    if (remaining.some((other) => pattern.test(fold(other.name)))) return [];
+    const step = stepTexts.find((text) => pattern.test(fold(text)));
+    if (step === undefined) return [];
+    const kind = "removed_ingredient_in_steps" as const;
+    return [
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({ kind, candidateId, ingredientId }),
+        kind,
+        severity: "warning",
+        subjectType: "recipe_candidate",
+        candidateId,
+        ingredientId,
+        explanation:
+          `«${name}» er tatt ut av oppskriften, men et steg nevner den fortsatt: «${step}» ` +
+          "Rett steget, eller avvis hvis ordet betyr noe annet her.",
+        detectedAt,
+      }),
+    ];
+  });
 }
 
 /**

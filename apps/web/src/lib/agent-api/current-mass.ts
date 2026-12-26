@@ -33,9 +33,7 @@ function borrowedDensityFact(
     borrowed.value,
     lender && massFactProvenanceFor(lender).find((p) => p.attribute === "densityGramPerMl"),
   );
-  const info = expansion.borrowInfoFor(own.id);
-  const sameFood =
-    info?.nutritionMatch === "same_food" && info.nutritionFrom?.id === borrowed.fromId;
+  const sameFood = expansion.weightStandInFor(own, "densityGramPerMl") === undefined;
   return {
     ...fact,
     basis: [`Lånt fra «${lender?.canonicalName ?? borrowed.fromId}».`, fact.basis]
