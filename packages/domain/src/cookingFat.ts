@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { ClarificationGrant } from "./agentClarification";
 
 /**
- * Smør og olje til steking i panne eller på brød når kilden ikke oppgir mengden (ADR 0184 pkt. 13 og 16).
+ * Smør og olje til steking i panne, på brød eller over en ferdig rett når kilden ikke oppgir mengden (ADR 0184
+ * pkt. 13, 16 og 17).
  * Når en avgjort regel gir lov (`cookingFatGrant`), sier agenten hva fettet brukes til og hvilke
  * linjer det brukes på, og koden regner ut mengden. Aldri fra en LLM (prinsipp 9). Rene funksjoner.
  */
@@ -13,15 +14,23 @@ export const CookingFatUse = z.enum([
   "scrambled_eggs",
   "bread_spread",
   "bread_drizzle",
+  "dish_drizzle",
 ]);
 export type CookingFatUse = z.infer<typeof CookingFatUse>;
-export type FryingFatUse = Exclude<CookingFatUse, "bread_spread" | "bread_drizzle">;
+export type FryingFatUse = Extract<CookingFatUse, "pan_frying" | "scrambled_eggs">;
 
-/** Tillatelsen en avgjort regel må gi for bruken. Olje over brød har egen regel, for alle oljer. */
-export function cookingFatGrant(
-  use: CookingFatUse,
-): Extract<ClarificationGrant, "cooking_fat_estimate" | "bread_oil_estimate"> {
-  return use === "bread_drizzle" ? "bread_oil_estimate" : "cooking_fat_estimate";
+/** Tillatelsen en avgjort regel må gi for hver bruk. Olje over brød og over ferdige retter har egne regler. */
+const COOKING_FAT_GRANTS = {
+  pan_frying: "cooking_fat_estimate",
+  scrambled_eggs: "cooking_fat_estimate",
+  bread_spread: "cooking_fat_estimate",
+  bread_drizzle: "bread_oil_estimate",
+  dish_drizzle: "dish_oil_estimate",
+} as const satisfies Record<CookingFatUse, ClarificationGrant>;
+export type CookingFatGrant = (typeof COOKING_FAT_GRANTS)[CookingFatUse];
+
+export function cookingFatGrant(use: CookingFatUse): CookingFatGrant {
+  return COOKING_FAT_GRANTS[use];
 }
 
 /** Gram fett maten tar opp per 100 g mat som stekes, slik repo-eier avgjorde 26.12.2026. */
@@ -63,6 +72,21 @@ export const BREAD_OIL_CITATION =
 export function breadOilGrams(breadGrams: number): number | null {
   if (!(breadGrams > 0)) return null;
   return Math.round((breadGrams * BREAD_OIL_PER_100_G) / 100) || null;
+}
+
+/**
+ * Gram olje per porsjon når olje dryppes over en salat eller en annen ferdig rett, slik repo-eier avgjorde
+ * 26.12.2026 (92d106c8). Et skjønn, ikke et kildetall: omtrent en teskje.
+ */
+export const DISH_OIL_GRAMS_PER_SERVING = 5;
+
+/** Grunnlaget for tallet, ordrett i forslaget, så kontrolløren ser at det er et skjønn. */
+export const DISH_OIL_BASIS =
+  "Avgjort av repo-eier som et skjønn, omtrent en teskje. Ingen godkjent kilde oppgir hvor mye olje som dryppes over en ferdig rett";
+
+/** Sier teksten at noe dryppes, ringles eller drysses over? Bare til å finne riktig regel for olje. */
+export function mentionsDrizzling(texts: readonly string[]): boolean {
+  return texts.some((text) => /(?<!\p{L})(?:dryss|drypp|ringl|drizzl)/iu.test(text));
 }
 
 /** Er varen mykt brød (loff, pitabrød, baguette)? Knekkebrød, flatbrød og brødsmuler er ikke med. */

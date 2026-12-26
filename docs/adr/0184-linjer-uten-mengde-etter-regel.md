@@ -193,8 +193,20 @@ regnes med i skårene.
     - Koden godtar bare brød (`isBread`), ikke pasta, knekkebrød eller salat.
     - Vekten av brødet kan være den linjen har fått fra en vanlig norsk butikkvare (pkt. 14). Den går nå foran
       stykkvekt i alle utregningene som bygger på en annen linjes vekt (`lineGrams`).
-    - Leseren ser «ca. 20 g olivenolje» og «anslått mengde». Olje «til dryssing» i andre retter følger
-      fortsatt regel 6b54d4c1.
+    - Leseren ser «ca. 20 g olivenolje» og «anslått mengde». Olje over andre retter følger pkt. 17.
+17. **Olje som dryppes over en ferdig rett (tillegg 2026-12-26).** Repo-eier valgte «5 g per porsjon (anslag)»
+    for olje som dryppes over en salat eller en annen ferdig rett når kilden ikke oppgir mengden (regel
+    92d106c8, for alle oljer). Tallet er et skjønn, omtrent en teskje. Vi fant ingen godkjent kilde, og det
+    står i forslaget kontrolløren ser. Uten oljen viste caprese rundt en tredel for få kalorier.
+    - Agenten foreslår mengden med `use: "dish_drizzle"`, uten `positions`. Koden ganger med antall porsjoner.
+      Er antallet et anslag som ikke er godkjent, venter linjen. Endres anslaget senere, regnes oljen om, slik
+      som en standardporsjon (`gramPerServing`).
+    - Regelen har egen tillatelse, `grants: ["dish_oil_estimate"]` (migrasjon 20261227050000).
+    - Den går foran regel 6b54d4c1 for olje: `accept_unspecified` avvises når linjen sier at oljen dryppes,
+      ringles eller drysses over, og en regel lar koden regne den ut. Salt, pepper og eddik kan fortsatt stå
+      uten mengde, og det samme kan olje «etter smak».
+    - Caprese var publisert med oljen uten mengde. Problemet er åpnet på nytt (`context.reopenedAt`), så linjen
+      får vanlig oppgave, kontroll og ny kjøring.
 
 ## Konsekvenser
 

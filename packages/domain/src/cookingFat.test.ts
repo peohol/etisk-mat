@@ -8,6 +8,7 @@ import {
   fryingFatGrams,
   hasEstimatedQuantityNote,
   isBread,
+  mentionsDrizzling,
 } from "./cookingFat";
 
 /** Matvaretabellen, hentet 26.12.2026: fett og protein i g per 100 g, stekt i fett og stekt uten fett. */
@@ -62,6 +63,7 @@ describe("stekefett fra Matvaretabellen (ADR 0184 pkt. 13, #728)", () => {
 
   it("olje over brød har egen tillatelse, så regelen om stekefett utvides ikke til alle oljer", () => {
     expect(cookingFatGrant("bread_drizzle")).toBe("bread_oil_estimate");
+    expect(cookingFatGrant("dish_drizzle")).toBe("dish_oil_estimate");
     for (const use of ["pan_frying", "scrambled_eggs", "bread_spread"] as const) {
       expect(cookingFatGrant(use)).toBe("cooking_fat_estimate");
     }
@@ -74,6 +76,13 @@ describe("stekefett fra Matvaretabellen (ADR 0184 pkt. 13, #728)", () => {
     for (const name of ["Pasta", "Knekkebrød", "Flatbrød", "Brødsmuler", "Tomat", "Hvetemel"]) {
       expect(isBread(name), name).toBe(false);
     }
+  });
+
+  it("kjenner igjen olje som dryppes over, men ikke til steking eller etter smak (pkt. 17)", () => {
+    for (const note of ["til dryssing", "Til å dryppe over", "til ringling", "for drizzling"]) {
+      expect(mentionsDrizzling([note]), note).toBe(true);
+    }
+    expect(mentionsDrizzling(["til steking", "etter smak", "Olive oil"])).toBe(false);
   });
 
   it("notatet sier at mengden er anslått, foran det som sto der", () => {

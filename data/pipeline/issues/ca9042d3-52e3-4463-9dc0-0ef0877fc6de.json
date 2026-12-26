@@ -1,4 +1,20 @@
 {
   "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
-  "issues": []
+  "issues": [
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line3",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mvt-olivenolje",
+      "linePosition": 3,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "context": {
+        "reopenedAt": "2026-12-26T19:20:00.000Z"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T19:20:00.000Z"
+    }
+  ]
 }
