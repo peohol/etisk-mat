@@ -124,7 +124,7 @@ Ingredienser (posisjon i klammer):
   [2] 1 stk Potet, kategori: grønnsak
   [3] 1 stk Gulrot, kategori: grønnsak
   [4] 1 stk Stangselleri (helt hode), kategori: grønnsak
-  [5] 1700 ml Vann, kategori: sauser_smakstilsetninger
+  [5] 1420 ml Vann, kategori: sauser_smakstilsetninger
   [6] 1 stk Loff, kategori: korn
   [7] 5 g Smør (anslått mengde; til brødskiven), kategori: meieri
 

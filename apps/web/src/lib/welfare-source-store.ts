@@ -1,12 +1,17 @@
 import "server-only";
-import { isWelfareRelevant, WelfareSourceAnimal } from "@etisk-mat/domain";
+import {
+  isWelfareRelevant,
+  welfareAnimalRejection,
+  WelfareSourceAnimal,
+  type Clarification,
+} from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { knownIngredient } from "@/data/ingredient-catalogue";
-import { welfareAnimalRejection } from "@etisk-mat/domain";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
+import { ruleAllowsForeignDairyProxy } from "@/lib/agent-api/gap-rules";
 
 /**
  * Lagrer kildedyret for én animalsk ingrediens (ADR 0136/0138) med alle vaktene: ikke utenlandsk meieri,
@@ -46,11 +51,39 @@ export function welfareSourceIneligibility(
   if (!eligibleWelfareIngredientIds().has(ingredientId)) {
     const ingredient = knownIngredient(ingredientId);
     if (ingredient !== undefined && isWelfareRelevant(ingredient)) {
-      return "Ingrediensen er eller kan være animalsk, men er ikke kjøtt, fisk, egg eller meieri alene (som honning og majones). Vi har ingen velferdskilde som gjelder hele varen, så dyrevelferden vises som «Ikke vurdert».";
+      return "Ingrediensen er eller kan være animalsk, men er ikke kjøtt, fisk, egg eller meieri alene (som honning). Vi har ingen velferdskilde som gjelder den, så ingredienssiden viser «Ikke vurdert». Oppskrifter regnes uten den når utslaget er lite, ellers med en skår lånt fra lignende dyr.";
     }
     return "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).";
   }
   return null;
+}
+
+/**
+ * Hvorfor agenter ikke kan fylle et velferdshull, gitt redaksjonens regler, eller null når de kan. Delt av
+ * hulloversikten og `isLastingWelfareGap`, så de aldri er uenige.
+ */
+export function welfareGapBlockedReason(
+  gap: { ingredientId: string; slug: string; category: string },
+  rules: readonly Clarification[],
+): string | null {
+  return welfareSourceIneligibility(gap.ingredientId, {
+    foreignDairyProxyAllowed: ruleAllowsForeignDairyProxy(rules, gap),
+  });
+}
+
+/**
+ * Kan hullet aldri fylles med et kildedyr (honning)? Bare da kan en oppskrift gjøres synlig med en skår som
+ * er regnet uten ingrediensen eller lånt (#756). Kjøtt, egg og norsk meieri skal ha skåren til sitt eget dyr,
+ * så hullet stopper også når dyret ennå mangler rubrikk.
+ */
+export function isLastingWelfareGap(
+  gap: { ingredientId: string; slug: string; category: string },
+  rules: readonly Clarification[],
+): boolean {
+  return (
+    welfareGapBlockedReason(gap, rules) !== null &&
+    !eligibleWelfareIngredientIds().has(gap.ingredientId)
+  );
 }
 
 export async function storeWelfareSource(

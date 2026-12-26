@@ -69,6 +69,7 @@ export function ExplanationPanel({
   const factors = explanation?.factors ?? [];
   // Delskårer vi faktisk har data for (har en verdi) vs. de som er holdt utenfor (mangler data).
   const described = factors.filter((factor) => factor.value != null);
+  const notices = explanation?.notices ?? [];
   const missingCount = factors.length - described.length;
 
   return (
@@ -159,7 +160,9 @@ export function ExplanationPanel({
             </div>
           ) : null}
 
-          {dimension !== "ethics" && missingCount > 0 ? (
+          {notices.length > 0 ? (
+            <CaveatBox icon="info">{notices.join(" ")}</CaveatBox>
+          ) : dimension !== "ethics" && missingCount > 0 ? (
             <CaveatBox icon="info">
               Det er også andre ting som påvirker {MISSING_NOTE_SUBJECT[dimension]}, men det har vi
               ikke gode nok data på ennå til å ta med i vurderingen. Vi jobber med saken.

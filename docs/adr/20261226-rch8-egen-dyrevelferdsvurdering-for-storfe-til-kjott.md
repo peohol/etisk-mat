@@ -18,7 +18,8 @@ fra ung okse og okse, og ukastrerte okser over seks måneder er unntatt beitekra
    [rubrikken](../scoring/welfare-rubric-beef-0.1.0.md).
 2. Melk og meieri fra ku beholder `melkeku`. `melkeku` avvises for alt i kategorien kjøtt, og `storfe` avvises
    for alt annet enn kjøtt (`welfareAnimalRejection` i `packages/domain`).
-3. Navneregelen fra #761, som holdt hullet for storfekjøtt lukket til rubrikken fantes, er fjernet.
+3. Storfe er med i medianen en rett kan låne skår fra (ADR 20261226-vn22). Den går fra 47,975 til 49,45.
+4. Navneregelen fra #761, som holdt hullet for storfekjøtt lukket til rubrikken fantes, er fjernet.
 
 ## Konsekvenser
 

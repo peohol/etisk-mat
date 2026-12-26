@@ -32,6 +32,12 @@ const IMPACT_SOURCE_TAGS: Record<string, SourceLike> = {
     title: "Animalia – Kjøttets tilstand",
     approvalStatus: "approved",
   },
+  // Den animalske andelen av en sammensatt vare (#756).
+  "src-matvaretabellen": {
+    id: "src-matvaretabellen",
+    title: "Matvaretabellen",
+    approvalStatus: "approved",
+  },
 };
 
 /** Distinkte kildemerker for bevisene en skår FAKTISK brukte (etter `explanation.evidenceIds`). */
@@ -56,7 +62,8 @@ export function distinctImpactSourceTags(
       tags.push(
         IMPACT_SOURCE_TAGS[recordId] ?? {
           id: recordId,
-          title: recordId,
+          // Kildens egen tittel, aldri den tekniske id-en, når kilden ikke har et eget merke over.
+          title: item.source.title,
           approvalStatus: "approved",
         },
       );

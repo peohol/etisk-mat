@@ -138,7 +138,9 @@ describe("én vei til en ny pipelinekjøring", () => {
 
   it("kan bestille en uendret oppskrift på nytt når den forrige kjøringen er ferdig", async () => {
     await requestPipelineRun({ candidateIds: [CANDIDATE, OTHER] }, "Test.", "t");
-    for (const lock of locks) lock.requestedAt = hoursAgo(1);
+    // Ett tidspunkt for hele kjøringen: to kall til klokka kan gi ulike millisekunder og dermed to kjøringer.
+    const requestedAt = hoursAgo(1);
+    for (const lock of locks) lock.requestedAt = requestedAt;
     locks[0]!.baseline = "en-annen-versjon";
     expect(await requestPipelineRun({ candidateIds: [OTHER] }, "Test.", "t")).toEqual({
       outcome: "sent",

@@ -108,14 +108,23 @@ export { buildEffectiveRecipe, MAX_SUBRECIPE_DEPTH } from "./subRecipeFlatten";
 export type { EffectiveRecipeResult, FlattenContext, SubRecipeExpansion } from "./subRecipeFlatten";
 
 // Oppskriftsskårer (ADR 0037/0175): per 100 g, fra underliggende data. `recipeScoresV2` bruker den
-// kalorivektede dyrevelferden (`welfare-recipe@2.0.0`) og den felles etikkformelen (`ethics-recipe@2.0.0`).
+// kalorivektede dyrevelferden (`welfare-recipe@2.1.0`) og den felles etikkformelen (`ethics-recipe@2.0.0`).
 export { recipeScoresV2 } from "./recipeScoresV2";
 export type {
   RecipeScoresV2Input,
   RecipeScoresV2Options,
   RecipeScoresV2Result,
 } from "./recipeScoresV2";
-export { computeRecipeWelfareV2, WELFARE_RECIPE_POWER_MEAN_R } from "./recipeWelfareV2";
+export { computeRecipeWelfareV2 } from "./recipeWelfareV2";
+export { WELFARE_POLICY, WELFARE_RECIPE_POWER_MEAN_R } from "./welfarePolicy";
+export type { WelfarePolicy } from "./welfarePolicy";
+export type { WelfareGapResolution, WelfareLoan } from "./welfareGap";
+export {
+  BORROWED_WELFARE,
+  SEA_PHASE_MORTALITY_PCT_2025,
+  SOURCE_ANIMAL_WELFARE,
+} from "./sourceAnimalWelfare";
+export type { BorrowedWelfare, SourceAnimalWelfare } from "./sourceAnimalWelfare";
 export type {
   RecipeWelfareLineV2,
   RecipeWelfareV2Result,

@@ -25,8 +25,8 @@ import {
  * allergenregelen; her står bare det som ikke er et allergen.
  *
  * Grensen mot kategorien: `isAnimalCategory` styrer fortsatt det som gjelder varer som er ETT dyreslag
- * alene (kildedyr, fiskens strenge modell). En sammensatt vare som majones arver ikke velferdstallet
- * for egg, fordi nesten alle kaloriene kommer fra oljen.
+ * alene (kildedyr, fiskens strenge modell). Av en sammensatt vare som majones teller bare den animalske
+ * delen av kaloriene, fordi resten er olje (#756).
  */
 
 /** Allergener som bare finnes i animalske råvarer. Egg og melk er forenlig med vegetarisk kost. */
@@ -139,7 +139,7 @@ export function strictestAnimalOrigin(a: AnimalOrigin, b: AnimalOrigin): AnimalO
 
 /**
  * Gjelder dyrevelferd for ingrediensen? Ja når den er animalsk eller har ukjent innhold. Mangler
- * velferdsdata, er den et synlig hull («Ikke vurdert»), aldri plantebasert. En vare som bare varierer
+ * velferdsdata, er den et synlig hull (#756), aldri plantebasert. En vare som bare varierer
  * (`varies`) regnes som varen vi ellers regner med, altså uten animalsk bidrag.
  */
 export function isWelfareRelevant(ingredient: AnimalOriginInput): boolean {

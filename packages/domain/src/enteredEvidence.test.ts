@@ -12,7 +12,15 @@ import {
 } from "./enteredEvidence";
 
 /** Enheter UTEN en skåringsdimensjon (forventet undefined / tom basis-liste). */
-const NON_DIMENSION_UNITS = new Set(["g", "mg", "µg", "g_per_ml", "unknown"]);
+const NON_DIMENSION_UNITS = new Set([
+  "g",
+  "mg",
+  "µg",
+  "g_per_ml",
+  // Regnes av koden fra kildetall (#756), så den kan ikke legges inn som et bevis.
+  "animal_calorie_share",
+  "unknown",
+]);
 
 const NOW = "2026-06-26T12:00:00.000Z";
 

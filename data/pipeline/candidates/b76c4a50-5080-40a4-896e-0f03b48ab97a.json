@@ -1,6 +1,6 @@
 {
   "id": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:French_Toast",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:french_toast",
@@ -25,8 +25,12 @@
     "4f437c65-9647-410f-9502-590c5f19b363",
     "run-1798283683402-1",
     "run-1798283735056-1",
-    "run-1798283789697-1"
+    "run-1798283789697-1",
+    "e96bd20c-43e4-4c96-af86-e6a046d569f6",
+    "run-1798287605976-1",
+    "run-1798287627739-1",
+    "run-1798287653100-1"
   ],
   "discoveredAt": "2026-12-26T06:30:13.002Z",
-  "statusChangedAt": "2026-12-26T11:16:29.808Z"
+  "statusChangedAt": "2026-12-26T12:20:53.218Z"
 }

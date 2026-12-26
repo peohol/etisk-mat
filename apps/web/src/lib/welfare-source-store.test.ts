@@ -7,7 +7,8 @@ vi.mock("@/lib/supabase/ingredient-welfare-source", () => ({
   getIngredientWelfareSourceRepository: () => ({ upsert }),
 }));
 
-const { storeWelfareSource, welfareSourceIneligibility } = await import("./welfare-source-store");
+const { isLastingWelfareGap, storeWelfareSource, welfareSourceIneligibility } =
+  await import("./welfare-source-store");
 const { FOREIGN_DAIRY_PROXY_NOTE, isSameAgentWelfareFill } = await import("./agent-api/agent-fill");
 
 const PARMESAN = "ing-mvt-parmesan";
@@ -63,7 +64,7 @@ describe("importert meieri og stedfortreder-regelen (ADR 0190 pkt. 7)", () => {
 
 describe("animalske varer uten kildedyr (#714)", () => {
   it.each(["ing-mvt-honning", "ing-mvt-majones"])("%s kan ikke få et kildedyr", async (id) => {
-    expect(welfareSourceIneligibility(id)).toMatch(/ingen velferdskilde som gjelder hele varen/);
+    expect(welfareSourceIneligibility(id)).toMatch(/ingen velferdskilde som gjelder den/);
     const result = await storeWelfareSource({
       ingredientId: id,
       sourceAnimal: "verpehøne",
@@ -74,5 +75,21 @@ describe("animalske varer uten kildedyr (#714)", () => {
 
   it("en plante sies fortsatt å ikke være animalsk", () => {
     expect(welfareSourceIneligibility("ing-mvt-gulrot")).toMatch(/ikke animalsk/);
+  });
+});
+
+describe("isLastingWelfareGap (#756)", () => {
+  const gap = (ingredientId: string, category: string) => ({
+    ingredientId,
+    slug: ingredientId,
+    category,
+  });
+
+  it("honning kan aldri få et kildedyr, så hullet stopper ikke «Gjør synlig»", () => {
+    expect(isLastingWelfareGap(gap("ing-mvt-honning", "tørrvare"), [])).toBe(true);
+  });
+
+  it("oksekjøtt skal ha skåren for storfe, så hullet stopper til den er lagt inn (#760)", () => {
+    expect(isLastingWelfareGap(gap("ing-oksekjott", "kjøtt"), [])).toBe(false);
   });
 });

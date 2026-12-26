@@ -2,11 +2,11 @@
   "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
   "instructions": [
     {
-      "issueId": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-ill_defined_quantity-line3",
-      "action": "set_quantity",
-      "instruction": "Regel ede46865: 3 g fett per 100 g mat som stekes i panne. Kilden sier bare «Butter, margarine, or cooking oil», uten mengde. Brødskivene dyppes i egg og melk og stekes på begge sider i smøret (steg 3–5), så egg, melk og loff er maten som stekes. Regnet for hånd fra Matvaretabellen: egg 55 g + melk 60 ml = 60 g + 3 skiver loff à 40 g = 120 g, til sammen 235 g. 3 % er 7,05 g fett, og med 82 % fett i smør blir det 8,6 g, altså 9 g smør. Ikke annet fett i pannen ifølge stegene; bacon og pisket krem er bare forslag til servering. Smakstilsetningene er valgfrie og veier nesten ingenting. Litt eggeblanding kan bli igjen i bollen. Kontroll: Godkjent. Kilden (Cookbook:French_Toast) er lest på nytt 26.12.2026: «Butter, margarine, or cooking oil» uten mengde, og pannen smøres før brødet, som er dyppet i egg og melk, stekes på begge sider. Egg, melk og loff er altså maten som stekes. Regnet selv: 55 g egg + 60 g melk + 3 skiver × 40 g loff = 235 g. 3 % er 7,05 g fett, delt på 82 % fett i smør = 8,6 g, avrundet 9 g. Stegene nevner ikke annet fett i pannen; bacon og krem er bare forslag til servering. Tre skiver følger regel cf5bb804 (høyeste verdi). Usikkerhet: noe av eggeblandingen kan bli igjen i bollen, og mengden vises som anslag. Antall porsjoner (3) er ikke vurdert her.",
-      "context": "Uklar/uspesifisert mengde (linje 4)",
-      "recordedAt": "2026-12-26T11:10:47.694+00:00"
+      "issueId": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-missing_servings",
+      "action": "set_servings",
+      "instruction": "Kilden (Cookbook:French_Toast, råteksten lest på nytt 26.12.2026) oppgir et intervall: «Servings = 2-3» i næringsboksen og «Yield = 2–3 slices» i oppskriftsboksen. Regel 4e3b0f5f (avgjort av repo-eier 26.12.2026): midten, rundet opp til helt tall. (2 + 3) / 2 = 2,5, som gir 3 porsjoner; regelen nevner selv «2–3» = 3.\nKontroll mot kilden: én porsjon er «1 slice (85 g)». Hele retten veier 255 g med 3 skiver brød, og 255 / 3 = 85 g. Det gir ca. 170 kcal per porsjon mot kildens 190.\nRegelen sier også at leseren skal se hele intervallet, «2–3». Det må koden vise og er ikke en del av dette forslaget (#674, #746). Kontroll: Kilden er lest i dag: «Servings = 2-3», «ServingSize = 1 slice (85 g)» og «Yield = 2–3 slices». Regel 4e3b0f5f gir midten, rundet opp: 3. Hele retten med 3 skiver veier ca. 255 g, altså 85 g per porsjon, som er nøyaktig kildens porsjonsvekt. Ca. 170 kcal per porsjon er rimelig for én skive. At leseren skal se «2–3», er en del av regelen og gjenstår i PR 746.",
+      "context": "Kilden oppgir ikke antall porsjoner",
+      "recordedAt": "2026-12-26T11:28:02.892+00:00"
     }
   ]
 }

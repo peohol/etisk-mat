@@ -1,6 +1,6 @@
 {
   "id": "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Sweet_Potato_Fries",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:crispy_sweet_potato_fries",
@@ -21,8 +21,12 @@
     "4afb86fb-2fca-454f-b9f3-b3932465b64c",
     "run-1798280412607-1",
     "run-1798280434612-1",
-    "run-1798280469503-1"
+    "run-1798280469503-1",
+    "9a2c1d0e-2982-44ab-ba67-cf2cc0b2e537",
+    "run-1798287604466-1",
+    "run-1798287626203-1",
+    "run-1798287650859-1"
   ],
   "discoveredAt": "2026-12-26T06:30:15.627Z",
-  "statusChangedAt": "2026-12-26T10:21:09.593Z"
+  "statusChangedAt": "2026-12-26T12:20:50.954Z"
 }

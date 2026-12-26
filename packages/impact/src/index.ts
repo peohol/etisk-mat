@@ -6,18 +6,11 @@ import {
   unionIngredientWelfareSources,
 } from "@etisk-mat/domain";
 import type { IngredientWelfareSource, SourceMetadata } from "@etisk-mat/domain";
+import { animalCalorieShareEvidence, COMPOSITE_FOODS } from "@etisk-mat/matvaretabellen";
 import {
-  mapBeefWelfareRubric,
-  mapBroilerWelfareRubric,
-  mapDairyCattleWelfareRubric,
-  mapDuckWelfareRubric,
+  SEA_PHASE_MORTALITY_PCT_2025,
+  SOURCE_ANIMAL_WELFARE,
   mapDeforestationRisk,
-  mapFishWelfareRubric,
-  mapGoatWelfareRubric,
-  mapHenWelfareRubric,
-  mapPigWelfareRubric,
-  mapSheepWelfareRubric,
-  mapTurkeyWelfareRubric,
   type DeforestationRisk,
   type WqUnit,
 } from "@etisk-mat/scoring";
@@ -417,11 +410,7 @@ export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({
 // i sjøfasen (54,8 mill. døde laks) + omfattende avlusing. Rubrikken avbilder dette konservativt til
 // de fem wq_*-delskårene. Det RÅ dødelighetstallet er verifisert mot kilden; rubrikken er en tidlig
 // (0.1.0) vedtatt versjon, derfor moderat confidence.
-const SEA_PHASE_MORTALITY_PCT_2025 = 14.2;
-const welfareRubric = mapFishWelfareRubric({
-  seaPhaseMortalityPct: SEA_PHASE_MORTALITY_PCT_2025,
-  stressfulDelousing: true,
-});
+const welfareRubric = SOURCE_ANIMAL_WELFARE.oppdrettslaks;
 const WELFARE_NOTE =
   `Avbildet med ${welfareRubric.formulaVersion} fra Fiskehelserapporten 2025 (sjøfasedødelighet ` +
   `${SEA_PHASE_MORTALITY_PCT_2025} %). Konservativ (streng fiskemodell); tidlig versjon av rubrikken.`;
@@ -438,7 +427,7 @@ export const fiskehelseWelfareEvidence: EvidenceItem[] = welfareRubric.subscores
     valueUnit: row.unit,
     valueBasis: "absolute",
     source: fiskehelseSource(`srcm-fhr-${row.unit}`),
-    confidence: 0.4,
+    confidence: welfareRubric.confidence,
     retrievedAt: TS,
     notes: WELFARE_NOTE,
   }),
@@ -471,7 +460,7 @@ function animaliaSource(id: string, sourceVersion: string): SourceMetadata {
 // miljøinnredning; DVP verpehøns fra 2020; svært god fjørfehelse med lavt legemiddelforbruk. Animalia
 // beregner IKKE verpehøne-dødelighet (16–71 uker), så wq_health er kvalitativt forankret. Konservativ,
 // foreløpig rubrikk → moderat confidence.
-const henWelfareRubric = mapHenWelfareRubric({ cageFree: true, dvpEnrolled: true });
+const henWelfareRubric = SOURCE_ANIMAL_WELFARE.verpehøne;
 const HEN_WELFARE_NOTE =
   `Avbildet med ${henWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» ` +
   "(bur-forbud, DVP verpehøns, fjørfehelse). Kvalitativt forankret/konservativ; tidlig rubrikk.";
@@ -497,7 +486,7 @@ function buildHenWelfareEvidence(ingredientId: string): EvidenceItem[] {
         `srcm-animalia-egg-${ingredientId}-${row.unit}`,
         "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)",
       ),
-      confidence: 0.35,
+      confidence: henWelfareRubric.confidence,
       retrievedAt: TS,
       notes: HEN_WELFARE_NOTE,
     }),
@@ -512,11 +501,7 @@ export const animaliaHenWelfareEvidence: EvidenceItem[] = buildHenWelfareEvidenc
 // beitekrav, DVP storfe, god dyrehelse) til wq_*. Kvalitativt forankret/konservativ; lav confidence.
 // Konservativ: «mixed» driftsform – antar IKKE full løsdrift for generisk norsk meieri (båsfjøs
 // fases ut innen 2034), så wq_environment overdrives ikke (Codex P2).
-const cattleWelfareRubric = mapDairyCattleWelfareRubric({
-  housing: "mixed",
-  grazing: true,
-  dvpEnrolled: true,
-});
+const cattleWelfareRubric = SOURCE_ANIMAL_WELFARE.melkeku;
 const CATTLE_WELFARE_NOTE =
   `Avbildet med ${cattleWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk (løsdrift under utfasing av båsfjøs innen 2034, beitekrav, DVP storfe). Kvalitativt " +
@@ -583,7 +568,7 @@ function buildCattleWelfareEvidence(ingredientId: string): EvidenceItem[] {
         `srcm-animalia-cattle-${ingredientId}-${row.unit}`,
         "Kjøttets tilstand 2025 (storfe) + norsk regelverk: løsdrifts-/beitekrav, DVP storfe, dyrehelse",
       ),
-      confidence: 0.3,
+      confidence: cattleWelfareRubric.confidence,
       retrievedAt: TS,
       notes: CATTLE_WELFARE_NOTE,
     }),
@@ -611,7 +596,7 @@ function buildSalmonWelfareEvidence(ingredientId: string): EvidenceItem[] {
       valueUnit: row.unit,
       valueBasis: "absolute",
       source: fiskehelseSource(`srcm-fhr-${ingredientId}-${row.unit}`),
-      confidence: 0.4,
+      confidence: welfareRubric.confidence,
       retrievedAt: TS,
       notes: WELFARE_NOTE,
     }),
@@ -622,7 +607,7 @@ function buildSalmonWelfareEvidence(ingredientId: string): EvidenceItem[] {
 // Animalia «Kjøttets tilstand» dekker sau; rubrikken avbilder norske velferdsfakta (utmarksbeite,
 // forskrift om hold av småfe, DVP sau, god småfehelse) til wq_*. Kvalitativt forankret/konservativ;
 // lav confidence. Lam deler rubrikken (samme driftssystem; lam er ungdyr).
-const sheepWelfareRubric = mapSheepWelfareRubric({ outfieldGrazing: true, dvpEnrolled: true });
+const sheepWelfareRubric = SOURCE_ANIMAL_WELFARE.sau;
 const SHEEP_WELFARE_NOTE =
   `Avbildet med ${sheepWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk (utmarksbeite, forskrift om hold av småfe, DVP sau, god småfehelse). Kvalitativt " +
@@ -643,7 +628,7 @@ function buildSheepWelfareEvidence(ingredientId: string, animalLabel: string): E
         `srcm-animalia-sheep-${ingredientId}-${row.unit}`,
         "Kjøttets tilstand 2025 (sau/lam) + norsk regelverk: utmarksbeite, forskrift om hold av småfe, DVP sau",
       ),
-      confidence: 0.3,
+      confidence: sheepWelfareRubric.confidence,
       retrievedAt: TS,
       notes: SHEEP_WELFARE_NOTE,
     }),
@@ -654,7 +639,7 @@ function buildSheepWelfareEvidence(ingredientId: string, animalLabel: string): E
 // Animalia «Kjøttets tilstand» dekker geit; rubrikken avbilder norske velferdsfakta («Friskere geiter»-
 // saneringen → svært god geitehelse, beite/utmarksbeite, DVP) til wq_*. Kvalitativt forankret/
 // konservativ; lav confidence. Tidlig kje-separasjon + avliving av bukkekje trekker ned.
-const goatWelfareRubric = mapGoatWelfareRubric({ grazing: true, dvpEnrolled: true });
+const goatWelfareRubric = SOURCE_ANIMAL_WELFARE.geit;
 const GOAT_WELFARE_NOTE =
   `Avbildet med ${goatWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk («Friskere geiter»-sanering, beite, DVP). Kvalitativt forankret/konservativ; tidlig " +
@@ -675,7 +660,7 @@ function buildGoatWelfareEvidence(ingredientId: string): EvidenceItem[] {
         `srcm-animalia-goat-${ingredientId}-${row.unit}`,
         "Kjøttets tilstand 2025 (geit) + norsk regelverk: «Friskere geiter»-sanering, beite, DVP",
       ),
-      confidence: 0.3,
+      confidence: goatWelfareRubric.confidence,
       retrievedAt: TS,
       notes: GOAT_WELFARE_NOTE,
     }),
@@ -687,7 +672,7 @@ function buildGoatWelfareEvidence(ingredientId: string): EvidenceItem[] {
 // program svin, forbud mot halekupering, løsdrift purke + rotemateriale, god svinehelse/lavt antibiotika)
 // til wq_*. Kvalitativt forankret/konservativ; lav confidence. Intensiv innendørs oppstalling +
 // spedgristap + CO2-bedøving trekker ned.
-const pigWelfareRubric = mapPigWelfareRubric({ outdoorAccess: false, dvpEnrolled: true });
+const pigWelfareRubric = SOURCE_ANIMAL_WELFARE.gris;
 const PIG_WELFARE_NOTE =
   `Avbildet med ${pigWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk (dyrevelferdsprogram svin, forbud mot halekupering, løsdrift purke + rotemateriale, god " +
@@ -709,7 +694,7 @@ function buildPigWelfareEvidence(ingredientId: string): EvidenceItem[] {
         `srcm-animalia-pig-${ingredientId}-${row.unit}`,
         "Kjøttets tilstand 2025 (svin) + norsk regelverk: dyrevelferdsprogram svin, halekupering-forbud, løsdrift purke, rotemateriale",
       ),
-      confidence: 0.3,
+      confidence: pigWelfareRubric.confidence,
       retrievedAt: TS,
       notes: PIG_WELFARE_NOTE,
     }),
@@ -721,10 +706,7 @@ function buildPigWelfareEvidence(ingredientId: string): EvidenceItem[] {
 // velferdsprogram slaktekylling, tråputehelse-scoring, lav dødelighet ~2,6 %, lavt antibiotika) til
 // wq_*. Kvalitativt forankret/konservativ; lav confidence. Hurtigvoksende hybrider (beinhelse),
 // høy tetthet, store flokker og gassbedøving trekker ned.
-const broilerWelfareRubric = mapBroilerWelfareRubric({
-  slowerGrowingBreed: false,
-  dvpEnrolled: true,
-});
+const broilerWelfareRubric = SOURCE_ANIMAL_WELFARE.slaktekylling;
 const BROILER_WELFARE_NOTE =
   `Avbildet med ${broilerWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk (dyrevelferdsprogram slaktekylling, tråputehelse-scoring, lav dødelighet, lavt antibiotika). " +
@@ -746,7 +728,7 @@ function buildBroilerWelfareEvidence(ingredientId: string): EvidenceItem[] {
         `srcm-animalia-broiler-${ingredientId}-${row.unit}`,
         "Kjøttets tilstand 2025 (slaktekylling) + norsk regelverk: dyrevelferdsprogram slaktekylling, tråputehelse, lav dødelighet",
       ),
-      confidence: 0.3,
+      confidence: broilerWelfareRubric.confidence,
       retrievedAt: TS,
       notes: BROILER_WELFARE_NOTE,
     }),
@@ -758,7 +740,7 @@ function buildBroilerWelfareEvidence(ingredientId: string): EvidenceItem[] {
 // dyrevelferdsprogram for slaktekalkun, daglig dødelighets-/tråputehelse-registrering, lavt antibiotika)
 // til wq_*. Kvalitativt forankret/konservativ; lav confidence. Høyere dødelighet (~5 %), hurtigvoksende
 // og svært store fugler (beinhelse), høy tetthet og gassbedøving trekker ned.
-const turkeyWelfareRubric = mapTurkeyWelfareRubric({ dvpEnrolled: true });
+const turkeyWelfareRubric = SOURCE_ANIMAL_WELFARE.kalkun;
 const TURKEY_WELFARE_NOTE =
   `Avbildet med ${turkeyWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk (dyrevelferdsprogram slaktekalkun, tråputehelse-registrering, lavt antibiotika). " +
@@ -780,7 +762,7 @@ function buildTurkeyWelfareEvidence(ingredientId: string): EvidenceItem[] {
         `srcm-animalia-turkey-${ingredientId}-${row.unit}`,
         "Kjøttets tilstand 2025 (slaktekalkun) + norsk regelverk: dyrevelferdsprogram slaktekalkun, tråputehelse, lavt antibiotika",
       ),
-      confidence: 0.3,
+      confidence: turkeyWelfareRubric.confidence,
       retrievedAt: TS,
       notes: TURKEY_WELFARE_NOTE,
     }),
@@ -792,7 +774,7 @@ function buildTurkeyWelfareEvidence(ingredientId: string): EvidenceItem[] {
 // And ligger bevisst LAVEST av fjørferubrikkene: INGEN artsspesifikk forskrift og INGET dyrevelferds-
 // program (kun generell dyrevelferdslov + produksjonsdyrforskrift), ingen krav om vann å svømme/bade i
 // (vannfugl nektes naturlig atferd), ingen tetthetskrav, kort liv (~7 uker) og ingen utegang.
-const duckWelfareRubric = mapDuckWelfareRubric({ waterAccess: false });
+const duckWelfareRubric = SOURCE_ANIMAL_WELFARE.and;
 const DUCK_WELFARE_NOTE =
   `Avbildet med ${duckWelfareRubric.formulaVersion} fra norsk regelverk + Animalia/fjørfe. Kvalitativt ` +
   "forankret/konservativ; tidlig rubrikk. Ingen artsspesifikk forskrift/dyrevelferdsprogram for and, " +
@@ -814,7 +796,7 @@ function buildDuckWelfareEvidence(ingredientId: string): EvidenceItem[] {
         `srcm-animalia-duck-${ingredientId}-${row.unit}`,
         "Norsk regelverk + Animalia/fjørfe: ingen artsspesifikk forskrift/dyrevelferdsprogram for and, ingen krav om badevann",
       ),
-      confidence: 0.3,
+      confidence: duckWelfareRubric.confidence,
       retrievedAt: TS,
       notes: DUCK_WELFARE_NOTE,
     }),
@@ -824,7 +806,7 @@ function buildDuckWelfareEvidence(ingredientId: string): EvidenceItem[] {
 // --- Storfe til kjøtt via welfare-rubric-beef@0.1.0 (ADR 20261226-rch8) ---
 // Over halve kjøttvekten kommer fra okser, som er unntatt beitekravet, så melkeku-rubrikken gjelder ikke.
 // Hver delskår siterer kilden den bygger mest på, med side eller kapittel.
-const beefWelfareRubric = mapBeefWelfareRubric({ dvpEnrolled: true });
+const beefWelfareRubric = SOURCE_ANIMAL_WELFARE.storfe;
 const BEEF_WELFARE_NOTE =
   `Avbildet med ${beefWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2026» og Mattilsynets ` +
   "veileder om hold av storfe. Delskårene er godkjent av repo-eier 26.12.2026. Tidlig rubrikk: kildene sier " +
@@ -884,7 +866,7 @@ function buildBeefWelfareEvidence(ingredientId: string): EvidenceItem[] {
       valueUnit: row.unit,
       valueBasis: "absolute",
       source: beefSource(`srcm-beef-${ingredientId}-${row.unit}`, row.unit),
-      confidence: 0.3,
+      confidence: beefWelfareRubric.confidence,
       retrievedAt: BEEF_READ_AT,
       notes: BEEF_WELFARE_NOTE,
     }),
@@ -896,9 +878,19 @@ function buildBeefWelfareEvidence(ingredientId: string): EvidenceItem[] {
  * KILDEDYRET, ikke prosesseringen – så alle kumelkprodukter får melkeku-rubrikken, all egg-variant
  * verpehøne-rubrikken osv. Tallene er fortsatt deterministiske (prinsipp 9); kildedyret velger bare
  * rubrikk. Total over `WelfareSourceAnimal`-vokabularet. `sau` og `lam` deler sheep-rubrikken (samme
- * driftssystem), men `claim`-etiketten skiller dem for sporbarhet.
+ * driftssystem), men `claim`-etiketten skiller dem for sporbarhet. En sammensatt vare får i tillegg den
+ * dokumenterte animalske andelen av kaloriene, så bare den delen teller (#756).
  */
 export function welfareEvidenceForSource(
+  ingredientId: string,
+  sourceAnimal: WelfareSourceAnimal,
+): EvidenceItem[] {
+  const share = animalCalorieShareEvidence(ingredientId, sourceAnimal);
+  const animal = rubricEvidenceForSource(ingredientId, sourceAnimal);
+  return share ? [...animal, share] : animal;
+}
+
+function rubricEvidenceForSource(
   ingredientId: string,
   sourceAnimal: WelfareSourceAnimal,
 ): EvidenceItem[] {
@@ -953,6 +945,10 @@ export const INGREDIENT_WELFARE_SOURCES: readonly IngredientWelfareSource[] = ((
     sourceAnimal: "verpehøne",
     rationale: "Egg/eggprodukt – arver verpehøne-velferd (ADR 0136).",
   });
+  // Sammensatte varer med ett kjent dyr og dokumentert animalsk andel, som majones (#756).
+  for (const { ingredientId, sourceAnimal, rationale } of COMPOSITE_FOODS) {
+    seed.push({ ingredientId, sourceAnimal, rationale });
+  }
   // GENERALISERTE auto-hentede klassifiseringer (ADR 0138): union over seedet (siste vinner per
   // ingrediens, som datalån ADR 0131). Disse bærer eksplisitt `sourceAnimal`, så sau/lam/geit (og ev.
   // andre rubrikk-dekte dyr) auto-innhentes – ikke bare melkeku. Utlendinger (parmesan) holdes

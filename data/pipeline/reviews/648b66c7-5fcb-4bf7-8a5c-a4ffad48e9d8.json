@@ -6,37 +6,32 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Retten er frityrstekt, men oljen har ingen mengde i kilden og er ikke med i noen av skårene. Fettet retten trekker til seg, kan bety mye for helseskåren. Forklaringen sier tydelig at oljen ikke er regnet med."
+        "detail": "Frityroljen på 39 g er et anslag på det søtpotetene trekker til seg, med pommes frites som stedfortreder. Målinger av søtpotetfries spenner vidt (ca. 4–14 g per 100 g), og fett betyr mye for helseskåren. Beskjeden fra redaksjonen er fulgt, og anslaget står i forbeholdene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Biodiversitet og avskoging mangler data, og miljøskåren (82) har bare 36 % sikkerhet. Tallet bør leses som et grovt anslag og ikke sammenlignes direkte med retter der alt er dekket."
-      },
-      {
-        "category": "kildevalg",
-        "detail": "Næringstallene for lønnesirup og brunt sukker er hentet fra databasens matvaretabellrader. Sirup er en av hovedingrediensene, så valget av rad betyr mye for helseskåren."
+        "detail": "Miljøskåren (79) har bare 42 % sikkerhet, selv om alle delområdene er dekket. Den bør leses som et grovt anslag, slik forbeholdene sier."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Lønnesirupen er regnet om fra ¾ amerikansk kopp til 178 ml. Omregningen er riktig, men noe sirup blir trolig igjen i kjelen."
+        "detail": "Lønnesirupen er regnet om fra ¾ amerikansk kopp til 178 ml. Omregningen er riktig, men hele mengden er regnet som spist. Noe sirup blir trolig igjen i kjelen, og forklaringen nevner ikke dette."
+      },
+      {
+        "category": "kildevalg",
+        "detail": "Sirup og sukker er en stor del av energien i retten, så valget av næringsrad for lønnesirup og brunt sukker betyr mye for helseskåren."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Antallet på 4 porsjoner er et anslag, fordi kilden ikke oppgir noe antall. Det påvirker ikke skårene, som er regnet per 100 g, men det påvirker tall per porsjon."
+        "detail": "Antallet på 4 porsjoner er et godkjent anslag, fordi kilden ikke oppgir noe antall. Det påvirker ikke skårene, som er regnet fra hele retten, men det påvirker tall per porsjon."
       }
     ],
-    "requiredActions": [
-      "Avklar hvor mye frityrolje retten trekker til seg, etter en sporbar regel, så fettet kan regnes med."
-    ],
+    "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 7)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.3591410435377007 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

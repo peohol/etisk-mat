@@ -12,7 +12,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "acquire": "tsx src/scripts/acquire.ts",
-    "acquire-edible-part": "tsx src/scripts/acquireEdiblePart.ts"
+    "acquire-edible-part": "tsx src/scripts/acquireEdiblePart.ts",
+    "acquire-animal-share": "tsx src/scripts/acquireAnimalShare.ts"
   },
   "dependencies": {
     "@etisk-mat/density": "workspace:*",

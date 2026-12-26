@@ -1,6 +1,7 @@
 # Oppskriftsskårer `recipeScoresV2` (rett-nivå) — velferd/etikk 2.0.0
 
-> **Status:** GJELDENDE (ADR 0175). Implementert i `@etisk-mat/scoring` (`recipeScoresV2`,
+> **Status:** GJELDENDE (ADR 0175), med tillegg for manglende velferdsdata og sammensatte varer i
+> [`welfare-recipe-2.1.0.md`](welfare-recipe-2.1.0.md) (ADR 20261226-vn22). Implementert i `@etisk-mat/scoring` (`recipeScoresV2`,
 > `recipeWelfareV2`, `recipeEthicsV2`). Erstatter velferds-/etikkdelen av
 > [`recipe-aggregation-1.0.0.md`](recipe-aggregation-1.0.0.md) (som beholdes som historikk). Helse og
 > miljø er UENDRET.
@@ -11,7 +12,7 @@
 | --- | --- | --- |
 | Helse | Rettens massevektede næringsprofil per 100 g → nutrient profiling + kostråd-matgruppe (uendret) | `health-recipe@1.3.0` |
 | Miljø | Massevektet intensitet per kg per indikator (uendret) | `environment-recipe@1.1.0` |
-| Dyrevelferd | KALORIVEKTET potensmiddel (r = 0,5) over rettens linjer; plantebasert rett → 100 | `welfare-recipe@2.0.0` |
+| Dyrevelferd | KALORIVEKTET potensmiddel (r = 0,5) over rettens linjer; plantebasert rett → 100 | `welfare-recipe@2.1.0` |
 | Etikk | FELLES vektet geometrisk middel 0,30/0,35/0,35 for ALLE oppskrifter; caps/veto videreført | `ethics-recipe@2.0.0` |
 
 ## Dyrevelferd: kalorivektet potensmiddel
@@ -59,8 +60,8 @@ gir etiske vetoer knyttet til ingrediens-ID-ene. `composeRecipeEthicsV2` er atsk
 | Tilfelle | Resultat |
 | --- | --- |
 | Ingen animalske ingredienser (vegansk) | Dyrevelferd = vurdert 100. Trenger ikke kaloridata. Confidence følger masse-/klassifiseringsdekning. |
-| Animalsk ingrediens uten velferdsdata (ikke fisk) | «Ikke vurdert» (`unassessed_missing_welfare`) med ingrediens-ID-er. Ingen tallverdi, ingen endelig etikk. |
-| Honning, majones og andre animalske varer utenfor de animalske kategoriene, og varer med ukjent innhold (pesto, buljong, «husets saus») | Som raden over: «Ikke vurdert» til det finnes velferdsdata eller innholdet er avklart (ADR 20261226-s80c). |
+| Animalsk ingrediens uten velferdsdata (ikke fisk), også honning og varer med ukjent innhold (pesto, buljong, «husets saus») | Regnes uten ingrediensen når utslaget er lite, ellers med lånt skår. Leseren får en merknad ([2.1.0](welfare-recipe-2.1.0.md)). |
+| Sammensatt vare med dokumentert animalsk andel (majones) | Bare den animalske delen av kaloriene teller som dyr ([2.1.0](welfare-recipe-2.1.0.md)). |
 | Vare der noen merker har melk eller egg (loff) | Regnes uten animalsk bidrag. Forklaringen sier «regnet med loff uten melk og egg» og kaller ikke retten plantebasert. |
 | Animalsk ingrediens uten kalori-/massegrunnlag | «Ikke vurdert» (`unassessed_missing_calories`). ALDRI antatt null kalorier. |
 | Animalsk pynt, stekefett eller smakssetting uten oppgitt mengde («til dryssing», «etter smak», ADR 0054) | Neglisjerbar: holdes utenfor beregningen, blokkerer ikke. |
@@ -81,8 +82,8 @@ Fiskens strenge føre-var-modell i `welfare@1.0.0` regnes som en (lavkonfidens) 
 ## Diskriminert union (typesikkerhet)
 
 `RecipeWelfareV2Result` er en diskriminert union på `kind` som gjør motstridende tilstander umulige:
-`vegan` / `animal` (begge `assessed: true` med `score`), `unassessed_missing_welfare` /
-`unassessed_missing_calories` (begge `assessed: false` med `reason` + `unassessedIngredientIds`).
+`vegan` / `animal` (begge `assessed: true` med `score`; `animal` har `gap` når velferdsdata mangler) og
+`unassessed_missing_calories` (`assessed: false` med `reason` + `unassessedIngredientIds`).
 
 ## Konsumenter (migrert til `recipeScoresV2`)
 
