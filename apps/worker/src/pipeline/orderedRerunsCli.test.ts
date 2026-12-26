@@ -64,6 +64,23 @@ describe("handleOrderedReruns", () => {
     expect(await status("c1")).toBe("needs_review");
   });
 
+  it("setter en bestilt ferdig oppskrift tilbake til skåring, bare én gang per bestilling (#764)", async () => {
+    await addCandidate("c2", "published");
+    await writeJson("work/c2/explain.response.json", { shortText: "68 på miljø" });
+    const orders = [{ candidateId: "c2", requestedAt: "2026-12-26T09:00:00.000Z" }];
+    await run(orders);
+    expect(await status("c2")).toBe("evidence_gathered");
+    expect(existsSync(path.join(baseDir, "work/c2/explain.response.json"))).toBe(false);
+
+    await writeJson("candidates/c2.json", {
+      ...(await loadCandidate(baseDir, "c2")),
+      status: "published",
+      statusChangedAt: NOW,
+    });
+    await run(orders);
+    expect(await status("c2")).toBe("published");
+  });
+
   it("skårer ikke på nytt når bestillingen gjaldt ny henting av kilden (#786)", async () => {
     const requestedAt = "2026-12-26T09:00:00.000Z";
     const orders = ["c1", "refetch:c1"].map((candidateId) => ({ candidateId, requestedAt }));
@@ -74,11 +91,10 @@ describe("handleOrderedReruns", () => {
     expect(await status("c1")).toBe("evidence_gathered");
   });
 
-  it("rører ikke det som ikke er bestilt, er bestilt for lenge siden eller ikke står til vurdering", async () => {
+  it("rører ikke det som ikke er bestilt, er bestilt for lenge siden eller er holdt tilbake", async () => {
     await addCandidate("c2", "published");
     await addCandidate("c3", "blocked_on_ingredients");
     await run([
-      { candidateId: "c2", requestedAt: "2026-12-26T09:00:00.000Z" },
       { candidateId: "c3", requestedAt: "2026-12-26T09:00:00.000Z" },
       { candidateId: "submission:s1", requestedAt: "2026-12-26T09:00:00.000Z" },
     ]);

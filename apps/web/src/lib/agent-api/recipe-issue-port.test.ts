@@ -400,6 +400,36 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     }
   });
 
+  it("tar oppskrifter til vurdering og ferdige etter en koderettelse, og sier hvorfor de andre ikke går (#764)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    const file = path.join(copy, "data", "pipeline", "candidates", `${CANDIDATE}.json`);
+    const candidate = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+    const problemWhen = async (status: string) => {
+      writeFileSync(file, JSON.stringify({ ...candidate, status }));
+      return (await createWebRecipeIssuePort().checkCodeFix([CANDIDATE]))[0]!.problem;
+    };
+    try {
+      expect(await problemWhen("needs_review")).toBeNull();
+      expect(await problemWhen("published")).toBeNull();
+      for (const status of ["blocked_on_ingredients", "rejected", "scored"]) {
+        expect(await problemWhen(status)).toContain(status);
+      }
+      expect((await createWebRecipeIssuePort().checkCodeFix(["ukjent"]))[0]!.problem).toBe(
+        "ukjent oppskrift.",
+      );
+      // Leseren får redaktørens versjon, så skårene kjøringen lager for filversjonen, ville ikke stemt.
+      overriddenRecipeIds.push("recipe-gazpacho");
+      expect(await problemWhen("published")).toContain("redaktør");
+      expect(await problemWhen("needs_review")).toBeNull();
+    } finally {
+      overriddenRecipeIds.length = 0;
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
   it("sier hvorfor kilden ikke kan hentes på nytt", async () => {
     const port = createWebRecipeIssuePort();
     expect(await port.checkRefetch([CANDIDATE, "ukjent"])).toEqual([

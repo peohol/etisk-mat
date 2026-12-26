@@ -288,6 +288,10 @@ export interface RecipeIssuePort {
     /** Oppskrifter en samtidig forespørsel alt har sendt til kjøring; de er ikke med i denne. */
     alreadyRunning?: string[];
   }>;
+  /** Om oppskriftene kan skåres på nytt etter en koderettelse. `problem` sier hvorfor ikke. */
+  checkCodeFix(
+    candidateIds: string[],
+  ): Promise<Array<{ candidateId: string; recipeTitle: string | null; problem: string | null }>>;
   /** Om kilden kan hentes på nytt for oppskriftene. `problem` sier hvorfor ikke. */
   checkRefetch(
     candidateIds: string[],
@@ -1728,19 +1732,18 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. codeFix tar i tillegg med oppskrifter til vurdering (needs_review) som ikke har noe annet nytt enn at en feil i koden er rettet: pullRequest = PR-en med rettelsen (merget og rullet ut), candidateIds = oppskriftene den gjelder. De går gjennom den samme publiseringsgaten; er en av dem ikke til vurdering, bestilles ingenting (not_rerunnable). refetchSource henter i tillegg kildesiden på nytt for oppskrifter der siden er endret etter at vi hentet den (candidateIds, høyst ti; bare kilder crawleren kan hente). Er teksten endret, leses oppskriften på nytt fra den med samme id og går gjennom hele kontrollen; tidligere løsninger og beslutninger på den gjelder ikke lenger, og dagens versjon på nettstedet står til en redaktør gjør den nye synlig. Er siden uendret, endres ikke oppskriften. Kan en av dem ikke hentes, bestilles ingenting (not_refetchable). Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall, unntatt codeFix og refetchSource.",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. codeFix tar i tillegg med oppskrifter som er til vurdering (needs_review) eller ferdige (published), og ikke har noe annet nytt enn at en feil i koden er rettet: pullRequest = PR-en med rettelsen (merget og rullet ut), candidateIds = oppskriftene den gjelder. De skåres på nytt og går gjennom den samme publiseringsgaten; en ferdig oppskrift kan derfor bli holdt tilbake, og versjonen som alt er synlig på nettstedet, endres ikke av kjøringen. Kan en av dem ikke kjøres på nytt, bestilles ingenting (not_rerunnable, med grunnen). refetchSource henter i tillegg kildesiden på nytt for oppskrifter der siden er endret etter at vi hentet den (candidateIds, høyst ti; bare kilder crawleren kan hente). Er teksten endret, leses oppskriften på nytt fra den med samme id og går gjennom hele kontrollen; tidligere løsninger og beslutninger på den gjelder ikke lenger, og dagens versjon på nettstedet står til en redaktør gjør den nye synlig. Er siden uendret, endres ikke oppskriften. Kan en av dem ikke hentes, bestilles ingenting (not_refetchable). Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall, unntatt codeFix og refetchSource.",
     roles: ["koordinator"],
     input: rerunInput,
     handler: async (ports, _caller, { codeFix, refetchSource }) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const [allAwaiting, running, decidable, refetchChecks] = await Promise.all([
+      const [allAwaiting, running, codeFixChecks, refetchChecks] = await Promise.all([
         port.listAwaitingRerun(),
         port.listRerunsInProgress(),
-        codeFix ? ports.recipeDecisions?.list() : [],
+        codeFix ? port.checkCodeFix([...new Set(codeFix.candidateIds)]) : [],
         refetchSource ? port.checkRefetch([...new Set(refetchSource.candidateIds)]) : [],
       ]);
-      if (!decidable) return fail("unavailable", "Oppskrifter til vurdering kan ikke leses her.");
       const notRefetchable = refetchChecks.filter((item) => item.problem !== null);
       if (notRefetchable.length > 0) {
         return fail(
@@ -1754,21 +1757,15 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       const refetchIds = new Set(refetches.map((item) => item.candidateId));
       const awaiting = allAwaiting.filter((item) => !refetchIds.has(item.candidateId));
       const awaitingIds = new Set(awaiting.map((item) => item.candidateId));
-      const underReview = new Map(
-        decidable
-          .filter((view) => view.status === "needs_review")
-          .map((view) => [view.candidateId, view.recipeTitle]),
-      );
-      const fixedIds = [...new Set(codeFix?.candidateIds)];
-      const notRerunnable = fixedIds.filter((id) => !underReview.has(id));
+      const notRerunnable = codeFixChecks.filter((item) => item.problem !== null);
       if (notRerunnable.length > 0) {
         return fail(
           "not_rerunnable",
-          `Bare oppskrifter til vurdering kan kjøres på nytt etter en koderettelse. Gjelder ikke: ${notRerunnable.join(", ")}.`,
+          `Kan ikke kjøres på nytt etter en koderettelse: ${notRerunnable.map((item) => `${item.candidateId}: ${item.problem}`).join(" ")}`,
         );
       }
-      const fixed = fixedIds.filter(
-        (id) => !awaitingIds.has(id) && !runningIds.has(id) && !refetchIds.has(id),
+      const fixed = codeFixChecks.filter(
+        ({ candidateId: id }) => !awaitingIds.has(id) && !runningIds.has(id) && !refetchIds.has(id),
       );
       if (awaiting.length + fixed.length + refetches.length === 0) {
         return ok({ outcome: "nothing_to_run", recipes: [], runningRecipes: running });
@@ -1789,16 +1786,18 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
           ? [`${refetches.length} oppskrift(er) leses på nytt fra kilden fordi siden er endret.`]
           : []),
       ];
-      const result = await port.requestRerun([...awaitingIds, ...fixed], reasons.join(" "), [
-        ...refetchIds,
-      ]);
+      const result = await port.requestRerun(
+        [...awaitingIds, ...fixed.map((item) => item.candidateId)],
+        reasons.join(" "),
+        [...refetchIds],
+      );
       return ok({
         outcome: result.outcome,
         recipes: [
           ...awaiting.map(({ ingredientIds: _ingredientIds, ...item }) => item),
-          ...fixed.map((candidateId) => ({
+          ...fixed.map(({ candidateId, recipeTitle }) => ({
             candidateId,
-            recipeTitle: underReview.get(candidateId) ?? null,
+            recipeTitle,
             codeFix: codeFix?.pullRequest,
           })),
           ...refetches.map(({ candidateId, recipeTitle }) => ({

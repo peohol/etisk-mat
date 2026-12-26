@@ -110,6 +110,14 @@ export function canRefetchCandidate(status: string): boolean {
   return REFETCHABLE.has(status);
 }
 
+/**
+ * Kan kandidaten settes tilbake til skåring og gå gjennom publiseringsgaten på nytt, fordi en feil i koden er
+ * rettet? Det gjelder oppskrifter som er ferdige eller står til vurdering (ADR 20261226-d56f pkt. 8).
+ */
+export function canRescoreCandidate(status: string): boolean {
+  return status === "needs_review" || status === "published";
+}
+
 const BEFORE_IMPORT: ReadonlySet<RecipeCandidateStatus> = new Set<RecipeCandidateStatus>([
   "discovered",
   "fetched",
@@ -209,7 +217,11 @@ export const RejectedCandidate = z
     candidateId: Id.optional(),
     /** Fingeravtrykk (samme som RecipeCandidate.fingerprint) – oppslagsnøkkelen for crawleren. */
     fingerprint: z.string().min(1),
-    sourceUrl: z.string().url().refine(isHttpUrl, "sourceUrl må være en http(s)-adresse.").optional(),
+    sourceUrl: z
+      .string()
+      .url()
+      .refine(isHttpUrl, "sourceUrl må være en http(s)-adresse.")
+      .optional(),
     reason: RejectedCandidateReason,
     /** Etikk-skåren (0–100) som utløste forkastningen. */
     ethicsScore: z.number().min(0).max(100).optional(),
