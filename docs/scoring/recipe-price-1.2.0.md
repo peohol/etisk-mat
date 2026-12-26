@@ -61,6 +61,8 @@ kobling følger gruppen for kategorien sin.
 - **1.0.0 (26.12.2026):** første versjon, gjennomgått av Kunnskap. Havregryn følger «Frokostkorn». Alle varer
   følger nærmeste gruppe, også der gruppen svinger mye gjennom året (rotgrønnsaker, melon). Å bytte til en
   bredere gruppe da ble vurdert, men ga ikke bedre treff mot ferske priser.
+- **1.1.0 (26.12.2026):** fersk mozzarella har fått egen kobling, «Ost og osteprodukter», som mozzarella (#802). Ingen
+  andre koblinger er endret.
 
 ## Versjoner
 

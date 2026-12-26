@@ -6,7 +6,7 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: en middels stor tomat, mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
+        "text": "Finn frem alt: en middels stor tomat, fersk mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -78,7 +78,7 @@
         "id": "s-3",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær mozzarellaen i skiver.",
+        "text": "Skjær den ferske mozzarellaen i skiver.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2,
@@ -100,7 +100,7 @@
         "id": "s-4",
         "order": 4,
         "kind": "combine",
-        "text": "Legg en skive mozzarella oppå hver tomatskive på serveringsfatet.",
+        "text": "Legg en skive fersk mozzarella oppå hver tomatskive på serveringsfatet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
