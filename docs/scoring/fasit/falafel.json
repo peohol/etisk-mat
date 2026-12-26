@@ -1,12 +1,12 @@
 {
   "recipeSlug": "falafel",
-  "preparedBy": "Dev (#603), 13.12.2026. Mengder regnet for hånd fra kildetallene; næring, klima og pris kommer fra Kunnskap (#602).",
+  "preparedBy": "Dev (#603), 13.12.2026. Mengder regnet for hånd fra kildetallene; næring, klima og pris kommer fra Kunnskap (#602). Porsjoner og pitabrød regnet på nytt av Kunnskap 26.12.2026 (#674).",
   "sources": [
     "Matvaretabellen-snapshot (packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json), rå porsjonsdata per matvarekode, hentet 21.06.–03.07.2026",
     "FAO/INFOODS Density Database 2.0 (2012), packages/density/src/fixtures/fao-infoods-density.json",
     "Avgjorte regler: 1 ts = 5 ml og 1 ss = 15 ml (packages/domain/src/units.ts); tetthet fra dl-mål > FAO-alias > skjemål (ADR 0126); stk = hel-vare-vekt, delenhet (fedd) = egen vekt eller eksplisitt gram (ADR 0060/0099/0123); datalån av tetthet (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029)"
   ],
-  "servings": 4,
+  "servings": 6,
   "tolerance": {
     "relative": 0.01
   },
@@ -170,23 +170,25 @@
     {
       "line": {
         "ingredientId": "ing-mvt-pitabrod",
-        "displayQuantity": 300,
+        "displayQuantity": 450,
         "displayUnit": "g",
-        "canonicalQuantity": 300,
+        "canonicalQuantity": 450,
         "canonicalUnit": "g",
         "note": "til servering",
         "optional": false,
-        "isGarnish": true
+        "isGarnish": true,
+        "gramPerServing": 75
       },
       "grams": {
-        "value": 300,
-        "source": "Oppskriften oppgir mengden i gram",
-        "calculation": "300 g"
+        "value": 450,
+        "source": "Matvaretabellen 05.188 «Pitabrød, fint, kjøpt»: 1 stk = 75 g; én standardporsjon (1 stk) per person (ADR 0184 pkt. 8)",
+        "calculation": "6 porsjoner × 1 stk × 75 g = 450 g"
       }
     }
   ],
   "notes": [
     "Bakepulver: FAO gir 4,5 g per ts, Matvaretabellens skjemål 6 g. ADR 0126 bestemmer FAO foran skjemål; om det er faglig riktig vurderes av Kunnskap (#602).",
-    "Oljelinjen (118 ml) er allerede satt til oljeopptaket etter ADR 0184 pkt. 11, så hele linjen teller."
+    "Oljelinjen (118 ml) er kildens mengde: ½ cup = 118 ml. Hele linjen teller.",
+    "Antall porsjoner er et anslag, siden kilden ikke oppgir noe antall: 6, foreslått og uavhengig kontrollert 26.12.2026 (#674). Bare pitabrødet regnes per person; de andre linjene har kildens mengder for hele oppskriften og endres ikke."
   ]
 }
