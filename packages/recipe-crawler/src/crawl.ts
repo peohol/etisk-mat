@@ -114,8 +114,6 @@ export interface CrawlOptions extends FetchOptions {
   seeds?: readonly CookbookSeed[];
   seenUrlKeys?: ReadonlySet<string>;
   limit?: number;
-  /** Nedre grense for pause mellom kall (sekunder). Effektiv pause = max(robots-delay, dette). */
-  minDelaySeconds?: number;
 }
 
 export interface CrawlResult {
@@ -132,6 +130,7 @@ export interface CrawlResult {
  */
 export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<CrawlResult> {
   const sleep = options.sleepImpl ?? defaultSleep;
+  // Effektiv pause = max(robots-delay, `minDelaySeconds`), og gjelder alle kall mot kilden.
   const robots = parseRobotsTxt(await fetchRobotsTxt(options));
   const delaySeconds = Math.max(
     options.minDelaySeconds ?? 1,
@@ -175,7 +174,10 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
     // Konservativ rate limit: vent mellom faktiske nettverkskall (ikke før det første).
     if (fetched > 0) await sleep(delaySeconds);
     fetched += 1;
-    const page = await fetchCookbookPage(entry.seed.title, options);
+    const page = await fetchCookbookPage(entry.seed.title, {
+      ...options,
+      minDelaySeconds: delaySeconds,
+    });
     if (page === null) {
       skipped.push({ title: entry.seed.title, reason: "siden finnes ikke (sjekk frøtittelen)" });
       continue;

@@ -258,18 +258,25 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
 
   describe("når kilden midlertidig avviser oss", () => {
     /** Svarer med `refusals` i tur og orden på sidekallene, deretter med siden. */
-    function refusingFetch(refusals: Response[]): typeof fetch {
-      const page = fakeFetch({ pages: { "Cookbook:Hummus": { wikitext: "* 1 can chickpeas" } } });
+    function refusingFetch(refusals: Response[], robots?: string): typeof fetch {
+      const page = fakeFetch({
+        robots,
+        pages: { "Cookbook:Hummus": { wikitext: "* 1 can chickpeas" } },
+      });
       return (async (input: string | URL) =>
         String(input).endsWith("/robots.txt")
           ? page(input)
           : (refusals.shift() ?? page(input))) as unknown as typeof fetch;
     }
-    const crawl = (refusals: Response[], sleepImpl: (seconds: number) => Promise<void>) =>
+    const crawl = (
+      refusals: Response[],
+      sleepImpl: (seconds: number) => Promise<void>,
+      robots?: string,
+    ) =>
       crawlWikibooksCookbook({
         sourceRecordId: "src-wikibooks-cookbook",
         seeds: [SEEDS[1]],
-        fetchImpl: refusingFetch(refusals),
+        fetchImpl: refusingFetch(refusals, robots),
         sleepImpl,
       });
     const refusal = (retryAfter?: string) =>
@@ -283,6 +290,12 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
       const result = await crawl([refusal("7")], sleep);
       expect(result.items).toHaveLength(1);
       expect(sleep.mock.calls).toEqual([[7]]);
+    });
+
+    it("venter aldri kortere enn robots crawl-delay", async () => {
+      const sleep = vi.fn(async () => {});
+      await crawl([refusal("1")], sleep, "User-agent: *\nAllow: /\nCrawl-delay: 5");
+      expect(sleep.mock.calls).toEqual([[5]]);
     });
 
     it("venter et minutt når kilden ikke sier hvor lenge", async () => {
