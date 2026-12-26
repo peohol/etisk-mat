@@ -60,6 +60,8 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
 - **En kodefeil som holdt en oppskrift fast, er rettet og ute:** mangler en linje vekt, eller er problemet
   borte, åpner flyten den blokkerte oppgaven selv (`steps.enqueue_recipe_issue_tasks.reopened`). Alt annet
   svarer den som rettet feilen på med `answer_blocked_task`, med lenke til PR-en.
+  Har oppskriften ingen oppgave eller lagret løsning, og bare holdes av kontrollens funn: bestill den med
+  `request_recipe_reruns` og `codeFix` (PR-nummeret og oppskriftene). Timesvakten gjør ikke dette.
 - `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
 - `outside_scope`: noe utenfor vaktens fullmakt er også klart, og en kjøring tar alltid med alt. Bestill en
   vanlig kjøring med `request_recipe_reruns`, eller vent til det andre er tatt i bruk.

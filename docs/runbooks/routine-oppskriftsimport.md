@@ -201,6 +201,8 @@ GJØR DETTE:
    regenererer referansedataen + ingrediens-katalogens `recipeIngredientIds`-indeks, som også endrer seg
    når en nypublisert oppskrift er den FØRSTE som bruker en eksisterende Matvaretabellen-ingrediens
    (ellers mangler ingrediensen i søk/handleliste/ingredienssider). Idempotent (`git status` viser endring).
+   Kjør så `pnpm pipeline rerun-ordered`. Den setter oppskrifter som er bestilt på nytt etter en rettelse i
+   koden, tilbake til skåring. Ble noen satt tilbake: kjør status-loopen i punkt 4 for dem. Idempotent.
    Kjør til slutt `pnpm pipeline intake-submissions` én gang til. Kom det nye innsendinger mens du
    arbeidet, tar du dem gjennom punkt 3 og 4 i samme kjøring. Gjør dette bare én gang.
 7. Hvis NOE ble endret (ny import, auto-hentede ingredienser eller en effektuert vurdering): commit
@@ -221,7 +223,7 @@ REGLER (ufravikelige):
 - ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer i
   work/<id>/.
 - ALDRI rediger candidates/, rejected/, runs/, recipes/ eller korpus-fixturene for hånd – kun CLI-en
-  (`submit`, `acquire-gaps`, `resume-held-back`, `apply-review-issues`, `apply-recipe-reviews`, `intake-submissions`)
+  (`submit`, `acquire-gaps`, `resume-held-back`, `apply-review-issues`, `apply-recipe-reviews`, `rerun-ordered`, `intake-submissions`)
   skriver dit. `acquire-gaps` utvider korpuset
   (ADR 0058); det er forventet.
 - Svar-filene skal være KUN JSON som følger skjemaet prompt-filen beskriver.
