@@ -9,6 +9,7 @@ import {
   IngredientCategory,
   IngredientGapDimension,
   NutritionMatch,
+  welfareAnimalRejection,
   WelfareSourceAnimal,
   parseMarkedPriceLookupKey,
   PRICE_LOOKUP_KEY_MAX_LENGTH,
@@ -291,11 +292,16 @@ function presentGap(gap: OpenGap, mark: GapNotApplicableMark | undefined) {
  * Lovlige oppslag per dimensjon: produktkategorier i P&N-snapshotet (miljø), kildedyr i velferdsregisteret
  * (dyrevelferd) eller id-en til en ingrediens med egne Matvaretabellen-tall å låne næring fra (næring).
  */
-function gapLookupOptions(dimension: FillableGapDimension): string[] {
+function gapLookupOptions(
+  dimension: FillableGapDimension,
+  category?: IngredientCategory,
+): string[] {
   if (dimension === "price") return []; // Ingen fast liste: strekkoder fra price_candidates.
   if (dimension === "environment") return pooreNemecekProducts.map((product) => product.product);
   if (dimension === "nutrition") return NUTRITION_LENDERS.map((lender) => lender.id);
-  return [...WelfareSourceAnimal.options];
+  return WelfareSourceAnimal.options.filter(
+    (animal) => welfareAnimalRejection(category, animal) === null,
+  );
 }
 
 /** Er oppslaget lovlig for dimensjonen? Koden henter tallene; ukjente oppslag avvises før noe skrives. */
@@ -655,7 +661,7 @@ export const ACTIONS = [
           : null;
       return ok({
         dimension: input.dimension,
-        options: gapLookupOptions(input.dimension),
+        options: gapLookupOptions(input.dimension, input.category),
         ...(input.dimension === "nutrition" ? { lenders: NUTRITION_LENDERS } : {}),
         ...(input.dimension === "environment" ? { products: POORE_NEMECEK_OPTIONS } : {}),
         suggested,
