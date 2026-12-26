@@ -77,7 +77,7 @@ interface StepResult {
   created: number;
   /** Blokkerte oppgaver som er åpnet igjen fordi det de ventet på, er på plass. */
   reopened?: number;
-  /** Ledige oppgaver som er avbrutt fordi hullet er borte. */
+  /** Oppgaver som er avbrutt fordi hullet eller problemet er borte. */
   cancelled?: number;
   /** Det som ikke rakk å bli med i dette kallet. */
   remaining?: number;

@@ -334,7 +334,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    (miljø, pris, dyrevelferd, næring) står ikke her; de fylles med `fill_gap`.
 2. `enqueue_recipe_issue_tasks` (koordinator) legger dem inn som `resolve_recipe_issue`-oppgaver
    (`subjectId` = kandidat, `subjectDetail` = problemets id). Blokkerende problemer får prioritet 10.
-   En blokkert oppgave åpnes igjen når linjen har fått vekt, eller problemet ikke er åpent lenger.
+   En blokkert oppgave åpnes igjen når linjen har fått vekt. Er problemet ikke åpent lenger (avgjort, kjørt på
+   nytt eller hentet på nytt fra kilden), avbrytes oppgaven, med mindre en agent har reservert den.
 3. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["resolve_recipe_issue"]`), leser
    `get_recipe_issue` (hele oppskriften med linjeposisjoner, utstyr og steg) og foreslår med
    `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`

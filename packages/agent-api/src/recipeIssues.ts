@@ -1530,46 +1530,56 @@ function requeueResolve(
   });
 }
 
-/** Svarene koden selv gir på en blokkert oppgave når grunnen til at den sto fast, er borte. */
-const REOPEN_ANSWERS = {
-  not_open:
-    "Problemet er ikke åpent lenger: det er avgjort, eller borte etter en ny kjøring. Lever oppgaven med complete_task.",
-  has_weight:
-    "Linjen kan nå regnes om til gram med dagens data og kode. Foreslå requeue, så oppskriften kjøres på nytt.",
-} as const;
+/** Svaret koden selv gir på en blokkert oppgave når vekten den ventet på, er på plass. */
+const HAS_WEIGHT =
+  "Linjen kan nå regnes om til gram med dagens data og kode. Foreslå requeue, så oppskriften kjøres på nytt.";
+const ISSUE_GONE =
+  "Problemet er ikke åpent lenger: det er avgjort, eller borte etter en ny kjøring.";
 
 /**
- * Åpner blokkerte oppgaver igjen når koden ser at det de ventet på, er på plass (en rettelse i koden eller
- * nye data), så de ikke blir stående til noen husker dem. Agenten og kontrollen avgjør som før. Hvert svar
- * gis én gang per oppgave: blokkeres den igjen, er det av en annen grunn.
+ * Rydder i oppgavene som venter, så de ikke holder oppskriften fast til noen husker dem:
+ * - Er problemet borte (avgjort, kjørt på nytt eller hentet på nytt fra kilden), avbrytes oppgaven. Reserverte
+ *   oppgaver leverer agenten selv. Kommer problemet tilbake, lages en ny oppgave.
+ * - Er vekten en blokkert oppgave ventet på, på plass, åpnes den igjen. Agenten og kontrollen avgjør som før.
+ *   Svaret gis én gang per oppgave: blokkeres den igjen, er det av en annen grunn.
  */
-async function reopenUnblocked(
+async function settleWaitingTasks(
   ports: AgentApiPorts,
   port: RecipeIssuePort,
   caller: Caller,
   openIssues: readonly RecipeIssueView[],
   scope: z.infer<typeof CandidateScope>,
-): Promise<number> {
-  const blocked = (
-    await listAllTasks(ports, { statuses: ["blocked"], kinds: ["resolve_recipe_issue"] })
+): Promise<{ reopened: number; cancelled: number }> {
+  const waiting = (
+    await listAllTasks(ports, { statuses: ["pending", "blocked"], kinds: ["resolve_recipe_issue"] })
   ).filter((task) => inScope(task.subjectId, scope));
-  if (blocked.length === 0) return 0;
+  if (waiting.length === 0) return { reopened: 0, cancelled: 0 };
   const running = new Set((await port.listRerunsInProgress()).map((run) => run.candidateId));
   const issuesById = new Map(openIssues.map((issue) => [issue.issueId, issue]));
   let reopened = 0;
-  for (const task of blocked) {
+  let cancelled = 0;
+  for (const task of waiting) {
+    // Under en kjøring er problemlista utdatert.
     if (running.has(task.subjectId)) continue;
     const issue = issuesById.get(task.subjectDetail);
-    let answer: string | null = null;
-    if (!issue) answer = REOPEN_ANSWERS.not_open;
-    else if (issue.kind === "missing_weight" && issue.subject.linePosition !== null) {
-      const missing = await port.unresolvedWeightPositions?.(issue.candidateId);
-      if (missing && !missing.has(issue.subject.linePosition)) answer = REOPEN_ANSWERS.has_weight;
+    if (!issue) {
+      const { kind, subjectType, subjectId, subjectDetail } = task;
+      cancelled += await ports.queue.cancelSubject({
+        kind,
+        subjectType,
+        subjectId,
+        subjectDetail,
+        reason: ISSUE_GONE,
+      });
+      continue;
     }
-    if (answer === null || wasAnswered(task, answer)) continue;
-    if ((await ports.queue.answerBlocked(caller.keyId, task.id, answer)).ok) reopened += 1;
+    if (task.status !== "blocked" || wasAnswered(task, HAS_WEIGHT)) continue;
+    if (issue.kind !== "missing_weight" || issue.subject.linePosition === null) continue;
+    const missing = await port.unresolvedWeightPositions?.(issue.candidateId);
+    if (!missing || missing.has(issue.subject.linePosition)) continue;
+    if ((await ports.queue.answerBlocked(caller.keyId, task.id, HAS_WEIGHT)).ok) reopened += 1;
   }
-  return reopened;
+  return { reopened, cancelled };
 }
 
 function wasAnswered(task: AgentTask, answer: string): boolean {
@@ -1621,7 +1631,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_recipe_issue_tasks",
     description:
-      "Legg åpne oppskriftsproblemer inn i køen som resolve_recipe_issue-oppgaver (kun koordinator). Blokkerende problemer får høyere prioritet. Idempotent: problemer som alt har en aktiv oppgave eller et forslag som venter på kontroll, hoppes over. En blokkert oppgave åpnes igjen (reopened) når linjen nå har fått vekt, eller problemet ikke er åpent lenger. candidateIds avgrenser til disse oppskriftene.",
+      "Legg åpne oppskriftsproblemer inn i køen som resolve_recipe_issue-oppgaver (kun koordinator). Blokkerende problemer får høyere prioritet. Idempotent: problemer som alt har en aktiv oppgave eller et forslag som venter på kontroll, hoppes over. En blokkert oppgave åpnes igjen (reopened) når linjen nå har fått vekt. En oppgave som venter på et problem som ikke er åpent lenger, avbrytes (cancelled). candidateIds avgrenser til disse oppskriftene.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
@@ -1656,13 +1666,13 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         });
         if (result.created) created += 1;
       }
-      const reopened = await reopenUnblocked(ports, port, caller, issues, input.candidateIds);
+      const settled = await settleWaitingTasks(ports, port, caller, issues, input.candidateIds);
       return ok({
         openIssues: handled.length,
         awaitingReview: handled.length - open.length,
         considered,
         created,
-        reopened,
+        ...settled,
         alreadyQueued: considered - created,
         remaining: open.length - considered,
       });

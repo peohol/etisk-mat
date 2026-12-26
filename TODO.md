@@ -132,9 +132,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#787](https://github.com/peohol/etisk-mat/issues/787),
       [#769](https://github.com/peohol/etisk-mat/issues/769), ADR 20261226-csfr). Gjenstår: chilien i salsa og
       oljen i gazpacho rettes i agentkøen, og begge kjøres på nytt.
-- [ ] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
-      ([#786](https://github.com/peohol/etisk-mat/issues/786), middels, ADR 20261226-n31x). Gjenstår: bestille
-      det for potetmos og la Kunnskap kontrollere den nye versjonen.
+- [x] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
+      ([#786](https://github.com/peohol/etisk-mat/issues/786), ADR 20261226-n31x). Potetmos er hentet på nytt og
+      kontrollert. Oppgaver om problemer som er borte, avbrytes av seg selv.
 - [x] Olje til frityr regnes ut for søtpotetfries, med pommes frites som tydelig merket stedfortreder
       ([#751](https://github.com/peohol/etisk-mat/issues/751), ADR 0184 pkt. 11).
 - [x] Forhåndsvisningen i admin og vekten agentene ser når de anslår porsjoner, bruker databasen på samme måte
