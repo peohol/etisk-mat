@@ -54,14 +54,21 @@ export function standardServingPortion(
 /**
  * Vekten i gram av en oppskriftslinje med mengde, regnet ut av koden: gram direkte, volum via
  * kildebelagt tetthet, stykk via stykkvekt og telt del («skive») via delvekten. `null` når linjen
- * mangler mengde eller ingen kildebelagt vekt dekker enheten. Ren funksjon (ADR 0184 pkt. 9).
+ * mangler mengde eller ingen kildebelagt vekt dekker enheten. Vekten linjen alt har fått gjennom en
+ * kontrollert avgjørelse («1 brød» = 250 g, pkt. 14), går foran. Ren funksjon (ADR 0184 pkt. 9).
  */
 export function lineGrams(
-  line: { displayQuantity: number | null; displayUnit: string | null; countedUnit: string | null },
+  line: {
+    displayQuantity: number | null;
+    displayUnit: string | null;
+    countedUnit: string | null;
+    canonicalGrams?: number;
+  },
   facts: PortionMassFacts | null | undefined,
 ): number | null {
   const quantity = line.displayQuantity;
   if (quantity === null || !(quantity > 0)) return null;
+  if (line.canonicalGrams !== undefined && line.canonicalGrams > 0) return line.canonicalGrams;
   switch (line.displayUnit) {
     case "g":
       return quantity;

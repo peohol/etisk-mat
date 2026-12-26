@@ -183,6 +183,18 @@ regnes med i skårene.
       faktisk er regnet om med den lånte vekten (`weightFactsUsed`).
     - Bare vekt per volum og per helt stykk kan lånes. Vekten av en del («skive», «fedd») vises ikke med egen
       kilde, så et slikt lån ville vært usynlig for leseren.
+16. **Olje som helles over brød (tillegg 2026-12-26).** Repo-eier valgte «8 g per 100 g brød (anslag)» for olje
+    som helles over brød når kilden ikke oppgir mengden (regel e0431b1b, for alle oljer). Tallet er utledet av
+    Matvaretabellens bruschetta (05.504): stivelsen viser at den er 30 % brød, og fettet som ikke kommer fra
+    brødet, er 2,4 g per 100 g, altså 8 g olje per 100 g brød. Det kan være litt lavt når kilden sier
+    «rikelig». Agenten foreslår mengden som i pkt. 13, med `use: "bread_drizzle"` og brødet i `positions`.
+    - Regelen har egen tillatelse, `grants: ["bread_oil_estimate"]` (migrasjon 20261227010000). Med
+      `cooking_fat_estimate` ville den også gitt lov til å regne ut stekefett for alle oljer.
+    - Koden godtar bare brød (`isBread`), ikke pasta, knekkebrød eller salat.
+    - Vekten av brødet kan være den linjen har fått fra en vanlig norsk butikkvare (pkt. 14). Den går nå foran
+      stykkvekt i alle utregningene som bygger på en annen linjes vekt (`lineGrams`).
+    - Leseren ser «ca. 20 g olivenolje» og «anslått mengde». Olje «til dryssing» i andre retter følger
+      fortsatt regel 6b54d4c1.
 
 ## Konsekvenser
 

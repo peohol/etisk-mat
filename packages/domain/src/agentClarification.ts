@@ -71,6 +71,7 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  *   lignende matvare i Matvaretabellen. Bare vekten lånes, merket som stedfortreder (ADR 0184 pkt. 15).
  * - `cooking_fat_estimate`: smør og olje til steking i panne eller på brød uten oppgitt mengde regnes ut
  *   av koden fra Matvaretabellen, og merkes som anslag (ADR 0184 pkt. 13).
+ * - `bread_oil_estimate`: det samme for olje som helles over brød (ADR 0184 pkt. 16).
  */
 export const ClarificationGrant = z.enum([
   "accept_unspecified",
@@ -87,6 +88,7 @@ export const ClarificationGrant = z.enum([
   "whole_item_weight",
   "borrow_weight",
   "cooking_fat_estimate",
+  "bread_oil_estimate",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 

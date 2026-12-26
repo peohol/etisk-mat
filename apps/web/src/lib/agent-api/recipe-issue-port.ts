@@ -190,6 +190,9 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
       displayQuantity: line.displayQuantity ?? null,
       displayUnit: line.displayUnit ?? null,
       countedUnit: line.countedUnit ?? null,
+      ...(line.canonicalUnit === "g" && line.canonicalQuantity !== undefined
+        ? { canonicalGrams: line.canonicalQuantity }
+        : {}),
       note: line.note ?? null,
       optional: line.optional,
       unspecifiedQuantity: line.unspecifiedQuantity === true,

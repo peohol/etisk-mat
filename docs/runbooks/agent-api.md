@@ -361,7 +361,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    ut når kilden ikke oppgir mengden: legg ved `cookingFat` med `use` (`pan_frying`, `scrambled_eggs` eller
    `bread_spread`) og `positions` (linjene som stekes i fettet eller smøres, ikke fyll og pålegg som strøs
    på, brettes inn eller tilsettes etterpå); `not_derived_quantity` oppgir tallet
-   (ADR 0184 pkt. 13). Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
+   (ADR 0184 pkt. 13). Olje som helles over brød, regnes ut på samme måte med `use: "bread_drizzle"` og
+   brødet i `positions` (pkt. 16). Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
    (`FRYING_OIL_UPTAKE_STUDIES`); mangler tallet for retten, gis oppgaven fra seg som `blocked` med et Issue
    til Dev med kilde og regnestykke per 100 g rå vekt (ADR 0184 pkt. 11). Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner

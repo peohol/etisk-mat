@@ -1748,6 +1748,96 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       expect(await (await start({ others: [loaf] })).propose(5, spread)).toMatchObject(noBasis);
     });
 
+    describe("olje som helles over brød (pkt. 16)", () => {
+      const breadRule = {
+        ...rule,
+        id: "e0431b1b-60be-43fa-97c8-bf3b0e350abe",
+        options: [{ label: "8 g", consequence: "Anslag.", grants: ["bread_oil_estimate"] }],
+        scope: { ingredients: ["ing-mvt-olivenolje"], taskKinds: ["resolve_recipe_issue"] },
+      } as unknown as Clarification;
+      const oil = {
+        ingredientId: "ing-mvt-olivenolje",
+        name: "Olivenolje",
+        note: "til ringling",
+        sourceLines: ["Extra-virgin olive oil"],
+      };
+      // Bruschetta: ett brød på 250 g, satt i oppskriften fra butikkvaren (pkt. 14).
+      const loaf = line(0, "Loff", {
+        displayQuantity: 1,
+        displayUnit: "stk",
+        countedUnit: "brød",
+        canonicalGrams: 250,
+      });
+      const garlic = line(1, "Hvitløk", { displayQuantity: 0.5, displayUnit: "stk" });
+      const drizzle = { use: "bread_drizzle", positions: [0] };
+      const bruschetta = (options: Parameters<typeof start>[0] = {}) =>
+        start({ rules: [breadRule], fat: oil, others: [loaf, garlic], ...options });
+
+      it("regnes som 8 g per 100 g brød, merket som anslag", async () => {
+        const { propose, approve, check, recorded } = await bruschetta();
+        const wrong = await propose(38, drizzle);
+        expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+        expect(JSON.stringify(wrong)).toContain("20 g (250 g brød × 8 g olje per 100 g)");
+        expect(await propose(20, drizzle)).toMatchObject({ ok: true });
+        expect(check().payload).toMatchObject({
+          grantingRule: { id: breadRule.id },
+          derivedQuantity: {
+            use: "bread_drizzle",
+            grams: 20,
+            breadGrams: 250,
+            usedOn: [{ position: 0, name: "Loff", grams: 250 }],
+            notCounted: ["Hvitløk"],
+          },
+        });
+        expect(await approve()).toMatchObject({ ok: true, data: { verdict: "approve" } });
+        expect(recorded[0]?.structuredPayload).toEqual({
+          displayQuantity: 20,
+          displayUnit: "g",
+          note: "anslått mengde; til ringling",
+        });
+      });
+
+      it("gjelder bare brød med kjent vekt, og bare når kilden ikke oppgir mengden", async () => {
+        const pasta = line(0, "Pasta", { displayQuantity: 250, displayUnit: "g" });
+        expect(await (await bruschetta({ others: [pasta] })).propose(20, drizzle)).toMatchObject(
+          noBasis,
+        );
+        const unknown = { ...loaf, canonicalGrams: undefined };
+        expect(await (await bruschetta({ others: [unknown] })).propose(20, drizzle)).toMatchObject(
+          noBasis,
+        );
+        const stated = { ...oil, sourceLines: ["2 tbsp olive oil"] };
+        expect(await (await bruschetta({ fat: stated })).propose(20, drizzle)).toMatchObject({
+          code: "source_states_quantity",
+        });
+      });
+
+      it("de to reglene gir ikke lov til hverandres bruk", async () => {
+        // 250 g × 3 % = 7,5 g fett; / 0,82 = 9 g. Olivenoljen har her bare regelen om brød.
+        const frying = { use: "pan_frying", positions: [0] };
+        expect(await (await bruschetta()).propose(9, frying)).toMatchObject(noBasis);
+        const onlyFrying = { ...rule, scope: breadRule.scope } as Clarification;
+        expect(
+          await (await bruschetta({ rules: [onlyFrying] })).propose(20, drizzle),
+        ).toMatchObject(noBasis);
+      });
+
+      it("annet fett navngis, så ingen regner det dobbelt", async () => {
+        const butter = line(5, "Smør", {
+          ingredientId: "ing-mvt-smor",
+          displayQuantity: 10,
+          displayUnit: "g",
+        });
+        const { propose, check } = await bruschetta({
+          rules: [breadRule, rule],
+          others: [loaf, butter],
+        });
+        expect(JSON.stringify(await propose(38, drizzle))).toContain("«Smør»");
+        expect(await propose(20, drizzle)).toMatchObject({ ok: true });
+        expect(check().payload).toMatchObject({ derivedQuantity: { otherFats: ["Smør"] } });
+      });
+    });
+
     it("uten regel eller uten at agenten sier hva fettet brukes til, settes ingen mengde", async () => {
       expect(await (await start({ rules: [] })).propose(9, TOASTED)).toMatchObject(noBasis);
       const other = { ...rule, chosenOption: 1 };
