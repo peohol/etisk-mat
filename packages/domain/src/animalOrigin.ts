@@ -1,10 +1,18 @@
-import { detectAllergens, tokenizeIngredientName } from "./allergen";
+import { detectAllergens } from "./allergen";
 import {
   AnimalOrigin,
   isAnimalCategory,
   type Ingredient,
   type IngredientCategory,
 } from "./ingredient";
+import {
+  BREAD,
+  contentTokens,
+  hasUnknownContent,
+  isNamedPlantBased,
+  matchesNameRule,
+  type NameRule,
+} from "./ingredientNameRules";
 
 /**
  * Animalsk opphav per ingrediens (issue #714): den ene regelen bak kostmerkene (vegansk/vegetarisk),
@@ -25,13 +33,6 @@ const VEGETARIAN_ALLERGENS = ["egg", "melk"] as const;
 const NON_VEGETARIAN_ALLERGENS = ["fisk", "skalldyr", "bløtdyr"] as const;
 
 const VEGETARIAN_CATEGORIES: ReadonlySet<IngredientCategory> = new Set(["egg", "meieri"]);
-
-interface NameRule {
-  /** Delstrenger i et navneord. Med mellomrom: ord som står etter hverandre. */
-  readonly keywords: readonly string[];
-  /** Navneord som begynner med et av disse, er kjente falske treff. */
-  readonly excludePrefixes?: readonly string[];
-}
 
 /** Kjøtt- og fiskeprodukter i andre kategorier (gelatin, smult, tran, kraft og ferdigvarer). */
 const MEAT_AND_FISH: NameRule = {
@@ -61,6 +62,10 @@ const MEAT_AND_FISH: NameRule = {
     "salami",
     "pepperoni",
     "chorizo",
+    "pancetta",
+    "prosciutto",
+    "guanciale",
+    "foie gras",
     "leverpostei",
     "bolognese",
     "marshmallow",
@@ -84,193 +89,6 @@ const MEAT_AND_FISH: NameRule = {
 
 const HONEY: NameRule = { keywords: ["honning"], excludePrefixes: ["honningmelon"] };
 
-/**
- * Brød: varene vi regner med, er uten melk og egg, men en del merker har det (34 av 123 loffvarer med
- * ingrediensliste, talt av Kunnskap i #714). Pitabrød er kontrollert og er uten.
- */
-const BREAD: NameRule = {
-  keywords: [
-    "loff",
-    "brød",
-    "bagel",
-    "baguett",
-    "ciabatta",
-    "focaccia",
-    "kavring",
-    "krutong",
-    "rundstykke",
-  ],
-  excludePrefixes: ["pitabrød"],
-};
-
-/** Sammensatte varer med ukjent innhold: de har ofte, men ikke alltid, noe animalsk i seg. */
-const UNKNOWN_CONTENT: NameRule = {
-  keywords: [
-    "au lait",
-    "barbecue",
-    "barbeque",
-    "barnemat",
-    "bbq",
-    "bechamel",
-    "biscotti",
-    "bolle",
-    "brioche",
-    "brownie",
-    "brun saus",
-    "buljong",
-    "butterdeig",
-    "børek",
-    "cappuc",
-    "coleslaw",
-    "cookie",
-    "cortado",
-    "croissant",
-    "crüsli",
-    "currypasta",
-    "cæsar",
-    "dessert topping",
-    "dressing",
-    "fond",
-    "frokostblanding",
-    "fromasj",
-    "gele",
-    "gnocchi",
-    "granola",
-    "grytebasis",
-    "grøt",
-    "hvit saus",
-    "kaffehvitt",
-    "kake",
-    "karamell",
-    "karripasta",
-    "kimchi",
-    "kjeks",
-    "kornblanding",
-    "kraft",
-    "krem",
-    "kringle",
-    "krydderblanding",
-    "lakris",
-    "latte",
-    "lefse",
-    "lussekatt",
-    "macchiato",
-    "makron",
-    "mandelbunn",
-    "margarin",
-    "mazarin",
-    "mocca",
-    "mousse",
-    "muffins",
-    "musli",
-    "müsli",
-    "naan",
-    "nicoise",
-    "nougat",
-    "nugatti",
-    "nøttebunn",
-    "pai",
-    "panna cotta",
-    "peppernøtt",
-    "peppersaus",
-    "pesto",
-    "pizza",
-    "ponzu",
-    "potetmos",
-    "potetsalat",
-    "potetstappe",
-    "pudding",
-    "quiche",
-    "ravioli",
-    "scones",
-    "sjokolade",
-    "sjysaus",
-    "skolebrød",
-    "skumgodt",
-    "smultring",
-    "smågodt",
-    "sommerrull",
-    "stuing",
-    "sukkerbrød",
-    "sukkertøy",
-    "suppe",
-    "svele",
-    "tebirkes",
-    "tebriks",
-    "terte",
-    "tilskuddsblanding",
-    "tortellini",
-    "vaffel",
-    "vafler",
-    "vaniljeis",
-    "vaniljesaus",
-    "vannbakkels",
-    "vegetar",
-    "viltsaus",
-    "vingummi",
-    "vårrull",
-    "waldorfsalat",
-    "wienerbrød",
-    "wonton",
-  ],
-  excludePrefixes: [
-    "byggrynsgrøt",
-    "fondant",
-    "grønnsaksbuljong",
-    "grønnsaksfond",
-    "grønnsakskraft",
-    "grøtris",
-    "havregrøt",
-    "kikertbolle",
-    "kokoskrem",
-    "kraftig",
-    "lakrisrot",
-    "maiskake",
-    "maislefse",
-    "makroni",
-    "pizzabunn",
-    "pizzasaus",
-    "potetlefse",
-    "rabarbragrøt",
-    "riskake",
-    "soppbuljong",
-    "soppfond",
-    "soppkraft",
-    "vårrullark",
-    "vårrulldeig",
-  ],
-};
-
-/** Fersk pasta har ofte egg, tørr pasta er uten. Ordene kan stå i ulik rekkefølge i navnet. */
-const FRESH = /^(fersk|ferske)$/u;
-const PASTA =
-  /(pasta|lasagne|lasagneplater?|spagh?etti|tagliatelle|fettuccine|linguine|pappardelle|penne|nudler)$/u;
-
-function isFreshPasta(tokens: readonly string[]): boolean {
-  return tokens.some((t) => FRESH.test(t)) && tokens.some((t) => PASTA.test(t));
-}
-
-/** «Vegansk majones», «plantebasert deig»: navnet sier selv at varen er uten animalske råvarer. */
-const PLANT_BASED_PREFIXES = ["vegan", "vegetabilsk", "plante"] as const;
-/** «kyllingkrydder» er krydder til kylling, og «eggfri» er uten egg. */
-const NEGATING_SUFFIXES = ["krydder", "fri", "fritt", "frie"] as const;
-/** «Nudler, uten egg»: det som står etter «uten» frem til neste komma, er ikke i varen. */
-const WITHOUT_CLAUSE = /(^|[\s,(])uten\s[^,)]*/giu;
-
-/** Navneordene som sier hva varen inneholder. */
-function contentTokens(name: string): string[] {
-  return tokenizeIngredientName(name.replace(WITHOUT_CLAUSE, "$1")).filter(
-    (token) => !NEGATING_SUFFIXES.some((suffix) => token.endsWith(suffix)),
-  );
-}
-
-function matches(rule: NameRule, tokens: readonly string[]): boolean {
-  const name = tokens
-    .filter((token) => !rule.excludePrefixes?.some((prefix) => token.startsWith(prefix)))
-    .join(" ");
-  return rule.keywords.some((keyword) => name.includes(keyword));
-}
-
 type AnimalOriginInput = Pick<
   Ingredient,
   "canonicalName" | "category" | "allergens" | "animalOrigin" | "diet"
@@ -291,21 +109,22 @@ export function animalOriginOf(ingredient: AnimalOriginInput): AnimalOrigin {
   }
 
   const tokens = contentTokens(ingredient.canonicalName);
-  if (tokens.some((token) => PLANT_BASED_PREFIXES.some((prefix) => token.startsWith(prefix)))) {
-    return "none";
-  }
+  if (isNamedPlantBased(tokens)) return "none";
   // En eksplisitt allergenvurdering overstyrer navnet, som i `detectAllergens`.
   const allergens = new Set(
     ingredient.allergens ?? detectAllergens({ canonicalName: tokens.join(" ") }),
   );
-  if (NON_VEGETARIAN_ALLERGENS.some((a) => allergens.has(a)) || matches(MEAT_AND_FISH, tokens)) {
+  if (
+    NON_VEGETARIAN_ALLERGENS.some((a) => allergens.has(a)) ||
+    matchesNameRule(MEAT_AND_FISH, tokens)
+  ) {
     return "non_vegetarian";
   }
-  if (VEGETARIAN_ALLERGENS.some((a) => allergens.has(a)) || matches(HONEY, tokens)) {
+  if (VEGETARIAN_ALLERGENS.some((a) => allergens.has(a)) || matchesNameRule(HONEY, tokens)) {
     return "vegetarian";
   }
-  if (matches(UNKNOWN_CONTENT, tokens) || isFreshPasta(tokens)) return "uncertain";
-  return matches(BREAD, tokens) ? "varies" : "none";
+  if (hasUnknownContent(tokens)) return "uncertain";
+  return matchesNameRule(BREAD, tokens) ? "varies" : "none";
 }
 
 /** Fra uten til sikkert animalsk (rekkefølgen i `AnimalOrigin`). */

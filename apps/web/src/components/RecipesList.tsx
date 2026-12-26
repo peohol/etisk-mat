@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type {
   Allergen,
+  RecipeAllergens,
   RecipeSortKey,
   RecipeSortDirection,
   Score,
@@ -49,8 +50,8 @@ export interface RecipeListItem {
   searchText: string;
   /** Distinkte ingrediens-id-er i retten (for «unngå bestemte ingredienser»-filteret). */
   ingredientIds: string[];
-  /** Allergener retten inneholder (union av ingrediensenes allergener). */
-  allergens: Allergen[];
+  /** Allergenene i retten, også de som varierer mellom merker eller er ukjente. */
+  allergens: RecipeAllergens;
   /** Miniatyrbilde (ADR 0150) – vises nederst på kortet når det finnes. */
   imageUrl?: string;
 }
@@ -678,7 +679,7 @@ export function RecipesList({
               <span className="em-muted">
                 {showExcluded
                   ? `Viser ${hidden.length} ${hidden.length === 1 ? "rett" : "retter"} du vanligvis filtrerer bort.`
-                  : `${hidden.length} ${hidden.length === 1 ? "rett er" : "retter er"} skjult fordi de inneholder allergener eller ingredienser du unngår.`}
+                  : `${hidden.length} ${hidden.length === 1 ? "rett er" : "retter er"} skjult fordi de har, eller kan ha, allergener eller ingredienser du unngår.`}
               </span>
               <button
                 type="button"

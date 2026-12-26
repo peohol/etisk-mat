@@ -1,10 +1,10 @@
 import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ALLERGEN_LABELS_NB } from "@etisk-mat/domain";
-import type { Allergen, Score } from "@etisk-mat/domain";
+import type { RecipeAllergens, Score } from "@etisk-mat/domain";
 import { Chip, CompactScores, EmptyInline, Icon, RatingStars, scoreState } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { AllergenInfo } from "@/components/AllergenInfo";
 
 /* Oppskriftskort (lenkebasert, Next-ruting). Tro port av design/app/components2.jsx.
    Kortet holdes bevisst enkelt: tid/pris og ev. kosthold-tagger over, og kvalitative
@@ -26,7 +26,7 @@ function RecipeCardInner({
   chips = [],
   rating,
   scores,
-  allergens = [],
+  allergens,
   showAllergens = false,
   imageUrl,
 }: {
@@ -37,9 +37,9 @@ function RecipeCardInner({
   chips?: RecipeCardChip[];
   rating?: { average: number; count: number };
   scores: readonly Score[];
-  /** Allergenene retten inneholder – vises som røde piller nederst når `showAllergens` er på. */
-  allergens?: readonly Allergen[];
-  /** «Vis allergeninfo» fra oppskriftsfilteret: når true vises allergen-pillene på kortet. */
+  /** Allergenene i retten – vises nederst når `showAllergens` er på. */
+  allergens?: RecipeAllergens;
+  /** «Vis allergeninfo» fra oppskriftsfilteret: når true vises allergenene på kortet. */
   showAllergens?: boolean;
   /** Miniatyrbilde (ADR 0150): fyller bunnen av kortet kant til kant, under alt annet innhold. */
   imageUrl?: string;
@@ -130,15 +130,7 @@ function RecipeCardInner({
           </div>
         )}
 
-        {showAllergens && allergens.length > 0 ? (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "flex-end" }}>
-            {allergens.map((allergen) => (
-              <Chip key={allergen} kind="danger" icon="ban">
-                {ALLERGEN_LABELS_NB[allergen]}
-              </Chip>
-            ))}
-          </div>
-        ) : null}
+        {showAllergens && allergens ? <AllergenInfo allergens={allergens} /> : null}
       </div>
       {/* Miniatyrbildet ligger UTENFOR .em-card__body: kant til kant uten margin, og kortets
           overflow:hidden + border-radius lar bildet følge de avrundede hjørnene. Dekorativt

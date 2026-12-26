@@ -352,9 +352,11 @@ async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
     .map((candidateId) => {
       const decision = decisionByCandidate.get(candidateId);
       const tried = lastTried(candidateId);
+      const recipe = loadCandidateRecipe(candidateId);
       return {
         candidateId,
-        recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+        recipeTitle: recipe?.title ?? null,
+        ingredientIds: [...new Set(recipe?.ingredients.map((line) => line.ingredientId))],
         resolutions: byCandidate.get(candidateId) ?? 0,
         ...(decision ? { decision } : {}),
         ...(dataComplete.has(candidateId) ? { dataComplete: true as const } : {}),

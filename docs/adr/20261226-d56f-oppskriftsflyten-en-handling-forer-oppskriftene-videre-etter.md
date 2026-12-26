@@ -20,11 +20,13 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
 2. **Én vei til en kjøring.** «Ny oppskrift», `request_recipe_reruns`, `follow_up_import` og flyten bestiller
    gjennom `requestPipelineRun` (`apps/web/src/lib/agent-api/pipeline-run.ts`). Er en kjøring bedt om og
    ikke tatt i bruk, bestilles ingen ny; det nye venter i databasen til den neste.
-3. **Når en kjøring bestilles.** Når runden er ferdig: ingen fersk oppgave (under tre timer) om nye
-   ingredienser, næring eller oppskrifter står igjen. Nye innsendinger venter ikke på runden. En oppskrift med
-   en oppgave som ikke er avsluttet, også en blokkert som venter på et svar, utløser ingen kjøring alene.
-   En kjøring tar alltid med alt som er klart, også løsninger som alt er lagret på en slik oppskrift, så den
-   låses sammen med de andre.
+3. **Når en kjøring bestilles.** Når minst én oppskrift er klar. En oppskrift venter bare på sine egne
+   oppgaver: en oppgave om oppskriften som ikke er avsluttet (også en blokkert som venter på et svar), eller en
+   fersk oppgave (under tre timer) om næring eller en ny ingrediens den bruker. En kjøring tar alltid med alt
+   som er klart, også løsninger som alt er lagret på en oppskrift som venter, så den låses sammen med de andre.
+   Derfor venter kjøringen i inntil tre timer når noen er midt i arbeid eller kontroll på en slik oppskrift.
+   Nye innsendinger venter ikke på det. (Endret samme dag: først ventet alle på alle ferske oppgaver, så én
+   oppgave uten løsning stoppet også oppskrifter som var klare.)
 4. **Én runde er ferdig når PR-en er merget.** Det som bestilles sammen, får samme tidspunkt i
    `recipe_rerun_requests`. Er minst ett av målene tatt i bruk på main, er hele kjøringen ferdig, også om en
    oppskrift ble stående uendret. Ellers regnes den som mislykket etter 12 timer, eller når en innsending ikke
