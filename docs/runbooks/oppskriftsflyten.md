@@ -31,7 +31,7 @@ Når alle pilotens oppskrifter er vurdert, settes `status` til `finished`.
    - `pilot.json` har `status` `active`, og det er under 14 døgn siden `startedAt`.
    - Vakten har selv sett at Peder sa ja til å starte piloten, i meldingen `approvalMessageId` viser til. Er ja-et et
      svar på et kort, viser `read_messages_by_id` bare spørsmålet. Da gjelder svaret som fulgte med da
-     koordinatoren la ved kortet. Vakten noterer id-en som bekreftet i purreloggen, så den ikke må sjekke på nytt.
+     koordinatoren la ved kortet. Vakten noterer id-en som bekreftet i `oppskriftsflyt.json`, så den ikke må sjekke på nytt.
 
    Ellers: ikke kall flyten, og gå til punkt 4. Er fila ugyldig, for gammel eller ja-et ikke bekreftet, si fra til
    koordinatoren én gang.
