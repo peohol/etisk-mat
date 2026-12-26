@@ -89,7 +89,7 @@ dekker alle mål:
   mengde (`lost`), eller en kobling ikke finnes i kilden (`unknown`). Meldingen sier hva som skal rettes,
   så agenten kan svare på nytt. En kildelinje uten mengde kan utelates.
 - **Vurdering:** en slik linje gir et blokkerende `ill_defined_quantity` med kildelinjen i forklaringen.
-  Den kan ikke godtas uten mengde (`accept_unspecified`), verken i admin, agent-API eller kjøringen, og
+  Den kan ikke godtas uten mengde (`accept_unspecified`), verken i agent-API-et eller kjøringen, og
   frityropptak og standardporsjon brukes ikke. Kildens mengde kan settes direkte: `quantityFoundInText`
   godtar en riktig omregning av cups, oz, lb og lignende (3 % slingring, fordi en cup er 237–250 ml).
 

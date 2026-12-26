@@ -9,9 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "sync:reference": "node scripts/sync-pipeline-reference.mjs",
-    "sync:substitution-suggestions": "node scripts/sync-substitution-suggestions.mjs",
-    "sync:gap-fill-suggestions": "node scripts/sync-gap-fill-suggestions.mjs"
+    "sync:reference": "node scripts/sync-pipeline-reference.mjs"
   },
   "kontrollomfang": {
     "leser": [

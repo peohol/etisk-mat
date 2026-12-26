@@ -5,7 +5,7 @@ import { Id, IsoDateTime } from "./common";
 //
 // Selve bildefilen bor i Supabase Storage (bucket `entity-images`, offentlig lesing); denne modellen
 // er METADATA-raden som knytter et bilde til en entitet. Nøkles på fixture-id (`recipe-eggerore`,
-// `ing-mvt-egg`) – samme overleggs-mønster som recipe_overrides/ingredient_gap_hints («DB vinner»).
+// `ing-mvt-egg`) – samme overleggs-mønster som recipe_overrides («DB vinner»).
 // Ett bilde per entitet i v1 (hero-bildet); gallerier kan komme senere.
 //
 // Standardformat (ADR 0150): 3:2 liggende, maks 1536×1024 px, JPEG. Manuell opplasting beskjæres/

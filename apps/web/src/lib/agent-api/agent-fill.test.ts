@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   agentEnvironmentEvidence,
+  agentEnvironmentProduct,
   isAgentEnvironmentFill,
   isSameAgentEnvironmentFill,
   isSameAgentWelfareFill,
 } from "./agent-fill";
+import { pooreNemecekProducts } from "@etisk-mat/impact";
 
 const RATIONALE = "Ingefær er en rotstokk; nærmeste kategori i snapshotet.";
 
@@ -14,6 +16,15 @@ describe("agentfylling kjennes igjen før den fjernes", () => {
     expect(stored.length).toBeGreaterThan(0);
     expect(stored.every((item) => item.notes?.includes("Valgt av agent"))).toBe(true);
     expect(isSameAgentEnvironmentFill(stored, "ing-x", "Root Vegetables", RATIONALE)).toBe(true);
+  });
+
+  it("leser kategorien agenten valgte, også når den inneholder punktum eller parentes", () => {
+    for (const { product } of pooreNemecekProducts) {
+      expect(
+        agentEnvironmentProduct(agentEnvironmentEvidence("ing-x", "X", product, RATIONALE)),
+      ).toBe(product);
+    }
+    expect(agentEnvironmentProduct([])).toBeNull();
   });
 
   it("redaktøren kan bare fjerne klimatall som alle er lagt inn av en agent", () => {

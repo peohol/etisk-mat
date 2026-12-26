@@ -84,7 +84,9 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 ## Slik er fasiten laget
 
-1. Ingredienslinjene er hentet fra den publiserte oppskriften (agent-API-et `get_recipe`).
+1. Ingredienslinjene er hentet fra den publiserte oppskriften (agent-API-et `get_recipe`) og kontrollert
+   mot redaktørendringer i databasen (`recipe_overrides`), som nettstedet legger oppå oppskriften og
+   `get_recipe` ikke viser ennå (#649).
 2. Hver mengde er regnet om til gram med Matvaretabellens porsjonsmål (tetthet fra «1 dl = X g»,
    ellers skjemål; standardvekt fra «stk»/«fedd») og de vedtatte reglene: valgfrie linjer med mengde
    telles (ADR 0171), datalån (ADR 0130), klima «ikke aktuelt» for salt, vann og tørket krydder
@@ -99,7 +101,7 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 Næring og masse stemmer på alle tre oppskriftene. Avvikene som gjaldt Dev er rettet
 ([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md), #628 og #635),
 og alle linjer har pris (#623): feta og balsamico fra 14.12.2026, resten fra 26.12.2026. Ingen
-`knownDeviation` står igjen.
+`knownDeviation` står igjen. #649 er åpen hos Dev; tallene i fasiten er regnet på riktige linjer.
 
 | Avvik | Oppskrift | Rettet slik | Sak |
 |---|---|---|---|
@@ -109,6 +111,7 @@ og alle linjer har pris (#623): feta og balsamico fra 14.12.2026, resten fra 26.
 | Manglende og lite representative priser | Alle | Vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026; yoghurt, agurk og egg lagt inn og de øvrige linjenes priser fornyet 26.12.2026 | [#623](https://github.com/peohol/etisk-mat/issues/623) |
 | Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Hull-oversikt, ingredientside og agent-API teller bare DB-bevis skåringen bruker; testen regner med eksporterte prisrader | [#628](https://github.com/peohol/etisk-mat/issues/628) |
 | Testen så ikke klimabevisene i databasen; dill sto som «mangler» | Tzatziki | Testen regner med eksporterte klimabevis; klima er fullstendig | [#635](https://github.com/peohol/etisk-mat/issues/635) |
+| Fasit og test så ikke redaktørendringer (`recipe_overrides`) | Speilegg, gresk salat | Speilegg er regnet på nytt med ¼ ts pepper og ¼ ts havsalt. Salaten står med rødløk, som i kilden; den utdaterte endringen til løk rettes i databasen. Åpen (Dev): databaserettingen, testen og `get_recipe` | [#649](https://github.com/peohol/etisk-mat/issues/649) |
 
 `completeness.environment` gjelder klimatallet (kg CO2e), som er miljøtallet fasiten regner ut.
 Arealbruk kan være en delsum når en kilde mangler den (AGRIBALYSE har ikke arealbruk); appen merker

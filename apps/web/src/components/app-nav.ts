@@ -42,8 +42,13 @@ export const ADMIN_NAV_ITEMS: readonly (NavLeaf & {
 })[] = [
   { href: "/admin", label: "Oversikt", icon: "gear" },
   { href: "/admin/recipes/new", label: "Ny oppskrift", icon: "plus" },
-  { href: "/admin/ingredients", label: "Nye ingredienser", icon: "ingredient", badge: "ingredientReview" },
-  { href: "/admin/gaps", label: "Mangler og forslag", icon: "missing", badge: "gaps" },
+  {
+    href: "/admin/ingredients",
+    label: "Nye ingredienser",
+    icon: "ingredient",
+    badge: "ingredientReview",
+  },
+  { href: "/admin/gaps", label: "Oppskrifter og data", icon: "missing", badge: "gaps" },
   { href: "/admin/sporsmal", label: "Spørsmål til deg", icon: "help", badge: "questions" },
   { href: "/admin/sources", label: "Kilder", icon: "sourced" },
 ];

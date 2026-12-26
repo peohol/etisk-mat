@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDateTime } from "./common";
-import { IngredientGapDimension } from "./ingredientGapHint";
+import { IngredientGapDimension } from "./ingredientGap";
 
 /**
  * «Ikke aktuelt» for et datahull (ADR 0178). Et hull kan stå åpent fordi dataen aldri kommer til å

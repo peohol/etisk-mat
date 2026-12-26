@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { loadAdminDashboard } from "@/data/admin-dashboard";
+import { loadAdminTaskCounts } from "@/data/admin-tasks";
 
 export const metadata: Metadata = {
   title: "Admin – Etisk mat",
@@ -92,13 +93,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * holder oversikten og sender deg dit.
  */
 export default async function AdminLandingPage() {
-  const d = await loadAdminDashboard();
+  const [d, tasks] = await Promise.all([loadAdminDashboard(), loadAdminTaskCounts()]);
   const nothingWaiting =
     d.openQuestions === 0 &&
+    tasks.gaps === 0 &&
     d.pendingIngredientReviews === 0 &&
     d.needsReviewRecipes === 0 &&
-    d.inboxItems === 0 &&
-    d.openReviewIssues === 0;
+    d.inboxItems === 0;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -131,6 +132,16 @@ export default async function AdminLandingPage() {
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
+            {tasks.gaps > 0 ? (
+              <AttentionCard
+                tone="action"
+                count={tasks.gaps}
+                title="Klar til å vises"
+                description="Oppskrifter som har alt på plass. Legg gjerne inn et bilde, og gjør dem synlige."
+                href="/admin/gaps"
+                cta="Se dem"
+              />
+            ) : null}
             {d.pendingIngredientReviews > 0 ? (
               <AttentionCard
                 tone="action"
@@ -149,16 +160,6 @@ export default async function AdminLandingPage() {
                 description="Nye oppskrifter som venter på at problemene løses eller at agentkontrollen vurderer dem. De publiseres av seg selv. Du trenger ikke gjøre noe, men du kan se hva som er avgjort."
                 href="/admin/gaps"
                 cta="Se dem"
-              />
-            ) : null}
-            {d.openReviewIssues > 0 ? (
-              <AttentionCard
-                tone="action"
-                count={d.openReviewIssues}
-                title="Spørsmål til avgjørelse"
-                description="Konkrete spørsmål systemet fant i oppskriftene (uklar mengde, ubrukt utstyr, feilplassert steg …) som venter på svar fra deg."
-                href="/admin/gaps"
-                cta="Se oppskriftene"
               />
             ) : null}
             {d.inboxItems > 0 ? (
@@ -198,8 +199,8 @@ export default async function AdminLandingPage() {
           />
           <ToolLink
             href="/admin/gaps"
-            title="Mangler og forslag"
-            description="Alt som venter på deg: oppskrifter til vurdering, forslag du kan godkjenne med ett klikk, og data som mangler – med lenker rett dit endringen gjøres."
+            title="Oppskrifter og data"
+            description="Oppskrifter som er klare til å vises, oppskrifter systemet arbeider med, og data systemet har fylt inn."
           />
           <ToolLink
             href="/admin/sources"

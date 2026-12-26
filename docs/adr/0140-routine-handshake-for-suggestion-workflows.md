@@ -1,6 +1,6 @@
 # ADR 0140: Routine-fil-håndtrykk for de frakoblede forslags-workflowene (live modell-tilkobling)
 
-- Status: Akseptert (repo-eier-beslutning 2026-06-30: spor A)
+- Status: Akseptert (repo-eier-beslutning 2026-06-30: spor A); gjelder nå bare kildedyr (ADR 20261226-14sp)
 - Dato: 2026-06-30
 - Relatert: ADR 0053 (Routines som kjøreflate, fil-håndtrykk), ADR 0050 (Anthropic-adapter, sovende),
   ADR 0138 (kildedyr-klassifisering), ADR 0124 (substitusjons-forslag), ADR 0030 (`ModelClient` + `runAgent`)

@@ -1,8 +1,8 @@
 import type { ReviewIssue, ReviewResolutionAction } from "@etisk-mat/domain";
 
 /**
- * Klartekst-oppsummering av en lagret review-beslutning for de grønne problemkortene (ADR 0160):
- * hva admin la inn, og hva som skjer videre. Rene funksjoner uten I/O – navneoppslag injiseres.
+ * Klartekst-oppsummering av en lagret løsning på et problem i en oppskrift, for innsyn på
+ * vurderingssiden. Rene funksjoner uten I/O – navneoppslag injiseres.
  */
 
 /** Beslutningens inndata slik kortet trenger dem (delmengde av `ReviewResolution`/audit-snapshot). */
@@ -13,7 +13,7 @@ export interface DecisionInputView {
   notes?: string;
 }
 
-/** Kort etikett per handling (grønt kort + gjenåpne-forhåndsvalg). Dagligdags norsk. */
+/** Kort etikett per handling. Dagligdags norsk. */
 export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   set_quantity: "Mengde satt",
   accept_unspecified: "Godtatt uten mengde",
@@ -28,23 +28,31 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   edit_steps: "Fremgangsmåte rettet",
 };
 
-function payloadString(payload: Record<string, unknown> | undefined, key: string): string | undefined {
+function payloadString(
+  payload: Record<string, unknown> | undefined,
+  key: string,
+): string | undefined {
   const value = payload?.[key];
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
 }
 
-function payloadNumber(payload: Record<string, unknown> | undefined, key: string): number | undefined {
+function payloadNumber(
+  payload: Record<string, unknown> | undefined,
+  key: string,
+): number | undefined {
   const value = payload?.[key];
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
 function payloadList(payload: Record<string, unknown> | undefined, key: string): string[] {
   const value = payload?.[key];
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
 }
 
 /**
- * «Hva du la inn»-linjer for et avgjort problem – konkrete verdier fra beslutningen, i klartekst.
+ * Hva som ble lagt inn for et løst problem – konkrete verdier fra beslutningen, i klartekst.
  * `nameOf` slår opp ingrediensnavn for id-er (faller tilbake til id-en).
  */
 export function describeDecisionInput(
@@ -70,7 +78,11 @@ export function describeDecisionInput(
     case "edit_steps": {
       const steps = payloadList(payload, "steps");
       if (steps.length > 0) {
-        lines.push(steps.length === 1 ? "Ny fremgangsmåte: 1 steg" : `Ny fremgangsmåte: ${steps.length} steg`);
+        lines.push(
+          steps.length === 1
+            ? "Ny fremgangsmåte: 1 steg"
+            : `Ny fremgangsmåte: ${steps.length} steg`,
+        );
       }
       const equipment = payloadList(payload, "equipment");
       if (equipment.length > 0) lines.push(`Ny utstyrsliste: ${equipment.join(", ")}`);
@@ -99,7 +111,9 @@ export function describeDecisionInput(
     case "incorporate_subrecipe": {
       if (input.freeText) {
         const firstLine = input.freeText.trim().split("\n")[0] ?? "";
-        lines.push(`Underoppskrift sendt inn: «${firstLine.slice(0, 60)}${firstLine.length > 60 ? "…" : ""}»`);
+        lines.push(
+          `Underoppskrift sendt inn: «${firstLine.slice(0, 60)}${firstLine.length > 60 ? "…" : ""}»`,
+        );
       }
       break;
     }
@@ -110,57 +124,8 @@ export function describeDecisionInput(
   return lines;
 }
 
-/**
- * «Hva skjer videre»-tekst per handling (grønt kort): forklarer i klartekst når og hvordan
- * beslutningen slår inn. Alle endringer effektueres ved neste gjennomkjøring (apply-laget).
- */
-export function decisionNextStepText(input: DecisionInputView): string {
-  const hasMessage = Boolean(input.notes?.trim());
-  switch (input.action) {
-    case "set_quantity":
-      return "Den nye mengden legges inn i oppskriften ved neste gjennomkjøring, og skårene beregnes på nytt. Visningen over er allerede oppdatert med endringen.";
-    case "remove":
-      return "Dette fjernes fra oppskriften ved neste gjennomkjøring. Visningen over er allerede oppdatert med endringen.";
-    case "dismiss":
-      return "Problemet er avklart uten endring – oppskriften røres ikke, og punktet regnes som ferdig vurdert.";
-    case "requeue":
-      return hasMessage
-        ? "Oppskriften settes opp på nytt av systemet ved neste gjennomkjøring, og beskjeden din følger med til den som setter den opp."
-        : "Oppskriften settes opp på nytt av systemet ved neste gjennomkjøring.";
-    case "choose_match":
-      return "Linjen kobles til den valgte ingrediensen ved neste gjennomkjøring, og næring, miljø, pris og skårer beregnes på nytt.";
-    case "enter_data":
-      return "Tallet lagres som kildebelagt data, og skårene beregnes på nytt ved neste gjennomkjøring.";
-    case "borrow_data":
-      return "Næringen lånes inn (tydelig merket, med lavere sikkerhet) og skårene beregnes på nytt ved neste gjennomkjøring.";
-    case "incorporate_subrecipe":
-      return "Underoppskriften legges i innboksen og tas inn som en egen rett gjennom systemet.";
-    case "link_subrecipe":
-      return "Linjen kobles til underoppskriften ved neste gjennomkjøring, og skårene beregnes fra dens råvarer.";
-    case "edit_steps":
-      return "Den nye fremgangsmåten tas i bruk ved neste gjennomkjøring, og de veiledede stegene lages på nytt fra den.";
-    default:
-      return "Beslutningen tas i bruk ved neste gjennomkjøring.";
-  }
-}
-
-/**
- * Endrer beslutningen selve visningen av oppskriften ØVERST på siden umiddelbart? (Kun handlingene
- * den deterministiske forhåndsberegningen faktisk anvender på oppskriften – speiler apply-laget.)
- */
-export function decisionUpdatesPreview(action: ReviewResolutionAction): boolean {
-  return (
-    action === "set_quantity" ||
-    action === "remove" ||
-    action === "choose_match" ||
-    action === "link_subrecipe" ||
-    action === "edit_steps" ||
-    action === "enter_data"
-  );
-}
-
-/** Sorterer kort-rekkefølgen: blokkere først, ellers stabil (som detektert). Ren funksjon. */
-export function sortIssuesForCards(issues: readonly ReviewIssue[]): ReviewIssue[] {
+/** Blokkere først, ellers stabil rekkefølge (som detektert). Ren funksjon. */
+export function sortBlockersFirst(issues: readonly ReviewIssue[]): ReviewIssue[] {
   return [...issues].sort((a, b) => {
     if (a.severity === b.severity) return 0;
     return a.severity === "blocker" ? -1 : 1;
