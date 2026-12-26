@@ -89,6 +89,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
       «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: pris på
       frossen spinat, så pasta med spinat får vekt.
+- [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
+      ([#718](https://github.com/peohol/etisk-mat/issues/718)).
 - [ ] Følg opp risikobasert CI (ADR 20261212-d125) rundt 19.12: sjekk at nattlig full kjøring ikke
       har funnet feil som PR-utvalget slapp gjennom, og at Vercel-hoppene ikke har holdt tilbake en
       nødvendig utrulling.

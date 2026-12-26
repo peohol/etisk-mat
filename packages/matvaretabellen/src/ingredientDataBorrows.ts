@@ -49,6 +49,13 @@ export const INGREDIENT_DATA_BORROWS: readonly IngredientDataBorrow[] = [
       "Antakelse: vaniljeekstrakt regnes som vann (1 g/ml), fordi ingen godkjent kilde har tettheten " +
       "(repo-eier-beslutning, regel c2f57179, ADR 0184 pkt. 7).",
   },
+  {
+    ingredientId: "ing-dijonsennep",
+    densityFromId: "ing-mvt-sennep",
+    rationale:
+      "Dijonsennep har ingen egen oppføring i Matvaretabellen; en teskje veier omtrent det samme som " +
+      "vanlig sennep. Bare vekten lånes: vanlig sennep er søtet, så næringen passer ikke (#683, #718).",
+  },
 ].map((borrow) => IngredientDataBorrow.parse(borrow));
 
 // Håndhev at hver utlåner finnes i Matvaretabellen-korpuset. Et lån som peker på en ukjent utlåner

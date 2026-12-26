@@ -446,5 +446,13 @@
     "canonicalName": "Pekannøtter",
     "category": "nøtter_frø",
     "rationale": "Auto-hentet fra Matvaretabellen («Pekannøtter», matvarekode 06.593). Kategori satt etter faglig vurdering (matvaregruppe 14.2 nøtter)."
+  },
+  {
+    "foodId": "12.008",
+    "ingredientId": "ing-mvt-sennep",
+    "slug": "sennep",
+    "canonicalName": "Sennep",
+    "category": "sauser_smakstilsetninger",
+    "rationale": "Hentet fra Matvaretabellen («Sennep», matvarekode 12.008) som vektkilde for dijonsennep (#718). Søtet sennep: næringen gjelder bare vanlig sennep."
   }
 ]
