@@ -247,6 +247,21 @@ export function reviewIssuesForCandidate(
   return issues.filter((issue) => issue.candidateId === candidateId);
 }
 
+/**
+ * Kan et problem avgjøres nå, så oppskriften kjøres gjennom gaten på nytt? Ja når oppskriften venter på
+ * vurdering. Manglende porsjoner kan også avgjøres for en oppskrift som ble ferdig før regelen kom: den
+ * holdes ute av katalogen til anslaget er godkjent (`hasUndecidedServings`, #674). Ren funksjon.
+ */
+export function acceptsReviewDecision(
+  candidateStatus: string | undefined,
+  issue: Pick<ReviewIssue, "kind">,
+): boolean {
+  return (
+    candidateStatus === "needs_review" ||
+    (candidateStatus === "published" && issue.kind === "missing_servings")
+  );
+}
+
 // ── ReviewResolution: admins beslutning om ett issue (lagres i Supabase) ──
 
 export const ReviewResolutionAction = z.enum([
@@ -258,6 +273,7 @@ export const ReviewResolutionAction = z.enum([
   "incorporate_subrecipe", // admin oppga en underoppskrift som skal flettes inn (composite_ingredient)
   "link_subrecipe", // admin koblet linjen til en publisert underoppskrift (composite_ingredient, ADR 0121)
   "edit_steps", // admin rettet steg/utstyr (unused_equipment, prep_cook_inconsistency)
+  "set_servings", // sett et anslått antall porsjoner når kilden ikke oppgir det (missing_servings, #674)
   "remove", // fjern den aktuelle linjen/ingrediensen
   "requeue", // send korrigert kandidat tilbake gjennom pipelinen
   "dismiss", // kvitter ut – ingen endring nødvendig (f.eks. «ikke relevant»)
@@ -305,6 +321,7 @@ function refineResolutionPayload(
   const needsStructured: ReviewResolutionAction[] = [
     "choose_match",
     "set_quantity",
+    "set_servings",
     "edit_steps",
     "link_subrecipe",
   ];
@@ -334,6 +351,7 @@ function refineResolutionPayload(
  *  - manglende vekt: sett mengden med vekten kilden oppgir, kjør på nytt;
  *  - ubrukt ingrediens: fjern linja, avvis, kjør på nytt;
  *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
+ *  - porsjoner som ikke står i kilden: sett et anslag, kjør på nytt;
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
  *  - alt annet (usikker match m.fl.): kun avvis / kjør på nytt inntil deres egne
  *    effektuerings-handlinger kobles på.
@@ -379,8 +397,8 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
       // Linjen kan ikke fjernes herfra: da ville ingrediensen blitt borte i stedet for å få vekt.
       return ["set_quantity", "requeue"];
     case "missing_servings":
-      // En blokker: den kan ikke avvises, og antallet må komme fra kilden (ny kjøring).
-      return ["requeue"];
+      // En blokker: den kan ikke avvises. Et anslag settes med uavhengig kontroll og vises merket.
+      return ["set_servings", "requeue"];
     default:
       return ["dismiss", "requeue"];
   }

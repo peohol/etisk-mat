@@ -1,4 +1,10 @@
-import { gapDimensionKey, type IngredientGapDimension, type Recipe } from "@etisk-mat/domain";
+import {
+  gapDimensionKey,
+  hasUndecidedServings,
+  type IngredientGapDimension,
+  type Recipe,
+  type ServingsOrigin,
+} from "@etisk-mat/domain";
 
 /*
  * Ren, testbar kjerne for hull-deteksjonen (Fase 5). Ingen server-/data-avhengigheter, så den kan
@@ -101,11 +107,11 @@ export function recipeOpenDataGaps(
   return result;
 }
 
-/** Hullet når antallet porsjoner er et anslag og ikke står i kilden (#674). Ren funksjon. */
+/** Hullet når antallet porsjoner er et anslag som ikke er kontrollert ennå (#674). Ren funksjon. */
 export function servingsDataGap(
-  recipe: Pick<Recipe, "servings" | "servingsNotInSource">,
+  recipe: Pick<Recipe, "servings"> & ServingsOrigin,
 ): RecipeDataGap[] {
-  return recipe.servingsNotInSource
+  return hasUndecidedServings(recipe)
     ? [
         {
           name: `ikke ett bestemt antall i kilden (anslag: ${recipe.servings})`,
@@ -115,7 +121,7 @@ export function servingsDataGap(
     : [];
 }
 
-/** Venter oppskriften på en avklaring av porsjonene? Det hullet kan systemet ikke fylle fra en datakilde. */
+/** Venter oppskriften på at anslaget over porsjoner blir kontrollert? Det fylles ikke fra en datakilde. */
 export function hasServingsGap(gaps: readonly RecipeDataGap[]): boolean {
   return gaps.some((gap) => gap.dimension === "servings");
 }

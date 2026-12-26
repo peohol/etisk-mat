@@ -43,6 +43,7 @@ import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { BackLink, Pill } from "../../_components/admin-ui";
 import { candidateStatusLabel, READINESS_GAP_LABEL } from "../../_components/labels";
 import { decideRecipe, makeRecipeLive, undoRecipeDecision } from "../actions";
+import { servingsLabel } from "@/lib/format-servings";
 import { loadCatalogVisibility } from "@/data/live-catalog-status";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
 import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
@@ -155,7 +156,7 @@ function LiveStatusBanner({ status }: { status?: string }) {
 }
 
 const SERVINGS_GAP_TEXT =
-  "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet vi har, er et anslag, og næring, klima og pris per porsjon bygger på det. Oppskriften vises ikke på nettstedet før det er bestemt hvordan slike anslag skal vises.";
+  "Kilden oppgir ikke ett bestemt antall porsjoner. En agent anslår antallet, og en annen kontrollerer det. Etterpå kan oppskriften vises, og leseren ser at antallet er et anslag. Du trenger ikke gjøre noe.";
 
 /** Kort oversikt over åpne datahull, gruppert per område («Klima: Vann, Laurbærblad»). */
 function DataGapSummary({ gaps }: { gaps: readonly RecipeDataGap[] }) {
@@ -430,7 +431,9 @@ export default async function AdminRecipeReviewPage({
               Full forhåndsvisning er ikke tilgjengelig for denne kandidaten ennå (en eller flere
               ingredienser mangler i registeret) – her er en forenklet visning.
             </p>
-            <p className="mt-3 text-sm text-gray-600">{detail.recipe.servings} porsjoner</p>
+            <p className="mt-3 text-sm text-gray-600">
+              {servingsLabel(detail.recipe.servings, detail.recipe.servingsEstimated)}
+            </p>
             {detail.recipe.ingredientLines.length > 0 ? (
               <>
                 <p className="mt-3 text-sm font-medium text-gray-900">Ingredienser</p>
@@ -491,7 +494,9 @@ export default async function AdminRecipeReviewPage({
             <div className="mt-1 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
               {servingsGaps.length > 0 ? (
                 <div>
-                  <p className="font-medium text-gray-900">Antall porsjoner er ikke avklart.</p>
+                  <p className="font-medium text-gray-900">
+                    Antall porsjoner blir anslått og kontrollert.
+                  </p>
                   <p className="mt-1">{SERVINGS_GAP_TEXT}</p>
                   <DataGapSummary gaps={servingsGaps} />
                 </div>
@@ -612,7 +617,7 @@ export default async function AdminRecipeReviewPage({
       {/* Datahull (ADR 0190): systemet fyller dem selv. Bare innsyn, ingen handling for redaktøren.
           For publiserte oppskrifter står samme oversikt under «Synlighet i katalogen». */}
       {detail.candidate.status !== "published" && servingsGaps.length > 0 ? (
-        <Section id="porsjoner" title="Antall porsjoner er ikke avklart">
+        <Section id="porsjoner" title="Antall porsjoner blir anslått og kontrollert">
           <p className="text-sm text-gray-600">{SERVINGS_GAP_TEXT}</p>
           <DataGapSummary gaps={servingsGaps} />
         </Section>

@@ -23,6 +23,11 @@ export interface StandardServingPortion {
   unitLabel: string;
 }
 
+/** Mengden i hele gram når hver porsjon får `gramPerServing`. */
+export function gramsForServings(gramPerServing: number, servings: number): number {
+  return Math.round(gramPerServing * servings);
+}
+
 /**
  * Én porsjonsenhet per person. En telt del (f.eks. «skive») går foran et helt stykke, fordi den er den
  * minste naturlige porsjonen. Flere mulige delenheter er tvetydig, og da gir funksjonen `null` (et
@@ -43,7 +48,7 @@ export function standardServingPortion(
   }
   if (!unit) return null;
   const [unitLabel, gramPerServing] = unit;
-  return { grams: Math.round(gramPerServing * servings), gramPerServing, unitLabel };
+  return { grams: gramsForServings(gramPerServing, servings), gramPerServing, unitLabel };
 }
 
 /**

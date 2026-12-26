@@ -1,4 +1,5 @@
 import type { ReviewIssue, ReviewResolutionAction } from "@etisk-mat/domain";
+import { servingsLabel } from "@/lib/format-servings";
 
 /**
  * Klartekst-oppsummering av en lagret løsning på et problem i en oppskrift, for innsyn på
@@ -17,6 +18,7 @@ export interface DecisionInputView {
 export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   set_quantity: "Mengde satt",
   accept_unspecified: "Godtatt uten mengde",
+  set_servings: "Antall porsjoner anslått",
   remove: "Fjernet",
   dismiss: "Avvist – ikke et problem",
   requeue: "Sendes til ny gjennomkjøring",
@@ -68,6 +70,11 @@ export function describeDecisionInput(
       if (quantity !== undefined && unit) lines.push(`Ny mengde: ${quantity} ${unit}`);
       const note = payloadString(payload, "note");
       if (note) lines.push(`Notat på linjen: «${note}»`);
+      break;
+    }
+    case "set_servings": {
+      const servings = payloadNumber(payload, "servings");
+      if (servings !== undefined) lines.push(`Vises som ${servingsLabel(servings, true)}`);
       break;
     }
     case "choose_match": {

@@ -24,12 +24,6 @@ import { describe, expect, it } from "vitest";
 const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.meta.url));
 
 /**
- * Oppskriftene som alt lå på nettstedet da regelen kom. Merkes de, forsvinner de fra katalogen, så de
- * venter på avgjørelsen om hvordan et anslag skal vises. Nye oppskrifter skal ikke inn her.
- */
-const LIVE_BEFORE_RULE = new Set(["recipe-gresk-salat", "recipe-speilegg", "recipe-tzatziki"]);
-
-/**
  * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: standardporsjon (pitabrød, loff), en andel
  * av en annen linje (mozzarella), ett pund potet når kilden oppgir smør og melk per pund (potetmos), og
  * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
@@ -71,11 +65,9 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
     };
   });
 
-const queued = committed.filter(({ recipe }) => !LIVE_BEFORE_RULE.has(recipe.id));
-
 describe("oppskriftene i køen (#674)", () => {
   it("er merket når kilden ikke oppgir antall porsjoner, og bare da", () => {
-    const wrong = queued.filter(
+    const wrong = committed.filter(
       ({ recipe, extract }) =>
         extract !== undefined &&
         (extract.servings === undefined) !== (recipe.servingsNotInSource === true),
@@ -84,7 +76,7 @@ describe("oppskriftene i køen (#674)", () => {
   });
 
   it("har ingen vekt per stykk som modellen har anslått", () => {
-    const estimated = queued.flatMap(({ recipe }) =>
+    const estimated = committed.flatMap(({ recipe }) =>
       recipe.ingredients
         // Vekten av en vanlig norsk pakke er hentet fra butikkvaren, og notatet sier det (ADR 0184).
         .filter((line) => withoutEstimatedPieceMass(line) !== line && !hasPackageWeightNote(line))

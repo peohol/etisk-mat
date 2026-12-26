@@ -217,6 +217,10 @@ begin
         and conname = 'recipe_ingredients_display_quantity_min_check') then
     raise exception 'Mangler CHECK recipe_ingredients_display_quantity_min_check (#616)';
   end if;
+  if not exists (select 1 from pg_constraint
+      where conrelid = 'recipes'::regclass and conname = 'recipes_servings_estimate_check') then
+    raise exception 'Mangler CHECK recipes_servings_estimate_check (#674)';
+  end if;
   -- ADR 0120: underoppskrift-referanse på en linje (nullable FK → recipes).
   if not exists (select 1 from pg_attribute
       where attrelid = 'recipe_ingredients'::regclass and attname = 'sub_recipe_id' and not attisdropped) then

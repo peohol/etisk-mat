@@ -201,7 +201,8 @@
         "isGarnish": true,
         "sourceLines": [
           "bread"
-        ]
+        ],
+        "gramPerServing": 40
       }
     ],
     "equipment": [

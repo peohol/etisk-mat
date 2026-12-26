@@ -115,6 +115,7 @@ export async function buildRecipeAdminData(
     title: recipe.title,
     description: recipe.description ?? "",
     servings: recipe.servings,
+    servingsEstimated: recipe.servingsNotInSource === true,
     totalTimeMinutes: recipe.totalTimeMinutes ?? null,
     lines: recipe.ingredients.map((line, position) => {
       const facts = editFactsByIngredientId.get(line.ingredientId) ?? {};

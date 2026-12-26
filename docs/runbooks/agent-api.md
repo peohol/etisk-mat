@@ -324,15 +324,20 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `get_recipe_issue` (hele oppskriften med linjeposisjoner, utstyr og steg) og foreslår med
    `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`
    g/ml/ts/ss/stk, valgfri `note`), `remove`, `edit_steps` (`steps`, valgfri `equipment`),
-   `choose_match` (`matchedIngredientId`), `link_subrecipe` (`subRecipeId`), `dismiss` eller `requeue`,
-   pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
+   `choose_match` (`matchedIngredientId`), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
+   eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har
    en mengde, men ingen vekt, f.eks. «1 pakke spinat») krever en mengde som gir vekt, ellers
    `weight_still_missing` (ADR 0190 pkt. 10). Sier kilden bare «1 pakke» eller «1 boks», foreslås
    linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
    mangler prisen, fylles den først. Blokkerende
-   problemer kan ikke avvises. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
+   problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner
+   (`missing_servings`, #674): agenten anslår antallet ut fra retten og `recipe.servingsBasis` (hele
+   rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser
+   «ca. 4 porsjoner (anslått)». Oppgir kilden et intervall («6–8»), er det ikke avgjort hva som gjelder:
+   gi fra deg oppgaven som `blocked`. Linjer med `gramPerServing` (én standardporsjon per person) regnes om
+   av koden til det nye antallet. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
    admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
    `blocked`.
 4. Forslaget blir en `quality_check` med `payload.reviewWith = "review_recipe_issue"` og forhåndsvisningen

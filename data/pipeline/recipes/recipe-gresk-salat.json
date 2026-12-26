@@ -5,6 +5,8 @@
     "slug": "gresk-salat-med-vannmelon-og-feta",
     "description": "Frisk salat med vannmelon, fetaost og rødløk, vendt i olivenolje og balsamico.",
     "servings": 2,
+    "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-vannmelon",

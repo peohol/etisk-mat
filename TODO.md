@@ -51,11 +51,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
-- [ ] Ingen anslåtte tall i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
+- [x] Ingen umerkede anslag i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
       høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
       kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
-      Gjenstår: hvordan et anslått antall skal vises og avklares (Peders valg), også for gresk salat,
-      speilegg og tzatziki, som alt ligger på nettstedet.
+      Et anslått antall foreslås og kontrolleres av agenter og vises som «ca. 4 porsjoner (anslått)».
+- [ ] Kunnskap: anslå og kontrollere antall porsjoner i caprese, falafel, gazpacho, pasta med spinat og arme
+      riddere (`missing_servings` i agentkøen, #674).
 - [x] Tider, grader og mengder i importerte oppskrifter må stå i kilden
       ([#689](https://github.com/peohol/etisk-mat/issues/689), ADR 20261226-hp95). Mangler samlet tid i
       kilden, står den tom.

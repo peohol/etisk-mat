@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Recipe } from "./recipe";
 import {
+  hasUndecidedServings,
+  withApprovedServingsEstimate,
   isReadyForCatalog,
   servingsMismatch,
   unsupportedServingsReason,
@@ -37,7 +39,7 @@ describe("unsupportedServingsReason (#674)", () => {
 });
 
 describe("antallets opprinnelse i oppskriften (#674)", () => {
-  const recipe = { servings: 4, status: "published" } as Recipe;
+  const recipe = { servings: 4, status: "published", ingredients: [] as unknown } as Recipe;
 
   it("merker et anslag, og fjerner merket når kilden oppgir antallet", () => {
     const marked = withServingsOrigin(recipe, {});
@@ -45,10 +47,22 @@ describe("antallets opprinnelse i oppskriften (#674)", () => {
     expect(withServingsOrigin(marked, { servings: 4 })).toEqual(recipe);
   });
 
-  it("holder en merket oppskrift ute av katalogen", () => {
+  it("holder et anslag ute av katalogen til det er godkjent", () => {
     expect(isReadyForCatalog(recipe)).toBe(true);
-    expect(isReadyForCatalog(withServingsOrigin(recipe, {}))).toBe(false);
+    const estimate = withServingsOrigin(recipe, {});
+    expect(hasUndecidedServings(estimate)).toBe(true);
+    expect(isReadyForCatalog(estimate)).toBe(false);
+    const approved = withApprovedServingsEstimate(estimate, 6);
+    expect(approved).toMatchObject({ servings: 6, servingsNotInSource: true });
+    expect(hasUndecidedServings(approved)).toBe(false);
+    expect(isReadyForCatalog(approved)).toBe(true);
     expect(isReadyForCatalog({ status: "draft" })).toBe(false);
+  });
+
+  it("glemmer godkjenningen når oppskriften standardiseres på nytt", () => {
+    const approved = withApprovedServingsEstimate(recipe, 6);
+    expect(hasUndecidedServings(withServingsOrigin(approved, {}))).toBe(true);
+    expect(withServingsOrigin({ ...approved, servings: 4 }, { servings: 4 })).toEqual(recipe);
   });
 
   it("melder avvik bare når kilden oppgir et annet antall", () => {

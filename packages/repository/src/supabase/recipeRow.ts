@@ -14,6 +14,10 @@ export interface RecipeRow {
   slug: string;
   description: string | null;
   servings: number;
+  /** Kilden oppgir ikke antall porsjoner, så `servings` er et anslag (#674). */
+  servings_not_in_source: boolean;
+  /** Anslaget er godkjent og kan vises merket. */
+  servings_estimate_approved: boolean;
   steps: string[];
   source_snapshot_id: string;
   status: string;
@@ -103,6 +107,8 @@ export function toRecipeRow(recipe: Recipe): RecipeRow {
     slug: recipe.slug,
     description: recipe.description ?? null,
     servings: recipe.servings,
+    servings_not_in_source: recipe.servingsNotInSource === true,
+    servings_estimate_approved: recipe.servingsEstimateApproved === true,
     steps: recipe.steps,
     source_snapshot_id: recipe.source.id,
     status: recipe.status,
@@ -135,6 +141,8 @@ export function fromRecipeRow(
     slug: row.slug,
     description: row.description ?? undefined,
     servings: row.servings,
+    ...(row.servings_not_in_source ? { servingsNotInSource: true } : {}),
+    ...(row.servings_estimate_approved ? { servingsEstimateApproved: true } : {}),
     steps: row.steps,
     ingredients: lines.map((line) => ({
       ingredientId: line.ingredient_id,

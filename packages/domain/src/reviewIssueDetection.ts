@@ -8,6 +8,7 @@ import {
   isEquipmentMentioned,
 } from "./equipment";
 import type { Recipe, RecipeIngredient } from "./recipe";
+import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
 import {
   checkStepContainerConsistency,
@@ -154,14 +155,14 @@ export function detectRecipeShapeReviewIssues(
 /**
  * `missing_servings` (`blocker`): kilden oppgir ikke ett bestemt antall porsjoner, så antallet i
  * oppskriften er et anslag (#674). Næring, klima og pris per porsjon bygger på det, så oppskriften
- * holdes tilbake til antallet er avklart. Ren funksjon.
+ * holdes tilbake til anslaget er godkjent (`set_servings`). Ren funksjon.
  */
 export function detectMissingServingsReviewIssues(
   candidateId: string,
-  recipe: Pick<Recipe, "servings" | "servingsNotInSource">,
+  recipe: Pick<Recipe, "servings"> & ServingsOrigin,
   detectedAt: string,
 ): ReviewIssue[] {
-  if (!recipe.servingsNotInSource) return [];
+  if (!hasUndecidedServings(recipe)) return [];
   return [
     ReviewIssue.parse({
       id: deriveReviewIssueId({ kind: "missing_servings", candidateId }),
@@ -171,7 +172,7 @@ export function detectMissingServingsReviewIssues(
       candidateId,
       explanation:
         `Kilden oppgir ikke ett bestemt antall porsjoner. Tallet ${recipe.servings} er et anslag, og ` +
-        "næring, klima og pris per porsjon bygger på det. Antallet må avklares før publisering.",
+        "næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
       context: { estimatedServings: recipe.servings },
       detectedAt,
     }),

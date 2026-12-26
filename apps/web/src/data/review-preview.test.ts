@@ -3,6 +3,7 @@ import {
   Recipe,
   ReviewResolution,
   Score,
+  detectMissingServingsReviewIssues,
   detectRecipeShapeReviewIssues,
   type RecipeIngredient,
   type ReviewResolutionAction,
@@ -12,6 +13,7 @@ import {
   diffIngredientLines,
   diffScores,
   formatIngredientLine,
+  recipeServingsBasis,
 } from "./review-preview";
 
 const TS = "2026-06-25T00:00:00.000Z";
@@ -83,12 +85,22 @@ describe("formatIngredientLine", () => {
   });
 
   it("viser mengde + enhet + notat", () => {
-    const l = line({ ingredientId: "ing-olje", displayQuantity: 30, displayUnit: "ml", note: "romtemperert" });
+    const l = line({
+      ingredientId: "ing-olje",
+      displayQuantity: 30,
+      displayUnit: "ml",
+      note: "romtemperert",
+    });
     expect(formatIngredientLine(l, nameOf)).toBe("solsikkeolje: 30 ml (romtemperert)");
   });
 
   it("bruker telt delenhet-etikett for stk", () => {
-    const l = line({ ingredientId: "ing-x", displayQuantity: 2, displayUnit: "stk", countedUnit: "fedd" });
+    const l = line({
+      ingredientId: "ing-x",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+    });
     expect(formatIngredientLine(l, nameOf)).toBe("ing-x: 2 fedd");
   });
 });
@@ -185,5 +197,71 @@ describe("buildResolutionPreview", () => {
     expect(preview.ingredientChanges).toEqual([]);
     expect(preview.scoreChanges).toBeNull();
     expect(preview.note).toBeTruthy();
+  });
+});
+
+describe("set_servings (#674)", () => {
+  // Fasit fra Matvaretabellen: siktet hvetemel har 343 kcal per 100 g, altså 1372 kcal i 400 g.
+  const recipe: Recipe = {
+    ...makeRecipe([
+      line({
+        ingredientId: "ing-mvt-hvetemel",
+        displayQuantity: 400,
+        displayUnit: "g",
+        canonicalQuantity: 400,
+        canonicalUnit: "g",
+      }),
+    ]),
+    servingsNotInSource: true,
+  };
+
+  it("viser hva en porsjon veier og gir av energi med det nye antallet", () => {
+    const [issue] = detectMissingServingsReviewIssues("cand-1", recipe, TS);
+    const preview = buildResolutionPreview({
+      recipe,
+      issue: issue!,
+      resolution: resolution(issue!.id, "set_servings", { structuredPayload: { servings: 4 } }),
+      now: NOW,
+    });
+    expect(recipeServingsBasis(recipe)).toMatchObject({ totalGrams: 400, linesWithoutWeight: [] });
+    expect(preview.servingsChange).toEqual({
+      before: 2,
+      after: 4,
+      gramsPerServing: 100,
+      kcalPerServing: 343,
+    });
+  });
+
+  it("viser at tilbehør regnet per person følger det nye antallet", () => {
+    // 50 g per person: 100 g for 2, 300 g for 6. Hele retten 400 + 300 = 700 g, 117 g per porsjon.
+    const withSide = makeRecipe([
+      ...recipe.ingredients,
+      line({
+        ingredientId: "ing-mvt-hvetemel",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+        gramPerServing: 50,
+      }),
+    ]);
+    const estimated: Recipe = { ...withSide, servingsNotInSource: true };
+    const [issue] = detectMissingServingsReviewIssues("cand-1", estimated, TS);
+    const preview = buildResolutionPreview({
+      recipe: estimated,
+      issue: issue!,
+      resolution: resolution(issue!.id, "set_servings", { structuredPayload: { servings: 6 } }),
+      now: NOW,
+    });
+    expect(preview.ingredientChanges).toHaveLength(1);
+    expect(preview.ingredientChanges[0]?.after).toContain("300 g");
+    expect(preview.servingsChange).toMatchObject({ after: 6, gramsPerServing: 117 });
+  });
+
+  it("sier at grunnlaget mangler når ingrediensen er ukjent", () => {
+    const unknown = makeRecipe([
+      line({ ingredientId: "ing-finnes-ikke", unspecifiedQuantity: true }),
+    ]);
+    expect(recipeServingsBasis(unknown)).toMatchObject({ totalGrams: null, totalKcal: null });
   });
 });

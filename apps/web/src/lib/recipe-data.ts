@@ -530,6 +530,8 @@ export interface RecipeView {
   /** ISO-tidsstempel for sist endring (publisering = siste oppdatering). Vises som «Sist oppdatert». */
   updatedAt: string;
   servings: number;
+  /** Kilden oppgir ikke antall porsjoner, så antallet er et anslag og vises merket (#674). */
+  servingsEstimated: boolean;
   totalTimeMinutes?: number;
   pricePerServingNok?: number;
   /** Typisk kr/porsjon-spenn (lav), aggregert fra ingrediensenes bånd. Kun når et bånd finnes. */
@@ -1108,6 +1110,7 @@ export function pipelineRecipeView(
     description: recipe.description,
     updatedAt: recipe.updatedAt,
     servings: recipe.servings,
+    servingsEstimated: recipe.servingsNotInSource === true,
     totalTimeMinutes: recipe.totalTimeMinutes,
     pricePerServingNok,
     priceRangeLowNok,

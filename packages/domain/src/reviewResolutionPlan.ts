@@ -8,6 +8,8 @@ import {
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
+import { hasUndecidedServings, withApprovedServingsEstimate } from "./recipeServings";
+import { gramsForServings } from "./standardPortion";
 import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossCheck";
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
@@ -86,6 +88,7 @@ export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new S
   "requeue",
   "set_quantity",
   "accept_unspecified",
+  "set_servings",
   "choose_match",
   "enter_data",
   "borrow_data",
@@ -187,6 +190,7 @@ function buildQuantityLine(
   existing: RecipeIngredient,
   payload: Record<string, unknown> | undefined,
   kind: ReviewIssueKind,
+  servings: number,
 ): { line: RecipeIngredient } | { reason: string } {
   const displayQuantity = numberFrom(payload, "displayQuantity");
   const unit = DisplayUnit.safeParse(payload?.["displayUnit"]);
@@ -204,6 +208,14 @@ function buildQuantityLine(
   next.optional = false;
   next.displayQuantity = displayQuantity;
   delete next.displayQuantityMin; // settes på nytt fra kildelinjen under
+  // En ny mengde er bare en standardporsjon per person når koden har regnet den ut slik.
+  const gramPerServing = numberFrom(payload, "gramPerServing");
+  if (gramPerServing === undefined) delete next.gramPerServing;
+  else if (displayUnit !== "g" || displayQuantity !== gramsForServings(gramPerServing, servings)) {
+    return {
+      reason: `Mengden er regnet for et annet antall porsjoner enn oppskriften har nå (${servings}).`,
+    };
+  } else next.gramPerServing = gramPerServing;
   next.displayUnit = displayUnit;
   if (displayUnit !== "stk") delete next.countedUnit; // countedUnit gir bare mening for stk (ADR 0006)
 
@@ -305,6 +317,7 @@ export function planReviewResolutions(
   const borrowNutritionRequests: { targetIngredientId: string; sourceIngredientId: string }[] = [];
   let requeue = false;
   let recipeChanged = false;
+  let approvedServings: number | undefined;
 
   const skip = (issueId: string, action: ReviewResolutionAction, reason: string) => {
     outcomes.push({ issueId, action, applied: false, reason });
@@ -357,7 +370,12 @@ export function planReviewResolutions(
           skip(issueId, action, "set_quantity krever et åpent recipe_line-issue med gyldig linje.");
           break;
         }
-        const built = buildQuantityLine(existing, resolution.structuredPayload, issue.kind);
+        const built = buildQuantityLine(
+          existing,
+          resolution.structuredPayload,
+          issue.kind,
+          recipe.servings,
+        );
         if ("reason" in built) {
           skip(issueId, action, built.reason);
           break;
@@ -433,6 +451,29 @@ export function planReviewResolutions(
           optional: false,
           ...(nextNote !== undefined ? { note: nextNote } : {}),
         });
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "set_servings": {
+        // Kilden oppgir ikke antallet (#674): et anslag settes og merkes som godkjent. Tallene per porsjon
+        // endres, så retten skåres på nytt.
+        const servings = numberFrom(resolution.structuredPayload, "servings");
+        if (issue.kind !== "missing_servings" || !hasUndecidedServings(recipe)) {
+          skip(
+            issueId,
+            action,
+            "set_servings gjelder bare når kilden ikke oppgir antall porsjoner.",
+          );
+          break;
+        }
+        if (servings === undefined || !Number.isInteger(servings) || servings < 1) {
+          skip(issueId, action, "set_servings krever servings (helt tall, minst 1).");
+          break;
+        }
+        approvedServings = servings;
         recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);
@@ -709,14 +750,18 @@ export function planReviewResolutions(
     }
   }
 
-  let finalIngredients = nextIngredients;
+  // Antallet settes før linjer fjernes, fordi stegene peker på posisjonene i den opprinnelige lista.
+  let planned: Recipe = { ...recipe, ingredients: nextIngredients };
+  if (approvedServings !== undefined) {
+    planned = withApprovedServingsEstimate(planned, approvedServings);
+  }
   // Fjerning forskyver ingredienslinjenes POSISJONER, som `structuredSteps[].ingredientRefs` peker på
   // (ADR 0104). Da blir de strukturerte stegene stale; vi dropper dem heller enn å re-mappe (visning/
   // matlaging faller tilbake til deterministisk utledede steg, og pipelinen re-genererer dem
   // autoritativt ved neste kjøring).
   let stepsInvalidated = false;
   if (removeIndices.size > 0) {
-    const remaining = nextIngredients.filter((_, index) => !removeIndices.has(index));
+    const remaining = planned.ingredients.filter((_, index) => !removeIndices.has(index));
     if (remaining.length < 1) {
       // Kan ikke tømme oppskriften – angre alle fjern-beslutningene.
       for (const outcome of outcomes) {
@@ -731,7 +776,7 @@ export function planReviewResolutions(
         if (at !== -1) resolvedIssueIds.splice(at, 1);
       }
     } else {
-      finalIngredients = remaining;
+      planned = { ...planned, ingredients: remaining };
       recipeChanged = true;
       stepsInvalidated = true;
     }
@@ -743,8 +788,7 @@ export function planReviewResolutions(
   const updatedRecipe =
     recipeChanged || equipmentChanged
       ? Recipe.parse({
-          ...recipe,
-          ingredients: finalIngredients,
+          ...planned,
           ...(equipmentChanged ? { equipment: nextEquipment } : {}),
           // edit_steps: den flate lista blir autoritativ; fire-seksjons-feltene nullstilles og
           // re-genereres ved neste kjøring (ellers kunne en stale fase-split vises over nye steg).

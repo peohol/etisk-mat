@@ -33,6 +33,7 @@ import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import { formatNok, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
+import { estimatedServingsNote, portionWord, servingsLabel } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
@@ -347,7 +348,12 @@ export function RecipeDetail({
   // til porsjonsvalget – den justerer mengdene slik at hver porsjon treffer kcal-målet.
   const scale = (servings / recipe.servings) * energyScale;
 
-  const porsjonWord = (n: number) => (n === 1 ? "porsjon" : "porsjoner");
+  // Tallene per porsjon er omtrentlige når antallet porsjoner er et anslag (#674).
+  const servingsNote = recipe.servingsEstimated ? (
+    <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+      {estimatedServingsNote(recipe.servings)}
+    </p>
+  ) : null;
 
   // Brukeren måler opp de AVRUNDEDE ingrediensmengdene som vises i ingredienslisten – ikke de
   // underliggende eksakte tallene. Per-porsjon-kortene beregnes derfor fra de avrundede mengdene, så
@@ -505,7 +511,8 @@ export function RecipeDetail({
         style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
       >
         <Icon name="portions" size={15} />
-        {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
+        {servingsLabel(recipe.servings, recipe.servingsEstimated)}
+        {recipe.servingsEstimated ? null : " (oppskrift)"}
       </span>
       <span
         className="em-faint"
@@ -1060,6 +1067,7 @@ export function RecipeDetail({
                         : "mangler"
                     }
                   />
+                  {nutritionMode === "perServing" ? servingsNote : null}
                   {baseKcalIsEstimate ? (
                     <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
                       ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er
@@ -1110,6 +1118,7 @@ export function RecipeDetail({
                     ))}
                   </div>
                 ) : null}
+                {servingsNote}
                 {!recipe.environmentComplete ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
                     Noen ingredienser mangler klimatall ennå, så klimatallet er et minstemål.
@@ -1154,6 +1163,7 @@ export function RecipeDetail({
                     Typisk {typicalPriceNok} kr
                   </p>
                 ) : null}
+                {servingsNote}
                 {priceBreakdownLines.length > 0 ? (
                   <AnimatedDetails
                     style={{ marginTop: 10 }}
@@ -1171,7 +1181,7 @@ export function RecipeDetail({
                             </span>
                           </div>
                           <div className="em-faint" style={{ fontSize: 11 }}>
-                            {line.measuredGrams} g ÷ {servings} {porsjonWord(servings)}
+                            {line.measuredGrams} g ÷ {servings} {portionWord(servings)}
                           </div>
                         </div>
                       ))}
