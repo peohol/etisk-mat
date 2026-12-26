@@ -1,0 +1,59 @@
+{
+  "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
+  "issues": [
+    {
+      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-missing_weight-line5",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
+      "ingredientId": "ing-dijonsennep",
+      "linePosition": 5,
+      "explanation": "«Dijonsennep» er ikke med i skårene: mengden er «1 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1 teaspoon Dijon mustard"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T08:51:36.160Z"
+    },
+    {
+      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-ill_defined_quantity-line7",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 7,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T08:51:36.160Z"
+    },
+    {
+      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-ill_defined_quantity-line8",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
+      "ingredientId": "ing-mvt-koriander",
+      "linePosition": 8,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-26T08:51:36.160Z"
+    },
+    {
+      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 6,
+        "resolvedLines": 6,
+        "unresolvedMassLines": 3
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T08:51:36.160Z"
+    }
+  ]
+}

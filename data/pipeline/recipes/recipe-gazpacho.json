@@ -6,6 +6,7 @@
     "description": "Kald spansk grønnsakssuppe av tomat, paprika og agurk, kjørt grov i blender og servert iskald med sprøtt brød og finhakket grønnsaksgarnityr.",
     "servings": 4,
     "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-loff",
@@ -206,16 +207,19 @@
       }
     ],
     "equipment": [
-      "Bolle",
-      "Stor bolle",
       "Blender",
-      "Serveringsbolle",
-      "Målebeger",
       "Stekepanne",
-      "Små skåler",
       "Kniv",
       "Skjærefjøl",
-      "Sleiv"
+      "Kjøkkenvekt",
+      "Måleskjeer",
+      "Sleiv",
+      "Målebeger",
+      "Brødbolle",
+      "Grønnsaksbolle",
+      "Eddikskål",
+      "Serveringsbolle",
+      "Små skåler"
     ],
     "preparationSteps": [
       "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt.",
@@ -237,15 +241,16 @@
     ],
     "structuredSteps": [
       {
-        "id": "g-0",
+        "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt du trenger. Til suppen: loff, tomat, grønn paprika, agurk, hvitløk, løk, vineddik, olivenolje, chili, vann, salt og pepper. Til garnityr: tomat, grønn paprika, agurk og loff.",
+        "text": "Finn frem alt. Til suppen: loff, tomater, grønn paprika, agurk, hvitløk, løk, chili, vineddik, olivenolje, vann, salt og pepper. Til garnityret: tomat, grønn paprika, agurk og loff.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
             "displayQuantity": 50,
-            "displayUnit": "g"
+            "displayUnit": "g",
+            "note": "til suppen"
           },
           {
             "recipeIngredientPosition": 1,
@@ -270,6 +275,12 @@
           {
             "recipeIngredientPosition": 5,
             "displayQuantity": 0.5,
+            "displayUnit": "stk",
+            "note": "mild"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 0.25,
             "displayUnit": "stk"
           },
           {
@@ -283,38 +294,41 @@
             "displayUnit": "ss"
           },
           {
-            "recipeIngredientPosition": 8
-          },
-          {
             "recipeIngredientPosition": 9,
             "displayQuantity": 240,
             "displayUnit": "ml"
           },
           {
-            "recipeIngredientPosition": 10
+            "recipeIngredientPosition": 10,
+            "note": "etter smak"
           },
           {
-            "recipeIngredientPosition": 11
+            "recipeIngredientPosition": 11,
+            "note": "etter smak"
           },
           {
             "recipeIngredientPosition": 12,
             "displayQuantity": 1,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "til garnityr"
           },
           {
             "recipeIngredientPosition": 13,
             "displayQuantity": 0.5,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "til garnityr"
           },
           {
             "recipeIngredientPosition": 14,
             "displayQuantity": 0.25,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "til garnityr"
           },
           {
             "recipeIngredientPosition": 15,
             "displayQuantity": 160,
-            "displayUnit": "g"
+            "displayUnit": "g",
+            "note": "til garnityr"
           }
         ],
         "equipment": [],
@@ -323,32 +337,35 @@
         "dependsOn": []
       },
       {
-        "id": "g-1",
+        "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret: en bolle til å bløtlegge brødet, en stor bolle til de rensede grønnsakene, en blender, en stor serveringsbolle til suppen, et målebeger til vannet, en stekepanne til å steke brødkrutongene og noen små skåler til garnityret.",
+        "text": "Finn frem utstyr: blender, stekepanne, kniv, skjærefjøl, kjøkkenvekt, måleskjeer, sleiv, et målebeger til vannet, en brødbolle til bløtlegging, en grønnsaksbolle, en liten eddikskål, en stor serveringsbolle til suppen og små skåler til garnityret.",
         "ingredientRefs": [],
         "equipment": [
-          "Bolle",
-          "Stor bolle",
           "Blender",
-          "Serveringsbolle",
-          "Målebeger",
           "Stekepanne",
-          "Små skåler",
           "Kniv",
           "Skjærefjøl",
-          "Sleiv"
+          "Kjøkkenvekt",
+          "Måleskjeer",
+          "Sleiv",
+          "Målebeger",
+          "Brødbolle",
+          "Grønnsaksbolle",
+          "Eddikskål",
+          "Serveringsbolle",
+          "Små skåler"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-2",
+        "id": "s-2",
         "order": 2,
         "kind": "prep",
-        "text": "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt. Ha det bløtlagte brødet i brødbollen.",
+        "text": "Riv brødet til suppen i biter, og bløtlegg det i vann i brødbollen i 30 minutter. Klem det tørt, og ha det tilbake i den tomme brødbollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -356,48 +373,56 @@
             "displayUnit": "g"
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Brødbolle"
+        ],
         "timer": {
           "durationSeconds": 1800,
-          "label": "Bløtlegging av brød",
-          "optional": true
+          "label": "Bløtlegg brødet",
+          "optional": false
         },
         "introducesContainers": [
           {
             "id": "brodbolle",
-            "label": "brødbollen"
+            "label": "brødbolle"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-3",
+        "id": "s-3",
         "order": 3,
         "kind": "prep",
-        "text": "Flå tomatene og del dem i båter, og ha dem i grønnsaksbollen.",
+        "text": "Flå tomatene til suppen, del dem i båter og ha dem i grønnsaksbollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1,
             "displayQuantity": 450,
-            "displayUnit": "g"
+            "displayUnit": "g",
+            "note": "i båter"
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Grønnsaksbolle"
+        ],
         "introducesContainers": [
           {
             "id": "gronnsaksbolle",
-            "label": "grønnsaksbollen"
+            "label": "grønnsaksbolle"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-4",
+        "id": "s-4",
         "order": 4,
         "kind": "prep",
-        "text": "Rens paprikaen, skrell agurken, hakk løken, hvitløken og chilien, og ha alt sammen med tomatene i grønnsaksbollen.",
+        "text": "Rens paprikaen, skrell agurken og hakk løken, hvitløken og chilien til suppen. Ha alt i grønnsaksbollen sammen med tomatene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2,
@@ -407,36 +432,69 @@
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 0.5,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "skrelt"
           },
           {
             "recipeIngredientPosition": 5,
             "displayQuantity": 0.5,
+            "displayUnit": "stk",
+            "note": "hakket"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
             "displayUnit": "stk"
           },
           {
-            "recipeIngredientPosition": 4
-          },
-          {
-            "recipeIngredientPosition": 8
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 0.25,
+            "displayUnit": "stk"
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Grønnsaksbolle"
+        ],
         "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
+        "usesContainerIds": [
+          "gronnsaksbolle"
+        ],
+        "dependsOn": [
+          "s-3"
+        ]
       },
       {
-        "id": "g-5",
+        "id": "s-5",
         "order": 5,
         "kind": "measure",
-        "text": "Mål opp vannet i målebegeret, og ha vineddik og olivenolje klar.",
+        "text": "Mål opp vannet i målebegeret.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 9,
             "displayQuantity": 240,
             "displayUnit": "ml"
-          },
+          }
+        ],
+        "equipment": [
+          "Målebeger"
+        ],
+        "introducesContainers": [
+          {
+            "id": "malebeger",
+            "label": "målebeger"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "measure",
+        "text": "Mål opp vineddik og olivenolje i eddikskålen.",
+        "ingredientRefs": [
           {
             "recipeIngredientPosition": 6,
             "displayQuantity": 1,
@@ -448,17 +506,46 @@
             "displayUnit": "ss"
           }
         ],
-        "equipment": [],
-        "introducesContainers": [],
+        "equipment": [
+          "Måleskjeer",
+          "Eddikskål"
+        ],
+        "introducesContainers": [
+          {
+            "id": "eddikskal",
+            "label": "eddikskål"
+          }
+        ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-6",
-        "order": 6,
+        "id": "s-7",
+        "order": 7,
         "kind": "combine",
-        "text": "Kjør innholdet i brødbollen og grønnsaksbollen sammen med vineddik, olivenolje og vannet grovt i blenderen – suppen skal ha tydelige grønnsaksbiter.",
+        "text": "Ha innholdet i brødbollen, grønnsaksbollen, eddikskålen og målebegeret i blenderen, og kjør det grovt. Suppen skal ha tydelige grønnsaksbiter.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
           {
             "recipeIngredientPosition": 6
           },
@@ -469,104 +556,152 @@
             "recipeIngredientPosition": 9
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Blender"
+        ],
         "introducesContainers": [],
         "usesContainerIds": [
           "brodbolle",
-          "gronnsaksbolle"
+          "gronnsaksbolle",
+          "eddikskal",
+          "malebeger"
         ],
         "dependsOn": [
-          "g-2",
-          "g-3",
-          "g-4",
-          "g-5"
-        ]
+          "s-2",
+          "s-4",
+          "s-5",
+          "s-6"
+        ],
+        "sensoryCue": "til suppen er blandet, men fortsatt har tydelige grønnsaksbiter"
       },
       {
-        "id": "g-7",
-        "order": 7,
+        "id": "s-8",
+        "order": 8,
         "kind": "combine",
-        "text": "Hell suppen over i serveringsbollen med litt is, og smak til med salt og pepper.",
+        "text": "Hell suppen i serveringsbollen med litt is, og smak til med salt og pepper.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 10
+            "recipeIngredientPosition": 10,
+            "note": "etter smak"
           },
           {
-            "recipeIngredientPosition": 11
+            "recipeIngredientPosition": 11,
+            "note": "etter smak"
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Serveringsbolle",
+          "Sleiv"
+        ],
         "introducesContainers": [
           {
             "id": "serveringsbolle",
-            "label": "serveringsbollen"
+            "label": "serveringsbolle"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": [
-          "g-6"
+          "s-7"
         ]
       },
       {
-        "id": "g-8",
-        "order": 8,
+        "id": "s-9",
+        "order": 9,
         "kind": "cook",
-        "text": "Skjær garnityrbrødet i terninger og stek dem sprø i litt olivenolje i stekepannen.",
+        "text": "Skjær brødet til garnityret i terninger, og stek dem sprø i litt olivenolje i stekepannen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 15,
             "displayQuantity": 160,
-            "displayUnit": "g"
+            "displayUnit": "g",
+            "note": "i terninger"
           }
         ],
-        "equipment": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Stekepanne"
+        ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": [],
-        "sensoryCue": "til brødterningene er sprø og gyllne"
+        "sensoryCue": "til brødterningene er sprø"
       },
       {
-        "id": "g-9",
-        "order": 9,
+        "id": "s-10",
+        "order": 10,
         "kind": "prep",
-        "text": "Finhakk garnityrgrønnsakene – tomat, paprika og agurk – og sett dem i hver sin lille skål på bordet sammen med de stekte brødterningene.",
+        "text": "Finhakk tomaten, paprikaen og agurken til garnityret. Ha grønnsakene og brødterningene i hver sin lille skål, og sett skålene på bordet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 12,
             "displayQuantity": 1,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "finhakket"
           },
           {
             "recipeIngredientPosition": 13,
             "displayQuantity": 0.5,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "finhakket"
           },
           {
             "recipeIngredientPosition": 14,
             "displayQuantity": 0.25,
-            "displayUnit": "stk"
+            "displayUnit": "stk",
+            "note": "finhakket"
+          },
+          {
+            "recipeIngredientPosition": 15
           }
         ],
-        "equipment": [],
-        "introducesContainers": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Små skåler"
+        ],
+        "introducesContainers": [
+          {
+            "id": "garnityrskaler",
+            "label": "små skåler"
+          }
+        ],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-9"
+        ]
       },
       {
-        "id": "g-10",
-        "order": 10,
+        "id": "s-11",
+        "order": 11,
         "kind": "serve",
         "text": "Server suppen iskald fra serveringsbollen, og la hver enkelt strø over sitt eget garnityr fra de små skålene.",
-        "ingredientRefs": [],
-        "equipment": [],
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 12
+          },
+          {
+            "recipeIngredientPosition": 13
+          },
+          {
+            "recipeIngredientPosition": 14
+          },
+          {
+            "recipeIngredientPosition": 15
+          }
+        ],
+        "equipment": [
+          "Serveringsbolle",
+          "Små skåler"
+        ],
         "introducesContainers": [],
         "usesContainerIds": [
-          "serveringsbolle"
+          "serveringsbolle",
+          "garnityrskaler"
         ],
         "dependsOn": [
-          "g-7",
-          "g-8",
-          "g-9"
+          "s-8",
+          "s-10"
         ]
       }
     ],
@@ -588,18 +723,18 @@
         "subjectId": "recipe-gazpacho",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 77.34263516723388,
-        "confidence": 0.6629601226993844,
+        "value": 77.89548386149384,
+        "confidence": 0.716079059829059,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-10T03:56:50.017Z",
+        "computedAt": "2026-12-26T08:52:34.425Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
               "label": "Gunstig næringstetthet",
-              "contribution": 19.255805304262022,
-              "value": 55.01658658360578,
+              "contribution": 19.62832746906868,
+              "value": 56.08093562591052,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-05-060-g-fiber",
@@ -610,6 +745,7 @@
                 "ev-mvt-06-042-g-fiber",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
                 "ev-mvt-08-019-g-fiber",
+                "ev-mvt-db-e63b6e0656a2-g-fiber",
                 "ev-mvt-13-033-g-fiber",
                 "ev-mvt-06-754-g-fiber",
                 "ev-mvt-06-047-g-fiber",
@@ -623,6 +759,7 @@
                 "ev-mvt-06-042-kcal",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g",
                 "ev-mvt-08-019-kcal",
+                "ev-mvt-db-e63b6e0656a2-kcal",
                 "ev-mvt-13-033-kcal",
                 "ev-mvt-06-754-kcal",
                 "ev-mvt-06-047-kcal",
@@ -636,6 +773,7 @@
                 "ev-mvt-06-042-g-protein",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_protein-per_100g",
                 "ev-mvt-08-019-g-protein",
+                "ev-mvt-db-e63b6e0656a2-g-protein",
                 "ev-mvt-13-033-g-protein",
                 "ev-mvt-06-754-g-protein",
                 "ev-mvt-06-047-g-protein",
@@ -649,6 +787,7 @@
                 "ev-mvt-06-042-mg-iron",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_iron-per_100g",
                 "ev-mvt-08-019-mg-iron",
+                "ev-mvt-db-e63b6e0656a2-mg-iron",
                 "ev-mvt-13-033-mg-iron",
                 "ev-mvt-06-754-mg-iron",
                 "ev-mvt-06-047-mg-iron",
@@ -662,6 +801,7 @@
                 "ev-mvt-06-042-mg-zinc",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_zinc-per_100g",
                 "ev-mvt-08-019-mg-zinc",
+                "ev-mvt-db-e63b6e0656a2-mg-zinc",
                 "ev-mvt-13-033-mg-zinc",
                 "ev-mvt-06-754-mg-zinc",
                 "ev-mvt-06-047-mg-zinc",
@@ -675,6 +815,7 @@
                 "ev-mvt-06-042-mg-calcium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_calcium-per_100g",
                 "ev-mvt-08-019-mg-calcium",
+                "ev-mvt-db-e63b6e0656a2-mg-calcium",
                 "ev-mvt-13-033-mg-calcium",
                 "ev-mvt-06-754-mg-calcium",
                 "ev-mvt-06-047-mg-calcium",
@@ -688,6 +829,7 @@
                 "ev-mvt-06-042-mg-magnesium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_magnesium-per_100g",
                 "ev-mvt-08-019-mg-magnesium",
+                "ev-mvt-db-e63b6e0656a2-mg-magnesium",
                 "ev-mvt-13-033-mg-magnesium",
                 "ev-mvt-06-754-mg-magnesium",
                 "ev-mvt-06-047-mg-magnesium",
@@ -701,6 +843,7 @@
                 "ev-mvt-06-042-mg-potassium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_potassium-per_100g",
                 "ev-mvt-08-019-mg-potassium",
+                "ev-mvt-db-e63b6e0656a2-mg-potassium",
                 "ev-mvt-13-033-mg-potassium",
                 "ev-mvt-06-754-mg-potassium",
                 "ev-mvt-06-047-mg-potassium",
@@ -714,6 +857,7 @@
                 "ev-mvt-06-042-µg-folate",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_folate-per_100g",
                 "ev-mvt-08-019-µg-folate",
+                "ev-mvt-db-e63b6e0656a2-µg-folate",
                 "ev-mvt-13-033-µg-folate",
                 "ev-mvt-06-754-µg-folate",
                 "ev-mvt-06-047-µg-folate",
@@ -727,6 +871,7 @@
                 "ev-mvt-06-042-µg-b12",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_b12-per_100g",
                 "ev-mvt-08-019-µg-b12",
+                "ev-mvt-db-e63b6e0656a2-µg-b12",
                 "ev-mvt-13-033-µg-b12",
                 "ev-mvt-06-754-µg-b12",
                 "ev-mvt-06-047-µg-b12",
@@ -740,6 +885,7 @@
                 "ev-mvt-06-042-µg-vitamin-d",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_d-per_100g",
                 "ev-mvt-08-019-µg-vitamin-d",
+                "ev-mvt-db-e63b6e0656a2-µg-vitamin-d",
                 "ev-mvt-13-033-µg-vitamin-d",
                 "ev-mvt-06-754-µg-vitamin-d",
                 "ev-mvt-06-047-µg-vitamin-d",
@@ -753,6 +899,7 @@
                 "ev-mvt-06-042-mg-vitamin-c",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_c-per_100g",
                 "ev-mvt-08-019-mg-vitamin-c",
+                "ev-mvt-db-e63b6e0656a2-mg-vitamin-c",
                 "ev-mvt-13-033-mg-vitamin-c",
                 "ev-mvt-06-754-mg-vitamin-c",
                 "ev-mvt-06-047-mg-vitamin-c",
@@ -766,6 +913,7 @@
                 "ev-mvt-06-042-mg-vitamin-e",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_e-per_100g",
                 "ev-mvt-08-019-mg-vitamin-e",
+                "ev-mvt-db-e63b6e0656a2-mg-vitamin-e",
                 "ev-mvt-13-033-mg-vitamin-e",
                 "ev-mvt-06-754-mg-vitamin-e",
                 "ev-mvt-06-047-mg-vitamin-e",
@@ -779,6 +927,7 @@
                 "ev-mvt-06-042-µg-vitamin-a-rae",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_a_rae-per_100g",
                 "ev-mvt-08-019-µg-vitamin-a-rae",
+                "ev-mvt-db-e63b6e0656a2-µg-vitamin-a-rae",
                 "ev-mvt-13-033-µg-vitamin-a-rae",
                 "ev-mvt-06-754-µg-vitamin-a-rae",
                 "ev-mvt-06-047-µg-vitamin-a-rae",
@@ -792,6 +941,7 @@
                 "ev-mvt-06-042-µg-iodine",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_iodine-per_100g",
                 "ev-mvt-08-019-µg-iodine",
+                "ev-mvt-db-e63b6e0656a2-µg-iodine",
                 "ev-mvt-13-033-µg-iodine",
                 "ev-mvt-06-754-µg-iodine",
                 "ev-mvt-06-047-µg-iodine",
@@ -805,18 +955,19 @@
                 "ev-mvt-06-042-µg-selenium",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_selenium-per_100g",
                 "ev-mvt-08-019-µg-selenium",
+                "ev-mvt-db-e63b6e0656a2-µg-selenium",
                 "ev-mvt-13-033-µg-selenium",
                 "ev-mvt-06-754-µg-selenium",
                 "ev-mvt-06-047-µg-selenium",
                 "ev-mvt-06-010-µg-selenium",
                 "ev-mvt-05-060-µg-selenium"
               ],
-              "note": "Delskår 55.0/100 (rettens profil per 100 g: fiber 1.4229813664596276 g/100 g → 23.7/100; fiber 2.43 g/100 kcal → 80.9/100; protein 2.66 g/100 kcal → 53.1/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 62.3/100); renormalisert andel 35 %"
+              "note": "Delskår 56.1/100 (rettens profil per 100 g: fiber 1.4473842453397474 g/100 g → 24.1/100; fiber 2.52 g/100 kcal → 84.1/100; protein 2.68 g/100 kcal → 53.5/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 62.6/100); renormalisert andel 35 %"
             },
             {
               "label": "Uheldig næringsbelastning",
-              "contribution": 33.61068506864988,
-              "value": 96.03052876757108,
+              "contribution": 33.6288424336171,
+              "value": 96.08240695319174,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-05-060-g-salt",
@@ -827,6 +978,7 @@
                 "ev-mvt-06-042-g-salt",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_salt-per_100g",
                 "ev-mvt-08-019-g-salt",
+                "ev-mvt-db-e63b6e0656a2-g-salt",
                 "ev-mvt-13-033-g-salt",
                 "ev-mvt-06-754-g-salt",
                 "ev-mvt-06-047-g-salt",
@@ -840,6 +992,7 @@
                 "ev-mvt-06-042-g-saturated-fat",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_saturated_fat-per_100g",
                 "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-db-e63b6e0656a2-g-saturated-fat",
                 "ev-mvt-13-033-g-saturated-fat",
                 "ev-mvt-06-754-g-saturated-fat",
                 "ev-mvt-06-047-g-saturated-fat",
@@ -853,6 +1006,7 @@
                 "ev-mvt-06-042-g-added-sugar",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_added_sugar-per_100g",
                 "ev-mvt-08-019-g-added-sugar",
+                "ev-mvt-db-e63b6e0656a2-g-added-sugar",
                 "ev-mvt-13-033-g-added-sugar",
                 "ev-mvt-06-754-g-added-sugar",
                 "ev-mvt-06-047-g-added-sugar",
@@ -866,18 +1020,19 @@
                 "ev-mvt-06-042-kcal",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g",
                 "ev-mvt-08-019-kcal",
+                "ev-mvt-db-e63b6e0656a2-kcal",
                 "ev-mvt-13-033-kcal",
                 "ev-mvt-06-754-kcal",
                 "ev-mvt-06-047-kcal",
                 "ev-mvt-06-010-kcal",
                 "ev-mvt-05-060-kcal"
               ],
-              "note": "Delskår 96.0/100 (rettens profil per 100 g: salt 0.14347826086956525 g/100 g → −4.3, salt 0.58 g/porsjon → −17.3; mettet fett 0.38310559006211176 g/100 g → −3.8; tilsatt sukker 0.09130434782608694 g/100 g → −0.4; energitetthet 58.60993788819876 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+              "note": "Delskår 96.1/100 (rettens profil per 100 g: salt 0.13890559230306676 g/100 g → −4.2, salt 0.58 g/porsjon → −17.3; mettet fett 0.3716476247745039 g/100 g → −3.7; tilsatt sukker 0.08839446782922428 g/100 g → −0.4; energitetthet 57.398977751052314 kcal/100 g → 100.0/100); renormalisert andel 35 %"
             },
             {
               "label": "Makroprofil/forholdstall",
-              "contribution": 16.83738703034683,
-              "value": 84.18693515173413,
+              "contribution": 16.9625472720973,
+              "value": 84.8127363604865,
               "weight": 0.2,
               "evidenceIds": [
                 "ev-mvt-05-060-g-carbohydrate",
@@ -888,6 +1043,7 @@
                 "ev-mvt-06-042-g-carbohydrate",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_carbohydrate-per_100g",
                 "ev-mvt-08-019-g-carbohydrate",
+                "ev-mvt-db-e63b6e0656a2-g-carbohydrate",
                 "ev-mvt-13-033-g-carbohydrate",
                 "ev-mvt-06-754-g-carbohydrate",
                 "ev-mvt-06-047-g-carbohydrate",
@@ -901,6 +1057,7 @@
                 "ev-mvt-06-042-g-fiber",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
                 "ev-mvt-08-019-g-fiber",
+                "ev-mvt-db-e63b6e0656a2-g-fiber",
                 "ev-mvt-13-033-g-fiber",
                 "ev-mvt-06-754-g-fiber",
                 "ev-mvt-06-047-g-fiber",
@@ -914,6 +1071,7 @@
                 "ev-mvt-06-042-g-total-sugar",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_total_sugar-per_100g",
                 "ev-mvt-08-019-g-total-sugar",
+                "ev-mvt-db-e63b6e0656a2-g-total-sugar",
                 "ev-mvt-13-033-g-total-sugar",
                 "ev-mvt-06-754-g-total-sugar",
                 "ev-mvt-06-047-g-total-sugar",
@@ -927,6 +1085,7 @@
                 "ev-mvt-06-042-g-fat",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fat-per_100g",
                 "ev-mvt-08-019-g-fat",
+                "ev-mvt-db-e63b6e0656a2-g-fat",
                 "ev-mvt-13-033-g-fat",
                 "ev-mvt-06-754-g-fat",
                 "ev-mvt-06-047-g-fat",
@@ -940,21 +1099,22 @@
                 "ev-mvt-06-042-g-saturated-fat",
                 "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_saturated_fat-per_100g",
                 "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-db-e63b6e0656a2-g-saturated-fat",
                 "ev-mvt-13-033-g-saturated-fat",
                 "ev-mvt-06-754-g-saturated-fat",
                 "ev-mvt-06-047-g-saturated-fat",
                 "ev-mvt-06-010-g-saturated-fat",
                 "ev-mvt-05-060-g-saturated-fat"
               ],
-              "note": "Delskår 84.2/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 18.8 % → 94.2; sukker/karbo 22.0 % → 78.0); fettkvalitet (mettet/totalt fett 17.8 % → 82.2/100)); renormalisert andel 20 %"
+              "note": "Delskår 84.8/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 19.6 % → 97.8; sukker/karbo 23.0 % → 77.0); fettkvalitet (mettet/totalt fett 17.8 % → 82.2/100)); renormalisert andel 20 %"
             },
             {
               "label": "Kostråd-samsvar (matgruppe)",
-              "contribution": 7.638757763975156,
-              "value": 76.38757763975156,
+              "contribution": 7.675766686710763,
+              "value": 76.75766686710763,
               "weight": 0.1,
               "evidenceIds": [],
-              "note": "Delskår 76.4/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 76.4/100 (massedekning 100 %)); renormalisert andel 10 %"
+              "note": "Delskår 76.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 76.8/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
@@ -966,6 +1126,7 @@
             "ev-mvt-06-042-g-fiber",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
             "ev-mvt-08-019-g-fiber",
+            "ev-mvt-db-e63b6e0656a2-g-fiber",
             "ev-mvt-13-033-g-fiber",
             "ev-mvt-06-754-g-fiber",
             "ev-mvt-06-047-g-fiber",
@@ -979,6 +1140,7 @@
             "ev-mvt-06-042-kcal",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g",
             "ev-mvt-08-019-kcal",
+            "ev-mvt-db-e63b6e0656a2-kcal",
             "ev-mvt-13-033-kcal",
             "ev-mvt-06-754-kcal",
             "ev-mvt-06-047-kcal",
@@ -992,6 +1154,7 @@
             "ev-mvt-06-042-g-protein",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_protein-per_100g",
             "ev-mvt-08-019-g-protein",
+            "ev-mvt-db-e63b6e0656a2-g-protein",
             "ev-mvt-13-033-g-protein",
             "ev-mvt-06-754-g-protein",
             "ev-mvt-06-047-g-protein",
@@ -1005,6 +1168,7 @@
             "ev-mvt-06-042-mg-iron",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_iron-per_100g",
             "ev-mvt-08-019-mg-iron",
+            "ev-mvt-db-e63b6e0656a2-mg-iron",
             "ev-mvt-13-033-mg-iron",
             "ev-mvt-06-754-mg-iron",
             "ev-mvt-06-047-mg-iron",
@@ -1018,6 +1182,7 @@
             "ev-mvt-06-042-mg-zinc",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_zinc-per_100g",
             "ev-mvt-08-019-mg-zinc",
+            "ev-mvt-db-e63b6e0656a2-mg-zinc",
             "ev-mvt-13-033-mg-zinc",
             "ev-mvt-06-754-mg-zinc",
             "ev-mvt-06-047-mg-zinc",
@@ -1031,6 +1196,7 @@
             "ev-mvt-06-042-mg-calcium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_calcium-per_100g",
             "ev-mvt-08-019-mg-calcium",
+            "ev-mvt-db-e63b6e0656a2-mg-calcium",
             "ev-mvt-13-033-mg-calcium",
             "ev-mvt-06-754-mg-calcium",
             "ev-mvt-06-047-mg-calcium",
@@ -1044,6 +1210,7 @@
             "ev-mvt-06-042-mg-magnesium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_magnesium-per_100g",
             "ev-mvt-08-019-mg-magnesium",
+            "ev-mvt-db-e63b6e0656a2-mg-magnesium",
             "ev-mvt-13-033-mg-magnesium",
             "ev-mvt-06-754-mg-magnesium",
             "ev-mvt-06-047-mg-magnesium",
@@ -1057,6 +1224,7 @@
             "ev-mvt-06-042-mg-potassium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_potassium-per_100g",
             "ev-mvt-08-019-mg-potassium",
+            "ev-mvt-db-e63b6e0656a2-mg-potassium",
             "ev-mvt-13-033-mg-potassium",
             "ev-mvt-06-754-mg-potassium",
             "ev-mvt-06-047-mg-potassium",
@@ -1070,6 +1238,7 @@
             "ev-mvt-06-042-µg-folate",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_folate-per_100g",
             "ev-mvt-08-019-µg-folate",
+            "ev-mvt-db-e63b6e0656a2-µg-folate",
             "ev-mvt-13-033-µg-folate",
             "ev-mvt-06-754-µg-folate",
             "ev-mvt-06-047-µg-folate",
@@ -1083,6 +1252,7 @@
             "ev-mvt-06-042-µg-b12",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_b12-per_100g",
             "ev-mvt-08-019-µg-b12",
+            "ev-mvt-db-e63b6e0656a2-µg-b12",
             "ev-mvt-13-033-µg-b12",
             "ev-mvt-06-754-µg-b12",
             "ev-mvt-06-047-µg-b12",
@@ -1096,6 +1266,7 @@
             "ev-mvt-06-042-µg-vitamin-d",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_d-per_100g",
             "ev-mvt-08-019-µg-vitamin-d",
+            "ev-mvt-db-e63b6e0656a2-µg-vitamin-d",
             "ev-mvt-13-033-µg-vitamin-d",
             "ev-mvt-06-754-µg-vitamin-d",
             "ev-mvt-06-047-µg-vitamin-d",
@@ -1109,6 +1280,7 @@
             "ev-mvt-06-042-mg-vitamin-c",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_c-per_100g",
             "ev-mvt-08-019-mg-vitamin-c",
+            "ev-mvt-db-e63b6e0656a2-mg-vitamin-c",
             "ev-mvt-13-033-mg-vitamin-c",
             "ev-mvt-06-754-mg-vitamin-c",
             "ev-mvt-06-047-mg-vitamin-c",
@@ -1122,6 +1294,7 @@
             "ev-mvt-06-042-mg-vitamin-e",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-mg_vitamin_e-per_100g",
             "ev-mvt-08-019-mg-vitamin-e",
+            "ev-mvt-db-e63b6e0656a2-mg-vitamin-e",
             "ev-mvt-13-033-mg-vitamin-e",
             "ev-mvt-06-754-mg-vitamin-e",
             "ev-mvt-06-047-mg-vitamin-e",
@@ -1135,6 +1308,7 @@
             "ev-mvt-06-042-µg-vitamin-a-rae",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_vitamin_a_rae-per_100g",
             "ev-mvt-08-019-µg-vitamin-a-rae",
+            "ev-mvt-db-e63b6e0656a2-µg-vitamin-a-rae",
             "ev-mvt-13-033-µg-vitamin-a-rae",
             "ev-mvt-06-754-µg-vitamin-a-rae",
             "ev-mvt-06-047-µg-vitamin-a-rae",
@@ -1148,6 +1322,7 @@
             "ev-mvt-06-042-µg-iodine",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_iodine-per_100g",
             "ev-mvt-08-019-µg-iodine",
+            "ev-mvt-db-e63b6e0656a2-µg-iodine",
             "ev-mvt-13-033-µg-iodine",
             "ev-mvt-06-754-µg-iodine",
             "ev-mvt-06-047-µg-iodine",
@@ -1161,6 +1336,7 @@
             "ev-mvt-06-042-µg-selenium",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-µg_selenium-per_100g",
             "ev-mvt-08-019-µg-selenium",
+            "ev-mvt-db-e63b6e0656a2-µg-selenium",
             "ev-mvt-13-033-µg-selenium",
             "ev-mvt-06-754-µg-selenium",
             "ev-mvt-06-047-µg-selenium",
@@ -1174,6 +1350,7 @@
             "ev-mvt-06-042-g-salt",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_salt-per_100g",
             "ev-mvt-08-019-g-salt",
+            "ev-mvt-db-e63b6e0656a2-g-salt",
             "ev-mvt-13-033-g-salt",
             "ev-mvt-06-754-g-salt",
             "ev-mvt-06-047-g-salt",
@@ -1187,6 +1364,7 @@
             "ev-mvt-06-042-g-saturated-fat",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_saturated_fat-per_100g",
             "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-db-e63b6e0656a2-g-saturated-fat",
             "ev-mvt-13-033-g-saturated-fat",
             "ev-mvt-06-754-g-saturated-fat",
             "ev-mvt-06-047-g-saturated-fat",
@@ -1200,6 +1378,7 @@
             "ev-mvt-06-042-g-added-sugar",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_added_sugar-per_100g",
             "ev-mvt-08-019-g-added-sugar",
+            "ev-mvt-db-e63b6e0656a2-g-added-sugar",
             "ev-mvt-13-033-g-added-sugar",
             "ev-mvt-06-754-g-added-sugar",
             "ev-mvt-06-047-g-added-sugar",
@@ -1213,6 +1392,7 @@
             "ev-mvt-06-042-kcal",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-kcal-per_100g",
             "ev-mvt-08-019-kcal",
+            "ev-mvt-db-e63b6e0656a2-kcal",
             "ev-mvt-13-033-kcal",
             "ev-mvt-06-754-kcal",
             "ev-mvt-06-047-kcal",
@@ -1226,6 +1406,7 @@
             "ev-mvt-06-042-g-carbohydrate",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_carbohydrate-per_100g",
             "ev-mvt-08-019-g-carbohydrate",
+            "ev-mvt-db-e63b6e0656a2-g-carbohydrate",
             "ev-mvt-13-033-g-carbohydrate",
             "ev-mvt-06-754-g-carbohydrate",
             "ev-mvt-06-047-g-carbohydrate",
@@ -1239,6 +1420,7 @@
             "ev-mvt-06-042-g-fiber",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fiber-per_100g",
             "ev-mvt-08-019-g-fiber",
+            "ev-mvt-db-e63b6e0656a2-g-fiber",
             "ev-mvt-13-033-g-fiber",
             "ev-mvt-06-754-g-fiber",
             "ev-mvt-06-047-g-fiber",
@@ -1252,6 +1434,7 @@
             "ev-mvt-06-042-g-total-sugar",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_total_sugar-per_100g",
             "ev-mvt-08-019-g-total-sugar",
+            "ev-mvt-db-e63b6e0656a2-g-total-sugar",
             "ev-mvt-13-033-g-total-sugar",
             "ev-mvt-06-754-g-total-sugar",
             "ev-mvt-06-047-g-total-sugar",
@@ -1265,6 +1448,7 @@
             "ev-mvt-06-042-g-fat",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_fat-per_100g",
             "ev-mvt-08-019-g-fat",
+            "ev-mvt-db-e63b6e0656a2-g-fat",
             "ev-mvt-13-033-g-fat",
             "ev-mvt-06-754-g-fat",
             "ev-mvt-06-047-g-fat",
@@ -1278,6 +1462,7 @@
             "ev-mvt-06-042-g-saturated-fat",
             "ev-borrow-ing-vineddik-from-ing-mvt-eplecidereddik-g_saturated_fat-per_100g",
             "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-db-e63b6e0656a2-g-saturated-fat",
             "ev-mvt-13-033-g-saturated-fat",
             "ev-mvt-06-754-g-saturated-fat",
             "ev-mvt-06-047-g-saturated-fat",
@@ -1287,7 +1472,7 @@
           "caveats": [
             "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 13 av 16 linjer fikk masse; uløste linjer inngår ikke.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.",
             "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
             "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
             "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
@@ -1300,18 +1485,18 @@
         "subjectId": "recipe-gazpacho",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 73.30792629003739,
-        "confidence": 0.46902691511387123,
+        "value": 73.9526736693862,
+        "confidence": 0.47465248890023737,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-10T03:56:50.017Z",
+        "computedAt": "2026-12-26T08:52:34.425Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
             {
               "label": "Klimagassutslipp",
-              "contribution": 20.712047697966906,
-              "value": 74.56337171268086,
+              "contribution": 20.839739441360706,
+              "value": 75.02306198889853,
               "weight": 0.2777777777777778,
               "evidenceIds": [
                 "ev-pn-co2e-ing-mvt-loff",
@@ -1320,18 +1505,20 @@
                 "ev-pn-co2e-ing-mvt-agurk",
                 "ev-pn-co2e-ing-mvt-hvitlok",
                 "ev-pn-co2e-ing-mvt-lok",
+                "ev-agb-fb-co2e-ing-vineddik",
                 "ev-pn-co2e-ing-mvt-olivenolje",
+                "ev-pn-co2e-ing-chili",
                 "ev-pn-co2e-ing-mvt-tomat",
                 "ev-pn-co2e-ing-mvt-paprika-gronn",
                 "ev-pn-co2e-ing-mvt-agurk",
                 "ev-pn-co2e-ing-mvt-loff"
               ],
-              "note": "Delskår 74.6/100 (rettens massevektede intensitet: 1.414679 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+              "note": "Delskår 75.0/100 (rettens massevektede intensitet: 1.376514 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
             },
             {
               "label": "Arealbeslag",
-              "contribution": 12.98491797177418,
-              "value": 77.90950783064508,
+              "contribution": 13.053380202078756,
+              "value": 78.32028121247254,
               "weight": 0.16666666666666666,
               "evidenceIds": [
                 "ev-pn-land-ing-mvt-loff",
@@ -1341,29 +1528,31 @@
                 "ev-pn-land-ing-mvt-hvitlok",
                 "ev-pn-land-ing-mvt-lok",
                 "ev-pn-land-ing-mvt-olivenolje",
+                "ev-pn-land-ing-chili",
                 "ev-pn-land-ing-mvt-tomat",
                 "ev-pn-land-ing-mvt-paprika-gronn",
                 "ev-pn-land-ing-mvt-agurk",
                 "ev-pn-land-ing-mvt-loff"
               ],
-              "note": "Delskår 77.9/100 (rettens massevektede intensitet: 1.603867 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+              "note": "Delskår 78.3/100 (rettens massevektede intensitet: 1.55794 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 7.854320364406938,
-              "value": 70.68888327966245,
+              "contribution": 8.18817489161294,
+              "value": 73.69357402451647,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-agb-ecotox-ing-mvt-hvitlok",
                 "ev-agb-ecotox-ing-mvt-lok",
+                "ev-agb-fb-ecotox-ing-vineddik",
                 "ev-agb-ecotox-ing-mvt-olivenolje"
               ],
-              "note": "Delskår 70.7/100 (rettens massevektede intensitet: 25.601667 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 73.7/100 (rettens massevektede intensitet: 21.2564 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
-              "contribution": 4.388944686430501,
-              "value": 39.500502177874516,
+              "contribution": 4.480213038379008,
+              "value": 40.32191734541108,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-watersc-ing-mvt-loff",
@@ -1372,18 +1561,20 @@
                 "ev-pn-watersc-ing-mvt-agurk",
                 "ev-pn-watersc-ing-mvt-hvitlok",
                 "ev-pn-watersc-ing-mvt-lok",
+                "ev-agb-fb-watersc-ing-vineddik",
                 "ev-pn-watersc-ing-mvt-olivenolje",
+                "ev-pn-watersc-ing-chili",
                 "ev-pn-watersc-ing-mvt-tomat",
                 "ev-pn-watersc-ing-mvt-paprika-gronn",
                 "ev-pn-watersc-ing-mvt-agurk",
                 "ev-pn-watersc-ing-mvt-loff"
               ],
-              "note": "Delskår 39.5/100 (rettens massevektede intensitet: 12748.655277 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+              "note": "Delskår 40.3/100 (rettens massevektede intensitet: 12268.010611 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 17.77777777777778,
-              "value": 80,
+              "contribution": 17.777777777777775,
+              "value": 79.99999999999999,
               "weight": 0.2222222222222222,
               "evidenceIds": [
                 "ev-deduce-bio-ing-mvt-paprika-gronn",
@@ -1398,8 +1589,8 @@
             },
             {
               "label": "Eutrofiering og forsuring",
-              "contribution": 9.589917791681076,
-              "value": 86.3092601251297,
+              "contribution": 9.613388318177016,
+              "value": 86.52049486359314,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-so2e-ing-mvt-loff",
@@ -1409,6 +1600,7 @@
                 "ev-pn-so2e-ing-mvt-hvitlok",
                 "ev-pn-so2e-ing-mvt-lok",
                 "ev-pn-so2e-ing-mvt-olivenolje",
+                "ev-pn-so2e-ing-chili",
                 "ev-pn-so2e-ing-mvt-tomat",
                 "ev-pn-so2e-ing-mvt-paprika-gronn",
                 "ev-pn-so2e-ing-mvt-agurk",
@@ -1420,12 +1612,13 @@
                 "ev-pn-po4e-ing-mvt-hvitlok",
                 "ev-pn-po4e-ing-mvt-lok",
                 "ev-pn-po4e-ing-mvt-olivenolje",
+                "ev-pn-po4e-ing-chili",
                 "ev-pn-po4e-ing-mvt-tomat",
                 "ev-pn-po4e-ing-mvt-paprika-gronn",
                 "ev-pn-po4e-ing-mvt-agurk",
                 "ev-pn-po4e-ing-mvt-loff"
               ],
-              "note": "Delskår 86.3/100 (rettens massevektede intensitet: snitt av 12.321328 g SO2e/kg → 100 − 15·log2(1 + v/10) og 5.877779 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 86.5/100 (rettens massevektede intensitet: snitt av 12.059325 g SO2e/kg → 100 − 15·log2(1 + v/10) og 5.755753 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
             }
           ],
           "evidenceIds": [
@@ -1435,7 +1628,9 @@
             "ev-pn-co2e-ing-mvt-agurk",
             "ev-pn-co2e-ing-mvt-hvitlok",
             "ev-pn-co2e-ing-mvt-lok",
+            "ev-agb-fb-co2e-ing-vineddik",
             "ev-pn-co2e-ing-mvt-olivenolje",
+            "ev-pn-co2e-ing-chili",
             "ev-pn-co2e-ing-mvt-tomat",
             "ev-pn-co2e-ing-mvt-paprika-gronn",
             "ev-pn-co2e-ing-mvt-agurk",
@@ -1447,12 +1642,14 @@
             "ev-pn-land-ing-mvt-hvitlok",
             "ev-pn-land-ing-mvt-lok",
             "ev-pn-land-ing-mvt-olivenolje",
+            "ev-pn-land-ing-chili",
             "ev-pn-land-ing-mvt-tomat",
             "ev-pn-land-ing-mvt-paprika-gronn",
             "ev-pn-land-ing-mvt-agurk",
             "ev-pn-land-ing-mvt-loff",
             "ev-agb-ecotox-ing-mvt-hvitlok",
             "ev-agb-ecotox-ing-mvt-lok",
+            "ev-agb-fb-ecotox-ing-vineddik",
             "ev-agb-ecotox-ing-mvt-olivenolje",
             "ev-pn-watersc-ing-mvt-loff",
             "ev-pn-watersc-ing-mvt-tomat",
@@ -1460,7 +1657,9 @@
             "ev-pn-watersc-ing-mvt-agurk",
             "ev-pn-watersc-ing-mvt-hvitlok",
             "ev-pn-watersc-ing-mvt-lok",
+            "ev-agb-fb-watersc-ing-vineddik",
             "ev-pn-watersc-ing-mvt-olivenolje",
+            "ev-pn-watersc-ing-chili",
             "ev-pn-watersc-ing-mvt-tomat",
             "ev-pn-watersc-ing-mvt-paprika-gronn",
             "ev-pn-watersc-ing-mvt-agurk",
@@ -1479,6 +1678,7 @@
             "ev-pn-so2e-ing-mvt-hvitlok",
             "ev-pn-so2e-ing-mvt-lok",
             "ev-pn-so2e-ing-mvt-olivenolje",
+            "ev-pn-so2e-ing-chili",
             "ev-pn-so2e-ing-mvt-tomat",
             "ev-pn-so2e-ing-mvt-paprika-gronn",
             "ev-pn-so2e-ing-mvt-agurk",
@@ -1490,6 +1690,7 @@
             "ev-pn-po4e-ing-mvt-hvitlok",
             "ev-pn-po4e-ing-mvt-lok",
             "ev-pn-po4e-ing-mvt-olivenolje",
+            "ev-pn-po4e-ing-chili",
             "ev-pn-po4e-ing-mvt-tomat",
             "ev-pn-po4e-ing-mvt-paprika-gronn",
             "ev-pn-po4e-ing-mvt-agurk",
@@ -1497,7 +1698,7 @@
           ],
           "caveats": [
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 13 av 16 linjer fikk masse; uløste linjer inngår ikke.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.",
             "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
           ]
         },
@@ -1509,10 +1710,10 @@
         "dimension": "welfare",
         "basis": "unspecified",
         "value": 100,
-        "confidence": 0.8125,
+        "confidence": 0.875,
         "formulaVersion": "welfare-recipe@2.0.0",
         "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-        "computedAt": "2026-12-10T03:56:50.017Z",
+        "computedAt": "2026-12-26T08:52:34.425Z",
         "explanation": {
           "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
           "factors": [
@@ -1529,7 +1730,7 @@
           "caveats": [
             "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 13 av 16 linjer fikk masse; uløste linjer inngår ikke.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.",
             "Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen."
           ]
         },
@@ -1540,29 +1741,29 @@
         "subjectId": "recipe-gazpacho",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 83.04787351176329,
-        "confidence": 0.6306721003873477,
+        "value": 83.48098059895361,
+        "confidence": 0.6651546440071463,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-10T03:56:50.017Z",
+        "computedAt": "2026-12-26T08:52:34.425Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
             {
               "label": "Helse (rett)",
-              "contribution": 77.34263516723388,
-              "value": 77.34263516723388,
+              "contribution": 77.89548386149384,
+              "value": 77.89548386149384,
               "weight": 0.3,
               "evidenceIds": [],
-              "note": "77.3/100 (health-recipe@1.3.0), eksponent 0.3"
+              "note": "77.9/100 (health-recipe@1.3.0), eksponent 0.3"
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 73.30792629003739,
-              "value": 73.30792629003739,
+              "contribution": 73.9526736693862,
+              "value": 73.9526736693862,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "73.3/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "74.0/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
@@ -1577,7 +1778,7 @@
           "caveats": [
             "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ufullstendig masse: 13 av 16 linjer fikk masse; uløste linjer inngår ikke.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper.",
             "Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
           ]
         },
@@ -1593,7 +1794,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-02T21:13:32.808Z",
-    "updatedAt": "2026-12-10T04:05:26.303Z"
+    "updatedAt": "2026-12-26T08:52:55.983Z"
   },
   "sourceIngredientLines": [
     "2 oz (50 g) 2–3 day-old white bread (optional—leave out for a thinner soup)",

@@ -1,0 +1,41 @@
+{
+  "candidateId": "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Retten er frityrstekt, men oljen har ingen mengde i kilden og er ikke med i noen av skårene. Fettet retten trekker til seg, kan bety mye for helseskåren. Forklaringen sier tydelig at oljen ikke er regnet med."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Biodiversitet og avskoging mangler data, og miljøskåren (82) har bare 36 % sikkerhet. Tallet bør leses som et grovt anslag og ikke sammenlignes direkte med retter der alt er dekket."
+      },
+      {
+        "category": "kildevalg",
+        "detail": "Næringstallene for lønnesirup og brunt sukker er hentet fra databasens matvaretabellrader. Sirup er en av hovedingrediensene, så valget av rad betyr mye for helseskåren."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Lønnesirupen er regnet om fra ¾ amerikansk kopp til 178 ml. Omregningen er riktig, men noe sirup blir trolig igjen i kjelen."
+      }
+    ],
+    "requiredActions": [
+      "Avklar hvor mye frityrolje retten trekker til seg, etter en sporbar regel, så fettet kan regnes med."
+    ],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Uklar/uspesifisert mengde (linje 6)",
+      "Uklar/uspesifisert mengde (linje 7)"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.3591410435377007 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}
