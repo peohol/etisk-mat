@@ -86,6 +86,8 @@ export const INBOX_ITEM_SCHEMA = z.object({
   sourceTitle: z.string().min(1).optional(),
   /** Råinnhold (tekst/HTML) fra kildesiden. */
   rawSourceContent: z.string().min(1),
+  /** Innsendingen fra admin elementet kom fra; følger med til kandidaten. */
+  submissionId: z.string().min(1).optional(),
 });
 export type InboxItem = z.infer<typeof INBOX_ITEM_SCHEMA>;
 

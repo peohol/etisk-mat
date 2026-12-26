@@ -72,6 +72,10 @@ Intaket bruker den dedikerte kilden `src-admin-manual-entry` (manuell registreri
 unntak. Idempotent: kjør gjerne på nytt – allerede inntatte rader står som `queued` og hoppes over.
 Krever `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (samme som de andre apply-stegene).
 
+Lenker innsendingen til en kilde som er godkjent for oppskrifter (i dag Wikibooks Cookbook), henter
+intaket siden med crawleren og tar den inn under kildens egen id; innlimt tekst brukes ikke (ADR 20261226-0mm0).
+Høyst ti lenkede sider per kjøring. Lenker til andre nettsteder tas aldri inn.
+
 ## Manuell kjøring (fungerer også i en vanlig økt)
 
 ```bash
@@ -194,7 +198,8 @@ GJØR DETTE:
 
 REGLER (ufravikelige):
 - ALDRI hent oppskriftsinnhold fra nettet / fri crawling. Du jobber KUN med det som ligger i
-  data/pipeline/inbox/ (inkl. det `intake-submissions` la inn). UNNTAK: `acquire-gaps` henter
+  data/pipeline/inbox/ (inkl. det `intake-submissions` la inn). UNNTAK: `intake-submissions` henter
+  sider innsendinger lenker til i en godkjent oppskriftskilde, og `acquire-gaps` henter
   strukturerte fakta fra GODKJENTE kilder (Matvaretabellen ADR 0073, Kassalapp) – sanksjonert, kun
   via CLI.
 - ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer i

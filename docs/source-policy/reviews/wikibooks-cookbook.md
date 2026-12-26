@@ -24,7 +24,8 @@ plattformens **første godkjente oppskrifts-crawlekilde** (ADR 0086).
    strukturerte fakta og omskriver dem til stilguiden.
 3. **Åpent innhold:** Ingen innlogging, betalingsmur eller tekniske sperrer omgås. Leser-stien
    (`?action=raw`) er åpen.
-4. **Omfangsvurdering:** Vi henter et begrenset, kuratert utvalg (start: 5 oppskrifter). Ingen
+4. **Omfangsvurdering:** Vi henter et begrenset, kuratert utvalg: frølisten og sider en redaktør lenker til
+   i «Ny oppskrift», høyst ti per kjøring (ADR 20261226-0mm0). Ingen
    systematisk tømming av domenet (databasevern, åvl. § 24). Tak settes av frølisten + crawler-
    rate limits.
 5. **Henteregler (kode, ikke KI):** identifiserende User-Agent med kontaktinfo, robots-respekt,

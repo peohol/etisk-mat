@@ -130,7 +130,7 @@ describe("nye oppskrifter fra admin i agentkøen (ADR 0188)", () => {
     expect(await follow("ekstern")).toMatchObject({ ok: true, data: { blocked: true } });
     expect(await follow("fast")).toMatchObject({ ok: true, data: { stuck: true, blocked: true } });
     expect(released.map((item) => item.reason)).toEqual(["blocked", "blocked"]);
-    expect(released[0]!.note).toContain("ekstern kilde-URL");
+    expect(released[0]!.note).toContain("ikke er godkjent");
   });
 
   it("en innsending i pipelinen leveres, og trinn C/D tar over", async () => {

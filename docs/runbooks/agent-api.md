@@ -306,6 +306,7 @@ ADR 0188. Utføreren importerer; agentkøen passer på at innsendingen ikke blir
    (`waiting_for_intake`, `external_source`, `taken_in`, `in_pipeline`, `discarded`).
 2. Kunnskap (eller koordinator): `claim_task` (`import_recipe`) → `follow_up_import`. Svaret sier hva
    som skjedde: ferdig (i pipelinen eller forkastet), venter fortsatt, ny kjøring bestilt (etter
-   30 minutter; én per innsending per 2 timer), eller blokkert (ekstern kilde, eller fast i over 24 timer).
+   30 minutter; én per innsending per 2 timer), eller blokkert (lenke til en kilde som
+   ikke er godkjent, eller fast i over 24 timer). En lenke til Wikibooks Cookbook tas inn (ADR 20261226-0mm0).
 3. Blokkerte oppgaver tas av koordinatoren med `list_blocked_tasks` og eventuelt et spørsmål til
    redaksjonen (`raise_clarification`).

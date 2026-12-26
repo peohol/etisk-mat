@@ -37,6 +37,14 @@ describe("buildRecipeSubmission", () => {
     expect(s.note).toBe("fra bok");
   });
 
+  it("godtar bare en lenke, i lenkefeltet eller limt inn som tekst", () => {
+    const url = "https://en.wikibooks.org/wiki/Cookbook:Falafel";
+    for (const input of [{ rawText: "", sourceUrl: url }, { rawText: ` ${url}\n` }]) {
+      expect(buildRecipeSubmission(input, CTX)).toMatchObject({ rawText: url, sourceUrl: url });
+    }
+    expect(buildRecipeSubmission({ rawText: `Se ${url}` }, CTX).sourceUrl).toBeUndefined();
+  });
+
   it("kaster på tom oppskriftstekst", () => {
     expect(() => buildRecipeSubmission({ rawText: "   " }, CTX)).toThrow();
   });

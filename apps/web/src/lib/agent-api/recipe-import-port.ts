@@ -1,10 +1,11 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import {
-  hasExternalSourceUrl,
+  normalizeSourceUrlKey,
   submissionIdFromSourceUrl,
   type RecipeSubmission,
 } from "@etisk-mat/domain";
+import { submissionRoute } from "@etisk-mat/recipe-crawler";
 import type { RecipeImportPort, RecipeImportView } from "@etisk-mat/agent-api";
 import { loadPipelineAdminData, type PipelineCandidateView } from "@/data/pipeline-admin";
 import { loadCandidateRecipe } from "@/data/recipe-review";
@@ -29,6 +30,23 @@ const lockBaseline = (submissionId: string) =>
   createHash("sha256").update(`intake:${submissionId}`).digest("hex");
 const lockSince = () => new Date(Date.now() - IMPORT_LOCK_HOURS * 3_600_000).toISOString();
 
+/** Kandidatene, slått opp på innsendingen de kom fra og på kildesiden de ble hentet fra. */
+interface CandidateIndex {
+  bySubmission: Map<string, PipelineCandidateView>;
+  bySourceUrl: Map<string, PipelineCandidateView>;
+}
+
+function indexCandidates(candidates: readonly PipelineCandidateView[]): CandidateIndex {
+  const index: CandidateIndex = { bySubmission: new Map(), bySourceUrl: new Map() };
+  for (const candidate of candidates) {
+    // Innsendinger fra før `submissionId` fantes på kandidaten, kjennes igjen på kilde-URL-en.
+    const submissionId = candidate.submissionId ?? submissionIdFromSourceUrl(candidate.sourceUrl);
+    if (submissionId) index.bySubmission.set(submissionId, candidate);
+    index.bySourceUrl.set(normalizeSourceUrlKey(candidate.sourceUrl), candidate);
+  }
+  return index;
+}
+
 /** Alle innsendinger. Kaster ved lagringsfeil, så en feil aldri ser ut som «ingen innsendinger». */
 async function loadSubmissions(): Promise<RecipeSubmission[]> {
   const repo = getRecipeSubmissionRepository();
@@ -50,17 +68,23 @@ async function runRequests(): Promise<Map<string, string>> {
 
 function describe(
   submission: RecipeSubmission,
-  candidates: Map<string, PipelineCandidateView>,
+  candidates: CandidateIndex,
   requested: Map<string, string>,
 ): RecipeImportView {
-  const candidate = candidates.get(submission.id);
+  const route = submissionRoute(submission);
+  const candidate =
+    candidates.bySubmission.get(submission.id) ??
+    // Lenket til en side vi alt har: innsendingen følger den kandidaten.
+    (route.kind === "approved_link"
+      ? candidates.bySourceUrl.get(normalizeSourceUrlKey(route.page.url))
+      : undefined);
   const state: RecipeImportView["state"] = candidate
     ? "in_pipeline"
     : submission.status === "discarded"
       ? "discarded"
       : submission.status === "queued"
         ? "taken_in"
-        : hasExternalSourceUrl(submission)
+        : route.kind === "external"
           ? "external_source"
           : "waiting_for_intake";
   return {
@@ -81,11 +105,7 @@ function describe(
 
 async function loadViews(): Promise<RecipeImportView[]> {
   const [submissions, requested] = await Promise.all([loadSubmissions(), runRequests()]);
-  const candidates = new Map<string, PipelineCandidateView>();
-  for (const candidate of loadPipelineAdminData().candidates) {
-    const submissionId = submissionIdFromSourceUrl(candidate.sourceUrl);
-    if (submissionId) candidates.set(submissionId, candidate);
-  }
+  const candidates = indexCandidates(loadPipelineAdminData().candidates);
   return submissions.map((submission) => describe(submission, candidates, requested));
 }
 

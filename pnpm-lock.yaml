@@ -59,6 +59,9 @@ importers:
       '@etisk-mat/public-data':
         specifier: workspace:*
         version: link:../../packages/public-data
+      '@etisk-mat/recipe-crawler':
+        specifier: workspace:*
+        version: link:../../packages/recipe-crawler
       '@etisk-mat/repository':
         specifier: workspace:*
         version: link:../../packages/repository
@@ -342,6 +345,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../domain
+      '@etisk-mat/sources':
+        specifier: workspace:*
+        version: link:../sources
     devDependencies:
       typescript:
         specifier: ^5.7.2

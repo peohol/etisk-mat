@@ -111,6 +111,8 @@ export const RecipeCandidate = z.object({
   sourceSnapshotId: Id.optional(),
   /** Utkast-oppskriften kandidaten bygger (settes ved `extracted`/`standardized`). */
   recipeId: Id.optional(),
+  /** Innsendingen fra admin kandidaten kom fra (`RecipeSubmission.id`), når den ble sendt inn der. */
+  submissionId: Id.optional(),
   /** Tittel slik den fremstår i kilden (kan avvike fra standardisert tittel). */
   sourceTitle: z.string().min(1).optional(),
   /** Kildespråk (BCP 47, f.eks. "en", "nb"). */
