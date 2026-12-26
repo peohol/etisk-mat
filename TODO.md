@@ -136,6 +136,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       egne ingredienser (#722).
 - [x] Nye varer i sauser og «annet» som navneregelen ikke kjenner, står som ukjente til de er vurdert, og en
       animalsk hovedingrediens uten mengde gir «Ikke vurdert» dyrevelferd (#714).
+- [x] Agentene kan ikke gi storfekjøtt dyrevelferd fra melkeku eller et annet dyr mens storfe mangler egen
+      rubrikk, og melkeku avvises for alt kjøtt (#760).
 - [x] Et allergen eller et annet valg går ikke lenger tapt når leseren går videre med en gang: det skrives på
       enheten straks og ligger der til kontoen har det (#737).
 - [ ] Slår leseren av «Husk» og går videre før kontoen har svart, kan de lagrede valgene bli liggende på kontoen.

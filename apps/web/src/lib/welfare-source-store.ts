@@ -1,5 +1,10 @@
 import "server-only";
-import { isWelfareRelevant, WelfareSourceAnimal } from "@etisk-mat/domain";
+import {
+  isWelfareRelevant,
+  welfareAnimalRejection,
+  welfareRubricMissingReason,
+  WelfareSourceAnimal,
+} from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { knownIngredient } from "@/data/ingredient-catalogue";
@@ -42,14 +47,14 @@ export function welfareSourceIneligibility(
       ? null
       : "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.";
   }
+  const ingredient = knownIngredient(ingredientId);
   if (!eligibleWelfareIngredientIds().has(ingredientId)) {
-    const ingredient = knownIngredient(ingredientId);
     if (ingredient !== undefined && isWelfareRelevant(ingredient)) {
       return "Ingrediensen er eller kan være animalsk, men er ikke kjøtt, fisk, egg eller meieri alene (som honning og majones). Vi har ingen velferdskilde som gjelder hele varen, så dyrevelferden vises som «Ikke vurdert».";
     }
     return "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).";
   }
-  return null;
+  return ingredient === undefined ? null : welfareRubricMissingReason(ingredient);
 }
 
 export async function storeWelfareSource(
@@ -86,6 +91,11 @@ export async function storeWelfareSource(
       error: "Regelen for importert meieri gjelder bare norsk melkeku som stedfortreder.",
     };
   }
+  const rejection = welfareAnimalRejection(
+    knownIngredient(ingredientId)?.category,
+    parsedAnimal.data,
+  );
+  if (rejection) return { ok: false, code: "invalid_lookup", error: rejection };
   if (rationale.length === 0) {
     return { ok: false, code: "invalid_input", error: "Skriv en kort begrunnelse for valget." };
   }
