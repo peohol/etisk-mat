@@ -228,6 +228,8 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     ];
     const blocked = setup({ heldBack });
     blocked.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "nutrition", status: "blocked" });
+    // En ledig prisoppgave gir ikke næringen oppskriften mangler.
+    blocked.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "price" });
     expect((await blocked.advance()).attention).toEqual([
       expect.objectContaining({ reason: "held_back", id: "k1", missing: heldBack[0]!.missing }),
     ]);

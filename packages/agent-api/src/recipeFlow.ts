@@ -96,16 +96,21 @@ function affectsNextRun(task: AgentTask): boolean {
   );
 }
 
-/** Er noen i gang med, eller klar til å ta, det oppskriften mangler? Blokkerte oppgaver teller ikke. */
+/**
+ * Er noen i gang med, eller klar til å ta, det oppskriften mangler? Blokkerte oppgaver teller ikke, og heller
+ * ikke oppgaver om noe annet ved ingrediensen, som pris. Ingen oppgave gir vekt til en vurdert ingrediens.
+ */
 function isBeingFilled(recipe: HeldBackRecipe, tasks: readonly AgentTask[]): boolean {
-  const missing = new Set(recipe.missing.map((item) => item.ingredientId));
-  return tasks.some(
-    (task) =>
-      task.status !== "blocked" &&
-      task.subjectType === "ingredient" &&
-      // Et nytt utkast har databasens id på oppgaven, og fil-id-en i payload.
-      (missing.has(task.subjectId) || missing.has(String(task.payload.fixtureId))),
-  );
+  return tasks.some((task) => {
+    if (task.status === "blocked" || task.subjectType !== "ingredient") return false;
+    return recipe.missing.some(
+      ({ ingredientId, lacks }) =>
+        // Et nytt utkast har databasens id på oppgaven, og fil-id-en i payload.
+        (task.subjectId === ingredientId || task.payload.fixtureId === ingredientId) &&
+        (task.subjectDetail === NEW_INGREDIENT_REVIEW_DETAIL ||
+          (lacks === "nutrition" && task.subjectDetail.startsWith("nutrition"))),
+    );
+  });
 }
 
 /** Antall per type, for eksempel `fill_gap: nutrition`. Interne id-er på oppskrifter utelates. */
