@@ -373,8 +373,29 @@ export async function seedPublishedCorpus(
 }
 
 /**
+ * Oppskriftene i skriverekkefølge: en underoppskrift kommer før retten som bruker den, ellers stopper
+ * fremmednøkkelen `recipe_ingredients.sub_recipe_id`. Rekkefølgen er ellers uendret.
+ */
+function subRecipesFirst(recipes: readonly Recipe[]): Recipe[] {
+  const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  const ordered = new Set<Recipe>();
+  const visited = new Set<string>();
+  const visit = (recipe: Recipe): void => {
+    if (visited.has(recipe.id)) return;
+    visited.add(recipe.id);
+    for (const { subRecipeId } of recipe.ingredients) {
+      const sub = subRecipeId === undefined ? undefined : byId.get(subRecipeId);
+      if (sub !== undefined) visit(sub);
+    }
+    ordered.add(recipe);
+  };
+  recipes.forEach(visit);
+  return [...ordered];
+}
+
+/**
  * Skriver et ferdig forberedt (og eventuelt smalnet) korpus i FK-trygg rekkefølge (kilde-records →
- * snapshots → ingrediens-utkast → oppskrifter). Delt av `seedPublishedCorpus` (hele køen) og
+ * snapshots → ingrediens-utkast → oppskrifter, underoppskrifter først). Delt av `seedPublishedCorpus` (hele køen) og
  * `projectPublishedRecipe` (én oppskrift), så skriverekkefølgen finnes kun ett sted. Avstemmer/sletter
  * ingenting – kalleren avgjør om (og hvordan) DB skal avstemmes mot allowlisten.
  */
@@ -396,7 +417,7 @@ async function persistPreparedCorpus(
       repositories.ingredients,
       true,
     ),
-    await persistPhase("recipe", prepared.recipes, repositories.recipes, true),
+    await persistPhase("recipe", subRecipesFirst(prepared.recipes), repositories.recipes, true),
   ];
 }
 
