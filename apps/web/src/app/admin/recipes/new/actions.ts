@@ -8,7 +8,7 @@ import { submissionRoute } from "@etisk-mat/recipe-crawler";
 import { createSupabaseAgentApiPorts, importFollowUpTask } from "@etisk-mat/agent-api";
 import { DRAFT_SUBMISSION_FIELD } from "@/lib/form-draft/field";
 import { parseSubmissionId } from "@/lib/form-draft/draft";
-import { triggerPipelineRun } from "@/lib/pipeline-trigger";
+import { requestPipelineRun } from "@/lib/agent-api/pipeline-run";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
@@ -73,14 +73,21 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
   // arbeid («after») fryses/forkastes når funksjonen avsluttes, så varselet ble aldri sendt. Ved å
   // avvente det her får vi også vite UTFALLET og kan vise admin i klartekst om varslingen virket –
   // uten at admin må lese serverlogger. Tidsplan-triggeren er uansett fallback (ingenting går tapt).
-  const trigger = await triggerPipelineRun(`Ny oppskrift i innboksen (${submission.id})`);
+  // Er en kjøring alt i gang, bestilles ingen ny: innsendingen tas med i den neste.
+  const trigger = await requestPipelineRun(
+    { submissionIds: [submission.id] },
+    "Ny oppskrift i innboksen.",
+    "Admin (ny oppskrift)",
+  ).catch(() => ({ outcome: "failed" as const }));
   await enqueueImportFollowUp(submission);
   finish(
     trigger.outcome === "sent"
       ? "ok_sent"
-      : trigger.outcome === "failed"
-        ? "ok_failed"
-        : "ok_unconfigured",
+      : trigger.outcome === "already_running"
+        ? "ok_waiting"
+        : trigger.outcome === "failed"
+          ? "ok_failed"
+          : "ok_unconfigured",
     draftId,
   );
 }

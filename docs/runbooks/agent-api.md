@@ -367,6 +367,14 @@ Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kj
 4. Koordinatoren: én `request_recipe_reruns` etter runden. Utføreren kjører `apply-recipe-reviews`,
    som forkaster oppskriften og arkiverer den.
 
+## Oppskriftsflyten: alle leddene i ett kall
+
+`advance_recipe_flow` (koordinator) legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til
+vurdering i køen, og ber om høyst én kjøring når runden er ferdig. Bruk den i stedet for å huske
+`enqueue_*`-kallene og `request_recipe_reruns` hver for seg. Hvem som kaller den, og hva svaret krever, står i
+[oppskriftsflyten](oppskriftsflyten.md). Alle bestillinger av en kjøring svarer `already_running` mens en annen
+kjøring pågår; det nye tas med i den neste.
+
 ## Nye oppskrifter fra admin (trinn E)
 
 ADR 0188. Utføreren importerer; agentkøen passer på at innsendingen ikke blir stående.

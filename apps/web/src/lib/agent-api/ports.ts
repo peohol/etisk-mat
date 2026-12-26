@@ -8,6 +8,7 @@ import {
 } from "@etisk-mat/agent-api";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createWebGapPort } from "./gap-port";
+import { createWebPipelineRunPort } from "./pipeline-run";
 import { createWebPricePort } from "./gap-fill-price";
 import { syncNewIngredients } from "./new-ingredient-sync";
 import { createWebRecipeDecisionPort } from "./recipe-decision-port";
@@ -17,7 +18,8 @@ import { createWebRecipeIssuePort } from "./recipe-issue-port";
 /**
  * Agent-API-ets porter slik web-appen leverer dem: Supabase-portene + hull-porten (ADR 0177),
  * «ikke aktuelt»-merkingene (ADR 0178), prisporten (ADR 0179) oppskriftsproblemene (ADR 0181) og
- * agentkontrollen av oppskrifter til vurdering (ADR 0187) og nye oppskrifter fra admin (ADR 0188).
+ * agentkontrollen av oppskrifter til vurdering (ADR 0187) og nye oppskrifter fra admin (ADR 0188),
+ * og kjøringene av fil-pipelinen.
  */
 export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
   return {
@@ -32,5 +34,6 @@ export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
     recipeIssues: createWebRecipeIssuePort(),
     recipeDecisions: createWebRecipeDecisionPort(),
     recipeImports: createWebRecipeImportPort(),
+    pipelineRuns: createWebPipelineRunPort(),
   };
 }

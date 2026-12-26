@@ -25,6 +25,10 @@ const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
     tone: "success",
     text: "Oppskriften er lagt i innboksen, og agenten er varslet om å starte snart. Resultatet dukker opp under «Oppskrifter og data» når den er ferdig.",
   },
+  ok_waiting: {
+    tone: "success",
+    text: "Oppskriften er lagt i innboksen. En behandling er alt i gang, så denne blir tatt med i den neste.",
+  },
   ok_unconfigured: {
     tone: "warning",
     text: "Oppskriften er lagt i innboksen og blir behandlet ved neste planlagte agent-kjøring. (Automatisk «start nå»-varsling er ikke slått på i dette miljøet ennå – den er valgfri; oppskriften går ikke tapt.)",

@@ -3,7 +3,8 @@ import { gapDimensionKey, IngredientReviewDecision, Recipe } from "@etisk-mat/do
 
 vi.mock("server-only", () => ({}));
 
-const { isReadyToResume } = await import("./recipe-readiness");
+const { resumeStatus } = await import("./recipe-readiness");
+const isReadyToResume = (...args: Parameters<typeof resumeStatus>) => resumeStatus(...args).ready;
 
 const TS = "2026-12-26T06:30:00.000Z";
 const line = (ingredientId: string, grams: number) => ({
@@ -94,5 +95,23 @@ describe("isReadyToResume", () => {
     expect(isReadyToResume(recipe, withoutWeight("ing-melk", "ing-lonnesirup"), coverage())).toBe(
       false,
     );
+  });
+
+  it("sier hva oppskriften mangler når den fortsatt holdes tilbake", () => {
+    expect(resumeStatus(recipe, allWeighed, coverage({ gapKeys: nutritionGap })).missing).toEqual([
+      { ingredientId: "ing-lonnesirup", lacks: "nutrition" },
+    ]);
+    // Uten en eneste linje med vekt kan ingenting skåres, og da er det vekten som mangler.
+    expect(
+      resumeStatus(recipe, withoutWeight("ing-melk", "ing-lonnesirup"), coverage()).missing,
+    ).toEqual([
+      { ingredientId: "ing-melk", lacks: "weight" },
+      { ingredientId: "ing-lonnesirup", lacks: "weight" },
+    ]);
+    // Mangler bare én linje vekt, holder den ikke igjen.
+    expect(resumeStatus(recipe, withoutWeight("ing-lonnesirup"), coverage())).toEqual({
+      ready: true,
+      missing: [],
+    });
   });
 });
