@@ -8,7 +8,7 @@ import type {
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
-import { loadGapCatalogueIngredients } from "@/data/published-ingredients";
+import { loadGapCatalogueIngredients, type CatalogueBasis } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { ingredientPriceView } from "@/data/ingredient-price";
@@ -103,18 +103,18 @@ function ingredientDimensionCoverage(
  * pris), så oversikten er alltid i samsvar med den enkelte siden. Kun ingredienser med hull returneres,
  * sortert på navn.
  */
-export async function computeIngredientGaps(): Promise<IngredientGap[]> {
-  return (await measureIngredientGaps()).gaps;
+export async function computeIngredientGaps(basis?: CatalogueBasis): Promise<IngredientGap[]> {
+  return (await measureIngredientGaps(basis)).gaps;
 }
 
 /** Hullene sammen med ingrediensene de er målt for: en ingrediens som ikke er målt, er ikke dekket. */
-export async function measureIngredientGaps(): Promise<{
+export async function measureIngredientGaps(basis?: CatalogueBasis): Promise<{
   measuredIds: ReadonlySet<string>;
   gaps: IngredientGap[];
 }> {
   const [inputs, ingredients] = await Promise.all([
     loadCoverageInputs(),
-    loadGapCatalogueIngredients(),
+    loadGapCatalogueIngredients(basis),
   ]);
 
   const gaps: IngredientGap[] = [];

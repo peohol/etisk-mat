@@ -49,6 +49,7 @@ import {
   describeGapState,
   gapKey,
   GapState,
+  cancelTasksWithoutGap,
   loadMarksByGap,
   notApplicableActions,
 } from "./notApplicable";
@@ -704,7 +705,7 @@ export const ACTIONS = [
   defineAction({
     name: "enqueue_gap_tasks",
     description:
-      "Legg åpne hull som agenten kan fylle (agentCanFill) inn i køen som fill_gap-oppgaver (kun koordinator). Idempotent: hull som alt har en aktiv oppgave, hoppes over.",
+      "Legg åpne hull som agenten kan fylle (agentCanFill) inn i køen som fill_gap-oppgaver (kun koordinator). Idempotent: hull som alt har en aktiv oppgave, hoppes over. Ledige oppgaver for hull som ikke finnes lenger, avbrytes (cancelled).",
     roles: ["koordinator"],
     input: z
       .object({
@@ -727,6 +728,7 @@ export const ACTIONS = [
           gapBlockedReason(gap) === null &&
           !marks.has(gapKey(gap.ingredientId, gap.dimension)),
       );
+      const cancelled = await cancelTasksWithoutGap(ports, input.dimensions, all, marks);
       // Hull med en aktiv oppgave (også blokkerte) teller ikke mot grensen, så de ikke stenger for resten.
       let created = 0;
       let considered = 0;
@@ -749,6 +751,7 @@ export const ACTIONS = [
         created,
         alreadyQueued: considered - created,
         remaining: open.length - considered,
+        cancelled,
       });
     },
   }),

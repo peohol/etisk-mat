@@ -22,15 +22,25 @@ import type {
 } from "@etisk-mat/domain";
 import {
   applyIngredientDisplayOverride,
+  indexIngredientDisplayOverrides,
   IngredientCategory as IngredientCategoryEnum,
 } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
-import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
-import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
+import {
+  loadActiveBorrowExpansion,
+  loadBorrowExpansionStrict,
+} from "@/lib/supabase/ingredient-data-borrow";
+import {
+  loadActiveDisplayOverrides,
+  loadIngredientDisplayOverridesStrict,
+} from "@/lib/supabase/ingredient-display-override";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
-import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
+import {
+  loadIngredientReviewDecisions,
+  loadIngredientReviewDecisionsStrict,
+} from "@/lib/supabase/ingredient-review";
 
 /** Matvaretabellen-korpuset (id → ingrediens) – kildebelagte ingredienser med næringsdata. */
 const corpusIngredientById = new Map<string, Ingredient>(
@@ -207,17 +217,54 @@ export function excludeDeletedIngredients(
   return ingredients.filter((ingredient) => !deletedKeys.has(ingredient.id));
 }
 
+/** Det databasen sier om hvilke ingredienser katalogen har, og kategorien deres. */
+export interface CatalogueBasis {
+  borrowExpansion: BorrowExpansion;
+  decisions: readonly IngredientReviewDecision[];
+  overrides: ReadonlyMap<string, IngredientDisplayOverride>;
+}
+
+/**
+ * Grunnlaget til visning. Kan noe ikke leses, brukes det som er i koden: da tas ingen nye utkast med, bare
+ * ingrediensene fra Matvaretabellen.
+ */
+async function loadCatalogueBasis(): Promise<CatalogueBasis> {
+  const [borrowExpansion, decisions, overrides] = await Promise.all([
+    loadActiveBorrowExpansion(),
+    loadIngredientReviewDecisions(),
+    loadActiveDisplayOverrides(),
+  ]);
+  return { borrowExpansion, decisions, overrides };
+}
+
+/**
+ * Som over, men `null` når noe ikke kan leses. For den som handler på at en ingrediens IKKE er i katalogen,
+ * som når oppgaver uten et hull avbrytes: en halv katalog ser ut som at hullene er borte.
+ */
+export async function loadCatalogueBasisStrict(): Promise<CatalogueBasis | null> {
+  const [borrowExpansion, decisions, overrides] = await Promise.all([
+    loadBorrowExpansionStrict(),
+    loadIngredientReviewDecisionsStrict(),
+    loadIngredientDisplayOverridesStrict(),
+  ]);
+  if (borrowExpansion === null || decisions === null || overrides === null) return null;
+  return { borrowExpansion, decisions, overrides: indexIngredientDisplayOverrides(overrides) };
+}
+
 /**
  * Ingrediens-katalogen for én forespørsel med aktive datalån (DB∪seed): lånt tetthet på låntakere og
  * DB-utlånere tatt med (så «lånt fra X»-lenken alltid har en side). Rask sti (statisk seed-katalog) når
  * ingen DB-lån finnes. Ingredienser admin har slettet (ADR 0167) er alltid utelatt.
  */
-export async function loadPublishedIngredients(): Promise<Ingredient[]> {
-  const [base, overrides, deletedKeys] = await Promise.all([
-    loadBorrowExpandedIngredients(),
-    loadActiveDisplayOverrides(),
+export async function loadPublishedIngredients(
+  basis?: Pick<CatalogueBasis, "borrowExpansion" | "overrides">,
+): Promise<Ingredient[]> {
+  const [borrowExpansion, overrides, deletedKeys] = await Promise.all([
+    basis?.borrowExpansion ?? loadActiveBorrowExpansion(),
+    basis?.overrides ?? loadActiveDisplayOverrides(),
     loadDeletedIngredientKeys(),
   ]);
+  const base = borrowExpandedIngredients(borrowExpansion);
   const visible = excludeDeletedIngredients(base, deletedKeys);
   // Visningsoverlegg (ADR 0152) legges oppå den (datalån-)cachede basen per forespørsel – de rører bare
   // navn/kategori, aldri tetthet/næring, så de påvirker ikke datalån-cachen. No-op uten overlegg.
@@ -225,8 +272,7 @@ export async function loadPublishedIngredients(): Promise<Ingredient[]> {
 }
 
 /** Katalogen med aktive datalån (DB∪seed), FØR visningsoverlegg. Cachet på datalån-signaturen. */
-async function loadBorrowExpandedIngredients(): Promise<Ingredient[]> {
-  const expansion = await loadActiveBorrowExpansion();
+function borrowExpandedIngredients(expansion: BorrowExpansion): Ingredient[] {
   if (expansion === SEED_BORROW_EXPANSION) return publishedIngredients;
   const cached = publishedIngredientsCache.get(expansion.signature);
   if (cached) return cached;
@@ -312,14 +358,14 @@ function pendingIngredientIds(decisions: readonly IngredientReviewDecision[]): s
  * oppskrifter på vei gjennom pipelinen. Grunnlaget for ingredienssidene. Slettede ingredienser er alltid
  * utelatt.
  */
-export async function loadRecipeCatalogueIngredients(): Promise<Ingredient[]> {
-  const [catalogue, borrowExpansion, deletedKeys, decisions, overrides] = await Promise.all([
-    loadPublishedIngredients(),
-    loadActiveBorrowExpansion(),
+export async function loadRecipeCatalogueIngredients(
+  givenBasis?: CatalogueBasis,
+): Promise<Ingredient[]> {
+  const basis = givenBasis ?? (await loadCatalogueBasis());
+  const { borrowExpansion, decisions, overrides } = basis;
+  const [catalogue, deletedKeys] = await Promise.all([
+    loadPublishedIngredients(basis),
     loadDeletedIngredientKeys(),
-    // Tom liste ved feil: da tas ingen utkast med (konservativt), bare korpus-ingredienser.
-    loadIngredientReviewDecisions(),
-    loadActiveDisplayOverrides(),
   ]);
   const approvedNewDraftIds = new Set(
     decisions
@@ -355,15 +401,16 @@ export function withoutUnusedWeightLenders(
  * Ingrediensene agentene og «Mangler»-oversikten måler hull for: katalogen uten vektutlånere som ingen
  * oppskrift bruker, verken en publisert eller en på vei gjennom pipelinen.
  */
-export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
-  const [catalogue, borrowExpansion, decisions] = await Promise.all([
-    loadRecipeCatalogueIngredients(),
-    loadActiveBorrowExpansion(),
-    loadIngredientReviewDecisions(),
-  ]);
+export async function loadGapCatalogueIngredients(
+  givenBasis?: CatalogueBasis,
+): Promise<Ingredient[]> {
+  const basis = givenBasis ?? (await loadCatalogueBasis());
   return withoutUnusedWeightLenders(
-    catalogue,
-    borrowExpansion,
-    new Set([...loadPipelineReference().recipeIngredientIds, ...pendingIngredientIds(decisions)]),
+    await loadRecipeCatalogueIngredients(basis),
+    basis.borrowExpansion,
+    new Set([
+      ...loadPipelineReference().recipeIngredientIds,
+      ...pendingIngredientIds(basis.decisions),
+    ]),
   );
 }

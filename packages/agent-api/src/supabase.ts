@@ -176,6 +176,19 @@ export function createQueuePort(
         }),
         requireTask,
       ),
+    cancelSubject: async ({ kind, subjectType, subjectId, subjectDetail, reason }) =>
+      z
+        .number()
+        .int()
+        .parse(
+          await rpc("agent_cancel_subject_tasks", {
+            p_kind: kind,
+            p_subject_type: subjectType,
+            p_subject_id: subjectId,
+            p_subject_detail: subjectDetail,
+            p_reason: reason,
+          }),
+        ),
   };
 }
 
