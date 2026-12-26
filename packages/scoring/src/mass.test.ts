@@ -352,7 +352,7 @@ describe("resolveRecipeMassLines", () => {
     ]);
     // ml-linje uten tetthet: vi kjenner volumet (100 ml) ⇒ øvre masse-grense = 100 × maks tetthet.
     expect(r.unresolvedMassLines).toEqual([
-      { ingredientId: "b", reason: "missing_density", upperBoundGrams: 200 },
+      { ingredientId: "b", lineIndex: 1, reason: "missing_density", upperBoundGrams: 200 },
     ]);
     expect(r.totalLines).toBe(3);
     expect(r.resolvedLines).toBe(2);
@@ -380,7 +380,7 @@ describe("resolveRecipeMassLines", () => {
     const r = resolveRecipeMassLines(recipe, byId);
     expect(r.resolvedMassLines).toEqual([{ ingredientId: "a", grams: 100, lineIndex: 0 }]);
     expect(r.unresolvedMassLines).toEqual([
-      { ingredientId: "kapsel", reason: "missing_canonical_mass" },
+      { ingredientId: "kapsel", lineIndex: 1, reason: "missing_canonical_mass" },
     ]);
     // Telt stk-linje uten kanonisk masse kan ikke begrenses ovenfra.
     expect(r.unresolvedMassLines[0]?.upperBoundGrams).toBeUndefined();

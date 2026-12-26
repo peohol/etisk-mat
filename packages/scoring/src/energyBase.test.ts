@@ -40,6 +40,7 @@ function nutrients(opts: {
     )
   ).map((l, i) => ({
     ingredientId: `missing-${i}`,
+    lineIndex: i,
     reason: l.reason ?? ("missing_density" as MassResolutionReason),
     ...(l.upperBoundGrams !== undefined ? { upperBoundGrams: l.upperBoundGrams } : {}),
   }));

@@ -59,7 +59,11 @@ describe("allergener vi ikke kan utelukke (#722)", () => {
   it("en vare som varierer mellom merker, skjules for det som kan være i den, og bare det", () => {
     const withBread: ExcludableRecipe = {
       ...plainRecipe,
-      allergens: { certain: [], varying: [{ name: "loff", allergens: ["melk"] }], unknown: [] },
+      allergens: {
+        certain: [],
+        varying: [{ name: "loff", allergens: ["melk"], text: "Noen typer loff inneholder melk." }],
+        unknown: [],
+      },
     };
     expect(isRecipeExcluded(withBread, avoid("melk"))).toBe(true);
     expect(isRecipeExcluded(withBread, avoid("fisk"))).toBe(false);
