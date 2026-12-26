@@ -1659,6 +1659,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         fat?: Partial<Line>;
         others?: Line[];
         fatPer100Gram?: number | null;
+        recipe?: Partial<RecipeIssueRecipe>;
       } = {},
     ) {
       const { rules = [rule], others = [EGG, MILK, TOAST, VANILLA], fatPer100Gram = 82 } = options;
@@ -1673,6 +1674,8 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
           ...options.fat,
         },
         others,
+        undefined,
+        options.recipe,
       );
       const ports = {
         ...base.ports,
@@ -1696,23 +1699,25 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
       const task = base.resolveOne("issue-q-line8");
       base.claim(task.id);
-      const propose = (
-        displayQuantity: number,
-        cookingFat?: { use: string; positions: number[] },
-      ) =>
+      const resolve = (resolution: Record<string, unknown>) =>
         dispatch(ports, KEY_FOR.kunnskap, {
           action: "resolve_recipe_issue",
           input: {
             taskId: task.id,
             claimToken: TOKEN,
-            resolution: {
-              action: "set_quantity",
-              displayQuantity,
-              displayUnit: "g",
-              ...(cookingFat ? { cookingFat } : {}),
-            },
+            resolution,
             rationale: "Skivene dyppes i eggeblandingen og stekes i smøret.",
           },
+        });
+      const propose = (
+        displayQuantity: number,
+        cookingFat?: { use: string; positions?: number[] },
+      ) =>
+        resolve({
+          action: "set_quantity",
+          displayQuantity,
+          displayUnit: "g",
+          ...(cookingFat ? { cookingFat } : {}),
         });
       const check = () => [...base.tasks.values()].find((item) => item.kind === "quality_check")!;
       const approve = () => {
@@ -1726,7 +1731,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       const setLineIssues = (next: LineIssues) => {
         lineIssues = next;
       };
-      return { ...base, propose, approve, check, setLineIssues };
+      return { ...base, resolve, propose, approve, check, setLineIssues };
     }
     const TOASTED = { use: "pan_frying", positions: [0, 1, 2] };
     const noBasis = { ok: false, code: "quantity_not_in_source" };
@@ -1878,6 +1883,93 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         expect(JSON.stringify(await propose(38, drizzle))).toContain("«Smør»");
         expect(await propose(20, drizzle)).toMatchObject({ ok: true });
         expect(check().payload).toMatchObject({ derivedQuantity: { otherFats: ["Smør"] } });
+      });
+    });
+
+    describe("olje som dryppes over en ferdig rett (pkt. 17)", () => {
+      const dishRule = {
+        ...rule,
+        id: "92d106c8-e194-472d-aa9a-59b30c4c006f",
+        options: [{ label: "5 g", consequence: "Anslag.", grants: ["dish_oil_estimate"] }],
+        scope: { ingredients: ["ing-mvt-olivenolje"], taskKinds: ["resolve_recipe_issue"] },
+      } as unknown as Clarification;
+      const oil = {
+        ingredientId: "ing-mvt-olivenolje",
+        name: "Olivenolje",
+        note: "til dryssing",
+        sourceLines: ["Olive oil"],
+      };
+      const tomato = line(0, "Tomat", { displayQuantity: 1, displayUnit: "stk" });
+      const drizzle = { use: "dish_drizzle" };
+      const caprese = (options: Parameters<typeof start>[0] = {}) =>
+        start({
+          rules: [dishRule],
+          fat: oil,
+          others: [tomato],
+          recipe: { servings: 2 },
+          ...options,
+        });
+
+      it("er 5 g per porsjon, merket som anslag, og følger antallet porsjoner", async () => {
+        const { propose, approve, check, recorded } = await caprese();
+        const wrong = await propose(5, drizzle);
+        expect(wrong).toMatchObject({ ok: false, code: "not_derived_quantity" });
+        expect(JSON.stringify(wrong)).toContain("10 g (2 porsjoner × 5 g olje)");
+        expect(await propose(10, drizzle)).toMatchObject({ ok: true });
+        expect(check().payload).toMatchObject({
+          grantingRule: { id: dishRule.id },
+          derivedQuantity: { use: "dish_drizzle", grams: 10, gramPerServing: 5, servings: 2 },
+        });
+        expect(await approve()).toMatchObject({ ok: true, data: { verdict: "approve" } });
+        expect(recorded[0]?.structuredPayload).toEqual({
+          displayQuantity: 10,
+          displayUnit: "g",
+          note: "anslått mengde; til dryssing",
+          gramPerServing: 5,
+        });
+      });
+
+      it("venter når antallet porsjoner ikke er avgjort, og viker for kildens egen mengde", async () => {
+        const unknown = await caprese({ recipe: { servings: 2, servingsNotInSource: true } });
+        expect(await unknown.propose(10, drizzle)).toMatchObject({ code: "reference_unsettled" });
+        const stated = await caprese({ fat: { ...oil, sourceLines: ["2 tbsp olive oil"] } });
+        expect(await stated.propose(10, drizzle)).toMatchObject({ code: "source_states_quantity" });
+      });
+
+      it("gir ikke lov til steking eller olje over brød, og de reglene gir ikke lov til dette", async () => {
+        for (const use of ["pan_frying", "bread_drizzle"]) {
+          expect(await (await caprese()).propose(10, { use, positions: [0] })).toMatchObject(
+            noBasis,
+          );
+        }
+        const onlyFrying = { ...rule, scope: dishRule.scope } as Clarification;
+        expect(await (await caprese({ rules: [onlyFrying] })).propose(10, drizzle)).toMatchObject(
+          noBasis,
+        );
+      });
+
+      it("kan ikke godtas uten mengde, selv om en eldre regel tillater olje «til dryssing»", async () => {
+        const older = {
+          ...rule,
+          id: "6b54d4c1-9767-4359-b4e1-ace0a89ec0de",
+          options: [{ label: "Uten", consequence: "Tillatt.", grants: ["accept_unspecified"] }],
+          scope: dishRule.scope,
+        } as unknown as Clarification;
+        const accept = { action: "accept_unspecified" };
+        const both = await caprese({ rules: [older, dishRule] });
+        const refused = await both.resolve(accept);
+        expect(refused).toMatchObject({ ok: false, code: "no_rule" });
+        expect(JSON.stringify(refused)).toContain("dish_drizzle");
+        // Olje «etter smak» dryppes ikke over, og følger fortsatt den eldre regelen.
+        const toTaste = await caprese({
+          rules: [older, dishRule],
+          fat: { ...oil, note: "etter smak" },
+        });
+        expect(await toTaste.resolve(accept)).toMatchObject({ ok: true });
+        // Uten regelen om en fast mengde er det som før.
+        expect(await (await caprese({ rules: [older] })).resolve(accept)).toMatchObject({
+          ok: true,
+        });
       });
     });
 
