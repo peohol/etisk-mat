@@ -2,18 +2,11 @@
   "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
   "instructions": [
     {
-      "issueId": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-missing_servings",
-      "action": "set_servings",
-      "instruction": "Kilden (Cookbook:Pico_de_Gallo, råteksten lest 26.12.2026) oppgir ikke antall porsjoner. Den beskriver retten som en fersk, tomatbasert salat eller salsa, altså et tilbehør.\nRegnestykke: servingsBasis viser 97 g uten tomaten. Tomaten er 473 ml hakket, og vekten er ikke avgjort ennå (#723). Regnet med 0,55 g/ml, som er forslaget der, blir den ca. 260 g, og hele retten ca. 360 g. Volumet er ca. 6 dl. Med 6 porsjoner blir det ca. 60 g eller 1 dl per person, som passer for salsa til taco eller chips.\n4 porsjoner ville gitt ca. 90 g, som passer mer for en liten salat. 8 ville gitt 45 g, som også er forsvarlig for en dip.\nUsikkerhet: tomatvekten er foreløpig. Et annet tall endrer gram per porsjon, men ikke volumet, så anslaget på 6 står. Kontroll: Kilden oppgir ikke porsjoner. Eget anslag fra volumet: 473 ml tomat, 118 ml løk og ca. 60 ml annet gir ca. 6 dl, altså ca. 1 dl per person på 6. Det passer for en salsa som tilbehør. Forhåndsvisningens 16 g mangler tomaten og er ikke brukt. Godkjenningen gjelder ikke tomatvekten, som kontrolleres for seg.",
-      "context": "Kilden oppgir ikke antall porsjoner",
-      "recordedAt": "2026-12-26T13:19:27.917+00:00"
-    },
-    {
-      "issueId": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-missing_weight-line0",
-      "action": "set_quantity",
-      "instruction": "Mengden er uendret og følger av kildelinjen: «2 cups chopped fresh, seeded tomato» (Cookbook:Pico_de_Gallo). 2 cups × 236,6 ml = 473 ml. Notatet «uten frø» beholdes. Linjen manglet bare vekt per volum. Tomat har nå en lånt vekt etter regel 64783367: 0,55 g/ml fra «Agurk, norsk, rå» i Matvaretabellen (1 dl = 55 g, matvare 06.010), merket som stedfortreder med confidence 0,4.\nRegnestykke: 473 ml × 0,55 g/ml = 260 g.\nRimelighet: det svarer til ca. 2,7 tomater på 95 g (Matvaretabellen, 06.754), eller litt flere siden frøene er fjernet. Usikkerhet: agurk er bare en stedfortreder, og hakket tomat uten frø kan veie noe mer per volum. Prisen regnes av vekten uten frø, så det som skrapes bort, er ikke med. Kontroll: Kilden (Cookbook:Pico_de_Gallo, lest 26.12.2026) sier «2 cups chopped fresh, seeded tomato»: 2 × 236,6 ml = 473 ml, uendret, og «uten frø» er beholdt. 473 ml × 0,55 g/ml = 260 g, med lånt vekt fra agurk som er kontrollert for seg. Tallet er trolig lavt (mitt eget anslag er 340–400 g), men flytter ingen skår ett poeng. Skårene endres ikke i forhåndsvisningen fordi lånet alt er i bruk: uten tomaten gir appens kode miljø 87,3 og etikk 89,1, med den ca. 78 og 85.",
-      "context": "Mangler vekt (linje 1)",
-      "recordedAt": "2026-12-26T13:30:38.058+00:00"
+      "issueId": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-ill_defined_quantity-line8",
+      "action": "accept_unspecified",
+      "instruction": "Kilden (Cookbook:Pico_de_Gallo, lest 26.12.2026) sier «Hot sauce, to taste», uten mengde. Regel 5d1e12a3 lar sauser og smakstilsetninger stå uten mengde når kilden sier «etter smak» uten tall.\nUnntaket i regelen gjelder ikke her: chilisausen er ikke en vesentlig del av retten. Den brukes bare til å smake til på slutten («Smak til med sterk chilisaus»), og hovedråvarene er tomat (260 g) og løk (65 g).\nSausen vises uten mengde og regnes ikke med i skårene, heller ikke saltet i den. Det godtar regelen uttrykkelig. Notatet «etter behov» beholdes. Jeg har ikke lagt til «etter smak» foran, fordi det ville blitt «etter smak, etter behov».\nFølge: linjen blir ikke lenger merket som valgfri. Kilden merker den heller ikke som valgfri. Kontroll: Kilden er lest på nytt: «Hot sauce, to taste», og steg 4 sier «Add hot sauce as desired». Ingen mengde er oppgitt noe sted. Regel 5d1e12a3, slik den står i avklaringskøen, dekker sauser til å smake til med. Unntaket for sauser som er en vesentlig del av retten gjelder ikke: retten bæres av 2 cups tomat og ½ cup løk, og styrken kommer alt fra jalapeño. Sausen tilsettes etter ønske til slutt. Notatet «etter behov» er dekkende for kilden, og det er riktig at linjen ikke lenger merkes som valgfri, siden kilden ikke gjør det. Skårene endres ikke. Saltet i sausen telles ikke, som regelen uttrykkelig godtar.",
+      "context": "Uklar/uspesifisert mengde (linje 9)",
+      "recordedAt": "2026-12-26T14:37:37.258+00:00"
     }
   ]
 }

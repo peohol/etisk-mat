@@ -1,17 +1,4 @@
 {
   "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
-  "issues": [
-    {
-      "id": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-ill_defined_quantity-line8",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
-      "ingredientId": "ing-sterk-chilisaus",
-      "linePosition": 8,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T14:01:35.909Z"
-    }
-  ]
+  "issues": []
 }

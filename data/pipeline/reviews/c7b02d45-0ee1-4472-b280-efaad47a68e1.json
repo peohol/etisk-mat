@@ -10,7 +10,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Sterk chilisaus er valgfri, har ingen mengde og er ikke med i skårene. Det står i forklaringen og forbeholdene."
+        "detail": "Sterk chilisaus har ingen mengde fordi kilden bare sier «etter smak». Den er ikke med i skårene, heller ikke saltet i den. Redaksjonen har godkjent dette, og det står i forklaringen og forbeholdene."
       },
       {
         "category": "skjult_usikkerhet",
@@ -25,10 +25,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 9)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]

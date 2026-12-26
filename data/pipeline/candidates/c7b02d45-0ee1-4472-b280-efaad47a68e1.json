@@ -1,6 +1,6 @@
 {
   "id": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pico_de_Gallo",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:pico_de_gallo",
@@ -20,8 +20,12 @@
     "839eedbd-9e9e-4ae3-affa-acc94e6a5d36",
     "run-1798293543847-1",
     "run-1798293623429-1",
-    "run-1798293695909-1"
+    "run-1798293695909-1",
+    "1d300573-ba88-4a15-93ce-23ab1aee2153",
+    "run-1798295925037-1",
+    "run-1798295933306-1",
+    "run-1798295941732-1"
   ],
   "discoveredAt": "2026-06-17T08:43:26.000Z",
-  "statusChangedAt": "2026-12-26T14:01:35.987Z"
+  "statusChangedAt": "2026-12-26T14:39:01.828Z"
 }
