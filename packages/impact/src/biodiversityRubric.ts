@@ -98,7 +98,7 @@ const LOW_PRODUCTS: ReadonlySet<string> = new Set([
   "Wine",
 ]);
 
-/** Avokado har egen regel: kategorien («grønnsak» eller «frukt») ville gitt lav risiko (#805). */
+/** Avokado har egen regel: både kategorien og P&N-produktet ville gitt lav risiko (#805). */
 const AVOCADO: BiodiversitySuggestion = {
   risk: "moderate",
   commodity: "avokado (tropisk)",
@@ -156,7 +156,11 @@ export function suggestBiodiversityRisk(
   category?: IngredientCategory,
   pooreNemecekProduct?: string,
 ): BiodiversitySuggestion | undefined {
-  // Sterkest: kjent P&N-produkt. Eksplisitt klassifisert (drivere/animalske), ellers low-listen,
+  // Diakritikk-folde søkenavn + mønstre (ADR 0086-oppfølging) så ASCII-slugger treffer aksentregler.
+  const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
+  // P&N legger avokado i en samlekategori («Other Fruit») med lav risiko, så navnet går foran (#805).
+  if (/\bavokado/.test(normalized)) return AVOCADO;
+  // Ellers sterkest: kjent P&N-produkt. Eksplisitt klassifisert (drivere/animalske), ellers low-listen,
   // ellers `undefined` (usikkert produkt → review – «low» gjettes aldri).
   if (pooreNemecekProduct !== undefined) {
     const explicit = PRODUCT_RISK[pooreNemecekProduct];
@@ -166,9 +170,6 @@ export function suggestBiodiversityRisk(
     }
     return undefined;
   }
-  // Diakritikk-folde søkenavn + mønstre (ADR 0086-oppfølging) så ASCII-slugger treffer aksentregler.
-  const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
-  if (/\bavokado/.test(normalized)) return AVOCADO;
   for (const [pattern, risk, commodity] of FOLDED_KEYWORD_RISK) {
     if (pattern.test(normalized)) return { risk, commodity };
   }

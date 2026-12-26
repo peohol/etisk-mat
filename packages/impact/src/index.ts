@@ -484,14 +484,15 @@ function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
 }
 
 /**
- * Avskogingsrisikoen som følger av et P&N-produkt (ADR 0076), eller `null` når rubrikken ikke har en
- * regel for produktet (kassava).
+ * Avskogingsrisikoen som følger av varens navn og P&N-produktet (ADR 0076), eller `null` når rubrikken ikke
+ * har en regel for produktet (kassava).
  */
 export function buildProductBiodiversityEvidence(
   ingredientId: string,
+  name: string,
   pooreNemecekProduct: string,
 ): EvidenceItem | null {
-  const suggestion = suggestBiodiversityRisk("", undefined, pooreNemecekProduct);
+  const suggestion = suggestBiodiversityRisk(name, undefined, pooreNemecekProduct);
   return suggestion ? buildBiodiversityEvidence({ ingredientId, ...suggestion }) : null;
 }
 
@@ -509,12 +510,12 @@ const EXPLICIT_BIO_IDS = new Set(
 );
 const PRODUCT_BIO_ROWS: readonly BioRow[] = [
   ...ALL_POORE_NEMECEK_SELECTION.map(
-    ({ ingredientId, product }) => [ingredientId, product] as const,
+    ({ ingredientId, label, product }) => [ingredientId, label, product] as const,
   ),
-  ...Object.entries(AGENT_FILLED_PRODUCTS),
-].flatMap(([ingredientId, product]) => {
+  ...Object.entries(AGENT_FILLED_PRODUCTS).map(([id, product]) => [id, "", product] as const),
+].flatMap(([ingredientId, label, product]) => {
   if (EXPLICIT_BIO_IDS.has(ingredientId)) return [];
-  const suggestion = suggestBiodiversityRisk("", undefined, product);
+  const suggestion = suggestBiodiversityRisk(label, undefined, product);
   return suggestion ? [{ ingredientId, ...suggestion }] : [];
 });
 

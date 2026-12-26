@@ -35,7 +35,7 @@ export function agentEnvironmentEvidence(
   if (lookup.source === "agribalyse") {
     items.push(...buildAgribalyseProductEvidence(lookup.row, target));
   } else {
-    const risk = buildProductBiodiversityEvidence(ingredientId, lookup.product);
+    const risk = buildProductBiodiversityEvidence(ingredientId, label, lookup.product);
     items.push(
       ...buildPooreNemecekEvidence({ ...target, product: lookup.product, rationale }),
       ...(risk ? [risk] : []),
@@ -84,7 +84,8 @@ export function agentEnvironmentLookupKey(stored: readonly EvidenceItem[]): stri
 
 /**
  * Samme fylling: nøyaktig de samme bevisene (id, tall, enhet og agentmerknad). Navnet og den faste teksten
- * foran agentmerknaden kan ha endret seg, og fyllinger fra før #801 har ikke avskogingsrisiko.
+ * foran agentmerknaden kan ha endret seg. Avskogingsrisikoen følger av navnet og rubrikken, ikke av agentens
+ * valg, så trinnet sammenlignes ikke, og fyllinger fra før #801 har den ikke.
  */
 export function isSameAgentEnvironmentFill(
   stored: readonly EvidenceItem[],
@@ -99,13 +100,18 @@ export function isSameAgentEnvironmentFill(
     return false;
   }
   const agentNote = (item: EvidenceItem) => item.notes?.split(AGENT_FILL_NOTE_PREFIX)[1] ?? "";
+  const isRisk = (item: EvidenceItem) => item.valueUnit === "biodiversity_risk";
   const signature = (items: readonly EvidenceItem[]) =>
     items
+      .filter((item) => !isRisk(item))
       .map((item) => [item.id, item.value, item.valueUnit, agentNote(item)].join("|"))
       .sort()
       .join("\n");
-  const withoutRisk = expected.filter((item) => item.valueUnit !== "biodiversity_risk");
-  return [expected, withoutRisk].some((items) => signature(stored) === signature(items));
+  const chosen = expected[0] && agentNote(expected[0]);
+  return (
+    signature(stored) === signature(expected) &&
+    stored.filter(isRisk).every((item) => agentNote(item) === chosen)
+  );
 }
 
 /** Fast merknad på et kildedyr som er satt som stedfortreder for importert meieri (ADR 0190 pkt. 7). */

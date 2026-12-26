@@ -72,6 +72,20 @@ describe("agentfylling kjennes igjen før den fjernes", () => {
     expect(isSameAgentEnvironmentFill(olderText, "ing-x", key, RATIONALE)).toBe(true);
   });
 
+  it("avokado får moderat risiko uansett P&N-valg, og fyllingen kan underkjennes (#805)", () => {
+    // AGRIBALYSE 13004 er avokado. Moderat er 55 av 100, som Kunnskap avgjorde.
+    const key = "Other Fruit+agb:13004";
+    const stored = agentEnvironmentEvidence("ing-x", "Avokado, moden", key, RATIONALE);
+    const risk = stored.find((item) => item.valueUnit === "biodiversity_risk");
+    expect(risk?.value).toBe(55);
+    expect(isSameAgentEnvironmentFill(stored, "ing-x", key, RATIONALE)).toBe(true);
+    // Et trinn som ikke bærer agentmerknaden, er lagt inn av andre.
+    const editedRisk = stored.map((item) =>
+      item === risk ? { ...item, notes: "Redaktør" } : item,
+    );
+    expect(isSameAgentEnvironmentFill(editedRisk, "ing-x", key, RATIONALE)).toBe(false);
+  });
+
   it("en fylling fra før #801, uten avskogingsrisiko, kan fortsatt trekkes tilbake", () => {
     const old = agentEnvironmentEvidence("ing-x", "Mozzarella", "Cheese", RATIONALE).filter(
       (item) => item.valueUnit !== "biodiversity_risk",

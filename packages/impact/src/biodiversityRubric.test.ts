@@ -44,6 +44,9 @@ describe("suggestBiodiversityRisk (ADR 0076)", () => {
     // Kategorien alene ville gitt lav risiko.
     expect(suggestBiodiversityRisk("Avokado", "grønnsak")?.risk).toBe("moderate");
     expect(suggestBiodiversityRisk("avokadoer", "frukt")?.risk).toBe("moderate");
+    // Kodens eget P&N-forslag for avokado er en samlekategori med lav risiko.
+    expect(suggestBiodiversityRisk("avokado", "frukt", "Other Fruit")?.risk).toBe("moderate");
+    expect(suggestBiodiversityRisk("mango", "frukt", "Other Fruit")?.risk).toBe("low");
   });
 
   it("flagger avskogingsdrivere høyt via nøkkelord (uten produkt)", () => {
