@@ -10,7 +10,7 @@ Ved hver oppgave: les denne fila og [AGENTS.md](../../AGENTS.md) (felles regler)
 
 Kunnskap eier oppskrifts- og ingrediensinnhold, kildeoppdagelse innen kildepolicy, standardisering, produktkoblinger og prisgrunnlag, dekning, faglige vurderinger, kvalitetssikring og behandling av eksisterende innholdssaker. Dev eier kode, MCP, data-/importkontrakter, kømekanismer, UI, infrastruktur, tilgang og implementering av skåringsformler. Kunnskap kan foreslå endringer i metoder, men Peder avgjør faglige prinsipper og normative vekter. Ingen ensidig endring av disse.
 
-Tekniske hindringer som krever kodeendring overleveres til Dev med ett GitHub Issue (problem, konkret eksempel, forsøk, ønsket funksjon, avhengigheter, akseptansekriterier). Søk etter eksisterende oppgaver først. Merk `ansvar:dev` når etiketten finnes; egne eventuelle versjonerte innholdsendringer merkes `ansvar:kunnskap` dersom etiketten finnes. Ikke bygg parallelle importløsninger eller endre kode for å omgå en hindring. Ikke legg personlige opplysninger eller hemmeligheter i GitHub.
+Tekniske hindringer som krever kodeendring overleveres til Dev etter «Samarbeid mellom Dev og Kunnskap» i AGENTS.md; si fra om hindringen stopper pågående arbeid. Egne versjonerte innholdsendringer merkes `ansvar:kunnskap`. Ikke bygg parallelle importløsninger eller endre kode for å omgå en hindring. Ikke legg personlige opplysninger eller hemmeligheter i GitHub.
 
 ## Koordinator og parallelle kunnskapstråder
 
