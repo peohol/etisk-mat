@@ -187,9 +187,9 @@ const alternatives = (words: readonly string[]): string =>
     .join("|");
 
 /** Ett tall, også brøk («1/2», «1 ½») og desimal. */
-const SINGLE = `(?:\\d+(?:[.,]\\d+)?(?:\\s*/\\s*\\d+|\\s+\\d+\\s*/\\s*\\d+|\\s?[${FRACTION_CHARS}])?|[${FRACTION_CHARS}])`;
+export const SINGLE = `(?:\\d+(?:[.,]\\d+)?(?:\\s*/\\s*\\d+|\\s+\\d+\\s*/\\s*\\d+|\\s?[${FRACTION_CHARS}])?|[${FRACTION_CHARS}])`;
 /** Bindeleddet i et intervall: «2–3», «2 til 3», «2 to 3», «2 or 3». */
-const RANGE_LINK = "(?:[-–—]|(?:to|til|or|eller)(?!\\p{L}))";
+export const RANGE_LINK = "(?:[-–—]|(?:to|til|or|eller)(?!\\p{L}))";
 /** Et tall eller et intervall, ikke midt i et ord eller et annet tall. */
 export const NUMBER = `(?<![\\p{L}\\d.,/])${SINGLE}(?:\\s*${RANGE_LINK}\\s*${SINGLE})?`;
 
@@ -250,7 +250,7 @@ const COUNTED_FRACTION_WORDS: Record<string, number> = {
 /** «a» og «en» er bare et tall når et mål eller en brøk følger («a cup», «en halv»). */
 export const ARTICLE = "(?:an?|en|et|ei)";
 
-const COUNT_WORD = `(?:${alternatives(Object.keys(COUNT_WORDS))})`;
+export const COUNT_WORD = `(?:${alternatives(Object.keys(COUNT_WORDS))})`;
 const FRACTION_WORD = `(?:${alternatives(Object.keys({ ...FRACTION_WORDS, ...COUNTED_FRACTION_WORDS }))})`;
 /** «half a cup», «a quarter of a cup»: artikkelen etter brøken hører til tallet. */
 const FRACTION_TAIL = `(?!\\p{L})(?:\\s+of(?=\\s+${ARTICLE}\\s))?(?:\\s+${ARTICLE}(?=\\s))?`;

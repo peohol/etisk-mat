@@ -20,7 +20,7 @@ regnes med i skårene.
    `unspecifiedQuantity`). Notatet kan settes til en fast formulering (`UnspecifiedQuantityNote`:
    «etter smak», «til dryssing», «til servering», «til pynt»), aldri fritekst, og bare når linjen ikke
    har et tilberedningsnotat fra før. Markøren settes KUN av `planReviewResolutions`: den fjernes fra
-   modellsvaret i `standardizeRecipe` (`withoutEditorialMarkers`), så en modell aldri kan godta sin
+   modellsvaret i `standardizeRecipe` (`withoutModelDecisions`), så en modell aldri kan godta sin
    egen mengdeløse linje.
 2. Detektoren flagger ikke en godtatt linje igjen, så den blir ikke en blokker ved neste kjøring. Linjen
    gir ikke massebidrag (som før, `unspecified_quantity`) og teller derfor ikke i skårene.

@@ -9,7 +9,7 @@ const seqId = () => `id-${(counter += 1)}`;
 
 const input = {
   rawSourceContent:
-    "<html><h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>1 cup red lentils ... Simmer 20 minutes.</html>",
+    "<html><h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>1 cup red lentils, 2 carrots, diced. Simmer 20 minutes.</html>",
   sourceUrl: "https://example.com/red-lentil-stew",
 };
 
@@ -86,6 +86,18 @@ describe("extractRecipe (frakoblet)", () => {
     expect(result.run.status).toBe("needs_review");
     expect(result.run.outputs[0]?.validationErrors.join(" ")).toContain("sourceUrl");
     expect(result.data).toBeUndefined();
+  });
+
+  it("avviser tall som ikke står i kilden (#689)", async () => {
+    const run = async (changes: object) => {
+      const client = createStubModelClient(() => JSON.stringify({ ...validExtract, ...changes }));
+      const result = await extractRecipe(input, client, { now: fixedNow, createId: seqId });
+      return result.run.outputs[0]?.validationErrors.join(" ") ?? "";
+    };
+    expect(await run({ totalTimeMinutes: 35 })).toContain("totalTimeText");
+    expect(await run({ steps: ["Simmer for 25 minutes."] })).toContain("25 minutes");
+    expect(await run({ ingredientLines: ["3 carrots"] })).toContain("3 carrots");
+    expect(await run({})).toBe("");
   });
 
   it("modellfeil → failed uten data", async () => {

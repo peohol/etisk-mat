@@ -1,4 +1,4 @@
-import { Recipe, withoutEditorialMarkers } from "@etisk-mat/domain";
+import { Recipe, withoutModelDecisions } from "@etisk-mat/domain";
 import { PROMPT_VERSIONS, recipeStandardizationPrompt } from "@etisk-mat/prompts";
 import { runAgent, type ModelClient, type RunAgentResult } from "@etisk-mat/agents";
 import type { PlannedWorkflow } from "./types";
@@ -62,9 +62,8 @@ export async function standardizeRecipe(
     now: options.now,
     createId: options.createId,
   });
-  // Modellen kan ikke godta sin egen mengdeløse linje (ADR 0184): markøren settes bare av en
-  // kontrollert beslutning, så den fjernes fra modellsvaret, og linjen flagges som før.
-  return result.data ? { ...result, data: withoutEditorialMarkers(result.data) } : result;
+  // Skår, pris, status og godtatte linjer uten mengde bestemmes av koden og kontrollerte beslutninger.
+  return result.data ? { ...result, data: withoutModelDecisions(result.data) } : result;
 }
 
 export const standardizeRecipeWorkflow: PlannedWorkflow = {

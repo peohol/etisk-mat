@@ -92,4 +92,18 @@ describe("recipeStepGenerationSchemaFor (bundet til ingredienslinjer)", () => {
     const result = recipeStepGenerationSchemaFor(1).safeParse(validResult());
     expect(result.success).toBe(false);
   });
+
+  it("avviser tider og nedtellinger oppskriften ikke oppgir (#689)", () => {
+    const timed = (durationSeconds: number) => {
+      const result = validResult();
+      stepAt(result, 2).timer = { durationSeconds, label: "Koking" };
+      return result;
+    };
+    const schema = recipeStepGenerationSchemaFor(2, ["Kok i 10 minutter."]);
+    expect(schema.safeParse(timed(600)).success).toBe(true);
+    expect(schema.safeParse(timed(900)).success).toBe(false);
+    // Oppskriften sier bare «til de er møre»: da er også «10 minutter» i stegteksten funnet på.
+    const untimed = recipeStepGenerationSchemaFor(2, ["Kok til de er møre."]);
+    expect(untimed.safeParse(validResult()).success).toBe(false);
+  });
 });

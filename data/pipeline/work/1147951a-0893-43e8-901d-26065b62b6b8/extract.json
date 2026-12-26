@@ -18,6 +18,7 @@
   ],
   "servings": 4,
   "totalTimeMinutes": 60,
+  "totalTimeText": "time=1 hour",
   "category": "Soup recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Tomato_Soup"
 }

@@ -16,5 +16,6 @@
   ],
   "category": "Italian recipes",
   "totalTimeMinutes": 10,
+  "totalTimeText": "time=10 minutes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Bruschetta"
 }

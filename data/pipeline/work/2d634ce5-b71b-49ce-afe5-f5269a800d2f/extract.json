@@ -83,6 +83,7 @@
   ],
   "servings": 4,
   "totalTimeMinutes": 20,
+  "totalTimeText": "time=20 minutes",
   "category": "Rice recipes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Fried_Rice"
 }

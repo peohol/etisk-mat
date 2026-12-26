@@ -20,5 +20,6 @@
   "servings": 3,
   "servingsText": "servings = 3",
   "totalTimeMinutes": 15,
+  "totalTimeText": "time = 15 minutes",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pancakes_(North_American)"
 }

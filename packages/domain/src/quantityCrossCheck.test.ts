@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   crossCheckIngredientQuantities,
   parseSourceMassOrVolume,
+  quantitiesNotInSource,
   quantityFoundInText,
 } from "./quantityCrossCheck";
 import { containsQuantityRange } from "./quantityRange";
@@ -235,5 +236,70 @@ describe("quantityFoundInText (ADR 0181)", () => {
     );
     // Et tall med masseenhet er ikke en telling.
     expect(quantityFoundInText(["2 g"], { displayQuantity: 2, displayUnit: "stk" })).toBe(false);
+  });
+});
+
+describe("quantityFoundInText med sammensatte mål (#689)", () => {
+  // Regnet for hånd: 453,6 + 4 × 28,35 = 567 g; 237 + 2 × 15 = 267 ml; 2 × 14 × 28,35 = 794 g.
+  it.each([
+    ["1 lb 4 oz beef", 567, "g"],
+    ["1 cup plus 2 tbsp milk", 267, "ml"],
+    ["2 x 400 g hakkede tomater", 800, "g"],
+    ["2 (14 oz) cans tomatoes", 794, "g"],
+    ["2 cans (400 g each) beans", 800, "g"],
+  ])("«%s» er %s %s", (text, displayQuantity, displayUnit) => {
+    expect(quantityFoundInText([text], { displayQuantity, displayUnit })).toBe(true);
+  });
+
+  it("legger ikke sammen to mål for samme mengde", () => {
+    const text = "1 cup (240 ml) milk";
+    expect(quantityFoundInText([text], { displayQuantity: 480, displayUnit: "ml" })).toBe(false);
+  });
+
+  it("ganger ikke antall varer med vekten av alle", () => {
+    const text = "3 bananas (300 g)";
+    expect(quantityFoundInText([text], { displayQuantity: 900, displayUnit: "g" })).toBe(false);
+  });
+});
+
+describe("quantitiesNotInSource (#689)", () => {
+  const line = (source: string | undefined, displayQuantity: number, displayUnit: string) => ({
+    ...(source === undefined ? {} : { sourceLines: [source] }),
+    displayQuantity,
+    displayUnit,
+  });
+
+  it.each([
+    ["Potatoes", 800, "g"],
+    ["Butter", 15, "g"],
+    ["½ cucumber, peeled", 150, "g"],
+    ["4 cups heavy cream", 930, "g"],
+    ["1 slice of bread, toasted and buttered", 10, "g"],
+    ["White pepper, to taste", 0.25, "ts"],
+  ])("finner mengden modellen har anslått for «%s»", (source, quantity, unit) => {
+    expect([...quantitiesNotInSource([line(source, quantity, unit)], []).keys()]).toEqual([0]);
+  });
+
+  it.each([
+    ["½ cucumber, peeled", 0.5, "stk"],
+    ["4 cups heavy cream", 948, "ml"],
+    ["Juice of a lemon", 1, "stk"],
+    ["en løk", 1, "stk"],
+    ["et par egg", 2, "stk"],
+    ["a couple of tablespoons oil", 2, "ss"],
+    ["1,000 g flour", 1000, "g"],
+    ["White sugar, 1 cup (200 g)", 200, "g"],
+  ])("godtar kildens egen mengde: «%s» er %s %s", (source, quantity, unit) => {
+    expect(quantitiesNotInSource([line(source, quantity, unit)], []).size).toBe(0);
+  });
+
+  it("leser en ingrediens uten kildelinje av trinnene", () => {
+    const steps = ["Ha linsene i gryta med 5 dl vann."];
+    expect(quantitiesNotInSource([line(undefined, 500, "ml")], steps).size).toBe(0);
+    expect(quantitiesNotInSource([line(undefined, 600, "ml")], steps).get(0)).toContain("600 ml");
+  });
+
+  it("ser bort fra linjer uten mengde", () => {
+    expect(quantitiesNotInSource([{ sourceLines: ["Salt"] }], []).size).toBe(0);
   });
 });

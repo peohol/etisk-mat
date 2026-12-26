@@ -252,11 +252,6 @@
         "equipment": [
           "stor kjele"
         ],
-        "timer": {
-          "durationSeconds": 900,
-          "label": "Koking av grønnsaker",
-          "optional": true
-        },
         "introducesContainers": [],
         "usesContainerIds": [
           "gronnsaksbolle"

@@ -11,7 +11,10 @@ import {
   crossCheckIngredientQuantities,
   quantitiesNotHighestInRange,
   withSourceRange,
+  quantitiesNotInSource,
+  timesAndTemperaturesNotIn,
   withServingsOrigin,
+  withSourceTotalTime,
   withoutEstimatedPieceMass,
   servingsMismatch,
   detectCompositeIngredientReviewIssues,
@@ -588,6 +591,28 @@ function describeSourceLineAccounting(accounting: SourceLineAccounting): string 
     : null;
 }
 
+/** Feilmelding når oppskriften har mengder, tider eller grader kilden ikke oppgir (#689), ellers `null`. */
+function describeInventedNumbers(
+  recipe: Recipe,
+  ingredients: Recipe["ingredients"],
+  extract: ExtractedRecipe,
+): string | null {
+  const quantities = [...quantitiesNotInSource(ingredients, extract.steps).values()];
+  const times = timesAndTemperaturesNotIn(
+    [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps],
+    [...extract.steps, ...extract.ingredientLines],
+  );
+  const problems = [
+    quantities.length > 0
+      ? `${quantities.join(" ")} Bruk kildens mengde og mål (antall som "stk"), eller "unspecifiedQuantity" når kilden ikke oppgir noen.`
+      : null,
+    times.length > 0
+      ? `Trinnene oppgir ${[...new Set(times)].map((time) => `«${time}»`).join(", ")}, men det står ikke i kildens trinn. Bruk kildens tid og temperatur, eller skriv trinnet uten tall.`
+      : null,
+  ].filter((problem) => problem !== null);
+  return problems.length > 0 ? `Tall som ikke står i kilden (#689). ${problems.join(" ")}` : null;
+}
+
 /** Steg 5 (+6): standardisering til bokmål/stilguide – fyller også parser-feltene (v1). */
 export async function runStandardizeStep(
   candidate: RecipeCandidate,
@@ -660,9 +685,18 @@ export async function runStandardizeStep(
     const halted = await haltCandidate(candidate, accountingError, stores);
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
-  // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616).
-  const standardized = withServingsOrigin(
-    { ...standardization.data, ingredients: ingredients.map(withSourceRange) },
+  const inventedError = describeInventedNumbers(standardization.data, ingredients, extract);
+  if (inventedError !== null) {
+    const halted = await haltCandidate(candidate, inventedError, stores);
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616), og tar porsjoner og samlet
+  // tid fra uthentingen, som er kontrollert mot kilden (#674, #689).
+  const standardized = withSourceTotalTime(
+    withServingsOrigin(
+      { ...standardization.data, ingredients: ingredients.map(withSourceRange) },
+      extract,
+    ),
     extract,
   );
   let advanced = await advanceCandidate(
