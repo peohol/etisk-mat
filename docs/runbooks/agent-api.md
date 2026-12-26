@@ -347,7 +347,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    en mengde, men ingen vekt, f.eks. «1 pakke spinat») krever en mengde som gir vekt, ellers
    `weight_still_missing` (ADR 0190 pkt. 10). Sier kilden bare «1 pakke» eller «1 boks», foreslås
    linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
-   mangler prisen, fylles den først. Smør og olje til steking i panne, i eggerøre eller på brød regner koden
+   mangler prisen, fylles den først. Det samme gjelder «1 bunt», «1 brød» og andre hele salgsenheter
+   (pkt. 14): legg ved `wholeItem` med `lookupKey` når prisvaren er en annen type enn kilden beskriver, og
+   `countedUnit` når linjen mangler enheten. Smør og olje til steking i panne, i eggerøre eller på brød regner koden
    ut når kilden ikke oppgir mengden: legg ved `cookingFat` med `use` (`pan_frying`, `scrambled_eggs` eller
    `bread_spread`) og `positions` (linjene som stekes i fettet eller smøres, ikke fyll og pålegg som strøs
    på, brettes inn eller tilsettes etterpå); `not_derived_quantity` oppgir tallet
