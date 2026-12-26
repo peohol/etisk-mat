@@ -204,6 +204,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Pipeline-funn: kanonisering, DB-aliaser og regler pipelinen ikke leser
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
 - [ ] Avpublisering av oppskrifter ([#612](https://github.com/peohol/etisk-mat/issues/612), lav).
+- [x] Alle 31 oppskriftene er kategorisert etter måltid, serveringsrolle og rettstype, med faglige kriterier i
+      [oppskriftskategorier](docs/product/oppskriftskategorier.md) (#826).
 - [x] Utstyr i kategorier med ikoner, på oppskriftssiden og i matlagingsmodus, der oversikten kan skjules
       (#613, ADR 20261226-yheh).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
