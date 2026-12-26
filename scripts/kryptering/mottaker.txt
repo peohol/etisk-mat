@@ -1,0 +1,3 @@
+# Offentlig nøkkel som låser sikkerhetskopier og testrapporter. Den kan ikke åpne noe.
+# Hvor den hemmelige nøkkelen er og hvordan den byttes: docs/runbooks/sikkerhetskopi-og-gjenoppretting.md
+age1l7yxesls8w957fqlm2lsavhayf5z346jgma78kfn4j99knuus5rscnrjuz

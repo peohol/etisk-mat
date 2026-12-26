@@ -1,0 +1,46 @@
+name: Lagre kryptert artefakt
+description: >
+  Eneste vei for å lagre filer fra en kjøring. Artefakter kan lastes ned av alle som kan lese repoet, så
+  innholdet krypteres først (scripts/kryptering). Krever at repoet er sjekket ut.
+inputs:
+  mappe:
+    description: Mappen som skal lagres
+    required: true
+  navn:
+    description: Navn på artefaktet
+    required: true
+  dager:
+    description: Hvor mange dager artefaktet beholdes
+    required: true
+  ekstra-mottaker:
+    description: Offentlig engangsnøkkel som også kan åpne fila (til prøveåpning i samme kjøring)
+    default: ""
+outputs:
+  fil:
+    description: Sti til den krypterte fila på runneren
+    value: ${{ steps.krypter.outputs.fil }}
+runs:
+  using: composite
+  steps:
+    - name: Installer age
+      shell: bash
+      run: bash scripts/kryptering/installer-age.sh
+    - name: Krypter
+      id: krypter
+      shell: bash
+      env:
+        MAPPE: ${{ inputs.mappe }}
+        NAVN: ${{ inputs.navn }}
+        EKSTRA_MOTTAKER: ${{ inputs.ekstra-mottaker }}
+      run: |
+        fil="$RUNNER_TEMP/$NAVN.tar.gz.age"
+        bash scripts/kryptering/krypter.sh "$MAPPE" "$fil" "$EKSTRA_MOTTAKER"
+        echo "fil=$fil" >> "$GITHUB_OUTPUT"
+    - name: Lagre
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.navn }}
+        path: ${{ steps.krypter.outputs.fil }}
+        retention-days: ${{ inputs.dager }}
+        if-no-files-found: error
+        compression-level: 0

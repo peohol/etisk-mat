@@ -55,8 +55,9 @@ if [ -f "$manifest" ]; then
   if diff -q "$WORK/files-backup.tsv" "$WORK/files-db.tsv" >/dev/null; then
     echo "    Alle $files filer ($bytes bytes) stemmer fil for fil med storage.objects."
   else
-    echo "::error::Filene stemmer ikke med storage.objects (< bare i kopien, > bare i databasen):"
-    diff "$WORK/files-backup.tsv" "$WORK/files-db.tsv" | grep '^[<>]' | head -20
+    # Bare antall per bøtte: filstiene hører ikke hjemme i en logg andre kan lese.
+    echo "::error::Filene stemmer ikke med storage.objects (antall, < bare i kopien, > bare i databasen, bøtte):"
+    (diff "$WORK/files-backup.tsv" "$WORK/files-db.tsv" || true) | grep '^[<>]' | cut -f1 | sort | uniq -c
     echo "Skjedde det en bildeendring mens kopien ble tatt? Kjør kopien på nytt."
     status=1
   fi

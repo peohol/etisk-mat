@@ -7,9 +7,12 @@ name: Sikkerhetskopi av databasen (nattlig)
 # Hver kjøring:
 #   1. Tar kopi av databasen (roller, skjema, data) med `supabase db dump` – KUN LESING.
 #   2. Laster ned alle filer i Storage (bilder) med manifest – KUN LESING.
-#   3. Lagrer alt som et privat GitHub-artefakt (30 dager).
-#   4. Tester gjenoppretting: legger kopien inn i en LOKAL, midlertidig Supabase-database på
-#      runneren og kontrollerer at skjema, radtall og filer stemmer. Rører aldri det ekte prosjektet.
+#   3. Krypterer alt og lagrer det som et GitHub-artefakt (30 dager). Bare den hemmelige nøkkelen, som ikke
+#      finnes i GitHub, kan åpne det. Den ukrypterte kopien slettes fra runneren.
+#   4. Tester gjenoppretting: åpner den krypterte fila med en engangsnøkkel, legger kopien inn i en LOKAL,
+#      midlertidig Supabase-database på runneren og kontrollerer at skjema, radtall og filer stemmer.
+#      Rører aldri det ekte prosjektet.
+# Loggen og oppsummeringen kan leses av alle med tilgang til repoet: skriv aldri radinnhold eller filstier.
 #
 # Kjøres hver natt, manuelt, før destruktive workflows (workflow_call), og på PR-er som endrer selve
 # sikkerhetskopien (slik at endringen testes mot ekte data før merge).
@@ -21,6 +24,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/backup-supabase-dev.yml
+      - .github/actions/lagre-kryptert/**
+      - scripts/kryptering/**
       - supabase/backup/**
       - packages/repository/src/backup/**
       - packages/repository/src/scripts/backupStorageObjects.ts
@@ -83,7 +88,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: pnpm backup:storage "$BACKUP_DIR/storage"
 
-      - name: Pakk kopien
+      - name: Beskriv kopien
         run: |
           {
             echo "tatt=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -91,18 +96,35 @@ jobs:
             echo "kjoring=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "supabase_cli=$SUPABASE_CLI_VERSION"
           } > "$BACKUP_DIR/OM-KOPIEN.txt"
-          tar -czf "$RUNNER_TEMP/$BACKUP_NAME.tar.gz" -C "$RUNNER_TEMP" "$BACKUP_NAME"
-          ls -la "$RUNNER_TEMP/$BACKUP_NAME.tar.gz"
+
+      # Engangsnøkkelen finnes bare på denne runneren og gjør at testen under kan åpne nettopp den fila som
+      # ble lagret, uten at den hemmelige nøkkelen noen gang er i GitHub.
+      - name: Installer krypteringsverktøyet
+        run: bash scripts/kryptering/installer-age.sh
+      - name: Lag engangsnøkkel for prøveåpning
+        id: engangsnokkel
+        run: |
+          age-keygen -o "$RUNNER_TEMP/engangsnokkel.txt" 2>/dev/null
+          echo "offentlig=$(age-keygen -y "$RUNNER_TEMP/engangsnokkel.txt")" >> "$GITHUB_OUTPUT"
 
       # Lagres FØR gjenopprettingstesten, slik at kopien finnes selv om testen skulle feile.
-      - name: Lagre kopien (privat artefakt, 30 dager)
-        uses: actions/upload-artifact@v4
+      - name: Krypter og lagre kopien (30 dager)
+        id: lagre
+        uses: ./.github/actions/lagre-kryptert
         with:
-          name: ${{ env.BACKUP_NAME }}
-          path: ${{ runner.temp }}/${{ env.BACKUP_NAME }}.tar.gz
-          retention-days: 30
-          if-no-files-found: error
-          compression-level: 0
+          mappe: ${{ env.BACKUP_DIR }}
+          navn: ${{ env.BACKUP_NAME }}
+          dager: 30
+          ekstra-mottaker: ${{ steps.engangsnokkel.outputs.offentlig }}
+
+      - name: Slett den ukrypterte kopien og åpne den krypterte
+        env:
+          KRYPTERT_FIL: ${{ steps.lagre.outputs.fil }}
+        run: |
+          rm -rf "$BACKUP_DIR"
+          bash scripts/kryptering/dekrypter.sh "$KRYPTERT_FIL" "$RUNNER_TEMP/engangsnokkel.txt" "$RUNNER_TEMP"
+          rm -f "$RUNNER_TEMP/engangsnokkel.txt"
+          test -f "$BACKUP_DIR/OM-KOPIEN.txt"
 
       - name: Start midlertidig testdatabase (lokalt på runneren)
         run: |
@@ -124,7 +146,7 @@ jobs:
           {
             echo "## Sikkerhetskopi av databasen"
             echo ""
-            echo "Kopi: \`$BACKUP_NAME\` (artefakt i denne kjøringen, slettes etter 30 dager)."
+            echo "Kopi: \`$BACKUP_NAME\` (kryptert artefakt i denne kjøringen, slettes etter 30 dager)."
             echo ""
             if [ -f "$RUNNER_TEMP/verify.txt" ]; then
               echo '```'
@@ -134,3 +156,7 @@ jobs:
               echo "Gjenopprettingstesten ble ikke fullført – se loggen."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Slett kopien fra runneren
+        if: always()
+        run: rm -rf "$BACKUP_DIR" "$RUNNER_TEMP/engangsnokkel.txt"
