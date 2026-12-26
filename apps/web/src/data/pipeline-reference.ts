@@ -1,4 +1,4 @@
-import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
+import { EvidenceItem, Ingredient, Recipe, RecipeCategories } from "@etisk-mat/domain";
 import reference from "./pipeline-reference.generated.json";
 
 /** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
@@ -23,6 +23,8 @@ export interface PipelineReference {
   recipeIngredientIds: string[];
   /** Ingrediens-id-ene i oppskrifter til vurdering eller holdt tilbake av manglende ingrediensdata. */
   pendingIngredientIds: string[];
+  /** Kategoriene per oppskrift-id (#825). Databasen har dem ikke, se `withRecipeCategories`. */
+  recipeCategories: ReadonlyMap<string, RecipeCategories>;
 }
 
 const stringsIn = (raw: unknown[] | undefined): string[] =>
@@ -43,6 +45,7 @@ export function loadPipelineReference(): PipelineReference {
     reviewable?: unknown[];
     recipeIngredientIds?: unknown[];
     pendingIngredientIds?: unknown[];
+    recipeCategories?: Record<string, unknown>;
   };
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
     const parsed = Ingredient.safeParse(raw);
@@ -68,12 +71,31 @@ export function loadPipelineReference(): PipelineReference {
       },
     ];
   });
+  const recipeCategories = new Map(
+    Object.entries(source.recipeCategories ?? {}).flatMap(([id, raw]) => {
+      const parsed = RecipeCategories.safeParse(raw);
+      return parsed.success ? [[id, parsed.data] as const] : [];
+    }),
+  );
   cachedReference = {
     ingredientDrafts,
     adminEvidence,
     reviewable,
     recipeIngredientIds: stringsIn(source.recipeIngredientIds),
     pendingIngredientIds: stringsIn(source.pendingIngredientIds),
+    recipeCategories,
   };
   return cachedReference;
+}
+
+/**
+ * Legger kategoriene på oppskrifter fra databasen (#825). Fasiten er oppskriftsfila, og databasen lagrer dem
+ * ikke, så en rettet kategori gjelder fra neste utrulling, uten migrasjon eller «Gjør synlig».
+ */
+export function withRecipeCategories(recipes: readonly Recipe[]): Recipe[] {
+  const { recipeCategories } = loadPipelineReference();
+  return recipes.map((recipe) => {
+    const categories = recipeCategories.get(recipe.externalId ?? recipe.id);
+    return categories ? { ...recipe, categories } : recipe;
+  });
 }

@@ -20,6 +20,7 @@ import { handleIntakeSubmissions } from "../pipeline/intakeSubmissionsCli";
 import { handleReassess } from "../pipeline/reassessCli";
 import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 import { handleFillIn } from "../pipeline/fillInCli";
+import { handleSetCategories } from "../pipeline/setCategoriesCli";
 
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
@@ -41,6 +42,7 @@ import { handleFillIn } from "../pipeline/fillInCli";
  *   pnpm pipeline intake-submissions [--dry-run]   (broer admin-innboksen recipe_submissions → fil-pipelinen, ADR 0116)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
+ *   pnpm pipeline set-categories <fil.json> [--dry-run]   (sett måltid, serveringsrolle og rettstype på oppskriftene i fila, #825)
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
@@ -288,6 +290,21 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "set-categories") {
+    const file = process.argv.slice(3).find((value) => !value.startsWith("--"));
+    if (!file) {
+      console.error("Bruk: pnpm pipeline set-categories <fil.json> [--dry-run]");
+      return 1;
+    }
+    // pnpm bytter mappe til apps/worker; INIT_CWD er mappa kommandoen ble skrevet i.
+    const text = await readFile(path.resolve(process.env.INIT_CWD ?? "", file), "utf8");
+    const result = await handleSetCategories(baseDir, JSON.parse(text), {
+      dryRun: process.argv.includes("--dry-run"),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "status") {
     const result = await handleStatus(baseDir);
     console.log(result.message);
@@ -295,7 +312,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|intake-submissions|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|intake-submissions|reassess|fill-in|set-categories|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

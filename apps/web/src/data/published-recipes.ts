@@ -1,7 +1,11 @@
 import { cache } from "react";
 import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
-import { loadPipelineReference, type ReviewableRecipe } from "@/data/pipeline-reference";
+import {
+  loadPipelineReference,
+  withRecipeCategories,
+  type ReviewableRecipe,
+} from "@/data/pipeline-reference";
 import { loadLivePublishedRecipes } from "@/lib/supabase/published-recipes-live";
 
 /**
@@ -19,6 +23,7 @@ import { loadLivePublishedRecipes } from "@/lib/supabase/published-recipes-live"
  *   - `reviewable`:          needs_review-kandidater admin kan godkjenne i appen (ADR 0082).
  *   - `recipeIngredientIds`: de distinkte ingrediens-id-ene brukt i de publiserte oppskriftene –
  *                            ingrediens-katalogens prod-trygge kilde (uten å dra med oppskriftene).
+ *   - `recipeCategories`:    måltid, serveringsrolle og rettstype per oppskrift (#825).
  *
  * Kjør `pnpm --filter @etisk-mat/web sync:reference` og commit den genererte fila når en ny oppskrift/
  * ingrediens publiseres (eller en ny ingrediens tas i bruk). Selve oppskriftene trenger IKKE et eget
@@ -57,7 +62,7 @@ export const loadPublishedPipelineData = cache(async (): Promise<PublishedPipeli
   const ref = loadPipelineReference();
   const live = await loadLivePublishedRecipes(ref.ingredientDrafts.map((draft) => draft.id));
   return {
-    recipes: live ?? loadFallbackRecipes(),
+    recipes: live ? withRecipeCategories(live) : loadFallbackRecipes(),
     ingredientDrafts: ref.ingredientDrafts,
     reviewable: ref.reviewable,
     adminEvidence: ref.adminEvidence,

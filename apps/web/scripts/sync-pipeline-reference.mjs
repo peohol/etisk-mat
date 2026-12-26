@@ -12,6 +12,8 @@
 //                         uten å dra med selve oppskriftene.
 //   - pendingIngredientIds: ingrediens-id-ene i oppskrifter på vei gjennom pipelinen (til vurdering eller
 //                         holdt tilbake av manglende ingrediensdata), så hullene deres kan fylles nå.
+//   - recipeCategories:   måltid, serveringsrolle og rettstype per oppskrift (#825). Databasen har dem ikke;
+//                         web legger dem på oppskriftene den leser derfra.
 //
 // Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
 // `pnpm --filter @etisk-mat/web sync:reference` (eller `pnpm sync:reference` fra repo-roten), og commit
@@ -71,9 +73,11 @@ const ingredientIdsOf = (recipe) =>
 const recipeIngredientIds = new Set();
 const pendingIngredientIds = new Set();
 const reviewable = [];
+const recipeCategories = {};
 for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
   if (!recipe) continue;
+  if (recipe.categories) recipeCategories[recipe.id] = recipe.categories;
   const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
   const candidateStatus = statusByCandidateId.get(candidateId);
   if (recipe.status === "published") {
@@ -109,6 +113,7 @@ writeFileSync(
       reviewable,
       recipeIngredientIds: [...recipeIngredientIds].sort(),
       pendingIngredientIds: [...pendingIngredientIds].sort(),
+      recipeCategories,
     },
     null,
     2,
@@ -117,6 +122,7 @@ writeFileSync(
 );
 console.log(
   `Skrev ${ingredientDrafts.length} ingrediens-utkast + ${adminEvidence.length} admin-bevis + ` +
-    `${reviewable.length} til vurdering + ${recipeIngredientIds.size} distinkte oppskrifts-ingrediens-id-er ` +
+    `${reviewable.length} til vurdering + ${recipeIngredientIds.size} distinkte oppskrifts-ingrediens-id-er + ` +
+    `kategorier for ${Object.keys(recipeCategories).length} oppskrifter ` +
     `til ${path.relative(repoRoot, outFile)}`,
 );

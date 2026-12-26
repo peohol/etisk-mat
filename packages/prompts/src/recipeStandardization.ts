@@ -1,3 +1,4 @@
+import { RECIPE_CATEGORY_DIMENSIONS } from "@etisk-mat/domain";
 import { PROMPT_VERSIONS, SHARED_AGENT_RULES } from "./versions";
 import { RECIPE_STYLE_RULES } from "./styleGuide";
 
@@ -10,6 +11,14 @@ export interface RecipeStandardizationContext {
   /** Kildebeskrivelse (provenance) som MÅ følge med i utdata. */
   sourceDescription: string;
 }
+
+/** Kategorilista fra domenepakken, så prompten alltid har det gjeldende settet. */
+const CATEGORY_RULES = RECIPE_CATEGORY_DIMENSIONS.flatMap(
+  ({ key, label, description, categories }) => [
+    `- "${key}" (${label}): ${description}`,
+    ...categories.map(({ id, label, criterion }) => `  - "${id}" = ${label}: ${criterion}`),
+  ],
+);
 
 /**
  * Standardiserings-prompt (ADR 0052 steg 5): oversetter til norsk bokmål, normaliserer enheter
@@ -90,6 +99,14 @@ export function recipeStandardizationPrompt(ctx: RecipeStandardizationContext): 
     "- Bruker et trinn en ingrediens som mangler i ingredienslisten, LEGG den til i lista – med",
     '  "unspecifiedQuantity": true når kilden ikke oppgir mengden, og i seksjonen den naturlig hører',
     "  hjemme i (eller uten seksjon). Trinnene skal aldri bruke ingredienser som ikke står i lista.",
+    "",
+    "## Kategorier (#825)",
+    'Sett "categories" med tre lister. Vurder hver liste for seg, og ta med alle id-ene som passer, også',
+    "flere. Bruk bare id-ene under, og ta aldri med noe du er i tvil om. Finnes ingen som passer i",
+    '"meals" eller "dishTypes", er lista tom. "servingRoles" skal ha minst én.',
+    ...CATEGORY_RULES,
+    '- "tags" er bare for andre egenskaper, med små bokstaver, f.eks. "gresk", "spansk" eller "kald".',
+    "  Gjenta aldri en kategori der.",
     "",
     `## Kilde (provenance)\n${ctx.sourceDescription}`,
     'Feltene "source", "createdAt" og "updatedAt" settes DETERMINISTISK av pipelinen',

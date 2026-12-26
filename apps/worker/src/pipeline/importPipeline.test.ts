@@ -57,6 +57,7 @@ const VALID_RECIPE = {
     },
   ],
   steps: ["Skyll linsene.", "La småkoke i 20 minutter."],
+  categories: { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: ["gryterett"] },
   source: {
     id: "src-meta-1",
     sourceType: "manual_entry",

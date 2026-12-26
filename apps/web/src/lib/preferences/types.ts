@@ -42,6 +42,8 @@ export const DEFAULT_RECIPE_FILTERS: RecipeFilterPreferences = {
   targetKcal: null,
   applyTargetKcalAsDefault: false,
   meals: [],
+  servingRoles: [],
+  dishTypes: [],
   minHealth: 0,
   minEnvironment: 0,
   minEthics: 0,
