@@ -48,7 +48,6 @@ import {
 } from "./price-fill-core";
 import { ruleAllowsDrainedFraction, ruleAllowsWaterDensity } from "./gap-rules";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
-import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 
 /**
  * Pris i agentflyten, web-appens del (ADR 0177). Søker og henter varer i Kassalapp med nøkkelen i
