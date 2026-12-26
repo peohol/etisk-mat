@@ -83,6 +83,29 @@ export async function authenticate(
   return ports.audit.findCallerByKeyHash(hashAgentKey(agentKey));
 }
 
+/**
+ * Validerer input. En økt som startet før et felt kom, kjenner ikke typen og sender lister, tall og boolske
+ * verdier som JSON-tekst. Feltene som feiler fordi de er tekst, tolkes derfor én gang som JSON, og alt
+ * valideres på nytt mot det samme skjemaet.
+ */
+function parseInput(schema: z.ZodTypeAny, raw: unknown) {
+  const first = schema.safeParse(raw);
+  if (first.success || typeof raw !== "object" || raw === null) return first;
+  const retry: Record<string, unknown> = { ...raw };
+  for (const issue of first.error.issues) {
+    const field = issue.path[0];
+    if (issue.code !== "invalid_type" || issue.received !== "string") continue;
+    if (issue.path.length !== 1 || typeof field !== "string") continue;
+    try {
+      retry[field] = JSON.parse(String(retry[field]));
+    } catch {
+      return first;
+    }
+  }
+  const second = schema.safeParse(retry);
+  return second.success ? second : first;
+}
+
 /** Som `dispatch`, for en kaller som allerede er autentisert (brukes av MCP-inngangen). */
 export async function dispatchAs(
   ports: AgentApiPorts,
@@ -123,7 +146,7 @@ export async function dispatchAs(
     };
   }
 
-  const input = action.input.safeParse(rawInput ?? {});
+  const input = parseInput(action.input, rawInput ?? {});
   if (!input.success) {
     await safeLog(ports, { ...base, outcome: "rejected", detail: { code: "invalid_input" } });
     return {
