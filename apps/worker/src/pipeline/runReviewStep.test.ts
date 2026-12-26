@@ -679,6 +679,55 @@ describe("runReviewStep", () => {
     expect(result.data?.decision.blockers.join(" ")).toContain("Usikker");
   });
 
+  it("spør ikke igjen om en bekreftet kobling, før ingrediensen eventuelt endres (#713)", async () => {
+    const uncertainAfterRun = async (confirmedIngredientId: string) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const ingredients = new Map([["ing-x", ingredient("ing-x", "Løk")]]);
+      const s = storesWithIngredients({ candidates: [] as RecipeCandidate[] }, issues, {
+        ingredients: {
+          listCanonical: () => Promise.resolve([]),
+          saveDraft: () => Promise.resolve(),
+          getById: (id) => Promise.resolve(ingredients.get(id)),
+        },
+        canonicalizations: {
+          listFor: () =>
+            Promise.resolve([
+              {
+                linePosition: 0,
+                ingredientId: "ing-x",
+                decision: "match_existing" as const,
+                mergeConfidence: 0.72,
+                mergeReason: "Usikker.",
+                reviewFlags: [],
+              },
+            ]),
+        },
+      });
+      const base = recipe();
+      const confirmed = Recipe.parse({
+        ...base,
+        ingredients: base.ingredients.map((line) => ({ ...line, confirmedIngredientId })),
+      });
+      const client: ModelClient = createStubModelClient(() => PASS);
+      const result = await runReviewStep(
+        candidate(),
+        confirmed,
+        [score(0.9)],
+        explanation,
+        client,
+        s,
+      );
+      return {
+        published: result.data?.published,
+        uncertain: (issues.get("cand-1") ?? []).some(
+          (issue) => issue.kind === "uncertain_ingredient_match",
+        ),
+      };
+    };
+    expect(await uncertainAfterRun("ing-x")).toEqual({ published: true, uncertain: false });
+    expect(await uncertainAfterRun("ing-y")).toEqual({ published: false, uncertain: true });
+  });
+
   it("flagger IKKE uncertain_ingredient_match når matchen var trygg (confidence over terskel)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const issues = new Map<string, ReviewIssue[]>();

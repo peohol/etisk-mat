@@ -7,6 +7,7 @@ import {
   equipmentMentionedInText,
   isEquipmentMentioned,
 } from "./equipment";
+import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
@@ -814,6 +815,37 @@ export interface UncertainIngredientMatchLine {
   mergeReason: string;
   /** Eventuelle forbehold kanoniseringen reiste (vises i review-konteksten). */
   reviewFlags?: readonly string[];
+  /** Kildelinjene bak linjen, så et valg kan bindes til dem (`resolutionAppliesToIssue`). */
+  sourceLines?: readonly string[];
+}
+
+/**
+ * Kanoniseringens treff for hver oppskriftslinje som ikke er bekreftet, nøklet på linjens posisjon nå.
+ *
+ * Artefaktet er nøklet på posisjonen ved kanoniseringen. Har oppskriften like mange linjer, gjelder
+ * posisjonen, men bare når ingrediensen er den samme (den kan være byttet siden). Er en linje fjernet, har
+ * posisjonene flyttet seg: da brukes det MINST sikre treffet på linjens ingrediens, så en usikker
+ * kobling aldri slipper unna. En bekreftet kobling (`confirmedIngredientId`, #713) er avgjort. Ren funksjon.
+ */
+export function unconfirmedLineMatches(
+  lines: readonly Pick<RecipeIngredient, "ingredientId" | "confirmedIngredientId">[],
+  lineMatches: readonly CanonicalizationLineMatch[],
+): Map<number, CanonicalizationLineMatch> {
+  const samePositions = lines.length === lineMatches.length;
+  const result = new Map<number, CanonicalizationLineMatch>();
+  lines.forEach((line, position) => {
+    if (line.confirmedIngredientId === line.ingredientId) return;
+    const [match] = lineMatches
+      .filter(
+        (item) =>
+          item.decision === "match_existing" &&
+          item.ingredientId === line.ingredientId &&
+          (!samePositions || item.linePosition === position),
+      )
+      .sort((a, b) => a.mergeConfidence - b.mergeConfidence);
+    if (match) result.set(position, match);
+  });
+  return result;
 }
 
 /**
@@ -844,13 +876,14 @@ export function detectUncertainIngredientMatchReviewIssues(
         severity: "blocker",
         explanation:
           `Linjen ble matchet til «${line.matchedIngredientName}» med lav sikkerhet (${confidencePct} %). ` +
-          `${line.mergeReason} Velg riktig kanonisk ingrediens, eller avvis hvis matchen likevel er rett.`,
+          `${line.mergeReason} Velg ingrediensen linjen skal ha. Er koblingen riktig, velg den samme for å bekrefte den.`,
         detectedAt,
         context: {
           matchedIngredientId: line.ingredientId,
           matchedIngredientName: line.matchedIngredientName,
           mergeConfidence: line.mergeConfidence,
           mergeReason: line.mergeReason,
+          ...(line.sourceLines !== undefined ? { sourceLines: [...line.sourceLines] } : {}),
           ...(line.reviewFlags !== undefined && line.reviewFlags.length > 0
             ? { reviewFlags: [...line.reviewFlags] }
             : {}),

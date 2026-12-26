@@ -8,6 +8,7 @@ import {
   buildReviewAuditEntry,
   deriveReviewIssueId,
   isSystemHandledDataGapIssue,
+  matchChoicePayload,
   openBlockerIssues,
   carryOverDismissedWarnings,
   holdsPublication,
@@ -375,11 +376,8 @@ describe("resolutionActionsForIssueKind", () => {
   });
 
   it("tilbyr velg-match (primær) for usikker ingrediens-match", () => {
-    expect(resolutionActionsForIssueKind("uncertain_ingredient_match")).toEqual([
-      "choose_match",
-      "dismiss",
-      "requeue",
-    ]);
+    // Avvis og ny kjøring løser den ikke: den er en blokker, og sikkerheten er den samme (#713).
+    expect(resolutionActionsForIssueKind("uncertain_ingredient_match")).toEqual(["choose_match"]);
   });
 
   it("faller tilbake til avvis/kjør-på-nytt for issues uten egen effektuering", () => {
@@ -574,5 +572,49 @@ describe("acceptsReviewDecision", () => {
     expect(acceptsReviewDecision("published", { kind: "ill_defined_quantity" })).toBe(false);
     expect(acceptsReviewDecision("rejected", { kind: "missing_servings" })).toBe(false);
     expect(acceptsReviewDecision(undefined, { kind: "missing_servings" })).toBe(false);
+  });
+});
+
+describe("et ingrediensvalg gjelder bare linjen det ble tatt for (#713)", () => {
+  const issue = (ingredientId: string, sourceLines?: string[]) =>
+    ReviewIssue.parse({
+      id: "issue-c-uncertain_ingredient_match-line2",
+      kind: "uncertain_ingredient_match",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "c",
+      ingredientId,
+      linePosition: 2,
+      explanation: "Usikker.",
+      ...(sourceLines ? { context: { sourceLines } } : {}),
+      detectedAt: TS,
+    });
+  const confirmed = ReviewResolution.parse({
+    id: "res-1",
+    issueId: "issue-c-uncertain_ingredient_match-line2",
+    action: "choose_match",
+    structuredPayload: matchChoicePayload("ing-loff", {
+      ingredientId: "ing-loff",
+      sourceLines: ["2–3 slices bread"],
+    }),
+    createdAt: TS,
+    updatedAt: TS,
+  });
+  const pending = (item: ReviewIssue, resolution = confirmed) =>
+    pendingReviewIssues([item], [resolution]).length === 1;
+
+  it("samme linje er avgjort, også når problemet er eldre enn kildelinjene i konteksten", () => {
+    expect(pending(issue("ing-loff", ["2–3 slices bread"]))).toBe(false);
+    expect(pending(issue("ing-loff"))).toBe(false);
+  });
+
+  it("en annen ingrediens eller en annen kildelinje må vurderes på nytt", () => {
+    expect(pending(issue("ing-smor", ["2–3 slices bread"]))).toBe(true);
+    expect(pending(issue("ing-loff", ["1 bagel"]))).toBe(true);
+  });
+
+  it("et valg lagret før linjen ble tatt med, gjelder som før", () => {
+    const old = { ...confirmed, structuredPayload: { matchedIngredientId: "ing-loff" } };
+    expect(pending(issue("ing-smor"), old)).toBe(false);
   });
 });

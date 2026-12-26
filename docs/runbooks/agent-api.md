@@ -324,7 +324,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `get_recipe_issue` (hele oppskriften med linjeposisjoner, utstyr og steg) og foreslår med
    `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`
    g/ml/ts/ss/stk, valgfri `note`), `remove`, `edit_steps` (`steps`, valgfri `equipment`),
-   `choose_match` (`matchedIngredientId`), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
+   `choose_match` (`matchedIngredientId`; velg linjens egen ingrediens for å bekrefte at en usikker
+   kobling er riktig), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
    eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har

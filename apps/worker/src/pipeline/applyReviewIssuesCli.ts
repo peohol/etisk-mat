@@ -6,6 +6,7 @@ import {
   buildRecipeSubmission,
   isRequeueDrivenAction,
   planReviewResolutions,
+  resolutionAppliesToIssue,
   type NewRecipeSubmissionInput,
   type ReviewIssue,
   type ReviewResolution,
@@ -279,7 +280,14 @@ export async function handleApplyReviewIssues(
     // instructions-artefakt, som KI-stegene (utstyr/veiledede steg + skeptiker) fletter inn i
     // promptene. Skrives ALLTID for kandidater med resolusjoner (også tom liste – da SLETTES et
     // ev. utdatert artefakt), så beskjedene alltid speiler gjeldende resolusjoner.
-    const instructions = agentInstructionsFromResolutions(candidateResolutions, issues);
+    const issueById = new Map(issues.map((issue) => [issue.id, issue]));
+    const instructions = agentInstructionsFromResolutions(
+      candidateResolutions.filter((resolution) => {
+        const issue = issueById.get(resolution.issueId);
+        return issue === undefined || resolutionAppliesToIssue(resolution, issue);
+      }),
+      issues,
+    );
     if (instructions.length > 0) {
       lines.push(`      ${instructions.length} beskjed(er) til agentene ved neste kjøring.`);
     }

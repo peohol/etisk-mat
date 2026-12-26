@@ -23,8 +23,7 @@ import {
 } from "@/data/recipe-review";
 import { loadAllReviewIssues } from "@/data/review-issue";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
-import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
-import { describeRecipe, pendingIssues } from "./recipe-issue-port";
+import { describeRecipe, loadResolutions, pendingIssues } from "./recipe-issue-port";
 import { rerunsInProgress } from "./pipeline-run";
 import { candidateBaseline } from "./run-locks";
 
@@ -52,8 +51,7 @@ interface Context {
  * oppskrift. Da gjelder ikke oppskriftsfila lenger, så oppskriften kan ikke avgjøres før neste kjøring.
  */
 async function unappliedResolutions(): Promise<Map<string, number>> {
-  const repo = getReviewResolutionRepository();
-  const stored = new Set((repo ? await repo.list() : []).map((item) => item.issueId));
+  const stored = new Set((await loadResolutions()).map((item) => item.issueId));
   const counts = new Map<string, number>();
   for (const issue of loadAllReviewIssues()) {
     if (!issue.candidateId || issue.status !== "open" || !stored.has(issue.id)) continue;

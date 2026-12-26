@@ -18,6 +18,11 @@ class FakeStore implements ReviewResolutionRowStore {
     this.rows.set(row.issue_id, row);
     return true;
   }
+  async replaceById(previousId: string, row: ReviewResolutionRow): Promise<boolean> {
+    if (this.rows.get(row.issue_id)?.id !== previousId) return false;
+    this.rows.set(row.issue_id, row);
+    return true;
+  }
   async selectById(id: string): Promise<ReviewResolutionRow | null> {
     return [...this.rows.values()].find((r) => r.id === id) ?? null;
   }
@@ -84,6 +89,16 @@ describe("SupabaseReviewResolutionRepository", () => {
     expect(await r.insertIfAbsent({ ...base, id: UUID_A, action: "dismiss" })).toBe(true);
     expect(await r.insertIfAbsent({ ...base, id: UUID_B, action: "remove" })).toBe(false);
     expect((await r.findByIssue("issue-2"))?.action).toBe("dismiss");
+  });
+
+  it("replaceOutdated bytter bare ut raden den ble bedt om", async () => {
+    const { repo: r } = repo();
+    const base = { issueId: "issue-3", createdAt: TS, updatedAt: TS };
+    await r.insertIfAbsent({ ...base, id: UUID_A, action: "dismiss" });
+    expect(await r.replaceOutdated(UUID_A, { ...base, id: UUID_B, action: "remove" })).toBe(true);
+    // Raden er alt byttet: et samtidig forsøk skal ikke skrive over den nye beslutningen.
+    expect(await r.replaceOutdated(UUID_A, { ...base, id: UUID_A, action: "dismiss" })).toBe(false);
+    expect((await r.findByIssue("issue-3"))?.action).toBe("remove");
   });
 
   it("avviser en handling som mangler påkrevd input (enter_data uten freeText)", async () => {

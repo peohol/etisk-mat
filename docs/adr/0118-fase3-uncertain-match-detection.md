@@ -42,7 +42,7 @@ ingenting å virke på. Kanoniseringen (ADR 0056) produserer en `mergeConfidence
   requeue → re-skåring) virker ende-til-ende. Kanoniserings-confidence er et varig revisjonsspor.
 - Terskelen (0,8) er konservativ og navngitt (`UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD`) – kan justeres når
   vi ser den reelle confidence-fordelingen fra kanoniseringen, uten å røre detektorlogikken.
-- Stale artefakt er trygt: etter et `choose_match` + requeue peker linjen på den admin-valgte id-en, som
+- (Presisert i tillegget til ADR 0117, #713.) Stale artefakt er trygt: etter et `choose_match` + requeue peker linjen på den admin-valgte id-en, som
   ikke matcher den gamle lav-confidence-avgjørelsen, så issuet re-flagges ikke. Eldre kandidater uten
   artefakt gir tomt resultat (ingen deteksjon, ingen feil).
 - **Gjenstår:** en nedtrekksmeny i review-UI-et med FORESLÅTTE kandidater krever at kanoniseringen
