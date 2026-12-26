@@ -233,7 +233,7 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 };
 
 // Ingredienser P&N IKKE har en forsvarlig produktkategori for: krydder/urter (spormengder), salt/
-// mineraler, meierifett (smør/margarin) og vann. ADR 0074 lister disse som ærlige hull, så matcheren
+// mineraler og vann. ADR 0074 lister disse som ærlige hull, så matcheren
 // foreslår dem ALDRI – de skal til eksplisitt review (Codex P2). En operatør kan fortsatt overstyre
 // bevisst med --product, men ingenting fabrikkeres automatisk. Listen er nå LASTBÆRENDE også for
 // fullstendighets-gaten (ADR 0091): den (ikke «P&N fant ingenting») avgjør om miljø er N/A.
