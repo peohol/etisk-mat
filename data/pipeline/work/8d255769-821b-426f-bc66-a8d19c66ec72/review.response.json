@@ -3,8 +3,8 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "merge_identitet",
-      "detail": "Kilden bruker serrano, mens oppskriften er koblet til jalapeño. Serrano er mindre, så vekten av chilien er trolig for høy (84 g mot rundt 42 g), og det samme er prisen. Leseren får også feil navn på chilien. Skårene endres lite, men koblingen bør rettes før oppskriften vises på nettstedet. Det står ikke i forklaringen."
+      "category": "enhetskonvertering",
+      "detail": "Serranochilien er regnet med stykkvekten til vanlig fersk chili (7 g per stykk, 42 g til sammen), fordi datagrunnlaget ikke har et eget tall for serrano. Forklaringen sier at vekten er et anslag. Beskjeden fra redaksjonen er fulgt."
     },
     {
       "category": "enhetskonvertering",
@@ -12,7 +12,7 @@
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Kilden sier 3–6 chili og 397–454 g tomat. Det høyeste tallet er brukt begge steder."
+      "detail": "Kilden sier 3–6 chili og 14–16 oz (397–454 g) tomat. Det høyeste tallet er brukt begge steder. Lager man salsaen med 3 chili, blir tallene litt annerledes."
     },
     {
       "category": "skjult_usikkerhet",
@@ -20,7 +20,7 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Antallet på 10 porsjoner er et anslag som redaksjonen har godkjent. Kilden oppgir det ikke."
+      "detail": "Antallet på 10 porsjoner er et anslag som redaksjonen har godkjent. Kilden oppgir det ikke. Det står i forklaringen."
     }
   ],
   "requiredActions": [],
