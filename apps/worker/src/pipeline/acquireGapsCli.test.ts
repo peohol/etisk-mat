@@ -190,6 +190,31 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     ).toHaveLength(0);
   });
 
+  it("lar en ingrediens med AGRIBALYSE-fallback beholde den, uten P&N-rad (#669)", async () => {
+    const line = { ...RECIPE.ingredients[0], ingredientId: "ing-avokado" };
+    const work = path.join(baseDir, "work", CANDIDATE.id);
+    await writeFile(
+      path.join(work, "recipe.json"),
+      JSON.stringify({ ...RECIPE, ingredients: [line] }),
+    );
+    await writeFile(
+      path.join(work, "extract.json"),
+      JSON.stringify({ ...EXTRACT, ingredientLines: ["200 g avocado"] }),
+    );
+
+    const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+      dryRun: true,
+      foods: [food("99.060", "06.5", "Avokado, rå")],
+      nutritionFixturesDir,
+      impactFixturesDir,
+      priceEnabled: false,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("ing-mvt-avokado");
+    expect(result.message).not.toMatch(/P&N|vurdering: miljø/);
+  });
+
   it("hopper over biodiversitet for ingrediens som alt er i kuratert BIO_ROWS (regresjon – ellers dup-crash)", async () => {
     // Uten denne vakta ville en allerede-kuratert ingrediens fått en DUPLIKAT biodiversitets-mapping
     // skrevet til fixturen, som bryter ALL_BIO_ROWS-invarianten ved neste innlasting.
