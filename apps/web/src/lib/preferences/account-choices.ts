@@ -3,7 +3,7 @@
 import type { DeviceChange, PreferenceChange } from "@etisk-mat/domain";
 import { savePreferences } from "@/app/konto/preferences-actions";
 import { applyChange, outstandingChange } from "./changes";
-import { deviceId, deviceStorage } from "./local";
+import { deviceId, deviceStorage, nextChoiceNumber } from "./local";
 import type { PersistedPreferences, ServerPreferences } from "./types";
 
 /* Valgene til en innlogget bruker lagres på kontoen, og det tar litt tid. Går leseren videre imens,
@@ -41,18 +41,16 @@ function write(userId: string, pending: PendingChange[]): void {
 
 /** Skriver valg på enheten med en gang. Må følges av `saveChoices`. */
 export function recordChoice(account: Account, change: PreferenceChange): void {
-  const pending = read(account.userId);
   // Et nyere valg erstatter et eldre av samme slag, så lista ikke vokser mens leseren prøver seg frem.
-  const earlier = pending
+  const earlier = read(account.userId)
     .map((entry) => ({
       ...entry,
       change: Object.fromEntries(Object.entries(entry.change).filter(([key]) => !(key in change))),
     }))
     .filter((entry) => Object.keys(entry.change).length > 0);
-  const lastSeq = Math.max(0, ...pending.map((entry) => entry.seq));
   write(account.userId, [
     ...earlier,
-    { seq: Math.max(Date.now(), lastSeq + 1), basedOn: account.savedAt, change },
+    { seq: nextChoiceNumber(), basedOn: account.savedAt, change },
   ]);
 }
 

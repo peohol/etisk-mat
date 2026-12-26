@@ -7,6 +7,7 @@ import { DEFAULT_PREFERENCES, type PersistedPreferences } from "./types";
 export const LOCAL_PREFERENCES_KEY = "etiskmat.preferences.v1";
 const REMEMBER_KEY = "etiskmat.remember.v1";
 const DEVICE_KEY = "etiskmat.device.v1";
+const CHOICE_NUMBER_KEY = "etiskmat.choice-number.v1";
 
 /** Reserve når nettleseren nekter lagring (privat modus e.l.): valgene varer så lenge fanen er åpen. */
 const memory = new Map<string, string>();
@@ -48,6 +49,14 @@ export function deviceId(): string {
   const created = Array.from({ length: 2 }, () => Math.random().toString(36).slice(2)).join("");
   deviceStorage.set(DEVICE_KEY, created);
   return created;
+}
+
+/** Nummer på neste valg på enheten. Stiger alltid, også når klokken på enheten stilles tilbake. */
+export function nextChoiceNumber(): number {
+  const last = Number(deviceStorage.get(CHOICE_NUMBER_KEY)) || 0;
+  const next = Math.max(Date.now(), last + 1);
+  deviceStorage.set(CHOICE_NUMBER_KEY, String(next));
+  return next;
 }
 
 /** «Husk mine preferanser» (enhetslokalt valg). Default: huskes. */

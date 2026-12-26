@@ -118,6 +118,16 @@ describe("valg som gjøres rett før leseren går videre", () => {
     expect(saved()).toEqual(["sulfitt"]);
   });
 
+  it("gjelder også når klokken på enheten er stilt tilbake", async () => {
+    await choose(loadPage(), { "allergen:melk": true });
+    await choose(loadPage(), { "allergen:melk": null });
+    await openNextPage();
+    vi.setSystemTime(T0 - 24 * 60 * 60 * 1000);
+    await choose(loadPage(), { "allergen:melk": true });
+    expect(saved()).toEqual(["melk"]);
+    expect(await openNextPage()).toEqual(["melk"]);
+  });
+
   it("vises ikke for en annen bruker på samme enhet", () => {
     recordChoice(loadPage(), { "allergen:melk": true });
     expect(shown({ ...loadPage(), userId: "bruker-2" })).toEqual([]);
