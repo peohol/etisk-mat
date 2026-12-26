@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { RecipeStep } from "@etisk-mat/domain";
 import {
   ExtractedRecipe,
   inventedStepNumbers,
@@ -56,9 +57,15 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
     const workPath = (file: string) => path.join(PIPELINE_DIR, "work", entry.candidateId, file);
     const extractPath = workPath("extract.json");
     const sourcePath = workPath("source.txt");
+    const workRecipePath = workPath("recipe.json");
+    const stepsPath = path.join(PIPELINE_DIR, "steps", `${entry.candidateId}.json`);
     return {
       recipe: Recipe.parse(entry.recipe),
       source: existsSync(sourcePath) ? readFileSync(sourcePath, "utf8") : "",
+      workCopy: existsSync(workRecipePath) ? Recipe.parse(readJson(workRecipePath)) : undefined,
+      generatedSteps: existsSync(stepsPath)
+        ? (readJson(stepsPath) as { result: { steps: RecipeStep[] } }).result.steps
+        : [],
       extract: existsSync(extractPath) ? ExtractedRecipe.parse(readJson(extractPath)) : undefined,
     };
   });
@@ -136,5 +143,42 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
       ),
     );
     expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());
+  });
+});
+
+/*
+ * Mengden står flere steder: i oppskriften, i arbeidskopien neste kjøring bygger på, og i trinnene leseren
+ * følger. Rettes den ett sted, skal den rettes alle steder (#695). Ingen trinn deler en linje i dag; deles
+ * en mengde med vilje mellom to trinn, må testen få et unntak for den linjen.
+ */
+describe("mengdene er like overalt (#695)", () => {
+  it("trinnene har samme mengde som ingredienslinjen", () => {
+    const wrong = committed.flatMap(({ recipe, generatedSteps }) =>
+      [...generatedSteps, ...(recipe.structuredSteps ?? [])].flatMap((step) =>
+        step.ingredientRefs.flatMap((ref) => {
+          const line = recipe.ingredients[ref.recipeIngredientPosition];
+          const same =
+            ref.displayQuantity === undefined ||
+            (ref.displayQuantity === line?.displayQuantity && ref.displayUnit === line.displayUnit);
+          return same ? [] : [`${recipe.id} ${step.id}: ${ref.displayQuantity} ${ref.displayUnit}`];
+        }),
+      ),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("arbeidskopien har samme mengder som oppskriften", () => {
+    const quantities = (recipe: Recipe) =>
+      recipe.ingredients.map((line) => [
+        line.displayQuantity,
+        line.displayQuantityMin,
+        line.displayUnit,
+        line.countedUnit,
+        line.canonicalQuantity,
+        line.canonicalUnit,
+      ]);
+    for (const { recipe, workCopy } of committed) {
+      if (workCopy) expect(quantities(workCopy), recipe.id).toEqual(quantities(recipe));
+    }
   });
 });

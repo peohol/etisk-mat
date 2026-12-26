@@ -65,11 +65,12 @@
     },
     {
       "ingredientId": "ing-mvt-salt",
-      "displayQuantity": 1.5,
-      "displayUnit": "g",
-      "canonicalQuantity": 1.5,
-      "canonicalUnit": "g",
-      "optional": false
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "note": "¼ ts"
     },
     {
       "ingredientId": "ing-vaniljeekstrakt",
