@@ -51,6 +51,7 @@ import {
   nextLineUnit,
   selectedLineOption,
 } from "@/lib/recipe-line-units";
+import { uncorrectedPriceText } from "@/lib/format-price";
 import { ingredientNameList, lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
@@ -1213,6 +1214,11 @@ export function RecipeDetail({
                     {recipe.priceMissingIngredients.length > 0
                       ? `Mangler pris for ${ingredientNameList(recipe.priceMissingIngredients)}, så tallet er et minstemål.`
                       : "Bare noen av ingrediensene har pris ennå, så tallet er et minstemål."}
+                  </p>
+                ) : null}
+                {recipe.priceUncorrectedIngredients.length > 0 ? (
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                    {uncorrectedPriceText(recipe.priceUncorrectedIngredients)}
                   </p>
                 ) : null}
               </>

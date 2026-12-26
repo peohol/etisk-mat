@@ -4,7 +4,7 @@
 // (`ingredient-impact.ts`), så et manuelt fylt prishull faktisk vises. Faktatall med «Sist sjekket»-
 // dato og kildeattribusjon – ingen skår. Selve kr/porsjon-estimatet for oppskrifter bygges av
 // estimateRecipePricePerServing (recipe-data.ts) fra de samme prisbevisene.
-import type { EvidenceItem, PriceObservation } from "@etisk-mat/domain";
+import { ediblePrice, type EvidenceItem, type PriceObservation } from "@etisk-mat/domain";
 import type { SourceLike } from "@etisk-mat/ui";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-data";
@@ -28,17 +28,49 @@ export interface IngredientPriceView {
    * for kilopris). Satt for admin-innlagte priser, så de ikke feilattribueres til Kassalapp.
    */
   source?: SourceLike;
+  /** Kassalapp-observasjonen bak prisen. Mangler for admin-innlagte priser. */
+  observation?: PriceObservation;
+}
+
+/** Hvordan oppskriftene bruker kiloprisen når noe av varen ikke spises (issue #645). */
+export type IngredientEdiblePrice =
+  | { kind: "corrected"; ediblePercent: number; nokPerKg: number }
+  /** Andelen eller merket på varen mangler, så prisen brukes som den er. */
+  | { kind: "unknown" };
+
+/** Null når hele varen spises, eller når prisen alt gjelder spiselig vekt. */
+export function ingredientEdiblePrice(
+  view: IngredientPriceView,
+  edibleFraction: number | undefined,
+): IngredientEdiblePrice | null {
+  const edible = ediblePrice(
+    view.observation ?? { nokPerKg: view.nokPerKg, basis: "weight" },
+    edibleFraction,
+  );
+  if (edible.gap) return { kind: "unknown" };
+  if (edible.nokPerKg === view.nokPerKg || edibleFraction === undefined) return null;
+  return {
+    kind: "corrected",
+    ediblePercent: Math.round(edibleFraction * 100),
+    nokPerKg: edible.nokPerKg,
+  };
 }
 
 function viewFromObservation(row: PriceObservation): IngredientPriceView {
   return {
     nokPerKg: row.nokPerKg,
-    nokPerKgLow: row.nokPerKgLow,
-    nokPerKgHigh: row.nokPerKgHigh,
+    // Er varene i spennet av ulik type, kan rekkefølgen på butikkprisene være en annen (`ediblePrice`).
+    ...(row.nokPerKgLow !== undefined && row.nokPerKgHigh !== undefined
+      ? {
+          nokPerKgLow: Math.min(row.nokPerKgLow, row.nokPerKg, row.nokPerKgHigh),
+          nokPerKgHigh: Math.max(row.nokPerKgLow, row.nokPerKg, row.nokPerKgHigh),
+        }
+      : {}),
     bandSampleSize: row.bandSampleSize,
     productName: row.productName,
     store: row.store ?? undefined,
     retrievedAt: row.retrievedAt,
+    observation: row,
   };
 }
 

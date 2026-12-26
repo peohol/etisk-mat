@@ -12,9 +12,6 @@ import {
   type ShoppingList,
 } from "@etisk-mat/domain";
 import { SupabaseShoppingListRepository } from "@etisk-mat/repository";
-import { ingredientPriceView } from "@/data/ingredient-price";
-import type { PriceExpansion } from "@etisk-mat/public-data";
-import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import type { RecipeView } from "@/lib/recipe-data";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
@@ -26,30 +23,16 @@ import {
 } from "./aggregate";
 
 /**
- * Navn/kategori/kilopris per ingrediens-id, fra linjene i de planlagte rettene (samme navn og kategori som
- * på oppskriftssiden, og aldri en ingrediens uten navn) + Kassalapp-prisene. Prisene leses per forespørsel
- * (versjonerte DB-rader foran det committede snapshotet, ADR 0177).
+ * Navn og kategori per ingrediens-id, fra linjene i de planlagte rettene (samme navn og kategori som på
+ * oppskriftssiden, og aldri en ingrediens uten navn).
  */
 export function ingredientMeta(
   views: readonly Pick<RecipeView, "ingredients">[],
-  prices: PriceExpansion,
 ): ReadonlyMap<string, ShoppingIngredientMeta> {
   return new Map(
     views
       .flatMap((view) => view.ingredients)
-      .map((line) => {
-        const price = ingredientPriceView(line.ingredientId, [], prices);
-        return [
-          line.ingredientId,
-          {
-            name: line.name,
-            category: line.category,
-            nokPerKg: price?.nokPerKg,
-            nokPerKgLow: price?.nokPerKgLow,
-            nokPerKgHigh: price?.nokPerKgHigh,
-          } satisfies ShoppingIngredientMeta,
-        ];
-      }),
+      .map((line) => [line.ingredientId, { name: line.name, category: line.category }]),
   );
 }
 
@@ -67,17 +50,27 @@ export interface MyShoppingListData {
   list: ShoppingListView;
 }
 
-/** Summert masse (gram) per ingrediens-id for en oppskrift (fra de masse-løste bidragene). */
-function recipeGramsByIngredient(view: RecipeView): Map<string, number> {
-  const grams = new Map<string, number>();
-  for (const contribution of view.ingredientContributions) {
-    if (contribution.grams === undefined) continue;
-    grams.set(
-      contribution.ingredientId,
-      (grams.get(contribution.ingredientId) ?? 0) + contribution.grams,
-    );
-  }
-  return grams;
+/**
+ * Rettens bidrag til handlelista: masse og pris for linjene med ingrediensene brukeren mangler. En
+ * ingrediens uten masse er med uten mengde og pris.
+ */
+export function shoppingContributions(
+  view: Pick<RecipeView, "ingredientContributions">,
+  missingIngredientIds: readonly string[],
+): ShoppingContribution[] {
+  return missingIngredientIds.flatMap((ingredientId): ShoppingContribution[] => {
+    const lines = view.ingredientContributions.filter((line) => line.ingredientId === ingredientId);
+    return lines.length > 0
+      ? lines.map(({ grams, priceCentralNok, priceLowNok, priceHighNok, priceUncorrected }) => ({
+          ingredientId,
+          grams,
+          priceCentralNok,
+          priceLowNok,
+          priceHighNok,
+          priceUncorrected,
+        }))
+      : [{ ingredientId }];
+  });
 }
 
 /**
@@ -114,7 +107,7 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
   const stored = await getMyShoppingList();
   if (stored === null) return null;
 
-  const [views, prices] = await Promise.all([loadVisibleRecipeViews(), loadActivePriceExpansion()]);
+  const views = await loadVisibleRecipeViews();
   const viewById = new Map(views.map((view) => [view.id, view]));
 
   const contributions: ShoppingContribution[] = [];
@@ -130,10 +123,7 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
     });
     if (!view) continue;
     plannedViews.push(view);
-    const gramsById = recipeGramsByIngredient(view);
-    for (const ingredientId of planned.missingIngredientIds) {
-      contributions.push({ ingredientId, grams: gramsById.get(ingredientId) });
-    }
+    contributions.push(...shoppingContributions(view, planned.missingIngredientIds));
   }
 
   // Nyeste planlagte rett øverst (lista lagres i planleggingsrekkefølge).
@@ -141,7 +131,7 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
 
   const list = aggregateShoppingList({
     contributions,
-    metaById: ingredientMeta(plannedViews, prices),
+    metaById: ingredientMeta(plannedViews),
     checkedIngredientIds: new Set(stored.checkedIngredientIds),
     categoryOrder: IngredientCategory.options,
     categoryLabels: INGREDIENT_CATEGORY_LABELS_NB,

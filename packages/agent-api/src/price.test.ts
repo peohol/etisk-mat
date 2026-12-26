@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { AgentTask } from "@etisk-mat/domain";
+import { PRICE_LOOKUP_MAX_EANS, type AgentTask } from "@etisk-mat/domain";
 import { dispatch } from "./dispatch";
 import { NUTRITION_UNAVAILABLE } from "./actions";
 import { fakePorts, TASK } from "./testPorts";
 import type { EnqueueInput, GapPort } from "./ports";
 import {
-  parsePriceLookupKey,
   PRICE_GAP_OPTIONS_NOTE,
   PRICE_LOOKUP_KEY_RULE,
-  PRICE_LOOKUP_MAX_EANS,
   PRICE_SEARCH_MAX_TERMS,
   priceSearchTerms,
   type IngredientCurrentPrice,
@@ -23,6 +21,10 @@ const FETA_PRICE: IngredientCurrentPrice = {
   productName: "Fetaost 200g",
   store: "Meny",
   eans: ["7038010000737", "73110410"],
+  lookupKey: "7038010000737:renset,73110410:renset",
+  edibleFraction: 1,
+  nokPerEdibleKg: 120,
+  edibleNote: null,
   packageWeight: 200,
   packageUnit: "g",
   weightSource: "field",
@@ -52,7 +54,7 @@ const UPDATE_REVIEW: AgentTask = {
   id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
   kind: "quality_check",
   claimedBy: "k-kon",
-  payload: { lookupKey: "7038010000737", rationale: "Vanlig hverdagsbulgur.", update: true },
+  payload: { lookupKey: "7038010000737:renset", rationale: "Vanlig hverdagsbulgur.", update: true },
 };
 
 function pricePorts(activeTasks: AgentTask[] = []) {
@@ -198,7 +200,7 @@ describe("søkeordene prissøket bruker når agenten ikke oppgir noe (#638)", ()
       input: {
         taskId: FILL_TASK.id,
         claimToken: TOKEN,
-        lookupKey: "7038010000737",
+        lookupKey: "7038010000737:renset",
         rationale: "Vanlig hverdagsbulgur.",
         searchTerm: "bulgur 500g",
       },
@@ -208,7 +210,7 @@ describe("søkeordene prissøket bruker når agenten ikke oppgir noe (#638)", ()
       action: "update_price",
       input: {
         ingredient: "bulgur",
-        lookupKey: "7038010000737",
+        lookupKey: "7038010000737:renset",
         rationale: "Vanlig hverdagsbulgur.",
         searchTerm: "bulgur 500g",
       },
@@ -233,27 +235,12 @@ describe("søkeordene prissøket bruker når agenten ikke oppgir noe (#638)", ()
 });
 
 describe("prisoppslag (lookupKey)", () => {
-  it("godtar 1–10 ulike strekkoder skilt med komma", () => {
-    expect(parsePriceLookupKey("7038010000737")).toEqual(["7038010000737"]);
-    expect(parsePriceLookupKey(" 7038010000737 , 73110410 ")).toEqual([
-      "7038010000737",
-      "73110410",
-    ]);
-  });
-
   it("regelen i feilmeldinger og veiledning er bygd fra grensene, ikke skrevet inn for hånd", () => {
     expect(PRICE_LOOKUP_KEY_RULE).toContain(`1–${PRICE_LOOKUP_MAX_EANS} ulike strekkoder`);
     expect(PRICE_LOOKUP_KEY_RULE).toContain("8–14 sifre");
+    expect(PRICE_LOOKUP_KEY_RULE).toContain("«:hel» eller «:renset»");
+    expect(PRICE_GAP_OPTIONS_NOTE.howTo).toContain("7038010000737:renset");
     expect(PRICE_GAP_OPTIONS_NOTE.howTo).toContain(`opptil ${PRICE_LOOKUP_MAX_EANS - 1}`);
-  });
-
-  it("avviser tall som ikke er strekkoder, duplikater og for mange", () => {
-    expect(parsePriceLookupKey("39,90")).toBeNull();
-    expect(parsePriceLookupKey("Cheese")).toBeNull();
-    expect(parsePriceLookupKey("7038010000737,7038010000737")).toBeNull();
-    expect(
-      parsePriceLookupKey(Array.from({ length: 11 }, (_, i) => `7038010000${700 + i}`).join(",")),
-    ).toBeNull();
   });
 });
 
@@ -337,6 +324,18 @@ describe("pris i agentflyten", () => {
       code: "invalid_lookup",
       message: PRICE_LOOKUP_KEY_RULE,
     });
+    // Strekkode uten merke: agenten må ta stilling til om varen er hel eller renset (#645).
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          lookupKey: "7038010000737",
+          rationale: "Vanlig hverdagsbulgur.",
+        },
+      }),
+    ).toMatchObject({ code: "invalid_lookup", message: PRICE_LOOKUP_KEY_RULE });
     expect(fills).toHaveLength(0);
   });
 
@@ -433,14 +432,14 @@ describe("pris i agentflyten", () => {
       input: {
         taskId: FILL_TASK.id,
         claimToken: TOKEN,
-        lookupKey: "7038010000737,7311041013663",
+        lookupKey: "7038010000737:renset,7311041013663:renset",
         rationale: "Vanlig hverdagsbulgur, pluss ett sammenlignbart merke.",
       },
     });
     expect(result).toMatchObject({ ok: true, data: { stored: 1, completed: true } });
     expect(fills[0]).toMatchObject({
       dimension: "price",
-      lookupKey: "7038010000737,7311041013663",
+      lookupKey: "7038010000737:renset,7311041013663:renset",
     });
     expect(enqueued.map((task) => [task.kind, task.subjectDetail])).toEqual([
       ["quality_check", "price"],
@@ -451,7 +450,7 @@ describe("pris i agentflyten", () => {
     const { ports, stored, enqueued } = pricePorts();
     const input = {
       ingredient: "bulgur",
-      lookupKey: "7038010000737",
+      lookupKey: "7038010000737:renset",
       rationale: "Forrige vare er utgått; dette er vanlig hverdagsbulgur.",
     };
     expect(await dispatch(ports, LESER, { action: "update_price", input })).toMatchObject({
@@ -462,13 +461,13 @@ describe("pris i agentflyten", () => {
     expect(stored[0]).toMatchObject({
       ingredientId: "ing-bulgur",
       createdBy: "tråd A",
-      lookupKey: "7038010000737",
+      lookupKey: "7038010000737:renset",
     });
     expect(enqueued[0]).toMatchObject({
       kind: "quality_check",
       subjectId: "ing-bulgur",
       subjectDetail: "price",
-      payload: { update: true, lookupKey: "7038010000737" },
+      payload: { update: true, lookupKey: "7038010000737:renset" },
     });
   });
 
@@ -479,7 +478,7 @@ describe("pris i agentflyten", () => {
       action: "update_price",
       input: {
         ingredient: "bulgur",
-        lookupKey: "7311041013663",
+        lookupKey: "7311041013663:renset",
         rationale: "Enda en ny vare før kontrollen er ferdig.",
       },
     });
@@ -495,7 +494,7 @@ describe("pris i agentflyten", () => {
       input: {
         taskId: FILL_TASK.id,
         claimToken: TOKEN,
-        lookupKey: "7038010000737",
+        lookupKey: "7038010000737:renset",
         rationale: "Vanlig hverdagsbulgur fra Kassalapp.",
       },
     });
@@ -514,7 +513,7 @@ describe("pris i agentflyten", () => {
       },
     });
     expect(result).toMatchObject({ ok: true, data: { verdict: "reject", requeuedTaskId: null } });
-    expect(reverts[0]).toMatchObject({ dimension: "price", lookupKey: "7038010000737" });
+    expect(reverts[0]).toMatchObject({ dimension: "price", lookupKey: "7038010000737:renset" });
     expect(enqueued).toHaveLength(0);
   });
 });

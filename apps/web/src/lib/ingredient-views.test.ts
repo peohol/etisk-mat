@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { SEED_PRICE_EXPANSION } from "@etisk-mat/public-data";
 import type { IngredientDisplayOverride, Recipe } from "@etisk-mat/domain";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "./recipe-data";
@@ -38,7 +37,7 @@ describe("oppskrift, skåring og handleliste bruker redaktørens navn og kategor
 
   it("handlelista viser samme navn og kategori som oppskriften", () => {
     const view = viewWith(GREEK_SALAD, [{ ...MELON, displayName: "Vannmelon uten stein" }]);
-    expect(ingredientMeta([view], SEED_PRICE_EXPANSION).get("ing-mvt-vannmelon")).toMatchObject({
+    expect(ingredientMeta([view]).get("ing-mvt-vannmelon")).toMatchObject({
       name: "Vannmelon uten stein",
       category: "frukt",
     });

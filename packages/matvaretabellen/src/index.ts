@@ -10,6 +10,7 @@
 
 export * from "./rawSchema";
 export * from "./nutrientMapping";
+export * from "./sourceInfo";
 export * from "./mapFood";
 export * from "./snapshotHash";
 export * from "./provenance";
@@ -20,6 +21,7 @@ export * from "./nutritionLenders";
 export * from "./acquireFood";
 export * from "./acquireRunner";
 export * from "./dbSnapshot";
+export * from "./ediblePart";
 export { parseIngredientName } from "./ingredientNameParser";
 export { fetchFoodsCatalogue, fetchSourceCodes, ApiFood, type FetchCatalogueOptions } from "./api";
 export { matvaretabellenTestSnapshot, matvaretabellenImport } from "./snapshot";

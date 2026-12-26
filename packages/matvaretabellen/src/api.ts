@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MATVARETABELLEN_FOODS_ENDPOINT, MATVARETABELLEN_SOURCES_ENDPOINT } from "./mapFood";
+import { MATVARETABELLEN_FOODS_ENDPOINT, MATVARETABELLEN_SOURCES_ENDPOINT } from "./sourceInfo";
 
 /**
  * Tynt klientlag mot Matvaretabellens åpne API (ADR 0073). Dette er det ENESTE laget som gjør et
@@ -35,6 +35,10 @@ export const ApiFood = z
       )
       .optional(),
     searchKeywords: z.array(z.string()).optional(),
+    /** Spiselig andel av hel vare i prosent. Tomt objekt når kilden ikke har den. */
+    ediblePart: z
+      .object({ percent: z.number().optional(), sourceId: z.string().optional() })
+      .optional(),
   })
   .passthrough();
 export type ApiFood = z.infer<typeof ApiFood>;

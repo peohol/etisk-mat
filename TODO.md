@@ -44,6 +44,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
+- [x] Prisen tar hensyn til skall, stein og skrell
+      ([#645](https://github.com/peohol/etisk-mat/issues/645), ADR 20261226-v3f7): butikkprisen for en hel
+      vare deles på spiselig andel fra Matvaretabellen, og hver vare er merket hel eller renset.
 - [ ] Prissøket kjenner butikkenes navn på ingrediensene, som «cayennepepper»
       ([#638](https://github.com/peohol/etisk-mat/issues/638), middels). Søket er klart
       (ADR 20261226-zbfb). Gjenstår: legge inn navnene Kunnskap har kontrollert.

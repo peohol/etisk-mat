@@ -4,6 +4,8 @@
 // siffer, der det andre sifferet rundes til nærmeste 5 (1,4 → 1,5; 19 → 20; 63 → 65; 143 → 150;
 // 1387 → 1500). Det gir tall som er lette å forholde seg til, og som ikke ser mer presise ut enn de er.
 
+import { ingredientNameList } from "@/lib/text";
+
 /** Avrundingssteget for et beløp: nærmeste 5 på det andre gjeldende sifferet (1,4→0,5-steg, 143→50-steg). */
 function priceStep(value: number): number {
   return 5 * 10 ** (Math.floor(Math.log10(Math.abs(value))) - 1);
@@ -81,4 +83,9 @@ export function priceEstimateLabel(
   if (shown.low !== shown.high)
     return `ca. ${formatRoundedNok(shown.low)}—${formatRoundedNok(shown.high)} kr`;
   return `ca. ${formatRoundedNok(shown.low)} kr`;
+}
+
+/** Forbeholdet når prisen ikke kunne rettes for det som ikke spises (issue #645). */
+export function uncorrectedPriceText(names: readonly string[]): string {
+  return `Vi vet ikke hvor mye av varen som er skall, stein eller lignende for ${ingredientNameList(names)}, så prisen kan være litt for lav.`;
 }

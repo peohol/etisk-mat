@@ -1,7 +1,7 @@
 // Ren, testbar aggregering for «Min handleliste» (ADR 0086). Tar de manglende ingrediensene fra
 // alle planlagte retter (allerede utvidet til ett bidrag per (rett, ingrediens)) og:
 //   1. summerer massen (gram) per ingrediens på tvers av retter,
-//   2. regner et prisanslag per ingrediens fra kiloprisen (samme spenn som ingrediensens kilopris-kort),
+//   2. summerer prisanslaget per ingrediens fra rettenes egne linjepriser (samme regel som oppskriftssiden),
 //   3. grupperer radene på kategori (domene-rekkefølge) og sorterer alfabetisk innen kategori,
 //   4. summerer et samlet prisanslag.
 //
@@ -15,16 +15,18 @@ export interface ShoppingContribution {
   ingredientId: string;
   /** Masse i gram for denne retten. Udefinert for ingredienser med uspesifisert mengde (ADR 0054). */
   grams?: number;
+  /** Rettens prisanslag for ingrediensen (kr, hele oppskriften). Udefinert uten pris eller masse. */
+  priceCentralNok?: number;
+  priceLowNok?: number;
+  priceHighNok?: number;
+  /** Prisen kunne ikke rettes for skall, stein o.l. (issue #645). */
+  priceUncorrected?: true;
 }
 
-/** Navn/kategori/kilopris (kr/kg-bånd) for en ingrediens, til visning og prisanslag. */
+/** Navn og kategori for en ingrediens, til visning. */
 export interface ShoppingIngredientMeta {
   name: string;
   category: IngredientCategory;
-  /** Representativ kilopris (kr/kg). Udefinert når vi ikke har et prisbevis for ingrediensen. */
-  nokPerKg?: number;
-  nokPerKgLow?: number;
-  nokPerKgHigh?: number;
 }
 
 /** Én rad på handlelista (én ingrediens, summert på tvers av planlagte retter). */
@@ -38,6 +40,7 @@ export interface ShoppingItem {
   priceCentralNok?: number;
   priceLowNok?: number;
   priceHighNok?: number;
+  priceUncorrected?: true;
   checked: boolean;
 }
 
@@ -60,6 +63,8 @@ export interface ShoppingListView {
   hasBand: boolean;
   /** True hvis minst én listet ingrediens manglet prisanslag (samlet sum er da en delsum). */
   hasUnpricedItems: boolean;
+  /** Navn på varene der prisen ikke kunne rettes for skall, stein o.l. */
+  uncorrectedPriceItems: string[];
 }
 
 const FALLBACK_CATEGORY = "annet" as IngredientCategory;
@@ -74,38 +79,27 @@ export interface AggregateShoppingListArgs {
 
 /** Bygger den utledede handlelista fra rettenes ingrediensbidrag. Ren funksjon (ingen I/O). */
 export function aggregateShoppingList(args: AggregateShoppingListArgs): ShoppingListView {
-  // 1. Summer masse per ingrediens. Uspesifiserte bidrag teller ikke i summen, men ingrediensen er med.
-  const gramsById = new Map<string, number>();
-  const present = new Set<string>();
+  // 1–2. Summer masse og pris per ingrediens. Uspesifiserte bidrag teller ikke i summene, men
+  // ingrediensen er med.
+  const itemById = new Map<string, ShoppingItem>();
   for (const contribution of args.contributions) {
-    present.add(contribution.ingredientId);
-    if (contribution.grams === undefined || !Number.isFinite(contribution.grams)) continue;
-    gramsById.set(
-      contribution.ingredientId,
-      (gramsById.get(contribution.ingredientId) ?? 0) + contribution.grams,
-    );
-  }
-
-  // 2. Bygg radene med prisanslag fra kiloprisen.
-  const items: ShoppingItem[] = [];
-  for (const ingredientId of present) {
+    const { ingredientId } = contribution;
     const meta = args.metaById.get(ingredientId);
-    const grams = gramsById.get(ingredientId);
-    const item: ShoppingItem = {
+    const item = itemById.get(ingredientId) ?? {
       ingredientId,
       name: meta?.name ?? ingredientId,
       category: meta?.category ?? FALLBACK_CATEGORY,
-      grams,
       checked: args.checkedIngredientIds.has(ingredientId),
     };
-    if (grams !== undefined && grams > 0 && meta?.nokPerKg !== undefined) {
-      const kg = grams / 1000;
-      item.priceCentralNok = kg * meta.nokPerKg;
-      item.priceLowNok = kg * (meta.nokPerKgLow ?? meta.nokPerKg);
-      item.priceHighNok = kg * (meta.nokPerKgHigh ?? meta.nokPerKg);
+    for (const field of ["grams", "priceCentralNok", "priceLowNok", "priceHighNok"] as const) {
+      const value = contribution[field];
+      if (value === undefined || !Number.isFinite(value)) continue;
+      item[field] = (item[field] ?? 0) + value;
     }
-    items.push(item);
+    if (contribution.priceUncorrected) item.priceUncorrected = true;
+    itemById.set(ingredientId, item);
   }
+  const items = [...itemById.values()];
 
   // 3. Grupper på kategori (domene-rekkefølge), alfabetisk innen kategori.
   const byCategory = new Map<IngredientCategory, ShoppingItem[]>();
@@ -152,5 +146,6 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
     totalHighNok,
     hasBand,
     hasUnpricedItems,
+    uncorrectedPriceItems: items.filter((item) => item.priceUncorrected).map((item) => item.name),
   };
 }

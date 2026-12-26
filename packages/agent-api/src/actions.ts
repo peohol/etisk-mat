@@ -9,6 +9,8 @@ import {
   IngredientCategory,
   IngredientGapDimension,
   WelfareSourceAnimal,
+  parseMarkedPriceLookupKey,
+  PRICE_LOOKUP_KEY_MAX_LENGTH,
   type AgentTask,
   type EvidenceItem,
   type Ingredient,
@@ -29,7 +31,6 @@ import type {
 import {
   ingredientKeysForBarcodeQuery,
   ingredientPriceForAgent,
-  parsePriceLookupKey,
   PRICE_ACTIONS,
   PRICE_GAP_OPTIONS_NOTE,
   PRICE_LOOKUP_KEY_RULE,
@@ -644,7 +645,7 @@ export const ACTIONS = [
       .object({
         taskId: z.string().uuid(),
         claimToken: z.string().uuid(),
-        lookupKey: z.string().trim().min(1).max(200),
+        lookupKey: z.string().trim().min(1).max(PRICE_LOOKUP_KEY_MAX_LENGTH),
         rationale: z.string().trim().min(10).max(2000),
         searchTerm: PriceSearchTerm.optional(),
         attempts: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
@@ -669,7 +670,7 @@ export const ACTIONS = [
       const options = gapLookupOptions(dimension.data);
       const validLookup =
         dimension.data === "price"
-          ? parsePriceLookupKey(input.lookupKey) !== null
+          ? parseMarkedPriceLookupKey(input.lookupKey) !== null
           : options.includes(input.lookupKey) ||
             (dimension.data === "nutrition" && nutritionSnapshotFoodId(input.lookupKey) !== null);
       if (!validLookup) {
@@ -762,7 +763,7 @@ export const ACTIONS = [
   defineAction({
     name: "review_fill",
     description:
-      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
+      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. For pris: kontroller også at hver vare i lookupKey er riktig merket hel eller renset (get_ingredient viser prisen per spiselig kilo). approve godkjenner valget. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
     roles: ["kontroll"],
     input: z
       .object({

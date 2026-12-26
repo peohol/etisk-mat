@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { fmtQty } from "@/lib/format-quantity";
-import { priceEstimateLabel } from "@/lib/format-price";
+import { priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
 import type { ShoppingItem } from "@/lib/shopping-list/aggregate";
 import { removePlannedRecipe, setShoppingItemChecked } from "./shopping-list-actions";
@@ -218,10 +218,13 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
 
           <p className="em-faint" style={{ fontSize: 11.5, margin: 0 }}>
             Mengdene er regnet om til gram fra oppskriftene (hele oppskriftens mengde) og summert på
-            tvers av rettene. Prisanslaget bygger på Kassalapp-kiloprisene – samme spenn som på
-            ingrediensenes kilopris-kort. Grovt anslag; varierer med butikk, merke og sesong.
+            tvers av rettene. Prisanslaget er det samme som på oppskriftssidene. Grovt anslag;
+            varierer med butikk, merke og sesong.
             {list.hasUnpricedItems
               ? " Noen ingredienser mangler prisdata og er ikke med i summen (markert med +)."
+              : ""}
+            {list.uncorrectedPriceItems.length > 0
+              ? ` ${uncorrectedPriceText(list.uncorrectedPriceItems)}`
               : ""}
           </p>
         </section>

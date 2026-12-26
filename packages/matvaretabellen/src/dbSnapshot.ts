@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { EvidenceItem } from "@etisk-mat/domain";
 import { SnapshotRow } from "./rawSchema";
-import { mapRowWithSelection, MATVARETABELLEN_SOURCE_RECORD_ID } from "./mapFood";
+import { MATVARETABELLEN_SOURCE_RECORD_ID } from "./sourceInfo";
+import { mapRowWithSelection } from "./mapFood";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
 import { rankFoodMatches, type FoodMatch } from "./matchFood";
@@ -75,6 +76,8 @@ export interface NutritionSnapshotData {
   gramPerPiece?: number;
   /** Standardvekt per telt delenhet («fedd») fra porsjonsmålene (ADR 0123). */
   gramPerCountedUnit?: Record<string, number>;
+  /** Spiselig andel for matvaren (issue #645). */
+  edibleFraction?: number;
 }
 
 /**
@@ -115,6 +118,9 @@ export function nutritionSnapshotData(
       : {}),
     ...(mapped.ingredient.gramPerCountedUnit !== undefined
       ? { gramPerCountedUnit: mapped.ingredient.gramPerCountedUnit }
+      : {}),
+    ...(mapped.ingredient.edibleFraction !== undefined
+      ? { edibleFraction: mapped.ingredient.edibleFraction }
       : {}),
   };
 }

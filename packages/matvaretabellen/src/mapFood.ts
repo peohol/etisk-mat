@@ -16,6 +16,14 @@ import {
   type NutrientMappingEntry,
 } from "./nutrientMapping";
 import type { RawFood, RawPortion, Snapshot, SnapshotRow } from "./rawSchema";
+import {
+  MATVARETABELLEN_FOODS_ENDPOINT,
+  MATVARETABELLEN_LICENSE,
+  MATVARETABELLEN_PUBLISHER,
+  MATVARETABELLEN_SOURCE_RECORD_ID,
+  MATVARETABELLEN_TITLE,
+} from "./sourceInfo";
+import { ediblePartFor } from "./ediblePart";
 import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
 /**
@@ -32,15 +40,6 @@ import acquiredSelectionJson from "./fixtures/acquired-selection.json";
  * finnes ikke i `ScoreDimension`, så det kan ikke settes på `EvidenceItem.dimension`.
  */
 
-// --- Delte konstanter for kildeattribusjon (Matvaretabellen er godkjent KUN for nutrition) ---
-export const MATVARETABELLEN_SOURCE_RECORD_ID = "src-matvaretabellen";
-export const MATVARETABELLEN_TITLE = "Matvaretabellen";
-export const MATVARETABELLEN_PUBLISHER = "Mattilsynet, Helsedirektoratet og Universitetet i Oslo";
-export const MATVARETABELLEN_FOODS_ENDPOINT = "https://www.matvaretabellen.no/api/nb/foods.json";
-export const MATVARETABELLEN_SOURCES_ENDPOINT =
-  "https://www.matvaretabellen.no/api/nb/sources.json";
-export const MATVARETABELLEN_LICENSE =
-  "Bruk tillatt med kildeangivelse (matvaretabellen.no/api); mellomlagring tillatt.";
 /** Høy, men ikke absolutt: offisiell kilde, men mapping og utgave bør reviewes før publisering. */
 export const NUTRITION_CONFIDENCE = 0.85;
 /** ScoreDimension som næringstall bæres som (se modul-doc over). */
@@ -804,6 +803,8 @@ export function mapRowWithSelection(
       `Næringsverdier fra ${MATVARETABELLEN_TITLE} (matvarekode ${raw.foodId}: ` +
       `«${raw.foodName}»), oppgitt per 100 g.`,
     ...portionMeasures,
+    // Spiselig andel (issue #645). Sporbar til matvaren og kildekoden i den versjonerte tabellen.
+    edibleFraction: ediblePartFor(raw.foodId)?.fraction,
     evidenceIds,
     status: "needs_review",
     isExampleData: false,

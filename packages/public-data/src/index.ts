@@ -49,6 +49,7 @@ export * from "./kassalapp/priceBand";
 export * from "./kassalapp/evidence";
 export * from "./kassalapp/priceList";
 export * from "./kassalapp/priceExpansion";
+export * from "./kassalapp/priceItemForms";
 export {
   runPriceAcquire,
   kassalappProductToObservation,

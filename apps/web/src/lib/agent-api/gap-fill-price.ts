@@ -1,8 +1,11 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { currentPriceSnapshots, type Ingredient } from "@etisk-mat/domain";
 import {
-  parsePriceLookupKey,
+  currentPriceSnapshots,
+  parseMarkedPriceLookupKey,
+  type Ingredient,
+} from "@etisk-mat/domain";
+import {
   PRICE_LOOKUP_KEY_RULE,
   type GapFillOutcome,
   type PricePort,
@@ -15,6 +18,8 @@ import {
   searchProductPage,
 } from "@etisk-mat/public-data";
 import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
+import { edibleFractionOf } from "@/data/ingredient-data-borrow";
+import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { canonicalIngredientId, ingredientIdentity } from "@/data/ingredient-id-bridge";
 import {
   getIngredientPriceSnapshotRepository,
@@ -96,6 +101,11 @@ async function massContextFor(ingredient: Ingredient) {
   });
 }
 
+/** Spiselig andel av hel vare, egen eller lånt, fra samme oppslag som oppskriftsprisen bruker. */
+async function edibleFractionFor(ingredientId: string): Promise<number | undefined> {
+  return edibleFractionOf(ingredientId, await loadActiveBorrowExpansion());
+}
+
 /** Gjeldende prisgrunnlag (DB-rader foran committet snapshot) for lesing; kaster aldri. */
 async function loadPriceState() {
   const snapshots = await loadIngredientPriceSnapshots();
@@ -137,8 +147,8 @@ async function storePriceVersion(
 ): Promise<PriceUpdateOutcome> {
   const blocked = priceGapBlockedReason(ingredient.id);
   if (blocked) return { ok: false, code: "ineligible", message: blocked };
-  const eans = parsePriceLookupKey(lookupKey);
-  if (!eans) {
+  const items = parseMarkedPriceLookupKey(lookupKey);
+  if (!items) {
     return {
       ok: false,
       code: "invalid_lookup",
@@ -154,10 +164,14 @@ async function storePriceVersion(
   const blocker = priceWriteBlocker(mode, current);
   if (blocker) return blocker;
 
-  const ctx = await massContextFor(ingredient);
+  const [ctx, edibleFraction] = await Promise.all([
+    massContextFor(ingredient),
+    edibleFractionFor(ingredient.id),
+  ]);
   const observed = await observeFromEans({
     ingredientId: ingredient.id,
-    eans,
+    items,
+    edibleFraction,
     ctx,
     retrievedAt: new Date().toISOString(),
     fetchByEan: (ean) => productsByEan(ean),
@@ -182,10 +196,12 @@ async function storePriceVersion(
   return {
     ok: true,
     stored: 1,
-    summary: describePriceObservation(ingredient.canonicalName, observed.observation, [
-      ...observed.notes,
-      ...assumptions,
-    ]),
+    summary: describePriceObservation(
+      ingredient.canonicalName,
+      observed.observation,
+      edibleFraction,
+      [...observed.notes, ...assumptions],
+    ),
   };
 }
 
@@ -289,7 +305,9 @@ export function createWebPricePort(): PricePort {
       const { observations, snapshots } = await loadPriceState();
       const id = ingredientIdentity.canonicalIdForRow(ingredient);
       const observation = observations.get(id);
-      return observation ? presentCurrentPrice(observation, snapshots.get(id)) : null;
+      return observation
+        ? presentCurrentPrice(observation, snapshots.get(id), await edibleFractionFor(id))
+        : null;
     },
 
     async ingredientKeysForBarcode(ean) {

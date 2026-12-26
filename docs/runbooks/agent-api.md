@@ -157,8 +157,14 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
    Varer uten pris eller gyldig strekkode vises ikke, fordi de ikke kan velges.
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
-   strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
-   «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
+   strekkoder skilt med komma, hver merket `:hel` eller `:renset`, f.eks.
+   `2000403200005:hel,2000403100008:hel`. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer
+   som gir «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
+   `hel` betyr at noe i pakningens vekt vanligvis ikke spises (skall, stein, skrell, bein, stilk);
+   `renset` at alt i pakningen kan spises. Koden deler da prisen på hele varer på spiselig andel fra
+   Matvaretabellen ([ADR 20261226-v3f7](../adr/20261226-v3f7-pris-per-spiselig-kilo.md)). Skriv i
+   begrunnelsen hva merket bygger på. Kontrolløren sjekker merkene; `get_ingredient` viser dem i
+   `price.lookupKey`, med prisen per spiselig kilo i `nokPerEdibleKg`.
    Oppgi ordet som fant varen i `searchTerm`, så neste oppdatering starter der.
    Mangler en butikk pakningsstørrelsen, brukes den andre butikker er enige om for samme strekkode
    (`weightSource: other_store`). Svaret nevner butikker som ikke teller med, og hvorfor.

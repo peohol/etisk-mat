@@ -246,8 +246,8 @@ export interface UnresolvedMassLine {
 
 /** Oppskriftens linjer delt i løste (med gram) og uløste (med årsak), pluss aggregater. */
 export interface RecipeMassLines {
-  /** Linjer som fikk masse, i oppskriftens rekkefølge. */
-  resolvedMassLines: { ingredientId: string; grams: number }[];
+  /** Linjer som fikk masse, i oppskriftens rekkefølge. `lineIndex` peker inn i `recipe.ingredients`. */
+  resolvedMassLines: { ingredientId: string; grams: number; lineIndex: number }[];
   /**
    * Linjer uten beregnbar masse, med årsak og (når mulig) en ØVRE grense for massen i gram
    * (`upperBoundGrams`, fra `unresolvedLineUpperBoundGrams`). `undefined` når linjen ikke kan begrenses
@@ -269,14 +269,18 @@ export function resolveRecipeMassLines(
   recipe: Recipe,
   ingredientsById: ReadonlyMap<string, Ingredient>,
 ): RecipeMassLines {
-  const resolvedMassLines: { ingredientId: string; grams: number }[] = [];
+  const resolvedMassLines: RecipeMassLines["resolvedMassLines"] = [];
   const unresolvedMassLines: UnresolvedMassLine[] = [];
   // `resolveRecipeIngredientMasses` bevarer oppskriftens linjerekkefølge, så `results[i]` ↔
   // `recipe.ingredients[i]`. Linjen trengs for å begrense en uløst volum-/gram-linje ovenfra.
   const results = resolveRecipeIngredientMasses(recipe, ingredientsById);
   results.forEach((result, i) => {
     if (result.ok && result.grams !== undefined) {
-      resolvedMassLines.push({ ingredientId: result.ingredientId, grams: result.grams });
+      resolvedMassLines.push({
+        ingredientId: result.ingredientId,
+        grams: result.grams,
+        lineIndex: i,
+      });
     } else {
       const line = recipe.ingredients[i];
       const reason = result.reason ?? "missing_density";

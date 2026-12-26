@@ -27,6 +27,8 @@ export * from "./dbAdminEvidence";
 export * from "./ingredientDisplayOverride";
 export * from "./foodCategory";
 export * from "./welfareSource";
+export * from "./ediblePrice";
+export * from "./priceLookup";
 export * from "./priceSnapshot";
 export * from "./welfareSourceSuggestion";
 export * from "./skepticReview";

@@ -44,6 +44,10 @@ const lenderDensityById = new Map(
   matvaretabellenImport.ingredients.map((i) => [i.id, i.densityGramPerMl] as const),
 );
 
+const lenderEdibleFractionById = new Map(
+  matvaretabellenImport.ingredients.map((i) => [i.id, i.edibleFraction] as const),
+);
+
 /** Gjeldende versjonerte næringsrad for én ingrediens, ferdig mappet til bevis (ADR 0185). */
 export interface NutritionSnapshotEntry extends NutritionSnapshotData {
   id: string;
@@ -90,7 +94,11 @@ export interface BorrowExpansion {
    */
   snapshotPieceWeightsByIngredientId: ReadonlyMap<string, SnapshotPieceWeights>;
   /**
-   * Setter lånt tetthet og standardvekt fra en lagret rad på en ingrediens som selv mangler dem
+   * Spiselig andel (issue #645) fra ingrediensen næringen er lånt fra, ellers fra den lagrede raden.
+   */
+  edibleFractionByIngredientId: ReadonlyMap<string, number>;
+  /**
+   * Setter lånt tetthet, standardvekt og spiselig andel på en ingrediens som selv mangler dem
    * (no-op ellers).
    */
   applyBorrowedDensity(ingredient: Ingredient): Ingredient;
@@ -124,12 +132,16 @@ export function expandBorrowsFor(
   borrows: readonly IngredientDataBorrow[],
   nutritionSnapshots: readonly NutritionSnapshotEntry[] = [],
 ): BorrowExpansion {
-  const { borrowedEvidenceByIngredientId, borrowedDensityByIngredientId } =
-    expandIngredientDataBorrows(borrows, {
-      lenderEvidenceById: lenderHealthEvidenceById,
-      lenderDensityById,
-      now: BORROW_TS,
-    });
+  const {
+    borrowedEvidenceByIngredientId,
+    borrowedDensityByIngredientId,
+    borrowedEdibleFractionByIngredientId: edibleFractionByIngredientId,
+  } = expandIngredientDataBorrows(borrows, {
+    lenderEvidenceById: lenderHealthEvidenceById,
+    lenderDensityById,
+    lenderEdibleFractionById,
+    now: BORROW_TS,
+  });
   // Versjonerte Matvaretabellen-rader i databasen (ADR 0185) er ingrediensens EGNE næringstall. Et
   // redaktørlån for samme ingrediens går foran (det er et bevisst valg), ellers brukes raden.
   const snapshotPieceWeightsByIngredientId = new Map<string, SnapshotPieceWeights>();
@@ -147,6 +159,12 @@ export function expandBorrowsFor(
       (borrowedEvidenceByIngredientId.get(snapshot.ingredientId) ?? []).length === 0
     ) {
       borrowedEvidenceByIngredientId.set(snapshot.ingredientId, snapshot.evidence);
+    }
+    if (
+      snapshot.edibleFraction !== undefined &&
+      !edibleFractionByIngredientId.has(snapshot.ingredientId)
+    ) {
+      edibleFractionByIngredientId.set(snapshot.ingredientId, snapshot.edibleFraction);
     }
     if (
       snapshot.densityGramPerMl !== undefined &&
@@ -176,9 +194,14 @@ export function expandBorrowsFor(
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,
     snapshotPieceWeightsByIngredientId,
+    edibleFractionByIngredientId,
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {
+      const edibleFraction =
+        ingredient.edibleFraction ?? edibleFractionByIngredientId.get(ingredient.id);
       const withWeights = applySnapshotPieceWeights(
-        ingredient,
+        edibleFraction === ingredient.edibleFraction
+          ? ingredient
+          : { ...ingredient, edibleFraction },
         snapshotPieceWeightsByIngredientId.get(ingredient.id),
       );
       if (withWeights.densityGramPerMl !== undefined) return withWeights;
@@ -202,6 +225,20 @@ export function expandBorrowsFor(
       };
     },
   };
+}
+
+/**
+ * Spiselig andel av hel vare for en ingrediens (issue #645): dens egen matvare i Matvaretabellen, ellers
+ * den næringen er lånt fra, ellers den lagrede næringsraden.
+ */
+export function edibleFractionOf(
+  ingredientId: string,
+  expansion: Pick<BorrowExpansion, "edibleFractionByIngredientId">,
+): number | undefined {
+  return (
+    corpusIngredientById.get(ingredientId)?.edibleFraction ??
+    expansion.edibleFractionByIngredientId.get(ingredientId)
+  );
 }
 
 /**
