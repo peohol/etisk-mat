@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   gapDimensionKey,
   groupRecipeDataGaps,
+  hasServingsGap,
   missingGapDimensions,
   recipeOpenDataGaps,
   servingsDataGap,
@@ -86,8 +87,17 @@ describe("servingsDataGap (#674)", () => {
   it("melder et anslått antall porsjoner som hull, og ingenting når kilden oppgir det", () => {
     const gaps = servingsDataGap({ servings: 4, servingsNotInSource: true });
     expect(groupRecipeDataGaps(gaps)).toEqual([
-      { dimension: "servings", names: ["kilden oppgir det ikke (anslag: 4)"] },
+      { dimension: "servings", names: ["ikke ett bestemt antall i kilden (anslag: 4)"] },
     ]);
+    expect(hasServingsGap(gaps)).toBe(true);
     expect(servingsDataGap({ servings: 4 })).toEqual([]);
+    expect(
+      hasServingsGap(
+        recipeOpenDataGaps(
+          ["ing-ost"],
+          [{ ingredientId: "ing-ost", name: "Ost", missing: ["price"] }],
+        ),
+      ),
+    ).toBe(false);
   });
 });

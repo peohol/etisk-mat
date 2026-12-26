@@ -111,8 +111,18 @@ export function servingsDataGap(
   recipe: Pick<Recipe, "servings" | "servingsNotInSource">,
 ): RecipeDataGap[] {
   return recipe.servingsNotInSource
-    ? [{ name: `kilden oppgir det ikke (anslag: ${recipe.servings})`, dimension: "servings" }]
+    ? [
+        {
+          name: `ikke ett bestemt antall i kilden (anslag: ${recipe.servings})`,
+          dimension: "servings",
+        },
+      ]
     : [];
+}
+
+/** Venter oppskriften på en avklaring av porsjonene? Det hullet kan systemet ikke fylle fra en datakilde. */
+export function hasServingsGap(gaps: readonly RecipeDataGap[]): boolean {
+  return gaps.some((gap) => gap.dimension === "servings");
 }
 
 /** Åpne datahull i en oppskrift, gruppert per område (for en kort, lesbar oppsummering). */

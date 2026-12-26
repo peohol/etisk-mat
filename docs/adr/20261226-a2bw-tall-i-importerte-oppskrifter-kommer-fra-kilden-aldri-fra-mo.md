@@ -31,8 +31,11 @@ fikk kategorien «annet».
 4. **Riktig variant fra Matvaretabellen.** Søket bruker tilstanden på oppskriftslinja (frossen, tørket,
    hermetisk). Tørr er grunnformen i gruppen «Gryn, ris og pasta». Varianter som bare skiller seg på
    opprinnelse, regnes som samme vare. Ulike sorter (ris, linser) er fortsatt usikre og vurderes.
-5. **Kategorien følger matvaregruppene slik de er nå.** Blandede grupper (sukker, drikke, diverse) gir
-   «annet», og innhentingen melder at kategorien må vurderes.
+5. **Kategorien følger ensartede matvaregrupper.** Grønnsaker (6.2), belgvekster (12), bær og frukt (13.1,
+   13.2), nøtter (14.2), urter og krydder (16) og middagstilbehør (10.11) gir en kategori. Produkter og
+   blandede grupper (ketchup, syltetøy, frø, poteter, sukker, diverse) gir «annet», som er nøytralt i
+   helseskåren, og innhentingen melder at kategorien må vurderes. Reservekategorien fra
+   Poore & Nemecek (ADR 0076) er fjernet, for den gjettet råvarens kategori på bearbeidede produkter.
 
 ## Konsekvenser
 

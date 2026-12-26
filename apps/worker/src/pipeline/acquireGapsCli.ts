@@ -14,10 +14,8 @@ import {
   NON_NORWEGIAN_DAIRY_IDS,
   pipelineWelfareEvidenceByIngredientId,
   pooreNemecekProductByIngredientId,
-  pooreNemecekProductCategory,
   runBiodiversityAcquire,
   runEnvironmentAcquire,
-  suggestPooreNemecekProduct,
 } from "@etisk-mat/impact";
 import {
   kassalappPriceEvidenceByIngredientId,
@@ -224,18 +222,10 @@ export async function handleAcquireGaps(
       (line) => line.ingredientId === ref.recipeIngredientId && line.condition !== undefined,
     )?.condition;
 
-    // Reservekategori fra P&N-produktet når matvaregruppen er for blandet til å gi en kategori
-    // (ADR 0076). Forhåndsberegnet fra navnet.
-    const suggestedProduct = suggestPooreNemecekProduct(parsedName);
-    const categoryFallback = suggestedProduct
-      ? pooreNemecekProductCategory(suggestedProduct)
-      : undefined;
-
     const nutrition = await runNutritionAcquire({
       foods,
       name: parsedName,
       ...(condition ? { condition } : {}),
-      ...(categoryFallback ? { categoryFallback } : {}),
       dryRun,
       ...(opts.nutritionFixturesDir ? { fixturesDir: opts.nutritionFixturesDir } : {}),
     });

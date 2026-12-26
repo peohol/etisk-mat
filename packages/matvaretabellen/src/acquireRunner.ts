@@ -52,8 +52,6 @@ export interface NutritionAcquireOptions {
   foodId?: string;
   /** Overstyr utledet kategori. */
   category?: IngredientCategory;
-  /** Reserve-kategori brukt kun når matvaregruppe-utledningen gir «annet» (ADR 0076). */
-  categoryFallback?: IngredientCategory;
   /** Ikke skriv noe (rapporter bare hva som ville skjedd). */
   dryRun?: boolean;
   /** Fixtures-katalog (default: pakkens egen). */
@@ -111,7 +109,6 @@ export async function runNutritionAcquire(
 
   let selection = proposeSelection(food, {
     ...(opts.category ? { category: opts.category } : {}),
-    ...(opts.categoryFallback ? { categoryFallback: opts.categoryFallback } : {}),
   });
   let collision = findSelectionCollision(selection, combined);
   if (collision) {
@@ -125,7 +122,6 @@ export async function runNutritionAcquire(
     if (isDistinctVariantSegment(variantSegment)) {
       const disambiguated = proposeSelection(food, {
         ...(opts.category ? { category: opts.category } : {}),
-        ...(opts.categoryFallback ? { categoryFallback: opts.categoryFallback } : {}),
         disambiguate: true,
       });
       const stillColliding = findSelectionCollision(disambiguated, combined);

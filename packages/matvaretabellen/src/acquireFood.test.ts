@@ -127,19 +127,28 @@ describe("inferCategory", () => {
     ["kidneybønner 06.090", "12", "belgfrukt"],
     ["vannmelon 06.543", "13.2", "frukt"],
     ["pekannøtter 06.593", "14.2", "nøtter_frø"],
-    ["potet", "15.1", "grønnsak"],
+    ["bringebær", "13.1", "frukt"],
     ["kanel 06.156", "16", "krydder_urter"],
     ["soyasaus 10.126", "10.11", "sauser_smakstilsetninger"],
   ])("gir %s (gruppe %s) kategorien %s", (_food, foodGroupId, category) => {
     expect(inferCategory(buildApiFood({ foodGroupId }))).toBe(category);
   });
 
-  it.each(["7.1", "9.6", "10.1", "10.7", "11.1"])(
-    "gir «annet» for den blandede gruppen %s",
-    (id) => {
-      expect(inferCategory(buildApiFood({ foodGroupId: id }))).toBe("annet");
-    },
-  );
+  // Et for godt gjett hever helseskåren (grønnsak og frukt gir 88, «annet» 50), så blandede grupper
+  // gjettes ikke, men meldes til vurdering.
+  it.each([
+    ["bringebærsyltetøy", "13.3"],
+    ["ketchup", "6.6"],
+    ["pommes frites", "15.2"],
+    ["potet", "15.1"],
+    ["quinoa", "14.1"],
+    ["peanøttsmør", "14.3"],
+    ["brunt sukker", "7.1"],
+    ["vann", "9.6"],
+    ["sennep", "10.7"],
+  ])("gir «annet» for %s i den blandede gruppen %s", (_food, foodGroupId) => {
+    expect(inferCategory(buildApiFood({ foodGroupId }))).toBe("annet");
+  });
 });
 
 describe("rowSourceIds + mergeSourceCodes (ADR 0073: provenans for kildekoder)", () => {
@@ -249,13 +258,13 @@ describe("findSelectionCollision (ADR 0073: ingen dupliserte ingrediens-id-er)",
 describe("proposeSelection", () => {
   it("bruker basisnavnet (delen før komma) og utleder id/slug/kategori", () => {
     const selection = proposeSelection(
-      buildApiFood({ foodId: "06.036", foodName: "Gulrot, norsk, rå", foodGroupId: "06.0" }),
+      buildApiFood({ foodId: "06.036", foodName: "Gulrot, norsk, rå", foodGroupId: "06.2" }),
     );
     expect(selection.foodId).toBe("06.036");
     expect(selection.canonicalName).toBe("Gulrot");
     expect(selection.slug).toBe("gulrot");
     expect(selection.ingredientId).toBe("ing-mvt-gulrot");
-    expect(selection.category).toBe("grønnsak"); // gruppe 06
+    expect(selection.category).toBe("grønnsak"); // gruppe 6.2
     expect(selection.rationale).toMatch(/utledet av matvaregruppe/);
   });
 
@@ -263,32 +272,6 @@ describe("proposeSelection", () => {
     const selection = proposeSelection(buildApiFood({ foodName: "Gulrot, norsk, rå" }), {
       category: "grønnsak",
     });
-    expect(selection.category).toBe("grønnsak");
-    expect(selection.rationale).toMatch(/valgt manuelt/);
-  });
-
-  it("bruker categoryFallback NÅR matvaregruppe-utledningen gir «annet» (ADR 0076)", () => {
-    const selection = proposeSelection(buildApiFood({ foodName: "Hummus", foodGroupId: "10.6" }), {
-      categoryFallback: "belgfrukt",
-    });
-    expect(selection.category).toBe("belgfrukt");
-    expect(selection.rationale).toMatch(/avledet av P&N-produktkategori/);
-  });
-
-  it("IGNORERER categoryFallback når matvaregruppen gir en sikker kategori (01–08)", () => {
-    const selection = proposeSelection(
-      buildApiFood({ foodName: "Melk, lett, rå", foodGroupId: "01.1" }),
-      { categoryFallback: "grønnsak" },
-    );
-    expect(selection.category).toBe("meieri"); // matvaregruppe vinner over reserve
-    expect(selection.rationale).toMatch(/utledet av matvaregruppe/);
-  });
-
-  it("eksplisitt category vinner over categoryFallback", () => {
-    const selection = proposeSelection(
-      buildApiFood({ foodName: "Pastinakk, rå", foodGroupId: "06.0" }),
-      { category: "grønnsak", categoryFallback: "frukt" },
-    );
     expect(selection.category).toBe("grønnsak");
     expect(selection.rationale).toMatch(/valgt manuelt/);
   });

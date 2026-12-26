@@ -22,11 +22,11 @@ function food(foodId: string, foodGroupId: string, foodName: string): ApiFood {
 
 // Fake-katalog: brokkoli (entydig), paprika (to varianter → tvetydig), fløte (entydig, meieri).
 const CATALOGUE: ApiFood[] = [
-  food("99.001", "06.1", "Brokkoli, rå"),
-  food("99.010", "06.2", "Paprika, rød, rå"),
-  food("99.011", "06.3", "Paprika, grønn, rå"),
+  food("99.001", "6.2", "Brokkoli, rå"),
+  food("99.010", "6.2", "Paprika, rød, rå"),
+  food("99.011", "6.2", "Paprika, grønn, rå"),
   food("99.020", "01.1", "Fløte, rå"),
-  food("99.040", "06.5", "Banan, rå"),
+  food("99.040", "13.2", "Banan, rå"),
 ];
 
 const RECIPE = {
@@ -158,7 +158,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     const brokkoli = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
     expect(brokkoli).toMatch(/HENTET.*ing-mvt-brokkoli.*ernæring.*P&N.*biodiversitet/);
     expect(brokkoli).not.toContain("manuell vurdering");
-    // Kategori raffinert fra P&N-produktet (Brassicas → grønnsak), ikke det grove «annet» (ADR 0076).
+    // Kategorien følger matvaregruppe 6.2.
     expect(brokkoli).toContain("[grønnsak]");
     // Fløte (meieri): kildedyret er ukjent (meieri kan være ku/geit/sau), så velferd kan ikke
     // auto-innhentes deterministisk → DELVIS + flagg for kildedyr-klassifisering (ADR 0138).
@@ -204,7 +204,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
 
     const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
       dryRun: true,
-      foods: [food("99.060", "06.5", "Avokado, rå")],
+      foods: [food("99.060", "6.2", "Avokado, rå")],
       nutritionFixturesDir,
       impactFixturesDir,
       priceEnabled: false,
@@ -226,12 +226,15 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       path.join(work, "recipe.json"),
       JSON.stringify({
         ...RECIPE,
-        ingredients: [line("ing-spinat", "frossen"), line("ing-brunt-sukker")],
+        ingredients: [line("ing-spinat", "frossen"), line("ing-brunt-sukker"), line("ing-ketchup")],
       }),
     );
     await writeFile(
       path.join(work, "extract.json"),
-      JSON.stringify({ ...EXTRACT, ingredientLines: ["200 g spinach", "200 g brown sugar"] }),
+      JSON.stringify({
+        ...EXTRACT,
+        ingredientLines: ["200 g spinach", "200 g brown sugar", "200 g ketchup"],
+      }),
     );
 
     const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
@@ -240,6 +243,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
         food("06.064", "6.2", "Spinat, rå"),
         food("06.065", "6.2", "Spinat, fryst, rå"),
         food("09.001", "7.1", "Sukker, brunt"),
+        food("06.200", "6.6", "Ketchup, tomatketchup"),
       ],
       nutritionFixturesDir,
       impactFixturesDir,
@@ -250,6 +254,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     expect(lineFor("ing-spinat")).toContain("«Spinat, fryst, rå»");
     expect(lineFor("ing-spinat")).toContain("[grønnsak]");
     expect(lineFor("ing-brunt-sukker")).toContain("kategori");
+    expect(lineFor("ing-ketchup")).toMatch(/\[annet\].*til manuell vurdering:.*kategori/);
   });
 
   it("hopper over biodiversitet for ingrediens som alt er i kuratert BIO_ROWS (regresjon – ellers dup-crash)", async () => {
@@ -423,7 +428,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
 
     const result = await handleAcquireGaps(candId, baseDir, {
       dryRun: true,
-      foods: [food("06.avo", "06.9", "Avokado, rå")],
+      foods: [food("06.avo", "6.2", "Avokado, rå")],
       nutritionFixturesDir,
       impactFixturesDir,
       alreadyMappedEnv: new Set<string>(),
