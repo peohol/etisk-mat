@@ -14,8 +14,8 @@ import {
   readApiToken,
   searchProductPage,
 } from "@etisk-mat/public-data";
-import { loadGapCatalogueIngredients } from "@/data/published-ingredients";
-import { getLiveIngredients } from "@/data/live-ingredients";
+import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
+import { canonicalIngredientId, ingredientIdentity } from "@/data/ingredient-id-bridge";
 import {
   getIngredientPriceSnapshotRepository,
   loadIngredientPriceSnapshots,
@@ -72,14 +72,11 @@ export function priceGapBlockedReason(ingredientId: string): string | null {
   return readApiToken() === undefined ? NO_TOKEN_REASON : null;
 }
 
-async function allIngredients(): Promise<Ingredient[]> {
-  const [corpus, live] = await Promise.all([loadGapCatalogueIngredients(), getLiveIngredients()]);
-  return [...corpus, ...(live.status === "ok" ? live.items.map((item) => item.ingredient) : [])];
-}
-
+/** Ingrediensen på id (fil-id eller databasens UUID) eller slug, fra samme katalog som nettsiden. */
 async function findIngredient(key: string): Promise<Ingredient | undefined> {
-  return (await allIngredients()).find(
-    (ingredient) => ingredient.id === key || ingredient.slug === key,
+  const id = canonicalIngredientId(key);
+  return (await loadIngredientCatalogue()).find(
+    (ingredient) => ingredient.id === id || ingredient.slug === key,
   );
 }
 
@@ -293,26 +290,16 @@ export function createWebPricePort(): PricePort {
         : null;
     },
 
-    async currentPrice({ id, slug }) {
+    async currentPrice(ingredient) {
       const { observations, snapshots } = await loadPriceState();
-      // Agent-API-et ser databasens ingrediens-id; prisen kan stå på korpus-id-en med samme slug.
-      const candidates = observations.has(id) ? [id] : [(await findIngredient(slug))?.id];
-      const key = candidates.find((k): k is string => k !== undefined && observations.has(k));
-      const observation = key !== undefined ? observations.get(key) : undefined;
-      return key !== undefined && observation
-        ? presentCurrentPrice(observation, snapshots.get(key))
-        : null;
+      const id = ingredientIdentity.canonicalIdForRow(ingredient);
+      const observation = observations.get(id);
+      return observation ? presentCurrentPrice(observation, snapshots.get(id)) : null;
     },
 
     async ingredientKeysForBarcode(ean) {
       const { observations, snapshots } = await loadPriceState();
-      const ids = new Set(ingredientIdsForBarcode(ean, observations, snapshots));
-      if (ids.size === 0) return ids;
-      const keys = new Set(ids);
-      for (const ingredient of await allIngredients()) {
-        if (ids.has(ingredient.id)) keys.add(ingredient.slug);
-      }
-      return keys;
+      return new Set(ingredientIdsForBarcode(ean, observations, snapshots));
     },
 
     async storeNewVersion({ ingredientId, lookupKey, rationale, createdBy }) {

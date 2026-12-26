@@ -8,9 +8,8 @@
 // Lettvekts-avhengigheter med vilje (kun korpus-data + den committede referansedataen, ingen skåring),
 // slik at søkesiden og favoritt-laget kan dele katalogen uten å dra inn skåringskoden.
 //
-// ADR 0143 (Steg 2 – del D): oppskrifts-bundlet er pensjonert. Katalogen er en SYNKRON modul-konstant
-// (`publishedIngredients`) som søk/handleliste/«hva kan jeg lage» bruker synkront; den bygges nå fra den
-// committede, PROD-TRYGGE referansedataen `recipeIngredientIds` (de distinkte ingrediens-id-ene brukt i de
+// ADR 0143 (Steg 2 – del D): oppskrifts-bundlet er pensjonert. Grunnlaget er en SYNKRON modul-konstant
+// (`publishedIngredients`); den bygges fra den committede, PROD-TRYGGE referansedataen `recipeIngredientIds` (de distinkte ingrediens-id-ene brukt i de
 // publiserte oppskriftene) i stedet for fra oppskriftene selv – så katalogen forblir synkron uten å lese
 // oppskrifter ved modul-init. «Brukes i»-listen på ingredienssiden er derimot live
 // (`recipesUsingIngredient(await publishedRecipeViews())`).
@@ -159,8 +158,9 @@ export function applyDisplayOverridesToCatalogue(
 
 /**
  * Ingrediens-katalogen for web-appen (kun ingredienser brukt i publiserte oppskrifter + datalån-
- * utlånere). STATISK seed-variant for synkrone konsumenter (søk, handleliste, pantry). De per-
- * forespørsel (DB∪seed) variantene under brukes av ingrediens-sidene så admin-innlagte lån slår ut.
+ * utlånere). STATISK seed-variant uten redaktørens navn, kategori og slettinger: bare grunnlag for de
+ * per-forespørsel-variantene under og for tester. Sider bruker `loadPublishedIngredients()` (ingrediensene
+ * i publiserte oppskrifter) eller `loadIngredientCatalogue()` (hele katalogen), se #608.
  */
 export const publishedIngredients: Ingredient[] = buildPublishedIngredients(SEED_BORROW_EXPANSION);
 
@@ -215,11 +215,6 @@ async function loadBorrowExpandedIngredients(): Promise<Ingredient[]> {
   }
   publishedIngredientsCache.set(expansion.signature, built);
   return built;
-}
-
-/** Slår opp en katalog-ingrediens på slug for én forespørsel (DB∪seed). */
-export async function loadPublishedIngredientBySlug(slug: string): Promise<Ingredient | undefined> {
-  return (await loadPublishedIngredients()).find((ingredient) => ingredient.slug === slug);
 }
 
 /** En kanonisk ingrediens som admin kan velge i `choose_match` (id + lesbart navn). */
@@ -290,22 +285,23 @@ export function resolveCanonicalIngredientId(input: string): string | undefined 
  * pluss ingrediensene i oppskrifter som venter på vurdering. Slettede ingredienser er alltid utelatt.
  */
 export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
-  const [catalogue, borrowExpansion, deletedKeys, decisions] = await Promise.all([
+  const [catalogue, borrowExpansion, deletedKeys, decisions, overrides] = await Promise.all([
     loadPublishedIngredients(),
     loadActiveBorrowExpansion(),
     loadDeletedIngredientKeys(),
     // Tom liste ved feil: da tas ingen utkast med (konservativt), bare korpus-ingredienser.
     loadIngredientReviewDecisions(),
+    loadActiveDisplayOverrides(),
   ]);
   const approvedNewDraftIds = new Set(
     decisions
       .filter((decision) => decision.decision === "approved_new")
       .map((decision) => decision.ingredientId),
   );
-  return withReviewableRecipeIngredients(
-    catalogue,
-    borrowExpansion,
-    approvedNewDraftIds,
-    deletedKeys,
+  // Overleggene legges på til slutt, så også ingrediensene fra oppskrifter til vurdering får redaktørens
+  // navn og kategori (idempotent for resten).
+  return applyDisplayOverridesToCatalogue(
+    withReviewableRecipeIngredients(catalogue, borrowExpansion, approvedNewDraftIds, deletedKeys),
+    overrides,
   );
 }

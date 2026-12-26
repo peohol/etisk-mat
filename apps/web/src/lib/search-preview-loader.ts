@@ -5,10 +5,9 @@
 // Speiler datakildene på /sok-siden, men dropper det forhåndsvisningen ikke trenger (live-ratings på
 // oppskriftskortene). Kaster aldri på manglende favoritter/Supabase – da blir bare den gruppen tom.
 
-import { getLiveIngredients } from "@/data/live-ingredients";
 import { listMyFavorites } from "@/lib/favorites/favorites";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
-import { ingredientSearchItems, toIngredientSearchItem, withIngredientImages } from "@/lib/search-data";
+import { loadIngredientSearchItems } from "@/lib/search-data";
 import type {
   SearchPreviewData,
   SearchPreviewFavorite,
@@ -31,21 +30,8 @@ export async function loadSearchPreviewData(): Promise<SearchPreviewData> {
     imageUrl: item.imageUrl,
   }));
 
-  // Kildebelagte databaseingredienser legges til de statiske, akkurat som søkesiden. Statiske vinner
-  // ved slug-kollisjon.
-  const live = await getLiveIngredients();
-  const staticSlugs = new Set(ingredientSearchItems.map((item) => item.slug));
-  const liveItems =
-    live.status === "ok"
-      ? live.items
-          .map(({ ingredient }) => toIngredientSearchItem(ingredient))
-          .filter((item) => !staticSlugs.has(item.slug))
-      : [];
-  // Miniatyrbilder (ADR 0150) på ingrediensforslagene, samme oppslag som Ingredienser-fanen/søket.
-  const ingredients: SearchPreviewIngredient[] = await withIngredientImages([
-    ...ingredientSearchItems,
-    ...liveItems,
-  ]);
+  // Samme ingredienser som søkesiden.
+  const ingredients: SearchPreviewIngredient[] = await loadIngredientSearchItems("catalogue");
 
   // Favoritter får motpartens søketekst og bilde (slått opp på href), så et favoritt-treff matcher på
   // mer enn bare tittelen (f.eks. en ingrediens i oppskriften) og viser samme miniatyr. Faller tilbake

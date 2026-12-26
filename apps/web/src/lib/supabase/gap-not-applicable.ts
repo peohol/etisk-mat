@@ -1,4 +1,5 @@
 import "server-only";
+import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { gapDimensionKey } from "@/data/ingredient-gaps-core";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -19,7 +20,7 @@ export async function loadClosedGapKeys(): Promise<Set<string>> {
     if (error || !data) return new Set();
     return new Set(
       (data as Array<{ ingredient_id: string; dimension: string }>).map((row) =>
-        gapDimensionKey(row.ingredient_id, row.dimension),
+        gapDimensionKey(canonicalIngredientId(row.ingredient_id), row.dimension),
       ),
     );
   } catch {

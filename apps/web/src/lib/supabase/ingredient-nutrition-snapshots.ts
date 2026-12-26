@@ -5,6 +5,7 @@ import {
 } from "@etisk-mat/matvaretabellen";
 import { SupabaseIngredientNutritionSnapshotRepository } from "@etisk-mat/repository";
 import type { NutritionSnapshotEntry } from "@/data/ingredient-data-borrow";
+import { onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -23,7 +24,7 @@ export async function loadCurrentNutritionSnapshotsStrict(): Promise<
   const repo = getIngredientNutritionSnapshotRepository();
   if (!repo) return null;
   try {
-    return await repo.listCurrent();
+    return onCanonicalIngredientId(await repo.listCurrent());
   } catch {
     return null;
   }

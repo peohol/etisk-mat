@@ -11,15 +11,11 @@
 // gjettingen (`recipe-${slug}` + unntakskart) KUN for rader uten external_id (degradering). Uansett
 // kilde VERIFISERES kandidaten mot den faktisk lagrede UUID-en, så broen aldri stille bommer.
 //
-// INGREDIENSER: UUIDv5 er en enveis SHA-1-hash og kan ikke reverseres direkte. For ingrediens-id-ene
-// INVERTERER vi i stedet den samme deterministiske mappingen web allerede bruker
-// (`createFixtureIdToUuidMapper`): for hver KJENT fixture-id beregner vi UUID-en og bygger et omvendt
-// oppslag. Den inversjonen er robust og uendret (ADR 0144 vurderte `ingredients.external_id` som
-// unødvendig).
+// INGREDIENSER: oversettes med den felles ingrediensidentiteten (`ingredient-id-bridge.ts`, #608).
 
-import { Recipe } from "@etisk-mat/domain";
+import { isUuid, Recipe } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { ingredientIdentityWithDrafts } from "@/data/ingredient-id-bridge";
 
 // Samme deterministiske mapping som dev-seeden (ADR 0025/0049): fixture-id → lagrings-UUID.
 const mapFixtureToUuid = createFixtureIdToUuidMapper();
@@ -69,9 +65,9 @@ export interface BridgeRecipesResult {
 }
 
 /**
- * Broker en liste rå DB-oppskrifter (id-er = UUID) tilbake til fixture-id-er. Bygger ett omvendt
- * UUID→fixture-oppslag for ingredienser (fra Matvaretabellen-korpuset + de gitte utkast-id-ene) og ett
- * for oppskrifter (fra `external_id`, med slug+unntakskart som fallback, verifisert), og skriver om
+ * Broker en liste rå DB-oppskrifter (id-er = UUID) tilbake til fixture-id-er. Ingrediensene
+ * oversettes med den felles identiteten (korpuset + de gitte utkast-id-ene), og det bygges ett omvendt
+ * oppslag for oppskrifter (fra `external_id`, med slug+unntakskart som fallback, verifisert), og skriver om
  * `recipe.id`, hver linjes `ingredientId` og `subRecipeId`. Hver oppskrift re-valideres mot `Recipe`
  * (CLAUDE.md-prinsipp 3).
  */
@@ -79,14 +75,7 @@ export function bridgeDbRecipes(
   raw: readonly Recipe[],
   ingredientDraftIds: readonly string[],
 ): BridgeRecipesResult {
-  // Omvendt ingrediens-oppslag: UUID → fixture-id, for hver kjent ingrediens-id.
-  const ingredientUuidToFixture = new Map<string, string>();
-  for (const ingredient of matvaretabellenImport.ingredients) {
-    ingredientUuidToFixture.set(mapFixtureToUuid(ingredient.id), ingredient.id);
-  }
-  for (const draftId of ingredientDraftIds) {
-    ingredientUuidToFixture.set(mapFixtureToUuid(draftId), draftId);
-  }
+  const identity = ingredientIdentityWithDrafts(ingredientDraftIds);
 
   // Omvendt oppskrift-oppslag: UUID → fixture-id, verifisert mot den lagrede UUID-en. Bygges for HELE
   // settet først, så `subRecipeId`-referanser (en annen oppskrifts UUID) kan løses.
@@ -109,11 +98,11 @@ export function bridgeDbRecipes(
       ...recipe,
       id: fixtureId,
       ingredients: recipe.ingredients.map((line) => {
-        const ingredientId = ingredientUuidToFixture.get(line.ingredientId);
-        if (ingredientId === undefined) unmappedIngredientIds.add(line.ingredientId);
+        const ingredientId = identity.canonicalId(line.ingredientId);
+        if (isUuid(ingredientId)) unmappedIngredientIds.add(ingredientId);
         return {
           ...line,
-          ingredientId: ingredientId ?? line.ingredientId,
+          ingredientId,
           ...(line.subRecipeId !== undefined
             ? { subRecipeId: recipeUuidToFixture.get(line.subRecipeId) ?? line.subRecipeId }
             : {}),

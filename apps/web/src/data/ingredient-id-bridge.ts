@@ -1,30 +1,62 @@
-// Id-bro for ingredienser: databasen lagrer hver kjent ingrediens på en deterministisk UUIDv5 av fil-id-en
-// (ADR 0025/0049), mens skåring, lån og korpus bruker fil-id-en («ing-mvt-tofu», «ing-bonnespirer»).
-// UUIDv5 kan ikke reverseres, så vi inverterer mappingen over alle KJENTE fil-id-er: Matvaretabellen-
-// korpuset og pipeline-utkastene. Samme metode som oppskriftsbroen (`recipe-id-bridge.ts`).
+// Nettsidens ene ingrediensidentitet (#608): fil-id-en fra korpuset eller pipeline-utkastet. Databasens
+// UUID er bare lagring. Reglene bor i `createIngredientIdentity` (domain); her får de de kjente id-ene.
+import { exampleIngredientIdToMatvaretabellenId } from "@etisk-mat/example-data";
+import {
+  canonicalizeIngredientRows,
+  createIngredientIdentity,
+  type IngredientIdentity,
+} from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { loadPipelineReference } from "@/data/published-recipes";
+import { loadPipelineReference } from "@/data/pipeline-reference";
 
-/** Fil-id → database-id (UUIDv5, samme som importen). En UUID returneres uendret. */
-export const ingredientDbIdForFileId = createFixtureIdToUuidMapper();
+const toDatabaseId = createFixtureIdToUuidMapper();
 
-let knownFileIds: readonly string[] | undefined;
-let fileIdByDbId: ReadonlyMap<string, string> | undefined;
-
-/** Alle kjente fil-id-er: korpuset og pipeline-utkastene (statisk data, beregnes én gang). */
-export function knownIngredientFileIds(): readonly string[] {
-  knownFileIds ??= [
-    ...new Set([
-      ...matvaretabellenImport.ingredients.map((ingredient) => ingredient.id),
-      ...loadPipelineReference().ingredientDrafts.map((ingredient) => ingredient.id),
-    ]),
-  ];
-  return knownFileIds;
+/** Identiteten over korpuset og de gitte pipeline-utkastene. */
+export function ingredientIdentityWithDrafts(draftIds: readonly string[]): IngredientIdentity {
+  return createIngredientIdentity({
+    fileIds: [...matvaretabellenImport.ingredients.map((ingredient) => ingredient.id), ...draftIds],
+    toDatabaseId,
+    synonyms: exampleIngredientIdToMatvaretabellenId,
+  });
 }
 
-/** Fil-id-en for en database-id, eller undefined når id-en ikke hører til en kjent ingrediens. */
-export function ingredientFileIdForDbId(dbId: string): string | undefined {
-  fileIdByDbId ??= new Map(knownIngredientFileIds().map((id) => [ingredientDbIdForFileId(id), id]));
-  return fileIdByDbId.get(dbId);
+/** Identiteten for denne utgaven av appen: korpuset og de committede utkastene. */
+export const ingredientIdentity: IngredientIdentity = ingredientIdentityWithDrafts(
+  loadPipelineReference().ingredientDrafts.map((draft) => draft.id),
+);
+
+/**
+ * Den ene id-en til ingrediensen, uansett om `id` er en fil-id, en eldre id eller databasens UUID. Brukes
+ * også når noe skal lagres, så en side som har stått åpen siden en eldre utgave, ikke lagrer på UUID-en.
+ */
+export function canonicalIngredientId(id: string): string {
+  return ingredientIdentity.canonicalId(id.trim());
+}
+
+/** Id-en ingrediensen har i databasetabeller med `uuid`-kolonne (`ingredients`, `favorites` …). */
+export function resolveIngredientStorageId(id: string): string {
+  return ingredientIdentity.databaseId(id);
+}
+
+/** Lagrede rader lest på den ene ingrediens-id-en; en rad på fil-id-en går foran en eldre UUID-rad. */
+export function onCanonicalIngredientId<T extends { ingredientId: string }>(
+  rows: readonly T[],
+  discriminator?: (row: T) => string,
+): T[] {
+  return canonicalizeIngredientRows(rows, ingredientIdentity, discriminator);
+}
+
+/**
+ * Fjerner det som er lagret for ingrediensen, også en eldre rad på databasens UUID. Uten det ville et
+ * eldre valg dukket opp igjen når raden på fil-id-en er borte.
+ */
+export async function deleteOnAllIds(
+  id: string,
+  remove: (storedId: string) => Promise<unknown>,
+): Promise<void> {
+  const canonical = canonicalIngredientId(id);
+  for (const storedId of new Set([canonical, resolveIngredientStorageId(canonical)])) {
+    await remove(storedId);
+  }
 }

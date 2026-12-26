@@ -79,6 +79,7 @@ export {
   NEW_INGREDIENT_CHOICES,
   sameName,
 } from "./ingredientDedup";
+export { ingredientIdFor } from "./ingredientLookup";
 export type { NewIngredientChoice } from "./ingredientDedup";
 export { NEW_INGREDIENT_REVIEW_DETAIL } from "./newIngredients";
 export type { NewIngredientPort } from "./newIngredients";

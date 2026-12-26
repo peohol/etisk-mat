@@ -8,6 +8,7 @@ import {
   SEED_WELFARE_EXPANSION,
   type WelfareEvidenceExpansion,
 } from "@/data/ingredient-welfare-source";
+import { onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -29,7 +30,7 @@ export async function loadIngredientWelfareSources(): Promise<IngredientWelfareS
   const repo = getIngredientWelfareSourceRepository();
   if (!repo) return [];
   try {
-    return await repo.list();
+    return onCanonicalIngredientId(await repo.list());
   } catch {
     return [];
   }

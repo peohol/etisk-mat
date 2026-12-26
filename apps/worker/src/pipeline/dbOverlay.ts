@@ -7,16 +7,28 @@
 //    lagret på databasens UUID for ingrediensen),
 //  - versjonerte Matvaretabellen-rader (ADR 0185): ingrediensens egne næringstall og tetthet når
 //    korpuset/filene ikke har dem og et datalån ikke allerede dekker dem (lånet er et bevisst valg),
-//  - pris: databasens prisrad foran det committede Kassalapp-utvalget (ADR 0179).
+//  - pris: databasens prisrad foran det committede Kassalapp-utvalget (ADR 0179),
+//  - navn og kategori: redaktørens overlegg foran det importerte (#608), så skåringen her og på
+//    nettsiden bruker samme kategori, og slettede ingredienser (ADR 0167) foreslås ikke for nye linjer.
+// Alle rader leses på den ene ingrediens-id-en (fil-id-en), også eldre rader lagret på databasens UUID.
 // Uten databasen (lokalt/CI) eller ved lesefeil gjelder filene alene, som før.
 import {
-  dbEvidenceForIngredient,
+  applyIngredientDisplayOverride,
+  canonicalizeDataBorrows,
+  canonicalizeIngredientRows,
+  canonicalizeRows,
+  createIngredientIdentity,
+  deletedIngredientKeys,
+  dropBorrowsFromDeletedLenders,
   groupEvidenceByIngredient,
+  indexIngredientDisplayOverrides,
   preferDbEvidence,
   relevantDbAdminEvidence,
   unionIngredientDataBorrows,
   type EvidenceItem,
+  type IngredientAdminState,
   type IngredientDataBorrow,
+  type IngredientDisplayOverride,
   type IngredientPriceSnapshot,
   type IngredientWelfareSource,
 } from "@etisk-mat/domain";
@@ -31,7 +43,9 @@ import {
   createFixtureIdToUuidMapper,
   createSupabaseServerClient,
   SupabaseIngredientAdminEvidenceRepository,
+  SupabaseIngredientAdminStateRepository,
   SupabaseIngredientDataBorrowRepository,
+  SupabaseIngredientDisplayOverrideRepository,
   SupabaseIngredientNutritionSnapshotRepository,
   SupabaseIngredientPriceSnapshotRepository,
   SupabaseIngredientWelfareSourceRepository,
@@ -39,8 +53,7 @@ import {
 import { expandPriceSnapshots } from "@etisk-mat/public-data";
 import type { PipelineStores } from "./steps";
 
-/** Id-broen fil-id → database-id (samme uuidv5 som importen), for bevis lagret på databasens id. */
-const toDbId = createFixtureIdToUuidMapper();
+const toDatabaseId = createFixtureIdToUuidMapper();
 
 /** Rådataene fra databasen som pipelinen bruker. Alle lister kan være tomme. */
 export interface PipelineDbData {
@@ -50,6 +63,10 @@ export interface PipelineDbData {
   nutritionSnapshots: IngredientNutritionSnapshot[];
   /** Gjeldende versjonerte prisrader (ADR 0179). */
   priceSnapshots: IngredientPriceSnapshot[];
+  /** Redaktørens visningsnavn og kategori (ADR 0152/#608). */
+  displayOverrides: IngredientDisplayOverride[];
+  /** Ingredienser redaktøren har slettet fra katalogen (ADR 0167). */
+  deletedIngredients: IngredientAdminState[];
 }
 
 /** Ferdig tolket overlegg, bygd én gang per kjøring. */
@@ -66,11 +83,46 @@ export interface PipelineDbOverlay {
   snapshotPieceWeightsByIngredientId: ReadonlyMap<string, SnapshotPieceWeights>;
   /** Prisbevis per ingrediens: databasens prisrad foran det committede Kassalapp-utvalget (som nettsiden). */
   priceEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
+  displayOverrideByIngredientId: ReadonlyMap<string, IngredientDisplayOverride>;
+  deletedIngredientIds: ReadonlySet<string>;
 }
 
-/** Tolker rådataene etter samme regler som nettsiden. Ren funksjon. */
-export function buildPipelineDbOverlay(data: PipelineDbData): PipelineDbOverlay {
-  const activeBorrows = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, data.dataBorrows);
+/** Rådataene med alle rader på den ene ingrediens-id-en (#608). */
+function onCanonicalIds(data: PipelineDbData, fileIds: Iterable<string>): PipelineDbData {
+  const identity = createIngredientIdentity({ fileIds, toDatabaseId });
+  return {
+    welfareSources: canonicalizeIngredientRows(data.welfareSources, identity),
+    dataBorrows: canonicalizeDataBorrows(data.dataBorrows, identity),
+    adminEvidence: canonicalizeRows(data.adminEvidence, identity, {
+      idOf: (item) => item.subjectId ?? "",
+      withId: (item, subjectId) => ({ ...item, subjectId }),
+      discriminator: (item) => item.dimension ?? "",
+    }),
+    nutritionSnapshots: canonicalizeIngredientRows(data.nutritionSnapshots, identity),
+    priceSnapshots: canonicalizeIngredientRows(data.priceSnapshots, identity),
+    displayOverrides: canonicalizeIngredientRows(data.displayOverrides, identity),
+    deletedIngredients: data.deletedIngredients.map((state) => ({
+      ...state,
+      ingredientKey: identity.canonicalId(state.ingredientKey),
+    })),
+  };
+}
+
+/**
+ * Tolker rådataene etter samme regler som nettsiden. `fileIds` er de kjente ingrediens-id-ene (korpus og
+ * utkast), så eldre rader på databasens UUID havner på riktig ingrediens. Ren funksjon.
+ */
+export function buildPipelineDbOverlay(
+  raw: PipelineDbData,
+  fileIds: Iterable<string>,
+): PipelineDbOverlay {
+  const data = onCanonicalIds(raw, fileIds);
+  const deletedIngredientIds = deletedIngredientKeys(data.deletedIngredients);
+  // Lån fra en slettet ingrediens gjelder ikke (ADR 0174), så låntakerens egen rad kan brukes.
+  const activeBorrows = dropBorrowsFromDeletedLenders(
+    unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, data.dataBorrows),
+    deletedIngredientIds,
+  );
   const nutritionBorrowers = new Set(
     activeBorrows.filter((b) => b.nutritionFromId !== undefined).map((b) => b.ingredientId),
   );
@@ -112,6 +164,8 @@ export function buildPipelineDbOverlay(data: PipelineDbData): PipelineDbOverlay 
     snapshotDensityByIngredientId: snapshotDensity,
     snapshotPieceWeightsByIngredientId: snapshotPieceWeights,
     priceEvidenceByIngredientId: expandPriceSnapshots(data.priceSnapshots).evidenceByIngredientId,
+    displayOverrideByIngredientId: indexIngredientDisplayOverrides(data.displayOverrides),
+    deletedIngredientIds,
   };
 }
 
@@ -130,11 +184,18 @@ export function withDbOverlay(
     ...stores,
     ingredients: {
       ...stores.ingredients,
+      listCanonical: async () =>
+        (await stores.ingredients.listCanonical()).filter(
+          (candidate) => !overlay.deletedIngredientIds.has(candidate.id),
+        ),
       getById: async (ingredientId) => {
         const found = await stores.ingredients.getById(ingredientId);
         if (found === undefined) return found;
         const ingredient = applySnapshotPieceWeights(
-          found,
+          applyIngredientDisplayOverride(
+            found,
+            overlay.displayOverrideByIngredientId.get(ingredientId),
+          ),
           overlay.snapshotPieceWeightsByIngredientId.get(ingredientId),
         );
         const density = overlay.snapshotDensityByIngredientId.get(ingredientId);
@@ -159,11 +220,14 @@ export function withDbOverlay(
       environmentFor: async (ingredientId) =>
         preferDbEvidence(
           await fileEvidence.environmentFor(ingredientId),
-          dbEvidenceForIngredient(overlay.adminEvidenceByIngredientId, ingredientId, toDbId),
+          overlay.adminEvidenceByIngredientId.get(ingredientId) ?? [],
         ),
     },
     welfareSources: { list: async () => overlay.welfareSources },
-    dataBorrows: { list: async () => overlay.dataBorrows },
+    dataBorrows: {
+      list: async () => overlay.dataBorrows,
+      deletedLenderIds: overlay.deletedIngredientIds,
+    },
   };
 }
 
@@ -180,26 +244,43 @@ export function hasSupabaseEnv(env: NodeJS.ProcessEnv = process.env): boolean {
  * bygger på en halv lesing.
  */
 export async function loadPipelineDbOverlay(
+  ingredients: Pick<PipelineStores["ingredients"], "listCanonical">,
   warn: (message: string) => void = (message) => console.warn(message),
 ): Promise<PipelineDbOverlay | undefined> {
   if (!hasSupabaseEnv()) return undefined;
   try {
     const client = createSupabaseServerClient();
-    const [welfareSources, dataBorrows, adminEvidence, nutritionSnapshots, priceSnapshots] =
-      await Promise.all([
-        SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client).list(),
-        SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client).list(),
-        SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client).list(),
-        SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client).listCurrent(),
-        SupabaseIngredientPriceSnapshotRepository.fromSupabaseClient(client).listCurrent(),
-      ]);
-    return buildPipelineDbOverlay({
+    const [
       welfareSources,
       dataBorrows,
       adminEvidence,
       nutritionSnapshots,
       priceSnapshots,
-    });
+      displayOverrides,
+      deletedIngredients,
+      known,
+    ] = await Promise.all([
+      SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client).list(),
+      SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client).list(),
+      SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client).list(),
+      SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client).listCurrent(),
+      SupabaseIngredientPriceSnapshotRepository.fromSupabaseClient(client).listCurrent(),
+      SupabaseIngredientDisplayOverrideRepository.fromSupabaseClient(client).list(),
+      SupabaseIngredientAdminStateRepository.fromSupabaseClient(client).list(),
+      ingredients.listCanonical(),
+    ]);
+    return buildPipelineDbOverlay(
+      {
+        welfareSources,
+        dataBorrows,
+        adminEvidence,
+        nutritionSnapshots,
+        priceSnapshots,
+        displayOverrides,
+        deletedIngredients,
+      },
+      known.map((candidate) => candidate.id),
+    );
   } catch (error) {
     warn(
       `Advarsel: kunne ikke lese fyllinger fra databasen (${error instanceof Error ? error.message : String(error)}). Bruker bare filene.`,

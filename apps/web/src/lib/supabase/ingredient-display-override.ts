@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { IngredientDisplayOverride } from "@etisk-mat/domain";
 import { indexIngredientDisplayOverrides } from "@etisk-mat/domain";
 import { SupabaseIngredientDisplayOverrideRepository } from "@etisk-mat/repository";
+import { onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -23,7 +24,7 @@ export async function loadIngredientDisplayOverrides(): Promise<IngredientDispla
   const repo = getIngredientDisplayOverrideRepository();
   if (!repo) return [];
   try {
-    return await repo.list();
+    return onCanonicalIngredientId(await repo.list());
   } catch {
     return [];
   }
