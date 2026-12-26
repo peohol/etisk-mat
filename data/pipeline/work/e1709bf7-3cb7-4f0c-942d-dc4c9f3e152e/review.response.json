@@ -12,15 +12,19 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Smøret på 4 g er et anslag regnet av eggene alene, siden osten er fyll. Det er ikke et tall fra kilden. Anslaget står i forbeholdene, og beskjeden fra redaksjonen er fulgt."
+      "detail": "Smøret på 4 g er et anslag regnet av eggene alene, siden osten er fyll. Det er ikke et tall fra kilden. Anslaget står i forbeholdene."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Saltet er en klype uten mengde og er ikke med. Kilden oppgir heller ikke antall porsjoner, så 1 porsjon er en tolkning."
+      "detail": "Antallet på 2 porsjoner er et godkjent anslag, fordi kilden ikke oppgir noe antall. Med to egg kan retten også leses som én stor porsjon. Skårene påvirkes ikke, men tall per porsjon gjør det."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (59) og etikk (43) har lav sikkerhet, 27 % og 47 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
+      "detail": "Saltet er en klype uten mengde og er ikke med i skårene. Det følger beskjeden fra redaksjonen og står i forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (59) og etikk (44) har lav sikkerhet, 27 % og 47 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
     }
   ],
   "requiredActions": [],

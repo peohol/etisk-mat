@@ -1,45 +1,4 @@
 {
   "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
-  "issues": [
-    {
-      "id": "issue-e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 1 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T11:16:31.694Z"
-    },
-    {
-      "id": "issue-e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e-ill_defined_quantity-line1",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 1,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T11:16:31.694Z"
-    },
-    {
-      "id": "issue-e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 6,
-        "resolvedLines": 6,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T11:16:31.694Z"
-    }
-  ]
+  "issues": []
 }

@@ -1,6 +1,6 @@
 {
   "id": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Cheese_Omelette",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:cheese_omelette",
@@ -25,8 +25,12 @@
     "b997bf6a-a5b1-4794-be9f-2a7980a6d173",
     "run-1798283684837-1",
     "run-1798283736534-1",
-    "run-1798283791694-1"
+    "run-1798283791694-1",
+    "8050ce30-97db-4d67-b910-a35fa6e2b9ac",
+    "run-1798287691434-1",
+    "run-1798287703535-1",
+    "run-1798287705692-1"
   ],
   "discoveredAt": "2026-06-26T11:52:44.853Z",
-  "statusChangedAt": "2026-12-26T11:16:31.781Z"
+  "statusChangedAt": "2026-12-26T12:21:45.784Z"
 }

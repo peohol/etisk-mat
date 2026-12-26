@@ -6,18 +6,18 @@
       "subjectId": "recipe-gronnsaksuppe",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 75.31790705675306,
+      "value": 75.61289982312196,
       "confidence": 0.8507462686567133,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T11:13:51.677Z",
+      "computedAt": "2026-12-26T12:19:26.268Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 22.139185527599782,
-            "value": 63.25481579314224,
+            "contribution": 22.30578508176219,
+            "value": 63.730814519320546,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-042-g-fiber",
@@ -149,12 +149,12 @@
               "ev-mvt-05-060-µg-selenium",
               "ev-mvt-08-005-µg-selenium"
             ],
-            "note": "Delskår 63.3/100 (rettens profil per 100 g: fiber 0.9308943089430893 g/100 g → 15.5/100; fiber 7.08 g/100 kcal → 100.0/100; protein 3.17 g/100 kcal → 63.4/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 74.1/100); renormalisert andel 35 %"
+            "note": "Delskår 63.7/100 (rettens profil per 100 g: fiber 1.0504587155963303 g/100 g → 17.5/100; fiber 7.08 g/100 kcal → 100.0/100; protein 3.17 g/100 kcal → 63.4/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 74.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 34.73936644201968,
-            "value": 99.25533269148481,
+            "contribution": 34.7368131337518,
+            "value": 99.24803752500516,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-042-g-salt",
@@ -190,7 +190,7 @@
               "ev-mvt-05-060-kcal",
               "ev-mvt-08-005-kcal"
             ],
-            "note": "Delskår 99.3/100 (rettens profil per 100 g: salt 0.020121951219512196 g/100 g → −0.6, salt 0.08 g/porsjon → −2.5; mettet fett 0.12357723577235773 g/100 g → −1.2; tilsatt sukker 0.01138211382113821 g/100 g → −0.0; energitetthet 13.154471544715445 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 99.2/100 (rettens profil per 100 g: salt 0.022706422018348625 g/100 g → −0.7, salt 0.07 g/porsjon → −2.1; mettet fett 0.13944954128440368 g/100 g → −1.4; tilsatt sukker 0.012844036697247705 g/100 g → −0.1; energitetthet 14.844036697247706 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
@@ -243,11 +243,11 @@
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 6.019512195121951,
-            "value": 60.19512195121951,
+            "contribution": 6.15045871559633,
+            "value": 61.5045871559633,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 60.2/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 60.2/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 61.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 61.5/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -467,18 +467,18 @@
       "subjectId": "recipe-gronnsaksuppe",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 83.15221804235006,
-      "confidence": 0.18071028345418597,
+      "value": 82.81567426565506,
+      "confidence": 0.20252587626440846,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T11:13:51.677Z",
+      "computedAt": "2026-12-26T12:19:26.268Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 24.22521186321143,
-            "value": 87.21076270756114,
+            "contribution": 23.981105976843853,
+            "value": 86.33198151663787,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-lok",
@@ -486,9 +486,10 @@
               "ev-pn-co2e-ing-mvt-potet",
               "ev-pn-co2e-ing-mvt-gulrot",
               "ev-pn-co2e-ing-mvt-stangselleri",
-              "ev-pn-co2e-ing-mvt-loff"
+              "ev-pn-co2e-ing-mvt-loff",
+              "ev-agb-fb-co2e-ing-mvt-smor"
             ],
-            "note": "Delskår 87.2/100 (rettens massevektede intensitet: 0.557748 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 86.3/100 (rettens massevektede intensitet: 0.605921 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
@@ -507,20 +508,21 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 9.46203163868026,
-            "value": 85.15828474812236,
+            "contribution": 9.265522721965299,
+            "value": 83.3897044976877,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-lok",
               "ev-agb-ecotox-ing-mvt-potet",
-              "ev-agb-ecotox-ing-mvt-gulrot"
+              "ev-agb-ecotox-ing-mvt-gulrot",
+              "ev-agb-fb-ecotox-ing-mvt-smor"
             ],
-            "note": "Delskår 85.2/100 (rettens massevektede intensitet: 9.021186 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 83.4/100 (rettens massevektede intensitet: 10.535833 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 6.608517944729698,
-            "value": 59.47666150256729,
+            "contribution": 6.6199963785246565,
+            "value": 59.57996740672191,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-lok",
@@ -528,22 +530,22 @@
               "ev-pn-watersc-ing-mvt-potet",
               "ev-pn-watersc-ing-mvt-gulrot",
               "ev-pn-watersc-ing-mvt-stangselleri",
-              "ev-pn-watersc-ing-mvt-loff"
+              "ev-pn-watersc-ing-mvt-loff",
+              "ev-agb-fb-watersc-ing-mvt-smor"
             ],
-            "note": "Delskår 59.5/100 (rettens massevektede intensitet: 4786.570861 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 59.6/100 (rettens massevektede intensitet: 4760.731579 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.685185185185187,
-            "value": 79.58333333333334,
+            "contribution": 17.77777777777778,
+            "value": 80.00000000000001,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-lok",
               "ev-deduce-bio-ing-mvt-potet",
-              "ev-deduce-bio-ing-mvt-gulrot",
-              "ev-deduce-bio-ing-mvt-smor"
+              "ev-deduce-bio-ing-mvt-gulrot"
             ],
-            "note": "Delskår 79.6/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 79.6/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
@@ -574,6 +576,7 @@
           "ev-pn-co2e-ing-mvt-gulrot",
           "ev-pn-co2e-ing-mvt-stangselleri",
           "ev-pn-co2e-ing-mvt-loff",
+          "ev-agb-fb-co2e-ing-mvt-smor",
           "ev-pn-land-ing-mvt-lok",
           "ev-pn-land-ing-mvt-nepe",
           "ev-pn-land-ing-mvt-potet",
@@ -583,16 +586,17 @@
           "ev-agb-ecotox-ing-mvt-lok",
           "ev-agb-ecotox-ing-mvt-potet",
           "ev-agb-ecotox-ing-mvt-gulrot",
+          "ev-agb-fb-ecotox-ing-mvt-smor",
           "ev-pn-watersc-ing-mvt-lok",
           "ev-pn-watersc-ing-mvt-nepe",
           "ev-pn-watersc-ing-mvt-potet",
           "ev-pn-watersc-ing-mvt-gulrot",
           "ev-pn-watersc-ing-mvt-stangselleri",
           "ev-pn-watersc-ing-mvt-loff",
+          "ev-agb-fb-watersc-ing-mvt-smor",
           "ev-deduce-bio-ing-mvt-lok",
           "ev-deduce-bio-ing-mvt-potet",
           "ev-deduce-bio-ing-mvt-gulrot",
-          "ev-deduce-bio-ing-mvt-smor",
           "ev-pn-so2e-ing-mvt-lok",
           "ev-pn-so2e-ing-mvt-nepe",
           "ev-pn-so2e-ing-mvt-potet",
@@ -620,11 +624,11 @@
       "basis": "unspecified",
       "value": 94.6667234665842,
       "confidence": 0.3,
-      "formulaVersion": "welfare-recipe@2.0.0",
-      "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-      "computedAt": "2026-12-26T11:13:51.677Z",
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2026-12-26T12:19:26.268Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 11.5 % av kaloriene og trekker skåren til 94.7/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 11.5 % av kaloriene og trekker skåren til 94.7/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
@@ -662,29 +666,29 @@
       "subjectId": "recipe-gronnsaksuppe",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 84.46842326098287,
-      "confidence": 0.34346023167765516,
+      "value": 84.44758397088928,
+      "confidence": 0.357437930542124,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T11:13:51.677Z",
+      "computedAt": "2026-12-26T12:19:26.268Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 75.31790705675306,
-            "value": 75.31790705675306,
+            "contribution": 75.61289982312196,
+            "value": 75.61289982312196,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "75.3/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "75.6/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 83.15221804235006,
-            "value": 83.15221804235006,
+            "contribution": 82.81567426565506,
+            "value": 82.81567426565506,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "83.2/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "82.8/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
@@ -692,7 +696,7 @@
             "value": 94.6667234665842,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "94.7/100 (welfare-recipe@2.0.0), eksponent 0.35"
+            "note": "94.7/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
