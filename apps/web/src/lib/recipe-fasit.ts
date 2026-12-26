@@ -3,9 +3,11 @@ import {
   allowedDeviation,
   isFasitMissing,
   isWithinTolerance,
+  stableJson,
   type FasitCompletenessValue,
   type FasitExpected,
   type FasitKnownDeviation,
+  type FasitSiteRecipe,
   type FasitTolerance,
   type FasitValueKey,
   type RecipeFasit,
@@ -239,10 +241,68 @@ export function compareWithFasit(view: RecipeView, fasit: RecipeFasit): FasitCom
   return result;
 }
 
+/** Beskrivende felt på en linje. De inngår ikke i beregningen, og databasen lagrer ikke alle. */
+const DESCRIPTIVE_LINE_FIELDS = ["note", "form", "condition", "section"] as const;
+
+/** Linjen slik beregningen ser den. */
+function calculationLine(line: RecipeIngredient): string {
+  const relevant: Partial<RecipeIngredient> = { ...line };
+  for (const field of DESCRIPTIVE_LINE_FIELDS) delete relevant[field];
+  return stableJson(relevant);
+}
+
+/**
+ * Sammenligner fasitens låste linjer og porsjoner med oppskriften leseren får (`FasitSiteRecipe`), med
+ * ingrediens-id-ene gjort om til fil-id-er. Et avvik betyr at fasiten kontrollerer en annen oppskrift enn
+ * den som vises (#649): regn fasiten på nytt med de gjeldende linjene.
+ */
+export function compareWithSiteRecipe(
+  fasit: RecipeFasit,
+  site: FasitSiteRecipe,
+  toFileId: (id: string) => string,
+): FasitDeviation[] {
+  const deviations: FasitDeviation[] = [];
+  if (fasit.servings !== site.servings) {
+    deviations.push({
+      where: "Porsjoner",
+      message: `fasiten har ${fasit.servings}, nettstedet ${site.servings}`,
+    });
+  }
+  const siteLines = site.ingredients.map((line) => ({
+    ...line,
+    ingredientId: toFileId(line.ingredientId),
+  }));
+  for (let i = 0; i < Math.max(fasit.lines.length, siteLines.length); i += 1) {
+    const own = fasit.lines[i]?.line;
+    const shown = siteLines[i];
+    if (own === undefined) {
+      deviations.push({
+        where: lineLabel(i, shown!),
+        message: "står på nettstedet, men ikke i fasiten",
+      });
+    } else if (shown === undefined) {
+      deviations.push({
+        where: lineLabel(i, own),
+        message: "står i fasiten, men ikke på nettstedet",
+      });
+    } else if (calculationLine(own) !== calculationLine(shown)) {
+      deviations.push({
+        where: lineLabel(i, own),
+        message: `nettstedet har ${calculationLine(shown)}, fasiten ${calculationLine(own)}`,
+      });
+    }
+  }
+  return deviations;
+}
+
 /** Avvikene som én lesbar tekst (til testfeil). */
-export function formatDeviations(slug: string, deviations: readonly FasitDeviation[]): string {
+export function formatDeviations(
+  slug: string,
+  deviations: readonly FasitDeviation[],
+  heading = "Appen regner annerledes enn fasiten",
+): string {
   return [
-    `Appen regner annerledes enn fasiten for «${slug}» (docs/scoring/fasit/${slug}.json):`,
+    `${heading} for «${slug}» (docs/scoring/fasit/${slug}.json):`,
     ...deviations.map((d) => `- ${d.where}: ${d.message}`),
   ].join("\n");
 }

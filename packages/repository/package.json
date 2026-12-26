@@ -18,6 +18,8 @@
     "inspect:dev-corpus": "tsx src/scripts/inspectDevCorpus.ts",
     "fasit:prisgrunnlag": "tsx src/scripts/exportFasitBasis.ts pris",
     "fasit:klimagrunnlag": "tsx src/scripts/exportFasitBasis.ts klima",
+    "fasit:oppskriftsgrunnlag": "tsx src/scripts/exportFasitBasis.ts oppskrifter",
+    "fasit:sjekk": "tsx src/scripts/exportFasitBasis.ts alle --sjekk",
     "backup:storage": "tsx src/scripts/backupStorageObjects.ts",
     "reset:dev-corpus": "tsx src/scripts/resetDevCorpus.ts",
     "reset:recipe-catalog": "tsx src/scripts/resetRecipeCatalog.ts",

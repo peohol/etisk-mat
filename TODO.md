@@ -33,9 +33,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       [#635](https://github.com/peohol/etisk-mat/issues/635)). Ingen `knownDeviation` står igjen. Alle
       linjer i de tre oppskriftene har pris, og kroner per porsjon med spenn er regnet inn i fasiten
       ([#623](https://github.com/peohol/etisk-mat/issues/623)). Speilegg er regnet med pepper og
-      havsalt, som på nettstedet, og `get_recipe` viser oppskriften med redaktørendringer. Gjenstår i
-      [#649](https://github.com/peohol/etisk-mat/issues/649): fasittesten skal oppdage når linjene
-      avviker fra oppskriften på nettstedet. Deretter lukker Kunnskap #603.
+      havsalt, som på nettstedet. `get_recipe` viser oppskriften med redaktørendringer, og fasittesten
+      krever at linjene er de leseren får (`pnpm fasit:sjekk`,
+      [#649](https://github.com/peohol/etisk-mat/issues/649)). Gjenstår: Kunnskap prøver dette og lukker
+      #603.
 - [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook

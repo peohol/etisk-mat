@@ -2,35 +2,55 @@
  * Eksporterer databasegrunnlaget for den uavhengige fasiten til `docs/scoring/fasit/grunnlag/`:
  * - `pris`: de gjeldende versjonerte prisradene (`ingredient_price_snapshots`, issue #628)
  * - `klima`: klimabevisene skåringen bruker (`ingredient_admin_evidence`, issue #635)
- * Fasittesten legger dem foran de committede filene, slik live-appen gjør, så testen ser samme pris og
- * klima som appen. To filer, så pris og klima kan oppdateres hver for seg.
+ * - `oppskrifter`: de publiserte oppskriftene med redaktørendringer lagt på (`recipes` og
+ *   `recipe_overrides`, issue #649)
+ * Fasittesten legger pris og klima foran de committede filene, slik live-appen gjør, og sammenligner
+ * fasitens linjer med oppskriftene. Én fil per slag, så de kan oppdateres hver for seg.
  *
  * KUN LESING mot databasen; skriver bare fila i repoet, og bare når innholdet er endret.
  *
  *   pnpm fasit:prisgrunnlag             # oppdater prisene
  *   pnpm fasit:klimagrunnlag            # oppdater klimabevisene
+ *   pnpm fasit:oppskriftsgrunnlag       # oppdater oppskriftene
  *   pnpm fasit:klimagrunnlag -- --sjekk # bare sjekk; avslutter med feil hvis fila er utdatert
+ *   pnpm fasit:sjekk                    # sjekk alle tre
  *
  * Krever SUPABASE_URL og SUPABASE_SERVICE_ROLE_KEY i miljøet (logges aldri).
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   FasitClimateBasis,
   FasitPriceBasis,
+  FasitRecipeBasis,
   buildFasitClimateBasis,
   buildFasitPriceBasis,
   diffFasitClimateBasis,
   diffFasitPriceBasis,
+  diffFasitRecipeBasis,
+  fasitSiteRecipes,
   relevantDbAdminEvidence,
   type FasitBasisDiff,
 } from "@etisk-mat/domain";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createFixtureIdToUuidMapper } from "../import/idMapping";
 import { createSupabaseServerClient } from "../supabase/client";
 import { SupabaseIngredientAdminEvidenceRepository } from "../supabase/ingredientAdminEvidenceRepository";
 import { SupabaseIngredientPriceSnapshotRepository } from "../supabase/ingredientPriceSnapshotRepository";
+import { SupabaseRecipeOverrideRepository } from "../supabase/recipeOverrideRepository";
+import { SupabaseRecipeRepository } from "../supabase/recipeRepository";
 
-const BASIS_DIR = new URL("../../../../docs/scoring/fasit/grunnlag/", import.meta.url);
+const FASIT_DIR = new URL("../../../../docs/scoring/fasit/", import.meta.url);
+const BASIS_DIR = new URL("grunnlag/", FASIT_DIR);
+
+/** Slugene som har fasit (filnavnet er slugen). */
+function fasitSlugs(): Set<string> {
+  return new Set(
+    readdirSync(FASIT_DIR)
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => name.slice(0, -".json".length)),
+  );
+}
 
 interface LoadedBasis {
   /** Forskjellen mellom fila i repoet og databasen. */
@@ -91,6 +111,35 @@ const KINDS: Record<string, BasisKind> = {
       };
     },
   },
+  oppskrifter: {
+    file: "oppskrifter.json",
+    name: "Oppskriftsgrunnlaget",
+    command: "pnpm fasit:oppskriftsgrunnlag",
+    async load(client, committed) {
+      const [recipes, overrides] = await Promise.all([
+        SupabaseRecipeRepository.fromSupabaseClient(client).list(),
+        SupabaseRecipeOverrideRepository.fromSupabaseClient(client).list(),
+      ]);
+      const current = fasitSiteRecipes(
+        recipes,
+        overrides,
+        fasitSlugs(),
+        createFixtureIdToUuidMapper(),
+      );
+      const before = committed === undefined ? [] : FasitRecipeBasis.parse(committed).recipes;
+      return {
+        diff: diffFasitRecipeBasis(before, current),
+        count: current.length,
+        build: (exportedAt) =>
+          FasitRecipeBasis.parse({
+            exportedAt,
+            source:
+              "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
+            recipes: current,
+          }),
+      };
+    },
+  },
 };
 
 function describeDiff(diff: FasitBasisDiff): string {
@@ -103,28 +152,10 @@ function describeDiff(diff: FasitBasisDiff): string {
     .join("; ");
 }
 
-async function main(): Promise<void> {
-  const kind = KINDS[process.argv[2] ?? ""];
-  if (!kind) {
-    console.error(`Oppgi hvilket grunnlag som skal eksporteres: ${Object.keys(KINDS).join(", ")}.`);
-    process.exitCode = 1;
-    return;
-  }
-  const checkOnly = process.argv.includes("--sjekk");
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    console.error("Mangler SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY i miljøet. Ingenting er gjort.");
-    process.exitCode = 1;
-    return;
-  }
-
+async function run(kind: BasisKind, client: SupabaseClient, checkOnly: boolean): Promise<void> {
   const path = fileURLToPath(new URL(kind.file, BASIS_DIR));
   const committed: unknown = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
-  const { diff, count, build } = await kind.load(
-    createSupabaseServerClient({ url, serviceRoleKey: key }),
-    committed,
-  );
+  const { diff, count, build } = await kind.load(client, committed);
   const changed = diff.added.length + diff.changed.length + diff.removed.length > 0;
 
   if (committed !== undefined && !changed) {
@@ -138,6 +169,29 @@ async function main(): Promise<void> {
   }
   writeFileSync(path, `${JSON.stringify(build(new Date().toISOString()), null, 2)}\n`);
   console.log(`Oppdaterte ${kind.name.toLowerCase()} (${describeDiff(diff)}). ${count} rader.`);
+}
+
+async function main(): Promise<void> {
+  const requested = process.argv[2] ?? "";
+  const kinds = requested === "alle" ? Object.values(KINDS) : [KINDS[requested]];
+  if (kinds.some((kind) => kind === undefined)) {
+    console.error(
+      `Oppgi hvilket grunnlag som skal eksporteres: ${Object.keys(KINDS).join(", ")} eller alle.`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    console.error("Mangler SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY i miljøet. Ingenting er gjort.");
+    process.exitCode = 1;
+    return;
+  }
+
+  const client = createSupabaseServerClient({ url, serviceRoleKey: key });
+  const checkOnly = process.argv.includes("--sjekk");
+  for (const kind of kinds) await run(kind!, client, checkOnly);
 }
 
 main().catch((error: unknown) => {
