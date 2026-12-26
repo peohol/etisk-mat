@@ -945,8 +945,9 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
 
     const propose = async (
       sourceLine: string,
-      quantity: { displayQuantity: number; displayUnit: string },
+      resolution: { displayQuantity: number; displayUnit: string } | { action: "requeue" },
       facts: { densityGramPerMl?: number; gramPerPiece?: number } | null = null,
+      stillMissing?: number[] | null,
     ) => {
       const { ports, claim, resolveOne } = setup(
         {
@@ -967,6 +968,9 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         recipeIssues: {
           ...ports.recipeIssues,
           portionMassFacts: async () => (facts ? { ...facts, sourceFoodName: "Spinat" } : null),
+          ...(stillMissing !== undefined
+            ? { unresolvedWeightPositions: async () => stillMissing && new Set(stillMissing) }
+            : {}),
         },
       };
       await dispatch(target, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
@@ -977,7 +981,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         input: {
           taskId: task.id,
           claimToken: TOKEN,
-          resolution: { action: "set_quantity", ...quantity },
+          resolution: { action: "set_quantity", ...resolution },
           rationale: "Mengden er lest av kildelinjen.",
         },
       });
@@ -1007,6 +1011,16 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         displayUnit: "g",
       }),
     ).toMatchObject({ ok: true, data: { action: "set_quantity" } });
+    // En ny kjøring hjelper bare når linjen (posisjon 8) har fått vekt siden sist.
+    const requeue = { action: "requeue" } as const;
+    const source = "1 pack of frozen spinach";
+    expect(await propose(source, requeue, null, [8])).toMatchObject(rejected);
+    expect(await propose(source, requeue, null, null)).toMatchObject(rejected);
+    expect(await propose(source, requeue)).toMatchObject(rejected);
+    expect(await propose(source, requeue, null, [3])).toMatchObject({
+      ok: true,
+      data: { action: "requeue" },
+    });
   });
 
   it("av et intervall i oppskriften kan bare høyeste verdi settes (#616)", async () => {

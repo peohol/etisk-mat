@@ -6,7 +6,7 @@ import { findPricePerGram } from "@etisk-mat/scoring";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
-import { pipelineRecipeView } from "@/lib/recipe-data";
+import { pipelineRecipeView, recipeUnresolvedWeightLines } from "@/lib/recipe-data";
 
 /**
  * Manglende forutsetninger gir «mangler» eller delsum med forbehold, aldri et tall (issue #603,
@@ -97,6 +97,22 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     expect(view.ingredientContributions[1]!.grams).toBeUndefined();
     expect(view.nutritionComplete).toBe(false);
     expect(view.environmentComplete).toBe(false);
+    expect(
+      recipeUnresolvedWeightLines(
+        Recipe.parse({
+          ...base,
+          ingredients: [
+            grams(withPrice.id, 100),
+            {
+              ingredientId: withoutPieceWeight.id,
+              displayQuantity: 1,
+              displayUnit: "stk",
+              optional: false,
+            },
+          ],
+        }),
+      ).map((line) => line.linePosition),
+    ).toEqual([1]);
     // Leseren får vite hvilken ingrediens vurderingene er uten (#582).
     expect(view.weightMissingIngredients).toEqual([withoutPieceWeight.canonicalName]);
     expect(viewWith([grams(withPrice.id, 100)]).weightMissingIngredients).toEqual([]);

@@ -802,6 +802,7 @@ export function recipeUnresolvedWeightLines(
     (line) => {
       const ingredient = ingredientById.get(line.ingredientId);
       return {
+        linePosition: line.linePosition,
         ingredientId: line.ingredientId,
         name: ingredient?.canonicalName ?? ingredientNameById(line.ingredientId),
         slug: ingredient?.slug ?? line.ingredientId,
@@ -814,6 +815,8 @@ export function recipeUnresolvedWeightLines(
 
 /** En linje med mengde som ikke kan regnes om til gram, og hvorfor (fra masseløsningen). */
 export interface UnresolvedWeightLine {
+  /** Linjens indeks i oppskriften (foreldrelinjen for en råvare i en underoppskrift). */
+  linePosition: number;
   ingredientId: string;
   name: string;
   slug: string;
