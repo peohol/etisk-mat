@@ -20,6 +20,8 @@ export interface FetchOptions {
   origin?: string;
   /** Injiserbar pause i sekunder (test). Default: ekte setTimeout. */
   sleepImpl?: (seconds: number) => Promise<void>;
+  /** Korteste pause mellom to kall (robots `Crawl-delay`/minstegrensen). Gjelder også et nytt forsøk. */
+  minDelaySeconds?: number;
 }
 
 /** Svar som betyr «prøv igjen senere», ikke at siden mangler eller er sperret. */
@@ -43,7 +45,8 @@ function retryAfterSeconds(response: Response): number {
 
 /**
  * Ett kall mot kilden, med ETT nytt forsøk når kilden midlertidig avviser oss (429/503). Pausen er den
- * kilden selv ber om. Avvises vi igjen, eller vil kilden ha en lang pause, returneres avvisningen.
+ * lengste av det kilden ber om i svaret og `minDelaySeconds`. Avvises vi igjen, eller vil kilden ha en
+ * lang pause, returneres avvisningen.
  */
 async function requestSource(
   url: string,
@@ -55,7 +58,7 @@ async function requestSource(
     doFetch(url, { headers: { "User-Agent": CRAWLER_USER_AGENT, Accept: accept } });
   const response = await request();
   if (!TEMPORARY_REFUSALS.has(response.status)) return response;
-  const pause = retryAfterSeconds(response);
+  const pause = Math.max(retryAfterSeconds(response), options.minDelaySeconds ?? 0);
   if (pause > MAX_RETRY_AFTER_SECONDS) return response;
   await (options.sleepImpl ?? defaultSleep)(pause);
   return request();
