@@ -14,14 +14,20 @@
       "displayQuantity": 1,
       "displayUnit": "stk",
       "note": "middels stor",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "1 medium tomato"
+      ]
     },
     {
       "ingredientId": "ing-mvt-basilikum",
       "unspecifiedQuantity": true,
       "unspecifiedAccepted": true,
       "note": "noen blader",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "A few basil leaves"
+      ]
     },
     {
       "ingredientId": "ing-mozzarella",
@@ -31,28 +37,40 @@
       "canonicalUnit": "g",
       "note": "ca. ¾ av tomatens vekt",
       "optional": false,
-      "form": "i skiver"
+      "form": "i skiver",
+      "sourceLines": [
+        "about ¾ the weight of Mozzarella cheese as the tomato, sliced"
+      ]
     },
     {
       "ingredientId": "ing-mvt-olivenolje",
       "unspecifiedQuantity": true,
       "unspecifiedAccepted": true,
       "note": "til dryssing",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Olive oil"
+      ]
     },
     {
       "ingredientId": "ing-mvt-balsamicoeddik",
       "unspecifiedQuantity": true,
       "unspecifiedAccepted": true,
       "note": "til dryssing",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Balsamic vinegar"
+      ]
     },
     {
       "ingredientId": "ing-italiensk-krydder",
       "unspecifiedQuantity": true,
       "unspecifiedAccepted": true,
       "note": "etter smak, eller oregano og pepper",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Italian seasoning or oregano and pepper (optional)"
+      ]
     }
   ],
   "equipment": [
