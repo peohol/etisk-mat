@@ -57,18 +57,20 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
 ## 4. Pris
 
-| Linje | Gram | Vare i Kassalapp-snapshot (butikk, hyllepris / pakning) | kr per kg | kr i oppskriften |
-|---|---:|---|---:|---:|
-| Egg | 55,00 | **mangler pris** | – | – |
-| **Sum (linjer med pris)** | 0,00 | | | **0,000** |
-| **Per porsjon (÷ 1)** | | | | **0,000** |
-| Massedekning for pris | | | | 0,0 % |
+Oppdatert 26.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): alle linjer bruker prisrader i databasen (`ingredient_price_snapshots`, Kassalapp). Lav og høy er «typisk spenn»; en linje uten spennvare i en retning bruker hovedprisen der. Hvilke varer spennet bygger på, står i JSON-fila.
+
+| Linje | Gram | Vare (butikk, hyllepris / pakning) | Hentet | kr per kg | kr i oppskriften | Lav | Høy |
+|---|---:|---|---|---:|---:|---:|---:|
+| Egg | 55,00 | Egg Frittgående 18stk S/M First Price, Meny, 61,40 kr / (18 stk × 0,055 kg) | 26.12. | 62,02 | 3,411 | 3,411 | 5,650 |
+| **Sum** | 55,00 | | | | **3,411** | 3,411 | 5,650 |
+| **Per porsjon (÷ 1)** | | | | | **3,411** | 3,411 | 5,650 |
+| Massedekning for pris | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
 
 - Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.
 - **Egg:** 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.
-- **Pris:** Egg har ingen pris som skåringen bruker, så prisen er **mangler**, ikke 0 kr. Kontrollert 14.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): databasen har en eldre redaktørpris (`ingredient_admin_evidence`, 98,33 kr/kg, juli 2026) uten vare eller butikk. Oppskriftsskåringen bruker den ikke, men hull-oversikten teller den som dekket, så agentene kan verken fylle eller oppdatere prisen ([#628](https://github.com/peohol/etisk-mat/issues/628)). Når hullet kan fylles, er forslaget «Egg fra frittgående høner Str M, 18 stk» (Prior), som passer Matvaretabellens 55 g per egg.
+- **Pris (#623, 26.12.2026):** Ett egg koster pakkeprisen delt på antallet, 61,40 kr ÷ 18 = 3,41 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Nedre spenn er trolig for høyt: KIWI selger samme pakning for 39,90 kr, men den raden mangler antall i Kassalapp og faller ut.
 
 ## Sammenligning med appen
 
@@ -81,4 +83,4 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Protein / fett / karbo | 7,15 / 5,885 / 0,165 g | 7,15 / 5,885 / 0,165 g | likt |
 | Mettet / sukker / fiber / salt | 1,65 / 0,165 / 0 / 0,22 g | 1,65 / 0,165 / 0 / 0,22 g | likt |
 | Klima | 0,2569 kg CO2e | 0,2569 kg CO2e, komplett | likt |
-| Pris | mangler | «Mangler prisdata» | likt |
+| Pris (spenn) | 3,41 kr (3,41–5,65) | 3,4 kr (3,4–5,7) | stemmer (samme prisrader 26.12.2026) |
