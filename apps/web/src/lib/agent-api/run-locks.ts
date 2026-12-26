@@ -48,11 +48,14 @@ export const submissionLockRow = (submissionId: string) => ({
 /**
  * Fingeravtrykk av oppskriftens filer i fil-køen: kandidatens status, oppskriften og problemlista.
  * Statusen er med fordi en kjøring kan ta i bruk en beslutning uten å røre oppskrift eller problemer
- * (forkasting endrer bare kandidatens status).
+ * (forkasting endrer bare kandidatens status). For en oppskrift til vurdering er tidspunktet også med: en
+ * kjøring som gir samme utfall uten problemer i lista, ville ellers sett ut som den fortsatt pågår.
  */
 export function candidateBaseline(candidateId: string): string {
-  return createHash("sha256")
-    .update(JSON.stringify(candidateById(candidateId)?.status ?? null))
+  const candidate = candidateById(candidateId);
+  const hash = createHash("sha256").update(JSON.stringify(candidate?.status ?? null));
+  if (candidate?.status === "needs_review") hash.update(candidate.statusChangedAt ?? "");
+  return hash
     .update("|")
     .update(JSON.stringify(loadCandidateRecipe(candidateId) ?? null))
     .update("|")

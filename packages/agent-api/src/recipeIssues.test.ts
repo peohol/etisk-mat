@@ -185,6 +185,54 @@ describe("samlet ny kjøring", () => {
   });
 });
 
+describe("ny kjøring etter en koderettelse", () => {
+  const withDecidable = (views: Array<{ candidateId: string; status: string }>) => {
+    const base = setup();
+    return {
+      ...base,
+      order: (input: Record<string, unknown>) =>
+        dispatch(
+          {
+            ...base.ports,
+            recipeDecisions: {
+              list: async () => views.map((view) => ({ ...view, recipeTitle: "Gazpacho" })),
+            } as never,
+          },
+          KEY_FOR.koordinator,
+          { action: "request_recipe_reruns", input },
+        ),
+    };
+  };
+
+  it("bestiller en oppskrift til vurdering uten noe annet å ta i bruk, men aldri under en kjøring", async () => {
+    const { order, reruns } = withDecidable([{ candidateId: CANDIDATE, status: "needs_review" }]);
+    expect(await order({})).toMatchObject({ ok: true, data: { outcome: "nothing_to_run" } });
+    const codeFix = { pullRequest: 720, candidateIds: [CANDIDATE, CANDIDATE] };
+    expect(await order({ codeFix })).toMatchObject({
+      ok: true,
+      data: { outcome: "sent", recipes: [{ candidateId: CANDIDATE, codeFix: 720 }] },
+    });
+    expect(await order({ codeFix })).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run", runningRecipes: [{ candidateId: CANDIDATE }] },
+    });
+    expect(reruns).toEqual([[CANDIDATE]]);
+  });
+
+  it("bestiller ingenting når en av oppskriftene er publisert, forkastet eller holdt tilbake", async () => {
+    const { order, reruns } = withDecidable([
+      { candidateId: CANDIDATE, status: "needs_review" },
+      { candidateId: "holdt", status: "blocked_on_ingredients" },
+    ]);
+    for (const other of ["holdt", "publisert"]) {
+      expect(
+        await order({ codeFix: { pullRequest: 720, candidateIds: [CANDIDATE, other] } }),
+      ).toMatchObject({ ok: false, code: "not_rerunnable" });
+    }
+    expect(reruns).toEqual([]);
+  });
+});
+
 describe("lovlige handlinger for agenter", () => {
   it("datahull og tall-handlinger er ikke med, og blokkerende problemer kan ikke avvises", () => {
     expect(agentActionsForIssue(QUANTITY)).toEqual([

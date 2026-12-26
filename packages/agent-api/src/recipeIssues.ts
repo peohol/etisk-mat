@@ -1578,33 +1578,75 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
     },
   };
 
-  const rerunInput = z.object({}).strict();
+  const rerunInput = z
+    .object({
+      codeFix: z
+        .object({
+          pullRequest: z.number().int().positive(),
+          candidateIds: z.array(text.max(200)).min(1).max(100),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict();
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall.",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. codeFix tar i tillegg med oppskrifter til vurdering (needs_review) som ikke har noe annet nytt enn at en feil i koden er rettet: pullRequest = PR-en med rettelsen (merget og rullet ut), candidateIds = oppskriftene den gjelder. De går gjennom den samme publiseringsgaten; er en av dem ikke til vurdering, bestilles ingenting (not_rerunnable). Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall, unntatt codeFix.",
     roles: ["koordinator"],
     input: rerunInput,
-    handler: async (ports) => {
+    handler: async (ports, _caller, { codeFix }) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const [awaiting, running] = await Promise.all([
+      const [awaiting, running, decidable] = await Promise.all([
         port.listAwaitingRerun(),
         port.listRerunsInProgress(),
+        codeFix ? ports.recipeDecisions?.list() : [],
       ]);
-      if (awaiting.length === 0) {
+      if (!decidable) return fail("unavailable", "Oppskrifter til vurdering kan ikke leses her.");
+      const awaitingIds = new Set(awaiting.map((item) => item.candidateId));
+      const underReview = new Map(
+        decidable
+          .filter((view) => view.status === "needs_review")
+          .map((view) => [view.candidateId, view.recipeTitle]),
+      );
+      const fixedIds = [...new Set(codeFix?.candidateIds)];
+      const notRerunnable = fixedIds.filter((id) => !underReview.has(id));
+      if (notRerunnable.length > 0) {
+        return fail(
+          "not_rerunnable",
+          `Bare oppskrifter til vurdering kan kjøres på nytt etter en koderettelse. Gjelder ikke: ${notRerunnable.join(", ")}.`,
+        );
+      }
+      const runningIds = new Set(running.map((item) => item.candidateId));
+      const fixed = fixedIds.filter((id) => !awaitingIds.has(id) && !runningIds.has(id));
+      if (awaiting.length + fixed.length === 0) {
         return ok({ outcome: "nothing_to_run", recipes: [], runningRecipes: running });
       }
       const checks = await activeReviews(ports);
-      const result = await port.requestRerun(
-        awaiting.map((item) => item.candidateId),
-        `${awaiting.length} oppskrift(er) er klare for en ny kjøring: problemer er løst, oppskriften er avgjort, eller manglende ingrediensdata er på plass.`,
-      );
+      const reasons = [
+        ...(awaiting.length > 0
+          ? [
+              `${awaiting.length} oppskrift(er) er klare for en ny kjøring: problemer er løst, oppskriften er avgjort, eller manglende ingrediensdata er på plass.`,
+            ]
+          : []),
+        ...(codeFix && fixed.length > 0
+          ? [
+              `${fixed.length} oppskrift(er) kjøres på nytt fordi koden er rettet i PR ${codeFix.pullRequest}.`,
+            ]
+          : []),
+      ];
+      const result = await port.requestRerun([...awaitingIds, ...fixed], reasons.join(" "));
       return ok({
         outcome: result.outcome,
-        recipes: awaiting
-          .filter((item) => !result.alreadyRunning?.includes(item.candidateId))
-          .map(({ ingredientIds: _ingredientIds, ...item }) => item),
+        recipes: [
+          ...awaiting.map(({ ingredientIds: _ingredientIds, ...item }) => item),
+          ...fixed.map((candidateId) => ({
+            candidateId,
+            recipeTitle: underReview.get(candidateId) ?? null,
+            codeFix: codeFix?.pullRequest,
+          })),
+        ].filter((item) => !result.alreadyRunning?.includes(item.candidateId)),
         // Oppskrifter med en kjøring som ikke er ferdig, er låst og kommer ikke med.
         runningRecipes: running,
         // Forslag som fortsatt venter på kontroll, kommer ikke med i denne kjøringen.

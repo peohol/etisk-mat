@@ -16,9 +16,8 @@ import {
   SupabaseReviewResolutionRepository,
   createSupabaseServerClient,
 } from "@etisk-mat/repository";
-import { advanceCandidate } from "./steps";
+import { returnToScoring } from "./orderedRerunsCli";
 import {
-  clearDownstreamResponses,
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
@@ -346,8 +345,7 @@ export async function handleApplyReviewIssues(
       const reintaken: string[] = [];
       for (const candidateId of requeueCandidates) {
         const candidate = await loadCandidate(baseDir, candidateId);
-        await advanceCandidate(candidate, "evidence_gathered", {}, stores);
-        await clearDownstreamResponses(baseDir, candidateId);
+        await returnToScoring(baseDir, candidate, stores);
         reintaken.push(candidateId);
       }
       if (reintaken.length > 0) {

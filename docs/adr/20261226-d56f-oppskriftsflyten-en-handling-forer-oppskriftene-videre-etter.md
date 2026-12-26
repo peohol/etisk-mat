@@ -43,6 +43,14 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
 7. **Tilbakeholdte oppskrifter** (`blocked_on_ingredients`) får ingen vurderingsoppgave fra flyten: de trenger
    data, og en slik oppgave ville stoppet kjøringen de venter på. Mangler dataene fortsatt, og ingen ledig
    oppgave dekker dem, står oppskriften i `attention` med det den mangler.
+8. **Bare koden er rettet** ([#726](https://github.com/peohol/etisk-mat/issues/726)). En oppskrift til vurdering
+   uten noe annet å ta i bruk kan bestilles med `codeFix` i `request_recipe_reruns` (PR-en og oppskriftene).
+   Kjøringen leser bestillingene fra databasen: står en bestilt oppskrift fortsatt til vurdering når alt annet
+   er tatt i bruk, setter `pnpm pipeline rerun-ordered` den tilbake til skåring, én gang per bestilling. Koden
+   kan ikke se hvilke oppskrifter en rettelse gjelder, så den som rettet, eller koordinatoren, oppgir dem.
+9. **En kjørings-PR som stopper, får en eier.** Utførertråden er avsluttet når PR-en er laget. Timesvakten finner
+   derfor røde PR-er, konflikter og ubesvarte funn hver time: utførertråden vekkes når det holder å flette inn
+   `main`, og koordinatoren peker ut hvem som retter når det trengs kode. (PR 740 ble stående uten eier.)
 
 ## Konsekvenser
 
