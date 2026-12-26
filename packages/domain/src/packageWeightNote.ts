@@ -1,6 +1,13 @@
 import { z } from "zod";
 import type { ClarificationGrant } from "./agentClarification";
-import { alternatives } from "./quantityNotation";
+import {
+  alternatives,
+  ARTICLE,
+  normalizeQuantityText,
+  readLeadingNumber,
+  SIZE,
+  UNIT,
+} from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
 
 /**
@@ -48,11 +55,42 @@ export function packageWeightGrant(
 export const isPackageUnit = (countedUnit: string | null | undefined): countedUnit is string =>
   packageWeightGrant(countedUnit) !== null;
 
-/** Sier kildeteksten selv at varen telles i denne enheten («1 loaf of Italian bread» → «brød»)? */
-export function wholeItemInText(countedUnit: WholeItemUnit, texts: readonly string[]): boolean {
+/** Ord som kan stå mellom antallet og enheten uten å endre hva som telles («2 crusty baguettes»). */
+const DESCRIPTION = `(?:${SIZE}|(?:${alternatives([
+  ...["medium", "big", "thin", "long", "fresh", "good", "crusty", "rustic", "day-old", "sourdough"],
+  ...["french", "italian", "white", "whole-wheat", "wholegrain"],
+  ...["middels", "tynn", "lang", "lange", "fersk", "ferskt", "ferske", "god", "godt", "gode"],
+  ...["fransk", "franske", "italiensk", "italienske", "grov", "grovt", "grove", "lyst", "lyse"],
+])})\\s+)`;
+/** En del av varen rett etter enheten betyr at delene telles («2 baguette slices»). */
+const PART = `(?:${UNIT}|(?:${alternatives([
+  ...["piece", "pieces", "half", "halves", "quarters", "cube", "cubes", "chunk", "chunks"],
+  ...["crumb", "crumbs", "crouton", "croutons", "end", "ends", "round", "rounds"],
+  ...["bit", "biter", "stykke", "stykker", "terning", "terninger", "smuler", "ender"],
+])})(?!\\p{L}))`;
+
+const LEADING_ARTICLE = new RegExp(`^\\s*${ARTICLE}\\s+`, "iu");
+
+/**
+ * Sier kildeteksten at `count` teller hele salgsenheter («1 loaf of Italian bread, sliced» → 1 «brød»)?
+ * Antallet må stå først i teksten med enheten rett etter. Skiver, biter, «cup» og ukjente ord mellom dem
+ * gir nei: da teller antallet noe annet enn hele varer.
+ */
+export function wholeItemsCountedInText(
+  countedUnit: WholeItemUnit,
+  count: number,
+  texts: readonly string[],
+): boolean {
   const words = alternatives(WHOLE_ITEM_WORDS[countedUnit]);
-  const pattern = new RegExp(`(?<!\\p{L})(?:${words})(?!\\p{L})`, "iu");
-  return texts.some((text) => pattern.test(text));
+  const unitFirst = new RegExp(
+    `^\\s*(?:${DESCRIPTION})*(?:${words})(?!\\p{L}|[\\s-]+${PART})`,
+    "iu",
+  );
+  return texts.some((text) => {
+    const normalized = normalizeQuantityText(text).replace(LEADING_ARTICLE, "1 ");
+    const counted = readLeadingNumber(normalized);
+    return counted?.value === count && unitFirst.test(counted.rest);
+  });
 }
 
 /** Hva vekten gjelder: hele innholdet, avrent vekt, eller bare det som spises av en hel vare. */

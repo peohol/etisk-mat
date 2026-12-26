@@ -7,7 +7,7 @@ import {
   packageWeightGrant,
   packageWeightNote,
   statesMassOrVolume,
-  wholeItemInText,
+  wholeItemsCountedInText,
   type PackageItem,
   type RecipeIngredient,
 } from "./index";
@@ -113,12 +113,26 @@ it("«1 bunt» og «1 brød» krever regelen for hele salgsenheter, ikke den for
 });
 
 it.each([
-  ["brød", "1 loaf of Italian or French bread, sliced", true],
-  ["brød", "2 slices of bread", false],
-  ["bunt", "1 bunch parsley", true],
-  ["bunt", "1 cup parsley", false],
-] as const)("%s står i «%s»: %s", (unit, sourceLine, expected) => {
-  expect(wholeItemInText(unit, [sourceLine])).toBe(expected);
+  ["brød", 1, "1 loaf of Italian or French bread, sliced ½ inch thick on the bias", true],
+  ["brød", 2, "2 large baguettes", true],
+  ["brød", 1, "A crusty French baguette, cut into slices", true],
+  ["brød", 0.5, "1/2 loaf Italian bread", true],
+  ["brød", 3, "tre store brød", true],
+  ["bunt", 1, "1 bunch parsley (Italian or curly)", true],
+  // Antallet teller skiver, biter eller mål, ikke hele varer.
+  ["brød", 2, "2 slices of baguette", false],
+  ["brød", 2, "2 skiver brød", false],
+  ["brød", 2, "2 baguette slices", false],
+  ["brød", 2, "2 baguette-skiver", false],
+  ["brød", 2, "2 pieces baguette", false],
+  ["brød", 1, "1 cup bread cubes from a loaf", false],
+  ["brød", 2, "2 slices from 1 loaf", false],
+  ["bunt", 1, "1 cup parsley", false],
+  // Et annet antall enn linjens, og tekst uten antall.
+  ["brød", 2, "1 loaf of bread", false],
+  ["brød", 1, "helt brød", false],
+] as const)("%s × %d i «%s»: %s", (unit, count, sourceLine, expected) => {
+  expect(wholeItemsCountedInText(unit, count, [sourceLine])).toBe(expected);
 });
 
 it("notatet sier vekten per pakke, og kjennes igjen på linjen", () => {

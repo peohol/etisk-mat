@@ -164,7 +164,8 @@ regnes med i skårene.
     kilden sier italiensk eller fransk brød): agenten kan peke på en annen butikkvare (`wholeItem.lookupKey`),
     og koden henter vekten fra den med samme kontroll som en ny pris. Prisen endres ikke. Mangler linjen
     enheten («1 stk», «helt brød»), kan agenten oppgi den (`wholeItem.countedUnit`) når kildelinjen sier
-    det («1 loaf»). Kontrolløren ser varen og vurderer typen.
+    det («1 loaf»). Koden krever at linjens antall teller hele varer: «2 slices of baguette» og «1 cup bread
+    cubes from a loaf» avvises. Kontrolløren ser varen og vurderer typen.
 
 ## Konsekvenser
 

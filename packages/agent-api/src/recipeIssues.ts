@@ -27,7 +27,7 @@ import {
   standardServingPortion,
   statesMassOrVolume,
   UnspecifiedQuantityNote,
-  wholeItemInText,
+  wholeItemsCountedInText,
   WholeItemUnit,
   type AgentTask,
   type PackageWeight,
@@ -996,11 +996,11 @@ async function derivePackageWeight(
     if (
       wholeItem.countedUnit !== undefined &&
       (wholeItem.countedUnit !== countedUnit ||
-        !wholeItemInText(wholeItem.countedUnit, sourceTexts))
+        !wholeItemsCountedInText(wholeItem.countedUnit, line.displayQuantity, sourceTexts))
     ) {
       return fail(
         "unit_not_in_source",
-        `Kilden sier ikke at linjen telles i «${wholeItem.countedUnit}».`,
+        `Kilden sier ikke at antallet teller hele «${wholeItem.countedUnit}» (skiver, biter og andre mål teller ikke).`,
       );
     }
   }

@@ -1519,7 +1519,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       });
 
       it("enheten må stå i kilden, og regelen for pakker gir ikke lov", async () => {
-        const slices = await start({ ...loaves, sourceLine: "2 slices of bread" });
+        const slices = await start({ ...loaves, sourceLine: "2 slices of baguette" });
         expect(await slices.propose(2, "stk", wholeItem)).toMatchObject({
           code: "unit_not_in_source",
         });
