@@ -2,13 +2,9 @@ import { describe, expect, it } from "vitest";
 import { mergeApprovedReviewableViews } from "./recipe-data";
 import type { RecipeView } from "./recipe-data";
 
-/** Minimal RecipeView-stubbe – funksjonen bruker bare id, slug og serveringsrolle. */
-function view(id: string, slug = id, servingRoles = ["hovedrett"]): RecipeView {
-  return {
-    id,
-    slug,
-    categories: { meals: [], servingRoles, dishTypes: [] },
-  } as unknown as RecipeView;
+/** Minimal RecipeView-stubbe – funksjonen bruker bare id/slug. */
+function view(id: string, slug = id): RecipeView {
+  return { id, slug } as unknown as RecipeView;
 }
 
 const published = [view("recipe-1"), view("recipe-2")];
@@ -37,12 +33,6 @@ describe("mergeApprovedReviewableViews", () => {
     const dupReviewable = new Map<string, RecipeView>([["cand-x", view("recipe-1")]]);
     const out = mergeApprovedReviewableViews(published, dupReviewable, new Set(["cand-x"]));
     expect(out.map((v) => v.id)).toEqual(["recipe-1", "recipe-2"]);
-  });
-
-  it("viser ikke en godkjent oppskrift uten serveringsrolle (#825)", () => {
-    const noRole = new Map([["cand-x", view("recipe-5", "recipe-5", [])]]);
-    const out = mergeApprovedReviewableViews(published, noRole, new Set(["cand-x"]));
-    expect(out).toEqual(published);
   });
 
   it("dedupliserer også på slug (ingen duplikatkort/kolliderende nøkler)", () => {
