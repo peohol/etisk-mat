@@ -51,7 +51,7 @@ function readBasis(name: string): unknown {
 }
 const priceBasis = FasitPriceBasis.parse(readBasis("prisrader.json"));
 // Prisene gjelder dagen de ble eksportert, så nye måneder i SSB-indeksen ikke endrer fasiten.
-const prices = activePrices(priceBasis.snapshots, new Date(priceBasis.exportedAt));
+const prices = activePrices(priceBasis.snapshots, { now: new Date(priceBasis.exportedAt) });
 const adminEvidence = appAdminEvidenceExpansion(
   FasitClimateBasis.parse(readBasis("klimabevis.json")).evidence,
 );

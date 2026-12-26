@@ -31,8 +31,8 @@ import {
 import {
   getIngredientPriceSnapshotRepository,
   loadIngredientPriceSnapshots,
+  pricesFromSnapshots,
 } from "@/lib/supabase/ingredient-price-snapshot";
-import { activePrices } from "@/data/active-prices";
 import {
   agentPriceSnapshot,
   createCallLimiter,
@@ -117,8 +117,11 @@ async function edibleFractionFor(ingredientId: string): Promise<number | undefin
   return edibleFractionOf(ingredientId, await loadActiveBorrowExpansion());
 }
 
-function priceState(snapshots: readonly IngredientPriceSnapshot[]) {
-  return { prices: activePrices(snapshots), snapshots: currentPriceSnapshots(snapshots) };
+async function priceState(snapshots: readonly IngredientPriceSnapshot[]) {
+  return {
+    prices: await pricesFromSnapshots(snapshots),
+    snapshots: currentPriceSnapshots(snapshots),
+  };
 }
 
 /** Gjeldende prisgrunnlag (DB-rader foran committet snapshot) for lesing; kaster aldri. */
