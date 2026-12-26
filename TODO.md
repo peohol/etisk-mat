@@ -97,6 +97,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       så koden (ikke bare kontrollen) sikrer at agenten velger kategorien redaksjonen bestemte.
 - [x] Agentene kan velge AGRIBALYSE-rader for klima, merke næring som samme matvare eller stedfortreder og
       rette kategorien på nye ingredienser (#683, ADR 20261226-r8cf).
+- [x] `get_ingredient` og ingrediensside viser vekten som faktisk brukes (tetthet, vekt per stykk) med
+      kilde, også fra lagrede rader (#700), og honning regnes ikke lenger for tung per skje (#694).
 
 ## Senere
 

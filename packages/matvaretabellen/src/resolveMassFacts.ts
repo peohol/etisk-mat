@@ -1,5 +1,4 @@
 import { AttributeProvenance, EvidenceItem } from "@etisk-mat/domain";
-import { resolveSourcedDensity, type SourcedDensity } from "@etisk-mat/density";
 import { bestAutoMatch, type MatchableFood } from "./matchFood";
 import {
   MATVARETABELLEN_FOODS_ENDPOINT,
@@ -11,6 +10,7 @@ import {
 import {
   NORWEGIAN_TO_FAO,
   NUTRITION_CONFIDENCE,
+  faoSourcedDensityFor,
   massFactDescriptor,
   resolvePortionMassFacts,
   resolveSpoonDensityFact,
@@ -174,20 +174,14 @@ function fromMatvaretabellen(
 
 /** FAO-fallback: tetthet fra en kuratert norsk→FAO-alias når Matvaretabellen mangler den. */
 function fromFao(ingredientId: string, name: string): ResolvedIngredientMassFacts | undefined {
-  const faoFoodName = NORWEGIAN_TO_FAO[normalize(name)];
-  if (faoFoodName === undefined) return undefined;
-  let sourced: SourcedDensity;
-  try {
-    sourced = resolveSourcedDensity({ ingredientId, foodName: faoFoodName, label: name });
-  } catch {
-    return undefined;
-  }
+  const sourced = faoSourcedDensityFor(name, ingredientId);
+  if (sourced === undefined) return undefined;
   return {
     densityGramPerMl: sourced.densityGramPerMl,
     evidence: [sourced.evidence],
     attributeProvenance: [sourced.attributeProvenance],
     source: "fao",
-    matchedFoodName: faoFoodName,
+    matchedFoodName: sourced.row.foodName,
   };
 }
 

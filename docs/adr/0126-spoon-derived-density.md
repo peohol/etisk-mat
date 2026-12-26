@@ -60,3 +60,11 @@ matvaren mangler dl-tetthet og ikke har en FAO-alias, så FAO beholder forrang f
   skje-tetthet når verken dl eller FAO finnes.
 - Gjenstår (krever kildebeslutning, ikke dekket her): råvarer helt uten Matvaretabellen-porsjon (miso),
   ikke-Matvaretabellen-ingredienser (vann, limesaft), og kajennepepper (ikke i korpuset). Disse tas separat.
+
+## Tillegg 2026-12-26: øvre grense for skjemål (#694)
+
+Honning (09.003) har 1 ts = 11 g i Matvaretabellen, altså 2,2 g/ml, mens 1 ss = 22 g gir 1,47 g/ml. Et slikt
+skjemål er en toppet skje. Skjemål som gir over 1,6 g/ml, hoppes derfor over, og neste mål brukes. Grensen
+ligger over de tyngste matvarene som måles i skje i FAO/INFOODS (syltetøy 1,43). I hele katalogen (2121
+matvarer, 257 med skjemål) treffer den bare teskjemålet for honning og spiseskjemålet for to typer eggerøre
+(02.008 og 02.009), som da ikke får tetthet fra skje.

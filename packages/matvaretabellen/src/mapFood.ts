@@ -7,7 +7,7 @@ import {
   ML_PER_SS,
   ML_PER_TS,
 } from "@etisk-mat/domain";
-import { resolveSourcedDensity } from "@etisk-mat/density";
+import { resolveSourcedDensity, type SourcedDensity } from "@etisk-mat/density";
 import {
   NUTRIENT_MAPPING,
   OPTIONAL_NUTRIENT_MAPPING,
@@ -80,12 +80,18 @@ export const NORWEGIAN_TO_FAO: Readonly<Record<string, string>> = {
   lønnesirup: "Syrup, maple",
 };
 
-/** Tettheten FAO/INFOODS har for navnet via aliasen over, eller `undefined` uten en entydig rad. */
-export function faoDensityForName(name: string): number | undefined {
+/**
+ * Tettheten FAO/INFOODS har for navnet via aliasen over, med kildebeviset, eller `undefined` uten en
+ * entydig rad.
+ */
+export function faoSourcedDensityFor(
+  name: string,
+  ingredientId: string,
+): SourcedDensity | undefined {
   const foodName = NORWEGIAN_TO_FAO[normalizeName(name)];
   if (foodName === undefined) return undefined;
   try {
-    return resolveSourcedDensity({ ingredientId: "fao", foodName, label: name }).densityGramPerMl;
+    return resolveSourcedDensity({ ingredientId, foodName, label: name });
   } catch {
     return undefined; // Ingen entydig FAO-rad → ingen tetthet (ingen påstand uten kilde).
   }
@@ -542,6 +548,13 @@ const SPOON_VOLUMES: ReadonlyArray<{ prefix: string; ml: number; label: string }
 ];
 
 /**
+ * Høyeste tetthet (g/ml) et skjemål kan gi. De tyngste matvarene som måles i skje, ligger rundt
+ * 1,4 g/ml i FAO/INFOODS (syltetøy 1,43, maissirup 1,40, fint salt 1,38). Et skjemål over grensen er en
+ * toppet skje, ikke matvarens tetthet, og ville gjort alle volummål for tunge (#694: honning, 1 ts = 11 g).
+ */
+const MAX_SPOON_DENSITY_GRAM_PER_ML = 1.6;
+
+/**
  * Utleder en tetthet (g/ml) fra Matvaretabellens SKJE-porsjon (teskje/spiseskje) når matvaren mangler
  * en dl-porsjon (ADR 0126). Krydder og pulver (pepper, muskat, …) har ofte bare et teskje-mål i
  * tabellen; uten tetthet kan en ts/ss/ml-linje ikke regnes om til gram, så kcal-skalering blokkeres og
@@ -553,7 +566,8 @@ const SPOON_VOLUMES: ReadonlyArray<{ prefix: string; ml: number; label: string }
  * ts-linje round-trippet EKSAKT (5 ml × tetthet = teskje-gram), og hele utledningen er deterministisk
  * (prinsipp 9) – ingen LLM, ingen ny kilde.
  *
- * Teskje foretrekkes framfor spiseskje. Krever entydig porsjon (nøyaktig én av den valgte skjen).
+ * Teskje foretrekkes framfor spiseskje. Krever entydig porsjon (nøyaktig én av den valgte skjen). Et mål
+ * som gir en urimelig høy tetthet ({@link MAX_SPOON_DENSITY_GRAM_PER_ML}), hoppes over.
  * Returnerer `undefined` når ingen skje-porsjon finnes – da settes ingen tetthet (ingen påstand uten
  * kilde). Lavere prioritet enn dl-porsjonen (eksakt volum) og den kuraterte FAO-fallbacken; kalleren
  * bruker den bare når de mangler.
@@ -572,6 +586,7 @@ export function resolveSpoonDensityFact(
     );
     if (matches.length === 1 && matches[0]) {
       const grams = matches[0].quantity;
+      if (grams / ml > MAX_SPOON_DENSITY_GRAM_PER_ML) continue;
       return {
         field: "densityGramPerMl",
         value: Number((grams / ml).toFixed(4)),
@@ -790,7 +805,10 @@ export function mapRowWithSelection(
   // Matvaretabellen-importen bevares (ingen FAO-bevis smugles inn i bunten). Provenansen re-utledes
   // deterministisk fra navnet i web-laget (`ingredient-mass-provenance`, ADR 0084). Bare ved entydig rad.
   if (portionMeasures.densityGramPerMl === undefined) {
-    const density = faoDensityForName(selection.canonicalName);
+    const density = faoSourcedDensityFor(
+      selection.canonicalName,
+      selection.ingredientId,
+    )?.densityGramPerMl;
     if (density !== undefined) portionMeasures.densityGramPerMl = density;
   }
 

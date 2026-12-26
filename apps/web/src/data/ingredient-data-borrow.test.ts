@@ -129,6 +129,7 @@ describe("versjonerte Matvaretabellen-rader fra databasen (ADR 0185)", () => {
     ingredientId: borrowerIngredient.id,
     evidence,
     densityGramPerMl: 0.5,
+    massSources: [],
   };
 
   it("gir ingrediensen næring og tetthet når den ikke har lån", () => {
