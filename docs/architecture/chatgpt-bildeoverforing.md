@@ -20,8 +20,8 @@ Lest fra `agent_task_events`, ikke fra ChatGPTs egen rapport. Alle bildene var 1
 | 5 Fem bilder i én melding | 5 | PNG, 2,3–2,5 MB | Ja, alle fem |
 
 - Filene kommer uendret frem, uten konvertering. ChatGPT oppga riktig filtype hver gang.
-- I test 5 ble de fem bildene sendt på 13 sekunder, med hver sin id og hver sin kontrollsum.
-- Alle filene kom fra regionale verter under `*.oaiusercontent.com` (fem ulike). En liste med faste vertsnavn ville
+- I test 5 ble de fem bildene sendt på om lag 12 sekunder, med hver sin id og hver sin kontrollsum.
+- Alle filene kom fra regionale verter under `*.oaiusercontent.com` (fire ulike). En liste med faste vertsnavn ville
   altså ha feilet.
 - Vekslingen mellom bildegenerering og verktøykall, som var upålitelig i Slaids, gikk bra i test 4 og 5. Det er én
   kjøring av hver, så lengre serier (ti bilder eller flere) er ikke vist.
@@ -102,7 +102,7 @@ kallet) og OpenAIs bilde-API (separat fakturert; skal ikke tas i bruk i dette fo
 
 ## Anbefaling for permanent løsning
 
-Ikke bygget. Egen sak: [#812](https://github.com/peohol/etisk-mat/issues/812).
+Bestilt av repo-eier 2026-12-26. Egen sak: [#812](https://github.com/peohol/etisk-mat/issues/812).
 
 - Behold mottaket (`chatgpt-image-transfer.ts`) og bytt testverktøyet med `submit_image`. Bildet lagres som privat
   forslag i WebP til det er godkjent, og kobles med id-en fra `list_missing_images`, ikke med et navn.
