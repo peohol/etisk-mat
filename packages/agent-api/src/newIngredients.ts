@@ -32,7 +32,17 @@ import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers }
  * adminsiden ser den som vanlig. Usikre tilfeller går til avklaringskøen.
  */
 
+/** Utfallet av overføringen fra fil-pipelinen (`syncFromPipeline`). */
+export type PipelineIngredientSync =
+  | { ok: true; added: string[]; conflicts: string[]; remaining: number }
+  | { ok: false; message: string };
+
 export interface NewIngredientPort {
+  /**
+   * Overfører nye ingredienser fra fil-pipelinen til databasen, så de kan legges i køen. Legger bare til
+   * det som mangler. Mangler porten (tester, CLI uten fil-kø), brukes databasen som den er.
+   */
+  syncFromPipeline?(): Promise<PipelineIngredientSync>;
   listDecisions(): Promise<IngredientReviewDecision[]>;
   /** Lagrer beslutningen bare når ingrediensen ikke er vurdert fra før (en admin kan ha rukket det). */
   recordDecision(input: {
@@ -124,12 +134,15 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_new_ingredient_tasks",
     description:
-      "Legg nye ingrediensutkast fra pipelinen (uten beslutning) inn i køen som review_ingredient-oppgaver (kun koordinator). Idempotent: utkast som alt har en aktiv oppgave eller venter på kontroll, hoppes over.",
+      "Legg nye ingrediensutkast fra pipelinen (uten beslutning) inn i køen som review_ingredient-oppgaver (kun koordinator). Nye ingredienser fra siste kjøring overføres først fra pipelinen til databasen (fromPipeline). Er fromPipeline.remaining over 0, kall handlingen igjen. Idempotent: utkast som alt har en aktiv oppgave eller venter på kontroll, hoppes over.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
       const port = portOrFail(ports);
       if (isResult(port)) return port;
+      // Pipelinen skriver utkastene til filer; de må inn i databasen før de kan bli oppgaver.
+      const synced = await port.syncFromPipeline?.();
+      if (synced && !synced.ok) return fail("unavailable", synced.message);
       const [index, reviews] = await Promise.all([loadIndex(ports, port), activeReviews(ports)]);
       const underReview = new Set(reviews.map((task) => task.subjectId));
       const drafts = index.entries
@@ -158,6 +171,15 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
         created,
         alreadyQueued: considered - created,
         remaining: drafts.length - considered,
+        ...(synced
+          ? {
+              fromPipeline: {
+                added: synced.added,
+                conflicts: synced.conflicts,
+                remaining: synced.remaining,
+              },
+            }
+          : {}),
       });
     },
   };

@@ -198,6 +198,47 @@ describe("nye ingredienser gjennom agentkøen", () => {
     expect(again).toMatchObject({ ok: true, data: { created: 0, alreadyQueued: 4 } });
   });
 
+  it("tar med utkast fra siste kjøring: de overføres til databasen før køen leses", async () => {
+    const { ports } = setup();
+    // Databasen mangler utkastet til overføringen har kjørt (slik det var i pilot B, #607).
+    const inDatabase: Ingredient[] = [];
+    const result = await dispatch(
+      {
+        ...ports,
+        content: { ...ports.content, listIngredients: async () => inDatabase },
+        newIngredients: {
+          ...ports.newIngredients,
+          syncFromPipeline: async () => {
+            inDatabase.push(ingredient("ing-lonnesirup", "Lønnesirup", "draft"));
+            return { ok: true, added: ["Lønnesirup"], conflicts: [], remaining: 0 };
+          },
+        },
+      },
+      KEY_FOR.koordinator,
+      { action: "enqueue_new_ingredient_tasks" },
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      data: { created: 1, fromPipeline: { added: ["Lønnesirup"], remaining: 0 } },
+    });
+  });
+
+  it("sier fra når overføringen ikke er mulig, i stedet for å melde tom kø", async () => {
+    const { ports } = setup();
+    const result = await dispatch(
+      {
+        ...ports,
+        newIngredients: {
+          ...ports.newIngredients,
+          syncFromPipeline: async () => ({ ok: false, message: "Slått av her." }),
+        },
+      },
+      KEY_FOR.koordinator,
+      { action: "enqueue_new_ingredient_tasks" },
+    );
+    expect(result).toMatchObject({ ok: false, code: "unavailable", message: "Slått av her." });
+  });
+
   it("alias: agent foreslår, ingenting lagres før kontrollen godkjenner", async () => {
     const { ports, find, claim, stored, aliases, tasks } = setup();
     await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
