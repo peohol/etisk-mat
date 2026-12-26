@@ -1,0 +1,323 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt: søtpoteter, lønnesirup, mørkt brunt sukker, kanel, vaniljeekstrakt og salt, og rapsolje til frityrsteking.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 4,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 178,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 2,
+          "displayUnit": "ss",
+          "note": "mørkt"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "note": "en klype"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "note": "til frityrsteking"
+        }
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyr: kniv, skjærefjøl, målebeger, måleskjeer, hullsleiv, sleiv, steketermometer, dørslag, rist, en kjele til koking, en gryte til frityrsteking, en stor kjele til sirupen, en søtpotetbolle, en stor isvannsbolle, en sirupsskål og en sukkerskål.",
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Målebeger",
+        "Måleskjeer",
+        "Hullsleiv",
+        "Sleiv",
+        "Steketermometer",
+        "Dørslag",
+        "Rist",
+        "Kjele",
+        "Gryte",
+        "Stor kjele",
+        "Søtpotetbolle",
+        "Isvannsbolle",
+        "Sirupsskål",
+        "Sukkerskål"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Skjær søtpotetene i tynne staver og ha dem i søtpotetbollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 4,
+          "displayUnit": "stk",
+          "note": "i tynne staver"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Søtpotetbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "sotpotetbolle",
+          "label": "søtpotetbolle"
+        }
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "measure",
+      "text": "Mål opp lønnesirup og vaniljeekstrakt, bland dem i sirupsskålen og sett den til side.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 178,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        }
+      ],
+      "equipment": [
+        "Målebeger",
+        "Måleskjeer",
+        "Sirupsskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "sirupsskal",
+          "label": "sirupsskål"
+        }
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "measure",
+      "text": "Mål opp brunt sukker og kanel i sukkerskålen. Tilsett en klype salt og bland.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "note": "en klype"
+        }
+      ],
+      "equipment": [
+        "Måleskjeer",
+        "Sukkerskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "sukkerskal",
+          "label": "sukkerskål"
+        }
+      ]
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "prep",
+      "text": "Gjør klar isvann i isvannsbollen.",
+      "equipment": [
+        "Isvannsbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "isvannsbolle",
+          "label": "isvannsbolle"
+        }
+      ]
+    },
+    {
+      "id": "s-6",
+      "order": 6,
+      "kind": "cook",
+      "text": "Ha søtpotetene fra søtpotetbollen i kjelen, dekk dem med vann og kok dem møre.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Kjele"
+      ],
+      "usesContainerIds": [
+        "sotpotetbolle"
+      ],
+      "dependsOn": [
+        "s-2"
+      ],
+      "sensoryCue": "til søtpotetene er møre"
+    },
+    {
+      "id": "s-7",
+      "order": 7,
+      "kind": "cook",
+      "text": "Hell av vannet i dørslaget. Avkjøl søtpotetene i isvannsbollen, og la dem renne godt av seg i dørslaget.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Dørslag",
+        "Isvannsbolle"
+      ],
+      "usesContainerIds": [
+        "isvannsbolle"
+      ],
+      "dependsOn": [
+        "s-5",
+        "s-6"
+      ]
+    },
+    {
+      "id": "s-8",
+      "order": 8,
+      "kind": "cook",
+      "text": "Varm rapsoljen i gryten til 190 °C. Sjekk temperaturen med steketermometeret.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6,
+          "note": "til frityrsteking"
+        }
+      ],
+      "equipment": [
+        "Gryte",
+        "Steketermometer"
+      ]
+    },
+    {
+      "id": "s-9",
+      "order": 9,
+      "kind": "cook",
+      "text": "Frityrstek søtpotetene i gryten i flere omganger til de er gylne og sprø. Løft dem opp med hullsleiven, og la dem renne av seg på risten.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Gryte",
+        "Hullsleiv",
+        "Rist"
+      ],
+      "dependsOn": [
+        "s-7",
+        "s-8"
+      ],
+      "sensoryCue": "til søtpotetene er gylne og sprø"
+    },
+    {
+      "id": "s-10",
+      "order": 10,
+      "kind": "combine",
+      "text": "Dryss sukkerblandingen fra sukkerskålen over søtpotetene når alle er ferdig stekt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "Sukkerskål"
+      ],
+      "usesContainerIds": [
+        "sukkerskal"
+      ],
+      "dependsOn": [
+        "s-4",
+        "s-9"
+      ]
+    },
+    {
+      "id": "s-11",
+      "order": 11,
+      "kind": "cook",
+      "text": "Hell sirupsblandingen fra sirupsskålen i den store kjelen, og varm den på lav varme.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "Stor kjele",
+        "Sirupsskål"
+      ],
+      "usesContainerIds": [
+        "sirupsskal"
+      ],
+      "dependsOn": [
+        "s-3"
+      ]
+    },
+    {
+      "id": "s-12",
+      "order": 12,
+      "kind": "serve",
+      "text": "Vend søtpotetene i sirupen i den store kjelen, og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Stor kjele",
+        "Sleiv"
+      ],
+      "dependsOn": [
+        "s-10",
+        "s-11"
+      ]
+    }
+  ],
+  "confidence": 0.75,
+  "status": "needs_review"
+}

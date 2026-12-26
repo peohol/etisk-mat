@@ -1,0 +1,13 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Søtpotetfries med lønnesirup er frityrstekte søtpotetstaver med kanel og brunt sukker, vendt i varm lønnesirup. Retten får omtrent 55 av 100 for helse, 82 for miljø, 100 for dyrevelferd og 78 samlet for etikk. Frityroljen er ikke med i tallene, fordi oppskriften ikke sier hvor mye som brukes. Fettet retten trekker til seg, er derfor ikke regnet med. Miljøskåren er særlig usikker, fordi vi mangler data om naturmangfold og avskoging.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.0.0 og ethics-recipe@2.0.0. Massedekningen er 71 %. Salt og rapsolje til frityrsteking er uten mengde, så de inngår ikke. Helse (55,0; sikkerhet 52 %) bygger på massevektet næringsprofil per 100 g med delskårene gunstig næringstetthet (bidrag 13,1, vekt 35 %), uheldig næringsbelastning (bidrag 25,6, vekt 35 %), makroprofil/forholdstall (bidrag 8,7, vekt 20 %) og kostråd-samsvar for matgruppe (bidrag 7,5, vekt 10 %). Miljø (82,3; sikkerhet 36 %) er massevektet intensitet med 70 av 90 vektpoeng dekket: klimagassutslipp (bidrag 28,5, vekt 28 %), arealbeslag (bidrag 20,0, vekt 17 %), pesticid- og økotoksisk belastning (bidrag 9,0, vekt 11 %), vannbruk (bidrag 11,2, vekt 11 %), biodiversitet og avskoging (ikke dekket, vekt 22 %) og eutrofiering og forsuring (bidrag 13,7, vekt 11 %). Bidrag 0,0 for biodiversitet og avskoging betyr at data mangler, ikke at belastningen er vurdert. Dyrevelferd (100; sikkerhet 71 %) er en faktisk vurdert 100 fordi retten regnes som helt plantebasert. Etikk (78,1; sikkerhet 51 %) er det vektede geometriske middelet 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35, og velferdsleddet blir 1 når dyrevelferd er 100.",
+  "caveats": [
+    "Rapsoljen til frityrsteking er oppgitt uten mengde og er ikke med i skårene, så fettopptaket er ikke regnet med.",
+    "Salt er oppgitt uten mengde og er ikke med i skårene.",
+    "Biodiversitet og avskoging er ikke vurdert fordi data mangler, så miljøskåren er ufullstendig.",
+    "Skårene er beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn tallene viser.",
+    "Helsevurderingen er heuristisk nutrient profiling, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren ennå (gjelder alle oppskrifter likt)."
+  ]
+}

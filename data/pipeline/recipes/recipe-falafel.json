@@ -4,8 +4,9 @@
     "title": "Falafel",
     "slug": "falafel",
     "description": "Pannestekte kikertboller med hvitløk, løk, persille og krydder.",
-    "servings": 4,
+    "servings": 6,
     "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-kikerter",
@@ -123,9 +124,9 @@
       },
       {
         "ingredientId": "ing-mvt-pitabrod",
-        "displayQuantity": 300,
+        "displayQuantity": 450,
         "displayUnit": "g",
-        "canonicalQuantity": 300,
+        "canonicalQuantity": 450,
         "canonicalUnit": "g",
         "note": "til servering",
         "optional": false,
@@ -134,13 +135,16 @@
       }
     ],
     "equipment": [
-      "Bolle",
       "Foodprosessor",
       "Stekepanne",
+      "Dørslag",
       "Kniv",
       "Skjærefjøl",
+      "Kjøkkenvekt",
+      "Målebeger",
       "Måleskjeer",
       "Stekespade",
+      "Kikertbolle",
       "Grønnsaksbolle",
       "Krydderskål",
       "Melskål",
@@ -164,12 +168,13 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: kikerter (bløtlagt over natten), hvitløk, løk og persille, krydderne korianderfrø, spisskummen og kajennepepper, bakepulver og hvetemel, olje til steking og pitabrød til servering.",
+        "text": "Finn frem alt: tørre kikerter, hvitløk, løk og persille, krydderne korianderfrø, spisskummen og kajennepepper, bakepulver og hvetemel, solsikkeolje til steking og pitabrød til servering. Kikertene må ligge i vann over natten, så begynn kvelden før.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
             "displayQuantity": 480,
-            "displayUnit": "g"
+            "displayUnit": "g",
+            "note": "tørre"
           },
           {
             "recipeIngredientPosition": 1,
@@ -218,7 +223,7 @@
           },
           {
             "recipeIngredientPosition": 10,
-            "displayQuantity": 300,
+            "displayQuantity": 450,
             "displayUnit": "g"
           }
         ],
@@ -231,16 +236,19 @@
         "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: en bolle til bløtlegging av kikertene, foodprosessor, stekepanne, kniv, skjærefjøl, måleskjeer, stekespade, en bolle til grønnsakene, en liten skål til krydderne, en liten skål til melet og en tallerken med husholdningspapir til avrenning.",
+        "text": "Finn frem utstyr: foodprosessor, stekepanne, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, stekespade, en kikertbolle til bløtlegging, en grønnsaksbolle, en liten krydderskål, en liten melskål og en tallerken med husholdningspapir til avrenning.",
         "ingredientRefs": [],
         "equipment": [
-          "Bolle",
           "Foodprosessor",
           "Stekepanne",
+          "Dørslag",
           "Kniv",
           "Skjærefjøl",
+          "Kjøkkenvekt",
+          "Målebeger",
           "Måleskjeer",
           "Stekespade",
+          "Kikertbolle",
           "Grønnsaksbolle",
           "Krydderskål",
           "Melskål",
@@ -252,10 +260,10 @@
         "dependsOn": []
       },
       {
-        "id": "s-soak",
+        "id": "s-2",
         "order": 2,
         "kind": "prep",
-        "text": "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle over natten. Hell av, skyll og tørk dem før bruk.",
+        "text": "Kvelden før: legg kikertene i kikertbollen, dekk godt med vann og la dem svelle over natten.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -265,15 +273,43 @@
           }
         ],
         "equipment": [
-          "Bolle"
+          "Kjøkkenvekt",
+          "Kikertbolle"
         ],
-        "introducesContainers": [],
+        "introducesContainers": [
+          {
+            "id": "kikertbolle",
+            "label": "kikertbolle"
+          }
+        ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-3",
         "order": 3,
+        "kind": "prep",
+        "text": "Hell av vannet i dørslaget, og skyll og tørk kikertene. Ha dem tilbake i kikertbollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Dørslag",
+          "Kikertbolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "kikertbolle"
+        ],
+        "dependsOn": [
+          "s-2"
+        ]
+      },
+      {
+        "id": "s-4",
+        "order": 4,
         "kind": "prep",
         "text": "Skjær hvitløken i skiver, del løken i biter og hakk persillen. Ha alt i grønnsaksbollen.",
         "ingredientRefs": [
@@ -299,6 +335,7 @@
         "equipment": [
           "Kniv",
           "Skjærefjøl",
+          "Måleskjeer",
           "Grønnsaksbolle"
         ],
         "introducesContainers": [
@@ -311,8 +348,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-3",
-        "order": 4,
+        "id": "s-5",
+        "order": 5,
         "kind": "measure",
         "text": "Mål opp korianderfrø, spisskummen og kajennepepper i krydderskålen.",
         "ingredientRefs": [
@@ -346,8 +383,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 5,
+        "id": "s-6",
+        "order": 6,
         "kind": "measure",
         "text": "Mål opp bakepulver og hvetemel i melskålen.",
         "ingredientRefs": [
@@ -376,30 +413,31 @@
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 6,
+        "id": "s-7",
+        "order": 7,
         "kind": "combine",
-        "text": "Ha de bløtlagte kikertene i foodprosessoren og kjør dem til en puré.",
+        "text": "Ha de bløtlagte kikertene fra kikertbollen i foodprosessoren, og kjør dem til en puré.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 480,
-            "displayUnit": "g",
-            "note": "bløtlagt"
+            "recipeIngredientPosition": 0
           }
         ],
         "equipment": [
           "Foodprosessor"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
+        "usesContainerIds": [
+          "kikertbolle"
+        ],
+        "dependsOn": [
+          "s-3"
+        ]
       },
       {
-        "id": "s-6",
-        "order": 7,
+        "id": "s-8",
+        "order": 8,
         "kind": "combine",
-        "text": "Tilsett innholdet i grønnsaksbollen, krydderskålen og melskålen i foodprosessoren, og kjør til alt er godt blandet til en jevn masse.",
+        "text": "Tilsett innholdet i grønnsaksbollen, krydderskålen og melskålen i foodprosessoren, og kjør til alt er godt blandet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
@@ -435,22 +473,30 @@
           "krydderskal",
           "melskal"
         ],
-        "dependsOn": []
+        "dependsOn": [
+          "s-4",
+          "s-5",
+          "s-6",
+          "s-7"
+        ],
+        "sensoryCue": "til alt er godt blandet"
       },
       {
-        "id": "s-7",
-        "order": 8,
+        "id": "s-9",
+        "order": 9,
         "kind": "combine",
-        "text": "Form massen til baller på omtrent én spiseskje hver.",
+        "text": "Form massen til baller på omtrent 1 ss hver.",
         "ingredientRefs": [],
         "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-8"
+        ]
       },
       {
-        "id": "s-8",
-        "order": 9,
+        "id": "s-10",
+        "order": 10,
         "kind": "cook",
         "text": "Varm oljen i stekepannen på middels til høy varme, og stek ballene til de er gyllenbrune på alle sider.",
         "ingredientRefs": [
@@ -461,16 +507,20 @@
           }
         ],
         "equipment": [
-          "Stekepanne"
+          "Stekepanne",
+          "Målebeger",
+          "Stekespade"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [],
+        "dependsOn": [
+          "s-9"
+        ],
         "sensoryCue": "til ballene er gyllenbrune på alle sider"
       },
       {
-        "id": "s-9",
-        "order": 10,
+        "id": "s-11",
+        "order": 11,
         "kind": "rest",
         "text": "La ballene renne av på tallerkenen med husholdningspapir.",
         "ingredientRefs": [],
@@ -480,24 +530,28 @@
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-10"
+        ]
       },
       {
-        "id": "s-10",
-        "order": 11,
+        "id": "s-12",
+        "order": 12,
         "kind": "serve",
         "text": "Server falafelen med pitabrød.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 10,
-            "displayQuantity": 300,
+            "displayQuantity": 450,
             "displayUnit": "g"
           }
         ],
         "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": []
+        "dependsOn": [
+          "s-11"
+        ]
       }
     ],
     "source": {
@@ -518,18 +572,18 @@
         "subjectId": "recipe-falafel",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 85.52385984550519,
-        "confidence": 0.8085310480419274,
+        "value": 85.37747750769259,
+        "confidence": 0.808411089260801,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-10T05:07:31.433Z",
+        "computedAt": "2026-12-26T08:48:36.776Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
               "label": "Gunstig næringstetthet",
-              "contribution": 29.14685710573359,
-              "value": 83.27673458781027,
+              "contribution": 29.003365879234124,
+              "value": 82.86675965495465,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-091-g-fiber",
@@ -706,12 +760,12 @@
                 "ev-mvt-08-106-µg-selenium",
                 "ev-mvt-05-188-µg-selenium"
               ],
-              "note": "Delskår 83.3/100 (rettens profil per 100 g: fiber 11.042664537874753 g/100 g → 100.0/100; fiber 3.91 g/100 kcal → 100.0/100; protein 3.89 g/100 kcal → 77.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 55.4/100); renormalisert andel 35 %"
+              "note": "Delskår 82.9/100 (rettens profil per 100 g: fiber 10.215672459683732 g/100 g → 100.0/100; fiber 3.70 g/100 kcal → 100.0/100; protein 3.84 g/100 kcal → 76.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 54.7/100); renormalisert andel 35 %"
             },
             {
               "label": "Uheldig næringsbelastning",
-              "contribution": 30.286482486776745,
-              "value": 86.53280710507642,
+              "contribution": 30.52246641873295,
+              "value": 87.20704691066558,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-091-g-salt",
@@ -759,12 +813,12 @@
                 "ev-mvt-08-106-kcal",
                 "ev-mvt-05-188-kcal"
               ],
-              "note": "Delskår 86.5/100 (rettens profil per 100 g: salt 0.4314972503104488 g/100 g → −12.9, salt 1.22 g/porsjon → −36.5; mettet fett 1.2303530246585064 g/100 g → −12.3; tilsatt sukker 0 g/100 g → −0.0; energitetthet 282.29687777186444 kcal/100 g → 76.4/100); renormalisert andel 35 %"
+              "note": "Delskår 87.2/100 (rettens profil per 100 g: salt 0.5099968686394238 g/100 g → −15.3, salt 1.09 g/porsjon → −32.6; mettet fett 1.1093627681227494 g/100 g → −11.1; tilsatt sukker 0 g/100 g → −0.0; energitetthet 275.92101142946615 kcal/100 g → 77.4/100); renormalisert andel 35 %"
             },
             {
               "label": "Makroprofil/forholdstall",
-              "contribution": 18.59486653647897,
-              "value": 92.97433268239485,
+              "contribution": 18.649046180447293,
+              "value": 93.24523090223646,
               "weight": 0.2,
               "evidenceIds": [
                 "ev-mvt-06-091-g-carbohydrate",
@@ -823,15 +877,15 @@
                 "ev-mvt-08-106-g-saturated-fat",
                 "ev-mvt-05-188-g-saturated-fat"
               ],
-              "note": "Delskår 93.0/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 40.6 % → 100.0; sukker/karbo 7.6 % → 92.4); fettkvalitet (mettet/totalt fett 10.3 % → 89.7/100)); renormalisert andel 20 %"
+              "note": "Delskår 93.2/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 34.9 % → 100.0; sukker/karbo 6.3 % → 93.7); fettkvalitet (mettet/totalt fett 10.4 % → 89.6/100)); renormalisert andel 20 %"
             },
             {
               "label": "Kostråd-samsvar (matgruppe)",
-              "contribution": 7.495653716515877,
-              "value": 74.95653716515876,
+              "contribution": 7.202599029278222,
+              "value": 72.02599029278221,
               "weight": 0.1,
               "evidenceIds": [],
-              "note": "Delskår 75.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 75.0/100 (massedekning 100 %)); renormalisert andel 10 %"
+              "note": "Delskår 72.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 72.0/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
@@ -1123,18 +1177,18 @@
         "subjectId": "recipe-falafel",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 66.47374012001586,
-        "confidence": 0.6029733790136599,
+        "value": 66.7207643769834,
+        "confidence": 0.6008709912060958,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-10T05:07:31.433Z",
+        "computedAt": "2026-12-26T08:48:36.776Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
             {
               "label": "Klimagassutslipp",
-              "contribution": 19.852596658890732,
-              "value": 71.46934797200663,
+              "contribution": 19.894282560511865,
+              "value": 71.61941721784271,
               "weight": 0.2777777777777778,
               "evidenceIds": [
                 "ev-pn-co2e-ing-mvt-kikerter",
@@ -1146,12 +1200,12 @@
                 "ev-pn-co2e-ing-mvt-solsikkeolje",
                 "ev-pn-co2e-ing-mvt-pitabrod"
               ],
-              "note": "Delskår 71.5/100 (rettens massevektede intensitet: 1.687999 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+              "note": "Delskår 71.6/100 (rettens massevektede intensitet: 1.674055 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
             },
             {
               "label": "Arealbeslag",
-              "contribution": 7.564070086897439,
-              "value": 45.384420521384634,
+              "contribution": 7.821023098925176,
+              "value": 46.92613859355106,
               "weight": 0.16666666666666666,
               "evidenceIds": [
                 "ev-pn-land-ing-mvt-kikerter",
@@ -1162,7 +1216,7 @@
                 "ev-pn-land-ing-mvt-solsikkeolje",
                 "ev-pn-land-ing-mvt-pitabrod"
               ],
-              "note": "Delskår 45.4/100 (rettens massevektede intensitet: 9.655111 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+              "note": "Delskår 46.9/100 (rettens massevektede intensitet: 8.966703 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
@@ -1179,8 +1233,8 @@
             },
             {
               "label": "Vannbruk",
-              "contribution": 2.8860590574504354,
-              "value": 25.97453151705392,
+              "contribution": 2.7699296938703286,
+              "value": 24.92936724483296,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-watersc-ing-mvt-kikerter",
@@ -1192,7 +1246,7 @@
                 "ev-pn-watersc-ing-mvt-solsikkeolje",
                 "ev-pn-watersc-ing-mvt-pitabrod"
               ],
-              "note": "Delskår 26.0/100 (rettens massevektede intensitet: 23702.613507 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+              "note": "Delskår 24.9/100 (rettens massevektede intensitet: 24846.813896 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
             },
             {
               "label": "Biodiversitet og avskoging",
@@ -1212,8 +1266,8 @@
             },
             {
               "label": "Eutrofiering og forsuring",
-              "contribution": 8.820508983405388,
-              "value": 79.38458085064849,
+              "contribution": 8.885023690304157,
+              "value": 79.96521321273742,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-so2e-ing-mvt-kikerter",
@@ -1231,7 +1285,7 @@
                 "ev-pn-po4e-ing-mvt-solsikkeolje",
                 "ev-pn-po4e-ing-mvt-pitabrod"
               ],
-              "note": "Delskår 79.4/100 (rettens massevektede intensitet: snitt av 16.951555 g SO2e/kg → 100 − 15·log2(1 + v/10) og 14.938143 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 80.0/100 (rettens massevektede intensitet: snitt av 16.52446 g SO2e/kg → 100 − 15·log2(1 + v/10) og 14.015761 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
             }
           ],
           "evidenceIds": [
@@ -1300,7 +1354,7 @@
         "confidence": 1,
         "formulaVersion": "welfare-recipe@2.0.0",
         "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-        "computedAt": "2026-12-10T05:07:31.433Z",
+        "computedAt": "2026-12-26T08:48:36.776Z",
         "explanation": {
           "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
           "factors": [
@@ -1326,29 +1380,29 @@
         "subjectId": "recipe-falafel",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 82.7091824771469,
-        "confidence": 0.7859833732660461,
+        "value": 82.77407770180844,
+        "confidence": 0.7849881700322494,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-10T05:07:31.433Z",
+        "computedAt": "2026-12-26T08:48:36.776Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
             {
               "label": "Helse (rett)",
-              "contribution": 85.52385984550519,
-              "value": 85.52385984550519,
+              "contribution": 85.37747750769259,
+              "value": 85.37747750769259,
               "weight": 0.3,
               "evidenceIds": [],
-              "note": "85.5/100 (health-recipe@1.3.0), eksponent 0.3"
+              "note": "85.4/100 (health-recipe@1.3.0), eksponent 0.3"
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 66.47374012001586,
-              "value": 66.47374012001586,
+              "contribution": 66.7207643769834,
+              "value": 66.7207643769834,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "66.5/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "66.7/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
@@ -1373,7 +1427,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-01T12:14:05.321Z",
-    "updatedAt": "2026-12-10T05:12:14.282Z"
+    "updatedAt": "2026-12-26T08:51:40.775Z"
   },
   "sourceIngredientLines": [
     "2 cups (480 g) chickpeas, drained",

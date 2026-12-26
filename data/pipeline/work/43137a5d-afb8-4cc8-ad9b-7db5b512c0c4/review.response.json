@@ -3,16 +3,16 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Skårene er beregnet fra rå råvarer. Retten pannestekes i olje, så den ferdige retten tar opp fett og avviker fra tallene. Dette er oppgitt i forbeholdene, men bør leses sammen med helse- og miljøskåren."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Helseskåren (confidence 81 %) bygger på heuristisk nutrient profiling, ikke en validert medisinsk vurdering, og tersklene er foreløpige. Confidence bør ikke tolkes som medisinsk sikkerhet."
-    },
-    {
       "category": "annet",
-      "detail": "Redaksjonens beskjed er fulgt: stekeoljen er satt til kildens ½ cup = 118 ml (pannesteking), ikke det tidligere beregnede opptaket på 173 g. Massedekningen er nå 100 %."
+      "detail": "Redaksjonens beskjed er fulgt: antallet er satt til 6 porsjoner, og pitabrødet er økt til 450 g (75 g per person). Kilden oppgir ikke antall porsjoner, så tallet er et anslag."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "All stekeoljen (118 ml) er regnet med, men noe blir igjen i pannen. Den ferdige retten kan derfor ha mindre fett enn tallene tilsier."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Helseskåren (sikkerhet 81 %) bygger på heuristisk nutrient profiling med foreløpige terskler. Sikkerheten gjelder datagrunnlaget og er ikke en medisinsk vurdering."
     }
   ],
   "requiredActions": [],

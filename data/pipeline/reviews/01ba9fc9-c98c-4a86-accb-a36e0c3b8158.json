@@ -1,0 +1,47 @@
+{
+  "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
+  "skepticReview": {
+    "status": "fail",
+    "criticalFindings": [
+      {
+        "category": "formell_inkonsistens",
+        "detail": "Dyrevelferdsskåren på 100 begrunnes med at retten er «helt plantebasert» uten animalske ingredienser. Oppskriften inneholder honning, som er et animalsk produkt. Påstanden er derfor feil, og den følger med inn i etikkskåren og kan gi retten merket «Vegansk». Årsaken er trolig at honning ligger i en varekategori som ikke regnes som animalsk."
+      }
+    ],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dijonsennep, salt og koriander er ikke med i skårene. Mengdene er små, og utelatelsen står i forklaringen og forbeholdene."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Kilden sier én liten løk, men løken er regnet som ett stykk med standardvekt. Vekten av løk er derfor trolig litt for høy."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Jalapeño og honning er valgfrie i kilden, men regnes med. Uten dem blir tallene litt andre."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Skårene vises med én desimal i den tekniske forklaringen, mens sikkerheten bare er 53–67 %. De bør leses som grove anslag."
+      }
+    ],
+    "requiredActions": [
+      "Avklar hvordan honning skal regnes for dyrevelferd og kostmerking (vegansk/vegetarisk), slik at retten ikke omtales som helt plantebasert, og beregn skårene på nytt."
+    ],
+    "publishBlockers": [
+      "Retten omtales som helt plantebasert, med 100 i dyrevelferd, selv om den inneholder honning."
+    ]
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Skeptiker-agenten ga status 'fail'.",
+      "Skeptiker-agenten har åpne publiseringsblokkere.",
+      "Mangler vekt (linje 6)",
+      "Uklar/uspesifisert mengde (linje 8)",
+      "Uklar/uspesifisert mengde (linje 9)"
+    ],
+    "notes": []
+  }
+}

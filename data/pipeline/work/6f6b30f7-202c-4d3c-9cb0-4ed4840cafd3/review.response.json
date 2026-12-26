@@ -2,11 +2,22 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Massedekning er 81 % (13 av 16 linjer fikk masse). De uløste linjene er salt og pepper «etter smak» (uspesifisert) samt garnityr-tomaten oppgitt i stk uten standardvekt. Dette er ærlig gjenspeilet i confidence-tallene, særlig miljø (47 %), og i forbeholdene – ingen skjult oppjustering." },
-    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (73,3) har lav confidence (47 %) fordi flere grønnsakslinjer ikke er fullt løst. Skåren bør leses som et grovt estimat; den lave confidencen er korrekt opplyst." },
-    { "category": "oversettelse", "detail": "Kildens fremgangsmåte (steg 4) nevner «koriander» i blandingen, men det finnes ingen korianderlinje i ingredienslista (sannsynlig utelatelse i ekstraksjonen). Ingen koriander er derfor tatt med i skårene, og ingen fakta er diktet opp. Dette er en kilde-/oversettelsesuklarhet som bør bekreftes manuelt, men den påvirker ikke de beregnede tallene." },
-    { "category": "formell_inkonsistens", "detail": "Garnityr-loffen (linje 16) er tallfestet til 160 g via avgjort regel de91d7cf (standard_portion: 40 g/skive × 4 porsjoner), en kildebelagt utregning fra Matvaretabellen (05.060), ikke et skjønnsmessig anslag. Loffen til selve suppen (linje 1, 50 g) er uendret. Redaksjonens beskjed er fulgt." },
-    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd 100/100 er en faktisk vurdert verdi fordi retten er helt plantebasert; velferdsleddet i etikkformelen blir 1 uten cap. Dette er riktig og eksplisitt opplyst." }
+    {
+      "category": "annet",
+      "detail": "Redaksjonens beskjed er fulgt: antallet står på 4 porsjoner. Kilden oppgir ikke antall porsjoner, så tallet er et anslag, og 5–6 er også mulig hvis suppen er en liten forrett."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Salt og pepper er uten mengde og er ikke med i skårene. Det står i forklaringen og forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren (74) har bare 47 % sikkerhet og bør leses som et grovt anslag."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Brødterningene stekes i «litt olivenolje» uten oppgitt mengde. Denne oljen er ikke regnet med og ikke nevnt i forbeholdene, men mengden er trolig liten."
+    }
   ],
   "requiredActions": [],
   "publishBlockers": []
