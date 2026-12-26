@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { estimateRecipeEnvironmentPerServing, hasClimateValue } from "./index";
+import {
+  estimateRecipeEnvironmentPerServing,
+  hasClimateValue,
+  hasEnvironmentCoverage,
+} from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -264,6 +268,14 @@ describe("estimateRecipeEnvironmentPerServing – «ikke aktuelt» (regel a76136
     // 200 g × (2 / 100) / 2 porsjoner = 2: smøret er ikke gjettet på.
     expect(r.environmentPerServing.kg_co2e?.amountPerServing).toBeCloseTo(2, 6);
     expect(r.environmentPerServing.kg_co2e?.complete).toBe(false);
+  });
+
+  it("miljø er dekket først med både klimatall og økotoksisitet (#801)", () => {
+    const climate = env("ost", "kg_co2e", 2);
+    const ecotox = EvidenceItem.parse({ ...climate, id: "ev-tox", valueUnit: "ctue_ecotox" });
+    expect(hasEnvironmentCoverage([climate, ecotox], "ost")).toBe(true);
+    expect(hasEnvironmentCoverage([climate], "ost")).toBe(false);
+    expect(hasEnvironmentCoverage([ecotox], "ost")).toBe(false);
   });
 
   it("en «ikke aktuelt»-linje uten masse hindrer ikke komplett sum", () => {

@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { hasClimateValue, hasEnvironmentCoverage } from "@etisk-mat/scoring";
+import { ECOTOX_SELECTION } from "./environmentCompletion";
+import {
+  isCompleteEnvironmentLookup,
+  parseEnvironmentLookupKey,
+  pipelineEnvironmentEvidenceByIngredientId,
+} from "./index";
+
+/** Tallet for en indikator, eller `undefined`. */
+function value(ingredientId: string, unit: string): number | undefined {
+  return pipelineEnvironmentEvidenceByIngredientId
+    .get(ingredientId)
+    ?.find((item) => item.valueUnit === unit)?.value;
+}
+
+describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
+  it("økotoksisitet og avskogingsrisiko for ingrediensene i saken", () => {
+    // CTUe per kg er lest i «Synthese» i AGRIBALYSE 3.2-regnearket, risikoen i rubrikken (ADR 0044):
+    // moderat (soyafôr) er 55 av 100, lav er 80.
+    expect(value("ing-mozzarella", "ctue_ecotox")).toBe(55.4);
+    expect(value("ing-yoghurt", "ctue_ecotox")).toBe(17.8);
+    expect(value("ing-kjernemelk", "ctue_ecotox")).toBe(16.1);
+    expect(value("ing-mvt-egg", "ctue_ecotox")).toBe(61.4);
+    expect(value("ing-mvt-tomat", "ctue_ecotox")).toBe(11.6);
+    for (const id of ["ing-mozzarella", "ing-yoghurt", "ing-kjernemelk", "ing-mvt-egg"]) {
+      expect(value(id, "biodiversity_risk"), id).toBe(55);
+    }
+    expect(value("ing-mvt-tomat", "biodiversity_risk")).toBe(80);
+  });
+
+  it("alle med klimatall i koden har økotoksisitet, så ingen blir et nytt hull", () => {
+    const incomplete = [...pipelineEnvironmentEvidenceByIngredientId].filter(
+      ([id, items]) => hasClimateValue(items, id) && !hasEnvironmentCoverage(items, id),
+    );
+    expect(incomplete.map(([id]) => id)).toEqual([]);
+  });
+
+  it("bare varene rubrikken mangler regel for, er uten avskogingsrisiko", () => {
+    // Venter på en faglig vurdering (#805). Får en ny vare klimatall uten risiko, feiler testen: legg
+    // til en rad i BIO_ROWS, eller før varen opp i saken og her.
+    const missing = [...pipelineEnvironmentEvidenceByIngredientId]
+      .filter(([id, items]) => hasClimateValue(items, id) && !value(id, "biodiversity_risk"))
+      .map(([id]) => id)
+      .sort();
+    expect(missing).toEqual([
+      "ing-mvt-avokado",
+      "ing-mvt-bakepulver",
+      "ing-mvt-banan",
+      "ing-mvt-chilisaus",
+      "ing-mvt-majones",
+      "ing-mvt-natron",
+    ]);
+  });
+
+  it("stedfortredere har lavere sikkerhet og sier hvorfor", () => {
+    for (const { ingredientId, standIn, rationale } of ECOTOX_SELECTION) {
+      const item = pipelineEnvironmentEvidenceByIngredientId
+        .get(ingredientId)
+        ?.find((candidate) => candidate.valueUnit === "ctue_ecotox");
+      if (!item) continue; // Ikke en ingrediens pipelinen bruker.
+      expect(item.confidence, ingredientId).toBe(standIn ? 0.5 : 0.7);
+      if (standIn) expect(item.notes).toContain(rationale);
+    }
+  });
+});
+
+describe("oppslaget en agent fyller miljøhullet med", () => {
+  it("er bare fullstendig når det gir økotoksisitet", () => {
+    expect(parseEnvironmentLookupKey("Cheese+agb:19590")).toMatchObject({
+      source: "poore-nemecek",
+      product: "Cheese",
+      ecotox: { code: "19590" },
+    });
+    expect(isCompleteEnvironmentLookup("Cheese+agb:19590")).toBe(true);
+    expect(isCompleteEnvironmentLookup("agb:19590")).toBe(true);
+    expect(parseEnvironmentLookupKey("Cheese")).toMatchObject({ product: "Cheese" });
+    expect(isCompleteEnvironmentLookup("Cheese")).toBe(false);
+  });
+
+  it("avviser ukjente kategorier og koder", () => {
+    for (const key of [
+      "",
+      "+",
+      "Ost+agb:19590",
+      "Cheese+agb:0",
+      "Cheese+Milk",
+      "agb:0",
+      "+agb:19590",
+    ])
+      expect(parseEnvironmentLookupKey(key), key).toBeNull();
+  });
+});

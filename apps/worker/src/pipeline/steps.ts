@@ -91,7 +91,7 @@ import {
   estimateRecipeNutrientsPerServing,
   findNutrientValue,
   findPricePerGram,
-  hasClimateValue,
+  hasEnvironmentCoverage,
   isNegligibleMassLine,
   isScorableWelfareEvidence,
   recipeScoresV2,
@@ -2084,7 +2084,7 @@ export async function runReviewStep(
       ingredientId: line.ingredientId,
       linePosition,
       relevant: realIngredient && isOpenGap("environment"),
-      hasEvidence: hasClimateValue(environment, line.ingredientId),
+      hasEvidence: hasEnvironmentCoverage(environment, line.ingredientId),
     });
     priceLines.push({
       ingredientId: line.ingredientId,

@@ -81,9 +81,10 @@ describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () =>
     // UUID-en er databasens rad for Bønnespirer (live-ingredienssiden lagrer på den).
     const dbId = "e13bf2bf-0389-59dd-9087-9a8fa7669b6f";
     const expansion = appAdminEvidenceExpansion([item("u1", dbId, "environment", 1.79)]);
-    expect(
-      expansion.evidenceByIngredientId.get("ing-bonnespirer")?.map((e) => [e.id, e.value]),
-    ).toEqual([["u1", 1.79]]);
+    const climate = expansion.evidenceByIngredientId
+      .get("ing-bonnespirer")
+      ?.filter((e) => e.valueUnit === "kg_co2e");
+    expect(climate?.map((e) => [e.id, e.value])).toEqual([["u1", 1.79]]);
   });
 });
 

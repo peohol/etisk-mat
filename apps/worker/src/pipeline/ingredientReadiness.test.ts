@@ -61,8 +61,9 @@ function nutritionEv(ingredientId: string): EvidenceItem {
   });
 }
 
-function environmentEv(ingredientId: string): EvidenceItem {
-  return EvidenceItem.parse({
+/** Klimatall og økotoksisitet, som sammen dekker miljø (`hasEnvironmentCoverage`). */
+function environmentEv(ingredientId: string): EvidenceItem[] {
+  const climate = EvidenceItem.parse({
     id: `ev-e-${ingredientId}`,
     subjectType: "ingredient",
     subjectId: ingredientId,
@@ -80,6 +81,7 @@ function environmentEv(ingredientId: string): EvidenceItem {
     confidence: 0.7,
     retrievedAt: TS,
   });
+  return [climate, { ...climate, id: `ev-tox-${ingredientId}`, valueUnit: "ctue_ecotox" }];
 }
 
 /** In-memory porter parametrisert med ingredienser + bevis (mønster fra runScoreStep.test.ts). */
@@ -416,7 +418,7 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     // Uten lån-informasjon: kajennepepper mangler næring ⇒ tom side ⇒ holdes tilbake.
     const withoutBorrow = await assessIngredientReadiness(
       recipe,
-      stores(ingredients, [nutritionEv("ing-kikerter"), environmentEv("ing-kikerter")], []),
+      stores(ingredients, [nutritionEv("ing-kikerter"), ...environmentEv("ing-kikerter")], []),
     );
     expect(withoutBorrow.incompleteIngredients.map((g) => g.ingredientId)).toEqual([
       "ing-kajennepepper",
@@ -424,7 +426,7 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     // Med lån-informasjon (kajennepepper får lånt næring): ingen tom side, retten kan gå videre.
     const withBorrow = await assessIngredientReadiness(
       recipe,
-      stores(ingredients, [nutritionEv("ing-kikerter"), environmentEv("ing-kikerter")], []),
+      stores(ingredients, [nutritionEv("ing-kikerter"), ...environmentEv("ing-kikerter")], []),
       { nutritionFromBorrow: new Set(["ing-kajennepepper"]) },
     );
     expect(withBorrow.incompleteIngredients).toHaveLength(0);
@@ -495,10 +497,22 @@ describe("herdet miljø-N/A-regel: kun dokumenterte hull er N/A (ADR 0091/0093)"
     const ing = ingredient("ing-eksotiskfrukt", "eksotiskfrukt", "annet");
     const assessment = await assessIngredientReadiness(
       oneLineRecipe("ing-eksotiskfrukt"),
-      stores([ing], [nutritionEv("ing-eksotiskfrukt"), environmentEv("ing-eksotiskfrukt")], []),
+      stores([ing], [nutritionEv("ing-eksotiskfrukt"), ...environmentEv("ing-eksotiskfrukt")], []),
     );
     expect(assessment.viable).toBe(true);
     expect(assessment.gaps).toHaveLength(0);
+  });
+
+  it("klimatall uten økotoksisitet gir skår, men er fortsatt et miljøhull (#801)", async () => {
+    const ing = ingredient("ing-eksotiskfrukt", "eksotiskfrukt", "annet");
+    const climateOnly = environmentEv(ing.id).slice(0, 1);
+    const assessment = await assessIngredientReadiness(
+      oneLineRecipe(ing.id),
+      stores([ing], [nutritionEv(ing.id), ...climateOnly], []),
+    );
+    expect(assessment.viable).toBe(true);
+    expect(assessment.heldBack).toBe(false);
+    expect(assessment.gaps).toEqual([expect.objectContaining({ missing: ["miljø"] })]);
   });
 });
 
@@ -580,7 +594,7 @@ describe("runGatherEvidenceStep + levedyktighets-gaten (ADR 0093)", () => {
       ingredient("ing-avokado", "avokado", "frukt"),
       ingredient("ing-salt", "salt", "annet"),
     ];
-    const evidence = [nutritionEv("ing-avokado"), environmentEv("ing-avokado")];
+    const evidence = [nutritionEv("ing-avokado"), ...environmentEv("ing-avokado")];
     const saved: RecipeCandidate[] = [];
     const result = await runGatherEvidenceStep(
       candidate(),

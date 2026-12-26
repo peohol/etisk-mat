@@ -3,7 +3,7 @@ import {
   isEnvironmentDocumentedHole,
   pipelineEnvironmentEvidenceByIngredientId,
 } from "@etisk-mat/impact";
-import { environmentScoreV1, hasClimateValue } from "@etisk-mat/scoring";
+import { environmentScoreV1, hasEnvironmentCoverage } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import type { EvidenceItem } from "@etisk-mat/domain";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
@@ -11,7 +11,7 @@ import { recipeViews } from "@/lib/recipe-data.fixtures";
 
 /**
  * FREMTIDSVAKT (ADR 0107): hver Matvaretabellen-korpusingrediens som FAKTISK BRUKES i en publisert
- * oppskrift skal ha KLIMATALL (et avskogingsflagg alene er ikke nok, #750) – enten fra hovedkilden Poore & Nemecek eller fra AGRIBALYSE-
+ * oppskrift skal ha KLIMATALL OG ØKOTOKSISITET (#750, #801) – klimatallet enten fra hovedkilden Poore & Nemecek eller fra AGRIBALYSE-
  * sekundærkilde-fallbacket – med mindre den er et DOKUMENTERT miljø-hull (salt/krydder/urter/
  * vann; ingen forsvarlig kilde). Avgrenset til publiserte oppskrifter (den brukervendte flaten, som
  * alt har passert fullstendighets-gaten): da fanger vi den reelle defekten («en vare i en oppskrift
@@ -51,13 +51,13 @@ describe("miljøskår-dekning for publiserte oppskrifter (fremtidsvakt, ADR 0107
       // Pipeline-utkast (f.eks. ing-vann) er ikke i korpuset, og dokumenterte hull har ingen kilde.
       if (!ingredient || isEnvironmentDocumentedHole(ingredient.canonicalName)) return [];
       const covered =
-        hasClimateValue([...(evidenceById.get(id) ?? [])], id) ||
+        hasEnvironmentCoverage([...(evidenceById.get(id) ?? [])], id) ||
         storedIds.some((evidenceId) => evidenceId.endsWith(`co2e-${id}`));
       return covered ? [] : [`${id} (${ingredient.canonicalName})`];
     });
   }
 
-  it("hver brukt, ikke-hull korpus-ingrediens har klimatall", () => {
+  it("hver brukt, ikke-hull korpus-ingrediens har klimatall og økotoksisitet", () => {
     const uncovered = uncoveredIngredients(
       usedIds,
       pipelineEnvironmentEvidenceByIngredientId,
@@ -65,7 +65,7 @@ describe("miljøskår-dekning for publiserte oppskrifter (fremtidsvakt, ADR 0107
     );
     expect(
       uncovered,
-      `Disse publiserte ingrediensene mangler klimatall. Map dem til AGRIBALYSE-fallback ` +
+      `Disse publiserte ingrediensene mangler klimatall eller økotoksisitet (ECOTOX_SELECTION). Map dem til AGRIBALYSE-fallback ` +
         `(AGRIBALYSE_FALLBACK_SELECTION + extract-agribalyse-fallback.py) eller P&N, eller fyll ` +
         `hullet i agentkøen og kjør oppskriften på nytt:\n${uncovered.join("\n")}`,
     ).toEqual([]);

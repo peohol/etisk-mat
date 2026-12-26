@@ -48,6 +48,9 @@ for Kunnskap. Kunnskap ba om endringen i #620.
 6. **«Miljø er dekket» betyr at ingrediensen har klimatall** (`hasClimateValue`), i hull-oversikten,
    agentkøen, pipelinen og oppskriftsvisningen. Et avskogingsflagg eller en annen miljøindikator alene er ikke
    nok. Smør hadde bare flagget, så hullet var skjult.
+   *Endret 26.12.2026* ([#801](https://github.com/peohol/etisk-mat/issues/801)): i hull-oversikten, agentkøen
+   og pipelinen kreves også økotoksisitet (`hasEnvironmentCoverage`, ADR 20261226-r8cf pkt. 7–9). Kortet på
+   oppskriftssiden gjelder fortsatt bare klimatallet.
 7. **Smør og margarin er vanlige hull.** Poore & Nemecek har ingen kategori for dem, men AGRIBALYSE har egne
    rader. De er derfor ikke lenger i `isEnvironmentDocumentedHole`, og agentene kan fylle dem med kontroll. Dette
    erstatter det punkt 3 sier om smør og margarin.

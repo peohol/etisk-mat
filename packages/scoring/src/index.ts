@@ -245,6 +245,7 @@ export {
   estimateRecipeEnvironmentPerServing,
   findEnvironmentPerGram,
   hasClimateValue,
+  hasEnvironmentCoverage,
   ENVIRONMENT_UNITS,
 } from "./recipeEnvironment";
 export type {

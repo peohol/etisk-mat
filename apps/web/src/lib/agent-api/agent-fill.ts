@@ -1,8 +1,9 @@
 import type { EvidenceItem, IngredientWelfareSource } from "@etisk-mat/domain";
 import {
-  agribalyseProductForLookupKey,
   buildAgribalyseProductEvidence,
   buildPooreNemecekEvidence,
+  buildProductBiodiversityEvidence,
+  parseEnvironmentLookupKey,
   pooreNemecekProducts,
 } from "@etisk-mat/impact";
 
@@ -16,8 +17,9 @@ import {
 export const AGENT_FILL_NOTE_PREFIX = "Valgt av agent: ";
 
 /**
- * Miljøbevisene for agentens valg: en Poore & Nemecek-kategori, eller en AGRIBALYSE-rad («agb:<kode>»)
- * når P&N ikke har en forsvarlig kategori (ADR 0107, #683). Kaster når oppslaget er ukjent.
+ * Miljøbevisene for agentens valg (`parseEnvironmentLookupKey`): en Poore & Nemecek-kategori med
+ * økotoksisitet fra en AGRIBALYSE-rad, eller alt fra AGRIBALYSE når P&N ikke har en forsvarlig kategori
+ * (ADR 0107, #683, #801). Avskogingsrisikoen følger av P&N-kategorien. Kaster når oppslaget er ukjent.
  */
 export function agentEnvironmentEvidence(
   ingredientId: string,
@@ -25,10 +27,22 @@ export function agentEnvironmentEvidence(
   lookupKey: string,
   rationale: string,
 ): EvidenceItem[] {
-  const agribalyse = agribalyseProductForLookupKey(lookupKey);
-  const items = agribalyse
-    ? buildAgribalyseProductEvidence(agribalyse, { ingredientId, label })
-    : buildPooreNemecekEvidence({ ingredientId, product: lookupKey, label, rationale });
+  const lookup = parseEnvironmentLookupKey(lookupKey);
+  if (!lookup) throw new Error(`Ukjent miljøoppslag «${lookupKey}» for ${ingredientId}.`);
+  const target = { ingredientId, label };
+  const items: EvidenceItem[] = [];
+  if (lookup.source === "agribalyse") {
+    items.push(...buildAgribalyseProductEvidence(lookup.row, target));
+  } else {
+    const risk = buildProductBiodiversityEvidence(ingredientId, lookup.product);
+    items.push(
+      ...buildPooreNemecekEvidence({ ...target, product: lookup.product, rationale }),
+      ...(risk ? [risk] : []),
+      ...(lookup.ecotox ? buildAgribalyseProductEvidence(lookup.ecotox, target) : []).filter(
+        (item) => item.valueUnit === "ctue_ecotox",
+      ),
+    );
+  }
   return items.map((item) => ({
     ...item,
     notes: `${item.notes ?? ""} ${AGENT_FILL_NOTE_PREFIX}${lookupKey}. ${rationale.trim()}`.trim(),
@@ -37,11 +51,15 @@ export function agentEnvironmentEvidence(
 
 /** Kilden og raden bak et oppslag, med navn (for oppsummeringer), eller `null` når det er ukjent. */
 export function describeEnvironmentLookup(lookupKey: string): string | null {
-  const agribalyse = agribalyseProductForLookupKey(lookupKey);
-  if (agribalyse) return `AGRIBALYSE-raden «${agribalyse.product}» (kode ${agribalyse.code})`;
-  return pooreNemecekProducts.some(({ product }) => product === lookupKey)
-    ? `Poore & Nemecek-kategorien «${lookupKey}»`
-    : null;
+  const lookup = parseEnvironmentLookupKey(lookupKey);
+  if (!lookup) return null;
+  const describeRow = ({ product, code }: { product: string; code: string }) =>
+    `AGRIBALYSE-raden «${product}» (kode ${code})`;
+  if (lookup.source === "agribalyse") return describeRow(lookup.row);
+  const category = `Poore & Nemecek-kategorien «${lookup.product}»`;
+  return lookup.ecotox
+    ? `${category}, med økotoksisitet fra ${describeRow(lookup.ecotox)}`
+    : category;
 }
 
 /**
@@ -57,14 +75,18 @@ export function isAgentEnvironmentFill(stored: readonly EvidenceItem[]): boolean
 /** Oppslaget agenten valgte, lest fra agentmerknaden. `null` når bevisene ikke er en agentfylling. */
 export function agentEnvironmentLookupKey(stored: readonly EvidenceItem[]): string | null {
   const choice = stored[0]?.notes?.split(AGENT_FILL_NOTE_PREFIX)[1];
-  const agribalyseKey = choice?.match(/^(agb:\w+)\. /)?.[1];
-  if (agribalyseKey && agribalyseProductForLookupKey(agribalyseKey)) return agribalyseKey;
+  // Kategorinavn kan inneholde punktum og parentes, så nøkkelen leses ut fra koden når den har en.
+  const withCode = choice?.match(/^((?:[^+]+\+)?agb:\w+)\. /)?.[1];
+  if (withCode && parseEnvironmentLookupKey(withCode)) return withCode;
   return (
     pooreNemecekProducts.find(({ product }) => choice?.startsWith(`${product}. `))?.product ?? null
   );
 }
 
-/** Samme fylling: nøyaktig de samme bevisene (id, tall, enhet og agentmerknad). Navnet kan ha endret seg. */
+/**
+ * Samme fylling: nøyaktig de samme bevisene (id, tall, enhet og agentmerknad). Navnet kan ha endret seg, og
+ * fyllinger fra før #801 har ikke avskogingsrisiko.
+ */
 export function isSameAgentEnvironmentFill(
   stored: readonly EvidenceItem[],
   ingredientId: string,
@@ -82,7 +104,8 @@ export function isSameAgentEnvironmentFill(
       .map((item) => [item.id, item.value, item.valueUnit, item.notes ?? ""].join("|"))
       .sort()
       .join("\n");
-  return stored.length === expected.length && signature(stored) === signature(expected);
+  const withoutRisk = expected.filter((item) => item.valueUnit !== "biodiversity_risk");
+  return [expected, withoutRisk].some((items) => signature(stored) === signature(items));
 }
 
 /** Fast merknad på et kildedyr som er satt som stedfortreder for importert meieri (ADR 0190 pkt. 7). */

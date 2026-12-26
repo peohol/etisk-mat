@@ -10,7 +10,7 @@ import {
   type Recipe,
 } from "@etisk-mat/domain";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
-import { hasClimateValue } from "@etisk-mat/scoring";
+import { hasClimateValue, hasEnvironmentCoverage } from "@etisk-mat/scoring";
 import type { PipelineStores } from "./steps";
 
 /**
@@ -186,9 +186,10 @@ export async function assessIngredientReadiness(
     if (!massResolvable) missing.push("masse");
     // Ernæring (health) – vann og «ikke aktuelt» er unntatt, og et datalån teller som næringsdekning.
     if (lineLacksNutrition(readiness)) missing.push("ernæring");
-    // Miljø (environment) – unntatt når miljø er N/A (dokumentert hull eller «ikke aktuelt»).
+    // Miljø (environment) – unntatt når miljø er N/A (dokumentert hull eller «ikke aktuelt»). Klimatall
+    // alene er nok til å gi skår, men er fortsatt et hull uten økotoksisitet (#801).
     if (
-      !readiness.hasEnvironment &&
+      !hasEnvironmentCoverage(environment, line.ingredientId) &&
       !isEnvironmentNotApplicable(ingredient) &&
       !closed("environment")
     ) {

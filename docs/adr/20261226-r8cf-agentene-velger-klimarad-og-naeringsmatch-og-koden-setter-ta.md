@@ -43,6 +43,24 @@ kunnskapsagentene ikke kunne fylle, selv om tallene finnes i kilder vi alt har g
 6. **Listen over tørket krydder er utvidet** med blant annet chiliflak. Det gjelder ikke varer navnet sier er
    ferske («Fersk gurkemeie»), og ikke løk- og hvitløkspulver, som har egne AGRIBALYSE-rader.
 
+### Tillegg 26.12.2026 (#801)
+
+Poore & Nemecek har fem tall, men miljøskåren bruker også økotoksisitet og avskogingsrisiko. De to kom fra
+faste lister i koden som ikke ble utvidet, så 37 ingredienser manglet dem uten at det ble vist. For caprese
+sto mozzarella, tomat og basilikum utenfor to av delskårene.
+
+7. **Miljø er dekket når ingrediensen har klimatall og økotoksisitet** (`hasEnvironmentCoverage`). Ellers er
+   det et åpent hull. Med et P&N-valg oppgir agenten derfor også AGRIBALYSE-raden økotoksisiteten hentes fra:
+   `Cheese+agb:19590`. Dette endrer punkt 2: klimatallet kommer fortsatt fra bare én av kildene, men
+   økotoksisiteten kommer alltid fra AGRIBALYSE, slik den alt gjorde for ingrediensene i koden.
+8. **Avskogingsrisikoen følger av P&N-kategorien** etter den vedtatte rubrikken (ADR 0044/0076), både for
+   ingrediensene i koden og for nye fyllinger. Har rubrikken ingen regel, mangler risikoen. Den gjettes ikke, og
+   er ikke et hull i køen, fordi en agent ikke kan fylle den. Oppsummeringen til kontrolløren sier fra, og en
+   test lister opp varene det gjelder ([#805](https://github.com/peohol/etisk-mat/issues/805)).
+9. **Ingrediensene som manglet tallene, har fått dem i koden** (`environmentCompletion.ts`). Stedfortredere
+   har lavere sikkerhet (0,5) og sier hvorfor. Skåringsformelen og vektene er uendret. Om en delskår skal
+   vises når ingredienser uten tallet er en stor del av vekten, er en endring av metoden og ikke avgjort her.
+
 Vurdert og valgt bort: å koble de fire AGRIBALYSE-radene i kode. Det ville løst denne piloten, men ikke
 neste, og agentene ville fortsatt ventet på en utrulling for hver nye ingrediens.
 

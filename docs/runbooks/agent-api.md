@@ -129,7 +129,13 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
    `mass` viser vekten som gjør ts, ss, dl og stk om til gram, med kilde, porsjonsmål og om den er lest av en
    stedfortreder. Se der før du melder at en vekt mangler (#700).
 
-**Klima fra AGRIBALYSE** (ADR 0107 og 20261226-r8cf). Har Poore & Nemecek ingen forsvarlig kategori, søk
+**Miljø: `<kategori>+agb:<kode>`** (ADR 20261226-r8cf pkt. 7–9). Poore & Nemecek gir klima, areal, vann,
+forsuring og overgjødsling, men ikke økotoksisitet. Velg kategorien fra `gap_options` og raden for samme vare
+fra `environment_candidates`, for eksempel `Cheese+agb:19590` for mozzarella. Finnes ikke varen, bruk den
+nærmeste og skriv i begrunnelsen at den er en stedfortreder. Kategorien alene avvises. Avskogingsrisikoen setter
+koden selv; mangler rubrikken en regel, står det i oppsummeringen.
+
+**Bare AGRIBALYSE** (ADR 0107 og 20261226-r8cf). Har Poore & Nemecek ingen forsvarlig kategori, søk
 med `environment_candidates` på engelsk eller fransk («maple syrup», «miel») og bruk `lookupKey`
 (`agb:<kode>`) i `fill_gap`. Bruk også AGRIBALYSE når den nærmeste beslektede ingrediensen alt gjør det, så
 like varer måles likt. Tallene lagres med lavere sikkerhet (0,5). Sammenlign med nære rader før du velger:

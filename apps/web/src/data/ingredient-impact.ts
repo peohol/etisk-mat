@@ -15,7 +15,7 @@ import {
   pipelineEnvironmentEvidenceByIngredientId,
   pipelineWelfareEvidenceByIngredientId,
 } from "@etisk-mat/impact";
-import { environmentScoreV1, hasClimateValue, welfareScoreV1 } from "@etisk-mat/scoring";
+import { environmentScoreV1, hasEnvironmentCoverage, welfareScoreV1 } from "@etisk-mat/scoring";
 import type { SourceLike } from "@etisk-mat/ui";
 import { loadPipelineReference } from "@/data/published-recipes";
 
@@ -82,8 +82,8 @@ export function distinctImpactSourceTags(
 export interface IngredientImpactScores {
   /** Miljøskår fra de kildebelagte miljøbevisene (P&N/AGRIBALYSE/DeDuCE), eller `null` uten bevis. */
   environmentScore: Score | null;
-  /** Har ingrediensen klimatall? En miljøskår kan bygge på et avskogingsflagg alene (#750). */
-  hasClimate: boolean;
+  /** Er miljø dekket (`hasEnvironmentCoverage`)? En miljøskår kan bygge på et avskogingsflagg alene (#750). */
+  environmentCovered: boolean;
   /** Kildemerker miljøskåren faktisk brukte (tom når ingen skår). */
   environmentSources: SourceLike[];
   /** Dyrevelferdsskår der velferd er relevant (animalsk) og har bevis, ellers `null`. */
@@ -156,7 +156,7 @@ export function impactScoresFromEvidence(
 
   return {
     environmentScore,
-    hasClimate: hasClimateValue([...environmentEvidence], ingredient.id),
+    environmentCovered: hasEnvironmentCoverage([...environmentEvidence], ingredient.id),
     environmentSources,
     welfareScore,
     welfareSources,

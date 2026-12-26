@@ -44,6 +44,37 @@ describe("agentfylling kjennes igjen før den fjernes", () => {
     expect(() => agentEnvironmentEvidence("ing-x", "X", "agb:0", RATIONALE)).toThrow();
   });
 
+  it("P&N-valg får avskogingsrisiko, og økotoksisitet fra AGRIBALYSE-raden (#801)", () => {
+    const key = "Cheese+agb:19590";
+    const stored = agentEnvironmentEvidence("ing-x", "Mozzarella", key, RATIONALE);
+    const value = (unit: string) => stored.find((item) => item.valueUnit === unit)?.value;
+    // Lest i kildefilene: «Cheese» i P&N (2018, datasett S2, Mean) og «Mozzarella au lait de vache» i
+    // AGRIBALYSE 3.2. Ost har moderat risiko (soyafôr), 55 av 100 i rubrikken (ADR 0044).
+    expect(value("kg_co2e")).toBeCloseTo(23.88, 2);
+    expect(value("ctue_ecotox")).toBe(55.4);
+    expect(value("biodiversity_risk")).toBe(55);
+    expect(stored).toHaveLength(7);
+    expect(isAgentEnvironmentFill(stored)).toBe(true);
+    expect(agentEnvironmentLookupKey(stored)).toBe(key);
+    expect(isSameAgentEnvironmentFill(stored, "ing-x", key, RATIONALE)).toBe(true);
+    expect(isSameAgentEnvironmentFill(stored, "ing-x", "Cheese", RATIONALE)).toBe(false);
+    expect(describeEnvironmentLookup(key)).toMatch(/«Cheese», med økotoksisitet fra .*19590/);
+  });
+
+  it("en fylling fra før #801, uten avskogingsrisiko, kan fortsatt trekkes tilbake", () => {
+    const old = agentEnvironmentEvidence("ing-x", "Mozzarella", "Cheese", RATIONALE).filter(
+      (item) => item.valueUnit !== "biodiversity_risk",
+    );
+    expect(old).toHaveLength(5);
+    expect(isSameAgentEnvironmentFill(old, "ing-x", "Cheese", RATIONALE)).toBe(true);
+    expect(isSameAgentEnvironmentFill(old, "ing-x", "Milk", RATIONALE)).toBe(false);
+  });
+
+  it("produkter uten regel i rubrikken får ingen gjettet avskogingsrisiko", () => {
+    const banana = agentEnvironmentEvidence("ing-x", "Kokebanan", "Bananas+agb:13005", RATIONALE);
+    expect(banana.some((item) => item.valueUnit === "biodiversity_risk")).toBe(false);
+  });
+
   it("redaktøren kan bare fjerne klimatall som alle er lagt inn av en agent", () => {
     const stored = agentEnvironmentEvidence("ing-x", "Ingefær", "Root Vegetables", RATIONALE);
     expect(isAgentEnvironmentFill(stored)).toBe(true);

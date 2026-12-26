@@ -29,21 +29,23 @@ describe("currentImpactFor (get_ingredient for kontrolløren, #684)", () => {
   });
 
   it("viser klimatall fylt gjennom køen, med agentens valg og begrunnelse", async () => {
-    const spinach = { id: "ing-spinat", slug: "spinat" };
-    expect(await currentImpactFor(spinach)).toEqual({ environment: [], welfare: [] });
+    const leaf = { id: "ing-testblad", slug: "testblad" };
+    expect(await currentImpactFor(leaf)).toEqual({ environment: [], welfare: [] });
     state.evidence = agentEnvironmentEvidence(
-      "ing-spinat",
-      "Spinat",
-      "Other Vegetables",
+      leaf.id,
+      "Testblad",
+      "Other Vegetables+agb:20059",
       "Bladgrønnsak uten egen kategori.",
     );
-    const result = await currentImpactFor(spinach);
+    const result = await currentImpactFor(leaf);
     if ("unavailable" in result) throw new Error("forventet tall");
     // 0,53 kg CO2e per kg: «Other Vegetables» i Poore & Nemecek (2018), datasett S2, Mean.
     expect(result.environment.find((item) => item.valueUnit === "kg_co2e")?.value).toBeCloseTo(
       0.53,
       2,
     );
+    // 13,1 CTUe per kg: «Épinard, cru» i AGRIBALYSE 3.2.
+    expect(result.environment.find((item) => item.valueUnit === "ctue_ecotox")?.value).toBe(13.1);
     expect(result.environment[0]?.notes).toContain("Bladgrønnsak uten egen kategori.");
   });
 
