@@ -107,7 +107,9 @@ Skåring kan alltid beregnes på tilgjengelige data, men før et resultat **publ
 - En `stk`-linje kan også løses uten `gramPerPiece` ved at oppskriftslinjen oppgir `canonicalQuantity`
   direkte (ADR 0006). Med `canonicalUnit: "g"` er dette en asserted grammasse som ikke valideres og må
   behandles som et faktatall (dekket av provenance, ellers ikke-publiserbar); med `canonicalUnit: "ml"`
-  er det et volum, og publisert masse krever `densityGramPerMl`-provenance.
+  er det et volum, og publisert masse krever `densityGramPerMl`-provenance. I importerte oppskrifter står
+  massen bare der når kildelinjen selv oppgir den; ellers brukes `gramPerPiece`/`gramPerCountedUnit`
+  (ADR 20261226-a2bw).
 - Næringsverdier fra `EvidenceItem` bærer allerede `source` + `confidence`, men kilden bør være
   **godkjent** (`SourceRecord.approvalStatus = approved`, ADR 0008) før publisering.
 

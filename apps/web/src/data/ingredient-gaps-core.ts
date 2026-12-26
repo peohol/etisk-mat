@@ -1,4 +1,4 @@
-import type { IngredientGapDimension } from "@etisk-mat/domain";
+import type { IngredientGapDimension, Recipe } from "@etisk-mat/domain";
 
 /*
  * Ren, testbar kjerne for hull-deteksjonen (Fase 5). Ingen server-/data-avhengigheter, så den kan
@@ -62,13 +62,15 @@ export function withoutClosedGaps<T extends GapLike>(
 /**
  * Hva som mangler for at en oppskrift er publiseringsklar: et ingredienshull (næring, klima, dyrevelferd,
  * pris) eller `weight` – en linje der mengden ikke kan regnes om til gram (ukjent vekt per stykk eller
- * tetthet). Bevisst mengdeløse linjer («etter smak», ADR 0184) teller ikke.
+ * tetthet). Bevisst mengdeløse linjer («etter smak», ADR 0184) teller ikke. `servings` er et antall
+ * porsjoner som ikke står i kilden (#674).
  */
-export type RecipeReadinessDimension = IngredientGapDimension | "weight";
+export type RecipeReadinessDimension = IngredientGapDimension | "weight" | "servings";
 
 /** Ett åpent datahull i en bestemt oppskrift. */
 export interface RecipeDataGap {
-  ingredientId: string;
+  /** Mangler for hull som gjelder hele oppskriften (`servings`). */
+  ingredientId?: string;
   name: string;
   dimension: RecipeReadinessDimension;
 }
@@ -104,6 +106,15 @@ export function recipeOpenDataGaps(
   return result;
 }
 
+/** Hullet når antallet porsjoner er et anslag og ikke står i kilden (#674). Ren funksjon. */
+export function servingsDataGap(
+  recipe: Pick<Recipe, "servings" | "servingsNotInSource">,
+): RecipeDataGap[] {
+  return recipe.servingsNotInSource
+    ? [{ name: `kilden oppgir det ikke (anslag: ${recipe.servings})`, dimension: "servings" }]
+    : [];
+}
+
 /** Åpne datahull i en oppskrift, gruppert per område (for en kort, lesbar oppsummering). */
 export interface RecipeDataGapGroup {
   dimension: RecipeReadinessDimension;
@@ -118,6 +129,7 @@ export function groupRecipeDataGaps(gaps: readonly RecipeDataGap[]): RecipeDataG
     "welfare",
     "price",
     "weight",
+    "servings",
   ];
   return order
     .map((dimension) => ({

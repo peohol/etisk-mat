@@ -219,9 +219,13 @@ export async function handleAcquireGaps(
       continue;
     }
 
-    // Raffiner kategorien fra P&N-produktet: matvaregruppe 06 (grønt/frukt/belg) gir bare «annet»,
-    // men produktet (f.eks. «Root Vegetables») peker på «grønnsak». Brukes KUN som reserve når
-    // matvaregruppe-utledningen gir «annet» (ADR 0076). Forhåndsberegnet fra navnet.
+    // Tilstanden på oppskriftslinja («frossen», «tørket») avgjør hvilken variant som hentes (#674).
+    const condition = recipe.ingredients.find(
+      (line) => line.ingredientId === ref.recipeIngredientId && line.condition !== undefined,
+    )?.condition;
+
+    // Reservekategori fra P&N-produktet når matvaregruppen er for blandet til å gi en kategori
+    // (ADR 0076). Forhåndsberegnet fra navnet.
     const suggestedProduct = suggestPooreNemecekProduct(parsedName);
     const categoryFallback = suggestedProduct
       ? pooreNemecekProductCategory(suggestedProduct)
@@ -230,6 +234,7 @@ export async function handleAcquireGaps(
     const nutrition = await runNutritionAcquire({
       foods,
       name: parsedName,
+      ...(condition ? { condition } : {}),
       ...(categoryFallback ? { categoryFallback } : {}),
       dryRun,
       ...(opts.nutritionFixturesDir ? { fixturesDir: opts.nutritionFixturesDir } : {}),
@@ -257,6 +262,8 @@ export async function handleAcquireGaps(
     const dimensions: string[] = [];
     const needsReview: string[] = [];
     if (nutrition.status === "acquired") dimensions.push("ernæring");
+    // Kategorien styrer skåringen, så en ny vare uten kjent kategori må vurderes (#674).
+    if (nutrition.status === "acquired" && category === "annet") needsReview.push("kategori");
 
     // Grunnlag for biodiversitets-tieren: et ALLEREDE kjent P&N-produkt (kuratert/auto-hentet).
     // Avgjørende når miljø er dekket men biodiversitet mangler (top-up): uten dette ville bio falt
@@ -359,7 +366,7 @@ export async function handleAcquireGaps(
       needsReview.length > 0 ? ` — til manuell vurdering: ${needsReview.join(", ")}` : "";
     const base =
       nutrition.status === "acquired"
-        ? `«${parsedName}» → ${ingredientId}${category ? ` [${category}]` : ""}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`
+        ? `«${parsedName}» → ${ingredientId} fra «${nutrition.foodName}»${category ? ` [${category}]` : ""}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`
         : acquiredSomething
           ? `${ingredientId} fantes; toppet opp: ${dimensions.join(", ")}`
           : needsReview.length > 0

@@ -5,6 +5,7 @@
     "slug": "pasta-med-spinat-og-pekannotter",
     "description": "Pasta med stekt løk, hvitløk, spinat og pekannøtter, med feta om du vil.",
     "servings": 4,
+    "servingsNotInSource": true,
     "ingredients": [
       {
         "ingredientId": "ing-pasta",

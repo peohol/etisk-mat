@@ -4,6 +4,7 @@ import {
   groupRecipeDataGaps,
   missingGapDimensions,
   recipeOpenDataGaps,
+  servingsDataGap,
   withoutClosedGaps,
   type GapLike,
 } from "./ingredient-gaps-core";
@@ -78,5 +79,15 @@ describe("groupRecipeDataGaps", () => {
       { dimension: "welfare", names: ["Parmesan"] },
       { dimension: "price", names: ["Vann"] },
     ]);
+  });
+});
+
+describe("servingsDataGap (#674)", () => {
+  it("melder et anslått antall porsjoner som hull, og ingenting når kilden oppgir det", () => {
+    const gaps = servingsDataGap({ servings: 4, servingsNotInSource: true });
+    expect(groupRecipeDataGaps(gaps)).toEqual([
+      { dimension: "servings", names: ["kilden oppgir det ikke (anslag: 4)"] },
+    ]);
+    expect(servingsDataGap({ servings: 4 })).toEqual([]);
   });
 });

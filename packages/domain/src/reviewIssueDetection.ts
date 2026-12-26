@@ -7,7 +7,7 @@ import {
   equipmentMentionedInText,
   isEquipmentMentioned,
 } from "./equipment";
-import type { RecipeIngredient } from "./recipe";
+import type { Recipe, RecipeIngredient } from "./recipe";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
 import {
   checkStepContainerConsistency,
@@ -48,6 +48,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   prep_cook_inconsistency: "Feil i forberedelser/tilbereding",
   container_inconsistency: "Uklar beholder mellom stegene",
   missing_kcal_scaling: "Manglende kcal-skalering",
+  missing_servings: "Kilden oppgir ikke antall porsjoner",
 };
 
 /** Kort, ferdig formulert grunn for publiseringsgatens blocker-liste (med linjenr. der relevant). */
@@ -147,6 +148,33 @@ export function detectRecipeShapeReviewIssues(
     }
   });
   return issues;
+}
+
+/**
+ * `missing_servings` (`blocker`): kilden oppgir ikke ett bestemt antall porsjoner, så antallet i
+ * oppskriften er et anslag (#674). Næring, klima og pris per porsjon bygger på det, så oppskriften
+ * holdes tilbake til antallet er avklart. Ren funksjon.
+ */
+export function detectMissingServingsReviewIssues(
+  candidateId: string,
+  recipe: Pick<Recipe, "servings" | "servingsNotInSource">,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (!recipe.servingsNotInSource) return [];
+  return [
+    ReviewIssue.parse({
+      id: deriveReviewIssueId({ kind: "missing_servings", candidateId }),
+      kind: "missing_servings",
+      severity: "blocker",
+      subjectType: "recipe_candidate",
+      candidateId,
+      explanation:
+        `Kilden oppgir ikke ett bestemt antall porsjoner. Tallet ${recipe.servings} er et anslag, og ` +
+        "næring, klima og pris per porsjon bygger på det. Antallet må avklares før publisering.",
+      context: { estimatedServings: recipe.servings },
+      detectedAt,
+    }),
+  ];
 }
 
 /**

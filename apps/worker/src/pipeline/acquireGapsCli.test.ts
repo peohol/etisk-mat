@@ -215,6 +215,43 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     expect(result.message).not.toMatch(/P&N|vurdering: miljø/);
   });
 
+  it("henter varianten oppskriften ber om, og melder ukjent kategori til vurdering (#674)", async () => {
+    const line = (ingredientId: string, condition?: string) => ({
+      ...RECIPE.ingredients[0],
+      ingredientId,
+      ...(condition ? { condition } : {}),
+    });
+    const work = path.join(baseDir, "work", CANDIDATE.id);
+    await writeFile(
+      path.join(work, "recipe.json"),
+      JSON.stringify({
+        ...RECIPE,
+        ingredients: [line("ing-spinat", "frossen"), line("ing-brunt-sukker")],
+      }),
+    );
+    await writeFile(
+      path.join(work, "extract.json"),
+      JSON.stringify({ ...EXTRACT, ingredientLines: ["200 g spinach", "200 g brown sugar"] }),
+    );
+
+    const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+      dryRun: true,
+      foods: [
+        food("06.064", "6.2", "Spinat, rå"),
+        food("06.065", "6.2", "Spinat, fryst, rå"),
+        food("09.001", "7.1", "Sukker, brunt"),
+      ],
+      nutritionFixturesDir,
+      impactFixturesDir,
+      priceEnabled: false,
+    });
+
+    const lineFor = (id: string) => result.message.split("\n").find((l) => l.includes(id)) ?? "";
+    expect(lineFor("ing-spinat")).toContain("«Spinat, fryst, rå»");
+    expect(lineFor("ing-spinat")).toContain("[grønnsak]");
+    expect(lineFor("ing-brunt-sukker")).toContain("kategori");
+  });
+
   it("hopper over biodiversitet for ingrediens som alt er i kuratert BIO_ROWS (regresjon – ellers dup-crash)", async () => {
     // Uten denne vakta ville en allerede-kuratert ingrediens fått en DUPLIKAT biodiversitets-mapping
     // skrevet til fixturen, som bryter ALL_BIO_ROWS-invarianten ved neste innlasting.

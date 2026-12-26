@@ -39,7 +39,8 @@ const io = () => {
 const INBOX_ITEM = {
   sourceRecordId: "src-godkjent-domene",
   sourceUrl: "https://www.example.com/oppskrift/red-lentil-stew/",
-  rawSourceContent: "<html><h1>Red Lentil Stew</h1>1 cup red lentils ...</html>",
+  rawSourceContent:
+    "<html><h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>1 cup red lentils ...</html>",
 };
 
 const RESPONSES: Partial<Record<string, unknown>> = {
@@ -49,6 +50,7 @@ const RESPONSES: Partial<Record<string, unknown>> = {
     ingredientLines: ["1 cup red lentils"],
     steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
     servings: 4,
+    servingsText: "Serves 4",
     sourceUrl: INBOX_ITEM.sourceUrl,
   },
   standardize: {

@@ -88,24 +88,35 @@ export function buildAcquiredRow(food: ApiFood, retrievedAt: string): SnapshotRo
   });
 }
 
-/** Hovedmatvaregruppe (tallet før første punktum, to-sifret) → ingredienskategori. Best-effort. */
+/**
+ * Matvaregruppe i Matvaretabellen → ingredienskategori. Undergruppen («10.11») går foran
+ * hovedgruppen («10»). Gruppene 7 (sukker), 9 (drikke), 10 (diverse) og 11 (spedbarnsmat) er for
+ * blandede til å gi en kategori, og blir «annet» til en agent har vurdert varen (#674).
+ */
 const FOOD_GROUP_CATEGORY: Readonly<Record<string, IngredientCategory>> = {
   "01": "meieri",
   "02": "egg",
   "03": "kjøtt",
   "04": "fisk_skalldyr",
   "05": "korn",
+  "06": "grønnsak",
   "08": "fett_olje",
+  "10.11": "sauser_smakstilsetninger",
+  "12": "belgfrukt",
+  "13": "frukt",
+  "14": "nøtter_frø",
+  "15": "grønnsak",
+  "16": "krydder_urter",
 };
 
 /**
- * Utleder kategori fra hovedmatvaregruppen. Matvaretabellen oppgir gruppen både som «6.2» og «06»;
- * vi tar tallet før første punktum og null-padder til to sifre («6.2» → «06»). Usikre grupper
- * (06 grønt/frukt/belg, 12 krydder, 16 sukkervarer …) → «annet» (krever manuelt kategori-valg).
+ * Utleder kategori fra matvaregruppen. Matvaretabellen oppgir gruppen både som «6.2» og «06.2», så
+ * hovedgruppen null-paddes til to sifre. Ukjente og blandede grupper gir «annet» (krever vurdering).
  */
 export function inferCategory(food: ApiFood): IngredientCategory {
-  const mainGroup = (food.foodGroupId.split(".")[0] ?? "").padStart(2, "0");
-  return FOOD_GROUP_CATEGORY[mainGroup] ?? "annet";
+  const [main = "", sub] = food.foodGroupId.split(".");
+  const mainGroup = main.padStart(2, "0");
+  return FOOD_GROUP_CATEGORY[`${mainGroup}.${sub}`] ?? FOOD_GROUP_CATEGORY[mainGroup] ?? "annet";
 }
 
 /** Lager en gyldig slug (a–z0–9 + bindestrek) fra et norsk navn (translittererer æ/ø/å m.m.). */
@@ -198,9 +209,8 @@ export interface ProposeSelectionOptions {
   /** Overstyr utledet kategori (review). */
   category?: IngredientCategory;
   /**
-   * Reserve-kategori brukt KUN når matvaregruppe-utledningen gir det grove «annet» (særlig
-   * matvaregruppe 06: grønt/frukt/belg). Lar f.eks. acquire-gaps raffinere kategorien fra
-   * P&N-produktet uten å overstyre en sikker matvaregruppe-utledning (01–08). ADR 0076.
+   * Reserve-kategori brukt KUN når matvaregruppe-utledningen gir det grove «annet». Lar f.eks. acquire-gaps raffinere kategorien fra
+   * P&N-produktet uten å overstyre en sikker matvaregruppe-utledning. ADR 0076.
    */
   categoryFallback?: IngredientCategory;
   /**
@@ -240,7 +250,10 @@ export function proposeSelection(
   food: ApiFood,
   options: ProposeSelectionOptions = {},
 ): IngredientSelection {
-  const segments = food.foodName.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+  const segments = food.foodName
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
   const baseName = options.disambiguate
     ? segments.slice(0, 2).join(", ")
     : (segments[0] ?? food.foodName.trim());

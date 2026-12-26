@@ -46,6 +46,8 @@ export interface NutritionAcquireOptions {
   foods: ApiFood[];
   /** Navn å matche (når foodId ikke er gitt). */
   name?: string;
+  /** Tilstanden oppskriften ber om («frossen», «tørket» …), så riktig variant velges. */
+  condition?: string;
   /** Eksplisitt matvarekode (hopper over matchingen). */
   foodId?: string;
   /** Overstyr utledet kategori. */
@@ -80,7 +82,9 @@ export async function runNutritionAcquire(
     return { status: "no_match", message: `Fant ikke matvarekode ${opts.foodId} i katalogen.` };
   }
   if (!food && opts.name) {
-    const { best, confident, candidates } = bestAutoMatch(opts.foods, opts.name);
+    const { best, confident, candidates } = bestAutoMatch(opts.foods, opts.name, {
+      ...(opts.condition ? { condition: opts.condition } : {}),
+    });
     if (!best) return { status: "no_match", message: `Ingen relevante treff for «${opts.name}».` };
     if (!confident) {
       return {

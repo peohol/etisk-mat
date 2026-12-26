@@ -230,6 +230,13 @@ export const Recipe = z
     slug: Slug,
     description: z.string().optional(),
     servings: z.number().int().positive(),
+    /**
+     * Kilden oppgir ikke ett bestemt antall porsjoner, så `servings` er et anslag uten kilde (#674).
+     * Settes av koden etter standardiseringen, aldri av en modell. Oppskriften holdes tilbake fra
+     * publisering så lenge markøren står (`missing_servings`), fordi alle tall per porsjon bygger på
+     * antallet.
+     */
+    servingsNotInSource: z.literal(true).optional(),
     /** Anslått total tilberedningstid i minutter (valgfri metadata). */
     totalTimeMinutes: z.number().int().positive().optional(),
     /**

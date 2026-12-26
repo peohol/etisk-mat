@@ -26,7 +26,8 @@ const TEST_SOURCE_RECORD = SourceRecord.parse({
 const INPUT = {
   sourceRecordId: "src-godkjent-domene",
   sourceUrl: "https://www.example.com/oppskrift/red-lentil-stew/",
-  rawSourceContent: "<html><h1>Red Lentil Stew</h1>1 cup red lentils ...</html>",
+  rawSourceContent:
+    "<html><h1>Red Lentil Stew</h1><p>Serves <b>4</b></p>1 cup red lentils ...</html>",
 };
 
 const VALID_EXTRACT = {
@@ -35,6 +36,7 @@ const VALID_EXTRACT = {
   ingredientLines: ["1 cup red lentils"],
   steps: ["Rinse the lentils.", "Simmer for 20 minutes."],
   servings: 4,
+  servingsText: "Serves 4",
   sourceUrl: INPUT.sourceUrl,
 };
 
@@ -164,6 +166,58 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
       retrievalMethod: "manual",
       reliabilityTier: "high",
     });
+  });
+
+  it("merker antallet porsjoner som anslag når kilden ikke oppgir det (#674)", async () => {
+    const { servings: _servings, servingsText: _text, ...withoutServings } = VALID_EXTRACT;
+    const client = stubClient({ "recipe-extraction": () => JSON.stringify(withoutServings) });
+    const result = await runImportPipeline(INPUT, memoryDeps({ client }).deps);
+    expect(result.outcome).toBe("imported");
+    expect(result.recipe).toMatchObject({ servings: 4, servingsNotInSource: true });
+  });
+
+  it("stopper når oppskriften har et annet antall porsjoner enn kilden (#674)", async () => {
+    const client = stubClient({
+      "recipe-standardization": () => JSON.stringify({ ...VALID_RECIPE, servings: 2 }),
+    });
+    const { deps, savedCandidates } = memoryDeps({ client });
+    const result = await runImportPipeline(INPUT, deps);
+    expect(result.haltedAt).toBe("standardize");
+    expect(savedCandidates.at(-1)?.lastError).toContain("Kilden oppgir 4 porsjoner");
+  });
+
+  it("fjerner vekt modellen har anslått for en del, og beholder vekt kilden oppgir (#674)", async () => {
+    const ingredientLines = ["3 slices bread", "2 cans (400 g each) tomatoes"];
+    const line = (
+      ingredientId: string,
+      index: number,
+      count: number,
+      mass: number,
+      part: string,
+    ) => ({
+      ingredientId,
+      sourceLines: [ingredientLines[index]],
+      displayQuantity: count,
+      displayUnit: "stk",
+      countedUnit: part,
+      canonicalQuantity: mass,
+      canonicalUnit: "g",
+    });
+    const client = stubClient({
+      "recipe-extraction": () => JSON.stringify({ ...VALID_EXTRACT, ingredientLines }),
+      "recipe-standardization": () =>
+        JSON.stringify({
+          ...VALID_RECIPE,
+          ingredients: [line("ing-loff", 0, 3, 90, "skive"), line("ing-tomat", 1, 2, 800, "boks")],
+        }),
+    });
+    const { deps, savedCandidates } = memoryDeps({ client });
+    const result = await runImportPipeline(INPUT, deps);
+    expect(savedCandidates.at(-1)?.lastError).toBeUndefined();
+    expect(result.recipe?.ingredients.map((item) => item.canonicalQuantity)).toEqual([
+      undefined,
+      800,
+    ]);
   });
 
   it("ikke-godkjent kilde stopper standardiseringen (defense-in-depth, ADR 0051/0055)", async () => {

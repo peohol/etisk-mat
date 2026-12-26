@@ -4,6 +4,7 @@
   "slug": "gazpacho",
   "description": "Kald spansk grønnsakssuppe av tomat, paprika og agurk, kjørt grov i blender og servert iskald med sprøtt brød og finhakket grønnsaksgarnityr.",
   "servings": 4,
+  "servingsNotInSource": true,
   "totalTimeMinutes": 45,
   "ingredients": [
     {
@@ -52,8 +53,6 @@
       "ingredientId": "ing-mvt-hvitlok",
       "displayQuantity": 1,
       "displayUnit": "stk",
-      "canonicalQuantity": 3,
-      "canonicalUnit": "g",
       "countedUnit": "fedd",
       "section": "Suppe",
       "optional": false

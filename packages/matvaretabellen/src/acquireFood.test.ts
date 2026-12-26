@@ -121,11 +121,25 @@ describe("inferCategory", () => {
     expect(inferCategory(buildApiFood({ foodGroupId: "1.4.4" }))).toBe("meieri");
   });
 
-  it("faller tilbake til «annet» for usikre grupper", () => {
-    expect(inferCategory(buildApiFood({ foodGroupId: "6.2" }))).toBe("annet"); // grønt/frukt/belg
-    expect(inferCategory(buildApiFood({ foodGroupId: "12" }))).toBe("annet"); // krydder
-    expect(inferCategory(buildApiFood({ foodGroupId: "16" }))).toBe("annet"); // sukkervarer
+  // Gruppene er lest av Matvaretabellens egen gruppeliste, ikke av koden (#674).
+  it.each([
+    ["søtpotet 06.136", "6.2", "grønnsak"],
+    ["kidneybønner 06.090", "12", "belgfrukt"],
+    ["vannmelon 06.543", "13.2", "frukt"],
+    ["pekannøtter 06.593", "14.2", "nøtter_frø"],
+    ["potet", "15.1", "grønnsak"],
+    ["kanel 06.156", "16", "krydder_urter"],
+    ["soyasaus 10.126", "10.11", "sauser_smakstilsetninger"],
+  ])("gir %s (gruppe %s) kategorien %s", (_food, foodGroupId, category) => {
+    expect(inferCategory(buildApiFood({ foodGroupId }))).toBe(category);
   });
+
+  it.each(["7.1", "9.6", "10.1", "10.7", "11.1"])(
+    "gir «annet» for den blandede gruppen %s",
+    (id) => {
+      expect(inferCategory(buildApiFood({ foodGroupId: id }))).toBe("annet");
+    },
+  );
 });
 
 describe("rowSourceIds + mergeSourceCodes (ADR 0073: provenans for kildekoder)", () => {
@@ -241,7 +255,7 @@ describe("proposeSelection", () => {
     expect(selection.canonicalName).toBe("Gulrot");
     expect(selection.slug).toBe("gulrot");
     expect(selection.ingredientId).toBe("ing-mvt-gulrot");
-    expect(selection.category).toBe("annet"); // 06 → utledet «annet»
+    expect(selection.category).toBe("grønnsak"); // gruppe 06
     expect(selection.rationale).toMatch(/utledet av matvaregruppe/);
   });
 
@@ -254,11 +268,10 @@ describe("proposeSelection", () => {
   });
 
   it("bruker categoryFallback NÅR matvaregruppe-utledningen gir «annet» (ADR 0076)", () => {
-    const selection = proposeSelection(
-      buildApiFood({ foodName: "Pastinakk, rå", foodGroupId: "06.0" }),
-      { categoryFallback: "grønnsak" },
-    );
-    expect(selection.category).toBe("grønnsak");
+    const selection = proposeSelection(buildApiFood({ foodName: "Hummus", foodGroupId: "10.6" }), {
+      categoryFallback: "belgfrukt",
+    });
+    expect(selection.category).toBe("belgfrukt");
     expect(selection.rationale).toMatch(/avledet av P&N-produktkategori/);
   });
 

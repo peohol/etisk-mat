@@ -11,6 +11,9 @@ import {
   crossCheckIngredientQuantities,
   quantitiesNotHighestInRange,
   withSourceRange,
+  withServingsOrigin,
+  withoutEstimatedPieceMass,
+  servingsMismatch,
   detectCompositeIngredientReviewIssues,
   detectContainerInconsistencyReviewIssues,
   detectEquipmentReviewIssues,
@@ -18,6 +21,7 @@ import {
   detectMissingKcalScalingReviewIssues,
   detectMissingNutritionReviewIssues,
   detectMissingPriceReviewIssues,
+  detectMissingServingsReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
@@ -612,9 +616,16 @@ export async function runStandardizeStep(
     );
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
+  const wrongServings = servingsMismatch(extract, standardization.data);
+  if (wrongServings !== null) {
+    const halted = await haltCandidate(candidate, wrongServings, stores);
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  // Vekten av et stykke eller en del kommer fra kildebelagte fakta, aldri fra modellen (#674).
+  const ingredients = standardization.data.ingredients.map(withoutEstimatedPieceMass);
   // Oppgir kilden et intervall, gjelder høyeste verdi (#616). Først, så
   // meldingen forklarer regelen og oppgir riktig verdi.
-  const notHighest = [...quantitiesNotHighestInRange(standardization.data.ingredients).values()];
+  const notHighest = [...quantitiesNotHighestInRange(ingredients).values()];
   if (notHighest.length > 0) {
     const detail = notHighest.map((line) => line.explanation).join(" ");
     const halted = await haltCandidate(candidate, `Mengdeintervall (ADR 0101): ${detail}`, stores);
@@ -623,10 +634,7 @@ export async function runStandardizeStep(
   // Deterministisk mengde-kryssjekk (ADR 0101): re-parse kildens masse-/volummengder med ren kode
   // og stopp til review hvis et eksplisitt oppgitt tall ikke gjenfinnes i utkastet (mulig feilavlest
   // tall fra LLM-en). Konservativ – hopper over tellinger og ukjente enheter.
-  const mismatches = crossCheckIngredientQuantities(
-    extract.ingredientLines,
-    standardization.data.ingredients,
-  );
+  const mismatches = crossCheckIngredientQuantities(extract.ingredientLines, ingredients);
   if (mismatches.length > 0) {
     const detail = mismatches.map((m) => `«${m.line}» (${m.sourceQuantity} ${m.unit})`).join(", ");
     const halted = await haltCandidate(
@@ -639,17 +647,17 @@ export async function runStandardizeStep(
   // Regnskap for kildelinjene (#609): kryssjekken over hopper over cups, oz og antall. Her skal hver
   // kildelinje som oppgir en mengde, uansett mål, gjenfinnes i en oppskriftslinje som har mengde.
   const accountingError = describeSourceLineAccounting(
-    accountForSourceLines(extract.ingredientLines, standardization.data.ingredients),
+    accountForSourceLines(extract.ingredientLines, ingredients),
   );
   if (accountingError !== null) {
     const halted = await haltCandidate(candidate, accountingError, stores);
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
   // Koden legger til nedre verdi i et intervall, så leseren ser hele (#616).
-  const standardized: Recipe = {
-    ...standardization.data,
-    ingredients: standardization.data.ingredients.map(withSourceRange),
-  };
+  const standardized = withServingsOrigin(
+    { ...standardization.data, ingredients: ingredients.map(withSourceRange) },
+    extract,
+  );
   let advanced = await advanceCandidate(
     candidate,
     "standardized",
@@ -1049,7 +1057,7 @@ export async function recipeBorrowedNutrition(
  */
 export async function runGatherEvidenceStep(
   candidate: RecipeCandidate,
-  recipe: Pick<Recipe, "id" | "ingredients">,
+  recipe: Pick<Recipe, "id" | "ingredients" | "servings" | "servingsNotInSource">,
   stores: PipelineStores,
 ): Promise<StepResult<RecipeEvidenceGatheringResult>> {
   const startedAt = nowOf(stores)().toISOString();
@@ -1079,7 +1087,10 @@ export async function runGatherEvidenceStep(
     !readiness.viable && readiness.substantialLines === 0 && readiness.unspecifiedLines > 0;
   if (isUnspecifiedTemplate && stores.reviewIssues) {
     const detectedAt = nowOf(stores)().toISOString();
-    const shapeIssues = detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt);
+    const shapeIssues = [
+      ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
+      ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
+    ];
     await stores.reviewIssues.save(candidate.id, shapeIssues);
     // Ingen `lastError`: dette er en normal ruting til vurdering, ikke et stoppet forsøk – forklaringen
     // ligger i review-issuene admin faktisk løser, ikke i en feiltekst.
@@ -1962,6 +1973,7 @@ export async function runReviewStep(
           .map((step) => step.text)
       : recipe.steps;
   const detectedReviewIssues = [
+    ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, equipmentStepTexts, detectedAt),
     ...detectUnusedIngredientReviewIssues(
