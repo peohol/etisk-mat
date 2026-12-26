@@ -4,7 +4,7 @@
       "id": "s-0",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: en middels stor tomat, mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
+      "text": "Finn frem alt: en middels stor tomat, 71 g fersk mozzarella, noen basilikumblader, ca. 10 g olivenolje og litt balsamicoeddik til dryssing, og italiensk krydder etter smak.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -20,7 +20,9 @@
           "recipeIngredientPosition": 1
         },
         {
-          "recipeIngredientPosition": 3
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 10,
+          "displayUnit": "g"
         },
         {
           "recipeIngredientPosition": 4
@@ -65,7 +67,7 @@
       "id": "s-3",
       "order": 3,
       "kind": "prep",
-      "text": "Skjær mozzarellaen i skiver.",
+      "text": "Skjær den ferske mozzarellaen i skiver.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2,
@@ -84,7 +86,7 @@
       "id": "s-4",
       "order": 4,
       "kind": "combine",
-      "text": "Legg en skive mozzarella oppå hver tomatskive på serveringsfatet.",
+      "text": "Legg en skive fersk mozzarella oppå hver tomatskive på serveringsfatet.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -130,13 +132,15 @@
       "id": "s-7",
       "order": 7,
       "kind": "serve",
-      "text": "Drypp litt balsamicoeddik og olivenolje over toppen uten å blande dem sammen, og server salaten fersk.",
+      "text": "Drypp ca. 10 g olivenolje og litt balsamicoeddik over toppen uten å blande dem sammen, og server salaten fersk.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 4
         },
         {
-          "recipeIngredientPosition": 3
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 10,
+          "displayUnit": "g"
         }
       ],
       "equipment": [
