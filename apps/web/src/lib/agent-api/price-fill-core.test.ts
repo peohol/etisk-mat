@@ -157,6 +157,38 @@ describe("prisversjon fra agentens strekkoder", () => {
     ]);
   });
 
+  it("en sammenlignbar vare uten fersk pris trekker ikke spennet ned når hovedvaren er fersk (#640)", async () => {
+    const observeWith = (mainDay: string) => {
+      const at = (ean: string, price: number, day: string) => ({
+        ...product(ean, price, 1000),
+        current_price: { price, date: `${day}T08:00:00.000Z` },
+      });
+      const offers: Record<string, ReturnType<typeof at>[]> = {
+        "7038010000737": [at("7038010000737", 60, mainDay)],
+        "7311041013663": [at("7311041013663", 70, "2026-12-25")],
+        "7038010010187": [at("7038010010187", 40, "2023-04-14")],
+      };
+      return observeFromEans({
+        ingredientId: "ing-mvt-bulgur",
+        eans: Object.keys(offers),
+        ctx: {},
+        retrievedAt: "2026-12-26T07:00:00.000Z",
+        fetchByEan: async (ean) => offers[ean] ?? [],
+      });
+    };
+    const fresh = await observeWith("2026-12-25");
+    expect(fresh).toMatchObject({
+      ok: true,
+      observation: { nokPerKg: 60, nokPerKgLow: 60, nokPerKgHigh: 70, bandSampleSize: 2 },
+    });
+    if (fresh.ok) expect(fresh.notes.at(-1)).toContain("fordi prisen er gammel");
+    // Er hovedvaren selv gammel, er også de andre gamle prisene med.
+    expect(await observeWith("2023-04-14")).toMatchObject({
+      ok: true,
+      observation: { nokPerKg: 60, nokPerKgLow: 40, nokPerKgHigh: 70, bandSampleSize: 3 },
+    });
+  });
+
   it("sammenlignbare varer gir typisk spenn rundt hovedtallet", async () => {
     const result = await observe(["7038010000737", "7311041013663"]);
     expect(result).toMatchObject({

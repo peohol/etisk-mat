@@ -356,6 +356,10 @@ export type {
   PrepareSinglePublishedRecipeResult,
 } from "./import/publishedCorpusSeed";
 export {
+  syncPipelineIngredients,
+  type SyncPipelineIngredientsResult,
+} from "./import/syncPipelineIngredients";
+export {
   evaluateLiveProjectionGuard,
   buildPublishedCorpusRepositoriesFromClient,
 } from "./import/liveProjection";

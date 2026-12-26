@@ -2,12 +2,14 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   createSupabaseAgentApiPorts,
+  createSupabaseNewIngredientPort,
   createSupabaseNotApplicablePort,
   type AgentApiPorts,
 } from "@etisk-mat/agent-api";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createWebGapPort } from "./gap-port";
 import { createWebPricePort } from "./gap-fill-price";
+import { syncNewIngredients } from "./new-ingredient-sync";
 import { createWebRecipeDecisionPort } from "./recipe-decision-port";
 import { createWebRecipeImportPort } from "./recipe-import-port";
 import { createWebRecipeIssuePort } from "./recipe-issue-port";
@@ -20,6 +22,10 @@ import { createWebRecipeIssuePort } from "./recipe-issue-port";
 export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
   return {
     ...createSupabaseAgentApiPorts(client, ingredientIdentity),
+    newIngredients: {
+      ...createSupabaseNewIngredientPort(client),
+      syncFromPipeline: () => syncNewIngredients(client),
+    },
     gaps: createWebGapPort(),
     prices: createWebPricePort(),
     notApplicable: createSupabaseNotApplicablePort(client),

@@ -82,7 +82,7 @@ export {
 export { ingredientIdFor } from "./ingredientLookup";
 export type { NewIngredientChoice } from "./ingredientDedup";
 export { NEW_INGREDIENT_REVIEW_DETAIL } from "./newIngredients";
-export type { NewIngredientPort } from "./newIngredients";
+export type { NewIngredientPort, PipelineIngredientSync } from "./newIngredients";
 export { createSupabaseNewIngredientPort } from "./newIngredientsSupabase";
 export type {
   ClarificationOutcome,
