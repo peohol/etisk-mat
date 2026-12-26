@@ -26,8 +26,10 @@ der ingen godkjent kilde finnes. Repo-eier vil at leseren skal få en skår med 
    rubrikkene.
 4. **Ukjent vekt eller kalorier** gir fortsatt «Ikke vurdert».
 5. **Merknaden** ligger i skårens forklaring (`explanation.notices`) og vises under dyrevelferd og etikk.
-6. **«Gjør synlig»** stoppes ikke av et velferdshull skåren har tatt høyde for, når agentene ikke kan fylle
-   det. Hullet står fortsatt i hulloversikten, så en ny kilde erstatter lånet uten kodeendring.
+6. **«Gjør synlig»** stoppes ikke av et velferdshull skåren har tatt høyde for, når varen ikke kan få et
+   kildedyr (honning). Kjøtt, egg og norsk meieri skal ha skåren til sitt eget dyr og stopper til hullet er
+   fylt, også storfe, som mangler rubrikk (#760). Hullet står fortsatt i hulloversikten, så en ny kilde
+   erstatter lånet uten kodeendring.
 7. **Valgene er innstillinger** i `packages/scoring/src/welfarePolicy.ts`: grensen, hvilke skårer som avgjør,
    og om bare den animalske delen teller.
 
@@ -43,5 +45,5 @@ så bevisene og medianen regnes av samme tall.
 - Verste fall er bare en måling. Den lagres ikke, vises ikke og gir aldri veto. Kritiske funn fra andre
   ingredienser gir veto som før.
 - «Vegansk» følger fortsatt ingrediensene, aldri skåren.
-- Storfe til kjøtt har ingen rubrikk og låner skår, men hullet regnes som fyllbart for agentene. En rett med
-  storfe kan derfor ikke gjøres synlig før det er avklart.
+- Storfe til kjøtt har ingen rubrikk og låner skår. En rett med storfe kan ikke gjøres synlig før rubrikken er
+  på plass (#760).

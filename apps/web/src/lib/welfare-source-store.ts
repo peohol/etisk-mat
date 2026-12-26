@@ -54,8 +54,8 @@ export function welfareSourceIneligibility(
 }
 
 /**
- * Hvorfor agenter ikke kan fylle et velferdshull, gitt redaksjonens regler, eller null når de kan. Brukes av
- * hulloversikten og av sjekken for om en oppskrift er publiseringsklar (#756), så de aldri er uenige.
+ * Hvorfor agenter ikke kan fylle et velferdshull, gitt redaksjonens regler, eller null når de kan. Delt av
+ * hulloversikten og `isLastingWelfareGap`, så de aldri er uenige.
  */
 export function welfareGapBlockedReason(
   gap: { ingredientId: string; slug: string; category: string },
@@ -64,6 +64,21 @@ export function welfareGapBlockedReason(
   return welfareSourceIneligibility(gap.ingredientId, {
     foreignDairyProxyAllowed: ruleAllowsForeignDairyProxy(rules, gap),
   });
+}
+
+/**
+ * Kan hullet aldri fylles med et kildedyr (honning)? Bare da kan en oppskrift gjøres synlig med en skår som
+ * er regnet uten ingrediensen eller lånt (#756). Kjøtt, egg og norsk meieri skal ha skåren til sitt eget dyr,
+ * så hullet stopper også når dyret ennå mangler rubrikk og agentene derfor ikke kan fylle det (storfe, #760).
+ */
+export function isLastingWelfareGap(
+  gap: { ingredientId: string; slug: string; category: string },
+  rules: readonly Clarification[],
+): boolean {
+  return (
+    welfareGapBlockedReason(gap, rules) !== null &&
+    !eligibleWelfareIngredientIds().has(gap.ingredientId)
+  );
 }
 
 export async function storeWelfareSource(

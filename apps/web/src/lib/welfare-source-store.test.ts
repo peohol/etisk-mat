@@ -7,7 +7,8 @@ vi.mock("@/lib/supabase/ingredient-welfare-source", () => ({
   getIngredientWelfareSourceRepository: () => ({ upsert }),
 }));
 
-const { storeWelfareSource, welfareSourceIneligibility } = await import("./welfare-source-store");
+const { isLastingWelfareGap, storeWelfareSource, welfareSourceIneligibility } =
+  await import("./welfare-source-store");
 const { FOREIGN_DAIRY_PROXY_NOTE, isSameAgentWelfareFill } = await import("./agent-api/agent-fill");
 
 const PARMESAN = "ing-mvt-parmesan";
@@ -74,5 +75,21 @@ describe("animalske varer uten kildedyr (#714)", () => {
 
   it("en plante sies fortsatt å ikke være animalsk", () => {
     expect(welfareSourceIneligibility("ing-mvt-gulrot")).toMatch(/ikke animalsk/);
+  });
+});
+
+describe("isLastingWelfareGap (#756)", () => {
+  const gap = (ingredientId: string, category: string) => ({
+    ingredientId,
+    slug: ingredientId,
+    category,
+  });
+
+  it("honning kan aldri få et kildedyr, så hullet stopper ikke «Gjør synlig»", () => {
+    expect(isLastingWelfareGap(gap("ing-mvt-honning", "tørrvare"), [])).toBe(true);
+  });
+
+  it("oksekjøtt venter på sin egen rubrikk, så hullet stopper (#760)", () => {
+    expect(isLastingWelfareGap(gap("ing-oksekjott", "kjøtt"), [])).toBe(false);
   });
 });

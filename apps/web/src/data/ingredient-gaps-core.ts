@@ -108,21 +108,21 @@ export function recipeOpenDataGaps(
 }
 
 /**
- * Fjerner velferdshullene skåringen alt har tatt høyde for (#756). Bare hull agentene ikke kan fylle
- * (`beyondAgents`) slipper gjennom: kan hullet fylles, skal det fylles før oppskriften vises. Hullet står
+ * Fjerner velferdshullene skåringen alt har tatt høyde for (#756). Bare hull som aldri kan fylles med et
+ * kildedyr (`isLasting`) slipper gjennom: andre skal fylles før oppskriften vises. Hullet står
  * fortsatt i hulloversikten, så en ny kilde erstatter den lånte skåren. Ren funksjon.
  */
 export function withoutHandledWelfareGaps(
   gaps: readonly RecipeDataGap[],
   handledIds: ReadonlySet<string>,
-  beyondAgents: (ingredientId: string) => boolean,
+  isLasting: (ingredientId: string) => boolean,
 ): RecipeDataGap[] {
   return gaps.filter(
     ({ dimension, ingredientId }) =>
       dimension !== "welfare" ||
       ingredientId === undefined ||
       !handledIds.has(ingredientId) ||
-      !beyondAgents(ingredientId),
+      !isLasting(ingredientId),
   );
 }
 

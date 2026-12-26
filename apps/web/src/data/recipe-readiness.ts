@@ -32,7 +32,7 @@ import {
 } from "@/lib/recipe-data";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
-import { welfareGapBlockedReason } from "@/lib/welfare-source-store";
+import { isLastingWelfareGap } from "@/lib/welfare-source-store";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
@@ -43,7 +43,7 @@ import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review"
  * Publiseringsklar (ADR 0190): en oppskrift er klar for katalogen først når hver ingrediens har alt på
  * plass – næring, klimaavtrykk, pris og (der det gjelder) dyrevelferd – eller hullet er avklart som
  * «ikke aktuelt» og godkjent av kontrollen, og hver linje med mengde kan regnes om til gram (#582). Et
- * velferdshull agentene ikke kan fylle, stopper ikke når skåren er regnet uten ingrediensen eller lånt (#756).
+ * velferdshull som aldri kan fylles (honning), stopper ikke når skåren er regnet uten ingrediensen eller lånt (#756).
  * Det eneste redaktøren da legger til selv, er bildet. Hullene leses levende (samme mål som ingredienssiden), ikke fra de foreldede problemkortene.
  */
 
@@ -77,9 +77,9 @@ export async function loadRecipeDataGapsByCandidate(
     !(line.reason === "missing_canonical_mass" && ruleAllowsCountedSpiceWithoutWeight(rules, line));
   const recipesById = pipelineRecipesById();
   const gapByIngredientId = new Map(gaps.map((gap) => [gap.ingredientId, gap] as const));
-  const beyondAgents = (ingredientId: string) => {
+  const isLasting = (ingredientId: string) => {
     const gap = gapByIngredientId.get(ingredientId);
-    return gap !== undefined && welfareGapBlockedReason(gap, rules) !== null;
+    return gap !== undefined && isLastingWelfareGap(gap, rules);
   };
   // Ingrediensene uten velferdsdata som skåren tar høyde for, målt med samme data som nettsiden.
   const handledWelfareIds = async (recipe: Recipe): Promise<ReadonlySet<string>> => {
@@ -112,7 +112,7 @@ export async function loadRecipeDataGapsByCandidate(
     const lacksWelfare = dataGaps.some((gap) => gap.dimension === "welfare");
     result.set(candidateId, [
       ...(lacksWelfare
-        ? withoutHandledWelfareGaps(dataGaps, await handledWelfareIds(recipe), beyondAgents)
+        ? withoutHandledWelfareGaps(dataGaps, await handledWelfareIds(recipe), isLasting)
         : dataGaps),
       ...servingsDataGap(recipe),
     ]);
