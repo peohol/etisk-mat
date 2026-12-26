@@ -173,7 +173,7 @@ export default async function NewRecipePage({
                       {formatDate(submission.createdAt)}
                     </span>
                   </div>
-                  {submission.sourceTitle ? (
+                  {submission.sourceTitle && submission.rawText !== submission.sourceUrl ? (
                     <p className="mt-1 text-xs text-gray-500">{preview}…</p>
                   ) : null}
                   {submission.sourceUrl && /^https?:\/\//i.test(submission.sourceUrl) ? (

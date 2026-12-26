@@ -49,15 +49,3 @@ export const IngredientReviewDecision = z
     }
   });
 export type IngredientReviewDecision = z.infer<typeof IngredientReviewDecision>;
-
-/**
- * Ingrediens-id-er som fortsatt venter på review: de i `candidateIngredientIds` som ikke har en
- * beslutning ennå. Ren funksjon – brukes til å bygge admin-køen (filer = innboks, Supabase = fasit).
- */
-export function pendingReviewIngredientIds(
-  candidateIngredientIds: readonly string[],
-  decisions: readonly IngredientReviewDecision[],
-): string[] {
-  const decided = new Set(decisions.map((decision) => decision.ingredientId));
-  return candidateIngredientIds.filter((id) => !decided.has(id));
-}

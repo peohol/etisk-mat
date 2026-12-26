@@ -27,7 +27,8 @@ utdatert med en gang de var laget. Knappene som fylte dem, var alt fjernet.
    som `fill_gap` hvis agenter kan fylle det. `payload.rejected` har valget som ble fjernet og eventuelt
    redaktørens kommentar, på samme form som når kontrolløren underkjenner. Før ble kommentaren et hint.
 5. **`/admin/ingredients` og «Send til ny kjøring» består** til nye ingredienser og utføreren er
-   prøvd på reelle oppskrifter (pilot B og E, #607).
+   prøvd på reelle oppskrifter (pilot B og E, #607). *Begge er prøvd og fjernet 2026-12-26 (ADR 0180 og
+   0188). Nye ingredienser avgjøres i agentkøen, og nye kjøringer bestilles med `request_recipe_reruns`.*
 
 ## Konsekvenser
 

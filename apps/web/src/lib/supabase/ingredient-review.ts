@@ -3,12 +3,11 @@ import { SupabaseIngredientReviewDecisionRepository } from "@etisk-mat/repositor
 import { createSupabaseAdminClient } from "./admin";
 
 /**
- * Server-only tilkobling til admins ingrediens-review-beslutninger (ADR 0062/0066).
+ * Server-only tilkobling til beslutningene om nye ingredienser (ADR 0062/0180). Agentkøen skriver dem
+ * etter uavhengig kontroll; katalogen og fil-køen leser dem.
  *
- * Admin-køen er uautentisert (foreløpig), og `ingredient_review_decisions` har RLS uten policyer
- * (server-only). Skrivingen går derfor via service_role-klienten (createSupabaseAdminClient), som
- * omgår RLS – aldri fra nettleseren. Returnerer `null` når Supabase ikke er konfigurert (lokal/CI
- * uten miljøvariabler), slik at admin-siden degraderer pent i stedet for å krasje.
+ * `ingredient_review_decisions` har RLS uten policyer, så oppslaget går via service_role-klienten, aldri
+ * fra nettleseren. Returnerer `null` når Supabase ikke er konfigurert (lokal/CI uten miljøvariabler).
  */
 export function getIngredientReviewRepository(): SupabaseIngredientReviewDecisionRepository | null {
   const client = createSupabaseAdminClient();

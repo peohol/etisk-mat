@@ -95,11 +95,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default async function AdminLandingPage() {
   const [d, tasks] = await Promise.all([loadAdminDashboard(), loadAdminTaskCounts()]);
   const nothingWaiting =
-    d.openQuestions === 0 &&
-    tasks.gaps === 0 &&
-    d.pendingIngredientReviews === 0 &&
-    d.needsReviewRecipes === 0 &&
-    d.inboxItems === 0;
+    d.openQuestions === 0 && tasks.gaps === 0 && d.needsReviewRecipes === 0 && d.inboxItems === 0;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -142,16 +138,6 @@ export default async function AdminLandingPage() {
                 cta="Se dem"
               />
             ) : null}
-            {d.pendingIngredientReviews > 0 ? (
-              <AttentionCard
-                tone="action"
-                count={d.pendingIngredientReviews}
-                title="Nye ingredienser"
-                description="Nye ingredienser systemet har funnet. Godkjenn som ny, slå sammen med en eksisterende, eller avvis."
-                href="/admin/ingredients"
-                cta="Ta stilling til dem"
-              />
-            ) : null}
             {d.needsReviewRecipes > 0 ? (
               <AttentionCard
                 tone="review"
@@ -191,11 +177,6 @@ export default async function AdminLandingPage() {
             href="/admin/recipes/new"
             title="Ny oppskrift"
             description="Lim inn en oppskrift i fritekst. Den legges i innboksen og behandles automatisk."
-          />
-          <ToolLink
-            href="/admin/ingredients"
-            title="Nye ingredienser"
-            description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis dem."
           />
           <ToolLink
             href="/admin/gaps"

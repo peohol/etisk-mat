@@ -27,14 +27,13 @@ import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers }
 /**
  * Nye ingredienser som agentoppgave (ADR 0180, adminavvikling trinn B).
  *
- * Pipelinen foreslår nye ingredienser som utkast (status `draft`). I stedet for at en redaktør
- * godkjenner, slår sammen eller avviser dem i `/admin/ingredients`, tar en agent en `review_ingredient`-
+ * Pipelinen foreslår nye ingredienser som utkast (status `draft`). En agent tar en `review_ingredient`-
  * oppgave, søker i eksisterende ingredienser og aliaser og velger én av tre: slå sammen med en
  * eksisterende (`merge`), legge navnet til som alias på en eksisterende (`alias`) eller opprette ny
  * (`create_new`). Koden avgjør deterministisk hva som er et duplikat (`ingredientDedup.ts`), og ingenting
  * lagres før en uavhengig kontrollør har godkjent valget med `review_new_ingredient`. Da skrives
- * beslutningen til samme tabell som admin bruker (`ingredient_review_decisions`), så fil-køen og
- * adminsiden ser den som vanlig. Usikre tilfeller går til avklaringskøen.
+ * beslutningen til `ingredient_review_decisions`, som fil-køen og katalogen leser. Usikre tilfeller går
+ * til avklaringskøen.
  *
  * Pipelinen gjetter en grov kategori på utkastet (ofte «annet»). Sammen med `create_new` kan agenten
  * foreslå en riktigere kategori (#683). Den kontrolleres og lagres sammen med valget, som samme
