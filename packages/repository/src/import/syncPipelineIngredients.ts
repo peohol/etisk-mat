@@ -1,4 +1,4 @@
-import { Ingredient } from "@etisk-mat/domain";
+import { Ingredient, Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { createFixtureIdToUuidMapper, type IdMapper } from "./idMapping";
 import type { RawPipelineCorpus } from "./publishedCorpusSeed";
@@ -10,7 +10,8 @@ import {
 /**
  * Overfører NYE ingredienser fra fil-pipelinen til databasen (ADR 0180): utkast uten Matvaretabellen-
  * motpart, og Matvaretabellen-ingredienser `acquire-gaps` har hentet. Agentkøen leser databasen, så uten
- * dette når ingen av dem køen. Bare rader som mangler, legges til: en rad som finnes, endres aldri, og
+ * dette når ingen av dem køen. Bare ingredienser en oppskrift i fil-køen faktisk bruker, tas med, så et
+ * utkast som er rettet bort fra oppskriften, ikke blir en oppgave. Bare rader som mangler, legges til: en rad som finnes, endres aldri, og
  * oppskrifter røres ikke. Kjøres på nytt uten bivirkninger, også etter et avbrudd.
  */
 
@@ -24,7 +25,7 @@ export interface SyncPipelineIngredientsResult {
 }
 
 export interface SyncPipelineIngredientsOptions {
-  raw: Pick<RawPipelineCorpus, "ingredientDrafts">;
+  raw: RawPipelineCorpus;
   /** Matvaretabellen-ingrediensene som skal finnes. Standard: hele korpuset. */
   corpus?: readonly Ingredient[];
   mapId?: IdMapper;
@@ -41,6 +42,12 @@ export async function syncPipelineIngredients(
   const existing = await repositories.ingredients.list();
   const knownIds = new Set(existing.map((ingredient) => ingredient.id));
   const knownSlugs = new Set(existing.map((ingredient) => ingredient.slug));
+
+  const used = new Set(
+    options.raw.recipes.flatMap((raw) =>
+      Recipe.parse(raw).ingredients.map((line) => line.ingredientId),
+    ),
+  );
 
   const addDraft = (draft: Ingredient) => () =>
     repositories.ingredients.save({
@@ -66,7 +73,7 @@ export async function syncPipelineIngredients(
       ingredient,
       add: addFromCorpus(ingredient),
     })),
-  ].filter(({ ingredient }) => !knownIds.has(mapId(ingredient.id)));
+  ].filter(({ ingredient }) => used.has(ingredient.id) && !knownIds.has(mapId(ingredient.id)));
 
   const result: SyncPipelineIngredientsResult = { added: [], conflicts: [], remaining: 0 };
   for (const { ingredient, add } of candidates) {

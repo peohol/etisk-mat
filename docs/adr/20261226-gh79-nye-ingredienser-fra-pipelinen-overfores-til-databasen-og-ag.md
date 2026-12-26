@@ -22,7 +22,8 @@ oppskriftskjøring og agentkøen:
 
 1. **Overføringen er en del av køhandlingen.** `enqueue_new_ingredient_tasks` legger først ingrediensene
    som mangler, inn i databasen (`syncPipelineIngredients`): utkastene, og Matvaretabellen-ingrediensene
-   `acquire-gaps` har hentet, med bevisene sine. Det finnes ikke noe eget steg å glemme.
+   `acquire-gaps` har hentet, med bevisene sine. Bare ingredienser en oppskrift i fil-køen bruker, tas
+   med, så et utkast som er rettet bort fra oppskriften, ikke blir en oppgave. Det finnes ikke noe eget steg å glemme.
 2. **Bare tillegg.** En rad som finnes, endres aldri, så redaktørens og agentenes endringer står.
    Oppskrifter røres ikke, og bare utkast (`draft`) overføres. Har en annen ingrediens samme slug, meldes
    det som `conflicts` og ingenting skrives.
@@ -38,7 +39,7 @@ oppskriftskjøring og agentkøen:
 
 ## Konsekvenser
 
-- En test sjekker at alle utkast i den committede fil-køen kommer med. Den ville avdekket feilen.
+- En test sjekker at alle utkast oppskriftene i den committede fil-køen bruker, kommer med. Den ville avdekket feilen.
 - En ny kategori eller et nytt navn i filene oppdaterer ikke en ingrediens som alt er overført; det gjøres
   som ellers med redaktørens overlegg.
 - Den manuelle seed-workflowen trengs ikke for nye ingredienser.

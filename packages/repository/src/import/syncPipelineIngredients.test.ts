@@ -4,6 +4,7 @@ import {
   EvidenceItem,
   Ingredient,
   ProvenanceRun,
+  Recipe,
   SourceMetadata,
   SourceRecord,
 } from "@etisk-mat/domain";
@@ -45,10 +46,38 @@ const draft = (id: string, overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+/** Fil-kø der én oppskrift bruker korpuset over og de oppgitte utkastene. */
+const queue = (drafts: { id: string }[], usedIds = drafts.map(({ id }) => id)) => ({
+  ingredientDrafts: drafts,
+  recipes: [
+    {
+      id: "recipe-test",
+      title: "Test",
+      slug: "test",
+      servings: 2,
+      ingredients: [...corpus.map(({ id }) => id), ...usedIds].map((ingredientId) => ({
+        ingredientId,
+        displayQuantity: 1,
+        displayUnit: "stk",
+      })),
+      steps: ["Bland alt."],
+      source: {
+        id: "src-test",
+        sourceType: "other",
+        title: "Test",
+        retrievedAt: "2026-12-26T06:30:00.000Z",
+      },
+      status: "draft",
+      createdAt: "2026-12-26T06:30:00.000Z",
+      updatedAt: "2026-12-26T06:30:00.000Z",
+    },
+  ],
+});
+
 describe("syncPipelineIngredients (ADR 0180)", () => {
   it("legger til nye utkast og Matvaretabellen-ingredienser med bevisene sine, én gang", async () => {
     const repos = makeRepos();
-    const raw = { ingredientDrafts: [draft("ing-testsirup")] };
+    const raw = queue([draft("ing-testsirup")]);
     const first = await syncPipelineIngredients(repos, { raw, corpus });
     expect(first).toMatchObject({ conflicts: [], remaining: 0 });
     expect(first.added).toHaveLength(corpus.length + 1);
@@ -63,15 +92,20 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
     expect(again).toEqual({ added: [], conflicts: [], remaining: 0 });
   });
 
-  it("får med hvert utkast i den committede fil-køen, uten navnekollisjoner (#607)", async () => {
+  it("får med hvert utkast oppskriftene i den committede fil-køen bruker, uten navnekollisjoner (#607)", async () => {
     const repos = makeRepos();
     const raw = loadPipelineCorpus();
     const { conflicts } = await syncPipelineIngredients(repos, { raw, corpus });
     expect(conflicts).toEqual([]);
     const inDatabase = new Set((await repos.ingredients.list()).map((ingredient) => ingredient.id));
+    const used = new Set(
+      raw.recipes.flatMap((recipe) =>
+        Recipe.parse(recipe).ingredients.map((line) => line.ingredientId),
+      ),
+    );
     const missing = raw.ingredientDrafts
       .map((value) => Ingredient.parse(value).id)
-      .filter((id) => !inDatabase.has(mapId(id)));
+      .filter((id) => used.has(id) && !inDatabase.has(mapId(id)));
     expect(missing).toEqual([]);
   });
 
@@ -84,13 +118,11 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
     await repos.ingredients.save(edited);
     const { added, conflicts } = await syncPipelineIngredients(repos, {
       corpus,
-      raw: {
-        ingredientDrafts: [
-          draft("ing-testsirup"),
-          draft("ing-publisert", { status: "needs_review" }),
-          draft("ing-annen-id", { slug: "testsirup", canonicalName: "Kollisjon" }),
-        ],
-      },
+      raw: queue([
+        draft("ing-testsirup"),
+        draft("ing-publisert", { status: "needs_review" }),
+        draft("ing-annen-id", { slug: "testsirup", canonicalName: "Kollisjon" }),
+      ]),
     });
     expect(added).toHaveLength(corpus.length);
     expect(conflicts).toEqual(["Kollisjon"]);
@@ -100,9 +132,16 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
     expect(await repos.ingredients.findById(mapId("ing-publisert"))).toBeNull();
   });
 
+  it("utelater et utkast ingen oppskrift bruker lenger", async () => {
+    const repos = makeRepos();
+    const raw = queue([draft("ing-brukt"), draft("ing-rettet-bort")], ["ing-brukt"]);
+    const { added } = await syncPipelineIngredients(repos, { raw, corpus: [] });
+    expect(added).toEqual(["brukt"]);
+  });
+
   it("stopper når tiden er ute, og neste kall tar resten", async () => {
     const repos = makeRepos();
-    const raw = { ingredientDrafts: [draft("ing-a"), draft("ing-b")] };
+    const raw = queue([draft("ing-a"), draft("ing-b")]);
     let calls = 0;
     const first = await syncPipelineIngredients(repos, {
       raw,
