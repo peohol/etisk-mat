@@ -4,7 +4,7 @@
       "id": "s-0",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: tomater, løk, jalapeño, hvitløk og koriander, limesaft, salt og pepper, og sterk chilisaus hvis du vil ha det i.",
+      "text": "Finn frem alt: tomater, løk, jalapeño, hvitløk og koriander, limesaft, salt og pepper, og sterk chilisaus til å smake til med.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -55,7 +55,7 @@
         },
         {
           "recipeIngredientPosition": 8,
-          "note": "valgfritt"
+          "note": "etter behov"
         }
       ]
     },
@@ -302,11 +302,11 @@
       "id": "s-9",
       "order": 9,
       "kind": "combine",
-      "text": "Smak til salsaen i den store bollen med sterk chilisaus hvis du vil.",
+      "text": "Smak til salsaen i den store bollen med sterk chilisaus.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 8,
-          "note": "valgfritt; etter smak"
+          "note": "etter behov"
         }
       ],
       "equipment": [
