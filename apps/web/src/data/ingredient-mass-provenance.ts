@@ -2,19 +2,23 @@
 // vekt»-kortet. Kortet skal vise at verdien er KILDEBELAGT når den er det – ikke en generisk
 // «trenger egen kilde»-advarsel uansett.
 //
-// To kilder, i prioritert rekkefølge:
+// Tre kilder, i prioritert rekkefølge:
 //   1. Katalog-provenance: Matvaretabellen-importen produserer AttributeProvenance + EvidenceItem
 //      for sine ingredienser (mapFood.ts). Eksakt oppslag på ingrediens-id.
-//   2. Re-utledning: for ingredienser UTEN katalog-provenance (pipeline-utkast, live-rader) utledes
+//   2. Lagret Matvaretabellen-rad (ADR 0185) som ga ingrediensen tallet, eventuelt en stedfortreder.
+//   3. Re-utledning: for ingredienser UTEN katalog-provenance (pipeline-utkast, live-rader) utledes
 //      kilden DETERMINISTISK på nytt fra navnet via `resolveIngredientMassFacts` (Matvaretabellen
 //      primær, FAO fallback, ADR 0084) – men kun når den re-utledede verdien STEMMER med verdien
 //      ingrediensen faktisk viser (ingen feilattribuering).
 
 import type { AttributeProvenance, EvidenceItem, Ingredient } from "@etisk-mat/domain";
-import { matvaretabellenImport, resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
+import {
+  matvaretabellenImport,
+  resolveIngredientMassFacts,
+  type MassAttribute,
+  type SnapshotMassSource,
+} from "@etisk-mat/matvaretabellen";
 import { findSourceRecord } from "@etisk-mat/sources";
-
-type MassAttribute = "densityGramPerMl" | "gramPerPiece";
 
 /** Kildestatus for ett masse-faktatall. */
 export interface MassFactProvenance {
@@ -25,6 +29,10 @@ export interface MassFactProvenance {
   sourceId?: string;
   /** Er kilden godkjent for å reprodusere verdien i publiserte tall? */
   publishable: boolean;
+  /** Beviset tallet er lest fra. */
+  evidence?: EvidenceItem;
+  /** Tallet er lest av en stedfortreder. */
+  standIn: boolean;
 }
 
 const TS = "2026-01-01T00:00:00.000Z"; // kun til builder-kall; ingenting persisteres her
@@ -60,28 +68,27 @@ function publishableFor(
   return { publishable, sourceTitle: record.title, sourceId: record.id };
 }
 
-/** Kilde-id-en bak et masse-bevis (via attributtets `evidenceIds`), gitt et bevis-oppslag. */
-function backingSourceRecordId(
+/** Kildestatusen for et sporet attributt, fra beviset bak det (via `evidenceIds`). */
+function fromProvenance(
   ap: AttributeProvenance,
   evidenceById: ReadonlyMap<string, EvidenceItem>,
-): string | undefined {
-  for (const evidenceId of ap.evidenceIds) {
-    const sourceRecordId = evidenceById.get(evidenceId)?.source.sourceRecordId;
-    if (sourceRecordId !== undefined) return sourceRecordId;
-  }
-  return undefined;
+): MassFactProvenance {
+  const evidence = ap.evidenceIds
+    .map((id) => evidenceById.get(id))
+    .find((item) => item?.source.sourceRecordId !== undefined);
+  const attribute = ap.attribute as MassAttribute;
+  return {
+    attribute,
+    ...publishableFor(attribute, evidence?.source.sourceRecordId),
+    ...(evidence ? { evidence } : {}),
+    standIn: false,
+  };
 }
 
 /** Katalog-provenance (Matvaretabellen-importen) for en ingrediens-id. */
 function fromCatalog(ingredientId: string): MassFactProvenance[] {
   const provenance = catalogProvenanceByIngredient.get(ingredientId) ?? [];
-  return provenance.map((ap) => {
-    const { publishable, sourceTitle, sourceId } = publishableFor(
-      ap.attribute as MassAttribute,
-      backingSourceRecordId(ap, catalogEvidenceById),
-    );
-    return { attribute: ap.attribute as MassAttribute, sourceTitle, sourceId, publishable };
-  });
+  return provenance.map((ap) => fromProvenance(ap, catalogEvidenceById));
 }
 
 /** Relativ/absolutt toleranse for at en re-utledet verdi «stemmer» med den viste. */
@@ -101,22 +108,47 @@ function fromResolver(ingredient: Ingredient): MassFactProvenance[] {
       attribute === "densityGramPerMl" ? ingredient.densityGramPerMl : ingredient.gramPerPiece;
     // Bare attributter der den re-utledede verdien faktisk er den ingrediensen viser.
     if (shown === undefined || ap.value === undefined || !valuesMatch(ap.value, shown)) continue;
-    const { publishable, sourceTitle, sourceId } = publishableFor(
-      attribute,
-      backingSourceRecordId(ap, evidenceById),
-    );
-    result.push({ attribute, sourceTitle, sourceId, publishable });
+    result.push(fromProvenance(ap, evidenceById));
   }
   return result;
 }
 
+/** Kilden til vektene en lagret Matvaretabellen-rad ga (#700) – kun når verdien er den som vises. */
+function fromSnapshot(
+  ingredient: Ingredient,
+  sources: readonly SnapshotMassSource[],
+): MassFactProvenance[] {
+  return sources.flatMap(({ attribute, value, evidence, standIn }) => {
+    const shown = ingredient[attribute];
+    if (shown === undefined || !valuesMatch(value, shown)) return [];
+    return [
+      {
+        attribute,
+        ...publishableFor(attribute, evidence.source.sourceRecordId),
+        evidence,
+        standIn,
+      },
+    ];
+  });
+}
+
 /**
- * Masse-faktatallenes kildestatus for en ingrediens. Katalog-provenance (Matvaretabellen-importen)
- * har forrang; ellers re-utledes kilden deterministisk fra navnet (verdi-verifisert). Tom liste når
- * ingen kilde dekker verdien.
+ * Masse-faktatallenes kildestatus for en ingrediens, avgjort for hvert tall for seg: katalogens egen
+ * kilde først, så den lagrede raden tallet kom fra (`snapshotSources`), ellers en deterministisk
+ * re-utledning fra navnet. De to siste brukes bare når verdien stemmer med den som vises. Et tall ingen
+ * kilde dekker, er ikke med.
  */
-export function massFactProvenanceFor(ingredient: Ingredient): MassFactProvenance[] {
-  const catalog = fromCatalog(ingredient.id);
-  if (catalog.length > 0) return catalog;
-  return fromResolver(ingredient);
+export function massFactProvenanceFor(
+  ingredient: Ingredient,
+  snapshotSources: readonly SnapshotMassSource[] = [],
+): MassFactProvenance[] {
+  const byAttribute = new Map<MassAttribute, MassFactProvenance>();
+  for (const item of [
+    ...fromCatalog(ingredient.id),
+    ...fromSnapshot(ingredient, snapshotSources),
+    ...fromResolver(ingredient),
+  ]) {
+    if (!byAttribute.has(item.attribute)) byAttribute.set(item.attribute, item);
+  }
+  return [...byAttribute.values()];
 }

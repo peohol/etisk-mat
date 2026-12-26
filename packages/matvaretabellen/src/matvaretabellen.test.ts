@@ -214,6 +214,24 @@ describe("resolveSpoonDensityFact (ADR 0126): tetthet fra teskje/spiseskje", () 
     expect(fact?.sourceMeasure).toBe("1 spiseskje = 9 g (15 ml)");
   });
 
+  it("hopper over et toppet skjemål (#694): honning får tetthet fra spiseskjeen", () => {
+    // Lest direkte fra Matvaretabellen 09.003: 1 ts = 11 g (2,2 g/ml) og 1 ss = 22 g (22/15 = 1,4667).
+    const honey = matvaretabellenImport.ingredients.find((item) => item.id === "ing-mvt-honning");
+    expect(honey?.densityGramPerMl).toBe(1.4667);
+    // Eggerøre, 02.008: bare 1 ss = 30 g (2 g/ml). Da finnes ingen brukbar tetthet.
+    expect(
+      resolveSpoonDensityFact([
+        { portionName: "spiseskje", portionUnit: "stk", quantity: 30, unit: "g" },
+      ]),
+    ).toBeUndefined();
+    // Salt, 12.022: 1 ts = 7 g (1,4 g/ml) er tungt, men riktig, og beholdes.
+    expect(
+      resolveSpoonDensityFact([
+        { portionName: "teskje", portionUnit: "stk", quantity: 7, unit: "g" },
+      ])?.value,
+    ).toBe(1.4);
+  });
+
   it("returnerer undefined uten skje-porsjon (ingen påstand uten kilde)", () => {
     expect(
       resolveSpoonDensityFact([

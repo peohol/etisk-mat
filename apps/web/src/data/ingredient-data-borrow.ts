@@ -21,6 +21,7 @@ import {
   matvaretabellenImport,
   INGREDIENT_DATA_BORROWS,
   type NutritionSnapshotData,
+  type SnapshotMassSource,
   type SnapshotPieceWeights,
 } from "@etisk-mat/matvaretabellen";
 
@@ -106,6 +107,8 @@ export interface BorrowExpansion {
    * Spiselig andel (issue #645) fra ingrediensen næringen er lånt fra, ellers fra den lagrede raden.
    */
   edibleFractionByIngredientId: ReadonlyMap<string, number>;
+  /** Kilden til vektene de lagrede radene gir (#700). */
+  snapshotMassSourcesByIngredientId: ReadonlyMap<string, readonly SnapshotMassSource[]>;
   /**
    * Setter lånt tetthet, standardvekt og spiselig andel på en ingrediens som selv mangler dem
    * (no-op ellers).
@@ -210,6 +213,9 @@ export function expandBorrowsFor(
     borrowedDensityByIngredientId,
     snapshotPieceWeightsByIngredientId,
     edibleFractionByIngredientId,
+    snapshotMassSourcesByIngredientId: new Map(
+      nutritionSnapshots.map((snapshot) => [snapshot.ingredientId, snapshot.massSources]),
+    ),
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {
       const edibleFraction =
         ingredient.edibleFraction ?? edibleFractionByIngredientId.get(ingredient.id);

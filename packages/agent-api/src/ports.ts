@@ -223,6 +223,24 @@ export interface IngredientCurrentImpact {
   welfareSource?: Pick<IngredientWelfareSource, "sourceAnimal" | "rationale">;
 }
 
+/** En vekt utregningen bruker for ingrediensen, og hvor den kommer fra (#700). */
+export interface IngredientMassFact {
+  value: number;
+  /** Tittelen på kilden, eller null når verdien ikke kan spores til en kilde. */
+  source: string | null;
+  /** Hvordan tallet er lest av kilden, f.eks. matvare og porsjonsmål. */
+  basis: string | null;
+  /** Tallet er lest av en lignende matvare. */
+  standIn: boolean;
+  confidence: number | null;
+}
+
+/** Vektene som gjør ts, ss, dl og stk om til gram. Null = ingrediensen har ingen slik vekt. */
+export interface IngredientCurrentMass {
+  densityGramPerMl: IngredientMassFact | null;
+  gramPerPiece: IngredientMassFact | null;
+}
+
 export interface GapPort {
   listOpenGaps(): Promise<OpenGap[]>;
   /**
@@ -241,6 +259,11 @@ export interface GapPort {
     id: string;
     slug: string;
   }): Promise<IngredientCurrentImpact | DataUnavailable>;
+  /**
+   * Vektene oppskriftene regner med for ingrediensen, også fra lagrede rader og datalån, eller
+   * `{ unavailable: true }` når de ikke kunne leses.
+   */
+  currentMass?(ingredient: Ingredient): Promise<IngredientCurrentMass | DataUnavailable>;
   fillGap(input: {
     ingredientId: string;
     dimension: IngredientGapDimension;
