@@ -92,8 +92,11 @@ function setup(
     const id = `10000000-0000-4000-8000-${String(tasks.size + 1).padStart(12, "0")}`;
     tasks.set(id, { ...TASK, status: "pending", updatedAt: hoursAgo(0.5), ...task, id });
   };
-  const advance = async () => {
-    const result = await dispatch(ports, KEY_FOR.koordinator, { action: "advance_recipe_flow" });
+  const advance = async (input = {}) => {
+    const result = await dispatch(ports, KEY_FOR.koordinator, {
+      action: "advance_recipe_flow",
+      input,
+    });
     if (!result.ok) throw new Error(result.message);
     return result.data as {
       callAgain?: boolean;
@@ -188,19 +191,24 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect([...fresh.requests, ...overdue.requests]).toEqual([]);
   });
 
-  it("sender ikke en oppskrift videre når den har en oppgave som venter på svar", async () => {
+  it("bestiller ingen kjøring bare for en oppskrift som venter på svar, men låser den når andre er klare", async () => {
+    const alone = setup({ awaiting: ["k1"] });
     const { advance, addTask, requests } = setup({ awaiting: ["k1", "k2"] });
-    addTask({
+    const blocked: Partial<AgentTask> = {
       kind: "resolve_recipe_issue",
       subjectType: "candidate",
       subjectId: "k1",
       status: "blocked",
       blockedReason: "needs_clarification",
       updatedAt: hoursAgo(48),
-    });
+    };
+    alone.addTask(blocked);
+    expect((await alone.advance()).run.outcome).toBe("nothing_to_run");
+    addTask(blocked);
     const result = await advance();
     expect(result.run).toMatchObject({ outcome: "sent", waitingForTasks: ["Tittel k1"] });
-    expect(requests).toEqual([{ candidateIds: ["k2"], submissionIds: [] }]);
+    // Kjøringen tar i bruk løsningene som alt er lagret på k1, så den må låses imens.
+    expect(requests).toEqual([{ candidateIds: ["k1", "k2"], submissionIds: [] }]);
     expect(result.waiting.blocked).toHaveLength(1);
   });
 
@@ -216,6 +224,49 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
 
     const review = setup({ decidable: [{ candidateId: "k2", status: "needs_review" }] });
     expect((await review.advance()).steps.enqueue_recipe_decision_tasks).toEqual({ created: 1 });
+  });
+
+  it("bestiller ingen avgrenset kjøring når noe utenfor er klart, for kjøringen ville tatt det med", async () => {
+    const recipe = setup({ awaiting: ["k1", "k2"] });
+    expect((await recipe.advance({ candidateIds: ["k1"] })).run).toMatchObject({
+      outcome: "outside_scope",
+      ready: ["Tittel k1"],
+      outsideScope: ["Tittel k2"],
+    });
+    expect(recipe.requests).toEqual([]);
+    // Også en helt fersk innsending ville blitt tatt inn.
+    const submission = setup({
+      awaiting: ["k1"],
+      imports: [{ submissionId: "s1", submittedAt: hoursAgo(0) }],
+    });
+    expect((await submission.advance({ candidateIds: ["k1"] })).run).toMatchObject({
+      outcome: "outside_scope",
+      outsideScope: ["Oppskrift s1"],
+    });
+    expect(submission.requests).toEqual([]);
+  });
+
+  it("rører bare de oppgitte oppskriftene når kallet er avgrenset", async () => {
+    const { advance, requests, tasks, addTask } = setup({
+      awaiting: ["k1"],
+      decidable: [
+        { candidateId: "k3", status: "needs_review" },
+        { candidateId: "k4", status: "needs_review" },
+      ],
+      heldBack: [{ candidateId: "k5", recipeTitle: null, missing: [] }],
+    });
+    // En fersk oppgave på en oppskrift utenfor avgrensningen holder ikke kjøringen igjen.
+    addTask({ kind: "resolve_recipe_issue", subjectType: "candidate", subjectId: "k6" });
+    const result = await advance({ candidateIds: ["k1"] });
+    expect(result.run.outcome).toBe("sent");
+    expect(requests).toEqual([{ candidateIds: ["k1"], submissionIds: [] }]);
+    expect(result.attention).toEqual([]);
+    expect(result.steps.enqueue_recipe_decision_tasks).toEqual({ created: 0 });
+
+    await advance({ candidateIds: ["k3"] });
+    expect(
+      [...tasks.values()].filter((task) => task.kind === "review_recipe").map((t) => t.subjectId),
+    ).toEqual(["k3"]);
   });
 
   it("melder en tilbakeholdt oppskrift som fast først når ingen kan fylle det den mangler", async () => {

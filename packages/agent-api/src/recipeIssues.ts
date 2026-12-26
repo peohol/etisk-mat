@@ -145,6 +145,11 @@ function isOpenIssue(
   return lookup !== null && "issue" in lookup;
 }
 
+/** Valgfri avgrensning til bestemte oppskrifter. Utelatt = alle. */
+export const CandidateScope = z.array(z.string().trim().min(1).max(200)).min(1).max(100).optional();
+export const inScope = (candidateId: string, scope: z.infer<typeof CandidateScope>) =>
+  scope === undefined || scope.includes(candidateId);
+
 export interface AwaitingRerun {
   candidateId: string;
   recipeTitle: string | null;
@@ -902,11 +907,16 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
     },
   };
 
-  const enqueueInput = z.object({ limit: z.number().int().min(1).max(200).default(50) }).strict();
+  const enqueueInput = z
+    .object({
+      limit: z.number().int().min(1).max(200).default(50),
+      candidateIds: CandidateScope,
+    })
+    .strict();
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_recipe_issue_tasks",
     description:
-      "Legg åpne oppskriftsproblemer inn i køen som resolve_recipe_issue-oppgaver (kun koordinator). Blokkerende problemer får høyere prioritet. Idempotent: problemer som alt har en aktiv oppgave eller et forslag som venter på kontroll, hoppes over.",
+      "Legg åpne oppskriftsproblemer inn i køen som resolve_recipe_issue-oppgaver (kun koordinator). Blokkerende problemer får høyere prioritet. Idempotent: problemer som alt har en aktiv oppgave eller et forslag som venter på kontroll, hoppes over. candidateIds avgrenser til disse oppskriftene.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
@@ -914,7 +924,11 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       if (isActionResult(port)) return port;
       const [issues, reviews] = await Promise.all([port.listOpenIssues(), activeReviews(ports)]);
       const underReview = new Set(reviews.map((task) => task.subjectDetail));
-      const handled = issues.filter((issue) => AGENT_RECIPE_ISSUE_KINDS.includes(issue.kind));
+      const handled = issues.filter(
+        (issue) =>
+          AGENT_RECIPE_ISSUE_KINDS.includes(issue.kind) &&
+          inScope(issue.candidateId, input.candidateIds),
+      );
       const open = handled.filter((issue) => !underReview.has(issue.issueId));
       let created = 0;
       let considered = 0;
