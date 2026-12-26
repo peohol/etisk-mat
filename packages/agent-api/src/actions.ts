@@ -53,6 +53,7 @@ import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeImportActions } from "./recipeImports";
 import { recipeIssueActions } from "./recipeIssues";
+import { effectiveRecipeForAgent } from "./recipeOverrides";
 
 /**
  * Handlingslisten (ADR 0177): ÉN lukket liste, eksponert likt over HTTP/CLI og senere MCP.
@@ -309,13 +310,14 @@ export const ACTIONS = [
   }),
   defineAction({
     name: "get_recipe",
-    description: "Hent én oppskrift (id eller slug) med ingredienslinjer, steg, kilde og status.",
+    description:
+      "Hent én oppskrift (id eller slug) med ingredienslinjer, steg, kilde og status, slik leseren får den: har redaktøren endret oppskriften, er endringen lagt på, og editorOverride sier hva som er endret og viser ingredienslinjene før endringen. editorOverride null = ingen redaktørendring; unavailable = endringene kunne ikke leses, og da kan nettstedet vise en annen versjon.",
     roles: ALL_ROLES,
     input: z.object({ recipe: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
       const recipe = findByIdOrSlug(await ports.content.listRecipes(), input.recipe);
       if (!recipe) return fail("not_found", `Fant ingen oppskrift «${input.recipe}». Bruk search.`);
-      return ok(recipe);
+      return ok(await effectiveRecipeForAgent(ports.content, recipe));
     },
   }),
   defineAction({

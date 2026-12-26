@@ -3,6 +3,7 @@
 // endret siden editoren ble åpnet. Rent og testbart; ingen I/O.
 
 import {
+  applyRecipeOverride,
   planReviewResolutions,
   type Recipe,
   type RecipeOverride,
@@ -12,7 +13,6 @@ import {
   type ReviewResolutionPlan,
 } from "@etisk-mat/domain";
 import { computeSnapshotHash } from "@etisk-mat/matvaretabellen";
-import { applyRecipeOverride } from "./recipe-override";
 
 /** Meldingen admin får når utgangspunktet er endret. Ingenting er skrevet når den vises. */
 export const STALE_RECIPE_EDIT_MESSAGE =

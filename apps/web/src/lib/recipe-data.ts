@@ -9,6 +9,7 @@ import type {
   Score,
   SourceType,
 } from "@etisk-mat/domain";
+import { applyRecipeOverrideIfAny } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -62,7 +63,6 @@ import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-dat
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
-import { applyRecipeOverrideIfAny } from "@/data/recipe-override";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
   substitutionsByRecipeId,
