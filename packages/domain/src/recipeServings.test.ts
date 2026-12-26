@@ -54,12 +54,23 @@ describe("unsupportedServingsReason (#674)", () => {
     expect(unsupportedServingsReason({ servings: 4, servingsText: text }, text)).toBeNull();
   });
 
-  it.each(["Serves many", "Serves 4", "Serves 4–4", "Serves 2–3 or 6–8"])(
-    "avviser «%s» uten antall",
-    (text) => {
-      expect(unsupportedServingsReason({ servingsText: text }, text)).toContain("intervall");
-    },
-  );
+  it.each([
+    "Serves many",
+    "Serves 4",
+    "Serves 4–4",
+    "Serves 2–3 or 6–8",
+    "Serves 4 (6–8 as a starter)",
+    "Serves four (6–8 as a starter)",
+    "Serves 4, ready in 10–15 minutes",
+    "Yield: 1 loaf (8–10 slices)",
+  ])("avviser «%s» uten antall, og regner ikke ut noe av det", (text) => {
+    expect(unsupportedServingsReason({ servingsText: text }, text)).toContain("intervall");
+    expect(sourceServings({ servingsText: text })).toBeNull();
+  });
+
+  it.each(["Serves 6–8", "servings=6–8", "Servings=    2-3"])("godtar «%s» uten antall", (text) => {
+    expect(unsupportedServingsReason({ servingsText: text }, text)).toBeNull();
+  });
 });
 
 describe("intervall av porsjoner (#674)", () => {

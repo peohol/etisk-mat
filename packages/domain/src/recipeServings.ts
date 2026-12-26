@@ -34,10 +34,22 @@ export function servingsForRange({ min, max }: ServingsRange): number {
 
 type ExtractedServings = Pick<ExtractedRecipe, "servings" | "servingsText">;
 
-/** Intervallet i kildens ord om porsjonene, eller `null` når de ikke oppgir nøyaktig ett med hele tall. */
+/** Tallene i teksten som ikke er en del av et intervall. Et endepunkt i «6–8» er ikke et antall kilden oppgir. */
+function exactNumbers(text: string): number[] {
+  return withoutNumberRanges(normalizeQuantityText(text))
+    .split(/[^\p{L}\d]+/u)
+    .flatMap((word) =>
+      /^\d/.test(word) ? Number.parseInt(word, 10) : (countWordValue(word) ?? []),
+    );
+}
+
+/**
+ * Intervallet i kildens ord om porsjonene, eller `null` når de ikke oppgir nøyaktig ett med hele tall. Står
+ * det også et eksakt tall («Serves 4, ready in 10–15 minutes»), kan intervallet gjelde noe annet.
+ */
 function statedServingsRange(servingsText: string): ServingsRange | null {
   const ranges = numberRanges(normalizeQuantityText(servingsText));
-  if (ranges.length !== 1) return null;
+  if (ranges.length !== 1 || exactNumbers(servingsText).length > 0) return null;
   const { low, high } = ranges[0]!;
   const parsed = ServingsRange.safeParse({ min: Number(low), max: Number(high) });
   return parsed.success ? parsed.data : null;
@@ -76,11 +88,9 @@ export function unsupportedServingsReason(
   if (servings === undefined) {
     return statedServingsRange(servingsText) !== null
       ? null
-      : `«${servingsText}» oppgir ikke et intervall av porsjoner. Ta med "servings" når kilden oppgir et tall, eller utelat begge.`;
+      : `«${servingsText}» oppgir ikke bare et intervall av porsjoner. Ta med "servings" når kilden oppgir et tall, siter bare ordene om porsjonene, eller utelat begge.`;
   }
-  // Et endepunkt i «6–8» er ikke et antall kilden oppgir.
-  const exact = withoutNumberRanges(normalizeQuantityText(servingsText)).split(/[^\p{L}\d]+/u);
-  if (!exact.some((word) => Number(word) === servings || countWordValue(word) === servings)) {
+  if (!exactNumbers(servingsText).includes(servings)) {
     return statedServingsRange(servingsText) !== null
       ? `«${servingsText}» er et intervall. Utelat "servings", så regner pipelinen ut antallet.`
       : `"servings" er ${servings}, men «${servingsText}» oppgir ikke det tallet.`;
