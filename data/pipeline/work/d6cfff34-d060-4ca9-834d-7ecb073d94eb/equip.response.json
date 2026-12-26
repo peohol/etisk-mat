@@ -1,32 +1,155 @@
 {
   "steps": [
-    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: egg, melk, smør, salt og pepper.",
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt: egg, smør, salt og pepper, og melk hvis du vil ha det i.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 0, "displayQuantity": 3, "displayUnit": "stk" },
-        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" },
-        { "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "ss" },
-        { "recipeIngredientPosition": 3, "displayQuantity": 0.25, "displayUnit": "ts" },
-        { "recipeIngredientPosition": 4, "displayQuantity": 0.125, "displayUnit": "ts" }
-      ] },
-    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: stekepanne, målebeger, visp eller gaffel, slikkepott og måleskjeer.",
-      "equipment": ["Stekepanne", "Målebeger", "Visp", "Slikkepott", "Måleskjeer"] },
-    { "id": "g-2", "order": 2, "kind": "combine", "text": "Knekk eggene i målebegeret, tilsett melk og salt, og visp til blandingen er luftig.",
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 0.25,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 0.125,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 3,
+          "displayUnit": "ss"
+        }
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyr: stekepanne, målebeger, visp, slikkepott og måleskjeer.",
+      "equipment": [
+        "Stekepanne",
+        "Målebeger",
+        "Visp",
+        "Slikkepott",
+        "Måleskjeer"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "combine",
+      "text": "Knekk eggene i målebegeret. Tilsett salt, og melk hvis du bruker det, og visp til blandingen er luftig.",
       "ingredientRefs": [
-        { "recipeIngredientPosition": 0, "displayQuantity": 3, "displayUnit": "stk" },
-        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" },
-        { "recipeIngredientPosition": 3, "displayQuantity": 0.25, "displayUnit": "ts" }
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 3,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 0.25,
+          "displayUnit": "ts"
+        }
       ],
-      "equipment": ["Målebeger", "Visp"] },
-    { "id": "g-3", "order": 3, "kind": "cook", "text": "Smelt smøret i stekepannen på middels varme.",
-      "ingredientRefs": [{ "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "ss" }],
-      "equipment": ["Stekepanne"] },
-    { "id": "g-4", "order": 4, "kind": "cook", "text": "Hell eggeblandingen fra målebegeret i pannen og rør mens eggene stivner, til ønsket konsistens.",
-      "ingredientRefs": [{ "recipeIngredientPosition": 0 }],
-      "equipment": ["Stekepanne", "Slikkepott"], "sensoryCue": "til eggene akkurat har stivnet og glansen forsvinner" },
-    { "id": "g-5", "order": 5, "kind": "serve", "text": "Ta pannen av varmen rett før eggene er helt ferdige, anrett på en tallerken og krydre med pepper.",
-      "ingredientRefs": [{ "recipeIngredientPosition": 4, "displayQuantity": 0.125, "displayUnit": "ts" }],
-      "equipment": ["Slikkepott"] }
+      "equipment": [
+        "Målebeger",
+        "Visp",
+        "Måleskjeer"
+      ],
+      "introducesContainers": [
+        {
+          "id": "eggebeger",
+          "label": "målebeger"
+        }
+      ],
+      "sensoryCue": "til blandingen er luftig"
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "cook",
+      "text": "Smelt smøret i stekepannen på middels varme.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [
+        "Stekepanne",
+        "Måleskjeer"
+      ],
+      "sensoryCue": "til smøret er smeltet"
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "cook",
+      "text": "Hell eggeblandingen fra målebegeret i stekepannen, og rør mens eggene stivner, til ønsket konsistens.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "Stekepanne",
+        "Målebeger",
+        "Slikkepott"
+      ],
+      "usesContainerIds": [
+        "eggebeger"
+      ],
+      "dependsOn": [
+        "s-2",
+        "s-3"
+      ],
+      "sensoryCue": "til eggene nesten har ønsket konsistens"
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "serve",
+      "text": "Ta stekepannen av varmen rett før eggene er helt ferdige, krydre med pepper og server.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 0.125,
+          "displayUnit": "ts"
+        }
+      ],
+      "equipment": [
+        "Stekepanne",
+        "Måleskjeer"
+      ],
+      "dependsOn": [
+        "s-4"
+      ]
+    }
   ],
-  "confidence": 0.7,
+  "confidence": 0.85,
   "status": "needs_review"
 }

@@ -2,15 +2,15 @@
   "candidateId": "92c07894-ca67-472c-8ef9-309810b97d71",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Bananbrød får rundt 45 av 100 på helse og 66 på miljø. Dyrevelferd er rundt 85, og det er smør, egg og kjernemelk som trekker ned. Samlet etikkskår er rundt 64. Helsetallet er ganske sikkert, mens miljøtallet er mer usikkert og dyrevelferdstallet er svært usikkert.",
-    "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 45 (confidence 79 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 11,8 av 35, uheldig næringsbelastning 19,5 av 35, makroprofil 7,4 av 20 og kostråd-samsvar 6,2 av 10. Miljø 66 (confidence 48 %) dekker 90 av 90 vektpoeng: klimagassutslipp 18,3 av 28, arealbeslag 10,6 av 17, pesticid- og økotoksisk belastning 7,5 av 11, vannbruk 4,7 av 11, biodiversitet og avskoging 16,0 av 22, eutrofiering og forsuring 9,3 av 11. Dyrevelferd 85 (confidence 31 %) er kalorivektet med potensmiddel (r = 0,5). Animalske ingredienser står for rundt 35 % av kaloriene: smør 28 %, egg 5 % og kjernemelk 1 %. Etikk 64 (confidence 48 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+    "shortText": "Bananbrød får rundt 45 av 100 på helse og 67 på miljø. Dyrevelferd er rundt 85, og det er smør, egg og kjernemelk som trekker ned. Samlet etikkskår er rundt 64. Helsetallet er ganske sikkert, miljøtallet er middels sikkert, og dyrevelferdstallet er usikkert.",
+    "technicalText": "Alle 9 ingredienslinjer har mengde. Helse (health-recipe@1.3.0): ca. 45, sikkerhet 79 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 12 (vekt 35 %), uheldig næringsbelastning 19 (vekt 35 %), makroprofil/forholdstall 7,4 (vekt 20 %), kostråd-samsvar (matgruppe) 6,2 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 67, sikkerhet 57 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 18 (vekt 28 %), arealbeslag 11 (vekt 17 %), pesticid- og økotoksisk belastning 7,5 (vekt 11 %), vannbruk 4,7 (vekt 11 %), biodiversitet og avskoging 16 (vekt 22 %), eutrofiering og forsuring 9,3 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 85, sikkerhet 31 %. Animalske ingredienser står for ca. 35 % av kaloriene: smør ca. 28 %, egg ca. 5 % og kjernemelk ca. 1 %. Vaniljeekstrakt mangler kaloridata og er holdt utenfor nevneren. Etikk (ethics-recipe@2.0.0): ca. 64, sikkerhet 51 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
     "caveats": [
-      "Dyrevelferdsskåren (31 %) har lav sikkerhet og bør leses som et grovt anslag.",
       "Vaniljeekstrakt mangler kaloridata og er holdt utenfor beregningen av dyrevelferd. Det senker sikkerheten.",
+      "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
       "Kilden oppgir ikke antall porsjoner. Antallet er et anslag.",
-      "Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
-      "Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering.",
-      "Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt."
+      "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+      "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+      "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
     ]
   }
 }

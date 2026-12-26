@@ -1,12 +1,13 @@
 {
   "subjectType": "recipe",
-  "shortText": "Gulrotsuppe får rundt 67 av 100 på helse og 76 på miljø. Dyrevelferd er rundt 78, og det er matfløten som trekker ned: Den er den eneste animalske ingrediensen, men gir omtrent halvparten av kaloriene. Samlet etikkskår er rundt 74. Helsetallet er ganske sikkert, mens tallene for miljø og dyrevelferd er usikre.",
-  "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 67 (confidence 85 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 18,4 av 35, uheldig næringsbelastning 32,0 av 35, makroprofil 10,1 av 20 og kostråd-samsvar 6,7 av 10. Miljø 76 (confidence 37 %) dekker 90 av 90 vektpoeng: klimagassutslipp 22,4 av 28, arealbeslag 12,3 av 17, pesticid- og økotoksisk belastning 8,6 av 11, vannbruk 6,1 av 11, biodiversitet og avskoging 16,8 av 22, eutrofiering og forsuring 10,1 av 11. Dyrevelferd 78 (confidence 30 %) er kalorivektet med potensmiddel (r = 0,5). Matfløte er eneste animalske ingrediens og står for rundt 50 % av kaloriene. Etikk 74 (confidence 44 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+  "shortText": "Gulrotsuppe får rundt 67 av 100 på helse og 76 på miljø. Dyrevelferd er rundt 78, og det er matfløten som trekker ned: Den er den eneste ingrediensen fra dyr, men gir omtrent halvparten av kaloriene. Samlet etikkskår er rundt 74. Helsetallet er ganske sikkert, mens tallene for miljø og dyrevelferd er usikre.",
+  "technicalText": "Alle 8 ingredienslinjer har mengde. Helse (health-recipe@1.3.0): ca. 67, sikkerhet 85 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 18 (vekt 35 %), uheldig næringsbelastning 32 (vekt 35 %), makroprofil/forholdstall 10 (vekt 20 %), kostråd-samsvar (matgruppe) 6,7 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 76, sikkerhet 39 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 22 (vekt 28 %), arealbeslag 12 (vekt 17 %), pesticid- og økotoksisk belastning 8,4 (vekt 11 %), vannbruk 6,1 (vekt 11 %), biodiversitet og avskoging 17 (vekt 22 %), eutrofiering og forsuring 10 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 78, sikkerhet 30 %. Matfløte er eneste animalske ingrediens og står for ca. 50 % av kaloriene. Etikk (ethics-recipe@2.0.0): ca. 74, sikkerhet 45 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
-    "Miljøskåren (37 %) og dyrevelferdsskåren (30 %) har lav sikkerhet og bør leses som grove anslag.",
     "Kilden oppgir ikke antall porsjoner. Antallet er et anslag.",
-    "Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
-    "Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering.",
-    "Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt."
+    "Miljøskåren har lav sikkerhet og bør leses som et grovt anslag.",
+    "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
+    "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
   ]
 }

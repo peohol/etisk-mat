@@ -6,19 +6,19 @@
     "noncriticalFindings": [
       {
         "category": "annet",
-        "detail": "Redaksjonens beskjed er fulgt: stekeoljen til garnityrbrødet står som egen linje (5 g), er med i skårene og brukes i steget der brødet stekes. De 2 ss olivenolje i suppen er urørt."
+        "detail": "Redaksjonens beskjed er fulgt: Stekeoljen til garnityrbrødet står som egen linje (5 g), er med i skårene og brukes i steget der brødet stekes. De 2 ss olivenolje i suppen er urørt."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Mengden stekeolje (5 g) og brød til garnityret (160 g) er anslag, og kilden oppgir ikke antall porsjoner. Anslagene er merket eller begrunnet, men forklaringen nevner dem ikke."
+        "detail": "Mengden stekeolje (5 g), brødet til garnityret (160 g) og antall porsjoner er anslag. Det står i forbeholdene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Salt og pepper er uten mengde og er ikke med i skårene. Det står i forklaringen og forbeholdene."
+        "detail": "Dyrevelferd på 100 forutsetter loff uten melk og egg. Det står i forklaringen og forbeholdene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (73) har bare 47 % sikkerhet og bør leses som et grovt anslag."
+        "detail": "Brødet i suppen og chilien er valgfrie i kilden, men er regnet med. Det står ikke i forklaringen."
       }
     ],
     "requiredActions": [],

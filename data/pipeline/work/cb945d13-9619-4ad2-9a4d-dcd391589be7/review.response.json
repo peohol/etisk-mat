@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferdsskåren har svært lav sikkerhet (27 %), og etikk har 49 %. Det første står i forklaringen."
+      "detail": "Dyrevelferdsskåren har svært lav sikkerhet (27 %), og etikk har 48 %. Det står i forklaringen og forbeholdene."
     },
     {
       "category": "skjult_usikkerhet",
@@ -12,19 +12,15 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Sukkeret er valgfritt i kilden. Det står ikke i forklaringen om det er regnet med."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Delskåren for biodiversitet bygger bare på hvetemel og melk, og delskåren for pesticider mangler egg. Det står ikke i forklaringen."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir ikke fett til steking, bare en panne med slippbelegg. Bruker man smør eller olje, blir energi- og fettinnholdet høyere enn tallene viser."
+      "detail": "Kilden oppgir ikke fett til steking. Bruker man smør eller olje, blir energi- og fettinnholdet høyere enn tallene viser. Det står ikke i forklaringen."
     },
     {
       "category": "enhetskonvertering",
       "detail": "Kilden oppgir melet som både 120 g, ½ cup og 4 oz. En halv cup er omtrent halvparten av 120 g. 120 g stemmer med 4 oz og er brukt."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler data for sukker og bakepulver. Det står ikke i forklaringen."
     }
   ],
   "requiredActions": [],

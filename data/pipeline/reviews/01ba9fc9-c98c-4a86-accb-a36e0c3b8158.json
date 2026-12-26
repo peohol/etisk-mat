@@ -6,23 +6,23 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd og etikk er ikke vurdert, fordi honning er en animalsk ingrediens uten velferdsdata. Det er riktigere enn forrige runde, da retten feilaktig ble omtalt som helt plantebasert. Leseren mister likevel to av skårene på grunn av én teskje valgfri honning. Forklaringen sier dette."
+        "detail": "Dyrevelferd (97) har bare 14 % sikkerhet, fordi skåren for honning er lånt fra andre husdyr. Forklaringen sier dette tydelig. Verste tilfelle endrer etikkskåren med ca. 4 %, som er under grensen på 5 %."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Kilden sier én liten løk, men løken er regnet som ett stykk med standardvekt. Vekten av løk er derfor trolig litt for høy."
+        "detail": "Kilden sier én liten løk, men løken er regnet som ett stykk med standardvekt. Vekten er derfor trolig litt for høy."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Vekten av dijonsennep (1 ts = 5 g) bygger på tettheten til vanlig sennep. Mengden er liten, så avviket betyr lite. At vekten er lånt, står ikke i forklaringen."
+        "detail": "Vekten av dijonsennep (1 ts = 5 g) er lånt fra vanlig sennep, slik redaksjonen har godkjent. Mengden er liten, så avviket betyr lite."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Salt og koriander har ingen mengde og er ikke med i skårene. Det står i forklaringen og forbeholdene."
+        "detail": "Delskårene for arealbeslag og for eutrofiering og forsuring mangler data for jalapeño, dijonsennep og honning, som er små mengder. Det står ikke i forklaringen."
       },
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Jalapeño og honning er valgfrie i kilden, men regnes med. Det står ikke i forklaringen."
+        "category": "annet",
+        "detail": "Beskjedene fra redaksjonen er fulgt: Salt og koriander står uten mengde, og sennepen er med i skårene."
       }
     ],
     "requiredActions": [],
@@ -32,6 +32,7 @@
     "status": "publish",
     "blockers": [],
     "notes": [
+      "Lav samlet confidence (0.1388493153837492 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

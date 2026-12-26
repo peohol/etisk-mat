@@ -1,20 +1,4 @@
 {
   "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
-  "issues": [
-    {
-      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 10,
-        "resolvedLines": 10,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T08:51:40.679Z"
-    }
-  ]
+  "issues": []
 }

@@ -10,7 +10,7 @@
       "confidence": 0.6560411005970609,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T10:19:17.648Z",
+      "computedAt": "2026-12-26T17:38:27.317Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -366,11 +366,11 @@
       "subjectId": "recipe-timatim-fitfit",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 72.87015196338047,
-      "confidence": 0.5136889116404274,
+      "value": 72.9835714614757,
+      "confidence": 0.6258373874418118,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T10:19:17.648Z",
+      "computedAt": "2026-12-26T17:38:27.317Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -405,17 +405,19 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 8.78435921799802,
-            "value": 79.05923296198219,
+            "contribution": 8.870989682336825,
+            "value": 79.83890714103143,
             "weight": 0.1111111111111111,
             "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-tomat",
               "ev-agb-ecotox-ing-mvt-lok",
               "ev-agb-fb-ecotox-ing-mvt-jalape-o",
               "ev-agb-ecotox-ing-mvt-olivenolje",
+              "ev-agb-ecotox-ing-mvt-sitronsaft",
               "ev-agb-fb-ecotox-ing-dijonsennep",
               "ev-agb-fb-ecotox-ing-mvt-honning"
             ],
-            "note": "Delskår 79.1/100 (rettens massevektede intensitet: 14.773504 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 79.8/100 (rettens massevektede intensitet: 13.950708 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
@@ -435,15 +437,19 @@
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.77777777777778,
-            "value": 80,
+            "contribution": 17.804566811534208,
+            "value": 80.12055065190394,
             "weight": 0.2222222222222222,
             "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-tomat",
               "ev-deduce-bio-ing-mvt-lok",
+              "ev-deduce-bio-ing-mvt-jalape-o",
               "ev-deduce-bio-ing-mvt-olivenolje",
-              "ev-deduce-bio-ing-mvt-sitronsaft"
+              "ev-deduce-bio-ing-mvt-sitronsaft",
+              "ev-deduce-bio-ing-dijonsennep",
+              "ev-deduce-bio-ing-mvt-honning"
             ],
-            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 80.1/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.1/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
@@ -475,9 +481,11 @@
           "ev-pn-land-ing-mvt-lok",
           "ev-pn-land-ing-mvt-olivenolje",
           "ev-pn-land-ing-mvt-sitronsaft",
+          "ev-agb-ecotox-ing-mvt-tomat",
           "ev-agb-ecotox-ing-mvt-lok",
           "ev-agb-fb-ecotox-ing-mvt-jalape-o",
           "ev-agb-ecotox-ing-mvt-olivenolje",
+          "ev-agb-ecotox-ing-mvt-sitronsaft",
           "ev-agb-fb-ecotox-ing-dijonsennep",
           "ev-agb-fb-ecotox-ing-mvt-honning",
           "ev-pn-watersc-ing-mvt-tomat",
@@ -487,9 +495,13 @@
           "ev-pn-watersc-ing-mvt-sitronsaft",
           "ev-agb-fb-watersc-ing-dijonsennep",
           "ev-agb-fb-watersc-ing-mvt-honning",
+          "ev-deduce-bio-ing-mvt-tomat",
           "ev-deduce-bio-ing-mvt-lok",
+          "ev-deduce-bio-ing-mvt-jalape-o",
           "ev-deduce-bio-ing-mvt-olivenolje",
           "ev-deduce-bio-ing-mvt-sitronsaft",
+          "ev-deduce-bio-ing-dijonsennep",
+          "ev-deduce-bio-ing-mvt-honning",
           "ev-pn-so2e-ing-mvt-tomat",
           "ev-pn-so2e-ing-mvt-lok",
           "ev-pn-so2e-ing-mvt-olivenolje",
@@ -503,6 +515,101 @@
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
           "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.",
           "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-timatim-fitfit",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 96.9856205891823,
+      "confidence": 0.1388493153837492,
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2026-12-26T17:38:27.317Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 6.4 % av kaloriene og trekker skåren til 97.0/100.",
+        "factors": [
+          {
+            "label": "Plantebaserte ingredienser",
+            "contribution": 0.9359488230787953,
+            "value": 100,
+            "weight": 0.935949,
+            "evidenceIds": [],
+            "note": "kaloriandel 93.6 % × velferdsverdi 1,0 (plantebasert)"
+          },
+          {
+            "label": "Honning",
+            "contribution": 0.04886395399704199,
+            "weight": 0.064051,
+            "evidenceIds": [],
+            "note": "kaloriandel 6.4 % × √(velferd 58.2/100) = 0.0489 (lånt skår, confidence 0.18)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander.",
+          "Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Dijonsennep.",
+          "Kalori-dekning: 99 % av den løste massen har kcal-data.",
+          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 11,2 %, etikk 4,1 % (grense 5,0 %).",
+          "Lånt skår for honning: 58.2/100, medianen av verpehøne, melkeku, sau og geit."
+        ],
+        "notices": [
+          "Vi mangler data om dyrevelferd for honning. Skåren er lånt fra egg og melk."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-timatim-fitfit",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 81.0700646274494,
+      "confidence": 0.3747409479179563,
+      "formulaVersion": "ethics-recipe@2.0.0",
+      "dataVersion": "ethics-recipe-composition@2.0.0",
+      "computedAt": "2026-12-26T17:38:27.317Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 74.34992356286546,
+            "value": 74.34992356286546,
+            "weight": 0.3,
+            "evidenceIds": [],
+            "note": "74.3/100 (health-recipe@1.3.0), eksponent 0.3"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 72.9835714614757,
+            "value": 72.9835714614757,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "73.0/100 (environment-recipe@1.1.0), eksponent 0.35"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 96.9856205891823,
+            "value": 96.9856205891823,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "97.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Koriander."
+        ],
+        "notices": [
+          "Vi mangler data om dyrevelferd for honning. Skåren er lånt fra egg og melk."
         ]
       },
       "isExampleData": false

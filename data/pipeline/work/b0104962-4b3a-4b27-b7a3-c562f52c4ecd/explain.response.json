@@ -1,10 +1,14 @@
 {
   "subjectType": "recipe",
-  "shortText": "Coleslaw får en helseskår på 71/100, en miljøskår på 83/100 og en samlet etikkskår på 77/100. Hovedråvarene hvitkål og rødløk er kildebelagt på både næring og miljø, så miljøtallet står rimelig støtt. Dressingen (majones og eplesidereddik) er oppgitt i skjeer/ml og uten kildedata, så samlet sikkerhet er moderat.",
-  "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 50 %: hvitkål 900 g og rødløk 150 g bærer massen). Helse (71,0; konfidens 42 %) fra næringsprofil per 100 g (kål + løk dekket). Miljø (82,9; konfidens 54 %) er massevektet intensitet med hvitkål (P&N Brassicas) og løk (P&N Onions & Leeks) mappet. Etikk (76,7; konfidens 48 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalsk råvare med løst masse). Majones og eplesidereddik er nye ingrediensutkast uten kildebelagt data og inngår ikke i skåren.",
+  "shortText": "Coleslaw er strimlet hvitkål og rødløk med en dressing av majones og eplesidereddik. Den får omtrent 78 av 100 for helse, 82 for miljø, 99 for dyrevelferd og 86 for etikk samlet. Nesten alt kommer fra planter. Egget i majonesen er det eneste fra dyr, og det utgjør svært lite. Helsetallet er ganske sikkert og miljøtallet middels sikkert, mens dyrevelferdstallet er usikkert.",
+  "technicalText": "Alle 4 ingredienslinjer er med. Kilden gir valget mellom majones og olivenolje, og skårene er regnet med majones. Kilden oppgir 50–100 ml eplesidereddik, og høyeste verdi er brukt. Helse (health-recipe@1.3.0): ca. 78, sikkerhet 85 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 21 (vekt 35 %), uheldig næringsbelastning 35 (vekt 35 %), makroprofil/forholdstall 14 (vekt 20 %), kostråd-samsvar (matgruppe) 8,4 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 82, sikkerhet 60 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 24 (vekt 28 %), arealbeslag 15 (vekt 17 %), pesticid- og økotoksisk belastning 9,1 (vekt 11 %), vannbruk 5,8 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %), eutrofiering og forsuring 10 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 99, sikkerhet 35 %. Animalske ingredienser står for ca. 1,5 % av kaloriene. Bare den animalske delen av majonesen teller som animalsk. Etikk (ethics-recipe@2.0.0): ca. 86, sikkerhet 55 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
-    "Massedekning 50 %: majones (4 ss) og eplesidereddik (75 ml) bidrar ikke til massen og mangler nærings-/miljødata; kål og løk dominerer retten.",
-    "Majonesvarianten er valgt foran olivenolje-alternativet i kilden; majones er et sammensatt produkt uten egen kilde her.",
-    "Skårene er beregnet fra rå råvarer; retten er rå."
+    "Skårene er regnet med majones, ikke olivenolje, som kilden også foreslår.",
+    "Eplesidereddiken er valgfri i oppskriften, men er regnet med i skårene.",
+    "Kålen og løken er oppgitt i antall, ikke vekt. De er regnet med vanlig vekt per stykk, som er et anslag.",
+    "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
+    "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
   ]
 }

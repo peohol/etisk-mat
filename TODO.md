@@ -124,6 +124,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       økotoksisiteten vises ([#801](https://github.com/peohol/etisk-mat/issues/801), ADR 20261226-r8cf pkt. 7–9).
 - [x] Banan, avokado, brunt sukker, honning og sju andre varer har fått avskogingsrisiko
       ([#805](https://github.com/peohol/etisk-mat/issues/805), ADR 20261226-r8cf pkt. 10–11).
+- [x] En ferdig oppskrift som bare regnes ut på nytt, beholder plassen sin på eller utenfor den offentlige
+      katalogen (ADR 0157, tillegg).
 - [x] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Smøret er med i arme riddere, grønnsaksuppe og osteomelett. Lasagne har fått

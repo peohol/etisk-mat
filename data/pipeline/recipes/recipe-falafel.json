@@ -576,7 +576,7 @@
         "confidence": 0.808411089260801,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-26T08:48:36.776Z",
+        "computedAt": "2026-12-26T17:38:38.668Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
@@ -1177,11 +1177,11 @@
         "subjectId": "recipe-falafel",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 66.7207643769834,
-        "confidence": 0.6008709912060958,
+        "value": 65.24141745818379,
+        "confidence": 0.6891758318045794,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-26T08:48:36.776Z",
+        "computedAt": "2026-12-26T17:38:38.668Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
@@ -1220,16 +1220,20 @@
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 9.572727555594096,
-              "value": 86.15454800034686,
+              "contribution": 8.085502899280698,
+              "value": 72.76952609352628,
               "weight": 0.1111111111111111,
               "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-kikerter",
                 "ev-agb-ecotox-ing-mvt-hvitlok",
+                "ev-agb-ecotox-ing-mvt-persille",
                 "ev-agb-ecotox-ing-mvt-lok",
                 "ev-agb-fb-ecotox-ing-mvt-bakepulver",
-                "ev-agb-ecotox-ing-mvt-hvetemel"
+                "ev-agb-ecotox-ing-mvt-hvetemel",
+                "ev-agb-ecotox-ing-mvt-solsikkeolje",
+                "ev-agb-ecotox-ing-mvt-pitabrod"
               ],
-              "note": "Delskår 86.2/100 (rettens massevektede intensitet: 8.217699 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 72.8/100 (rettens massevektede intensitet: 22.533017 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
@@ -1250,14 +1254,15 @@
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 17.77777777777778,
-              "value": 80,
+              "contribution": 17.785655515291563,
+              "value": 80.03544981881204,
               "weight": 0.2222222222222222,
               "evidenceIds": [
                 "ev-deduce-bio-ing-mvt-kikerter",
                 "ev-deduce-bio-ing-mvt-hvitlok",
                 "ev-deduce-bio-ing-mvt-persille",
                 "ev-deduce-bio-ing-mvt-lok",
+                "ev-deduce-bio-ing-mvt-bakepulver",
                 "ev-deduce-bio-ing-mvt-hvetemel",
                 "ev-deduce-bio-ing-mvt-solsikkeolje",
                 "ev-deduce-bio-ing-mvt-pitabrod"
@@ -1304,10 +1309,14 @@
             "ev-pn-land-ing-mvt-hvetemel",
             "ev-pn-land-ing-mvt-solsikkeolje",
             "ev-pn-land-ing-mvt-pitabrod",
+            "ev-agb-ecotox-ing-mvt-kikerter",
             "ev-agb-ecotox-ing-mvt-hvitlok",
+            "ev-agb-ecotox-ing-mvt-persille",
             "ev-agb-ecotox-ing-mvt-lok",
             "ev-agb-fb-ecotox-ing-mvt-bakepulver",
             "ev-agb-ecotox-ing-mvt-hvetemel",
+            "ev-agb-ecotox-ing-mvt-solsikkeolje",
+            "ev-agb-ecotox-ing-mvt-pitabrod",
             "ev-pn-watersc-ing-mvt-kikerter",
             "ev-pn-watersc-ing-mvt-hvitlok",
             "ev-pn-watersc-ing-mvt-persille",
@@ -1320,6 +1329,7 @@
             "ev-deduce-bio-ing-mvt-hvitlok",
             "ev-deduce-bio-ing-mvt-persille",
             "ev-deduce-bio-ing-mvt-lok",
+            "ev-deduce-bio-ing-mvt-bakepulver",
             "ev-deduce-bio-ing-mvt-hvetemel",
             "ev-deduce-bio-ing-mvt-solsikkeolje",
             "ev-deduce-bio-ing-mvt-pitabrod",
@@ -1352,11 +1362,11 @@
         "basis": "unspecified",
         "value": 100,
         "confidence": 1,
-        "formulaVersion": "welfare-recipe@2.0.0",
-        "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-        "computedAt": "2026-12-26T08:48:36.776Z",
+        "formulaVersion": "welfare-recipe@2.1.0",
+        "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+        "computedAt": "2026-12-26T17:38:38.668Z",
         "explanation": {
-          "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
+          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
           "factors": [
             {
               "label": "Plantebasert rett",
@@ -1380,11 +1390,11 @@
         "subjectId": "recipe-falafel",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 82.77407770180844,
-        "confidence": 0.7849881700322494,
+        "value": 82.127042128347,
+        "confidence": 0.8235788636785627,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-26T08:48:36.776Z",
+        "computedAt": "2026-12-26T17:38:38.668Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
@@ -1398,11 +1408,11 @@
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 66.7207643769834,
-              "value": 66.7207643769834,
+              "contribution": 65.24141745818379,
+              "value": 65.24141745818379,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "66.7/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "65.2/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
@@ -1410,14 +1420,14 @@
               "value": 100,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "100.0/100 (welfare-recipe@2.0.0), eksponent 0.35"
+              "note": "100.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
             }
           ],
           "evidenceIds": [],
           "caveats": [
             "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
+            "Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
           ]
         },
         "isExampleData": false
@@ -1427,7 +1437,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-01T12:14:05.321Z",
-    "updatedAt": "2026-12-26T08:51:40.775Z"
+    "updatedAt": "2026-12-26T17:44:40.562Z"
   },
   "sourceIngredientLines": [
     "2 cups (480 g) chickpeas, drained",

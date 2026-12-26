@@ -3,21 +3,11 @@
   "result": {
     "steps": [
       {
-        "id": "g-0",
+        "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: majones, eplesidereddik, hvitkål og rødløk.",
+        "text": "Finn frem alt: hvitkål, rødløk og majones, og eplesidereddik hvis du vil ha det i.",
         "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 4,
-            "displayUnit": "ss"
-          },
-          {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 100,
-            "displayUnit": "ml"
-          },
           {
             "recipeIngredientPosition": 2,
             "displayQuantity": 1,
@@ -27,28 +17,44 @@
             "recipeIngredientPosition": 3,
             "displayQuantity": 1,
             "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 4,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 100,
+            "displayUnit": "ml"
           }
         ],
         "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-1",
+        "id": "s-1",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en liten bolle til dressingen og en sleiv.",
+        "text": "Finn frem utstyr: kniv, skjærefjøl, målebeger, måleskjeer, sleiv, en stor bolle til salaten og en liten bolle til dressingen.",
         "ingredientRefs": [],
         "equipment": [
           "Kniv",
           "Skjærefjøl",
+          "Målebeger",
+          "Måleskjeer",
+          "Sleiv",
           "Stor bolle",
-          "Liten bolle",
-          "Sleiv"
+          "Liten bolle"
         ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-2",
+        "id": "s-2",
         "order": 2,
         "kind": "prep",
         "text": "Strimle hvitkålen så grovt eller fint du ønsker, og ha den i den store bollen.",
@@ -56,8 +62,7 @@
           {
             "recipeIngredientPosition": 2,
             "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "strimlet"
+            "displayUnit": "stk"
           }
         ],
         "equipment": [
@@ -65,19 +70,25 @@
           "Skjærefjøl",
           "Stor bolle"
         ],
+        "introducesContainers": [
+          {
+            "id": "stor-bolle",
+            "label": "stor bolle"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-3",
+        "id": "s-3",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær rødløken i tynne skiver og ha den i den store bollen.",
+        "text": "Skjær rødløken i tynne skiver, og ha dem i den store bollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "tynt skåret"
+            "displayUnit": "stk"
           }
         ],
         "equipment": [
@@ -85,13 +96,19 @@
           "Skjærefjøl",
           "Stor bolle"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-2"
+        ]
       },
       {
-        "id": "g-4",
+        "id": "s-4",
         "order": 4,
         "kind": "combine",
-        "text": "Rør eventuelt eplesidereddiken inn i majonesen i den lille bollen.",
+        "text": "Mål opp majonesen i den lille bollen. Bruker du eplesidereddik, rør den inn i majonesen. Kilden bruker 50–100 ml, så begynn gjerne med minst.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -105,59 +122,95 @@
           }
         ],
         "equipment": [
+          "Måleskjeer",
+          "Målebeger",
           "Liten bolle",
           "Sleiv"
         ],
+        "introducesContainers": [
+          {
+            "id": "liten-bolle",
+            "label": "liten bolle"
+          }
+        ],
+        "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-5",
+        "id": "s-5",
         "order": 5,
         "kind": "combine",
-        "text": "Bland kål og løk med dressingen fra den lille bollen i den store bollen.",
+        "text": "Ha dressingen fra den lille bollen over kålen og løken i den store bollen, og bland godt.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
           },
           {
             "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
           }
         ],
         "equipment": [
           "Stor bolle",
+          "Liten bolle",
           "Sleiv"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle",
+          "liten-bolle"
+        ],
+        "dependsOn": [
+          "s-3",
+          "s-4"
+        ]
       },
       {
-        "id": "g-6",
+        "id": "s-6",
         "order": 6,
         "kind": "rest",
-        "text": "La salaten stå i minst 20 minutter, gjerne et par timer, så smakene setter seg.",
+        "text": "La salaten stå i den store bollen i minst 20 minutter, gjerne et par timer, så smakene setter seg.",
         "ingredientRefs": [],
         "equipment": [
           "Stor bolle"
         ],
         "timer": {
           "durationSeconds": 1200,
-          "label": "Trekke",
-          "optional": true
+          "label": "La salaten trekke",
+          "optional": false
         },
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-5"
+        ]
       },
       {
-        "id": "g-7",
+        "id": "s-7",
         "order": 7,
         "kind": "serve",
-        "text": "Rør om og server kålsalaten.",
+        "text": "Server salaten fra den store bollen.",
         "ingredientRefs": [],
         "equipment": [
           "Stor bolle"
         ],
-        "dependsOn": []
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "stor-bolle"
+        ],
+        "dependsOn": [
+          "s-6"
+        ]
       }
     ],
-    "confidence": 0.65,
+    "confidence": 0.82,
     "status": "needs_review"
   }
 }

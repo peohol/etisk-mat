@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.1.1)
+# Oppgave (versjon skeptic-review@0.2.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -16,6 +16,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - svak eller feilprioritert kildebruk (jf. kildehierarkiet)
 - sannsynlige merge-feil i ingrediensidentitet
 - oversettelsesfeil
+- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,
+  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og
+  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
+  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
+  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -40,9 +45,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 18.4, vekt 35 %); Uheldig næringsbelastning (bidrag 32.0, vekt 35 %); Makroprofil/forholdstall (bidrag 10.1, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.7, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 76.3/100 (confidence 37 %, environment-recipe@1.1.0)
+### environment = 76.1/100 (confidence 39 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 22.4, vekt 28 %); Arealbeslag (bidrag 12.3, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.6, vekt 11 %); Vannbruk (bidrag 6.1, vekt 11 %); Biodiversitet og avskoging (bidrag 16.8, vekt 22 %); Eutrofiering og forsuring (bidrag 10.1, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 22.4, vekt 28 %); Arealbeslag (bidrag 12.3, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.4, vekt 11 %); Vannbruk (bidrag 6.1, vekt 11 %); Biodiversitet og avskoging (bidrag 16.8, vekt 22 %); Eutrofiering og forsuring (bidrag 10.1, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 77.9/100 (confidence 30 %, welfare-recipe@2.1.0)
@@ -50,14 +55,24 @@ Skårer:
   Delskårer: Plantebaserte ingredienser (bidrag 0.5, vekt 50 %); Matfløte (bidrag 0.4, vekt 50 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-### ethics = 74.0/100 (confidence 44 %, ethics-recipe@2.0.0)
+### ethics = 73.9/100 (confidence 45 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 67.2, vekt 30 %); Miljø (rett) (bidrag 76.3, vekt 35 %); Dyrevelferd (rett) (bidrag 77.9, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 67.2, vekt 30 %); Miljø (rett) (bidrag 76.1, vekt 35 %); Dyrevelferd (rett) (bidrag 77.9, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-Forklaring (kort): Gulrotsuppe får rundt 67 av 100 på helse og 76 på miljø. Dyrevelferd er rundt 78, og det er matfløten som trekker ned: Den er den eneste animalske ingrediensen, men gir omtrent halvparten av kaloriene. Samlet etikkskår er rundt 74. Helsetallet er ganske sikkert, mens tallene for miljø og dyrevelferd er usikre.
-Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 67 (confidence 85 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 18,4 av 35, uheldig næringsbelastning 32,0 av 35, makroprofil 10,1 av 20 og kostråd-samsvar 6,7 av 10. Miljø 76 (confidence 37 %) dekker 90 av 90 vektpoeng: klimagassutslipp 22,4 av 28, arealbeslag 12,3 av 17, pesticid- og økotoksisk belastning 8,6 av 11, vannbruk 6,1 av 11, biodiversitet og avskoging 16,8 av 22, eutrofiering og forsuring 10,1 av 11. Dyrevelferd 78 (confidence 30 %) er kalorivektet med potensmiddel (r = 0,5). Matfløte er eneste animalske ingrediens og står for rundt 50 % av kaloriene. Etikk 74 (confidence 44 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.
-Forbehold: Miljøskåren (37 %) og dyrevelferdsskåren (30 %) har lav sikkerhet og bør leses som grove anslag. | Kilden oppgir ikke antall porsjoner. Antallet er et anslag. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
+Forklaring (kort): Gulrotsuppe får rundt 67 av 100 på helse og 76 på miljø. Dyrevelferd er rundt 78, og det er matfløten som trekker ned: Den er den eneste ingrediensen fra dyr, men gir omtrent halvparten av kaloriene. Samlet etikkskår er rundt 74. Helsetallet er ganske sikkert, mens tallene for miljø og dyrevelferd er usikre.
+Forklaring (teknisk): Alle 8 ingredienslinjer har mengde. Helse (health-recipe@1.3.0): ca. 67, sikkerhet 85 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 18 (vekt 35 %), uheldig næringsbelastning 32 (vekt 35 %), makroprofil/forholdstall 10 (vekt 20 %), kostråd-samsvar (matgruppe) 6,7 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 76, sikkerhet 39 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 22 (vekt 28 %), arealbeslag 12 (vekt 17 %), pesticid- og økotoksisk belastning 8,4 (vekt 11 %), vannbruk 6,1 (vekt 11 %), biodiversitet og avskoging 17 (vekt 22 %), eutrofiering og forsuring 10 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 78, sikkerhet 30 %. Matfløte er eneste animalske ingrediens og står for ca. 50 % av kaloriene. Etikk (ethics-recipe@2.0.0): ca. 74, sikkerhet 45 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).
+Forbehold: Kilden oppgir ikke antall porsjoner. Antallet er et anslag. | Miljøskåren har lav sikkerhet og bør leses som et grovt anslag. | Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den. | Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt.
+
+Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
+[0] Gulrot ← «800 g gulrøtter»
+[1] Løk ← «1 løk»
+[2] Hvitløk ← «2 fedd hvitløk»
+[3] Olivenolje ← «1 ss olivenolje»
+[4] Vann ← «1 liter vann»
+[5] Matfløte ← «2 dl matfløte»
+[6] Salt ← «1 ts salt»
+[7] Pepper ← «0,5 ts pepper»
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Kilden oppgir ikke antall porsjoner: Oppskriften er lagt inn manuelt i appen. De lagrede kildelinjene oppgir ikke antall porsjoner, og problemet sier det samme. Jeg har ikke lest selve innsendingen, fordi den krever innlogging.

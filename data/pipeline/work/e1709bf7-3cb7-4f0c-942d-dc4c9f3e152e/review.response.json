@@ -3,12 +3,12 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "merge_identitet",
-      "detail": "Monterey Jack, cheddar og Pepper Jack er slått sammen til «gulost». Osten står for mesteparten av kaloriene, så forenklingen betyr noe for alle skårene. Den står i forbeholdene."
+      "category": "kildevalg",
+      "detail": "Monterey Jack, cheddar og Pepper Jack er regnet som vanlig gulost. Sorten står i notatene. Osten står for mesteparten av kaloriene, så forenklingen betyr noe for alle skårene. Den står i forbeholdene."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Revet ost er oppgitt i amerikanske kopper og regnet om fra volum til vekt, og Pepper Jack er oppgitt i skiver uten vekt. Hvor tett osten pakkes og hvor tykke skivene er, varierer, så ostemengden er omtrentlig."
+      "detail": "Revet ost er oppgitt i kopper og regnet om fra volum til vekt, og Pepper Jack er oppgitt i skiver uten vekt. Ostemengden er derfor omtrentlig."
     },
     {
       "category": "skjult_usikkerhet",
@@ -16,15 +16,11 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Antallet på 2 porsjoner er et godkjent anslag, fordi kilden ikke oppgir noe antall. Med to egg kan retten også leses som én stor porsjon. Skårene påvirkes ikke, men tall per porsjon gjør det."
+      "detail": "Antallet på 2 porsjoner er et godkjent anslag. Med to egg kan retten også leses som én stor porsjon. Skårene påvirkes ikke, men tall per porsjon gjør det."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Saltet er en klype uten mengde og er ikke med i skårene. Det følger beskjeden fra redaksjonen og står i forbeholdene."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (59) og etikk (44) har lav sikkerhet, 27 % og 47 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
+      "detail": "Dyrevelferd (59) og etikk (44) har lav sikkerhet, 27 % og 50 %. Det står i forbeholdene."
     }
   ],
   "requiredActions": [],

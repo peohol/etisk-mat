@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.8.0)
+# Oppgave (versjon guided-step-generation@0.9.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.

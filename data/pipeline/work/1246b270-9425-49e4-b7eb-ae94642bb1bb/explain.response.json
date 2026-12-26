@@ -1,13 +1,14 @@
 {
   "subjectType": "recipe",
   "shortText": "Grønnsaksuppe er en enkel suppe av løk, nepe, potet, gulrot og stangselleri, servert over ristet brød med smør. Retten får omtrent 76 av 100 for helse, 83 for miljø, 95 for dyrevelferd og 84 for etikk samlet. Dyrevelferden er høy fordi det meste av energien kommer fra planter, og smøret på brødskiven er det eneste som trekker ned. Helsetallet er ganske sikkert, men miljøtallet er svært usikkert. Mengden smør er anslått, fordi kilden ikke oppgir den.",
-  "technicalText": "Skårene er beregnet over alle de 8 ingredienslinjene: løk, nepe, potet, gulrot, stangselleri, vann, loff og smør. Kilden sier bare at brødskiven er smurt, uten mengde, så smøret er anslått til 5 g for én skive. Helse (health-recipe@1.3.0): ca. 76, sikkerhet 85 %. Bidrag: gunstig næringstetthet 22 (vekt 35 %), uheldig næringsbelastning 35 (vekt 35 %), makroprofil 12 (vekt 20 %) og kostråd-samsvar 6,2 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 83, sikkerhet 20 %, 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 24 (vekt 28 %), arealbeslag 15 (vekt 17 %), pesticid- og økotoksisk belastning 9,3 (vekt 11 %), vannbruk 6,6 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %) og eutrofiering/forsuring 10 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 95, sikkerhet 30 %. Smør står for ca. 12 % av kaloriene. Etikk (ethics-recipe@2.0.0): ca. 84, sikkerhet 36 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
+  "technicalText": "Alle 8 ingredienslinjer er med. Kilden sier bare at brødskiven er smurt, så smøret er anslått til 5 g for én skive. Helse (health-recipe@1.3.0): ca. 76, sikkerhet 85 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 22 (vekt 35 %), uheldig næringsbelastning 35 (vekt 35 %), makroprofil/forholdstall 12 (vekt 20 %), kostråd-samsvar (matgruppe) 6,2 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 83, sikkerhet 24 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 24 (vekt 28 %), arealbeslag 15 (vekt 17 %), pesticid- og økotoksisk belastning 9,4 (vekt 11 %), vannbruk 6,6 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %), eutrofiering og forsuring 10 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 95, sikkerhet 30 %. Smør står for ca. 12 % av kaloriene. Etikk (ethics-recipe@2.0.0): ca. 84, sikkerhet 38 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
     "Smøret til brødskiven er anslått til 5 g, fordi kilden ikke oppgir mengden.",
-    "Miljøskåren har svært lav sikkerhet (20 %) og bør leses som et grovt anslag.",
+    "Flere ingredienser er oppgitt i antall, ikke vekt. De er regnet med vanlig vekt per stykk, som er et anslag.",
+    "Miljøskåren har lav sikkerhet og bør leses som et grovt anslag.",
     "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
     "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
     "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
-    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede."
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
   ]
 }

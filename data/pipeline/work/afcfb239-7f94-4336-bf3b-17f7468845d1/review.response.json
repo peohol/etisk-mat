@@ -4,23 +4,15 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Mengden olivenolje (20 g) er anslått med 8 g per 100 g brød og står ikke i kilden. Den kan være litt lav, siden kilden sier at oljen skal ringles godt. Anslaget er merket i ingredienslisten og nevnt i forklaringen."
+      "detail": "Mengden olivenolje (20 g) er anslått med 8 g per 100 g brød og står ikke i kilden. Den kan være litt lav, siden kilden sier at det skal ringles godt. Beskjeden fra redaksjonen er fulgt, og anslaget står i forbeholdene."
     },
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Sikkerheten er middels: helse 51 %, miljø 53 %, dyrevelferd 60 % og etikk 55 %. Tallene bør leses som grove anslag."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Delskårene for pesticider og for biodiversitet bygger bare på hvitløk og olivenolje. Brødet, som utgjør det meste av vekten, mangler data for disse to. Det står ikke i forklaringen."
+      "category": "kildevalg",
+      "detail": "Kilden sier italiensk eller fransk brød. Loff er en rimelig stedfortreder av samme slag, men næring og miljø kan avvike litt. Det står ikke i forklaringen."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Brødvekten på 250 g er en vanlig norsk baguette og ikke et tall fra kilden. Brød varierer mye i størrelse, og oljemengden følger brødvekten."
-    },
-    {
-      "category": "merge_identitet",
-      "detail": "Brødet er koblet til loff, mens kilden beskriver en baguette. Næring og miljø er dermed hentet fra en lignende vare. Det står ikke i forklaringen."
+      "detail": "Brødvekten på 250 g er et vanlig norsk brød og ikke et tall fra kilden. Brød varierer mye i størrelse, og oljemengden følger brødvekten. Det står i forbeholdene at vekten er antatt."
     },
     {
       "category": "enhetskonvertering",
@@ -28,7 +20,7 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Antallet på 8 porsjoner er et anslag som redaksjonen har godkjent. Topping er valgfri og ikke med i tallene."
+      "detail": "Sikkerheten er middels: helse 51 %, dyrevelferd 60 % og etikk 61 %. Tallene bør leses som anslag."
     }
   ],
   "requiredActions": [],

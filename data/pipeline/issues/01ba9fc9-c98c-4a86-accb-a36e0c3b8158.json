@@ -11,22 +11,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-26T10:21:07.423Z"
-    },
-    {
-      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 6,
-        "resolvedLines": 6,
-        "unresolvedMassLines": 3
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T10:21:07.423Z"
+      "detectedAt": "2026-12-26T17:44:32.053Z"
     }
   ]
 }

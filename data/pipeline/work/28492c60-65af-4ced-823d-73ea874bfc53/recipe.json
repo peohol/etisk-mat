@@ -490,7 +490,7 @@
       "confidence": 0.6805970149253707,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T14:02:15.891Z",
+      "computedAt": "2026-12-26T17:38:36.373Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -948,11 +948,11 @@
       "subjectId": "recipe-tabbouleh",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 65.11187773459923,
-      "confidence": 0.4867544069554122,
+      "value": 65.73652463788297,
+      "confidence": 0.6104354676050366,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T14:02:15.891Z",
+      "computedAt": "2026-12-26T17:38:36.373Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -988,15 +988,19 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 7.272267269694811,
-            "value": 65.4504054272533,
+            "contribution": 7.896914172978545,
+            "value": 71.07222755680691,
             "weight": 0.1111111111111111,
             "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-bulgurgryn",
               "ev-agb-ecotox-ing-mvt-olivenolje",
+              "ev-agb-ecotox-ing-mvt-sitronsaft",
+              "ev-agb-ecotox-ing-mvt-persille",
               "ev-agb-fb-ecotox-ing-mvt-paprika",
-              "ev-agb-fb-ecotox-ing-mvt-paprika"
+              "ev-agb-fb-ecotox-ing-mvt-paprika",
+              "ev-agb-ecotox-ing-mvt-tomat"
             ],
-            "note": "Delskår 65.5/100 (rettens massevektede intensitet: 34.671344 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 71.1/100 (rettens massevektede intensitet: 25.015308 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
@@ -1016,13 +1020,17 @@
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.77777777777778,
-            "value": 80,
+            "contribution": 17.777777777777775,
+            "value": 79.99999999999999,
             "weight": 0.2222222222222222,
             "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-bulgurgryn",
               "ev-deduce-bio-ing-mvt-olivenolje",
               "ev-deduce-bio-ing-mvt-sitronsaft",
-              "ev-deduce-bio-ing-mvt-persille"
+              "ev-deduce-bio-ing-mvt-persille",
+              "ev-deduce-bio-ing-mvt-paprika",
+              "ev-deduce-bio-ing-mvt-paprika",
+              "ev-deduce-bio-ing-mvt-tomat"
             ],
             "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
@@ -1059,9 +1067,13 @@
           "ev-pn-land-ing-mvt-sitronsaft",
           "ev-pn-land-ing-mvt-persille",
           "ev-pn-land-ing-mvt-tomat",
+          "ev-agb-ecotox-ing-mvt-bulgurgryn",
           "ev-agb-ecotox-ing-mvt-olivenolje",
+          "ev-agb-ecotox-ing-mvt-sitronsaft",
+          "ev-agb-ecotox-ing-mvt-persille",
           "ev-agb-fb-ecotox-ing-mvt-paprika",
           "ev-agb-fb-ecotox-ing-mvt-paprika",
+          "ev-agb-ecotox-ing-mvt-tomat",
           "ev-pn-watersc-ing-mvt-bulgurgryn",
           "ev-pn-watersc-ing-mvt-olivenolje",
           "ev-pn-watersc-ing-mvt-sitronsaft",
@@ -1069,9 +1081,13 @@
           "ev-agb-fb-watersc-ing-mvt-paprika",
           "ev-agb-fb-watersc-ing-mvt-paprika",
           "ev-pn-watersc-ing-mvt-tomat",
+          "ev-deduce-bio-ing-mvt-bulgurgryn",
           "ev-deduce-bio-ing-mvt-olivenolje",
           "ev-deduce-bio-ing-mvt-sitronsaft",
           "ev-deduce-bio-ing-mvt-persille",
+          "ev-deduce-bio-ing-mvt-paprika",
+          "ev-deduce-bio-ing-mvt-paprika",
+          "ev-deduce-bio-ing-mvt-tomat",
           "ev-pn-so2e-ing-mvt-bulgurgryn",
           "ev-pn-so2e-ing-mvt-olivenolje",
           "ev-pn-so2e-ing-mvt-sitronsaft",
@@ -1100,7 +1116,7 @@
       "confidence": 0.8,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-26T14:02:15.891Z",
+      "computedAt": "2026-12-26T17:38:36.373Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
         "factors": [
@@ -1128,11 +1144,11 @@
       "subjectId": "recipe-tabbouleh",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 77.01993549646402,
-      "confidence": 0.6404820601649138,
+      "value": 77.27774356173639,
+      "confidence": 0.6933019522641675,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T14:02:15.891Z",
+      "computedAt": "2026-12-26T17:38:36.373Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
@@ -1146,11 +1162,11 @@
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 65.11187773459923,
-            "value": 65.11187773459923,
+            "contribution": 65.73652463788297,
+            "value": 65.73652463788297,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "65.1/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "65.7/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
@@ -1176,5 +1192,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T09:11:54.528Z",
-  "updatedAt": "2026-12-26T14:02:20.292Z"
+  "updatedAt": "2026-12-26T17:44:38.495Z"
 }

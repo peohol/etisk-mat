@@ -531,6 +531,19 @@ export async function appendToLiveCatalogAllowlist(
   } satisfies LiveCatalogAllowlistFile);
 }
 
+/**
+ * Fører opp en oppskrift som er sluppet gjennom kontrollen, i den offentlige katalogen. Unntaket er en ferdig
+ * oppskrift som bare er regnet ut på nytt: den beholder plassen den hadde på eller utenfor lista (ADR 0157).
+ * `candidate` er kandidaten slik den var FØR den ble publisert.
+ */
+export async function listPublishedRecipe(
+  baseDir: string,
+  candidate: Pick<RecipeCandidate, "keepsCatalogPlacement">,
+  recipeId: string,
+): Promise<void> {
+  if (!candidate.keepsCatalogPlacement) await appendToLiveCatalogAllowlist(baseDir, recipeId);
+}
+
 /** Alle ingrediens-utkast i fil-køen (ingredients/) som fulle, validerte Ingredient-objekter. */
 export async function listIngredientDrafts(baseDir: string): Promise<Ingredient[]> {
   const drafts: Ingredient[] = [];

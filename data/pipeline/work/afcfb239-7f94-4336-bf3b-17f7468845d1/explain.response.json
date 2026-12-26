@@ -1,14 +1,16 @@
 {
   "subjectType": "recipe",
-  "shortText": "Bruschetta får rundt 67 av 100 på helse og 65 på miljø. Dyrevelferd er satt til 100 fordi vi har regnet med loff uten melk og egg, og samlet etikkskår er rundt 76. Tallene er usikre. Mengden olivenolje er anslått, og salt og pepper er ikke regnet med fordi de ikke har noen mengde i oppskriften.",
-  "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 67 (confidence 51 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 16,4 av 35, uheldig næringsbelastning 29,9 av 35, makroprofil 15,2 av 20 og kostråd-samsvar 5,3 av 10. Miljø 65 (confidence 53 %) dekker 90 av 90 vektpoeng: klimagassutslipp 19,7 av 28, arealbeslag 9,7 av 17, pesticid- og økotoksisk belastning 7,2 av 11, vannbruk 1,5 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,3 av 11. Dyrevelferd 100 (confidence 60 %) fordi retten ikke har noen vesentlig animalsk andel, regnet med loff uten melk og egg. Etikk 76 (confidence 55 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+  "shortText": "Bruschetta får rundt 67 av 100 på både helse og miljø. Dyrevelferd er satt til 100 fordi vi har regnet med loff uten melk og egg, og samlet etikkskår er rundt 77. Tallene er middels sikre. Mengden olivenolje er anslått, og salt og pepper er ikke regnet med fordi de ikke har noen mengde i oppskriften.",
+  "technicalText": "Salt og pepper er uten mengde og inngår ikke. Brødet er regnet som et vanlig norsk brød på 250 g, og oljen til å ringle over er anslått til 20 g. Helse (health-recipe@1.3.0): ca. 67, sikkerhet 51 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 16 (vekt 35 %), uheldig næringsbelastning 30 (vekt 35 %), makroprofil/forholdstall 15 (vekt 20 %), kostråd-samsvar (matgruppe) 5,3 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 67, sikkerhet 71 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 20 (vekt 28 %), arealbeslag 9,7 (vekt 17 %), pesticid- og økotoksisk belastning 8,8 (vekt 11 %), vannbruk 1,5 (vekt 11 %), biodiversitet og avskoging 18 (vekt 22 %), eutrofiering og forsuring 9,3 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): 100, sikkerhet 60 %. Ingen vesentlig animalsk andel, regnet med loff uten melk og egg. Etikk (ethics-recipe@2.0.0): ca. 77, sikkerhet 61 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
-    "Mengden olivenolje er anslått, fordi kilden ikke oppgir den.",
-    "Salt og pepper har ingen mengde i oppskriften og er ikke med i skårene.",
+    "Mengden olivenolje er anslått til 20 g, fordi kilden ikke oppgir den.",
+    "Brødet er regnet som et vanlig norsk brød på 250 g, fordi kilden bare sier «1 brød».",
+    "Salt og pepper har ingen oppgitt mengde og er ikke med i skårene.",
     "Noen loffmerker inneholder melk eller egg, så retten er ikke sikkert plantebasert.",
-    "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten.",
-    "Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
-    "Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering.",
-    "Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt."
+    "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i dyrevelferdsvurderingen.",
+    "Kilden oppgir ikke antall porsjoner. Antallet er et anslag.",
+    "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
   ]
 }

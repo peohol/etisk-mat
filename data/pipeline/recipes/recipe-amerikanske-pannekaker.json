@@ -390,7 +390,7 @@
         "confidence": 0.707870377112583,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-26T15:11:30.537Z",
+        "computedAt": "2026-12-26T17:39:04.167Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
@@ -696,11 +696,11 @@
         "subjectId": "recipe-amerikanske-pannekaker",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 60.25597809135096,
-        "confidence": 0.6365375257346063,
+        "value": 59.698062316222654,
+        "confidence": 0.6316559855950747,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-26T15:11:30.537Z",
+        "computedAt": "2026-12-26T17:39:04.167Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
@@ -732,16 +732,17 @@
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 8.796874234217857,
-              "value": 79.1718681079607,
+              "contribution": 8.257118112285704,
+              "value": 74.31406301057135,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-agb-ecotox-ing-mvt-hvetemel",
                 "ev-agb-fb-ecotox-ing-mvt-bakepulver",
                 "ev-agb-ecotox-ing-mvt-melk",
+                "ev-agb-ecotox-ing-mvt-egg",
                 "ev-agb-fb-ecotox-ing-mvt-sukker"
               ],
-              "note": "Delskår 79.2/100 (rettens massevektede intensitet: 14.652915 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 74.3/100 (rettens massevektede intensitet: 20.4274 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
@@ -759,14 +760,17 @@
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 14.024024024024024,
-              "value": 63.10810810810811,
+              "contribution": 14.005864370827874,
+              "value": 63.026389668725436,
               "weight": 0.2222222222222222,
               "evidenceIds": [
                 "ev-deduce-bio-ing-mvt-hvetemel",
-                "ev-deduce-bio-ing-mvt-melk"
+                "ev-deduce-bio-ing-mvt-bakepulver",
+                "ev-deduce-bio-ing-mvt-melk",
+                "ev-deduce-bio-ing-mvt-egg",
+                "ev-deduce-bio-ing-mvt-sukker"
               ],
-              "note": "Delskår 63.1/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 63.1/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+              "note": "Delskår 63.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 63.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
             },
             {
               "label": "Eutrofiering og forsuring",
@@ -796,6 +800,7 @@
             "ev-agb-ecotox-ing-mvt-hvetemel",
             "ev-agb-fb-ecotox-ing-mvt-bakepulver",
             "ev-agb-ecotox-ing-mvt-melk",
+            "ev-agb-ecotox-ing-mvt-egg",
             "ev-agb-fb-ecotox-ing-mvt-sukker",
             "ev-pn-watersc-ing-mvt-hvetemel",
             "ev-agb-fb-watersc-ing-mvt-bakepulver",
@@ -803,7 +808,10 @@
             "ev-pn-watersc-ing-mvt-egg",
             "ev-agb-fb-watersc-ing-mvt-sukker",
             "ev-deduce-bio-ing-mvt-hvetemel",
+            "ev-deduce-bio-ing-mvt-bakepulver",
             "ev-deduce-bio-ing-mvt-melk",
+            "ev-deduce-bio-ing-mvt-egg",
+            "ev-deduce-bio-ing-mvt-sukker",
             "ev-pn-so2e-ing-mvt-hvetemel",
             "ev-pn-so2e-ing-mvt-melk",
             "ev-pn-so2e-ing-mvt-egg",
@@ -828,7 +836,7 @@
         "confidence": 0.26802366499516145,
         "formulaVersion": "welfare-recipe@2.1.0",
         "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-        "computedAt": "2026-12-26T15:11:30.537Z",
+        "computedAt": "2026-12-26T17:39:04.167Z",
         "explanation": {
           "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 28.4 % av kaloriene og trekker skåren til 87.6/100.",
           "factors": [
@@ -882,11 +890,11 @@
         "subjectId": "recipe-amerikanske-pannekaker",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 70.6898486967481,
-        "confidence": 0.48549540642012357,
+        "value": 70.46007241754273,
+        "confidence": 0.48418901991625635,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-26T15:11:30.537Z",
+        "computedAt": "2026-12-26T17:39:04.167Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
@@ -900,11 +908,11 @@
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 60.25597809135096,
-              "value": 60.25597809135096,
+              "contribution": 59.698062316222654,
+              "value": 59.698062316222654,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "60.3/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "59.7/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
@@ -929,7 +937,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T09:11:49.422Z",
-    "updatedAt": "2026-12-26T15:11:51.127Z"
+    "updatedAt": "2026-12-26T17:44:59.447Z"
   },
   "sourceIngredientLines": [
     "120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)",

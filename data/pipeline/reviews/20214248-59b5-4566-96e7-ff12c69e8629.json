@@ -6,15 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (37 %) og dyrevelferdsskåren (30 %) har lav sikkerhet. Det står i forklaringen, og tallene bør leses som grove anslag."
+        "detail": "Miljøskåren (39 %) og dyrevelferdsskåren (30 %) har lav sikkerhet. Det står i forklaringen, og tallene bør leses som grove anslag."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Delskåren for pesticider mangler data for matfløten. De andre miljødelene bygger på gulrot, løk, hvitløk, olivenolje og matfløte. Det står ikke i forklaringen."
-      },
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Vannet utgjør nesten halvparten av vekten. Tallene per 100 g gjelder suppen før noe koker bort, og den ferdige suppen er derfor litt mer konsentrert."
+        "detail": "Vannet utgjør nesten halvparten av vekten. Tallene per 100 g gjelder suppen før noe koker bort, så den ferdige suppen er litt mer konsentrert."
       },
       {
         "category": "skjult_usikkerhet",

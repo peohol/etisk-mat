@@ -1,12 +1,13 @@
 {
   "subjectType": "recipe",
-  "shortText": "Amerikanske pannekaker får rundt 66 av 100 på helse og 60 på miljø. Dyrevelferd er rundt 88, og det er melk og egg som trekker ned. Samlet etikkskår er rundt 71. Tallene for helse og miljø er middels sikre, mens dyrevelferdstallet er svært usikkert. Klypen med salt er ikke regnet med.",
-  "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 66 (confidence 71 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 19,0 av 35, uheldig næringsbelastning 30,8 av 35, makroprofil 11,5 av 20 og kostråd-samsvar 5,0 av 10. Miljø 60 (confidence 64 %) dekker 90 av 90 vektpoeng: klimagassutslipp 17,0 av 28, arealbeslag 8,6 av 17, pesticid- og økotoksisk belastning 8,8 av 11, vannbruk 3,0 av 11, biodiversitet og avskoging 14,0 av 22, eutrofiering og forsuring 8,8 av 11. Dyrevelferd 88 (confidence 27 %) er kalorivektet med potensmiddel (r = 0,5). Animalske ingredienser står for rundt 28 % av kaloriene: melk 16 % og egg 12 %. Etikk 71 (confidence 49 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+  "shortText": "Amerikanske pannekaker får rundt 66 av 100 på helse og 60 på miljø. Dyrevelferd er rundt 88, og det er melk og egg som trekker ned. Samlet etikkskår er rundt 70. Tallene for helse og miljø er middels sikre, mens dyrevelferdstallet er svært usikkert. Klypen med salt er ikke regnet med.",
+  "technicalText": "Salt (en klype) er uten mengde og inngår ikke. Helse (health-recipe@1.3.0): ca. 66, sikkerhet 71 %, fra massevektet næringsprofil per 100 g. Bidrag: gunstig næringstetthet 19 (vekt 35 %), uheldig næringsbelastning 31 (vekt 35 %), makroprofil/forholdstall 12 (vekt 20 %), kostråd-samsvar (matgruppe) 5,0 (vekt 10 %). Miljø (environment-recipe@1.1.0): ca. 60, sikkerhet 63 %, massevektet intensitet med 90 av 90 vektpoeng dekket. Bidrag: klimagassutslipp 17 (vekt 28 %), arealbeslag 8,6 (vekt 17 %), pesticid- og økotoksisk belastning 8,3 (vekt 11 %), vannbruk 3,0 (vekt 11 %), biodiversitet og avskoging 14 (vekt 22 %), eutrofiering og forsuring 8,8 (vekt 11 %). Dyrevelferd (welfare-recipe@2.1.0, kalorivektet potensmiddel, r = 0,5): ca. 88, sikkerhet 27 %. Animalske ingredienser står for ca. 28 % av kaloriene: melk ca. 16 % og egg ca. 12 %. Etikk (ethics-recipe@2.0.0): ca. 70, sikkerhet 48 %, vektet geometrisk middel av helse, miljø og dyrevelferd (0,30/0,35/0,35).",
   "caveats": [
     "Salt er oppgitt som en klype uten vekt og er ikke med i skårene. Saltinnholdet i retten er derfor litt høyere enn det som er regnet med.",
-    "Dyrevelferdsskåren (27 %) har lav sikkerhet og bør leses som et grovt anslag.",
-    "Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
-    "Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering.",
-    "Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt."
+    "Sukkeret er valgfritt i oppskriften, men er regnet med i skårene.",
+    "Dyrevelferdsskåren har lav sikkerhet og bør leses som et grovt anslag. Det gjelder også etikkskåren, som bygger på den.",
+    "Skårene er regnet fra rå råvarer. Tilberedningen kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Helsevurderingen er heuristisk næringsprofilering, ikke en validert medisinsk vurdering, og tersklene er foreløpige.",
+    "Miljøskåren tar ennå ikke med norsk logistikk, sesong og kjølekjede. Det gjelder alle oppskrifter likt."
   ]
 }
