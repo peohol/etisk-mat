@@ -48,6 +48,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   prep_cook_inconsistency: "Feil i forberedelser/tilbereding",
   container_inconsistency: "Uklar beholder mellom stegene",
   missing_kcal_scaling: "Manglende kcal-skalering",
+  missing_weight: "Mangler vekt",
   missing_servings: "Kilden oppgir ikke antall porsjoner",
 };
 
@@ -175,6 +176,56 @@ export function detectMissingServingsReviewIssues(
       detectedAt,
     }),
   ];
+}
+
+/** En linje med mengde som ikke kan regnes om til gram, målt av kalleren med skåringens masseløsning. */
+export interface MissingWeightLine {
+  linePosition: number;
+  ingredientId: string;
+  ingredientName: string;
+  /** `density`: volum uten kjent tetthet. `piece`: antall uten kjent vekt per stykk, pakke eller del. */
+  missing: "density" | "piece";
+}
+
+/**
+ * `missing_weight` (`blocker`): linjen har en mengde, men ingen vekt, så ingrediensen faller ut av
+ * skårene (#582). Forklaringen navngir ingrediensen og grunnen, og kildelinjene følger med, så en vekt
+ * kilden faktisk oppgir, kan leses der. Ren funksjon.
+ */
+export function detectMissingWeightReviewIssues(
+  candidateId: string,
+  ingredients: readonly RecipeIngredient[],
+  missing: readonly MissingWeightLine[],
+  detectedAt: string,
+): ReviewIssue[] {
+  // Flere råvarer i en underoppskrift kan peke på samme linje: én sak per linje.
+  const byLine = new Map<number, MissingWeightLine[]>();
+  for (const item of missing) {
+    byLine.set(item.linePosition, [...(byLine.get(item.linePosition) ?? []), item]);
+  }
+  return [...byLine].flatMap(([linePosition, items]) => {
+    const line = ingredients[linePosition];
+    if (line === undefined) return [];
+    const names = [...new Set(items.map((item) => `«${item.ingredientName}»`))].join(", ");
+    const quantity = `${line.displayQuantity?.toLocaleString("nb-NO") ?? ""} ${line.countedUnit ?? line.displayUnit ?? ""}`;
+    const reason = items.some((item) => item.missing === "piece")
+      ? "vi vet ikke hva det veier"
+      : "vi vet ikke hvor mye volumet veier";
+    const sourceLine = line.sourceLines?.join(" / ");
+    return [
+      buildLineIssue({
+        candidateId,
+        ingredientId: line.ingredientId,
+        linePosition,
+        kind: "missing_weight",
+        explanation:
+          `${names} er ikke med i skårene: mengden er «${quantity.trim()}», og ${reason}. ` +
+          "Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+        ...(sourceLine !== undefined ? { context: { sourceLine } } : {}),
+        detectedAt,
+      }),
+    ];
+  });
 }
 
 /**

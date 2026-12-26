@@ -30,8 +30,8 @@ import {
   type RecipePriceLineItem,
   recipeScoresV2,
   resolveIngredientMassGrams,
-  resolveRecipeMassLines,
   buildEffectiveRecipe,
+  unresolvedWeightLines,
 } from "@etisk-mat/scoring";
 import type {
   EnergyUnit,
@@ -571,6 +571,8 @@ export interface RecipeView {
   environmentComplete: boolean;
   /** Kilder for miljøskåren (attribution-krav når miljøbevis er i bruk; kan være flere). */
   environmentSources: SourceLike[];
+  /** Navn på ingredienser som ikke er med i skårene, fordi mengden ikke kan regnes om til gram (#582). */
+  weightMissingIngredients: string[];
   energyLabel: string | null;
   /**
    * Oppskriftens naturlige energiinnhold (kcal) per porsjon, beregnet fra Matvaretabellen-bevis.
@@ -803,27 +805,25 @@ export function recipeUnresolvedWeightLines(
   displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
 ): UnresolvedWeightLine[] {
   const ingredientById = ingredientByIdFor(borrowExpansion, displayOverrides);
-  // Underoppskrifter flates ut først, som i skåringen (ADR 0120).
-  const { effectiveRecipe } = buildEffectiveRecipe(recipe, {
-    recipesById,
-    ingredientsById: ingredientById,
-  });
-  return resolveRecipeMassLines(effectiveRecipe, ingredientById)
-    .unresolvedMassLines.filter((line) => line.reason !== "unspecified_quantity")
-    .map((line) => {
+  return unresolvedWeightLines(recipe, { recipesById, ingredientsById: ingredientById }).map(
+    (line) => {
       const ingredient = ingredientById.get(line.ingredientId);
       return {
+        linePosition: line.linePosition,
         ingredientId: line.ingredientId,
         name: ingredient?.canonicalName ?? ingredientNameById(line.ingredientId),
         slug: ingredient?.slug ?? line.ingredientId,
         category: ingredient?.category ?? "annet",
         reason: line.reason,
       };
-    });
+    },
+  );
 }
 
 /** En linje med mengde som ikke kan regnes om til gram, og hvorfor (fra masseløsningen). */
 export interface UnresolvedWeightLine {
+  /** Linjens indeks i oppskriften (foreldrelinjen for en råvare i en underoppskrift). */
+  linePosition: number;
   ingredientId: string;
   name: string;
   slug: string;
@@ -908,6 +908,18 @@ export function pipelineRecipeView(
     evidenceByIngredientId,
     recipesById,
   });
+  // Hele krydder som tas ut før servering, trenger ikke vekt (ADR 0190 pkt. 8).
+  const weightMissingIngredients = [
+    ...new Set(
+      unresolvedWeightLines(recipe, { recipesById, ingredientsById })
+        .filter((line) => line.negligible !== true)
+        .map(
+          (line) =>
+            ingredientsById.get(line.ingredientId)?.canonicalName ??
+            ingredientNameById(line.ingredientId),
+        ),
+    ),
+  ];
   // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
   // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
   // ingredienslisten. Ufullstendig grunnlag ville gitt en delsum som ville overdrevet skaleringen.
@@ -1126,6 +1138,7 @@ export function pipelineRecipeView(
     environmentRows,
     environmentComplete: environmentResult?.complete ?? false,
     environmentSources,
+    weightMissingIngredients,
     energyLabel: null,
     energyPerServingKcal,
     energyPerServingKcalIsEstimate,

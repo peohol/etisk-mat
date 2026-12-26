@@ -42,6 +42,13 @@ export const INGREDIENT_DATA_BORROWS: readonly IngredientDataBorrow[] = [
       "Rødløk er en løksort uten egen oppføring i Matvaretabellen; ernærings- og tetthetsmessig " +
       "behandles den som løk (ing-mvt-lok), i tråd med etablert praksis (coleslaw).",
   },
+  {
+    ingredientId: "ing-vaniljeekstrakt",
+    densityFromId: "ing-mvt-vann",
+    rationale:
+      "Antakelse: vaniljeekstrakt regnes som vann (1 g/ml), fordi ingen godkjent kilde har tettheten " +
+      "(repo-eier-beslutning, regel c2f57179, ADR 0184 pkt. 7).",
+  },
 ].map((borrow) => IngredientDataBorrow.parse(borrow));
 
 // Håndhev at hver utlåner finnes i Matvaretabellen-korpuset. Et lån som peker på en ukjent utlåner

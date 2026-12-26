@@ -427,7 +427,7 @@ export default async function IngredientDetailPage({
       borrowSentences.push({
         text: `Vi mangler tetthetsdata for ${ingredient.canonicalName}, så vi har lånt dem fra`,
         lender: borrow.densityFrom,
-        likeness: similar,
+        likeness: "som veier omtrent like mye",
       });
     }
   }

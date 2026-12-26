@@ -280,17 +280,22 @@ export function computeRecipeWelfareV2(
     (line) => line.massGrams === undefined || line.kcalPer100g === undefined,
   );
   if (missingCalories.length > 0) {
-    const names = distinctIds(missingCalories).map(
-      (id) => missingCalories.find((l) => l.ingredientId === id)!.ingredient.canonicalName,
-    );
+    const namesOf = (affected: typeof missingCalories) => [
+      ...new Set(affected.map((line) => line.ingredient.canonicalName)),
+    ];
+    const withoutWeight = namesOf(missingCalories.filter((line) => line.massGrams === undefined));
+    const withoutKcal = namesOf(missingCalories.filter((line) => line.massGrams !== undefined));
+    const missing = [
+      ...(withoutWeight.length > 0 ? [`vekten mangler for ${withoutWeight.join(", ")}`] : []),
+      ...(withoutKcal.length > 0 ? [`kaloridata mangler for ${withoutKcal.join(", ")}`] : []),
+    ];
     return {
       kind: "unassessed_missing_calories",
       applicable: true,
       assessed: false,
       reason:
-        `Retten har animalske ingredienser uten tilstrekkelig kaloridata (kcal og/eller løst masse) til ` +
-        `å beregne kaloriandel (${names.join(", ")}); dyrevelferd er ikke vurdert. Manglende kaloridata ` +
-        "tolkes ikke som null kalorier.",
+        `Kaloriandelen til de animalske ingrediensene kan ikke beregnes (${missing.join("; ")}); ` +
+        "dyrevelferd er ikke vurdert. Manglende tall tolkes ikke som null kalorier.",
       unassessedIngredientIds: distinctIds(missingCalories),
       criticalFlags,
       criticalFlagsByIngredient,
@@ -311,7 +316,7 @@ export function computeRecipeWelfareV2(
   let animalCalories = 0;
   let weightedWelfareConfidence = 0; // Σ (cᵢ/Σc_animal)·conf_i, akkumuleres og normaliseres til slutt
   let plantIncludedCalories = 0;
-  const excludedPlantIds: string[] = [];
+  const plantsWithoutKcal: string[] = [];
   const negligibleAnimalIds: string[] = [];
 
   for (const line of lines) {
@@ -339,8 +344,9 @@ export function computeRecipeWelfareV2(
       numerator += c; // q = 1
       plantIncludedCalories += c;
     } else if (line.ingredient !== undefined && !hasCalories) {
-      // Kjent planteingrediens uten kaloridata: konservativt holdt utenfor nevneren.
-      excludedPlantIds.push(line.ingredientId);
+      // Kjent planteingrediens uten kaloridata eller vekt: konservativt holdt utenfor nevneren. Mangler
+      // vekten, står det i masse-forbeholdet (`missingMassCaveats`), ikke som manglende kaloridata (#582).
+      if (line.massGrams !== undefined) plantsWithoutKcal.push(line.ingredient.canonicalName);
     }
     // Ukjent ingrediens: allerede holdt utenfor; massCoverage bærer usikkerheten.
   }
@@ -419,10 +425,10 @@ export function computeRecipeWelfareV2(
     1,
   );
 
-  if (excludedPlantIds.length > 0) {
+  if (plantsWithoutKcal.length > 0) {
     caveats.push(
       `Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren ` +
-        `(de kan ikke heve skåren); det senker sikkerheten. Gjelder: ${[...new Set(excludedPlantIds)].join(", ")}.`,
+        `(de kan ikke heve skåren); det senker sikkerheten. Gjelder: ${[...new Set(plantsWithoutKcal)].join(", ")}.`,
     );
   }
   if (kcalMassCoverage < 1) {

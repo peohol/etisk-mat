@@ -72,6 +72,7 @@ Fiskens strenge føre-var-modell i `welfare@1.0.0` regnes som en (lavkonfidens) 
 - **Vegansk:** masse-/klassifiseringsdekning.
 - **Animalsk:** kaloriveid `welfare@1.0.0`-confidence × kalori-dekning (andel av løst masse med kcal) ×
   massedekning.
+- Ingredienser uten vekt navngis i forbeholdene, og skilles fra ingredienser uten kaloridata (#582).
 - **Etikk:** geometrisk middel av delskårenes confidence med samme eksponenter (0,30/0,35/0,35).
 
 ## Diskriminert union (typesikkerhet)

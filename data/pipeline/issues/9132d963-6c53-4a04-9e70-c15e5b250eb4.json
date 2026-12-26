@@ -15,6 +15,21 @@
       "detectedAt": "2026-12-26T07:23:03.076Z"
     },
     {
+      "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-missing_weight-line5",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+      "ingredientId": "ing-spinat",
+      "linePosition": 5,
+      "explanation": "«Spinat» er ikke med i skårene: mengden er «1 pakke», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1 pack of frozen spinach, or, better, a moderate amount of fresh spinach"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T07:47:28.296Z"
+    },
+    {
       "id": "issue-9132d963-6c53-4a04-9e70-c15e5b250eb4-ill_defined_quantity-line6",
       "kind": "ill_defined_quantity",
       "severity": "blocker",

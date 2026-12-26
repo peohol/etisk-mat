@@ -82,6 +82,29 @@ export async function loadRecipeDataGapsByCandidate(
   return result;
 }
 
+/**
+ * Posisjonene til linjene i en kandidat som fortsatt ikke kan regnes om til gram, målt nå med samme
+ * regel og data som nettsiden (#582). `null` når oppskriften ikke kan leses.
+ */
+export async function loadUnresolvedWeightPositions(
+  candidateId: string,
+): Promise<ReadonlySet<number> | null> {
+  const recipe = loadCandidateRecipe(candidateId);
+  if (!recipe) return null;
+  const [borrowExpansion, displayOverrides] = await Promise.all([
+    loadActiveBorrowExpansion(),
+    loadActiveDisplayOverrides(),
+  ]);
+  return new Set(
+    recipeUnresolvedWeightLines(
+      recipe,
+      borrowExpansion,
+      pipelineRecipesById(),
+      displayOverrides,
+    ).map((line) => line.linePosition),
+  );
+}
+
 /** Åpne datahull for én kandidat (tom liste = publiseringsklar på data). */
 export async function loadRecipeDataGaps(candidateId: string): Promise<RecipeDataGap[]> {
   return (await loadRecipeDataGapsByCandidate([candidateId])).get(candidateId) ?? [];

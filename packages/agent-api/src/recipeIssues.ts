@@ -152,6 +152,11 @@ export interface RecipeIssuePort {
     name: string;
   }): Promise<(PortionMassFacts & { sourceFoodName: string }) | null>;
   /**
+   * Posisjonene til linjene som nå mangler vekt, målt med samme regel og data som skåringen (#582).
+   * Brukes til å se om en ny kjøring kan løse en `missing_weight`-sak. `null` når det ikke kan leses.
+   */
+  unresolvedWeightPositions?(candidateId: string): Promise<ReadonlySet<number> | null>;
+  /**
    * Kildens egne ingredienslinjer slik de ble hentet ut før standardisering, eller `null` når de ikke
    * kan leses. Brukes til å se om kilden selv oppgir en mengde (f.eks. olje til steking).
    */
@@ -207,6 +212,7 @@ export interface RecipeIssuePort {
  */
 export const AGENT_RECIPE_ISSUE_KINDS: readonly ReviewIssueKind[] = [
   "ill_defined_quantity",
+  "missing_weight",
   "optional_ingredient",
   "quantity_in_note",
   "unused_equipment",
@@ -342,6 +348,9 @@ async function referenceLineUnsettled(
 
 const NOT_IN_SOURCE_MESSAGE =
   "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), regner vi med høyeste verdi (2 ss).";
+
+const WEIGHT_STILL_MISSING_MESSAGE =
+  "Løsningen gir fortsatt ingen vekt, så ingrediensen ville falt ut av skårene. Oppgir oppskriften en vekt i teksten («1 pakke (300 g)»), foreslå den i gram. Har ingrediensen nå fått en kildebelagt vekt eller tetthet, foreslå requeue. Ellers skal vekten ikke anslås: still spørsmålet med raise_clarification hvis ingen avgjort regel dekker det, og gi fra deg oppgaven med release_task (blocked).";
 
 type RuleRef = { id: string; title: string; answer: string | null };
 /** En mengde koden har regnet ut etter en regel, med grunnlaget kontrolløren trenger. */
@@ -613,6 +622,41 @@ function lineTexts(issue: RecipeIssueView, recipe: RecipeIssueRecipe): string[] 
 }
 
 /**
+ * Gir løsningen linjen en vekt? En mengde må stå i oppskriftens tekst og kunne regnes om til gram med
+ * kildebelagte tall. En ny kjøring hjelper bare når linjen alt har fått vekt. Kan det ikke leses, er
+ * svaret nei.
+ */
+async function givesWeight(
+  port: RecipeIssuePort,
+  issue: RecipeIssueView,
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number] | undefined,
+  proposal: ResolutionFields,
+): Promise<boolean> {
+  if (!line) return false;
+  if (proposal.action === "requeue") {
+    const missing = await port.unresolvedWeightPositions?.(issue.candidateId);
+    return missing != null && !missing.has(line.position);
+  }
+  if (
+    proposal.action !== "set_quantity" ||
+    !quantityFoundInText(lineTexts(issue, recipe), proposal)
+  )
+    return false;
+  const facts = port.portionMassFacts ? await port.portionMassFacts(line) : null;
+  return (
+    lineGrams(
+      {
+        displayQuantity: proposal.displayQuantity,
+        displayUnit: proposal.displayUnit,
+        countedUnit: line.countedUnit,
+      },
+      facts,
+    ) !== null
+  );
+}
+
+/**
  * Agentens forslag slik kontrolloppgaven lagret det. `freeText` tas ikke med: ingen av handlingene
  * agentene har lov til å bruke, har fritekst (se `ResolutionFields`).
  */
@@ -670,7 +714,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const list: ActionDefinition<typeof listInput> = {
     name: "list_recipe_issues",
     description:
-      "Åpne problemer i oppskrifter som venter på vurdering (uklar mengde, valgfri ingrediens, ubrukt utstyr, feilplassert steg …), med lovlige handlinger og om et forslag alt venter på kontroll. Datahull (miljø, pris, dyrevelferd, næring) står ikke her; de fylles med fill_gap.",
+      "Åpne problemer i oppskrifter som venter på vurdering (uklar mengde, manglende vekt, valgfri ingrediens, ubrukt utstyr, feilplassert steg …), med lovlige handlinger og om et forslag alt venter på kontroll. Datahull (miljø, pris, dyrevelferd, næring) står ikke her; de fylles med fill_gap.",
     roles: ["les", "kunnskap", "kontroll", "koordinator"],
     input: listInput,
     handler: async (ports) => {
@@ -766,7 +810,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen, eller requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -804,6 +848,15 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       );
       let grantingRule: RuleRef | null = null;
       let derivedQuantity: DerivedQuantity | null = null;
+      // Mangler linjen vekt (#582), må forslaget gi en. Samme mengde på nytt («1 pakke») gjør ikke det, og
+      // reglene som regner ut mengder, gjelder linjer uten mengde. En ny kjøring uten ny vekt ville gitt
+      // samme sak på nytt, skjult bak denne beslutningen.
+      if (
+        found.issue.kind === "missing_weight" &&
+        !(await givesWeight(port, found.issue, found.recipe, line, input.resolution))
+      ) {
+        return fail("weight_still_missing", WEIGHT_STILL_MISSING_MESSAGE);
+      }
       // Prinsipp 9 / ADR 0101: mengden må kunne leses deterministisk ut av oppskriftens egen tekst.
       // Et anslag uten tall i oppskriften er et menneskelig valg. Unntak (ADR 0184 pkt. 8–9): en avgjort
       // regel gir lov til at koden regner ut mengden, og forslaget er nøyaktig kodens tall.

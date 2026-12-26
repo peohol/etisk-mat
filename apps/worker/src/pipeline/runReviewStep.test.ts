@@ -353,6 +353,51 @@ describe("runReviewStep", () => {
     };
   }
 
+  it("holder tilbake en ellers klar rett når en ingrediens mangler vekt (#582)", async () => {
+    const review = async (spinach: Partial<Ingredient>, line: Record<string, unknown>) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const ingredients = new Map([
+        ["ing-a", ingredient("ing-a", "Pasta")],
+        ["ing-b", { ...ingredient("ing-b", "Spinat"), ...spinach }],
+      ]);
+      const result = await runReviewStep(
+        candidate(),
+        Recipe.parse({
+          ...recipe(),
+          ingredients: [
+            { ...recipe().ingredients[0], ingredientId: "ing-a" },
+            { ingredientId: "ing-b", ...line },
+          ],
+        }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: (id) => Promise.resolve(ingredients.get(id)),
+          },
+        }),
+      );
+      return {
+        published: result.data?.published,
+        blockers: result.data?.decision.blockers.join(" "),
+        weightIssues: (issues.get("cand-1") ?? []).filter((i) => i.kind === "missing_weight"),
+      };
+    };
+    const onePack = { displayQuantity: 1, displayUnit: "stk", countedUnit: "pakke" };
+
+    const held = await review({}, onePack);
+    expect(held.published).toBe(false);
+    expect(held.blockers).toContain("Mangler vekt");
+    expect(held.weightIssues).toMatchObject([{ linePosition: 1, ingredientId: "ing-b" }]);
+
+    // Med en kildebelagt pakkevekt er linjen med i skårene, og da er det ingenting å holde tilbake.
+    const ready = await review({ gramPerCountedUnit: { pakke: 450 } }, onePack);
+    expect(ready).toMatchObject({ published: true, weightIssues: [] });
+  });
+
   it("flagger missing_environment for en reell linje uten miljøbevis – kun når en miljøkilde er aktiv (source-active)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const issues = new Map<string, ReviewIssue[]>();

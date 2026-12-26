@@ -8,6 +8,7 @@ import {
 } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import { resolveRecipeMassLines } from "./mass";
+import { missingMassCaveats } from "./unresolvedWeight";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
 import {
   ADDED_SUGAR_PROXY_CONFIDENCE_FACTOR,
@@ -232,12 +233,12 @@ export function recipeHealthScoreV2(
   const usedEvidenceIds: string[] = [];
   const usedConfidences: number[] = [];
   const unitMassCoverages: number[] = [];
-  const caveats: string[] = [COOKING_CAVEAT, MISSING_DATA_CAVEAT, ...subRecipeCaveats];
-  if (massCoverage < 1) {
-    caveats.push(
-      `Ufullstendig masse: ${lines.length} av ${massLines.totalLines} linjer fikk masse; uløste linjer inngår ikke.`,
-    );
-  }
+  const caveats: string[] = [
+    COOKING_CAVEAT,
+    MISSING_DATA_CAVEAT,
+    ...subRecipeCaveats,
+    ...missingMassCaveats(massLines, ingredientsById),
+  ];
 
   for (const sub of computation.subscores) {
     if (sub.value === null) {

@@ -39,6 +39,7 @@ export const ReviewIssueKind = z.enum([
   "prep_cook_inconsistency", // steg er feilplassert mellom Forberedelser og Tilbereding
   "container_inconsistency", // navngitt mellomlagringsbeholder henger ikke sammen på tvers av stegene
   "missing_kcal_scaling", // energidata finnes, men kcal-skalering er utilgjengelig
+  "missing_weight", // linjen har mengde, men den kan ikke regnes om til gram («1 pakke spinat»)
   "missing_servings", // kilden oppgir ikke antall porsjoner, så tallet er et anslag
 ]);
 export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
@@ -330,6 +331,7 @@ function refineResolutionPayload(
  *  - mengde-linjeissues (optional/uspesifisert/mengde-i-notat): sett mengde, fjern linja, avvis, kjør på nytt;
  *  - feilplassert steg: rett steg (primær), avvis, kjør på nytt;
  *  - ubrukt utstyr: rett steg (beskriv bruken) ELLER fjern utstyret, avvis, kjør på nytt;
+ *  - manglende vekt: sett mengden med vekten kilden oppgir, kjør på nytt;
  *  - ubrukt ingrediens: fjern linja, avvis, kjør på nytt;
  *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
@@ -372,6 +374,10 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
       // Lenk til en publisert underoppskrift (primær, prinsipp-8-fiksen når den finnes), ELLER flett inn
       // underoppskriftens tekst (oppretter den i innboksen når den ikke finnes ennå), avvis, kjør på nytt.
       return ["link_subrecipe", "incorporate_subrecipe", "dismiss", "requeue"];
+    case "missing_weight":
+      // En blokker: vekten må komme fra kilden, eller fra et kildebelagt faktum om ingrediensen (ny kjøring).
+      // Linjen kan ikke fjernes herfra: da ville ingrediensen blitt borte i stedet for å få vekt.
+      return ["set_quantity", "requeue"];
     case "missing_servings":
       // En blokker: den kan ikke avvises, og antallet må komme fra kilden (ny kjøring).
       return ["requeue"];
