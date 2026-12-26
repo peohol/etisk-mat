@@ -48,6 +48,9 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
    Kjøringen leser bestillingene fra databasen: står en bestilt oppskrift fortsatt til vurdering når alt annet
    er tatt i bruk, setter `pnpm pipeline rerun-ordered` den tilbake til skåring, én gang per bestilling. Koden
    kan ikke se hvilke oppskrifter en rettelse gjelder, så den som rettet, eller koordinatoren, oppgir dem.
+9. **En kjørings-PR som stopper, får en eier.** Utførertråden er avsluttet når PR-en er laget. Timesvakten finner
+   derfor røde PR-er, konflikter og ubesvarte funn hver time: utførertråden vekkes når det holder å flette inn
+   `main`, og koordinatoren peker ut hvem som retter når det trengs kode. (PR 740 ble stående uten eier.)
 
 ## Konsekvenser
 
