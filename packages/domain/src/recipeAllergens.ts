@@ -9,7 +9,9 @@ import type { Ingredient } from "./ingredient";
 import {
   BREAD,
   contentTokens,
+  HOT_CHILI_SAUCE,
   hasUnknownContent,
+  isKnownChiliSauce,
   isNamedPlantBased,
   matchesNameRule,
   type NameRule,
@@ -67,6 +69,10 @@ const VARYING_ALLERGENS: readonly VaryingRule[] = [
     rule: { keywords: ["rosiner", "tørket aprikos", "tørkede aprikos", "aprikos tørket"] },
     allergens: ["sulfitt"],
   },
+  // Kunnskaps telling per strekkode (#722): 3 av 15 eplecidereddiker, 53 sterke sauser og 25 srirachaer.
+  { rule: { keywords: ["cidereddik"] }, allergens: ["sulfitt"] },
+  { rule: HOT_CHILI_SAUCE, allergens: ["sulfitt", "soya", "sennep", "gluten", "selleri"] },
+  { rule: { keywords: ["sriracha"] }, allergens: ["sulfitt", "soya", "sennep"] },
   // Kotányi bruker hvetemel, Freia maisstivelse.
   { rule: { keywords: ["bakepulver"] }, allergens: ["gluten"] },
   { rule: { keywords: ["ketchup"] }, allergens: ["selleri"] },
@@ -93,7 +99,6 @@ const ANIMAL_ALLERGENS: ReadonlySet<Allergen> = new Set([
 const UNKNOWN_PLANT_CONTENT: NameRule = {
   keywords: [
     "buljong",
-    "chilisaus",
     "falafel",
     "grønnsaksfond",
     "grønnsakskraft",
@@ -105,11 +110,11 @@ const UNKNOWN_PLANT_CONTENT: NameRule = {
     "sambal",
     "soppfond",
     "soppkraft",
-    "sriracha",
     "tacosaus",
     "wakamesalat",
   ],
 };
+const UNTYPED_CHILI_SAUCE: NameRule = { keywords: ["chilisaus"] };
 /** Plantebaserte varer som er kjent likevel: brød har egne tall, og olje og fett er rene. */
 const PLAIN_PLANT_BASED: NameRule = { keywords: [...BREAD.keywords, "olje", "fett"] };
 
@@ -190,6 +195,7 @@ function hasUnknownAllergens(tokens: readonly string[]): boolean {
   return (
     hasUnknownContent(tokens) ||
     matchesNameRule(UNKNOWN_PLANT_CONTENT, tokens) ||
+    (matchesNameRule(UNTYPED_CHILI_SAUCE, tokens) && !isKnownChiliSauce(tokens)) ||
     (isNamedPlantBased(tokens) && !matchesNameRule(PLAIN_PLANT_BASED, tokens))
   );
 }

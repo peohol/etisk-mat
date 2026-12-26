@@ -1,8 +1,8 @@
 // Synlighetsfilter for oppskrifter (ADR 0085). Oppskriftene som vises i appen kommer fra
 // `publishedRecipeViews()` (bundlede pipeline-oppskrifter + oppskrifter admin har godkjent i appen,
 // ADR 0082). Admins skjul/slett-overlegg ligger i Supabase; her leses det per forespørsel og brukes
-// til å filtrere bort skjulte/slettede oppskrifter i alle offentlige visninger. Feiler/ukonfigurert
-// → tomt overlegg = alt synlig (fail-open: en database-blipp skal ikke ta ned oppskriftskatalogen).
+// til å filtrere bort skjulte/slettede oppskrifter i alle offentlige visninger. Uten
+// Supabase (lokalt og i CI) er alt synlig. Feiler lesingen, sier siden fra i stedet for å vise noe skjult (#721).
 
 import {
   buildRecipeVisibilityIndex,

@@ -176,6 +176,18 @@ const UNKNOWN_CONTENT: NameRule = {
   ],
 };
 
+/**
+ * Chilisaus der navnet sier hvilken type det er. Talt av Kunnskap (#722): ingen av 78 sterke eller 25 søte
+ * sauser har noe animalsk. «Chilisaus» alene er ukjent, for noen har fisk.
+ */
+export const HOT_CHILI_SAUCE: NameRule = { keywords: ["sterk chilisaus", "hot sauce"] };
+export const SWEET_CHILI_SAUCE: NameRule = {
+  keywords: ["søt chilisaus", "chilisaus søt", "sweet chilisaus"],
+};
+export function isKnownChiliSauce(tokens: readonly string[]): boolean {
+  return [HOT_CHILI_SAUCE, SWEET_CHILI_SAUCE].some((rule) => matchesNameRule(rule, tokens));
+}
+
 /** Fersk pasta har ofte egg, tørr pasta er uten. Ordene kan stå i ulik rekkefølge i navnet. */
 const FRESH = /^(fersk|ferske)$/u;
 const PASTA =
@@ -415,7 +427,6 @@ const KNOWN_COMPOSITES: ReadonlySet<string> = new Set([
   "bærblanding",
   "cashewnøttpålegg",
   "cashewpålegg",
-  "chilisaus",
   "filodeig",
   "fruktblanding",
   "grønnsaksblanding",
@@ -445,7 +456,8 @@ export function isUnrecognizedName(
   category: IngredientCategory,
   tokens: readonly string[],
 ): boolean {
-  if (!OPEN_CATEGORIES.has(category) || tokens.length === 0) return false;
+  if (!OPEN_CATEGORIES.has(category) || tokens.length === 0 || isKnownChiliSauce(tokens))
+    return false;
   const composites = tokens.filter((token) =>
     COMPOSITE_SUFFIXES.some((suffix) => token.endsWith(suffix)),
   );

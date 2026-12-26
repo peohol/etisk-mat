@@ -56,6 +56,9 @@ describe("animalOriginOf", () => {
     ["Mørk sjokolade", "annet", "uncertain"],
     // Navn regelen ikke kjenner, i kategoriene der sammensatte varer havner (#714)
     ["Husets saus", "sauser_smakstilsetninger", "uncertain"],
+    ["Chilisaus", "sauser_smakstilsetninger", "uncertain"],
+    ["Sterk chilisaus", "sauser_smakstilsetninger", "none"],
+    ["Søt chilisaus", "sauser_smakstilsetninger", "none"],
     ["Aspik", "annet", "uncertain"],
     ["Hjerte i biter", "annet", "uncertain"],
     ["Potetgrateng", "annet", "uncertain"],

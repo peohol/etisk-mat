@@ -3,13 +3,9 @@
 // Etter at det innebakte bundlet (`published-recipes.generated.json`) er pensjonert, leser web-appen de
 // publiserte oppskriftene LIVE fra Supabase (ADR 0141/0142). Denne loaderen er DEGRADERINGS-/
 // TEST-fallbacken: den leser oppskriftene fra den fil-baserte pipeline-køen (`data/pipeline/`) når
-// Supabase ikke er konfigurert eller feiler (lokal dev / CI / tester – og prod hvis Supabase er nede).
-// `data/pipeline/**` tracer inn i serverless-funksjonene på Vercel (ADR 0059, `outputFileTracingIncludes`
-// i `next.config.mjs`, PR #166) slik admin-køen leses i runtime, så loaderen finner korpuset også i prod
-// og serverer det build-tids-snapshotet som fallback – samme resiliens som det gamle bundlets fallback,
-// men uten å sende den separate 10k-linjers JSON-fila. Den må likevel ALDRI kalles ved prod-MODUL-INIT
-// (derfor er den synkrone referansedataen committet JSON, ikke filsystem); den kalles kun ved
-// forespørselstid inne i `loadPublishedPipelineData`.
+// Supabase ikke er konfigurert (lokal dev / CI / tester). Den brukes ALDRI på nettstedet, heller ikke når
+// databasen er nede: `published` i filene betyr ikke at oppskriften er gjort synlig (#721). Den må heller
+// ikke kalles ved modul-init (derfor er den synkrone referansedataen committet JSON, ikke filsystem).
 //
 // Joinen (recipes + steps + published-filter) speiler den tidligere `sync-published-recipes.mjs`-logikken
 // nøyaktig, slik at fallback-/test-oppskriftene er identiske med det gamle bundlet (pinnede test-verdier

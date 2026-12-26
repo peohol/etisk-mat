@@ -105,7 +105,7 @@
         ]
       },
       {
-        "ingredientId": "ing-mvt-chilisaus",
+        "ingredientId": "ing-sterk-chilisaus",
         "unspecifiedQuantity": true,
         "note": "etter behov",
         "optional": true,
@@ -131,7 +131,7 @@
     "cookingSteps": [
       "Bland tomat, løk og koriander i en bolle.",
       "Tilsett salt, pepper, jalapeño, limesaft og hvitløk, og rør godt.",
-      "Smak til med chilisaus.",
+      "Smak til med sterk chilisaus.",
       "La salsaen stå i cirka 30 minutter så smakene setter seg."
     ],
     "steps": [
@@ -139,7 +139,7 @@
       "Hakk tomat, løk og koriander, og finhakk jalapeño og hvitløk.",
       "Bland tomat, løk og koriander i en bolle.",
       "Tilsett salt, pepper, jalapeño, limesaft og hvitløk, og rør godt.",
-      "Smak til med chilisaus, og la salsaen stå i cirka 30 minutter så smakene setter seg."
+      "Smak til med sterk chilisaus, og la salsaen stå i cirka 30 minutter så smakene setter seg."
     ],
     "source": {
       "id": "srcmeta-pico-de-gallo",

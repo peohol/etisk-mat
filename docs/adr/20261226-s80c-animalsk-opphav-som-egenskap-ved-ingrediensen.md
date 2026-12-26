@@ -41,7 +41,8 @@ innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
    Allergenene følger det Kunnskap fant i varene bak prisene og i vanlige merker (#722): sulfitt i balsamico,
    vineddik og dijonsennep er sikkert, mens sennep i majones varierer. Saft på flaske kan ha sulfitt, men ikke
    når oppskriften ber om nypresset. En vare som er kjent på navnet, får ikke noe forbehold, så allergenene
-   må legges inn samtidig med navnet. Er de usikre, er varen ukjent (chilisaus, vegansk burger).
+   må legges inn samtidig med navnet. Er de usikre, er varen ukjent (vegansk burger). «Chilisaus» er delt i sterk og søt: den sterke varierer, den
+   søte har ingen, og et navn uten type er ukjent.
    Kjøpte krydderblandinger («tacokrydder») har ukjente allergener, men regnes som plantebaserte.
 
 6. **Et navn regelen ikke kjenner, er ukjent** i «sauser og smakstilsetninger» og «annet», der sammensatte
