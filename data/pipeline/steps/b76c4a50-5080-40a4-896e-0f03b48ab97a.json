@@ -26,7 +26,9 @@
           },
           {
             "recipeIngredientPosition": 3,
-            "note": "til steking"
+            "displayQuantity": 9,
+            "displayUnit": "g",
+            "note": "anslått mengde"
           },
           {
             "recipeIngredientPosition": 4,
@@ -186,7 +188,9 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
-            "note": "til steking"
+            "displayQuantity": 9,
+            "displayUnit": "g",
+            "note": "anslått mengde"
           }
         ],
         "equipment": [

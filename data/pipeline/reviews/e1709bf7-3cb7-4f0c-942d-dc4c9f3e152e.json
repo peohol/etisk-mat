@@ -5,26 +5,37 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd har confidence på kun 32 %, som korrekt gjenspeiler et tynt kildegrunnlag (welfare@1.0.0, intensiv størrelse). Tallet 59,6 bør ikke leses som presist."
-      },
-      {
         "category": "merge_identitet",
-        "detail": "Kildens fem ulike oster (Monterey Jack, mozzarella, cheddar, pepper jack) er kanonisert til samlekategorien «gulost». Dette er en bevisst forenkling for en testimport, men reduserer presisjonen i nærings- og miljøprofilen for ostekomponenten."
+        "detail": "Monterey Jack, cheddar og Pepper Jack er slått sammen til «gulost». Osten står for mesteparten av kaloriene, så forenklingen betyr noe for alle skårene. Den står i forbeholdene."
       },
       {
-        "category": "annet",
-        "detail": "Mengdene for salt (0,5 g) og smør (15 g) er admin-anslag for «en klype» og «til steking», ikke oppgitt i kilden. Massedekningen er nå 100 %, men disse to tallene er tolkninger."
+        "category": "enhetskonvertering",
+        "detail": "Revet ost er oppgitt i amerikanske kopper og regnet om fra volum til vekt, og Pepper Jack er oppgitt i skiver uten vekt. Hvor tett osten pakkes og hvor tykke skivene er, varierer, så ostemengden er omtrentlig."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Smøret på 4 g er et anslag regnet av eggene alene, siden osten er fyll. Det er ikke et tall fra kilden. Anslaget står i forbeholdene, og beskjeden fra redaksjonen er fulgt."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Saltet er en klype uten mengde og er ikke med. Kilden oppgir heller ikke antall porsjoner, så 1 porsjon er en tolkning."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (59) og etikk (43) har lav sikkerhet, 27 % og 47 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "publish",
-    "blockers": [],
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Uklar/uspesifisert mengde (linje 2)"
+    ],
     "notes": [
-      "Lav samlet confidence (0.31571428571428567 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.2654821095306613 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

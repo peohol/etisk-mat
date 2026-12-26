@@ -1,0 +1,12 @@
+{
+  "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
+  "instructions": [
+    {
+      "issueId": "issue-e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e-ill_defined_quantity-line6",
+      "action": "set_quantity",
+      "instruction": "Regel ede46865: 3 g fett per 100 g mat som stekes i panne. Kilden sier bare «Butter», uten mengde. Bare egget stekes i smøret: «Add eggs and salt to pan and cook until nicely browned on side facing pan». Osten er fyll: «Sprinkle cheeses over half the uncooked side of eggs. Fold the eggs in half, then cook just until cheese has been melted and heated through». Den ligger på oversiden, brettes inn og smelter uten kontakt med smøret. Regnet for hånd: 2 egg à 55 g (Matvaretabellen 02.001) = 110 g. 3 % er 3,3 g fett, og med 82 % fett i smør blir det 4,0 g. Regnes osten som stekt, blir det ca. 301 g og 11 g smør; det er forkastet av grunnen over. Saltet er en klype og teller ikke. Ikke annet fett i pannen ifølge stegene. Kontroll: Godkjent: 4 g smør, regnet av egget alene. Kilden (Cookbook:Cheese_Omelette) er lest direkte 26.12.2026. Egget helles i smøret og stekes til undersiden er brunet. Osten strøs over «half the uncooked side of eggs», egget brettes rundt den, og det stekes «just until cheese has been melted and heated through». Osten ligger altså inni egget og er aldri i kontakt med smøret, så den er ikke «mat som stekes» etter regel ede46865. Grunnlaget for 3 % er også omelett, pannekaker og kylling der selve maten stekes i fettet. Regnet selv: 2 × 55 g egg = 110 g, 3 % = 3,3 g fett, delt på 82 % = 4,0 g smør. Med osten ville det blitt ca. 301 g og 11 g smør, som jeg avviser. Regelens 10 g for eggerøre gjelder ikke, siden egget stekes helt. Ikke annet fett i pannen. Usikkerhet: litt smør kan bli igjen i pannen eller trekke inn i kanten, og mengden vises som anslag.",
+      "context": "Uklar/uspesifisert mengde (linje 7)",
+      "recordedAt": "2026-12-26T11:11:43.448+00:00"
+    }
+  ]
+}
