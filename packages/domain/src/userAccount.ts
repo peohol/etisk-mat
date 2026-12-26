@@ -74,6 +74,36 @@ export const RecipeFilterPreferences = z.object({
 export type RecipeFilterPreferences = z.infer<typeof RecipeFilterPreferences>;
 
 /**
+ * Når hvert ingrediensvalg (allergen, ingrediens, kategori, bytte) sist ble endret, og på hvilken enhet.
+ * Brukes til å avgjøre om et valg som kommer sent frem, alt er lagret eller er endret et annet sted.
+ */
+export const PreferenceChangeLog = z.record(
+  z.object({ at: IsoDateTime, device: z.string().min(1).max(64), seq: z.number().int() }),
+);
+export type PreferenceChangeLog = z.infer<typeof PreferenceChangeLog>;
+
+/** Enkeltvalg → ny verdi (f.eks. `allergen:melk` → `true`). `null` betyr at valget er tatt bort. */
+export const PreferenceChange = z.record(z.unknown());
+export type PreferenceChange = z.infer<typeof PreferenceChange>;
+
+/** Valg gjort samtidig på én enhet. */
+export const DeviceChange = z.object({
+  /** Stigende per enhet. */
+  seq: z.number().int().positive(),
+  /** Kontoens siste lagring da siden leseren valgte på, ble laget. */
+  basedOn: IsoDateTime,
+  change: PreferenceChange,
+});
+export type DeviceChange = z.infer<typeof DeviceChange>;
+
+/** Det en enhet sender når valgene skal lagres på kontoen. */
+export const PreferenceUpdate = z.object({
+  device: z.string().min(1).max(64),
+  changes: z.array(DeviceChange).min(1),
+});
+export type PreferenceUpdate = z.infer<typeof PreferenceUpdate>;
+
+/**
  * En brukers samlede preferanser: standard oppskriftsfiltre + ingrediens-preferanser (utelat/erstatt,
  * gjenbrukt fra `IngredientPreferences`). Mates inn i oppskriftslisten og «hva kan jeg lage».
  */
@@ -81,6 +111,7 @@ export const UserPreferences = z.object({
   userId: Id,
   recipeFilters: RecipeFilterPreferences.default({}),
   ingredients: IngredientPreferences.default({}),
+  ingredientChanges: PreferenceChangeLog.default({}),
   /** «Hva har jeg»-utvalget (ingrediens-id-er), lagret så brukeren slipper å fylle ut på nytt. */
   pantryIngredientIds: z.array(Id).default([]),
   updatedAt: IsoDateTime,

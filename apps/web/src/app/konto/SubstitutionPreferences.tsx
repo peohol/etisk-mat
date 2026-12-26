@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { IngredientPicker } from "@/components/IngredientPicker";
 import { usePreferences } from "@/lib/preferences/usePreferences";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import {
   addIngredientSwap,
   ingredientSwaps,
@@ -22,15 +22,13 @@ import type { IngredientSearchItem } from "@/lib/search-data";
    «hva kan jeg lage»-bryteren) styres et annet sted og er urørt her. */
 
 export function SubstitutionPreferences({
-  isLoggedIn,
   serverInitial,
   ingredients,
 }: {
-  isLoggedIn: boolean;
-  serverInitial: PersistedPreferences | null;
+  serverInitial: ServerPreferences | null;
   ingredients: IngredientSearchItem[];
 }) {
-  const { prefs, update } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs, update } = usePreferences(serverInitial);
   const [fromId, setFromId] = useState<string | null>(null);
   const [toId, setToId] = useState<string | null>(null);
 

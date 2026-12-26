@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { loadIngredientSearchItems } from "@/lib/search-data";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import { toServerPreferences } from "@/lib/preferences/types";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
 import { AuthForms } from "./AuthForms";
 import { ChangePasswordForm } from "./ChangePasswordForm";
@@ -36,13 +36,7 @@ export default async function KontoPage({
   const userPrefs = user ? await loadPreferences() : null;
   // Ingrediens-søket i bytteregel-plukkeren vises bare for innloggede.
   const searchIngredients = user ? await loadIngredientSearchItems("published") : [];
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
+  const serverInitial = toServerPreferences(userPrefs);
 
   return (
     // Smal, midtstilt side: skjema/kontokort trenger ikke full sidebredde. Vi snevrer inn HELE
@@ -103,7 +97,6 @@ export default async function KontoPage({
             </div>
 
             <SubstitutionPreferences
-              isLoggedIn
               serverInitial={serverInitial}
               ingredients={searchIngredients}
             />

@@ -6,7 +6,7 @@ import type { RecipeListItem } from "@/components/RecipesList";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import { toServerPreferences } from "@/lib/preferences/types";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 
 function ethicsPriceRatio(item: RecipeListItem): number {
@@ -64,13 +64,7 @@ export default async function HomePage() {
   const ranked = (await withLiveRatings(items)).sort(
     (a, b) => ethicsPriceRatio(b) - ethicsPriceRatio(a),
   );
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
+  const serverInitial = toServerPreferences(userPrefs);
   return (
     <div className="emd-page">
       <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
@@ -136,11 +130,7 @@ export default async function HomePage() {
             Se alle <Icon name="chevron" size={13} />
           </Link>
         </div>
-        <FeaturedRecipes
-          items={ranked}
-          isLoggedIn={userPrefs !== null}
-          serverInitial={serverInitial}
-        />
+        <FeaturedRecipes items={ranked} serverInitial={serverInitial} />
       </section>
     </div>
   );

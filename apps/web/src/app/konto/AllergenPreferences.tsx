@@ -1,10 +1,11 @@
 "use client";
 
+import { ChoiceFields } from "@/components/ChoiceFields";
 import type { Allergen } from "@etisk-mat/domain";
 import { CaveatBox } from "@etisk-mat/ui";
 import { AllergenExclusionFields } from "@/components/AllergenExclusionFields";
 import { usePreferences } from "@/lib/preferences/usePreferences";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
 
 /* Allergen-kontrollene på «Allergener»-siden (/allergener). Lar brukeren huke av hvilke av de 14
@@ -14,15 +15,13 @@ import type { IngredientSearchItem } from "@/lib/search-data";
    standard. Sidens overskrift/ingress eier tittelen, så kortet her er kun kontrollene. */
 
 export function AllergenPreferences({
-  isLoggedIn,
   serverInitial,
   ingredients,
 }: {
-  isLoggedIn: boolean;
-  serverInitial: PersistedPreferences | null;
+  serverInitial: ServerPreferences | null;
   ingredients: IngredientSearchItem[];
 }) {
-  const { prefs, update, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs, update, remember, setRemember, ready } = usePreferences(serverInitial);
 
   const excludedAllergens = prefs.ingredients.excludedAllergens ?? [];
   const excludedIngredientIds = prefs.ingredients.excludedIngredientIds ?? [];
@@ -52,24 +51,26 @@ export function AllergenPreferences({
       className="em-card em-card--pad"
       style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
-      <label className="em-checkrow" style={{ fontSize: 13 }}>
-        <input
-          type="checkbox"
-          checked={remember}
-          onChange={(event) => setRemember(event.target.checked)}
-        />
-        Husk valgene mine
-      </label>
+      <ChoiceFields ready={ready}>
+        <label className="em-checkrow" style={{ fontSize: 13 }}>
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(event) => setRemember(event.target.checked)}
+          />
+          Husk valgene mine
+        </label>
 
-      <AllergenExclusionFields
-        withDescriptions
-        ingredients={ingredients}
-        excludedAllergens={excludedAllergens}
-        excludedIngredientIds={excludedIngredientIds}
-        onToggleAllergen={toggleAllergen}
-        onAddIngredient={addIngredient}
-        onRemoveIngredient={removeIngredient}
-      />
+        <AllergenExclusionFields
+          withDescriptions
+          ingredients={ingredients}
+          excludedAllergens={excludedAllergens}
+          excludedIngredientIds={excludedIngredientIds}
+          onToggleAllergen={toggleAllergen}
+          onAddIngredient={addIngredient}
+          onRemoveIngredient={removeIngredient}
+        />
+      </ChoiceFields>
 
       <CaveatBox icon="info">
         Allergenmerkingen utledes automatisk fra ingrediensenes navn og kategori, og kan være

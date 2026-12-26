@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeListItem } from "@/components/RecipesList";
 import { usePreferences } from "@/lib/preferences/usePreferences";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { ServerPreferences } from "@/lib/preferences/types";
 import { partitionByExclusions } from "@/lib/exclusions";
 import { priceEstimateLabel } from "@/lib/format-price";
 
@@ -25,14 +25,12 @@ function metaFor(item: RecipeListItem): { icon: "clock" | "price"; label: string
 
 export function FeaturedRecipes({
   items,
-  isLoggedIn,
   serverInitial,
 }: {
   items: RecipeListItem[];
-  isLoggedIn: boolean;
-  serverInitial: PersistedPreferences | null;
+  serverInitial: ServerPreferences | null;
 }) {
-  const { prefs } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs } = usePreferences(serverInitial);
   const visible = useMemo(() => {
     const { visible } = partitionByExclusions(items, {
       excludedAllergens: prefs.ingredients.excludedAllergens ?? [],
