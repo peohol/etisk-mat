@@ -67,7 +67,8 @@ export interface BuildRecipeSubmissionContext {
 
 /**
  * Bygger en validert {@link RecipeSubmission} fra admin-skjemaets felter. Tomme/whitespace-only
- * valgfrie felter utelates (blir `undefined`, ikke tomme strenger). Kaster (via Zod) hvis rå tekst er
+ * valgfrie felter utelates (blir `undefined`, ikke tomme strenger). En innsending kan være bare en
+ * lenke, i lenkefeltet eller limt inn som tekst; da er lenken også råteksten. Kaster (via Zod) hvis rå tekst er
  * tom eller URL ugyldig. Id og tidsstempler settes server-side.
  */
 export function buildRecipeSubmission(
@@ -78,11 +79,15 @@ export function buildRecipeSubmission(
     const trimmed = value?.trim();
     return trimmed !== undefined && trimmed.length > 0 ? trimmed : undefined;
   };
+  const pasted = input.rawText.trim();
+  const sourceUrl =
+    trimmedOrUndefined(input.sourceUrl) ??
+    (!/\s/.test(pasted) && isHttpUrl(pasted) ? pasted : undefined);
   return RecipeSubmission.parse({
     id: ctx.id,
-    rawText: input.rawText.trim(),
+    rawText: pasted || (sourceUrl ?? ""),
     sourceTitle: trimmedOrUndefined(input.sourceTitle),
-    sourceUrl: trimmedOrUndefined(input.sourceUrl),
+    sourceUrl,
     submittedBy: trimmedOrUndefined(input.submittedBy),
     note: trimmedOrUndefined(input.note),
     status: "inbox",

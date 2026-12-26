@@ -14,7 +14,10 @@
         "canonicalQuantity": 360,
         "canonicalUnit": "ml",
         "optional": false,
-        "condition": "naturell"
+        "condition": "naturell",
+        "sourceLines": [
+          "1½ cups yogurt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -24,7 +27,10 @@
         "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "4 cloves garlic, minced"
+        ]
       },
       {
         "ingredientId": "ing-mvt-dill",
@@ -33,7 +39,10 @@
         "canonicalQuantity": 15,
         "canonicalUnit": "ml",
         "note": "kan byttes med ¼ ss estragon",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 tablespoon dill (sub. ¼ tablespoon of tarragon if no dill is available)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
@@ -41,7 +50,10 @@
         "displayUnit": "ss",
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 tablespoons olive oil"
+        ]
       },
       {
         "ingredientId": "ing-mvt-sitronsaft",
@@ -49,7 +61,10 @@
         "displayUnit": "ss",
         "canonicalQuantity": 60,
         "canonicalUnit": "ml",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "4 tablespoons lemon juice (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-agurk",
@@ -57,7 +72,10 @@
         "displayUnit": "stk",
         "note": "små",
         "optional": false,
-        "form": "i terninger"
+        "form": "i terninger",
+        "sourceLines": [
+          "2 small cucumbers, diced"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -66,7 +84,10 @@
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
         "note": "etter smak",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -75,7 +96,10 @@
         "canonicalQuantity": 1.25,
         "canonicalUnit": "ml",
         "note": "etter smak",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "White pepper, to taste (optional)"
+        ]
       }
     ],
     "equipment": [

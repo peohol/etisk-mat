@@ -13,7 +13,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 120,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-bakepulver",
@@ -21,13 +24,19 @@
         "displayUnit": "ts",
         "canonicalQuantity": 7.5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 ½ tsp baking powder"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
         "note": "en klype",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 pinch salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-melk",
@@ -35,14 +44,20 @@
         "displayUnit": "ml",
         "canonicalQuantity": 250,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "250 ml (1 cup or 8 fl oz) milk (substitute buttermilk or 1:1 mix of milk and buttermilk)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-egg",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "note": "delt",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 egg, separated"
+        ]
       },
       {
         "ingredientId": "ing-mvt-sukker",
@@ -51,7 +66,10 @@
         "canonicalQuantity": 15,
         "canonicalUnit": "ml",
         "note": "valgfritt",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "1 tbsp white sugar (optional)"
+        ]
       }
     ],
     "equipment": [

@@ -68,7 +68,12 @@ describe("detectRecipeShapeReviewIssues (ADR 0173: kun uklar mengde)", () => {
         // Valgfri MED tydelig mengde → ikke flagget (fullt publiserbar).
         line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
         // Notat med mengde-token, men linjen har en tydelig mengde → notat er ren info, ikke flagget.
-        line({ ingredientId: "ing-tomat", displayQuantity: 2, displayUnit: "stk", note: "ca. 2 kopper" }),
+        line({
+          ingredientId: "ing-tomat",
+          displayQuantity: 2,
+          displayUnit: "stk",
+          note: "ca. 2 kopper",
+        }),
       ],
       TS,
     );
@@ -80,7 +85,14 @@ describe("detectRecipeShapeReviewIssues (ADR 0173: kun uklar mengde)", () => {
     expect(
       detectRecipeShapeReviewIssues(
         "cand-1",
-        [line({ ingredientId: "ing-sitronsaft", optional: true, displayQuantity: 4, displayUnit: "ss" })],
+        [
+          line({
+            ingredientId: "ing-sitronsaft",
+            optional: true,
+            displayQuantity: 4,
+            displayUnit: "ss",
+          }),
+        ],
         TS,
       ),
     ).toEqual([]);
@@ -114,6 +126,34 @@ describe("detectRecipeShapeReviewIssues (ADR 0173: kun uklar mengde)", () => {
     expect(issue?.ingredientId).toBe("ing-salt");
     expect(issue?.linePosition).toBe(0);
     expect(issue?.id).toBe("issue-cand-1-ill_defined_quantity-line0");
+  });
+
+  it("viser kildelinjen når kilden oppgir mengden, også for en linje som er godtatt (#609)", () => {
+    const sourceLine = "½ cup vegetable oil (sunflower or corn oil) for frying";
+    const oil = line({
+      ingredientId: "ing-mvt-solsikkeolje",
+      unspecifiedQuantity: true,
+      note: "til frityrsteking",
+      sourceLines: [sourceLine],
+    });
+    const salt = line({
+      ingredientId: "ing-mvt-salt",
+      unspecifiedQuantity: true,
+      unspecifiedAccepted: true,
+      sourceLines: ["Salt, to taste"],
+    });
+    const issues = detectRecipeShapeReviewIssues(
+      "cand-1",
+      [oil, salt, { ...oil, unspecifiedAccepted: true }],
+      TS,
+    );
+    expect(issues.map((issue) => issue.linePosition)).toEqual([0, 2]);
+    expect(issues[0]).toMatchObject({
+      kind: "ill_defined_quantity",
+      severity: "blocker",
+      context: { sourceLine },
+    });
+    expect(issues[0]?.explanation).toContain(sourceLine);
   });
 
   it("er deterministisk for samme inndata", () => {
@@ -453,7 +493,11 @@ describe("detectContainerInconsistencyReviewIssues", () => {
 
   it("gir ingen issues for en konsistent kobling", () => {
     const steps = [
-      step({ order: 0, kind: "prep", introducesContainers: [{ id: "lokbolle", label: "løkbolle" }] }),
+      step({
+        order: 0,
+        kind: "prep",
+        introducesContainers: [{ id: "lokbolle", label: "løkbolle" }],
+      }),
       step({ order: 1, kind: "cook", usesContainerIds: ["lokbolle"] }),
     ];
     expect(detectContainerInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
@@ -461,7 +505,12 @@ describe("detectContainerInconsistencyReviewIssues", () => {
 
   it("flagger en ukjent beholder som recipe_step-warning med stegtekst", () => {
     const steps = [
-      step({ order: 0, kind: "cook", text: "Ha innholdet i sausskålen i gryta.", usesContainerIds: ["saus"] }),
+      step({
+        order: 0,
+        kind: "cook",
+        text: "Ha innholdet i sausskålen i gryta.",
+        usesContainerIds: ["saus"],
+      }),
     ];
     const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
     expect(issues).toHaveLength(1);
@@ -470,7 +519,10 @@ describe("detectContainerInconsistencyReviewIssues", () => {
     expect(issues[0]?.subjectType).toBe("recipe_step");
     expect(issues[0]?.stepOrder).toBe(0);
     expect(issues[0]?.explanation).toContain("Ha innholdet i sausskålen i gryta.");
-    expect(issues[0]?.context).toMatchObject({ problemKind: "unknown_container", containerId: "saus" });
+    expect(issues[0]?.context).toMatchObject({
+      problemKind: "unknown_container",
+      containerId: "saus",
+    });
   });
 
   it("gir distinkte id-er for to feilende beholdere på samme steg", () => {
@@ -503,7 +555,10 @@ describe("detectContainerInconsistencyReviewIssues", () => {
     const steps = [step({ order: 0, kind: "cook", usesContainerIds: ["saus", "saus"] })];
     const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
     expect(issues).toHaveLength(1);
-    expect(issues[0]?.context).toMatchObject({ problemKind: "unknown_container", containerId: "saus" });
+    expect(issues[0]?.context).toMatchObject({
+      problemKind: "unknown_container",
+      containerId: "saus",
+    });
   });
 
   it("flagger en ubrukt beholder", () => {

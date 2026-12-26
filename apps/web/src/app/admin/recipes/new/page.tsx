@@ -23,7 +23,7 @@ const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   },
   ok_sent: {
     tone: "success",
-    text: "Oppskriften er lagt i innboksen, og agenten er varslet om å starte snart. Resultatet dukker opp under Pipeline når den er ferdig.",
+    text: "Oppskriften er lagt i innboksen, og agenten er varslet om å starte snart. Resultatet dukker opp under «Oppskrifter og data» når den er ferdig.",
   },
   ok_unconfigured: {
     tone: "warning",
@@ -35,7 +35,11 @@ const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   },
   empty: {
     tone: "warning",
-    text: "Oppskriftsteksten var tom – ingenting ble lagret.",
+    text: "Lim inn oppskriften, eller en lenke til Wikibooks Cookbook. Ingenting ble lagret.",
+  },
+  external: {
+    tone: "warning",
+    text: "Lenken går til en kilde som ikke er godkjent, så ingenting ble lagret. Er oppskriften din egen, fjerner du lenken og legger den inn på nytt.",
   },
   invalid: {
     tone: "warning",
@@ -71,7 +75,7 @@ export default async function NewRecipePage({
     <main className="mx-auto max-w-3xl px-4 py-10">
       <PageHeader
         title="Ny oppskrift"
-        lede="Lim inn eller skriv en oppskrift i fritekst. Den legges i innboksen og behandles automatisk i et eget steg – du trenger ikke gjøre noe mer her. Resultatet dukker opp under Pipeline."
+        lede="Lim inn en oppskrift, eller bare en lenke til en oppskrift i Wikibooks Cookbook. Resten skjer automatisk, og resultatet dukker opp under «Oppskrifter og data»."
       />
 
       {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
@@ -86,12 +90,11 @@ export default async function NewRecipePage({
         />
         <div>
           <label htmlFor="rawText" className="block text-sm font-medium text-gray-900">
-            Oppskrift (fritekst) <span className="text-red-600">*</span>
+            Oppskrift (tekst eller lenke)
           </label>
           <textarea
             id="rawText"
             name="rawText"
-            required
             rows={14}
             placeholder={
               "Tittel\n\nIngredienser\n- 2 egg\n- 3 dl melk\n...\n\nFremgangsmåte\n1. ..."
@@ -114,15 +117,20 @@ export default async function NewRecipePage({
           </div>
           <div>
             <label htmlFor="sourceUrl" className="block text-sm font-medium text-gray-900">
-              Kilde-URL (valgfri)
+              Lenke til kilden (valgfri)
             </label>
             <input
               id="sourceUrl"
               name="sourceUrl"
               type="url"
-              placeholder="https://…"
+              placeholder="https://en.wikibooks.org/wiki/Cookbook:…"
+              aria-describedby="sourceUrl-hjelp"
               className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-gray-500 focus:outline-none"
             />
+            <p id="sourceUrl-hjelp" className="mt-1 text-xs text-gray-600">
+              Går lenken til Wikibooks Cookbook, henter systemet oppskriften derfra og bruker ikke
+              teksten over. Andre nettsteder er ikke godkjent som kilde.
+            </p>
           </div>
         </div>
 

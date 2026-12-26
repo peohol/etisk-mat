@@ -12,7 +12,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 400,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "400 g gulrot"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pastinakk",
@@ -20,7 +23,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 300,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "300 g pastinakk"
+        ]
       },
       {
         "ingredientId": "ing-mvt-kalrot",
@@ -28,7 +34,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 300,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "300 g kålrot"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -36,7 +45,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 150,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "150 g løk"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
@@ -44,7 +56,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 30,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "30 g olivenolje"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -52,7 +67,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 5,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "5 g salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -60,7 +78,10 @@
         "displayUnit": "g",
         "canonicalQuantity": 2,
         "canonicalUnit": "g",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 g pepper"
+        ]
       }
     ],
     "equipment": [

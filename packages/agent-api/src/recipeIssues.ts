@@ -7,6 +7,8 @@ import {
   fryingOilGrams,
   fryingOilUptakeStudy,
   sourceStatesFryingFatQuantity,
+  lostSourceQuantities,
+  lostSourceQuantityExplanation,
   mentionsDeepFrying,
   quantityFoundInText,
   resolutionActionsForIssueKind,
@@ -75,6 +77,8 @@ export interface RecipeIssueRecipe {
     optional: boolean;
     unspecifiedQuantity: boolean;
     section: string | null;
+    /** Kildelinjene linjen bygger på, ordrett, når de er kjent. */
+    sourceLines?: string[];
   }>;
   equipment: string[];
   preparationSteps: string[];
@@ -526,6 +530,12 @@ async function deriveQuantity(
     };
   }
 
+  // Kildens egen mengde går foran et utregnet opptak og en standardporsjon.
+  const lostSourceLine = lostSourceLineFor(recipe, line);
+  if (lostSourceLine !== undefined) {
+    return fail("source_states_quantity", lostQuantityMessage(lostSourceLine));
+  }
+
   if (mentionsDeepFrying(lineTexts(issue, recipe))) {
     const [fryingRule] = await decidedRulesGranting(
       ports,
@@ -554,10 +564,22 @@ async function deriveQuantity(
   };
 }
 
+/** Kildelinjen med en mengde som er falt bort fra oppskriftslinjen, eller `undefined`. */
+function lostSourceLineFor(
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number] | undefined,
+): string | undefined {
+  const index = line ? recipe.ingredients.indexOf(line) : -1;
+  return index === -1 ? undefined : lostSourceQuantities(recipe.ingredients).get(index);
+}
+
+const lostQuantityMessage = (sourceLine: string): string =>
+  `${lostSourceQuantityExplanation(sourceLine)} Foreslå set_quantity med kildens mengde: g, ml, ts og ss som de står, cups, oz og lignende regnet om til ml eller g (1 cup = 237 ml, 1 oz = 28 g, 1 lb = 454 g), og antall som stk. Oppgir kilden et intervall («2–3 cups»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification). Er linjen overflødig, kan remove være riktig.`;
+
 /**
- * Oppskriftens egen tekst for linjen problemet gjelder: mengden linjen har, notatet og tekstverdiene i
- * problemets kontekst (f.eks. notatet pipelinen fant mengden i). Ikke forklaringen eller agentforslaget, som er skrevet av
- * systemet.
+ * Oppskriftens egen tekst for linjen problemet gjelder: mengden linjen har, notatet, tekstverdiene i
+ * problemets kontekst (f.eks. notatet pipelinen fant mengden i) og kildelinjen når mengden er tapt. Ikke
+ * forklaringen eller agentforslaget, som er skrevet av systemet.
  */
 function lineTexts(issue: RecipeIssueView, recipe: RecipeIssueRecipe): string[] {
   const line =
@@ -567,7 +589,12 @@ function lineTexts(issue: RecipeIssueView, recipe: RecipeIssueRecipe): string[] 
   const contextTexts = Object.values(issue.context ?? {}).filter(
     (value): value is string => typeof value === "string",
   );
-  const sourceTexts = [...(line?.note ? [line.note] : []), ...contextTexts];
+  const lostSourceLine = lostSourceLineFor(recipe, line);
+  const sourceTexts = [
+    ...(line?.note ? [line.note] : []),
+    ...contextTexts,
+    ...(lostSourceLine !== undefined ? [lostSourceLine] : []),
+  ];
   // Mengden linjen allerede har (tolket av pipelinen og kryssjekket mot kilden, ADR 0101), f.eks. for
   // en valgfri ingrediens som skal beholdes med samme mengde. Står det et intervall i kilden («1–2 ss»),
   // er linjens mengde pipelinens valg i intervallet og teller ikke som kilde: valget er et
@@ -735,7 +762,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -797,6 +824,10 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       // ADR 0184: en linje kan bare godtas uten mengde når en avgjort regel som gjelder linjens
       // ingrediens, EKSPLISITT gir lov til det (grants på det valgte svaret). Svarteksten tolkes ikke.
       if (input.resolution.action === "accept_unspecified") {
+        const lostSourceLine = lostSourceLineFor(found.recipe, line);
+        if (lostSourceLine !== undefined) {
+          return fail("source_states_quantity", lostQuantityMessage(lostSourceLine));
+        }
         const [rule] = line
           ? await decidedRulesGranting(ports, "accept_unspecified", line.ingredientId, task.kind)
           : [];

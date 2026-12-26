@@ -15,7 +15,10 @@
         "canonicalUnit": "g",
         "note": "ca. 2 kopper, uten frø",
         "optional": false,
-        "form": "hakket"
+        "form": "hakket",
+        "sourceLines": [
+          "2 cups chopped fresh, seeded tomato"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -25,7 +28,10 @@
         "canonicalUnit": "g",
         "note": "ca. ½ kopp hvit eller gul løk",
         "optional": false,
-        "form": "hakket"
+        "form": "hakket",
+        "sourceLines": [
+          "½ cup chopped white or yellow onion"
+        ]
       },
       {
         "ingredientId": "ing-mvt-koriander",
@@ -34,7 +40,10 @@
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "hakket"
+        "form": "hakket",
+        "sourceLines": [
+          "2 tablespoons chopped cilantro"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -42,7 +51,10 @@
         "displayUnit": "ts",
         "canonicalQuantity": 2.5,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "½ teaspoon salt"
+        ]
       },
       {
         "ingredientId": "ing-limesaft",
@@ -51,7 +63,10 @@
         "canonicalQuantity": 10,
         "canonicalUnit": "ml",
         "note": "nypresset",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 teaspoons freshly squeezed lime juice"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -60,7 +75,10 @@
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "1 teaspoon ground black pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-jalape-o",
@@ -69,7 +87,10 @@
         "canonicalQuantity": 22.5,
         "canonicalUnit": "ml",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "1 ½ tablespoons stemmed, seeded, and minced jalapeño or other chiles"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -80,13 +101,19 @@
         "canonicalQuantity": 2,
         "canonicalUnit": "g",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "1 small clove of garlic, minced"
+        ]
       },
       {
         "ingredientId": "ing-mvt-chilisaus",
         "unspecifiedQuantity": true,
         "note": "etter behov",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "Hot sauce, to taste"
+        ]
       }
     ],
     "equipment": [

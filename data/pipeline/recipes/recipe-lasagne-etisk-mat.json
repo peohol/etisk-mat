@@ -10,7 +10,10 @@
         "unspecifiedQuantity": true,
         "note": "1 pakke",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 pakke vegansk kjøttdeig"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -18,7 +21,10 @@
         "displayUnit": "stk",
         "section": "Tomatsaus",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "1 løk"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -29,7 +35,10 @@
         "canonicalUnit": "g",
         "section": "Tomatsaus",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "2 hvitløksfedd"
+        ]
       },
       {
         "ingredientId": "ing-mvt-gulrot",
@@ -37,7 +46,10 @@
         "displayUnit": "stk",
         "section": "Tomatsaus",
         "optional": false,
-        "form": "revet"
+        "form": "revet",
+        "sourceLines": [
+          "1 gulrot"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hermetiske-tomater",
@@ -47,7 +59,10 @@
         "canonicalUnit": "g",
         "section": "Tomatsaus",
         "optional": false,
-        "condition": "hermetisert"
+        "condition": "hermetisert",
+        "sourceLines": [
+          "400 g hermetiske tomater"
+        ]
       },
       {
         "ingredientId": "ing-mvt-tomatpure",
@@ -56,7 +71,10 @@
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 ss tomatpuré"
+        ]
       },
       {
         "ingredientId": "ing-mvt-miso",
@@ -65,7 +83,10 @@
         "canonicalQuantity": 70,
         "canonicalUnit": "g",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "4 ss misopaste"
+        ]
       },
       {
         "ingredientId": "ing-mvt-vann",
@@ -74,21 +95,30 @@
         "canonicalQuantity": 200,
         "canonicalUnit": "ml",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 dl vann"
+        ]
       },
       {
         "ingredientId": "ing-mvt-basilikum",
         "unspecifiedQuantity": true,
         "note": "masse",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Masse basilikum"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
         "note": "etter behov",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Salt etter behov"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -97,14 +127,20 @@
         "canonicalQuantity": 2.5,
         "canonicalUnit": "ml",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "½ teskje pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
         "unspecifiedQuantity": true,
         "note": "til steking",
         "section": "Tomatsaus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "Olivenolje til steking"
+        ]
       },
       {
         "ingredientId": "ing-mvt-smor",
@@ -113,7 +149,10 @@
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
         "section": "Hvit saus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "2 ss smør"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvetemel",
@@ -122,7 +161,10 @@
         "canonicalQuantity": 45,
         "canonicalUnit": "ml",
         "section": "Hvit saus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "3 ss hvetemel"
+        ]
       },
       {
         "ingredientId": "ing-mvt-melk",
@@ -131,7 +173,10 @@
         "canonicalQuantity": 600,
         "canonicalUnit": "ml",
         "section": "Hvit saus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "6 dl melk"
+        ]
       },
       {
         "ingredientId": "ing-mvt-parmesan",
@@ -141,7 +186,10 @@
         "canonicalUnit": "ml",
         "section": "Hvit saus",
         "optional": false,
-        "form": "revet"
+        "form": "revet",
+        "sourceLines": [
+          "5 ss revet parmesan"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -150,7 +198,10 @@
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
         "section": "Hvit saus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 ts salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -159,7 +210,10 @@
         "canonicalQuantity": 2.5,
         "canonicalUnit": "ml",
         "section": "Hvit saus",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "0.5 ts pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-muskatnott",
@@ -169,20 +223,29 @@
         "canonicalUnit": "ml",
         "section": "Hvit saus",
         "optional": false,
-        "form": "revet"
+        "form": "revet",
+        "sourceLines": [
+          "0.5 ts muskattnøtt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lasagneplater",
         "unspecifiedQuantity": true,
         "note": "etter formstørrelse",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "lasagneplater"
+        ]
       },
       {
         "ingredientId": "ing-mvt-gulost",
         "unspecifiedQuantity": true,
         "note": "til dryssing",
         "optional": false,
-        "form": "revet"
+        "form": "revet",
+        "sourceLines": [
+          "revet ost"
+        ]
       }
     ],
     "equipment": [

@@ -14,7 +14,10 @@
         "canonicalQuantity": 60,
         "canonicalUnit": "ml",
         "note": "eller 2 dl olivenolje",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "4 tablespoons mayonnaise or 2 dL olive oil"
+        ]
       },
       {
         "ingredientId": "ing-mvt-eplecidereddik",
@@ -23,7 +26,10 @@
         "canonicalQuantity": 75,
         "canonicalUnit": "ml",
         "note": "valgfritt, ca. ¼–½ kopp",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "¼–½ cup (about 50–100 ml) cider vinegar (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hodekal",
@@ -33,7 +39,10 @@
         "canonicalUnit": "g",
         "note": "ca. 1 hode",
         "optional": false,
-        "form": "strimlet"
+        "form": "strimlet",
+        "sourceLines": [
+          "1 head white cabbage"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
@@ -43,7 +52,10 @@
         "canonicalUnit": "g",
         "note": "1 middels rødløk",
         "optional": false,
-        "form": "tynt skåret"
+        "form": "tynt skåret",
+        "sourceLines": [
+          "1 medium red onion, thinly sliced"
+        ]
       }
     ],
     "equipment": [

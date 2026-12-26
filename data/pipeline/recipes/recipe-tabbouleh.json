@@ -14,7 +14,10 @@
         "canonicalQuantity": 140,
         "canonicalUnit": "g",
         "note": "1 kopp, tørr",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 cup (240 ml) bulgur wheat (medium grind)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
@@ -23,7 +26,10 @@
         "canonicalQuantity": 120,
         "canonicalUnit": "ml",
         "note": "½ kopp",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "½ cup (120 ml) olive oil"
+        ]
       },
       {
         "ingredientId": "ing-mvt-sitronsaft",
@@ -32,7 +38,10 @@
         "canonicalQuantity": 120,
         "canonicalUnit": "ml",
         "note": "½ kopp",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "½ cup (120 ml) lemon juice"
+        ]
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -40,14 +49,20 @@
         "displayUnit": "ss",
         "canonicalQuantity": 15,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 tbsp salt"
+        ]
       },
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
         "note": "etter behov",
         "optional": false,
-        "form": "malt"
+        "form": "malt",
+        "sourceLines": [
+          "Ground black pepper"
+        ]
       },
       {
         "ingredientId": "ing-mvt-persille",
@@ -57,7 +72,10 @@
         "canonicalUnit": "g",
         "note": "1 bunt",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "1 bunch parsley (Italian or curly)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-paprika",
@@ -67,7 +85,10 @@
         "canonicalUnit": "g",
         "note": "ca. ½ grønn paprika",
         "optional": true,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "½ green bell pepper (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-paprika",
@@ -77,19 +98,28 @@
         "canonicalUnit": "g",
         "note": "ca. ½ rød paprika",
         "optional": true,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "½ red bell pepper (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-oliven",
         "unspecifiedQuantity": true,
         "note": "modne, i skiver",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "Sliced ripe olives (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-muskatnott",
         "unspecifiedQuantity": true,
         "note": "en klype, malt",
-        "optional": true
+        "optional": true,
+        "sourceLines": [
+          "1 dash of ground nutmeg (optional)"
+        ]
       },
       {
         "ingredientId": "ing-mvt-tomat",
@@ -97,7 +127,10 @@
         "displayUnit": "stk",
         "note": "2–3 modne, uten frø",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "2–3 ripe tomatoes (optionally peeled)"
+        ]
       }
     ],
     "equipment": [

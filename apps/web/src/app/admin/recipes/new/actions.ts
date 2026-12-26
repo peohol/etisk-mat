@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buildRecipeSubmission, type RecipeSubmission } from "@etisk-mat/domain";
+import { submissionRoute } from "@etisk-mat/recipe-crawler";
 import { createSupabaseAgentApiPorts, importFollowUpTask } from "@etisk-mat/agent-api";
 import { DRAFT_SUBMISSION_FIELD } from "@/lib/form-draft/field";
 import { parseSubmissionId } from "@/lib/form-draft/draft";
@@ -39,7 +40,7 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
   const note = String(formData.get("note") ?? "");
   const draftId = parseSubmissionId(formData.get(DRAFT_SUBMISSION_FIELD));
 
-  if (!rawText) finish("empty");
+  if (!rawText && !sourceUrl.trim()) finish("empty");
 
   const repo = getRecipeSubmissionRepository();
   if (!repo) finish("nostore");
@@ -55,6 +56,11 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
     finish("invalid");
   }
   if (!submission) finish("invalid");
+
+  // Samme regel som intaket (ADR 20261226-0mm0): si fra nå i stedet for å lagre noe som aldri tas inn.
+  const route = submissionRoute(submission);
+  if (route.kind === "external") finish("external");
+  if (route.kind === "own" && submission.rawText === submission.sourceUrl) finish("empty");
 
   try {
     await repo.create(submission);

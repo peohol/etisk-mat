@@ -12,21 +12,30 @@
         "displayUnit": "ss",
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1–2 tablespoons olive oil"
+        ]
       },
       {
         "ingredientId": "ing-mvt-lok",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "optional": false,
-        "form": "i terninger"
+        "form": "i terninger",
+        "sourceLines": [
+          "1 onion, diced"
+        ]
       },
       {
         "ingredientId": "ing-mvt-gulrot",
         "displayQuantity": 2,
         "displayUnit": "stk",
         "optional": false,
-        "form": "i terninger"
+        "form": "i terninger",
+        "sourceLines": [
+          "2 carrots, diced"
+        ]
       },
       {
         "ingredientId": "ing-mvt-hvitlok",
@@ -36,7 +45,10 @@
         "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
-        "form": "finhakket"
+        "form": "finhakket",
+        "sourceLines": [
+          "2 cloves garlic, minced"
+        ]
       },
       {
         "ingredientId": "ing-mvt-rode-linser",
@@ -45,7 +57,10 @@
         "canonicalQuantity": 225,
         "canonicalUnit": "g",
         "optional": false,
-        "condition": "tørket"
+        "condition": "tørket",
+        "sourceLines": [
+          "½ lb dry red lentils"
+        ]
       },
       {
         "ingredientId": "ing-mvt-vann",
@@ -54,13 +69,19 @@
         "canonicalQuantity": 1440,
         "canonicalUnit": "ml",
         "note": "vann eller kraft",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "6 cups water or stock"
+        ]
       },
       {
         "ingredientId": "ing-mvt-laurbaerblad",
         "displayQuantity": 1,
         "displayUnit": "stk",
-        "optional": false
+        "optional": false,
+        "sourceLines": [
+          "1 bay leaf"
+        ]
       }
     ],
     "equipment": [
