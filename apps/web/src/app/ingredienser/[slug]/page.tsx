@@ -865,7 +865,9 @@ export default async function IngredientDetailPage({
               {shownMassProvenance?.standIn ? (
                 <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
                   Vekten er lest av{" "}
-                  {borrow?.standInFoodName ? `«${borrow.standInFoodName}»` : "en lignende matvare"}{" "}
+                  {shownMassProvenance.standInFoodName
+                    ? `«${shownMassProvenance.standInFoodName}»`
+                    : "en lignende matvare"}{" "}
                   og er omtrentlig.
                 </p>
               ) : null}

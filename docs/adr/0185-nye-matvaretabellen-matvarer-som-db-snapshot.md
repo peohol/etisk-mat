@@ -34,6 +34,11 @@ skymiljøet der agentene arbeider, når ikke Matvaretabellen direkte. Nettappen 
    lesing, teller ikke.
 4. **Avgrensning.** Pipelinen (worker) leser ikke radene, slik den heller ikke leser DB-lån. Redaktøren
    kan ennå ikke fjerne en hentet rad fra ingredienssiden. Begge står i TODO.
+5. **Rader som bare gir vekt (tillegg 2026-12-26, #723).** Kolonnen `used_for` sier hva raden brukes til:
+   `nutrition` (standard), `volume_weight` eller `piece_weight`. Viewet gir én gjeldende rad per
+   ingrediens og bruk. En vektrad er alltid merket som stedfortreder, gir aldri næring eller spiselig
+   andel, og brukes bare når ingrediensen mangler vekten. Nettsiden og pipelinen leser radene med samme
+   rekkefølge. Når og hvordan vekt kan lånes, står i ADR 0184 pkt. 15.
 
 ## Konsekvenser
 

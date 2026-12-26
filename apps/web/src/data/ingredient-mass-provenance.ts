@@ -33,6 +33,8 @@ export interface MassFactProvenance {
   evidence?: EvidenceItem;
   /** Tallet er lest av en stedfortreder. */
   standIn: boolean;
+  /** Navnet på stedfortrederen, når det er kjent. */
+  standInFoodName?: string;
 }
 
 const TS = "2026-01-01T00:00:00.000Z"; // kun til builder-kall; ingenting persisteres her
@@ -118,7 +120,7 @@ function fromSnapshot(
   ingredient: Ingredient,
   sources: readonly SnapshotMassSource[],
 ): MassFactProvenance[] {
-  return sources.flatMap(({ attribute, value, evidence, standIn }) => {
+  return sources.flatMap(({ attribute, value, evidence, standIn, standInFoodName }) => {
     const shown = ingredient[attribute];
     if (shown === undefined || !valuesMatch(value, shown)) return [];
     return [
@@ -127,6 +129,7 @@ function fromSnapshot(
         ...publishableFor(attribute, evidence.source.sourceRecordId),
         evidence,
         standIn,
+        ...(standInFoodName !== undefined ? { standInFoodName } : {}),
       },
     ];
   });

@@ -84,4 +84,13 @@ describe("versjonerte næringsrader (ADR 0185)", () => {
     expect(inserted).toEqual([expect.objectContaining({ nutritionMatch: "proxy" })]);
     expect((await repository.listCurrent())[0]?.nutritionMatch).toBe("proxy");
   });
+
+  it("en rad som bare låner bort vekten, leses ikke som næring uten at den blir bedt om (#723)", async () => {
+    const weight = { nutrition_match: "proxy", used_for: "volume_weight" };
+    const { repository } = repo([row(), row({ id: "vekt", ...weight })]);
+    expect((await repository.listCurrent()).map((item) => item.usedFor)).toEqual(["nutrition"]);
+    expect((await repository.listCurrent(["volume_weight"])).map((item) => item.id)).toEqual([
+      "vekt",
+    ]);
+  });
 });

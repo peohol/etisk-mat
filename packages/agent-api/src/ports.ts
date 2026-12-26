@@ -15,6 +15,7 @@ import type {
   Recipe,
   RecipeOverride,
 } from "@etisk-mat/domain";
+import type { BorrowedWeightPort } from "./borrowedWeight";
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
@@ -310,6 +311,8 @@ export interface GapPort {
           lenderId: string | null;
           /** Hovedtallene per 100 g, med samme enhetsnavn som næringsbevisene. Null = ikke oppgitt. */
           nutrientsPer100g: Record<string, number | null>;
+          /** Kildens mål med vekt («1 dl = 55 g»). */
+          portions: string[];
         }>;
       }
     | { ok: false; code: "unavailable"; message: string }
@@ -326,6 +329,8 @@ export interface AgentApiPorts {
   gaps?: GapPort;
   /** Valgfri: prisoppslag i Kassalapp og nye prisversjoner (`priceActions.ts`), bare i web-appen. */
   prices?: PricePort;
+  /** Valgfri: lånt vekt fra en lignende matvare (`borrowedWeight.ts`), bare i web-appen. */
+  borrowedWeights?: BorrowedWeightPort;
   /** Valgfri: «ikke aktuelt»-merkinger for hull (ADR 0178). Uten den finnes ingen merkinger. */
   notApplicable?: NotApplicablePort;
   /** Valgfri: beslutninger og aliaser for nye ingrediensutkast (ADR 0180, `newIngredients.ts`). */

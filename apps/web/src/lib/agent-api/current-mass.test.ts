@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MASS_UNAVAILABLE } from "@etisk-mat/agent-api";
 import { Ingredient, type IngredientDataBorrow } from "@etisk-mat/domain";
-import { matvaretabellenTestSnapshot, nutritionSnapshotData } from "@etisk-mat/matvaretabellen";
+import {
+  matvaretabellenTestSnapshot,
+  nutritionSnapshotData,
+  type SnapshotUse,
+} from "@etisk-mat/matvaretabellen";
 import { expandBorrowsFor, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 
 vi.mock("server-only", () => ({}));
@@ -31,6 +35,7 @@ function storedRow(
   ingredientName: string,
   foodId: string,
   nutritionMatch: "same_food" | "proxy" = "same_food",
+  usedFor: SnapshotUse = "nutrition",
 ) {
   const id = "00000000-0000-4000-8000-000000000700";
   const row = matvaretabellenTestSnapshot.rows.find((r) => r.raw.foodId === foodId)!;
@@ -43,6 +48,7 @@ function storedRow(
     lookupKey: `mvt:${foodId}`,
     rationale: "Test.",
     nutritionMatch,
+    usedFor,
   });
   return { id, ingredientId: "ing-vekttest", ...data };
 }
@@ -70,6 +76,31 @@ describe("currentMassFor (vekten i get_ingredient, #700)", () => {
       densityGramPerMl: { value: 0.6, standIn: true, confidence: 0.4 },
       gramPerPiece: null,
     });
+  });
+
+  it("en lånt vekt fyller bare det ingrediensens egen rad mangler, og næringen er urørt (#723)", async () => {
+    // Hvitløk 06.038 har bare stykkvekter: 1 stk = 45 g. Gul løk: 1 dl = 55 g og 1 stk = 160 g.
+    const own = storedRow("Testlauk", "06.038");
+    state.expansion = expandBorrowsFor(
+      [],
+      [
+        own,
+        storedRow("Testlauk", "06.042", "proxy", "volume_weight"),
+        storedRow("Testlauk", "06.042", "proxy", "piece_weight"),
+      ],
+    );
+    expect(await currentMassFor(ingredient("Testlauk"))).toMatchObject({
+      densityGramPerMl: {
+        value: 0.55,
+        source: "Matvaretabellen",
+        basis: expect.stringContaining("«Løk, gul, norsk, rå»"),
+        standIn: true,
+      },
+      gramPerPiece: { value: 45, standIn: false },
+    });
+    expect(state.expansion.borrowedHealthEvidenceByIngredientId.get("ing-vekttest")).toBe(
+      own.evidence,
+    );
   });
 
   it("lønnesirup viser sin egen tetthet fra FAO, ikke stedfortrederens", async () => {
