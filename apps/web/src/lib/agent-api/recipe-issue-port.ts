@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   acceptsReviewDecision,
   canRefetchCandidate,
+  canRescoreCandidate,
   currentRecipeReviewDecisions,
   matchChoicePayload,
   pendingReviewIssues,
@@ -435,6 +436,30 @@ function refetchProblem(
   return null;
 }
 
+/** Hvorfor oppskriften ikke kan skåres på nytt etter en koderettelse, eller `null` når den kan det. */
+function codeFixProblem(
+  candidate: ReturnType<typeof candidateById>,
+  editedRecipeIds: ReadonlySet<string>,
+): string | null {
+  if (!candidate) return "ukjent oppskrift.";
+  if (!canRescoreCandidate(candidate.status)) return `oppskriften har status ${candidate.status}.`;
+  // Kjøringen skårer filversjonen. Leseren får redaktørens versjon, så skårene i fila ville ikke stemt uansett.
+  if (
+    candidate.status === "published" &&
+    candidate.recipeId &&
+    editedRecipeIds.has(candidate.recipeId)
+  ) {
+    return "en redaktør har endret oppskriften, og nettstedet bruker den versjonen.";
+  }
+  return null;
+}
+
+/** Oppskriftene en redaktør har endret. */
+async function editedRecipeIds(): Promise<Set<string>> {
+  const overrides = (await getRecipeOverrideRepository()?.list()) ?? [];
+  return new Set(overrides.map((override) => override.recipeId));
+}
+
 export function createWebRecipeIssuePort(): RecipeIssuePort {
   return {
     async listOpenIssues() {
@@ -660,13 +685,21 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     requestRerun: (candidateIds, reason, refetchIds) =>
       requestPipelineRun({ candidateIds, refetchIds }, reason, "Agentkøen (request_recipe_reruns)"),
 
+    async checkCodeFix(candidateIds) {
+      const edited = await editedRecipeIds();
+      return candidateIds.map((candidateId) => ({
+        candidateId,
+        recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+        problem: codeFixProblem(candidateById(candidateId), edited),
+      }));
+    },
+
     async checkRefetch(candidateIds) {
-      const [overrides, decisions] = await Promise.all([
-        getRecipeOverrideRepository()?.list() ?? [],
+      const [edited, decisions] = await Promise.all([
+        editedRecipeIds(),
         getRecipeReviewRepository()?.list() ?? [],
       ]);
       const decided = new Set(unusedDecisions(decisions).map((item) => item.candidateId));
-      const edited = new Set(overrides.map((override) => override.recipeId));
       return candidateIds.map((candidateId) => {
         const candidate = candidateById(candidateId);
         return {

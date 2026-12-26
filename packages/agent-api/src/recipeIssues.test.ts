@@ -61,6 +61,14 @@ const BREAD: RecipeIssueRecipe["ingredients"][number] = {
   sourceLines: ["2–3 slices of bread, buttered"],
 };
 
+/** Alle oppskrifter kan bestilles, unntatt «ukjent». */
+const checkCandidates: RecipeIssuePort["checkCodeFix"] = async (candidateIds) =>
+  candidateIds.map((candidateId) => ({
+    candidateId,
+    recipeTitle: "Gazpacho",
+    problem: candidateId === "ukjent" ? "ukjent oppskrift." : null,
+  }));
+
 function setup(
   lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> = {},
   otherLines: RecipeIssueRecipe["ingredients"] = [],
@@ -143,12 +151,8 @@ function setup(
       running
         ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", requestedAt: "2026-12-09T16:00:00Z" }]
         : [],
-    checkRefetch: async (candidateIds) =>
-      candidateIds.map((candidateId) => ({
-        candidateId,
-        recipeTitle: "Potetmos",
-        problem: candidateId === "ukjent" ? "ukjent oppskrift." : null,
-      })),
+    checkCodeFix: checkCandidates,
+    checkRefetch: checkCandidates,
     requestRerun: async (candidateIds, _reason, refetchIds = []) => {
       running = true;
       reruns.push([...candidateIds, ...refetchIds.map((id) => `refetch:${id}`)]);
@@ -193,49 +197,39 @@ describe("samlet ny kjøring", () => {
 });
 
 describe("ny kjøring etter en koderettelse", () => {
-  const withDecidable = (views: Array<{ candidateId: string; status: string }>) => {
-    const base = setup();
-    return {
-      ...base,
-      order: (input: Record<string, unknown>) =>
-        dispatch(
-          {
-            ...base.ports,
-            recipeDecisions: {
-              list: async () => views.map((view) => ({ ...view, recipeTitle: "Gazpacho" })),
-            } as never,
-          },
-          KEY_FOR.koordinator,
-          { action: "request_recipe_reruns", input },
-        ),
-    };
-  };
+  const order = (ports: Parameters<typeof dispatch>[0], key: string, input: object) =>
+    dispatch(ports, key, { action: "request_recipe_reruns", input });
 
-  it("bestiller en oppskrift til vurdering uten noe annet å ta i bruk, men aldri under en kjøring", async () => {
-    const { order, reruns } = withDecidable([{ candidateId: CANDIDATE, status: "needs_review" }]);
-    expect(await order({})).toMatchObject({ ok: true, data: { outcome: "nothing_to_run" } });
+  it("bestiller en oppskrift uten noe annet å ta i bruk, men aldri under en kjøring", async () => {
+    const { ports, reruns } = setup();
+    expect(await order(ports, KEY_FOR.koordinator, {})).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run" },
+    });
     const codeFix = { pullRequest: 720, candidateIds: [CANDIDATE, CANDIDATE] };
-    expect(await order({ codeFix })).toMatchObject({
+    expect(await order(ports, KEY_FOR.kunnskap, { codeFix })).toMatchObject({ code: "forbidden" });
+    expect(await order(ports, KEY_FOR.koordinator, { codeFix })).toMatchObject({
       ok: true,
       data: { outcome: "sent", recipes: [{ candidateId: CANDIDATE, codeFix: 720 }] },
     });
-    expect(await order({ codeFix })).toMatchObject({
+    expect(await order(ports, KEY_FOR.koordinator, { codeFix })).toMatchObject({
       ok: true,
       data: { outcome: "nothing_to_run", runningRecipes: [{ candidateId: CANDIDATE }] },
     });
     expect(reruns).toEqual([[CANDIDATE]]);
   });
 
-  it("bestiller ingenting når en av oppskriftene er publisert, forkastet eller holdt tilbake", async () => {
-    const { order, reruns } = withDecidable([
-      { candidateId: CANDIDATE, status: "needs_review" },
-      { candidateId: "holdt", status: "blocked_on_ingredients" },
-    ]);
-    for (const other of ["holdt", "publisert"]) {
-      expect(
-        await order({ codeFix: { pullRequest: 720, candidateIds: [CANDIDATE, other] } }),
-      ).toMatchObject({ ok: false, code: "not_rerunnable" });
-    }
+  it("bestiller ingenting når en av oppskriftene ikke kan kjøres på nytt, og sier hvorfor", async () => {
+    const { ports, reruns } = setup();
+    expect(
+      await order(ports, KEY_FOR.koordinator, {
+        codeFix: { pullRequest: 720, candidateIds: [CANDIDATE, "ukjent"] },
+      }),
+    ).toMatchObject({
+      ok: false,
+      code: "not_rerunnable",
+      message: expect.stringContaining("ukjent oppskrift"),
+    });
     expect(reruns).toEqual([]);
   });
 });
