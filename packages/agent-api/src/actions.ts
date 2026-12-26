@@ -10,6 +10,8 @@ import {
   IngredientGapDimension,
   NutritionMatch,
   WelfareSourceAnimal,
+  parseMarkedPriceLookupKey,
+  PRICE_LOOKUP_KEY_MAX_LENGTH,
   type AgentTask,
   type EvidenceItem,
   type Ingredient,
@@ -37,7 +39,6 @@ import type {
 import {
   ingredientKeysForBarcodeQuery,
   ingredientPriceForAgent,
-  parsePriceLookupKey,
   PRICE_ACTIONS,
   PRICE_GAP_OPTIONS_NOTE,
   PRICE_LOOKUP_KEY_RULE,
@@ -297,7 +298,7 @@ function gapLookupOptions(dimension: FillableGapDimension): string[] {
 
 /** Er oppslaget lovlig for dimensjonen? Koden henter tallene; ukjente oppslag avvises før noe skrives. */
 function isValidGapLookup(dimension: FillableGapDimension, lookupKey: string): boolean {
-  if (dimension === "price") return parsePriceLookupKey(lookupKey) !== null;
+  if (dimension === "price") return parseMarkedPriceLookupKey(lookupKey) !== null;
   if (gapLookupOptions(dimension).includes(lookupKey)) return true;
   if (dimension === "nutrition") return nutritionSnapshotFoodId(lookupKey) !== null;
   return dimension === "environment" && agribalyseProductForLookupKey(lookupKey) !== undefined;
@@ -756,7 +757,7 @@ export const ACTIONS = [
       .object({
         taskId: z.string().uuid(),
         claimToken: z.string().uuid(),
-        lookupKey: z.string().trim().min(1).max(200),
+        lookupKey: z.string().trim().min(1).max(PRICE_LOOKUP_KEY_MAX_LENGTH),
         rationale: z.string().trim().min(10).max(2000),
         match: NutritionMatch.optional(),
         searchTerm: PriceSearchTerm.optional(),
@@ -874,7 +875,7 @@ export const ACTIONS = [
   defineAction({
     name: "review_fill",
     description:
-      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. Gjelder det næring, kontroller også match i payload: «same_food» gir full sikkerhet og skal bare brukes når det faktisk er samme matvare. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
+      "Uavhengig kontroll av en agentfylling (kun kontrollør), i en quality_check-oppgave du har reservert. approve godkjenner valget. Gjelder det pris, kontroller også at hver vare i lookupKey er riktig merket hel eller renset (get_ingredient viser prisen per spiselig kilo). Gjelder det næring, kontroller også match i payload: «same_food» gir full sikkerhet og skal bare brukes når det faktisk er samme matvare. reject fjerner det som ble lagret, legger hullet tilbake i køen som ny fill_gap med begrunnelsen din, og leverer kontrolloppgaven. Med block=true (bare sammen med reject) legges hullet IKKE ut på nytt: det får en blokkert fill_gap med begrunnelsen din, som venter på at koordinatoren avklarer den (bruk det når et nytt forsøk sannsynligvis gjør samme feil, eller spørsmålet trenger en faglig avgjørelse).",
     roles: ["kontroll"],
     input: z
       .object({

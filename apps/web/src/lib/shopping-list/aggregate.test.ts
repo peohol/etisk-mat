@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { IngredientCategory } from "@etisk-mat/domain";
-import { aggregateShoppingList, type ShoppingIngredientMeta } from "./aggregate";
+import {
+  aggregateShoppingList,
+  type ShoppingContribution,
+  type ShoppingIngredientMeta,
+} from "./aggregate";
 
 const CATEGORY_ORDER: IngredientCategory[] = ["grønnsak", "belgfrukt", "meieri", "annet"];
 const CATEGORY_LABELS = {
@@ -11,22 +15,23 @@ const CATEGORY_LABELS = {
 } as Record<IngredientCategory, string>;
 
 const META = new Map<string, ShoppingIngredientMeta>([
-  // 20 kr/kg, bånd 10–40.
-  [
-    "ing-gulrot",
-    { name: "Gulrot", category: "grønnsak", nokPerKg: 20, nokPerKgLow: 10, nokPerKgHigh: 40 },
-  ],
-  ["ing-linser", { name: "Linser", category: "belgfrukt", nokPerKg: 30 }],
-  [
-    "ing-loek",
-    { name: "Løk", category: "grønnsak", nokPerKg: 15, nokPerKgLow: 12, nokPerKgHigh: 25 },
-  ],
+  ["ing-gulrot", { name: "Gulrot", category: "grønnsak" }],
+  ["ing-linser", { name: "Linser", category: "belgfrukt" }],
+  ["ing-loek", { name: "Løk", category: "grønnsak" }],
 ]);
 
-function build(args: {
-  contributions: { ingredientId: string; grams?: number }[];
-  checked?: string[];
-}) {
+/** Rettens linje for `grams` av en vare til kr/kg (hovedtall, lav, høy). */
+const line = (ingredientId: string, grams: number, perKg: [number, number, number]) => ({
+  ingredientId,
+  grams,
+  priceCentralNok: (grams / 1000) * perKg[0],
+  priceLowNok: (grams / 1000) * perKg[1],
+  priceHighNok: (grams / 1000) * perKg[2],
+});
+const carrot = (grams: number) => line("ing-gulrot", grams, [20, 10, 40]);
+const onion = (grams: number) => line("ing-loek", grams, [15, 12, 25]);
+
+function build(args: { contributions: ShoppingContribution[]; checked?: string[] }) {
   return aggregateShoppingList({
     contributions: args.contributions,
     metaById: META,
@@ -40,10 +45,7 @@ describe("aggregateShoppingList", () => {
   it("summerer overlappende ingrediensmengder på tvers av retter", () => {
     // To retter trenger gulrot: 200 g + 150 g = 350 g.
     const view = build({
-      contributions: [
-        { ingredientId: "ing-gulrot", grams: 200 },
-        { ingredientId: "ing-gulrot", grams: 150 },
-      ],
+      contributions: [carrot(200), carrot(150)],
     });
     const gulrot = view.groups.flatMap((g) => g.items).find((i) => i.ingredientId === "ing-gulrot");
     expect(gulrot?.grams).toBe(350);
@@ -55,7 +57,7 @@ describe("aggregateShoppingList", () => {
 
   it("fjerning av en rett (utelatt bidrag) etterlater bare den resterende fraksjonen", () => {
     // Samme som over, men rett A (200 g) er fjernet → bare 150 g igjen.
-    const view = build({ contributions: [{ ingredientId: "ing-gulrot", grams: 150 }] });
+    const view = build({ contributions: [carrot(150)] });
     const gulrot = view.groups.flatMap((g) => g.items).find((i) => i.ingredientId === "ing-gulrot");
     expect(gulrot?.grams).toBe(150);
     expect(gulrot?.priceCentralNok).toBeCloseTo(3);
@@ -63,11 +65,7 @@ describe("aggregateShoppingList", () => {
 
   it("grupperer på kategori i domene-rekkefølge og sorterer alfabetisk innen kategori", () => {
     const view = build({
-      contributions: [
-        { ingredientId: "ing-linser", grams: 100 },
-        { ingredientId: "ing-loek", grams: 80 },
-        { ingredientId: "ing-gulrot", grams: 100 },
-      ],
+      contributions: [{ ingredientId: "ing-linser", grams: 100 }, onion(80), carrot(100)],
     });
     expect(view.groups.map((g) => g.category)).toEqual(["grønnsak", "belgfrukt"]);
     // Innen grønnsak: Gulrot før Løk.
@@ -77,8 +75,8 @@ describe("aggregateShoppingList", () => {
   it("summerer et samlet prisanslag og flagger pris-bånd", () => {
     const view = build({
       contributions: [
-        { ingredientId: "ing-gulrot", grams: 100 }, // 2 kr (1–4)
-        { ingredientId: "ing-loek", grams: 100 }, // 1,5 kr (1,2–2,5)
+        carrot(100), // 2 kr (1–4)
+        onion(100), // 1,5 kr (1,2–2,5)
       ],
     });
     expect(view.totalCentralNok).toBeCloseTo(3.5);
@@ -91,7 +89,7 @@ describe("aggregateShoppingList", () => {
   it("ingrediens uten pris listes opp, men teller ikke i summen (delsum-flagg)", () => {
     const view = build({
       contributions: [
-        { ingredientId: "ing-gulrot", grams: 100 }, // 2 kr
+        carrot(100), // 2 kr
         { ingredientId: "ing-ukjent", grams: 100 }, // ingen meta/pris
       ],
     });
@@ -112,14 +110,18 @@ describe("aggregateShoppingList", () => {
 
   it("markerer avkryssede ingredienser og teller dem", () => {
     const view = build({
-      contributions: [
-        { ingredientId: "ing-gulrot", grams: 100 },
-        { ingredientId: "ing-loek", grams: 100 },
-      ],
+      contributions: [carrot(100), onion(100)],
       checked: ["ing-gulrot"],
     });
     const gulrot = view.groups.flatMap((g) => g.items).find((i) => i.ingredientId === "ing-gulrot");
     expect(gulrot?.checked).toBe(true);
     expect(view.checkedCount).toBe(1);
+  });
+
+  it("navngir varene der prisen ikke kunne rettes for skall o.l. (#645)", () => {
+    const view = build({
+      contributions: [carrot(100), { ...onion(100), priceUncorrected: true }, onion(50)],
+    });
+    expect(view.uncorrectedPriceItems).toEqual(["Løk"]);
   });
 });

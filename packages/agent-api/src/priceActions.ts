@@ -1,5 +1,15 @@
 import { z } from "zod";
-import { SEARCH_TERM_MAX, type AgentRole } from "@etisk-mat/domain";
+import {
+  EAN_MAX_DIGITS,
+  EAN_MIN_DIGITS,
+  isEan,
+  parseMarkedPriceLookupKey,
+  PRICE_ITEM_FORM_LABELS,
+  PRICE_LOOKUP_KEY_MAX_LENGTH,
+  PRICE_LOOKUP_MAX_EANS,
+  SEARCH_TERM_MAX,
+  type AgentRole,
+} from "@etisk-mat/domain";
 import type { ActionDefinition, ActionResult } from "./actions";
 import { findIngredient } from "./ingredientLookup";
 import { searchTermsFor } from "./ingredientNames";
@@ -11,39 +21,22 @@ import type { AgentApiPorts, Caller } from "./ports";
  * nytt fra Kassalapp, regner ut kr/kg og «typisk spenn» deterministisk, og lagrer resultatet som en ny,
  * uforanderlig prisversjon i databasen. Agenten oppgir aldri tall selv (prinsipp 9).
  *
- * Oppslaget (`lookupKey`) er 1–10 strekkoder skilt med komma. Den første er hovedvaren (hverdagsvaren
- * prisen skal stå for); resten er sammenlignbare hverdagsvarer som gir «typisk spenn».
+ * Oppslaget (`lookupKey`) er 1–10 strekkoder skilt med komma, hver merket som hel eller renset vare
+ * (`priceLookup.ts` i domenet). Den første er hovedvaren (hverdagsvaren prisen skal stå for); resten er
+ * sammenlignbare hverdagsvarer som gir «typisk spenn».
  */
 
-export const PRICE_LOOKUP_MAX_EANS = 10;
-/** En strekkode (EAN/GTIN) har 8–14 sifre; kortere butikkoder (PLU) identifiserer ikke en vare. */
-export const EAN_MIN_DIGITS = 8;
-export const EAN_MAX_DIGITS = 14;
-const EAN_PATTERN = new RegExp(`^\\d{${EAN_MIN_DIGITS},${EAN_MAX_DIGITS}}$`);
+const { whole: WHOLE, edible: EDIBLE } = PRICE_ITEM_FORM_LABELS;
 
-/** Er teksten en gyldig strekkode (bare sifre, riktig lengde)? */
-export function isEan(value: string): boolean {
-  return EAN_PATTERN.test(value.trim());
-}
+/** Hva merket på hver vare betyr. Vises agenten der den velger varer. */
+const ITEM_FORM_RULE = `Merk hver vare: «:${WHOLE}» når noe i pakningens vekt vanligvis ikke spises (skall, stein, skrell, bein, stilk, kjernehus), «:${EDIBLE}» når alt i pakningen kan spises (skrelt, pillet, uten stein, frosne grønnsaker, juice, mel). Koden regner da om til pris per spiselig kilo. Se etter det i varenavnet, og skriv i begrunnelsen hva merket bygger på.`;
 
-/** Regelen for lookupKey i pris, bygd fra grensene over (brukes i alle feilmeldinger). */
-export const PRICE_LOOKUP_KEY_RULE = `lookupKey må være 1–${PRICE_LOOKUP_MAX_EANS} ulike strekkoder (${EAN_MIN_DIGITS}–${EAN_MAX_DIGITS} sifre) skilt med komma; PLU-koder og andre korte koder kan ikke brukes. Den første er hovedvaren.`;
-
-/** Tolker et prisoppslag til strekkoder, eller null når formatet er ugyldig. */
-export function parsePriceLookupKey(lookupKey: string): string[] | null {
-  const eans = lookupKey
-    .split(",")
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-  if (eans.length === 0 || eans.length > PRICE_LOOKUP_MAX_EANS) return null;
-  if (!eans.every(isEan)) return null;
-  if (new Set(eans).size !== eans.length) return null;
-  return eans;
-}
+/** Regelen for lookupKey i pris, bygd fra grensene (brukes i alle feilmeldinger). */
+export const PRICE_LOOKUP_KEY_RULE = `lookupKey må være 1–${PRICE_LOOKUP_MAX_EANS} ulike strekkoder (${EAN_MIN_DIGITS}–${EAN_MAX_DIGITS} sifre) skilt med komma, hver med «:${WHOLE}» eller «:${EDIBLE}» etter; PLU-koder og andre korte koder kan ikke brukes. Den første er hovedvaren. ${ITEM_FORM_RULE}`;
 
 /** Forklaring til gap_options for pris, der valgene ikke er en fast liste. */
 export const PRICE_GAP_OPTIONS_NOTE = {
-  howTo: `Pris har ingen fast liste. Søk med price_candidates (uten query søkes det på navnet, synonymene og søkeordene som er registrert; prøv ellers andre stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. Legg gjerne til opptil ${PRICE_LOOKUP_MAX_EANS - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737,7311041013663». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
+  howTo: `Pris har ingen fast liste. Søk med price_candidates (uten query søkes det på navnet, synonymene og søkeordene som er registrert; prøv ellers andre stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. ${ITEM_FORM_RULE} Legg gjerne til opptil ${PRICE_LOOKUP_MAX_EANS - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737:${EDIBLE},7311041013663:${EDIBLE}». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
 };
 
 /** Prisen for en vare i én butikk. */
@@ -128,6 +121,14 @@ export interface IngredientCurrentPrice {
   store: string | null;
   /** Strekkodene prisen bygger på (hovedvaren først). */
   eans: string[];
+  /** Samme varer med merket hel/renset, slik fill_gap og update_price tar imot dem. */
+  lookupKey: string;
+  /** Spiselig andel av en hel vare (0–1) fra Matvaretabellen, eller null når den er ukjent. */
+  edibleFraction: number | null;
+  /** Prisen oppskriftene regner med: per spiselig kilo. */
+  nokPerEdibleKg: number;
+  /** Hvorfor prisen ikke kunne rettes for det som ikke spises, eller null. */
+  edibleNote: string | null;
   packageWeight: number;
   packageUnit: string;
   weightSource: string;
@@ -342,7 +343,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden som lookupKey i fill_gap (pris) eller update_price, og ordet som fant varen som searchTerm.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options), og ordet som fant varen som searchTerm.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z
@@ -427,7 +428,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
     input: z
       .object({
         ingredient: Ingredient,
-        lookupKey: z.string().trim().min(1).max(200),
+        lookupKey: z.string().trim().min(1).max(PRICE_LOOKUP_KEY_MAX_LENGTH),
         rationale: z.string().trim().min(10).max(2000),
         searchTerm: PriceSearchTerm.optional(),
       })
@@ -442,7 +443,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
         searchTerm?: string;
       };
       const foundWith = searchTerm !== undefined ? { searchTerm } : {};
-      if (!parsePriceLookupKey(lookupKey)) {
+      if (!parseMarkedPriceLookupKey(lookupKey)) {
         return fail("invalid_lookup", PRICE_LOOKUP_KEY_RULE);
       }
       const target = await port.findIngredient(ingredient);

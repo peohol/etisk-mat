@@ -9,21 +9,17 @@
   "ingredients": [
     {
       "ingredientId": "ing-mvt-loff",
-      "displayQuantity": 400,
-      "displayUnit": "g",
-      "canonicalQuantity": 400,
-      "canonicalUnit": "g",
-      "note": "ca. 1 brød",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "helt brød",
       "optional": false,
       "form": "i skiver"
     },
     {
       "ingredientId": "ing-mvt-hvitlok",
-      "displayQuantity": 25,
-      "displayUnit": "g",
-      "canonicalQuantity": 25,
-      "canonicalUnit": "g",
-      "note": "ca. ½ hvitløk",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "note": "halvt hode",
       "optional": false
     },
     {

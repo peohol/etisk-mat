@@ -2,17 +2,15 @@ import { describe, expect, it } from "vitest";
 import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
- * Regresjonsvakt for at Pico de gallo får kcal-skalering (ADR 0127). Retten ble tidligere blokkert
- * fordi jalapeño (ml-målt) og limesaft manglet tetthet – Matvaretabellen har ingen volum-/tetthetsdata
- * for dem. Med FAO-tetthet (jalapeño → «Chili, red» 0,5 g/ml; limesaft → sitrusjuice 1,038 g/ml) løses
- * ml-linjene til gram, masse-/energidekningen kommer over terskelen, og kcal-skalering tilbys.
+ * Pico de gallo måler hovedråvaren i volum («2 cups chopped tomato»), og ingen godkjent kilde har vekt
+ * for hakket, fersk tomat. Den gamle vekten (360 g) var anslått av modellen (#695). Da skal retten mangle
+ * kcal-grunnlag, ikke få et tall. De andre ml-linjene veies fortsatt med FAO-tetthet (ADR 0127).
  */
-describe("web-skårvisning: kcal-skalering for Pico de gallo (ADR 0127)", () => {
-  it("Pico de gallo får et kcal-grunnlag (ikke lenger blokkert av manglende tetthet)", () => {
+describe("web-skårvisning: Pico de gallo uten vekt for tomaten (#695)", () => {
+  it("får ikke et kcal-grunnlag når hovedråvaren mangler kildebelagt vekt", () => {
     const view = recipeViewBySlug("pico-de-gallo");
     expect(view).toBeDefined();
-    expect(view!.energyPerServingKcal).not.toBeNull();
-    expect(view!.energyPerServingKcal!).toBeGreaterThan(0);
+    expect(view!.energyPerServingKcal).toBeNull();
   });
 });
 

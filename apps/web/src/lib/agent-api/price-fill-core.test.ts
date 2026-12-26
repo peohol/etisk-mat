@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IngredientPriceSnapshot, PriceObservation } from "@etisk-mat/domain";
+import type { IngredientPriceSnapshot, PriceItemForm, PriceObservation } from "@etisk-mat/domain";
 import {
   KassalappRateLimitError,
   type KassalappProduct,
@@ -65,10 +65,14 @@ const CATALOGUE: Record<string, KassalappProduct[]> = {
   ],
 };
 
+/** Alt i pakningen kan spises, med mindre testen sier noe annet. */
+const marked = (eans: string[], itemForm: PriceItemForm = "edible") =>
+  eans.map((ean) => ({ ean, itemForm }));
+
 const observe = (eans: string[], ctx = {}) =>
   observeFromEans({
     ingredientId: "ing-mvt-bulgur",
-    eans,
+    items: marked(eans),
     ctx,
     retrievedAt: "2026-12-09T03:00:00.000Z",
     fetchByEan: async (ean) => CATALOGUE[ean] ?? [],
@@ -81,7 +85,7 @@ describe("prisversjon fra agentens strekkoder", () => {
     if (result.ok) expect(result.observation.nokPerKgLow).toBeUndefined();
     const withOutlet = await observeFromEans({
       ingredientId: "ing-mvt-bulgur",
-      eans: ["7038010000737"],
+      items: marked(["7038010000737"]),
       ctx: {},
       retrievedAt: "2026-12-09T03:00:00.000Z",
       fetchByEan: async () => [
@@ -112,7 +116,7 @@ describe("prisversjon fra agentens strekkoder", () => {
   const observeButter = (rows: ReadonlyArray<(typeof BUTTER)[number]>) =>
     observeFromEans({
       ingredientId: "ing-mvt-smor",
-      eans: ["7038010010187"],
+      items: marked(["7038010010187"]),
       ctx: {},
       retrievedAt: "2026-12-26T07:00:00.000Z",
       fetchByEan: async () => butter(rows),
@@ -170,7 +174,7 @@ describe("prisversjon fra agentens strekkoder", () => {
       };
       return observeFromEans({
         ingredientId: "ing-mvt-bulgur",
-        eans: Object.keys(offers),
+        items: marked(Object.keys(offers)),
         ctx: {},
         retrievedAt: "2026-12-26T07:00:00.000Z",
         fetchByEan: async (ean) => offers[ean] ?? [],
@@ -204,7 +208,7 @@ describe("prisversjon fra agentens strekkoder", () => {
     expect(result.notes).toHaveLength(1);
     expect(result.notes[0]).toContain("7000000000002");
     expect(result.notes[0]).toContain("utelatt");
-    const summary = describePriceObservation("Bulgur", result.observation, result.notes);
+    const summary = describePriceObservation("Bulgur", result.observation, undefined, result.notes);
     expect(summary).toContain("Merk:");
 
     const noBand = await observe(["7038010000737", "7000000000002"]);
@@ -235,7 +239,7 @@ describe("prisversjon fra agentens strekkoder", () => {
   it("nettverksfeil gir error, ikke en pris", async () => {
     const result = await observeFromEans({
       ingredientId: "x",
-      eans: ["7038010000737"],
+      items: marked(["7038010000737"]),
       ctx: {},
       retrievedAt: "2026-12-09T03:00:00.000Z",
       fetchByEan: async () => {
@@ -535,7 +539,7 @@ describe("tetthet og visning av gjeldende pris", () => {
     const ctx = { allowDrainedFraction: true };
     const result = await observeFromEans({
       ingredientId: "ing-mvt-oliven",
-      eans: ["7000000000009"],
+      items: marked(["7000000000009"]),
       ctx,
       retrievedAt: "2026-12-10T13:00:00.000Z",
       fetchByEan: async () => [olives],
@@ -557,7 +561,7 @@ describe("tetthet og visning av gjeldende pris", () => {
     // Uten regelen er det ingen pris å lagre.
     const without = await observeFromEans({
       ingredientId: "ing-mvt-oliven",
-      eans: ["7000000000009"],
+      items: marked(["7000000000009"]),
       ctx: {},
       retrievedAt: "2026-12-10T13:00:00.000Z",
       fetchByEan: async () => [olives],
@@ -582,7 +586,7 @@ describe("tetthet og visning av gjeldende pris", () => {
     };
     const result = await observeFromEans({
       ingredientId: "ing-vaniljeekstrakt",
-      eans: Object.keys(products),
+      items: marked(Object.keys(products)),
       ctx,
       retrievedAt: "2026-12-09T18:00:00.000Z",
       fetchByEan: async (ean) => products[ean] ?? [],
@@ -611,12 +615,12 @@ describe("tetthet og visning av gjeldende pris", () => {
       retractedAt: null,
       retractedReason: null,
     };
-    expect(presentCurrentPrice(stored, stored)).toMatchObject({
+    expect(presentCurrentPrice(stored, stored, undefined)).toMatchObject({
       nokPerKg: 36,
       eans: ["7038010000737", "7311041013663"],
       origin: "database",
     });
-    expect(presentCurrentPrice(result.observation, undefined)).toMatchObject({
+    expect(presentCurrentPrice(result.observation, undefined, undefined)).toMatchObject({
       eans: ["7038010000737"],
       origin: "snapshot",
     });
@@ -710,10 +714,15 @@ describe("butikker og kilopriser som ikke stemmer (#642)", () => {
       weight_unit: weight === null ? null : "piece",
       store: { name: store },
     }) as KassalappProduct;
-  const observeProducts = (ean: string, products: KassalappProduct[], ctx = {}) =>
+  const observeProducts = (
+    ean: string,
+    products: KassalappProduct[],
+    ctx = {},
+    itemForm: PriceItemForm = "edible",
+  ) =>
     observeFromEans({
       ingredientId: "ing-mvt-egg",
-      eans: [ean],
+      items: marked([ean], itemForm),
       ctx,
       retrievedAt: "2026-12-26T06:00:00.000Z",
       fetchByEan: async () => products,
@@ -756,7 +765,7 @@ describe("butikker og kilopriser som ikke stemmer (#642)", () => {
     });
     expect(result.notes).toHaveLength(1);
     expect(result.notes[0]).toContain("Meny (pakningsstørrelsen i Kassalapp strider");
-    expect(describePriceObservation("Mais", result.observation)).toContain("fra andre butikker");
+    expect(describePriceObservation("Mais", result.observation, 1)).toContain("fra andre butikker");
   });
 
   it("merker en kilopris langt fra de andre treffene, og setter den sist", () => {
@@ -773,5 +782,103 @@ describe("butikker og kilopriser som ikke stemmer (#642)", () => {
     // Med for få treff vet vi ikke hva som er vanlig.
     const few = rankPriceCandidates([found("sukker", products.slice(0, 4))], { gramPerPiece: 2 });
     expect(few.every((candidate) => candidate.flags.length === 0)).toBe(true);
+  });
+});
+
+describe("pris per spiselig kilo i agentenes prisoppslag (#645)", () => {
+  // Fasit regnet for hånd: spiselig andel av egg er 88 % (Matvaretabellen), ett egg uten skall veier 55 g.
+  const EGG_FRACTION = 0.88;
+  const PRIOR = "7039610006945";
+  const eggs = (store: string, price: number, weight: number, unit: "piece" | "g") => ({
+    ...product(PRIOR, price, weight, unit, store),
+    name: "Egg Frittgående M 18stk Prior",
+  });
+  const observeEggs = (products: KassalappProduct[], edibleFraction?: number) =>
+    observeFromEans({
+      ingredientId: "ing-mvt-egg",
+      items: marked([PRIOR], "whole"),
+      edibleFraction,
+      ctx: { gramPerPiece: 55 },
+      retrievedAt: "2026-12-26T07:00:00.000Z",
+      fetchByEan: async () => products,
+    });
+
+  it("retter hver butikkpris før butikken i midten velges", async () => {
+    // A: 72 kr for 18 stk = 72 / 0,99 = 72,73 per spiselig kilo (rettes ikke).
+    // B: 70 kr for 1,08 kg med skall = 64,81 i butikken, 64,81 / 0,88 = 73,65 per spiselig kilo.
+    // C: 80 kr for 18 stk = 80,81. Midten er B på spiselig kilo, men A på butikkens kilopris.
+    const result = await observeEggs(
+      [eggs("A", 72, 18, "piece"), eggs("B", 70, 1080, "g"), eggs("C", 80, 18, "piece")],
+      EGG_FRACTION,
+    );
+    if (!result.ok) throw new Error("forventet pris");
+    expect(result.observation).toMatchObject({
+      store: "B",
+      nokPerKg: 64.81,
+      basis: "weight",
+      itemForm: "whole",
+    });
+    expect(presentCurrentPrice(result.observation, undefined, EGG_FRACTION)).toMatchObject({
+      lookupKey: "7039610006945:hel",
+      edibleFraction: 0.88,
+      nokPerEdibleKg: 73.65,
+      edibleNote: null,
+    });
+    const summary = describePriceObservation("Egg", result.observation, EGG_FRACTION);
+    expect(summary).toContain("73.65 kr per spiselig kilo");
+    expect(summary).toContain("butikkpris 64.81 kr/kg, hel vare, 88 % spiselig");
+  });
+
+  it("en stykkpris rettes ikke", async () => {
+    const result = await observeEggs([eggs("A", 59.9, 18, "piece")], EGG_FRACTION);
+    if (!result.ok) throw new Error("forventet pris");
+    // 59,90 / (18 × 0,055) = 60,51.
+    expect(presentCurrentPrice(result.observation, undefined, EGG_FRACTION)).toMatchObject({
+      nokPerKg: 60.51,
+      nokPerEdibleKg: 60.51,
+    });
+  });
+
+  it("sier fra når spiselig andel mangler, og retter ikke", async () => {
+    const result = await observeEggs([eggs("B", 70, 1080, "g")]);
+    if (!result.ok) throw new Error("forventet pris");
+    expect(result.notes.join(" ")).toContain("mangler spiselig andel");
+    expect(presentCurrentPrice(result.observation, undefined, undefined)).toMatchObject({
+      nokPerEdibleKg: 64.81,
+      edibleNote: expect.stringContaining("ikke rettet"),
+    });
+  });
+
+  it("spennet sorteres på spiselig kilo, og hver ende lagres med sin egen vare", async () => {
+    // Andel 50 %: hel til 40 = 80 spiselig, renset til 60 = 60, hel til 50 = 100.
+    const products: Record<string, KassalappProduct[]> = {
+      "7000000000101": [product("7000000000101", 40, 1000)],
+      "7000000000102": [product("7000000000102", 60, 1000)],
+      "7000000000103": [product("7000000000103", 50, 1000)],
+    };
+    const result = await observeFromEans({
+      ingredientId: "ing-test",
+      items: [
+        { ean: "7000000000101", itemForm: "whole" },
+        { ean: "7000000000102", itemForm: "edible" },
+        { ean: "7000000000103", itemForm: "whole" },
+      ],
+      edibleFraction: 0.5,
+      ctx: {},
+      retrievedAt: "2026-12-26T07:00:00.000Z",
+      fetchByEan: async (ean) => products[ean] ?? [],
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      observation: {
+        nokPerKg: 40,
+        itemForm: "whole",
+        nokPerKgLow: 60,
+        lowItemForm: "edible",
+        nokPerKgHigh: 50,
+        highItemForm: "whole",
+        bandSampleSize: 3,
+      },
+    });
   });
 });

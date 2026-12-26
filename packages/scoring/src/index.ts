@@ -240,7 +240,7 @@ export type {
 } from "./recipeEnvironment";
 
 // Faktabasert kostnad per porsjon (ingen Score, ingen normalisering). Speiler recipeNutrients.
-export { estimateRecipePricePerServing, findPricePerGram } from "./recipePrice";
+export { estimateLinePrice, estimateRecipePricePerServing, findPricePerGram } from "./recipePrice";
 export type {
   RecipePriceInput,
   RecipePricePerServing,

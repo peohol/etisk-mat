@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
+import { EvidenceItem, Ingredient, Recipe, type EdiblePriceInput } from "@etisk-mat/domain";
 import { estimateRecipePricePerServing, type RecipePriceInput } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
@@ -13,13 +13,14 @@ const SOURCE = {
   reliabilityTier: "unknown",
 };
 
-function ing(id: string, opts: { density?: number } = {}): Ingredient {
+function ing(id: string, opts: { density?: number; edibleFraction?: number } = {}): Ingredient {
   return Ingredient.parse({
     id,
     canonicalName: id,
     slug: id,
     category: "annet",
     ...(opts.density !== undefined ? { densityGramPerMl: opts.density } : {}),
+    ...(opts.edibleFraction !== undefined ? { edibleFraction: opts.edibleFraction } : {}),
     evidenceIds: [],
     isExampleData: true,
     createdAt: TS,
@@ -82,7 +83,7 @@ function run(
   ingredients: Ingredient[],
   evidence: EvidenceItem[],
   servings = 2,
-  options: Pick<RecipePriceInput, "notApplicableIngredientIds"> = {},
+  options: Pick<RecipePriceInput, "notApplicableIngredientIds" | "priceByIngredientId"> = {},
 ) {
   const ingredientsById = new Map(ingredients.map((i) => [i.id, i] as const));
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -261,5 +262,109 @@ describe("estimateRecipePricePerServing – «ikke aktuelt» (springvann)", () =
     expect(r.price?.complete).toBe(true);
     expect(r.complete).toBe(true);
     expect(r.missingPriceIngredientIds).toEqual([]);
+  });
+});
+
+describe("estimateRecipePricePerServing – pris per spiselig kilo (#645)", () => {
+  // Fasit regnet for hånd fra butikkprisen og Matvaretabellens spiselige andel.
+  const melon = ing("melon", { edibleFraction: 0.46 });
+  const observed = (price: Partial<EdiblePriceInput> & { nokPerKg: number }) => ({
+    priceByIngredientId: new Map([["melon", { basis: "weight" as const, ...price }]]),
+  });
+  const runMelon = (
+    price: Partial<EdiblePriceInput> & { nokPerKg: number },
+    recipeLine: Record<string, unknown> = line("melon", "g", 200),
+    ingredient = melon,
+  ) => run([recipeLine], [ingredient], [melonPrice(price.nokPerKg)], 1, observed(price));
+  const melonPrice = (nokPerKg: number) => price("melon", nokPerKg, "per_kg");
+
+  it("hel vare: 200 g vannmelon til 24,90 kr/kg koster 10,83 kr, ikke 4,98", () => {
+    // 0,2 × 24,90 / 0,46 = 10,826. Lav og høy fra hver sin vare: 0,2 × 34,90 / 0,46 = 15,174.
+    const r = runMelon({
+      nokPerKg: 24.9,
+      nokPerKgLow: 24.9,
+      nokPerKgHigh: 34.9,
+      itemForm: "whole",
+      lowItemForm: "whole",
+      highItemForm: "whole",
+    });
+    expect(r.price?.nokPerServing).toBeCloseTo(10.826, 3);
+    expect(r.lineItems[0]!.costPerServingLowNok).toBeCloseTo(10.826, 3);
+    expect(r.lineItems[0]!.costPerServingHighNok).toBeCloseTo(15.174, 3);
+    expect(r.uncorrectedPriceIngredientIds).toEqual([]);
+  });
+
+  it("lav og høy pris rettes hver for seg når bare den ene varen er hel", () => {
+    // Lav er renset: 0,2 × 30 = 6. Høy er hel: 0,2 × 34,90 / 0,46 = 15,174.
+    const r = runMelon({
+      nokPerKg: 24.9,
+      nokPerKgLow: 30,
+      nokPerKgHigh: 34.9,
+      itemForm: "whole",
+      lowItemForm: "edible",
+      highItemForm: "whole",
+    });
+    expect(r.lineItems[0]!.costPerServingLowNok).toBeCloseTo(6, 6);
+    expect(r.lineItems[0]!.costPerServingHighNok).toBeCloseTo(15.174, 3);
+  });
+
+  it("gram, stykk og volum rettes likt", () => {
+    // 200 g, 2 stk à 100 g og 2 dl med tetthet 1 er samme mengde: 10,826 kr.
+    const whole = { nokPerKg: 24.9, itemForm: "whole" as const };
+    const pieces = {
+      ingredientId: "melon",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      optional: false,
+    };
+    const byPiece = Ingredient.parse({ ...melon, gramPerPiece: 100 });
+    const byVolume = ing("melon", { edibleFraction: 0.46, density: 1 });
+    expect(runMelon(whole, pieces, byPiece).price?.nokPerServing).toBeCloseTo(10.826, 3);
+    expect(runMelon(whole, line("melon", "ml", 200), byVolume).price?.nokPerServing).toBeCloseTo(
+      10.826,
+      3,
+    );
+  });
+
+  it("renset vare og stykkpris rettes ikke", () => {
+    for (const price of [
+      { nokPerKg: 24.9, itemForm: "edible" as const },
+      { nokPerKg: 24.9, basis: "piece" as const, itemForm: "whole" as const },
+    ]) {
+      const r = runMelon(price);
+      expect(r.price?.nokPerServing).toBeCloseTo(4.98, 6);
+      expect(r.uncorrectedPriceIngredientIds).toEqual([]);
+    }
+  });
+
+  it("vekt oppgitt med skall i oppskriften rettes ikke", () => {
+    const r = runMelon(
+      { nokPerKg: 24.9, itemForm: "whole" },
+      { ...line("melon", "g", 200), note: "veid med skall" },
+    );
+    expect(r.price?.nokPerServing).toBeCloseTo(4.98, 6);
+  });
+
+  it("manglende merke eller andel gir urettet pris med forbehold", () => {
+    const unmarked = runMelon({ nokPerKg: 24.9 });
+    const noFraction = runMelon(
+      { nokPerKg: 24.9, itemForm: "whole" },
+      line("melon", "g", 200),
+      ing("melon"),
+    );
+    const evidenceOnly = run([line("melon", "g", 200)], [melon], [melonPrice(24.9)], 1);
+    for (const r of [unmarked, noFraction, evidenceOnly]) {
+      expect(r.price?.nokPerServing).toBeCloseTo(4.98, 6);
+      expect(r.uncorrectedPriceIngredientIds).toEqual(["melon"]);
+      expect(r.caveats.join(" ")).toContain("ikke rettet for skall");
+    }
+    // Spises alt, er det ingenting å rette og ikke noe forbehold.
+    const all = run(
+      [line("melon", "g", 200)],
+      [ing("melon", { edibleFraction: 1 })],
+      [melonPrice(24.9)],
+      1,
+    );
+    expect(all.uncorrectedPriceIngredientIds).toEqual([]);
   });
 });

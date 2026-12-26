@@ -10,13 +10,13 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 400,
-            "displayUnit": "g"
+            "displayQuantity": 1,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 25,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 2
@@ -53,14 +53,14 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 400,
-            "displayUnit": "g",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
             "note": "i skiver"
           },
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 25,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           }
         ],
         "equipment": [

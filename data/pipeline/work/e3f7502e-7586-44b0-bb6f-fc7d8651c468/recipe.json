@@ -23,7 +23,7 @@
       "ingredientId": "ing-mvt-hvitlok",
       "displayQuantity": 2,
       "displayUnit": "stk",
-      "note": "fedd",
+      "countedUnit": "fedd",
       "section": "Tomatsaus",
       "optional": false,
       "form": "finhakket"
@@ -57,10 +57,10 @@
     },
     {
       "ingredientId": "ing-mvt-miso",
-      "displayQuantity": 4,
-      "displayUnit": "ss",
-      "canonicalQuantity": 60,
-      "canonicalUnit": "ml",
+      "displayQuantity": 70,
+      "displayUnit": "g",
+      "canonicalQuantity": 70,
+      "canonicalUnit": "g",
       "section": "Tomatsaus",
       "optional": false
     },

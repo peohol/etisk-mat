@@ -23,10 +23,11 @@ import {
   energyBaseForScaling,
   estimateRecipeEnvironmentPerServing,
   estimateRecipeNutrientsPerServing,
+  estimateLinePrice,
   estimateRecipePricePerServing,
   findEnvironmentPerGram,
   findNutrientValue,
-  findPricePerGram,
+  type RecipePriceLineItem,
   recipeScoresV2,
   resolveIngredientMassGrams,
   buildEffectiveRecipe,
@@ -78,7 +79,6 @@ import {
 } from "@/data/recipe-substitutions";
 import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
-import { aggregateRecipePriceRange } from "@/lib/price-range";
 
 /** Korte, lesbare visningsnavn for miljøkildene (selve bevistitlene er lange og tekniske). */
 const ENV_SOURCE_SHORT_NAME: Record<string, string> = {
@@ -325,6 +325,8 @@ export interface IngredientContribution {
   priceCentralNok?: number;
   priceLowNok?: number;
   priceHighNok?: number;
+  /** Prisen kunne ikke rettes for skall, stein o.l. (issue #645). */
+  priceUncorrected?: true;
 }
 
 /**
@@ -362,17 +364,18 @@ function contributionForLine(
     const perGram = findEnvironmentPerGram(evidence, line.ingredientId, unit);
     if (perGram !== undefined) contribution.environment[unit] = grams * perGram;
   }
-  const perGramPrice = findPricePerGram(evidence, line.ingredientId);
-  if (perGramPrice !== undefined) {
-    const central = grams * perGramPrice;
-    const sel = prices.observationByIngredientId.get(line.ingredientId);
-    const lowRatio =
-      sel?.nokPerKgLow != null && sel.nokPerKg > 0 ? sel.nokPerKgLow / sel.nokPerKg : 1;
-    const highRatio =
-      sel?.nokPerKgHigh != null && sel.nokPerKg > 0 ? sel.nokPerKgHigh / sel.nokPerKg : 1;
-    contribution.priceCentralNok = central;
-    contribution.priceLowNok = central * lowRatio;
-    contribution.priceHighNok = central * highRatio;
+  const price = estimateLinePrice({
+    line,
+    grams,
+    ingredient,
+    evidence,
+    price: prices.observationByIngredientId.get(line.ingredientId),
+  });
+  if (price !== undefined) {
+    contribution.priceCentralNok = price.centralNok;
+    contribution.priceLowNok = price.lowNok;
+    contribution.priceHighNok = price.highNok;
+    if (price.gap) contribution.priceUncorrected = true;
   }
   return contribution;
 }
@@ -428,6 +431,7 @@ function buildIngredientContributions(
     if (c.priceLowNok !== undefined) target.priceLowNok = (target.priceLowNok ?? 0) + c.priceLowNok;
     if (c.priceHighNok !== undefined)
       target.priceHighNok = (target.priceHighNok ?? 0) + c.priceHighNok;
+    if (c.priceUncorrected) target.priceUncorrected = true;
   });
   return aligned;
 }
@@ -536,6 +540,8 @@ export interface RecipeView {
   priceComplete?: boolean;
   /** Navn på ingrediensene uten pris (tom når alt har pris). */
   priceMissingIngredients: string[];
+  /** Navn på ingrediensene der prisen ikke kunne rettes for skall, stein o.l. (issue #645). */
+  priceUncorrectedIngredients: string[];
   /** Ingredienser der prisen er over ett år gammel hos kilden. */
   priceOutdatedIngredients: string[];
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
@@ -697,6 +703,7 @@ function ingredientsWithBorrowedMass(expansion: BorrowExpansion): ReadonlyMap<st
   const ids = new Set([
     ...expansion.borrowedDensityByIngredientId.keys(),
     ...expansion.snapshotPieceWeightsByIngredientId.keys(),
+    ...expansion.edibleFractionByIngredientId.keys(),
   ]);
   for (const id of ids) {
     const ingredient = map.get(id);
@@ -967,20 +974,18 @@ export function pipelineRecipeView(
     ingredientsById,
     evidenceByIngredientId,
     recipesById,
+    priceByIngredientId: prices.observationByIngredientId,
     notApplicableIngredientIds: KASSALAPP_PRICE_DENYLIST,
   });
   // Under dekningsgaten (ADR 20261214-0rc7) gir scoring ingen kr/porsjon; da sier vi hva som mangler.
   const hasPrice = priceResult.price !== undefined;
-  const priceMissingIngredients = priceResult.missingPriceIngredientIds.map(
-    (id) => ingredientsById.get(id)?.canonicalName ?? id,
-  );
+  const nameOf = (id: string) => ingredientsById.get(id)?.canonicalName ?? id;
+  const priceMissingIngredients = priceResult.missingPriceIngredientIds.map(nameOf);
+  const priceUncorrectedIngredients = priceResult.uncorrectedPriceIngredientIds.map(nameOf);
   const now = new Date();
-  const outdatedPriceIds = priceResult.lineItems
-    .map((li) => li.ingredientId)
-    .filter((id) => isYearOldPrice(prices.observationByIngredientId.get(id)?.sourcePriceDate, now));
-  const priceOutdatedIngredients = [...new Set(outdatedPriceIds)].map(
-    (id) => ingredientsById.get(id)?.canonicalName ?? id,
-  );
+  const priceOutdatedIngredients = [...new Set(priceResult.lineItems.map((li) => li.ingredientId))]
+    .filter((id) => isYearOldPrice(prices.observationByIngredientId.get(id)?.sourcePriceDate, now))
+    .map(nameOf);
   const pricePerServingNok = hasPrice
     ? Math.round((priceResult.price?.nokPerServing ?? 0) * 10) / 10
     : undefined;
@@ -994,43 +999,29 @@ export function pipelineRecipeView(
         allowedForDimensions: ["price"],
       }
     : null;
-  // Typisk kr/porsjon-spenn: summen av ingrediensenes lav-/høy-bånd, skalert fra hovedtall-bidragene.
-  const priceRange = hasPrice
-    ? aggregateRecipePriceRange(
-        priceResult.lineItems.map((li) => ({
-          nokPerKg: li.nokPerKg,
-          costPerServingNok: li.costPerServingNok,
-        })),
-        priceResult.lineItems.map((li) => {
-          const sel = prices.observationByIngredientId.get(li.ingredientId);
-          return { nokPerKgLow: sel?.nokPerKgLow, nokPerKgHigh: sel?.nokPerKgHigh };
-        }),
-      )
-    : undefined;
+  // Typisk kr/porsjon-spenn: summen av ingrediensenes lave og høye pris.
   const round1 = (n: number) => Math.round(n * 10) / 10;
-  const priceRangeLowNok = priceRange?.hasBand ? round1(priceRange.lowNok) : undefined;
-  const priceRangeHighNok = priceRange?.hasBand ? round1(priceRange.highNok) : undefined;
-  // Forklarbar oppdeling: høyest bidrag først. Per linje viser vi hovedtall + typisk spenn (skalert
-  // fra båndets forhold til hovedtallet). Vi navngir bevisst IKKE konkrete produkter/merker.
+  const hasPriceRange = hasPrice && priceResult.lineItems.some((li) => li.hasBand);
+  const sumOf = (value: (li: RecipePriceLineItem) => number) =>
+    priceResult.lineItems.reduce((sum, li) => sum + value(li), 0);
+  const priceRangeLowNok = hasPriceRange
+    ? round1(sumOf((li) => li.costPerServingLowNok))
+    : undefined;
+  const priceRangeHighNok = hasPriceRange
+    ? round1(sumOf((li) => li.costPerServingHighNok))
+    : undefined;
+  // Forklarbar oppdeling: høyest bidrag først. Per linje viser vi hovedtall + typisk spenn. Vi navngir bevisst IKKE konkrete produkter/merker.
   const priceBreakdown: RecipePriceLineView[] | undefined = hasPrice
     ? priceResult.lineItems
-        .map((li) => {
-          const sel = prices.observationByIngredientId.get(li.ingredientId);
-          const hasBand = sel?.nokPerKgLow != null && sel?.nokPerKgHigh != null && li.nokPerKg > 0;
-          return {
-            ingredientId: li.ingredientId,
-            name: ingredientsById.get(li.ingredientId)?.canonicalName ?? li.ingredientId,
-            grams: li.grams,
-            nokPerKg: li.nokPerKg,
-            costPerServingNok: li.costPerServingNok,
-            costPerServingLowNok: hasBand
-              ? li.costPerServingNok * (sel!.nokPerKgLow! / li.nokPerKg)
-              : li.costPerServingNok,
-            costPerServingHighNok: hasBand
-              ? li.costPerServingNok * (sel!.nokPerKgHigh! / li.nokPerKg)
-              : li.costPerServingNok,
-          };
-        })
+        .map((li) => ({
+          ingredientId: li.ingredientId,
+          name: nameOf(li.ingredientId),
+          grams: li.grams,
+          nokPerKg: li.nokPerKg,
+          costPerServingNok: li.costPerServingNok,
+          costPerServingLowNok: li.costPerServingLowNok,
+          costPerServingHighNok: li.costPerServingHighNok,
+        }))
         .sort((a, b) => b.costPerServingNok - a.costPerServingNok)
     : undefined;
   const scores = scoresFromRecipeResult(recipeResult);
@@ -1125,6 +1116,7 @@ export function pipelineRecipeView(
     // kostnad, så summen er da et minstemål (samme regel som næring og klima, issue #603).
     priceComplete: hasPrice ? priceResult.complete : undefined,
     priceMissingIngredients,
+    priceUncorrectedIngredients,
     priceOutdatedIngredients,
     priceBreakdown,
     tags: recipe.tags,

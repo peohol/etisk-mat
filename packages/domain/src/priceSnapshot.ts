@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PriceItemForm } from "./ediblePrice";
 
 /**
  * Prisobservasjon og versjonerte prissnapshot-rader (ADR 0177, pris).
@@ -40,6 +41,14 @@ export const PriceObservation = z.object({
   weightSource: z.enum(["field", "name", "drained", "drained_estimated", "other_store"]),
   /** Hva kr/kg-omregningen bygde på. */
   basis: z.enum(["weight", "volume", "piece"]),
+  /**
+   * Om vekten gjelder hel vare eller bare det som spises (issue #645), for hovedvaren og for varene i hver
+   * ende av «typisk spenn». Utelatt = ukjent. Kiloprisene over er alltid butikkens, uten korreksjon;
+   * `ediblePrice` retter dem når de brukes.
+   */
+  itemForm: PriceItemForm.optional(),
+  lowItemForm: PriceItemForm.optional(),
+  highItemForm: PriceItemForm.optional(),
   /** Produkt-URL (kildelenke). */
   url: z.string().nullable().optional(),
   /** Når kilden sist så prisen i butikken (ISO). Mangler når kilden ikke oppgir det. */

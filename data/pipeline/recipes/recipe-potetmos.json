@@ -3,15 +3,15 @@
     "id": "recipe-potetmos",
     "title": "Potetmos",
     "slug": "potetmos",
-    "description": "Klassisk potetmos med smør og melk. Mengdene følger kildens forhold (½ oz smør og 1 ss melk per pund potet), skalert til 800 g potet.",
+    "description": "Klassisk potetmos med smør og melk. Mengdene gjelder ett pund (454 g) poteter, som kilden oppgir smør og melk for.",
     "servings": 4,
     "servingsNotInSource": true,
     "ingredients": [
       {
         "ingredientId": "ing-mvt-potet",
-        "displayQuantity": 800,
+        "displayQuantity": 454,
         "displayUnit": "g",
-        "canonicalQuantity": 800,
+        "canonicalQuantity": 454,
         "canonicalUnit": "g",
         "optional": false,
         "sourceLines": [
@@ -20,11 +20,11 @@
       },
       {
         "ingredientId": "ing-mvt-smor",
-        "displayQuantity": 25,
+        "displayQuantity": 14,
         "displayUnit": "g",
-        "canonicalQuantity": 25,
+        "canonicalQuantity": 14,
         "canonicalUnit": "g",
-        "note": "½ oz per pund potet",
+        "note": "kilden oppgir ½ oz per pund poteter",
         "optional": false,
         "sourceLines": [
           "Butter"
@@ -32,11 +32,11 @@
       },
       {
         "ingredientId": "ing-mvt-melk",
-        "displayQuantity": 26,
-        "displayUnit": "ml",
-        "canonicalQuantity": 26,
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
         "canonicalUnit": "ml",
-        "note": "1 ss per pund potet",
+        "note": "kilden oppgir 1 ss per pund poteter",
         "optional": false,
         "sourceLines": [
           "Milk"

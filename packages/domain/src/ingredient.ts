@@ -88,6 +88,11 @@ export const Ingredient = z
      * Faktatall som bør ha attributt-provenance. Valgfritt og additivt.
      */
     gramPerCountedUnit: z.record(z.string().min(1), z.number().positive()).optional(),
+    /**
+     * Spiselig andel av hel vare, i (0, 1] (Matvaretabellens `ediblePart`, issue #645): 0,46 for vannmelon.
+     * Brukes bare til å regne butikkprisen om til pris per spiselig kilo. Utelatt = kilden har den ikke.
+     */
+    edibleFraction: z.number().positive().max(1).optional(),
     description: z.string().optional(),
     /**
      * Kostholdsegenskaper for ingrediensen. Brukes til å utlede oppskriftens

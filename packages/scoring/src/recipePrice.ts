@@ -1,4 +1,13 @@
-import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
+import {
+  ediblePrice,
+  lineWeightIncludesInedible,
+  type EdiblePriceGap,
+  type EdiblePriceInput,
+  type EvidenceItem,
+  type Ingredient,
+  type Recipe,
+  type RecipeIngredient,
+} from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
 import { dataMassCoverage, meetsMassDataCoverage, normalizeMinCoverage } from "./massCoverage";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
@@ -17,6 +26,11 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * over. Manglende masse eller manglende prisbevis kaster ikke – det gir delsummer/ufullstendig
  * dekning med tydelige `caveats`.
  *
+ * Spiselig andel (issue #645, `recipe-price@1.1.0`): mengdene i oppskriften er spiselig vekt, så kiloprisen
+ * for en hel butikkvare deles på matvarens spiselige andel (`ediblePrice` i domenet). Kan prisen ikke
+ * rettes fordi andelen eller merket på varen mangler, brukes den som den er, og ingrediensen står i
+ * `uncorrectedPriceIngredientIds`.
+ *
  * Dekningsgate (ADR 20261214-0rc7): kr/porsjon gis bare når minst 90 % av rettens masse er løst og
  * minst 90 % av den løste massen har pris (samme gate som energigrunnlaget). Under terskelen er
  * `price` udefinert («mangler»): en delsum av en liten del av retten ser ut som prisen for hele retten.
@@ -32,6 +46,11 @@ export interface RecipePriceInput {
    * oppslaget (eller uten subRecipeId-linjer) er oppførselen identisk som før.
    */
   recipesById?: ReadonlyMap<string, Recipe>;
+  /**
+   * Prisobservasjonene prisbevisene er bygget fra (hel eller renset vare, og «typisk spenn»). En ingrediens
+   * uten observasjon prises fra prisbeviset alene, og da er det ukjent om varen er hel.
+   */
+  priceByIngredientId?: ReadonlyMap<string, EdiblePriceInput>;
   /** Laveste dekning (masse og pris etter masse) for å gi kr/porsjon. Standard 0,9. */
   minCoverage?: number;
   /**
@@ -55,12 +74,19 @@ export interface RecipePriceLineItem {
   ingredientId: string;
   /** Løst masse for linjen (gram) brukt i beregningen. */
   grams: number;
-  /** Ingrediensens enhetspris (NOK/kg) fra prisbeviset. */
+  /** Ingrediensens pris per spiselig kilo (NOK/kg). */
   nokPerKg: number;
   /** Linjens kostnad for hele oppskriften (NOK) = grams × nokPerKg / 1000. */
   costTotalNok: number;
   /** Linjens kostnad per porsjon (NOK). */
   costPerServingNok: number;
+  /** Samme kostnad med nedre og øvre «typiske» pris. Lik `costPerServingNok` uten et spenn. */
+  costPerServingLowNok: number;
+  costPerServingHighNok: number;
+  /** Om prisen har et «typisk spenn». */
+  hasBand: boolean;
+  /** Satt når prisen ikke kunne rettes for det som ikke spises. */
+  gap?: EdiblePriceGap;
 }
 
 export interface RecipePricePerServing {
@@ -84,6 +110,11 @@ export interface RecipePricePerServing {
    * hver ingrediens én gang. Lar visningen si hva som mangler.
    */
   missingPriceIngredientIds: string[];
+  /**
+   * Ingredienser der prisen ikke kunne rettes for skall, stein o.l., fordi spiselig andel eller merket på
+   * varen mangler. Prisen kan da være for lav.
+   */
+  uncorrectedPriceIngredientIds: string[];
   /** Per-ingrediens-oppdeling (kun linjer med både masse og prisbevis), for forklarbar visning. */
   lineItems: RecipePriceLineItem[];
   /** True bare hvis ALL masse er løst OG alle masse-løste linjer hadde prisbevis. */
@@ -107,6 +138,48 @@ export function findPricePerGram(
     if (ev.valueBasis === "per_kg") return value / 1000;
   }
   return undefined;
+}
+
+/** Kostnaden for én linje (NOK, hele oppskriften), og kiloprisen den er regnet med. */
+export interface LinePrice {
+  /** Pris per spiselig kilo (NOK/kg). */
+  nokPerKg: number;
+  centralNok: number;
+  lowNok: number;
+  highNok: number;
+  hasBand: boolean;
+  gap?: EdiblePriceGap;
+}
+
+/**
+ * Prisen for én oppskriftslinje med løst masse, eller undefined uten prisbevis. Den eneste veien fra
+ * kilopris til kroner for en linje; oppskriftssummen og nettsidens oppdeling bruker den samme.
+ */
+export function estimateLinePrice(input: {
+  line: RecipeIngredient;
+  grams: number;
+  ingredient: Pick<Ingredient, "edibleFraction"> | undefined;
+  evidence: EvidenceItem[];
+  price?: EdiblePriceInput;
+}): LinePrice | undefined {
+  const { line, grams } = input;
+  const perGram = findPricePerGram(input.evidence, line.ingredientId);
+  if (perGram === undefined) return undefined;
+  const price: EdiblePriceInput = input.price ?? { nokPerKg: perGram * 1000, basis: "weight" };
+  // Er vekten i oppskriften med skall eller bein, er den lik butikkvekten: ingenting å rette.
+  const { nokPerKg, nokPerKgLow, nokPerKgHigh, gap } = ediblePrice(
+    price,
+    lineWeightIncludesInedible(line) ? 1 : input.ingredient?.edibleFraction,
+  );
+  const kg = grams / 1000;
+  return {
+    nokPerKg,
+    centralNok: kg * nokPerKg,
+    lowNok: kg * (nokPerKgLow ?? nokPerKg),
+    highNok: kg * (nokPerKgHigh ?? nokPerKg),
+    hasBand: nokPerKgLow !== undefined && nokPerKgHigh !== undefined,
+    ...(gap ? { gap } : {}),
+  };
 }
 
 /**
@@ -141,13 +214,17 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
   let notApplicableLines = 0;
   let pricedMassGrams = 0;
   const missing = new Set<string>();
+  const uncorrected = new Set<string>();
   const lineItems: RecipePriceLineItem[] = [];
   for (const l of resolvedMassLines) {
-    const perGram = findPricePerGram(
-      evidenceByIngredientId.get(l.ingredientId) ?? [],
-      l.ingredientId,
-    );
-    if (perGram === undefined) {
+    const linePrice = estimateLinePrice({
+      line: recipe.ingredients[l.lineIndex]!,
+      grams: l.grams,
+      ingredient: ingredientsById.get(l.ingredientId),
+      evidence: evidenceByIngredientId.get(l.ingredientId) ?? [],
+      price: input.priceByIngredientId?.get(l.ingredientId),
+    });
+    if (linePrice === undefined) {
       if (notApplicable.has(l.ingredientId)) {
         notApplicableLines += 1;
         pricedMassGrams += l.grams;
@@ -156,16 +233,22 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       }
       continue;
     }
-    const costTotalNok = l.grams * perGram;
+    const costTotalNok = linePrice.centralNok;
+    const perServing = (nok: number) => (servings > 0 ? nok / servings : 0);
+    if (linePrice.gap) uncorrected.add(l.ingredientId);
     total += costTotalNok;
     contributingLines += 1;
     pricedMassGrams += l.grams;
     lineItems.push({
       ingredientId: l.ingredientId,
       grams: l.grams,
-      nokPerKg: perGram * 1000,
+      nokPerKg: linePrice.nokPerKg,
       costTotalNok,
-      costPerServingNok: servings > 0 ? costTotalNok / servings : 0,
+      costPerServingNok: perServing(costTotalNok),
+      costPerServingLowNok: perServing(linePrice.lowNok),
+      costPerServingHighNok: perServing(linePrice.highNok),
+      hasBand: linePrice.hasBand,
+      ...(linePrice.gap ? { gap: linePrice.gap } : {}),
     });
   }
   const blockingUnresolved = unresolvedMassLines.filter((u) => !notApplicable.has(u.ingredientId));
@@ -214,6 +297,12 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       `nok: kun ${price.contributingLines} av ${resolvedLines} masse-løste linjer har prisbevis; delsum.`,
     );
   }
+  if (uncorrected.size > 0) {
+    caveats.push(
+      `Prisen er ikke rettet for skall, stein o.l. for: ${[...uncorrected].join(", ")} (spiselig andel ` +
+        "eller hel/renset vare er ukjent).",
+    );
+  }
   if (resolvedLines === 0) {
     caveats.push("Ingen linjer fikk masse; ingen kostnad kunne beregnes.");
   }
@@ -229,6 +318,7 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
     priceMassCoverage,
     price,
     missingPriceIngredientIds: [...missing],
+    uncorrectedPriceIngredientIds: [...uncorrected],
     lineItems,
     complete: blockingUnresolved.length === 0 && price !== undefined && price.complete,
     caveats,

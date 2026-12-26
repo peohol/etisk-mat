@@ -20,11 +20,8 @@ import { fileURLToPath } from "node:url";
 import { readJson } from "./json";
 import { computeSnapshotHash } from "../snapshotHash";
 import { buildSnapshotConstituents } from "../acquireFood";
-import {
-  INGREDIENT_SELECTION,
-  MATVARETABELLEN_FOODS_ENDPOINT,
-  MATVARETABELLEN_LICENSE,
-} from "../mapFood";
+import { INGREDIENT_SELECTION } from "../mapFood";
+import { MATVARETABELLEN_FOODS_ENDPOINT, MATVARETABELLEN_LICENSE } from "../sourceInfo";
 import { RawFood, Snapshot, type SnapshotRow } from "../rawSchema";
 
 // --- Minimale typer for inndata-filene (bare feltene vi bruker) ---

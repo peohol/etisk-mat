@@ -45,8 +45,8 @@
           },
           {
             "recipeIngredientPosition": 7,
-            "displayQuantity": 1.5,
-            "displayUnit": "g"
+            "displayQuantity": 0.25,
+            "displayUnit": "ts"
           },
           {
             "recipeIngredientPosition": 8,
@@ -153,8 +153,8 @@
           },
           {
             "recipeIngredientPosition": 7,
-            "displayQuantity": 1.5,
-            "displayUnit": "g"
+            "displayQuantity": 0.25,
+            "displayUnit": "ts"
           },
           {
             "recipeIngredientPosition": 8,
