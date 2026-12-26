@@ -5,24 +5,38 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
+        "category": "enhetskonvertering",
+        "detail": "Koriander er satt til 1 bunt som i kilden, men har ingen vekt og er ikke med i skårene. Redaksjonen har bestemt at vekten skal settes i en egen sak, og at salsaen ikke er ferdig før det er gjort."
+      },
+      {
         "category": "merge_identitet",
-        "detail": "Serranochili er kanonisert til jalapeño (proxy for fersk grønn chili). Defensibelt ernæringsmessig, men ikke samme art – bør bekreftes."
+        "detail": "Kilden bruker serrano, mens oppskriften er koblet til jalapeño. Serrano er mindre, så vekten av chilien er trolig for høy. Det står ikke i forklaringen."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Kilden sier 3–6 chili og 397–454 g tomat. Det høyeste tallet er brukt begge steder."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Koriander oppgitt som «1 bunt» (uspesifisert) og inngår ikke i massen; tomat og løk bærer skåren. Confidence (57–65 %) ærlig fremstilt."
+        "detail": "Pepper og/eller hvitløk er valgfritt i kilden, men vises ikke som valgfritt. Linjen har ingen mengde og er ikke med i skårene. Det siste står i forklaringen."
       },
       {
-        "category": "annet",
-        "detail": "Skiller seg fra pico de gallo ved blendet tekstur, hermetisk tomat og serrano uten lime. Vurdert som unik rett."
+        "category": "skjult_usikkerhet",
+        "detail": "Delskårene for areal, biodiversitet og eutrofiering bygger bare på tomat og løk, fordi chilien mangler data. Det står ikke i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Antallet på 10 porsjoner er et anslag som redaksjonen har godkjent, med rundt 60–66 g per porsjon."
       }
     ],
     "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "publish",
-    "blockers": [],
+    "status": "hold",
+    "blockers": [
+      "Mangler vekt (linje 2)"
+    ],
     "notes": [
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]

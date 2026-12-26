@@ -2,8 +2,30 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd (48,1/100, 16 %) bygger på melk og egg uten norsk velferdsbevis; bør vises som foreløpig. Nettlaget viser velferd bare med velferdsbevis." },
-    { "category": "merge_identitet", "detail": "Bakepulver opprettet som create_new uten kildedata (minimal mengde). Salt er «en klype» (uspesifisert)." }
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferdsskåren har svært lav sikkerhet (27 %), og etikk har 49 %. Det første står i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Salt er en klype uten vekt og er ikke med i skårene. Saltinnholdet blir vist litt for lavt. Det står i forbeholdene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Sukkeret er valgfritt i kilden. Det står ikke i forklaringen om det er regnet med."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Delskåren for biodiversitet bygger bare på hvetemel og melk, og delskåren for pesticider mangler egg. Det står ikke i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke fett til steking, bare en panne med slippbelegg. Bruker man smør eller olje, blir energi- og fettinnholdet høyere enn tallene viser."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Kilden oppgir melet som både 120 g, ½ cup og 4 oz. En halv cup er omtrent halvparten av 120 g. 120 g stemmer med 4 oz og er brukt."
+    }
   ],
   "requiredActions": [],
   "publishBlockers": []

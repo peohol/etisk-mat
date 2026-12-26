@@ -2,9 +2,26 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd (22,4/100) har bare 11 % konfidens fordi smør, egg og kjernemelk mangler norsk velferdsbevis og faller til en intensiv-antakelse. Ærlig fremstilt og bør vises som «Foreløpig»/«Ikke vurdert»; nettlaget viser uansett bare velferd for animalske retter med velferdsbevis." },
-    { "category": "skjult_usikkerhet", "detail": "Miljø (72,2/100, 32 %) bygger på de mappede råvarene (banan, smør, hvetemel, natron). Sukker (200 g) og egg mangler P&N-mapping, så miljøtallet dekker ikke hele massen. Korrekt merket." },
-    { "category": "merge_identitet", "detail": "kjernemelk og vaniljeekstrakt er nye ingrediensutkast uten kildebelagt data (ingen Matvaretabellen-treff). Riktig håndtert som create_new, ikke tvunget match." }
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferdsskåren har lav sikkerhet (31 %), og miljø og etikk har 48 %. Det med dyrevelferd og miljø står i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Delskåren for biodiversitet bygger bare på hvetemel, og delskåren for areal mangler sukker og smør. Pesticider mangler banan, egg og kjernemelk. Det står ikke i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Fettet til å smøre brødformen har ingen egen mengde og er ikke med i tallene. Det dreier seg om lite."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Kilden oppgir 243–456 g for tre bananer. Vekten er regnet fra en vanlig banan og ligger innenfor det, men kan avvike merkbart fra bananene som brukes."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Antallet på 12 porsjoner er et anslag som redaksjonen har godkjent. 10 er også forsvarlig. Skårene endres nesten ikke av det."
+    }
   ],
   "requiredActions": [],
   "publishBlockers": []

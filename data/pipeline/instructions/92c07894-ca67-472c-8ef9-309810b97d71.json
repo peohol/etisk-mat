@@ -1,0 +1,12 @@
+{
+  "candidateId": "92c07894-ca67-472c-8ef9-309810b97d71",
+  "instructions": [
+    {
+      "issueId": "issue-92c07894-ca67-472c-8ef9-309810b97d71-missing_servings",
+      "action": "set_servings",
+      "instruction": "Kilden (Cookbook:Banana_Bread_I, råteksten lest 26.12.2026) oppgir ikke antall porsjoner: feltet «Servings» i oppskriftsboksen er tomt, og teksten nevner verken skiver eller utbytte. Den bakes i en brødform på 20 × 10 cm.\nRegnestykke: servingsBasis er 1122 g røre og 3030 kcal, og alle linjer har vekt. Matvaretabellens porsjon for «Banankake» (05.448) er 80 g med 309 kcal per 100 g, altså 247 kcal. 3030 / 247 = 12,3. Energien er brukt fordi vann damper bort i ovnen, mens energien blir igjen.\n12 porsjoner gir ca. 250 kcal hver. Det er skiver på ca. 1,7 cm av en form på 20 cm, ca. 94 g røre og litt mindre ferdig stekt.\n10 porsjoner, som står nå, gir skiver på 2 cm og ca. 300 kcal. Det er også forsvarlig, men 12 følger porsjonen i en godkjent kilde.\nUsikkerhet: Matvaretabellens skive av formkake er bare 45 g, så 12 er heller for få enn for mange porsjoner. Kontroll: Hele kilden (Cookbook:Banana_Bread_I, råtekst) er lest: feltet Servings er tomt, og verken tabellen, stegene eller merknadene oppgir skiver, porsjoner eller utbytte. Mitt eget anslag før jeg leste forslaget var 10 (ca. 300 kcal), med 12 som like forsvarlig. 12 er bedre begrunnet: Matvaretabellens porsjon for Banankake (05.448) er 80 g med 309 kcal per 100 g, altså 247 kcal, og 3030 / 247 = 12,3. 1122 g røre ligger innenfor kildens egen totalvekt (996–1209 g). 252 kcal og skiver på ca. 1,7 cm er rimelig. Skårene endres nesten ikke.",
+      "context": "Kilden oppgir ikke antall porsjoner",
+      "recordedAt": "2026-12-26T15:05:53.799+00:00"
+    }
+  ]
+}

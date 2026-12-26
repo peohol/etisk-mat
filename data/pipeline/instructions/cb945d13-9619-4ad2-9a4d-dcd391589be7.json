@@ -1,0 +1,12 @@
+{
+  "candidateId": "cb945d13-9619-4ad2-9a4d-dcd391589be7",
+  "instructions": [
+    {
+      "issueId": "issue-cb945d13-9619-4ad2-9a4d-dcd391589be7-ill_defined_quantity-line2",
+      "action": "accept_unspecified",
+      "instruction": "Kilden (Cookbook:Pancakes_(North_American), råteksten lest 26.12.2026) sier «1 pinch salt». «Pinch» er en klype og ikke et mål med kjent vekt, og kilden oppgir ingen annen mengde. Regel 6b54d4c1 lar salt stå uten mengde når mengden er liten og ikke tallfestet, og «en klype» salt er tidligere godkjent under den. Rettens skårer endres ikke.\nNotatet «en klype» beholdes, så leseren ser kildens mengde. Jeg har ikke lagt til «etter smak», fordi kilden ikke sier det.\nUsikkerhet: en klype salt er ofte 0,3–0,5 g (mitt anslag). Det er 0,1–0,2 g per person med 3 porsjoner, og saltet i retten blir vist litt for lavt. Kontroll: Kilden (Cookbook:Pancakes_(North_American), råtekst) sier «1 pinch salt» og oppgir ingen annen saltmengde i steg eller merknader. En klype er ikke et mål med kjent vekt, og ingen av reglene gir oss et tall for den. Reglene nevner ikke «klype» uttrykkelig, bare «etter smak», «til dryssing» eller lignende uten tall, men samme løsning for «en klype» salt er godkjent før, så dette følger fast praksis. Det er riktig at «etter smak» ikke er lagt til, siden kilden ikke sier det. Leseren ser fortsatt «en klype». Saltet som ikke telles, er etter anslag 0,1–0,2 g per person, og betyr lite ved siden av bakepulveret.",
+      "context": "Uklar/uspesifisert mengde (linje 3)",
+      "recordedAt": "2026-12-26T15:06:37.352+00:00"
+    }
+  ]
+}

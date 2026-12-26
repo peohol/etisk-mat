@@ -2,44 +2,34 @@
   "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
   "issues": [
     {
-      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 6 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 6
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    },
-    {
-      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-ill_defined_quantity-line1",
-      "kind": "ill_defined_quantity",
+      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-missing_weight-line1",
+      "kind": "missing_weight",
       "severity": "blocker",
       "subjectType": "recipe_line",
       "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
       "ingredientId": "ing-mvt-koriander",
       "linePosition": 1,
-      "explanation": "Kilden oppgir en mengde («1 bunch of fresh cilantro»), men linjen står uten mengde. Mengden er trolig falt bort i standardiseringen og skal hentes fra kilden.",
+      "explanation": "«Koriander» er ikke med i skårene: mengden er «1 stk», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
       "context": {
         "sourceLine": "1 bunch of fresh cilantro"
       },
       "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
+      "detectedAt": "2026-12-26T15:10:20.589Z"
     },
     {
-      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-ill_defined_quantity-line5",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
+      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
       "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
-      "ingredientId": "ing-mvt-pepper",
-      "linePosition": 5,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 4,
+        "resolvedLines": 4,
+        "unresolvedMassLines": 1
+      },
       "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
+      "detectedAt": "2026-12-26T15:10:20.589Z"
     }
   ]
 }

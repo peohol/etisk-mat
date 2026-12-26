@@ -1,0 +1,12 @@
+{
+  "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+  "instructions": [
+    {
+      "issueId": "issue-20214248-59b5-4566-96e7-ff12c69e8629-missing_servings",
+      "action": "set_servings",
+      "instruction": "Oppskriften er lagt inn manuelt i appen. De lagrede kildelinjene oppgir ikke antall porsjoner, og problemet sier det samme. Jeg har ikke lest selve innsendingen, fordi den krever innlogging.\nRegnestykke: servingsBasis er 2188 g og 756 kcal, og alle linjer har vekt. Matvaretabellens porsjon for «Gulrotsuppe, hjemmelaget» (10.161) er 350 g: 2188 / 350 = 6,3. Noe vann koker bort i løpet av 20 minutter, så 6 er nærmest. Det gir ca. 365 g og 126 kcal per porsjon før vannet koker bort.\n4 porsjoner, som står nå, ville gitt ca. 550 g og 190 kcal hver. Det er en stor tallerken, og passer bare hvis suppen er hele middagen.\nUsikkerhet: 5 er også forsvarlig. Den godkjente gazpachoen har 4 porsjoner på ca. 375 g suppe og garnityr, så 6 her gir omtrent samme størrelse. Kontroll: Hele teksten i innsendingen er lest (den ligger lagret i pipelinens inbox.json): åtte ingredienslinjer og fem steg, og verken antall porsjoner eller intervall er oppgitt. Mitt eget anslag før jeg leste forslaget var 4, for suppen som hel middag (ca. 540 g og 190 kcal). 6 er likevel bedre begrunnet: Matvaretabellen oppgir 350 g som porsjon for «Gulrotsuppe, hjemmelaget» (10.161) og for nesten alle andre supper, og 2188 / 350 = 6,3. Ca. 365 g og 126 kcal per porsjon er rimelig for en lett grønnsaksuppe. Antallet vises som anslag, og skårene endres med under ett poeng.",
+      "context": "Kilden oppgir ikke antall porsjoner",
+      "recordedAt": "2026-12-26T15:05:46.158+00:00"
+    }
+  ]
+}

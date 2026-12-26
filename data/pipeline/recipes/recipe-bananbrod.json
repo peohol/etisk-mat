@@ -4,8 +4,9 @@
     "title": "Bananbrød",
     "slug": "bananbrod",
     "description": "Saftig bananbrød bakt med modne bananer.",
-    "servings": 10,
+    "servings": 12,
     "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "totalTimeMinutes": 60,
     "ingredients": [
       {
@@ -113,10 +114,14 @@
       "Stekeovn",
       "Brødform",
       "Kjøkkenvekt",
+      "Måleskjeer",
       "Stor bolle",
-      "Visp",
       "Gaffel",
-      "Slikkepott"
+      "Visp",
+      "Slikkepott",
+      "Tannpirker",
+      "Kniv",
+      "Skjærefjøl"
     ],
     "preparationSteps": [
       "Sett stekeovnen på 175 °C.",
@@ -134,6 +139,265 @@
       "Ha alle ingrediensene i en stor bolle og rør til en jevn røre.",
       "Hell røren i formen.",
       "Stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren."
+    ],
+    "structuredSteps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: hvetemel, sukker, natron og salt, mykt smør, egg, kjernemelk eller surmelk, vaniljeekstrakt og modne bananer.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 113,
+            "displayUnit": "g",
+            "note": "romtemperert"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk",
+            "note": "modne"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2.3,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 81,
+            "displayUnit": "g",
+            "note": "surmelk eller kjernemelk"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 4.2,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: stekeovn, en brødform på cirka 20 × 10 cm, kjøkkenvekt, måleskjeer, en stor bolle, gaffel, visp, slikkepott, tannpirker, kniv og skjærefjøl.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekeovn",
+          "Brødform",
+          "Kjøkkenvekt",
+          "Måleskjeer",
+          "Stor bolle",
+          "Gaffel",
+          "Visp",
+          "Slikkepott",
+          "Tannpirker",
+          "Kniv",
+          "Skjærefjøl"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "preheat",
+        "text": "Sett stekeovnen på 175 °C.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekeovn"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Smør brødformen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Brødform"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Mos bananene med en gaffel i den store bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk",
+            "note": "modne"
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Gaffel"
+        ],
+        "introducesContainers": [
+          {
+            "id": "rorebolle",
+            "label": "stor bolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Ha sukker, smør, egg, hvetemel, natron, kjernemelk, salt og vaniljeekstrakt i den store bollen med bananmosen, og rør til en jevn røre.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 113,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2.3,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 81,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 4.2,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Kjøkkenvekt",
+          "Måleskjeer",
+          "Visp"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-4"
+        ],
+        "sensoryCue": "til røren er jevn"
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Hell røren fra den store bollen i brødformen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stor bolle",
+          "Brødform",
+          "Slikkepott"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "rorebolle"
+        ],
+        "dependsOn": [
+          "s-3",
+          "s-5"
+        ]
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "bake",
+        "text": "Stek bananbrødet i brødformen midt i stekeovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Brødform",
+          "Stekeovn",
+          "Tannpirker"
+        ],
+        "timer": {
+          "durationSeconds": 3600,
+          "label": "Steking",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-2",
+          "s-6"
+        ],
+        "sensoryCue": "til en tannpirker stukket i midten kommer ut ren"
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "serve",
+        "text": "Skjær bananbrødet i skiver og server.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-7"
+        ]
+      }
     ],
     "source": {
       "id": "srcmeta-bananbrod",
@@ -153,19 +417,19 @@
         "subjectId": "recipe-bananbrod",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 52.92376893939394,
-        "confidence": 0.785454545454546,
-        "formulaVersion": "health-recipe@1.1.0",
-        "dataVersion": "health-recipe-profile@1.1.0",
-        "computedAt": "2026-06-17T08:40:01.797Z",
+        "value": 44.91006124194038,
+        "confidence": 0.7905740276344144,
+        "formulaVersion": "health-recipe@1.3.0",
+        "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+        "computedAt": "2026-12-26T15:11:28.595Z",
         "explanation": {
-          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+          "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
-              "label": "Næringstetthet",
-              "contribution": 33.5290404040404,
-              "value": 61.46990740740741,
-              "weight": 0.5454545454545454,
+              "label": "Gunstig næringstetthet",
+              "contribution": 11.832900697445695,
+              "value": 33.8082877069877,
+              "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-09-002-g-fiber",
                 "ev-mvt-08-005-g-fiber",
@@ -173,22 +437,135 @@
                 "ev-mvt-02-001-g-fiber",
                 "ev-mvt-05-010-g-fiber",
                 "ev-mvt-10-133-g-fiber",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_fiber-per_100g",
                 "ev-mvt-12-022-g-fiber",
+                "ev-mvt-09-002-kcal",
+                "ev-mvt-08-005-kcal",
+                "ev-mvt-06-525-kcal",
+                "ev-mvt-02-001-kcal",
+                "ev-mvt-05-010-kcal",
+                "ev-mvt-10-133-kcal",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-kcal-per_100g",
+                "ev-mvt-12-022-kcal",
                 "ev-mvt-09-002-g-protein",
                 "ev-mvt-08-005-g-protein",
                 "ev-mvt-06-525-g-protein",
                 "ev-mvt-02-001-g-protein",
                 "ev-mvt-05-010-g-protein",
                 "ev-mvt-10-133-g-protein",
-                "ev-mvt-12-022-g-protein"
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_protein-per_100g",
+                "ev-mvt-12-022-g-protein",
+                "ev-mvt-09-002-mg-iron",
+                "ev-mvt-08-005-mg-iron",
+                "ev-mvt-06-525-mg-iron",
+                "ev-mvt-02-001-mg-iron",
+                "ev-mvt-05-010-mg-iron",
+                "ev-mvt-10-133-mg-iron",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_iron-per_100g",
+                "ev-mvt-12-022-mg-iron",
+                "ev-mvt-09-002-mg-zinc",
+                "ev-mvt-08-005-mg-zinc",
+                "ev-mvt-06-525-mg-zinc",
+                "ev-mvt-02-001-mg-zinc",
+                "ev-mvt-05-010-mg-zinc",
+                "ev-mvt-10-133-mg-zinc",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_zinc-per_100g",
+                "ev-mvt-12-022-mg-zinc",
+                "ev-mvt-09-002-mg-calcium",
+                "ev-mvt-08-005-mg-calcium",
+                "ev-mvt-06-525-mg-calcium",
+                "ev-mvt-02-001-mg-calcium",
+                "ev-mvt-05-010-mg-calcium",
+                "ev-mvt-10-133-mg-calcium",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_calcium-per_100g",
+                "ev-mvt-12-022-mg-calcium",
+                "ev-mvt-09-002-mg-magnesium",
+                "ev-mvt-08-005-mg-magnesium",
+                "ev-mvt-06-525-mg-magnesium",
+                "ev-mvt-02-001-mg-magnesium",
+                "ev-mvt-05-010-mg-magnesium",
+                "ev-mvt-10-133-mg-magnesium",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_magnesium-per_100g",
+                "ev-mvt-12-022-mg-magnesium",
+                "ev-mvt-09-002-mg-potassium",
+                "ev-mvt-08-005-mg-potassium",
+                "ev-mvt-06-525-mg-potassium",
+                "ev-mvt-02-001-mg-potassium",
+                "ev-mvt-05-010-mg-potassium",
+                "ev-mvt-10-133-mg-potassium",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_potassium-per_100g",
+                "ev-mvt-12-022-mg-potassium",
+                "ev-mvt-09-002-µg-folate",
+                "ev-mvt-08-005-µg-folate",
+                "ev-mvt-06-525-µg-folate",
+                "ev-mvt-02-001-µg-folate",
+                "ev-mvt-05-010-µg-folate",
+                "ev-mvt-10-133-µg-folate",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_folate-per_100g",
+                "ev-mvt-12-022-µg-folate",
+                "ev-mvt-09-002-µg-b12",
+                "ev-mvt-08-005-µg-b12",
+                "ev-mvt-06-525-µg-b12",
+                "ev-mvt-02-001-µg-b12",
+                "ev-mvt-05-010-µg-b12",
+                "ev-mvt-10-133-µg-b12",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_b12-per_100g",
+                "ev-mvt-12-022-µg-b12",
+                "ev-mvt-09-002-µg-vitamin-d",
+                "ev-mvt-08-005-µg-vitamin-d",
+                "ev-mvt-06-525-µg-vitamin-d",
+                "ev-mvt-02-001-µg-vitamin-d",
+                "ev-mvt-05-010-µg-vitamin-d",
+                "ev-mvt-10-133-µg-vitamin-d",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_vitamin_d-per_100g",
+                "ev-mvt-12-022-µg-vitamin-d",
+                "ev-mvt-09-002-mg-vitamin-c",
+                "ev-mvt-08-005-mg-vitamin-c",
+                "ev-mvt-06-525-mg-vitamin-c",
+                "ev-mvt-02-001-mg-vitamin-c",
+                "ev-mvt-05-010-mg-vitamin-c",
+                "ev-mvt-10-133-mg-vitamin-c",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_vitamin_c-per_100g",
+                "ev-mvt-12-022-mg-vitamin-c",
+                "ev-mvt-09-002-mg-vitamin-e",
+                "ev-mvt-08-005-mg-vitamin-e",
+                "ev-mvt-06-525-mg-vitamin-e",
+                "ev-mvt-02-001-mg-vitamin-e",
+                "ev-mvt-05-010-mg-vitamin-e",
+                "ev-mvt-10-133-mg-vitamin-e",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_vitamin_e-per_100g",
+                "ev-mvt-12-022-mg-vitamin-e",
+                "ev-mvt-09-002-µg-vitamin-a-rae",
+                "ev-mvt-08-005-µg-vitamin-a-rae",
+                "ev-mvt-06-525-µg-vitamin-a-rae",
+                "ev-mvt-02-001-µg-vitamin-a-rae",
+                "ev-mvt-05-010-µg-vitamin-a-rae",
+                "ev-mvt-10-133-µg-vitamin-a-rae",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_vitamin_a_rae-per_100g",
+                "ev-mvt-12-022-µg-vitamin-a-rae",
+                "ev-mvt-09-002-µg-iodine",
+                "ev-mvt-08-005-µg-iodine",
+                "ev-mvt-06-525-µg-iodine",
+                "ev-mvt-02-001-µg-iodine",
+                "ev-mvt-05-010-µg-iodine",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_iodine-per_100g",
+                "ev-mvt-12-022-µg-iodine",
+                "ev-mvt-09-002-µg-selenium",
+                "ev-mvt-08-005-µg-selenium",
+                "ev-mvt-06-525-µg-selenium",
+                "ev-mvt-02-001-µg-selenium",
+                "ev-mvt-05-010-µg-selenium",
+                "ev-mvt-10-133-µg-selenium",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_selenium-per_100g",
+                "ev-mvt-12-022-µg-selenium"
               ],
-              "note": "Delskår 61.5/100 (rettens profil per 100 g: base 40; fiber 1.9000771604938274 g → +9.5 (tak 35); protein 4.7878086419753085 g → +12.0 (tak 25)); re-normalisert andel 55 %"
+              "note": "Delskår 33.8/100 (rettens profil per 100 g: fiber 1.7621933492855064 g/100 g → 29.4/100; fiber 0.65 g/100 kcal → 21.8/100; protein 1.74 g/100 kcal → 34.8/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 49.3/100); renormalisert andel 35 %"
             },
             {
-              "label": "Uheldig belastning",
-              "contribution": 19.394728535353533,
-              "value": 42.66840277777777,
-              "weight": 0.45454545454545453,
+              "label": "Uheldig næringsbelastning",
+              "contribution": 19.476786346736652,
+              "value": 55.647960990676154,
+              "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-09-002-g-salt",
                 "ev-mvt-08-005-g-salt",
@@ -196,23 +573,91 @@
                 "ev-mvt-02-001-g-salt",
                 "ev-mvt-05-010-g-salt",
                 "ev-mvt-10-133-g-salt",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_salt-per_100g",
                 "ev-mvt-12-022-g-salt",
-                "ev-mvt-09-002-g-sugar",
-                "ev-mvt-08-005-g-sugar",
-                "ev-mvt-06-525-g-sugar",
-                "ev-mvt-02-001-g-sugar",
-                "ev-mvt-05-010-g-sugar",
-                "ev-mvt-10-133-g-sugar",
-                "ev-mvt-12-022-g-sugar",
                 "ev-mvt-09-002-g-saturated-fat",
                 "ev-mvt-08-005-g-saturated-fat",
                 "ev-mvt-06-525-g-saturated-fat",
                 "ev-mvt-02-001-g-saturated-fat",
                 "ev-mvt-05-010-g-saturated-fat",
                 "ev-mvt-10-133-g-saturated-fat",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_saturated_fat-per_100g",
+                "ev-mvt-12-022-g-saturated-fat",
+                "ev-mvt-09-002-g-added-sugar",
+                "ev-mvt-08-005-g-added-sugar",
+                "ev-mvt-06-525-g-added-sugar",
+                "ev-mvt-02-001-g-added-sugar",
+                "ev-mvt-05-010-g-added-sugar",
+                "ev-mvt-10-133-g-added-sugar",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_added_sugar-per_100g",
+                "ev-mvt-12-022-g-added-sugar",
+                "ev-mvt-09-002-kcal",
+                "ev-mvt-08-005-kcal",
+                "ev-mvt-06-525-kcal",
+                "ev-mvt-02-001-kcal",
+                "ev-mvt-05-010-kcal",
+                "ev-mvt-10-133-kcal",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-kcal-per_100g",
+                "ev-mvt-12-022-kcal"
+              ],
+              "note": "Delskår 55.6/100 (rettens profil per 100 g: salt 0.4414048348502807 g/100 g → −13.2, salt 0.41 g/porsjon → −12.3; mettet fett 5.686249077532034 g/100 g → −56.9; tilsatt sukker 17.890287810005145 g/100 g → −71.6; energitetthet 269.584274437015 kcal/100 g → 78.3/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Makroprofil/forholdstall",
+              "contribution": 7.381258680324591,
+              "value": 36.90629340162295,
+              "weight": 0.2,
+              "evidenceIds": [
+                "ev-mvt-09-002-g-carbohydrate",
+                "ev-mvt-08-005-g-carbohydrate",
+                "ev-mvt-06-525-g-carbohydrate",
+                "ev-mvt-02-001-g-carbohydrate",
+                "ev-mvt-05-010-g-carbohydrate",
+                "ev-mvt-10-133-g-carbohydrate",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_carbohydrate-per_100g",
+                "ev-mvt-12-022-g-carbohydrate",
+                "ev-mvt-09-002-g-fiber",
+                "ev-mvt-08-005-g-fiber",
+                "ev-mvt-06-525-g-fiber",
+                "ev-mvt-02-001-g-fiber",
+                "ev-mvt-05-010-g-fiber",
+                "ev-mvt-10-133-g-fiber",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_fiber-per_100g",
+                "ev-mvt-12-022-g-fiber",
+                "ev-mvt-09-002-g-total-sugar",
+                "ev-mvt-08-005-g-total-sugar",
+                "ev-mvt-06-525-g-total-sugar",
+                "ev-mvt-02-001-g-total-sugar",
+                "ev-mvt-05-010-g-total-sugar",
+                "ev-mvt-10-133-g-total-sugar",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_total_sugar-per_100g",
+                "ev-mvt-12-022-g-total-sugar",
+                "ev-mvt-09-002-g-fat",
+                "ev-mvt-08-005-g-fat",
+                "ev-mvt-06-525-g-fat",
+                "ev-mvt-02-001-g-fat",
+                "ev-mvt-05-010-g-fat",
+                "ev-mvt-10-133-g-fat",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_fat-per_100g",
+                "ev-mvt-12-022-g-fat",
+                "ev-mvt-09-002-g-saturated-fat",
+                "ev-mvt-08-005-g-saturated-fat",
+                "ev-mvt-06-525-g-saturated-fat",
+                "ev-mvt-02-001-g-saturated-fat",
+                "ev-mvt-05-010-g-saturated-fat",
+                "ev-mvt-10-133-g-saturated-fat",
+                "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_saturated_fat-per_100g",
                 "ev-mvt-12-022-g-saturated-fat"
               ],
-              "note": "Delskår 42.7/100 (rettens profil per 100 g: base 100; salt 0.4562789351851852 g → −9.1 (tak 50); sukker 24.796006944444443 g → −30.0 (tak 30); mettet fett 6.068672839506172 g → −18.2 (tak 30)); re-normalisert andel 45 %"
+              "note": "Delskår 36.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 4.4 % → 22.1; sukker/karbo 58.5 % → 41.5); fettkvalitet (mettet/totalt fett 58.0 % → 42.0/100)); renormalisert andel 20 %"
+            },
+            {
+              "label": "Kostråd-samsvar (matgruppe)",
+              "contribution": 6.219115517433441,
+              "value": 62.19115517433441,
+              "weight": 0.1,
+              "evidenceIds": [],
+              "note": "Delskår 62.2/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 62.2/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
@@ -222,40 +667,206 @@
             "ev-mvt-02-001-g-fiber",
             "ev-mvt-05-010-g-fiber",
             "ev-mvt-10-133-g-fiber",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_fiber-per_100g",
             "ev-mvt-12-022-g-fiber",
+            "ev-mvt-09-002-kcal",
+            "ev-mvt-08-005-kcal",
+            "ev-mvt-06-525-kcal",
+            "ev-mvt-02-001-kcal",
+            "ev-mvt-05-010-kcal",
+            "ev-mvt-10-133-kcal",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-kcal-per_100g",
+            "ev-mvt-12-022-kcal",
             "ev-mvt-09-002-g-protein",
             "ev-mvt-08-005-g-protein",
             "ev-mvt-06-525-g-protein",
             "ev-mvt-02-001-g-protein",
             "ev-mvt-05-010-g-protein",
             "ev-mvt-10-133-g-protein",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_protein-per_100g",
             "ev-mvt-12-022-g-protein",
+            "ev-mvt-09-002-mg-iron",
+            "ev-mvt-08-005-mg-iron",
+            "ev-mvt-06-525-mg-iron",
+            "ev-mvt-02-001-mg-iron",
+            "ev-mvt-05-010-mg-iron",
+            "ev-mvt-10-133-mg-iron",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_iron-per_100g",
+            "ev-mvt-12-022-mg-iron",
+            "ev-mvt-09-002-mg-zinc",
+            "ev-mvt-08-005-mg-zinc",
+            "ev-mvt-06-525-mg-zinc",
+            "ev-mvt-02-001-mg-zinc",
+            "ev-mvt-05-010-mg-zinc",
+            "ev-mvt-10-133-mg-zinc",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_zinc-per_100g",
+            "ev-mvt-12-022-mg-zinc",
+            "ev-mvt-09-002-mg-calcium",
+            "ev-mvt-08-005-mg-calcium",
+            "ev-mvt-06-525-mg-calcium",
+            "ev-mvt-02-001-mg-calcium",
+            "ev-mvt-05-010-mg-calcium",
+            "ev-mvt-10-133-mg-calcium",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_calcium-per_100g",
+            "ev-mvt-12-022-mg-calcium",
+            "ev-mvt-09-002-mg-magnesium",
+            "ev-mvt-08-005-mg-magnesium",
+            "ev-mvt-06-525-mg-magnesium",
+            "ev-mvt-02-001-mg-magnesium",
+            "ev-mvt-05-010-mg-magnesium",
+            "ev-mvt-10-133-mg-magnesium",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_magnesium-per_100g",
+            "ev-mvt-12-022-mg-magnesium",
+            "ev-mvt-09-002-mg-potassium",
+            "ev-mvt-08-005-mg-potassium",
+            "ev-mvt-06-525-mg-potassium",
+            "ev-mvt-02-001-mg-potassium",
+            "ev-mvt-05-010-mg-potassium",
+            "ev-mvt-10-133-mg-potassium",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_potassium-per_100g",
+            "ev-mvt-12-022-mg-potassium",
+            "ev-mvt-09-002-µg-folate",
+            "ev-mvt-08-005-µg-folate",
+            "ev-mvt-06-525-µg-folate",
+            "ev-mvt-02-001-µg-folate",
+            "ev-mvt-05-010-µg-folate",
+            "ev-mvt-10-133-µg-folate",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_folate-per_100g",
+            "ev-mvt-12-022-µg-folate",
+            "ev-mvt-09-002-µg-b12",
+            "ev-mvt-08-005-µg-b12",
+            "ev-mvt-06-525-µg-b12",
+            "ev-mvt-02-001-µg-b12",
+            "ev-mvt-05-010-µg-b12",
+            "ev-mvt-10-133-µg-b12",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_b12-per_100g",
+            "ev-mvt-12-022-µg-b12",
+            "ev-mvt-09-002-µg-vitamin-d",
+            "ev-mvt-08-005-µg-vitamin-d",
+            "ev-mvt-06-525-µg-vitamin-d",
+            "ev-mvt-02-001-µg-vitamin-d",
+            "ev-mvt-05-010-µg-vitamin-d",
+            "ev-mvt-10-133-µg-vitamin-d",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_vitamin_d-per_100g",
+            "ev-mvt-12-022-µg-vitamin-d",
+            "ev-mvt-09-002-mg-vitamin-c",
+            "ev-mvt-08-005-mg-vitamin-c",
+            "ev-mvt-06-525-mg-vitamin-c",
+            "ev-mvt-02-001-mg-vitamin-c",
+            "ev-mvt-05-010-mg-vitamin-c",
+            "ev-mvt-10-133-mg-vitamin-c",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_vitamin_c-per_100g",
+            "ev-mvt-12-022-mg-vitamin-c",
+            "ev-mvt-09-002-mg-vitamin-e",
+            "ev-mvt-08-005-mg-vitamin-e",
+            "ev-mvt-06-525-mg-vitamin-e",
+            "ev-mvt-02-001-mg-vitamin-e",
+            "ev-mvt-05-010-mg-vitamin-e",
+            "ev-mvt-10-133-mg-vitamin-e",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-mg_vitamin_e-per_100g",
+            "ev-mvt-12-022-mg-vitamin-e",
+            "ev-mvt-09-002-µg-vitamin-a-rae",
+            "ev-mvt-08-005-µg-vitamin-a-rae",
+            "ev-mvt-06-525-µg-vitamin-a-rae",
+            "ev-mvt-02-001-µg-vitamin-a-rae",
+            "ev-mvt-05-010-µg-vitamin-a-rae",
+            "ev-mvt-10-133-µg-vitamin-a-rae",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_vitamin_a_rae-per_100g",
+            "ev-mvt-12-022-µg-vitamin-a-rae",
+            "ev-mvt-09-002-µg-iodine",
+            "ev-mvt-08-005-µg-iodine",
+            "ev-mvt-06-525-µg-iodine",
+            "ev-mvt-02-001-µg-iodine",
+            "ev-mvt-05-010-µg-iodine",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_iodine-per_100g",
+            "ev-mvt-12-022-µg-iodine",
+            "ev-mvt-09-002-µg-selenium",
+            "ev-mvt-08-005-µg-selenium",
+            "ev-mvt-06-525-µg-selenium",
+            "ev-mvt-02-001-µg-selenium",
+            "ev-mvt-05-010-µg-selenium",
+            "ev-mvt-10-133-µg-selenium",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-µg_selenium-per_100g",
+            "ev-mvt-12-022-µg-selenium",
             "ev-mvt-09-002-g-salt",
             "ev-mvt-08-005-g-salt",
             "ev-mvt-06-525-g-salt",
             "ev-mvt-02-001-g-salt",
             "ev-mvt-05-010-g-salt",
             "ev-mvt-10-133-g-salt",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_salt-per_100g",
             "ev-mvt-12-022-g-salt",
-            "ev-mvt-09-002-g-sugar",
-            "ev-mvt-08-005-g-sugar",
-            "ev-mvt-06-525-g-sugar",
-            "ev-mvt-02-001-g-sugar",
-            "ev-mvt-05-010-g-sugar",
-            "ev-mvt-10-133-g-sugar",
-            "ev-mvt-12-022-g-sugar",
             "ev-mvt-09-002-g-saturated-fat",
             "ev-mvt-08-005-g-saturated-fat",
             "ev-mvt-06-525-g-saturated-fat",
             "ev-mvt-02-001-g-saturated-fat",
             "ev-mvt-05-010-g-saturated-fat",
             "ev-mvt-10-133-g-saturated-fat",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_saturated_fat-per_100g",
+            "ev-mvt-12-022-g-saturated-fat",
+            "ev-mvt-09-002-g-added-sugar",
+            "ev-mvt-08-005-g-added-sugar",
+            "ev-mvt-06-525-g-added-sugar",
+            "ev-mvt-02-001-g-added-sugar",
+            "ev-mvt-05-010-g-added-sugar",
+            "ev-mvt-10-133-g-added-sugar",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_added_sugar-per_100g",
+            "ev-mvt-12-022-g-added-sugar",
+            "ev-mvt-09-002-kcal",
+            "ev-mvt-08-005-kcal",
+            "ev-mvt-06-525-kcal",
+            "ev-mvt-02-001-kcal",
+            "ev-mvt-05-010-kcal",
+            "ev-mvt-10-133-kcal",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-kcal-per_100g",
+            "ev-mvt-12-022-kcal",
+            "ev-mvt-09-002-g-carbohydrate",
+            "ev-mvt-08-005-g-carbohydrate",
+            "ev-mvt-06-525-g-carbohydrate",
+            "ev-mvt-02-001-g-carbohydrate",
+            "ev-mvt-05-010-g-carbohydrate",
+            "ev-mvt-10-133-g-carbohydrate",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_carbohydrate-per_100g",
+            "ev-mvt-12-022-g-carbohydrate",
+            "ev-mvt-09-002-g-fiber",
+            "ev-mvt-08-005-g-fiber",
+            "ev-mvt-06-525-g-fiber",
+            "ev-mvt-02-001-g-fiber",
+            "ev-mvt-05-010-g-fiber",
+            "ev-mvt-10-133-g-fiber",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_fiber-per_100g",
+            "ev-mvt-12-022-g-fiber",
+            "ev-mvt-09-002-g-total-sugar",
+            "ev-mvt-08-005-g-total-sugar",
+            "ev-mvt-06-525-g-total-sugar",
+            "ev-mvt-02-001-g-total-sugar",
+            "ev-mvt-05-010-g-total-sugar",
+            "ev-mvt-10-133-g-total-sugar",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_total_sugar-per_100g",
+            "ev-mvt-12-022-g-total-sugar",
+            "ev-mvt-09-002-g-fat",
+            "ev-mvt-08-005-g-fat",
+            "ev-mvt-06-525-g-fat",
+            "ev-mvt-02-001-g-fat",
+            "ev-mvt-05-010-g-fat",
+            "ev-mvt-10-133-g-fat",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_fat-per_100g",
+            "ev-mvt-12-022-g-fat",
+            "ev-mvt-09-002-g-saturated-fat",
+            "ev-mvt-08-005-g-saturated-fat",
+            "ev-mvt-06-525-g-saturated-fat",
+            "ev-mvt-02-001-g-saturated-fat",
+            "ev-mvt-05-010-g-saturated-fat",
+            "ev-mvt-10-133-g-saturated-fat",
+            "ev-borrow-ing-kjernemelk-from-ing-mvt-melk-g_saturated_fat-per_100g",
             "ev-mvt-12-022-g-saturated-fat"
           ],
           "caveats": [
-            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+            "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+            "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+            "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
           ]
         },
         "isExampleData": false
@@ -265,96 +876,132 @@
         "subjectId": "recipe-bananbrod",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 72.23488474032287,
-        "confidence": 0.32443096119566717,
+        "value": 68.17883027873405,
+        "confidence": 0.47899159261242313,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-06-17T08:40:01.797Z",
+        "computedAt": "2026-12-26T15:11:28.595Z",
         "explanation": {
           "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
             {
               "label": "Klimagassutslipp",
-              "contribution": 21.63890670346002,
-              "value": 77.90006413245607,
+              "contribution": 18.325109429246726,
+              "value": 65.97039394528821,
               "weight": 0.2777777777777778,
               "evidenceIds": [
+                "ev-agb-fb-co2e-ing-mvt-sukker",
+                "ev-agb-fb-co2e-ing-mvt-smor",
                 "ev-pn-co2e-ing-mvt-banan",
-                "ev-pn-co2e-ing-mvt-hvetemel"
+                "ev-pn-co2e-ing-mvt-egg",
+                "ev-pn-co2e-ing-mvt-hvetemel",
+                "ev-agb-fb-co2e-ing-mvt-natron",
+                "ev-pn-co2e-ing-kjernemelk"
               ],
-              "note": "Delskår 77.9/100 (rettens massevektede intensitet: 1.150984 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+              "note": "Delskår 66.0/100 (rettens massevektede intensitet: 2.252345 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
             },
             {
               "label": "Arealbeslag",
-              "contribution": 11.615749194481655,
-              "value": 69.69449516688994,
+              "contribution": 10.603843049044043,
+              "value": 63.62305829426426,
               "weight": 0.16666666666666666,
               "evidenceIds": [
                 "ev-pn-land-ing-mvt-banan",
-                "ev-pn-land-ing-mvt-hvetemel"
+                "ev-pn-land-ing-mvt-egg",
+                "ev-pn-land-ing-mvt-hvetemel",
+                "ev-pn-land-ing-kjernemelk"
               ],
-              "note": "Delskår 69.7/100 (rettens massevektede intensitet: 2.716885 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+              "note": "Delskår 63.6/100 (rettens massevektede intensitet: 3.835144 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
             },
             {
               "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 8.930651502562347,
-              "value": 80.37586352306113,
+              "contribution": 7.548469409924262,
+              "value": 67.93622468931837,
               "weight": 0.1111111111111111,
               "evidenceIds": [
-                "ev-agb-ecotox-ing-mvt-hvetemel"
+                "ev-agb-fb-ecotox-ing-mvt-sukker",
+                "ev-agb-fb-ecotox-ing-mvt-smor",
+                "ev-agb-ecotox-ing-mvt-hvetemel",
+                "ev-agb-fb-ecotox-ing-mvt-natron"
               ],
-              "note": "Delskår 80.4/100 (rettens massevektede intensitet: 13.4 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 67.9/100 (rettens massevektede intensitet: 30.110667 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
-              "contribution": 4.1530331633577084,
-              "value": 37.37729847021938,
+              "contribution": 4.672078337219049,
+              "value": 42.04870503497145,
               "weight": 0.1111111111111111,
               "evidenceIds": [
+                "ev-agb-fb-watersc-ing-mvt-sukker",
+                "ev-agb-fb-watersc-ing-mvt-smor",
                 "ev-pn-watersc-ing-mvt-banan",
-                "ev-pn-watersc-ing-mvt-hvetemel"
+                "ev-pn-watersc-ing-mvt-egg",
+                "ev-pn-watersc-ing-mvt-hvetemel",
+                "ev-agb-fb-watersc-ing-mvt-natron",
+                "ev-pn-watersc-ing-kjernemelk"
               ],
-              "note": "Delskår 37.4/100 (rettens massevektede intensitet: 14073.252459 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+              "note": "Delskår 42.0/100 (rettens massevektede intensitet: 11311.681716 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 16.048362411998774,
-              "value": 72.21763085399449,
+              "contribution": 17.77777777777778,
+              "value": 80,
               "weight": 0.2222222222222222,
               "evidenceIds": [
-                "ev-deduce-bio-ing-mvt-smor",
                 "ev-deduce-bio-ing-mvt-hvetemel"
               ],
-              "note": "Delskår 72.2/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 72.2/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+              "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
             },
             {
               "label": "Eutrofiering og forsuring",
-              "contribution": 9.848181764462357,
-              "value": 88.63363588016122,
+              "contribution": 9.251552275522197,
+              "value": 83.26397047969978,
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-so2e-ing-mvt-banan",
+                "ev-pn-so2e-ing-mvt-egg",
                 "ev-pn-so2e-ing-mvt-hvetemel",
+                "ev-pn-so2e-ing-kjernemelk",
                 "ev-pn-po4e-ing-mvt-banan",
-                "ev-pn-po4e-ing-mvt-hvetemel"
+                "ev-pn-po4e-ing-mvt-egg",
+                "ev-pn-po4e-ing-mvt-hvetemel",
+                "ev-pn-po4e-ing-kjernemelk"
               ],
-              "note": "Delskår 88.6/100 (rettens massevektede intensitet: snitt av 9.218852 g SO2e/kg → 100 − 15·log2(1 + v/10) og 4.876066 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+              "note": "Delskår 83.3/100 (rettens massevektede intensitet: snitt av 16.414494 g SO2e/kg → 100 − 15·log2(1 + v/10) og 7.778589 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
             }
           ],
           "evidenceIds": [
+            "ev-agb-fb-co2e-ing-mvt-sukker",
+            "ev-agb-fb-co2e-ing-mvt-smor",
             "ev-pn-co2e-ing-mvt-banan",
+            "ev-pn-co2e-ing-mvt-egg",
             "ev-pn-co2e-ing-mvt-hvetemel",
+            "ev-agb-fb-co2e-ing-mvt-natron",
+            "ev-pn-co2e-ing-kjernemelk",
             "ev-pn-land-ing-mvt-banan",
+            "ev-pn-land-ing-mvt-egg",
             "ev-pn-land-ing-mvt-hvetemel",
+            "ev-pn-land-ing-kjernemelk",
+            "ev-agb-fb-ecotox-ing-mvt-sukker",
+            "ev-agb-fb-ecotox-ing-mvt-smor",
             "ev-agb-ecotox-ing-mvt-hvetemel",
+            "ev-agb-fb-ecotox-ing-mvt-natron",
+            "ev-agb-fb-watersc-ing-mvt-sukker",
+            "ev-agb-fb-watersc-ing-mvt-smor",
             "ev-pn-watersc-ing-mvt-banan",
+            "ev-pn-watersc-ing-mvt-egg",
             "ev-pn-watersc-ing-mvt-hvetemel",
-            "ev-deduce-bio-ing-mvt-smor",
+            "ev-agb-fb-watersc-ing-mvt-natron",
+            "ev-pn-watersc-ing-kjernemelk",
             "ev-deduce-bio-ing-mvt-hvetemel",
             "ev-pn-so2e-ing-mvt-banan",
+            "ev-pn-so2e-ing-mvt-egg",
             "ev-pn-so2e-ing-mvt-hvetemel",
+            "ev-pn-so2e-ing-kjernemelk",
             "ev-pn-po4e-ing-mvt-banan",
-            "ev-pn-po4e-ing-mvt-hvetemel"
+            "ev-pn-po4e-ing-mvt-egg",
+            "ev-pn-po4e-ing-mvt-hvetemel",
+            "ev-pn-po4e-ing-kjernemelk"
           ],
           "caveats": [
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
@@ -368,43 +1015,45 @@
         "subjectId": "recipe-bananbrod",
         "dimension": "welfare",
         "basis": "unspecified",
-        "value": 22.373355263157894,
-        "confidence": 0.11151315789473684,
-        "formulaVersion": "welfare-recipe@1.0.0",
-        "dataVersion": "welfare-recipe-massweighted@1.0.0",
-        "computedAt": "2026-06-17T08:40:01.797Z",
+        "value": 84.6627115542461,
+        "confidence": 0.30673159862152577,
+        "formulaVersion": "welfare-recipe@2.1.0",
+        "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+        "computedAt": "2026-12-26T15:11:28.595Z",
         "explanation": {
-          "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 3 animalske ingredienser.",
+          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 34.5 % av kaloriene og trekker skåren til 84.7/100.",
           "factors": [
             {
+              "label": "Plantebaserte ingredienser",
+              "contribution": 0.6550974699294899,
+              "value": 100,
+              "weight": 0.655097,
+              "evidenceIds": [],
+              "note": "kaloriandel 65.5 % × velferdsverdi 1,0 (plantebasert)"
+            },
+            {
               "label": "Smør",
-              "contribution": 21.745065789473685,
+              "contribution": 0.21336446381423774,
               "value": 58.5,
-              "weight": 0.3717,
-              "evidenceIds": [
-                "ev-animalia-cattle-ing-mvt-smor-wq_feeding",
-                "ev-animalia-cattle-ing-mvt-smor-wq_environment",
-                "ev-animalia-cattle-ing-mvt-smor-wq_health",
-                "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
-                "ev-animalia-cattle-ing-mvt-smor-wq_slaughter"
-              ],
-              "note": "welfare@1.0.0 58.5/100 × masseandel 37 % (confidence 0.30)"
+              "weight": 0.278961,
+              "evidenceIds": [],
+              "note": "kaloriandel 27.9 % × √(velferd 58.5/100) = 0.2134 (welfare@1.0.0, confidence 0.30)"
             },
             {
               "label": "Egg",
-              "contribution": 0.3618421052631579,
-              "value": 1,
-              "weight": 0.3618,
+              "contribution": 0.04282206190130357,
+              "value": 62,
+              "weight": 0.054384,
               "evidenceIds": [],
-              "note": "welfare@1.0.0 1.0/100 × masseandel 36 % (confidence 0.00)"
+              "note": "kaloriandel 5.4 % × √(velferd 62.0/100) = 0.0428 (welfare@1.0.0, confidence 0.35)"
             },
             {
-              "label": "kjernemelk",
-              "contribution": 0.26644736842105265,
-              "value": 1,
-              "weight": 0.2664,
+              "label": "Kjernemelk",
+              "contribution": 0.008839428435923854,
+              "value": 58.5,
+              "weight": 0.011557,
               "evidenceIds": [],
-              "note": "welfare@1.0.0 1.0/100 × masseandel 27 % (confidence 0.00)"
+              "note": "kaloriandel 1.2 % × √(velferd 58.5/100) = 0.0088 (welfare@1.0.0, confidence 0.30)"
             }
           ],
           "evidenceIds": [
@@ -412,11 +1061,23 @@
             "ev-animalia-cattle-ing-mvt-smor-wq_environment",
             "ev-animalia-cattle-ing-mvt-smor-wq_health",
             "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
-            "ev-animalia-cattle-ing-mvt-smor-wq_slaughter"
+            "ev-animalia-cattle-ing-mvt-smor-wq_slaughter",
+            "ev-animalia-egg-ing-mvt-egg-wq_feeding",
+            "ev-animalia-egg-ing-mvt-egg-wq_environment",
+            "ev-animalia-egg-ing-mvt-egg-wq_health",
+            "ev-animalia-egg-ing-mvt-egg-wq_behaviour",
+            "ev-animalia-egg-ing-mvt-egg-wq_slaughter",
+            "ev-animalia-cattle-ing-kjernemelk-wq_feeding",
+            "ev-animalia-cattle-ing-kjernemelk-wq_environment",
+            "ev-animalia-cattle-ing-kjernemelk-wq_health",
+            "ev-animalia-cattle-ing-kjernemelk-wq_behaviour",
+            "ev-animalia-cattle-ing-kjernemelk-wq_slaughter"
           ],
           "caveats": [
-            "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
-            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+            "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Vaniljeekstrakt.",
+            "Kalori-dekning: 100 % av den løste massen har kcal-data."
           ]
         },
         "isExampleData": false
@@ -426,37 +1087,37 @@
         "subjectId": "recipe-bananbrod",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 43.65787222151092,
-        "confidence": 0.29106719453559554,
-        "formulaVersion": "ethics-recipe@1.0.0",
-        "dataVersion": "ethics-recipe-composition@1.0.0",
-        "computedAt": "2026-06-17T08:40:01.797Z",
+        "value": 64.88924126698376,
+        "confidence": 0.4762807247508114,
+        "formulaVersion": "ethics-recipe@2.0.0",
+        "dataVersion": "ethics-recipe-composition@2.0.0",
+        "computedAt": "2026-12-26T15:11:28.595Z",
         "explanation": {
-          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+          "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
             {
               "label": "Helse (rett)",
-              "contribution": 52.92376893939394,
-              "value": 52.92376893939394,
+              "contribution": 44.91006124194038,
+              "value": 44.91006124194038,
               "weight": 0.3,
               "evidenceIds": [],
-              "note": "52.9/100 (health-recipe@1.1.0)"
+              "note": "44.9/100 (health-recipe@1.3.0), eksponent 0.3"
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 72.23488474032287,
-              "value": 72.23488474032287,
+              "contribution": 68.17883027873405,
+              "value": 68.17883027873405,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "72.2/100 (environment-recipe@1.1.0)"
+              "note": "68.2/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
-              "contribution": 22.373355263157894,
-              "value": 22.373355263157894,
+              "contribution": 84.6627115542461,
+              "value": 84.6627115542461,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "22.4/100 (welfare-recipe@1.0.0)"
+              "note": "84.7/100 (welfare-recipe@2.1.0), eksponent 0.35"
             }
           ],
           "evidenceIds": [],
@@ -472,7 +1133,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T08:36:26.976Z",
-    "updatedAt": "2026-06-17T08:41:55.085Z"
+    "updatedAt": "2026-12-26T15:11:45.929Z"
   },
   "sourceIngredientLines": [
     "White sugar, 1 cup (200 g)",
