@@ -27,9 +27,13 @@ Når alle pilotens oppskrifter er vurdert, settes `status` til `finished`.
 
 ## Timesvaktens runde
 
-0. **Gjelder fullmakten nå?** Den gjelder bare når `pilot.json` finnes med `status` `active`, `approvalMessageId`
-   er en melding fra Peder selv som sier ja til å starte piloten (`read_messages_by_id`), og det er under 14 døgn siden
-   `startedAt`. Ellers: ikke kall flyten, og gå til punkt 4. Er fila ugyldig eller for gammel, si fra til
+0. **Gjelder fullmakten nå?** Den gjelder bare når alt dette er oppfylt:
+   - `pilot.json` har `status` `active`, og det er under 14 døgn siden `startedAt`.
+   - Vakten har selv sett at Peder sa ja til å starte piloten, i meldingen `approvalMessageId` viser til. Er ja-et et
+     svar på et kort, viser `read_messages_by_id` bare spørsmålet. Da gjelder svaret som fulgte med da
+     koordinatoren la ved kortet. Vakten noterer id-en som bekreftet i `oppskriftsflyt.json`, så den ikke må sjekke på nytt.
+
+   Ellers: ikke kall flyten, og gå til punkt 4. Er fila ugyldig, for gammel eller ja-et ikke bekreftet, si fra til
    koordinatoren én gang.
 1. Kall `advance_recipe_flow` uten `candidateIds` (connectoren «Etisk mat arbeid»). En avgrensning ville utelatt
    nye innsendinger. Vakten tar derfor med alt som er klart mens piloten går, også andre oppskrifter. Svarer den
@@ -64,7 +68,8 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
 
 ## Koordinatoren i Dev
 
-- **Når Peder sier ja til å starte piloten:** skriv `pilot.json` med id-en til meldingen, og si fra til vakttråden.
+- **Når Peder sier ja til å starte piloten:** skriv `pilot.json` med id-en til meldingen eller kortet, og si fra til
+  vakttråden med den samme id-en som vedlegg, så Peders eget svar følger med.
   Når pilotens oppskrifter er vurdert, eller Peder ber om stopp: sett `finished`. Fortsettelse krever et nytt ja.
 - Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
 - **En kodefeil som holdt en oppskrift fast, er rettet og ute:** mangler en linje vekt, eller er problemet
