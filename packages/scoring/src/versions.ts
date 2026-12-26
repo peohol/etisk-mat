@@ -169,6 +169,13 @@ export const FORMULA_VERSIONS = {
    */
   welfareRubricDuck: "welfare-rubric-duck@0.1.0",
   /**
+   * Velferdsrubrikk for storfe til kjøtt. Egen rubrikk fordi over halve kjøttvekten kommer fra okser, som er
+   * unntatt beitekravet og kan stå på drenerende gulv. Delskårene er godkjent av repo-eier 26.12.2026. Melk
+   * og meieri bruker `welfareRubricCattle`. Se docs/scoring/welfare-rubric-beef-0.1.0.md og
+   * ADR 20261226-rch8. Mater `welfare@1.0.0`.
+   */
+  welfareRubricBeef: "welfare-rubric-beef@0.1.0",
+  /**
    * Avskogings-/biodiversitetsrubrikk: avbilder en råvares DeDuCE-dokumenterte avskogingsrisiko til en
    * biodiversitets-delskårverdi [0,100]. Risikoflagg, ikke per-kg-mål. Se ADR 0044. Mater
    * `environment@1.0.0`.

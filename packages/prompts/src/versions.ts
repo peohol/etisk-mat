@@ -16,7 +16,7 @@ export const PROMPT_VERSIONS = {
   monitorReview: "monitor-review@0.1.1",
   guidedStepGeneration: "guided-step-generation@0.8.0",
   substitutionSuggestion: "substitution-suggestion@0.1.1",
-  welfareSourceClassification: "welfare-source-classification@0.3.1",
+  welfareSourceClassification: "welfare-source-classification@0.4.0",
   imageGeneration: "image-generation@0.1.1",
 } as const;
 

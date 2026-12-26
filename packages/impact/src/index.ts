@@ -7,6 +7,7 @@ import {
 } from "@etisk-mat/domain";
 import type { IngredientWelfareSource, SourceMetadata } from "@etisk-mat/domain";
 import {
+  mapBeefWelfareRubric,
   mapBroilerWelfareRubric,
   mapDairyCattleWelfareRubric,
   mapDuckWelfareRubric,
@@ -18,6 +19,7 @@ import {
   mapSheepWelfareRubric,
   mapTurkeyWelfareRubric,
   type DeforestationRisk,
+  type WqUnit,
 } from "@etisk-mat/scoring";
 import acquiredWelfareJson from "./fixtures/acquired-welfare-selection.json";
 import acquiredWelfareSourcesJson from "./fixtures/acquired-welfare-sources.json";
@@ -819,6 +821,76 @@ function buildDuckWelfareEvidence(ingredientId: string): EvidenceItem[] {
   );
 }
 
+// --- Storfe til kjøtt via welfare-rubric-beef@0.1.0 (ADR 20261226-rch8) ---
+// Over halve kjøttvekten kommer fra okser, som er unntatt beitekravet, så melkeku-rubrikken gjelder ikke.
+// Hver delskår siterer kilden den bygger mest på, med side eller kapittel.
+const beefWelfareRubric = mapBeefWelfareRubric({ dvpEnrolled: true });
+const BEEF_WELFARE_NOTE =
+  `Avbildet med ${beefWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2026» og Mattilsynets ` +
+  "veileder om hold av storfe. Delskårene er godkjent av repo-eier 26.12.2026. Tidlig rubrikk: kildene sier " +
+  "hva som er tillatt for okser, ikke hvor mange som lever slik.";
+const BEEF_READ_AT = "2026-12-26T00:00:00.000Z";
+
+const BEEF_SOURCE_REFS: Readonly<
+  Record<WqUnit, { from: "animalia" | "mattilsynet"; reference: string }>
+> = {
+  wq_environment: {
+    from: "mattilsynet",
+    reference: "kap. 11.3 og 15.2 (og Animalia, Kjøttets tilstand 2026, s. 93–94)",
+  },
+  wq_health: { from: "animalia", reference: "s. 60, 62–63 og 93 (storfe)" },
+  wq_behaviour: {
+    from: "mattilsynet",
+    reference: "kap. 17.2 (og Animalia, Kjøttets tilstand 2026, s. 93)",
+  },
+  wq_slaughter: { from: "animalia", reference: "s. 104 og 106–107 (storfe)" },
+  wq_feeding: { from: "mattilsynet", reference: "kap. 1.3 og 5.3" },
+};
+
+function beefSource(id: string, unit: WqUnit): SourceMetadata {
+  const { from, reference } = BEEF_SOURCE_REFS[unit];
+  if (from === "animalia") {
+    return {
+      ...animaliaSource(id, `Kjøttets tilstand 2026, ${reference}`),
+      title: "Animalia – Kjøttets tilstand 2026",
+      url: "https://animalia.no/assets/craft-cloud-uploads/documents/Kjottets-tilstand/kjottets-tilstand-26-v2.pdf",
+      publishedAt: "2026-10-01",
+      retrievedAt: BEEF_READ_AT,
+    };
+  }
+  return {
+    id,
+    sourceRecordId: "src-mattilsynet-opendata",
+    sourceType: "database",
+    title: "Mattilsynet – Veileder om hold av storfe",
+    url: "https://www.mattilsynet.no/dyr/produksjonsdyr/storfe/veileder-om-hold-av-storfe",
+    retrievedAt: BEEF_READ_AT,
+    retrievalMethod: "manual",
+    sourceVersion: `Veileder om hold av storfe (lest 26.12.2026), ${reference}`,
+    reliabilityTier: "high",
+    license: "Offentlige norske data (NLOD), gjengitt med kildeangivelse: Mattilsynet.",
+  };
+}
+
+function buildBeefWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return beefWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-beef-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Storfe til kjøtt ${row.unit} = ${row.value}/100: ${row.rationale}`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: beefSource(`srcm-beef-${ingredientId}-${row.unit}`, row.unit),
+      confidence: 0.3,
+      retrievedAt: BEEF_READ_AT,
+      notes: BEEF_WELFARE_NOTE,
+    }),
+  );
+}
+
 /**
  * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0136/0137). Velferd følger
  * KILDEDYRET, ikke prosesseringen – så alle kumelkprodukter får melkeku-rubrikken, all egg-variant
@@ -851,6 +923,8 @@ export function welfareEvidenceForSource(
       return buildTurkeyWelfareEvidence(ingredientId);
     case "and":
       return buildDuckWelfareEvidence(ingredientId);
+    case "storfe":
+      return buildBeefWelfareEvidence(ingredientId);
   }
 }
 

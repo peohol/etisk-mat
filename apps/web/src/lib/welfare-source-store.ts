@@ -3,7 +3,7 @@ import { isWelfareRelevant, WelfareSourceAnimal } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { knownIngredient } from "@/data/ingredient-catalogue";
-import { welfareAnimalRejection, welfareRubricMissingReason } from "@etisk-mat/domain";
+import { welfareAnimalRejection } from "@etisk-mat/domain";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
@@ -43,9 +43,6 @@ export function welfareSourceIneligibility(
       ? null
       : "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.";
   }
-  const known = knownIngredient(ingredientId);
-  const rubricMissing = known && welfareRubricMissingReason(known);
-  if (rubricMissing) return rubricMissing;
   if (!eligibleWelfareIngredientIds().has(ingredientId)) {
     const ingredient = knownIngredient(ingredientId);
     if (ingredient !== undefined && isWelfareRelevant(ingredient)) {

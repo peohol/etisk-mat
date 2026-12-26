@@ -26,7 +26,7 @@ export const WelfareSourceSuggestion = z.object({
   ingredientId: Id,
   /**
    * Det foreslåtte kildedyret, eller `null` når opphavet er tvetydig/ukjent («usikker»). Bundet til
-   * `WelfareSourceAnimal`, så et oppdiktet eller ikke-rubrikk-dekt dyr (gris/slaktekylling) avvises.
+   * `WelfareSourceAnimal`, så et oppdiktet eller ikke-rubrikk-dekt dyr avvises.
    */
   sourceAnimal: WelfareSourceAnimal.nullable(),
   /** Kort begrunnelse for vurderingen på norsk bokmål (påkrevd, også ved «usikker»). */

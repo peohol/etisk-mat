@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EvidenceItem, IngredientWelfareSource } from "@etisk-mat/domain";
+import { EvidenceItem, Ingredient, IngredientWelfareSource } from "@etisk-mat/domain";
+import { welfareScoreV1 } from "@etisk-mat/scoring";
 import {
   animaliaHenWelfareEvidence,
   cattleWelfareEvidenceByIngredientId,
@@ -229,5 +230,46 @@ describe("Kalkun/and-velferd (welfare-rubric-turkey/duck@0.1.0, ADR 0151)", () =
     // Vannfugl uten badevann: atferd lavest, og under slaktekyllings atferd (35).
     expect(value("wq_behaviour")).toBe(22);
     expect(value("wq_health")).toBe(40);
+  });
+});
+
+describe("Storfe til kjøtt (welfare-rubric-beef@0.1.0, #760)", () => {
+  const evidence = welfareEvidenceForSource("ing-oksekjott", "storfe");
+
+  it("gir fem gyldige bevis med lav sikkerhet og riktig kilde per delskår", () => {
+    for (const ev of evidence) {
+      expect(() => EvidenceItem.parse(ev)).not.toThrow();
+      expect(ev.subjectId).toBe("ing-oksekjott");
+      expect(ev.confidence).toBe(0.3);
+    }
+    const sources = Object.fromEntries(
+      evidence.map((ev) => [ev.valueUnit, ev.source.sourceRecordId]),
+    );
+    expect(sources).toEqual({
+      wq_health: "src-animalia-kjottets-tilstand",
+      wq_slaughter: "src-animalia-kjottets-tilstand",
+      wq_environment: "src-mattilsynet-opendata",
+      wq_behaviour: "src-mattilsynet-opendata",
+      wq_feeding: "src-mattilsynet-opendata",
+    });
+  });
+
+  // Regnet for hånd i #760: 0,15·55 + 0,20·45 + 0,30·60 + 0,20·45 + 0,15·50 = 51,75.
+  it("storfekjøtt får 51,75, og melk beholder 58,5 fra melkeku", () => {
+    const score = (canonicalName: string, category: string, items: EvidenceItem[]) => {
+      const ingredient = Ingredient.parse({
+        id: items[0]!.subjectId,
+        slug: "test",
+        canonicalName,
+        category,
+        createdAt: "2026-12-26T00:00:00.000Z",
+        updatedAt: "2026-12-26T00:00:00.000Z",
+      });
+      const result = welfareScoreV1({ ingredient, evidence: items });
+      return result.applicable ? result.score.value : undefined;
+    };
+    const milk = welfareEvidenceForSource("ing-mvt-melk", "melkeku");
+    expect(score("Oksekjøtt", "kjøtt", evidence)).toBeCloseTo(51.75, 10);
+    expect(score("Melk", "meieri", milk)).toBeCloseTo(58.5, 10);
   });
 });
