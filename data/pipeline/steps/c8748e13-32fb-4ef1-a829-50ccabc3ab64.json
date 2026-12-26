@@ -10,18 +10,18 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 800,
+            "displayQuantity": 454,
             "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 25,
+            "displayQuantity": 14,
             "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 26,
-            "displayUnit": "ml"
+            "displayQuantity": 1,
+            "displayUnit": "ss"
           }
         ],
         "equipment": [],
@@ -51,7 +51,7 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 800,
+            "displayQuantity": 454,
             "displayUnit": "g",
             "note": "i grove biter"
           }
@@ -104,13 +104,13 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 25,
+            "displayQuantity": 14,
             "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 26,
-            "displayUnit": "ml"
+            "displayQuantity": 1,
+            "displayUnit": "ss"
           }
         ],
         "equipment": [

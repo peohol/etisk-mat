@@ -10,7 +10,7 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 400,
+            "displayQuantity": 454,
             "displayUnit": "g"
           },
           {
@@ -18,13 +18,13 @@
           },
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 3,
+            "displayQuantity": 6,
             "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 75,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 4,
@@ -60,8 +60,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 75,
-            "displayUnit": "g",
+            "displayQuantity": 0.5,
+            "displayUnit": "stk",
             "note": "finhakket"
           }
         ],
@@ -98,7 +98,7 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 3,
+            "displayQuantity": 6,
             "displayUnit": "stk",
             "note": "hakket"
           }
@@ -118,7 +118,7 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 400,
+            "displayQuantity": 454,
             "displayUnit": "g"
           },
           {

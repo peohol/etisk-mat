@@ -49,11 +49,8 @@
       },
       {
         "ingredientId": "ing-mvt-agurk",
-        "displayQuantity": 150,
-        "displayUnit": "g",
-        "canonicalQuantity": 150,
-        "canonicalUnit": "g",
-        "note": "½ agurk",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
         "section": "Suppe",
         "optional": false,
         "form": "skrelt og i biter",
@@ -74,11 +71,9 @@
       },
       {
         "ingredientId": "ing-mvt-lok",
-        "displayQuantity": 60,
-        "displayUnit": "g",
-        "canonicalQuantity": 60,
-        "canonicalUnit": "g",
-        "note": "½ mild løk",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
+        "note": "mild",
         "section": "Suppe",
         "optional": false,
         "form": "hakket",
@@ -172,11 +167,8 @@
       },
       {
         "ingredientId": "ing-mvt-paprika-gronn",
-        "displayQuantity": 60,
-        "displayUnit": "g",
-        "canonicalQuantity": 60,
-        "canonicalUnit": "g",
-        "note": "½ paprika",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
         "section": "Garnityr",
         "optional": false,
         "form": "i fine terninger",
@@ -187,11 +179,8 @@
       },
       {
         "ingredientId": "ing-mvt-agurk",
-        "displayQuantity": 75,
-        "displayUnit": "g",
-        "canonicalQuantity": 75,
-        "canonicalUnit": "g",
-        "note": "¼ agurk",
+        "displayQuantity": 0.25,
+        "displayUnit": "stk",
         "section": "Garnityr",
         "optional": false,
         "form": "skrelt og i fine terninger",
@@ -269,8 +258,8 @@
           },
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 150,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 4,
@@ -279,8 +268,8 @@
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 6,
@@ -313,13 +302,13 @@
           },
           {
             "recipeIngredientPosition": 13,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 14,
-            "displayQuantity": 75,
-            "displayUnit": "g"
+            "displayQuantity": 0.25,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 15,
@@ -416,13 +405,13 @@
           },
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 150,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 4
@@ -548,13 +537,13 @@
           },
           {
             "recipeIngredientPosition": 13,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 14,
-            "displayQuantity": 75,
-            "displayUnit": "g"
+            "displayQuantity": 0.25,
+            "displayUnit": "stk"
           }
         ],
         "equipment": [],

@@ -10,8 +10,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 140,
-            "displayUnit": "g"
+            "displayQuantity": 240,
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 1,
@@ -33,18 +33,18 @@
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 50,
-            "displayUnit": "g"
+            "displayQuantity": 1,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 6,
-            "displayQuantity": 75,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 7,
-            "displayQuantity": 75,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 8
@@ -86,8 +86,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 140,
-            "displayUnit": "g"
+            "displayQuantity": 240,
+            "displayUnit": "ml"
           }
         ],
         "equipment": [
@@ -142,20 +142,20 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 6,
-            "displayQuantity": 75,
-            "displayUnit": "g",
+            "displayQuantity": 0.5,
+            "displayUnit": "stk",
             "note": "finhakket"
           },
           {
             "recipeIngredientPosition": 7,
-            "displayQuantity": 75,
-            "displayUnit": "g",
+            "displayQuantity": 0.5,
+            "displayUnit": "stk",
             "note": "finhakket"
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 50,
-            "displayUnit": "g",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
             "note": "finhakket"
           }
         ],
