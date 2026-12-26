@@ -12,12 +12,12 @@ import {
   type ScoreDimension,
 } from "@etisk-mat/domain";
 import type { RecipeServingsBasis } from "@etisk-mat/agent-api";
-import { pipelineRecipeView, ingredientNameById } from "@/lib/recipe-data";
+import { pipelineRecipeView, ingredientNameById, type RecipeViewer } from "@/lib/recipe-data";
 
 /**
  * Deterministisk forhåndsvisning av hva ÉN review-resolusjon gjør med oppskriften og skårene FØR den
  * lagres (ADR 0149). Bruker den delte, rene `planReviewResolutions` (samme transformasjon som worker-
- * apply) til å regne den korrigerte oppskriften, og de samme `pipelineRecipeView`-skårene som visningen –
+ * apply) til å regne den korrigerte oppskriften, og de samme skårene som visningen (`loadRecipeViewer`) –
  * aldri LLM-tall (prinsipp 9). Persisterer INGENTING.
  */
 
@@ -203,13 +203,20 @@ const SCORE_NOTE_BY_ACTION: Partial<Record<ReviewResolutionAction, string>> = {
   requeue: "Kandidaten kjøres gjennom pipelinen på nytt; skårene beregnes da på nytt.",
 };
 
+/** Uten databasen: bare grunnlaget i filene. De som viser tall til noen, sender inn `loadRecipeViewer`. */
+const fileViewer: RecipeViewer = (recipe, extraEvidence) =>
+  pipelineRecipeView(recipe, undefined, undefined, undefined, extraEvidence);
+
 /**
  * Hele rettens vekt og energi, så en agent kan anslå og kontrollere antall porsjoner (#674). Tallene er
  * regnet ut av koden fra oppskriftens linjer; `null` når de ikke kan regnes ut.
  */
-export function recipeServingsBasis(recipe: Recipe): RecipeServingsBasis {
+export function recipeServingsBasis(
+  recipe: Recipe,
+  viewer: RecipeViewer = fileViewer,
+): RecipeServingsBasis {
   try {
-    const view = pipelineRecipeView(recipe);
+    const view = viewer(recipe);
     const grams = view.ingredientContributions.reduce((sum, line) => sum + (line.grams ?? 0), 0);
     return {
       totalGrams: grams > 0 ? Math.round(grams) : null,
@@ -227,8 +234,8 @@ export function recipeServingsBasis(recipe: Recipe): RecipeServingsBasis {
   }
 }
 
-function servingsChange(before: Recipe, after: Recipe): ServingsChange {
-  const { totalGrams, totalKcal } = recipeServingsBasis(after);
+function servingsChange(before: Recipe, after: Recipe, viewer: RecipeViewer): ServingsChange {
+  const { totalGrams, totalKcal } = recipeServingsBasis(after, viewer);
   const perServing = (total: number | null) =>
     total === null ? null : Math.round(total / after.servings);
   return {
@@ -250,8 +257,9 @@ export function buildResolutionPreview(input: {
   resolution: ReviewResolution;
   now: string;
   nameOf?: (ingredientId: string) => string;
+  viewer?: RecipeViewer;
 }): ResolutionPreview {
-  const { recipe, issue, resolution, now } = input;
+  const { recipe, issue, resolution, now, viewer = fileViewer } = input;
   const nameOf = input.nameOf ?? ingredientNameById;
   const plan = planReviewResolutions(recipe, [issue], [resolution], now);
   const outcome = plan.outcomes[0];
@@ -283,8 +291,8 @@ export function buildResolutionPreview(input: {
   if (applied) {
     try {
       if (RECIPE_RESCORE_ACTIONS.has(resolution.action)) {
-        const before = pipelineRecipeView(recipe).scores;
-        const after = pipelineRecipeView(plan.recipe).scores;
+        const before = viewer(recipe).scores;
+        const after = viewer(plan.recipe).scores;
         scoreChanges = diffScores(before, after);
       } else if (resolution.action === "enter_data" && plan.evidenceToWrite.length > 0) {
         // Fylt datahull: injiser det planlagte, IKKE-persisterte beviset i skåringen så en endring vises.
@@ -295,8 +303,8 @@ export function buildResolutionPreview(input: {
           list.push(ev);
           extra.set(ev.subjectId, list);
         }
-        const before = pipelineRecipeView(recipe).scores;
-        const after = pipelineRecipeView(recipe, undefined, undefined, undefined, extra).scores;
+        const before = viewer(recipe).scores;
+        const after = viewer(recipe, extra).scores;
         scoreChanges = diffScores(before, after);
       }
     } catch {
@@ -318,7 +326,7 @@ export function buildResolutionPreview(input: {
     equipmentAdded,
     stepsChanged,
     ...(applied && resolution.action === "set_servings"
-      ? { servingsChange: servingsChange(recipe, plan.recipe) }
+      ? { servingsChange: servingsChange(recipe, plan.recipe, viewer) }
       : {}),
     scoreChanges,
     ...(note !== undefined ? { note } : {}),

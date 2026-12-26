@@ -1299,54 +1299,74 @@ function recipesContentSignature(recipes: readonly Recipe[]): string {
   return recipes.map((recipe) => `${recipe.id}:${recipe.updatedAt}`).join("|");
 }
 
+/** Det agentene og redaktøren har lagt i databasen, og som oppskriftsberegningen skal bruke. */
+interface LiveRecipeData {
+  borrows: BorrowExpansion;
+  welfare: WelfareEvidenceExpansion;
+  prices: PriceExpansion;
+  adminEvidence: AdminEvidenceExpansion;
+  displayOverrides: DisplayOverrides;
+}
+
+async function loadLiveRecipeData(): Promise<LiveRecipeData> {
+  const [borrows, welfare, prices, adminEvidence, displayOverrides] = await Promise.all([
+    loadActiveBorrowExpansion(),
+    loadActiveWelfareExpansion(),
+    loadActivePriceExpansion(),
+    loadActiveAdminEvidenceExpansion(),
+    loadActiveDisplayOverrides(),
+  ]);
+  return { borrows, welfare, prices, adminEvidence, displayOverrides };
+}
+
+/** Regner ut visningen av én oppskrift. `extraEvidence` er bevis som bare gjelder denne utregningen. */
+export type RecipeViewer = (
+  recipe: Recipe,
+  extraEvidence?: ReadonlyMap<string, EvidenceItem[]>,
+) => RecipeView;
+
+function recipeViewerWith(
+  live: LiveRecipeData,
+  recipesById?: ReadonlyMap<string, Recipe>,
+): RecipeViewer {
+  return (recipe, extraEvidence) =>
+    pipelineRecipeView(
+      recipe,
+      live.borrows,
+      recipesById,
+      live.welfare.welfareEvidenceByIngredientId,
+      extraEvidence,
+      live.prices,
+      live.adminEvidence,
+      live.displayOverrides,
+    );
+}
+
+/**
+ * Samme utregning som på nettsiden, for en oppskrift som ikke er publisert ennå (#708, #755). Brukes av
+ * forhåndsvisningene i admin og agentkøen, så de viser de samme tallene som leseren får.
+ */
+export async function loadRecipeViewer(): Promise<RecipeViewer> {
+  return recipeViewerWith(await loadLiveRecipeData());
+}
+
 function activeBorrowViews(
   data: PublishedPipelineData,
-  recipesById: ReadonlyMap<string, Recipe>,
-  expansion: BorrowExpansion,
-  welfare: WelfareEvidenceExpansion,
-  prices: PriceExpansion,
-  adminEvidence: AdminEvidenceExpansion,
-  displayOverrides: DisplayOverrides,
+  live: LiveRecipeData,
+  viewer: RecipeViewer,
 ): {
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const key = `${expansion.signature}#${welfare.signature}#${prices.signature}#${adminEvidence.signature}#${displayOverridesSignature(displayOverrides)}#${recipesContentSignature(
+  const key = `${live.borrows.signature}#${live.welfare.signature}#${live.prices.signature}#${live.adminEvidence.signature}#${displayOverridesSignature(live.displayOverrides)}#${recipesContentSignature(
     data.recipes,
   )}#${recipesContentSignature(data.reviewable.map((entry) => entry.recipe))}`;
   const cached = activeBorrowViewsCache.get(key);
   if (cached) return cached;
-  const welfareEvidence = welfare.welfareEvidenceByIngredientId;
   const result = {
-    embedded: data.recipes.map((recipe) =>
-      pipelineRecipeView(
-        recipe,
-        expansion,
-        recipesById,
-        welfareEvidence,
-        undefined,
-        prices,
-        adminEvidence,
-        displayOverrides,
-      ),
-    ),
+    embedded: data.recipes.map((recipe) => viewer(recipe)),
     reviewable: new Map(
-      data.reviewable.map(
-        (entry) =>
-          [
-            entry.candidateId,
-            pipelineRecipeView(
-              entry.recipe,
-              expansion,
-              recipesById,
-              welfareEvidence,
-              undefined,
-              prices,
-              adminEvidence,
-              displayOverrides,
-            ),
-          ] as const,
-      ),
+      data.reviewable.map((entry) => [entry.candidateId, viewer(entry.recipe)] as const),
     ),
   };
   // LRU-aktig: fjern eldste når taket nås (Map bevarer innsettingsrekkefølge).
@@ -1368,66 +1388,32 @@ function activeBorrowViews(
  * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  const [data, expansion, welfare, approved, overrides, prices, adminEvidence, displayOverrides] =
-    await Promise.all([
-      loadPublishedPipelineData(),
-      loadActiveBorrowExpansion(),
-      loadActiveWelfareExpansion(),
-      approvedCandidateIds(),
-      loadActiveRecipeOverrides(),
-      loadActivePriceExpansion(),
-      loadActiveAdminEvidenceExpansion(),
-      loadActiveDisplayOverrides(),
-    ]);
+  const [data, live, approved, overrides] = await Promise.all([
+    loadPublishedPipelineData(),
+    loadLiveRecipeData(),
+    approvedCandidateIds(),
+    loadActiveRecipeOverrides(),
+  ]);
   // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0141).
   const recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe] as const));
+  const viewer = recipeViewerWith(live, recipesById);
   // Admin-overlegg (ADR 0132) endrer ingredienslista per oppskrift → rebygg de berørte visningene med
   // overleggene anvendt FØR `pipelineRecipeView` (som regner skår på nytt fra lista – admin overstyrer
   // aldri skår). Sjelden (admin-redigert), så ingen caching her; den cachede borrow-stien beholdes når
   // det ikke finnes overlegg.
   if (overrides.size > 0) {
-    const welfareEvidence = welfare.welfareEvidenceByIngredientId;
     const embedded = data.recipes.map((recipe) =>
-      pipelineRecipeView(
-        applyRecipeOverrideIfAny(recipe, overrides),
-        expansion,
-        recipesById,
-        welfareEvidence,
-        undefined,
-        prices,
-        adminEvidence,
-        displayOverrides,
-      ),
+      viewer(applyRecipeOverrideIfAny(recipe, overrides)),
     );
     const reviewable = new Map(
       data.reviewable.map(
         (entry) =>
-          [
-            entry.candidateId,
-            pipelineRecipeView(
-              applyRecipeOverrideIfAny(entry.recipe, overrides),
-              expansion,
-              recipesById,
-              welfareEvidence,
-              undefined,
-              prices,
-              adminEvidence,
-              displayOverrides,
-            ),
-          ] as const,
+          [entry.candidateId, viewer(applyRecipeOverrideIfAny(entry.recipe, overrides))] as const,
       ),
     );
     return mergeApprovedReviewableViews(embedded, reviewable, approved);
   }
-  const { embedded, reviewable } = activeBorrowViews(
-    data,
-    recipesById,
-    expansion,
-    welfare,
-    prices,
-    adminEvidence,
-    displayOverrides,
-  );
+  const { embedded, reviewable } = activeBorrowViews(data, live, viewer);
   return mergeApprovedReviewableViews(embedded, reviewable, approved);
 }
 

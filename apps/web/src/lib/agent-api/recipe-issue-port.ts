@@ -36,6 +36,7 @@ import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
+import { loadRecipeViewer } from "@/lib/recipe-data";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadPackageWeight } from "./gap-fill-price";
 import { lookupGramPerBreadSlice, lookupMassFacts } from "./mass-facts";
@@ -412,7 +413,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         recipe: {
           ...describeRecipe(found.recipe, found.names),
           ...(found.issue.kind === "missing_servings"
-            ? { servingsBasis: recipeServingsBasis(found.recipe) }
+            ? { servingsBasis: recipeServingsBasis(found.recipe, await loadRecipeViewer()) }
             : {}),
         },
       };
@@ -445,12 +446,14 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
             "Stegene i denne oppskriften er alt rettet, og rettelsen er ikke tatt i bruk ennå. Gi fra deg oppgaven med release_task (not_attempted) og prøv igjen etter neste kjøring.",
         };
       }
+      const viewer = await loadRecipeViewer();
       try {
         const preview = buildResolutionPreview({
           recipe: found.recipe,
           issue: found.issue,
           resolution: build(normalized, {}),
           now: new Date().toISOString(),
+          viewer,
         });
         if (!preview.applied) {
           return {
