@@ -33,11 +33,12 @@
       {
         "ingredientId": "ing-mvt-loff",
         "displayQuantity": 3,
+        "displayQuantityMin": 2,
         "displayUnit": "stk",
         "canonicalQuantity": 90,
         "canonicalUnit": "g",
         "countedUnit": "skive",
-        "note": "2–3 skiver; helst brød med fast skorpe",
+        "note": "helst brød med fast skorpe",
         "section": "Arme riddere",
         "optional": false,
         "sourceLines": [
@@ -69,10 +70,11 @@
       {
         "ingredientId": "ing-mvt-kanel",
         "displayQuantity": 1,
+        "displayQuantityMin": 0.25,
         "displayUnit": "ts",
         "canonicalQuantity": 5,
         "canonicalUnit": "ml",
-        "note": "¼–1 ts; eller muskatnøtt eller annet malt krydder som passer til søt mat",
+        "note": "eller muskatnøtt eller annet malt krydder som passer til søt mat",
         "section": "Smakstilsetninger",
         "optional": true,
         "form": "malt",

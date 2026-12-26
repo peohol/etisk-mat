@@ -280,9 +280,33 @@ export function quantitiesNotHighestInRange(
   return wrong;
 }
 
-/** Bare til visning, og rundes derfor av her: hele tall fra 100, ellers tre sifre («2–3 cups» → 473 ml). */
-const roundMinimum = (value: number): number =>
-  value >= 100 ? Math.round(value) : Number(value.toPrecision(3));
+/**
+ * Kildelinjen når den oppgir et intervall som gjelder linjen på `position`. Ikke når mengden er en sum av
+ * flere kildelinjer, eller når en annen linje fra samme kildelinje alt har høyeste verdi («2–3 slices of
+ * bread, buttered»: intervallet gjelder brødet, ikke smøret). Ren funksjon.
+ */
+export function rangeSourceLine(
+  ingredients: readonly QuantifiedLine[],
+  position: number,
+): string | undefined {
+  const [sourceLine, ...others] = ingredients[position]?.sourceLines ?? [];
+  if (sourceLine === undefined || others.length > 0) return undefined;
+  if (sourceQuantityRange(sourceLine) === null) return undefined;
+  const settledByOther = ingredients.some((line, index) => {
+    const found = index === position ? null : lineRange(line);
+    return found?.followsRule === true && found.sourceLine === sourceLine;
+  });
+  return settledByOther ? undefined : sourceLine;
+}
+
+/**
+ * Nedre verdi i samme enhet som `highest`, ut fra forholdet mellom endepunktene. Bare til visning, og
+ * rundes derfor av: hele tall fra 100, ellers tre sifre («2–3 cups» → 473 ml). Ren funksjon.
+ */
+export function minimumOfRange(highest: number, range: { low: number; high: number }): number {
+  const value = (highest * range.low) / range.high;
+  return value >= 100 ? Math.round(value) : Number(value.toPrecision(3));
+}
 
 /**
  * Setter nedre verdi (`displayQuantityMin`) fra kildelinjen på en linje som regnes med høyeste verdi, så
@@ -293,8 +317,7 @@ export function withSourceRange(line: RecipeIngredient): RecipeIngredient {
   const { displayQuantityMin: _previous, ...rest } = line;
   const found = lineRange(line);
   if (!found?.followsRule || rest.displayQuantity === undefined) return rest;
-  const minimum = (rest.displayQuantity * found.range.low) / found.range.high;
-  return { ...rest, displayQuantityMin: roundMinimum(minimum) };
+  return { ...rest, displayQuantityMin: minimumOfRange(rest.displayQuantity, found.range) };
 }
 
 /**

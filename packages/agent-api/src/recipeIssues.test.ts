@@ -38,7 +38,25 @@ const QUANTITY = issue("issue-q-line8", "ill_defined_quantity");
 const EQUIPMENT = issue("issue-kniv", "unused_equipment", "warning");
 const DATA_GAP = issue("issue-miljo", "missing_environment", "warning");
 
-function setup(lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> = {}) {
+/** Brødet i «2–3 slices of bread, buttered», med høyeste verdi. */
+const BREAD: RecipeIssueRecipe["ingredients"][number] = {
+  position: 9,
+  ingredientId: "ing-brod",
+  name: "Brød",
+  displayQuantity: 3,
+  displayUnit: "stk",
+  countedUnit: "skive",
+  note: null,
+  optional: false,
+  unspecifiedQuantity: false,
+  section: null,
+  sourceLines: ["2–3 slices of bread, buttered"],
+};
+
+function setup(
+  lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> = {},
+  otherLines: RecipeIssueRecipe["ingredients"] = [],
+) {
   const base = fakePorts();
   const { queue, tasks, claim, find } = memoryQueue(base.ports.queue);
   let open = [QUANTITY, EQUIPMENT, DATA_GAP];
@@ -72,6 +90,7 @@ function setup(lineOverride: Partial<RecipeIssueRecipe["ingredients"][number]> =
                   section: null,
                   ...lineOverride,
                 },
+                ...otherLines,
               ],
               equipment: ["Kniv"],
               preparationSteps: [],
@@ -917,8 +936,12 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
   });
 
   it("av et intervall i oppskriften kan bare høyeste verdi settes (#616)", async () => {
-    const propose = async (displayQuantity: number, lineOverride: Parameters<typeof setup>[0]) => {
-      const { ports, claim, resolveOne } = setup(lineOverride);
+    const propose = async (
+      displayQuantity: number,
+      lineOverride: Parameters<typeof setup>[0],
+      otherLines: Parameters<typeof setup>[1] = [],
+    ) => {
+      const { ports, claim, resolveOne } = setup(lineOverride, otherLines);
       await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
       const task = resolveOne("issue-q-line8");
       claim(task.id);
@@ -949,6 +972,15 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     };
     expect(await propose(3, sum)).toMatchObject({ ok: true });
     expect(await propose(2, sum)).toMatchObject(rejected);
+    // Smøret deler kildelinje med brødet, som alt har høyeste verdi, og beholder sin egen mengde.
+    const butter = {
+      displayQuantity: 1,
+      displayUnit: "ss",
+      unspecifiedQuantity: false,
+      sourceLines: ["2–3 slices of bread, buttered"],
+    };
+    expect(await propose(1, butter, [BREAD])).toMatchObject({ ok: true });
+    expect(await propose(1, butter)).toMatchObject(rejected);
     // Uten intervall kan en valgfri linje beholde mengden den har.
     expect(
       await propose(2, { displayQuantity: 2, displayUnit: "ss", note: "valgfritt" }),
