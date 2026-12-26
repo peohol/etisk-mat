@@ -649,6 +649,18 @@
       }
     ],
     "tags": [],
+    "categories": {
+      "meals": [
+        "frokost",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "grot"
+      ]
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-01T12:13:42.306Z",

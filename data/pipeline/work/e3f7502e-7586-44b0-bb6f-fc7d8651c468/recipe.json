@@ -750,6 +750,18 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "pastarett",
+      "ovnsrett"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-12T19:34:26.178Z",

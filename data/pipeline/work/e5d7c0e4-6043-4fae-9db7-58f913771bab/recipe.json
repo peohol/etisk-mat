@@ -1181,10 +1181,21 @@
     }
   ],
   "tags": [
-    "saus",
-    "gresk",
-    "dip"
+    "gresk"
   ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "tilbehor"
+    ],
+    "dishTypes": [
+      "saus_dressing",
+      "dipp_rore"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-02T21:11:54.517Z",

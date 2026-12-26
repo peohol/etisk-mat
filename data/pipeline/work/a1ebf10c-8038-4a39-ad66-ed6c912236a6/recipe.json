@@ -416,9 +416,20 @@
     }
   ],
   "tags": [
-    "egg",
-    "frokost"
+    "egg"
   ],
+  "categories": {
+    "meals": [
+      "frokost",
+      "lunsj",
+      "kveldsmat"
+    ],
+    "servingRoles": [
+      "smarett",
+      "tilbehor"
+    ],
+    "dishTypes": []
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-03T07:16:28.891Z",

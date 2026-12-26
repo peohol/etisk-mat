@@ -1621,6 +1621,19 @@
     }
   ],
   "tags": [],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "tilbehor",
+      "snacks"
+    ],
+    "dishTypes": [
+      "dipp_rore"
+    ]
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T08:24:32.566Z",

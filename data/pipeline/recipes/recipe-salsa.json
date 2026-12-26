@@ -856,6 +856,20 @@
       }
     ],
     "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor",
+        "snacks"
+      ],
+      "dishTypes": [
+        "saus_dressing",
+        "dipp_rore"
+      ]
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T09:11:51.961Z",

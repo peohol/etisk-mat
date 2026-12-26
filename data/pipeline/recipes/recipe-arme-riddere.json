@@ -1144,9 +1144,19 @@
       }
     ],
     "tags": [
-      "frokost",
       "egg"
     ],
+    "categories": {
+      "meals": [
+        "frokost",
+        "kveldsmat"
+      ],
+      "servingRoles": [
+        "hovedrett",
+        "dessert"
+      ],
+      "dishTypes": []
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-26T06:31:52.851Z",

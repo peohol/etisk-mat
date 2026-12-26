@@ -1110,10 +1110,19 @@
         "isExampleData": false
       }
     ],
-    "tags": [
-      "salat",
-      "tilbehør"
-    ],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "salat"
+      ]
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-26T06:31:54.870Z",

@@ -1006,9 +1006,18 @@
     }
   ],
   "tags": [
-    "tilbehør",
     "søtpotet"
   ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "tilbehor",
+      "snacks"
+    ],
+    "dishTypes": []
+  },
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-26T06:31:56.809Z",

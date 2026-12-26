@@ -782,6 +782,18 @@
       }
     ],
     "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "tilbehor"
+      ],
+      "dishTypes": [
+        "salat"
+      ]
+    },
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-06-17T08:56:08.385Z",
