@@ -4,7 +4,12 @@ import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
-import { quantityText, STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
+import {
+  hasEstimatedQuantityNote,
+  quantityText,
+  STEP_PHASES,
+  stepKindPhaseTitle,
+} from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
   formatReferencePercent,
@@ -849,8 +854,14 @@ export function RecipeDetail({
                         derived: false,
                       } as const);
                     const canCycle = options.length > 1;
-                    // Avrundet, tetthets-/standardvekt-utledede mål er anslag ⇒ «~»-prefiks.
-                    const qtyText = `${current.derived ? "~" : ""}${quantityText(current.quantity, current.quantityMin, fmtQty)}`;
+                    // Mengden er anslått (stekefett, ADR 0184): «ca.», som for anslått antall porsjoner.
+                    // Avrundede, tetthets-/standardvekt-utledede mål får «~».
+                    const approximate = hasEstimatedQuantityNote(line)
+                      ? "ca. "
+                      : current.derived
+                        ? "~"
+                        : "";
+                    const qtyText = `${approximate}${quantityText(current.quantity, current.quantityMin, fmtQty)}`;
                     // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
                     // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.

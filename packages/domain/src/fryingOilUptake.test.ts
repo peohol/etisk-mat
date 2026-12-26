@@ -60,6 +60,7 @@ describe("olje til frityr (ADR 0184 pkt. 11)", () => {
 
   it("ser «frityr» i linjens tekst", () => {
     expect(mentionsDeepFrying(["til frityrsteking (solsikke- eller maisolje)"])).toBe(true);
+    expect(mentionsDeepFrying(["Oil for deep-frying"])).toBe(true);
     expect(mentionsDeepFrying(["til steking"])).toBe(false);
   });
 });
