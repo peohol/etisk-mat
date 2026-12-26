@@ -21,6 +21,8 @@ export interface RecipeCandidateRef {
   id: string;
   status: string;
   recipeId?: string;
+  /** Oppskriften har ingen serveringsrolle (#825) og kan ikke publiseres, heller ikke ved overstyring. */
+  missingServingRole?: boolean;
 }
 
 export interface RecipeReviewApplicationPlan {
@@ -95,6 +97,14 @@ export function planRecipeReviewApplication(
         skipped.push({ candidateId: decision.candidateId, reason: "kandidaten mangler recipeId" });
         warnings.push(
           `Godkjenning av ${decision.candidateId} hoppet over: kandidaten har ingen knyttet oppskrift.`,
+        );
+        continue;
+      }
+      if (candidate.missingServingRole) {
+        skipped.push({ candidateId: decision.candidateId, reason: "mangler serveringsrolle" });
+        warnings.push(
+          `Publisering av ${decision.candidateId} nektet: oppskriften mangler serveringsrolle. ` +
+            `Sett den med «pnpm pipeline set-categories», og kjør kommandoen på nytt.`,
         );
         continue;
       }

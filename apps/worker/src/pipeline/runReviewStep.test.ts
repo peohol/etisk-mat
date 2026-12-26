@@ -58,6 +58,7 @@ function recipe(): Recipe {
     title: "Testrett",
     slug: "testrett",
     servings: 2,
+    categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
     ingredients: [
       {
         ingredientId: "ing-x",
@@ -152,6 +153,21 @@ describe("runReviewStep", () => {
     // Skårene er påført den publiserte oppskriften, og status er satt.
     expect(result.data?.recipe.scores).toHaveLength(1);
     expect(result.data?.recipe.status).toBe("published");
+  });
+
+  it("publiserer ikke en ellers klar rett uten serveringsrolle (#825)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const { categories: _categories, ...uncategorized } = recipe();
+    const result = await runReviewStep(
+      candidate(),
+      uncategorized,
+      [score(0.8)],
+      explanation,
+      createStubModelClient(() => PASS),
+      stores(saved),
+    );
+    expect(result.data?.decision.blockers).toEqual(["Mangler serveringsrolle."]);
+    expect(result.candidate.status).toBe("needs_review");
   });
 
   it("viser skeptikeren kildelinjen bak hver ingrediens, og gjør funn om feil kobling til en sak på linjen (#787)", async () => {

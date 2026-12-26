@@ -16,6 +16,7 @@ import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
   currentRecipeReviewDecisions,
+  hasServingRole,
   recipeAllergensOf,
   isFreshNote,
   recipeDietOf,
@@ -1346,17 +1347,27 @@ export function mergeApprovedReviewableViews(
   return [...byId.values()];
 }
 
-/** Kandidat-id-er admin har godkjent for publisering (Supabase). Tom mengde ved feil/ukonfigurert. */
+/**
+ * Kandidat-id-er admin har godkjent for publisering (Supabase). Tom mengde ved feil/ukonfigurert. En oppskrift
+ * uten serveringsrolle regnes ikke som godkjent (#825).
+ */
 async function approvedCandidateIds(): Promise<Set<string>> {
+  const { reviewable } = loadPipelineReference();
   const decisions = currentRecipeReviewDecisions(
     await loadRecipeReviewDecisions(),
-    loadPipelineReference().reviewable.map(({ candidateId, sourceRefetchedAt }) => ({
+    reviewable.map(({ candidateId, sourceRefetchedAt }) => ({
       id: candidateId,
       ...(sourceRefetchedAt ? { sourceRefetchedAt } : {}),
     })),
   );
+  const withoutServingRole = new Set(
+    reviewable.filter(({ recipe }) => !hasServingRole(recipe)).map((entry) => entry.candidateId),
+  );
   return new Set(
-    decisions.filter((decision) => decision.decision === "approved").map((d) => d.candidateId),
+    decisions
+      .filter((decision) => decision.decision === "approved")
+      .map((decision) => decision.candidateId)
+      .filter((id) => !withoutServingRole.has(id)),
   );
 }
 

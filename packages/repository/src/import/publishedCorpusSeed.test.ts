@@ -97,6 +97,7 @@ function publishedRecipeFixture(overrides: Record<string, unknown> = {}): unknow
     slug: "demo-rett",
     description: "En demo-rett for testing.",
     servings: 2,
+    categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
     ingredients: [
       { ingredientId: "ing-mvt-gulrot", displayQuantity: 1, displayUnit: "stk", optional: false },
       { ingredientId: "ing-demo-utkast", displayQuantity: 1, displayUnit: "stk", optional: false },

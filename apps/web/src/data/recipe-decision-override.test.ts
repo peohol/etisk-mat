@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { checkRecipeDecision } from "./recipe-decision-override";
+import { checkRecipeDecision as check } from "./recipe-decision-override";
+
+const checkRecipeDecision = (
+  input: Omit<Parameters<typeof check>[0], "hasServingRole"> & { hasServingRole?: boolean },
+) => check({ hasServingRole: true, ...input });
 
 describe("redaktørens beslutning om en oppskrift (ADR 0189)", () => {
   it("godtar forkasting uten markør", () => {
@@ -23,5 +27,14 @@ describe("redaktørens beslutning om en oppskrift (ADR 0189)", () => {
     expect(
       checkRecipeDecision({ decision: "approved", overrideRequested: true, openBlockerCount: 0 }),
     ).toEqual({ ok: true, marker: "[Overstyrte publiseringskontrollen]" });
+  });
+
+  it("lar ikke overstyring publisere en oppskrift uten serveringsrolle (#825)", () => {
+    const input = { overrideRequested: true, openBlockerCount: 0, hasServingRole: false };
+    expect(checkRecipeDecision({ decision: "approved", ...input })).toEqual({
+      ok: false,
+      status: "missing_serving_role",
+    });
+    expect(checkRecipeDecision({ decision: "rejected", ...input }).ok).toBe(true);
   });
 });

@@ -108,7 +108,12 @@ describe("intervall av porsjoner (#674)", () => {
 });
 
 describe("antallets opprinnelse i oppskriften (#674)", () => {
-  const recipe = { servings: 4, status: "published", ingredients: [] as unknown } as Recipe;
+  const recipe = {
+    servings: 4,
+    status: "published",
+    categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
+    ingredients: [],
+  } as unknown as Recipe;
 
   it("merker et anslag, og fjerner merket når kilden oppgir antallet", () => {
     const marked = withServingsOrigin(recipe, {});
@@ -125,7 +130,14 @@ describe("antallets opprinnelse i oppskriften (#674)", () => {
     expect(approved).toMatchObject({ servings: 6, servingsNotInSource: true });
     expect(hasUndecidedServings(approved)).toBe(false);
     expect(isReadyForCatalog(approved)).toBe(true);
-    expect(isReadyForCatalog({ status: "draft" })).toBe(false);
+    expect(isReadyForCatalog({ ...recipe, status: "draft" })).toBe(false);
+  });
+
+  it("holder en oppskrift uten serveringsrolle ute av katalogen, men måltid og rettstype kan mangle (#825)", () => {
+    const noRole = { meals: ["middag" as const], servingRoles: [], dishTypes: ["suppe" as const] };
+    for (const categories of [undefined, noRole]) {
+      expect(isReadyForCatalog({ ...recipe, categories })).toBe(false);
+    }
   });
 
   it("glemmer godkjenningen når oppskriften standardiseres på nytt", () => {

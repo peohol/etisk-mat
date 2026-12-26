@@ -30,6 +30,12 @@ describe("evaluatePublication", () => {
     expect(d.blockers.some((b) => b.includes("kilde"))).toBe(true);
   });
 
+  it("holder tilbake en oppskrift uten serveringsrolle (#825)", () => {
+    const d = evaluatePublication({ ...okInput, hasServingRole: false });
+    expect(d).toMatchObject({ status: "hold", blockers: ["Mangler serveringsrolle."] });
+    expect(evaluatePublication({ ...okInput, hasServingRole: true }).status).toBe("publish");
+  });
+
   it("holder tilbake eksempeldata", () => {
     const d = evaluatePublication({ ...okInput, isExampleData: true });
     expect(d.status).toBe("hold");
