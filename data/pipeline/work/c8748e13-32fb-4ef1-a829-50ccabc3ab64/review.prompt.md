@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.1.1)
+# Oppgave (versjon skeptic-review@0.2.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -16,6 +16,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - svak eller feilprioritert kildebruk (jf. kildehierarkiet)
 - sannsynlige merge-feil i ingrediensidentitet
 - oversettelsesfeil
+- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,
+  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og
+  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
+  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
+  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -58,3 +63,11 @@ Skårer:
 Forklaring (kort): Potetmos får rundt 64 av 100 på helse og 79 på miljø. Dyrevelferd er rundt 83, og det er mest smøret som trekker ned: Det gir omtrent en tredel av kaloriene. Samlet etikkskår er rundt 76. Tallene er usikre, særlig for dyrevelferd. Salt, pepper og muskatnøtt er ikke regnet med, fordi de ikke har noen mengde i oppskriften.
 Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 64 (confidence 43 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 16,1 av 35, uheldig næringsbelastning 32,1 av 35, makroprofil 11,1 av 20 og kostråd-samsvar 5,0 av 10. Miljø 79 (confidence 64 %) dekker 90 av 90 vektpoeng: klimagassutslipp 22,2 av 28, arealbeslag 13,4 av 17, pesticid- og økotoksisk belastning 9,2 av 11, vannbruk 7,2 av 11, biodiversitet og avskoging 17,2 av 22, eutrofiering og forsuring 10,2 av 11. Dyrevelferd 83 (confidence 15 %) er kalorivektet med potensmiddel (r = 0,5). Smør står for rundt 35 % av kaloriene og melk for rundt 2 %. Etikk 76 (confidence 34 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.
 Forbehold: Dyrevelferdsskåren har svært lav sikkerhet (15 %) og bør leses som et grovt anslag. Helse (43 %) og etikk (34 %) er også usikre. | Salt, pepper og muskatnøtt har ingen mengde i oppskriften og er ikke med i skårene. Saltet i kokevannet er heller ikke regnet med. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
+
+Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
+[0] Potet (melne poteter, ca. mengde) ← «About 1 kg/2¼ lb starchy (floury) potatoes»
+[1] Smør ← «60 g/4 tablespoons butter»
+[2] Melk (eller kaffefløte eller matfløte) ← «60 ml/¼ cup milk, half-and-half, or light cream»
+[3] Salt (etter smak, og ca. 1 ss i kokevannet) ← «Salt»
+[4] Pepper (etter smak) ← «Pepper»
+[5] Muskatnøtt (etter smak) ← «Nutmeg (optional)»

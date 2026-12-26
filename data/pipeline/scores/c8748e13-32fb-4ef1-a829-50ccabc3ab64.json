@@ -10,7 +10,7 @@
       "confidence": 0.4259868421052636,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T16:02:28.515Z",
+      "computedAt": "2026-12-26T16:18:41.417Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -222,7 +222,7 @@
       "confidence": 0.6438492063492065,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T16:02:28.515Z",
+      "computedAt": "2026-12-26T16:18:41.417Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -336,7 +336,7 @@
       "confidence": 0.15,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-26T16:02:28.515Z",
+      "computedAt": "2026-12-26T16:18:41.417Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 37.1 % av kaloriene og trekker skåren til 83.3/100.",
         "factors": [
@@ -394,7 +394,7 @@
       "confidence": 0.3416058141167133,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T16:02:28.515Z",
+      "computedAt": "2026-12-26T16:18:41.417Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
