@@ -84,6 +84,22 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     expect(view.priceComplete).not.toBe(true);
   });
 
+  it("dijonsennep: 1 ts veier 5 g, og næring lånes ikke (#718)", () => {
+    const view = viewWith([
+      {
+        ingredientId: "ing-dijonsennep",
+        displayQuantity: 1,
+        displayUnit: "ts",
+        canonicalQuantity: 5,
+        canonicalUnit: "ml",
+        optional: false,
+      },
+    ]);
+    // Fasit: Matvaretabellen 12.008 «Sennep», 1 dl = 100 g.
+    expect(view.ingredientContributions[0]!.grams).toBeCloseTo(5, 5);
+    expect(view.ingredientContributions[0]!.nutrients).toEqual({});
+  });
+
   it("stk-linje uten kildebelagt vekt: ingen gram, og tallene er delsum", () => {
     const view = viewWith([
       grams(withPrice.id, 100),
