@@ -12,6 +12,7 @@ import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
 import {
   agentEnvironmentEvidence,
   describeEnvironmentLookup,
+  isAgentEnvironmentFill,
   isSameAgentEnvironmentFill,
   isSameAgentWelfareFill,
 } from "./agent-fill";
@@ -168,6 +169,18 @@ export function createWebGapPort(): GapPort {
         if (!repo)
           return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
         try {
+          // Et hull kan ha klimatall fra før (#801). Tall en redaktør har lagt inn, erstattes aldri.
+          const stored = (await repo.list()).filter(
+            (item) => item.subjectId === ingredientId && item.dimension === dimension,
+          );
+          if (stored.length > 0 && !isAgentEnvironmentFill(stored)) {
+            return {
+              ok: false,
+              code: "ineligible",
+              message:
+                "Ingrediensen har miljøtall lagt inn av en redaktør, men mangler økotoksisitet. Gi fra deg oppgaven med blocked.",
+            };
+          }
           await repo.replaceFor(ingredientId, dimension, items);
         } catch {
           return { ok: false, code: "error", message: "Klarte ikke å lagre. Prøv igjen." };
@@ -176,7 +189,11 @@ export function createWebGapPort(): GapPort {
         return {
           ok: true,
           stored: items.length,
-          summary: `Klima- og miljøtall for «${gap.name}» fra ${source}.`,
+          summary:
+            `Klima- og miljøtall for «${gap.name}» fra ${source}.` +
+            (items.some((item) => item.valueUnit === "biodiversity_risk")
+              ? ""
+              : " Avskogingsrisiko mangler: rubrikken har ingen regel for valget."),
         };
       }
 

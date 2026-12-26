@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
+  EvidenceItem,
   Ingredient,
   IngredientDisplayOverride,
   IngredientReviewDecision,
@@ -25,6 +26,18 @@ vi.mock("@/lib/supabase/ingredient-data-borrow", async (original) => ({
 vi.mock("@/lib/supabase/ingredient-display-override", async (original) => ({
   ...(await original<object>()),
   loadIngredientDisplayOverridesStrict: async () => state.overrides,
+}));
+
+const stored: { evidence: EvidenceItem[] } = { evidence: [] };
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("@/lib/supabase/ingredient-admin-evidence", async (original) => ({
+  ...(await original<object>()),
+  getIngredientAdminEvidenceRepository: () => ({
+    list: async () => stored.evidence,
+    replaceFor: async (_id: string, _dimension: string, items: EvidenceItem[]) => {
+      stored.evidence = items;
+    },
+  }),
 }));
 
 const { createWebGapPort } = await import("./gap-port");
@@ -66,6 +79,29 @@ describe("hullista agentkøen bygger på", () => {
 
   it("har med hullene til en godkjent ny ingrediens", async () => {
     expect(await gapsForDraft()).toEqual(expect.arrayContaining(["nutrition", "environment"]));
+  });
+
+  const fillEnvironment = () =>
+    createWebGapPort().fillGap({
+      ingredientId: DRAFT.id,
+      dimension: "environment",
+      lookupKey: "Other Vegetables+agb:20059",
+      rationale: "Bladgrønnsak uten egen kategori.",
+      filledBy: "test",
+    });
+
+  it("lagrer også økotoksisitet og avskogingsrisiko når miljøhullet fylles (#801)", async () => {
+    stored.evidence = [];
+    expect(await fillEnvironment()).toMatchObject({ ok: true, stored: 7 });
+    expect(stored.evidence.map((item) => item.valueUnit)).toEqual(
+      expect.arrayContaining(["kg_co2e", "ctue_ecotox", "biodiversity_risk"]),
+    );
+    // Et eldre agentvalg kan erstattes, men aldri tall en redaktør har lagt inn.
+    expect(await fillEnvironment()).toMatchObject({ ok: true });
+    const edited = stored.evidence.map((item) => ({ ...item, notes: "Lagt inn av redaktør." }));
+    stored.evidence = edited;
+    expect(await fillEnvironment()).toMatchObject({ ok: false, code: "ineligible" });
+    expect(stored.evidence).toBe(edited);
   });
 
   // En halv liste ser ut som at hullene er borte, og da ville gyldige oppgaver blitt avbrutt.

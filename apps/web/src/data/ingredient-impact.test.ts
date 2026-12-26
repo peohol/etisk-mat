@@ -99,7 +99,19 @@ describe("impactScoresFromEvidence – union-mekanismen (admin-bevis, Fase 5 sli
       [],
     );
     expect(result.environmentScore).not.toBeNull();
-    expect(result.hasClimate).toBe(false);
+    expect(result.environmentCovered).toBe(false);
+  });
+
+  it("klimatall uten økotoksisitet er ikke full miljødekning (#801)", () => {
+    const evidence = pipelineEnvironmentEvidenceByIngredientId.get("ing-mvt-gulrot") ?? [];
+    const covered = (items: typeof evidence) =>
+      impactScoresFromEvidence(
+        syntheticIngredient({ id: "ing-mvt-gulrot", category: "grønnsak" }),
+        items,
+        [],
+      ).environmentCovered;
+    expect(covered(evidence)).toBe(true);
+    expect(covered(evidence.filter((item) => item.valueUnit !== "ctue_ecotox"))).toBe(false);
   });
 
   it("uten bevis: ingen skår", () => {

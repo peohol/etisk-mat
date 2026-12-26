@@ -35,6 +35,9 @@ const GAPS: OpenGap[] = [
   },
 ];
 
+/** Røtter i P&N, med økotoksisitet fra AGRIBALYSE-raden for ingefær. */
+const ROOT_VEGETABLES = "Root Vegetables+agb:11074";
+
 const FILL_TASK: AgentTask = {
   ...TASK,
   subjectId: "ing-ingefaer",
@@ -53,7 +56,7 @@ const REVIEW_TASK: AgentTask = {
   claimedBy: "k-kon",
   payload: {
     fillTaskId: FILL_TASK.id,
-    lookupKey: "Root Vegetables",
+    lookupKey: ROOT_VEGETABLES,
     rationale: "Ingefær er en rotstokk.",
     slug: "ingefaer",
   },
@@ -218,13 +221,17 @@ describe("fyll hull via agent-API-et", () => {
         },
       });
     expect(await fill({ lookupKey: "agb:0" })).toMatchObject({ code: "invalid_lookup" });
+    // P&N alene mangler økotoksisitet, så hullet ville stått åpent etterpå (#801).
+    for (const lookupKey of ["Cheese", "Cheese+agb:0", "Ost+agb:19590"]) {
+      expect(await fill({ lookupKey }), lookupKey).toMatchObject({ code: "invalid_lookup" });
+    }
     // match gjelder bare næring.
     expect(await fill({ lookupKey: "agb:31034", match: "proxy" })).toMatchObject({
       code: "invalid_input",
     });
     expect(fills).toEqual([]);
     expect(await fill({ lookupKey: "agb:31034" })).toMatchObject({ ok: true });
-    expect(fills).toEqual([expect.objectContaining({ lookupKey: "agb:31034" })]);
+    expect(fills.map((entry) => entry.lookupKey)).toEqual(["agb:31034"]);
   });
 
   it("enqueue_gap_tasks legger bare fyllbare hull i køen (kun koordinator)", async () => {
@@ -247,7 +254,7 @@ describe("fyll hull via agent-API-et", () => {
       input: {
         taskId: FILL_TASK.id,
         claimToken: TOKEN,
-        lookupKey: "Root Vegetables",
+        lookupKey: ROOT_VEGETABLES,
         rationale: "Ingefær er en rotstokk; nærmeste kategori i snapshotet.",
       },
     });
@@ -255,7 +262,7 @@ describe("fyll hull via agent-API-et", () => {
     expect(fills).toEqual([
       expect.objectContaining({ ingredientId: "ing-ingefaer", dimension: "environment" }),
     ]);
-    expect(completed[0]).toMatchObject({ fill: { lookupKey: "Root Vegetables" } });
+    expect(completed[0]).toMatchObject({ fill: { lookupKey: ROOT_VEGETABLES } });
     expect(enqueued).toEqual([
       expect.objectContaining({ kind: "quality_check", subjectDetail: "environment" }),
     ]);
@@ -283,7 +290,7 @@ describe("fyll hull via agent-API-et", () => {
         input: {
           taskId: FILL_TASK.id,
           claimToken: TOKEN,
-          lookupKey: "Root Vegetables",
+          lookupKey: ROOT_VEGETABLES,
           rationale: "Dette er en begrunnelse.",
         },
       }),
@@ -298,7 +305,7 @@ describe("fyll hull via agent-API-et", () => {
       input: {
         taskId: FILL_TASK.id,
         claimToken: TOKEN,
-        lookupKey: "Root Vegetables",
+        lookupKey: ROOT_VEGETABLES,
         rationale: "Ingefær er en rotstokk; nærmeste kategori i snapshotet.",
       },
     });
@@ -342,7 +349,7 @@ describe("fyll hull via agent-API-et", () => {
       {
         ingredientId: "ing-ingefaer",
         dimension: "environment",
-        lookupKey: "Root Vegetables",
+        lookupKey: ROOT_VEGETABLES,
         rationale: "Ingefær er en rotstokk.",
       },
     ]);
@@ -352,7 +359,7 @@ describe("fyll hull via agent-API-et", () => {
         subjectDetail: "environment",
         payload: expect.objectContaining({
           rejected: {
-            lookupKey: "Root Vegetables",
+            lookupKey: ROOT_VEGETABLES,
             reason: "Ingefær er et krydder, ikke en rotgrønnsak.",
           },
         }),
@@ -379,7 +386,7 @@ describe("fyll hull via agent-API-et", () => {
         kind: "fill_gap",
         subjectDetail: "environment",
         blocked: { reason: "rejected_by_review", note: reason },
-        payload: expect.objectContaining({ rejected: { lookupKey: "Root Vegetables", reason } }),
+        payload: expect.objectContaining({ rejected: { lookupKey: ROOT_VEGETABLES, reason } }),
       }),
     ]);
     expect(steps).toEqual(["revert", "enqueue:fill_gap", "complete"]);
@@ -477,7 +484,7 @@ describe("fyll hull via agent-API-et", () => {
     const input = {
       taskId: FILL_TASK.id,
       claimToken: TOKEN,
-      lookupKey: "Root Vegetables",
+      lookupKey: ROOT_VEGETABLES,
       rationale: "Ingefær er en rotstokk; nærmeste kategori i snapshotet.",
     };
     expect(await dispatch(ports, KUNNSKAP, { action: "fill_gap", input })).toMatchObject({

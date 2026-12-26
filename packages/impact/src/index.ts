@@ -23,9 +23,11 @@ import {
   type PooreNemecekSelection,
 } from "./pooreNemecek";
 import acquiredEnvironmentJson from "./fixtures/acquired-environment-selection.json";
-import { BiodiversitySelectionSchema } from "./biodiversityRubric";
+import { BiodiversitySelectionSchema, suggestBiodiversityRisk } from "./biodiversityRubric";
+import { AGENT_FILLED_PRODUCTS, ECOTOX_SELECTION } from "./environmentCompletion";
 import acquiredBiodiversityJson from "./fixtures/acquired-biodiversity-selection.json";
 import {
+  agribalyseProductForLookupKey,
   ALL_AGRIBALYSE_FALLBACK_SELECTION,
   buildAgribalyseFallbackEvidence,
 } from "./agribalyseFallback";
@@ -194,6 +196,10 @@ interface EcotoxRow {
   ctuePerKg: number;
   /** AGRIBALYSE-radnavn (fransk) for sporbarhet. */
   agbName: string;
+  /** Hvorfor raden er valgt, når den ikke er samme vare. */
+  rationale?: string;
+  /** Raden er en annen, lignende vare. */
+  standIn?: boolean;
 }
 
 // Verifiserte CTUe/kg fra AGRIBALYSE v3.2 «Synthese» (rå varianter). Demo-ids (Matvaretabellen) +
@@ -245,6 +251,17 @@ const ECOTOX_ROWS: EcotoxRow[] = [
   { ingredientId: "ing-mvt-miso", ctuePerKg: 19.0, agbName: "Miso" },
   { ingredientId: "ing-mvt-squash", ctuePerKg: 4.58, agbName: "Courgette, pulpe et peau, crue" },
   { ingredientId: "ing-mvt-potet", ctuePerKg: 5.71, agbName: "Pomme de terre, sans peau, crue" },
+  ...ECOTOX_SELECTION.map(({ ingredientId, code, rationale, standIn }) => {
+    const product = agribalyseProductForLookupKey(`agb:${code}`);
+    if (!product) throw new Error(`Ukjent AGRIBALYSE-kode ${code} for ${ingredientId} (#801).`);
+    return {
+      ingredientId,
+      ctuePerKg: product.ctuePerKg,
+      agbName: product.product,
+      rationale,
+      standIn,
+    };
+  }),
 ];
 
 function buildEcotoxEvidence(row: EcotoxRow): EvidenceItem {
@@ -258,9 +275,11 @@ function buildEcotoxEvidence(row: EcotoxRow): EvidenceItem {
     valueUnit: "ctue_ecotox",
     valueBasis: "per_kg",
     source: agribalyseSource(`srcm-agb-ecotox-${row.ingredientId}`),
-    confidence: 0.7,
+    confidence: row.standIn ? 0.5 : 0.7,
     retrievedAt: TS,
-    notes: VERIFY_ECOTOX,
+    notes: [VERIFY_ECOTOX, row.standIn && "Stedfortreder.", row.rationale]
+      .filter(Boolean)
+      .join(" "),
   });
 }
 
@@ -344,6 +363,17 @@ const BIO_ROWS: BioRow[] = [
   { ingredientId: "ing-mvt-miso", risk: "very_high", commodity: "soya" },
   { ingredientId: "ing-mvt-squash", risk: "low", commodity: "squash (temperert)" },
   { ingredientId: "ing-mvt-potet", risk: "low", commodity: "potet (temperert)" },
+  // Ingredienser med klimatall fra AGRIBALYSE (ADR 0107), der råvaren har samme risiko som P&N-produktet
+  // rubrikken alt klassifiserer: Olive Oil, Other Vegetables, Onions & Leeks, Beet Sugar, Apples og Wine (#801).
+  { ingredientId: "ing-mvt-oliven", risk: "low", commodity: "oliven (middelhav)" },
+  { ingredientId: "ing-mvt-paprika", risk: "low", commodity: "paprika (temperert)" },
+  { ingredientId: "ing-mvt-jalape-o", risk: "low", commodity: "chili (grønnsak)" },
+  { ingredientId: "ing-mvt-koriander", risk: "low", commodity: "koriander (fersk urt)" },
+  { ingredientId: "ing-mvt-hvitlokspulver", risk: "low", commodity: "hvitløk (temperert)" },
+  { ingredientId: "ing-mvt-sukker", risk: "low", commodity: "sukkerbete (temperert)" },
+  { ingredientId: "ing-mvt-eplecidereddik", risk: "low", commodity: "epler (temperert)" },
+  { ingredientId: "ing-vineddik", risk: "low", commodity: "druer (temperert)" },
+  { ingredientId: "ing-mvt-balsamicoeddik", risk: "low", commodity: "druer (temperert)" },
 ];
 
 function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
@@ -364,14 +394,44 @@ function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
   });
 }
 
+/**
+ * Avskogingsrisikoen som følger av et P&N-produkt (ADR 0076), eller `null` når rubrikken ikke har en
+ * regel for produktet (banan, kassava og rørsukker).
+ */
+export function buildProductBiodiversityEvidence(
+  ingredientId: string,
+  pooreNemecekProduct: string,
+): EvidenceItem | null {
+  const suggestion = suggestBiodiversityRisk("", undefined, pooreNemecekProduct);
+  return suggestion ? buildBiodiversityEvidence({ ingredientId, ...suggestion }) : null;
+}
+
 /** Auto-hentede biodiversitets-mappinger (acquire-gaps, ADR 0076). Validert ved innlasting. */
 const ACQUIRED_BIO_ROWS: readonly BioRow[] = z
   .array(BiodiversitySelectionSchema)
   .parse(acquiredBiodiversityJson)
   .map((row) => ({ ingredientId: row.ingredientId, risk: row.risk, commodity: row.commodity }));
 
-/** Kuratert (DeDuCE-utvidelse) + auto-hentet. Datadrevet på linje med P&N (ADR 0076). */
-const ALL_BIO_ROWS: readonly BioRow[] = [...BIO_ROWS, ...ACQUIRED_BIO_ROWS];
+/**
+ * Rader for ingredienser med P&N-produkt uten egen rad: risikoen følger av produktet (ADR 0076, #801).
+ * Produkter rubrikken ikke har en regel for (banan), får ingen rad.
+ */
+const EXPLICIT_BIO_IDS = new Set(
+  [...BIO_ROWS, ...ACQUIRED_BIO_ROWS].map((row) => row.ingredientId),
+);
+const PRODUCT_BIO_ROWS: readonly BioRow[] = [
+  ...ALL_POORE_NEMECEK_SELECTION.map(
+    ({ ingredientId, product }) => [ingredientId, product] as const,
+  ),
+  ...Object.entries(AGENT_FILLED_PRODUCTS),
+].flatMap(([ingredientId, product]) => {
+  if (EXPLICIT_BIO_IDS.has(ingredientId)) return [];
+  const suggestion = suggestBiodiversityRisk("", undefined, product);
+  return suggestion ? [{ ingredientId, ...suggestion }] : [];
+});
+
+/** Kuratert (DeDuCE-utvidelse) + auto-hentet + fra P&N-produktet. */
+const ALL_BIO_ROWS: readonly BioRow[] = [...BIO_ROWS, ...ACQUIRED_BIO_ROWS, ...PRODUCT_BIO_ROWS];
 
 // Data-integritetsinvariant (jf. P&N): ingen ingrediens kan ha to biodiversitets-mappinger.
 (() => {
@@ -1033,6 +1093,7 @@ const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set([
   "ing-rodlok",
   "ing-yoghurt",
   "ing-vineddik",
+  ...Object.keys(AGENT_FILLED_PRODUCTS),
 ]);
 
 /**
@@ -1088,6 +1149,7 @@ export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, Evidence
   buildPipelineWelfareEvidence(INGREDIENT_WELFARE_SOURCES);
 
 export * from "./pooreNemecek";
+export * from "./environmentLookup";
 export {
   buildAgribalyseFallbackEvidence,
   AgribalyseFallbackSelectionSchema,

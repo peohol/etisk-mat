@@ -491,13 +491,13 @@ describe("runReviewStep", () => {
         saveDraft: () => Promise.resolve(),
         getById: (id) => Promise.resolve(ingredients.get(id)),
       },
-      // ing-a har klimatall, ing-b mangler ⇒ kilden er aktiv, og ing-b er et ekte hull.
+      // ing-a har klimatall og økotoksisitet, ing-b mangler ⇒ kilden er aktiv, og ing-b er et ekte hull.
       evidence: {
         nutritionFor: () => Promise.resolve([]),
         environmentFor: (id) =>
           Promise.resolve(
             id === "ing-a"
-              ? [envEvidence("ing-a")]
+              ? [envEvidence("ing-a"), { ...envEvidence("ing-a"), valueUnit: "ctue_ecotox" }]
               : // Et avskogingsflagg er ikke klimatall (#750).
                 [
                   {

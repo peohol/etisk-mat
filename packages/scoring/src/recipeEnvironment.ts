@@ -86,7 +86,7 @@ export interface RecipeEnvironmentPerServing {
 export function findEnvironmentPerGram(
   evidence: EvidenceItem[],
   ingredientId: string,
-  unit: EnvironmentUnit,
+  unit: EnvironmentUnit | "ctue_ecotox",
 ): number | undefined {
   for (const ev of evidence) {
     if (ev.subjectType !== "ingredient") continue;
@@ -102,12 +102,23 @@ export function findEnvironmentPerGram(
 }
 
 /**
- * Har ingrediensen klimatall? Det er dette «miljø er dekket» betyr, i hull-oversikten, pipelinen og
- * oppskriftsvisningen (#750). Et avskogingsflagg eller en annen miljøindikator alene er ikke nok: da
- * teller ingrediensen 0 i rettens klimatall, uten at noen får beskjed.
+ * Har ingrediensen klimatall? Et avskogingsflagg eller en annen miljøindikator alene er ikke nok: da
+ * teller ingrediensen 0 i rettens klimatall, uten at noen får beskjed (#750).
  */
 export function hasClimateValue(evidence: EvidenceItem[], ingredientId: string): boolean {
   return findEnvironmentPerGram(evidence, ingredientId, "kg_co2e") !== undefined;
+}
+
+/**
+ * Er miljø dekket for ingrediensen, i hull-oversikten, agentkøen og pipelinen? Det krever klimatall og
+ * økotoksisitet. Mangler økotoksisiteten, vurderes den delen av skåren på de andre ingrediensene alene
+ * (#801). Avskogingsrisiko følger av rubrikken i koden og er ikke noe en agent kan fylle, så den teller ikke.
+ */
+export function hasEnvironmentCoverage(evidence: EvidenceItem[], ingredientId: string): boolean {
+  return (
+    hasClimateValue(evidence, ingredientId) &&
+    findEnvironmentPerGram(evidence, ingredientId, "ctue_ecotox") !== undefined
+  );
 }
 
 /**

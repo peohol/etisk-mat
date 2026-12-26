@@ -20,7 +20,7 @@ import {
 } from "@etisk-mat/domain";
 import {
   agribalyseLookupKey,
-  agribalyseProductForLookupKey,
+  isCompleteEnvironmentLookup,
   pooreNemecekProducts,
   searchAgribalyseProducts,
   suggestPooreNemecekProduct,
@@ -324,9 +324,9 @@ function gapLookupOptions(
 /** Er oppslaget lovlig for dimensjonen? Koden henter tallene; ukjente oppslag avvises før noe skrives. */
 function isValidGapLookup(dimension: FillableGapDimension, lookupKey: string): boolean {
   if (dimension === "price") return parseMarkedPriceLookupKey(lookupKey) !== null;
+  if (dimension === "environment") return isCompleteEnvironmentLookup(lookupKey);
   if (gapLookupOptions(dimension).includes(lookupKey)) return true;
-  if (dimension === "nutrition") return nutritionSnapshotFoodId(lookupKey) !== null;
-  return dimension === "environment" && agribalyseProductForLookupKey(lookupKey) !== undefined;
+  return dimension === "nutrition" && nutritionSnapshotFoodId(lookupKey) !== null;
 }
 
 /** Hva agenten skal gjøre når oppslaget ikke er lovlig. */
@@ -335,7 +335,7 @@ const INVALID_LOOKUP_MESSAGES: Record<FillableGapDimension, string> = {
   nutrition:
     "Ukjent oppslag. Gi id-en til en utlåner fra gap_options, eller «mvt:<matvarekode>» fra nutrition_candidates.",
   environment:
-    "Ukjent oppslag. Gi en kategori fra gap_options, eller «agb:<kode>» fra environment_candidates.",
+    "Oppslaget er ukjent eller ufullstendig. Poore & Nemecek har ikke økotoksisitet, så gi «<kategori>+agb:<kode>»: kategorien fra gap_options og raden for samme vare (eller nærmeste) fra environment_candidates, f.eks. «Cheese+agb:19590». Passer ingen kategori, gi bare «agb:<kode>».",
   welfare: "Ukjent oppslag. Velg et av valgene fra gap_options.",
 };
 
@@ -662,7 +662,7 @@ export const ACTIONS = [
   defineAction({
     name: "gap_options",
     description:
-      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø; products viser tallene per kg, og passer ingen forsvarlig, søk i AGRIBALYSE med environment_candidates), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders; passer ingen, søk med nutrition_candidates og gi «mvt:<matvarekode>») eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
+      "Lovlige valg når du fyller et hull: produktkategoriene i Poore & Nemecek-snapshotet (miljø; products viser tallene per kg. lookupKey er «<kategori>+agb:<kode>», der koden er raden fra environment_candidates som gir økotoksisiteten. Passer ingen kategori forsvarlig, gi bare «agb:<kode>»), kildedyrene i velferdsregisteret (dyrevelferd), ingrediensene med egne Matvaretabellen-tall som næring kan lånes fra (næring; bruk id-en som lookupKey, navnene står i lenders; passer ingen, søk med nutrition_candidates og gi «mvt:<matvarekode>») eller hvordan du velger varer i Kassalapp (pris). Gi ingrediensnavnet for å få kodens forslag som startpunkt – vurder det selv, det kan være feil.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -689,7 +689,7 @@ export const ACTIONS = [
   defineAction({
     name: "environment_candidates",
     description:
-      "Søk i AGRIBALYSE 3.2 (sekundærkilde for klima) etter en rad som passer en ingrediens Poore & Nemecek ikke har en forsvarlig kategori for. Navnene er franske og engelske, så søk med «mustard», «maple syrup» eller «miel». Du får lookupKey («agb:<kode>») til fill_gap og tallene per kg. Bruk bare AGRIBALYSE når ingen P&N-kategori passer, eller når den nærmeste beslektede ingrediensen alt bruker AGRIBALYSE (så like varer måles likt), og skriv hvorfor i begrunnelsen. Tallene lagres med lavere sikkerhet (0,5). Sammenlign med nære rader: avviker ett av tallene mye fra en nesten lik vare, si fra i begrunnelsen. dqr er kildens egen datakvalitet (1 best, 5 dårligst).",
+      "Søk i AGRIBALYSE 3.2. Raden brukes på to måter i fill_gap: til økotoksisiteten, som Poore & Nemecek ikke har («<P&N-kategori>+agb:<kode>», f.eks. «Cheese+agb:19590»), eller til alle tallene når P&N ikke har en forsvarlig kategori («agb:<kode>»). Velg samme vare, eller den nærmeste, og si i begrunnelsen når den er en stedfortreder. Navnene er franske og engelske, så søk med «mustard», «maple syrup» eller «miel». Du får lookupKey («agb:<kode>») og tallene per kg. Bruk AGRIBALYSE alene bare når ingen P&N-kategori passer, eller når den nærmeste beslektede ingrediensen alt bruker AGRIBALYSE (så like varer måles likt), og skriv hvorfor i begrunnelsen. Tallene lagres med lavere sikkerhet (0,5). Sammenlign med nære rader: avviker ett av tallene mye fra en nesten lik vare, si fra i begrunnelsen. dqr er kildens egen datakvalitet (1 best, 5 dårligst).",
     roles: ALL_ROLES,
     input: z.object({ query: z.string().trim().min(2).max(100) }).strict(),
     handler: async (_ports, _caller, input) =>
