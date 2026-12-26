@@ -39,7 +39,7 @@ export * from "./stableJson";
 export * from "./recipeEdit";
 export * from "./recipeOverride";
 export * from "./recipeOverrideAudit";
-export { containsQuantityRange } from "./quantityNotation";
+export { containsQuantityRange, quantityText } from "./quantityRange";
 export * from "./quantityCrossCheck";
 export * from "./sourceQuantity";
 export * from "./extractedRecipe";

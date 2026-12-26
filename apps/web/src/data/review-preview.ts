@@ -1,5 +1,6 @@
 import {
   planReviewResolutions,
+  quantityText,
   SCORE_DIMENSION_LABELS_NB,
   type EvidenceItem,
   type Recipe,
@@ -88,7 +89,8 @@ export function formatIngredientLine(
     quantity = "uspesifisert mengde";
   } else if (line.displayQuantity !== undefined && line.displayUnit) {
     const unit = unitLabel(line);
-    quantity = unit ? `${line.displayQuantity} ${unit}` : String(line.displayQuantity);
+    const amount = quantityText(line.displayQuantity, line.displayQuantityMin);
+    quantity = unit ? `${amount} ${unit}` : amount;
   } else {
     quantity = "—";
   }
@@ -216,7 +218,8 @@ export function buildResolutionPreview(input: {
   const equipmentAdded = applied
     ? plan.recipe.equipment.filter((item) => !recipe.equipment.includes(item))
     : [];
-  const stepsChanged = applied && JSON.stringify(recipe.steps) !== JSON.stringify(plan.recipe.steps);
+  const stepsChanged =
+    applied && JSON.stringify(recipe.steps) !== JSON.stringify(plan.recipe.steps);
 
   let scoreChanges: ScoreChange[] | null = null;
   let note = SCORE_NOTE_BY_ACTION[resolution.action];

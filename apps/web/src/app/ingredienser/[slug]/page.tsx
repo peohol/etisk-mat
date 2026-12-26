@@ -771,7 +771,13 @@ export default async function IngredientDetailPage({
                   </p>
                 ) : null}
                 <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
-                  Sist sjekket {fmtDate(price.retrievedAt)} · varierer med butikk og sesong
+                  {price.priceDate
+                    ? `Butikkpris fra ${fmtDate(price.priceDate)}`
+                    : `Sist sjekket ${fmtDate(price.retrievedAt)}`}
+                  {price.storeCount
+                    ? ` · ${price.storeCount} ${price.storeCount === 1 ? "butikk" : "butikker"}`
+                    : ""}{" "}
+                  · varierer med butikk og sesong
                 </p>
                 <div style={{ marginTop: 8 }}>
                   {/* Admin-innlagt pris bærer egen kilde; Kassalapp-snapshotet bruker standardmerket. */}

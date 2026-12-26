@@ -1,6 +1,7 @@
 import {
   ARTICLE,
   COUNT_POSITION,
+  DIMENSION_UNIT,
   normalizeQuantityText,
   NUMBER,
   UNIT,
@@ -45,10 +46,7 @@ const VAGUE_AMOUNT = new RegExp(
   flags,
 );
 /** Lengdemål er en størrelse («sliced ½ inch thick»), ikke en mengde – unntatt først på linjen. */
-const DIMENSION = new RegExp(
-  `(?<!^\\s*)${NUMBER}[\\s-]*(?:cm|mm|inch|inches|in\\.|tommer?|["”″])(?![\\p{L}])`,
-  flags,
-);
+const DIMENSION = new RegExp(`(?<!^\\s*)${NUMBER}[\\s-]*${DIMENSION_UNIT}`, flags);
 
 const COUNT = new RegExp(`${COUNT_POSITION}${NUMBER}`, "iu");
 /** «Egg 3», «Løk, rød 2 stk»: tallet står sist. */
@@ -62,11 +60,20 @@ const MEASURED = new RegExp(`${NUMBER}\\s*\\(?\\s*${UNIT}`, "iu");
  * regnes ut etter egen regel (`relativeQuantityReference`) og teller heller ikke. Ren funksjon.
  */
 export function statesQuantity(sourceLine: string): boolean {
-  let text = normalizeQuantityText(sourceLine.trim());
+  return textStatesQuantity(withoutNonQuantities(normalizeQuantityText(sourceLine.trim())));
+}
+
+/** Fjerner tall som ikke er mengder (alder, tid, prosent, størrelser …) fra en normalisert tekst. */
+export function withoutNonQuantities(normalizedText: string): string {
+  let text = normalizedText;
   for (const pattern of [...NOT_A_QUANTITY, VAGUE_AMOUNT, DIMENSION]) {
     text = text.replace(pattern, " ");
   }
-  text = text.trimStart();
+  return text.trimStart();
+}
+
+/** Som {@link statesQuantity}, for en tekst som alt er renset med {@link withoutNonQuantities}. */
+export function textStatesQuantity(text: string): boolean {
   return MEASURED.test(text) || COUNT.test(text) || TRAILING_COUNT.test(text);
 }
 

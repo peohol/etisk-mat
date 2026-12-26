@@ -4,7 +4,7 @@ import {
   parseSourceMassOrVolume,
   quantityFoundInText,
 } from "./quantityCrossCheck";
-import { containsQuantityRange } from "./quantityNotation";
+import { containsQuantityRange } from "./quantityRange";
 import type { RecipeIngredient } from "./recipe";
 import { statesQuantity } from "./sourceQuantity";
 
@@ -199,12 +199,14 @@ describe("quantityFoundInText (ADR 0181)", () => {
     ["to til tre egg", 2, 3, "stk"],
     ["en eller to løk", 1, 2, "stk"],
     ["Lemon, one or two", 1, 2, "stk"],
-  ])("«%s» er et intervall: ingen av endepunktene er kildens mengde", (text, low, high, unit) => {
+  ])("«%s» er et intervall: bare høyeste verdi er kildens mengde", (text, low, high, unit) => {
     expect(statesQuantity(text)).toBe(true);
     expect(containsQuantityRange(text)).toBe(true);
-    for (const displayQuantity of [low, high]) {
-      expect(quantityFoundInText([text], { displayQuantity, displayUnit: unit })).toBe(false);
-    }
+    const found = (displayQuantity: number) =>
+      quantityFoundInText([text], { displayQuantity, displayUnit: unit });
+    expect(found(high)).toBe(true);
+    expect(found(low)).toBe(false);
+    expect(found((low + high) / 2)).toBe(false);
   });
 
   it("leser ikke brøken i et blandet tall som en egen mengde", () => {
@@ -219,13 +221,12 @@ describe("quantityFoundInText (ADR 0181)", () => {
     expect(quantityFoundInText([flour], { displayQuantity: 113, displayUnit: "g" })).toBe(true);
   });
 
-  it("gjenfinner ikke anslag, intervaller, relative mengder eller feil tall", () => {
+  it("gjenfinner ikke anslag, nedre verdi i et intervall, relative mengder eller feil tall", () => {
     expect(quantityFoundInText([], { displayQuantity: 1, displayUnit: "ts" })).toBe(false);
     expect(quantityFoundInText(["etter smak"], { displayQuantity: 1, displayUnit: "ts" })).toBe(
       false,
     );
     expect(quantityFoundInText(["1–2 ss"], { displayQuantity: 1, displayUnit: "ss" })).toBe(false);
-    expect(quantityFoundInText(["1–2 ss"], { displayQuantity: 2, displayUnit: "ss" })).toBe(false);
     expect(
       quantityFoundInText(["ca. ¾ av tomatens vekt"], { displayQuantity: 0.75, displayUnit: "g" }),
     ).toBe(false);
@@ -234,23 +235,5 @@ describe("quantityFoundInText (ADR 0181)", () => {
     );
     // Et tall med masseenhet er ikke en telling.
     expect(quantityFoundInText(["2 g"], { displayQuantity: 2, displayUnit: "stk" })).toBe(false);
-  });
-});
-
-describe("containsQuantityRange", () => {
-  it("kjenner igjen intervaller, men ikke enkeltmengder", () => {
-    for (const text of ["1–2 ss", "1-2 fedd", "1 til 2 ts", "½–1 chili", "2 - 3 dl"]) {
-      expect(containsQuantityRange(text)).toBe(true);
-    }
-    for (const text of [
-      "2 ss",
-      "ca. 2 ss",
-      "1,5 dl",
-      "etter smak",
-      "1 stk - hakket",
-      "til steking",
-    ]) {
-      expect(containsQuantityRange(text)).toBe(false);
-    }
   });
 });

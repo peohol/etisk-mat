@@ -44,6 +44,7 @@ import type {
 import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
 import {
+  isYearOldPrice,
   KASSALAPP_LICENSE,
   KASSALAPP_PRICE_DENYLIST,
   KASSALAPP_TITLE,
@@ -438,6 +439,8 @@ export interface RecipeIngredientView {
   ingredientId: string;
   /** Utelatt (sammen med enheten) for linjer med uspesifisert mengde (ADR 0054). */
   displayQuantity?: number;
+  /** Nedre verdi når kilden oppgir et intervall. Alt regnes med `displayQuantity` (høyeste verdi). */
+  displayQuantityMin?: number;
   displayUnit?: DisplayUnit;
   /** Uspesifisert mengde: linjen vises uten mengde og porsjonsskaleres ikke (ADR 0054). */
   unspecifiedQuantity?: true;
@@ -533,6 +536,8 @@ export interface RecipeView {
   priceComplete?: boolean;
   /** Navn på ingrediensene uten pris (tom når alt har pris). */
   priceMissingIngredients: string[];
+  /** Ingredienser der prisen er over ett år gammel hos kilden. */
+  priceOutdatedIngredients: string[];
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
   priceBreakdown?: RecipePriceLineView[];
   tags: string[];
@@ -957,6 +962,13 @@ export function pipelineRecipeView(
   const priceMissingIngredients = priceResult.missingPriceIngredientIds.map(
     (id) => ingredientsById.get(id)?.canonicalName ?? id,
   );
+  const now = new Date();
+  const outdatedPriceIds = priceResult.lineItems
+    .map((li) => li.ingredientId)
+    .filter((id) => isYearOldPrice(prices.observationByIngredientId.get(id)?.sourcePriceDate, now));
+  const priceOutdatedIngredients = [...new Set(outdatedPriceIds)].map(
+    (id) => ingredientsById.get(id)?.canonicalName ?? id,
+  );
   const pricePerServingNok = hasPrice
     ? Math.round((priceResult.price?.nokPerServing ?? 0) * 10) / 10
     : undefined;
@@ -1061,6 +1073,7 @@ export function pipelineRecipeView(
     return {
       ingredientId: line.ingredientId,
       displayQuantity: line.displayQuantity,
+      displayQuantityMin: line.displayQuantityMin,
       displayUnit: line.displayUnit,
       unspecifiedQuantity: line.unspecifiedQuantity,
       section: line.section,
@@ -1100,6 +1113,7 @@ export function pipelineRecipeView(
     // kostnad, så summen er da et minstemål (samme regel som næring og klima, issue #603).
     priceComplete: hasPrice ? priceResult.complete : undefined,
     priceMissingIngredients,
+    priceOutdatedIngredients,
     priceBreakdown,
     tags: recipe.tags,
     ingredients: ingredientViews,

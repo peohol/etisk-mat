@@ -1,4 +1,5 @@
 import { foldDiacritics } from "./common";
+import { quantitiesNotHighestInRange } from "./quantityCrossCheck";
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import {
   canonicalizeEquipmentName,
@@ -93,7 +94,8 @@ function buildLineIssue(params: {
  *
  *  - `ill_defined_quantity`: `unspecifiedQuantity: true` – mengden er uspesifisert og MÅ defineres.
  *    Oppgir kilden en mengde for linjen (`lostSourceQuantities`), er den tapt i standardiseringen: da
- *    står kildelinjen i forklaringen og konteksten, og linjen kan ikke godtas uten mengde.
+ *    står kildelinjen i forklaringen og konteksten, og linjen kan ikke godtas uten mengde. Oppgir kilden
+ *    et intervall, og linjen har en annen mengde enn høyeste verdi, meldes det på samme måte (#616).
  *
  * Vi flagger bevisst IKKE lenger `optional` (en valgfri ingrediens med en tydelig mengde er fullt
  * publiserbar; `optional` er rent visning og teller likt i skåringen) eller mengde-tokens i
@@ -109,6 +111,7 @@ export function detectRecipeShapeReviewIssues(
 ): ReviewIssue[] {
   const issues: ReviewIssue[] = [];
   const lost = lostSourceQuantities(ingredients);
+  const notHighest = quantitiesNotHighestInRange(ingredients);
   ingredients.forEach((line, linePosition) => {
     const lostSourceLine = lost.get(linePosition);
     // Godtatt uten mengde av redaksjonen (ADR 0184): ikke lenger en mangel, med mindre kilden oppgir den.
@@ -124,6 +127,20 @@ export function detectRecipeShapeReviewIssues(
               ? lostSourceQuantityExplanation(lostSourceLine)
               : "Mengden er uspesifisert og må defineres tydelig før publisering.",
           ...(lostSourceLine !== undefined ? { context: { sourceLine: lostSourceLine } } : {}),
+          detectedAt,
+        }),
+      );
+    }
+    const range = notHighest.get(linePosition);
+    if (range !== undefined) {
+      issues.push(
+        buildLineIssue({
+          candidateId,
+          ingredientId: line.ingredientId,
+          linePosition,
+          kind: "ill_defined_quantity",
+          explanation: range.explanation,
+          context: { sourceLine: range.sourceLine },
           detectedAt,
         }),
       );

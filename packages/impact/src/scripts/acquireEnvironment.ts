@@ -79,6 +79,7 @@ function main(): number {
 
   switch (result.status) {
     case "already_present":
+    case "covered_by_fallback":
       console.log(`${result.message} Ingenting å gjøre.`);
       return 0;
     case "no_suggestion":

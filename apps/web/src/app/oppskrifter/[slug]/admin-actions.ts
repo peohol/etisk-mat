@@ -11,6 +11,7 @@ import {
   isGatherStep,
   PHASE_DEFAULT_KIND,
   planOverrideUndo,
+  quantityText,
   RecipePresentationOverride,
   type DisplayUnit,
   type Recipe,
@@ -233,7 +234,11 @@ function renderIngredientLine(line: RecipeIngredient): string {
   const name = nameByIngredientId.get(line.ingredientId) ?? line.ingredientId;
   if (line.unspecifiedQuantity) return `${name} (${line.note ?? "etter smak"})`;
   const unit = line.countedUnit ?? line.displayUnit ?? "";
-  const amount = `${line.displayQuantity ?? ""} ${unit}`.trim();
+  const quantity =
+    line.displayQuantity === undefined
+      ? ""
+      : quantityText(line.displayQuantity, line.displayQuantityMin);
+  const amount = `${quantity} ${unit}`.trim();
   const note = line.note ? `, ${line.note}` : "";
   return `${amount} ${name}${note}`.trim();
 }

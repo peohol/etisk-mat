@@ -129,8 +129,33 @@ describe("buildEditedIngredientLine", () => {
     expect(line.canonicalQuantity).toBe(12); // 6 × (4/2)
   });
 
+  it("beholder intervallet ved ren enhetsomregning, men ikke ved ny mengde (#616)", () => {
+    const oil = {
+      ingredientId: "ing-olje",
+      displayQuantity: 2,
+      displayQuantityMin: 1,
+      displayUnit: "ss",
+      canonicalQuantity: 30,
+      canonicalUnit: "ml",
+    } as RecipeIngredient;
+    const minimum = (displayQuantity: number, displayUnit: "ss" | "ml" | "g" | "ts") =>
+      buildEditedIngredientLine(oil, { displayQuantity, displayUnit }, { densityGramPerMl: 0.9 })
+        .displayQuantityMin;
+    expect(minimum(2, "ss")).toBe(1);
+    expect(minimum(30, "ml")).toBe(15);
+    expect(minimum(6, "ts")).toBe(3);
+    // 30 ml × 0,9 g/ml = 27 g, og halvparten er 13,5 g.
+    expect(minimum(27, "g")).toBe(13.5);
+    expect(minimum(3, "ss")).toBeUndefined();
+    expect(minimum(30, "g")).toBeUndefined();
+  });
+
   it("bevarer ikke-mengde-felt (pynt/form)", () => {
-    const original = { ...gLine("ing-x", 50), isGarnish: true, form: "finhakket" } as RecipeIngredient;
+    const original = {
+      ...gLine("ing-x", 50),
+      isGarnish: true,
+      form: "finhakket",
+    } as RecipeIngredient;
     const line = buildEditedIngredientLine(original, { displayQuantity: 75, displayUnit: "g" });
     expect(line.isGarnish).toBe(true);
     expect(line.form).toBe("finhakket");

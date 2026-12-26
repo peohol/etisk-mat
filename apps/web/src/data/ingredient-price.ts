@@ -23,6 +23,10 @@ export interface IngredientPriceView {
   store?: string;
   /** ISO-tidsstempel for når prisen ble hentet («Sist sjekket»). */
   retrievedAt: string;
+  /** Når kilden sist så prisen i butikken, når det er kjent. */
+  priceDate?: string;
+  /** Hvor mange butikker prisen er valgt blant, når det er kjent. */
+  storeCount?: number;
   /**
    * Kildemerke for proveniens. Utelatt ⇒ Kassalapp (det committede snapshotet, som er standard­kilden
    * for kilopris). Satt for admin-innlagte priser, så de ikke feilattribueres til Kassalapp.
@@ -39,6 +43,8 @@ function viewFromObservation(row: PriceObservation): IngredientPriceView {
     productName: row.productName,
     store: row.store ?? undefined,
     retrievedAt: row.retrievedAt,
+    priceDate: row.sourcePriceDate ?? undefined,
+    storeCount: row.sourceStoreCount,
   };
 }
 
