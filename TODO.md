@@ -36,15 +36,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       havsalt, som på nettstedet, og `get_recipe` viser oppskriften med redaktørendringer. Gjenstår i
       [#649](https://github.com/peohol/etisk-mat/issues/649): fasittesten skal oppdage når linjene
       avviker fra oppskriften på nettstedet. Deretter lukker Kunnskap #603.
-- [ ] Fullfør adminavviklingen: pilot B og E, første bestilling til utføreren, slå av den gamle
-      Routinen og rydd rester etter den ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
+- [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
+      Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
+      Routinen er avslått. Gjenstår: lenke fra godkjent kilde i «Ny oppskrift», pilot E med første
+      bestilling til utføreren, pilot B, og deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
 - [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring
       ([#608](https://github.com/peohol/etisk-mat/issues/608), middels).
 - [ ] Deterministisk sjekk når standardiseringen mister en kildemengde («½ cup»)
       ([#609](https://github.com/peohol/etisk-mat/issues/609), middels).
-- [ ] Prissøket: automatisk pris gis bare for en valgt vare (ADR 20261226-sdbw), og `price_candidates`
-      henter flere treff. Gjenstår: Kunnskap kontrollerer de gamle prisradene fra navnesøk
-      ([#636](https://github.com/peohol/etisk-mat/issues/636), høy) og kjører de 18 søkene på nytt
+- [ ] Prissøket henter flere treff: Kunnskap kjører de 18 søkene på nytt og lukker saken
       ([#637](https://github.com/peohol/etisk-mat/issues/637), høy).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).

@@ -114,7 +114,7 @@ describe("nye oppskrifter fra admin i agentkøen (ADR 0188)", () => {
     expect(runs).toHaveLength(1);
   });
 
-  it("en fersk innsending får ingen ekstra kjøring (Routinen er alt varslet)", async () => {
+  it("en fersk innsending får ingen ekstra kjøring (utføreren er alt varslet)", async () => {
     const { runs, follow, enqueue } = setup([view("a", { submittedAt: minutesAgo(5) })]);
     await enqueue();
     expect(await follow("a")).toMatchObject({ ok: true, data: { runRequested: null } });

@@ -16,7 +16,6 @@ const NUTRITION_GAP: OpenGap = {
   name: "Kjernemelk",
   category: "meieri",
   dimension: "nutrition",
-  hint: null,
 };
 
 const FILL_TASK: AgentTask = {

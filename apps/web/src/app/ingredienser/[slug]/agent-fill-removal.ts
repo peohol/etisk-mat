@@ -63,11 +63,24 @@ export async function decidePriceRemoval(input: {
  * avbryter kontrollen av en verdi som blir stående.
  */
 export type AgentFillRemovalPlan =
-  | { kind: "remove"; apply: () => Promise<void> }
+  /** `lookupKey` er valget som fjernes, så neste forsøk vet hva som ble forkastet. */
+  | { kind: "remove"; lookupKey: string | null; apply: () => Promise<void> }
   | { kind: "nothing_to_do" }
   | { kind: "refused"; error: string };
 
-export type AgentFillRemovalResult = { ok: true } | { ok: false; error: string };
+export type AgentFillRemovalResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error: string;
+      /** Satt når verdien ER fjernet, men køen ikke fikk vite det: sendes med i neste forsøk. */
+      removed?: RemovedAgentFill;
+    };
+
+/** En fylling redaktøren har fjernet, og valget den bygget på. */
+export interface RemovedAgentFill {
+  lookupKey: string | null;
+}
 
 /**
  * Utfører en sjekket fjerning: bare når noe faktisk skal fjernes, avbrytes den ventende kontrollen
@@ -93,4 +106,12 @@ export async function executeAgentFillRemoval(
     return { ok: false, error: "Klarte ikke å fjerne verdien. Prøv igjen." };
   }
   return { ok: true };
+}
+
+/** Grunnen neste agent (og kontrollen) får når redaktøren fjernet en verdi. */
+export function removalReason(comment: string | undefined): string {
+  const note = comment?.trim();
+  return note
+    ? `Fjernet av redaktør: ${note}`
+    : "Fjernet av redaktør uten kommentar. Velg et annet oppslag, eller be om avklaring.";
 }

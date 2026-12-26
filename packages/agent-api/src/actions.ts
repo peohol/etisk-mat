@@ -19,6 +19,7 @@ import { NUTRITION_LENDERS, nutritionSnapshotFoodId } from "@etisk-mat/matvareta
 import type {
   AgentApiPorts,
   Caller,
+  EnqueueInput,
   GapPort,
   IngredientCurrentNutrition,
   NutritionUnavailable,
@@ -499,7 +500,7 @@ export const ACTIONS = [
   defineAction({
     name: "list_gaps",
     description:
-      "Åpne hull: ingredienser som mangler klima-/miljøtall, dyrevelferd, pris eller næring, målt likt med ingredienssiden. state skiller hullene: fillable (du kan fylle det selv), needs_human (agenter kan ikke fylle det; whyNot forklarer), awaiting_review (merket «ikke aktuelt», venter på kontroll) og not_applicable (godkjent som ikke aktuelt, vises bare når du ber om det med states). counts teller alle tilstandene. hint er en redaktørs kommentar eller kildelenke (aldri noe å crawle).",
+      "Åpne hull: ingredienser som mangler klima-/miljøtall, dyrevelferd, pris eller næring, målt likt med ingredienssiden. state skiller hullene: fillable (du kan fylle det selv), needs_human (agenter kan ikke fylle det; whyNot forklarer), awaiting_review (merket «ikke aktuelt», venter på kontroll) og not_applicable (godkjent som ikke aktuelt, vises bare når du ber om det med states). counts teller alle tilstandene.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -576,7 +577,7 @@ export const ACTIONS = [
   defineAction({
     name: "enqueue_gap_tasks",
     description:
-      "Legg åpne hull som agenten kan fylle (agentCanFill) inn i køen som fill_gap-oppgaver (kun koordinator). Idempotent: hull som alt har en aktiv oppgave, hoppes over. Hull med redaktørhint får høyere prioritet.",
+      "Legg åpne hull som agenten kan fylle (agentCanFill) inn i køen som fill_gap-oppgaver (kun koordinator). Idempotent: hull som alt har en aktiv oppgave, hoppes over.",
     roles: ["koordinator"],
     input: z
       .object({
@@ -610,8 +611,8 @@ export const ACTIONS = [
           subjectType: "ingredient",
           subjectId: gap.ingredientId,
           subjectDetail: gap.dimension,
-          payload: { name: gap.name, slug: gap.slug, category: gap.category, hint: gap.hint },
-          priority: gap.hint ? 10 : 0,
+          payload: { name: gap.name, slug: gap.slug, category: gap.category },
+          priority: 0,
           createdBy: caller.label,
         });
         if (result.created) created += 1;
@@ -815,16 +816,13 @@ export const ACTIONS = [
         // En underkjent prisoppdatering (update_price) lar forrige versjon gjelde igjen: ingen ny fill_gap.
         if (task.payload.update !== true) {
           const next = await ports.queue.enqueue({
-            kind: "fill_gap",
-            subjectType: "ingredient",
-            subjectId: task.subjectId,
-            subjectDetail: dimension.data,
-            payload: {
-              ...task.payload,
-              rejected: { lookupKey: task.payload.lookupKey ?? null, reason: input.reason },
-            },
-            priority: 20,
-            createdBy: caller.label,
+            ...rejectedFillTask({
+              ingredientId: task.subjectId,
+              dimension: dimension.data,
+              payload: task.payload,
+              rejected: { lookupKey, reason: input.reason },
+              createdBy: caller.label,
+            }),
             ...(blockGap ? { blocked: { reason: BLOCKED_BY_REVIEW, note: input.reason } } : {}),
           });
           // Rapporter bare blokkert når oppgaven faktisk står blokkert (en agent kan ha reservert hullet
@@ -892,6 +890,28 @@ export const NUTRITION_UNAVAILABLE: NutritionUnavailable = {
   message:
     "Næringstallene kunne ikke leses nå. Kontrollerer du en næringsfylling: gi fra deg oppgaven med release_task og prøv senere, ikke underkjenn.",
 };
+
+/**
+ * Oppgaven et hull får når en fylling er underkjent av kontrollen eller fjernet av redaktøren: ny
+ * fill_gap med det forkastede valget og grunnen i `payload.rejected`, så neste forsøk velger annerledes.
+ */
+export function rejectedFillTask(input: {
+  ingredientId: string;
+  dimension: IngredientGapDimension;
+  payload: Record<string, unknown>;
+  rejected: { lookupKey: string | null; reason: string };
+  createdBy: string;
+}): EnqueueInput {
+  return {
+    kind: "fill_gap",
+    subjectType: "ingredient",
+    subjectId: input.ingredientId,
+    subjectDetail: input.dimension,
+    payload: { ...input.payload, rejected: input.rejected },
+    priority: 20,
+    createdBy: input.createdBy,
+  };
+}
 
 /** Om en agent har reservert en fill_gap for hullet akkurat nå (få samtidig, så én side er nok). */
 async function hasClaimedFillTask(

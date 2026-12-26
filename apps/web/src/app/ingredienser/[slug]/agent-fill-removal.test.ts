@@ -5,6 +5,7 @@ import {
   decidePriceRemoval,
   executeAgentFillRemoval,
   isRemovableAgentFillDimension,
+  removalReason,
 } from "./agent-fill-removal";
 
 describe("agent-fill-removal", () => {
@@ -118,7 +119,9 @@ describe("agent-fill-removal", () => {
 
     it("avbryter kontrollen før verdien fjernes", async () => {
       const { calls, cancel, apply } = spies();
-      expect(await executeAgentFillRemoval({ kind: "remove", apply }, cancel)).toEqual({
+      expect(
+        await executeAgentFillRemoval({ kind: "remove", lookupKey: null, apply }, cancel),
+      ).toEqual({
         ok: true,
       });
       expect(calls).toEqual(["cancel", "apply"]);
@@ -126,9 +129,20 @@ describe("agent-fill-removal", () => {
 
     it("fjerner ingenting når avbrytingen feiler", async () => {
       const { calls, cancel, apply } = spies(false);
-      const result = await executeAgentFillRemoval({ kind: "remove", apply }, cancel);
+      const result = await executeAgentFillRemoval(
+        { kind: "remove", lookupKey: null, apply },
+        cancel,
+      );
       expect(result.ok).toBe(false);
       expect(calls).toEqual(["cancel"]);
     });
+  });
+
+  it("grunnen til neste forsøk har med kommentaren, eller sier at den mangler", () => {
+    expect(removalReason("  gjelder ost, ikke fløte ")).toBe(
+      "Fjernet av redaktør: gjelder ost, ikke fløte",
+    );
+    expect(removalReason(undefined)).toContain("uten kommentar");
+    expect(removalReason("   ")).toContain("uten kommentar");
   });
 });

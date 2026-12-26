@@ -17,7 +17,6 @@ const GAPS: OpenGap[] = [
     name: "Andebryst",
     category: "kjøtt",
     dimension: "welfare",
-    hint: null,
   },
   {
     ingredientId: "ing-ingefaer",
@@ -25,7 +24,6 @@ const GAPS: OpenGap[] = [
     name: "Ingefær",
     category: "grønnsak",
     dimension: "environment",
-    hint: { comment: "Bruk rotgrønnsaker", sourceUrl: null },
   },
   {
     ingredientId: "ing-ingefaer",
@@ -33,7 +31,6 @@ const GAPS: OpenGap[] = [
     name: "Ingefær",
     category: "grønnsak",
     dimension: "price",
-    hint: null,
     agentBlockedReason: "Prisoppslag er ikke koblet til (testoppsett).",
   },
 ];
@@ -183,7 +180,7 @@ describe("fyll hull via agent-API-et", () => {
     expect((env as { data: { suggested: string | null } }).data.suggested).toBe("Cheese");
   });
 
-  it("enqueue_gap_tasks legger bare fyllbare hull i køen, med hint prioritert (kun koordinator)", async () => {
+  it("enqueue_gap_tasks legger bare fyllbare hull i køen (kun koordinator)", async () => {
     const { ports, enqueued } = gapPorts();
     expect(await dispatch(ports, KUNNSKAP, { action: "enqueue_gap_tasks" })).toMatchObject({
       code: "forbidden",
@@ -192,7 +189,7 @@ describe("fyll hull via agent-API-et", () => {
     expect(result).toMatchObject({ ok: true, data: { considered: 2, created: 2 } });
     expect(enqueued.map((task) => [task.subjectId, task.subjectDetail, task.priority])).toEqual([
       ["ing-and", "welfare", 0],
-      ["ing-ingefaer", "environment", 10],
+      ["ing-ingefaer", "environment", 0],
     ]);
   });
 
@@ -459,7 +456,6 @@ describe("fyll hull via agent-API-et", () => {
         name: "Salt",
         category: "annet",
         dimension: "environment",
-        hint: null,
         agentBlockedReason: reason,
       },
     ];
