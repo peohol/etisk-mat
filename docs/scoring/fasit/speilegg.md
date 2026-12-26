@@ -2,7 +2,8 @@
 
 Uavhengig utregnet fasit for sak [#602](https://github.com/peohol/etisk-mat/issues/602). Den brukes av
 Dev i [#603](https://github.com/peohol/etisk-mat/issues/603). Regnet ut 2026-12-13 fra kildetallene,
-uten å lese appens resultat. Maskinlesbare verdier: [`speilegg.json`](speilegg.json).
+uten å lese appens resultat. Pepper og havsalt lagt til 2026-12-26
+([#649](https://github.com/peohol/etisk-mat/issues/649)). Maskinlesbare verdier: [`speilegg.json`](speilegg.json).
 Metode og fellesregler: [README](README.md).
 
 Oppskrift: [Speilegg](https://www.etiskmat.no/oppskrifter/speilegg) · manuell registrering (repo-eier) · **1 porsjon** · status `published`.
@@ -27,7 +28,9 @@ Kilder (samme som appen bruker, lest direkte fra råfilene i repoet):
 | Linje | Mengde i oppskriften | Omregning (kilde) | Gram |
 |---|---|---|---:|
 | Egg | 1 stk | 1 stk × 55 g (02.001: 1 stk = 55 g) | 55,00 |
-| **Sum** | | | **55,00** |
+| Pepper | ¼ ts (1,25 ml) | 1,25 ml × 0,60 g/ml (12.111: 1 ts = 3 g, 1 ts = 5 ml) | 0,75 |
+| Havsalt | ¼ ts (1,25 ml) | 1,25 ml × 1,30 g/ml (12.026: 1 dl = 130 g) | 1,625 |
+| **Sum** | | | **57,375** |
 
 ## 2. Næring
 
@@ -36,21 +39,27 @@ Kildeverdier per 100 g (Matvaretabellen):
 | Linje | Matvare (kode) | kcal | Protein g | Fett g | Mettet g | Karbo g | Sukker g | Fiber g | Salt g |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Egg | Egg, rå (02.001) | 149 | 13,0 | 10,7 | 3,0 | 0,3 | 0,3 | 0,0 | 0,40 |
+| Pepper | Pepper, sort (12.111) | 277 | 10,4 | 3,3 | 1,4 | 38,7 | 0,6 | 25,0 | 0,10 |
+| Havsalt | Havsalt (12.026) | 0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 94,00 |
 
 Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
 | Linje | Gram | kcal | Protein g | Fett g | Mettet g | Karbo g | Sukker g | Fiber g | Salt g |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Egg | 55,00 | 81,95 | 7,15 | 5,88 | 1,65 | 0,17 | 0,17 | 0,00 | 0,220 |
-| **Sum** | **55,00** | **81,95** | **7,15** | **5,88** | **1,65** | **0,17** | **0,17** | **0,00** | **0,220** |
-| **Per porsjon (÷ 1)** | **55,00** | **81,950** | **7,150** | **5,885** | **1,650** | **0,165** | **0,165** | **0,000** | **0,220** |
-| Vist (2 gjeldende siffer) | 55 | 82 | 7,2 | 5,9 | 1,7 | 0,17 | 0,17 | 0 | 0,22 |
+| Pepper | 0,75 | 2,08 | 0,08 | 0,02 | 0,01 | 0,29 | 0,00 | 0,19 | 0,001 |
+| Havsalt | 1,625 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 1,528 |
+| **Sum** | **57,375** | **84,03** | **7,23** | **5,91** | **1,66** | **0,46** | **0,17** | **0,19** | **1,748** |
+| **Per porsjon (÷ 1)** | **57,375** | **84,028** | **7,228** | **5,910** | **1,661** | **0,455** | **0,170** | **0,188** | **1,748** |
+| Vist (2 gjeldende siffer) | 57 | 84 | 7,2 | 5,9 | 1,7 | 0,46 | 0,17 | 0,19 | 1,7 |
 
 ## 3. Klimaavtrykk
 
 | Linje | Gram | Kilde og kategori | kg CO2e per kg | kg CO2e i oppskriften |
 |---|---:|---|---:|---:|
 | Egg | 55,00 | P&N «Eggs» | 4,67 | 0,2569 |
+| Pepper | 0,75 | ikke aktuelt (regel a76136bb) | – | – |
+| Havsalt | 1,625 | ikke aktuelt (regel a76136bb) | – | – |
 | **Sum** | | | | **0,2569** |
 | **Per porsjon (÷ 1)** | | | | **0,2569** (vist: 0,26 kg) |
 | Intensitet (sum ÷ masse med klimatall 55,00 g) | | | | 4,670 kg CO2e per kg |
@@ -62,25 +71,29 @@ Oppdatert 26.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): a
 | Linje | Gram | Vare (butikk, hyllepris / pakning) | Hentet | kr per kg | kr i oppskriften | Lav | Høy |
 |---|---:|---|---|---:|---:|---:|---:|
 | Egg | 55,00 | Egg Frittgående 18stk S/M First Price, Meny, 61,40 kr / (18 stk × 0,055 kg) | 26.12. | 62,02 | 3,411 | 3,411 | 5,650 |
-| **Sum** | 55,00 | | | | **3,411** | 3,411 | 5,650 |
-| **Per porsjon (÷ 1)** | | | | | **3,411** | 3,411 | 5,650 |
+| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, SPAR, 7,90 kr / 0,013 kg | 26.12. | 607,69 | 0,456 | 0,409 | 0,520 |
+| Havsalt | 1,625 | Havsalt Fint 1kg Confecta, SPAR, 32,50 kr / 1 kg | 26.12. | 32,50 | 0,053 | 0,053 | 0,099 |
+| **Sum** | 57,375 | | | | **3,920** | 3,873 | 6,270 |
+| **Per porsjon (÷ 1)** | | | | | **3,920** | 3,873 | 6,270 |
 | Massedekning for pris | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
 
+- **Linjene er de nettstedet bruker** ([#649](https://github.com/peohol/etisk-mat/issues/649)): oppskriftsfila har bare egget, og en redaktørendring i databasen (`recipe_overrides`, 04.07.2026) legger til ¼ ts pepper og ¼ ts havsalt. Fasiten hadde bare egget til 26.12.2026.
+- **Havsalt:** Matvaretabellen 12.026 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 1,625 g. Med ts-målet ville det blitt 1,75 g.
+- **Klima:** Pepper og havsalt er «ikke aktuelt» (regel a76136bb), så klimatallet er komplett.
 - Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.
 - **Egg:** 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.
 - **Pris (#623, 26.12.2026):** Ett egg koster pakkeprisen delt på antallet, 61,40 kr ÷ 18 = 3,41 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Nedre spenn er trolig for høyt: KIWI selger samme pakning for 39,90 kr, men den raden mangler antall i Kassalapp og faller ut.
 
 ## Sammenligning med appen
 
-Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f600bf`, 2026-12-13) etter at fasiten var ferdig.
+Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `b6a4cd3`, 2026-12-26) på fasitens tre linjer, etter at fasiten var ferdig.
 
 | Størrelse per porsjon | Fasit | Appen | Vurdering |
 |---|---:|---:|---|
-| Masse | 55 g | 55 g | likt |
-| Energi | 81,95 kcal | 81,95 kcal | likt |
-| Protein / fett / karbo | 7,15 / 5,885 / 0,165 g | 7,15 / 5,885 / 0,165 g | likt |
-| Mettet / sukker / fiber / salt | 1,65 / 0,165 / 0 / 0,22 g | 1,65 / 0,165 / 0 / 0,22 g | likt |
+| Energi | 84,03 kcal | 84,03 kcal | likt |
+| Protein / fett / karbo | 7,228 / 5,910 / 0,455 g | 7,228 / 5,910 / 0,455 g | likt |
+| Mettet / sukker / fiber / salt | 1,661 / 0,170 / 0,188 / 1,748 g | 1,661 / 0,170 / 0,188 / 1,748 g | likt |
 | Klima | 0,2569 kg CO2e | 0,2569 kg CO2e, komplett | likt |
-| Pris (spenn) | 3,41 kr (3,41–5,65) | 3,4 kr (3,4–5,7) | stemmer (samme prisrader 26.12.2026) |
+| Pris (spenn) | 3,92 kr (3,87–6,27) | 3,9 kr (3,9–6,3) | stemmer (samme prisrader 26.12.2026) |
