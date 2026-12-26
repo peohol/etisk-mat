@@ -75,12 +75,12 @@
         },
         "nok": {
           "value": 4.98,
-          "source": "DB-prisrad (ingredient_price_snapshots ab42260c, Kassalapp 26.12.2026): «Vannmelon hel Rød (ca, 4 kg)», SPAR, 99,60 kr / 4 kg (24,9 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots ab42260c, Kassalapp 26.12.2026): «Vannmelon hel Rød (ca. 4 kg)», SPAR, 99,60 kr / 4 kg (24,9 kr/kg)",
           "calculation": "200 g × 24,9 kr/kg ÷ 1000 = 4,98 kr"
         },
         "nok_low": {
           "value": 4.98,
-          "source": "DB-prisrad (ingredient_price_snapshots ab42260c, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Vannmelon hel Rød (ca, 4 kg)», SPAR, 99,60 kr / 4 kg (24,9 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots ab42260c, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Vannmelon hel Rød (ca. 4 kg)», SPAR, 99,60 kr / 4 kg (24,9 kr/kg)",
           "calculation": "200 g × 24,9 kr/kg ÷ 1000 = 4,98 kr"
         },
         "nok_high": {
