@@ -7,8 +7,10 @@ import {
   detectMissingServingsReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   matchChoicePayload,
+  type IngredientDataBorrow,
   type ReviewResolution,
 } from "@etisk-mat/domain";
+import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
 
 vi.mock("server-only", () => ({}));
 
@@ -71,6 +73,18 @@ let triggerOutcome: "sent" | "failed" = "sent";
 vi.mock("@/lib/supabase/recipe-submission", () => ({
   getRecipeSubmissionRepository: () => null,
 }));
+/** Datalån en agent har lagret i databasen (tom = bare grunnlaget i filene). */
+const databaseBorrows: IngredientDataBorrow[] = [];
+vi.mock("@/lib/supabase/ingredient-data-borrow", async (importOriginal) => {
+  const original = await importOriginal<{ loadActiveBorrowExpansion: () => Promise<unknown> }>();
+  return {
+    ...original,
+    loadActiveBorrowExpansion: async () =>
+      databaseBorrows.length > 0
+        ? expandBorrowsFor(databaseBorrows)
+        : original.loadActiveBorrowExpansion(),
+  };
+});
 vi.mock("@/lib/pipeline-trigger", () => ({
   triggerPipelineRun: async (reason: string) => {
     triggers.push(reason);
@@ -377,6 +391,74 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       storeResolution("00000000-0000-4000-8000-0000000000f1", servings.issueId, "set_servings");
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
     } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("regner vekt og energi for porsjonsanslag med det agentene har lagret i databasen (#755)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    const edit = (rel: string, change: (value: Record<string, unknown>) => unknown) => {
+      const file = path.join(copy, "data", "pipeline", rel);
+      writeFileSync(file, JSON.stringify(change(JSON.parse(readFileSync(file, "utf8")))));
+    };
+    const line = (ingredientId: string, quantity: number, unit: "g" | "ml") => ({
+      ingredientId,
+      displayQuantity: quantity,
+      displayUnit: unit,
+      canonicalQuantity: quantity,
+      canonicalUnit: unit,
+    });
+    try {
+      edit("recipes/recipe-gazpacho.json", (value) => {
+        const { structuredSteps: _steps, ...recipe } = value.recipe as Record<string, unknown>;
+        return {
+          ...value,
+          recipe: {
+            ...recipe,
+            servings: 2,
+            servingsNotInSource: true,
+            ingredients: [line("ing-mvt-hvetemel", 200, "g"), line("ing-mozzarella", 100, "ml")],
+          },
+        };
+      });
+      const [issue] = detectMissingServingsReviewIssues(
+        CANDIDATE,
+        { servings: 2, servingsNotInSource: true },
+        "2026-12-26T08:00:00.000Z",
+      );
+      edit(`issues/${CANDIDATE}.json`, (value) => ({ ...value, issues: [issue] }));
+      const port = createWebRecipeIssuePort();
+      const basis = async () => {
+        const found = await port.getIssue(issue!.id);
+        return found && "recipe" in found ? found.recipe.servingsBasis : undefined;
+      };
+
+      expect(await basis()).toMatchObject({ totalGrams: 200, linesWithoutWeight: ["Mozzarella"] });
+
+      // Fasit fra Matvaretabellen: olivenolje veier 0,9 g/ml og hvetemel har 343 kcal per 100 g.
+      // 200 + 90 = 290 g, og 497 kcal i hver av de 2 porsjonene.
+      databaseBorrows.push({
+        ingredientId: "ing-mozzarella",
+        densityFromId: "ing-mvt-olivenolje",
+        nutritionFromId: "ing-mvt-hvetemel",
+        rationale: "test",
+      });
+      expect(await basis()).toEqual({ totalGrams: 290, totalKcal: 994, linesWithoutWeight: [] });
+      expect(
+        await port.preview({
+          issueId: issue!.id,
+          action: "set_servings",
+          structuredPayload: { servings: 5 },
+        }),
+      ).toMatchObject({
+        ok: true,
+        preview: { servingsChange: { after: 5, gramsPerServing: 58, kcalPerServing: 199 } },
+      });
+    } finally {
+      databaseBorrows.length = 0;
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
     }
