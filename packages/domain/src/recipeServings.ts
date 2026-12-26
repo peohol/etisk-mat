@@ -36,7 +36,7 @@ type ExtractedServings = Pick<ExtractedRecipe, "servings" | "servingsText">;
 
 /**
  * Tallene i teksten som ikke er en del av et intervall. Et endepunkt i «6–8» er ikke et antall kilden oppgir.
- * Et tall som er skrevet sammen med noe annet («12oz»), er `NaN`: det finnes, men er ikke et antall.
+ * Et tall som er skrevet sammen med noe annet («12b»), er `NaN`: det finnes, men er ikke et antall.
  */
 function exactNumbers(text: string): number[] {
   return withoutNumberRanges(normalizeQuantityText(text))
