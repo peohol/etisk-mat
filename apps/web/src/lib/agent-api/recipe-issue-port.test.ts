@@ -517,6 +517,14 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     expect(facts?.gramPerBreadSlice).toBe(5);
   });
 
+  it("oppgir vekten av én søtpotet, som frityroljen i søtpotetfries regnes fra (#751)", async () => {
+    const facts = await createWebRecipeIssuePort().portionMassFacts!({
+      ingredientId: "ing-mvt-sotpotet",
+      name: "Søtpotet",
+    });
+    expect(facts?.gramPerPiece).toBe(130);
+  });
+
   it("slipper låsen når kjøringen ikke ble sendt", async () => {
     triggerOutcome = "failed";
     try {

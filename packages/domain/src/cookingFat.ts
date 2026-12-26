@@ -41,9 +41,16 @@ export function fryingFatGrams(
 
 const ESTIMATED_NOTE = "anslått mengde";
 
-/** Notatet leseren ser på en linje med anslått mengde, foran notatet linjen hadde. */
-export function estimatedQuantityNote(existingNote: string | null | undefined): string {
-  return existingNote ? `${ESTIMATED_NOTE}; ${existingNote}` : ESTIMATED_NOTE;
+/**
+ * Notatet leseren ser på en linje med anslått mengde, foran notatet linjen hadde. `standIn` er den
+ * lignende retten tallet er hentet fra, når kilden ikke har denne retten.
+ */
+export function estimatedQuantityNote(
+  existingNote: string | null | undefined,
+  standIn?: string,
+): string {
+  const estimate = standIn ? `${ESTIMATED_NOTE} ut fra ${standIn}` : ESTIMATED_NOTE;
+  return existingNote ? `${estimate}; ${existingNote}` : estimate;
 }
 
 /** Er mengden på linjen et anslag? Da sier notatet det, og mengden vises med «ca.». */
