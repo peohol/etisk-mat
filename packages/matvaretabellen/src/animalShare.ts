@@ -1,9 +1,8 @@
 import { z } from "zod";
-import type {
-  Ingredient} from "@etisk-mat/domain";
 import {
   EvidenceItem,
   IsoDateTime,
+  type Ingredient,
   type SourceMetadata,
   type WelfareSourceAnimal,
 } from "@etisk-mat/domain";

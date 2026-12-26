@@ -144,6 +144,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Mangler en ingrediens velferdsdata, får retten likevel skår: uten ingrediensen når utslaget er lite,
       ellers lånt fra lignende dyr, med merknad til leseren. I majones teller bare eggeplommen, og hullet
       stopper ikke «Gjør synlig» (#756, ADR 20261226-vn22).
+- [ ] Står honning bare som pynt uten mengde, er den ikke med i skåren, men velferdshullet stopper fortsatt
+      «Gjør synlig», og ingen kan fylle det (#756).
 - [ ] Storfe til kjøtt mangler velferdsrubrikk, men hullet regnes som fyllbart for agentene. Retter med storfe
       kan derfor ikke gjøres synlige før det er avklart (#756).
 
