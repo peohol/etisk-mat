@@ -31,6 +31,9 @@ const readyToResume = new Set<string>();
 vi.mock("@/data/recipe-readiness", () => ({
   candidatesReadyToResume: async (ids: string[]) => ids.filter((id) => readyToResume.has(id)),
 }));
+vi.mock("@/lib/supabase/recipe-submission", () => ({
+  getRecipeSubmissionRepository: () => null,
+}));
 vi.mock("@/lib/pipeline-trigger", () => ({
   triggerPipelineRun: async () => ({ outcome: "sent" }),
 }));

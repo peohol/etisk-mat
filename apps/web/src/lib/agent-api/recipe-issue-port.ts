@@ -13,7 +13,6 @@ import type {
   RecipeIssueView,
 } from "@etisk-mat/agent-api";
 import {
-  candidateById,
   isCandidateAwaitingReview,
   loadCandidateIngredientNames,
   loadCandidateRecipe,
@@ -30,15 +29,14 @@ import { buildResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { candidatesReadyToResume } from "@/data/recipe-readiness";
-import { triggerPipelineRun } from "@/lib/pipeline-trigger";
-import { SUBMISSION_LOCK_PREFIX } from "./recipe-import-port";
-import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { lookupMassFacts } from "./mass-facts";
+import { requestPipelineRun } from "./pipeline-run";
+import { rerunsInProgress } from "./run-locks";
 
 /**
  * Oppskriftsproblemer for agentkøen (ADR 0181, trinn C), på samme data og regler som admin-flaten:
@@ -49,54 +47,6 @@ import { lookupMassFacts } from "./mass-facts";
 /** Alle lagrede beslutninger (tom uten lager). Kaster ved lagringsfeil. */
 async function loadResolutions(): Promise<ReviewResolution[]> {
   return (await getReviewResolutionRepository()?.list()) ?? [];
-}
-
-/** Hvor lenge en forespurt kjøring låser oppskriften hvis filene ikke endres (kjøringen feilet). */
-const RERUN_LOCK_HOURS = 12;
-
-/** Eldste tidspunkt en forespurt kjøring fortsatt låser fra. */
-function rerunLockSince(): string {
-  return new Date(Date.now() - RERUN_LOCK_HOURS * 3_600_000).toISOString();
-}
-
-/**
- * Fingeravtrykk av oppskriftens filer i fil-køen: kandidatens status, oppskriften og problemlista.
- * Statusen er med fordi en kjøring kan ta i bruk en beslutning uten å røre oppskrift eller problemer
- * (forkasting endrer bare kandidatens status) – ellers ville låsen stått i 12 timer etter merget PR.
- */
-export function candidateBaseline(candidateId: string): string {
-  return createHash("sha256")
-    .update(JSON.stringify(candidateById(candidateId)?.status ?? null))
-    .update("|")
-    .update(JSON.stringify(loadCandidateRecipe(candidateId) ?? null))
-    .update("|")
-    .update(JSON.stringify(loadReviewIssuesForCandidate(candidateId)))
-    .digest("hex");
-}
-
-/**
- * Oppskrifter med en pågående kjøring (ADR 0181): en ny kjøring er bedt om, og oppskriftens filer er
- * uendret siden (kjørings-PR-en er ikke merget). Kjøringen lager problemlista på nytt, så en løsning
- * lagret imens ville verken blitt tatt med eller fanget opp etterpå. Kart fra kandidat til tidspunkt.
- * Kaster ved lagringsfeil.
- */
-export async function rerunsInProgress(): Promise<Map<string, string>> {
-  const store = getRecipeRerunRequestStore();
-  if (!store) return new Map();
-  const running = new Map<string, string>();
-  // Bare den nyeste forespørselen per oppskrift teller (listen er nyeste først): en eldre rad skal ikke
-  // låse igjen hvis filene skulle gå tilbake til et tidligere fingeravtrykk.
-  const seen = new Set<string>();
-  for (const request of await store.listSince(rerunLockSince())) {
-    // Låser for innsendinger (trinn E, ADR 0188) deler tabellen, men gjelder ingen oppskrift.
-    if (request.candidateId.startsWith(SUBMISSION_LOCK_PREFIX)) continue;
-    if (seen.has(request.candidateId)) continue;
-    seen.add(request.candidateId);
-    if (request.baseline === candidateBaseline(request.candidateId)) {
-      running.set(request.candidateId, request.requestedAt);
-    }
-  }
-  return running;
 }
 
 /** Problemer uten beslutning for oppskrifter som venter på vurdering. Kaster ved lagringsfeil. */
@@ -525,40 +475,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }));
     },
 
-    async requestRerun(candidateIds, reason) {
-      const store = getRecipeRerunRequestStore();
-      // Fingeravtrykket tas FØR kjøringen bes om: det er filene slik kjøringen finner dem. Låsen tas
-      // atomisk før kjøringen sendes, så en samtidig forespørsel for de samme filene ikke får den.
-      const baselines = candidateIds.map((candidateId) => ({
-        candidateId,
-        baseline: candidateBaseline(candidateId),
-      }));
-      const claimed = store
-        ? await store.claim(baselines, "Agentkøen (request_recipe_reruns)", rerunLockSince())
-        : baselines.map(({ candidateId }) => ({ id: "", candidateId }));
-      const claimedIds = new Set(claimed.map((row) => row.candidateId));
-      const toRun = candidateIds.filter((candidateId) => claimedIds.has(candidateId));
-      const alreadyRunning = candidateIds.filter((candidateId) => !claimedIds.has(candidateId));
-      if (toRun.length === 0) return { outcome: "already_running", alreadyRunning };
-
-      const labels = toRun.map((candidateId) => {
-        const title = loadCandidateRecipe(candidateId)?.title;
-        return title ? `«${title}» (${candidateId})` : candidateId;
-      });
-      const result = await triggerPipelineRun(
-        `${reason} Kjør «pnpm pipeline apply-review-issues», så «pnpm pipeline apply-recipe-reviews» (beslutninger om hele oppskrifter) og «pnpm pipeline resume-held-back» (tilbakeholdte oppskrifter), og deretter pipelinen for ${labels.join(", ")} – alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
-      );
-      if (result.outcome !== "sent" && store) {
-        // Ingen kjøring ble sendt: slipp egne låser, ellers ville oppskriftene vært låst i 12 timer.
-        try {
-          await store.release(claimed.map((row) => row.id));
-        } catch (error) {
-          console.warn(
-            `[recipe-issues] kjøringslåsen ble ikke sluppet: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
-      }
-      return alreadyRunning.length > 0 ? { ...result, alreadyRunning } : result;
-    },
+    requestRerun: (candidateIds, reason) =>
+      requestPipelineRun({ candidateIds }, reason, "Agentkøen (request_recipe_reruns)"),
   };
 }

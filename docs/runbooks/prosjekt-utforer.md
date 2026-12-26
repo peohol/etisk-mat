@@ -7,7 +7,8 @@ i prosjektet. Arbeidsstegene står i [`routine-oppskriftsimport.md`](routine-opp
 ## Slik bestilles en kjøring
 
 - **Fra nettappen og agent-API-et** (ny oppskrift, «kjør nå», `request_recipe_reruns`,
-  `follow_up_import`): `triggerPipelineRun` poster til `ROUTINE_TRIGGER_URL` med
+  `follow_up_import`, `advance_recipe_flow`): alle går gjennom `requestPipelineRun`, som ikke bestiller noe
+  mens en annen kjøring pågår ([oppskriftsflyten](oppskriftsflyten.md)). `triggerPipelineRun` poster til `ROUTINE_TRIGGER_URL` med
   `ROUTINE_TRIGGER_TOKEN` (Vercel). Disse peker til oppgavens `/fire`-adresse.
 - **Fra en tråd i prosjektet:** `fire_trigger` med oppgavens id (står i prosjektminnet). Bruk den bare
   når en kjøring faktisk trengs, og aldri mens en kjøring pågår (se kjøringslåsen i ADR 0181/#549).

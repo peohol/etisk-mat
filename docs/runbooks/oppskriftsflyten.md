@@ -1,0 +1,46 @@
+# Runbook: Oppskriftsflyten fra innsending til vurdering
+
+Hvem som gjør hva mellom kjøringene (ADR 20261226-d56f). Repo-eier trenger ikke denne siden.
+
+| Ledd | Hvem | Hva starter det |
+|---|---|---|
+| Importere og kjøre oppskrifter, lage kjørings-PR | Utføreren | Innsending eller `advance_recipe_flow` |
+| Kontrollere og merge kjørings-PR-en | Kontrolltråden i Dev | Melding fra utføreren; timesvakten purrer |
+| Legge oppgaver i køen og bestille neste kjøring | `advance_recipe_flow` | Timesvakten, og Kunnskap etter hver runde |
+| Løse oppgavene | Arbeidstråd i Kunnskap | Melding fra koordinatoren i Dev |
+| Kontrollere løsningene | Egen kontrolltråd i Kunnskap | Kunnskaps koordinator |
+
+**Fullmakt:** timesvakten kaller handlingen bare så langt Peder har godkjent det (står i vaktens lagrede
+oppdrag). Til da, og hvis vakten er nede, kaller koordinatoren i Dev den når en kjørings-PR er rullet ut.
+
+## Timesvaktens runde
+
+1. Kall `advance_recipe_flow` (connectoren «Etisk mat arbeid»). Svarer den `callAgain`, kall den igjen med en
+   gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et punkt under `attention`.
+2. **Oppgaver til Kunnskap:** er `waiting.work` eller `waiting.review` ikke tom, og `waiting.fingerprint` er en
+   annen enn i `/mnt/project-files/vakt/oppskriftsflyt.json`: send koordinatoren én melding med
+   - antall per type, og om bare kontrollen gjenstår (`onlyReviewLeft`)
+   - hvilke oppskrifter runden gjelder (`run.waitingForTasks`, `run.ready`)
+   - hva som er blokkert, og hvorfor
+
+   Lagre fingeravtrykket. Er noe i arbeid (`inWork` over 0), vent til neste time. Samme fingeravtrykk gir
+   ingen ny melding.
+3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed` eller `skipped`,
+   én gang per sak (nøkkel: grunn og id, i samme fil).
+4. Ellers: ingenting å melde.
+
+Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skrivehandlinger.
+
+## Koordinatoren i Dev
+
+- Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
+- `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
+- `run_without_effect`: les utførertråden og rett årsaken. Bestill deretter på nytt med
+  `request_recipe_reruns` (oppskrift) eller `follow_up_import` (innsending).
+- `source_not_approved` og `import_stuck`: se trinn E i [agent-API-runbooken](agent-api.md).
+- `ingredient_conflict` og `step_failed`: teknisk feil, eget Issue til Dev.
+
+## Kunnskap
+
+Start en arbeidstråd og en egen kontrolltråd når meldingen kommer. Kall `advance_recipe_flow` når runden er
+ferdig; da kommer neste ledd med en gang i stedet for ved neste hele time.

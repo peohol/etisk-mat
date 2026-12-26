@@ -1,0 +1,307 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import type { AgentTask } from "@etisk-mat/domain";
+import type { ActionDefinition, ActionResult } from "./actions";
+import { NEW_INGREDIENT_REVIEW_DETAIL } from "./newIngredients";
+import type { AgentApiPorts, Caller } from "./ports";
+import {
+  IMPORT_FOLLOW_UP_AFTER_MINUTES,
+  isImportStuck,
+  needsImportRun,
+  type RecipeImportView,
+} from "./recipeImports";
+import type { RecipeIssuePort } from "./recipeIssues";
+import { listAllTasks, type TaskHelpers } from "./taskHold";
+
+/**
+ * Oppskriftsflyten (ADR 20261226-d56f): leddene mellom kjøringene, i fast rekkefølge i ett kall.
+ *
+ * Handlingen gjør ingenting koordinatoren ikke alt kan: den kaller de samme handlingene
+ * (`enqueue_*_tasks`) og ber om høyst én kjøring. Den avgjør, kontrollerer og publiserer aldri noe, og en
+ * oppskrift med en oppgave som ikke er ferdig (også blokkerte, som venter på et svar), sendes ikke videre.
+ * Den kan derfor kalles når som helst, av hvem som helst med rollen, og flere ganger.
+ */
+
+/** En kjøring som er bedt om, for en oppskrift eller en innsending. */
+export interface PipelineRunView {
+  type: "recipe" | "submission";
+  id: string;
+  title: string | null;
+  requestedAt: string;
+}
+
+export interface PipelineRunPort {
+  /** Kjøringer som ikke er tatt i bruk ennå (kjørings-PR-en er ikke merget og rullet ut). */
+  listInProgress(): Promise<PipelineRunView[]>;
+  /** Kjøringer der låsen er utløpt uten at oppskriften eller innsendingen kom videre. */
+  listWithoutEffect(): Promise<PipelineRunView[]>;
+  /** Ber om ÉN kjøring for alt sammen. Bestiller ingenting mens en annen kjøring pågår. */
+  request(
+    targets: { candidateIds: string[]; submissionIds: string[] },
+    reason: string,
+  ): Promise<{
+    outcome: "sent" | "skipped" | "failed" | "already_running";
+    alreadyRunning?: string[];
+  }>;
+}
+
+/** Oppgaver i en runde som pågår, holder kjøringen tilbake så lenge, så runden blir én kjøring. */
+export const ROUND_QUIET_HOURS = 3;
+/** En kjøring som ikke er tatt i bruk etter så lang tid, må noen se på. */
+export const RUN_OVERDUE_HOURS = 3;
+/** Høyeste antall oppgaver per ledd og kall (taket handlingene selv har). */
+const STEP_LIMIT = 100;
+
+/** Leddene som legger oppgaver i køen, i rekkefølge. */
+const QUEUE_STEPS = [
+  "enqueue_new_ingredient_tasks",
+  "enqueue_gap_tasks",
+  "enqueue_recipe_issue_tasks",
+  "enqueue_recipe_decision_tasks",
+] as const;
+type QueueStep = (typeof QUEUE_STEPS)[number];
+
+interface StepResult {
+  created: number;
+  /** Det som ikke rakk å bli med i dette kallet. */
+  remaining?: number;
+  /** Hvorfor leddet ikke ble ferdig. */
+  failed?: string;
+  /** Nye ingredienser som ikke kunne overføres fordi de krasjer med en som finnes. */
+  conflicts?: string[];
+}
+
+type CallAction = (
+  name: string,
+  ports: AgentApiPorts,
+  caller: Caller,
+  input: Record<string, unknown>,
+) => Promise<ActionResult>;
+
+const hoursSince = (iso: string, now: Date) => (now.getTime() - Date.parse(iso)) / 3_600_000;
+
+/**
+ * Hører oppgaven til runden før neste kjøring? Pris, klima og dyrevelferd leses direkte fra databasen
+ * og holder ingen oppskrift tilbake, så de teller ikke.
+ */
+function affectsNextRun(task: AgentTask): boolean {
+  if (task.kind === "import_recipe") return false;
+  if (task.subjectType !== "ingredient" || task.kind === "review_ingredient") return true;
+  return (
+    task.subjectDetail === NEW_INGREDIENT_REVIEW_DETAIL ||
+    task.subjectDetail.startsWith("nutrition")
+  );
+}
+
+/** Antall per type, for eksempel `fill_gap: nutrition`. Interne id-er på oppskrifter utelates. */
+function countByType(tasks: readonly AgentTask[]) {
+  const counts: Record<string, number> = {};
+  for (const task of tasks) {
+    const reviewWith = task.payload.reviewWith;
+    const detail =
+      task.subjectType === "ingredient"
+        ? task.subjectDetail
+        : typeof reviewWith === "string"
+          ? reviewWith
+          : "";
+    const key = detail ? `${task.kind}: ${detail}` : task.kind;
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/** Endres når oppgavene som venter, endres. Samme verdi = ingenting nytt å melde fra om. */
+function fingerprint(tasks: readonly AgentTask[]): string {
+  const parts = tasks.map((task) => `${task.id}:${task.status}`).sort();
+  return createHash("sha256").update(parts.join("|")).digest("hex").slice(0, 16);
+}
+
+/**
+ * Oppgavene som venter, delt i arbeid og kontroll. Oppfølging av innsendinger er utelatt: det gjør
+ * flyten selv. En reservert oppgave er i arbeid og teller ikke som ventende.
+ */
+function describeWaiting(tasks: readonly AgentTask[]) {
+  const relevant = tasks.filter((task) => task.kind !== "import_recipe");
+  const pending = relevant.filter((task) => task.status === "pending");
+  const work = pending.filter((task) => task.kind !== "quality_check");
+  const review = pending.filter((task) => task.kind === "quality_check");
+  const blocked = relevant.filter((task) => task.status === "blocked");
+  const inWork = relevant.filter((task) => task.status === "claimed");
+  return {
+    work: countByType(work),
+    review: countByType(review),
+    /** Alt arbeid er gjort, og bare kontrollen gjenstår. */
+    onlyReviewLeft: review.length > 0 && work.length === 0 && inWork.length === 0,
+    inWork: inWork.length,
+    blocked: blocked.map((task) => ({
+      taskId: task.id,
+      kind: task.kind,
+      subject: task.payload.name ?? task.payload.recipeTitle ?? task.subjectId,
+      ...(task.subjectType === "ingredient" ? { subjectDetail: task.subjectDetail } : {}),
+      reason: task.blockedReason,
+      note: task.lastNote?.slice(0, 200) ?? null,
+    })),
+    fingerprint: fingerprint([...pending, ...blocked]),
+  };
+}
+
+export function recipeFlowActions(
+  { ok, fail }: TaskHelpers,
+  callAction: CallAction,
+  clock: () => Date = () => new Date(),
+): ActionDefinition[] {
+  /** Ett ledd. En feil i ett ledd stopper ikke de andre, men vises i svaret. */
+  async function runStep(
+    step: QueueStep,
+    ports: AgentApiPorts,
+    caller: Caller,
+  ): Promise<StepResult> {
+    try {
+      const result = await callAction(step, ports, caller, { limit: STEP_LIMIT });
+      if (!result.ok) return { created: 0, failed: result.message };
+      const data = result.data as {
+        created: number;
+        remaining?: number;
+        fromPipeline?: { conflicts: string[]; remaining: number };
+      };
+      const remaining = (data.remaining ?? 0) + (data.fromPipeline?.remaining ?? 0);
+      const conflicts = data.fromPipeline?.conflicts ?? [];
+      return {
+        created: data.created,
+        ...(remaining > 0 ? { remaining } : {}),
+        ...(conflicts.length > 0 ? { conflicts } : {}),
+      };
+    } catch (error) {
+      return { created: 0, failed: error instanceof Error ? error.message : "Ukjent feil." };
+    }
+  }
+
+  async function nextRun(
+    runs: PipelineRunPort,
+    issues: RecipeIssuePort,
+    imports: RecipeImportView[],
+    tasks: AgentTask[],
+    now: Date,
+  ) {
+    const [inProgress, withoutEffect, awaiting] = await Promise.all([
+      runs.listInProgress(),
+      runs.listWithoutEffect(),
+      issues.listAwaitingRerun(),
+    ]);
+    // Ga forrige kjøring ingenting, hjelper det neppe å bestille den samme igjen: det må noen se på.
+    const failedIds = new Set(withoutEffect.map((run) => run.id));
+    const busy = new Set(
+      tasks.filter((task) => task.subjectType === "candidate").map((task) => task.subjectId),
+    );
+    const submissions = imports.filter(
+      (view) => needsImportRun(view, now) && !failedIds.has(view.submissionId),
+    );
+    const recipes = awaiting.filter(
+      (item) => !failedIds.has(item.candidateId) && !busy.has(item.candidateId),
+    );
+    const waitingForTasks = awaiting.filter(
+      (item) => !failedIds.has(item.candidateId) && busy.has(item.candidateId),
+    );
+    const roundOpen = tasks.some(
+      (task) =>
+        task.status !== "blocked" &&
+        affectsNextRun(task) &&
+        hoursSince(task.updatedAt, now) < ROUND_QUIET_HOURS,
+    );
+    const titles = (items: Array<{ recipeTitle: string | null; candidateId: string }>) =>
+      items.map((item) => item.recipeTitle ?? item.candidateId);
+    const base = {
+      ready: [
+        ...submissions.map((view) => view.sourceTitle ?? view.submissionId),
+        ...titles(recipes),
+      ],
+      waitingForTasks: titles(waitingForTasks),
+      inProgress,
+    };
+    const attention = [
+      ...inProgress
+        .filter((run) => hoursSince(run.requestedAt, now) >= RUN_OVERDUE_HOURS)
+        .map((run) => ({ reason: "run_overdue" as const, ...run })),
+      ...withoutEffect
+        .filter(
+          (run) =>
+            run.type === "submission" || awaiting.some((item) => item.candidateId === run.id),
+        )
+        .map((run) => ({ reason: "run_without_effect" as const, ...run })),
+    ];
+
+    if (inProgress.length > 0) return { run: { outcome: "run_in_progress", ...base }, attention };
+    if (base.ready.length === 0) return { run: { outcome: "nothing_to_run", ...base }, attention };
+    // Nye innsendinger venter ikke på en runde om andre oppskrifter.
+    if (submissions.length === 0 && roundOpen) {
+      return { run: { outcome: "waiting_for_round", ...base }, attention };
+    }
+    const result = await runs.request(
+      {
+        candidateIds: recipes.map((item) => item.candidateId),
+        submissionIds: submissions.map((view) => view.submissionId),
+      },
+      `Oppskriftsflyten: ${submissions.length} ny(e) innsending(er) som har ventet i minst ${IMPORT_FOLLOW_UP_AFTER_MINUTES} minutter, og ${recipes.length} oppskrift(er) som er klare for en ny kjøring.`,
+    );
+    return { run: { ...base, outcome: result.outcome }, attention };
+  }
+
+  const input = z.object({}).strict();
+  const advance: ActionDefinition<typeof input> = {
+    name: "advance_recipe_flow",
+    description:
+      "Før oppskriftene videre etter en kjøring (kun koordinator): legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til vurdering i køen, og ber om HØYST ÉN ny kjøring når runden er ferdig og ingen annen kjøring pågår. Kall den når en runde er ferdig, eller fast hver time; den er idempotent og tar aldri en beslutning, kontrollerer eller publiserer noe. callAgain: kall den igjen med en gang, alt rakk ikke å bli med. run.outcome: sent, run_in_progress, waiting_for_round (oppgaver i runden er ikke ferdige), nothing_to_run, skipped/failed. waiting viser oppgaver som venter på arbeid og på kontroll (onlyReviewLeft: bare kontrollen gjenstår), og hva som er blokkert og hvorfor; samme waiting.fingerprint som sist betyr at ingenting er nytt. attention er det som står fast og må følges opp av et menneske eller koordinatoren.",
+    roles: ["koordinator"],
+    input,
+    handler: async (ports, caller) => {
+      const { pipelineRuns, recipeIssues, recipeImports } = ports;
+      if (!pipelineRuns || !recipeIssues || !recipeImports) {
+        return fail("unavailable", "Oppskriftsflyten er ikke tilgjengelig her.");
+      }
+      const now = clock();
+      const steps: Partial<Record<QueueStep, StepResult>> = {};
+      for (const step of QUEUE_STEPS) {
+        const result = await runStep(step, ports, caller);
+        steps[step] = result;
+        // Rakk ikke leddet alt (overføringen har en tidsgrense), er bildet ufullstendig: ta resten i et nytt
+        // kall før noe annet avgjøres.
+        if (result.remaining) return ok({ callAgain: true, steps });
+      }
+
+      const [tasks, imports] = await Promise.all([
+        listAllTasks(ports, { statuses: ["pending", "claimed", "blocked"] }),
+        recipeImports.list(),
+      ]);
+      const { run, attention } = await nextRun(pipelineRuns, recipeIssues, imports, tasks, now);
+      return ok({
+        steps,
+        run,
+        waiting: describeWaiting(tasks),
+        attention: [
+          ...attention,
+          ...imports
+            .filter((view) => view.state === "external_source" || isImportStuck(view, now))
+            .map((view) => ({
+              reason:
+                view.state === "external_source"
+                  ? ("source_not_approved" as const)
+                  : ("import_stuck" as const),
+              type: "submission" as const,
+              id: view.submissionId,
+              title: view.sourceTitle,
+            })),
+          ...Object.entries(steps).flatMap(([step, result]) => [
+            ...(result.failed
+              ? [{ reason: "step_failed" as const, step, message: result.failed }]
+              : []),
+            ...(result.conflicts
+              ? [{ reason: "ingredient_conflict" as const, step, ingredients: result.conflicts }]
+              : []),
+          ]),
+        ],
+      });
+    },
+  };
+
+  return [advance] as unknown as ActionDefinition[];
+}

@@ -57,6 +57,9 @@ vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
   }),
 }));
 let triggerOutcome: "sent" | "failed" = "sent";
+vi.mock("@/lib/supabase/recipe-submission", () => ({
+  getRecipeSubmissionRepository: () => null,
+}));
 vi.mock("@/lib/pipeline-trigger", () => ({
   triggerPipelineRun: async (reason: string) => {
     triggers.push(reason);

@@ -1,0 +1,41 @@
+# ADR 20261226-d56f: Oppskriftsflyten: én handling fører oppskriftene videre etter en kjøring
+
+- Status: Akseptert (at timesvakten kaller handlingen, krever Peders ja, se punkt 5)
+- Dato: 2026-12-26
+- Bygger på: ADR 0177 (agent-API og kø), ADR 0181 (kjøringslås), ADR 0188 (innsendinger), ADR 0192
+  (utføreren), ADR 20261226-gh79 og 20261226-z9zq (nye ingredienser og tilbakeholdte oppskrifter)
+
+## Kontekst
+
+Etter en kjørings-PR måtte noen huske tre til fem kall i riktig rekkefølge, og si fra til Kunnskap
+([#696](https://github.com/peohol/etisk-mat/issues/696)). En glemt runde så ut som om ingenting var galt.
+I tillegg startet hver innsending fra «Ny oppskrift» sin egen kjøring uten å se om en annen pågikk, så 20
+innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
+
+## Beslutning
+
+1. **Én handling, `advance_recipe_flow`** (`packages/agent-api/src/recipeFlow.ts`), kaller de fire
+   `enqueue_*`-handlingene i fast rekkefølge og ber om høyst én kjøring. Den gir ingen ny mulighet:
+   koordinatorrollen kan alt gjøre hvert ledd. Den avgjør, kontrollerer og publiserer aldri noe.
+2. **Én vei til en kjøring.** «Ny oppskrift», `request_recipe_reruns`, `follow_up_import` og flyten bestiller
+   gjennom `requestPipelineRun` (`apps/web/src/lib/agent-api/pipeline-run.ts`). Er en kjøring bedt om og
+   ikke tatt i bruk, bestilles ingen ny; det nye venter i databasen til den neste.
+3. **Når en kjøring bestilles.** Når runden er ferdig: ingen fersk oppgave (under tre timer) om nye
+   ingredienser, næring eller oppskrifter står igjen. Nye innsendinger venter ikke på runden. En oppskrift med
+   en oppgave som ikke er avsluttet, også en blokkert som venter på et svar, sendes ikke videre.
+4. **Ærlig stopp.** Ga en kjøring ikke noe resultat før låsen løp ut, bestilles den ikke på nytt av seg selv.
+   `attention` viser det sammen med kjøringer eldre enn tre timer, ledd som feilet og innsendinger som står
+   fast.
+5. **Eier:** timesvakten i Etisk mat Dev kaller handlingen hver time og melder fra om det som venter
+   ([runbook](../runbooks/oppskriftsflyten.md)). Det er en ny fullmakt for en planlagt oppgave (AGENTS.md,
+   «Mandat og godkjenning» punkt 3) og gjelder først når Peder har sagt ja, i det omfanget svaret gir. Til da
+   er koordinatoren i Dev eier. Kunnskap kaller den selv når en runde er ferdig.
+
+## Konsekvenser
+
+- Et glemt ledd tas igjen innen en time. Nye ledd legges til ett sted.
+- Kunnskap får én melding per runde, ikke per oppgave, og ingen ny før noe er endret.
+- Feiler en kjøring helt, holder den igjen nye kjøringer til låsen løper ut (oppskrifter 12 timer,
+  innsendinger 2 timer). Vakten sier fra etter tre timer.
+- Uten vakten blir en innsending som kom under en kjøring, stående til neste gang noen kaller handlingen.
+  Utføreren henter derfor innsendinger en gang til rett før PR-en.
