@@ -4,19 +4,19 @@
   "noncriticalFindings": [
     {
       "category": "annet",
-      "detail": "Redaksjonens beskjeder er fulgt: mozzarellaen står med 71 g, regnet ut av koden som tre firedeler av tomatens standardvekt, og krydderet står «etter smak, eller oregano og pepper» uten å være merket som valgfritt."
+      "detail": "Redaksjonens beskjed er fulgt: Olivenoljen står med 10 g for 2 porsjoner (5 g per porsjon) og er merket som anslått mengde. Balsamicoeddiken står fortsatt uten mengde. Skårene stemmer med dem kontrollen oppga: helse 63,1, miljø 39,8, dyrevelferd 73,8 og etikk 56,7."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Bare tomat og mozzarella er med i skårene. Olivenolje til dryssing er ikke regnet med. Den gir mye fett og kalorier, så helseskåren og ostens andel av kaloriene ville endret seg med en mengde. Forbeholdet står i forklaringen."
+      "detail": "Oljemengden er et anslag, ikke et tall fra kilden. Oljen gir en stor del av kaloriene, så både helse og dyrevelferd endrer seg hvis man bruker mer eller mindre. Forbeholdet står i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd har bare 10 % sikkerhet, helse 28 % og etikk 25 %. Skårene må vises som foreløpige. Det står i forklaringen."
+      "detail": "Basilikum, balsamicoeddik og italiensk krydder har ingen mengde og er ikke med i skårene. Det står i forklaringen."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (25) mangler data for pesticider og for biodiversitet og avskoging, og osten avgjør det meste. Det står i forklaringen at skåren er ufullstendig."
+      "detail": "Dyrevelferd har bare 15 % sikkerhet, etikk 35 % og helse 43 %. Skårene må vises som foreløpige. Det står i forklaringen."
     }
   ],
   "requiredActions": [],
