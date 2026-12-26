@@ -10,6 +10,7 @@ import type {
   Ingredient,
   IngredientGapDimension,
   Recipe,
+  RecipeOverride,
 } from "@etisk-mat/domain";
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
@@ -104,7 +105,10 @@ export interface QueuePort {
 }
 
 export interface ContentPort {
+  /** Oppskriftene slik databasen har dem, uten redaktørendringene. */
   listRecipes(): Promise<Recipe[]>;
+  /** Redaktørendringene nettstedet legger oppå oppskriftene (ADR 0132/0152). Kaster når de ikke kan leses. */
+  listRecipeOverrides(): Promise<RecipeOverride[]>;
   listIngredients(): Promise<Ingredient[]>;
   /** Alle aliaser (ett kall, brukes av søk og ingrediensoppslag). */
   listAliases(): Promise<Array<{ ingredientId: string; alias: string }>>;

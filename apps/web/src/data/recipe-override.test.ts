@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { RecipeIngredient, RecipeOverride } from "@etisk-mat/domain";
-import { loadFallbackRecipes } from "./pipeline-corpus";
 import {
   applyRecipeOverride,
   applyRecipeOverrideIfAny,
   overridePreservesIngredientPositions,
-} from "./recipe-override";
+  type RecipeIngredient,
+  type RecipeOverride,
+} from "@etisk-mat/domain";
+import { loadFallbackRecipes } from "./pipeline-corpus";
 
 /** Predikatet leser kun `ingredientId`, så minimale objekter holder. */
 const ing = (id: string) => ({ ingredientId: id }) as RecipeIngredient;
@@ -40,7 +41,8 @@ describe("overridePreservesIngredientPositions", () => {
 
 describe("applyRecipeOverride (mot en ekte bunt-oppskrift)", () => {
   const recipe = loadFallbackRecipes().find(
-    (r) => r.structuredSteps !== undefined && r.structuredSteps.length > 0 && r.ingredients.length >= 2,
+    (r) =>
+      r.structuredSteps !== undefined && r.structuredSteps.length > 0 && r.ingredients.length >= 2,
   );
 
   it("finnes en testoppskrift med strukturerte steg og ≥ 2 ingredienser", () => {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { Id, IsoDateTime } from "./common";
 import { RecipeIngredient } from "./recipe";
 import { RecipePresentationOverride } from "./recipeOverride";
+import { stableJson } from "./stableJson";
 
 /**
  * Append-only audit-logg for admin-redigeringer av publiserte oppskrifter (ADR 0132, slice 6 – speiler
@@ -76,7 +77,9 @@ export function buildRecipeOverrideAuditEntry(
       ? { previousIngredients: snapshot.previousIngredients }
       : {}),
     ...(snapshot.presentation ? { presentation: snapshot.presentation } : {}),
-    ...(snapshot.previousPresentation ? { previousPresentation: snapshot.previousPresentation } : {}),
+    ...(snapshot.previousPresentation
+      ? { previousPresentation: snapshot.previousPresentation }
+      : {}),
     ...(updatedBy ? { updatedBy } : {}),
     recordedAt: opts.now,
   });
@@ -99,24 +102,12 @@ export function overrideAuditEntriesForRecipe(
     });
 }
 
-/** Stabil, nøkkel-sortert serialisering (for verdilikhet uavhengig av nøkkelrekkefølge). */
-function stableStringify(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
-  if (value && typeof value === "object") {
-    return `{${Object.keys(value as Record<string, unknown>)
-      .sort()
-      .map((k) => `${JSON.stringify(k)}:${stableStringify((value as Record<string, unknown>)[k])}`)
-      .join(",")}}`;
-  }
-  return JSON.stringify(value);
-}
-
 /** Er to ingredienslister verdilik (uavhengig av nøkkelrekkefølge)? Ren funksjon. */
 export function recipeIngredientListsEqual(
   a: readonly RecipeIngredient[],
   b: readonly RecipeIngredient[],
 ): boolean {
-  return stableStringify(a) === stableStringify(b);
+  return stableJson(a) === stableJson(b);
 }
 
 /** Er to (valgfrie) presentasjonsoverlegg verdilik? Ren funksjon. */
@@ -124,7 +115,7 @@ export function presentationOverridesEqual(
   a: RecipePresentationOverride | undefined,
   b: RecipePresentationOverride | undefined,
 ): boolean {
-  return stableStringify(a ?? null) === stableStringify(b ?? null);
+  return stableJson(a ?? null) === stableJson(b ?? null);
 }
 
 /** Tilstanden angre gjenoppretter til: ingrediensliste + ev. presentasjon (`null` = slett overlegget). */
