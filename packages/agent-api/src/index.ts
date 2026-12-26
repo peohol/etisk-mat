@@ -29,6 +29,12 @@ export {
   SUPPORTED_PROTOCOL_VERSIONS,
 } from "./mcp";
 export type { McpHttpOutcome } from "./mcp";
+export type {
+  BorrowableWeights,
+  BorrowedWeightPort,
+  BorrowedWeightProposal,
+  WeightMeasure,
+} from "./borrowedWeight";
 export { DEFAULT_LISTED_GAP_STATES, GapState } from "./notApplicable";
 export type { NotApplicableChangeOutcome, NotApplicablePort } from "./notApplicable";
 export { createSupabaseNotApplicablePort } from "./notApplicableSupabase";

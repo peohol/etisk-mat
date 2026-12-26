@@ -60,13 +60,14 @@ export function createSupabaseVersionedSnapshotStore<Row>(
     },
 
     async selectCurrent(): Promise<Row[]> {
-      // Én rad per subjekt, hentet side for side så ingenting kuttes av PostgREST-grensen.
+      // Få rader per subjekt, hentet side for side så ingenting kuttes av PostgREST-grensen.
       const rows: Row[] = [];
       for (let from = 0; ; from += PAGE_SIZE) {
         const { data, error } = await client
           .from(names.currentView)
           .select("*")
           .order(names.orderBy)
+          .order("id")
           .range(from, from + PAGE_SIZE - 1);
         if (error) {
           throw new RepositoryError(

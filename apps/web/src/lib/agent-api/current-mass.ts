@@ -49,6 +49,12 @@ function borrowedDensityFact(
   };
 }
 
+/** Ingrediensen med sine egne importerte tall, uten datalån og lagrede rader. */
+export function ingredientWithOwnWeights(ingredient: Ingredient): Ingredient {
+  const id = ingredientIdentity.canonicalIdForRow(ingredient);
+  return knownIngredient(id) ?? { ...ingredient, id };
+}
+
 /**
  * Vektene oppskriftene og ingredienssiden regner med for ingrediensen nå (#700): ingrediensens egne, ellers
  * fra et datalån eller en lagret Matvaretabellen-rad. Kan databasen ikke leses, svares `unavailable`, så en
@@ -59,12 +65,11 @@ export async function currentMassFor(
 ): Promise<IngredientCurrentMass | DataUnavailable> {
   const expansion = await loadBorrowExpansionStrict();
   if (expansion === null) return MASS_UNAVAILABLE;
-  const id = ingredientIdentity.canonicalIdForRow(ingredient);
-  const own = knownIngredient(id) ?? { ...ingredient, id };
+  const own = ingredientWithOwnWeights(ingredient);
   const effective = expansion.applyBorrowedDensity(own);
   const provenance = massFactProvenanceFor(
     effective,
-    expansion.snapshotMassSourcesByIngredientId.get(id),
+    expansion.snapshotMassSourcesByIngredientId.get(own.id),
   );
   const factFor = (attribute: MassAttribute) => {
     const value = effective[attribute];

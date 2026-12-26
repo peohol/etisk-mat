@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { AgentTask } from "@etisk-mat/domain";
 import type { ActionDefinition, ActionResult } from "./actions";
+import { isBorrowedWeightReview } from "./borrowedWeight";
 import { NEW_INGREDIENT_REVIEW_DETAIL } from "./newIngredients";
 import type { AgentApiPorts, Caller } from "./ports";
 import {
@@ -111,7 +112,9 @@ const isAboutIngredient = (task: AgentTask, ingredientId: string) =>
 /**
  * Venter oppskriften på en egen oppgave? Det er en oppgave om oppskriften selv (også en blokkert), eller en
  * fersk oppgave om næring eller en ny ingrediens den bruker. Pris, klima og dyrevelferd leses direkte fra
- * databasen og holder ingen oppskrift tilbake. Oppgaver om andre oppskrifter teller aldri.
+ * databasen og holder ingen oppskrift tilbake. Det gjør heller ikke en lånt vekt: en oppskrift som mangler
+ * vekten, har en egen oppgave om det, og for de andre endrer lånet ingenting. Oppgaver om andre oppskrifter
+ * teller aldri.
  */
 function waitsForOwnTask(recipe: AwaitingRerun, tasks: readonly AgentTask[], now: Date): boolean {
   return tasks.some((task) =>
@@ -135,7 +138,8 @@ const isWorkInProgress = (task: AgentTask, locked: ReadonlySet<string>, now: Dat
 
 /**
  * Er noen i gang med, eller klar til å ta, det oppskriften mangler? Blokkerte oppgaver teller ikke, og heller
- * ikke oppgaver om noe annet ved ingrediensen, som pris. Ingen oppgave gir vekt til en vurdert ingrediens.
+ * ikke oppgaver om noe annet ved ingrediensen, som pris. Vekt til en vurdert ingrediens kan bare komme fra et
+ * lån som venter på kontroll (ADR 0184 pkt. 15).
  */
 function isBeingFilled(recipe: HeldBackRecipe, tasks: readonly AgentTask[]): boolean {
   return tasks.some((task) => {
@@ -144,7 +148,9 @@ function isBeingFilled(recipe: HeldBackRecipe, tasks: readonly AgentTask[]): boo
       ({ ingredientId, lacks }) =>
         isAboutIngredient(task, ingredientId) &&
         (isNewIngredientTask(task) ||
-          (lacks === "nutrition" && task.subjectDetail.startsWith("nutrition"))),
+          (lacks === "nutrition"
+            ? task.subjectDetail.startsWith("nutrition")
+            : isBorrowedWeightReview(task))),
     );
   });
 }

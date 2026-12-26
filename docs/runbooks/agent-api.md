@@ -348,7 +348,13 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
    mangler prisen, fylles den først. Det samme gjelder «1 bunt», «1 brød» og andre hele salgsenheter
    (pkt. 14): legg ved `wholeItem` med `lookupKey` når prisvaren er en annen type enn kilden beskriver, og
-   `countedUnit` når linjen mangler enheten. Smør og olje til steking i panne, i eggerøre eller på brød regner koden
+   `countedUnit` når linjen mangler enheten. Mangler ingrediensen vekt per volum eller stykk (`mass` i
+   `get_ingredient`), kan den lånes fra en matvare i Matvaretabellen med samme form og oppdeling (pkt. 15):
+   finn den med `nutrition_candidates` (`portions` viser målene), kall `propose_borrowed_weight` med
+   `ingredient`, `measure` (`volume` eller `piece`, et helt stykk; ikke en del som skive eller fedd), `lookupKey` (`mvt:<kode>`) og `rationale`, og gi
+   oppgaven for linjen fra deg som `blocked`. Kontrolløren tar `quality_check`-oppgaven og svarer med
+   `review_borrowed_weight` (`approve`/`reject`). Etter godkjenning åpner `enqueue_recipe_issue_tasks`
+   oppgaven for linjen igjen. Smør og olje til steking i panne, i eggerøre eller på brød regner koden
    ut når kilden ikke oppgir mengden: legg ved `cookingFat` med `use` (`pan_frying`, `scrambled_eggs` eller
    `bread_spread`) og `positions` (linjene som stekes i fettet eller smøres, ikke fyll og pålegg som strøs
    på, brettes inn eller tilsettes etterpå); `not_derived_quantity` oppgir tallet

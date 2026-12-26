@@ -98,12 +98,14 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] «1 bunt» og «1 brød» får vekten av en vanlig norsk butikkvare av typen kilden beskriver (Peder
       26.12.2026, ADR 0184 pkt. 14). Gjenstår: Kunnskap legger inn persillen i tabbouleh og brødet i
       bruschetta.
+- [ ] En ingrediens uten vekt per volum eller stykk kan låne den fra en lignende matvare, merket som
+      stedfortreder ([#723](https://github.com/peohol/etisk-mat/issues/723), Peder 26.12.2026, ADR 0184
+      pkt. 15). Gjenstår: Kunnskap legger inn hvitløk (guacamole) og tomat (pico de gallo).
 - [ ] Vekt som mangler inne i en underoppskrift, blir en sak på hovedoppskriften
       ([#748](https://github.com/peohol/etisk-mat/issues/748), lav, når den første underoppskriften tas i bruk).
-- [ ] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
-      ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Gjenstår: Kunnskap
-      fyller smør, oppskriftene med smør kjøres på nytt, og `KNOWN_GAPS_IN_QUEUE` i
-      `environment-coverage.test.ts` tømmes.
+- [x] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
+      ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Smør er fylt og regnet
+      med i de publiserte rettene i katalogen.
 - [x] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Smøret er med i arme riddere, grønnsaksuppe og osteomelett. Lasagne har fått

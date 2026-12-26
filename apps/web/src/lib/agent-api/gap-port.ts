@@ -123,6 +123,7 @@ export function createWebGapPort(): GapPort {
           foodName: candidate.foodName,
           lenderId: lenderIdByFoodId.get(candidate.foodId) ?? null,
           nutrientsPer100g: candidate.nutrientsPer100g,
+          portions: candidate.portions,
         })),
       };
     },

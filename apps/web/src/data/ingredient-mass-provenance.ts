@@ -33,6 +33,8 @@ export interface MassFactProvenance {
   evidence?: EvidenceItem;
   /** Tallet er lest av en stedfortreder. */
   standIn: boolean;
+  /** Navnet på stedfortrederen, når det er kjent. */
+  standInFoodName?: string;
 }
 
 const TS = "2026-01-01T00:00:00.000Z"; // kun til builder-kall; ingenting persisteres her
@@ -118,7 +120,7 @@ function fromSnapshot(
   ingredient: Ingredient,
   sources: readonly SnapshotMassSource[],
 ): MassFactProvenance[] {
-  return sources.flatMap(({ attribute, value, evidence, standIn }) => {
+  return sources.flatMap(({ attribute, value, evidence, standIn, standInFoodName }) => {
     const shown = ingredient[attribute];
     if (shown === undefined || !valuesMatch(value, shown)) return [];
     return [
@@ -127,6 +129,7 @@ function fromSnapshot(
         ...publishableFor(attribute, evidence.source.sourceRecordId),
         evidence,
         standIn,
+        ...(standInFoodName !== undefined ? { standInFoodName } : {}),
       },
     ];
   });
@@ -151,4 +154,30 @@ export function massFactProvenanceFor(
     if (!byAttribute.has(item.attribute)) byAttribute.set(item.attribute, item);
   }
   return [...byAttribute.values()];
+}
+
+/** Hvordan ett av tallene på «Volum og vekt»-kortet skal forklares for leseren. */
+export interface MassFactNote {
+  attribute: MassAttribute;
+  /** `sourced`: egen kilde. `stand_in`: lest av en lignende matvare. `missing`: ingen kilde ennå. */
+  status: "sourced" | "stand_in" | "missing";
+  provenance?: MassFactProvenance;
+}
+
+/**
+ * Én forklaring for hvert tall ingrediensen viser. Vekt per volum og per stykk kan ha ulik kilde, og bare den
+ * ene kan være lånt (#723), så merkingen følger alltid tallet, aldri kortet som helhet.
+ */
+export function massFactNotes(
+  ingredient: Ingredient,
+  snapshotSources?: readonly SnapshotMassSource[],
+): MassFactNote[] {
+  const provenance = massFactProvenanceFor(ingredient, snapshotSources);
+  return (["densityGramPerMl", "gramPerPiece"] as const)
+    .filter((attribute) => ingredient[attribute] !== undefined)
+    .map((attribute) => {
+      const own = provenance.find((item) => item.attribute === attribute);
+      if (!own?.publishable) return { attribute, status: "missing" };
+      return { attribute, status: own.standIn ? "stand_in" : "sourced", provenance: own };
+    });
 }

@@ -166,6 +166,20 @@ regnes med i skårene.
     enheten («1 stk», «helt brød»), kan agenten oppgi den (`wholeItem.countedUnit`) når kildelinjen sier
     det («1 loaf»). Koden krever at linjens antall teller hele varer: «2 slices of baguette» og «1 cup bread
     cubes from a loaf» avvises. Kontrolløren ser varen og vurderer typen.
+15. **Vekt lånt fra en lignende matvare (tillegg 2026-12-26, #723).** Repo-eier valgte «Ja, merket som lånt»
+    (regel 64783367, for alle ingredienser). Har ingrediensen ingen vekt per volum eller per stykk, foreslår
+    én agent en matvare i Matvaretabellen med samme form og oppdeling (`propose_borrowed_weight`), og en
+    annen kontrollerer valget (`review_borrowed_weight`). Fullmakten ligger i regelen
+    (`grants: ["borrow_weight"]`, migrasjon 20261227000000).
+    - Koden leser vekten av matvarens porsjonsmål («1 desiliter = 55 g»). Agenten oppgir aldri tallet, og
+      en matvare uten målet avvises. Endrer tallet seg før godkjenning, må forslaget lages på nytt.
+    - Bare vekten lånes. Den lagres som en egen rad (`used_for` = `volume_weight` eller `piece_weight`,
+      ADR 0185 pkt. 5) når den er godkjent, ikke før. Næring, klima, pris og dyrevelferd er uendret.
+    - Ingrediensens egen vekt går alltid foran, også når den kommer senere. Volum og stykk lånes hver for seg.
+    - Merkingen følger hvert tall: den lånte vekten vises med matvarens navn og får lavere confidence, mens
+      ingrediensens egen vekt vises umerket ved siden av.
+    - Bare vekt per volum og per helt stykk kan lånes. Vekten av en del («skive», «fedd») vises ikke med egen
+      kilde, så et slikt lån ville vært usynlig for leseren.
 
 ## Konsekvenser
 

@@ -37,6 +37,23 @@ export function nutritionSnapshotFoodId(lookupKey: string): string | null {
   return parsed.success ? parsed.data : null;
 }
 
+/**
+ * Hva raden brukes til (ADR 0185, tillegg #723): næringen (og vekten som følger med), eller bare vekten per
+ * volum eller per stykk, lånt fra en lignende matvare. Én gjeldende rad per ingrediens og bruk.
+ */
+export const SnapshotUse = z.enum(["nutrition", "volume_weight", "piece_weight"]);
+export type SnapshotUse = z.infer<typeof SnapshotUse>;
+
+/** Næringsradene først: vekten fra ingrediensens egen rad går foran en lånt vekt. */
+export const orderedBySnapshotUse = <T extends { usedFor?: SnapshotUse }>(
+  snapshots: readonly T[],
+): T[] =>
+  [...snapshots].sort(
+    (a, b) =>
+      Number((a.usedFor ?? "nutrition") !== "nutrition") -
+      Number((b.usedFor ?? "nutrition") !== "nutrition"),
+  );
+
 /** En ny rad, slik den legges inn (camelCase; databasen setter id og tidspunkt). */
 export const NewIngredientNutritionSnapshot = z
   .object({
@@ -54,6 +71,7 @@ export const NewIngredientNutritionSnapshot = z
     lookupKey: z.string().trim().min(1).max(100),
     /** Er matvaren ingrediensen selv, eller en stedfortreder med lavere sikkerhet (#683)? */
     nutritionMatch: NutritionMatch.default("same_food"),
+    usedFor: SnapshotUse.default("nutrition"),
     rationale: z.string().trim().min(1).max(2000),
     createdBy: z.string().trim().min(1).max(200),
   })
@@ -61,6 +79,9 @@ export const NewIngredientNutritionSnapshot = z
   .superRefine((snapshot, ctx) => {
     if (snapshot.row.raw.foodId !== snapshot.foodId) {
       ctx.addIssue({ code: "custom", message: "Matvarekoden stemmer ikke med rådataen." });
+    }
+    if (snapshot.usedFor !== "nutrition" && snapshot.nutritionMatch !== "proxy") {
+      ctx.addIssue({ code: "custom", message: "En lånt vekt er alltid fra en stedfortreder." });
     }
     try {
       mergeSourceCodes(snapshot.sourceCodes, snapshot.row, new Map());
@@ -86,6 +107,8 @@ export interface SnapshotMassSource {
   evidence: EvidenceItem;
   /** Vekten er lest av en stedfortreder, ikke av ingrediensen selv. */
   standIn: boolean;
+  /** Navnet på stedfortrederen. */
+  standInFoodName?: string;
 }
 
 /** Næringen en lagret rad gir ingrediensen: bevisene skåringen bruker, og tettheten når kilden har den. */
@@ -124,13 +147,17 @@ function rowMassSources(mapped: RowImport): SnapshotMassSource[] {
  * ingrediens. Stykkvektene hennes brukes ikke (en annen vare har andre stykker), og ingrediensens egen
  * FAO-tetthet går foran stedfortrederens når den finnes. Spiselig andel følger regelen for datalån
  * (`standInEdibleFraction`).
+ *
+ * En rad som bare låner bort vekten (`usedFor`), gir ingen næring og ingen spiselig andel, bare vekten den
+ * er valgt for, merket som stedfortreder (#723). Vekten av en del («skive», «fedd») lånes ikke: den har
+ * ingen kilde i `massSources`, så leseren ville ikke sett at den var lånt.
  */
 export function nutritionSnapshotData(
   snapshot: Pick<
     IngredientNutritionSnapshot,
     "id" | "ingredientId" | "ingredientName" | "foodId" | "row" | "lookupKey" | "rationale"
   > &
-    Partial<Pick<IngredientNutritionSnapshot, "nutritionMatch">>,
+    Partial<Pick<IngredientNutritionSnapshot, "nutritionMatch" | "usedFor">>,
 ): NutritionSnapshotData {
   const key = `db-${snapshot.id
     .replace(/[^0-9a-z]/gi, "")
@@ -164,19 +191,39 @@ export function nutritionSnapshotData(
     : [];
   const rowSources = rowMassSources(mapped);
   const rowDensity = rowSources.filter((source) => source.attribute === "densityGramPerMl");
+  const standInFoodName = snapshot.row.raw.foodName;
+  const asStandIn = (source: SnapshotMassSource): SnapshotMassSource => ({
+    ...source,
+    standIn: true,
+    standInFoodName,
+    evidence: {
+      ...source.evidence,
+      claim: `Stedfortreder: «${standInFoodName}». ${source.evidence.claim}`,
+      confidence: proxyNutritionConfidence(source.evidence.confidence),
+    },
+  });
+  if (snapshot.usedFor === "piece_weight") {
+    const pieceSources = rowSources.filter((item) => item.attribute === "gramPerPiece");
+    const gramPerPiece = pieceSources[0]?.value;
+    return {
+      evidence: [],
+      ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+      massSources: pieceSources.map(asStandIn),
+    };
+  }
+  // Ingrediensens egen tetthet går foran stedfortrederens.
+  const standInDensity = faoSource.length > 0 ? faoSource : rowDensity.map(asStandIn);
+  if (snapshot.usedFor === "volume_weight") {
+    const densityGramPerMl = standInDensity[0]?.value;
+    return {
+      evidence: [],
+      ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+      massSources: standInDensity,
+    };
+  }
   if (snapshot.nutritionMatch === "proxy") {
-    // Ingrediensens egen tetthet går foran stedfortrederens. Stykkvekten gjelder en annen vare.
-    const massSources =
-      faoSource.length > 0
-        ? faoSource
-        : rowDensity.map((source) => ({
-            ...source,
-            standIn: true,
-            evidence: {
-              ...source.evidence,
-              confidence: proxyNutritionConfidence(source.evidence.confidence),
-            },
-          }));
+    // Stykkvekten gjelder en annen vare.
+    const massSources = standInDensity;
     const densityGramPerMl = massSources[0]?.value;
     const edibleFraction = standInEdibleFraction(mapped.ingredient.edibleFraction);
     return {
@@ -184,12 +231,12 @@ export function nutritionSnapshotData(
         ...item,
         confidence: proxyNutritionConfidence(item.confidence),
         notes:
-          `Stedfortreder: «${snapshot.row.raw.foodName}» brukt for «${snapshot.ingredientName}» – ` +
+          `Stedfortreder: «${standInFoodName}» brukt for «${snapshot.ingredientName}» – ` +
           `lavere confidence. ${item.notes ?? ""}`.trim(),
       })),
       ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
       ...(edibleFraction !== undefined ? { edibleFraction } : {}),
-      standInFoodName: snapshot.row.raw.foodName,
+      standInFoodName,
       massSources,
     };
   }
@@ -293,8 +340,18 @@ export async function acquireNutritionSnapshot(
   }
 }
 
+/** Matvarens mål med vekt, i klartekst («1 dl = 55 g»). */
+export const portionTexts = (portions: SnapshotRow["portions"]): string[] =>
+  (portions ?? []).map(
+    ({ portionName, quantity, unit }) => `1 ${portionName} = ${quantity} ${unit}`,
+  );
+
 /** Et navnetreff med hovedtallene, så matvaren kan vurderes uten et eget oppslag. */
-export type NutritionCandidate = FoodMatch & { nutrientsPer100g: Record<string, number | null> };
+export type NutritionCandidate = FoodMatch & {
+  nutrientsPer100g: Record<string, number | null>;
+  /** Kildens mål med vekt («1 dl = 55 g»), så en matvare å låne vekt fra kan vurderes. */
+  portions: string[];
+};
 
 /** Kandidater fra den live katalogen, rangert etter navnet (samme rangering som innhentingen). */
 export async function nutritionCandidates(
@@ -308,7 +365,14 @@ export async function nutritionCandidates(
       ok: true,
       candidates: rankFoodMatches(foods, name, options.limit ?? 10).flatMap((match) => {
         const food = byId.get(match.foodId);
-        return food ? [{ ...match, nutrientsPer100g: headlineNutrients(food) }] : [];
+        if (!food) return [];
+        return [
+          {
+            ...match,
+            nutrientsPer100g: headlineNutrients(food),
+            portions: portionTexts(food.portions),
+          },
+        ];
       }),
     };
   } catch {

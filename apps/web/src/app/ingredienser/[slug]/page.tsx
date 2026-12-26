@@ -42,7 +42,7 @@ import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-ov
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
-import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
+import { massFactNotes, type MassFactNote } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail, getLiveIngredients } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
@@ -158,6 +158,67 @@ function conversionsFor(ingredient: Ingredient): [string, string][] {
   }
   if (ingredient.gramPerPiece) rows.push(["1 stk", `${ingredient.gramPerPiece} g (anslått)`]);
   return rows;
+}
+
+const MASS_FACT_LABEL: Record<MassFactNote["attribute"], string> = {
+  densityGramPerMl: "Vekten per volum",
+  gramPerPiece: "Vekten per stykk",
+};
+
+/** Kilden til hvert tall på «Volum og vekt»-kortet. En lånt vekt merkes for seg, med hvor den er lånt fra. */
+function MassFactSources({
+  notes,
+  densityFrom,
+}: {
+  notes: MassFactNote[];
+  /** Datalån av tetthet (ADR 0130): den er kildebelagt via en lignende ingrediens. */
+  densityFrom?: { slug: string; name: string } | null;
+}) {
+  const sources = new Map(
+    notes.flatMap(({ provenance }) =>
+      provenance?.sourceId ? [[provenance.sourceId, provenance.sourceTitle] as const] : [],
+    ),
+  );
+  return (
+    <>
+      {notes.map(({ attribute, status, provenance }) => {
+        if (status === "sourced") return null;
+        const label = MASS_FACT_LABEL[attribute];
+        return (
+          <p className="em-faint" key={attribute} style={{ fontSize: 11.5, marginTop: 4 }}>
+            {status === "stand_in" ? (
+              <>
+                {label} er lest av{" "}
+                {provenance?.standInFoodName
+                  ? `«${provenance.standInFoodName}»`
+                  : "en lignende matvare"}{" "}
+                og er omtrentlig.
+              </>
+            ) : attribute === "densityGramPerMl" && densityFrom ? (
+              <>
+                {label} er lånt fra{" "}
+                <Link
+                  href={`/ingredienser/${densityFrom.slug}`}
+                  style={{ color: "var(--em-clay)", textDecoration: "underline" }}
+                >
+                  {densityFrom.name} →
+                </Link>
+              </>
+            ) : (
+              `${label} brukes til omregning, men mangler en egen kilde ennå.`
+            )}
+          </p>
+        );
+      })}
+      {sources.size > 0 ? (
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 4, marginTop: 4 }}>
+          {[...sources].map(([id, title]) => (
+            <SourceTag key={id} source={{ id, title, approvalStatus: "approved" }} />
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 async function usedInRecipes(ingredientId: string) {
@@ -450,15 +511,10 @@ export default async function IngredientDetailPage({
   // Velferd vises bare når den er RELEVANT (animalsk); plante-ingredienser får ingen velferds-boks.
   const welfareApplicable = impact.welfareApplicable;
   const conversions = conversionsFor(ingredient);
-  // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
-  const massFactProvenance = massFactProvenanceFor(
+  const massNotes = massFactNotes(
     ingredient,
     borrowExpansion.snapshotMassSourcesByIngredientId.get(ingredient.id),
   );
-  const densityProvenance = massFactProvenance.find((p) => p.attribute === "densityGramPerMl");
-  const pieceProvenance = massFactProvenance.find((p) => p.attribute === "gramPerPiece");
-  // Hvilket faktatall kortet faktisk viser (tetthet har forrang når begge finnes).
-  const shownMassProvenance = ingredient.densityGramPerMl ? densityProvenance : pieceProvenance;
   // «Brukes i» skal ikke lenke til skjulte/slettede oppskrifter (admin-overlegg, ADR 0085), og får
   // et miniatyrbilde (ADR 0150) fra samme bildekart som resten av siden.
   const recipeVisibility = await loadRecipeVisibility();
@@ -862,40 +918,7 @@ export default async function IngredientDetailPage({
                   </div>
                 ))}
               </div>
-              {shownMassProvenance?.standIn ? (
-                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
-                  Vekten er lest av{" "}
-                  {borrow?.standInFoodName ? `«${borrow.standInFoodName}»` : "en lignende matvare"}{" "}
-                  og er omtrentlig.
-                </p>
-              ) : null}
-              {shownMassProvenance?.publishable && shownMassProvenance.sourceId ? (
-                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 4 }}>
-                  <SourceTag
-                    source={{
-                      id: shownMassProvenance.sourceId,
-                      title: shownMassProvenance.sourceTitle,
-                      approvalStatus: "approved",
-                    }}
-                  />
-                </div>
-              ) : borrow?.densityFrom && ingredient.densityGramPerMl ? (
-                // Datalån (ADR 0130): tettheten er kildebelagt via en lignende ingrediens – vis lånet i
-                // stedet for «mangler kilde»-advarselen.
-                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
-                  Tetthet lånt fra{" "}
-                  <Link
-                    href={`/ingredienser/${borrow.densityFrom.slug}`}
-                    style={{ color: "var(--em-clay)", textDecoration: "underline" }}
-                  >
-                    {borrow.densityFrom.name} →
-                  </Link>
-                </p>
-              ) : (
-                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
-                  Tallene brukes til omregning, men mangler en egen kilde ennå.
-                </p>
-              )}
+              <MassFactSources notes={massNotes} densityFrom={borrow?.densityFrom} />
             </Section>
           ) : null}
         </aside>

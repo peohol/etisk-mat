@@ -211,3 +211,75 @@ describe("standardvekt fra lagrede rader (ADR 0190 pkt. 5, #582)", () => {
     expect(applySnapshotPieceWeights(unchanged, undefined)).toBe(unchanged);
   });
 });
+
+// Tallene er lest i Matvaretabellen: gul løk 1 dl = 55 g, agurk 1 stk = 325 g og 1 skive = 6 g.
+describe("en rad som bare låner bort vekten (#723)", () => {
+  const lend = (
+    foodId: string,
+    usedFor: "volume_weight" | "piece_weight",
+    ingredientName = "Test",
+  ) =>
+    nutritionSnapshotData({
+      id: "00000000-0000-4000-8000-000000000723",
+      ingredientId: "ing-test",
+      ingredientName,
+      foodId,
+      row: matvaretabellenTestSnapshot.rows.find((row) => row.raw.foodId === foodId)!,
+      lookupKey: `mvt:${foodId}`,
+      rationale: "Test.",
+      nutritionMatch: "proxy",
+      usedFor,
+    });
+
+  it("gir bare den vekten den er valgt for, merket som stedfortreder, og aldri næring", () => {
+    const volume = lend("06.042", "volume_weight");
+    expect(volume).toEqual({
+      evidence: [],
+      densityGramPerMl: 0.55,
+      massSources: [
+        expect.objectContaining({
+          attribute: "densityGramPerMl",
+          value: 0.55,
+          standIn: true,
+          standInFoodName: "Løk, gul, norsk, rå",
+        }),
+      ],
+    });
+    expect(volume.massSources[0]?.evidence.claim).toContain("06.042");
+    expect(volume.massSources[0]?.evidence.confidence).toBeLessThan(0.5);
+    expect(lend("06.010", "piece_weight")).toEqual({
+      evidence: [],
+      // Vekten av en skive følger ikke med: bare vekt som vises med kilde, kan lånes.
+      gramPerPiece: 325,
+      massSources: [expect.objectContaining({ attribute: "gramPerPiece", standIn: true })],
+    });
+  });
+
+  it("ingrediensens egen FAO-tetthet går foran", () => {
+    // FAO/INFOODS «Syrup, maple»: 1,32 g/ml.
+    expect(lend("06.042", "volume_weight", "Lønnesirup")).toMatchObject({
+      densityGramPerMl: 1.32,
+      massSources: [{ standIn: false }],
+    });
+  });
+
+  it("er alltid en stedfortreder", () => {
+    const row = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === "06.042")!;
+    const parsed = NewIngredientNutritionSnapshot.safeParse({
+      ingredientId: "ing-test",
+      ingredientName: "Test",
+      sourceRecordId: "src-matvaretabellen",
+      foodId: "06.042",
+      foodName: row.raw.foodName,
+      row,
+      sourceCodes: matvaretabellenTestSnapshot._meta.sourceCodes,
+      origin: "agent",
+      lookupKey: "mvt:06.042",
+      nutritionMatch: "same_food",
+      usedFor: "volume_weight",
+      rationale: "Test.",
+      createdBy: "test",
+    });
+    expect(parsed.success).toBe(false);
+  });
+});

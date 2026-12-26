@@ -67,6 +67,8 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  *   fra butikkvaren prisen er regnet ut fra, og merket i notatet (ADR 0184 pkt. 12).
  * - `whole_item_weight`: det samme for «1 bunt», «1 brød» og andre hele salgsenheter, der agenten kan
  *   peke på en butikkvare av typen kilden beskriver når prisvaren er en annen type (ADR 0184 pkt. 14).
+ * - `borrow_weight`: en ingrediens uten vekt per volum eller stykk i en godkjent kilde kan låne den fra en
+ *   lignende matvare i Matvaretabellen. Bare vekten lånes, merket som stedfortreder (ADR 0184 pkt. 15).
  * - `cooking_fat_estimate`: smør og olje til steking i panne eller på brød uten oppgitt mengde regnes ut
  *   av koden fra Matvaretabellen, og merkes som anslag (ADR 0184 pkt. 13).
  */
@@ -83,6 +85,7 @@ export const ClarificationGrant = z.enum([
   "allow_not_applicable",
   "package_weight",
   "whole_item_weight",
+  "borrow_weight",
   "cooking_fat_estimate",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;

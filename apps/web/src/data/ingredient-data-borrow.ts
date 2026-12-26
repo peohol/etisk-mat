@@ -162,15 +162,22 @@ export function expandBorrowsFor(
   // redaktørlån for samme ingrediens går foran (det er et bevisst valg), ellers brukes raden.
   const snapshotPieceWeightsByIngredientId = new Map<string, SnapshotPieceWeights>();
   const standInFoodNameByIngredientId = new Map<string, string>();
+  const snapshotMassSourcesByIngredientId = new Map<string, SnapshotMassSource[]>();
   for (const snapshot of nutritionSnapshots) {
+    // Næringsraden kommer først, så en lånt vekt (#723) fyller bare det den ikke har.
     if (snapshot.gramPerPiece !== undefined || snapshot.gramPerCountedUnit !== undefined) {
-      snapshotPieceWeightsByIngredientId.set(snapshot.ingredientId, {
-        ...(snapshot.gramPerPiece !== undefined ? { gramPerPiece: snapshot.gramPerPiece } : {}),
-        ...(snapshot.gramPerCountedUnit !== undefined
-          ? { gramPerCountedUnit: snapshot.gramPerCountedUnit }
-          : {}),
-      });
+      snapshotPieceWeightsByIngredientId.set(
+        snapshot.ingredientId,
+        applySnapshotPieceWeights(
+          snapshotPieceWeightsByIngredientId.get(snapshot.ingredientId) ?? {},
+          snapshot,
+        ),
+      );
     }
+    snapshotMassSourcesByIngredientId.set(snapshot.ingredientId, [
+      ...(snapshotMassSourcesByIngredientId.get(snapshot.ingredientId) ?? []),
+      ...snapshot.massSources,
+    ]);
     if (
       snapshot.evidence.length > 0 &&
       (borrowedEvidenceByIngredientId.get(snapshot.ingredientId) ?? []).length === 0
@@ -215,9 +222,7 @@ export function expandBorrowsFor(
     borrowedDensityByIngredientId,
     snapshotPieceWeightsByIngredientId,
     edibleFractionByIngredientId,
-    snapshotMassSourcesByIngredientId: new Map(
-      nutritionSnapshots.map((snapshot) => [snapshot.ingredientId, snapshot.massSources]),
-    ),
+    snapshotMassSourcesByIngredientId,
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {
       const edibleFraction =
         ingredient.edibleFraction ?? edibleFractionByIngredientId.get(ingredient.id);

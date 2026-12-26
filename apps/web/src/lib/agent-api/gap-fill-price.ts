@@ -88,7 +88,7 @@ export function priceGapBlockedReason(ingredientId: string): string | null {
 }
 
 /** Ingrediensen på id (fil-id eller databasens UUID) eller slug, fra samme katalog som nettsiden. */
-async function findIngredient(key: string): Promise<Ingredient | undefined> {
+export async function findIngredient(key: string): Promise<Ingredient | undefined> {
   const id = canonicalIngredientId(key);
   return (await loadIngredientCatalogue()).find(
     (ingredient) => ingredient.id === id || ingredient.slug === key,

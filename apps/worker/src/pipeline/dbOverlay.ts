@@ -40,6 +40,8 @@ import {
   INGREDIENT_DATA_BORROWS,
   applySnapshotPieceWeights,
   nutritionSnapshotData,
+  orderedBySnapshotUse,
+  SnapshotUse,
   type SnapshotPieceWeights,
   type IngredientNutritionSnapshot,
 } from "@etisk-mat/matvaretabellen";
@@ -108,7 +110,11 @@ function onCanonicalIds(data: PipelineDbData, fileIds: Iterable<string>): Pipeli
       withId: (item, subjectId) => ({ ...item, subjectId }),
       discriminator: (item) => item.dimension ?? "",
     }),
-    nutritionSnapshots: canonicalizeIngredientRows(data.nutritionSnapshots, identity),
+    nutritionSnapshots: canonicalizeIngredientRows(
+      data.nutritionSnapshots,
+      identity,
+      (row) => row.usedFor,
+    ),
     priceSnapshots: canonicalizeIngredientRows(data.priceSnapshots, identity),
     displayOverrides: canonicalizeIngredientRows(data.displayOverrides, identity),
     deletedIngredients: data.deletedIngredients.map((state) => ({
@@ -148,7 +154,8 @@ export function buildPipelineDbOverlay(
   const snapshotNutrition = new Map<string, EvidenceItem[]>();
   const snapshotDensity = new Map<string, number>();
   const snapshotPieceWeights = new Map<string, SnapshotPieceWeights>();
-  for (const snapshot of data.nutritionSnapshots) {
+  // Næringsraden først, så en lånt vekt (#723) fyller bare det den ikke har, som på nettsiden.
+  for (const snapshot of orderedBySnapshotUse(data.nutritionSnapshots)) {
     let mapped: ReturnType<typeof nutritionSnapshotData>;
     try {
       mapped = nutritionSnapshotData(snapshot);
@@ -158,16 +165,18 @@ export function buildPipelineDbOverlay(
     if (mapped.evidence.length > 0 && !nutritionBorrowers.has(snapshot.ingredientId)) {
       snapshotNutrition.set(snapshot.ingredientId, mapped.evidence);
     }
-    if (mapped.densityGramPerMl !== undefined && !densityBorrowers.has(snapshot.ingredientId)) {
+    if (
+      mapped.densityGramPerMl !== undefined &&
+      !densityBorrowers.has(snapshot.ingredientId) &&
+      !snapshotDensity.has(snapshot.ingredientId)
+    ) {
       snapshotDensity.set(snapshot.ingredientId, mapped.densityGramPerMl);
     }
     if (mapped.gramPerPiece !== undefined || mapped.gramPerCountedUnit !== undefined) {
-      snapshotPieceWeights.set(snapshot.ingredientId, {
-        ...(mapped.gramPerPiece !== undefined ? { gramPerPiece: mapped.gramPerPiece } : {}),
-        ...(mapped.gramPerCountedUnit !== undefined
-          ? { gramPerCountedUnit: mapped.gramPerCountedUnit }
-          : {}),
-      });
+      snapshotPieceWeights.set(
+        snapshot.ingredientId,
+        applySnapshotPieceWeights(snapshotPieceWeights.get(snapshot.ingredientId) ?? {}, mapped),
+      );
     }
   }
   return {
@@ -286,7 +295,9 @@ export async function loadPipelineDbOverlay(
       SupabaseIngredientWelfareSourceRepository.fromSupabaseClient(client).list(),
       SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client).list(),
       SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client).list(),
-      SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client).listCurrent(),
+      SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client).listCurrent(
+        SnapshotUse.options,
+      ),
       SupabaseIngredientPriceSnapshotRepository.fromSupabaseClient(client).listCurrent(),
       SupabaseIngredientDisplayOverrideRepository.fromSupabaseClient(client).list(),
       SupabaseIngredientAdminStateRepository.fromSupabaseClient(client).list(),

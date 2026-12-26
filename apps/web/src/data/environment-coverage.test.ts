@@ -23,12 +23,6 @@ import { recipeViews } from "@/lib/recipe-data.fixtures";
  * brukt dem i en lagret miljøskår: id-en til klimabeviset slutter på ingrediensen den gjelder.
  */
 
-/**
- * Kjente hull som ligger i agentkøen, og som leseren får beskjed om på oppskriftssiden. Smør (#750): ta det
- * ut når oppskriftene med smør er kjørt på nytt med klimatall.
- */
-const KNOWN_GAPS_IN_QUEUE: ReadonlySet<string> = new Set(["ing-mvt-smor"]);
-
 describe("miljøskår-dekning for publiserte oppskrifter (fremtidsvakt, ADR 0107)", () => {
   const corpusById = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
   const usedIds = new Set<string>();
@@ -65,7 +59,7 @@ describe("miljøskår-dekning for publiserte oppskrifter (fremtidsvakt, ADR 0107
 
   it("hver brukt, ikke-hull korpus-ingrediens har klimatall", () => {
     const uncovered = uncoveredIngredients(
-      [...usedIds].filter((id) => !KNOWN_GAPS_IN_QUEUE.has(id)),
+      usedIds,
       pipelineEnvironmentEvidenceByIngredientId,
       storedEvidenceIds,
     );

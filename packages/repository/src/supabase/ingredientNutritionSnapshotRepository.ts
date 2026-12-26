@@ -1,6 +1,7 @@
 import {
   NewIngredientNutritionSnapshot,
   type IngredientNutritionSnapshot,
+  type SnapshotUse,
 } from "@etisk-mat/matvaretabellen";
 import { validate } from "@etisk-mat/validation";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -24,6 +25,8 @@ export interface IngredientNutritionSnapshotRow {
   lookup_key: string;
   /** «same_food» eller «proxy» (#683). Mangler i rader lest før kolonnen fantes. */
   nutrition_match?: string;
+  /** Hva raden brukes til (#723). Mangler i rader lest før kolonnen fantes; da er det næring. */
+  used_for?: string;
   rationale: string;
   created_by: string;
   created_at: string;
@@ -49,6 +52,7 @@ export function fromIngredientNutritionSnapshotRow(
     origin: row.origin,
     lookupKey: row.lookup_key,
     ...(row.nutrition_match ? { nutritionMatch: row.nutrition_match } : {}),
+    ...(row.used_for ? { usedFor: row.used_for } : {}),
     rationale: row.rationale,
     createdBy: row.created_by,
   });
@@ -89,12 +93,18 @@ export class SupabaseIngredientNutritionSnapshotRepository {
     return this.store.retractSnapshot(id, reason);
   }
 
-  /** Gjeldende rad per ingrediens (nyeste som ikke er trukket tilbake). */
-  async listCurrent(): Promise<IngredientNutritionSnapshot[]> {
+  /**
+   * Gjeldende rad per ingrediens og bruk (nyeste som ikke er trukket tilbake). Uten `uses` bare
+   * næringsradene, så en lånt vekt aldri leses som ingrediensens næring.
+   */
+  async listCurrent(
+    uses: readonly SnapshotUse[] = ["nutrition"],
+  ): Promise<IngredientNutritionSnapshot[]> {
     const rows: IngredientNutritionSnapshot[] = [];
     for (const row of await this.store.selectCurrent()) {
       try {
-        rows.push(fromIngredientNutritionSnapshotRow(row));
+        const snapshot = fromIngredientNutritionSnapshotRow(row);
+        if (uses.includes(snapshot.usedFor)) rows.push(snapshot);
       } catch {
         // Ugyldig rad: telles ikke (fail closed), men stopper ikke resten.
       }

@@ -55,6 +55,7 @@ function snapshot(ingredientId: string): IngredientNutritionSnapshot {
     origin: "agent",
     lookupKey: `mvt:${sample.raw.foodId}`,
     rationale: "Samme matvare.",
+    usedFor: "nutrition",
     createdBy: "arbeid",
   } as IngredientNutritionSnapshot;
 }
@@ -211,6 +212,31 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     // Standardvekt per stykk følger raden på samme måte (ADR 0190 pkt. 5), når matvaren har den.
     const pieces = overlay.snapshotPieceWeightsByIngredientId.get("ing-ny");
     expect((await stores.ingredients.getById("ing-ny"))?.gramPerPiece).toBe(pieces?.gramPerPiece);
+  });
+
+  it("en lånt vekt gir vekten som mangler, men aldri næring, og egen rad går foran (#723)", async () => {
+    const lent = (foodId: string, usedFor: "volume_weight" | "piece_weight") => {
+      const row = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === foodId)!;
+      return { ...snapshot("ing-ny"), foodId, row, nutritionMatch: "proxy", usedFor } as const;
+    };
+    // Matvaretabellen: gul løk 1 dl = 55 g og 1 stk = 160 g, agurk 1 dl = 55 g og 1 stk = 325 g.
+    const only = overlayFrom({
+      ...EMPTY,
+      nutritionSnapshots: [lent("06.042", "volume_weight"), lent("06.010", "piece_weight")],
+    });
+    expect(only.snapshotDensityByIngredientId.get("ing-ny")).toBe(0.55);
+    expect(only.snapshotPieceWeightsByIngredientId.get("ing-ny")?.gramPerPiece).toBe(325);
+    expect(only.snapshotNutritionByIngredientId.size).toBe(0);
+
+    const own = overlayFrom({ ...EMPTY, nutritionSnapshots: [snapshot("ing-ny")] });
+    const both = overlayFrom({
+      ...EMPTY,
+      nutritionSnapshots: [lent("06.042", "volume_weight"), snapshot("ing-ny")],
+    });
+    expect(both.snapshotDensityByIngredientId.get("ing-ny")).toBe(
+      own.snapshotDensityByIngredientId.get("ing-ny") ?? 0.55,
+    );
+    expect(both.snapshotNutritionByIngredientId).toEqual(own.snapshotNutritionByIngredientId);
   });
 
   it("ingrediensens egen standardvekt går foran radens", async () => {

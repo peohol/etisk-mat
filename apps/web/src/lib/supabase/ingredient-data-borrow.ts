@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { IngredientDataBorrow } from "@etisk-mat/domain";
 import { canonicalizeDataBorrows, dropBorrowsFromDeletedLenders } from "@etisk-mat/domain";
 import { SupabaseIngredientDataBorrowRepository } from "@etisk-mat/repository";
-import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
+import { INGREDIENT_DATA_BORROWS, SnapshotUse } from "@etisk-mat/matvaretabellen";
 import {
   expandBorrowsFor,
   unionBorrows,
@@ -79,22 +79,35 @@ export const loadActiveBorrowExpansion = cache(async (): Promise<BorrowExpansion
   );
 });
 
+/** En lånt vekt (#723) som skal holdes utenfor, så vi ser hvilke vekter ingrediensen har uten den. */
+export interface WithoutSnapshot {
+  ingredientId: string;
+  usedFor: SnapshotUse;
+}
+
 /**
  * Samme utvidelse som {@link loadActiveBorrowExpansion}, men streng: `null` når lånene eller
  * Matvaretabellen-radene ikke kan leses, i stedet for å falle tilbake til seedet. Brukes der en
  * lesefeil må skilles fra «har ikke data» (kontrollørens visning av lagrede næringstall).
  */
-export async function loadBorrowExpansionStrict(): Promise<BorrowExpansion | null> {
+export async function loadBorrowExpansionStrict(
+  without?: WithoutSnapshot,
+): Promise<BorrowExpansion | null> {
   const repo = getIngredientDataBorrowRepository();
   if (!repo) return null;
   const [fromDb, snapshots, deletedLenderIds] = await Promise.all([
     repo.list().then(toCanonicalBorrows, () => null),
-    loadCurrentNutritionSnapshotsStrict(),
+    loadCurrentNutritionSnapshotsStrict(SnapshotUse.options),
     loadDeletedIngredientKeys(),
   ]);
   if (fromDb === null || snapshots === null) return null;
   return expandBorrowsFor(
     dropBorrowsFromDeletedLenders(unionBorrows(INGREDIENT_DATA_BORROWS, fromDb), deletedLenderIds),
-    toNutritionSnapshotEntries(snapshots),
+    toNutritionSnapshotEntries(
+      snapshots.filter(
+        ({ ingredientId, usedFor }) =>
+          ingredientId !== without?.ingredientId || usedFor !== without.usedFor,
+      ),
+    ),
   );
 }
