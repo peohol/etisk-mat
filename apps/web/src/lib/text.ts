@@ -4,6 +4,12 @@ export function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
+/** Navn på én linje med stor forbokstav først: «Stor bolle», «Visp» → «Stor bolle, visp». */
+export function commaList(names: readonly string[]): string {
+  const text = names.map(lowerFirst).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 const NORWEGIAN_LIST = new Intl.ListFormat("nb-NO", { style: "long", type: "conjunction" });
 
 /** Navneliste på bokmål med små forbokstaver: «Yoghurt», «Agurk» → «yoghurt og agurk». */

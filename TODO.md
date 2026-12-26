@@ -204,6 +204,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Pipeline-funn: kanonisering, DB-aliaser og regler pipelinen ikke leser
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
 - [ ] Avpublisering av oppskrifter ([#612](https://github.com/peohol/etisk-mat/issues/612), lav).
+- [x] Utstyr i kategorier med ikoner, på oppskriftssiden og i matlagingsmodus, der oversikten kan skjules
+      (#613, ADR 20261226-yheh).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten

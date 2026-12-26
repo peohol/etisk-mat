@@ -37,7 +37,7 @@ const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
     text: "Vi finner ut hvilke oppskrifter du er nærmest å kunne lage med de matvarene du har. Hvis du mangler noe viktig, lager vi en handleliste for deg.",
   },
   {
-    icon: "spatula",
+    icon: "pot",
     title: "Utstyrslister",
     text: "Våre oppskrifter lister ikke bare opp hvilke ingredienser, men også hvilket utstyr du trenger for å lage maten.",
   },

@@ -4,7 +4,8 @@ import type { RecipeStepContainer } from "@etisk-mat/domain";
 import {
   containerLabelsById,
   distinctContainerLabels,
-  missingContainerLabels,
+  recipeEquipmentGroups,
+  stepEquipmentWithoutContainers,
 } from "./step-containers";
 
 function step(partial: {
@@ -57,12 +58,31 @@ describe("distinctContainerLabels", () => {
   });
 });
 
-describe("missingContainerLabels", () => {
-  it("tar bare med beholdere som ikke alt står i utstyrslista (case-insensitivt)", () => {
-    expect(missingContainerLabels(steps, ["Løkbolle", "stekepanne"])).toEqual(["krydderskål"]);
+describe("recipeEquipmentGroups", () => {
+  it("tar med beholderne fra stegene, uten å gjenta dem som står på lista", () => {
+    const groups = recipeEquipmentGroups(["Stekepanne", "Løkbolle"], steps);
+    expect(groups.map((g) => [g.category.label, g.items.map((item) => item.name)])).toEqual([
+      ["Boller, skåler og fat", ["Løkbolle", "krydderskål"]],
+      ["Gryter og panner", ["Stekepanne"]],
+    ]);
   });
 
-  it("gir alle beholderne når utstyrslista er tom", () => {
-    expect(missingContainerLabels(steps, [])).toEqual(["løkbolle", "krydderskål"]);
+  it("er tom uten utstyr og beholdere", () => {
+    expect(recipeEquipmentGroups([], [step({ order: 0, kind: "cook" })])).toEqual([]);
+  });
+});
+
+describe("stepEquipmentWithoutContainers", () => {
+  it("nevner ikke beholderen to ganger i samme steg", () => {
+    const prep = {
+      ...step({ order: 0, introducesContainers: [{ id: "lokbolle", label: "løkbolle" }] }),
+      equipment: ["Kniv", "Liten bolle til løk"],
+    };
+    expect(stepEquipmentWithoutContainers(prep, {})).toEqual(["Kniv"]);
+    const cook = {
+      ...step({ order: 1, usesContainerIds: ["lokbolle"] }),
+      equipment: ["Kjele", "Løkbolle"],
+    };
+    expect(stepEquipmentWithoutContainers(cook, { lokbolle: "løkbolle" })).toEqual(["Kjele"]);
   });
 });

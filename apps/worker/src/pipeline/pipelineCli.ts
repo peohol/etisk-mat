@@ -7,6 +7,7 @@ import {
   Recipe,
   formatAgentInstructionLines,
   normalizeTitleKey,
+  unknownEquipmentNames,
   type EvidenceItem,
   type SourceRecord,
 } from "@etisk-mat/domain";
@@ -763,11 +764,15 @@ export async function handleSubmit(
     );
     const { steps: guidedSteps } = result.data.result;
     const equipment = result.data.recipe.equipment;
+    const unknownEquipment = unknownEquipmentNames(equipment);
     const equipmentPreview = equipment.slice(0, 6).join(", ") + (equipment.length > 6 ? ", …" : "");
     return {
       ok: true,
       message:
         `Utstyr/veiledede steg godkjent: ${guidedSteps.length} steg, ${equipment.length} utstyr (${equipmentPreview}).` +
+        (unknownEquipment.length > 0
+          ? `\n  Utstyr uten kategori (vises under «Annet»): ${unknownEquipment.join(", ")}. Meld typen til Dev hvis den bør ha en kategori.`
+          : "") +
         `\n  Steg: data/pipeline/steps/${candidateId}.json. Kandidaten er «equipped». Neste: skeptiker + publiseringsgate.` +
         `\n  ${nextInstruction(baseDir, candidateId, "review")}`,
     };

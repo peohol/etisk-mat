@@ -21,7 +21,7 @@ import {
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
-import { containerLabelsById, missingContainerLabels } from "@/lib/step-containers";
+import { containerLabelsById, recipeEquipmentGroups } from "@/lib/step-containers";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { CookingMode } from "./CookingMode";
@@ -128,18 +128,13 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
   );
   const gatherGroups = buildGatherGroups(recipe, lineSubstitutions, globalSubstitutions);
 
-  // Navngitte mellomlagringsbeholdere koblet til steg (ADR 0145): ta med beholderne i «Finn frem
-  // utstyret»-sjekklista (uten å duplisere de agenten alt førte opp), og gi cook-UI-et etikettene så
-  // «hent fra …»-linjene kan slås opp fra beholder-id-ene i tilberedingsstegene.
-  const equipmentItems = [...recipe.equipment, ...missingContainerLabels(steps, recipe.equipment)];
-
   return (
     <CookingMode
       recipeSlug={recipe.slug}
       recipeTitle={recipe.title}
       steps={steps}
       gatherGroups={gatherGroups}
-      equipmentItems={equipmentItems}
+      equipmentGroups={recipeEquipmentGroups(recipe.equipment, steps)}
       containerLabelsById={containerLabelsById(steps)}
     />
   );

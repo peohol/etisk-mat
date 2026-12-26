@@ -31,6 +31,7 @@ import {
 import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
 import { AllergenInfo } from "@/components/AllergenInfo";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
+import { EquipmentGroups } from "@/components/EquipmentGroups";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
@@ -65,7 +66,8 @@ import {
   nextLineUnit,
   selectedLineOption,
 } from "@/lib/recipe-line-units";
-import { ingredientNameList, lowerFirst } from "@/lib/text";
+import { recipeEquipmentGroups } from "@/lib/step-containers";
+import { commaList, ingredientNameList, lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
    Tro port av design/app/desktop2.jsx (DRecipeDetail) + screens2.jsx, koblet til ekte data. */
@@ -137,7 +139,7 @@ function StructuredStepList({ steps }: { steps: RecipeStep[] }) {
                         className="em-faint"
                         style={{ display: "block", marginTop: 4, fontSize: 12 }}
                       >
-                        Utstyr: {step.equipment.join(", ")}
+                        Utstyr: {step.equipment.map(lowerFirst).join(", ")}
                       </span>
                     ) : null}
                     {step.timer ? (
@@ -328,6 +330,7 @@ export function RecipeDetail({
   const structuredSteps = (guidedSteps ?? []).filter(
     (step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment",
   );
+  const equipmentGroups = recipeEquipmentGroups(recipe.equipment, guidedSteps ?? []);
   // Næringsvisning: per porsjon (standard) eller per 100 g av retten. Faneknapp-veksling (ADR 0102).
   const [nutritionMode, setNutritionMode] = useState<"perServing" | "per100g">("perServing");
   // Ønsket energi (kcal) per porsjon. `null` = ikke oppgitt (standard) → oppskriftens egen energi.
@@ -973,15 +976,11 @@ export function RecipeDetail({
             </div>
           </Section>
 
-          {recipe.equipment.length > 0 ? (
+          {equipmentGroups.length > 0 ? (
             <Section title="Utstyr">
-              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-                {recipe.equipment.map((item, index) => (
-                  <Chip key={index} kind="neutral" icon="flask">
-                    {item}
-                  </Chip>
-                ))}
-              </div>
+              <EquipmentGroups groups={equipmentGroups}>
+                {(items) => commaList(items.map((item) => item.name))}
+              </EquipmentGroups>
             </Section>
           ) : null}
 

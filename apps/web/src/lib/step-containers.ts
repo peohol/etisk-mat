@@ -1,4 +1,5 @@
-import type { RecipeStep } from "@etisk-mat/domain";
+import type { EquipmentGroup, RecipeStep } from "@etisk-mat/domain";
+import { completeEquipmentList, groupEquipment, isSameEquipment } from "@etisk-mat/domain";
 
 /**
  * Rene hjelpere for å VISE navngitte mellomlagringsbeholdere koblet til steg (ADR 0145) i den
@@ -22,7 +23,7 @@ export function containerLabelsById(steps: readonly RecipeStep[]): Record<string
   return labels;
 }
 
-/** Distinkte beholder-etiketter i innførings-rekkefølge (til utstyr-sjekklista). */
+/** Distinkte beholder-etiketter i innførings-rekkefølge (til utstyrsoversikten). */
 export function distinctContainerLabels(steps: readonly RecipeStep[]): string[] {
   const seen = new Set<string>();
   const ordered: string[] = [];
@@ -37,16 +38,24 @@ export function distinctContainerLabels(steps: readonly RecipeStep[]): string[] 
 }
 
 /**
- * Beholder-etiketter som IKKE allerede står i den oppgitte utstyrslista (case-/mellomrom-insensitiv),
- * slik at «Finn frem utstyret»-sjekklista kan utfylles med beholderne uten å duplisere dem agenten
- * allerede har ført opp som utstyr (R8/R12, ADR 0052/0145).
+ * Utstyrsoversikten for en oppskrift (#613): utstyrslista med beholderne fra stegene, hver ting én
+ * gang, gruppert i faste kategorier. Samme oversikt på oppskriftssiden og i matlagingsmodusen.
  */
-export function missingContainerLabels(
-  steps: readonly RecipeStep[],
+export function recipeEquipmentGroups(
   equipment: readonly string[],
+  steps: readonly RecipeStep[],
+): EquipmentGroup[] {
+  return groupEquipment(completeEquipmentList(equipment, distinctContainerLabels(steps)));
+}
+
+/** Stegets utstyr uten beholderne som alt står i «Ha klart i»/«Hent fra» for steget. */
+export function stepEquipmentWithoutContainers(
+  step: RecipeStep,
+  labelsById: Readonly<Record<string, string>>,
 ): string[] {
-  const present = new Set(equipment.map((item) => item.trim().toLowerCase()));
-  return distinctContainerLabels(steps).filter(
-    (label) => !present.has(label.trim().toLowerCase()),
-  );
+  const containers = [
+    ...step.introducesContainers.map((container) => container.label),
+    ...step.usesContainerIds.map((id) => labelsById[id] ?? id),
+  ];
+  return step.equipment.filter((name) => !containers.some((label) => isSameEquipment(name, label)));
 }

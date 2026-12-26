@@ -1,3 +1,5 @@
+import type { EquipmentCategoryId } from "./equipmentCategory";
+
 /**
  * Utstyrslaget (ADR 0154, produksjonsklargjøring Fase 3): et kuratert, kanonisk vokabular for
  * kjøkkenutstyr + ren kanonisering av de frie utstyrsstrengene agentene produserer.
@@ -25,12 +27,19 @@ export interface CanonicalEquipment {
   /** Visningsnavn på bokmål. */
   label: string;
   kind: CanonicalEquipmentKind;
+  /** Kategorien utstyret vises under i alle oppskrifter (`EQUIPMENT_CATEGORIES`). */
+  category: EquipmentCategoryId;
   /**
    * Grunnform-stammer som identifiserer utstyret i et navn eller en stegtekst. Matching er
    * bøyningstolerant (valgfri norsk endelse) og krever ordgrense foran/bak (unicode-bevisst), så
    * «panne» treffer «pannen» men ikke «langpanne».
    */
   stems: readonly string[];
+  /**
+   * Endeledd som bare brukes til å KATEGORISERE navn (`equipmentTypeOf`), aldri til å lete i
+   * stegtekst, fordi ordet også er et verb der: «form» i «paiform», men ikke i «form deigen».
+   */
+  nameEndings?: readonly string[];
   /**
    * Handlinger i stegteksten som impliserer redskapet uten at det navngis (R10/R11): «hakk» →
    * kniv + skjærefjøl, «vei» → kjøkkenvekt. Testes mot hele stegteksten (små bokstaver).
@@ -60,7 +69,8 @@ function stemPattern(stems: readonly string[]): RegExp {
 }
 
 /** Kuttehandlinger → kniv + skjærefjøl (R10). */
-const CUTTING_ACTIONS = /(?<![\p{L}])(hakk|finhakk|grovhakk|kutt|skjær|del|snitt|skiv|tern|strimle)/iu;
+const CUTTING_ACTIONS =
+  /(?<![\p{L}])(hakk|finhakk|grovhakk|kutt|skjær|del|snitt|skiv|tern|strimle)/iu;
 /** Røre-/blandehandlinger → sleiv/slikkepott. */
 const STIRRING_ACTIONS = /(?<![\p{L}])(rør|bland|vend)/iu;
 /**
@@ -74,15 +84,24 @@ const MEASURE_UP_PHRASE = String.raw`(?<![\p{L}])mål(?:e|er|te)?\s+opp(?!\s*\d)
 
 /**
  * Det kuraterte utstyrsvokabularet. Bevisst avgrenset til det R10 nevner + det som faktisk har
- * dukket opp i pipeline-kjøringer; nye typer legges til ved dokumenterte behov. Rekkefølgen er
- * uvesentlig – kanonisering velger lengste matchende stamme på tvers av oppføringene.
+ * dukket opp i pipeline-kjøringer, pluss vanlig utstyr som trenger en kategori; nye typer legges til
+ * ved dokumenterte behov. Rekkefølgen er visningsrekkefølgen innen hver kategori; kanoniseringen
+ * bryr seg ikke om den (lengste matchende stamme vinner på tvers av oppføringene).
  */
 export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
-  { id: "kniv", label: "kniv", kind: "tool", stems: ["kniv"], impliedByActions: CUTTING_ACTIONS },
+  {
+    id: "kniv",
+    label: "kniv",
+    kind: "tool",
+    category: "cutting",
+    stems: ["kniv"],
+    impliedByActions: CUTTING_ACTIONS,
+  },
   {
     id: "skjaerefjol",
     label: "skjærefjøl",
     kind: "tool",
+    category: "cutting",
     stems: ["skjærefjøl", "skjærebrett", "fjøl"],
     impliedByActions: CUTTING_ACTIONS,
   },
@@ -90,6 +109,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "kjele",
     label: "kjele",
     kind: "cookware",
+    category: "pots",
     stems: ["kjele", "kasserolle"],
     impliedByActions: /(?<![\p{L}])kok/iu,
     requireListed: true,
@@ -98,6 +118,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "gryte",
     label: "gryte",
     kind: "cookware",
+    category: "pots",
     stems: ["gryte"],
     impliedByActions: /(?<![\p{L}])kok/iu,
     requireListed: true,
@@ -106,31 +127,56 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "stekepanne",
     label: "stekepanne",
     kind: "cookware",
+    category: "pots",
     stems: ["stekepanne", "panne"],
     impliedByActions: /(?<![\p{L}])stek/iu,
     requireListed: true,
   },
-  { id: "wok", label: "wok", kind: "cookware", stems: ["wok"], requireListed: true },
+  {
+    id: "wok",
+    label: "wok",
+    kind: "cookware",
+    category: "pots",
+    stems: ["wok"],
+    requireListed: true,
+  },
   {
     id: "stekebrett",
     label: "stekebrett",
     kind: "cookware",
+    category: "bakeware",
     stems: ["stekebrett", "bakebrett"],
     requireListed: true,
   },
-  { id: "langpanne", label: "langpanne", kind: "cookware", stems: ["langpanne"], requireListed: true },
+  {
+    id: "langpanne",
+    label: "langpanne",
+    kind: "cookware",
+    category: "bakeware",
+    stems: ["langpanne"],
+    requireListed: true,
+  },
   {
     id: "ildfast-form",
     label: "ildfast form",
     kind: "cookware",
+    category: "bakeware",
     stems: ["ildfast form", "ildfastform"],
     requireListed: true,
   },
-  { id: "bolle", label: "bolle", kind: "container", stems: ["bolle"], requireListed: true },
+  {
+    id: "bolle",
+    label: "bolle",
+    kind: "container",
+    category: "bowls",
+    stems: ["bolle"],
+    requireListed: true,
+  },
   {
     id: "skal",
     label: "skål",
     kind: "container",
+    category: "bowls",
     stems: ["skål", "småskål"],
     requireListed: true,
   },
@@ -138,7 +184,9 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "malebeger",
     label: "målebeger",
     kind: "container",
-    stems: ["målebeger", "målebegre", "litermål"],
+    category: "measuring",
+    stems: ["målebeger", "målebegre", "litermål", "desilitermål", "målekopp"],
+    nameEndings: ["beger", "begre"],
     // Volumtall i teksten ELLER en tallfri «mål opp»-frase (se MEASURE_UP_PHRASE).
     impliedByActions: new RegExp(
       String.raw`(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:dl|ml|cl|liter)(?![\p{L}])|` +
@@ -150,6 +198,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "maleskjeer",
     label: "måleskjeer",
     kind: "tool",
+    category: "measuring",
     stems: ["måleskje"],
     // Skjemåltall i teksten ELLER en tallfri «mål opp»-frase (se MEASURE_UP_PHRASE). Merk:
     // måleskjeer er et standard håndredskap (tool + impliedByActions uten requireListed) og flagges
@@ -165,25 +214,57 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "kjokkenvekt",
     label: "kjøkkenvekt",
     kind: "tool",
+    category: "measuring",
     stems: ["kjøkkenvekt", "vekt"],
-    impliedByActions: /(?<![\p{L}])(vei)(?![\p{L}])|(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:g|gram|kg)(?![\p{L}])/iu,
+    impliedByActions:
+      /(?<![\p{L}])(vei)(?![\p{L}])|(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:g|gram|kg)(?![\p{L}])/iu,
   },
   {
     id: "dorslag",
     label: "dørslag",
     kind: "tool",
+    category: "tools",
     stems: ["dørslag"],
     impliedByActions: /(?<![\p{L}])(skyll|avrenn|hell av|slå av vannet|la .{0,20}renne av)/iu,
     requireListed: true,
   },
-  { id: "sil", label: "sil", kind: "tool", stems: ["sil"], impliedByActions: /(?<![\p{L}])sil/iu },
-  { id: "rivjern", label: "rivjern", kind: "tool", stems: ["rivjern"], impliedByActions: /(?<![\p{L}])riv/iu },
-  { id: "visp", label: "visp", kind: "tool", stems: ["visp"], impliedByActions: /(?<![\p{L}])visp/iu },
-  { id: "sleiv", label: "sleiv", kind: "tool", stems: ["sleiv"], impliedByActions: STIRRING_ACTIONS },
+  {
+    id: "sil",
+    label: "sil",
+    kind: "tool",
+    category: "tools",
+    stems: ["sil"],
+    impliedByActions: /(?<![\p{L}])sil/iu,
+  },
+  {
+    id: "rivjern",
+    label: "rivjern",
+    kind: "tool",
+    category: "cutting",
+    stems: ["rivjern"],
+    impliedByActions: /(?<![\p{L}])riv/iu,
+  },
+  {
+    id: "visp",
+    label: "visp",
+    kind: "tool",
+    category: "tools",
+    stems: ["visp"],
+    impliedByActions: /(?<![\p{L}])visp/iu,
+  },
+  {
+    id: "sleiv",
+    label: "sleiv",
+    kind: "tool",
+    category: "tools",
+    stems: ["sleiv"],
+    impliedByActions: STIRRING_ACTIONS,
+  },
   {
     id: "slikkepott",
     label: "slikkepott",
     kind: "tool",
+    category: "tools",
     stems: ["slikkepott"],
     impliedByActions: STIRRING_ACTIONS,
   },
@@ -191,6 +272,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "stekespade",
     label: "stekespade",
     kind: "tool",
+    category: "tools",
     stems: ["stekespade", "spade"],
     impliedByActions: /(?<![\p{L}])(stek|vend)/iu,
   },
@@ -198,6 +280,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "stamper",
     label: "stamper",
     kind: "tool",
+    category: "tools",
     stems: ["stamper", "potetstapper", "stapper"],
     impliedByActions: /(?<![\p{L}])mos/iu,
   },
@@ -205,6 +288,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "ovn",
     label: "ovn",
     kind: "appliance",
+    category: "appliances",
     stems: ["stekeovn", "ovn"],
     impliedByActions: /(?<![\p{L}])(forvarm|grader|°)/iu,
     requireListed: true,
@@ -213,6 +297,7 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "blender",
     label: "blender",
     kind: "appliance",
+    category: "appliances",
     stems: ["blender", "stavmikser", "foodprosessor", "kjøkkenmaskin", "hurtigmikser"],
     requireListed: true,
   },
@@ -223,31 +308,48 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "mandolin",
     label: "mandolin",
     kind: "appliance",
+    category: "cutting",
     stems: ["mandolin", "mandolinjern"],
     requireListed: true,
   },
-  { id: "kjevle", label: "kjevle", kind: "tool", stems: ["kjevle"], impliedByActions: /(?<![\p{L}])kjevl/iu },
+  {
+    id: "kjevle",
+    label: "kjevle",
+    kind: "tool",
+    category: "tools",
+    stems: ["kjevle"],
+    impliedByActions: /(?<![\p{L}])kjevl/iu,
+  },
   {
     id: "serveringsfat",
     label: "serveringsfat",
     kind: "container",
+    category: "bowls",
     stems: ["serveringsfat", "fat"],
     impliedByActions: /(?<![\p{L}])server/iu,
   },
-  { id: "tallerken", label: "tallerken", kind: "container", stems: ["tallerken"] },
-  { id: "glass", label: "glass", kind: "container", stems: ["glass"] },
-  { id: "boks", label: "boks", kind: "container", stems: ["boks"] },
-  { id: "bakepapir", label: "bakepapir", kind: "tool", stems: ["bakepapir"] },
+  {
+    id: "tallerken",
+    label: "tallerken",
+    kind: "container",
+    category: "bowls",
+    stems: ["tallerken"],
+  },
+  { id: "glass", label: "glass", kind: "container", category: "bowls", stems: ["glass"] },
+  { id: "boks", label: "boks", kind: "container", category: "bowls", stems: ["boks"] },
+  { id: "bakepapir", label: "bakepapir", kind: "tool", category: "other", stems: ["bakepapir"] },
   {
     id: "folie",
     label: "aluminiumsfolie",
     kind: "tool",
+    category: "other",
     stems: ["aluminiumsfolie", "folie"],
   },
   {
     id: "skreller",
     label: "potetskreller",
     kind: "tool",
+    category: "cutting",
     stems: ["potetskreller", "skreller"],
     impliedByActions: /(?<![\p{L}])skrell/iu,
   },
@@ -255,13 +357,193 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     id: "hvitlokspresse",
     label: "hvitløkspresse",
     kind: "tool",
+    category: "tools",
     stems: ["hvitløkspresse"],
     impliedByActions: /(?<![\p{L}])press/iu,
   },
-  { id: "ose", label: "øse", kind: "tool", stems: ["øse", "ause", "suppeøse"] },
-  { id: "gaffel", label: "gaffel", kind: "tool", stems: ["gaffel"] },
-  { id: "lokk", label: "lokk", kind: "tool", stems: ["lokk"] },
-  { id: "steketermometer", label: "steketermometer", kind: "tool", stems: ["steketermometer", "termometer"] },
+  { id: "ose", label: "øse", kind: "tool", category: "tools", stems: ["øse", "ause", "suppeøse"] },
+  { id: "gaffel", label: "gaffel", kind: "tool", category: "tools", stems: ["gaffel", "gafler"] },
+  { id: "lokk", label: "lokk", kind: "tool", category: "pots", stems: ["lokk"] },
+  {
+    id: "steketermometer",
+    label: "steketermometer",
+    kind: "tool",
+    category: "measuring",
+    stems: ["steketermometer", "termometer"],
+  },
+  // Utstyr under er bare med for kategoriseringen: ingen krav til liste eller stegtekst.
+  {
+    id: "saks",
+    label: "kjøkkensaks",
+    kind: "tool",
+    category: "cutting",
+    stems: ["saks", "kjøkkensaks"],
+  },
+  {
+    id: "ostehovel",
+    label: "ostehøvel",
+    kind: "tool",
+    category: "cutting",
+    stems: ["ostehøvel", "høvel"],
+  },
+  {
+    id: "skje",
+    label: "skje",
+    kind: "tool",
+    category: "tools",
+    stems: ["skje", "spiseskje", "teskje", "treskje"],
+  },
+  {
+    id: "presse",
+    label: "presse",
+    kind: "tool",
+    category: "tools",
+    stems: ["potetpresse", "sitronpresse", "sitruspresse"],
+    nameEndings: ["presse"],
+  },
+  {
+    id: "pensel",
+    label: "pensel",
+    kind: "tool",
+    category: "tools",
+    stems: ["pensel", "bakepensel"],
+  },
+  {
+    id: "tang",
+    label: "tang",
+    kind: "tool",
+    category: "tools",
+    stems: ["tang", "steketang", "grilltang"],
+  },
+  { id: "morter", label: "morter", kind: "tool", category: "tools", stems: ["morter"] },
+  { id: "trakt", label: "trakt", kind: "tool", category: "tools", stems: ["trakt"] },
+  {
+    id: "deigskrape",
+    label: "deigskrape",
+    kind: "tool",
+    category: "tools",
+    stems: ["deigskrape"],
+    nameEndings: ["skrape"],
+  },
+  {
+    id: "salatslynge",
+    label: "salatslynge",
+    kind: "tool",
+    category: "tools",
+    stems: ["salatslynge"],
+  },
+  {
+    id: "apner",
+    label: "boksåpner",
+    kind: "tool",
+    category: "tools",
+    stems: ["boksåpner", "flaskeåpner"],
+  },
+  {
+    id: "kvern",
+    label: "kvern",
+    kind: "tool",
+    category: "tools",
+    stems: ["pepperkvern", "krydderkvern"],
+    nameEndings: ["kvern"],
+  },
+  { id: "spyd", label: "grillspyd", kind: "tool", category: "tools", stems: ["spyd", "grillspyd"] },
+  {
+    id: "klokke",
+    label: "stoppeklokke",
+    kind: "tool",
+    category: "measuring",
+    stems: ["stoppeklokke", "eggeklokke"],
+  },
+  {
+    id: "kopp",
+    label: "kopp",
+    kind: "container",
+    category: "bowls",
+    stems: ["kopp", "krus", "mugge", "kanne"],
+  },
+  {
+    id: "dampinnsats",
+    label: "dampinnsats",
+    kind: "cookware",
+    category: "pots",
+    stems: ["dampinnsats", "dampkurv", "trykkoker", "takke"],
+  },
+  {
+    id: "form",
+    label: "form",
+    kind: "cookware",
+    category: "bakeware",
+    stems: ["brødform", "kakeform", "springform", "paiform", "muffinsform"],
+    nameEndings: ["form"],
+  },
+  {
+    id: "rist",
+    label: "rist",
+    kind: "cookware",
+    category: "bakeware",
+    stems: ["rist", "stekerist"],
+  },
+  {
+    id: "bakestein",
+    label: "bakestein",
+    kind: "cookware",
+    category: "bakeware",
+    stems: ["bakestein", "pizzastein"],
+  },
+  {
+    id: "apparat",
+    label: "kjøkkenapparat",
+    kind: "appliance",
+    category: "appliances",
+    stems: [
+      "brødrister",
+      "vannkoker",
+      "riskoker",
+      "frityrkoker",
+      "airfryer",
+      "vaffeljern",
+      "håndmikser",
+      "elektrisk visp",
+      "kaffetrakter",
+      "kaffekvern",
+      "ismaskin",
+      "bakemaskin",
+      "grill",
+      "kokeplate",
+    ],
+    nameEndings: ["mikser", "maskin"],
+  },
+  {
+    id: "plastfolie",
+    label: "plastfolie",
+    kind: "tool",
+    category: "other",
+    // Noe å dekke bollen med hører sammen med folien, ikke med grytelokkene.
+    stems: ["plastfolie", "matfolie", "lokk eller plastfolie"],
+  },
+  {
+    id: "papir",
+    label: "kjøkkenpapir",
+    kind: "tool",
+    category: "other",
+    stems: ["kjøkkenpapir", "husholdningspapir", "matpapir"],
+  },
+  {
+    id: "klede",
+    label: "klede",
+    kind: "tool",
+    category: "other",
+    stems: ["klede", "osteklede", "kjøkkenhåndkle", "håndkle"],
+  },
+  { id: "tannpirker", label: "tannpirker", kind: "tool", category: "other", stems: ["tannpirker"] },
+  {
+    id: "pose",
+    label: "pose",
+    kind: "container",
+    category: "other",
+    stems: ["pose", "frysepose", "plastpose"],
+  },
 ];
 
 /** Forhåndskompilerte tekstmønstre per vokabular-oppføring (navne-/stegtekst-matching). */
@@ -276,7 +558,10 @@ const PURPOSE_SPLIT = /\s+(?:til|med|for)\s+/u;
  * formålshale («… til krydder») fjernet, ledende antall/størrelse strippet («2 små skåler» → «skåler»).
  */
 export function equipmentHeadPhrase(name: string): string {
-  let phrase = name.toLowerCase().normalize("NFC").replace(/\([^)]*\)/gu, " ");
+  let phrase = name
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/\([^)]*\)/gu, " ");
   phrase = phrase.split(PURPOSE_SPLIT)[0] ?? phrase;
   const tokens = phrase.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const SKIP = new Set([
@@ -309,6 +594,42 @@ export function equipmentHeadPhrase(name: string): string {
     start += 1;
   }
   return tokens.slice(start).join(" ");
+}
+
+/** Mønster for navn som ENDER på en stamme, også som siste ledd i et sammensatt ord. */
+const NAME_ENDING_PATTERNS: readonly { entry: CanonicalEquipment; pattern: RegExp }[] =
+  EQUIPMENT_VOCABULARY.map((entry) => ({
+    entry,
+    pattern: new RegExp(
+      `(?:${[...entry.stems, ...(entry.nameEndings ?? [])].join("|")})${INFLECTION}$`,
+      "u",
+    ),
+  }));
+
+export interface EquipmentType {
+  entry: CanonicalEquipment;
+  /** Det som står foran typen i et sammensatt navn: «hvitløks» i «hvitløksskål». Tom ellers. */
+  compoundPrefix: string;
+}
+
+/**
+ * Hvilken type utstyr et navn på lista er. Norske utstyrsnavn slutter på typen («eggebolle»,
+ * «liten slippbelagt stekepanne»), så navnet slås opp på endelsen; lengste treff vinner («brødrister»
+ * er ikke «rist»). «A eller B» følger A. Brukes til visning; review-detektoren bruker den strengere
+ * `canonicalizeEquipmentName`, som krever hele ord.
+ */
+export function equipmentTypeOf(name: string): EquipmentType | undefined {
+  const phrase = equipmentHeadPhrase(name);
+  const exact = EQUIPMENT_VOCABULARY.find((entry) => entry.stems.includes(phrase));
+  if (exact) return { entry: exact, compoundPrefix: "" };
+  const first = phrase.split(" eller ")[0] ?? phrase;
+  let best: { entry: CanonicalEquipment; index: number } | undefined;
+  for (const { entry, pattern } of NAME_ENDING_PATTERNS) {
+    const index = first.search(pattern);
+    if (index !== -1 && (best === undefined || index < best.index)) best = { entry, index };
+  }
+  if (!best) return undefined;
+  return { entry: best.entry, compoundPrefix: first.slice(0, best.index).split(" ").at(-1) ?? "" };
 }
 
 /**

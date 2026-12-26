@@ -48,7 +48,8 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("koder inn beholder-/utstyrsreglene R1–R13 (ADR 0052/0145/0154)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.9.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.10.0");
+    expect(prompt).toContain("Navnet slutter på det vanlige ordet for tingen");
     for (const rule of [
       "R1:",
       "R2:",
