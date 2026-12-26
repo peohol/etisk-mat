@@ -96,7 +96,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       frossen spinat, så pasta med spinat får vekt.
 - [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
-      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere. Frityr venter på Peders svar (57c79a60).
+      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe
+      og osteomelett. Lasagne får oppgave når middagsdeigen har vekt. Frityr venter på Peders svar (57c79a60).
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
       ([#718](https://github.com/peohol/etisk-mat/issues/718)). En ingrediens som bare låner bort vekt og
       ikke er i noen oppskrift, vises ikke som datahull.

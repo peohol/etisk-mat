@@ -136,7 +136,7 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       subject: { linePosition: 8 },
     });
     expect(chili?.recipeTitle).toBeTruthy();
-    // Publiserte oppskrifter (grønnsakssuppe) er ikke med.
+    // Publiserte oppskrifter (grønnsaksuppe) uten åpne problemer er ikke med.
     expect(issues.every((issue) => issue.candidateId === CANDIDATE)).toBe(true);
   });
 
@@ -332,7 +332,7 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     }
   });
 
-  it("tar bare porsjonene for en oppskrift som alt er ferdig vurdert (#674)", async () => {
+  it("tar bare porsjoner og uklare mengder for en oppskrift som alt er ferdig vurdert (#674, #728)", async () => {
     const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
     cpSync(FIXTURE_ROOT, copy, { recursive: true });
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
@@ -359,19 +359,22 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       }));
       const port = createWebRecipeIssuePort();
       const open = (await port.listOpenIssues()).filter((item) => item.candidateId === CANDIDATE);
-      expect(open.map((item) => item.kind)).toEqual(["missing_servings"]);
+      expect(new Set(open.map((item) => item.kind))).toEqual(
+        new Set(["missing_servings", "ill_defined_quantity"]),
+      );
+      const servings = open.find((item) => item.kind === "missing_servings")!;
 
-      const found = await port.getIssue(open[0]!.issueId);
+      const found = await port.getIssue(servings.issueId);
       expect(found).toMatchObject({
         recipe: { servingsNotInSource: true, servingsBasis: { totalGrams: expect.any(Number) } },
       });
       const preview = await port.preview({
-        issueId: open[0]!.issueId,
+        issueId: servings.issueId,
         action: "set_servings",
         structuredPayload: { servings: 6 },
       });
       expect(preview).toMatchObject({ ok: true, preview: { servingsChange: { after: 6 } } });
-      storeResolution("00000000-0000-4000-8000-0000000000f1", open[0]!.issueId, "set_servings");
+      storeResolution("00000000-0000-4000-8000-0000000000f1", servings.issueId, "set_servings");
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
@@ -453,6 +456,53 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
       // En gjeldende beslutning kan fortsatt ikke skrives over.
       expect(await port.record(decision)).toMatchObject({ ok: false });
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("en gjenåpnet linje i en publisert oppskrift må avgjøres igjen, og den gamle løsningen kjøres ikke (#728)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const candidateFile = path.join(copy, "data", "pipeline", "candidates", `${CANDIDATE}.json`);
+      const candidate = JSON.parse(readFileSync(candidateFile, "utf8")) as object;
+      writeFileSync(candidateFile, JSON.stringify({ ...candidate, status: "published" }));
+      const file = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(file, "utf8")) as { issues: Array<{ id: string }> };
+      const reopenedAt = "2026-12-26T10:30:00.000Z";
+      const issues = artifact.issues.map((item) =>
+        item.id === CHILI ? { ...item, status: "open", context: { reopenedAt } } : item,
+      );
+      writeFileSync(file, JSON.stringify({ ...artifact, issues }));
+      storeResolution("00000000-0000-4000-8000-0000000000b1", CHILI, "set_quantity");
+
+      const port = createWebRecipeIssuePort();
+      const open = async () => (await port.listOpenIssues()).map((item) => item.issueId);
+      expect(await open()).toContain(CHILI);
+      expect(await port.listAwaitingRerun()).toEqual([]);
+
+      const proposal = {
+        issueId: CHILI,
+        action: "set_quantity" as const,
+        structuredPayload: { displayQuantity: 5, displayUnit: "g" },
+      };
+      const preview = await port.preview(proposal);
+      if (!preview.ok) throw new Error(preview.message);
+      expect(
+        await port.record({
+          ...proposal,
+          fingerprint: preview.fingerprint,
+          notes: "Regnet ut på nytt.",
+          reviewedBy: "Kontroll",
+        }),
+      ).toEqual({ ok: true });
+      expect(stored).toHaveLength(1);
+      expect(stored[0]?.structuredPayload).toMatchObject({ displayQuantity: 5 });
+      expect(await open()).not.toContain(CHILI);
+      expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });

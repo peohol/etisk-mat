@@ -15,6 +15,7 @@ import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQua
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
 import type { NewRecipeSubmissionInput } from "./recipeSubmission";
 import {
+  decidedBeforeReopening,
   matchChoiceAppliesTo,
   type ReviewIssue,
   type ReviewIssueKind,
@@ -337,6 +338,14 @@ export function planReviewResolutions(
     }
     if (issue.status !== "open") {
       skip(issueId, action, `Issuet er allerede ${issue.status}.`);
+      continue;
+    }
+    if (decidedBeforeReopening(resolution, issue)) {
+      skip(
+        issueId,
+        action,
+        "Problemet er åpnet på nytt etter beslutningen, så det må avgjøres igjen.",
+      );
       continue;
     }
     // Fail-closed (ADR 0170): en requeue-drevet beslutning kan bare markeres resolved dersom retten
