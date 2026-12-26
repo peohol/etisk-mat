@@ -455,7 +455,10 @@ export default async function IngredientDetailPage({
   const welfareApplicable = impact.welfareApplicable;
   const conversions = conversionsFor(ingredient);
   // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
-  const massFactProvenance = massFactProvenanceFor(ingredient);
+  const massFactProvenance = massFactProvenanceFor(
+    ingredient,
+    borrowExpansion.snapshotMassSourcesByIngredientId.get(ingredient.id),
+  );
   const densityProvenance = massFactProvenance.find((p) => p.attribute === "densityGramPerMl");
   const pieceProvenance = massFactProvenance.find((p) => p.attribute === "gramPerPiece");
   // Hvilket faktatall kortet faktisk viser (tetthet har forrang når begge finnes).
@@ -842,6 +845,13 @@ export default async function IngredientDetailPage({
                   </div>
                 ))}
               </div>
+              {shownMassProvenance?.standIn ? (
+                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
+                  Vekten er lest av{" "}
+                  {borrow?.standInFoodName ? `«${borrow.standInFoodName}»` : "en lignende matvare"}{" "}
+                  og er omtrentlig.
+                </p>
+              ) : null}
               {shownMassProvenance?.publishable && shownMassProvenance.sourceId ? (
                 <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 4 }}>
                   <SourceTag

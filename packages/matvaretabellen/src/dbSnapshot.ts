@@ -7,7 +7,7 @@ import {
 } from "@etisk-mat/domain";
 import { SnapshotRow } from "./rawSchema";
 import { MATVARETABELLEN_SOURCE_RECORD_ID } from "./sourceInfo";
-import { faoDensityForName, mapRowWithSelection } from "./mapFood";
+import { faoSourcedDensityFor, mapRowWithSelection, type RowImport } from "./mapFood";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
 import { headlineNutrients } from "./foodNutrients";
@@ -76,6 +76,18 @@ export interface IngredientNutritionSnapshot extends NewIngredientNutritionSnaps
   createdAt: string;
 }
 
+/** Vektene ingrediensen har et eget felt for: tetthet (g/ml) og standardvekt per stykk. */
+export type MassAttribute = "densityGramPerMl" | "gramPerPiece";
+
+/** Kilden til en vekt fra en lagret rad, så vekten kan vises med kilde (#700). */
+export interface SnapshotMassSource {
+  attribute: MassAttribute;
+  value: number;
+  evidence: EvidenceItem;
+  /** Vekten er lest av en stedfortreder, ikke av ingrediensen selv. */
+  standIn: boolean;
+}
+
 /** Næringen en lagret rad gir ingrediensen: bevisene skåringen bruker, og tettheten når kilden har den. */
 export interface NutritionSnapshotData {
   evidence: EvidenceItem[];
@@ -88,6 +100,20 @@ export interface NutritionSnapshotData {
   edibleFraction?: number;
   /** Navnet på matvaren når den er en stedfortreder for ingrediensen (#683). */
   standInFoodName?: string;
+  /** Kilden til `densityGramPerMl` og `gramPerPiece`, for de av dem raden gir. */
+  massSources: SnapshotMassSource[];
+}
+
+/** Vektene raden selv har porsjonsmål for, med beviset de er sporet til. */
+function rowMassSources(mapped: RowImport): SnapshotMassSource[] {
+  return (["densityGramPerMl", "gramPerPiece"] as const).flatMap((attribute) => {
+    const value = mapped.ingredient[attribute];
+    const evidenceIds = mapped.attributeProvenance.find(
+      (item) => item.attribute === attribute,
+    )?.evidenceIds;
+    const evidence = mapped.evidence.find((item) => evidenceIds?.includes(item.id));
+    return value !== undefined && evidence ? [{ attribute, value, evidence, standIn: false }] : [];
+  });
 }
 
 /**
@@ -125,9 +151,33 @@ export function nutritionSnapshotData(
     key,
   );
   const evidence = mapped.evidence.filter((item) => item.dimension === "health");
+  const fao = faoSourcedDensityFor(snapshot.ingredientName, snapshot.ingredientId);
+  const faoSource: SnapshotMassSource[] = fao
+    ? [
+        {
+          attribute: "densityGramPerMl",
+          value: fao.densityGramPerMl,
+          evidence: fao.evidence,
+          standIn: false,
+        },
+      ]
+    : [];
+  const rowSources = rowMassSources(mapped);
+  const rowDensity = rowSources.filter((source) => source.attribute === "densityGramPerMl");
   if (snapshot.nutritionMatch === "proxy") {
-    const densityGramPerMl =
-      faoDensityForName(snapshot.ingredientName) ?? mapped.ingredient.densityGramPerMl;
+    // Ingrediensens egen tetthet går foran stedfortrederens. Stykkvekten gjelder en annen vare.
+    const massSources =
+      faoSource.length > 0
+        ? faoSource
+        : rowDensity.map((source) => ({
+            ...source,
+            standIn: true,
+            evidence: {
+              ...source.evidence,
+              confidence: proxyNutritionConfidence(source.evidence.confidence),
+            },
+          }));
+    const densityGramPerMl = massSources[0]?.value;
     const edibleFraction = standInEdibleFraction(mapped.ingredient.edibleFraction);
     return {
       evidence: evidence.map((item) => ({
@@ -140,6 +190,7 @@ export function nutritionSnapshotData(
       ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
       ...(edibleFraction !== undefined ? { edibleFraction } : {}),
       standInFoodName: snapshot.row.raw.foodName,
+      massSources,
     };
   }
   return {
@@ -156,6 +207,7 @@ export function nutritionSnapshotData(
     ...(mapped.ingredient.edibleFraction !== undefined
       ? { edibleFraction: mapped.ingredient.edibleFraction }
       : {}),
+    massSources: [...rowSources, ...(rowDensity.length > 0 ? [] : faoSource)],
   };
 }
 

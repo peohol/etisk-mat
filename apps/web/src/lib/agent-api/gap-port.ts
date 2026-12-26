@@ -22,6 +22,7 @@ import {
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
 import { currentImpactFor } from "./current-impact";
+import { currentMassFor } from "./current-mass";
 import { currentNutritionFor } from "./current-nutrition";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
@@ -114,6 +115,8 @@ export function createWebGapPort(): GapPort {
     currentNutrition: currentNutritionFor,
 
     currentImpact: currentImpactFor,
+
+    currentMass: currentMassFor,
 
     async nutritionCandidates(query) {
       const result = await nutritionCandidates(query);

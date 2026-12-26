@@ -103,3 +103,30 @@ describe("klima og dyrevelferd i get_ingredient (#684)", () => {
     });
   });
 });
+
+describe("vekt i get_ingredient (#700)", () => {
+  const read = (currentMass: GapPort["currentMass"]) =>
+    dispatch({ ...ports(), gaps: { currentMass } as GapPort }, KEY_FOR.les, {
+      action: "get_ingredient",
+      input: { ingredient: "dill" },
+    });
+
+  it("viser vekten med kilde, og en lesefeil som utilgjengelig", async () => {
+    const mass = {
+      densityGramPerMl: {
+        value: 0.4,
+        source: "Matvaretabellen",
+        basis: "1 dl = 40 g",
+        standIn: false,
+        confidence: 0.85,
+      },
+      gramPerPiece: null,
+    };
+    expect(await read(async () => mass)).toMatchObject({ data: { mass } });
+    expect(
+      await read(async () => {
+        throw new Error("databasen svarte ikke");
+      }),
+    ).toMatchObject({ data: { mass: { unavailable: true } } });
+  });
+});

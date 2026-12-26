@@ -52,6 +52,18 @@ describe("massFactProvenanceFor", () => {
     expect(massFactProvenanceFor(tampered)).toEqual([]);
   });
 
+  it("avgjør kilden for hvert tall for seg: stykkvekt fra Matvaretabellen, tetthet fra FAO", () => {
+    const jalapeno = matvaretabellenImport.ingredients.find(
+      (i) => i.gramPerPiece !== undefined && i.canonicalName.toLowerCase() === "jalapeño",
+    );
+    expect(jalapeno?.densityGramPerMl).toBe(0.5); // FAO «Chili, red»
+    const sources = massFactProvenanceFor(jalapeno as Ingredient);
+    expect(sources.find((p) => p.attribute === "gramPerPiece")?.sourceTitle).toBe(
+      "Matvaretabellen",
+    );
+    expect(sources.find((p) => p.attribute === "densityGramPerMl")?.sourceTitle).toContain("FAO");
+  });
+
   it("ingen kilde for en ukjent vare", () => {
     const unknown = ingredient({ canonicalName: "Fantasivare", densityGramPerMl: 1.0 });
     expect(massFactProvenanceFor(unknown)).toEqual([]);

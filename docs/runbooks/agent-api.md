@@ -125,6 +125,8 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
    før noe fjernes; gi da fra deg kontrolloppgaven (`not_attempted`) og prøv igjen senere.
    Tallene som er lagret nå, står i `get_ingredient`: `nutrition`, `price`, `environment` og `welfare`, de to
    siste med kilde, confidence og begrunnelse (kildedyret står i `welfare.classification`). `unavailable` betyr lesefeil, ikke at tallene mangler.
+   `mass` viser vekten som gjør ts, ss, dl og stk om til gram, med kilde, porsjonsmål og om den er lest av en
+   stedfortreder. Se der før du melder at en vekt mangler (#700).
 
 **Klima fra AGRIBALYSE** (ADR 0107 og 20261226-r8cf). Har Poore & Nemecek ingen forsvarlig kategori, søk
 med `environment_candidates` på engelsk eller fransk («maple syrup», «miel») og bruk `lookupKey`
