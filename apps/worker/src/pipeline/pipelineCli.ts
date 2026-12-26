@@ -22,6 +22,7 @@ import {
   type CanonicalIngredientCandidate,
 } from "@etisk-mat/prompts";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
+import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { loadPipelineDbOverlay, withDbOverlay, type PipelineDbOverlay } from "./dbOverlay";
 import {
   createFilePipelineStores,
@@ -783,11 +784,16 @@ export async function handleSubmit(
       await updateImportedRecipe(baseDir, result.data.recipe);
       // ADR 0157: godkjenn oppskriften for den offentlige live-katalogen (seed projiserer kun disse).
       await appendToLiveCatalogAllowlist(baseDir, result.data.recipe.id);
+      const { readinessOf, titleOf } = loadCatalogReadiness(baseDir);
+      const readiness = readinessOf(result.data.recipe.id);
       return {
         ok: true,
         message:
           `PUBLISERT: «${recipe.title}» (skeptiker: ${skepticReview.status}). Skårene er påført og status satt til «published».` +
-          `\n  Review: data/pipeline/reviews/${candidateId}.json. Kandidaten er «published».`,
+          `\n  Review: data/pipeline/reviews/${candidateId}.json. Kandidaten er «published».` +
+          (readiness.status === "waiting_for_sub_recipe"
+            ? `\n  Kan ikke gjøres synlig før underoppskriften er klar: ${readiness.waitingFor.map(titleOf).join(", ")}.`
+            : ""),
       };
     }
     return {

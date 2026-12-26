@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { IngredientGapDimension, Ingredient } from "@etisk-mat/domain";
 import { gapDimensionKey, pendingReviewCandidateIds } from "@etisk-mat/domain";
-import { loadLiveCatalogAllowlist } from "@etisk-mat/repository";
+import { loadCatalogReadiness } from "@etisk-mat/repository";
 import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
@@ -68,18 +68,23 @@ export default async function AdminGapsPage() {
   // ── 2) Publiserte oppskrifter som ikke er synlige ennå (ADR 0172), delt på publiseringsklar ─────
   const publishedNotLive = selectPublishedNotLive(
     pipeline.candidates,
-    loadLiveCatalogAllowlist(findPipelineDir()),
+    loadCatalogReadiness(findPipelineDir()),
     new Set(views.map((view) => view.id)),
   );
   const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
     publishedNotLive.map((recipe) => recipe.candidateId),
     openGaps,
   );
+  const waitingForSubRecipe = publishedNotLive.filter((recipe) => recipe.waitingFor.length > 0);
   const readyForCatalog = publishedNotLive.filter(
-    (recipe) => (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
+    (recipe) =>
+      recipe.waitingFor.length === 0 &&
+      (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
   );
   // Porsjoner som ikke står i kilden må avklares; resten av hullene fyller systemet selv (#674).
-  const waiting = publishedNotLive.filter((recipe) => !readyForCatalog.includes(recipe));
+  const waiting = publishedNotLive.filter(
+    (recipe) => recipe.waitingFor.length === 0 && !readyForCatalog.includes(recipe),
+  );
   const waitingForServings = waiting.filter((recipe) =>
     hasServingsGap(dataGapsByCandidate.get(recipe.candidateId) ?? []),
   );
@@ -150,6 +155,13 @@ export default async function AdminGapsPage() {
           </ul>
         </Section>
       ) : null}
+
+      {waitingForSubRecipe.map((recipe) => (
+        <p key={recipe.candidateId} className="mt-6 text-sm text-gray-600">
+          {recipe.title} bruker en annen oppskrift som ikke er ferdig:{" "}
+          {recipe.waitingFor.join(", ")}. Den dukker opp her når systemet er ferdig med den.
+        </p>
+      ))}
 
       {waitingForServings.length > 0 ? (
         <p className="mt-6 text-sm text-gray-600">

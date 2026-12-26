@@ -93,7 +93,7 @@ export async function decideRecipe(formData: FormData): Promise<void> {
  * katalogen (Supabase) med ett klikk, så en ikke-teknisk redaktør slipper den manuelle seed-workflowen.
  * Gjenbruker seed-logikken (`projectPublishedRecipe`), arver dev-seed-vaktene
  * (`evaluateLiveProjectionGuard`) og upserter KUN denne oppskriften – andre live oppskrifter er urørt.
- * Krav: oppskriften må være `published` OG stå på den committede live-katalog-allowlisten (ADR 0157),
+ * Krav: oppskriften og underoppskriftene i den må være klare for katalogen (`catalogReadiness`, ADR 0157),
  * ellers ville en senere avstemmende seed slettet den igjen. Utfallet vises på menneskelig norsk.
  */
 export async function makeRecipeLive(formData: FormData): Promise<void> {
@@ -144,6 +144,8 @@ export async function makeRecipeLive(formData: FormData): Promise<void> {
     );
     if (result.status === "not_allowlisted") {
       status = "live_not_allowlisted";
+    } else if (result.status === "waiting_for_sub_recipe") {
+      status = "live_waiting_sub_recipe";
     } else if (result.status === "not_published" || result.status === "not_found") {
       status = "live_not_published";
     } else if (result.wrote) {

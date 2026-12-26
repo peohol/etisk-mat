@@ -1,4 +1,5 @@
-import { loadLiveCatalogAllowlist } from "@etisk-mat/repository";
+import type { CatalogReadiness } from "@etisk-mat/domain";
+import { loadCatalogReadiness, type CatalogReadinessLookup } from "@etisk-mat/repository";
 import { findPipelineDir, type PipelineCandidateView } from "./pipeline-admin";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 
@@ -12,48 +13,64 @@ import { publishedRecipeViews } from "@/lib/recipe-data";
  */
 
 export interface CatalogVisibility {
-  /** Står oppskriften på den committede live-katalog-allowlisten (ADR 0157)? */
-  isAllowlisted: boolean;
+  /** Er oppskriften klar for katalogen, eller hva venter den på (ADR 0157, #775)? */
+  status: CatalogReadiness["status"];
+  /** Underoppskriftene som må bli klare først. */
+  waitingFor: string[];
+  /** Underoppskriftene som blir synlige sammen med den. */
+  includes: string[];
   /** Er oppskriften faktisk synlig i den live katalogen (Supabase) nå? */
   isLive: boolean;
 }
 
 /** Slår opp synligheten for ÉN oppskrift (fixture-id). Degraderer trygt uten Supabase/allowlist. */
 export async function loadCatalogVisibility(recipeFixtureId: string): Promise<CatalogVisibility> {
-  const allowlist = loadLiveCatalogAllowlist(findPipelineDir());
-  const views = await publishedRecipeViews();
-  const liveRecipeIds = new Set(views.map((view) => view.id));
+  const { readinessOf, titleOf } = loadCatalogReadiness(findPipelineDir());
+  const readiness = readinessOf(recipeFixtureId);
+  const liveRecipeIds = new Set((await publishedRecipeViews()).map((view) => view.id));
   return {
-    isAllowlisted: allowlist.has(recipeFixtureId),
+    status: readiness.status,
+    waitingFor: subRecipesBlocking(readiness).map(titleOf),
+    includes:
+      readiness.status === "ready"
+        ? readiness.recipeIds
+            .filter((id) => id !== recipeFixtureId && !liveRecipeIds.has(id))
+            .map(titleOf)
+        : [],
     isLive: liveRecipeIds.has(recipeFixtureId),
   };
 }
+
+const subRecipesBlocking = (readiness: CatalogReadiness): string[] =>
+  readiness.status === "waiting_for_sub_recipe" ? readiness.waitingFor : [];
 
 export interface PublishedNotLiveRecipe {
   /** Kandidat-id (rute til vurderings-/detaljsiden der «gjør synlig»-knappen bor). */
   candidateId: string;
   title: string;
+  /** Underoppskriftene som må bli klare før den kan gjøres synlig (#775). Tom når ingen gjør det. */
+  waitingFor: string[];
 }
 
 /**
- * Rene filtreringen (testbar uten Supabase): pipeline-kandidater som er `published` OG allowlistet, men
- * IKKE live i DB ennå. Dette er nettopp oppskriftene «gjør synlig»-knappen finnes for.
+ * Rene filtreringen (testbar uten Supabase): pipeline-kandidater som selv er klare for katalogen, men
+ * IKKE live i DB ennå. Dette er oppskriftene «gjør synlig»-knappen finnes for, når `waitingFor` er tom.
  */
 export function selectPublishedNotLive(
   candidates: readonly PipelineCandidateView[],
-  allowlist: ReadonlySet<string>,
+  { readinessOf, titleOf }: CatalogReadinessLookup,
   liveRecipeIds: ReadonlySet<string>,
 ): PublishedNotLiveRecipe[] {
-  return candidates
-    .filter(
-      (candidate) =>
-        candidate.status === "published" &&
-        candidate.recipeId !== undefined &&
-        allowlist.has(candidate.recipeId) &&
-        !liveRecipeIds.has(candidate.recipeId),
-    )
-    .map((candidate) => ({
-      candidateId: candidate.id,
-      title: candidate.sourceTitle ?? candidate.recipeId ?? "Uten tittel",
-    }));
+  return candidates.flatMap(({ id, status, recipeId }) => {
+    if (status !== "published" || recipeId === undefined || liveRecipeIds.has(recipeId)) return [];
+    const readiness = readinessOf(recipeId);
+    if (readiness.status !== "ready" && readiness.status !== "waiting_for_sub_recipe") return [];
+    return [
+      {
+        candidateId: id,
+        title: titleOf(recipeId),
+        waitingFor: subRecipesBlocking(readiness).map(titleOf),
+      },
+    ];
+  });
 }

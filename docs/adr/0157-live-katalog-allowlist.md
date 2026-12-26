@@ -75,3 +75,24 @@ etter hvert som repo-eier løser review-køen og publiserer kalibrerte oppskrift
   engangsartefakt av den manuelle nullstillingen, ikke en drifts-tilbakevendende feil).
 - **«Ikke kjør full seed» som operativ regel:** for skjør – én glemt seed-kjøring gjenoppliver alt.
   Allowlisten gjør garantien durabel i stedet for avhengig av disiplin.
+
+## Tillegg 2026-12-26: underoppskrifter og oppskrifter som er holdt tilbake (#775)
+
+Guacamole var klar, mens pico de gallo, som den bruker, var holdt tilbake. «Gjør synlig» på guacamole ville
+gjort begge offentlige, fordi allowlisten bare ble sjekket for retten det ble trykket på.
+
+- **Én regel:** `catalogReadiness` i `packages/domain`. En oppskrift er klar for katalogen når den er publisert
+  med avklart antall porsjoner, siste kjøring slapp den gjennom, og den står på allowlisten, og når det samme
+  gjelder hver underoppskrift, også nøstede. «Gjør synlig», adminsidene og full seed bruker den.
+- **«Holdt tilbake» leses av kandidaten** (`heldRecipeIds`). `status` i oppskriften blir stående på `published`
+  når en eldre oppskrift kjøres på nytt og stopper.
+- **Allowlisten betyr «sluppet gjennom kontrollen».** Pipelinen fører fortsatt opp retten når den selv er godkjent,
+  også når underoppskriften venter. Retten blir da klar av seg selv når underoppskriften blir det, uten en
+  venteliste som må holdes i takt.
+- **Full seed** skriver ikke en oppskrift som er holdt tilbake eller venter, men lar versjonen som alt ligger i
+  databasen, stå. Bare oppskrifter som ikke står på allowlisten, slettes.
+- **Forhåndsvisningene** i admin og agentkøen (`loadRecipeViewer`) regner ut retten med alle oppskriftene i fil-køen,
+  også dem som er holdt tilbake. Før ble en underoppskrift ikke regnet med der, så miljøskåren til guacamole
+  ble vist som 64,2 mot 65,5 i kjøringen.
+- **`link_subrecipe` kan bruke en underoppskrift som er holdt tilbake**, bare ikke et utkast. Da blir retten regnet
+  ut i samme kjøring, og regelen over hindrer at den vises for tidlig.

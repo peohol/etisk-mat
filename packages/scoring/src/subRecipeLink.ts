@@ -4,7 +4,7 @@ import { unresolvedWeightLines, type UnresolvedWeightLineRef } from "./unresolve
 
 /** Hvorfor en linje ikke kan kobles til en oppskrift. */
 export type SubRecipeLinkProblem =
-  | { reason: "not_found" | "not_published" | "circular" | "no_weight" }
+  | { reason: "not_found" | "draft" | "circular" | "no_weight" }
   /** Noe inne i underoppskriften mangler vekt, og må få det først. */
   | { reason: "missing_within"; missing: UnresolvedWeightLineRef[] };
 
@@ -38,9 +38,10 @@ function refersTo(
 }
 
 /**
- * Kan linjen kobles til underoppskriften (#758)? Den må finnes og være publisert, ikke vise tilbake til
+ * Kan linjen kobles til underoppskriften (#758)? Den må finnes og ikke være et utkast, ikke vise tilbake til
  * retten selv, og gi linjen en vekt, så råvarene faktisk kommer med i skårene. Målt med samme utflating
- * som skåringen. Ren funksjon.
+ * som skåringen. Er underoppskriften holdt tilbake i siste kjøring, kan den likevel kobles: retten kommer
+ * uansett ikke i katalogen før den er klar (`catalogReadiness`, #775). Ren funksjon.
  */
 export function checkSubRecipeLink(
   recipe: Recipe,
@@ -50,7 +51,7 @@ export function checkSubRecipeLink(
 ): SubRecipeLinkCheck {
   const subRecipe = context.recipesById.get(subRecipeId);
   if (subRecipe === undefined) return { ok: false, reason: "not_found" };
-  if (subRecipe.status !== "published") return { ok: false, reason: "not_published" };
+  if (subRecipe.status !== "published") return { ok: false, reason: "draft" };
   if (refersTo(subRecipe, recipe.id, context.recipesById)) return { ok: false, reason: "circular" };
 
   const line = recipe.ingredients[linePosition];

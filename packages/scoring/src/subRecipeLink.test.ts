@@ -123,7 +123,7 @@ describe("kobling til en underoppskrift (#758)", () => {
       checkSubRecipeLink(main, 1, id, context(...recipes));
     expect(reason("finnes-ikke", SALSA)).toEqual({ ok: false, reason: "not_found" });
     const draft = recipe("utkast", [line("tomat", 100, "ml")], "needs_review");
-    expect(reason(draft.id, draft)).toEqual({ ok: false, reason: "not_published" });
+    expect(reason(draft.id, draft)).toEqual({ ok: false, reason: "draft" });
     const back = recipe("tilbake", [line("avokado", 10, "g", { subRecipeId: "dipp" })]);
     const via = recipe("via", [line("salsa", 10, "g", { subRecipeId: back.id })]);
     expect(reason(via.id, via, back)).toEqual({ ok: false, reason: "circular" });

@@ -22,11 +22,15 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  catalogReadiness,
+  heldRecipeIds,
   Ingredient,
-  isReadyForCatalog,
   Recipe,
+  RecipeCandidate,
   SourceMetadata,
   SourceRecord,
+  type CatalogGate,
+  type CatalogReadiness,
 } from "@etisk-mat/domain";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { findSourceRecord } from "@etisk-mat/sources";
@@ -87,6 +91,8 @@ export interface RawPipelineCorpus {
   recipes: unknown[];
   /** Rå `Ingredient`-utkast (pipeline-kanoniseringen, f.eks. limesaft/kajennepepper). */
   ingredientDrafts: unknown[];
+  /** Oppskrifter siste kjøring holdt tilbake eller ikke er ferdig med (utledet av kandidatene). */
+  heldRecipeIds?: ReadonlySet<string>;
 }
 
 function readJsonDir(dir: string): unknown[] {
@@ -116,7 +122,40 @@ export function loadPipelineCorpus(pipelineDir: string = defaultPipelineDir()): 
     return [];
   });
   const ingredientDrafts = readJsonDir(path.join(pipelineDir, "ingredients"));
-  return { recipes, ingredientDrafts };
+  const candidates = readJsonDir(path.join(pipelineDir, "candidates")).flatMap((raw) => {
+    const parsed = RecipeCandidate.safeParse(raw);
+    return parsed.success ? [parsed.data] : [];
+  });
+  return { recipes, ingredientDrafts, heldRecipeIds: heldRecipeIds(candidates) };
+}
+
+/** Grunnlaget for `catalogReadiness`. Ugyldige oppskriftsfiler hoppes over. */
+function catalogGate(raw: RawPipelineCorpus, allowlist?: ReadonlySet<string>): CatalogGate {
+  const recipes = raw.recipes.flatMap((value) => {
+    const parsed = Recipe.safeParse(value);
+    return parsed.success ? [parsed.data] : [];
+  });
+  return {
+    recipesById: new Map(recipes.map((recipe) => [recipe.id, recipe])),
+    allowlist,
+    heldRecipeIds: raw.heldRecipeIds,
+  };
+}
+
+/** Oppslag i pipeline-køen på disk: er oppskriften klar for katalogen, og hva heter den. */
+export interface CatalogReadinessLookup {
+  readinessOf: (recipeId: string) => CatalogReadiness;
+  titleOf: (recipeId: string) => string;
+}
+
+export function loadCatalogReadiness(
+  pipelineDir: string = defaultPipelineDir(),
+): CatalogReadinessLookup {
+  const gate = catalogGate(loadPipelineCorpus(pipelineDir), loadLiveCatalogAllowlist(pipelineDir));
+  return {
+    readinessOf: (recipeId) => catalogReadiness(recipeId, gate),
+    titleOf: (recipeId) => gate.recipesById.get(recipeId)?.title ?? recipeId,
+  };
 }
 
 // --- Forberedelse (ren; ingen I/O) ---
@@ -173,17 +212,12 @@ export function preparePublishedCorpusSeed(
     });
   });
 
-  // Kun PUBLISERTE oppskrifter. Ugyldige/ikke-publiserte filer hoppes stille over (de hører ikke
-  // hjemme i det publiserte korpuset); invariantsjekken fanger ev. dangling referanser senere.
-  // ADR 0157: er en allowlist gitt, tas kun oppskrifter hvis (opprinnelige) id er godkjent for
-  // live-katalogen med – slik at spøkelses-oppskrifter i køen ikke projiseres.
-  const allowlist = options.allowlist;
-  const publishedRaw = raw.recipes.flatMap((value) => {
-    const parsed = Recipe.safeParse(value);
-    if (!parsed.success || !isReadyForCatalog(parsed.data)) return [];
-    if (allowlist !== undefined && !allowlist.has(parsed.data.id)) return [];
-    return [parsed.data];
-  });
+  // Kun oppskrifter som er klare for katalogen, med alle underoppskriftene sine (ADR 0157, #775). Resten
+  // hoppes stille over; de hører ikke hjemme i det publiserte korpuset.
+  const gate = catalogGate(raw, options.allowlist);
+  const publishedRaw = [...gate.recipesById.values()].filter(
+    ({ id }) => catalogReadiness(id, gate).status === "ready",
+  );
 
   const recipes = publishedRaw.map((recipe) =>
     Recipe.parse({
@@ -359,7 +393,9 @@ export async function seedPublishedCorpus(
   //    FK-ene til recipe_ingredients/-steps/scores cascader ved sletting (samme som reset-skriptet).
   let recipesRemoved = 0;
   if (options.allowlist !== undefined) {
-    const keepIds = new Set(prepared.recipes.map((recipe) => recipe.id));
+    //    En oppskrift på listen slettes ikke, heller ikke når siste versjon er holdt tilbake eller venter på en
+    //    underoppskrift (#775): da står versjonen som alt er godkjent, urørt.
+    const keepIds = new Set([...options.allowlist].map(mapId));
     const existingRecipes = await repositories.recipes.list();
     for (const existing of existingRecipes) {
       if (!keepIds.has(existing.id)) {
@@ -427,15 +463,7 @@ async function persistPreparedCorpus(
  * Utfallet av å slå opp én oppskrift for projisering. Skiller de menneskelig ulike situasjonene fra
  * hverandre, slik at admin-flaten kan forklare hvorfor en oppskrift IKKE kan gjøres synlig ennå.
  */
-export type ProjectPublishedRecipeStatus =
-  /** Fant ingen oppskrift med denne id-en i pipeline-køen. */
-  | "not_found"
-  /** Oppskriften finnes, men er ikke `published` (kan ikke vises i katalogen). */
-  | "not_published"
-  /** Oppskriften er publisert, men står ikke på den committede live-katalog-allowlisten (ADR 0157). */
-  | "not_allowlisted"
-  /** Klar til å projiseres. */
-  | "ready";
+export type ProjectPublishedRecipeStatus = CatalogReadiness["status"];
 
 export interface PrepareSinglePublishedRecipeResult {
   status: ProjectPublishedRecipeStatus;
@@ -447,8 +475,8 @@ export interface PrepareSinglePublishedRecipeResult {
  * Bygger og smalner det publiserte korpuset til ÉN oppskrift (nøkkel: den opprinnelige fixture-id-en)
  * UTEN å skrive noe. Ren funksjon. Tar med akkurat det oppskriften refererer – dens kilde-record/
  * snapshot og de pipeline-ingrediens-utkastene linjene peker på (Matvaretabellen-linjene FK-grunnlegges
- * separat av `projectPublishedRecipe`). Krever at oppskriften er `published` OG (når en allowlist er
- * gitt) står på den – ellers ville en senere avstemmende full seed (ADR 0157) slettet den igjen.
+ * separat av `projectPublishedRecipe`). Krever at oppskriften og alle underoppskriftene i den er klare for
+ * katalogen (`catalogReadiness`) – ellers ville en senere avstemmende full seed (ADR 0157) slettet dem igjen.
  */
 export function prepareSinglePublishedRecipeProjection(
   raw: RawPipelineCorpus,
@@ -457,44 +485,16 @@ export function prepareSinglePublishedRecipeProjection(
 ): PrepareSinglePublishedRecipeResult {
   const mapId = options.mapId ?? identityIdMapper;
 
-  // Slå opp rå-oppskriften direkte for å skille not_found fra not_published (den fulle forberedelsen
-  // dropper ikke-publiserte stille, så den kan ikke gi den distinksjonen alene).
-  const rawMatch = raw.recipes
-    .map((value) => Recipe.safeParse(value))
-    .find((parsed) => parsed.success && parsed.data.id === recipeId);
-  if (!rawMatch?.success) return { status: "not_found" };
-  if (!isReadyForCatalog(rawMatch.data)) return { status: "not_published" };
-  if (options.allowlist !== undefined && !options.allowlist.has(recipeId)) {
-    return { status: "not_allowlisted" };
-  }
+  const readiness = catalogReadiness(recipeId, catalogGate(raw, options.allowlist));
+  if (readiness.status !== "ready") return { status: readiness.status };
 
-  // Forbered HELE korpuset (allowlisten er alt sjekket eksplisitt over) og smalne til den ene
-  // oppskriften. `externalId` bærer den opprinnelige fixture-id-en (ADR 0144).
-  const prepared = preparePublishedCorpusSeed(raw, { mapId });
-  const recipe = prepared.recipes.find((candidate) => candidate.externalId === recipeId);
-  if (!recipe) return { status: "not_found" }; // defensivt; skal ikke skje (published bekreftet over).
-
-  // Ta med den TRANSITIVE lukningen av refererte underoppskrifter (ADR 0120/0121):
-  // `recipe_ingredients.sub_recipe_id` er en hard FK til `recipes`, så en referert underoppskrift som
-  // ikke alt er live MÅ projiseres sammen med foreldreretten – ellers ville upserten feilet på FK-en
-  // (og admin fått en villedende «prøv igjen»). Vi følger kun underoppskrifter som selv er publisert
-  // (finnes blant `prepared.recipes`); en referanse til en ikke-publisert oppskrift er en data-
-  // inkonsistens den delte invariant-/FK-sjekken uansett fanger, som i full-seeden.
-  const publishedById = new Map(prepared.recipes.map((candidate) => [candidate.id, candidate]));
-  const includedRecipes = new Map<string, Recipe>();
-  const queue: Recipe[] = [recipe];
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    if (includedRecipes.has(current.id)) continue;
-    includedRecipes.set(current.id, current);
-    for (const line of current.ingredients) {
-      if (line.subRecipeId !== undefined && !includedRecipes.has(line.subRecipeId)) {
-        const sub = publishedById.get(line.subRecipeId);
-        if (sub !== undefined) queue.push(sub);
-      }
-    }
-  }
-  const recipes = [...includedRecipes.values()];
+  // Underoppskriftene må med: `recipe_ingredients.sub_recipe_id` er en hard FK til `recipes` (ADR 0120).
+  // `externalId` bærer den opprinnelige fixture-id-en (ADR 0144).
+  const prepared = preparePublishedCorpusSeed(raw, { mapId, allowlist: options.allowlist });
+  const included = new Set(readiness.recipeIds);
+  const recipes = prepared.recipes.filter(
+    ({ externalId }) => externalId !== undefined && included.has(externalId),
+  );
 
   const ingredientIds = new Set(
     recipes.flatMap((r) => r.ingredients.map((line) => line.ingredientId)),

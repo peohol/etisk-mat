@@ -91,6 +91,7 @@ import {
   type LineSubstitutionView,
 } from "@/data/recipe-substitutions";
 import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
+import { pipelineRecipesById } from "@/data/pipeline-recipes";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 
 /** Korte, lesbare visningsnavn for miljøkildene (selve bevistitlene er lange og tekniske). */
@@ -642,17 +643,10 @@ for (const draft of loadPipelineReference().ingredientDrafts) {
 }
 
 /**
- * Alle pipeline-oppskrifter per id (ADR 0120). Brukes som `recipesById`-oppslag når en oppskriftslinje
- * refererer en UNDEROPPSKRIFT (`subRecipeId`): skåringen flater da ut underoppskriftens egne råvarer inn
- * i foreldreretten (massevektet, prinsipp 8) i stedet for å behandle den som én svart boks. Oppskrifter
- * uten underoppskrift-linjer er upåvirket (utflatingen er en no-op).
- *
- * Default for `pipelineRecipeView`. Etter at oppskrifts-bundlet er pensjonert (ADR 0143) leses
- * oppskriftene live fra DB, og de live lese-stiene sender inn request-settet EKSPLISITT. Defaulten er
- * derfor et TOMT kart: ingen publisert oppskrift bruker `subRecipeId` i dag, så utflatingen blir uansett
- * en no-op for kallere som ikke sender inn et eget sett (test-fixturet `recipeViews` sender sitt eget).
+ * Uten et oppslag blir en linje koblet til en underoppskrift (ADR 0120) ikke flatet ut. Kallere som viser tall
+ * til noen, sender inn oppskriftene de bruker: databasens på nettstedet, fil-køens i forhåndsvisningene.
  */
-const pipelineRecipesById = new Map<string, Recipe>();
+const NO_RECIPES: ReadonlyMap<string, Recipe> = new Map();
 
 /** Delt tomt bevis-kart (default for `extraEvidenceByIngredientId`, ADR 0149) – aldri mutert. */
 const EMPTY_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
@@ -814,7 +808,7 @@ export function recipeUnresolvedWeightLines(
   borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
   // Oppskrift-oppslag for underoppskrifter (ADR 0120). Kalleren sender inn de faktiske oppskriftene, så
   // vekten inne i en underoppskrift også sjekkes.
-  recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
+  recipesById: ReadonlyMap<string, Recipe> = NO_RECIPES,
   displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
 ): UnresolvedWeightLine[] {
   const ingredientById = ingredientByIdFor(borrowExpansion, displayOverrides);
@@ -847,7 +841,7 @@ const SUB_RECIPE_PROBLEM_TEXT: Record<
   string
 > = {
   not_found: "Fant ikke oppskriften. Bruk id-en til en publisert oppskrift",
-  not_published: "Oppskriften er ikke publisert, så den kan ikke brukes som underoppskrift ennå.",
+  draft: "Oppskriften er bare et utkast, så den kan ikke brukes som underoppskrift ennå.",
   circular: "Oppskriften viser tilbake til retten selv, så den kan ikke brukes som underoppskrift.",
   no_weight:
     "Vekten av linjen kan ikke regnes ut fra oppskriften: linjen må ha en vekt eller et volum, og det meste av underoppskriften må være oppgitt i volum.",
@@ -921,7 +915,7 @@ export function pipelineRecipeView(
   borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
   // Oppskrift-oppslag for underoppskrift-utflating (ADR 0120). Default = det statiske korpuset; de live
   // lese-stiene (ADR 0141) sender inn request-settet. Bakoverkompatibelt – eksisterende kallere uendret.
-  recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
+  recipesById: ReadonlyMap<string, Recipe> = NO_RECIPES,
   // Velferdsbevis-kart (DB∪seed, ADR 0131-speil). Default = det statiske seed-kartet (statiske
   // `recipeViews`/tester uendret); `publishedRecipeViews()` sender inn DB∪seed per forespørsel så et
   // admin-innlagt kildedyr slår ut i velferds-/etikkskåren. Velferd følger KILDEDYRET, ikke
@@ -1406,7 +1400,7 @@ export type RecipeViewer = (
 
 function recipeViewerWith(
   live: LiveRecipeData,
-  recipesById?: ReadonlyMap<string, Recipe>,
+  recipesById: ReadonlyMap<string, Recipe>,
 ): RecipeViewer {
   return (recipe, extraEvidence) =>
     pipelineRecipeView(
@@ -1426,7 +1420,7 @@ function recipeViewerWith(
  * forhåndsvisningene i admin og agentkøen, så de viser de samme tallene som leseren får.
  */
 export async function loadRecipeViewer(): Promise<RecipeViewer> {
-  return recipeViewerWith(await loadLiveRecipeData());
+  return recipeViewerWith(await loadLiveRecipeData(), pipelineRecipesById());
 }
 
 function activeBorrowViews(

@@ -128,6 +128,10 @@ function LiveStatusBanner({ status }: { status?: string }) {
       tone: amber,
       text: "Oppskriften er ikke klar til å vises i katalogen ennå.",
     },
+    live_waiting_sub_recipe: {
+      tone: amber,
+      text: "Oppskriften bruker en annen oppskrift som ikke er ferdig, og ble ikke gjort synlig.",
+    },
     live_disabled: {
       tone: amber,
       text: "Denne funksjonen er ikke slått på i dette miljøet ennå. Beskjed er sendt – prøv igjen senere.",
@@ -478,7 +482,17 @@ export default async function AdminRecipeReviewPage({
                 </Link>
               ) : null}
             </div>
-          ) : catalogVisibility?.isAllowlisted && dataGaps.length > 0 ? (
+          ) : catalogVisibility?.status === "waiting_for_sub_recipe" ? (
+            <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+              <p className="font-medium text-gray-900">
+                Venter på {catalogVisibility.waitingFor.join(", ")}.
+              </p>
+              <p className="mt-1">
+                Oppskriften bruker en annen oppskrift som ikke er ferdig. Knappen for å vise den
+                kommer her når systemet er ferdig med den. Du trenger ikke gjøre noe.
+              </p>
+            </div>
+          ) : catalogVisibility?.status === "ready" && dataGaps.length > 0 ? (
             <div className="mt-1 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
               {servingsGaps.length > 0 ? (
                 <div>
@@ -505,11 +519,14 @@ export default async function AdminRecipeReviewPage({
                 </div>
               ) : null}
             </div>
-          ) : catalogVisibility?.isAllowlisted ? (
+          ) : catalogVisibility?.status === "ready" ? (
             <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
               <p className="text-sm text-gray-700">
                 Denne oppskriften er ferdig og klar, men vises ikke i katalogen på nettstedet ennå.
                 Trykk på knappen, så blir den synlig for alle med det samme.
+                {catalogVisibility.includes.length > 0
+                  ? ` Den bruker ${catalogVisibility.includes.join(", ")}, som blir synlig samtidig.`
+                  : ""}
               </p>
               <form action={makeRecipeLive} className="mt-3">
                 <input type="hidden" name="candidateId" value={candidateId} />

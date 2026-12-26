@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Recipe } from "@etisk-mat/domain";
 import { SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
-import { pipelineRecipeView, previewSubRecipeLink } from "./recipe-data";
+import { loadRecipeViewer, pipelineRecipeView, previewSubRecipeLink } from "./recipe-data";
 
 const template = loadFallbackRecipes()[0]!;
 const milliliters = (ingredientId: string, quantity: number) => ({
@@ -71,5 +71,15 @@ describe("previewSubRecipeLink (#758)", () => {
       problem: expect.stringContaining("«Hvitløk» i oppskriften «Løkrelish» mangler vekt"),
     });
     expect(link("finnes-ikke")).toEqual({ problem: expect.stringContaining("relish, dipp") });
+  });
+});
+
+describe("loadRecipeViewer", () => {
+  it("regner med råvarene i en underoppskrift fra fil-køen (#775)", async () => {
+    // Pico de gallo i guacamole: er den ikke med i oppslaget, blir linjen stående uten råvarer.
+    const guacamole = loadFallbackRecipes().find(({ id }) => id === "recipe-guacamole")!;
+    const line = guacamole.ingredients.findIndex((item) => item.subRecipeId !== undefined);
+    const view = (await loadRecipeViewer())(guacamole);
+    expect(view.ingredients[line]?.subRecipe?.title).toBe("Pico de gallo");
   });
 });
