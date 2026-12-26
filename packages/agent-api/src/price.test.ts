@@ -11,6 +11,7 @@ import {
   PRICE_LOOKUP_MAX_EANS,
   PRICE_SEARCH_MAX_TERMS,
   priceSearchTerms,
+  pricesToRenew,
   type IngredientCurrentPrice,
   type PricePort,
 } from "./priceActions";
@@ -26,6 +27,8 @@ const FETA_PRICE: IngredientCurrentPrice = {
   packageWeight: 200,
   packageUnit: "g",
   weightSource: "field",
+  priceDate: "2026-12-08T08:00:00.000Z",
+  storeCount: 4,
   retrievedAt: "2026-12-09T08:00:00.000Z",
   searchTerm: "fetaost",
   origin: "database",
@@ -106,6 +109,9 @@ function pricePorts(activeTasks: AgentTask[] = []) {
         stored.push(input);
         return { ok: true as const, stored: 1, summary: "ny versjon" };
       },
+      listCurrentPrices: async () => [
+        { ingredient: { id: "ing-feta", slug: "feta", name: "Feta" }, price: FETA_PRICE },
+      ],
       currentPrice: async ({ slug }) => (slug === "feta" ? FETA_PRICE : null),
       ingredientKeysForBarcode: async (ean) =>
         new Set(FETA_PRICE.eans.includes(ean) ? ["feta"] : []),
@@ -229,6 +235,52 @@ describe("søkeordene prissøket bruker når agenten ikke oppgir noe (#638)", ()
         },
       }),
     ).toMatchObject({ code: "invalid_input" });
+  });
+});
+
+describe("priser som bør fornyes (#640)", () => {
+  const now = new Date("2026-12-26T12:00:00.000Z");
+  const row = (slug: string, price: Partial<IngredientCurrentPrice>) => ({
+    ingredient: { id: `ing-${slug}`, slug, name: slug },
+    price: { ...FETA_PRICE, ...price },
+  });
+
+  it("gammel, uten dato og fra den eldre metoden, eldste først; en fersk pris er ikke med", () => {
+    const listed = pricesToRenew(
+      [
+        row("fersk", { priceDate: "2026-12-25T08:00:00.000Z" }),
+        // Akkurat 90 døgn gammel er ikke eldre enn 90.
+        row("grense", { priceDate: "2026-09-27T12:00:00.000Z" }),
+        // 26.12.2026 minus 24.8.2026 er 124 dager.
+        row("gammel", { priceDate: "2026-08-24T12:00:00.000Z" }),
+        row("uten-dato", { priceDate: null, retrievedAt: "2026-12-16T12:00:00.000Z" }),
+        row("reserve", {
+          priceDate: null,
+          retrievedAt: "2026-06-29T12:00:00.000Z",
+          origin: "snapshot",
+        }),
+      ],
+      { olderThanDays: 90, now },
+    );
+    expect(listed.map((p) => [p.ingredient.slug, p.ageDays, p.reasons])).toEqual([
+      ["reserve", 180, ["old_price", "old_method"]],
+      ["gammel", 124, ["old_price"]],
+      ["uten-dato", 10, ["unknown_date"]],
+    ]);
+  });
+
+  it("handlingen svarer med antall, og sier fra når prisene ikke kan leses", async () => {
+    const { ports } = pricePorts();
+    const list = (input: object = {}) =>
+      dispatch(ports, LESER, { action: "list_prices_to_renew", input });
+    expect(await list({ olderThanDays: 3650 })).toMatchObject({
+      ok: true,
+      data: { pricesTotal: 1, toRenewTotal: 0, prices: [] },
+    });
+    ports.prices.listCurrentPrices = async () => {
+      throw new Error("nede");
+    };
+    expect(await list()).toMatchObject({ code: "unavailable" });
   });
 });
 

@@ -72,3 +72,19 @@ agentflyten, innhentingen og skriptene bruker:
 - `get_ingredient` viser gjeldende pris (kr/kg, spenn, vare, strekkoder, opphav), og `search` finner en
   ingrediens på strekkoden til en vare prisen bygger på. Feilmeldingen for ugyldig `lookupKey` bygges
   fra grensene i koden.
+
+## Tillegg 2026-12-26: bare ferske butikkpriser teller
+
+Kassalapp slutter å følge enkelte butikker, men beholder den siste prisen. I et utvalg på 53 av varene vi
+bruker, var 89 av 239 butikkpriser over ett år gamle, blant dem alle fra KIWI og Coop
+([#640](https://github.com/peohol/etisk-mat/issues/640)).
+
+- **Butikken i midten velges blant de ferske**: butikker med pris inntil 90 dager eldre enn den nyeste for
+  samme strekkode. Ukjent dato regnes som gammel når andre butikker har dato.
+- **Er alle prisene gamle, brukes de nyeste av dem.** Varen merkes «gammel pris», og prisen kommer på lista
+  over priser som bør fornyes. Den gjøres ikke til et hull. Er prisen over ett år gammel, sier oppskriften det.
+- Prisraden lagrer kildens prisdato og antall butikker (`source_price_date`, `source_store_count`). Eldre
+  rader har ukjent verdi og endres ikke.
+- **Virkning:** 16 av de 53 varene får høyere pris, ingen lavere. Snittet øker med 3,9 %, og 12 varer får
+  pris fra bare én butikk (før: 2). Uten KIWI og Coop kan prisene bli noe for høye. 30 dager ga nesten samme
+  resultat.
