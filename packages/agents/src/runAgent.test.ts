@@ -104,4 +104,11 @@ describe("runAgent", () => {
     expect(result.data).toHaveLength(2);
     expect(result.data?.[0]?.kind).toBe("prep");
   });
+
+  it("to kjøringer i samme millisekund får ulike id-er, så den ene loggen ikke overskriver den andre", async () => {
+    const client = createStubModelClient(() => JSON.stringify({ name: "Kari", age: 39 }));
+    const { createId: _fixedId, ...options } = baseOptions;
+    const runs = await Promise.all([1, 2].map(() => runAgent({ ...options, client })));
+    expect(new Set(runs.map(({ run }) => run.id)).size).toBe(2);
+  });
 });
