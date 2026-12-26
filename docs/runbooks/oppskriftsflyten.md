@@ -77,6 +77,8 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
   svarer den som rettet feilen på med `answer_blocked_task`, med lenke til PR-en.
   Har oppskriften ingen oppgave eller lagret løsning, og bare holdes av kontrollens funn: bestill den med
   `request_recipe_reruns` og `codeFix` (PR-nummeret og oppskriftene). Timesvakten gjør ikke dette.
+  Det samme gjelder en ferdig oppskrift når rettelsen endrer skårene. Nettstedet regner skårene selv og viser
+  ikke forklaringstekstene fra kjøringen, så en slik kjøring haster ikke og stopper ikke «Gjør synlig».
 - **Kildesiden er endret etter at vi hentet den:** bestill ny henting med `request_recipe_reruns` og
   `refetchSource` (oppskriftene). Timesvakten gjør ikke dette.
 - **En kjørings-PR er rød på grunn av en kodefeil:** utførertråden retter ikke kode. Kontrolltråden

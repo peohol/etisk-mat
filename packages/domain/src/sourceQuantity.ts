@@ -1,3 +1,4 @@
+import type { RecipeIngredient } from "./recipe";
 import {
   ARTICLE,
   COUNT_POSITION,
@@ -146,4 +147,20 @@ export function accountForSourceLines(
 /** Setningen som forklarer en tapt mengde, lik i vurderingen, forhåndsvisningen og agent-API-et. */
 export function lostSourceQuantityExplanation(sourceLine: string): string {
   return `Kilden oppgir en mengde («${sourceLine}»), men linjen står uten mengde. Mengden er trolig falt bort i standardiseringen og skal hentes fra kilden.`;
+}
+
+const OPTIONAL_IN_SOURCE =
+  /(?<!\p{L})(?:optional|if desired|valgfri(?:tt)?|om ønskelig)(?!\p{L})/iu;
+
+/**
+ * Merker en linje med mengde som valgfri når kilden sier det («¼ chile pepper (optional)», #769). Koden
+ * leser det av kildelinjen, så det ikke avhenger av modellen. Bare visning: linjen teller likt i skårene
+ * (ADR 0173). Linjer uten mengde følger redaksjonens regler og røres ikke. Ren funksjon.
+ */
+export function withSourceOptional(line: RecipeIngredient): RecipeIngredient {
+  const sourceLines = line.sourceLines ?? [];
+  if (line.optional || line.unspecifiedQuantity || sourceLines.length === 0) return line;
+  return sourceLines.every((text) => OPTIONAL_IN_SOURCE.test(text))
+    ? { ...line, optional: true }
+    : line;
 }

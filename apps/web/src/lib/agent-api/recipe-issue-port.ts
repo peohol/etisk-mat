@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   acceptsReviewDecision,
   canRefetchCandidate,
+  canRescoreCandidate,
   currentRecipeReviewDecisions,
   matchChoicePayload,
   pendingReviewIssues,
@@ -24,6 +25,7 @@ import {
   loadCandidateIngredientNames,
   loadCandidateRecipe,
   loadCandidateSourceIngredientLines,
+  loadCandidateSourceSteps,
   type CandidateIngredientNames,
 } from "@/data/recipe-review";
 import {
@@ -209,6 +211,7 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
     preparationSteps: recipe.preparationSteps,
     cookingSteps: recipe.cookingSteps,
     steps: recipe.steps,
+    ...(recipe.removedIngredientIds ? { removedIngredientIds: recipe.removedIngredientIds } : {}),
   };
 }
 
@@ -230,13 +233,21 @@ async function findOpen(issueId: string) {
 }
 
 /**
- * Et valgt ingrediensnavn i `choose_match` løses mot korpuset, så linjen aldri nøkles om til en ukjent id.
+ * Ingrediensen i `choose_match` og `add_ingredient` løses mot korpuset, så linjen aldri får en ukjent id.
  * Linjens egen ingrediens kan alltid velges: da bekreftes koblingen (#713). Valget bindes til linjen.
  */
 function normalize(
   proposal: ProposedRecipeResolution,
   { recipe, issue }: { recipe: Recipe; issue: ReviewIssue },
 ): ProposedRecipeResolution | null {
+  if (proposal.action === "add_ingredient") {
+    const id = proposal.structuredPayload?.ingredientId;
+    const ingredientId =
+      typeof id === "string" ? resolveCanonicalIngredientId(id.trim()) : undefined;
+    return ingredientId
+      ? { ...proposal, structuredPayload: { ...proposal.structuredPayload, ingredientId } }
+      : null;
+  }
   if (proposal.action !== "choose_match") return proposal;
   const raw = proposal.structuredPayload?.matchedIngredientId;
   const line =
@@ -245,8 +256,16 @@ function normalize(
   const chosen = raw.trim();
   const matchedIngredientId =
     chosen === line.ingredientId ? chosen : resolveCanonicalIngredientId(chosen);
+  const variety = proposal.structuredPayload?.variety;
   return matchedIngredientId
-    ? { ...proposal, structuredPayload: matchChoicePayload(matchedIngredientId, line) }
+    ? {
+        ...proposal,
+        structuredPayload: matchChoicePayload(
+          matchedIngredientId,
+          line,
+          typeof variety === "string" ? variety : undefined,
+        ),
+      }
     : null;
 }
 
@@ -435,6 +454,30 @@ function refetchProblem(
   return null;
 }
 
+/** Hvorfor oppskriften ikke kan skåres på nytt etter en koderettelse, eller `null` når den kan det. */
+function codeFixProblem(
+  candidate: ReturnType<typeof candidateById>,
+  editedRecipeIds: ReadonlySet<string>,
+): string | null {
+  if (!candidate) return "ukjent oppskrift.";
+  if (!canRescoreCandidate(candidate.status)) return `oppskriften har status ${candidate.status}.`;
+  // Kjøringen skårer filversjonen. Leseren får redaktørens versjon, så skårene i fila ville ikke stemt uansett.
+  if (
+    candidate.status === "published" &&
+    candidate.recipeId &&
+    editedRecipeIds.has(candidate.recipeId)
+  ) {
+    return "en redaktør har endret oppskriften, og nettstedet bruker den versjonen.";
+  }
+  return null;
+}
+
+/** Oppskriftene en redaktør har endret. */
+async function editedRecipeIds(): Promise<Set<string>> {
+  const overrides = (await getRecipeOverrideRepository()?.list()) ?? [];
+  return new Set(overrides.map((override) => override.recipeId));
+}
+
 export function createWebRecipeIssuePort(): RecipeIssuePort {
   return {
     async listOpenIssues() {
@@ -589,6 +632,10 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       return loadCandidateSourceIngredientLines(candidateId) ?? null;
     },
 
+    async sourceSteps(candidateId) {
+      return loadCandidateSourceSteps(candidateId) ?? null;
+    },
+
     async portionMassFacts(line) {
       // Samme deterministiske oppslag som pipelinen bruker for masse (Matvaretabellen, ellers FAO).
       // Mangler ingrediensen egen tetthet, brukes et godkjent datalån (ADR 0130/0131), som i visningen.
@@ -660,13 +707,21 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     requestRerun: (candidateIds, reason, refetchIds) =>
       requestPipelineRun({ candidateIds, refetchIds }, reason, "Agentkøen (request_recipe_reruns)"),
 
+    async checkCodeFix(candidateIds) {
+      const edited = await editedRecipeIds();
+      return candidateIds.map((candidateId) => ({
+        candidateId,
+        recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+        problem: codeFixProblem(candidateById(candidateId), edited),
+      }));
+    },
+
     async checkRefetch(candidateIds) {
-      const [overrides, decisions] = await Promise.all([
-        getRecipeOverrideRepository()?.list() ?? [],
+      const [edited, decisions] = await Promise.all([
+        editedRecipeIds(),
         getRecipeReviewRepository()?.list() ?? [],
       ]);
       const decided = new Set(unusedDecisions(decisions).map((item) => item.candidateId));
-      const edited = new Set(overrides.map((override) => override.recipeId));
       return candidateIds.map((candidateId) => {
         const candidate = candidateById(candidateId);
         return {

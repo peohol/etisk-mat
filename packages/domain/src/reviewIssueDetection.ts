@@ -10,6 +10,7 @@ import {
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
+import type { SkepticFinding } from "./skepticReview";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
 import {
   checkStepContainerConsistency,
@@ -53,6 +54,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_kcal_scaling: "Manglende kcal-skalering",
   missing_weight: "Mangler vekt",
   missing_servings: "Kilden oppgir ikke antall porsjoner",
+  missing_ingredient: "Ingrediens mangler på listen",
 };
 
 /** Kort, ferdig formulert grunn for publiseringsgatens blocker-liste (med linjenr. der relevant). */
@@ -942,6 +944,110 @@ export function detectUncertainIngredientMatchReviewIssues(
     );
   }
   return issues;
+}
+
+/**
+ * Skeptikerens funn om at en bestemt linje er koblet til feil ingrediens (#787), som samme problem en usikker
+ * kobling gir. En linje en uavhengig kontroll har bekreftet, meldes ikke igjen, og heller ikke en linje
+ * pipelinen selv var usikker på. Ren funksjon.
+ */
+export function detectSuspectedMismatchReviewIssues(
+  candidateId: string,
+  findings: readonly SkepticFinding[],
+  ingredients: readonly RecipeIngredient[],
+  alreadyUncertain: ReadonlySet<number>,
+  detectedAt: string,
+): ReviewIssue[] {
+  const byPosition = new Map<number, string>();
+  for (const { category, linePosition, detail } of findings) {
+    const line = linePosition === undefined ? undefined : ingredients[linePosition];
+    if (category !== "merge_identitet" || linePosition === undefined || line === undefined)
+      continue;
+    if (alreadyUncertain.has(linePosition) || byPosition.has(linePosition)) continue;
+    if (line.confirmedIngredientId === line.ingredientId) continue;
+    byPosition.set(linePosition, detail);
+  }
+  return [...byPosition].map(([linePosition, detail]) => {
+    const { ingredientId, sourceLines } = ingredients[linePosition]!;
+    return buildLineIssue({
+      candidateId,
+      ingredientId,
+      linePosition,
+      kind: "uncertain_ingredient_match",
+      explanation:
+        `Kvalitetskontrollen mener linjen kan være koblet til feil ingrediens: ${detail} ` +
+        "Velg ingrediensen linjen skal ha. Er koblingen riktig, velg den samme for å bekrefte den.",
+      detectedAt,
+      context: { matchedIngredientId: ingredientId, ...(sourceLines ? { sourceLines } : {}) },
+    });
+  });
+}
+
+const FAT = String.raw`(?:\p{L}*olje|smør|margarin|smult)(?:en|et|n|t)?`;
+/** «smør» er også et verb: «smør en form», «smør stekebrettet». */
+const FAT_USED = String.raw`(?!smør\s+(?:en|et|den|det|dem|\p{L}*(?:form|brett|panne|jern)))${FAT}`;
+const FAT_WORD = new RegExp(String.raw`(?<!\p{L})${FAT}(?!\p{L})`, "iu");
+/** Steking i panne eller gryte. Steking i ovn og ord som «stekebrett» og «brunt sukker» er ikke med. */
+const FRYING = String.raw`(?<!\p{L})(?:stek|fres|brun|surr)(?:e|er|es|t|te)?(?!\p{L})(?<!brunt)(?![^.,;]*ovn)`;
+const FRYING_WORD = new RegExp(FRYING, "iu");
+/** «stek løken i litt olje». Fett til å smøre eller pensle med teller ikke. */
+const FRY_IN_FAT = new RegExp(
+  String.raw`${FRYING}(?:(?!smur|smør\s|pensl)[^.,;])*?(?<!\p{L})(?:i|med)\s+(?:[^\s.,;]+\s+){0,4}?${FAT_USED}(?!\p{L})`,
+  "iu",
+);
+/** «varm litt olje», «smelt smøret», «ha oljen i pannen»: fettet er på vei i pannen. */
+const HEAT_FAT = new RegExp(
+  String.raw`(?<!\p{L})(?:varm|smelt|ha|hell|tilsett)(?:e|es|er)?\s+(?:(?!\p{L}*ovn|smur|pensl)[^\s.,;]+\s+){0,6}?${FAT_USED}(?!\p{L})`,
+  "iu",
+);
+const PAN = /(?:panne|gryte|kjele)[nr]?(?!\p{L})/iu;
+
+/** Steker steget i fett, eller varmer det opp fett til steking? Ren funksjon. */
+function friesInFat(text: string): boolean {
+  const sentences = text.split(/(?<=[.!?])\s+/u);
+  return sentences.some(
+    (sentence, index) =>
+      FRY_IN_FAT.test(sentence) ||
+      (HEAT_FAT.test(sentence) &&
+        (PAN.test(sentence) || FRYING_WORD.test(sentences.slice(index).join(" ")))),
+  );
+}
+
+/**
+ * Oppskrifter der et steg steker i fett steget ikke har på ingredienslisten («stek brødet i litt olivenolje»,
+ * #769). Da teller fettet verken i skårene eller i innkjøpene. `warning`: steget kan mene fett som alt er i
+ * pannen. Én sak per oppskrift, med stegene i `context`: stegene skrives på nytt ved hver kjøring, og en
+ * avvisning må overleve ny ordlyd og nytt stegnummer. Ren funksjon; `names` er ingrediensnavnet per linje.
+ */
+export function detectMissingFryingFatReviewIssues(
+  candidateId: string,
+  names: readonly string[],
+  structuredSteps: readonly RecipeStep[] | undefined,
+  detectedAt: string,
+): ReviewIssue[] {
+  const steps = (structuredSteps ?? []).filter(
+    (step) =>
+      step.kind !== "gather_ingredients" &&
+      step.kind !== "gather_equipment" &&
+      friesInFat(step.text) &&
+      !step.ingredientRefs.some((ref) => FAT_WORD.test(names[ref.recipeIngredientPosition] ?? "")),
+  );
+  if (steps.length === 0) return [];
+  const kind = "missing_ingredient" as const;
+  return [
+    ReviewIssue.parse({
+      id: deriveReviewIssueId({ kind, candidateId, discriminator: "stekefett" }),
+      kind,
+      severity: "warning",
+      subjectType: "recipe_candidate",
+      candidateId,
+      explanation:
+        "Oppskriften steker i fett som ikke står på ingredienslisten. Legg til linjen fra kilden, " +
+        "eller avvis hvis fettet alt er med.",
+      context: { steps: steps.map(({ text }) => text) },
+      detectedAt,
+    }),
+  ];
 }
 
 // ── Manglende kcal-skalering på oppskriftsnivå (ADR 0111, Fase 2) ──

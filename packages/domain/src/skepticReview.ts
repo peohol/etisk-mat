@@ -30,6 +30,8 @@ export type SkepticFindingCategory = z.infer<typeof SkepticFindingCategory>;
 export const SkepticFinding = z.object({
   category: SkepticFindingCategory,
   detail: z.string().min(1),
+  /** Ingredienslinjen (0-basert posisjon) et `merge_identitet`-funn om feil kobling gjelder (#787). */
+  linePosition: z.number().int().nonnegative().optional(),
 });
 export type SkepticFinding = z.infer<typeof SkepticFinding>;
 

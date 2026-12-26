@@ -168,6 +168,52 @@ describe("handleApplyReviewIssues", () => {
     expect(statuses[optional!.id]).toBe("resolved");
   });
 
+  it("legger til en manglende linje i en publisert rett nøyaktig én gang (#769)", async () => {
+    await seed();
+    const issue = {
+      id: `issue-${CANDIDATE_ID}-missing_ingredient-step1`,
+      kind: "missing_ingredient",
+      severity: "warning",
+      subjectType: "recipe_step",
+      candidateId: CANDIDATE_ID,
+      stepOrder: 1,
+      explanation: "Steget steker i fett som ikke står på ingredienslisten.",
+      detectedAt: TS,
+    };
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [issue] });
+    const publish = () =>
+      writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
+    await publish();
+    const apply = () =>
+      handleApplyReviewIssues(baseDir, {
+        now: () => new Date(NOW),
+        resolutions: staticResolutionsPort([
+          resolution(issue.id, "add_ingredient", {
+            structuredPayload: {
+              ingredientId: "ing-olje",
+              sourceText: "a little oil",
+              displayQuantity: 5,
+              displayUnit: "g",
+            },
+          }),
+        ]),
+      });
+    expect((await apply()).message).toContain("1 anvendt");
+    const { ingredients } = (await readRecipe()).recipe;
+    expect(ingredients.map((item) => item.ingredientId)).toEqual([
+      "ing-salt",
+      "ing-lok",
+      "ing-olje",
+    ]);
+    expect(await readCandidateStatus()).toBe("evidence_gathered");
+    expect(await readIssueStatuses()).toEqual({ [issue.id]: "resolved" });
+
+    await publish();
+    await apply();
+    expect((await readRecipe()).recipe.ingredients).toHaveLength(3);
+    expect(await readCandidateStatus()).toBe("published");
+  });
+
   it("dry-run rapporterer planen uten å skrive", async () => {
     await seed();
     const [illDefined] = ISSUES;

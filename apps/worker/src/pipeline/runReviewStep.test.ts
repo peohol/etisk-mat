@@ -154,6 +154,45 @@ describe("runReviewStep", () => {
     expect(result.data?.recipe.status).toBe("published");
   });
 
+  it("viser skeptikeren kildelinjen bak hver ingrediens, og gjør funn om feil kobling til en sak på linjen (#787)", async () => {
+    const requests: string[] = [];
+    const detected: ReviewIssue[] = [];
+    const [line] = recipe().ingredients;
+    // Eldre linjer viser ikke til kilden. Det skal ikke se ut som om kilden mangler dem.
+    const lines = [{ ...line!, sourceLines: ["3 serrano chili peppers"] }, line!];
+    await runReviewStep(
+      candidate(),
+      { ...recipe(), ingredients: lines },
+      [score(0.8)],
+      explanation,
+      createStubModelClient((request) => {
+        requests.push(JSON.stringify(request));
+        return JSON.stringify({
+          status: "pass_with_warnings",
+          noncriticalFindings: [
+            { category: "merge_identitet", detail: "Kilden sier serrano.", linePosition: 0 },
+          ],
+        });
+      }),
+      {
+        ...stores({ candidates: [] }),
+        reviewIssues: {
+          listFor: () => Promise.resolve([]),
+          save: (_candidateId, issues) => (detected.push(...issues), Promise.resolve()),
+        },
+      },
+    );
+    expect(requests.join()).toContain("← «3 serrano chili peppers»");
+    expect(requests.join()).toContain("← kildelinjen er ikke registrert");
+    expect(detected).toContainEqual(
+      expect.objectContaining({
+        kind: "uncertain_ingredient_match",
+        linePosition: 0,
+        explanation: expect.stringContaining("Kilden sier serrano."),
+      }),
+    );
+  });
+
   it("holder tilbake en ellers klar rett når antallet porsjoner er et anslag (#674)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const result = await runReviewStep(

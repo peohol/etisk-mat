@@ -51,6 +51,10 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
    Kjøringen leser bestillingene fra databasen: står en bestilt oppskrift fortsatt til vurdering når alt annet
    er tatt i bruk, setter `pnpm pipeline rerun-ordered` den tilbake til skåring, én gang per bestilling. Koden
    kan ikke se hvilke oppskrifter en rettelse gjelder, så den som rettet, eller koordinatoren, oppgir dem.
+   *Tillegg 26.12.2026* ([#764](https://github.com/peohol/etisk-mat/issues/764)): det gjelder også ferdige
+   oppskrifter (`published`), når rettelsen endrer skårene eller forklaringsteksten. De går gjennom hele
+   publiseringsgaten og kan bli holdt tilbake. Versjonen som alt er synlig på nettstedet, endres ikke av kjøringen.
+   En ferdig oppskrift som en redaktør har endret, avvises: kjøringen skårer filversjonen, ikke den leseren får.
 9. **En kjørings-PR som stopper, får en eier.** Utførertråden er avsluttet når PR-en er laget. Timesvakten finner
    derfor røde PR-er, konflikter og ubesvarte funn hver time: utførertråden vekkes når det holder å flette inn
    `main`, og koordinatoren peker ut hvem som retter når det trengs kode. (PR 740 ble stående uten eier.)

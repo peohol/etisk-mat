@@ -15,6 +15,21 @@
       },
       "status": "open",
       "detectedAt": "2026-12-26T08:52:55.872Z"
+    },
+    {
+      "id": "issue-6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3-missing_ingredient-stekefett",
+      "kind": "missing_ingredient",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
+      "explanation": "Oppskriften steker i fett som ikke står på ingredienslisten. Legg til linjen fra kilden, eller avvis hvis fettet alt er med.",
+      "context": {
+        "steps": [
+          "Skjær brødet til garnityret i terninger, og stek dem sprø i litt olivenolje i stekepannen."
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T15:30:00.000Z"
     }
   ]
 }

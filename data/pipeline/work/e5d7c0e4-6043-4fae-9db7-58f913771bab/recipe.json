@@ -73,7 +73,7 @@
       "canonicalQuantity": 1.25,
       "canonicalUnit": "ml",
       "note": "etter smak",
-      "optional": false
+      "optional": true
     }
   ],
   "equipment": [

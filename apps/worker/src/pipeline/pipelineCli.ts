@@ -53,6 +53,7 @@ import {
   runCanonicalizeStep,
   recipeAssessmentSummary,
   recipeSkepticEvidenceSummary,
+  skepticIngredientLines,
   recipeSubjectDescription,
   runDedupStep,
   runEquipStep,
@@ -284,6 +285,7 @@ async function writeReviewPrompt(
   recipe: Recipe,
   scores: Parameters<typeof recipeSkepticEvidenceSummary>[1],
   explanation: Parameters<typeof recipeSkepticEvidenceSummary>[2],
+  stores: Pick<PipelineStores, "ingredients">,
 ): Promise<void> {
   await writeText(
     workPath(baseDir, candidateId, "review.prompt.md"),
@@ -295,6 +297,7 @@ async function writeReviewPrompt(
         scores,
         explanation,
         formatAgentInstructionLines(await loadAdminInstructions(baseDir, candidateId)),
+        await skepticIngredientLines(recipe, stores),
       ),
     }),
   );
@@ -649,6 +652,7 @@ export async function handleSubmit(
         recipeForPrompt,
         await loadScores(baseDir, candidateId),
         await loadExplanation(baseDir, candidateId),
+        stores,
       );
     }
     return {
@@ -755,6 +759,7 @@ export async function handleSubmit(
       result.data.recipe,
       await loadScores(baseDir, candidateId),
       await loadExplanation(baseDir, candidateId),
+      stores,
     );
     const { steps: guidedSteps } = result.data.result;
     const equipment = result.data.recipe.equipment;

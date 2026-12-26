@@ -1,4 +1,4 @@
-import { REFETCH_ORDER_PREFIX, type RecipeCandidate } from "@etisk-mat/domain";
+import { canRescoreCandidate, REFETCH_ORDER_PREFIX, type RecipeCandidate } from "@etisk-mat/domain";
 import { createSupabaseServerClient } from "@etisk-mat/repository";
 import type { CliResult } from "./pipelineCli";
 import {
@@ -13,8 +13,8 @@ import { advanceCandidate, type PipelineStores } from "./steps";
  * Kjører bestilte oppskrifter på nytt når det ikke er noe annet å ta i bruk enn rettet kode (#726).
  *
  * En oppskrift med lagrede løsninger, en beslutning eller nye ingrediensdata flyttes av de andre stegene
- * (`apply-review-issues`, `apply-recipe-reviews`, `resume-held-back`). Står en bestilt oppskrift fortsatt til
- * vurdering etter dem, er den bestilt fordi en feil i koden er rettet. Da skåres og kontrolleres den på
+ * (`apply-review-issues`, `apply-recipe-reviews`, `resume-held-back`). Er en bestilt oppskrift fortsatt ferdig
+ * eller til vurdering, og urørt, etter dem, er den bestilt fordi en feil i koden er rettet. Da skåres og kontrolleres den på
  * nytt gjennom den samme publiseringsgaten. Bestillingene leses fra databasen, aldri fra teksten som fulgte
  * med kjøringen.
  */
@@ -50,8 +50,8 @@ export function supabaseRerunOrdersPort(): RerunOrdersPort {
 }
 
 /**
- * Setter en oppskrift til vurdering tilbake til skåring (needs_review → evidence_gathered) og sletter de
- * gamle KI-svarene, som ble laget mot de forrige skårene.
+ * Setter en oppskrift som er ferdig eller til vurdering, tilbake til skåring (→ evidence_gathered) og sletter
+ * de gamle KI-svarene, som ble laget mot de forrige skårene.
  */
 export async function returnToScoring(
   baseDir: string,
@@ -103,7 +103,7 @@ export async function handleOrderedReruns(
   };
   const waiting = (await listCandidates(baseDir)).filter(
     (candidate) =>
-      candidate.status === "needs_review" &&
+      canRescoreCandidate(candidate.status) &&
       Date.parse(candidate.statusChangedAt) < rerunOrderedAt(candidate.id),
   );
   if (waiting.length === 0) {
