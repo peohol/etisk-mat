@@ -58,6 +58,7 @@ const RESPONSES: Partial<Record<string, unknown>> = {
     title: "Linsegryte med gulrot",
     slug: "linsegryte-med-gulrot",
     servings: 4,
+    categories: { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: ["gryterett"] },
     ingredients: [
       {
         ingredientId: "ing-rode-linser",

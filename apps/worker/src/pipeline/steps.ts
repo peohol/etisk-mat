@@ -17,6 +17,7 @@ import {
   withServingsOrigin,
   withSourceTotalTime,
   withoutEstimatedPieceMass,
+  hasServingRole,
   servingsMismatch,
   sourceServings,
   detectCompositeIngredientReviewIssues,
@@ -375,7 +376,7 @@ function withDeterministicProvenance(
       "id" | "sourceRecordId" | "sourceUrl" | "sourceTitle" | "discoveredAt" | "sourceRefetchedAt"
     >;
     /** Oppskriften kandidaten alt har, når kilden er hentet på nytt. */
-    existing?: Pick<Recipe, "id" | "slug" | "createdAt">;
+    existing?: Pick<Recipe, "id" | "slug" | "createdAt" | "categories">;
     record: SourceRecord;
     extractTitle: string;
     now: () => Date;
@@ -400,6 +401,8 @@ function withDeterministicProvenance(
       const next = {
         ...value,
         ...(existing ? { id: existing.id, slug: existing.slug } : {}),
+        // Kategoriene som alt er vurdert, gjelder også når kilden hentes på nytt (#825).
+        ...(existing && hasServingRole(existing) ? { categories: existing.categories } : {}),
         source: {
           id: `srcmeta-${recipeId.replace(/^recipe-/, "")}`,
           sourceRecordId: context.candidate.sourceRecordId,
@@ -662,6 +665,9 @@ function describeInventedNumbers(
   return problems.length > 0 ? `Tall som ikke står i kilden (#689). ${problems.join(" ")}` : null;
 }
 
+const MISSING_SERVING_ROLE =
+  'Oppskriften mangler serveringsrolle (#825). Sett minst én id i "categories.servingRoles".';
+
 /** Steg 5 (+6): standardisering til bokmål/stilguide – fyller også parser-feltene (v1). */
 export async function runStandardizeStep(
   candidate: RecipeCandidate,
@@ -701,6 +707,10 @@ export async function runStandardizeStep(
       standardization.run.errors.join("; ") || "Standardisering validerte ikke.",
       stores,
     );
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  if (!hasServingRole(standardization.data)) {
+    const halted = await haltCandidate(candidate, MISSING_SERVING_ROLE, stores);
     return { candidate: halted, run: standardization.run, outcome: "halted" };
   }
   const wrongServings = servingsMismatch(extract, standardization.data);

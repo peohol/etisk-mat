@@ -16,7 +16,6 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
     title: "R",
     servings: 4,
     energyPerServingKcal: null,
-    tags: [],
     scores: [],
     dietChips: [],
     healthValue: null,

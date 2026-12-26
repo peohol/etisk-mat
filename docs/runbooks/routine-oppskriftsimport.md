@@ -114,7 +114,24 @@ pnpm pipeline submit --candidate <id> --step explain
 ```
 
 Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
-svar-filen og kjør samme `submit` på nytt.
+svar-filen og kjør samme `submit` på nytt. Det gjelder også når `standardize` mangler serveringsrolle.
+
+## Sette kategorier (ADR 20261226-j4cn)
+
+Nye oppskrifter får måltid, serveringsrolle og rettstype i `standardize`. Kategorier på oppskrifter som alt
+finnes, rettes med en JSON-fil fra oppskrifts-id til kategorier:
+
+```json
+{ "recipe-gazpacho": { "meals": ["lunsj"], "servingRoles": ["forrett"], "dishTypes": ["suppe"] } }
+```
+
+```bash
+pnpm pipeline set-categories <fil.json> --dry-run   # kontroller fila og se fordelingen
+pnpm pipeline set-categories <fil.json>             # skriv til oppskriftene
+pnpm sync:reference                                 # commit den genererte fila sammen med oppskriftene
+```
+
+Id-ene og kriteriene står i `packages/domain/src/recipeCategory.ts`. Er noe i fila ugyldig, skrives ingenting.
 
 ## Effektuere vurderinger av needs_review-oppskrifter (ADR 0082/0187)
 

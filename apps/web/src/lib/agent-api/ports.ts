@@ -8,6 +8,7 @@ import {
 } from "@etisk-mat/agent-api";
 import { loadImageSubjects } from "@/data/image-subjects";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
+import { withRecipeCategories } from "@/data/pipeline-reference";
 import { entityImageKey, listEntityImages } from "@/lib/supabase/entity-image";
 import { createImageCandidateStore } from "@/lib/supabase/image-candidate";
 import { createWebBorrowedWeightPort } from "./borrowed-weight";
@@ -28,8 +29,13 @@ import { createWebRecipeIssuePort } from "./recipe-issue-port";
  * kjøringene av fil-pipelinen og bildeforslagene fra ChatGPT (#812).
  */
 export function createWebAgentApiPorts(client: SupabaseClient): AgentApiPorts {
+  const supabasePorts = createSupabaseAgentApiPorts(client, ingredientIdentity);
   return {
-    ...createSupabaseAgentApiPorts(client, ingredientIdentity),
+    ...supabasePorts,
+    content: {
+      ...supabasePorts.content,
+      listRecipes: async () => withRecipeCategories(await supabasePorts.content.listRecipes()),
+    },
     newIngredients: {
       ...createSupabaseNewIngredientPort(client),
       syncFromPipeline: () => syncNewIngredients(client),

@@ -8,6 +8,7 @@ import {
 } from "./units";
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
+import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
 import { RecipeStep } from "./recipeStep";
 import { ServingsRange } from "./recipeServings";
 import { gramsForServings } from "./standardPortion";
@@ -321,7 +322,10 @@ export const Recipe = z
     scores: z.array(Score).default([]),
     /** Hvilken pipeline-kjøring som produserte/oppdaterte oppskriften (valgfri kobling). */
     provenanceRunId: Id.optional(),
-    tags: z.array(z.string().min(1)).default([]),
+    /** Frie emneknagger («gresk», «kald»). De som sier det samme som en kategori, lukes ut (#825). */
+    tags: z.array(z.string().min(1)).default([]).transform(withoutCategoryTags),
+    /** Måltid, serveringsrolle og rettstype (#825). Utelatt = ikke kategorisert ennå. */
+    categories: RecipeCategories.optional(),
     /** Livssyklus. Oppskrift har alltid påkrevd `source`, så publisering har alltid kilde. */
     status: LifecycleStatus.default("draft"),
     /** Markerer eksempel-/placeholderdata på entitetsnivå. */
