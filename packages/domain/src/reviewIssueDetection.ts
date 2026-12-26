@@ -585,7 +585,7 @@ export interface WelfareCoverageLine {
 /**
  * Animalske ingredienslinjer som MANGLER dyrevelferdsdata (ADR 0075/0102). Datadrevet, men presisert til
  * å unngå falske positiver: KUN linjer kalleren har markert `welfareRelevant` (animalsk kategori, via
- * `isWelfareApplicableCategory`) flagges – plante-/vann-/krydderlinjer hoppes derfor implisitt over. En
+ * `isWelfareRelevant`) flagges – plante-/vann-/krydderlinjer hoppes derfor implisitt over. En
  * relevant linje uten velferdsbevis er en ekte datahull-kandidat (skaff velferdsdata, eller bekreft at det
  * ikke finnes en rubrikk for dyretypen ennå).
  *

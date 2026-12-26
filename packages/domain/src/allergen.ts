@@ -75,11 +75,14 @@ export const ALLERGEN_DESCRIPTIONS_NB: Record<Allergen, string> = {
  *   peker entydig på allergenet, og la sammensetninger («hvetemel», «kjernemelk») fanges av delstrengen.
  * - `excludePrefixes`: token som BEGYNNER med ett av disse hoppes over for allergenet – for å unngå
  *   kjente falske treff (f.eks. «kokosmelk»/«havredrikk» er ikke melk; «mandelpotet» er ikke nøtt).
+ * - `excludeWords`: ord som tas ut av tokenet før nøkkelordene prøves, fordi de inneholder et av dem
+ *   («pålegg» har «egg» i seg). Resten av navnet teller fortsatt, og kategorisignalet røres ikke.
  * - `categories`: ingredienskategorier som i seg selv impliserer allergenet (robust for f.eks. meieri).
  */
 interface AllergenRule {
   keywords: readonly string[];
   excludePrefixes?: readonly string[];
+  excludeWords?: readonly string[];
   categories?: readonly IngredientCategory[];
 }
 
@@ -128,8 +131,18 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
     keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill"],
   },
   egg: {
-    keywords: ["egg", "majones"],
+    keywords: [
+      "egg",
+      "majones",
+      "aioli",
+      "remulade",
+      "bearnaise",
+      "bernaise",
+      "hollandaise",
+      "marengs",
+    ],
     categories: ["egg"],
+    excludeWords: ["pålegg", "eggplante"],
   },
   fisk: {
     keywords: [
@@ -146,8 +159,13 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "ørret",
       "sardin",
       "kaviar",
+      "surimi",
+      // Worcestersaus og dashi lages av ansjos og tørket fisk.
+      "worcester",
+      "dashi",
     ],
     excludePrefixes: ["seitan"],
+    excludeWords: ["kviteseid"],
   },
   peanøtter: {
     keywords: ["peanøtt", "jordnøtt"],
@@ -169,6 +187,20 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "kefir",
       "kvarg",
       "skyr",
+      // Meierivarer uten et melkeord i navnet (kategorien fanger dem bare når varen er alene).
+      "cheddar",
+      "mozzarella",
+      "parmesan",
+      "feta",
+      "ricotta",
+      "mascarpone",
+      "halloumi",
+      "fraiche",
+      "tzatziki",
+      "ghee",
+      "cheese",
+      "bremykt",
+      "brelett",
     ],
     categories: ["meieri"],
     excludePrefixes: [
@@ -187,6 +219,29 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "druemost",
       "solbærmost",
       "smørbukk",
+      "smørbønne",
+      "soyafløte",
+      "havrefløte",
+      "soyayoghurt",
+      "havreyoghurt",
+      "kokosyoghurt",
+    ],
+    // «Ost» og «smør» inni andre ord, og pålegg av nøtter og kakao.
+    excludeWords: [
+      "frokost",
+      "toast",
+      // Bare plantepostei: lever-, bacon- og kyllingpostei har melk hos flere merker (#714).
+      "sesampostei",
+      "grønnsakspostei",
+      "bønnepostei",
+      "linsepostei",
+      "peanøttsmør",
+      "mandelsmør",
+      "cashewsmør",
+      "nøttesmør",
+      "kakaosmør",
+      "sesamsmør",
+      "eplesmør",
     ],
   },
   nøtter: {
@@ -221,6 +276,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
   },
   bløtdyr: {
     keywords: ["blåskjell", "østers", "kamskjell", "snegle", "blekksprut", "akkar", "musling"],
+    excludeWords: ["østerssopp"],
   },
 };
 
@@ -237,10 +293,12 @@ export interface AllergenDetectionInput {
   allergens?: readonly Allergen[];
 }
 
-/** Deler en streng i navne-token (norske bokstaver + tall). */
-function tokenize(text: string): string[] {
+/** Deler en streng i navne-token (norske bokstaver + tall). Aksenter fjernes («crème» → «creme»). */
+export function tokenizeIngredientName(text: string): string[] {
   return text
     .toLowerCase()
+    .normalize("NFC")
+    .replace(/[^\p{ASCII}æøåäöü]/gu, (char) => char.normalize("NFD").replace(/\p{M}/gu, ""))
     .split(/[^0-9a-zæøåäöü]+/i)
     .filter(Boolean);
 }
@@ -254,7 +312,7 @@ export function detectAllergens(input: AllergenDetectionInput): Allergen[] {
   if (input.allergens !== undefined) {
     return ALLERGEN_ORDER.filter((allergen) => input.allergens!.includes(allergen));
   }
-  const tokens = tokenize([input.canonicalName, ...(input.aliases ?? [])].join(" "));
+  const tokens = tokenizeIngredientName([input.canonicalName, ...(input.aliases ?? [])].join(" "));
   const found = new Set<Allergen>();
   for (const allergen of ALLERGEN_ORDER) {
     const rule = ALLERGEN_REGISTRY[allergen];
@@ -265,10 +323,11 @@ export function detectAllergens(input: AllergenDetectionInput): Allergen[] {
     const anyExcludedToken = tokens.some(isExcludedToken);
     const categoryHit =
       !!input.category && (rule.categories?.includes(input.category) ?? false) && !anyExcludedToken;
-    const keywordHit = tokens.some(
-      (token) =>
-        !isExcludedToken(token) && rule.keywords.some((keyword) => token.includes(keyword)),
-    );
+    const keywordHit = tokens.some((token) => {
+      if (isExcludedToken(token)) return false;
+      const rest = (rule.excludeWords ?? []).reduce((t, word) => t.replaceAll(word, " "), token);
+      return rule.keywords.some((keyword) => rest.includes(keyword));
+    });
     if (categoryHit || keywordHit) found.add(allergen);
   }
   return ALLERGEN_ORDER.filter((allergen) => found.has(allergen));

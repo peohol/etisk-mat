@@ -29,10 +29,24 @@ const ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<IngredientCat
   "meieri",
 ]);
 
-/** Kategorier med direkte animalsk opphav: dyrevelferd gjelder, og retten er ikke vegansk. */
+/**
+ * Kategorier der varen er ett dyreslag alene (kjøtt, fisk, egg, meieri). Animalske varer finnes også i
+ * andre kategorier (honning, majones); bruk `animalOriginOf` for kostmerker og dyrevelferd (#714).
+ */
 export function isAnimalCategory(category: IngredientCategory): boolean {
   return ANIMAL_CATEGORIES.has(category);
 }
+
+/**
+ * Animalsk opphav:
+ * - `none`: uten animalske råvarer
+ * - `varies`: den vanlige varen er uten, men noen merker har melk eller egg (loff)
+ * - `uncertain`: innholdet er ukjent og kan være animalsk (pesto, buljong, en navnløs krydderblanding)
+ * - `vegetarian`: har egg, melk eller honning
+ * - `non_vegetarian`: har kjøtt, fisk eller andre produkter fra slakt
+ */
+export const AnimalOrigin = z.enum(["none", "varies", "uncertain", "vegetarian", "non_vegetarian"]);
+export type AnimalOrigin = z.infer<typeof AnimalOrigin>;
 
 /** Norsk bokmål-etiketter for ingredienskategorier. */
 export const INGREDIENT_CATEGORY_LABELS_NB: Record<IngredientCategory, string> = {
@@ -105,6 +119,11 @@ export const Ingredient = z
         glutenfri: z.boolean(),
       })
       .optional(),
+    /**
+     * Eksplisitt vurdert animalsk opphav. Valgfritt: når feltet mangler, utledes det DETERMINISTISK av
+     * kategori og navn (`animalOriginOf`). En animalsk kategori vinner alltid.
+     */
+    animalOrigin: AnimalOrigin.optional(),
     /**
      * Allergener (av de 14 merkepliktige, jf. Mattilsynet) ingrediensen inneholder. Valgfritt: når
      * feltet mangler, utledes allergenene DETERMINISTISK fra navn/kategori (`detectAllergens`). Settes

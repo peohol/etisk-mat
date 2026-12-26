@@ -143,6 +143,37 @@ describe("mergeAllergens", () => {
   });
 });
 
+describe("ord som ligner et allergen, og varer uten allergenordet i navnet (#714)", () => {
+  // Fasit etter matinformasjonsforordningen, skrevet for hånd.
+  it.each([
+    ["Kikertpålegg", []],
+    ["Frokostjuice", []],
+    ["Østerssopp", []],
+    ["Peanøttsmør", ["peanøtter"]],
+    ["Worcestersaus", ["fisk"]],
+    ["Aioli", ["egg"]],
+    ["Crème fraîche", ["melk"]],
+    ["Peanøttsmør med smør", ["peanøtter", "melk"]],
+    ["Pålegg med egg", ["egg"]],
+  ] as const)("%s → %j", (canonicalName, expected) => {
+    expect(detectAllergens({ canonicalName })).toEqual(expected);
+  });
+
+  it("plantepostei er ikke melk, men leverpostei og baconpostei kan ha det og beholder melk", () => {
+    expect(detectAllergens({ canonicalName: "Grønnsakspostei" })).toEqual([]);
+    expect(detectAllergens({ canonicalName: "Leverpostei" })).toContain("melk");
+    expect(detectAllergens({ canonicalName: "Baconpostei" })).toContain("melk");
+  });
+
+  it("Kviteseidsmør er melk, ikke fisk", () => {
+    expect(detectAllergens({ canonicalName: "Kviteseidsmør" })).toEqual(["melk"]);
+  });
+
+  it("speilegg er fortsatt egg", () => {
+    expect(detectAllergens({ canonicalName: "Speilegg" })).toEqual(["egg"]);
+  });
+});
+
 describe("detectAllergensKeepingImported", () => {
   it("filodeig flyttet fra korn til tørrvarer har fortsatt gluten", () => {
     const shown = { canonicalName: "Filodeig", category: "tørrvarer_bakevarer" } as const;

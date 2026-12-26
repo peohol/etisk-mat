@@ -538,6 +538,12 @@ export function RecipeDetail({
         ))}
       </div>
     ) : null;
+  // Forbeholdet er en hel setning og får derfor en egen linje, ikke en merkelapp (#714).
+  const dietConditionNote = recipe.dietCondition ? (
+    <p className="em-muted" style={{ fontSize: 13, lineHeight: 1.5, marginTop: 12 }}>
+      {recipe.dietCondition}.
+    </p>
+  ) : null;
   const ratingRow =
     recipe.rating && recipe.rating.count > 0 ? (
       <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
@@ -608,6 +614,7 @@ export function RecipeDetail({
                 {recipe.description}
               </p>
             ) : null}
+            {dietConditionNote}
             {imageEditor}
             {actionsRow}
           </>
@@ -636,6 +643,7 @@ export function RecipeDetail({
               {chipsRow}
               {ratingRow}
             </div>
+            {dietConditionNote}
             {actionsRow}
           </>
         )}

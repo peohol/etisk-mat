@@ -9,11 +9,12 @@ import type {
   Score,
   SourceType,
   IngredientDisplayOverride,
+  RecipeDiet,
 } from "@etisk-mat/domain";
 import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
-  isAnimalCategory,
+  recipeDietOf,
 } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
@@ -557,6 +558,8 @@ export interface RecipeView {
   source: SourceLike;
   priceSource: SourceLike | null;
   dietChips: RecipeCardChip[];
+  /** Forbehold for varer med usikkert innhold: «Vegansk hvis loff er uten melk og egg» (#714). */
+  dietCondition: string | null;
   rating?: RecipeRatingView;
   scores: Score[];
   /** Faktabaserte per-porsjon-næringsrader med rå mengder (kun der vi har kildebelagte tall). */
@@ -595,25 +598,11 @@ export interface RecipeView {
   ingredientContributions: IngredientContribution[];
 }
 
-/** Animalske kategorier som er forenlige med «Vegetarisk». */
-const VEGETARIAN_ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<IngredientCategory>([
-  "egg",
-  "meieri",
-]);
-
-/**
- * Utleder Vegansk/Vegetarisk fra ingrediensenes KATEGORIER (matvaretabellen-korpuset bærer kategori,
- * ikke diett-flagg). Ingen animalske ingredienser → Vegansk; kun egg/meieri → Vegetarisk; ellers ingen.
- */
-function deriveDietChipsFromCategories(categories: IngredientCategory[]): RecipeCardChip[] {
-  if (categories.length === 0) return [];
-  const animal = categories.filter(isAnimalCategory);
-  if (animal.length === 0) return [{ kind: "neutral", icon: "leaf", label: "Vegansk" }];
-  if (animal.every((category) => VEGETARIAN_ANIMAL_CATEGORIES.has(category))) {
-    return [{ kind: "neutral", icon: "leaf", label: "Vegetarisk" }];
-  }
-  return [];
-}
+/** Etikettene for kostmerket. Regelen bak merket er `recipeDietOf` i domenepakken. */
+const DIET_LABELS_NB: Record<RecipeDiet, string> = {
+  vegansk: "Vegansk",
+  vegetarisk: "Vegetarisk",
+};
 
 const SOURCE_TYPE_FALLBACK: SourceType = "manual_entry";
 
@@ -1098,11 +1087,12 @@ export function pipelineRecipeView(
       ...(substitutions !== undefined ? { substitutions } : {}),
     };
   });
-  // Diett-merker fra kategoriene – kun når ALLE ingrediensene er kjent (ellers usikkert).
-  const categories = distinctIds.map((id) => ingredientsById.get(id)?.category);
-  const dietChips = categories.some((c) => c === undefined)
-    ? []
-    : deriveDietChipsFromCategories(categories as IngredientCategory[]);
+  // Kostmerket settes bare når ALLE ingrediensene er kjent (ellers usikkert).
+  const known = distinctIds.flatMap((id) => ingredientsById.get(id) ?? []);
+  const { diet, condition: dietCondition = null } =
+    known.length === distinctIds.length ? recipeDietOf(known) : {};
+  const dietChips: RecipeCardChip[] =
+    diet !== undefined ? [{ kind: "neutral", icon: "leaf", label: DIET_LABELS_NB[diet] }] : [];
   return {
     id: recipe.id,
     slug: recipe.slug,
@@ -1131,6 +1121,7 @@ export function pipelineRecipeView(
     source: toSourceLike(recipe.source),
     priceSource,
     dietChips,
+    dietCondition,
     // Ingen eksempel-stemmer på ekte publiserte oppskrifter; ekte brukervurderinger legges på
     // av detaljsiden (getLiveRecipeRatings) når Supabase er tilgjengelig (Codex P2, PR #165).
     rating: undefined,

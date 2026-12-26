@@ -1,4 +1,7 @@
+import { isAnimalCategory, isWelfareRelevant, Recipe } from "@etisk-mat/domain";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { describe, expect, it } from "vitest";
+import { pipelineRecipeView } from "./recipe-data";
 import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
@@ -39,5 +42,76 @@ describe("web-skårvisning: velferdsbevis er koblet inn (animalsk oppskrift)", (
     // Helse/miljø er upåvirket og vises som normalt.
     expect(dims.has("health")).toBe(true);
     expect(dims.has("environment")).toBe(true);
+  });
+});
+
+describe("animalske varer utenfor de animalske kategoriene (#714)", () => {
+  // En fast oppskrift, ikke korpuset: agentene endrer oppskriftene, og det skal ikke gjøre testen rød.
+  const viewWith = (extraIngredientId: string) =>
+    pipelineRecipeView(
+      Recipe.parse({
+        id: "recipe-kostmerketest",
+        slug: "kostmerketest",
+        title: "Tomat med noe attåt",
+        servings: 4,
+        ingredients: ["ing-mvt-tomat", extraIngredientId].map((ingredientId) => ({
+          ingredientId,
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        })),
+        steps: ["Bland alt."],
+        source: {
+          id: "srcmeta-kostmerketest",
+          sourceRecordId: "src-kostmerketest",
+          sourceType: "manual_entry",
+          title: "Testoppskrift",
+          retrievedAt: "2026-12-26T00:00:00.000Z",
+          retrievalMethod: "manual",
+          reliabilityTier: "medium",
+        },
+        status: "draft",
+        createdAt: "2026-12-26T00:00:00.000Z",
+        updatedAt: "2026-12-26T00:00:00.000Z",
+      }),
+    );
+  const labels = (view: ReturnType<typeof viewWith>) => view.dietChips.map((chip) => chip.label);
+
+  it.each(["ing-mvt-majones", "ing-mvt-honning"])(
+    "%s gir vegetarisk, uten skår for dyrevelferd og etikk",
+    (ingredientId) => {
+      const view = viewWith(ingredientId);
+      expect(labels(view)).toEqual(["Vegetarisk"]);
+      expect(view.dietCondition).toBeNull();
+      const dims = new Set(view.scores.map((score) => score.dimension));
+      expect(dims.has("welfare")).toBe(false);
+      expect(dims.has("ethics")).toBe(false);
+      expect(dims.has("health")).toBe(true);
+    },
+  );
+
+  it("loff gir vegetarisk med forbehold, og dyrevelferd 100 uten å kalle retten plantebasert", () => {
+    const view = viewWith("ing-mvt-loff");
+    expect(labels(view)).toEqual(["Vegetarisk"]);
+    expect(view.dietCondition).toBe("Vegansk hvis loff er uten melk og egg");
+    expect(view.scores.find((score) => score.dimension === "welfare")?.value).toBe(100);
+    expect(JSON.stringify(view.scores)).not.toMatch(/helt plantebasert rett(?! får)/i);
+  });
+
+  it("bare planter gir vegansk uten forbehold", () => {
+    const view = viewWith("ing-mvt-gulrot");
+    expect(labels(view)).toEqual(["Vegansk"]);
+    expect(view.dietCondition).toBeNull();
+  });
+
+  // Den innebygde katalogen er gått gjennom for hånd 26.12.2026. Slår testen ut, er en ny vare kommet
+  // til: kontrollér at den faktisk er animalsk, og oppdater lista.
+  it("honning og majones er de eneste animalske varene i andre kategorier i den innebygde katalogen", () => {
+    const outside = matvaretabellenImport.ingredients
+      .filter((ingredient) => !isAnimalCategory(ingredient.category))
+      .filter(isWelfareRelevant)
+      .map((ingredient) => ingredient.id);
+    expect(outside.sort()).toEqual(["ing-mvt-honning", "ing-mvt-majones"]);
   });
 });

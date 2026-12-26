@@ -60,6 +60,8 @@ gir etiske vetoer knyttet til ingrediens-ID-ene. `composeRecipeEthicsV2` er atsk
 | --- | --- |
 | Ingen animalske ingredienser (vegansk) | Dyrevelferd = vurdert 100. Trenger ikke kaloridata. Confidence følger masse-/klassifiseringsdekning. |
 | Animalsk ingrediens uten velferdsdata (ikke fisk) | «Ikke vurdert» (`unassessed_missing_welfare`) med ingrediens-ID-er. Ingen tallverdi, ingen endelig etikk. |
+| Honning, majones og andre animalske varer utenfor de animalske kategoriene, og varer med ukjent innhold (pesto, buljong) | Som raden over: «Ikke vurdert» til det finnes velferdsdata eller innholdet er avklart (ADR 20261226-s80c). |
+| Vare der noen merker har melk eller egg (loff) | Regnes uten animalsk bidrag. Forklaringen sier «regnet med loff uten melk og egg» og kaller ikke retten plantebasert. |
 | Animalsk ingrediens uten kalori-/massegrunnlag | «Ikke vurdert» (`unassessed_missing_calories`). ALDRI antatt null kalorier. |
 | Animalsk garnityr uten oppgitt mengde («til dryssing», ADR 0054) | Neglisjerbar: holdes utenfor beregningen, blokkerer ikke. |
 | Planteingrediens uten kaloridata | Konservativt holdt utenfor nevneren (kan ikke heve skåren), caveat + senket confidence. Ikke ved ukjent kategori. |

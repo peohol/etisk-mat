@@ -9,6 +9,7 @@ export * from "./evidence";
 export * from "./score";
 export * from "./allergen";
 export * from "./ingredient";
+export * from "./animalOrigin";
 export * from "./ingredientCanonicalization";
 export * from "./ingredientReviewDecision";
 export * from "./recipeAdminState";

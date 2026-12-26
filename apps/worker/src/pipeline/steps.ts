@@ -34,6 +34,7 @@ import {
   evaluatePublication,
   formatAgentInstructionLines,
   gapDimensionKey,
+  isWelfareRelevant,
   type CompositeIngredientLine,
   type DataCoverageLine,
   type KcalScalingFacts,
@@ -85,7 +86,6 @@ import {
   findNutrientValue,
   findPricePerGram,
   isScorableWelfareEvidence,
-  isWelfareApplicableCategory,
   recipeScoresV2,
   type RecipeScoresV2Result,
   unresolvedWeightLines,
@@ -1947,9 +1947,7 @@ export async function runReviewStep(
     // Velferd: KUN animalske linjer, og «dekket» = har SKÅRBART velferdsbevis (samme krav som
     // welfareScoreV1) – ellers kunne et ikke-skårbart bevis skjult et hull skåren fortsatt mangler.
     const welfareRelevant =
-      ingredient !== undefined &&
-      isWelfareApplicableCategory(ingredient.category) &&
-      isOpenGap("welfare");
+      ingredient !== undefined && isWelfareRelevant(ingredient) && isOpenGap("welfare");
     const hasWelfareEvidence = welfareRelevant
       ? welfare.some((evidence) => isScorableWelfareEvidence(evidence, line.ingredientId))
       : false;

@@ -121,7 +121,7 @@ export function recipeEthicsScoreV2(input: {
   ];
   if (welfare.kind === "vegan") {
     caveats.push(
-      "Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).",
+      "Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).",
     );
   }
   for (const cap of composed.caps) caveats.push(`Cap utløst: ${cap}`);

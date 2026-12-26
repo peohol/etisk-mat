@@ -60,3 +60,19 @@ describe("importert meieri og stedfortreder-regelen (ADR 0190 pkt. 7)", () => {
     expect(isSameAgentWelfareFill(stored, "melkeku", "En annen begrunnelse.")).toBe(false);
   });
 });
+
+describe("animalske varer uten kildedyr (#714)", () => {
+  it.each(["ing-mvt-honning", "ing-mvt-majones"])("%s kan ikke få et kildedyr", async (id) => {
+    expect(welfareSourceIneligibility(id)).toMatch(/ingen velferdskilde som gjelder hele varen/);
+    const result = await storeWelfareSource({
+      ingredientId: id,
+      sourceAnimal: "verpehøne",
+      rationale: "Inneholder egg.",
+    });
+    expect(result).toMatchObject({ ok: false, code: "ineligible" });
+  });
+
+  it("en plante sies fortsatt å ikke være animalsk", () => {
+    expect(welfareSourceIneligibility("ing-mvt-gulrot")).toMatch(/ikke animalsk/);
+  });
+});
