@@ -2,19 +2,6 @@
   "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
   "issues": [
     {
-      "id": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 6 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 6
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    },
-    {
       "id": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-ill_defined_quantity-line8",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -24,22 +11,7 @@
       "linePosition": 8,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    },
-    {
-      "id": "issue-c7b02d45-0ee1-4472-b280-efaad47a68e1-missing_weight-line0",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1",
-      "ingredientId": "ing-mvt-tomat",
-      "linePosition": 0,
-      "explanation": "«Tomat» er ikke med i skårene: mengden er «473 ml», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "2 cups chopped fresh, seeded tomato"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T11:05:00.000Z"
+      "detectedAt": "2026-12-26T14:01:35.909Z"
     }
   ]
 }

@@ -2,43 +2,6 @@
   "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
   "issues": [
     {
-      "id": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 4
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    },
-    {
-      "id": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-ill_defined_quantity-line2",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 2,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    },
-    {
-      "id": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-ill_defined_quantity-line3",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
-      "ingredientId": "ing-mvt-pepper",
-      "linePosition": 3,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    },
-    {
       "id": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-ill_defined_quantity-line4",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -48,22 +11,7 @@
       "linePosition": 4,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-26T12:50:00.000Z"
-    },
-    {
-      "id": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-missing_weight-line0",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
-      "ingredientId": "ing-mvt-loff",
-      "linePosition": 0,
-      "explanation": "«Loff» er ikke med i skårene: mengden er «1 stk», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "1 loaf of Italian or French bread, sliced ½ inch thick on the bias"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T11:05:00.000Z"
+      "detectedAt": "2026-12-26T14:01:49.596Z"
     }
   ]
 }

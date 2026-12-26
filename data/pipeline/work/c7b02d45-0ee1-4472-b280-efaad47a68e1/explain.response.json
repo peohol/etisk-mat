@@ -1,10 +1,12 @@
 {
   "subjectType": "recipe",
-  "shortText": "Pico de gallo er en frisk, plantebasert salsa og får en helseskår på 65/100, en miljøskår på 79/100 og en samlet etikkskår på 72/100. Tomat og løk – som utgjør størstedelen av retten – er kildebelagt på både næring og miljø, så særlig miljøtallet står på rimelig grunnlag. De små mengdene krydder, lime og chili er oppgitt i skjeer og inngår ikke i massen, så samlet sikkerhet er moderat.",
-  "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 56 %: tomat 360 g og løk 80 g bærer massen). Helse (65,1; konfidens 47 %): Næringstetthet (bidrag 27,8, vekt 55 %) og Uheldig belastning (bidrag 37,3, vekt 45 %). Miljø (78,7; konfidens 55 %) er massevektet intensitet med tomat (P&N Tomatoes) og løk (P&N Onions & Leeks) mappet: Klima 19,9, Areal 14,6, Pesticider 10,0, Vann 6,9, Biodiversitet 17,8, Eutrofiering/forsuring 9,5. Etikk (71,5; konfidens 51 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalske ingredienser med løst masse).",
+  "shortText": "Pico de gallo får rundt 78 av 100 på både helse og miljø. Retten er helt plantebasert og får 100 på dyrevelferd, og samlet etikkskår er rundt 85. Miljøtallet er det mest usikre. Sterk chilisaus har ingen mengde i oppskriften og er ikke regnet med.",
+  "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 78 (confidence 71 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 23,9 av 35, uheldig næringsbelastning 33,0 av 35, makroprofil 12,4 av 20 og kostråd-samsvar 8,7 av 10. Miljø 78 (confidence 50 %) dekker 90 av 90 vektpoeng: klimagassutslipp 19,9 av 28, arealbeslag 14,6 av 17, pesticid- og økotoksisk belastning 9,9 av 11, vannbruk 6,8 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,5 av 11. Dyrevelferd 100 (confidence 89 %) fordi retten er helt plantebasert. Etikk 85 (confidence 68 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
   "caveats": [
-    "Massedekning 56 %: koriander, salt, lime, pepper og jalapeño er oppgitt i ts/ss uten tetthet og bidrar ikke til massen; tomat og løk dominerer likevel retten.",
-    "chilisaus er et nytt ingrediensutkast uten kildebelagt nærings-/miljødata, og er valgfri.",
-    "Skårene er beregnet fra rå råvarer; retten serveres rå, så tilberedning endrer lite."
+    "Sterk chilisaus har ingen mengde i oppskriften og er ikke med i skårene.",
+    "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten.",
+    "Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
+    "Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering.",
+    "Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt."
   ]
 }

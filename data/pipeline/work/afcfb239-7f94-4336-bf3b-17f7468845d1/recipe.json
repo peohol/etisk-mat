@@ -3,49 +3,71 @@
   "title": "Bruschetta",
   "slug": "bruschetta",
   "description": "Ristet brød gnidd med hvitløk og ringlet med olivenolje. Toppes med ferske råvarer etter ønske.",
-  "servings": 4,
+  "servings": 8,
   "servingsNotInSource": true,
+  "servingsEstimateApproved": true,
   "totalTimeMinutes": 10,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-loff",
       "displayQuantity": 1,
       "displayUnit": "stk",
-      "note": "helt brød",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "countedUnit": "brød",
+      "note": "vanlig norsk brød, 250 g; helt brød",
       "optional": false,
-      "form": "i skiver"
+      "form": "i skiver",
+      "sourceLines": [
+        "1 loaf of Italian or French bread, sliced ½ inch thick on the bias"
+      ]
     },
     {
       "ingredientId": "ing-mvt-hvitlok",
       "displayQuantity": 0.5,
       "displayUnit": "stk",
       "note": "halvt hode",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "½ head garlic"
+      ]
     },
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
-      "note": "etter behov",
-      "optional": false
+      "unspecifiedAccepted": true,
+      "note": "til dryssing, etter behov",
+      "optional": false,
+      "sourceLines": [
+        "Kosher salt or sea salt"
+      ]
     },
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
-      "note": "etter behov",
+      "unspecifiedAccepted": true,
+      "note": "til dryssing, etter behov",
       "optional": false,
-      "form": "malt"
+      "form": "malt",
+      "sourceLines": [
+        "Freshly-ground black pepper"
+      ]
     },
     {
       "ingredientId": "ing-mvt-olivenolje",
       "unspecifiedQuantity": true,
       "note": "til ringling",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Extra-virgin olive oil"
+      ]
     }
   ],
   "equipment": [
-    "Brødkniv",
+    "Kniv",
     "Skjærefjøl",
     "Brødrister",
+    "Liten skål",
     "Serveringsfat"
   ],
   "preparationSteps": [
@@ -62,6 +84,216 @@
     "Rist brødskivene til de er gylne.",
     "Gni de varme skivene med snittflaten av en hvitløksbåt.",
     "Dryss over salt og pepper, ringle godt med olivenolje, og server lune toppet med ferske råvarer etter ønske."
+  ],
+  "structuredSteps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt: et helt brød, hvitløk, olivenolje, salt og pepper, og ferske råvarer til topping hvis du vil.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "note": "helt brød"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 0.5,
+          "displayUnit": "stk",
+          "note": "halvt hode"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "note": "til dryssing"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "note": "malt, til dryssing"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "note": "til ringling"
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyr: kniv, skjærefjøl, brødrister, en liten skål til hvitløken og et serveringsfat.",
+      "ingredientRefs": [],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Brødrister",
+        "Liten skål",
+        "Serveringsfat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Del brødet i skiver på skrå, og legg dem på serveringsfatet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "note": "i skiver"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Serveringsfat"
+      ],
+      "introducesContainers": [
+        {
+          "id": "serveringsfat",
+          "label": "serveringsfat"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Del hvitløken slik at du får en snittflate, og legg den i den lille skålen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 0.5,
+          "displayUnit": "stk",
+          "note": "halvt hode"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Liten skål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "hvitloksskal",
+          "label": "liten skål"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "cook",
+      "text": "Rist brødskivene fra serveringsfatet i brødristeren til de er gylne, og legg dem tilbake på fatet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Brødrister",
+        "Serveringsfat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "serveringsfat"
+      ],
+      "dependsOn": [
+        "s-2"
+      ],
+      "sensoryCue": "til skivene er gylne"
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "combine",
+      "text": "Gni de varme skivene på serveringsfatet med snittflaten av hvitløken fra den lille skålen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "Serveringsfat",
+        "Liten skål"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "serveringsfat",
+        "hvitloksskal"
+      ],
+      "dependsOn": [
+        "s-3",
+        "s-4"
+      ]
+    },
+    {
+      "id": "s-6",
+      "order": 6,
+      "kind": "combine",
+      "text": "Dryss salt og pepper over skivene på serveringsfatet, og ringle godt med olivenolje.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2,
+          "note": "til dryssing"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "note": "til dryssing"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "note": "til ringling"
+        }
+      ],
+      "equipment": [
+        "Serveringsfat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "serveringsfat"
+      ],
+      "dependsOn": [
+        "s-5"
+      ]
+    },
+    {
+      "id": "s-7",
+      "order": 7,
+      "kind": "serve",
+      "text": "Server skivene lune på serveringsfatet, toppet med ferske råvarer hvis du vil.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Serveringsfat"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "serveringsfat"
+      ],
+      "dependsOn": [
+        "s-6"
+      ]
+    }
   ],
   "source": {
     "id": "srcmeta-bruschetta",
@@ -286,5 +518,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-17T09:04:24.285Z",
-  "updatedAt": "2026-06-17T09:05:40.924Z"
+  "updatedAt": "2026-12-26T14:00:27.106Z"
 }
