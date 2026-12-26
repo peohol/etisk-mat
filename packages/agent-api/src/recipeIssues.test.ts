@@ -116,6 +116,7 @@ function setup(
       open = open.filter((item) => item.issueId !== proposal.issueId);
       return { ok: true };
     },
+    rerunOverview: async () => ({ awaiting: await port.listAwaitingRerun(), heldBack: [] }),
     listAwaitingRerun: async () =>
       recorded.length > 0 && !running
         ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", resolutions: recorded.length }]

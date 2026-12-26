@@ -28,7 +28,7 @@ import {
 import { buildResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
-import { candidatesReadyToResume } from "@/data/recipe-readiness";
+import { loadResumeStatus } from "@/data/recipe-readiness";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
@@ -234,6 +234,106 @@ const RERUN_IN_PROGRESS = {
     "Oppskriften er sendt til en ny kjøring som ikke er ferdig ennå. Ingenting lagres før kjøringen er tatt i bruk: problemet legges i kø igjen etterpå hvis det fortsatt finnes.",
 };
 
+/** Hvilke oppskrifter en ny kjøring kan gjøre noe med, og hvilke som fortsatt mangler data. */
+async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
+  const [resolutions, running, decisions, history] = await Promise.all([
+    loadResolutions(),
+    rerunsInProgress(),
+    getRecipeReviewRepository()?.list() ?? [],
+    recipeRunHistory(),
+  ]);
+  const decided = new Map(resolutions.map((item) => [item.issueId, item.updatedAt]));
+  /** Når det siste som en ny kjøring kan ta i bruk, ble lagret. */
+  const newestInput = new Map<string, number>();
+  const noteInput = (candidateId: string, savedAt: string) =>
+    newestInput.set(candidateId, Math.max(newestInput.get(candidateId) ?? 0, Date.parse(savedAt)));
+  const byCandidate = new Map<string, number>();
+  for (const issue of loadAllReviewIssues()) {
+    const decidedAt = decided.get(issue.id);
+    if (!issue.candidateId || issue.status !== "open" || !decidedAt) continue;
+    noteInput(issue.candidateId, decidedAt);
+    byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
+  }
+  // Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i
+  // bruk ennå: oppskriften står fortsatt til vurdering, eller er holdt tilbake og forkastet.
+  const statusById = new Map(
+    loadPipelineAdminData().candidates.map((candidate) => [candidate.id, candidate.status]),
+  );
+  const decisionByCandidate = new Map(
+    decisions
+      .filter((decision) => {
+        const status = statusById.get(decision.candidateId);
+        return (
+          status === "needs_review" ||
+          (status === "blocked_on_ingredients" && decision.decision === "rejected")
+        );
+      })
+      .map((decision) => {
+        noteInput(decision.candidateId, decision.updatedAt);
+        return [decision.candidateId, decision.decision] as const;
+      }),
+  );
+  // Tilbakeholdte oppskrifter der agentene har fylt det som manglet.
+  const resume = await loadResumeStatus(
+    [...statusById]
+      .filter(
+        ([candidateId, status]) =>
+          status === "blocked_on_ingredients" &&
+          !decisionByCandidate.has(candidateId) &&
+          !running.has(candidateId),
+      )
+      .map(([candidateId]) => candidateId),
+  );
+  const dataComplete = new Set([...resume].filter(([, { ready }]) => ready).map(([id]) => id));
+  const candidateIds = new Set([
+    ...[...byCandidate.keys()].filter((candidateId) => isCandidateAwaitingReview(candidateId)),
+    ...decisionByCandidate.keys(),
+    ...dataComplete,
+  ]);
+  /**
+   * Oppskriften er alt kjørt med det den venter på, og venter fortsatt. Datahull har ikke noe tidspunkt:
+   * der gjelder det når filene er uendret, eller når to kjøringer ikke har hjulpet.
+   */
+  const lastTried = (candidateId: string): string | null => {
+    const last = history.get(candidateId);
+    if (!last) return null;
+    const input = newestInput.get(candidateId);
+    if (input !== undefined) {
+      return input <= Date.parse(last.lastRequestedAt) ? last.lastRequestedAt : null;
+    }
+    return last.unchanged || last.count >= MAX_DATA_RUNS ? last.lastRequestedAt : null;
+  };
+  const awaiting = [...candidateIds]
+    .filter((candidateId) => !running.has(candidateId))
+    .map((candidateId) => {
+      const decision = decisionByCandidate.get(candidateId);
+      const tried = lastTried(candidateId);
+      return {
+        candidateId,
+        recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+        resolutions: byCandidate.get(candidateId) ?? 0,
+        ...(decision ? { decision } : {}),
+        ...(dataComplete.has(candidateId) ? { dataComplete: true as const } : {}),
+        ...(tried ? { triedAt: tried } : {}),
+      };
+    });
+  const heldBack = [...resume].flatMap(([candidateId, { ready, missing }]) => {
+    if (ready) return [];
+    const names = loadCandidateIngredientNames(candidateId).byIngredientId;
+    return [
+      {
+        candidateId,
+        recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+        missing: missing.map((item) => ({
+          ...item,
+          name: names.get(item.ingredientId) ?? item.ingredientId,
+        })),
+      },
+    ];
+  });
+  return { awaiting, heldBack };
+}
+
 export function createWebRecipeIssuePort(): RecipeIssuePort {
   return {
     async listOpenIssues() {
@@ -409,93 +509,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       );
     },
 
-    async listAwaitingRerun() {
-      const [resolutions, running, decisions, history] = await Promise.all([
-        loadResolutions(),
-        rerunsInProgress(),
-        getRecipeReviewRepository()?.list() ?? [],
-        recipeRunHistory(),
-      ]);
-      const decided = new Map(resolutions.map((item) => [item.issueId, item.updatedAt]));
-      /** Når det siste som en ny kjøring kan ta i bruk, ble lagret. */
-      const newestInput = new Map<string, number>();
-      const noteInput = (candidateId: string, savedAt: string) =>
-        newestInput.set(
-          candidateId,
-          Math.max(newestInput.get(candidateId) ?? 0, Date.parse(savedAt)),
-        );
-      const byCandidate = new Map<string, number>();
-      for (const issue of loadAllReviewIssues()) {
-        const decidedAt = decided.get(issue.id);
-        if (!issue.candidateId || issue.status !== "open" || !decidedAt) continue;
-        noteInput(issue.candidateId, decidedAt);
-        byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
-      }
-      // Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i
-      // bruk ennå: oppskriften står fortsatt til vurdering, eller er holdt tilbake og forkastet.
-      const statusById = new Map(
-        loadPipelineAdminData().candidates.map((candidate) => [candidate.id, candidate.status]),
-      );
-      const decisionByCandidate = new Map(
-        decisions
-          .filter((decision) => {
-            const status = statusById.get(decision.candidateId);
-            return (
-              status === "needs_review" ||
-              (status === "blocked_on_ingredients" && decision.decision === "rejected")
-            );
-          })
-          .map((decision) => {
-            noteInput(decision.candidateId, decision.updatedAt);
-            return [decision.candidateId, decision.decision] as const;
-          }),
-      );
-      // Tilbakeholdte oppskrifter der agentene har fylt det som manglet.
-      const dataComplete = new Set(
-        await candidatesReadyToResume(
-          [...statusById]
-            .filter(
-              ([candidateId, status]) =>
-                status === "blocked_on_ingredients" &&
-                !decisionByCandidate.has(candidateId) &&
-                !running.has(candidateId),
-            )
-            .map(([candidateId]) => candidateId),
-        ),
-      );
-      const candidateIds = new Set([
-        ...[...byCandidate.keys()].filter((candidateId) => isCandidateAwaitingReview(candidateId)),
-        ...decisionByCandidate.keys(),
-        ...dataComplete,
-      ]);
-      /**
-       * Oppskriften er alt kjørt med det den venter på, og venter fortsatt. Datahull har ikke noe tidspunkt:
-       * der gjelder det når filene er uendret, eller når to kjøringer ikke har hjulpet.
-       */
-      const lastTried = (candidateId: string): string | null => {
-        const last = history.get(candidateId);
-        if (!last) return null;
-        const input = newestInput.get(candidateId);
-        if (input !== undefined) {
-          return input <= Date.parse(last.lastRequestedAt) ? last.lastRequestedAt : null;
-        }
-        return last.unchanged || last.count >= MAX_DATA_RUNS ? last.lastRequestedAt : null;
-      };
-      return [...candidateIds]
-        .filter((candidateId) => !running.has(candidateId))
-        .map((candidateId) => {
-          const decision = decisionByCandidate.get(candidateId);
-          const tried = lastTried(candidateId);
-          return {
-            candidateId,
-            recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
-            resolutions: byCandidate.get(candidateId) ?? 0,
-            ...(decision ? { decision } : {}),
-            ...(dataComplete.has(candidateId) ? { dataComplete: true as const } : {}),
-            ...(tried ? { triedAt: tried } : {}),
-          };
-        });
-    },
+    rerunOverview,
+    listAwaitingRerun: async () => (await rerunOverview()).awaiting,
 
     async listRerunsInProgress() {
       return [...(await rerunsInProgress())].map(([candidateId, requestedAt]) => ({

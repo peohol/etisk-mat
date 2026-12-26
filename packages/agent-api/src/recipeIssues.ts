@@ -117,6 +117,25 @@ function isOpenIssue(
   return lookup !== null && "issue" in lookup;
 }
 
+export interface AwaitingRerun {
+  candidateId: string;
+  recipeTitle: string | null;
+  resolutions: number;
+  /** Beslutning om hele oppskriften (ADR 0187) som ikke er tatt i bruk ennå. */
+  decision?: "approved" | "rejected";
+  /** Holdt tilbake av manglende ingrediensdata, og har nå det den trenger for å gå videre. */
+  dataComplete?: true;
+  /** Når oppskriften sist ble kjørt med det samme uten å komme videre. Mangler når det er noe nytt. */
+  triedAt?: string;
+}
+
+/** En oppskrift som holdes tilbake av ingrediensdata, og det den mangler nå (målt levende). */
+export interface HeldBackRecipe {
+  candidateId: string;
+  recipeTitle: string | null;
+  missing: Array<{ ingredientId: string; name: string; lacks: "nutrition" | "weight" }>;
+}
+
 export interface RecipeIssuePort {
   /** Åpne problemer uten beslutning, bare for oppskrifter som venter på vurdering (`needs_review`). */
   listOpenIssues(): Promise<RecipeIssueView[]>;
@@ -168,20 +187,10 @@ export interface RecipeIssuePort {
       decidedAction: ReviewResolutionAction | null;
     }>
   >;
+  /** Begge listene i én måling: de som er klare for en ny kjøring, og de som fortsatt holdes tilbake. */
+  rerunOverview(): Promise<{ awaiting: AwaitingRerun[]; heldBack: HeldBackRecipe[] }>;
   /** Oppskrifter en ny kjøring kan gjøre noe med: ubrukte løsninger eller beslutninger, eller nye data. */
-  listAwaitingRerun(): Promise<
-    Array<{
-      candidateId: string;
-      recipeTitle: string | null;
-      resolutions: number;
-      /** Beslutning om hele oppskriften (ADR 0187) som ikke er tatt i bruk ennå. */
-      decision?: "approved" | "rejected";
-      /** Holdt tilbake av manglende ingrediensdata, og har nå det den trenger for å gå videre. */
-      dataComplete?: true;
-      /** Når oppskriften sist ble kjørt med det samme uten å komme videre. Mangler når det er noe nytt. */
-      triedAt?: string;
-    }>
-  >;
+  listAwaitingRerun(): Promise<AwaitingRerun[]>;
   /**
    * Ber om ÉN ny pipelinekjøring for oppskriftene, så de lagrede løsningene tas i bruk (best-effort).
    * Hver forespørsel starter en egen kjøring, så den skal samles: én etter en runde, ikke én per løsning.

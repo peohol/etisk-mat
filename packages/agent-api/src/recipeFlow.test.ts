@@ -4,13 +4,12 @@ import { dispatch } from "./dispatch";
 import type { OpenGap } from "./ports";
 import type { PipelineRunPort, PipelineRunView } from "./recipeFlow";
 import type { RecipeImportView } from "./recipeImports";
-import type { RecipeIssuePort } from "./recipeIssues";
+import type { RecipeDecisionView } from "./recipeDecisions";
+import type { AwaitingRerun, HeldBackRecipe } from "./recipeIssues";
 import { fakePorts, KEY_FOR, memoryQueue, TASK } from "./testPorts";
 
 const NOW = new Date("2026-12-26T12:00:00Z");
 const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * 3_600_000).toISOString();
-
-type Awaiting = Awaited<ReturnType<RecipeIssuePort["listAwaitingRerun"]>>;
 
 function setup(
   state: {
@@ -19,6 +18,8 @@ function setup(
     inProgress?: PipelineRunView[];
     leftBehind?: PipelineRunView[];
     tried?: string[];
+    heldBack?: HeldBackRecipe[];
+    decidable?: Array<Pick<RecipeDecisionView, "candidateId" | "status">>;
     gaps?: OpenGap[];
     syncRemaining?: number;
     gapsFail?: boolean;
@@ -27,7 +28,7 @@ function setup(
   const base = fakePorts();
   const { queue, tasks } = memoryQueue(base.ports.queue);
   const requests: Array<{ candidateIds: string[]; submissionIds: string[] }> = [];
-  const awaiting: Awaiting = (state.awaiting ?? []).map((candidateId) => ({
+  const awaiting: AwaitingRerun[] = (state.awaiting ?? []).map((candidateId) => ({
     candidateId,
     recipeTitle: `Tittel ${candidateId}`,
     resolutions: 1,
@@ -62,9 +63,19 @@ function setup(
     } as never,
     recipeIssues: {
       listOpenIssues: async () => [],
-      listAwaitingRerun: async () => awaiting,
+      rerunOverview: async () => ({ awaiting, heldBack: state.heldBack ?? [] }),
     } as never,
-    recipeDecisions: { list: async () => [] } as never,
+    recipeDecisions: {
+      list: async () =>
+        (state.decidable ?? []).map((view) => ({
+          ...view,
+          decision: null,
+          rerunInProgress: false,
+          unappliedResolutions: 0,
+          openIssues: { agentFixable: 0, other: 0 },
+          fingerprint: "f",
+        })),
+    } as never,
     recipeImports: {
       list: async () =>
         (state.imports ?? []).map((view) => ({
@@ -191,6 +202,38 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect(result.run).toMatchObject({ outcome: "sent", waitingForTasks: ["Tittel k1"] });
     expect(requests).toEqual([{ candidateIds: ["k2"], submissionIds: [] }]);
     expect(result.waiting.blocked).toHaveLength(1);
+  });
+
+  it("lager ingen vurderingsoppgave for en tilbakeholdt oppskrift, så den kan kjøres når dataene er der", async () => {
+    const { advance, requests } = setup({
+      awaiting: ["k1"],
+      decidable: [{ candidateId: "k1", status: "blocked_on_ingredients" }],
+    });
+    const result = await advance();
+    expect(result.steps.enqueue_recipe_decision_tasks).toEqual({ created: 0 });
+    expect(result.run.outcome).toBe("sent");
+    expect(requests).toEqual([{ candidateIds: ["k1"], submissionIds: [] }]);
+
+    const review = setup({ decidable: [{ candidateId: "k2", status: "needs_review" }] });
+    expect((await review.advance()).steps.enqueue_recipe_decision_tasks).toEqual({ created: 1 });
+  });
+
+  it("melder en tilbakeholdt oppskrift som fast først når ingen kan fylle det den mangler", async () => {
+    const heldBack: HeldBackRecipe[] = [
+      {
+        candidateId: "k1",
+        recipeTitle: "Søtpotetfries",
+        missing: [{ ingredientId: "ing-lonnesirup", name: "Lønnesirup", lacks: "nutrition" }],
+      },
+    ];
+    const blocked = setup({ heldBack });
+    blocked.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "nutrition", status: "blocked" });
+    expect((await blocked.advance()).attention).toEqual([
+      expect.objectContaining({ reason: "held_back", id: "k1", missing: heldBack[0]!.missing }),
+    ]);
+    const filling = setup({ heldBack });
+    filling.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "nutrition" });
+    expect((await filling.advance()).attention).toEqual([]);
   });
 
   it("holder kjøringen igjen for ferske oppgaver i runden, men ikke for pris eller gamle oppgaver", async () => {

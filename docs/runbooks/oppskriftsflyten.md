@@ -36,7 +36,9 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
 - Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
 - `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
 - `run_without_effect`: les utførertråden og rett årsaken. Bestill deretter på nytt med
-  `request_recipe_reruns` (oppskrift) eller `follow_up_import` (innsending).
+  `request_recipe_reruns` (oppskrift; tar med alle som er klare) eller `follow_up_import` (innsending).
+- `held_back`: oppskriften mangler det som står i `missing`, og ingen ledig oppgave dekker det. Løs den
+  blokkerte oppgaven, eller lag et Issue til den som eier mangelen.
 - `source_not_approved` og `import_stuck`: se trinn E i [agent-API-runbooken](agent-api.md).
 - `ingredient_conflict` og `step_failed`: teknisk feil, eget Issue til Dev.
 

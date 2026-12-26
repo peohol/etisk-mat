@@ -103,6 +103,8 @@ export {
   AGENT_RECIPE_ISSUE_KINDS,
   agentActionsForIssue,
   type ProposedRecipeResolution,
+  type AwaitingRerun,
+  type HeldBackRecipe,
   type RecipeIssuePort,
   type RecipeIssueRecipe,
   type RecipeIssueView,

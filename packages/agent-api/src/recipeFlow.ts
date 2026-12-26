@@ -10,7 +10,7 @@ import {
   needsImportRun,
   type RecipeImportView,
 } from "./recipeImports";
-import type { RecipeIssuePort } from "./recipeIssues";
+import type { HeldBackRecipe, RecipeIssuePort } from "./recipeIssues";
 import { listAllTasks, type TaskHelpers } from "./taskHold";
 
 /**
@@ -52,14 +52,17 @@ export const RUN_OVERDUE_HOURS = 3;
 /** Høyeste antall oppgaver per ledd og kall (taket handlingene selv har). */
 const STEP_LIMIT = 100;
 
-/** Leddene som legger oppgaver i køen, i rekkefølge. */
+/**
+ * Leddene som legger oppgaver i køen, i rekkefølge, med det hvert ledd avgrenses til. En oppskrift som bare
+ * venter på ingrediensdata, skal få dataene, ikke vurderes for forkasting, så den tas ikke med til slutt.
+ */
 const QUEUE_STEPS = [
-  "enqueue_new_ingredient_tasks",
-  "enqueue_gap_tasks",
-  "enqueue_recipe_issue_tasks",
-  "enqueue_recipe_decision_tasks",
+  { step: "enqueue_new_ingredient_tasks", input: {} },
+  { step: "enqueue_gap_tasks", input: {} },
+  { step: "enqueue_recipe_issue_tasks", input: {} },
+  { step: "enqueue_recipe_decision_tasks", input: { statuses: ["needs_review"] } },
 ] as const;
-type QueueStep = (typeof QUEUE_STEPS)[number];
+type QueueStep = (typeof QUEUE_STEPS)[number]["step"];
 
 interface StepResult {
   created: number;
@@ -90,6 +93,18 @@ function affectsNextRun(task: AgentTask): boolean {
   return (
     task.subjectDetail === NEW_INGREDIENT_REVIEW_DETAIL ||
     task.subjectDetail.startsWith("nutrition")
+  );
+}
+
+/** Er noen i gang med, eller klar til å ta, det oppskriften mangler? Blokkerte oppgaver teller ikke. */
+function isBeingFilled(recipe: HeldBackRecipe, tasks: readonly AgentTask[]): boolean {
+  const missing = new Set(recipe.missing.map((item) => item.ingredientId));
+  return tasks.some(
+    (task) =>
+      task.status !== "blocked" &&
+      task.subjectType === "ingredient" &&
+      // Et nytt utkast har databasens id på oppgaven, og fil-id-en i payload.
+      (missing.has(task.subjectId) || missing.has(String(task.payload.fixtureId))),
   );
 }
 
@@ -152,12 +167,12 @@ export function recipeFlowActions(
 ): ActionDefinition[] {
   /** Ett ledd. En feil i ett ledd stopper ikke de andre, men vises i svaret. */
   async function runStep(
-    step: QueueStep,
+    { step, input }: (typeof QUEUE_STEPS)[number],
     ports: AgentApiPorts,
     caller: Caller,
   ): Promise<StepResult> {
     try {
-      const result = await callAction(step, ports, caller, { limit: STEP_LIMIT });
+      const result = await callAction(step, ports, caller, { limit: STEP_LIMIT, ...input });
       if (!result.ok) return { created: 0, failed: result.message };
       const data = result.data as {
         created: number;
@@ -183,10 +198,10 @@ export function recipeFlowActions(
     tasks: AgentTask[],
     now: Date,
   ) {
-    const [inProgress, leftBehind, awaiting] = await Promise.all([
+    const [inProgress, leftBehind, { awaiting, heldBack }] = await Promise.all([
       runs.listInProgress(),
       runs.listSubmissionsLeftBehind(),
-      issues.listAwaitingRerun(),
+      issues.rerunOverview(),
     ]);
     // Ga forrige kjøring ingenting, hjelper det neppe å bestille den samme igjen: det må noen se på.
     const leftBehindIds = new Set(leftBehind.map((run) => run.id));
@@ -234,6 +249,15 @@ export function recipeFlowActions(
       ...inProgress
         .filter((run) => hoursSince(run.requestedAt, now) >= RUN_OVERDUE_HOURS)
         .map((run) => ({ reason: "run_overdue" as const, ...run })),
+      ...heldBack
+        .filter((recipe) => !isBeingFilled(recipe, tasks))
+        .map(({ candidateId, recipeTitle, missing }) => ({
+          reason: "held_back" as const,
+          type: "recipe" as const,
+          id: candidateId,
+          title: recipeTitle,
+          missing,
+        })),
       ...withoutEffect.map((run) => ({ reason: "run_without_effect" as const, ...run })),
     ];
 
@@ -269,7 +293,7 @@ export function recipeFlowActions(
       const steps: Partial<Record<QueueStep, StepResult>> = {};
       for (const step of QUEUE_STEPS) {
         const result = await runStep(step, ports, caller);
-        steps[step] = result;
+        steps[step.step] = result;
         // Rakk ikke leddet alt (overføringen har en tidsgrense), er bildet ufullstendig: ta resten i et nytt
         // kall før noe annet avgjøres.
         if (result.remaining) return ok({ callAgain: true, steps });

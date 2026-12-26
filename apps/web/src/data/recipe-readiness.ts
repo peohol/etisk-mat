@@ -4,6 +4,8 @@ import {
   gapDimensionKey,
   isRecipeHeldBack,
   isSubstantialLine,
+  lineGivesScore,
+  lineLacksNutrition,
   type IngredientReviewDecision,
   type LineReadiness,
 } from "@etisk-mat/domain";
@@ -87,7 +89,7 @@ export async function loadRecipeDataGaps(candidateId: string): Promise<RecipeDat
   return (await loadRecipeDataGapsByCandidate([candidateId])).get(candidateId) ?? [];
 }
 
-/** Dekningen nettappen har målt, i den formen `isReadyToResume` trenger. */
+/** Dekningen nettappen har målt, i den formen `resumeStatus` trenger. */
 export interface MeasuredCoverage {
   /** Ingrediensene som er målt. Et utkast som ikke er vurdert ennå, er ikke med. */
   measuredIds: ReadonlySet<string>;
@@ -99,17 +101,24 @@ export interface MeasuredCoverage {
   decisions: readonly IngredientReviewDecision[];
 }
 
+/** Om en tilbakeholdt oppskrift kan gå videre, og hva den ellers mangler. */
+export interface ResumeStatus {
+  ready: boolean;
+  /** Tom når oppskriften er klar. */
+  missing: Array<{ ingredientId: string; lacks: "nutrition" | "weight" }>;
+}
+
 /**
  * Ville en tilbakeholdt oppskrift gått videre i en ny kjøring? Samme regel som pipelinen
  * (`isRecipeHeldBack`), målt med nettappens egne data. Et sammenslått utkast pekes om først, så vekt,
  * næring og klima måles på samme ingrediens. `unresolvedWeight` gir linjene uten beregnbar vekt.
  * Pipelinen avgjør til slutt; her velges bare hvem det er verdt å kjøre. Ren funksjon.
  */
-export function isReadyToResume(
+export function resumeStatus(
   recipe: Recipe,
   unresolvedWeight: (recipe: Recipe) => readonly Pick<UnresolvedWeightLine, "ingredientId">[],
   coverage: MeasuredCoverage,
-): boolean {
+): ResumeStatus {
   const resolve = resolveMergedIngredients(coverage.decisions);
   const merged: Recipe = {
     ...recipe,
@@ -119,7 +128,8 @@ export function isReadyToResume(
     })),
   };
   const unresolvedWeightIds = new Set(unresolvedWeight(merged).map((line) => line.ingredientId));
-  const lines = merged.ingredients.filter(isSubstantialLine).map((line): LineReadiness => {
+  const substantial = merged.ingredients.filter(isSubstantialLine);
+  const lines = substantial.map((line): LineReadiness => {
     // En underoppskrift er publisert og har egne data (ADR 0120).
     if (line.subRecipeId !== undefined) {
       return {
@@ -139,12 +149,24 @@ export function isReadyToResume(
       nutritionNotNeeded: coverage.closedKeys.has(gapDimensionKey(id, "nutrition")),
     };
   });
-  return !isRecipeHeldBack(lines);
+  if (!isRecipeHeldBack(lines)) return { ready: true, missing: [] };
+  // Vekten holder bare igjen når ingen linje kan skåres.
+  const noScore = !lines.some(lineGivesScore);
+  const missing: ResumeStatus["missing"] = substantial.flatMap(({ ingredientId }, index) => [
+    ...(lineLacksNutrition(lines[index]!) ? [{ ingredientId, lacks: "nutrition" as const }] : []),
+    ...(noScore && !lines[index]!.massResolvable
+      ? [{ ingredientId, lacks: "weight" as const }]
+      : []),
+  ]);
+  return { ready: false, missing };
 }
 
-/** De av de tilbakeholdte kandidatene som nå har dataene de trenger for å gå videre. */
-export async function candidatesReadyToResume(candidateIds: readonly string[]): Promise<string[]> {
-  if (candidateIds.length === 0) return [];
+/** Om hver av de tilbakeholdte kandidatene kan gå videre nå. Ukjent oppskrift gir ingen oppføring. */
+export async function loadResumeStatus(
+  candidateIds: readonly string[],
+): Promise<Map<string, ResumeStatus>> {
+  const result = new Map<string, ResumeStatus>();
+  if (candidateIds.length === 0) return result;
   const [measured, closedKeys, decisions, borrowExpansion, displayOverrides] = await Promise.all([
     measureIngredientGaps(),
     loadClosedGapKeys(),
@@ -163,14 +185,18 @@ export async function candidatesReadyToResume(candidateIds: readonly string[]): 
     decisions,
   };
   const recipesById = pipelineRecipesById();
-  return candidateIds.filter((candidateId) => {
+  for (const candidateId of candidateIds) {
     const recipe = loadCandidateRecipe(candidateId);
-    if (!recipe) return false;
-    return isReadyToResume(
-      recipe,
-      (merged) =>
-        recipeUnresolvedWeightLines(merged, borrowExpansion, recipesById, displayOverrides),
-      coverage,
+    if (!recipe) continue;
+    result.set(
+      candidateId,
+      resumeStatus(
+        recipe,
+        (merged) =>
+          recipeUnresolvedWeightLines(merged, borrowExpansion, recipesById, displayOverrides),
+        coverage,
+      ),
     );
-  });
+  }
+  return result;
 }
