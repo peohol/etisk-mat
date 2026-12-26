@@ -12,7 +12,7 @@ import {
  * alias eller opprettes som ny. Koden avgjør selv hva som er et duplikat: navn, slug og aliaser
  * normaliseres til en nøkkel (små bokstaver, æ/ø/å translitterert, aksenter og tegnsetting fjernet,
  * ordene sortert). Finnes nøkkelen fra før, kan utkastet ikke opprettes som nytt. Nære treff (stavefeil,
- * sammenskrevne ord, ord som inngår i et lengre navn) vises som kandidater for agenten og kontrolløren,
+ * sammenskrevne ord, ord som inngår i et lengre navn, felles orddel, samme matvare i næringskilden) vises som kandidater for agenten og kontrolløren,
  * men stopper ingenting alene – det er en faglig vurdering.
  *
  * Alt her er rene funksjoner uten I/O, så reglene kan testes uten database.
@@ -107,7 +107,49 @@ export function nameSimilarity(a: string, b: string): { score: number; why: stri
         (token === other || token.startsWith(other) || other.startsWith(token)),
     ),
   );
-  return shared ? { score: 0.5, why: "deler et ord" } : null;
+  if (shared) return { score: 0.5, why: "deler et ord" };
+  return sharedCompoundPart(tokensA, tokensB);
+}
+
+/** Korteste felles orddel som teller («olje», «chili»). Kortere deler gir for mange tilfeldige treff. */
+const MIN_SHARED_PART = 4;
+
+function commonPrefixLength(a: string, b: string): number {
+  let length = 0;
+  while (length < a.length && length < b.length && a[length] === b[length]) length += 1;
+  return length;
+}
+
+const reversed = (text: string) => [...text].reverse().join("");
+
+/**
+ * To sammensatte ord med samme første eller siste ledd: «chiliflak» og «chilipulver», «vineddik» og
+ * «balsamicoeddik». Dette er slektninger, sjelden samme vare, så de rangeres under alle andre treff. Siste
+ * ledd sier hva varen er («eddik»), og går derfor foran første ledd («hvit»). Ellers teller hvor stor del
+ * av det korteste ordet som er felles.
+ */
+function sharedCompoundPart(
+  tokensA: readonly string[],
+  tokensB: readonly string[],
+): { score: number; why: string } | null {
+  let best: { score: number; part: string } | null = null;
+  for (const a of tokensA) {
+    for (const b of tokensB) {
+      const shortest = Math.min(a.length, b.length);
+      const start = commonPrefixLength(a, b);
+      const end = commonPrefixLength(reversed(a), reversed(b));
+      for (const { length, part, base } of [
+        { length: end, part: a.slice(a.length - end), base: 0.35 },
+        { length: start, part: a.slice(0, start), base: 0.3 },
+      ]) {
+        const score = base + (0.1 * length) / shortest;
+        if (length >= MIN_SHARED_PART && (!best || score > best.score)) best = { score, part };
+      }
+    }
+  }
+  return best
+    ? { score: Math.round(best.score * 100) / 100, why: `har orddelen «${best.part}» felles` }
+    : null;
 }
 
 /** Hvor en ingrediens står i dedup-sammenheng. */
@@ -134,6 +176,8 @@ export interface IndexedIngredient {
   description: string | null;
   role: IngredientRole;
   aliases: string[];
+  /** Hva næringskilden kaller matvaren («Pasta, naturell, tørr» for lasagneplater). Bare for nære treff. */
+  sourceNames: string[];
   decision: IngredientReviewDecision | null;
 }
 
@@ -176,6 +220,8 @@ export function buildIngredientIndex(input: {
   decisions: readonly IngredientReviewDecision[];
   corpusIds: readonly string[];
   mapId: (fixtureId: string) => string;
+  /** Matvarenavnet i næringskilden per ingrediens (fil-id). */
+  sourceNames?: ReadonlyArray<{ ingredientId: string; name: string }>;
 }): IngredientIndex {
   const corpus = new Set(input.corpusIds);
   const identity = createIngredientIdentity({
@@ -188,6 +234,10 @@ export function buildIngredientIndex(input: {
   const aliasesById = new Map<string, string[]>();
   for (const { ingredientId, alias } of input.aliases) {
     aliasesById.set(ingredientId, [...(aliasesById.get(ingredientId) ?? []), alias]);
+  }
+  const sourceNamesById = new Map<string, string[]>();
+  for (const { ingredientId, name } of input.sourceNames ?? []) {
+    sourceNamesById.set(ingredientId, [...(sourceNamesById.get(ingredientId) ?? []), name]);
   }
 
   const entries = input.ingredients.map((ingredient): IndexedIngredient => {
@@ -207,6 +257,7 @@ export function buildIngredientIndex(input: {
       description: ingredient.description ?? null,
       role,
       aliases: aliasesById.get(ingredient.id) ?? [],
+      sourceNames: sourceNamesById.get(fixtureId) ?? [],
       decision,
     };
   });
@@ -272,25 +323,69 @@ export function exactMatches(
     });
 }
 
-/** Nære treff, rangert. Bare for vurdering: de stopper ingenting alene. */
+/** Høyeste score et treff på kildens matvarenavn kan få: samme matvare er ikke samme navn. */
+const SOURCE_NAME_MAX_SCORE = 0.9;
+
+interface NearMatch {
+  score: number;
+  why: string;
+  matchedName: string;
+}
+
+/**
+ * Hvor nær navnet er det næringskilden kaller matvaren. Basisnavnet (før første komma) sammenlignes som et
+ * vanlig navn. Resten er andre navn eller beskrivelser («Squash, zucchini, rå») og må være helt like, så
+ * «norsk» og «tørr» ikke gir treff.
+ */
+function sourceNameMatch(name: string, sourceName: string): NearMatch | null {
+  const [base = "", ...rest] = sourceName.split(",");
+  const match = rest.some((part) => sameName(name, part))
+    ? { score: 1, why: "samme navn" }
+    : nameSimilarity(name, base);
+  return match
+    ? {
+        score: Math.min(match.score, SOURCE_NAME_MAX_SCORE),
+        why: `næringstallene er for matvaren «${sourceName}» (${match.why})`,
+        matchedName: sourceName,
+      }
+    : null;
+}
+
+/**
+ * Nære treff, rangert. Bare for vurdering: de stopper ingenting alene. Ved lik score kommer ingredienser i
+ * samme kategori som utkastet først.
+ */
 export function nearMatches(
   index: IngredientIndex,
   name: string,
-  options: { excludeId?: string; limit?: number } = {},
+  options: { excludeId?: string; limit?: number; category?: string } = {},
 ): CandidateMatch[] {
   const limit = options.limit ?? 8;
   const results: CandidateMatch[] = [];
   for (const entry of index.entries) {
     if (entry.id === options.excludeId || !countsAsExisting(entry)) continue;
-    let best: { score: number; why: string; matchedName: string } | null = null;
-    for (const known of knownNames(entry)) {
-      const match = nameSimilarity(name, known);
-      if (match && (!best || match.score > best.score)) best = { ...match, matchedName: known };
+    let best: NearMatch | null = null;
+    const matches = [
+      ...knownNames(entry).map((known): NearMatch | null => {
+        const match = nameSimilarity(name, known);
+        return match && { ...match, matchedName: known };
+      }),
+      ...entry.sourceNames.map((sourceName) => sourceNameMatch(name, sourceName)),
+    ];
+    for (const match of matches) {
+      if (match && (!best || match.score > best.score)) best = match;
     }
     if (best && best.score < 1) results.push(presentCandidate(entry, best, best.matchedName));
   }
+  const otherCategory = (match: CandidateMatch) =>
+    options.category !== undefined && match.category !== options.category ? 1 : 0;
   return results
-    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "nb"))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        otherCategory(a) - otherCategory(b) ||
+        a.name.localeCompare(b.name, "nb"),
+    )
     .slice(0, limit);
 }
 
@@ -368,7 +463,7 @@ export function checkChoice(
         ok: false,
         code: "duplicate_pending",
         message:
-          "En annen agent har nettopp foreslått det samme navnet, og forslaget venter på kontroll. Gi fra deg oppgaven med release_task (out_of_time) og ta den igjen senere, så kan du koble den til den nye ingrediensen.",
+          "En annen agent har nettopp foreslått det samme navnet, og forslaget venter på kontroll. Gi fra deg oppgaven med release_task (not_attempted) og ta den igjen senere, så kan du koble den til den nye ingrediensen.",
       };
     }
     return { ok: true, decision: "approved_new", target: null, alias: null };

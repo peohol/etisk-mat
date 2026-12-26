@@ -1,0 +1,272 @@
+{
+  "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
+  "result": {
+    "steps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: egg, melk, loff og smør. Finn også frem smakstilsetningene du vil bruke: vaniljeekstrakt, kanel, sukker, salt og pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 60,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk",
+            "note": "2–3 skiver"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "note": "til steking"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "note": "valgfritt, ¼–1 ts"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: stekepanne, stekespade, visp, målebeger, måleskjeer, tallerkener og en vid bolle til eggeblandingen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade",
+          "Visp",
+          "Målebeger",
+          "Måleskjeer",
+          "Eggebolle",
+          "Tallerkener"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "combine",
+        "text": "Knekk egget i eggebollen, tilsett melken og visp til det ikke er striper av eggehvite igjen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 60,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Eggebolle",
+          "Målebeger",
+          "Visp"
+        ],
+        "introducesContainers": [
+          {
+            "id": "eggebolle",
+            "label": "eggebolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "sensoryCue": "til det ikke er striper av eggehvite igjen"
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "combine",
+        "text": "Mål smakstilsetningene du vil bruke, rett i eggebollen: vaniljeekstrakt, kanel, sukker, salt og pepper. Visp dem inn.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "note": "valgfritt, ¼–1 ts"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "note": "valgfritt"
+          }
+        ],
+        "equipment": [
+          "Eggebolle",
+          "Måleskjeer",
+          "Visp"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "eggebolle"
+        ],
+        "dependsOn": [
+          "s-2"
+        ]
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "cook",
+        "text": "Varm stekepannen på middels til lav varme.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "cook",
+        "text": "Smelt smøret i stekepannen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "note": "til steking"
+          }
+        ],
+        "equipment": [
+          "Stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-4"
+        ],
+        "sensoryCue": "til smøret er smeltet"
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Vend loffskivene i eggebollen til begge sider er dekket og har trukket til seg litt av eggeblandingen. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk",
+            "note": "2–3 skiver"
+          }
+        ],
+        "equipment": [
+          "Eggebolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "eggebolle"
+        ],
+        "dependsOn": [
+          "s-3"
+        ],
+        "sensoryCue": "til begge sider er dekket"
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "cook",
+        "text": "Legg skivene i stekepannen og stek dem til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-5",
+          "s-6"
+        ],
+        "sensoryCue": "til skivene er gylne på begge sider og gjennomstekte"
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "serve",
+        "text": "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "Tallerkener"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-7"
+        ]
+      }
+    ],
+    "confidence": 0.88,
+    "status": "needs_review"
+  }
+}

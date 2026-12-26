@@ -196,7 +196,14 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
         ...ports.gaps,
         nutritionCandidates: async (query: string) => ({
           ok: true as const,
-          candidates: [{ foodId: "01.329", foodName: `Ost, ${query}`, lenderId: null }],
+          candidates: [
+            {
+              foodId: "01.329",
+              foodName: `Ost, ${query}`,
+              lenderId: null,
+              nutrientsPer100g: { kcal: 280 },
+            },
+          ],
         }),
       },
     };
@@ -207,7 +214,16 @@ describe("fyll hull for næring (datalån) via agent-API-et", () => {
       }),
     ).toMatchObject({
       ok: true,
-      data: { candidates: [{ foodId: "01.329", foodName: "Ost, mozzarella", lenderId: null }] },
+      data: {
+        candidates: [
+          {
+            foodId: "01.329",
+            foodName: "Ost, mozzarella",
+            lenderId: null,
+            nutrientsPer100g: { kcal: 280 },
+          },
+        ],
+      },
     });
     expect(
       await dispatch(ports, KUNNSKAP, { action: "nutrition_candidates", input: { query: "ost" } }),

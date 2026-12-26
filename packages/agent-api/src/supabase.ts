@@ -121,12 +121,14 @@ export function createQueuePort(
       if (!outcome.ok) throw new Error(`Kunne ikke opprette oppgave: ${outcome.code}`);
       return outcome.value;
     },
-    claim: async (keyId, kinds, leaseSeconds) =>
+    claim: async (keyId, kinds, leaseSeconds, subjectDetails) =>
       interpretQueueEnvelope(
         await rpc("agent_claim_task", {
           p_key_id: keyId,
           p_kinds: kinds,
           p_lease_seconds: leaseSeconds,
+          // Bare med når den brukes, så uttak uten avgrensning også virker før migrasjonen er kjørt.
+          ...(subjectDetails ? { p_subject_details: subjectDetails } : {}),
         }),
         (envelope) =>
           envelope.claimed ? { claimed: true, task: requireTask(envelope) } : { claimed: false },

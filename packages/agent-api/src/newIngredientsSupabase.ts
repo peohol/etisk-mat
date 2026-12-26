@@ -4,6 +4,7 @@ import { IngredientReviewDecision } from "@etisk-mat/domain";
 import {
   createFixtureIdToUuidMapper,
   fromIngredientReviewDecisionRow,
+  SupabaseIngredientNutritionSnapshotRepository,
   SupabaseIngredientReviewDecisionRepository,
   toIngredientReviewDecisionRow,
 } from "@etisk-mat/repository";
@@ -22,6 +23,7 @@ const aliasIdMapper = createFixtureIdToUuidMapper();
 
 export function createSupabaseNewIngredientPort(client: SupabaseClient): NewIngredientPort {
   const decisions = SupabaseIngredientReviewDecisionRepository.fromSupabaseClient(client);
+  const nutrition = SupabaseIngredientNutritionSnapshotRepository.fromSupabaseClient(client);
 
   async function findAliasOwner(alias: string): Promise<string | null> {
     const { data, error } = await client
@@ -39,6 +41,11 @@ export function createSupabaseNewIngredientPort(client: SupabaseClient): NewIngr
 
   return {
     listDecisions: () => decisions.list(),
+    listSourceNames: async () =>
+      (await nutrition.listCurrent()).map((row) => ({
+        ingredientId: row.ingredientId,
+        name: row.foodName,
+      })),
     recordDecision: async (input) => {
       const now = new Date().toISOString();
       const decision = IngredientReviewDecision.parse({

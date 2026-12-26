@@ -257,6 +257,48 @@ describe.skipIf(!DATABASE_URL)("agentkø mot ephemeral Postgres", () => {
     });
   });
 
+  it("not_attempted gir forsøket tilbake, også på siste forsøk, og legger oppgaven bakerst", async () => {
+    await enqueue("ing-1");
+    await enqueue("ing-2");
+    await pool.query("update agent_tasks set max_attempts = 1");
+    const first = await queue.claim(workerA, null, 900);
+    if (!first.ok || !first.value.task) throw new Error("forventet uttak");
+    expect(first.value.task.subjectId).toBe("ing-1");
+    expect(
+      await queue.release(
+        workerA,
+        first.value.task.id,
+        first.value.task.claimToken as string,
+        "not_attempted",
+        "Venter på ny prisregel.",
+      ),
+    ).toMatchObject({ ok: true, value: { status: "pending", attempts: 0, blockedReason: null } });
+    expect(await queue.claim(workerA, null, 900)).toMatchObject({
+      value: { task: { subjectId: "ing-2" } },
+    });
+    expect(await queue.claim(workerA, null, 900)).toMatchObject({
+      value: { task: { subjectId: "ing-1", attempts: 1 } },
+    });
+  });
+
+  it("uttak kan avgrenses til type hull, uten å gi en rolle nye oppgaver", async () => {
+    await enqueue("ing-1", "fill_gap", "price");
+    await enqueue("ing-2", "fill_gap", "nutrition");
+    await enqueue("ing-3", "quality_check", "price");
+    expect(await queue.claim(workerA, ["fill_gap"], 900, ["nutrition"])).toMatchObject({
+      value: { claimed: true, task: { subjectId: "ing-2" } },
+    });
+    expect(await queue.claim(workerA, null, 900, ["nutrition"])).toMatchObject({
+      value: { claimed: false },
+    });
+    expect(await queue.claim(controller, null, 900, ["price"])).toMatchObject({
+      value: { task: { subjectId: "ing-3" } },
+    });
+    expect(await queue.claim(controller, null, 900, ["price"])).toMatchObject({
+      value: { claimed: false },
+    });
+  });
+
   it("en annen nøkkel kan ikke levere eller forlenge andres oppgave", async () => {
     await enqueue("ing-1");
     const claimed = await queue.claim(workerA, null, 900);

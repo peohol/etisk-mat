@@ -139,6 +139,21 @@ describe("versjonerte Matvaretabellen-snapshots i databasen (ADR 0185)", () => {
     const result = await nutritionCandidates(sample.raw.foodName, { fetchImpl: fakeFetch() });
     expect(result).toMatchObject({ ok: true, candidates: [{ foodId: sample.raw.foodId }] });
   });
+
+  it("viser hovedtallene for kandidatene, og «ikke oppgitt» i stedet for 0", async () => {
+    // Tallene er skrevet av fra Matvaretabellens katalog for «Tofu» (06.704).
+    const tofu = matvaretabellenTestSnapshot.rows.find((row) => row.raw.foodId === "06.704")!.raw;
+    const withoutFiber = {
+      ...tofu,
+      constituents: tofu.constituents.filter((item) => item.nutrientId !== "Fiber"),
+    };
+    const fetchImpl = (async () =>
+      new Response(JSON.stringify({ foods: [withoutFiber] }))) as unknown as typeof fetch;
+    const result = await nutritionCandidates("tofu", { fetchImpl });
+    expect(result).toMatchObject({
+      candidates: [{ nutrientsPer100g: { kcal: 133, g_fat: 8.5, g_fiber: null } }],
+    });
+  });
 });
 
 describe("standardvekt fra lagrede rader (ADR 0190 pkt. 5, #582)", () => {

@@ -26,6 +26,7 @@ import { NUTRITION_LENDERS, nutritionSnapshotFoodId } from "@etisk-mat/matvareta
 import type {
   AgentApiPorts,
   Caller,
+  DataUnavailable,
   EnqueueInput,
   GapPort,
   IngredientCurrentNutrition,
@@ -63,6 +64,7 @@ import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeImportActions } from "./recipeImports";
 import { recipeIssueActions } from "./recipeIssues";
+import { listAllTasks } from "./taskHold";
 import { effectiveRecipeForAgent } from "./recipeOverrides";
 
 /**
@@ -116,7 +118,8 @@ const QUEUE_REJECTION_MESSAGES: Record<string, string> = {
   not_claimed: "Oppgaven er ikke reservert lenger. Hent en ny med claim_task.",
   stale_claim: "Håndtaket er utdatert (oppgaven er tatt ut på nytt). Ikke lever på denne oppgaven.",
   lease_expired: "Leien har gått ut. Ta oppgaven ut på nytt med claim_task før du leverer.",
-  invalid_reason: "Ugyldig grunn. Bruk blocked, could_not_complete eller out_of_time.",
+  invalid_reason:
+    "Ugyldig grunn. Bruk blocked, could_not_complete, out_of_time eller not_attempted.",
   not_blocked: "Oppgaven er ikke blokkert lenger, så det er ingenting å svare på.",
   invalid_answer: "Svaret må ha tekst (høyst 2000 tegn).",
 };
@@ -231,6 +234,51 @@ function gapBlockedReason(gap: OpenGap): string | null {
   return gap.agentBlockedReason ?? null;
 }
 
+/** Rollen kan ta ut oppgaven (samme regel som `agent_claim_task` i databasen). */
+function canClaim(role: AgentRole, kind: AgentTaskKind): boolean {
+  return role !== "les" && (role === "kontroll") === (kind === "quality_check");
+}
+
+/** Oppgaven er ledig: venter, eller leien er utløpt, og har forsøk igjen (samme regel som databasen). */
+function isClaimable(task: AgentTask, now: number): boolean {
+  const leaseExpired =
+    task.status === "claimed" &&
+    task.leaseExpiresAt !== null &&
+    Date.parse(task.leaseExpiresAt) < now;
+  return (task.status === "pending" || leaseExpired) && task.attempts < task.maxAttempts;
+}
+
+/**
+ * Hva kalleren kan ta ut nå, samlet per type. `subjectDetail` er hulltypen («price») eller
+ * «new_ingredient» for ingredienser; for oppskrifter er den en intern id og utelates.
+ */
+async function summarizeReadyTasks(ports: AgentApiPorts, caller: Caller) {
+  const kinds = AgentTaskKind.options.filter((kind) => canClaim(caller.role, kind));
+  if (kinds.length === 0) return [];
+  const now = Date.now();
+  const tasks = (await listAllTasks(ports, { statuses: ["pending", "claimed"], kinds })).filter(
+    (task) => isClaimable(task, now),
+  );
+  const groups = new Map<
+    string,
+    { kind: AgentTaskKind; subjectDetail?: string; count: number; oldestCreatedAt: string }
+  >();
+  for (const task of tasks) {
+    const subjectDetail = task.subjectType === "ingredient" ? task.subjectDetail : "";
+    const key = `${task.kind}|${subjectDetail}`;
+    const group = groups.get(key) ?? {
+      kind: task.kind,
+      ...(subjectDetail ? { subjectDetail } : {}),
+      count: 0,
+      oldestCreatedAt: task.createdAt,
+    };
+    group.count += 1;
+    if (task.createdAt < group.oldestCreatedAt) group.oldestCreatedAt = task.createdAt;
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
 function presentGap(gap: OpenGap, mark: GapNotApplicableMark | undefined) {
   const { agentBlockedReason: _omit, ...rest } = gap;
   return { ...rest, ...describeGapState(gapBlockedReason(gap), mark) };
@@ -280,18 +328,20 @@ export const ACTIONS = [
   defineAction({
     name: "overview",
     description:
-      "Kort oversikt: hvem du er (rolle), hvor mye som venter i agentkøen per type og status, og hvor mye innhold som finnes. Start hver økt med denne.",
+      "Kort oversikt: hvem du er (rolle), hvor mye som venter i agentkøen per type og status, hva du kan ta ut nå (ready: type, subjectDetail, antall og hvor lenge den eldste har ventet) og hvor mye innhold som finnes. Start hver økt med denne. Kontrollør: ready viser hva som venter på kontroll; tom liste betyr ingenting.",
     roles: ALL_ROLES,
     input: z.object({}).strict(),
     handler: async (ports, caller) => {
-      const [counts, recipes, ingredients] = await Promise.all([
+      const [counts, ready, recipes, ingredients] = await Promise.all([
         ports.queue.counts(),
+        summarizeReadyTasks(ports, caller),
         ports.content.listRecipes(),
         ports.content.listIngredients(),
       ]);
       return ok({
         caller: { label: caller.label, role: caller.role },
         queue: counts,
+        ready,
         content: {
           recipes: recipes.length,
           publishedRecipes: recipes.filter((recipe) => recipe.status === "published").length,
@@ -362,7 +412,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser (synonymer), searchTerms (ord som bare brukes i prissøket), gjeldende pris (kr/kg, vare, strekkoder og søkeordet den ble funnet med), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
+      "Hent én ingrediens (id eller slug) med aliaser (synonymer), searchTerms (ord som bare brukes i prissøket), gjeldende pris (kr/kg, vare, strekkoder og søkeordet den ble funnet med), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), environment og welfare: gjeldende klima- og dyrevelferdstall med kilde, confidence og begrunnelsen for valget, også når de er fylt gjennom køen (welfare.classification viser kildedyret og hvorfor det ble valgt; bruk dem når du kontrollerer en fylling; null = ingen tall; unavailable som for næring), øvrige bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -378,12 +428,13 @@ export const ACTIONS = [
         );
       }
       const id = ingredientIdFor(ports, ingredient);
-      const [aliases, searchTerms, evidence, price, nutrition, rules] = await Promise.all([
+      const [aliases, searchTerms, evidence, price, nutrition, impact, rules] = await Promise.all([
         ports.content.listAliases(),
         searchTermsFor(ports, ingredient.id),
         ports.content.listEvidenceForSubject(ingredient.id),
         ingredientPriceForAgent(ports, { id, slug: ingredient.slug }),
         ingredientNutritionForAgent(ports, { id, slug: ingredient.slug }),
+        ingredientImpactForAgent(ports, { id, slug: ingredient.slug }),
         applicableRulesForIngredient(ports, ingredient),
       ]);
       return ok({
@@ -392,6 +443,7 @@ export const ACTIONS = [
         searchTerms,
         price,
         nutrition,
+        ...impact,
         evidence: summarizeEvidence(evidence),
         ...rules,
       });
@@ -428,12 +480,13 @@ export const ACTIONS = [
   defineAction({
     name: "claim_task",
     description:
-      "Ta ut neste ledige oppgave med leie (standard 15 min). Du får et håndtak (claimToken) som må brukes ved forlengelse, frigivelse og levering, og rules: repo-eiers avgjørelser som gjelder oppgaven (følg dem). Ingen ledige: claimed=false.",
+      'Ta ut neste ledige oppgave med leie (standard 15 min). kinds og subjectDetails avgrenser hva du får, f.eks. kinds ["fill_gap"] med subjectDetails ["price"] for prishull, eller subjectDetails ["new_ingredient"] for kontroll av nye ingredienser (ready i overview viser hva som finnes). Du får et håndtak (claimToken) som må brukes ved forlengelse, frigivelse og levering, og rules: repo-eiers avgjørelser som gjelder oppgaven (følg dem). Ingen ledige: claimed=false.',
     roles: WORKER_ROLES,
     loggedByQueue: true,
     input: z
       .object({
         kinds: z.array(AgentTaskKind).min(1).optional(),
+        subjectDetails: z.array(z.string().trim().min(1).max(200)).min(1).max(20).optional(),
         leaseSeconds: z.number().int().min(60).max(7200).default(900),
       })
       .strict(),
@@ -442,6 +495,7 @@ export const ACTIONS = [
         caller.keyId,
         input.kinds ?? null,
         input.leaseSeconds,
+        input.subjectDetails,
       );
       const rules =
         outcome.ok && outcome.value.task ? await rulesForTask(ports, outcome.value.task) : {};
@@ -478,7 +532,7 @@ export const ACTIONS = [
   defineAction({
     name: "release_task",
     description:
-      "Gi fra deg en oppgave du ikke fullfører. Grunn: blocked (trenger avklaring/avhengighet), could_not_complete (prøvd uten hell; teller mot maks forsøk) eller out_of_time. Skriv i note hva du prøvde.",
+      "Gi fra deg en oppgave du ikke fullfører. Grunn: blocked (trenger avklaring/avhengighet), could_not_complete (prøvd uten hell), out_of_time (påbegynt, men ikke ferdig) eller not_attempted (ikke prøvd, eller må vente litt; bruker ikke opp et forsøk). De andre grunnene teller mot maks forsøk. Oppgaven går bakerst i køen. Skriv i note hva du prøvde, eller hva den venter på.",
     roles: WORKER_ROLES,
     loggedByQueue: true,
     input: z
@@ -627,7 +681,7 @@ export const ACTIONS = [
   defineAction({
     name: "nutrition_candidates",
     description:
-      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode og navn, rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen, og oppgi i match om den er samme matvare eller en stedfortreder.",
+      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode, navn og hovedtallene per 100 g (nutrientsPer100g; null = ikke oppgitt i kilden), rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen, og oppgi i match om den er samme matvare eller en stedfortreder.",
     roles: ["kunnskap", "kontroll", "koordinator"],
     input: z.object({ query: z.string().trim().min(2).max(100) }).strict(),
     handler: async (ports, _caller, input) => {
@@ -875,7 +929,7 @@ export const ACTIONS = [
         if (blockGap && (await hasClaimedFillTask(ports, task.subjectId, dimension.data))) {
           return fail(
             "fill_in_progress",
-            "En agent jobber med dette hullet akkurat nå, så det kan ikke blokkeres. Ingenting er endret. Gi fra deg kontrolloppgaven med release_task (out_of_time) og prøv igjen senere.",
+            "En agent jobber med dette hullet akkurat nå, så det kan ikke blokkeres. Ingenting er endret. Gi fra deg kontrolloppgaven med release_task (not_attempted) og prøv igjen senere.",
           );
         }
         const reverted = await gaps.revertFill({
@@ -958,11 +1012,47 @@ async function ingredientNutritionForAgent(
   }
 }
 
+/**
+ * Klima- og dyrevelferdstallene for get_ingredient, på samme form som `evidence`, med begrunnelsen for
+ * valget (`notes`). Null når ingrediensen ikke har tall; feltene mangler når oppslaget ikke finnes her.
+ */
+async function ingredientImpactForAgent(
+  ports: AgentApiPorts,
+  ingredient: { id: string; slug: string },
+) {
+  if (!ports.gaps?.currentImpact) return {};
+  const impact = await ports.gaps.currentImpact(ingredient).catch(() => IMPACT_UNAVAILABLE);
+  if ("unavailable" in impact) return { environment: impact, welfare: impact };
+  const present = (items: EvidenceItem[]) => {
+    const [summary] = summarizeEvidence(items);
+    return summary ? { ...summary, notes: uniqueNotes(items) } : null;
+  };
+  const welfare = present(impact.welfare);
+  return {
+    environment: present(impact.environment),
+    welfare:
+      welfare && impact.welfareSource
+        ? { ...welfare, classification: impact.welfareSource }
+        : welfare,
+  };
+}
+
+const uniqueNotes = (items: readonly EvidenceItem[]) => [
+  ...new Set(items.flatMap((item) => (item.notes ? [item.notes] : []))),
+];
+
+/** Svaret når klima- og dyrevelferdstallene ikke kunne leses (felles for agent-API-et og web-porten). */
+export const IMPACT_UNAVAILABLE: DataUnavailable = {
+  unavailable: true,
+  message:
+    "Klima- og dyrevelferdstallene kunne ikke leses nå. Kontrollerer du en fylling: gi fra deg oppgaven med release_task (not_attempted) og prøv senere, ikke underkjenn.",
+};
+
 /** Svaret når næringstallene ikke kunne leses (felles for agent-API-et og web-porten). */
 export const NUTRITION_UNAVAILABLE: NutritionUnavailable = {
   unavailable: true,
   message:
-    "Næringstallene kunne ikke leses nå. Kontrollerer du en næringsfylling: gi fra deg oppgaven med release_task og prøv senere, ikke underkjenn.",
+    "Næringstallene kunne ikke leses nå. Kontrollerer du en næringsfylling: gi fra deg oppgaven med release_task (not_attempted) og prøv senere, ikke underkjenn.",
 };
 
 /**

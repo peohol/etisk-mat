@@ -5,7 +5,7 @@ import {
   type AgentTask,
   type IngredientReviewDecision,
 } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { corpusFoodNames, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ActionDefinition, ActionResult } from "./actions";
 import { BLOCKED_BY_REVIEW } from "./clarification";
@@ -53,6 +53,8 @@ export interface NewIngredientPort {
    */
   syncFromPipeline?(): Promise<PipelineIngredientSync>;
   listDecisions(): Promise<IngredientReviewDecision[]>;
+  /** Hva Matvaretabellen kaller matvaren, for ingredienser med næring lagret i databasen (ADR 0185). */
+  listSourceNames?(): Promise<Array<{ ingredientId: string; name: string }>>;
   /** Lagrer beslutningen bare når ingrediensen ikke er vurdert fra før (en admin kan ha rukket det). */
   recordDecision(input: {
     ingredientId: string;
@@ -90,12 +92,20 @@ function corpusIds(): string[] {
 }
 
 async function loadIndex(ports: AgentApiPorts, port: NewIngredientPort): Promise<IngredientIndex> {
-  const [ingredients, aliases, decisions] = await Promise.all([
+  const [ingredients, aliases, decisions, sourceNames] = await Promise.all([
     ports.content.listIngredients(),
     ports.content.listAliases(),
     port.listDecisions(),
+    port.listSourceNames?.() ?? [],
   ]);
-  return buildIngredientIndex({ ingredients, aliases, decisions, corpusIds: corpusIds(), mapId });
+  return buildIngredientIndex({
+    ingredients,
+    aliases,
+    decisions,
+    corpusIds: corpusIds(),
+    mapId,
+    sourceNames: [...corpusFoodNames(), ...sourceNames],
+  });
 }
 
 /**
@@ -205,7 +215,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
   const candidates: ActionDefinition<typeof candidatesInput> = {
     name: "new_ingredient_candidates",
     description:
-      "For et nytt ingrediensutkast (id, slug eller fil-id fra oppgavens payload): eksisterende ingredienser med samme navn (exactMatches – da er create_new ulovlig), nære treff rangert etter likhet (nearMatches, bare til vurdering) og om create_new er lov nå. canBeTarget sier om en ingrediens kan brukes som mål for merge/alias. Søk gjerne videre med search (synonymer, andre stavemåter).",
+      "For et nytt ingrediensutkast (id, slug eller fil-id fra oppgavens payload): eksisterende ingredienser med samme navn (exactMatches – da er create_new ulovlig), nære treff rangert etter likhet (nearMatches, bare til vurdering; why sier om det er navnet, en felles orddel eller matvaren i Matvaretabellen som ligner) og om create_new er lov nå. canBeTarget sier om en ingrediens kan brukes som mål for merge/alias. Lista bygger på navn og fanger ikke alle synonymer: søk også med search, og med nutrition_candidates (lenderId viser at matvaren alt brukes av en ingrediens).",
     roles: ["les", "kunnskap", "kontroll", "koordinator"],
     input: candidatesInput,
     handler: async (ports, _caller, input) => {
@@ -221,7 +231,10 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
       return ok({
         draft: { ...describeDraft(draft), role: draft.role, decision: draft.decision },
         exactMatches: exactMatches(index, draft.name, draft.id),
-        nearMatches: nearMatches(index, draft.name, { excludeId: draft.id }),
+        nearMatches: nearMatches(index, draft.name, {
+          excludeId: draft.id,
+          category: draft.category,
+        }),
         createNewAllowed: createCheck.ok,
         ...(createCheck.ok ? {} : { createNewBlocked: createCheck.message }),
         awaitingReview: reviews.some((task) => task.subjectId === draft.id),
@@ -304,9 +317,11 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
           ...(input.category !== undefined ? { proposedCategory: input.category } : {}),
           rationale: input.rationale,
           exactMatches: exactMatches(index, draft.name, draft.id).map((m) => m.name),
-          nearMatches: nearMatches(index, draft.name, { excludeId: draft.id, limit: 5 }).map(
-            (m) => ({ name: m.name, slug: m.slug, why: m.why }),
-          ),
+          nearMatches: nearMatches(index, draft.name, {
+            excludeId: draft.id,
+            category: input.category ?? draft.category,
+            limit: 5,
+          }).map((m) => ({ name: m.name, slug: m.slug, why: m.why })),
         },
         priority: 0,
         createdBy: caller.label,

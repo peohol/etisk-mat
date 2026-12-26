@@ -138,11 +138,31 @@ export interface ClarificationTarget {
   category?: string | null;
   dimension?: string | null;
   taskKind?: string | null;
+  /** For en kontrolloppgave: hva slags arbeid den kontrollerer. */
+  reviewedTaskKind?: string | null;
 }
 
 function fieldMatches(allowed: readonly string[] | undefined, values: readonly string[]): boolean {
   if (!allowed || allowed.length === 0) return true;
   return values.some((value) => allowed.includes(value));
+}
+
+/**
+ * Gjelder regelen oppgavetypen? En kontroll følger arbeidet den kontrollerer: kontrolløren ser de samme
+ * reglene som agenten som gjorde jobben, og ikke regler for andre oppgavetyper. En regel som bare er
+ * avgrenset til `quality_check`, gjelder alle kontroller.
+ */
+function taskKindMatches(
+  allowed: readonly string[] | undefined,
+  target: Pick<ClarificationTarget, "taskKind" | "reviewedTaskKind">,
+): boolean {
+  if (!allowed || target.taskKind === undefined) return true;
+  const { taskKind, reviewedTaskKind } = target;
+  const worked = allowed.filter((kind) => kind !== "quality_check");
+  if (taskKind === "quality_check" && reviewedTaskKind && worked.length > 0) {
+    return worked.includes(reviewedTaskKind);
+  }
+  return fieldMatches(allowed, taskKind ? [taskKind] : []);
 }
 
 /**
@@ -160,7 +180,7 @@ export function clarificationScopeMatches(
     fieldMatches(scope.categories, optional(target.category)) &&
     (target.dimension === undefined ||
       fieldMatches(scope.dimensions, optional(target.dimension))) &&
-    (target.taskKind === undefined || fieldMatches(scope.taskKinds, optional(target.taskKind)))
+    taskKindMatches(scope.taskKinds, target)
   );
 }
 
