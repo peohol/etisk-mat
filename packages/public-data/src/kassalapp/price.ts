@@ -147,9 +147,12 @@ export function parseWeightFromName(name: string | null | undefined): ParsedWeig
   return undefined;
 }
 
-/** Ord ved siden av et antall som gjør det uklart hva som telles («Kartong 6stk», «2 pk 6 stk»). */
+/**
+ * Tegn på at varenavnet har flere antall, så det er uklart hva som telles: ytteremballasje («Kartong 6stk»),
+ * pakker («2 pk 6 stk», «12-pk 6stk») og regnestykker («6 stk x 2», «10+2 stk»).
+ */
 const AMBIGUOUS_COUNT =
-  /\b(?:kartong|eske|brett|kasse|\d+\s*(?:pk|pkn|pakke|pakker|pakning))\b|\d\s*[x×]/iu;
+  /\b(?:kartong|eske|brett|kasse)\b|\d[\s-]*(?:pk|pakk|pakn)|\d\s*[x×+]|[x×+]\s*\d/iu;
 /** «18stk», «2 stk», men ikke «8-10 stk» eller «1/2 stk». */
 const NAME_COUNT = /(?<![\d.,/–-])(\d+)\s*(?:stk|stykk|stykker)(?![\p{L}])/giu;
 
@@ -184,11 +187,9 @@ export function resolveProductWeight(input: {
     typeof input.weightUnit === "string" &&
     input.weightUnit.trim().length > 0
   ) {
-    const isOnePiece = input.weight === 1 && isPieceUnit(input.weightUnit);
-    const nameWeight = isOnePiece ? parseWeightFromName(input.name) : undefined;
-    return nameWeight
-      ? { ...nameWeight, source: "name" }
-      : { weight: input.weight, unit: input.weightUnit, source: "field" };
+    const field = { weight: input.weight, unit: input.weightUnit };
+    const nameWeight = isOnePiece(field) ? parseWeightFromName(input.name) : undefined;
+    return nameWeight ? { ...nameWeight, source: "name" } : { ...field, source: "field" };
   }
   const parsed = parseWeightFromName(input.name) ?? parseCountFromName(input.name);
   return parsed ? { weight: parsed.weight, unit: parsed.unit, source: "name" } : undefined;
@@ -215,6 +216,11 @@ const PIECE_UNITS = new Set(["piece", "pieces", "pcs", "stk", "stk.", "stykk", "
 
 function isPieceUnit(unit: string): boolean {
   return PIECE_UNITS.has(unit.trim().toLowerCase());
+}
+
+/** «1 stk» sier bare at varen selges enkeltvis, ikke hvor mye pakningen inneholder. */
+function isOnePiece(size: ParsedWeight): boolean {
+  return size.weight === 1 && isPieceUnit(size.unit);
 }
 
 /** Størrelsen i grunnenhet (kg, liter eller stykk), så «500 g» og «0,5 kg» kan sammenlignes. */
@@ -366,8 +372,11 @@ export function parseDrainedWeight(
  * «Pizza … Stykke Husets»). 26.12.2026 var alle varer til nøyaktig 1000 kr slike varer eller gavekort.
  */
 const PLACEHOLDER_PRICE_NOK = 1000;
-/** Ingen matvare selges for mindre enn dette per kilo, heller ikke tilbudsvarer. */
-const MIN_PLAUSIBLE_NOK_PER_KG = 1;
+/**
+ * Skjønnsmessig nedre grense for en ekte kilopris. I et uttrekk på 3148 varer 26.12.2026 lå alle
+ * feilregistrerte pakninger på 0,14–0,15 kr/kg og den nest laveste gruppen på 5 kr/kg og oppover.
+ */
+const MIN_PLAUSIBLE_NOK_PER_KG = 0.5;
 
 function plausiblePrice(
   price: number,
@@ -480,7 +489,8 @@ function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWei
  *     regel gir lov til standardens kildebelagte andel (ADR 0191).
  *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk, og en
  *     potteplantes vekt (med jord og potte) brukes aldri (`potted_plant`). Strider feltet klart mot navnet,
- *     brukes det ikke (`package_size_conflict`). Mangler størrelsen, gjelder den andre butikker er enige om
+ *     brukes det ikke (`package_size_conflict`). Mangler størrelsen, eller står det
+ *     bare «1 stk», gjelder den andre butikker er enige om
  *     for samme strekkode (`withSharedPackageSize`).
  * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet.
  */
@@ -507,7 +517,9 @@ export function productPricePerKg(
     if (pkg?.source === "field" && conflictsWithName(pkg, product.name)) {
       return { ok: false, reason: "package_size_conflict", package: pkg };
     }
-    if (!pkg && product.sharedSize) pkg = { ...product.sharedSize, source: "other_store" };
+    if (product.sharedSize && (!pkg || isOnePiece(pkg))) {
+      pkg = { ...product.sharedSize, source: "other_store" };
+    }
   }
   if (!pkg) return { ok: false, reason: "missing_weight" };
   // En potteplante veies med jord og potte: kiloprisen ville bli flere ganger for lav (pilotfunn
@@ -516,7 +528,7 @@ export function productPricePerKg(
     return { ok: false, reason: "potted_plant", package: pkg };
   }
   // «1 stk» som egentlig er én bunt/potte/pakke: antallet sier ingenting om hvor mange stykk som er i.
-  if (pkg.weight === 1 && isPieceUnit(pkg.unit) && BUNDLE_PATTERN.test(product.name)) {
+  if (isOnePiece(pkg) && BUNDLE_PATTERN.test(product.name)) {
     return { ok: false, reason: "bundle_not_piece", package: pkg };
   }
   const price = productToPricePerKg(
@@ -540,7 +552,7 @@ function isGlobalBarcode(ean: string): boolean {
 const SAME_SIZE_TOLERANCE = 0.02;
 
 /**
- * Gir butikker uten pakningsstørrelse den størrelsen de andre butikkene oppgir for samme strekkode, når
+ * Gir butikkene den størrelsen de andre butikkene oppgir for samme strekkode, når
  * alle som oppgir en, er enige. Gjelder ikke butikkenes egne koder eller varer i lake (der blandes netto og
  * avrent vekt). `offers` er samme strekkode i ulike butikker.
  */
@@ -559,8 +571,7 @@ export function withSharedPackageSize<T extends PricedProductInput>(
     });
     const base = size && baseSize(size);
     if (!size || !base || conflictsWithName(size, offer.name)) return [];
-    // «1 stk» sier ikke hvor mye pakningen inneholder.
-    return base.kind === "piece" && base.amount === 1 ? [] : [{ size, base }];
+    return isOnePiece(size) ? [] : [{ size, base }];
   });
   const [first] = sizes;
   const agreed =

@@ -439,6 +439,10 @@ describe("antall i varenavnet", () => {
     for (const name of [
       "Økologisk Mangoyoghurt (Kartong 6stk)",
       "Muffins 2pk 6stk",
+      "Egg 12-pk 6stk",
+      "Egg 6-pakning 6 stk",
+      "Egg 6 stk x 2",
+      "Egg L 10+2 stk",
       "Rundstykker 4x6stk",
       "Pølser 8-10 stk",
       "Vaniljestang 1stk",
@@ -475,6 +479,22 @@ describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => 
       nokPerKg: 107.8,
       package: { weight: 500, unit: "g", source: "other_store" },
     });
+  });
+
+  it("«1 stk» viker for størrelsen de andre butikkene er enige om", () => {
+    // 20 kr / 1 kg, ikke 20 kr / 2 g = 10 000 kr/kg.
+    const sugar = [
+      { name: "Sukker", weight: 1000, weight_unit: "g", currentPrice: 19 },
+      { name: "Sukker", weight: 1, weight_unit: "stk", currentPrice: 20 },
+    ];
+    const offers = withSharedPackageSize("7038010000737", sugar);
+    expect(productPricePerKg(offers[1]!, { gramPerPiece: 2 })).toMatchObject({
+      nokPerKg: 20,
+      package: { source: "other_store" },
+    });
+    // Er alle «1 stk», gjelder vekten per stykk: 20 kr / 200 g.
+    const single = withSharedPackageSize("7038010000737", [sugar[1]!]);
+    expect(productPricePerKg(single[0]!, { gramPerPiece: 200 })).toMatchObject({ nokPerKg: 100 });
   });
 
   it("gjenbruker ikke når butikkene er uenige", () => {
