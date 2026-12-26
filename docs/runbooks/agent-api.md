@@ -205,7 +205,9 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    `price.lookupKey`, med prisen per spiselig kilo i `nokPerEdibleKg`.
    Oppgi ordet som fant varen i `searchTerm`, så neste oppdatering starter der.
    Mangler en butikk pakningsstørrelsen, brukes den andre butikker er enige om for samme strekkode
-   (`weightSource: other_store`). Svaret nevner butikker som ikke teller med, og hvorfor.
+   (`weightSource: other_store`). Oppgir én rad avrent vekt, gjelder den for alle butikkene. Er butikkene klart
+   uenige om vekten, ofte med og uten lake, avvises varen, og kandidaten viser begge vektene (ADR 0191). Velg da
+   en annen vare. Svaret nevner butikker som ikke teller med, og hvorfor.
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
    `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (hvert søkeord bruker ett eller to).

@@ -133,13 +133,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       lasagne; ADR 20261226-a2bw). Ingen av dem er synlige på nettstedet. Gjenstår: Kunnskap avgjør dem.
 - [x] Olje som helles over brød, regnes ut med 8 g per 100 g brød når kilden ikke oppgir mengden (Peder
       26.12.2026, ADR 0184 pkt. 16). Bruschetta har fått 20 g.
-- [ ] Feil ingrediens på en linje og stekefett som mangler på listen, blir saker agentene kan rette
+- [x] Feil ingrediens på en linje og stekefett som mangler på listen, blir saker agentene kan rette
       ([#787](https://github.com/peohol/etisk-mat/issues/787),
-      [#769](https://github.com/peohol/etisk-mat/issues/769), ADR 20261226-csfr). Oljen i gazpacho er
-      rettet, og chilien i salsa er avgjort. Gjenstår: salsa kjøres på nytt.
+      [#769](https://github.com/peohol/etisk-mat/issues/769), ADR 20261226-csfr). Oljen i gazpacho og
+      chilien i salsa er rettet, og begge er kjørt på nytt.
 - [ ] Caprese bruker fersk mozzarella som egen ingrediens
-      ([#802](https://github.com/peohol/etisk-mat/issues/802)). Gjenstår: Kunnskap fyller næring, klima,
-      dyrevelferd og pris, og caprese kjøres på nytt. Den kan ikke gjøres synlig før tallene er på plass.
+      ([#802](https://github.com/peohol/etisk-mat/issues/802)). Næring, klima, dyrevelferd og
+      pris er på plass. Gjenstår: caprese kjøres på nytt.
+- [x] Prisen på varer i lake bygger på vekten uten lake når Kassalapp oppgir den, og varer der butikkene er klart
+      uenige om vekten, avvises ([#807](https://github.com/peohol/etisk-mat/issues/807), ADR 0191 pkt. 6–8).
 - [x] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
       ([#786](https://github.com/peohol/etisk-mat/issues/786), ADR 20261226-n31x). Potetmos er hentet på nytt og
       kontrollert. Oppgaver om problemer som er borte, avbrytes av seg selv.

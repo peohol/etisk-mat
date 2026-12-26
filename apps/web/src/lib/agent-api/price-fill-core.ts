@@ -218,6 +218,9 @@ const EXPIRED_PRICE_FLAG = `for gammel pris (over ${MAX_PRICE_AGE_YEARS} år)`;
 /** Færre sammenlignbare treff enn dette sier ikke hva som er vanlig. */
 const UNUSUAL_PRICE_MIN_PEERS = 5;
 
+const formatSize = ({ weight, unit }: { weight: number; unit: string }): string =>
+  `${weight.toLocaleString("nb-NO", { maximumFractionDigits: 3 })} ${unit}`;
+
 function candidateFlags(product: KassalappProduct): string[] {
   const name = product.name.toLowerCase();
   const isBabyFood = product.category?.some((c) => c.name.toLowerCase() === BABY_FOOD_CATEGORY);
@@ -275,13 +278,16 @@ export function toPriceCandidate(
     brand: product.brand ?? null,
     category: product.category?.map((c) => c.name).join(" › ") || null,
     store: product.store?.name ?? null,
-    stores: priced.map((offer) => ({
-      store: offer.product.store?.name ?? null,
-      packagePriceNok: currentPriceNok(offer.product) ?? null,
-      nokPerKg: offer.nokPerKg,
-      priceDate: offer.priceDate,
-      outdated: ignored.has(offer.product),
-    })),
+    // Rader uten butikk er grossistens opplysninger, ikke et sted varen selges.
+    stores: priced
+      .filter((offer) => offer.product.store || offer.nokPerKg !== null)
+      .map((offer) => ({
+        store: offer.product.store?.name ?? null,
+        packagePriceNok: currentPriceNok(offer.product) ?? null,
+        nokPerKg: offer.nokPerKg,
+        priceDate: offer.priceDate,
+        outdated: ignored.has(offer.product),
+      })),
     packageWeight: price.package?.weight ?? null,
     packageUnit: price.package?.unit ?? null,
     packageSizeFromOtherStore: price.package?.source === "other_store",
@@ -293,6 +299,9 @@ export function toPriceCandidate(
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
     flags: [
       ...candidateFlags(product),
+      ...(!price.ok && price.reason === "package_size_disputed" && product.disputedSizes
+        ? [`ulik pakningsvekt i butikkene (${product.disputedSizes.map(formatSize).join(" og ")})`]
+        : []),
       ...(isExpiredPrice(typical.priceDate, retrievedAt)
         ? [EXPIRED_PRICE_FLAG]
         : isOldPrice(typical.priceDate, retrievedAt)
@@ -406,6 +415,47 @@ export function rankPriceCandidates(
     .map(({ candidate }) => candidate);
 }
 
+/** Så mange omstridte varer slås opp per søk, så kvoten rekker til søkene. */
+const MAX_DISPUTED_LOOKUPS = 5;
+
+/**
+ * Henter alle radene for varer der butikkene i søket er uenige om pakningsvekten. Søket utelater rader uten
+ * pris, og det er gjerne der navnet sier hva som er lake og hva som er vare (#807). Da viser kandidaten det
+ * samme som en fylling med strekkoden ville gitt. Er kvoten brukt opp, eller feiler et oppslag, står
+ * kandidaten som uenig.
+ */
+export async function resolveDisputedSizes(
+  searches: readonly PriceTermResult[],
+  source: Pick<PriceSource, "fetchByEan"> & { takeCall: () => number },
+): Promise<PriceTermResult[]> {
+  const offersByEan = new Map<string, KassalappProduct[]>();
+  for (const product of searches.flatMap((search) => search.products)) {
+    const ean = product.ean?.trim() ?? "";
+    if (isEan(ean)) offersByEan.set(ean, [...(offersByEan.get(ean) ?? []), product]);
+  }
+  const disputed = [...offersByEan]
+    .filter(([ean, offers]) => withSharedPackageSize(ean, offers)[0]?.disputedSizes)
+    .slice(0, MAX_DISPUTED_LOOKUPS);
+  const rowsByEan = new Map<string, KassalappProduct[]>();
+  for (const [ean] of disputed) {
+    if (source.takeCall() > 0) break;
+    try {
+      rowsByEan.set(ean, await source.fetchByEan(ean));
+    } catch {
+      break;
+    }
+  }
+  return searches.map((search) => {
+    const eans = new Set(search.products.map(({ ean }) => ean?.trim() ?? ""));
+    const known = new Set(search.products.map(({ id }) => id));
+    const extra = [...eans].flatMap((ean) => rowsByEan.get(ean) ?? []);
+    return {
+      ...search,
+      products: [...search.products, ...extra.filter(({ id }) => !known.has(id))],
+    };
+  });
+}
+
 /**
  * Søker etter priskandidater. Kassalapp sorterer ikke etter relevans, så for vanlige råvarer («sukker»,
  * «melk») ligger hverdagsvaren bak de hundre første treffene. Er det brede søket kuttet, søker vi derfor
@@ -506,7 +556,7 @@ function leftOutStoresNote(
   const leftOut = products.flatMap((product) => {
     const price = priceOf(product, ctx);
     // Grossistrader uten pris er ikke butikker prisen kunne ha bygd på.
-    if (price.ok || price.reason === "missing_price") return [];
+    if (price.ok || currentPriceNok(product) == null) return [];
     return [
       `${product.store?.name ?? "ukjent butikk"} (${PRICE_PER_KG_REASON_TEXT[price.reason]})`,
     ];

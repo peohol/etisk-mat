@@ -74,7 +74,9 @@ export function currentPriceNok(product: KassalappProduct): number | undefined {
  * Når Kassalapp sist så prisen i butikken (ISO), eller `null` når datoen mangler eller er uleselig. Kassalapp
  * registrerer prisen på nytt også når den er uendret, så en gammel dato betyr at butikken ikke lenger følges.
  */
-export function currentPriceDate(product: KassalappProduct): string | null {
+export function currentPriceDate(
+  product: Pick<KassalappProduct, "current_price" | "price_history">,
+): string | null {
   const cp = product.current_price;
   const own = typeof cp === "object" && cp !== null ? cp.date : undefined;
   const dates = own ? [own] : (product.price_history ?? []).map((entry) => entry.date);

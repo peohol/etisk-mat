@@ -30,6 +30,24 @@ andel»: systemet regner om med en kildebelagt andel.
    kilden. Kontrollen kjenner igjen fyllingen med og uten merknaden.
 5. **Utvidbart.** Andre varer i lake (kapers, sylteagurk) får en egen tabell med egen kilde når det trengs.
 
+## Tillegg 26.12.2026: samme strekkode, ulik vekt ([#807](https://github.com/peohol/etisk-mat/issues/807))
+
+Butikkene oppgir ofte ulik vekt for samme vare i lake: Tines ferske mozzarella står med 225 g i tre butikker
+og 130 g hos Oda. Prisen per kilo ble da opptil 45 % for lav.
+
+6. **Oppgitt avrent vekt gjelder strekkoden.** Oppgir én av radene i Kassalapp avrent vekt, brukes den for
+   alle butikkene. «(125g) 225g Inklusive Lake» regnes som oppgitt: Navnet har nøyaktig to vekter og sier at
+   den ene har med laken, så den minste er varen. Er de oppgitte vektene uenige, brukes ingen av dem.
+7. **Klar uenighet uten avrent vekt avvises** (`package_size_disputed`). Grensen er en faktor på 1,2 mellom
+   butikker med fersk pris. I et utvalg på 1472 strekkoder 26.12.2026 hadde 521 mer enn én oppgitt størrelse.
+   Av dem var 25 over grensen, de fleste varer i lake eller olje. Gamle rader og rader uten pris teller ikke
+   med, for de kan gjelde en annen pakning. Regelen anslår aldri hvilken vekt som er riktig.
+8. **`price_candidates` viser begge vektene** når butikkene er uenige, og slår opp strekkoden for inntil fem
+   slike varer per søk. Søket utelater nemlig rader uten pris, der den avrente vekten ofte står.
+
+Oppgir alle butikkene samme vekt med lake, og ingen rad sier hva varen veier uten, kan ikke koden se det.
+Agenten må da velge en vare med kjent avrent vekt.
+
 ## Konsekvenser
 
 - Oliven kan prises uten at noen gjetter vekten, og prisen er heller for høy enn for lav.

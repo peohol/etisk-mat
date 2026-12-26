@@ -450,7 +450,7 @@ export const ACTIONS = [
       if (!ingredient) {
         return fail(
           "not_found",
-          `Fant ingen ingrediens «${input.ingredient}». Bruk id-en fra hullet eller oppgaven (subjectId), eller search.`,
+          `Fant ingen ingrediens «${input.ingredient}». Bruk id-en fra hullet eller oppgaven (subjectId), eller search. Er den helt ny fra en kjøring, må koordinatoren først kalle enqueue_new_ingredient_tasks, som legger den i databasen.`,
         );
       }
       const id = ingredientIdFor(ports, ingredient);

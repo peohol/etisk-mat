@@ -500,11 +500,105 @@ describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => 
     expect(productPricePerKg(single[0]!, { gramPerPiece: 200 })).toMatchObject({ nokPerKg: 100 });
   });
 
-  it("gjenbruker ikke når butikkene er uenige", () => {
+  it("avviser alle butikkene når de er klart uenige om størrelsen", () => {
     const [first, second, missing] = butter;
-    expect(
-      last("7038010010187", [first!, { ...second!, name: "Smør 250 g", weight: 0.25 }, missing!]),
-    ).toEqual({ ok: false, reason: "missing_weight" });
+    const offers = withSharedPackageSize("7038010010187", [
+      first!,
+      { ...second!, name: "Smør 250 g", weight: 0.25 },
+      missing!,
+    ]);
+    for (const offer of offers) {
+      expect(productPricePerKg(offer)).toEqual({ ok: false, reason: "package_size_disputed" });
+    }
+    expect(offers[0]!.disputedSizes).toMatchObject([
+      { weight: 0.25, unit: "kg" },
+      { weight: 500, unit: "g" },
+    ]);
+  });
+
+  it("små forskjeller mellom butikkene avviser ikke, men lånes heller ikke ut", () => {
+    const offers = withSharedPackageSize("7038010010187", [
+      { name: "Mais 160g", weight: 160, weight_unit: "g", currentPrice: 16 },
+      { name: "Mais", weight: 140, weight_unit: "g", currentPrice: 14 },
+      { name: "Mais", weight: null, weight_unit: null, currentPrice: 15 },
+    ]);
+    expect(offers.map((offer) => productPricePerKg(offer))).toMatchObject([
+      { ok: true, nokPerKg: expect.closeTo(100, 5) as number },
+      { ok: true, nokPerKg: expect.closeTo(100, 5) as number },
+      { ok: false, reason: "missing_weight" },
+    ]);
+  });
+
+  it("gamle priser og rader uten pris gjør ikke størrelsen omstridt", () => {
+    const at = (date: string, price: number) => ({
+      current_price: price,
+      price_history: [{ price, date }],
+    });
+    // Oda har fersk pris på 125 g; de andre radene kan gjelde pakningen med lake eller en tidligere pakning.
+    const offers = withSharedPackageSize("8052080430286", [
+      {
+        name: "Fersk burrata 125 g",
+        weight: 125,
+        weight_unit: "g",
+        currentPrice: 50,
+        ...at("2026-12-26T00:00:00Z", 50),
+      },
+      { name: "Burrata", weight: 280, weight_unit: "g" },
+      { name: "Burrata", weight: 200, weight_unit: "g", ...at("2023-01-30T00:00:00Z", 40) },
+    ]);
+    // 50 kr / 0,125 kg.
+    expect(productPricePerKg(offers[0]!)).toMatchObject({ ok: true, nokPerKg: 400 });
+  });
+
+  describe("vekt med og uten lake (#807)", () => {
+    // Kassalapp 26.12.2026 for strekkode 7038010072864.
+    const tine: PricedProductInput[] = [
+      { name: "Mozzarella Norsk 225g Tine", weight: 225, weight_unit: "g", currentPrice: 33.5 },
+      { name: "Mozzarella Norsk 225g Tine", weight: 225, weight_unit: "g", currentPrice: 33.9 },
+      { name: "Norsk mozzarella 225 g", weight: 0.13, weight_unit: "kg", currentPrice: 31.8 },
+      { name: "Mozzarella Norsk 225g Tine", weight: 225, weight_unit: "g", currentPrice: 35.9 },
+    ];
+    const withBrine = {
+      name: "Norsk Mozzarella (125g) 225g Inklusive Lake Tine",
+      weight: 225,
+      weight_unit: "g",
+    };
+
+    it("bruker ostens vekt for alle butikkene når én rad oppgir begge vektene", () => {
+      const prices = withSharedPackageSize("7038010072864", [...tine, withBrine])
+        .slice(0, tine.length)
+        .map((offer) => productPricePerKg(offer));
+      // Pakkeprisen delt på 0,125 kg, regnet for hånd.
+      [268, 271.2, 254.4, 287.2].forEach((nokPerKg, index) => {
+        const price = prices[index]!;
+        expect(price).toMatchObject({ ok: true, package: { weight: 125, source: "drained" } });
+        expect(price.ok && price.nokPerKg).toBeCloseTo(nokPerKg, 5);
+      });
+    });
+
+    it("anslår ikke ostens vekt når ingen rad oppgir den", () => {
+      for (const offer of withSharedPackageSize("7038010072864", tine)) {
+        expect(productPricePerKg(offer)).toEqual({ ok: false, reason: "package_size_disputed" });
+      }
+    });
+
+    it.each([
+      ["Norsk Mozzarella (8x125g) 2kg inklusive lake TINE", 1],
+      ["Hoff Hermetiske Potetterninger 9.1kg Inkl Lake 6.3kg Poteter", 6.3],
+    ])("leser vekten uten lake av «%s»", (name, kg) => {
+      expect(productPricePerKg({ name, currentPrice: 100 })).toMatchObject({
+        ok: true,
+        packageKg: expect.closeTo(kg, 5) as number,
+      });
+    });
+
+    it("gjetter ikke når navnet har én vekt, eller når de oppgitte vektene spriker", () => {
+      const one = { name: "Mozzarella 225g inkl. lake", currentPrice: 30 };
+      expect(productPricePerKg(one)).toEqual({ ok: false, reason: "drained_weight_unknown" });
+      const other = { ...withBrine, name: "Mozzarella (100g) 225g inklusive lake" };
+      const offers = withSharedPackageSize("7038010072864", [...tine, withBrine, other]);
+      expect(productPricePerKg(offers[0]!)).toMatchObject({ reason: "package_size_disputed" });
+    });
   });
 
   it("gjenbruker ikke for butikkenes egne koder", () => {
@@ -519,7 +613,7 @@ describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => 
     expect(productPricePerKg(withSharedPackageSize("3083681127621", [wrong, missing])[1]!)).toEqual(
       { ok: false, reason: "missing_weight" },
     );
-    // Avrent vekt i beskrivelsen: den andre butikken skal ikke få nettovekten.
+    // Avrent vekt i beskrivelsen gjelder strekkoden, så den andre butikken får den og ikke nettovekten.
     const drained = {
       name: "Mais 340g",
       description: "Avrent vekt: 285 g",
@@ -529,7 +623,7 @@ describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => 
     };
     expect(
       productPricePerKg(withSharedPackageSize("3083681127621", [drained, missing])[1]!),
-    ).toEqual({ ok: false, reason: "missing_weight" });
+    ).toMatchObject({ ok: true, package: { weight: 285, unit: "g", source: "drained" } });
     const brine = { name: "Fetaost i lake 400g", weight: 400, weight_unit: "g", currentPrice: 50 };
     expect(productPricePerKg(withSharedPackageSize("7038010000737", [brine, missing])[1]!)).toEqual(
       { ok: false, reason: "missing_weight" },
