@@ -7,7 +7,24 @@
 import { ediblePrice, type EvidenceItem, type PriceObservation } from "@etisk-mat/domain";
 import type { SourceLike } from "@etisk-mat/ui";
 import { loadPipelineReference } from "@/data/published-recipes";
-import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-data";
+import {
+  SEED_PRICE_EXPANSION,
+  SSB_ATTRIBUTION,
+  SSB_LICENSE,
+  SSB_SOURCE_RECORD_ID,
+  type PriceAdjustment,
+  type PriceExpansion,
+} from "@etisk-mat/public-data";
+
+/** Kildemerket for prisindeksen, som vises der en gammel pris er justert. */
+export const SSB_PRICE_INDEX_SOURCE: SourceLike = {
+  id: SSB_SOURCE_RECORD_ID,
+  title: SSB_ATTRIBUTION,
+  sourceType: "database",
+  notes: SSB_LICENSE,
+  approvalStatus: "approved",
+  allowedForDimensions: ["price"],
+};
 
 export interface IngredientPriceView {
   /** Hovedtall: representativ hverdagspris (kr/kg). */
@@ -25,6 +42,8 @@ export interface IngredientPriceView {
   retrievedAt: string;
   /** Når kilden sist så prisen i butikken, når det er kjent. */
   priceDate?: string;
+  /** Satt når prisen ikke er en fersk butikkpris: anslått med SSBs prisindeks, eller ikke justerbar. */
+  adjustment?: PriceAdjustment;
   /** Hvor mange butikker prisen er valgt blant, når det er kjent. */
   storeCount?: number;
   /**
@@ -60,7 +79,10 @@ export function ingredientEdiblePrice(
   };
 }
 
-function viewFromObservation(row: PriceObservation): IngredientPriceView {
+function viewFromObservation(
+  row: PriceObservation,
+  adjustment: PriceAdjustment | undefined,
+): IngredientPriceView {
   return {
     nokPerKg: row.nokPerKg,
     // Er varene i spennet av ulik type, kan rekkefølgen på butikkprisene være en annen (`ediblePrice`).
@@ -77,6 +99,7 @@ function viewFromObservation(row: PriceObservation): IngredientPriceView {
     priceDate: row.sourcePriceDate ?? undefined,
     storeCount: row.sourceStoreCount,
     observation: row,
+    adjustment,
   };
 }
 
@@ -151,7 +174,9 @@ export function ingredientPriceView(
   prices: PriceExpansion = SEED_PRICE_EXPANSION,
 ): IngredientPriceView | null {
   const observation = prices.observationByIngredientId.get(ingredientId);
-  if (observation) return viewFromObservation(observation);
+  if (observation) {
+    return viewFromObservation(observation, prices.adjustmentByIngredientId.get(ingredientId));
+  }
   return priceViewFromEvidence([
     ...(adminPriceEvidenceByIngredientId.get(ingredientId) ?? []),
     ...liveAdminEvidence.filter((ev) => ev.dimension === "price" && ev.subjectId === ingredientId),

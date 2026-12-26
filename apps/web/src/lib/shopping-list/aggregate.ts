@@ -9,6 +9,7 @@
 // slettede rettens fraksjon» et rent biprodukt: kalleren utelater simpelthen den slettede retten.
 
 import type { IngredientCategory } from "@etisk-mat/domain";
+import { earliestIsoDate } from "@/lib/format-date";
 
 /** Ett bidrag fra én planlagt rett til handlelista: en manglende ingrediens + dens masse (gram). */
 export interface ShoppingContribution {
@@ -21,6 +22,8 @@ export interface ShoppingContribution {
   priceHighNok?: number;
   /** Prisen kunne ikke rettes for skall, stein o.l. (issue #645). */
   priceUncorrected?: true;
+  /** Når den gamle butikkprisen gjaldt, når prisen er anslått fra den. */
+  priceEstimatedFrom?: string;
 }
 
 /** Navn og kategori for en ingrediens, til visning. */
@@ -41,6 +44,7 @@ export interface ShoppingItem {
   priceLowNok?: number;
   priceHighNok?: number;
   priceUncorrected?: true;
+  priceEstimatedFrom?: string;
   checked: boolean;
 }
 
@@ -65,6 +69,8 @@ export interface ShoppingListView {
   hasUnpricedItems: boolean;
   /** Navn på varene der prisen ikke kunne rettes for skall, stein o.l. */
   uncorrectedPriceItems: string[];
+  /** Navn på varene der prisen er anslått fra en gammel butikkpris. */
+  estimatedPriceItems: string[];
 }
 
 const FALLBACK_CATEGORY = "annet" as IngredientCategory;
@@ -97,6 +103,10 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
       item[field] = (item[field] ?? 0) + value;
     }
     if (contribution.priceUncorrected) item.priceUncorrected = true;
+    item.priceEstimatedFrom = earliestIsoDate(
+      item.priceEstimatedFrom,
+      contribution.priceEstimatedFrom,
+    );
     itemById.set(ingredientId, item);
   }
   const items = [...itemById.values()];
@@ -147,5 +157,6 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
     hasBand,
     hasUnpricedItems,
     uncorrectedPriceItems: items.filter((item) => item.priceUncorrected).map((item) => item.name),
+    estimatedPriceItems: items.filter((item) => item.priceEstimatedFrom).map((item) => item.name),
   };
 }

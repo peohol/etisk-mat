@@ -1,14 +1,12 @@
 import { z } from "zod";
-import { IsoDateTime } from "@etisk-mat/domain";
+import { IsoDateTime, MAX_PRICE_AGE_YEARS } from "@etisk-mat/domain";
 
 /**
- * Zod-schema for den kontrollerte SSB-pris-snapshoten vi lagrer (PxWebApi, tabell 14700:
- * «Konsumprisindeks, etter vare- og tjenestegruppe»). SSB er menneskelig godkjent KUN for `price`
- * (kilde-id `src-ssb`, NLOD/CC BY 4.0). Snapshoten gir PRISNIVÅ/-UTVIKLING per matvaregruppe –
- * IKKE presise butikkpriser per ingrediens. Strukturerte fakta, gjengitt uendret, med attribusjon.
- *
- * Dette er IKKE en fullimport: vi henter et kuratert utvalg varegrupper (matvarer + ni undergrupper)
- * for siste måned. Mapping til pris-skår er et senere steg (krever en ratifisert pris-formel).
+ * Zod-schema for den kontrollerte SSB-snapshoten vi lagrer (PxWebApi, tabell 14700: «Konsumprisindeks,
+ * etter vare- og tjenestegruppe»). SSB er menneskelig godkjent KUN for `price` (kilde-id `src-ssb`,
+ * NLOD/CC BY 4.0). Snapshoten gir prisUTVIKLING per matvaregruppe og måned, ikke butikkpriser. Den brukes
+ * til å justere gamle butikkpriser for prisstigning. Bare gruppene ingrediensene er koblet til
+ * (`ingredientGroups.ts`) hentes; det er IKKE en fullimport.
  */
 
 export const SSB_SOURCE_RECORD_ID = "src-ssb";
@@ -23,54 +21,26 @@ export const SSB_KPI_TABLE_ENDPOINT = `https://data.ssb.no/api/v0/no/table/${SSB
 /** Varegruppe-dimensjonen i tabell 14700. */
 export const SSB_GROUP_DIMENSION = "VareTjenesteGrp";
 
-/**
- * Statistikkvariablene vi henter, og hvilket lesbart feltnavn de får i snapshoten. Konsumprisindeksen
- * er nivået (referanseår = 100); 12-måneders endring er prisutviklingen; vekten viser hvor stor del av
- * forbruket gruppen utgjør (promille av totalen).
- */
-export const SSB_CONTENT_CODES = {
-  index: "KpiIndMnd",
-  monthlyChangePct: "Manedsendring",
-  yearlyChangePct: "Tolvmanedersendring",
-  weightPerMille: "KpiVektMnd",
-} as const;
-export type SsbContentField = keyof typeof SSB_CONTENT_CODES;
+/** Statistikkvariabelen vi henter: indeksnivået (referanseår = 100). */
+export const SSB_INDEX_CONTENT_CODE = "KpiIndMnd";
+/** Så mange måneder hentes: alderen en pris kan ha, og litt til fordi indeksen kommer måneden etter. */
+export const SSB_INDEX_MONTHS = MAX_PRICE_AGE_YEARS * 12 + 4;
 
-/**
- * Varegruppene vi henter: totalindeks (kontekst), matvarer+alkoholfrie (01), matvarer (01.1) og de ni
- * matvare-undergruppene (01.1.1–01.1.9). Dette er COICOP/ECOICOP-koder.
- */
-export const SSB_FOOD_GROUP_CODES = [
-  "00", // I alt (totalindeks – for kontekst, ikke en matvaregruppe)
-  "01", // Matvarer og alkoholfrie drikkevarer
-  "01.1", // Matvarer
-  "01.1.1", // Brød og kornprodukter
-  "01.1.2", // Kjøtt
-  "01.1.3", // Fisk og annen sjømat
-  "01.1.4", // Melk, ost, egg og andre meieriprodukter
-  "01.1.5", // Oljer og fett
-  "01.1.6", // Frukt og nøtter
-  "01.1.7", // Grønnsaker og belgfrukter
-  "01.1.8", // Sukker, syltetøy, honning, sjokolade og sukkervarer
-  "01.1.9", // Ferdigretter, krydder og andre matvarer
-] as const;
+/** En måned slik SSB skriver den, f.eks. «2026M08». Sorterer riktig som tekst. */
+export const SsbMonth = z
+  .string()
+  .regex(/^\d{4}M\d{2}$/, "måneden må være på formen ÅÅÅÅMmm, f.eks. 2026M05.");
 
-/** Én varegruppe-rad: pris-nivå + utvikling + forbruksvekt for den valgte måneden. */
-export const SsbPriceRow = z.object({
-  /** COICOP/ECOICOP-kode, f.eks. "01.1.2". */
+/** Indeksen for én varegruppe, én verdi per måned i snapshotets `months`. */
+export const SsbPriceIndexRow = z.object({
+  /** COICOP-kode, f.eks. "01.1.2". */
   groupCode: z.string().min(1),
   /** SSBs egen etikett, gjengitt uendret. */
   groupLabel: z.string().min(1),
-  /** Konsumprisindeks (referanseår = 100). Pris-NIVÅET. */
-  index: z.number(),
-  /** Månedsendring i prosent (kan mangle). */
-  monthlyChangePct: z.number().nullable(),
-  /** 12-måneders endring i prosent. Pris-UTVIKLINGEN (referanseår-uavhengig). */
-  yearlyChangePct: z.number().nullable(),
-  /** KPI-vekt i promille av totalt forbruk (viser gruppens andel). */
-  weightPerMille: z.number().nullable(),
+  /** `null` når SSB ikke har tall for måneden (mange undergrupper starter i 2026). */
+  index: z.array(z.number().positive().nullable()),
 });
-export type SsbPriceRow = z.infer<typeof SsbPriceRow>;
+export type SsbPriceIndexRow = z.infer<typeof SsbPriceIndexRow>;
 
 /** Den eksakte PxWebApi-spørringen, lagret for reproduserbarhet/provenans. */
 export const PxQuery = z.object({
@@ -84,7 +54,7 @@ export const PxQuery = z.object({
 });
 export type PxQuery = z.infer<typeof PxQuery>;
 
-export const SsbPriceSnapshotMeta = z.object({
+export const SsbPriceIndexSnapshotMeta = z.object({
   description: z.string().min(1),
   sourceRecordId: z.literal(SSB_SOURCE_RECORD_ID),
   publisher: z.literal(SSB_PUBLISHER),
@@ -93,8 +63,6 @@ export const SsbPriceSnapshotMeta = z.object({
   tableTitle: z.string().min(1),
   /** Lesbar etikett for indeksens referanseår, f.eks. "Konsumprisindeks (2025=100)". */
   indexBaseLabel: z.string().min(1),
-  /** Måneden tallene gjelder, f.eks. "2026M05". */
-  period: z.string().regex(/^\d{4}M\d{2}$/, "period må være på formen ÅÅÅÅMmm, f.eks. 2026M05."),
   license: z.string().min(1),
   attribution: z.literal(SSB_ATTRIBUTION),
   /** Når VI hentet dataen. */
@@ -111,10 +79,27 @@ export const SsbPriceSnapshotMeta = z.object({
   isFullImport: z.literal(false),
   note: z.string().min(1),
 });
-export type SsbPriceSnapshotMeta = z.infer<typeof SsbPriceSnapshotMeta>;
+export type SsbPriceIndexSnapshotMeta = z.infer<typeof SsbPriceIndexSnapshotMeta>;
 
-export const SsbPriceSnapshot = z.object({
-  _meta: SsbPriceSnapshotMeta,
-  rows: z.array(SsbPriceRow).min(1).max(50),
-});
-export type SsbPriceSnapshot = z.infer<typeof SsbPriceSnapshot>;
+export const SsbPriceIndexSnapshot = z
+  .object({
+    _meta: SsbPriceIndexSnapshotMeta,
+    /** Månedene radene har verdier for, eldste først. */
+    months: z.array(SsbMonth).min(2),
+    rows: z.array(SsbPriceIndexRow).min(1),
+  })
+  .superRefine(({ months, rows }, ctx) => {
+    if (months.some((month, i) => i > 0 && month <= months[i - 1]!)) {
+      ctx.addIssue({ code: "custom", path: ["months"], message: "Månedene må stå i rekkefølge." });
+    }
+    rows.forEach((row, i) => {
+      if (row.index.length !== months.length) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["rows", i, "index"],
+          message: `Varegruppe ${row.groupCode} har ${row.index.length} verdier for ${months.length} måneder.`,
+        });
+      }
+    });
+  });
+export type SsbPriceIndexSnapshot = z.infer<typeof SsbPriceIndexSnapshot>;

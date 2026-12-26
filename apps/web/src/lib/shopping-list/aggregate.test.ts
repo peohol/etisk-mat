@@ -124,4 +124,18 @@ describe("aggregateShoppingList", () => {
     });
     expect(view.uncorrectedPriceItems).toEqual(["Løk"]);
   });
+
+  it("navngir varene med anslått pris, med datoen for den eldste butikkprisen", () => {
+    const view = build({
+      contributions: [
+        carrot(100),
+        { ...onion(100), priceEstimatedFrom: "2026-08-19T07:00:00.000Z" },
+        { ...onion(50), priceEstimatedFrom: "2026-05-01T07:00:00.000Z" },
+        onion(50),
+      ],
+    });
+    expect(view.estimatedPriceItems).toEqual(["Løk"]);
+    const onions = view.groups.flatMap((g) => g.items).find((item) => item.name === "Løk");
+    expect(onions?.priceEstimatedFrom).toBe("2026-05-01T07:00:00.000Z");
+  });
 });

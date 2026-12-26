@@ -131,6 +131,8 @@ samme med committede eksporter, så den ser samme pris og klima som live-appen (
 | [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json) | klimabevisene skåringen bruker (`ingredient_admin_evidence`) | `pnpm fasit:klimagrunnlag` |
 | [`grunnlag/oppskrifter.json`](grunnlag/oppskrifter.json) | de publiserte oppskriftene med fasit, med redaktørendringer lagt på | `pnpm fasit:oppskriftsgrunnlag` |
 
+- Gamle butikkpriser justeres til dagen prisgrunnlaget ble eksportert (`exportedAt`), så en ny måned i SSBs
+  prisindeks ikke endrer fasiten ([ADR 20261226-8ene](../../adr/20261226-8ene-gamle-butikkpriser-justeres-med-ssbs-prisindeks.md)).
 - Kommandoene leser databasen (krever `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` i miljøet) og
   skriver fila bare når innholdet er endret.
 - `pnpm fasit:sjekk` sier om alle tre fortsatt er gjeldende. Testen i CI ser bare de committede filene, så

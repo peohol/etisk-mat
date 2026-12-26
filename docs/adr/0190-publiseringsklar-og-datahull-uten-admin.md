@@ -34,7 +34,8 @@ brukte dette.
 3. **Åpne hull = arbeid som gjenstår.** `computeOpenIngredientGaps` er hullene målt som på
    ingredienssiden, minus hull som er avklart som «ikke aktuelt» og godkjent av kontrollen. Dette er
    grunnlaget for admin-oversikten og for publiseringsklar. Kan merkingene ikke leses, regnes hullene
-   som åpne (trygt utfall).
+   som åpne (trygt utfall). En ingrediens som bare låner bort vekten sin og ikke er i noen oppskrift, måles
+   ikke. Den måles som andre så snart en oppskrift bruker den (tillegg 2026-12-26, #718).
 4. **Publiseringsklar.** En publisert oppskrift tilbys «Gjør synlig» bare når ingen av ingrediensene
    har åpne hull. Ellers viser siden «Nesten klar – systemet fyller inn det siste» med hullene, og
    handlingen `makeRecipeLive` avviser selv (`live_waiting_data`). «Mangler og forslag» og

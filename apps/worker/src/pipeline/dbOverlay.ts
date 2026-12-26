@@ -30,6 +30,7 @@ import {
   unionIngredientDataBorrows,
   type EvidenceItem,
   type IngredientAdminState,
+  type IngredientCategory,
   type IngredientDataBorrow,
   type IngredientDisplayOverride,
   type IngredientPriceSnapshot,
@@ -123,11 +124,13 @@ function onCanonicalIds(data: PipelineDbData, fileIds: Iterable<string>): Pipeli
 
 /**
  * Tolker rådataene etter samme regler som nettsiden. `fileIds` er de kjente ingrediens-id-ene (korpus og
- * utkast), så eldre rader på databasens UUID havner på riktig ingrediens. Ren funksjon.
+ * utkast), så eldre rader på databasens UUID havner på riktig ingrediens. `categoryById` velger prisindeks for
+ * gamle priser når ingrediensen ikke har egen SSB-gruppe. Ren funksjon.
  */
 export function buildPipelineDbOverlay(
   raw: PipelineDbData,
   fileIds: Iterable<string>,
+  categoryById: ReadonlyMap<string, IngredientCategory> = new Map(),
 ): PipelineDbOverlay {
   const data = onCanonicalIds(raw, fileIds);
   const deletedIngredientIds = deletedIngredientKeys(data.deletedIngredients);
@@ -176,7 +179,9 @@ export function buildPipelineDbOverlay(
     snapshotNutritionByIngredientId: snapshotNutrition,
     snapshotDensityByIngredientId: snapshotDensity,
     snapshotPieceWeightsByIngredientId: snapshotPieceWeights,
-    priceEvidenceByIngredientId: expandPriceSnapshots(data.priceSnapshots).evidenceByIngredientId,
+    priceEvidenceByIngredientId: expandPriceSnapshots(data.priceSnapshots, {
+      categoryOf: (id) => categoryById.get(id),
+    }).evidenceByIngredientId,
     displayOverrideByIngredientId: indexIngredientDisplayOverrides(data.displayOverrides),
     deletedIngredientIds,
     closedGaps: new Set(
@@ -261,7 +266,7 @@ export function hasSupabaseEnv(env: NodeJS.ProcessEnv = process.env): boolean {
  * bygger på en halv lesing.
  */
 export async function loadPipelineDbOverlay(
-  ingredients: Pick<PipelineStores["ingredients"], "listCanonical">,
+  ingredients: Pick<PipelineStores["ingredients"], "listCanonical" | "getById">,
   warn: (message: string) => void = (message) => console.warn(message),
 ): Promise<PipelineDbOverlay | undefined> {
   if (!hasSupabaseEnv()) return undefined;
@@ -288,6 +293,12 @@ export async function loadPipelineDbOverlay(
       listApprovedNotApplicableGaps(client),
       ingredients.listCanonical(),
     ]);
+    const pricedIds = new Set(priceSnapshots.map((row) => row.ingredientId));
+    const priced = await Promise.all(
+      known
+        .filter(({ id }) => pricedIds.has(id) || pricedIds.has(toDatabaseId(id)))
+        .map(({ id }) => ingredients.getById(id)),
+    );
     return buildPipelineDbOverlay(
       {
         welfareSources,
@@ -300,6 +311,7 @@ export async function loadPipelineDbOverlay(
         notApplicableGaps,
       },
       known.map((candidate) => candidate.id),
+      new Map(priced.flatMap((found) => (found ? [[found.id, found.category] as const] : []))),
     );
   } catch (error) {
     warn(

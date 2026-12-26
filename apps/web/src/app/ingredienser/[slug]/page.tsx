@@ -21,8 +21,13 @@ import {
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { edibleFractionOf } from "@/data/ingredient-data-borrow";
-import { ingredientEdiblePrice, ingredientPriceView } from "@/data/ingredient-price";
-import { formatNok, priceEstimateLabel } from "@/lib/format-price";
+import {
+  ingredientEdiblePrice,
+  ingredientPriceView,
+  SSB_PRICE_INDEX_SOURCE,
+} from "@/data/ingredient-price";
+import { fmtDate, fmtSsbMonth } from "@/lib/format-date";
+import { formatNok, priceEstimateLabel, unadjustedPriceText } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
 import { servingsLabel } from "@/lib/format-servings";
 import {
@@ -130,15 +135,6 @@ function formatValue(unit: string, value: number): string {
 function fmtQty(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)).replace(".", ",");
-}
-
-/** dd.mm.åååå fra et ISO-tidsstempel (for «Sist sjekket»). */
-function fmtDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const dd = String(date.getUTCDate()).padStart(2, "0");
-  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
-  return `${dd}.${mm}.${date.getUTCFullYear()}`;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -493,6 +489,12 @@ export default async function IngredientDetailPage({
   const ediblePrice = price
     ? ingredientEdiblePrice(price, edibleFractionOf(ingredient.id, borrowExpansion))
     : null;
+  const estimatedPrice = price?.adjustment?.kind === "adjusted" ? price.adjustment : null;
+  // Butikkprisen er for gammel til å brukes, så varen mangler pris.
+  const expiredPriceDate =
+    price === null && priceExpansion.adjustmentByIngredientId.get(ingredient.id)?.kind === "expired"
+      ? priceExpansion.storedByIngredientId.get(ingredient.id)?.sourcePriceDate
+      : null;
   const hasPriceBand = price != null && price.nokPerKgLow != null && price.nokPerKgHigh != null;
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("ingredient", slug);
@@ -790,6 +792,11 @@ export default async function IngredientDetailPage({
                   <span className="em-display" style={{ fontSize: 24 }}>
                     {priceKgLabel}
                   </span>
+                  {estimatedPrice ? (
+                    <Chip kind="neutral" icon="info">
+                      Anslått
+                    </Chip>
+                  ) : null}
                 </div>
                 {hasPriceBand ? (
                   <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
@@ -804,22 +811,32 @@ export default async function IngredientDetailPage({
                   </p>
                 ) : null}
                 <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
-                  {price.priceDate
-                    ? `Butikkpris fra ${fmtDate(price.priceDate)}`
-                    : `Sist sjekket ${fmtDate(price.retrievedAt)}`}
+                  {estimatedPrice
+                    ? `Butikkprisen var ca. ${formatNok(estimatedPrice.storeNokPerKg)} kr ${fmtDate(estimatedPrice.priceDate)}. Den er justert til ${fmtSsbMonth(estimatedPrice.toMonth)} med prisutviklingen for «${estimatedPrice.groupLabel}» (SSB)`
+                    : price.priceDate
+                      ? `Butikkpris fra ${fmtDate(price.priceDate)}`
+                      : `Sist sjekket ${fmtDate(price.retrievedAt)}`}
                   {price.storeCount
                     ? ` · ${price.storeCount} ${price.storeCount === 1 ? "butikk" : "butikker"}`
                     : ""}{" "}
                   · varierer med butikk og sesong
                 </p>
-                <div style={{ marginTop: 8 }}>
+                {price.adjustment?.kind === "unadjusted" ? (
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                    {unadjustedPriceText([ingredient.canonicalName])}
+                  </p>
+                ) : null}
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                   {/* Admin-innlagt pris bærer egen kilde; Kassalapp-snapshotet bruker standardmerket. */}
                   <SourceTag source={price.source ?? KASSALAPP_TAG} />
+                  {estimatedPrice ? <SourceTag source={SSB_PRICE_INDEX_SOURCE} /> : null}
                 </div>
               </>
             ) : (
               <p className="em-faint" style={{ fontSize: 12.5 }}>
-                Vi mangler prisdata for denne ingrediensen ennå. Vi jobber med saken.
+                {expiredPriceDate
+                  ? `Vi mangler en fersk pris. Den siste butikkprisen vi har, er fra ${fmtDate(expiredPriceDate)} og er for gammel til å brukes.`
+                  : "Vi mangler prisdata for denne ingrediensen ennå. Vi jobber med saken."}
               </p>
             )}
             {agentPriceSnapshotId ? (

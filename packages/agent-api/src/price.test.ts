@@ -25,6 +25,7 @@ const FETA_PRICE: IngredientCurrentPrice = {
   lookupKey: "7038010000737:renset,73110410:renset",
   edibleFraction: 1,
   nokPerEdibleKg: 120,
+  ageNote: null,
   edibleNote: null,
   packageWeight: 200,
   packageUnit: "g",
@@ -261,10 +262,13 @@ describe("priser som bør fornyes (#640)", () => {
           retrievedAt: "2026-06-29T12:00:00.000Z",
           origin: "snapshot",
         }),
+        // Basilikum: 3.8.2023 til 26.12.2026 er 3 × 365 + 1 (skuddår) + 145 = 1241 døgn.
+        row("for-gammel", { priceDate: "2023-08-03T12:00:00.000Z" }),
       ],
       { olderThanDays: 90, now },
     );
     expect(listed.map((p) => [p.ingredient.slug, p.ageDays, p.reasons])).toEqual([
+      ["for-gammel", 1241, ["expired", "old_price"]],
       ["reserve", 180, ["old_price", "old_method"]],
       ["gammel", 124, ["old_price"]],
       ["uten-dato", 10, ["unknown_date"]],

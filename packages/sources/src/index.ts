@@ -215,7 +215,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["api"],
     updateCadence: "continuous",
     notes:
-      "Åpent statistikk-API (PxWebApi på data.ssb.no), CC BY 4.0; nyttig for konsumpris/prisindekser og makrodata til pris-dimensjonen. Gir prisnivå/-utvikling, ikke presise butikkpriser per ingrediens. Kontrollert live henting gjort (ADR 0077): committet, hashet snapshot av konsumprisindeks per matvaregruppe (tabell 14700) i @etisk-mat/public-data.",
+      "Åpent statistikk-API (PxWebApi på data.ssb.no), CC BY 4.0; brukes til å justere gamle butikkpriser for prisutviklingen i nærmeste varegruppe. Gir prisutvikling, ikke butikkpriser per ingrediens. Committet, hashet snapshot av konsumprisindeksen per måned og matvaregruppe (tabell 14700) i @etisk-mat/public-data. Attribusjon (SSB) kreves der en justert pris vises.",
     createdAt: TS,
     updatedAt: "2026-06-14T00:00:00.000Z",
   },

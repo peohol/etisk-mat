@@ -80,8 +80,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Prissøket kjenner butikkenes navn på ingrediensene, som «cayennepepper»
       ([#638](https://github.com/peohol/etisk-mat/issues/638), ADR 20261226-zbfb).
       Nye navn legges inn med en gjennomgått migrasjon; agentene har ingen fullmakt til det (Peder 26.12.2026).
-- [ ] Bare ferske butikkpriser teller, og gamle priser kan listes og fornyes
-      ([#640](https://github.com/peohol/etisk-mat/issues/640)). Gjenstår: Kunnskap fornyer prisene.
+- [x] Bare ferske butikkpriser teller, og gamle priser kan listes og fornyes
+      ([#640](https://github.com/peohol/etisk-mat/issues/640)).
+- [x] Gamle butikkpriser justeres med SSBs prisindeks og vises som «anslått», og priser over tre år brukes
+      ikke ([#730](https://github.com/peohol/etisk-mat/issues/730), ADR 20261226-8ene). Indeksen hentes på nytt
+      hver måned.
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
@@ -93,9 +96,13 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       frossen spinat, så pasta med spinat får vekt.
 - [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
-      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere. Frityr venter på Peders svar (57c79a60).
+      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe
+      og osteomelett. Lasagne får oppgave når middagsdeigen har vekt. Frityr venter på Peders svar (57c79a60).
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
-      ([#718](https://github.com/peohol/etisk-mat/issues/718)).
+      ([#718](https://github.com/peohol/etisk-mat/issues/718)). En ingrediens som bare låner bort vekt og
+      ikke er i noen oppskrift, vises ikke som datahull.
+- [x] Sterk chilisaus har vekt per ml, lånt fra eplecidereddik, så prisen kan fylles
+      ([#738](https://github.com/peohol/etisk-mat/issues/738)).
 - [ ] Følg opp risikobasert CI (ADR 20261212-d125) rundt 19.12: sjekk at nattlig full kjøring ikke
       har funnet feil som PR-utvalget slapp gjennom, og at Vercel-hoppene ikke har holdt tilbake en
       nødvendig utrulling.

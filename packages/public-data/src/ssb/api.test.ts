@@ -1,88 +1,51 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildFoodGroupQuery, fetchKpiFoodGroups } from "./api";
-import { SSB_FOOD_GROUP_CODES, SSB_GROUP_DIMENSION } from "./rawSchema";
+import { buildPriceIndexQuery, fetchPriceIndex } from "./api";
+import { SSB_PRICE_GROUP_CODES } from "./ingredientGroups";
 
-/** Et minimalt, gyldig JSON-stat2-svar (1 gruppe × 2 statistikkvariabler × 1 måned). */
+/** Et minimalt, gyldig JSON-stat2-svar (1 gruppe × 1 statistikkvariabel × 1 måned). */
 const MINI_RESPONSE = {
   version: "2.0",
   class: "dataset",
   label: "14700: Konsumprisindeks",
-  source: "Statistisk sentralbyrå",
   updated: "2026-06-10T06:00:00Z",
   role: { time: ["Tid"], metric: ["ContentsCode"] },
   id: ["VareTjenesteGrp", "ContentsCode", "Tid"],
-  size: [1, 2, 1],
+  size: [1, 1, 1],
   dimension: {
     VareTjenesteGrp: { category: { index: { "01.1.2": 0 }, label: { "01.1.2": "Kjøtt (IV)" } } },
-    ContentsCode: {
-      category: {
-        index: { KpiIndMnd: 0, Tolvmanedersendring: 1 },
-        label: {
-          KpiIndMnd: "Konsumprisindeks (2025=100)",
-          Tolvmanedersendring: "12-måneders endring (prosent)",
-        },
-      },
-    },
+    ContentsCode: { category: { index: { KpiIndMnd: 0 }, label: { KpiIndMnd: "Indeks" } } },
     Tid: { category: { index: { "2026M05": 0 }, label: { "2026M05": "2026M05" } } },
   },
-  value: [102.2, 5],
+  value: [102.2],
 };
 
-describe("buildFoodGroupQuery", () => {
-  it("spør om de kuraterte matvaregruppene, alle fire statistikkvariablene og siste måned", () => {
-    const query = buildFoodGroupQuery();
-    const groupItem = query.query.find((q) => q.code === SSB_GROUP_DIMENSION);
-    expect(groupItem?.selection.values).toEqual([...SSB_FOOD_GROUP_CODES]);
-    const contents = query.query.find((q) => q.code === "ContentsCode");
-    expect(contents?.selection.values).toEqual([
-      "KpiIndMnd",
-      "Manedsendring",
-      "Tolvmanedersendring",
-      "KpiVektMnd",
-    ]);
-    const tid = query.query.find((q) => q.code === "Tid");
-    expect(tid?.selection).toEqual({ filter: "top", values: ["1"] });
-    expect(query.response.format).toBe("json-stat2");
+const respondWith = (response: Response) => vi.fn<typeof fetch>().mockResolvedValue(response);
+
+describe("buildPriceIndexQuery", () => {
+  it("spør om indeksen for de koblede gruppene, og nok måneder til priser på tre år", () => {
+    const [groups, content, time] = buildPriceIndexQuery().query;
+    expect(groups?.selection.values).toEqual([...SSB_PRICE_GROUP_CODES]);
+    expect(content?.selection.values).toEqual(["KpiIndMnd"]);
+    expect(time?.selection.filter).toBe("top");
+    // En tre år gammel pris i januar trenger indeksen 37 måneder før siste publiserte måned.
+    expect(Number(time?.selection.values[0])).toBeGreaterThanOrEqual(38);
   });
 });
 
-describe("fetchKpiFoodGroups", () => {
+describe("fetchPriceIndex", () => {
   it("POST-er spørringen med identifiserende User-Agent og parser svaret", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify(MINI_RESPONSE), { status: 200 }),
-      ) as unknown as typeof fetch;
+    const fetchImpl = respondWith(new Response(JSON.stringify(MINI_RESPONSE), { status: 200 }));
+    const { parsed } = await fetchPriceIndex({ fetchImpl });
+    expect(parsed.groups).toEqual([{ code: "01.1.2", label: "Kjøtt (IV)", values: [102.2] }]);
 
-    const { parsed, query } = await fetchKpiFoodGroups({
-      fetchImpl,
-      endpoint: "https://data.ssb.no/api/v0/no/table/14700/",
-    });
-
-    expect(parsed.groups).toEqual([
-      {
-        code: "01.1.2",
-        label: "Kjøtt (IV)",
-        byContent: { KpiIndMnd: 102.2, Tolvmanedersendring: 5 },
-      },
-    ]);
-    expect(query.response.format).toBe("json-stat2");
-
-    const mock = fetchImpl as unknown as ReturnType<typeof vi.fn>;
-    const [url, init] = mock.mock.calls[0] as [string, RequestInit];
-    expect(url).toContain("data.ssb.no");
-    expect(init.method).toBe("POST");
-    const headers = init.headers as Record<string, string>;
-    expect(headers["User-Agent"]).toContain("etisk-mat");
-    expect(headers["Content-Type"]).toBe("application/json");
+    const [url, init] = fetchImpl.mock.calls[0]!;
+    expect(url).toBe("https://data.ssb.no/api/v0/no/table/14700/");
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("User-Agent")).toContain("etisk-mat");
   });
 
   it("kaster en forklarende feil ved ikke-2xx-svar", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValue(
-        new Response("feil", { status: 503, statusText: "Service Unavailable" }),
-      ) as unknown as typeof fetch;
-    await expect(fetchKpiFoodGroups({ fetchImpl })).rejects.toThrow(/503/);
+    const fetchImpl = respondWith(new Response("feil", { status: 503 }));
+    await expect(fetchPriceIndex({ fetchImpl })).rejects.toThrow(/503/);
   });
 });

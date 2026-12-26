@@ -3,11 +3,15 @@
 // eller nettverk her (Kassalapp-kallet injiseres), så alt kan enhetstestes.
 import {
   bandItemForm,
+  daysBetween,
   ediblePrice,
   formatPriceLookupKey,
   formatStoreProduct,
+  FRESH_PRICE_WINDOW_DAYS,
   isEan,
+  MAX_PRICE_AGE_YEARS,
   parseStoreProduct,
+  priceAge,
   PRICE_ITEM_FORM_LABELS,
   PRICE_RATIONALE_MAX,
   type EdiblePriceGap,
@@ -23,8 +27,6 @@ import {
   computePriceBand,
   currentPriceDate,
   currentPriceNok,
-  daysBetween,
-  FRESH_PRICE_WINDOW_DAYS,
   splitByFreshness,
   DRAINED_FRACTION_TABLES,
   drainedFractionFor,
@@ -39,6 +41,8 @@ import {
   withSharedPackageSize,
   type KassalappProduct,
   type KassalappSearchPage,
+  type PriceAdjustment,
+  type PriceExpansion,
   type PricePerKgContext,
 } from "@etisk-mat/public-data";
 
@@ -191,6 +195,11 @@ function isOldPrice(priceDate: string | null | undefined, retrievedAt: string): 
   return priceDate ? daysBetween(priceDate, retrievedAt) > FRESH_PRICE_WINDOW_DAYS : false;
 }
 
+/** Om prisen var for gammel til å brukes allerede da den ble hentet. */
+function isExpiredPrice(priceDate: string | null | undefined, retrievedAt: string): boolean {
+  return priceAge({ sourcePriceDate: priceDate, retrievedAt }, new Date(retrievedAt)) === "expired";
+}
+
 /** Datoen slik den vises i merknader (YYYY-MM-DD). */
 const dateOnly = (iso: string | null | undefined): string => iso?.slice(0, 10) ?? "ukjent dato";
 
@@ -204,6 +213,8 @@ const UNUSUAL_PRICE_FLAG = "uvanlig kilopris";
 const UNUSUAL_PRICE_FACTOR = 20;
 /** Merker varer der ingen butikk har en fersk pris. */
 const OLD_PRICE_FLAG = "gammel pris";
+/** Merker varer med en pris som er for gammel til å brukes. */
+const EXPIRED_PRICE_FLAG = `for gammel pris (over ${MAX_PRICE_AGE_YEARS} år)`;
 /** Færre sammenlignbare treff enn dette sier ikke hva som er vanlig. */
 const UNUSUAL_PRICE_MIN_PEERS = 5;
 
@@ -282,7 +293,11 @@ export function toPriceCandidate(
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
     flags: [
       ...candidateFlags(product),
-      ...(isOldPrice(typical.priceDate, retrievedAt) ? [OLD_PRICE_FLAG] : []),
+      ...(isExpiredPrice(typical.priceDate, retrievedAt)
+        ? [EXPIRED_PRICE_FLAG]
+        : isOldPrice(typical.priceDate, retrievedAt)
+          ? [OLD_PRICE_FLAG]
+          : []),
     ],
     matchedTerms: [],
     url: product.url?.trim() || null,
@@ -604,7 +619,7 @@ export async function observePrice(
   const typicalPerItem: PriceObservation[] = [];
   const notes: string[] = [];
   const perEdibleKg = (row: PriceObservation) => ediblePrice(row, input.edibleFraction).nokPerKg;
-  for (const { codes, itemForm } of input.items) {
+  for (const [index, { codes, itemForm }] of input.items.entries()) {
     const label = codes.join("+");
     const rows: PriceObservation[] = [];
     const codeOf = new Map<PriceObservation, string>();
@@ -654,6 +669,16 @@ export async function observePrice(
         `«${typical.productName}» har ikke strekkode, så prisen gjelder bare ${storeName(typical)}.`,
       );
     }
+    if (isExpiredPrice(typical.sourcePriceDate, input.retrievedAt)) {
+      const tooOld = `Prisen for «${typical.productName}» (${label}) er fra ${dateOnly(typical.sourcePriceDate)}. Priser over ${MAX_PRICE_AGE_YEARS} år brukes ikke`;
+      if (index === 0) {
+        return invalidLookup(
+          `${tooOld}. Velg en hovedvare med ferskere pris, eller la hullet stå.`,
+        );
+      }
+      notes.push(`${tooOld}, så varen er utelatt fra «typisk spenn».`);
+      continue;
+    }
     typicalPerItem.push({
       ...typical,
       sourceStoreCount: new Set(fresh.map((row) => row.store)).size,
@@ -664,7 +689,7 @@ export async function observePrice(
     }
     if (isOldPrice(typical.sourcePriceDate, input.retrievedAt)) {
       notes.push(
-        `Ingen butikk har en fersk pris for ${label}. Prisen er fra ${dateOnly(typical.sourcePriceDate)}; velg helst en vare med ferskere pris.`,
+        `Ingen butikk har en fersk pris for ${label}. Prisen er fra ${dateOnly(typical.sourcePriceDate)} og justeres med SSBs prisindeks; velg helst en vare med ferskere pris.`,
       );
     }
   }
@@ -783,16 +808,25 @@ export function describePriceObservation(
   return notes.length > 0 ? `${summary} Merk: ${notes.join(" ")}` : summary;
 }
 
+/** Om ingrediensen har en Kassalapp-pris: i bruk, for gammel til å brukes, eller ingen. */
+export function kassalappPriceStatus(
+  ingredientId: string,
+  prices: Pick<PriceExpansion, "observationByIngredientId" | "storedByIngredientId">,
+): "active" | "expired" | null {
+  if (prices.observationByIngredientId.has(ingredientId)) return "active";
+  return prices.storedByIngredientId.has(ingredientId) ? "expired" : null;
+}
+
 /**
- * Om en agent kan skrive en ny prisversjon, gitt hvor gjeldende Kassalapp-pris kommer fra (`db`, `seed`
- * eller ingen). `fill` (fill_gap) bare uten Kassalapp-pris; `update` (update_price) bare med, så en
- * agent aldri legger seg over en pris en redaktør har lagt inn. `null` = lov.
+ * Om en agent kan skrive en ny prisversjon. `fill` (fill_gap) bare når Kassalapp-prisen mangler eller er
+ * for gammel; `update` (update_price) bare når det finnes en, så en agent aldri legger seg over en pris en
+ * redaktør har lagt inn. `null` = lov.
  */
 export function priceWriteBlocker(
   mode: "fill" | "update",
-  current: "db" | "seed" | null,
+  current: ReturnType<typeof kassalappPriceStatus>,
 ): { ok: false; code: "already_covered" | "ineligible"; message: string } | null {
-  if (mode === "fill" && current !== null) {
+  if (mode === "fill" && current === "active") {
     return {
       ok: false,
       code: "already_covered",
@@ -810,32 +844,56 @@ export function priceWriteBlocker(
   return null;
 }
 
-/** Gjeldende pris slik get_ingredient viser den. */
+/** Hva alderen gjør med prisen oppskriftene regner med, til agenten. */
+function priceAgeNote(adjustment: PriceAdjustment | undefined): string | null {
+  switch (adjustment?.kind) {
+    case undefined:
+      return null;
+    case "adjusted":
+      return `Oppskriftene regner med ${dateOnly(adjustment.priceDate)}-prisen justert med SSBs prisindeks for «${adjustment.groupLabel}» til ${adjustment.toMonth} (faktor ${adjustment.factor.toFixed(3)}). Den vises som «anslått».`;
+    case "unadjusted":
+      return adjustment.reason === "unknown_date"
+        ? "Prisdatoen er ukjent, så prisen kan ikke justeres for prisstigning og brukes som den er."
+        : "Prisen er gammel, men SSB har ingen prisindeks som dekker den, så den brukes som den er.";
+    case "expired":
+      return `Prisen er over ${MAX_PRICE_AGE_YEARS} år gammel og brukes ikke. Ingrediensen mangler pris.`;
+  }
+}
+
+/**
+ * Gjeldende pris slik get_ingredient viser den: butikkprisen som er lagret, og prisen per spiselig kilo som
+ * oppskriftene regner med. Null når ingrediensen ikke har noen Kassalapp-pris.
+ */
 export function presentCurrentPrice(
-  observation: PriceObservation,
+  ingredientId: string,
+  prices: PriceExpansion,
   snapshot: IngredientPriceSnapshot | undefined,
   edibleFraction: number | undefined,
-): IngredientCurrentPrice {
-  const items = priceItemsOf(observation, snapshot);
-  const edible = ediblePrice(observation, edibleFraction);
+): IngredientCurrentPrice | null {
+  const stored = prices.storedByIngredientId.get(ingredientId);
+  if (!stored) return null;
+  const active = prices.observationByIngredientId.get(ingredientId);
+  const items = priceItemsOf(stored, snapshot);
+  const edible = ediblePrice(active ?? stored, edibleFraction);
   return {
-    nokPerKg: observation.nokPerKg,
-    nokPerKgLow: observation.nokPerKgLow ?? null,
-    nokPerKgHigh: observation.nokPerKgHigh ?? null,
-    bandSampleSize: observation.bandSampleSize ?? null,
-    productName: observation.productName,
-    store: observation.store ?? null,
+    nokPerKg: stored.nokPerKg,
+    nokPerKgLow: stored.nokPerKgLow ?? null,
+    nokPerKgHigh: stored.nokPerKgHigh ?? null,
+    bandSampleSize: stored.bandSampleSize ?? null,
+    productName: stored.productName,
+    store: stored.store ?? null,
     eans: items.flatMap((item) => item.codes).filter(isEan),
     lookupKey: formatPriceLookupKey(items),
     edibleFraction: edibleFraction ?? null,
-    nokPerEdibleKg: round2(edible.nokPerKg),
+    nokPerEdibleKg: active ? round2(edible.nokPerKg) : null,
     edibleNote: edible.gap ? EDIBLE_PRICE_GAP_TEXT[edible.gap] : null,
-    packageWeight: observation.packageWeight,
-    packageUnit: observation.packageUnit,
-    weightSource: observation.weightSource,
-    priceDate: observation.sourcePriceDate ?? null,
-    storeCount: observation.sourceStoreCount ?? null,
-    retrievedAt: observation.retrievedAt,
+    ageNote: priceAgeNote(prices.adjustmentByIngredientId.get(ingredientId)),
+    packageWeight: stored.packageWeight,
+    packageUnit: stored.packageUnit,
+    weightSource: stored.weightSource,
+    priceDate: stored.sourcePriceDate ?? null,
+    storeCount: stored.sourceStoreCount ?? null,
+    retrievedAt: stored.retrievedAt,
     searchTerm: snapshot?.searchTerm ?? null,
     origin: snapshot ? "database" : "snapshot",
   };

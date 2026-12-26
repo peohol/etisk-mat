@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { currentPriceDate, KassalappProduct } from "./api";
-import { isYearOldPrice, splitByFreshness } from "./priceFreshness";
+import { splitByFreshness } from "./priceFreshness";
 
 /** Datoene er Kassalapps egne for Meierismør 500g Tine (7038010010187) 26.12.2026. */
 const BUTTER = [
@@ -63,12 +63,5 @@ describe("ferske og gamle butikkpriser (#640)", () => {
     ).toBe("2026-12-25T08:00:14.000Z");
     expect(date({ current_price: 69.9 })).toBeNull();
     expect(date({ current_price: { price: 69.9, date: "ugyldig" } })).toBeNull();
-  });
-
-  it("leseren varsles først når prisen er over ett år gammel", () => {
-    const now = new Date("2026-12-26T12:00:00Z");
-    expect(isYearOldPrice("2023-04-14T07:00:53Z", now)).toBe(true);
-    expect(isYearOldPrice("2026-08-24T12:00:00Z", now)).toBe(false);
-    expect(isYearOldPrice(null, now)).toBe(false);
   });
 });

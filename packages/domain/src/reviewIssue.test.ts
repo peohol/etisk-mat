@@ -566,12 +566,46 @@ describe("isSystemHandledDataGapIssue (ADR 0190)", () => {
 });
 
 describe("acceptsReviewDecision", () => {
-  it("tar problemer mens oppskriften vurderes, og bare porsjonene etterpå (#674)", () => {
+  it("tar problemer mens oppskriften vurderes, og bare porsjoner og linjer uten mengde etterpå (#674, #728)", () => {
     expect(acceptsReviewDecision("needs_review", { kind: "ill_defined_quantity" })).toBe(true);
     expect(acceptsReviewDecision("published", { kind: "missing_servings" })).toBe(true);
-    expect(acceptsReviewDecision("published", { kind: "ill_defined_quantity" })).toBe(false);
+    expect(acceptsReviewDecision("published", { kind: "ill_defined_quantity" })).toBe(true);
+    expect(acceptsReviewDecision("published", { kind: "unused_equipment" })).toBe(false);
     expect(acceptsReviewDecision("rejected", { kind: "missing_servings" })).toBe(false);
     expect(acceptsReviewDecision(undefined, { kind: "missing_servings" })).toBe(false);
+  });
+});
+
+describe("et problem som er åpnet på nytt (#728)", () => {
+  const decided = ReviewResolution.parse({
+    id: "res-1",
+    issueId: "issue-1",
+    action: "set_quantity",
+    structuredPayload: { displayQuantity: 10, displayUnit: "g" },
+    createdAt: TS,
+    updatedAt: TS,
+  });
+  const pending = (reopenedAt?: string) =>
+    pendingReviewIssues(
+      [
+        ReviewIssue.parse({
+          ...baseIssue,
+          subjectType: "recipe_line",
+          candidateId: "cand-1",
+          linePosition: 0,
+          ...(reopenedAt ? { context: { reopenedAt } } : {}),
+        }),
+      ],
+      [decided],
+    ).length === 1;
+
+  it("må avgjøres igjen når beslutningen er eldre enn gjenåpningen", () => {
+    expect(pending("2026-12-26T10:00:00.000Z")).toBe(true);
+  });
+
+  it("er avgjort når beslutningen er nyere, eller problemet aldri er åpnet på nytt", () => {
+    expect(pending("2026-06-24T00:00:00.000Z")).toBe(false);
+    expect(pending()).toBe(false);
   });
 });
 

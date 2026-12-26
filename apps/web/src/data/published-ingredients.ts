@@ -302,11 +302,17 @@ export function resolveCanonicalIngredientId(input: string): string | undefined 
   return /^ing-[a-z0-9-]+$/i.test(trimmed) ? trimmed : undefined;
 }
 
+/** Ingrediens-id-ene i oppskrifter på vei gjennom pipelinen. Et utkast som er slått sammen, gir målet. */
+function pendingIngredientIds(decisions: readonly IngredientReviewDecision[]): string[] {
+  return pipelineReviewableSource().ingredientIds.map(resolveMergedIngredients(decisions));
+}
+
 /**
- * Ingrediensene agentene og «Mangler»-oversikten måler hull for (per forespørsel, DB∪seed): katalogen
- * pluss ingrediensene i oppskrifter på vei gjennom pipelinen. Slettede ingredienser er alltid utelatt.
+ * Ingrediensene i oppskriftene (per forespørsel, DB∪seed): katalogen, med utlånere, pluss ingrediensene i
+ * oppskrifter på vei gjennom pipelinen. Grunnlaget for ingredienssidene. Slettede ingredienser er alltid
+ * utelatt.
  */
-export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
+export async function loadRecipeCatalogueIngredients(): Promise<Ingredient[]> {
   const [catalogue, borrowExpansion, deletedKeys, decisions, overrides] = await Promise.all([
     loadPublishedIngredients(),
     loadActiveBorrowExpansion(),
@@ -315,7 +321,6 @@ export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
     loadIngredientReviewDecisions(),
     loadActiveDisplayOverrides(),
   ]);
-  const source = pipelineReviewableSource();
   const approvedNewDraftIds = new Set(
     decisions
       .filter((decision) => decision.decision === "approved_new")
@@ -325,10 +330,40 @@ export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
   // navn og kategori (idempotent for resten).
   return applyDisplayOverridesToCatalogue(
     withReviewableRecipeIngredients(catalogue, borrowExpansion, approvedNewDraftIds, deletedKeys, {
-      ...source,
-      // Et utkast som er slått sammen, måles på ingrediensen det ble slått sammen med.
-      ingredientIds: source.ingredientIds.map(resolveMergedIngredients(decisions)),
+      ...pipelineReviewableSource(),
+      ingredientIds: pendingIngredientIds(decisions),
     }),
     overrides,
+  );
+}
+
+/**
+ * Katalogen uten ingredienser som bare står der fordi de låner bort vekten sin («Sennep» til
+ * dijonsennep, #718). Ingen oppskrift bruker dem, så klima og pris for dem er ikke arbeid som gjenstår.
+ */
+export function withoutUnusedWeightLenders(
+  catalogue: readonly Ingredient[],
+  borrowExpansion: Pick<BorrowExpansion, "weightOnlyLenderIds">,
+  usedIds: ReadonlySet<string>,
+): Ingredient[] {
+  return catalogue.filter(
+    ({ id }) => usedIds.has(id) || !borrowExpansion.weightOnlyLenderIds.has(id),
+  );
+}
+
+/**
+ * Ingrediensene agentene og «Mangler»-oversikten måler hull for: katalogen uten vektutlånere som ingen
+ * oppskrift bruker, verken en publisert eller en på vei gjennom pipelinen.
+ */
+export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
+  const [catalogue, borrowExpansion, decisions] = await Promise.all([
+    loadRecipeCatalogueIngredients(),
+    loadActiveBorrowExpansion(),
+    loadIngredientReviewDecisions(),
+  ]);
+  return withoutUnusedWeightLenders(
+    catalogue,
+    borrowExpansion,
+    new Set([...loadPipelineReference().recipeIngredientIds, ...pendingIngredientIds(decisions)]),
   );
 }
