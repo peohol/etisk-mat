@@ -10,11 +10,15 @@ Hvem som gjør hva mellom kjøringene (ADR 20261226-d56f). Repo-eier trenger ikk
 | Løse oppgavene | Arbeidstråd i Kunnskap | Melding fra koordinatoren i Dev |
 | Kontrollere løsningene | Egen kontrolltråd i Kunnskap | Kunnskaps koordinator |
 
-**Fullmakt:** timesvakten kaller handlingen bare så langt Peder har godkjent det (står i vaktens lagrede
-oppdrag). Til da, og hvis vakten er nede, kaller koordinatoren i Dev den når en kjørings-PR er rullet ut.
+**Fullmakt (Peder, 26.12.2026): på prøve med de fire pilotoppskriftene.** Timesvakten får kalle handlingen til
+arme riddere, pasta med spinat og pekannøtter, søtpotetfries med lønnesirup og timatim fitfit er vurdert. Den
+store piloten krever et nytt ja. Utenfor prøven, eller når vakten er nede, kaller koordinatoren i Dev
+handlingen når en kjørings-PR er rullet ut.
 
 ## Timesvaktens runde
 
+0. **Gjelder prøven ennå?** Kall `list_recipe_decisions` og `list_recipe_imports`. Står det en annen oppskrift
+   enn de fire der, eller er alle fire ferdig vurdert: ikke kall flyten. Si fra til koordinatoren én gang.
 1. Kall `advance_recipe_flow` (connectoren «Etisk mat arbeid»). Svarer den `callAgain`, kall den igjen med en
    gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et punkt under `attention`.
 2. **Oppgaver til Kunnskap:** er `waiting.work` eller `waiting.review` ikke tom, og `waiting.fingerprint` er en
