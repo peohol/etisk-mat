@@ -36,6 +36,7 @@ export interface BackedUpObject {
 
 const PAGE_SIZE = 1000;
 
+// Feilmeldingene havner i en logg andre kan lese, og viser derfor bare bøtta, ikke filstien.
 function fail(action: string, error: { message: string }): never {
   throw new Error(`Storage: klarte ikke å ${action}: ${error.message}`);
 }
@@ -49,7 +50,7 @@ export async function listAllObjectPaths(
   const paths: string[] = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const { data, error } = await reader.list(bucket, prefix, { limit: PAGE_SIZE, offset });
-    if (error) fail(`liste ${bucket}/${prefix}`, error);
+    if (error) fail(`liste filer i ${bucket}`, error);
     const entries = data ?? [];
     for (const entry of entries) {
       const path = prefix ? `${prefix}/${entry.name}` : entry.name;
@@ -69,7 +70,7 @@ export function safeLocalPath(root: string, bucket: string, path: string): strin
   const base = resolve(root);
   const target = resolve(base, bucket, path);
   if (!target.startsWith(base + sep)) {
-    throw new Error(`Storage: ugyldig filsti ${bucket}/${path}`);
+    throw new Error(`Storage: ugyldig filsti i ${bucket}`);
   }
   return target;
 }
@@ -89,7 +90,7 @@ export async function backupStorageObjects(
     for (const path of await listAllObjectPaths(reader, bucket)) {
       const download = await reader.download(bucket, path);
       if (download.error || !download.data) {
-        fail(`laste ned ${bucket}/${path}`, download.error ?? { message: "tomt svar" });
+        fail(`laste ned en fil fra ${bucket}`, download.error ?? { message: "tomt svar" });
       }
       const bytes = Buffer.from(await download.data.arrayBuffer());
       const target = safeLocalPath(root, bucket, path);
