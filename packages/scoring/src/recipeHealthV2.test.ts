@@ -155,7 +155,8 @@ describe("recipeHealthScoreV2 (health-recipe@1.3.0)", () => {
     const full = run([gLine("a", 100)], [ing("a")], fullMacros("a"));
     const partial = run([gLine("a", 100), stkLine], [ing("a"), ing("b")], fullMacros("a"));
     expect(partial!.confidence).toBeLessThan(full!.confidence);
-    expect(partial!.explanation.caveats.some((c) => c.includes("Ufullstendig masse"))).toBe(true);
+    expect(partial!.explanation.caveats.some((c) => c.includes("vekten mangler: b"))).toBe(true);
+    expect(full!.explanation.caveats.some((c) => c.includes("vekten mangler"))).toBe(false);
   });
 
   it("får lavere confidence når næringsdata mangler (delvis profil)", () => {

@@ -97,6 +97,9 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     expect(view.ingredientContributions[1]!.grams).toBeUndefined();
     expect(view.nutritionComplete).toBe(false);
     expect(view.environmentComplete).toBe(false);
+    // Leseren får vite hvilken ingrediens vurderingene er uten (#582).
+    expect(view.weightMissingIngredients).toEqual([withoutPieceWeight.canonicalName]);
+    expect(viewWith([grams(withPrice.id, 100)]).weightMissingIngredients).toEqual([]);
   });
 
   it("ingrediens uten pris i en liten del av retten: kr per porsjon er en delsum, linjen har ingen kostnad (ikke 0)", () => {

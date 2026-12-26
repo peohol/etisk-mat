@@ -25,6 +25,7 @@ import {
   detectMissingNutritionReviewIssues,
   detectMissingPriceReviewIssues,
   detectMissingServingsReviewIssues,
+  detectMissingWeightReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
@@ -36,6 +37,7 @@ import {
   type CompositeIngredientLine,
   type DataCoverageLine,
   type KcalScalingFacts,
+  type MissingWeightLine,
   type UncertainIngredientMatchLine,
   type WelfareCoverageLine,
   normalizeSourceUrlKey,
@@ -85,6 +87,7 @@ import {
   isWelfareApplicableCategory,
   recipeScoresV2,
   type RecipeScoresV2Result,
+  unresolvedWeightLines,
 } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
@@ -1374,14 +1377,25 @@ async function resolveSubRecipes(
   return recipesById;
 }
 
-export async function runScoreStep(
-  candidate: RecipeCandidate,
+/** Dataene en oppskrift skåres med, slik de er etter datalån og kildedyr. */
+interface ScoringBasis {
+  /** Underoppskriftene oppskriften viser til (ADR 0120). */
+  recipesById: Map<string, Recipe>;
+  ingredientsById: Map<string, Ingredient>;
+  evidenceByIngredientId: Map<string, EvidenceItem[]>;
+  /** Ingrediensene i oppskriften og underoppskriftene, uten duplikater. */
+  distinctIds: string[];
+}
+
+/**
+ * Henter skåringsgrunnlaget. Brukes av skåringen (`runScoreStep`) og av vurderingen (`runReviewStep`),
+ * som må kjenne de samme tetthetene for å se hvilke linjer skåringen ikke får med (#582).
+ */
+async function loadScoringBasis(
   recipe: Recipe,
   stores: PipelineStores,
-): Promise<StepResult<ScoreStepData>> {
-  const startedAt = nowOf(stores)().toISOString();
-  const computedAt = startedAt;
-
+  computedAt: string,
+): Promise<ScoringBasis> {
   // Underoppskrift-utflating (ADR 0120): løs refererte underoppskrifter og ta med ingrediensene deres i
   // oppslagene, så foreldrerettens skår bygger på de faktiske råvarene (prinsipp 8), ikke en plassholder.
   const recipesById = await resolveSubRecipes(recipe, stores);
@@ -1454,6 +1468,20 @@ export async function runScoreStep(
   for (const id of distinctIds) {
     evidenceByIngredientId.set(id, resolveWelfare(id, evidenceByIngredientId.get(id) ?? []));
   }
+
+  return { recipesById, ingredientsById, evidenceByIngredientId, distinctIds };
+}
+
+export async function runScoreStep(
+  candidate: RecipeCandidate,
+  recipe: Recipe,
+  stores: PipelineStores,
+): Promise<StepResult<ScoreStepData>> {
+  const startedAt = nowOf(stores)().toISOString();
+  const computedAt = startedAt;
+
+  const { recipesById, ingredientsById, evidenceByIngredientId, distinctIds } =
+    await loadScoringBasis(recipe, stores, computedAt);
 
   const result = recipeScoresV2(
     { recipe, ingredientsById, evidenceByIngredientId, recipesById },
@@ -1784,6 +1812,32 @@ export interface ReviewStepData {
 }
 
 /**
+ * Linjene skåringen ikke får med fordi mengden ikke kan regnes om til gram (#582). Hele krydder som tas
+ * ut før servering, trenger ikke vekt (ADR 0190 pkt. 8). Ukjente ingredienser har sin egen vei
+ * (ADR 0180), og eksempeldata publiseres aldri.
+ */
+async function missingWeightLines(
+  recipe: Recipe,
+  stores: PipelineStores,
+  now: string,
+): Promise<MissingWeightLine[]> {
+  if (recipe.isExampleData) return [];
+  const { recipesById, ingredientsById } = await loadScoringBasis(recipe, stores, now);
+  return unresolvedWeightLines(recipe, { recipesById, ingredientsById }).flatMap((line) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    if (line.negligible === true || ingredient === undefined) return [];
+    return [
+      {
+        linePosition: line.linePosition,
+        ingredientId: line.ingredientId,
+        ingredientName: ingredient.canonicalName,
+        missing: line.reason === "missing_density" ? "density" : "piece",
+      },
+    ];
+  });
+}
+
+/**
  * Steg 14 (siste i vurderingshalvdelen): skeptiker + publiseringsgate (ADR 0052 / ADR 0065) –
  * `equipped → reviewed`, deretter `reviewed → published` eller `reviewed → needs_review`.
  *
@@ -2022,6 +2076,12 @@ export async function runReviewStep(
       : recipe.steps;
   const detectedReviewIssues = [
     ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
+    ...detectMissingWeightReviewIssues(
+      candidate.id,
+      recipe.ingredients,
+      await missingWeightLines(recipe, stores, detectedAt),
+      detectedAt,
+    ),
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, equipmentStepTexts, detectedAt),
     ...detectUnusedIngredientReviewIssues(

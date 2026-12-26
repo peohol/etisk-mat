@@ -983,6 +983,12 @@ export function RecipeDetail({
                 ))}
               </div>
             )}
+            {!allUnscored && recipe.weightMissingIngredients.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                Vurderingene er uten {ingredientNameList(recipe.weightMissingIngredients)}, fordi
+                vekten mangler.
+              </p>
+            ) : null}
             <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
               <BandLegend />
             </div>

@@ -319,7 +319,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `choose_match` (`matchedIngredientId`), `link_subrecipe` (`subRecipeId`), `dismiss` eller `requeue`,
    pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
-   seg som `blocked` (et anslag er et menneskelig valg). Blokkerende
+   seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har
+   en mengde, men ingen vekt, f.eks. «1 pakke spinat») krever en mengde som gir vekt, ellers
+   `weight_still_missing` (ADR 0190 pkt. 10). Blokkerende
    problemer kan ikke avvises. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
    admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
    `blocked`.

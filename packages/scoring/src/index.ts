@@ -94,6 +94,8 @@ export {
   unresolvedLineUpperBoundGrams,
   MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML,
 } from "./mass";
+export { missingMassCaveats, unresolvedWeightLines } from "./unresolvedWeight";
+export type { UnresolvedWeightLineRef } from "./unresolvedWeight";
 export type {
   IngredientMassResult,
   RecipeMassEstimate,
