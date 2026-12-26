@@ -400,6 +400,9 @@ describe("feil i kildedataene (#642)", () => {
     expect(ok("Mr Beast Bar 60 g x 3", 190, "g")).toBe(true);
     expect(ok("Kikerter 410 g", 0.25, "kg")).toBe(true);
     expect(ok("Southern Fried Kyllingfilet 30-50g, 5kg", 5000, "g")).toBe(true);
+    // Næringsmengder i navnet er ikke pakningens størrelse.
+    expect(ok("Proteinyoghurt 20g protein", 200, "g")).toBe(true);
+    expect(ok("Yoghurt Protein 20g", 200, "g")).toBe(true);
     // Ulike slags størrelser kan ikke sammenlignes.
     expect(ok("Proteinshake 25g protein", 330, "ml")).toBe(true);
   });
@@ -516,6 +519,17 @@ describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => 
     expect(productPricePerKg(withSharedPackageSize("3083681127621", [wrong, missing])[1]!)).toEqual(
       { ok: false, reason: "missing_weight" },
     );
+    // Avrent vekt i beskrivelsen: den andre butikken skal ikke få nettovekten.
+    const drained = {
+      name: "Mais 340g",
+      description: "Avrent vekt: 285 g",
+      weight: 340,
+      weight_unit: "g",
+      currentPrice: 20,
+    };
+    expect(
+      productPricePerKg(withSharedPackageSize("3083681127621", [drained, missing])[1]!),
+    ).toEqual({ ok: false, reason: "missing_weight" });
     const brine = { name: "Fetaost i lake 400g", weight: 400, weight_unit: "g", currentPrice: 50 };
     expect(productPricePerKg(withSharedPackageSize("7038010000737", [brine, missing])[1]!)).toEqual(
       { ok: false, reason: "missing_weight" },

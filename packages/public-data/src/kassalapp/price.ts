@@ -243,6 +243,13 @@ const SIZE_CONFLICT_FACTOR = 2;
 /** Antall i navnet som en størrelse kan være ganget med: «0,33l … 20stk», «3pk», «x 3». */
 const NAME_MULTIPLIER = /(\d+)\s*(?:stk|stykk|pk|pkn|pakke|pakker|pakning|x|×)|[x×]\s*(\d+)/giu;
 
+/** Næringsmengder i navnet («20g protein», «protein 20g») er ikke pakningens størrelse. */
+const NUTRIENTS = "protein|karbohydrat(?:er)?|fiber|fett|koffein";
+const NAME_PACKAGE_SIZE = new RegExp(
+  `(?<!(?<![\\p{L}])(?:${NUTRIENTS})\\s*)${NAME_SIZE}(?!\\s*(?:${NUTRIENTS})(?![\\p{L}]))`,
+  "gu",
+);
+
 /**
  * Strider oppgitt pakningsvekt klart mot varenavnet («3pk 450g» oppgitt som 450 000 g)? Feltet godtas når
  * det passer med én av størrelsene i navnet, alene eller ganget med et antall i navnet.
@@ -251,7 +258,7 @@ function conflictsWithName(field: ParsedWeight, name: string): boolean {
   const size = baseSize(field);
   if (!size || size.kind === "piece") return false;
   const text = name.toLowerCase();
-  const named = [...text.matchAll(new RegExp(NAME_SIZE, "g"))]
+  const named = [...text.matchAll(NAME_PACKAGE_SIZE)]
     .map((match) => baseSize({ weight: Number(match[1]!.replace(",", ".")), unit: match[2]! }))
     .filter((candidate) => candidate?.kind === size.kind && candidate.amount > 0)
     .map((candidate) => candidate!.amount);
@@ -389,6 +396,14 @@ function plausiblePrice(
     : { ok: true, nokPerKg, basis, packageKg };
 }
 
+/** Avrent vekt oppgitt i varenavnet, ellers i Kassalapps beskrivelse. */
+function statedDrainedWeight(product: PricedProductInput): ParsedWeight | undefined {
+  return (
+    parseDrainedWeight(product.name, { allowTrailing: true }) ??
+    parseDrainedWeight(product.description)
+  );
+}
+
 /**
  * Regner et Kassalapp-produkt om til NOK/kg. Kaster aldri – returnerer `{ ok: false, reason }` når
  * omregningen ikke er forsvarlig (manglende pris/vekt/enhet eller manglende tetthet/gram-per-stykk).
@@ -498,9 +513,7 @@ export function productPricePerKg(
   product: PricedProductInput,
   ctx: PricePerKgContext = {},
 ): ProductPricePerKgResult {
-  const drained =
-    parseDrainedWeight(product.name, { allowTrailing: true }) ??
-    parseDrainedWeight(product.description);
+  const drained = statedDrainedWeight(product);
   let pkg: ResolvedPackageWeight | undefined;
   if (drained) {
     pkg = { ...drained, source: "drained" };
@@ -553,14 +566,16 @@ const SAME_SIZE_TOLERANCE = 0.02;
 
 /**
  * Gir butikkene den størrelsen de andre butikkene oppgir for samme strekkode, når
- * alle som oppgir en, er enige. Gjelder ikke butikkenes egne koder eller varer i lake (der blandes netto og
+ * alle som oppgir en, er enige. Gjelder ikke butikkenes egne koder eller varer i lake eller med oppgitt avrent vekt (der blandes netto og
  * avrent vekt). `offers` er samme strekkode i ulike butikker.
  */
 export function withSharedPackageSize<T extends PricedProductInput>(
   ean: string | null | undefined,
   offers: readonly T[],
 ): Array<T & { sharedSize?: ParsedWeight }> {
-  if (!isGlobalBarcode(ean?.trim() ?? "") || offers.some((offer) => isLiquidPacked(offer.name))) {
+  const isInLiquid = (offer: T) =>
+    isLiquidPacked(offer.name) || statedDrainedWeight(offer) !== undefined;
+  if (!isGlobalBarcode(ean?.trim() ?? "") || offers.some(isInLiquid)) {
     return [...offers];
   }
   const sizes = offers.flatMap((offer) => {
