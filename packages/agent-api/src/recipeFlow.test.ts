@@ -246,6 +246,36 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect(submission.requests).toEqual([]);
   });
 
+  it("gjør aldri en ugyldig avgrensning om til et kall uten avgrensning", async () => {
+    const { ports, requests, tasks } = setup({
+      awaiting: ["k1"],
+      decidable: [{ candidateId: "k2", status: "needs_review" }],
+    });
+    const invalid = [
+      [],
+      ["k1"],
+      "[]",
+      ...["", "k1", "null", "[]", "{}"].map((candidateIds) => ({ candidateIds })),
+      { candidateIds: null },
+      { candidateids: '["k1"]' },
+    ];
+    for (const input of invalid) {
+      expect(
+        await dispatch(ports, KEY_FOR.koordinator, { action: "advance_recipe_flow", input }),
+      ).toMatchObject({ code: "invalid_input" });
+    }
+    expect(requests).toEqual([]);
+    expect(tasks.size).toBe(0);
+    // Den samme lista som tekst, slik en eldre økt sender den, avgrenser som vanlig.
+    expect(
+      await dispatch(ports, KEY_FOR.koordinator, {
+        action: "advance_recipe_flow",
+        input: { candidateIds: '["k1"]' },
+      }),
+    ).toMatchObject({ ok: true, data: { run: { outcome: "sent", outsideScope: [] } } });
+    expect(tasks.size).toBe(0);
+  });
+
   it("rører bare de oppgitte oppskriftene når kallet er avgrenset", async () => {
     const { advance, requests, tasks, addTask } = setup({
       awaiting: ["k1"],

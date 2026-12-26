@@ -90,18 +90,21 @@ export async function authenticate(
  */
 function parseInput(schema: z.ZodTypeAny, raw: unknown) {
   const first = schema.safeParse(raw);
-  if (first.success || typeof raw !== "object" || raw === null) return first;
+  if (first.success || typeof raw !== "object" || raw === null || Array.isArray(raw)) return first;
   const retry: Record<string, unknown> = { ...raw };
+  let decoded = false;
   for (const issue of first.error.issues) {
     const field = issue.path[0];
     if (issue.code !== "invalid_type" || issue.received !== "string") continue;
     if (issue.path.length !== 1 || typeof field !== "string") continue;
     try {
       retry[field] = JSON.parse(String(retry[field]));
+      decoded = true;
     } catch {
       return first;
     }
   }
+  if (!decoded) return first;
   const second = schema.safeParse(retry);
   return second.success ? second : first;
 }
