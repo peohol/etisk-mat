@@ -23,7 +23,6 @@ import { checkRecipeDecision } from "@/data/recipe-decision-override";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
-import { triggerPipelineRun } from "@/lib/pipeline-trigger";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 
 /**
@@ -87,29 +86,6 @@ export async function decideRecipe(formData: FormData): Promise<void> {
     outcome = "error";
   }
   finish(candidateId, outcome);
-}
-
-/**
- * «Send til ny kjøring» (ADR 0158/0159): admin bekrefter eksplisitt at oppskriften skal gjennom en
- * ny kjøring NÅ, og systemet varsler utførerens API-trigger (`triggerPipelineRun` – best-effort,
- * kaster aldri). Utfallet vises ærlig på siden: varslet / ikke slått på i miljøet / kom ikke fram.
- */
-export async function requestPipelineRun(formData: FormData): Promise<void> {
-  await assertAdminAction();
-  const candidateId = String(formData.get("candidateId") ?? "").trim();
-  if (!candidateId) finish(candidateId, "run_failed", { anchor: "ny-kjoring" });
-  const title = String(formData.get("recipeTitle") ?? "").trim();
-  const label = title ? `«${title}» (${candidateId})` : candidateId;
-  const result = await triggerPipelineRun(
-    `Admin har sett på oppskriften ${label} og ber om ny kjøring: kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for kandidaten.`,
-  );
-  const status =
-    result.outcome === "sent"
-      ? "run_sent"
-      : result.outcome === "skipped"
-        ? "run_skipped"
-        : "run_failed";
-  finish(candidateId, status, { anchor: "ny-kjoring" });
 }
 
 /**

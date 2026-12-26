@@ -39,12 +39,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
-      (ADR 20261226-0mm0). Pilot E og første bestilling til utføreren er verifisert, og nye
-      ingredienser fra en kjøring når nå agentkøen (ADR 20261226-gh79). Tilbakeholdte
-      oppskrifter går videre når dataene er på plass (ADR 20261226-z9zq). Gjenstår: pilot B, og
-      deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
-      Innholdet i de fire pilotkladdene er lest mot kildene og rettet; de kjøres ikke videre før
-      [#674](https://github.com/peohol/etisk-mat/issues/674) er lukket.
+      (ADR 20261226-0mm0). Pilot B, pilot E og første bestilling til utføreren er gjennomført
+      (resultater i ADR 0180, 0188 og 0192), nye ingredienser når agentkøen (ADR 20261226-gh79), og
+      `/admin/ingredients` og «Send til ny kjøring» er fjernet. Gjenstår: se at en tilbakeholdt
+      pilotoppskrift går videre i en ordinær kjøring (ADR 20261226-z9zq).
 - [ ] Ingen anslåtte tall i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
       høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
       kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).

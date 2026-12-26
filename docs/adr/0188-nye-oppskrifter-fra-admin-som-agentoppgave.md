@@ -46,3 +46,13 @@ Routinen aldri ferdig, blir innsendingen stående i innboksen uten at noen merke
   innsendingen ikke er i pipelinen.
 - Ingen nye tabeller eller migrasjoner. `import_recipe` finnes allerede i oppgavetypene.
 - Selve importen er uendret og kjøres fortsatt av Routinen med fil-håndtrykk og PR.
+
+## Pilot E (2026-12-26, #607)
+
+En ekte oppskrift (French Toast fra Wikibooks Cookbook) ble sendt inn i «Ny oppskrift» og fulgt opp i
+agentkøen. Skjemaet ble kjørt uten adressen til utføreren, så den direkte bestillingen gikk ikke
+frem, og oppfølgingen fikk vist hva den er til for: `follow_up_import` bestilte kjøringen kl. 06:28 UTC, og
+oppskriften lå i pipelinen kl. 06:39. Tre innsendinger til fulgte med i samme kjøring. Alle oppfølgingsoppgavene er avsluttet som `in_pipeline`.
+
+Innholdet ble lest mot en fasit skrevet på forhånd. Avvikene (anslått porsjonstall og skivevekt, grove
+kategorier) er rettet i pilotkladdene og følges opp i #674. Ingen av de fire er publisert.

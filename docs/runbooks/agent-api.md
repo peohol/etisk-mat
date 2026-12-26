@@ -238,7 +238,7 @@ aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall ell
 
 ## Nye ingredienser (trinn B)
 
-Nye ingrediensutkast fra pipelinen avgjøres i agentkøen i stedet for i `/admin/ingredients` (ADR 0180).
+Nye ingrediensutkast fra pipelinen avgjøres i agentkøen (ADR 0180).
 Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godkjent.
 
 1. `enqueue_new_ingredient_tasks` (koordinator) legger utkast uten beslutning inn som
@@ -257,8 +257,8 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
    og en forklaring; oppgaven havner i avklaringskøen.
 4. Valget blir en `quality_check` med `payload.reviewWith = "review_new_ingredient"`. Kontrolløren
    avgjør med `review_new_ingredient` (`approve`/`reject`, `reason`, eventuelt `block: true`). `approve`
-   kjører dedup på nytt og lagrer beslutningen i `ingredient_review_decisions` (samme tabell som admin)
-   og aliaset i `ingredient_aliases`. Har en redaktør rukket å vurdere utkastet, svarer den
+   kjører dedup på nytt og lagrer beslutningen i `ingredient_review_decisions` og aliaset i
+   `ingredient_aliases`. Er utkastet allerede avgjort, svarer den
    `already_decided` og endrer ingenting. `reject` legger utkastet tilbake i køen med begrunnelsen.
 5. Neste oppskriftskjøring tar beslutningene i bruk i fil-køen (`pnpm pipeline resume-held-back`).
 6. En ny ingrediens får hullene sine (næring, klima, dyrevelferd, pris) i køen som andre
