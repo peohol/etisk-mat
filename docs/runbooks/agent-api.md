@@ -340,7 +340,11 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`
    g/ml/ts/ss/stk, valgfri `note`), `remove`, `edit_steps` (`steps`, valgfri `equipment`),
    `choose_match` (`matchedIngredientId`; velg linjens egen ingrediens for å bekrefte at en usikker
-   kobling er riktig), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
+   kobling er riktig, og ta med `variety` når kilden navngir en sort ingrediensen ikke har i navnet, f.eks.
+   `serrano`), `add_ingredient` (bare for `missing_ingredient`: `ingredientId`, `section`, `sourceText` =
+   kildens ord ordrett, `displayQuantity`, `displayUnit`, `countedUnit` når kilden teller
+   fedd, skiver eller pakninger, valgfri `note` og `cookingFat`;
+   ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
    eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har

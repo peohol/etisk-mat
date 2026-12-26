@@ -210,11 +210,27 @@ export function loadCandidateSourceIngredientLines(
   candidateId: string,
   baseDir = findPipelineDir(),
 ): string[] | undefined {
+  return loadExtractedTexts(candidateId, "ingredientLines", baseDir);
+}
+
+/** Kildens egne trinn, ordrett slik uthentingen leste dem. `undefined` når de ikke kan leses. */
+export function loadCandidateSourceSteps(
+  candidateId: string,
+  baseDir = findPipelineDir(),
+): string[] | undefined {
+  return loadExtractedTexts(candidateId, "steps", baseDir);
+}
+
+function loadExtractedTexts(
+  candidateId: string,
+  field: "ingredientLines" | "steps",
+  baseDir: string | undefined,
+): string[] | undefined {
   if (!baseDir || !isSafePipelineSegment(candidateId) || candidateId.startsWith(".")) {
     return undefined;
   }
   const raw = readJsonFile(path.join(baseDir, "work", candidateId, "extract.json"));
-  const lines = (raw as { ingredientLines?: unknown } | undefined)?.ingredientLines;
+  const lines = (raw as Partial<Record<typeof field, unknown>> | undefined)?.[field];
   return Array.isArray(lines) && lines.every((line) => typeof line === "string")
     ? (lines as string[])
     : undefined;

@@ -19,6 +19,7 @@ import {
   timesAndTemperaturesNotIn,
   unsupportedTotalTimeReason,
   withoutEstimatedPieceMass,
+  withSourceOptional,
 } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
@@ -129,6 +130,15 @@ describe("oppskriftene i køen (#674)", () => {
           .map(({ kind, linePosition }) => `${recipe.id}: ${kind} ${linePosition ?? ""}`.trim());
       });
     expect(withoutCase).toEqual([]);
+  });
+
+  it("viser linjer med mengde som valgfrie når kilden sier det (#769)", () => {
+    const wrong = committed.flatMap(({ recipe }) =>
+      recipe.ingredients
+        .filter((line) => withSourceOptional(line) !== line)
+        .map((line) => `${recipe.id}: ${line.ingredientId}`),
+    );
+    expect(wrong).toEqual([]);
   });
 
   it("har ingen vekt per stykk som modellen har anslått", () => {

@@ -72,3 +72,9 @@ En usikker kobling som er riktig, kunne ikke lukkes: `choose_match` med samme in
 - **Treffet fra kanoniseringen må gjelde linjens ingrediens.** Før ble det slått opp bare på posisjon, så en
   byttet ingrediens fikk den gamle sikkerheten, i strid med det ADR 0118 beskriver. Er en linje fjernet,
   brukes det minst sikre treffet på ingrediensen, så en usikker kobling ikke slipper unna.
+
+## Tillegg 2026-12-26: sorten i kilden, og funn fra skeptikeren (#787)
+
+`choose_match` kan ta med `variety`, sorten kilden navngir. Saken oppstår nå også når skeptikeren melder feil
+kobling på en linje kanoniseringen var sikker på
+([ADR 20261226-csfr](20261226-csfr-feil-ingrediens-og-manglende-linje-blir-saker-som-kan-rettes.md)).

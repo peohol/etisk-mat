@@ -1706,7 +1706,8 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         });
       const check = () => [...base.tasks.values()].find((item) => item.kind === "quality_check")!;
       const approve = () => {
-        base.claim(check().id);
+        const task = check()!;
+        base.claim(task.id);
         return dispatch(ports, KEY_FOR.kontroll, {
           action: "review_recipe_issue",
           input: { taskId: check().id, claimToken: TOKEN, verdict: "approve", reason: REASON },
@@ -2086,5 +2087,236 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     });
     expect(rejected).toMatchObject({ ok: true, data: { verdict: "reject", requeued: false } });
     expect(recorded).toEqual([]);
+  });
+});
+
+describe("feil ingrediens og manglende linje (#769, #787)", () => {
+  type Line = RecipeIssueRecipe["ingredients"][number];
+  const line = (position: number, name: string, fields: Partial<Line> = {}): Line => ({
+    ...BREAD,
+    position,
+    ingredientId: `ing-${name.toLowerCase()}`,
+    name,
+    countedUnit: null,
+    sourceLines: undefined,
+    ...fields,
+  });
+  // Gazpacho: 160 g brød i garnityret, og en annen olje i suppen.
+  const SOUP_OIL = line(7, "Olivenolje", {
+    displayQuantity: 2,
+    displayUnit: "ss",
+    section: "Suppe",
+  });
+  const CROUTONS = line(9, "Loff", {
+    displayQuantity: 160,
+    displayUnit: "g",
+    canonicalGrams: 160,
+    section: "Garnityr",
+  });
+  const SERRANO = line(8, "Jalapeño", {
+    displayQuantity: 6,
+    displayUnit: "stk",
+    section: "Suppe",
+    sourceLines: ["3–6 fresh serrano chili peppers (start with 3)"],
+    note: "begynn med 3",
+    unspecifiedQuantity: false,
+    optional: false,
+  });
+  const STEP = "Dice the bread, and fry it in a little olive oil until brown.";
+  const rule = {
+    id: "ede46865-1111-4111-8111-111111111111",
+    title: "Stekefett uten mengde",
+    status: "decided",
+    answer: "Regn med fett fra Matvaretabellen",
+    options: [{ label: "Regn", consequence: "Anslag.", grants: ["cooking_fat_estimate"] }],
+    chosenOption: 0,
+    scope: { ingredients: ["ing-olivenolje"], taskKinds: ["resolve_recipe_issue"] },
+  } as unknown as Clarification;
+  const ADD_OIL = {
+    action: "add_ingredient",
+    ingredientId: "ing-olivenolje",
+    section: "Garnityr",
+    sourceText: "fry it in a little olive oil",
+    displayQuantity: 5,
+    displayUnit: "g",
+    note: "til steking",
+    cookingFat: { use: "pan_frying", positions: [9] },
+  };
+
+  function start({ rules = [rule] }: { rules?: Clarification[] } = {}) {
+    const missing = issue("issue-fett", "missing_ingredient", "warning");
+    const base = setup(
+      SERRANO,
+      [SOUP_OIL, CROUTONS],
+      [
+        issue("issue-kobling", "uncertain_ingredient_match"),
+        { ...missing, subject: { ...missing.subject, linePosition: null, stepOrder: 9 } },
+      ],
+    );
+    const ingredients = ["Olivenolje", "Loff", "Chili", "Jalapeño", "Koriander", "Hvitløk"].map(
+      (name) => ({
+        id: `ing-${name.toLowerCase()}`,
+        slug: name.toLowerCase(),
+        canonicalName: name,
+      }),
+    );
+    const ports = {
+      ...base.ports,
+      ingredientIdentity: {
+        canonicalId: (id: string) => id,
+        databaseId: (id: string) => id,
+        canonicalIdForRow: (row: { id: string }) => row.id,
+      } as never,
+      content: { ...base.ports.content, listIngredients: async () => ingredients as never },
+      recipeIssues: {
+        ...base.ports.recipeIssues,
+        portionMassFacts: async () => null,
+        openLineIssues: async () => [],
+        sourceIngredientLines: async () => [
+          "2 tbsp olive oil",
+          "bread",
+          "Cilantro (optional)",
+          "2 cloves of garlic",
+        ],
+        sourceSteps: async () => ["Serve chilled.", STEP],
+      } as RecipeIssuePort,
+      gaps: {
+        currentNutrition: async () => ({
+          values: [{ claim: "", value: 100, unit: "g_fat", basis: "per_100g" }],
+        }),
+      } as unknown as GapPort,
+      clarifications: {
+        list: async ({ statuses }: { statuses: string[] }) =>
+          rules.filter((item) => statuses.includes(item.status)),
+      } as unknown as ClarificationPort,
+    };
+    const propose = async (resolution: Record<string, unknown>) => {
+      await dispatch(ports, KEY_FOR.koordinator, {
+        action: "enqueue_recipe_issue_tasks",
+        input: {},
+      });
+      const kind = resolution.action === "choose_match" ? "issue-kobling" : "issue-fett";
+      const task = [...base.tasks.values()].find(
+        (item) => item.kind === "resolve_recipe_issue" && item.subjectDetail === kind,
+      )!;
+      base.claim(task.id);
+      return dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution,
+          rationale: "Kilden sier noe annet enn linjen.",
+        },
+      });
+    };
+    const check = () => [...base.tasks.values()].find((item) => item.kind === "quality_check");
+    const review = (verdict: "approve" | "reject") => {
+      const task = check()!;
+      base.claim(task.id);
+      return dispatch(ports, KEY_FOR.kontroll, {
+        action: "review_recipe_issue",
+        input: { taskId: task.id, claimToken: TOKEN, verdict, reason: REASON },
+      });
+    };
+    return { ...base, propose, check, review };
+  }
+  const SWAP = { action: "choose_match", matchedIngredientId: "ing-chili", variety: "serrano" };
+
+  it("en feil kobling rettes med sorten kilden navngir, etter uavhengig kontroll", async () => {
+    const { propose, review, recorded } = start();
+    expect(await propose(SWAP)).toMatchObject({ ok: true, data: { action: "choose_match" } });
+    expect(recorded).toEqual([]);
+    expect(await review("approve")).toMatchObject({ ok: true, data: { verdict: "approve" } });
+    expect(recorded[0]).toMatchObject({
+      action: "choose_match",
+      structuredPayload: { matchedIngredientId: "ing-chili", variety: "serrano" },
+    });
+  });
+
+  it("avviser en sort kilden ikke nevner, og en ingrediens som ikke finnes", async () => {
+    const { propose, check } = start();
+    expect(await propose({ ...SWAP, variety: "habanero" })).toMatchObject({
+      code: "variety_not_in_source",
+    });
+    expect(await propose({ ...SWAP, matchedIngredientId: "ing-finnes-ikke" })).toMatchObject({
+      code: "unknown_ingredient",
+    });
+    expect(check()).toBeUndefined();
+  });
+
+  it("koden regner ut oljen i garnityret: 160 g × 3 % = 4,8, altså 5 g", async () => {
+    const { propose, check, review, recorded } = start();
+    expect(await propose({ ...ADD_OIL, displayQuantity: 10 })).toMatchObject({
+      code: "not_derived_quantity",
+      message: expect.stringContaining("5 g"),
+    });
+    expect(await propose(ADD_OIL)).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      sourcePassage: STEP,
+      grantingRule: { id: rule.id },
+      derivedQuantity: { grams: 5, friedGrams: 160, otherFats: ["Olivenolje"] },
+    });
+    expect(await review("approve")).toMatchObject({ ok: true });
+    expect(recorded[0]?.structuredPayload).toEqual({
+      ingredientId: "ing-olivenolje",
+      section: "Garnityr",
+      sourceText: "fry it in a little olive oil",
+      displayQuantity: 5,
+      displayUnit: "g",
+      note: "anslått mengde; til steking",
+    });
+  });
+
+  it("uten regel, kildetekst, kjent ingrediens eller riktig del legges ingenting til", async () => {
+    expect(await start({ rules: [] }).propose(ADD_OIL)).toMatchObject({
+      code: "quantity_not_in_source",
+    });
+    const { propose, check } = start();
+    const refused: Array<[Record<string, unknown>, string]> = [
+      [{ sourceText: "a knob of butter" }, "not_in_source"],
+      [{ ingredientId: "ing-finnes-ikke" }, "unknown_ingredient"],
+      [{ section: "Saus" }, "unknown_section"],
+      [{ section: "Suppe" }, "already_listed"],
+      // Koriander står som valgfri uten mengde i kilden: ingen mengde å lese, ingen regel som regner den ut.
+      [
+        { ingredientId: "ing-koriander", sourceText: "Cilantro (optional)", cookingFat: undefined },
+        "quantity_not_in_source",
+      ],
+    ];
+    for (const [change, code] of refused) {
+      expect(await propose({ ...ADD_OIL, ...change })).toMatchObject({ ok: false, code });
+    }
+    expect(check()).toBeUndefined();
+  });
+
+  it("to fedd hvitløk blir ikke to hele hvitløk", async () => {
+    const { propose, check } = start();
+    const garlic = {
+      action: "add_ingredient",
+      ingredientId: "ing-hvitløk",
+      section: "Suppe",
+      sourceText: "2 cloves of garlic",
+      displayQuantity: 2,
+      displayUnit: "stk",
+    };
+    expect(await propose(garlic)).toMatchObject({
+      code: "counted_unit_mismatch",
+      message: expect.stringContaining("«fedd»"),
+    });
+    expect(await propose({ ...garlic, countedUnit: "fedd" })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: { structuredPayload: { displayQuantity: 2, countedUnit: "fedd" } },
+    });
+  });
+
+  it("en manglende linje kan legges til, men en linje kan ikke legges til fra andre problemer", () => {
+    expect(agentActionsForIssue(issue("issue-fett", "missing_ingredient", "warning"))).toEqual([
+      "add_ingredient",
+      "edit_steps",
+      "dismiss",
+      "requeue",
+    ]);
+    expect(agentActionsForIssue(QUANTITY)).not.toContain("add_ingredient");
   });
 });

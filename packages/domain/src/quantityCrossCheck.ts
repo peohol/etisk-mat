@@ -12,6 +12,7 @@ import {
   withoutNumberRanges,
 } from "./quantityNotation";
 import { sourceQuantityRange, type SourceQuantityRange } from "./quantityRange";
+import { countedUnitsAfterNumber } from "./packageWeightNote";
 import type { RecipeIngredient } from "./recipe";
 import { ML_PER_SS, ML_PER_TS, type CanonicalUnit, type DisplayUnit } from "./units";
 
@@ -268,24 +269,50 @@ export function quantityFoundInText(
   texts: readonly string[],
   quantity: { displayQuantity: number; displayUnit: string },
 ): boolean {
+  if (quantity.displayUnit === "stk")
+    return countsInText(texts, quantity.displayQuantity).length > 0;
   const target = DISPLAY_UNIT_TO_CANONICAL[quantity.displayUnit];
-  return texts.some((rawText) => {
-    const text =
-      sourceQuantityRange(rawText)?.highText ?? withoutNumberRanges(normalizeQuantityText(rawText));
-    if (target) {
-      const wanted = quantity.displayQuantity * target.factor;
-      return statedAmounts(text, target.unit).some((amounts) =>
-        amounts.some(({ value, tolerance }) => Math.abs(wanted - value) <= tolerance),
-      );
-    }
-    if (quantity.displayUnit !== "stk") return false;
-    return numberStarts(text).some((start) => {
+  if (!target) return false;
+  const wanted = quantity.displayQuantity * target.factor;
+  return texts.some((text) =>
+    statedAmounts(highestOnly(text), target.unit).some((amounts) =>
+      amounts.some(({ value, tolerance }) => Math.abs(wanted - value) <= tolerance),
+    ),
+  );
+}
+
+/** Teksten i lesbar form, med bare høyeste verdi av et intervall. */
+const highestOnly = (text: string): string =>
+  sourceQuantityRange(text)?.highText ?? withoutNumberRanges(normalizeQuantityText(text));
+
+/** Teksten etter hvert sted som oppgir nettopp dette antallet, uten masse- eller volummål. */
+function countsInText(texts: readonly string[], count: number): string[] {
+  return texts.map(highestOnly).flatMap((text) =>
+    numberStarts(text).flatMap((start) => {
       const tail = text.slice(start);
-      if (parseSourceMassOrVolume(tail) || readImpreciseQuantity(tail)) return false;
+      if (parseSourceMassOrVolume(tail) || readImpreciseQuantity(tail)) return [];
       const leading = readLeadingNumber(tail);
-      return leading !== null && Math.abs(leading.value - quantity.displayQuantity) < 1e-9;
-    });
-  });
+      return leading !== null && Math.abs(leading.value - count) < 1e-9 ? [leading.rest] : [];
+    }),
+  );
+}
+
+/**
+ * Teller antallet det samme som i teksten? «2 cloves of garlic» er to fedd, ikke to hele hvitløk, og må ha
+ * `countedUnit` «fedd». `expected` er enhetene teksten kan mene; tom når delen er ukjent, `null` for hele
+ * stykker. Ren funksjon.
+ */
+export function countedUnitCheck(
+  texts: readonly string[],
+  { displayQuantity, countedUnit }: { displayQuantity: number; countedUnit?: string },
+): { ok: true } | { ok: false; expected: string[] | null } {
+  const [rest] = countsInText(texts, displayQuantity);
+  const expected = rest === undefined ? null : countedUnitsAfterNumber(rest);
+  const matches =
+    expected === null
+      ? countedUnit === undefined
+      : countedUnit !== undefined && expected.includes(countedUnit);
+  return matches ? { ok: true } : { ok: false, expected };
 }
 
 /**

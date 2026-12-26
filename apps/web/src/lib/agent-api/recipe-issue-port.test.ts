@@ -4,9 +4,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  detectMissingFryingFatReviewIssues,
   detectMissingServingsReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   matchChoicePayload,
+  RecipeStep,
   type IngredientDataBorrow,
   type RecipeReviewDecision,
   type ReviewResolution,
@@ -647,6 +649,63 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
       // En gjeldende beslutning kan fortsatt ikke skrives over.
       expect(await port.record(decision)).toMatchObject({ ok: false });
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("legger til en linje kilden har, også når oppskriften er publisert (#769)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const pipelineFile = (dir: string) =>
+        path.join(copy, "data", "pipeline", dir, `${CANDIDATE}.json`);
+      const [missing] = detectMissingFryingFatReviewIssues(
+        CANDIDATE,
+        ["Loff"],
+        [
+          RecipeStep.parse({
+            id: "step-9",
+            order: 9,
+            kind: "cook",
+            text: "Stek brødet i litt olivenolje.",
+            ingredientRefs: [{ recipeIngredientPosition: 0 }],
+          }),
+        ],
+        "2026-12-26T00:00:00.000Z",
+      );
+      writeFileSync(
+        pipelineFile("issues"),
+        JSON.stringify({ candidateId: CANDIDATE, issues: [missing] }),
+      );
+      const candidate = JSON.parse(readFileSync(pipelineFile("candidates"), "utf8")) as object;
+      writeFileSync(
+        pipelineFile("candidates"),
+        JSON.stringify({ ...candidate, status: "published" }),
+      );
+      const port = createWebRecipeIssuePort();
+      const proposal = {
+        issueId: missing!.id,
+        action: "add_ingredient" as const,
+        structuredPayload: {
+          ingredientId: "ing-mvt-olivenolje",
+          section: "Garnityr",
+          sourceText: "a little olive oil",
+          displayQuantity: 5,
+          displayUnit: "g",
+          note: "anslått mengde; til steking",
+        },
+      };
+      const preview = await port.preview(proposal);
+      if (!preview.ok) throw new Error(preview.message);
+      expect(JSON.stringify(preview.preview.ingredientChanges)).toContain("5 g");
+      const { fingerprint } = preview;
+      expect(
+        await port.record({ ...proposal, fingerprint, notes: "n", reviewedBy: "Kontroll" }),
+      ).toEqual({ ok: true });
+      expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });

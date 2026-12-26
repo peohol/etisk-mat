@@ -15,7 +15,7 @@
       "canonicalUnit": "g",
       "note": "til suppen",
       "section": "Suppe",
-      "optional": false,
+      "optional": true,
       "condition": "et par dager gammelt",
       "sourceLines": [
         "2 oz (50 g) 2–3 day-old white bread (optional—leave out for a thinner soup)"
@@ -112,7 +112,7 @@
       "displayUnit": "stk",
       "note": "¼ chili",
       "section": "Suppe",
-      "optional": false,
+      "optional": true,
       "form": "renset for frø",
       "sourceLines": [
         "¼ chile pepper, seeds removed (optional)"

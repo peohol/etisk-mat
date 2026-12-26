@@ -28,6 +28,7 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   incorporate_subrecipe: "Underoppskrift sendt inn",
   link_subrecipe: "Koblet til underoppskrift",
   edit_steps: "Fremgangsmåte rettet",
+  add_ingredient: "Ingrediens lagt til",
 };
 
 function payloadString(
@@ -72,6 +73,15 @@ export function describeDecisionInput(
       if (note) lines.push(`Notat på linjen: «${note}»`);
       break;
     }
+    case "add_ingredient": {
+      const id = payloadString(payload, "ingredientId");
+      const quantity = payloadNumber(payload, "displayQuantity");
+      const unit = payloadString(payload, "countedUnit") ?? payloadString(payload, "displayUnit");
+      if (id) lines.push(`Ny linje: ${nameOf(id)}, ${quantity ?? "?"} ${unit ?? ""}`.trim());
+      const source = payloadString(payload, "sourceText");
+      if (source) lines.push(`Kilden sier: «${source}»`);
+      break;
+    }
     case "set_servings": {
       const servings = payloadNumber(payload, "servings");
       if (servings !== undefined)
@@ -80,7 +90,8 @@ export function describeDecisionInput(
     }
     case "choose_match": {
       const id = payloadString(payload, "matchedIngredientId");
-      if (id) lines.push(`Valgt ingrediens: ${nameOf(id)}`);
+      const variety = payloadString(payload, "variety");
+      if (id) lines.push(`Valgt ingrediens: ${nameOf(id)}${variety ? ` (${variety})` : ""}`);
       break;
     }
     case "edit_steps": {
