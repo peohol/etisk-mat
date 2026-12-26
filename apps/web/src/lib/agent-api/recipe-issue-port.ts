@@ -35,6 +35,7 @@ import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution"
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { loadPackageWeight } from "./gap-fill-price";
 import { lookupMassFacts } from "./mass-facts";
 import { recipeRunHistory, requestPipelineRun, rerunsInProgress } from "./pipeline-run";
 
@@ -508,6 +509,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     async unresolvedWeightPositions(candidateId) {
       return loadUnresolvedWeightPositions(candidateId);
     },
+
+    packageWeight: loadPackageWeight,
 
     async openLineIssues(candidateId) {
       // Åpne linjeproblemer for oppskriften, med en eventuell lagret (ikke innført) beslutning.

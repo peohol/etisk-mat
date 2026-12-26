@@ -329,7 +329,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har
    en mengde, men ingen vekt, f.eks. «1 pakke spinat») krever en mengde som gir vekt, ellers
-   `weight_still_missing` (ADR 0190 pkt. 10). Blokkerende
+   `weight_still_missing` (ADR 0190 pkt. 10). Sier kilden bare «1 pakke» eller «1 boks», foreslås
+   linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
+   mangler prisen, fylles den først. Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner
    (`missing_servings`, #674): agenten anslår antallet ut fra retten og `recipe.servingsBasis` (hele
    rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser

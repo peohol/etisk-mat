@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasPackageWeightNote } from "./packageWeightNote";
 import type { PriceObservation } from "./priceSnapshot";
 import type { RecipeIngredient } from "./recipe";
 
@@ -130,10 +131,11 @@ const INCLUDES_INEDIBLE = new RegExp(
 /**
  * Sier oppskriften uttrykkelig at vekten er med skall, stein eller bein («1 kg reker med skall»)? Da er
  * vekten det man kjøper, og prisen skal ikke rettes. Gjelder bare linjer med oppgitt vekt eller volum;
- * «1 stk» regnes om med Matvaretabellens stykkvekt, som er uten skall.
+ * «1 stk» regnes om med Matvaretabellens stykkvekt, og vekten av en vanlig norsk pakke er alltid spiselig
+ * vekt, så de er uten skall.
  */
 export function lineWeightIncludesInedible(line: RecipeIngredient): boolean {
-  if (line.canonicalQuantity === undefined) return false;
+  if (line.canonicalQuantity === undefined || hasPackageWeightNote(line)) return false;
   return [line.note, line.form, line.condition, ...(line.sourceLines ?? [])].some(
     (text) => text !== undefined && INCLUDES_INEDIBLE.test(text),
   );

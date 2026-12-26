@@ -22,7 +22,7 @@ vi.mock("@/data/live-ingredients", () => ({
   }),
 }));
 
-const { createWebPricePort } = await import("./gap-fill-price");
+const { createWebPricePort, loadPackageWeight } = await import("./gap-fill-price");
 
 /** Prisene (kr/kg) er lest fra saken (#653), ikke regnet ut her. */
 const CASES = [
@@ -44,4 +44,29 @@ describe("prisoppslag for ingredienser som bare er brukt i en kladd (#653)", () 
       expect((await port.currentPrice(row))?.nokPerKg).toBeCloseTo(nok, 2);
     },
   );
+});
+
+describe("vekten av en vanlig norsk pakke (ADR 0184 pkt. 12)", () => {
+  // Fra det lagrede prisgrunnlaget: «Maiskorn 3x198g Eldorado», og «Reker i Lake», som ikke er merket hel
+  // eller renset.
+  it("én boks av en flerpakning veier 198 g", async () => {
+    expect(
+      await loadPackageWeight({ ingredientId: "ing-mvt-mais", countedUnit: "boks" }),
+    ).toMatchObject({
+      weight: { ok: true, grams: 198, kind: "contents" },
+      product: { ean: "7311041000663" },
+    });
+  });
+
+  it("vet vi ikke hvor mye som kan spises, gis ingen vekt", async () => {
+    expect(
+      await loadPackageWeight({ ingredientId: "ing-mvt-reker", countedUnit: "boks" }),
+    ).toMatchObject({ weight: { ok: false, reason: "unknown_edible_share" } });
+  });
+
+  it("en ingrediens uten butikkpris gir ingen vekt", async () => {
+    expect(
+      await loadPackageWeight({ ingredientId: "ing-finnes-ikke", countedUnit: "pakke" }),
+    ).toEqual({ weight: { ok: false, reason: "missing_price" }, product: null });
+  });
 });
