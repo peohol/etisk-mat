@@ -1,12 +1,24 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { FasitClimateBasis, FasitPriceBasis, RecipeFasit, type Recipe } from "@etisk-mat/domain";
+import {
+  FasitClimateBasis,
+  FasitPriceBasis,
+  FasitRecipeBasis,
+  RecipeFasit,
+  type Recipe,
+} from "@etisk-mat/domain";
 import { expandPriceSnapshots } from "@etisk-mat/public-data";
 import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
+import { ingredientFileIdForDbId } from "@/data/ingredient-id-bridge";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
-import { compareWithFasit, fasitRecipe, formatDeviations } from "@/lib/recipe-fasit";
+import {
+  compareWithFasit,
+  compareWithSiteRecipe,
+  fasitRecipe,
+  formatDeviations,
+} from "@/lib/recipe-fasit";
 
 /**
  * Uavhengig fasit for hele oppskrifter (issue #603). Hver fil i docs/scoring/fasit/ er regnet ut for
@@ -19,6 +31,9 @@ import { compareWithFasit, fasitRecipe, formatDeviations } from "@/lib/recipe-fa
  * de committede filene (ADR 0177). Testen gjør det samme med committede eksporter av dem
  * (`grunnlag/prisrader.json` og `grunnlag/klimabevis.json`), så den ser samme pris og klima som
  * live-appen (#628, #635).
+ *
+ * Fasitens linjer er låst. For oppskrifter som er publisert på nettstedet, krever testen at de er de samme
+ * linjene leseren får, med redaktørendringer (`grunnlag/oppskrifter.json`, #649).
  */
 
 const FASIT_DIR = fileURLToPath(new URL("../../../../docs/scoring/fasit/", import.meta.url));
@@ -38,6 +53,7 @@ const prices = expandPriceSnapshots(FasitPriceBasis.parse(readBasis("prisrader.j
 const adminEvidence = appAdminEvidenceExpansion(
   FasitClimateBasis.parse(readBasis("klimabevis.json")).evidence,
 );
+const siteRecipes = FasitRecipeBasis.parse(readBasis("oppskrifter.json")).recipes;
 
 const corpus = loadFallbackRecipes();
 const recipesById = new Map<string, Recipe>(corpus.map((recipe) => [recipe.id, recipe]));
@@ -75,6 +91,53 @@ describe("uavhengig fasit for hele oppskrifter", () => {
       if (known.length > 0) console.info(formatDeviations(slug, known));
     },
   );
+});
+
+describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
+  const fasitFor = (slug: string) =>
+    fasitFiles.find(({ fasit }) => fasit.recipeSlug === slug)?.fasit;
+
+  it.each(siteRecipes.map((site) => [site.slug, site] as const))(
+    "%s har samme linjer som på nettstedet",
+    (slug, site) => {
+      const fasit = fasitFor(slug);
+      if (fasit === undefined)
+        throw new Error(`Oppskriftsgrunnlaget har «${slug}», som mangler fasit.`);
+      const deviations = compareWithSiteRecipe(fasit, site, ingredientFileIdForDbId);
+      if (deviations.length > 0) {
+        throw new Error(
+          formatDeviations(slug, deviations, "Fasiten har andre linjer enn nettstedet"),
+        );
+      }
+    },
+  );
+
+  it("melder fra om en linje redaktøren har lagt til, fjernet eller byttet, og om porsjonene", () => {
+    const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
+    const fasit = fasitFor("speilegg")!;
+    const where = (changed: RecipeFasit) =>
+      compareWithSiteRecipe(changed, site, ingredientFileIdForDbId).map((d) => d.where);
+    expect(where(fasit)).toEqual([]);
+    // Fasiten slik den var før #652: bare egget, mens nettstedet har pepper og havsalt.
+    expect(where({ ...fasit, lines: fasit.lines.slice(0, 1) })).toEqual([
+      "Linje 2 (ing-mvt-pepper, 0,25 ts)",
+      "Linje 3 (ing-mvt-havsalt, 0,25 ts)",
+    ]);
+    expect(where({ ...fasit, lines: [...fasit.lines, fasit.lines[0]!] })).toEqual([
+      "Linje 4 (ing-mvt-egg, 1 stk)",
+    ]);
+    const swapped = structuredClone(fasit);
+    swapped.lines[2]!.line.ingredientId = "ing-mvt-salt";
+    expect(where(swapped)).toEqual(["Linje 3 (ing-mvt-salt, 0,25 ts)"]);
+    expect(where({ ...fasit, servings: 2 })).toEqual(["Porsjoner"]);
+  });
+
+  it("bryr seg ikke om notater, som ikke inngår i beregningen", () => {
+    const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
+    const changed = structuredClone(fasitFor("speilegg")!);
+    changed.lines[1]!.line.note = "et annet notat";
+    expect(compareWithSiteRecipe(changed, site, ingredientFileIdForDbId)).toEqual([]);
+  });
 });
 
 describe("sammenligningen mot fasit", () => {

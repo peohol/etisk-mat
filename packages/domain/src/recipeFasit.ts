@@ -2,7 +2,8 @@ import { z } from "zod";
 import { groupEvidenceByIngredient, relevantDbAdminEvidence } from "./dbAdminEvidence";
 import { EvidenceItem, EvidenceValueUnit } from "./evidence";
 import { IngredientPriceSnapshot } from "./priceSnapshot";
-import { RecipeIngredient } from "./recipe";
+import { RecipeIngredient, type Recipe } from "./recipe";
+import { applyRecipeOverrideIfAny, type RecipeOverride } from "./recipeOverride";
 import { stableJson } from "./stableJson";
 
 /**
@@ -192,17 +193,20 @@ export const FasitPriceBasis = z
   });
 export type FasitPriceBasis = z.infer<typeof FasitPriceBasis>;
 
-/** Forskjellen mellom et committet grunnlag (pris eller klima) og databasen, per ingrediens. */
+/**
+ * Forskjellen mellom et committet grunnlag og databasen, per nøkkel (ingrediens-id for pris og klima,
+ * slug for oppskrifter).
+ */
 export interface FasitBasisDiff {
-  /** Ingrediens-id-er som har kommet til siden eksporten. */
+  /** Har kommet til siden eksporten. */
   added: string[];
-  /** Ingrediens-id-er som er endret siden eksporten. */
+  /** Er endret siden eksporten. */
   changed: string[];
-  /** Ingrediens-id-er som ikke lenger har gjeldende data. */
+  /** Har ikke lenger gjeldende data. */
   removed: string[];
 }
 
-/** Sammenligner versjonen per ingrediens. Tom diff = grunnlaget er gjeldende. */
+/** Sammenligner versjonen per nøkkel. Tom diff = grunnlaget er gjeldende. */
 function diffVersions(
   before: ReadonlyMap<string, string>,
   after: ReadonlyMap<string, string>,
@@ -313,4 +317,74 @@ export function buildFasitClimateBasis(
     source,
     evidence: climateBasisEvidence(dbEvidence),
   });
+}
+
+/**
+ * Oppskriftene fasiten kontrollerer, slik leseren får dem (issue #649): den publiserte oppskriften i
+ * databasen med redaktørendringen (`recipe_overrides`) lagt på, samme regel som nettstedet. Fasiten låser
+ * sine egne linjer; testen sammenligner dem med disse, så fasiten ikke kan være grønn på en annen
+ * oppskrift enn den som vises. Ingrediens-id-ene er databasens (UUID). Oppskrifter som ikke er publisert
+ * i databasen, er ikke med. Fil: `docs/scoring/fasit/grunnlag/oppskrifter.json`.
+ */
+export const FasitSiteRecipe = z
+  .object({
+    slug: z.string().min(1),
+    servings: z.number().int().positive(),
+    /** Om en redaktørendring er lagt på. */
+    editorOverride: z.boolean(),
+    ingredients: z.array(RecipeIngredient).min(1),
+  })
+  .strict();
+export type FasitSiteRecipe = z.infer<typeof FasitSiteRecipe>;
+
+export const FasitRecipeBasis = z
+  .object({
+    /** Når eksporten ble tatt (ISO). */
+    exportedAt: z.string().min(1),
+    /** Hvor oppskriftene kom fra. */
+    source: z.string().min(1),
+    /** Sortert på slug. */
+    recipes: z.array(FasitSiteRecipe),
+  })
+  .strict();
+export type FasitRecipeBasis = z.infer<typeof FasitRecipeBasis>;
+
+/**
+ * Oppskriftene slik leseren får dem, for slugene som har fasit. `toDbId` gjør en fil-id om til databasens
+ * id: redaktørendringene er lagret på fil-id-er, oppskriftene i databasen på UUID-er.
+ */
+export function fasitSiteRecipes(
+  dbRecipes: readonly Recipe[],
+  overrides: readonly RecipeOverride[],
+  slugs: ReadonlySet<string>,
+  toDbId: (fileId: string) => string,
+): FasitSiteRecipe[] {
+  const byRecipeId = new Map(
+    overrides.map((override) => [toDbId(override.recipeId), override] as const),
+  );
+  return dbRecipes
+    .filter((recipe) => recipe.status === "published" && slugs.has(recipe.slug))
+    .map((recipe) => {
+      const effective = applyRecipeOverrideIfAny(recipe, byRecipeId);
+      return FasitSiteRecipe.parse({
+        slug: recipe.slug,
+        servings: effective.servings,
+        editorOverride: byRecipeId.has(recipe.id),
+        ingredients: effective.ingredients.map((line) => ({
+          ...line,
+          ingredientId: toDbId(line.ingredientId),
+        })),
+      });
+    })
+    .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+}
+
+/** Sammenligner oppskriftene på innhold, per slug. */
+export function diffFasitRecipeBasis(
+  committed: readonly FasitSiteRecipe[],
+  current: readonly FasitSiteRecipe[],
+): FasitBasisDiff {
+  const versions = (recipes: readonly FasitSiteRecipe[]) =>
+    new Map(recipes.map((recipe) => [recipe.slug, stableJson(recipe)] as const));
+  return diffVersions(versions(committed), versions(current));
 }

@@ -32,7 +32,8 @@ Falafel og rød linsesuppe er publisert i fil-korpuset; fasiten låser linjene, 
   |app − fasit| ≤ største av relativ × fasit og `absolute`. Hver verdi kan ha egen `tolerance`.
 - `lines`: én per oppskriftslinje, i samme rekkefølge som oppskriften.
   - `line`: linjen slik den sto da fasiten ble regnet ut (samme felt som i `data/pipeline/recipes/`).
-    Testen regner på akkurat disse linjene, så fasiten gjelder fortsatt om oppskriften senere endres.
+    Testen regner på akkurat disse linjene. Er oppskriften publisert på nettstedet, krever testen også at
+    linjene er de leseren får ([`grunnlag/oppskrifter.json`](grunnlag/oppskrifter.json)).
   - `grams`: linjens masse.
   - `values` (valgfritt): linjens bidrag til hele oppskriften (ikke per porsjon).
 - `perServing` (valgfritt): tall per porsjon.
@@ -84,9 +85,9 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 ## Slik er fasiten laget
 
-1. Ingredienslinjene er hentet fra den publiserte oppskriften (agent-API-et `get_recipe`) og kontrollert
-   mot redaktørendringer i databasen (`recipe_overrides`), som nettstedet legger oppå oppskriften og
-   `get_recipe` ikke viser ennå (#649).
+1. Ingredienslinjene er hentet fra den publiserte oppskriften (agent-API-et `get_recipe`, som
+   viser den slik leseren får den, med redaktørendringer). Testen krever at linjene fortsatt er de samme
+   som på nettstedet (#649).
 2. Hver mengde er regnet om til gram med Matvaretabellens porsjonsmål (tetthet fra «1 dl = X g»,
    ellers skjemål; standardvekt fra «stk»/«fedd») og de vedtatte reglene: valgfrie linjer med mengde
    telles (ADR 0171), datalån (ADR 0130), klima «ikke aktuelt» for salt, vann og tørket krydder
@@ -117,7 +118,7 @@ og alle linjer har pris (#623): feta og balsamico fra 14.12.2026, resten fra 26.
 Arealbruk kan være en delsum når en kilde mangler den (AGRIBALYSE har ikke arealbruk); appen merker
 da raden med †, ikke klimatallet.
 
-## Pris- og klimagrunnlag fra databasen
+## Grunnlag fra databasen
 
 Live-appen legger to slags data fra databasen foran de committede filene (ADR 0177). Testen gjør det
 samme med committede eksporter, så den ser samme pris og klima som live-appen (#628, #635):
@@ -126,9 +127,15 @@ samme med committede eksporter, så den ser samme pris og klima som live-appen (
 |---|---|---|
 | [`grunnlag/prisrader.json`](grunnlag/prisrader.json) | gjeldende prisrader (`ingredient_price_snapshots`) | `pnpm fasit:prisgrunnlag` |
 | [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json) | klimabevisene skåringen bruker (`ingredient_admin_evidence`) | `pnpm fasit:klimagrunnlag` |
+| [`grunnlag/oppskrifter.json`](grunnlag/oppskrifter.json) | de publiserte oppskriftene med fasit, med redaktørendringer lagt på | `pnpm fasit:oppskriftsgrunnlag` |
 
 - Kommandoene leser databasen (krever `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` i miljøet) og
   skriver fila bare når innholdet er endret.
+- `pnpm fasit:sjekk` sier om alle tre fortsatt er gjeldende. Testen i CI ser bare de committede filene, så
+  kjør sjekken før du leverer en fasit, og når en oppskrift, en pris eller et klimatall er endret.
+- Er en oppskrift endret på nettstedet: kjør `pnpm fasit:oppskriftsgrunnlag`. Testen feiler da og viser
+  hvilke linjer som avviker. Regn dem ut på nytt for hånd i samme PR. Notat, form, tilstand og seksjon
+  sammenlignes ikke, fordi de ikke inngår i beregningen.
 - Med `-- --sjekk` (f.eks. `pnpm fasit:klimagrunnlag -- --sjekk`) sier de bare om eksporten fortsatt er
   gjeldende, og hvilke ingredienser som er nye, endret eller fjernet.
 - Når en pris eller et klimatall en fasit bruker er byttet i databasen: kjør eksporten, regn linjen ut på

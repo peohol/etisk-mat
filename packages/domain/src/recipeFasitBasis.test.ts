@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem } from "./evidence";
 import { IngredientPriceSnapshot } from "./priceSnapshot";
+import type { Recipe } from "./recipe";
+import { RecipeOverride } from "./recipeOverride";
 import {
   FasitClimateBasis,
   FasitPriceBasis,
@@ -8,6 +10,8 @@ import {
   buildFasitPriceBasis,
   diffFasitClimateBasis,
   diffFasitPriceBasis,
+  diffFasitRecipeBasis,
+  fasitSiteRecipes,
 } from "./recipeFasit";
 
 function row(ingredientId: string, id: string, extra: Partial<IngredientPriceSnapshot> = {}) {
@@ -137,5 +141,75 @@ describe("klimagrunnlaget fasiten regnes mot (#635)", () => {
         [climate("ing-mvt-dill", 0.6), climate("ing-lime", 0.39)],
       ),
     ).toEqual({ added: ["ing-lime"], changed: ["ing-mvt-dill"], removed: ["ing-chili"] });
+  });
+});
+
+describe("oppskriftene leseren får (#649)", () => {
+  // Databasens id-er er noe annet enn fil-id-ene; her er omregningen skrevet ut for hånd.
+  const DB_IDS: Record<string, string> = {
+    "recipe-egg": "db-recipe-egg",
+    "ing-egg": "db-egg",
+    "ing-salt": "db-salt",
+  };
+  const toDbId = (id: string) => DB_IDS[id] ?? id;
+  const recipe = (slug: string, status: string) =>
+    ({
+      id: `db-recipe-${slug}`,
+      slug,
+      title: slug,
+      servings: 1,
+      ingredients: [
+        { ingredientId: "db-egg", displayQuantity: 1, displayUnit: "stk", optional: false },
+      ],
+      steps: ["Stek egget."],
+      tags: [],
+      source: climate("ing-egg", 1).source,
+      status,
+      isExampleData: false,
+      createdAt: "2026-07-03T07:24:24.708Z",
+      updatedAt: "2026-07-03T07:24:24.708Z",
+    }) as unknown as Recipe;
+  const override = RecipeOverride.parse({
+    recipeId: "recipe-egg",
+    updatedBy: "redaktor@example.no",
+    ingredients: [
+      { ingredientId: "ing-egg", displayQuantity: 1, displayUnit: "stk" },
+      {
+        ingredientId: "ing-salt",
+        displayQuantity: 2,
+        displayUnit: "g",
+        canonicalQuantity: 2,
+        canonicalUnit: "g",
+      },
+    ],
+    presentation: { details: { servings: 2 } },
+  });
+  const slugs = new Set(["egg", "kladd", "vafler"]);
+
+  it("legger på redaktørendringen og tar bare med publiserte oppskrifter med fasit", () => {
+    const site = fasitSiteRecipes(
+      [
+        recipe("vafler", "published"),
+        recipe("egg", "published"),
+        recipe("kladd", "draft"),
+        recipe("uten-fasit", "published"),
+      ],
+      [override],
+      slugs,
+      toDbId,
+    );
+    expect(site.map((r) => [r.slug, r.servings, r.editorOverride])).toEqual([
+      ["egg", 2, true],
+      ["vafler", 1, false],
+    ]);
+    expect(site[0]!.ingredients.map((l) => l.ingredientId)).toEqual(["db-egg", "db-salt"]);
+    expect(JSON.stringify(site)).not.toContain("example.no");
+  });
+
+  it("finner en oppskrift redaktøren har endret siden eksporten", () => {
+    const before = fasitSiteRecipes([recipe("egg", "published")], [], slugs, toDbId);
+    const after = fasitSiteRecipes([recipe("egg", "published")], [override], slugs, toDbId);
+    expect(diffFasitRecipeBasis(before, before).changed).toEqual([]);
+    expect(diffFasitRecipeBasis(before, after).changed).toEqual(["egg"]);
   });
 });

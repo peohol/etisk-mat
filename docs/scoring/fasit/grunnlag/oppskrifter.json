@@ -1,0 +1,175 @@
+{
+  "exportedAt": "2026-12-26T06:00:23.598Z",
+  "source": "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
+  "recipes": [
+    {
+      "slug": "gresk-salat-med-vannmelon-og-feta",
+      "servings": 2,
+      "editorOverride": true,
+      "ingredients": [
+        {
+          "ingredientId": "6dd20c68-a1a6-5517-a520-3c1c09e5b3af",
+          "displayQuantity": 200,
+          "displayUnit": "g",
+          "canonicalQuantity": 200,
+          "canonicalUnit": "g",
+          "optional": false,
+          "form": "i biter"
+        },
+        {
+          "ingredientId": "795d4e75-7a8f-5fe9-a380-42986e525e18",
+          "displayQuantity": 200,
+          "displayUnit": "g",
+          "canonicalQuantity": 200,
+          "canonicalUnit": "g",
+          "optional": false
+        },
+        {
+          "ingredientId": "b9f790d1-49d3-5aa7-b52e-e1a516ed4f41",
+          "displayQuantity": 0.5,
+          "displayUnit": "stk",
+          "optional": false,
+          "form": "i tynne skiver"
+        },
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 75,
+          "displayUnit": "ml",
+          "canonicalQuantity": 75,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "312cc692-ee34-58b5-99dd-a118969e95cd",
+          "displayQuantity": 75,
+          "displayUnit": "ml",
+          "canonicalQuantity": 75,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "eb8cae8a-26d2-5b4e-9e04-6c7514e2bb06",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "slug": "speilegg",
+      "servings": 1,
+      "editorOverride": true,
+      "ingredients": [
+        {
+          "ingredientId": "38fd52ea-ad19-5aa5-bf4e-837188c8c055",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "optional": false
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "displayQuantity": 0.25,
+          "displayUnit": "ts",
+          "canonicalQuantity": 1.25,
+          "canonicalUnit": "ml",
+          "note": "Strø på",
+          "optional": false
+        },
+        {
+          "ingredientId": "eb8cae8a-26d2-5b4e-9e04-6c7514e2bb06",
+          "displayQuantity": 0.25,
+          "displayUnit": "ts",
+          "canonicalQuantity": 1.25,
+          "canonicalUnit": "ml",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "slug": "tzatziki",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "9bd3b0fa-bf0e-503a-aff3-d2db04bd4ea6",
+          "displayQuantity": 360,
+          "displayUnit": "ml",
+          "canonicalQuantity": 360,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 4,
+          "displayUnit": "stk",
+          "canonicalQuantity": 12,
+          "canonicalUnit": "g",
+          "countedUnit": "fedd",
+          "optional": false,
+          "form": "finhakket"
+        },
+        {
+          "ingredientId": "1395d672-0b84-534b-b41c-19ec19fcef24",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "note": "kan byttes med ¼ ss estragon",
+          "optional": false
+        },
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 2,
+          "displayUnit": "ss",
+          "canonicalQuantity": 30,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "7c09a72f-9a32-5968-a6dd-82853e7c95a0",
+          "displayQuantity": 4,
+          "displayUnit": "ss",
+          "canonicalQuantity": 60,
+          "canonicalUnit": "ml",
+          "optional": true
+        },
+        {
+          "ingredientId": "064f7062-bd23-5337-a029-a3ff77010e88",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "note": "små",
+          "optional": false,
+          "form": "i terninger"
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "note": "etter smak",
+          "optional": false
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "displayQuantity": 0.25,
+          "displayUnit": "ts",
+          "canonicalQuantity": 1.25,
+          "canonicalUnit": "ml",
+          "note": "etter smak",
+          "optional": false
+        }
+      ]
+    }
+  ]
+}
