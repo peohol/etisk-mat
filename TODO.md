@@ -43,9 +43,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#608](https://github.com/peohol/etisk-mat/issues/608), middels).
 - [ ] Deterministisk sjekk når standardiseringen mister en kildemengde («½ cup»)
       ([#609](https://github.com/peohol/etisk-mat/issues/609), middels).
-- [ ] Prissøket: automatisk pris gis bare for en valgt vare (ADR 20261226-sdbw), og `price_candidates`
-      henter flere treff. Gjenstår: Kunnskap kontrollerer de gamle prisradene fra navnesøk
-      ([#636](https://github.com/peohol/etisk-mat/issues/636), høy) og kjører de 18 søkene på nytt
+- [ ] Prissøket henter flere treff: Kunnskap kjører de 18 søkene på nytt og lukker saken
       ([#637](https://github.com/peohol/etisk-mat/issues/637), høy).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
