@@ -19,6 +19,7 @@ import {
   priceAssumptionNotes,
   rankPriceCandidates,
   searchPriceProducts,
+  searchPriceTerms,
   storedPriceRationale,
   toPriceCandidate,
   usesAssumedDensity,
@@ -42,6 +43,13 @@ function product(
     store: { name: store },
   } as KassalappProduct;
 }
+
+/** Treffene på ett søkeord. */
+const found = (query: string, products: KassalappProduct[]) => ({
+  query,
+  products,
+  hasMore: false,
+});
 
 const CATALOGUE: Record<string, KassalappProduct[]> = {
   "7038010000737": [
@@ -206,7 +214,7 @@ describe("kandidater og underkjenning", () => {
       offer("Bulgur 500g Jasmin", "1111111111111", 25, 500, "Joker"),
     ];
     // Siste rad kommer to ganger, slik den gjør når begge søkene finner den.
-    const candidates = rankPriceCandidates([...rows, rows[2]!], "bulgur", {});
+    const candidates = rankPriceCandidates([found("bulgur", [...rows, rows[2]!])], {});
     expect(candidates).toHaveLength(1);
     // For hånd: 60, 40 og 50 kr/kg → midten er 50 (Joker).
     expect(candidates[0]).toMatchObject({
@@ -221,15 +229,58 @@ describe("kandidater og underkjenning", () => {
     });
   });
 
+  it("treff på flere søkeord slås sammen, og viser hvilke ord som fant varen (#638)", () => {
+    const santaMaria = offer("Cayennepepper 30g Santa Maria", "7311310031234", 30, 30);
+    const candidates = rankPriceCandidates(
+      [
+        found("kajennepepper", [offer("Pepperblanding 100g", "7311310030001", 40, 100)]),
+        found("cayennepepper", [santaMaria]),
+        found("cayenne", [santaMaria]),
+      ],
+      {},
+    );
+    // Navnet passer ett av ordene, så varen kommer først selv om det første ordet ikke fant den.
+    expect(candidates.map(({ name, matchedTerms }) => [name, matchedTerms])).toEqual([
+      ["Cayennepepper 30g Santa Maria", ["cayennepepper", "cayenne"]],
+      ["Pepperblanding 100g", ["kajennepepper"]],
+    ]);
+  });
+
+  it("når kvoten tar slutt eller et søk feiler, beholdes treffene og resten meldes (#638)", async () => {
+    const page = { products: [offer("Vare", "7311310031234", 30, 30)], hasMore: false };
+    const run = (quota: number, failOn?: string) =>
+      searchPriceTerms({
+        queries: ["en", "to", "tre"],
+        takeCall: () => (quota-- > 0 ? 0 : 30),
+        search: async (query) => {
+          if (query === failOn) throw new Error("nede");
+          return page;
+        },
+      });
+    expect(await run(2)).toMatchObject({
+      ok: true,
+      searches: [{ query: "en" }, { query: "to" }],
+      skipped: ["tre"],
+    });
+    expect(await run(9, "to")).toMatchObject({
+      ok: true,
+      searches: [{ query: "en" }],
+      skipped: ["to", "tre"],
+    });
+    expect(await run(0)).toMatchObject({ ok: false, code: "unavailable" });
+    expect(await run(9, "en")).toMatchObject({ ok: false, code: "error" });
+  });
+
   it("varer uten strekkode som kan velges, utelates og slås ikke sammen (#637)", () => {
     // Faktiske treff på «sukker» 26.12.2026: tom kode og kort butikkode.
     const candidates = rankPriceCandidates(
       [
-        offer("Kakemiks uten sukker glutenfri", "", 58, 440),
-        offer("Fanta Lemon u/Sukker 0,33l", "1277", 309, 6600),
-        offer("Sukker 1kg Eldorado", "7311041000359", 38, 1000),
+        found("sukker", [
+          offer("Kakemiks uten sukker glutenfri", "", 58, 440),
+          offer("Fanta Lemon u/Sukker 0,33l", "1277", 309, 6600),
+          offer("Sukker 1kg Eldorado", "7311041000359", 38, 1000),
+        ]),
       ],
-      "sukker",
       {},
     );
     expect(candidates.map((c) => c.name)).toEqual(["Sukker 1kg Eldorado"]);
@@ -238,16 +289,17 @@ describe("kandidater og underkjenning", () => {
   it("hverdagsvaren kommer først og barnemat sist, uansett rekkefølgen i Kassalapp (#637)", () => {
     const candidates = rankPriceCandidates(
       [
-        offer("Hippis Eple Banan 100g", "1000000000001", 21, 100, "Meny", [
-          "Barneprodukter",
-          "Barnedessert",
+        found("melk", [
+          offer("Hippis Eple Banan 100g", "1000000000001", 21, 100, "Meny", [
+            "Barneprodukter",
+            "Barnedessert",
+          ]),
+          offer("Melkesjokolade 200g Freia", "1000000000002", 55, 200),
+          offer("Sjokolade m/ melk 100g", "1000000000003", 30, 100),
+          offer("Lettmelk 1kg", "1000000000004", 25, 1000),
+          offer("Melk 1kg", "1000000000005", 25, 1000),
         ]),
-        offer("Melkesjokolade 200g Freia", "1000000000002", 55, 200),
-        offer("Sjokolade m/ melk 100g", "1000000000003", 30, 100),
-        offer("Lettmelk 1kg", "1000000000004", 25, 1000),
-        offer("Melk 1kg", "1000000000005", 25, 1000),
       ],
-      "melk",
       {},
     );
     expect(candidates.map((c) => c.name)).toEqual([
@@ -263,10 +315,11 @@ describe("kandidater og underkjenning", () => {
     });
     const [banana] = rankPriceCandidates(
       [
-        offer("Smoothie Banan 90g", "1000000000006", 15, 90),
-        offer("Bananer Kg", "1000000000007", 20, 1000),
+        found("banan", [
+          offer("Smoothie Banan 90g", "1000000000006", 15, 90),
+          offer("Bananer Kg", "1000000000007", 20, 1000),
+        ]),
       ],
-      "banan",
       {},
     );
     expect(banana?.name).toBe("Bananer Kg");
@@ -602,11 +655,11 @@ describe("butikker og kilopriser som ikke stemmer (#642)", () => {
       ...[1, 2, 3, 4, 5].map((n) => sugar(n, `Sukker ${n}`, 20 + n, 1000)),
       sugar(6, "Sukker Brunt", 50, 500), // 100 kr/kg: dyrere, men ikke uvanlig
     ];
-    const ranked = rankPriceCandidates(products, "sukker", { gramPerPiece: 2 });
+    const ranked = rankPriceCandidates([found("sukker", products)], { gramPerPiece: 2 });
     expect(ranked.at(-1)).toMatchObject({ name: "Sukker løst", flags: ["uvanlig kilopris"] });
     expect(ranked.filter((candidate) => candidate.flags.length > 0)).toHaveLength(1);
     // Med for få treff vet vi ikke hva som er vanlig.
-    const few = rankPriceCandidates(products.slice(0, 4), "sukker", { gramPerPiece: 2 });
+    const few = rankPriceCandidates([found("sukker", products.slice(0, 4))], { gramPerPiece: 2 });
     expect(few.every((candidate) => candidate.flags.length === 0)).toBe(true);
   });
 });

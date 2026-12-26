@@ -28,15 +28,13 @@ import {
   describePriceObservation,
   ingredientIdsForBarcode,
   isSameAgentPriceFill,
-  kassalappErrorMessage,
   observeFromEans,
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
   priceAssumptionNotes,
   rankPriceCandidates,
-  rateLimitMessage,
-  searchPriceProducts,
+  searchPriceTerms,
   storedPriceRationale,
 } from "./price-fill-core";
 import { ruleAllowsDrainedFraction, ruleAllowsWaterDensity } from "./gap-rules";
@@ -135,6 +133,7 @@ async function storePriceVersion(
   rationale: string,
   createdBy: string,
   mode: "fill" | "update",
+  searchTerm?: string,
 ): Promise<PriceUpdateOutcome> {
   const blocked = priceGapBlockedReason(ingredient.id);
   if (blocked) return { ok: false, code: "ineligible", message: blocked };
@@ -172,6 +171,7 @@ async function storePriceVersion(
         lookupKey,
         storedPriceRationale(rationale, assumptions),
         createdBy,
+        searchTerm,
       ),
     );
   } catch {
@@ -195,6 +195,7 @@ export async function fillPriceGap(input: {
   lookupKey: string;
   rationale: string;
   filledBy?: string;
+  searchTerm?: string;
 }): Promise<GapFillOutcome> {
   const ingredient = await findIngredient(input.ingredientId);
   if (!ingredient) return { ok: false, code: "not_found", message: "Fant ikke ingrediensen." };
@@ -204,6 +205,7 @@ export async function fillPriceGap(input: {
     input.rationale,
     input.filledBy ?? AGENT_CREATED_BY_FALLBACK,
     "fill",
+    input.searchTerm,
   );
 }
 
@@ -242,7 +244,7 @@ export async function revertPriceFill(input: {
 
 export function createWebPricePort(): PricePort {
   return {
-    async searchCandidates({ ingredient: key, query, category }) {
+    async searchCandidates({ ingredient: key, queries, category }) {
       const ingredient = await findIngredient(key);
       if (!ingredient) return { ok: false, code: "not_found", message: "Fant ikke ingrediensen." };
       const blocked = priceGapBlockedReason(ingredient.id);
@@ -253,33 +255,26 @@ export function createWebPricePort(): PricePort {
           message: blocked,
         };
       }
-      const waitSeconds = searchLimiter.take(Date.now());
-      if (waitSeconds > 0) {
-        return { ok: false, code: "unavailable", message: rateLimitMessage(waitSeconds) };
-      }
-      let page;
-      try {
-        page = await searchPriceProducts({
-          query,
-          ...(category !== undefined ? { category } : {}),
-          search: (text, within) =>
-            searchProductPage(text, within !== undefined ? { category: within } : {}),
-          canSearchAgain: () => searchLimiter.take(Date.now()) === 0,
-        });
-      } catch (error) {
-        return { ok: false, code: "error", message: kassalappErrorMessage(error) };
-      }
-      const candidates = rankPriceCandidates(
-        page.products,
-        query,
-        await massContextFor(ingredient),
-      );
+      const found = await searchPriceTerms({
+        queries,
+        ...(category !== undefined ? { category } : {}),
+        search: (text, within) =>
+          searchProductPage(text, within !== undefined ? { category: within } : {}),
+        takeCall: () => searchLimiter.take(Date.now()),
+      });
+      if (!found.ok) return found;
+      const candidates = rankPriceCandidates(found.searches, await massContextFor(ingredient));
       return {
         ok: true,
         ingredient: { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName },
         candidates: candidates.slice(0, MAX_CANDIDATES),
         productsFound: candidates.length,
-        moreInKassalapp: page.hasMore,
+        searches: found.searches.map(({ query, products, hasMore }) => ({
+          query,
+          productsFound: products.length,
+          moreInKassalapp: hasMore,
+        })),
+        skippedQueries: found.skipped,
       };
     },
 
@@ -302,10 +297,10 @@ export function createWebPricePort(): PricePort {
       return new Set(ingredientIdsForBarcode(ean, observations, snapshots));
     },
 
-    async storeNewVersion({ ingredientId, lookupKey, rationale, createdBy }) {
+    async storeNewVersion({ ingredientId, lookupKey, rationale, createdBy, searchTerm }) {
       const ingredient = await findIngredient(ingredientId);
       if (!ingredient) return { ok: false, code: "not_found", message: "Fant ikke ingrediensen." };
-      return storePriceVersion(ingredient, lookupKey, rationale, createdBy, "update");
+      return storePriceVersion(ingredient, lookupKey, rationale, createdBy, "update", searchTerm);
     },
   };
 }

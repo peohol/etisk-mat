@@ -1,6 +1,8 @@
 import { z } from "zod";
-import type { AgentRole } from "@etisk-mat/domain";
+import { SEARCH_TERM_MAX, type AgentRole } from "@etisk-mat/domain";
 import type { ActionDefinition, ActionResult } from "./actions";
+import { findIngredient } from "./ingredientLookup";
+import { searchTermsFor } from "./ingredientNames";
 import type { AgentApiPorts, Caller } from "./ports";
 
 /**
@@ -41,7 +43,7 @@ export function parsePriceLookupKey(lookupKey: string): string[] | null {
 
 /** Forklaring til gap_options for pris, der valgene ikke er en fast liste. */
 export const PRICE_GAP_OPTIONS_NOTE = {
-  howTo: `Pris har ingen fast liste. Søk med price_candidates (prøv synonymer, stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. Legg gjerne til opptil ${PRICE_LOOKUP_MAX_EANS - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737,7311041013663». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
+  howTo: `Pris har ingen fast liste. Søk med price_candidates (uten query søkes det på navnet, synonymene og søkeordene som er registrert; prøv ellers andre stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. Legg gjerne til opptil ${PRICE_LOOKUP_MAX_EANS - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737,7311041013663». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
 };
 
 /** Prisen for en vare i én butikk. */
@@ -75,7 +77,17 @@ export interface PriceCandidate {
   notConvertibleReason: string | null;
   /** Kjennetegn som tyder på at varen ikke er en vanlig hverdagsvare (økologisk, barnemat, uvanlig kilopris …). */
   flags: string[];
+  /** Søkeordene som fant varen. */
+  matchedTerms: string[];
   url: string | null;
+}
+
+/** Ett søk som er gjort, og hvor mange varer det ga. */
+export interface PriceTermSearch {
+  query: string;
+  productsFound: number;
+  /** Kassalapp har flere treff enn de som ble hentet (kilden oppgir ikke hvor mange). */
+  moreInKassalapp: boolean;
 }
 
 export type PriceSearchOutcome =
@@ -85,8 +97,9 @@ export type PriceSearchOutcome =
       candidates: PriceCandidate[];
       /** Antall ulike varer som ble hentet; kan være flere enn `candidates` viser. */
       productsFound: number;
-      /** Kassalapp har flere treff enn de som ble hentet (kilden oppgir ikke hvor mange). */
-      moreInKassalapp: boolean;
+      searches: PriceTermSearch[];
+      /** Ord det ikke ble søkt på, fordi kvoten var brukt opp eller kilden ikke svarte. */
+      skippedQueries: string[];
     }
   | { ok: false; code: "not_found" | "unavailable" | "ineligible" | "error"; message: string };
 
@@ -113,6 +126,8 @@ export interface IngredientCurrentPrice {
   packageUnit: string;
   weightSource: string;
   retrievedAt: string;
+  /** Søkeordet varen ble funnet med, når det er lagret. */
+  searchTerm: string | null;
   /** «database» = versjonert prisrad (agent eller import); «snapshot» = committet reserve. */
   origin: "database" | "snapshot";
 }
@@ -127,7 +142,8 @@ export interface PricePort {
   ingredientKeysForBarcode(ean: string): Promise<ReadonlySet<string>>;
   searchCandidates(input: {
     ingredient: string;
-    query: string;
+    /** Søkes i rekkefølge og slås sammen til én liste. */
+    queries: readonly string[];
     /** Avgrenser til varekategorier som inneholder teksten. */
     category?: string;
   }): Promise<PriceSearchOutcome>;
@@ -140,7 +156,37 @@ export interface PricePort {
     lookupKey: string;
     rationale: string;
     createdBy: string;
+    searchTerm?: string;
   }): Promise<PriceUpdateOutcome>;
+}
+
+/** Et søkeord slik agenten oppgir det. */
+export const PriceSearchTerm = z.string().trim().min(2).max(SEARCH_TERM_MAX);
+
+/** Hvor mange ord ett kall søker på, så ett oppslag ikke bruker opp kvoten mot Kassalapp. */
+export const PRICE_SEARCH_MAX_TERMS = 6;
+
+/**
+ * Ordene price_candidates søker på når agenten ikke oppgir noe selv: navnet, ordet gjeldende pris ble
+ * funnet med, synonymene og til slutt de rene søkeordene. Like ord tas bare med én gang.
+ */
+export function priceSearchTerms(input: {
+  name: string;
+  priceTerm: string | null;
+  synonyms: readonly string[];
+  searchTerms: readonly string[];
+}): string[] {
+  const terms = new Map<string, string>();
+  for (const term of [
+    input.name,
+    ...(input.priceTerm ? [input.priceTerm] : []),
+    ...input.synonyms,
+    ...input.searchTerms,
+  ]) {
+    const key = term.trim().toLocaleLowerCase("nb-NO");
+    if (key.length >= 2 && !terms.has(key)) terms.set(key, term.trim());
+  }
+  return [...terms.values()];
 }
 
 const ok = (data: unknown): ActionResult => ({ ok: true, data });
@@ -189,10 +235,16 @@ export function priceSearchNote(result: {
   shown: number;
   productsFound: number;
   moreInKassalapp: boolean;
+  skippedQueries: readonly string[];
 }): string | null {
   const cut = result.shown < result.productsFound;
-  if (!cut && !result.moreInKassalapp) return null;
+  const skipped =
+    result.skippedQueries.length > 0
+      ? `Det ble ikke søkt på ${result.skippedQueries.map((term) => `«${term}»`).join(", ")}; søk på dem med query.`
+      : null;
+  if (!cut && !result.moreInKassalapp) return skipped;
   return [
+    skipped,
     cut
       ? `Viser ${result.shown} av ${result.productsFound} varer; de minst relevante er utelatt.`
       : null,
@@ -203,17 +255,39 @@ export function priceSearchNote(result: {
     .join(" ");
 }
 
+/** Ordene som er registrert for ingrediensen (`priceSearchTerms`), eller null når den ikke finnes. */
+async function registeredSearchTerms(
+  ports: AgentApiPorts,
+  port: PricePort,
+  key: string,
+): Promise<string[] | null> {
+  const target = await port.findIngredient(key);
+  if (!target) return null;
+  const [ingredients, aliases, price] = await Promise.all([
+    ports.content.listIngredients(),
+    ports.content.listAliases(),
+    ingredientPriceForAgent(ports, target),
+  ]);
+  const row = findIngredient(ports, ingredients, target.id, target.slug);
+  return priceSearchTerms({
+    name: target.name,
+    priceTerm: price?.searchTerm ?? null,
+    synonyms: aliases.filter((alias) => alias.ingredientId === row?.id).map((alias) => alias.alias),
+    searchTerms: row ? await searchTermsFor(ports, row.id) : [],
+  });
+}
+
 export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Prøv flere søkeord: synonymer, stavemåter, produktnavn og pakningsstørrelser. Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden som lookupKey i fill_gap (pris) eller update_price.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden som lookupKey i fill_gap (pris) eller update_price, og ordet som fant varen som searchTerm.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z
       .object({
         ingredient: Ingredient,
-        query: z.string().trim().min(2).max(100),
+        query: PriceSearchTerm.optional(),
         category: z.string().trim().min(3).max(60).optional(),
       })
       .strict(),
@@ -222,23 +296,33 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
       if (!isPort(port)) return port;
       const { ingredient, query, category } = input as {
         ingredient: string;
-        query: string;
+        query?: string;
         category?: string;
       };
+      const terms =
+        query !== undefined ? [query] : await registeredSearchTerms(ports, port, ingredient);
+      if (!terms) return fail("not_found", "Fant ikke ingrediensen.");
       const result = await port.searchCandidates({
         ingredient,
-        query,
+        queries: terms.slice(0, PRICE_SEARCH_MAX_TERMS),
         ...(category !== undefined ? { category } : {}),
       });
       if (!result.ok) return fail(result.code, result.message);
-      const { candidates, productsFound, moreInKassalapp } = result;
+      const { candidates, productsFound, searches } = result;
+      const moreInKassalapp = searches.some((search) => search.moreInKassalapp);
+      const skippedQueries = [...result.skippedQueries, ...terms.slice(PRICE_SEARCH_MAX_TERMS)];
       return ok({
         ingredient: result.ingredient,
-        query,
+        searches,
         category: category ?? null,
         productsFound,
         moreInKassalapp,
-        note: priceSearchNote({ shown: candidates.length, productsFound, moreInKassalapp }),
+        note: priceSearchNote({
+          shown: candidates.length,
+          productsFound,
+          moreInKassalapp,
+          skippedQueries,
+        }),
         candidates,
       });
     },
@@ -246,23 +330,26 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "update_price",
     description:
-      "Legg inn en ny prisversjon for en ingrediens som allerede har pris (f.eks. når prisen er utdatert eller feil vare var valgt). Samme lookupKey-format som fill_gap for pris. Den gamle versjonen beholdes i historikken, og en uavhengig kontrollør får en kontrolloppgave. Hull uten pris fyller du med fill_gap.",
+      "Legg inn en ny prisversjon for en ingrediens som allerede har pris (f.eks. når prisen er utdatert eller feil vare var valgt). Samme lookupKey-format og searchTerm som fill_gap for pris. Den gamle versjonen beholdes i historikken, og en uavhengig kontrollør får en kontrolloppgave. Hull uten pris fyller du med fill_gap.",
     roles: ["kunnskap", "koordinator"],
     input: z
       .object({
         ingredient: Ingredient,
         lookupKey: z.string().trim().min(1).max(200),
         rationale: z.string().trim().min(10).max(2000),
+        searchTerm: PriceSearchTerm.optional(),
       })
       .strict(),
     handler: async (ports: AgentApiPorts, caller: Caller, input: unknown) => {
       const port = pricePortOrFail(ports);
       if (!isPort(port)) return port;
-      const { ingredient, lookupKey, rationale } = input as {
+      const { ingredient, lookupKey, rationale, searchTerm } = input as {
         ingredient: string;
         lookupKey: string;
         rationale: string;
+        searchTerm?: string;
       };
+      const foundWith = searchTerm !== undefined ? { searchTerm } : {};
       if (!parsePriceLookupKey(lookupKey)) {
         return fail("invalid_lookup", PRICE_LOOKUP_KEY_RULE);
       }
@@ -288,6 +375,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
         lookupKey,
         rationale,
         createdBy: caller.label,
+        ...foundWith,
       });
       if (!stored.ok) return fail(stored.code, stored.message);
       // Samme uavhengige kontroll som fill_gap: review_fill kan trekke tilbake nettopp denne versjonen.
@@ -296,7 +384,14 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
         subjectType: "ingredient",
         subjectId: target.id,
         subjectDetail: "price",
-        payload: { filledBy: caller.label, dimension: "price", lookupKey, rationale, update: true },
+        payload: {
+          filledBy: caller.label,
+          dimension: "price",
+          lookupKey,
+          rationale,
+          ...foundWith,
+          update: true,
+        },
         priority: 0,
         createdBy: caller.label,
       });

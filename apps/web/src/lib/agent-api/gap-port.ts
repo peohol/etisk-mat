@@ -130,6 +130,7 @@ export function createWebGapPort(): GapPort {
       lookupKey,
       rationale,
       filledBy,
+      searchTerm,
     }): Promise<GapFillOutcome> {
       // Mål dekningen på nytt rett før skriving: et hull som er fylt i mellomtiden skal ikke overskrives.
       const gap = (await loadOpenGaps()).find(
@@ -202,7 +203,7 @@ export function createWebGapPort(): GapPort {
         if (gap.agentBlockedReason) {
           return { ok: false, code: "ineligible", message: gap.agentBlockedReason };
         }
-        return fillPriceGap({ ingredientId, lookupKey, rationale, filledBy });
+        return fillPriceGap({ ingredientId, lookupKey, rationale, filledBy, searchTerm });
       }
 
       return {

@@ -45,7 +45,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
 - [ ] Prissøket kjenner butikkenes navn på ingrediensene, som «cayennepepper»
-      ([#638](https://github.com/peohol/etisk-mat/issues/638), middels).
+      ([#638](https://github.com/peohol/etisk-mat/issues/638), middels). Søket er klart
+      (ADR 20261226-zbfb). Gjenstår: legge inn navnene Kunnskap har kontrollert.
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] Publiseringsklar og linjer uten løst masse: gjenstår å ta med underoppskrifter når den første

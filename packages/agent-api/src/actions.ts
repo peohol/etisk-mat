@@ -33,6 +33,7 @@ import {
   PRICE_ACTIONS,
   PRICE_GAP_OPTIONS_NOTE,
   PRICE_LOOKUP_KEY_RULE,
+  PriceSearchTerm,
 } from "./priceActions";
 import {
   DEFAULT_LISTED_GAP_STATES,
@@ -50,6 +51,7 @@ import {
   rulesForTask,
 } from "./clarification";
 import { findIngredient, ingredientIdFor, ingredientKeys } from "./ingredientLookup";
+import { searchTermsFor } from "./ingredientNames";
 import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeImportActions } from "./recipeImports";
@@ -324,7 +326,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
+      "Hent én ingrediens (id eller slug) med aliaser (synonymer), searchTerms (ord som bare brukes i prissøket), gjeldende pris (kr/kg, vare, strekkoder og søkeordet den ble funnet med), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -340,8 +342,9 @@ export const ACTIONS = [
         );
       }
       const id = ingredientIdFor(ports, ingredient);
-      const [aliases, evidence, price, nutrition, rules] = await Promise.all([
+      const [aliases, searchTerms, evidence, price, nutrition, rules] = await Promise.all([
         ports.content.listAliases(),
+        searchTermsFor(ports, ingredient.id),
         ports.content.listEvidenceForSubject(ingredient.id),
         ingredientPriceForAgent(ports, { id, slug: ingredient.slug }),
         ingredientNutritionForAgent(ports, { id, slug: ingredient.slug }),
@@ -350,6 +353,7 @@ export const ACTIONS = [
       return ok({
         ingredient: { ...ingredient, id, databaseId: ingredient.id },
         aliases: groupAliases(aliases).get(ingredient.id) ?? [],
+        searchTerms,
         price,
         nutrition,
         evidence: summarizeEvidence(evidence),
@@ -634,7 +638,7 @@ export const ACTIONS = [
   defineAction({
     name: "fill_gap",
     description:
-      "Fyll hullet i en fill_gap-oppgave du har reservert: velg oppslag fra gap_options og begrunn valget. Koden bygger tallene fra kildesnapshotet, lagrer dem, leverer oppgaven og legger en kontrolloppgave til en uavhengig kontrollør. Avvises valget, beholder du oppgaven og kan prøve et annet oppslag eller gi den fra deg.",
+      "Fyll hullet i en fill_gap-oppgave du har reservert: velg oppslag fra gap_options og begrunn valget. Koden bygger tallene fra kildesnapshotet, lagrer dem, leverer oppgaven og legger en kontrolloppgave til en uavhengig kontrollør. For pris: oppgi også searchTerm, ordet som fant varen (matchedTerms i price_candidates). Avvises valget, beholder du oppgaven og kan prøve et annet oppslag eller gi den fra deg.",
     roles: ["kunnskap", "koordinator"],
     input: z
       .object({
@@ -642,6 +646,7 @@ export const ACTIONS = [
         claimToken: z.string().uuid(),
         lookupKey: z.string().trim().min(1).max(200),
         rationale: z.string().trim().min(10).max(2000),
+        searchTerm: PriceSearchTerm.optional(),
         attempts: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
       })
       .strict(),
@@ -657,6 +662,9 @@ export const ACTIONS = [
           "wrong_task",
           "Dette er ikke en fill_gap-oppgave for et hull agenter kan fylle.",
         );
+      }
+      if (input.searchTerm !== undefined && dimension.data !== "price") {
+        return fail("invalid_input", "searchTerm gjelder bare pris.");
       }
       const options = gapLookupOptions(dimension.data);
       const validLookup =
@@ -688,6 +696,7 @@ export const ACTIONS = [
         lookupKey: input.lookupKey,
         rationale: input.rationale,
         filledBy: caller.label,
+        ...(input.searchTerm !== undefined ? { searchTerm: input.searchTerm } : {}),
       });
       const orderReview = (payload: Record<string, unknown>) =>
         ports.queue.enqueue({
@@ -724,6 +733,7 @@ export const ACTIONS = [
         dimension: dimension.data,
         lookupKey: input.lookupKey,
         rationale: input.rationale,
+        ...(input.searchTerm !== undefined ? { searchTerm: input.searchTerm } : {}),
         stored: filled.stored,
       };
       // Bestill uavhengig kontroll FØR oppgaven leveres, så en feilet levering aldri etterlater en

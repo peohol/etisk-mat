@@ -280,6 +280,11 @@ create table ingredient_aliases (
 );
 ```
 
+### ingredient_search_terms
+Ord som bare brukes i prissøket (ADR 20261226-zbfb), for eksempel «rødvinseddik» for vineddik. Skilt fra
+`ingredient_aliases`, så de aldri brukes til å koble en oppskrift til en ingrediens.
+Definisjon: `supabase/migrations/20261226110000_ingredient_search_terms.sql`.
+
 ### recipes
 Speiler `Recipe`. **Implementert** i Fase 8B-2C-i (`supabase/migrations/`). `source` er påkrevd →
 `source_snapshot_id not null`. `ingredients` er egen tabell (under); `steps` lagres som `text[]`.
