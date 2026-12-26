@@ -24,5 +24,7 @@
     "Refrigerate at least 4 hours."
   ],
   "category": "Salad recipes",
+  "servings": 8,
+  "servingsText": "Servings = 8",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tabbouleh_I"
 }
