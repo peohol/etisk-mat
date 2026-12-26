@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import {
   ProvenanceRun,
@@ -72,8 +73,9 @@ export async function runAgent<TSchema extends z.ZodTypeAny>(
   options: RunAgentOptions<TSchema>,
 ): Promise<RunAgentResult<z.infer<TSchema>>> {
   const now = options.now ?? (() => new Date());
-  let idCounter = 0;
-  const createId = options.createId ?? (() => `run-${now().getTime()}-${(idCounter += 1)}`);
+  // Klokkeslettet er bare for lesbarhet. Kjøringsloggen lagres med id-en som filnavn, og to prosesser kan
+  // starte i samme millisekund, så id-en må være unik i seg selv.
+  const createId = options.createId ?? (() => `run-${now().getTime()}-${randomUUID()}`);
 
   const startedAt = now().toISOString();
   const inputHash = contentHash(options.prompt);
