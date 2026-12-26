@@ -73,15 +73,15 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 |---|---:|---|---:|---:|
 | Yoghurt naturell | 360,00 | P&N «Milk» | 3,15 | 1,1340 |
 | Hvitløk | 12,00 | P&N «Onions & Leeks» | 0,50 | 0,0060 |
-| Dill | 1,80 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
+| Dill | 1,80 | P&N «Other Vegetables» (stedfortreder, se merknader) | 0,53 | 0,0010 |
 | Olivenolje | 27,00 | P&N «Olive Oil» | 5,42 | 0,1463 |
 | Sitronsaft (valgfri) | 60,00 | P&N «Citrus Fruit» | 0,39 | 0,0234 |
 | Agurk | 650,00 | P&N «Other Vegetables» | 0,53 | 0,3445 |
-| Salt | 6,50 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
-| Pepper | 0,75 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
-| **Sum** | | | | **1,6542** |
-| **Per porsjon (÷ 4)** | | | | **0,4136** (vist: 0,41 kg) |
-| Intensitet (sum ÷ masse med klimatall 1 109,00 g) | | | | 1,492 kg CO2e per kg |
+| Salt | 6,50 | ikke aktuelt (se merknader) | – | – |
+| Pepper | 0,75 | ikke aktuelt (se merknader) | – | – |
+| **Sum** | | | | **1,6552** |
+| **Per porsjon (÷ 4)** | | | | **0,4138** (vist: 0,41 kg) |
+| Intensitet (sum ÷ masse med klimatall 1 110,80 g) | | | | 1,490 kg CO2e per kg |
 
 ## 4. Pris
 
@@ -105,7 +105,7 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 - **«2 små agurker»:** Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og (når den finnes) pris.
 - **Salt:** Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.
 - Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.
-- **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill (1,8 g) er et dokumentert hull uten miljøkilde. Bidraget er under 0,1 % av massen.
+- **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill (1,8 g) bruker P&N «Other Vegetables» som stedfortreder etter regel 2ee2b97e om ferske urter. Klimabeviset ligger i databasen (lagt inn 09.12.2026) og er eksportert til [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json). Klima er dermed fullstendig. Rettet 26.12.2026 ([#635](https://github.com/peohol/etisk-mat/issues/635)); før sa fasiten at dill manglet klimatall.
 - **Pris:** Yoghurt og agurk mangler pris, så prisen er bare en delsum av 9,7 % av massen. Det reelle beløpet per porsjon er ukjent. Kontrollert 14.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): databasen har eldre redaktørpriser for begge (`ingredient_admin_evidence`, 49,8 og 74,75 kr/kg, juli 2026). Oppskriftsskåringen bruker dem ikke, men hull-oversikten teller dem som dekket, så agentene kan verken fylle eller oppdatere prisen ([#628](https://github.com/peohol/etisk-mat/issues/628)). Forslag når hullet kan fylles: «Yoghurt Naturell 500g Tine» og «Agurk Norge, 1 stk». Fasiten bruker den gjeldende DB-prisen for dill («Dill 40g pakke», Meny, 39,90 kr, 2026-12-10). Snapshotet har også en potteplante («Dill 6,5cm Potte», 22,90 kr / 200 g = 114,50 kr/kg), men potteplantens vekt omfatter jord og potte og er ikke representativ.
 
 ## Sammenligning med appen
@@ -120,6 +120,8 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Mettet / sukker / fiber / salt | 2,931 / 7,464 / 0,781 / 1,688 g | 2,931 / 7,464 / 0,781 / 1,688 g | likt |
 | Klima | 0,4136 kg CO2e | 0,4136 kg CO2e, merket «minstemål» | likt tall. Merknaden er formelt riktig (dill mangler), se [#620](https://github.com/peohol/etisk-mat/issues/620) |
 | Pris | **mangler** (delsum 4,24 kr for 9,7 % av massen) | 3,8 kr (2,9–5,5), merket «minstemål» | **avvik:** appen viser et beløp når 90 % av massen mangler pris ([#621](https://github.com/peohol/etisk-mat/issues/621)). Manglende priser: [#623](https://github.com/peohol/etisk-mat/issues/623) |
+
+Oppdatert 26.12.2026: med klimabeviset for dill (#635) er klima 0,4138 kg CO2e per porsjon og fullstendig, både i fasiten og i appen. Klimaraden i tabellen over viser status 13.12.2026.
 
 Oppdatert 14.12.2026: #621 er rettet (ADR 20261214-0rc7). Appen viser nå «Mangler pris for yoghurt naturell og agurk» i stedet for et beløp.
 

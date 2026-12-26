@@ -1,11 +1,9 @@
 import { cache } from "react";
 import type { EvidenceItem } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminEvidenceRepository } from "@etisk-mat/repository";
-import { ingredientDbIdForFileId, knownIngredientFileIds } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
-import { loadPipelineReference } from "@/data/published-recipes";
 import {
-  expandAdminEvidence,
+  appAdminEvidenceExpansion,
   scoredDbAdminEvidenceByIngredientId,
   type AdminEvidenceExpansion,
 } from "@/data/admin-evidence-expansion";
@@ -48,14 +46,6 @@ export const loadActiveAdminEvidenceByIngredientId = cache(
  * Bevisene oppskriftsskåringen bruker for én forespørsel: DB-bevisene foran de committede filbevisene
  * (samme ingrediens og dimensjon). Uten databasen gjelder filbevisene alene.
  */
-export const loadActiveAdminEvidenceExpansion = cache(async (): Promise<AdminEvidenceExpansion> => {
-  // Bevis lagret på en live ingrediens' database-id teller på fil-id-en (felles id-bro).
-  return expandAdminEvidence(
-    loadPipelineReference().adminEvidence,
-    await loadIngredientAdminEvidence(),
-    {
-      fileIds: knownIngredientFileIds(),
-      toDbId: ingredientDbIdForFileId,
-    },
-  );
-});
+export const loadActiveAdminEvidenceExpansion = cache(async (): Promise<AdminEvidenceExpansion> =>
+  appAdminEvidenceExpansion(await loadIngredientAdminEvidence()),
+);

@@ -9,26 +9,17 @@ import {
   groupEvidenceByIngredient,
   preferDbEvidence,
   relevantDbAdminEvidence,
+  stableJson,
   type EvidenceItem,
 } from "@etisk-mat/domain";
+import { ingredientDbIdForFileId, knownIngredientFileIds } from "./ingredient-id-bridge";
+import { loadPipelineReference } from "./published-recipes";
 
 export interface AdminEvidenceExpansion {
   /** Bevisene per ingrediens-id, DB foran filene for samme ingrediens og dimensjon. */
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Innholdssignatur av DB-bevisene (for cache-nøkler). «seed» når databasen ikke har noen. */
   signature: string;
-}
-
-/** Stabil JSON med sorterte nøkler, så samme innhold alltid gir samme tekst. */
-function stableJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
-  if (value !== null && typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
 }
 
 /**
@@ -77,4 +68,18 @@ export function expandAdminEvidence(
     merged.set(ingredientId, preferDbEvidence(merged.get(ingredientId) ?? [], dbItems));
   }
   return { evidenceByIngredientId: merged, signature: signatureOf(relevant) };
+}
+
+/**
+ * Bevisene appen skårer oppskriftene med: DB-bevisene foran de committede filbevisene, med id-broen så
+ * bevis lagret på en ingrediens' database-id teller på fil-id-en. Felles for live-appen og fasittesten
+ * (#635), så testen aldri regner med et annet grunnlag enn brukeren ser.
+ */
+export function appAdminEvidenceExpansion(
+  dbEvidence: readonly EvidenceItem[],
+): AdminEvidenceExpansion {
+  return expandAdminEvidence(loadPipelineReference().adminEvidence, dbEvidence, {
+    fileIds: knownIngredientFileIds(),
+    toDbId: ingredientDbIdForFileId,
+  });
 }

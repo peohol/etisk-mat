@@ -1,8 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { FasitPriceBasis, RecipeFasit, type Recipe } from "@etisk-mat/domain";
+import { FasitClimateBasis, FasitPriceBasis, RecipeFasit, type Recipe } from "@etisk-mat/domain";
 import { expandPriceSnapshots } from "@etisk-mat/public-data";
+import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
 import { compareWithFasit, fasitRecipe, formatDeviations } from "@/lib/recipe-fasit";
@@ -14,9 +15,10 @@ import { compareWithFasit, fasitRecipe, formatDeviations } from "@/lib/recipe-fa
  * apps/web leser docs/scoring/fasit/ (`kontrollomfang.leser`), så CI kjører testen når fasiten,
  * beregningen (scoring/domain), mengdedata eller priser endres.
  *
- * Pris: live-appen legger de versjonerte prisradene i databasen foran det committede Kassalapp-
- * snapshotet (ADR 0177). Testen gjør det samme med den committede eksporten av radene
- * (`grunnlag/prisrader.json`, `pnpm fasit:prisgrunnlag`), så den ser samme pris som live-appen (#628).
+ * Grunnlaget i databasen: live-appen legger de versjonerte prisradene og klimabevisene i databasen foran
+ * de committede filene (ADR 0177). Testen gjør det samme med committede eksporter av dem
+ * (`grunnlag/prisrader.json` og `grunnlag/klimabevis.json`), så den ser samme pris og klima som
+ * live-appen (#628, #635).
  */
 
 const FASIT_DIR = fileURLToPath(new URL("../../../../docs/scoring/fasit/", import.meta.url));
@@ -29,10 +31,13 @@ const fasitFiles = readdirSync(FASIT_DIR)
     fasit: RecipeFasit.parse(JSON.parse(readFileSync(`${FASIT_DIR}${name}`, "utf8"))),
   }));
 
-const priceBasis = FasitPriceBasis.parse(
-  JSON.parse(readFileSync(`${FASIT_DIR}grunnlag/prisrader.json`, "utf8")),
+function readBasis(name: string): unknown {
+  return JSON.parse(readFileSync(`${FASIT_DIR}grunnlag/${name}`, "utf8"));
+}
+const prices = expandPriceSnapshots(FasitPriceBasis.parse(readBasis("prisrader.json")).snapshots);
+const adminEvidence = appAdminEvidenceExpansion(
+  FasitClimateBasis.parse(readBasis("klimabevis.json")).evidence,
 );
-const prices = expandPriceSnapshots(priceBasis.snapshots);
 
 const corpus = loadFallbackRecipes();
 const recipesById = new Map<string, Recipe>(corpus.map((recipe) => [recipe.id, recipe]));
@@ -51,6 +56,7 @@ function viewFor(fasit: RecipeFasit) {
     undefined,
     undefined,
     prices,
+    adminEvidence,
   );
 }
 
