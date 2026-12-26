@@ -208,6 +208,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       [oppskriftskategorier](docs/product/oppskriftskategorier.md) (#826).
 - [x] Utstyr i kategorier med ikoner, på oppskriftssiden og i matlagingsmodus, der oversikten kan skjules
       (#613, ADR 20261226-yheh).
+- [x] Oppskrifter har måltid, serveringsrolle og rettstype, med eget filter for hver
+      ([#825](https://github.com/peohol/etisk-mat/issues/825), ADR 20261226-j4cn).
+- [ ] Krev serveringsrolle for alt som publiseres, når oppskriftene som finnes har fått kategorier
+      ([#825](https://github.com/peohol/etisk-mat/issues/825)).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker
       ([#613](https://github.com/peohol/etisk-mat/issues/613), lav).
 - [ ] Driftsklar før åpning: gjenopprettingsøvelse, dev/prod-skille og Mattilsynet-gaten

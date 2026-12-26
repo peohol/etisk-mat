@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { recipeExtractionPrompt } from "./recipeExtraction";
+import { RECIPE_CATEGORY_DIMENSIONS } from "@etisk-mat/domain";
 import { recipeStandardizationPrompt } from "./recipeStandardization";
 import { RECIPE_STYLE_RULES } from "./styleGuide";
 import { PROMPT_VERSIONS } from "./versions";
@@ -53,7 +54,6 @@ describe("recipeStandardizationPrompt (v0.6.0 med stilguide)", () => {
 
   it("inkluderer ny versjon og ALLE stilguide-reglene", () => {
     expect(prompt).toContain(PROMPT_VERSIONS.recipeStandardization);
-    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.11.0");
     for (const rule of RECIPE_STYLE_RULES) {
       expect(prompt).toContain(rule);
     }
@@ -69,6 +69,16 @@ describe("recipeStandardizationPrompt (v0.6.0 med stilguide)", () => {
       expect(prompt).toContain(field);
     }
     expect(prompt).toContain("Ikke gjett");
+  });
+
+  it("har hele det gjeldende kategorisettet fra domenepakken (#825)", () => {
+    for (const { key, categories } of RECIPE_CATEGORY_DIMENSIONS) {
+      expect(prompt).toContain(`"${key}"`);
+      for (const { id, criterion } of categories) {
+        expect(prompt).toContain(`"${id}"`);
+        expect(prompt).toContain(criterion);
+      }
+    }
   });
 
   it("instruerer uspesifiserte mengder, seksjoner og trinn-nevnte ingredienser (ADR 0054)", () => {

@@ -402,7 +402,7 @@ function withDeterministicProvenance(
         ...value,
         ...(existing ? { id: existing.id, slug: existing.slug } : {}),
         // Kategoriene som alt er vurdert, gjelder også når kilden hentes på nytt (#825).
-        ...(existing?.categories ? { categories: existing.categories } : {}),
+        ...(existing && hasServingRole(existing) ? { categories: existing.categories } : {}),
         source: {
           id: `srcmeta-${recipeId.replace(/^recipe-/, "")}`,
           sourceRecordId: context.candidate.sourceRecordId,

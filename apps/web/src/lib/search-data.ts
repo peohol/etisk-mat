@@ -1,4 +1,4 @@
-import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB, recipeCategoryGroups } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
@@ -25,7 +25,7 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     priceRangeLowNok: recipe.priceRangeLowNok,
     priceRangeHighNok: recipe.priceRangeHighNok,
     energyPerServingKcal: recipe.energyPerServingKcal,
-    tags: recipe.tags,
+    categories: recipe.categories,
     scores: recipe.scores,
     dietChips: recipe.dietChips,
     rating: recipe.rating
@@ -36,6 +36,9 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
       recipe.title,
       recipe.description ?? "",
       recipe.tags.join(" "),
+      ...recipeCategoryGroups(recipe.categories).flatMap(({ categories }) =>
+        categories.map(({ label }) => label),
+      ),
       recipe.ingredients.map((ingredient) => ingredient.name).join(" "),
     ]
       .join(" ")

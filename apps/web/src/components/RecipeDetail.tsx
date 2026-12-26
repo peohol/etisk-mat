@@ -7,6 +7,7 @@ import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import {
   hasEstimatedQuantityNote,
   quantityText,
+  recipeCategoryGroups,
   STEP_PHASES,
   stepKindPhaseTitle,
 } from "@etisk-mat/domain";
@@ -558,6 +559,16 @@ export function RecipeDetail({
       {recipe.dietCondition}.
     </p>
   ) : null;
+  // Rettstype først: den sier mest om retten. Dempet tekst, så merkelappene om kosthold står alene (#825).
+  const categoryGroups = recipeCategoryGroups(recipe.categories).reverse();
+  const categoryLine =
+    categoryGroups.length > 0 ? (
+      <ul className="em-categoryline" aria-label="Kategorier">
+        {categoryGroups.map(({ key, categories }) => (
+          <li key={key}>{commaList(categories.map(({ label }) => label))}</li>
+        ))}
+      </ul>
+    ) : null;
   const ratingRow =
     recipe.rating && recipe.rating.count > 0 ? (
       <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
@@ -628,6 +639,7 @@ export function RecipeDetail({
                 {recipe.description}
               </p>
             ) : null}
+            {categoryLine}
             {dietConditionNote}
             {imageEditor}
             {actionsRow}
@@ -657,6 +669,7 @@ export function RecipeDetail({
               {chipsRow}
               {ratingRow}
             </div>
+            {categoryLine}
             {dietConditionNote}
             {actionsRow}
           </>

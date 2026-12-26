@@ -53,6 +53,7 @@ const RECIPE = {
   id: "recipe-potetmos",
   title: "Potetmos",
   slug: "potetmos",
+  categories: { meals: ["middag"], servingRoles: ["tilbehor"], dishTypes: [] },
   servings: 2,
   servingsNotInSource: true,
   ingredients: [{ ingredientId: "ing-smor", unspecifiedQuantity: true, note: "etter smak" }],
@@ -144,6 +145,7 @@ const STANDARDIZED = {
   id: "recipe-kremet-potetmos",
   title: "Kremet potetmos",
   slug: "kremet-potetmos",
+  categories: { meals: [], servingRoles: ["hovedrett"], dishTypes: [] },
   servings: 4,
   servingsNotInSource: undefined,
   ingredients: [
@@ -200,6 +202,8 @@ describe("handleOrderedRefetches", () => {
       id: "recipe-potetmos",
       slug: "potetmos",
       title: "Kremet potetmos",
+      // Kategoriene som alt er vurdert, står (#825).
+      categories: RECIPE.categories,
       servings: 4,
       createdAt: FETCHED,
       source: { id: "srcmeta-potetmos", retrievedAt: NOW },

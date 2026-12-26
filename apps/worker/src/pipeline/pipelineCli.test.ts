@@ -99,6 +99,7 @@ const VALID_RECIPE = {
   title: "Linsegryte med gulrot",
   slug: "linsegryte-med-gulrot",
   servings: 4,
+  categories: { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: ["gryterett"] },
   ingredients: [
     {
       ingredientId: "ing-rode-linser",
@@ -370,6 +371,7 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
       title: "Linsestuing",
       slug: "linsestuing-mal",
       servings: 4,
+      categories: { meals: ["middag"], servingRoles: ["hovedrett"], dishTypes: ["gryterett"] },
       ingredients: [
         { ingredientId: "ing-rode-linser", unspecifiedQuantity: true, note: "etter smak" },
         { ingredientId: "ing-salt", unspecifiedQuantity: true, note: "etter smak" },

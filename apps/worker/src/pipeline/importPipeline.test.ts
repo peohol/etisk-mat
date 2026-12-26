@@ -183,6 +183,30 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     expect(result.recipe).toMatchObject({ servings: 4, servingsNotInSource: true });
   });
 
+  it("stopper uten serveringsrolle og ved ukjent kategori, og tar vare på gyldige (#825)", async () => {
+    const importWith = async (categories: unknown) => {
+      const client = stubClient({
+        "recipe-standardization": () => JSON.stringify({ ...VALID_RECIPE, categories }),
+      });
+      const { deps, savedCandidates } = memoryDeps({ client });
+      return { result: await runImportPipeline(INPUT, deps), candidate: savedCandidates.at(-1) };
+    };
+    for (const categories of [undefined, { meals: ["middag"], dishTypes: ["suppe"] }]) {
+      const { result, candidate } = await importWith(categories);
+      expect(result.haltedAt).toBe("standardize");
+      expect(candidate?.lastError).toContain("mangler serveringsrolle");
+    }
+    const unknown = await importWith({ servingRoles: ["hovedrett"], dishTypes: ["supe"] });
+    expect(unknown.result.haltedAt).toBe("standardize");
+    // Bare serveringsrollen kreves.
+    const { result } = await importWith({ servingRoles: ["tilbehor", "snacks"] });
+    expect(result.recipe?.categories).toEqual({
+      meals: [],
+      servingRoles: ["tilbehor", "snacks"],
+      dishTypes: [],
+    });
+  });
+
   it("stopper når oppskriften har et annet antall porsjoner enn kilden (#674)", async () => {
     const client = stubClient({
       "recipe-standardization": () => JSON.stringify({ ...VALID_RECIPE, servings: 2 }),
