@@ -26,6 +26,12 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/foo\\bar")).toBe("/konto");
   });
 
+  it.each(["\t", "\n", "\r", "\0", "\u0085"])("avviser kontrolltegn (%j)", (character) => {
+    expect(safeNextPath(`/${character}/evil.com`)).toBe("/konto");
+    expect(safeNextPath(`${character}//evil.com`)).toBe("/konto");
+    expect(safeNextPath(`/favoritter${character}`)).toBe("/konto");
+  });
+
   it("respekterer en egendefinert fallback", () => {
     expect(safeNextPath(undefined, "/")).toBe("/");
   });

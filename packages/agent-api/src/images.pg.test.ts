@@ -57,6 +57,18 @@ describe.skipIf(!DATABASE_URL)("bildeforslag og innlogging mot ephemeral Postgre
       )
     ).rows.length;
 
+  /** Venter til et annet kall faktisk står og venter på en lås, så testen treffer samtidigheten. */
+  async function waitForLock() {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const { rows } = await pool.query(
+        "select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'",
+      );
+      if (rows.length > 0) return;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    throw new Error("Ingen ventet på en lås");
+  }
+
   beforeAll(async () => {
     pool = createPgPool(DATABASE_URL as string);
     await applyMigrations(pool);
@@ -130,6 +142,33 @@ describe.skipIf(!DATABASE_URL)("bildeforslag og innlogging mot ephemeral Postgre
     expect(
       await approve(third.id, "ingredient/ing-a/to.webp", "ingredient/ing-a/en.webp"),
     ).toMatchObject({ ok: true, replacedPath: "ingredient/ing-a/en.webp" });
+  });
+
+  it("overskriver ikke et bilde som lagres samtidig for et motiv uten bilde", async () => {
+    const { id } = await submit("ing-a", "a");
+    const editor = await pool.connect();
+    try {
+      await editor.query("begin");
+      await editor.query("select upsert_entity_image($1)", [
+        JSON.stringify({
+          entityType: "ingredient",
+          entityId: "ing-a",
+          storagePath: "ingredient/ing-a/manuelt.jpg",
+          width: 1536,
+          height: 1024,
+          sourceKind: "manual_upload",
+        }),
+      ]);
+      const approval = approve(id, "ingredient/ing-a/ny.webp", null);
+      await waitForLock();
+      await editor.query("commit");
+      expect(await approval).toEqual({ ok: false, code: "image_changed" });
+    } finally {
+      editor.release();
+    }
+    const { rows } = await pool.query("select storage_path from entity_images");
+    expect(rows).toEqual([{ storage_path: "ingredient/ing-a/manuelt.jpg" }]);
+    expect(await status(id)).toMatchObject({ status: "pending" });
   });
 
   it("et forkastet bilde får merknaden og kan sendes inn på nytt", async () => {
@@ -216,6 +255,27 @@ describe.skipIf(!DATABASE_URL)("bildeforslag og innlogging mot ephemeral Postgre
     expect(await owner("t2")).toBeDefined();
     const { rows } = await pool.query("select revoked_at from agent_keys where id = $1", [keyId]);
     expect(rows[0].revoked_at).toBeNull();
+  });
+
+  it("to koder vekslet inn samtidig gir én aktiv tilkobling", async () => {
+    await addCode("kode1");
+    await addCode("kode2");
+    const first = await pool.connect();
+    try {
+      await first.query("begin");
+      await first.query(
+        "select agent_oauth_exchange($1, $2, $3, 'utfordring', 'ChatGPT', $4, $5)",
+        [hashAgentKey("kode1"), CLIENT, REDIRECT, hashAgentKey("t1"), hashAgentKey("t1-fornyelse")],
+      );
+      const second = exchange("kode2", "t2");
+      await waitForLock();
+      await first.query("commit");
+      expect(await second).toBe(true);
+    } finally {
+      first.release();
+    }
+    expect(await activeConnections()).toBe(1);
+    expect(await owner("t2")).toBeDefined();
   });
 
   it("fornyelse bytter token; gjenbruk senere trekker tilkoblingen tilbake", async () => {

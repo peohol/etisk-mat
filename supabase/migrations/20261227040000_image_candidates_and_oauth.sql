@@ -86,8 +86,11 @@ begin
   if not found or c.status <> 'pending' then
     return jsonb_build_object('ok', false, 'code', 'not_pending');
   end if;
+  -- Hele tabellen, ikke bare raden: mangler motivet bilde, finnes det ingen rad å låse, og et bilde lagret
+  -- samtidig fra oppskrifts- eller ingredienssiden ville blitt overskrevet. Lesing går som vanlig imens.
+  lock table entity_images in share row exclusive mode;
   select storage_path into v_current from entity_images
-    where entity_type = c.entity_type and entity_id = c.entity_id for update;
+    where entity_type = c.entity_type and entity_id = c.entity_id;
   if v_current is distinct from p_expected_path then
     return jsonb_build_object('ok', false, 'code', 'image_changed');
   end if;
@@ -177,6 +180,8 @@ declare
   c agent_oauth_tokens;
   v_key uuid;
 begin
+  -- Én innveksling om gangen, ellers kan to koder samtidig gi hver sin aktive tilkobling.
+  perform pg_advisory_xact_lock(hashtext('agent_oauth_exchange'));
   select * into c from agent_oauth_tokens where token_hash = p_code_hash and kind = 'code' for update;
   if not found then return false; end if;
   if c.used_at is not null then

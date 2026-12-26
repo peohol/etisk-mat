@@ -5,9 +5,10 @@
  *
  * Backslash avvises helt: nettlesere normaliserer «\» til «/», så «/\evil.com» ville blitt
  * protokoll-relativt («//evil.com» → https://evil.com/) og omgått sjekken. Interne stier trenger
- * aldri backslash, så vi forkaster alt som inneholder det.
+ * aldri backslash, så vi forkaster alt som inneholder det. Det samme gjelder kontrolltegn, som nettlesere
+ * fjerner når de leser adressen.
  */
 export function safeNextPath(raw: string | null | undefined, fallback = "/konto"): string {
-  if (!raw || raw.includes("\\")) return fallback;
+  if (!raw || /[\\\p{Cc}]/u.test(raw)) return fallback;
   return raw.startsWith("/") && !raw.startsWith("//") ? raw : fallback;
 }
