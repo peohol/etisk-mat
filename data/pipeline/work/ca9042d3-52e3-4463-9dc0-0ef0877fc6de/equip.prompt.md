@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.9.0)
+# Oppgave (versjon guided-step-generation@0.10.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -79,6 +79,10 @@ navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
   (boller, skåler, målebeger) og ovnen som brukes i et trinn SKAL stå på utstyrslisten (R8).
   Standard håndredskap (kniv, skjærefjøl, sleiv, stekespade, måleskjeer, kjøkkenvekt) står KUN
   på utstyrslisten og skrives ikke inn i trinnteksten (R11) – de er implisert av handlingen.
+  Navnet slutter på det vanlige ordet for tingen, i ubestemt form, med antall og størrelse foran:
+  «løkbolle», «stor gryte», «2 målebegre», «liten skål til krydder». Appen setter kategorien (kniver,
+  redskaper, boller …) ut fra navnet, så ikke skriv kategorier. En beholder har SAMME navn i
+  `equipment` og som `label` i `introducesContainers`.
 
 ## Felt per steg (RecipeStep)
 - `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, gather_ingredients,
@@ -115,21 +119,20 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 3): Linjen sier «ca. ¾ av tomatens vekt». Regel 52df4004 (grants relative_quantity) sier at koden regner ut relative mengder fra standardvekten til den andre ingrediensen. Mengden er derfor ¾ av standardvekten for 1 middels tomat (linje 0), regnet ut av koden. Kontroll: Godkjent. Linjens eget notat «ca. ¾ av tomatens vekt» viser entydig til linje 0 (Tomat, 1 stk middels). Regel 52df4004 er avgjort av redaksjonen, gjelder mozzarella og gir lov til relative_quantity. Tallet kommer fra koden (derivedQuantity, method relative_quantity), ikke fra agenten: 0,75 × 95 g = 71,25 g, avrundet til 71 g. De 95 g/stk er tomatens kildebelagte standardvekt fra Matvaretabellen (06.754 «Tomat, uspesifisert, rå», gramPerPiece 95). Agenten foreslo nøyaktig kodens tall i gram, og notatet er beholdt. Skårendringene stopper ikke godkjenningen. At helse faller litt, er en naturlig følge av at 71 g ost tas med. At dyrevelferd og etikk går fra 100/82,5 til ingen skår, betyr at et animalsk produkt nå teller med uten velferdsdata. Det er mer ærlig enn før, da osten ble utelatt og dyrevelferd sto på 100. Det er et datahull, ikke en feil i mengden. Kandidaten kjøres på nytt (requeue), så skårene beregnes på nytt i pipelinen.
-- Uklar/uspesifisert mengde (linje 6): Regel 02565d9c (grants accept_unspecified) sier at valgfritt krydder uten mengde beholdes som «etter smak», uten mengde og ikke valgfritt, og regnes ikke med i skårene. Etter #559 gjør accept_unspecified linjen ikke-valgfri og setter «etter smak» foran det eksisterende notatet «eller oregano og pepper». Kontroll: Godkjent. Regel 02565d9c sier at valgfritt krydder uten mengde beholdes som «etter smak», uten mengde, og ikke regnes med i skårene. Forslaget (accept_unspecified, note «etter smak») er en lovlig handling for dette problemet. Linje 5 (Italiensk krydder) har allerede unspecifiedQuantity=true, så handlingen kan brukes. Forhåndsvisningen i payload viser ingen endring (før = etter, fortsatt valgfri). Den er beregnet av utrullingen fra før PR #559 (edc6deb, merget 04:13, oppgaven ble opprettet 04:13:41) og er derfor utdatert. Jeg leste koden som vil anvende forslaget, i origin/main (packages/domain/src/reviewResolutionPlan.ts, case accept_unspecified). Den setter unspecifiedAccepted=true og optional=false. Notatet «eller oregano og pepper» er ikke en fast formulering og begynner ikke med «etter smak», så det blir «etter smak, eller oregano og pepper». Det eksisterende alternativet beholdes. Linjen er fortsatt uten mengde og inngår dermed ikke i mengdebaserte skårer. Dette oppfyller regelen og retter det som førte til at forrige forslag ble avvist. Forbehold: resultatet forutsetter at neste kjøring bruker main etter edc6deb. Ved re-kjøring må dere kontrollere at linjen faktisk er blitt ikke-valgfri og har notatet «etter smak, eller oregano og pepper».
+- Uklar/uspesifisert mengde (linje 4): Oljen dryppes over den ferdige salaten i siste steg («Drizzle some vinegar and olive oil on top»), og kilden oppgir ingen mengde, verken i ingredienslista («Olive oil») eller i stegene. Lest i kilden 26.12.2026. Da gjelder regel 92d106c8: 5 g olje per porsjon, vist som anslag. Kilden oppgir «1–2» porsjoner. Etter regel 4e3b0f5f regnes det med midten, 1,5, rundet opp til 2, og oppskriften har 2. 2 × 5 g = 10 g. Oljen stekes ikke og går ikke på brød, så reglene for stekefett og brød gjelder ikke. Balsamicoeddiken står fortsatt uten mengde, som regelen tillater. Kontroll: Kilden er lest på nytt (Wikibooks, Caprese Salad, 26.12.2026). Den sier bare «Olive oil» i ingredienslista og «Drizzle some vinegar and olive oil on top» i steg 6, uten mengde. Oljen dryppes over den ferdige salaten, ikke på brød, til steking eller i en dressing (eddik og olje skal ikke blandes). Regel 92d106c8 gjelder derfor: 5 g per porsjon. Ingen annen olje eller annet fett dryppes over. Kilden oppgir «1–2» porsjoner, som blir 2 etter regel 4e3b0f5f, og 2 × 5 g = 10 g. Skårene er regnet på nytt med nettstedets beregning og er like forhåndsvisningen: helse 63,1, miljø 39,8, dyrevelferd 73,8, etikk 56,7. Etterregnet for hånd: energien øker med ca. 89 kcal i hele oppskriften, og dyrevelferd blir (0,399 + 0,601 × √0,585)² = 73,8 fordi en større del av kaloriene er plantebasert. Eddiken kan stå uten mengde.
 
 ## Oppskrift: Caprese-salat
 Ingredienser (posisjon i klammer):
   [0] 1 stk Tomat (middels stor), kategori: grønnsak
   [1] Basilikum (noen blader), kategori: krydder_urter
-  [2] 71 g Mozzarella (ca. ¾ av tomatens vekt), kategori: meieri
-  [3] Olivenolje (til dryssing), kategori: fett_olje
+  [2] 71 g Fersk mozzarella (ca. ¾ av tomatens vekt), kategori: meieri
+  [3] 10 g Olivenolje (anslått mengde; til dryssing), kategori: fett_olje
   [4] Balsamicoeddik (til dryssing), kategori: sauser_smakstilsetninger
   [5] Italiensk krydder (etter smak, eller oregano og pepper), kategori: krydder_urter
 
 Fremgangsmåte (fritekst):
   1. Skjær tomaten i ca. 5 skiver med kniv på en skjærefjøl, og legg skivene på et serveringsfat.
-  2. Legg en skive mozzarella oppå hver tomatskive.
+  2. Legg en skive fersk mozzarella oppå hver tomatskive.
   3. Skjær et vannrett snitt halvveis inn i hver skive, og legg et basilikumblad oppå.
   4. Dryss urter over hver skive.
   5. Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen, og server fersk.

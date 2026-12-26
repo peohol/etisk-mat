@@ -45,13 +45,16 @@
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
-        "unspecifiedQuantity": true,
-        "unspecifiedAccepted": true,
-        "note": "til dryssing",
+        "displayQuantity": 10,
+        "displayUnit": "g",
+        "canonicalQuantity": 10,
+        "canonicalUnit": "g",
+        "note": "anslått mengde; til dryssing",
         "optional": false,
         "sourceLines": [
           "Olive oil"
-        ]
+        ],
+        "gramPerServing": 5
       },
       {
         "ingredientId": "ing-mvt-balsamicoeddik",
@@ -94,7 +97,7 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: en middels stor tomat, fersk mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
+        "text": "Finn frem alt: en middels stor tomat, 71 g fersk mozzarella, noen basilikumblader, ca. 10 g olivenolje og litt balsamicoeddik til dryssing, og italiensk krydder etter smak.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -110,7 +113,9 @@
             "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 3
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 10,
+            "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 4
@@ -243,13 +248,15 @@
         "id": "s-7",
         "order": 7,
         "kind": "serve",
-        "text": "Drypp litt balsamicoeddik og olivenolje over toppen uten å blande dem sammen, og server salaten fersk.",
+        "text": "Drypp ca. 10 g olivenolje og litt balsamicoeddik over toppen uten å blande dem sammen, og server salaten fersk.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 4
           },
           {
-            "recipeIngredientPosition": 3
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 10,
+            "displayUnit": "g"
           }
         ],
         "equipment": [
@@ -278,156 +285,206 @@
         "subjectId": "recipe-caprese-salat",
         "dimension": "health",
         "basis": "per_100g",
-        "value": 61.641194988306964,
-        "confidence": 0.2843137254901963,
+        "value": 63.11120829459948,
+        "confidence": 0.4259868421052636,
         "formulaVersion": "health-recipe@1.3.0",
         "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-        "computedAt": "2026-12-26T16:27:56.130Z",
+        "computedAt": "2026-12-26T19:31:56.304Z",
         "explanation": {
           "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
           "factors": [
             {
               "label": "Gunstig næringstetthet",
-              "contribution": 18.008226053069453,
-              "value": 51.452074437341295,
+              "contribution": 15.521111668154377,
+              "value": 44.34603333758394,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-754-g-fiber",
-                "ev-mvt-db-531163e9fde6-g-fiber",
+                "ev-mvt-db-d00914312ea0-g-fiber",
+                "ev-mvt-08-019-g-fiber",
                 "ev-mvt-06-754-kcal",
-                "ev-mvt-db-531163e9fde6-kcal",
+                "ev-mvt-db-d00914312ea0-kcal",
+                "ev-mvt-08-019-kcal",
                 "ev-mvt-06-754-g-protein",
-                "ev-mvt-db-531163e9fde6-g-protein",
+                "ev-mvt-db-d00914312ea0-g-protein",
+                "ev-mvt-08-019-g-protein",
                 "ev-mvt-06-754-mg-iron",
-                "ev-mvt-db-531163e9fde6-mg-iron",
+                "ev-mvt-db-d00914312ea0-mg-iron",
+                "ev-mvt-08-019-mg-iron",
                 "ev-mvt-06-754-mg-zinc",
-                "ev-mvt-db-531163e9fde6-mg-zinc",
+                "ev-mvt-db-d00914312ea0-mg-zinc",
+                "ev-mvt-08-019-mg-zinc",
                 "ev-mvt-06-754-mg-calcium",
-                "ev-mvt-db-531163e9fde6-mg-calcium",
+                "ev-mvt-db-d00914312ea0-mg-calcium",
+                "ev-mvt-08-019-mg-calcium",
                 "ev-mvt-06-754-mg-magnesium",
-                "ev-mvt-db-531163e9fde6-mg-magnesium",
+                "ev-mvt-db-d00914312ea0-mg-magnesium",
+                "ev-mvt-08-019-mg-magnesium",
                 "ev-mvt-06-754-mg-potassium",
-                "ev-mvt-db-531163e9fde6-mg-potassium",
+                "ev-mvt-db-d00914312ea0-mg-potassium",
+                "ev-mvt-08-019-mg-potassium",
                 "ev-mvt-06-754-µg-folate",
-                "ev-mvt-db-531163e9fde6-µg-folate",
+                "ev-mvt-db-d00914312ea0-µg-folate",
+                "ev-mvt-08-019-µg-folate",
                 "ev-mvt-06-754-µg-b12",
-                "ev-mvt-db-531163e9fde6-µg-b12",
+                "ev-mvt-db-d00914312ea0-µg-b12",
+                "ev-mvt-08-019-µg-b12",
                 "ev-mvt-06-754-µg-vitamin-d",
-                "ev-mvt-db-531163e9fde6-µg-vitamin-d",
+                "ev-mvt-db-d00914312ea0-µg-vitamin-d",
+                "ev-mvt-08-019-µg-vitamin-d",
                 "ev-mvt-06-754-mg-vitamin-c",
-                "ev-mvt-db-531163e9fde6-mg-vitamin-c",
+                "ev-mvt-db-d00914312ea0-mg-vitamin-c",
+                "ev-mvt-08-019-mg-vitamin-c",
                 "ev-mvt-06-754-mg-vitamin-e",
-                "ev-mvt-db-531163e9fde6-mg-vitamin-e",
+                "ev-mvt-db-d00914312ea0-mg-vitamin-e",
+                "ev-mvt-08-019-mg-vitamin-e",
                 "ev-mvt-06-754-µg-vitamin-a-rae",
-                "ev-mvt-db-531163e9fde6-µg-vitamin-a-rae",
+                "ev-mvt-db-d00914312ea0-µg-vitamin-a-rae",
+                "ev-mvt-08-019-µg-vitamin-a-rae",
                 "ev-mvt-06-754-µg-iodine",
-                "ev-mvt-db-531163e9fde6-µg-iodine",
+                "ev-mvt-db-d00914312ea0-µg-iodine",
+                "ev-mvt-08-019-µg-iodine",
                 "ev-mvt-06-754-µg-selenium",
-                "ev-mvt-db-531163e9fde6-µg-selenium"
+                "ev-mvt-db-d00914312ea0-µg-selenium",
+                "ev-mvt-08-019-µg-selenium"
               ],
-              "note": "Delskår 51.5/100 (rettens profil per 100 g: fiber 0.572289156626506 g/100 g → 9.5/100; fiber 0.40 g/100 kcal → 13.4/100; protein 8.27 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 82.9/100); renormalisert andel 35 %"
+              "note": "Delskår 44.3/100 (rettens profil per 100 g: fiber 0.5397727272727273 g/100 g → 9.0/100; fiber 0.38 g/100 kcal → 12.6/100; protein 4.56 g/100 kcal → 91.1/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 64.7/100); renormalisert andel 35 %"
             },
             {
               "label": "Uheldig næringsbelastning",
-              "contribution": 27.806096227013313,
-              "value": 79.44598922003804,
+              "contribution": 29.654979814593297,
+              "value": 84.72851375598086,
               "weight": 0.35,
               "evidenceIds": [
                 "ev-mvt-06-754-g-salt",
-                "ev-mvt-db-531163e9fde6-g-salt",
+                "ev-mvt-db-d00914312ea0-g-salt",
+                "ev-mvt-08-019-g-salt",
                 "ev-mvt-06-754-g-saturated-fat",
-                "ev-mvt-db-531163e9fde6-g-saturated-fat",
+                "ev-mvt-db-d00914312ea0-g-saturated-fat",
+                "ev-mvt-08-019-g-saturated-fat",
                 "ev-mvt-06-754-g-added-sugar",
-                "ev-mvt-db-531163e9fde6-g-added-sugar",
+                "ev-mvt-db-d00914312ea0-g-added-sugar",
+                "ev-mvt-08-019-g-added-sugar",
                 "ev-mvt-06-754-kcal",
-                "ev-mvt-db-531163e9fde6-kcal"
+                "ev-mvt-db-d00914312ea0-kcal",
+                "ev-mvt-08-019-kcal"
               ],
-              "note": "Delskår 79.4/100 (rettens profil per 100 g: salt 0.5132530120481928 g/100 g → −15.4, salt 0.43 g/porsjon → −12.8; mettet fett 6.244578313253012 g/100 g → −62.4; tilsatt sukker 0 g/100 g → −0.0; energitetthet 142.45180722891567 kcal/100 g → 97.4/100); renormalisert andel 35 %"
+              "note": "Delskår 84.7/100 (rettens profil per 100 g: salt 0.20170454545454544 g/100 g → −6.1, salt 0.18 g/porsjon → −5.3; mettet fett 5.071590909090909 g/100 g → −50.7; tilsatt sukker 0 g/100 g → −0.0; energitetthet 143.08522727272725 kcal/100 g → 97.3/100); renormalisert andel 35 %"
             },
             {
               "label": "Makroprofil/forholdstall",
-              "contribution": 8.652173913043478,
-              "value": 43.26086956521739,
+              "contribution": 10.88398044821544,
+              "value": 54.41990224107719,
               "weight": 0.2,
               "evidenceIds": [
                 "ev-mvt-06-754-g-carbohydrate",
-                "ev-mvt-db-531163e9fde6-g-carbohydrate",
+                "ev-mvt-db-d00914312ea0-g-carbohydrate",
+                "ev-mvt-08-019-g-carbohydrate",
                 "ev-mvt-06-754-g-fiber",
-                "ev-mvt-db-531163e9fde6-g-fiber",
+                "ev-mvt-db-d00914312ea0-g-fiber",
+                "ev-mvt-08-019-g-fiber",
                 "ev-mvt-06-754-g-total-sugar",
-                "ev-mvt-db-531163e9fde6-g-total-sugar",
+                "ev-mvt-db-d00914312ea0-g-total-sugar",
+                "ev-mvt-08-019-g-total-sugar",
                 "ev-mvt-06-754-g-fat",
-                "ev-mvt-db-531163e9fde6-g-fat",
+                "ev-mvt-db-d00914312ea0-g-fat",
+                "ev-mvt-08-019-g-fat",
                 "ev-mvt-06-754-g-saturated-fat",
-                "ev-mvt-db-531163e9fde6-g-saturated-fat"
+                "ev-mvt-db-d00914312ea0-g-saturated-fat",
+                "ev-mvt-08-019-g-saturated-fat"
               ],
-              "note": "Delskår 43.3/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 39.2 % → 100.0; sukker/karbo 100.0 % → 0.0); fettkvalitet (mettet/totalt fett 63.5 % → 36.5/100)); renormalisert andel 20 %"
+              "note": "Delskår 54.4/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 41.7 % → 100.0; sukker/karbo 100.0 % → 0.0); fettkvalitet (mettet/totalt fett 41.2 % → 58.8/100)); renormalisert andel 20 %"
             },
             {
               "label": "Kostråd-samsvar (matgruppe)",
-              "contribution": 7.174698795180723,
-              "value": 71.74698795180723,
+              "contribution": 7.051136363636364,
+              "value": 70.51136363636364,
               "weight": 0.1,
               "evidenceIds": [],
-              "note": "Delskår 71.7/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 71.7/100 (massedekning 100 %)); renormalisert andel 10 %"
+              "note": "Delskår 70.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 70.5/100 (massedekning 100 %)); renormalisert andel 10 %"
             }
           ],
           "evidenceIds": [
             "ev-mvt-06-754-g-fiber",
-            "ev-mvt-db-531163e9fde6-g-fiber",
+            "ev-mvt-db-d00914312ea0-g-fiber",
+            "ev-mvt-08-019-g-fiber",
             "ev-mvt-06-754-kcal",
-            "ev-mvt-db-531163e9fde6-kcal",
+            "ev-mvt-db-d00914312ea0-kcal",
+            "ev-mvt-08-019-kcal",
             "ev-mvt-06-754-g-protein",
-            "ev-mvt-db-531163e9fde6-g-protein",
+            "ev-mvt-db-d00914312ea0-g-protein",
+            "ev-mvt-08-019-g-protein",
             "ev-mvt-06-754-mg-iron",
-            "ev-mvt-db-531163e9fde6-mg-iron",
+            "ev-mvt-db-d00914312ea0-mg-iron",
+            "ev-mvt-08-019-mg-iron",
             "ev-mvt-06-754-mg-zinc",
-            "ev-mvt-db-531163e9fde6-mg-zinc",
+            "ev-mvt-db-d00914312ea0-mg-zinc",
+            "ev-mvt-08-019-mg-zinc",
             "ev-mvt-06-754-mg-calcium",
-            "ev-mvt-db-531163e9fde6-mg-calcium",
+            "ev-mvt-db-d00914312ea0-mg-calcium",
+            "ev-mvt-08-019-mg-calcium",
             "ev-mvt-06-754-mg-magnesium",
-            "ev-mvt-db-531163e9fde6-mg-magnesium",
+            "ev-mvt-db-d00914312ea0-mg-magnesium",
+            "ev-mvt-08-019-mg-magnesium",
             "ev-mvt-06-754-mg-potassium",
-            "ev-mvt-db-531163e9fde6-mg-potassium",
+            "ev-mvt-db-d00914312ea0-mg-potassium",
+            "ev-mvt-08-019-mg-potassium",
             "ev-mvt-06-754-µg-folate",
-            "ev-mvt-db-531163e9fde6-µg-folate",
+            "ev-mvt-db-d00914312ea0-µg-folate",
+            "ev-mvt-08-019-µg-folate",
             "ev-mvt-06-754-µg-b12",
-            "ev-mvt-db-531163e9fde6-µg-b12",
+            "ev-mvt-db-d00914312ea0-µg-b12",
+            "ev-mvt-08-019-µg-b12",
             "ev-mvt-06-754-µg-vitamin-d",
-            "ev-mvt-db-531163e9fde6-µg-vitamin-d",
+            "ev-mvt-db-d00914312ea0-µg-vitamin-d",
+            "ev-mvt-08-019-µg-vitamin-d",
             "ev-mvt-06-754-mg-vitamin-c",
-            "ev-mvt-db-531163e9fde6-mg-vitamin-c",
+            "ev-mvt-db-d00914312ea0-mg-vitamin-c",
+            "ev-mvt-08-019-mg-vitamin-c",
             "ev-mvt-06-754-mg-vitamin-e",
-            "ev-mvt-db-531163e9fde6-mg-vitamin-e",
+            "ev-mvt-db-d00914312ea0-mg-vitamin-e",
+            "ev-mvt-08-019-mg-vitamin-e",
             "ev-mvt-06-754-µg-vitamin-a-rae",
-            "ev-mvt-db-531163e9fde6-µg-vitamin-a-rae",
+            "ev-mvt-db-d00914312ea0-µg-vitamin-a-rae",
+            "ev-mvt-08-019-µg-vitamin-a-rae",
             "ev-mvt-06-754-µg-iodine",
-            "ev-mvt-db-531163e9fde6-µg-iodine",
+            "ev-mvt-db-d00914312ea0-µg-iodine",
+            "ev-mvt-08-019-µg-iodine",
             "ev-mvt-06-754-µg-selenium",
-            "ev-mvt-db-531163e9fde6-µg-selenium",
+            "ev-mvt-db-d00914312ea0-µg-selenium",
+            "ev-mvt-08-019-µg-selenium",
             "ev-mvt-06-754-g-salt",
-            "ev-mvt-db-531163e9fde6-g-salt",
+            "ev-mvt-db-d00914312ea0-g-salt",
+            "ev-mvt-08-019-g-salt",
             "ev-mvt-06-754-g-saturated-fat",
-            "ev-mvt-db-531163e9fde6-g-saturated-fat",
+            "ev-mvt-db-d00914312ea0-g-saturated-fat",
+            "ev-mvt-08-019-g-saturated-fat",
             "ev-mvt-06-754-g-added-sugar",
-            "ev-mvt-db-531163e9fde6-g-added-sugar",
+            "ev-mvt-db-d00914312ea0-g-added-sugar",
+            "ev-mvt-08-019-g-added-sugar",
             "ev-mvt-06-754-kcal",
-            "ev-mvt-db-531163e9fde6-kcal",
+            "ev-mvt-db-d00914312ea0-kcal",
+            "ev-mvt-08-019-kcal",
             "ev-mvt-06-754-g-carbohydrate",
-            "ev-mvt-db-531163e9fde6-g-carbohydrate",
+            "ev-mvt-db-d00914312ea0-g-carbohydrate",
+            "ev-mvt-08-019-g-carbohydrate",
             "ev-mvt-06-754-g-fiber",
-            "ev-mvt-db-531163e9fde6-g-fiber",
+            "ev-mvt-db-d00914312ea0-g-fiber",
+            "ev-mvt-08-019-g-fiber",
             "ev-mvt-06-754-g-total-sugar",
-            "ev-mvt-db-531163e9fde6-g-total-sugar",
+            "ev-mvt-db-d00914312ea0-g-total-sugar",
+            "ev-mvt-08-019-g-total-sugar",
             "ev-mvt-06-754-g-fat",
-            "ev-mvt-db-531163e9fde6-g-fat",
+            "ev-mvt-db-d00914312ea0-g-fat",
+            "ev-mvt-08-019-g-fat",
             "ev-mvt-06-754-g-saturated-fat",
-            "ev-mvt-db-531163e9fde6-g-saturated-fat"
+            "ev-mvt-db-d00914312ea0-g-saturated-fat",
+            "ev-mvt-08-019-g-saturated-fat"
           ],
           "caveats": [
             "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Olivenolje, Balsamicoeddik, Italiensk krydder.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Balsamicoeddik, Italiensk krydder.",
             "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
             "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
             "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
@@ -440,35 +497,49 @@
         "subjectId": "recipe-caprese-salat",
         "dimension": "environment",
         "basis": "per_100g",
-        "value": 24.81818713428267,
-        "confidence": 0.5333333333333332,
+        "value": 39.801647307367844,
+        "confidence": 0.7047619047619051,
         "formulaVersion": "environment-recipe@1.1.0",
         "dataVersion": "environment-recipe-intensity@1.1.0",
-        "computedAt": "2026-12-26T16:27:56.130Z",
+        "computedAt": "2026-12-26T19:31:56.304Z",
         "explanation": {
-          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (60 av 90 vektpoeng dekket).",
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
           "factors": [
             {
               "label": "Klimagassutslipp",
-              "contribution": 11.388248596020219,
-              "value": 27.331796630448522,
+              "contribution": 7.815040604363297,
+              "value": 28.13414617570787,
               "weight": 0.2777777777777778,
               "evidenceIds": [
                 "ev-pn-co2e-ing-mvt-tomat",
-                "ev-pn-co2e-ing-mozzarella"
+                "ev-pn-co2e-ing-fersk-mozzarella",
+                "ev-pn-co2e-ing-mvt-olivenolje"
               ],
-              "note": "Delskår 27.3/100 (rettens massevektede intensitet: 11.409819 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 42 %"
+              "note": "Delskår 28.1/100 (rettens massevektede intensitet: 11.069489 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
             },
             {
               "label": "Arealbeslag",
-              "contribution": 3.8574196436978845,
-              "value": 15.429678574791538,
+              "contribution": 2.637724602691674,
+              "value": 15.826347616150045,
               "weight": 0.16666666666666666,
               "evidenceIds": [
                 "ev-pn-land-ing-mvt-tomat",
-                "ev-pn-land-ing-mozzarella"
+                "ev-pn-land-ing-fersk-mozzarella",
+                "ev-pn-land-ing-mvt-olivenolje"
               ],
-              "note": "Delskår 15.4/100 (rettens massevektede intensitet: 38.006566 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 25 %"
+              "note": "Delskår 15.8/100 (rettens massevektede intensitet: 37.341989 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 7.386591765190486,
+              "value": 66.47932588671438,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-tomat",
+                "ev-agb-fb-ecotox-ing-fersk-mozzarella",
+                "ev-agb-ecotox-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 66.5/100 (rettens massevektede intensitet: 32.723864 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
             },
             {
               "label": "Vannbruk",
@@ -477,56 +548,65 @@
               "weight": 0.1111111111111111,
               "evidenceIds": [
                 "ev-pn-watersc-ing-mvt-tomat",
-                "ev-pn-watersc-ing-mozzarella"
+                "ev-pn-watersc-ing-fersk-mozzarella",
+                "ev-pn-watersc-ing-mvt-olivenolje"
               ],
-              "note": "Delskår 0.0/100 (rettens massevektede intensitet: 80405.325904 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 17 %"
-            },
-            {
-              "label": "Eutrofiering og forsuring",
-              "contribution": 9.572518894564567,
-              "value": 57.4351133673874,
-              "weight": 0.1111111111111111,
-              "evidenceIds": [
-                "ev-pn-so2e-ing-mvt-tomat",
-                "ev-pn-so2e-ing-mozzarella",
-                "ev-pn-po4e-ing-mvt-tomat",
-                "ev-pn-po4e-ing-mozzarella"
-              ],
-              "note": "Delskår 57.4/100 (rettens massevektede intensitet: snitt av 80.652349 g SO2e/kg → 100 − 15·log2(1 + v/10) og 46.371807 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 17 %"
-            },
-            {
-              "label": "Pesticid- og økotoksisk belastning",
-              "contribution": 0,
-              "weight": 0.1111111111111111,
-              "evidenceIds": [],
-              "note": "Ikke tilgjengelig: Krever økotoksisitetsbevis (CTUe) for retten."
+              "note": "Delskår 0.0/100 (rettens massevektede intensitet: 85920.94375 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
             },
             {
               "label": "Biodiversitet og avskoging",
-              "contribution": 0,
+              "contribution": 15.536616161616163,
+              "value": 69.91477272727273,
               "weight": 0.2222222222222222,
-              "evidenceIds": [],
-              "note": "Ikke tilgjengelig: Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå."
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-tomat",
+                "ev-deduce-bio-ing-fersk-mozzarella",
+                "ev-deduce-bio-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 69.9/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 69.9/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 6.425674173506226,
+              "value": 57.83106756155604,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-tomat",
+                "ev-pn-so2e-ing-fersk-mozzarella",
+                "ev-pn-so2e-ing-mvt-olivenolje",
+                "ev-pn-po4e-ing-mvt-tomat",
+                "ev-pn-po4e-ing-fersk-mozzarella",
+                "ev-pn-po4e-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 57.8/100 (rettens massevektede intensitet: snitt av 78.205057 g SO2e/kg → 100 − 15·log2(1 + v/10) og 45.854091 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
             }
           ],
           "evidenceIds": [
             "ev-pn-co2e-ing-mvt-tomat",
-            "ev-pn-co2e-ing-mozzarella",
+            "ev-pn-co2e-ing-fersk-mozzarella",
+            "ev-pn-co2e-ing-mvt-olivenolje",
             "ev-pn-land-ing-mvt-tomat",
-            "ev-pn-land-ing-mozzarella",
+            "ev-pn-land-ing-fersk-mozzarella",
+            "ev-pn-land-ing-mvt-olivenolje",
+            "ev-agb-ecotox-ing-mvt-tomat",
+            "ev-agb-fb-ecotox-ing-fersk-mozzarella",
+            "ev-agb-ecotox-ing-mvt-olivenolje",
             "ev-pn-watersc-ing-mvt-tomat",
-            "ev-pn-watersc-ing-mozzarella",
+            "ev-pn-watersc-ing-fersk-mozzarella",
+            "ev-pn-watersc-ing-mvt-olivenolje",
+            "ev-deduce-bio-ing-mvt-tomat",
+            "ev-deduce-bio-ing-fersk-mozzarella",
+            "ev-deduce-bio-ing-mvt-olivenolje",
             "ev-pn-so2e-ing-mvt-tomat",
-            "ev-pn-so2e-ing-mozzarella",
+            "ev-pn-so2e-ing-fersk-mozzarella",
+            "ev-pn-so2e-ing-mvt-olivenolje",
             "ev-pn-po4e-ing-mvt-tomat",
-            "ev-pn-po4e-ing-mozzarella"
+            "ev-pn-po4e-ing-fersk-mozzarella",
+            "ev-pn-po4e-ing-mvt-olivenolje"
           ],
           "caveats": [
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Olivenolje, Balsamicoeddik, Italiensk krydder.",
-            "Pesticid- og økotoksisk belastning: Krever økotoksisitetsbevis (CTUe) for retten.",
-            "Biodiversitet og avskoging: Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå.",
-            "Vi har data for bare deler av dette, så vurderingen er ufullstendig.",
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Balsamicoeddik, Italiensk krydder.",
             "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
           ]
         },
@@ -537,42 +617,42 @@
         "subjectId": "recipe-caprese-salat",
         "dimension": "welfare",
         "basis": "unspecified",
-        "value": 60.24695964999244,
-        "confidence": 0.09999999999999999,
+        "value": 73.75176891037984,
+        "confidence": 0.15,
         "formulaVersion": "welfare-recipe@2.1.0",
         "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-        "computedAt": "2026-12-26T16:27:56.130Z",
+        "computedAt": "2026-12-26T19:31:56.304Z",
         "explanation": {
-          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 95.2 % av kaloriene og trekker skåren til 60.2/100.",
+          "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 60.1 % av kaloriene og trekker skåren til 73.8/100.",
           "factors": [
             {
               "label": "Plantebaserte ingredienser",
-              "contribution": 0.0482090751469531,
+              "contribution": 0.3994758368740817,
               "value": 100,
-              "weight": 0.048209,
+              "weight": 0.399476,
               "evidenceIds": [],
-              "note": "kaloriandel 4.8 % × velferdsverdi 1,0 (plantebasert)"
+              "note": "kaloriandel 39.9 % × velferdsverdi 1,0 (plantebasert)"
             },
             {
-              "label": "Mozzarella",
-              "contribution": 0.7279800748029315,
+              "label": "Fersk mozzarella",
+              "contribution": 0.4593126639244551,
               "value": 58.5,
-              "weight": 0.951791,
+              "weight": 0.600524,
               "evidenceIds": [],
-              "note": "kaloriandel 95.2 % × √(velferd 58.5/100) = 0.7280 (welfare@1.0.0, confidence 0.30)"
+              "note": "kaloriandel 60.1 % × √(velferd 58.5/100) = 0.4593 (welfare@1.0.0, confidence 0.30)"
             }
           ],
           "evidenceIds": [
-            "ev-animalia-cattle-ing-mozzarella-wq_feeding",
-            "ev-animalia-cattle-ing-mozzarella-wq_environment",
-            "ev-animalia-cattle-ing-mozzarella-wq_health",
-            "ev-animalia-cattle-ing-mozzarella-wq_behaviour",
-            "ev-animalia-cattle-ing-mozzarella-wq_slaughter"
+            "ev-animalia-cattle-ing-fersk-mozzarella-wq_feeding",
+            "ev-animalia-cattle-ing-fersk-mozzarella-wq_environment",
+            "ev-animalia-cattle-ing-fersk-mozzarella-wq_health",
+            "ev-animalia-cattle-ing-fersk-mozzarella-wq_behaviour",
+            "ev-animalia-cattle-ing-fersk-mozzarella-wq_slaughter"
           ],
           "caveats": [
             "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Olivenolje, Balsamicoeddik, Italiensk krydder."
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Balsamicoeddik, Italiensk krydder."
           ]
         },
         "isExampleData": false
@@ -582,44 +662,44 @@
         "subjectId": "recipe-caprese-salat",
         "dimension": "ethics",
         "basis": "unspecified",
-        "value": 44.47419863019583,
-        "confidence": 0.24580397548216437,
+        "value": 56.71757700644622,
+        "confidence": 0.3525864703962711,
         "formulaVersion": "ethics-recipe@2.0.0",
         "dataVersion": "ethics-recipe-composition@2.0.0",
-        "computedAt": "2026-12-26T16:27:56.130Z",
+        "computedAt": "2026-12-26T19:31:56.304Z",
         "explanation": {
           "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
           "factors": [
             {
               "label": "Helse (rett)",
-              "contribution": 61.641194988306964,
-              "value": 61.641194988306964,
+              "contribution": 63.11120829459948,
+              "value": 63.11120829459948,
               "weight": 0.3,
               "evidenceIds": [],
-              "note": "61.6/100 (health-recipe@1.3.0), eksponent 0.3"
+              "note": "63.1/100 (health-recipe@1.3.0), eksponent 0.3"
             },
             {
               "label": "Miljø (rett)",
-              "contribution": 24.81818713428267,
-              "value": 24.81818713428267,
+              "contribution": 39.801647307367844,
+              "value": 39.801647307367844,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "24.8/100 (environment-recipe@1.1.0), eksponent 0.35"
+              "note": "39.8/100 (environment-recipe@1.1.0), eksponent 0.35"
             },
             {
               "label": "Dyrevelferd (rett)",
-              "contribution": 60.24695964999244,
-              "value": 60.24695964999244,
+              "contribution": 73.75176891037984,
+              "value": 73.75176891037984,
               "weight": 0.35,
               "evidenceIds": [],
-              "note": "60.2/100 (welfare-recipe@2.1.0), eksponent 0.35"
+              "note": "73.8/100 (welfare-recipe@2.1.0), eksponent 0.35"
             }
           ],
           "evidenceIds": [],
           "caveats": [
             "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
             "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Olivenolje, Balsamicoeddik, Italiensk krydder."
+            "Uten mengde i oppskriften, og derfor ikke med i skåren: Basilikum, Balsamicoeddik, Italiensk krydder."
           ]
         },
         "isExampleData": false
@@ -642,7 +722,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-02T12:42:07.056Z",
-    "updatedAt": "2026-12-26T16:29:25.447Z"
+    "updatedAt": "2026-12-26T19:32:02.194Z"
   },
   "sourceIngredientLines": [
     "1 medium tomato",
