@@ -4,7 +4,7 @@
       "id": "s-0",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt. Til suppen: loff, tomater, grønn paprika, agurk, hvitløk, løk, chili, vineddik, olivenolje, vann, salt og pepper. Til garnityret: tomat, grønn paprika, agurk og loff.",
+      "text": "Finn frem alt. Til suppen: loff, tomater, grønn paprika, agurk, hvitløk, løk, chili, vineddik, olivenolje, vann, salt og pepper. Til garnityret: tomat, grønn paprika, agurk, loff og litt olivenolje til steking.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -89,6 +89,12 @@
           "displayQuantity": 160,
           "displayUnit": "g",
           "note": "til garnityr"
+        },
+        {
+          "recipeIngredientPosition": 16,
+          "displayQuantity": 5,
+          "displayUnit": "g",
+          "note": "til steking av brødet, anslått mengde"
         }
       ]
     },
@@ -349,16 +355,23 @@
       "id": "s-9",
       "order": 9,
       "kind": "cook",
-      "text": "Skjær brødet til garnityret i terninger, og stek dem sprø i litt olivenolje i stekepannen.",
+      "text": "Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret i stekepannen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 15,
           "displayQuantity": 160,
           "displayUnit": "g",
           "note": "i terninger"
+        },
+        {
+          "recipeIngredientPosition": 16,
+          "displayQuantity": 5,
+          "displayUnit": "g",
+          "note": "til steking"
         }
       ],
       "equipment": [
+        "Kjøkkenvekt",
         "Kniv",
         "Skjærefjøl",
         "Stekepanne"

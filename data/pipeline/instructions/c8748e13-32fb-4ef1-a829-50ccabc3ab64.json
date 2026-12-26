@@ -1,0 +1,26 @@
+{
+  "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+  "instructions": [
+    {
+      "issueId": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-ill_defined_quantity-line3",
+      "action": "accept_unspecified",
+      "instruction": "Kildens ingredienslinje er bare «Salt», og trinnet sier «Add salt, pepper and (if you like) nutmeg to taste». Regel 6b54d4c1 tillater salt etter smak uten mengde. Kilden oppgir også «about 1 tablespoon of salt» i 1,5 l kokevann. Det vannet helles av, så å føre 1 ss på linjen ville regnet med salt som ikke blir spist. Mengden i kokevannet står fortsatt i notatet og i steget. Potetene trekker litt salt, så helseskåren kan bli litt for gunstig; skeptikeren har påpekt det samme. Kontroll: Lest mot Cookbook:Mashed_Potatoes 26.12.2026: ingredienslinjen er bare «Salt», og trinn 5 sier «Add salt, pepper ... to taste». Den ene spiseskjeen gjelder 1,5 l kokevann som helles av («then drain»). Å føre den på linjen ville regnet med salt som for det meste ikke spises, og det er ikke mengden det smakes til med. Riktig å holde den utenfor. Den vises fortsatt i notatet og i steget. Poteten tar opp litt salt, så helseskåren er trolig litt for gunstig; forklaringen sier at saltet ikke er regnet med.",
+      "context": "Uklar/uspesifisert mengde (linje 4)",
+      "recordedAt": "2026-12-26T16:25:44.44+00:00"
+    },
+    {
+      "issueId": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-ill_defined_quantity-line4",
+      "action": "accept_unspecified",
+      "instruction": "Kildens ingredienslinje er bare «Pepper», og trinnet sier «Add salt, pepper and (if you like) nutmeg to taste». Kilden oppgir ingen mengde. Regel 6b54d4c1 tillater pepper etter smak uten mengde. Kontroll: Lest mot Cookbook:Mashed_Potatoes 26.12.2026: linjen er bare «Pepper», og trinn 5 sier «to taste». Ingen mengde noe sted i kilden. Regel 1170f1de (og 6b54d4c1) tillater pepper etter smak uten mengde.",
+      "context": "Uklar/uspesifisert mengde (linje 5)",
+      "recordedAt": "2026-12-26T16:25:45.399+00:00"
+    },
+    {
+      "issueId": "issue-c8748e13-32fb-4ef1-a829-50ccabc3ab64-ill_defined_quantity-line5",
+      "action": "accept_unspecified",
+      "instruction": "Kildens linje er «Nutmeg (optional)», og trinnet sier «(if you like) nutmeg to taste». Kilden oppgir ingen mengde. Regel 1170f1de tillater tørkede krydder etter smak uten mengde. Regelen om å fjerne valgfrie urter uten mengde (ca1e3124) gjelder bare koriander og basilikum, så muskaten beholdes. Handlingen gjør linjen ikke-valgfri, men steget sier fortsatt «eventuelt muskat», så leseren ser at den kan utelates. Kontroll: Lest mot Cookbook:Mashed_Potatoes 26.12.2026: «Nutmeg (optional)» og «(if you like) nutmeg to taste», ingen mengde. Regel 1170f1de tillater tørket krydder etter smak uten mengde. Fjerningsregelen ca1e3124 gjelder koriander og basilikum. Linjen mister merket «valgfri», men stegene sier fortsatt «eventuelt muskat», og skårene påvirkes ikke, så leseren blir ikke villedet. Etter ny kjøring må stegene fortsatt si at muskaten kan sløyfes.",
+      "context": "Uklar/uspesifisert mengde (linje 6)",
+      "recordedAt": "2026-12-26T16:25:46.315+00:00"
+    }
+  ]
+}

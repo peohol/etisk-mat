@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.1.1)
+# Oppgave (versjon skeptic-review@0.2.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -16,6 +16,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - svak eller feilprioritert kildebruk (jf. kildehierarkiet)
 - sannsynlige merge-feil i ingrediensidentitet
 - oversettelsesfeil
+- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,
+  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og
+  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
+  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
+  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -35,29 +40,48 @@ Gazpacho (4 porsjoner, 12 ulike ingredienser).
 Kilde: Cookbook:Gazpacho (src-wikibooks-cookbook).
 
 Skårer:
-### health = 77.9/100 (confidence 72 %, health-recipe@1.3.0)
+### health = 77.3/100 (confidence 72 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 19.6, vekt 35 %); Uheldig næringsbelastning (bidrag 33.6, vekt 35 %); Makroprofil/forholdstall (bidrag 17.0, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.7, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 19.0, vekt 35 %); Uheldig næringsbelastning (bidrag 33.6, vekt 35 %); Makroprofil/forholdstall (bidrag 17.0, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.7, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 74.0/100 (confidence 47 %, environment-recipe@1.1.0)
+### environment = 73.5/100 (confidence 47 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 20.8, vekt 28 %); Arealbeslag (bidrag 13.1, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.2, vekt 11 %); Vannbruk (bidrag 4.5, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.6, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 20.8, vekt 28 %); Arealbeslag (bidrag 12.9, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 8.0, vekt 11 %); Vannbruk (bidrag 4.4, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.6, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 100.0/100 (confidence 88 %, welfare-recipe@2.0.0)
-  Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.
-  Delskårer: Plantebasert rett (bidrag 100.0, vekt 100 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen.
+### welfare = 100.0/100 (confidence 88 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): 100, regnet med loff uten melk og egg.
+  Delskårer: Ingen vesentlig animalsk andel (bidrag 100.0, vekt 100 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Noen ingredienslinjer kunne ikke løses fullt ut; det senker sikkerheten i den plantebaserte vurderingen. | Regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert.
 
-### ethics = 83.5/100 (confidence 67 %, ethics-recipe@2.0.0)
+### ethics = 83.1/100 (confidence 67 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 77.9, vekt 30 %); Miljø (rett) (bidrag 74.0, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
-  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Helt plantebasert rett: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
+  Delskårer: Helse (rett) (bidrag 77.3, vekt 30 %); Miljø (rett) (bidrag 73.5, vekt 35 %); Dyrevelferd (rett) (bidrag 100.0, vekt 35 %)
+  Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper. | Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap).
 
-Forklaring (kort): Gazpacho er en kald suppe av tomat, paprika, agurk, løk, hvitløk og loff, smaksatt med olivenolje, eddik og chili. Den får omtrent 78 av 100 for helse, 74 for miljø, 100 for dyrevelferd og 83 samlet for etikk. Salt og pepper har ingen oppgitt mengde og er ikke med i tallene. Miljøskåren er mer usikker enn helseskåren.
-Forklaring (teknisk): Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.0.0 og ethics-recipe@2.0.0. Massedekningen er 88 %. Salt og pepper er uten mengde, så de inngår ikke. Helse (77,9; sikkerhet 72 %) bygger på massevektet næringsprofil per 100 g med delskårene gunstig næringstetthet (bidrag 19,6, vekt 35 %), uheldig næringsbelastning (bidrag 33,6, vekt 35 %), makroprofil/forholdstall (bidrag 17,0, vekt 20 %) og kostråd-samsvar for matgruppe (bidrag 7,7, vekt 10 %). Miljø (74,0; sikkerhet 47 %) er massevektet intensitet med 90 av 90 vektpoeng dekket: klimagassutslipp (bidrag 20,8, vekt 28 %), arealbeslag (bidrag 13,1, vekt 17 %), pesticid- og økotoksisk belastning (bidrag 8,2, vekt 11 %), vannbruk (bidrag 4,5, vekt 11 %), biodiversitet og avskoging (bidrag 17,8, vekt 22 %) og eutrofiering og forsuring (bidrag 9,6, vekt 11 %). Dyrevelferd (100; sikkerhet 88 %) er en faktisk vurdert 100 fordi retten regnes som helt plantebasert. Etikk (83,5; sikkerhet 67 %) er det vektede geometriske middelet 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35, og velferdsleddet blir 1 når dyrevelferd er 100.
-Forbehold: Salt og pepper er oppgitt uten mengde og er ikke med i skårene. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i skårene. | Skårene er beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk nutrient profiling, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren ennå (gjelder alle oppskrifter likt).
+Forklaring (kort): Gazpacho er en kald suppe av tomat, paprika, agurk, løk, hvitløk og loff, med olivenolje, eddik og chili. Den får omtrent 77 av 100 for helse, 73 for miljø, 100 for dyrevelferd og 83 samlet for etikk. Dyrevelferden er regnet med loff uten melk og egg. Salt og pepper har ingen oppgitt mengde og er ikke med i tallene. Miljøskåren er mer usikker enn de andre.
+Forklaring (teknisk): Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Salt og pepper er uten mengde, så de inngår ikke. Helse (77,3; sikkerhet 72 %) bygger på massevektet næringsprofil per 100 g med delskårene gunstig næringstetthet (bidrag 19,0, vekt 35 %), uheldig næringsbelastning (bidrag 33,6, vekt 35 %), makroprofil/forholdstall (bidrag 17,0, vekt 20 %) og kostråd-samsvar for matgruppe (bidrag 7,7, vekt 10 %). Miljø (73,5; sikkerhet 47 %) er massevektet intensitet med 90 av 90 vektpoeng dekket: klimagassutslipp (bidrag 20,8, vekt 28 %), arealbeslag (bidrag 12,9, vekt 17 %), pesticid- og økotoksisk belastning (bidrag 8,0, vekt 11 %), vannbruk (bidrag 4,4, vekt 11 %), biodiversitet og avskoging (bidrag 17,8, vekt 22 %) og eutrofiering og forsuring (bidrag 9,6, vekt 11 %). Dyrevelferd (100; sikkerhet 88 %) følger av at retten ikke har noen vesentlig animalsk andel når loffen regnes uten melk og egg. Etikk (83,1; sikkerhet 67 %) er det vektede geometriske middelet 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35, og velferdsleddet blir 1 når dyrevelferd er 100.
+Forbehold: Salt og pepper er oppgitt uten mengde og er ikke med i skårene. | Dyrevelferd er regnet med loff uten melk og egg. Noen merker har det, så retten er ikke sikkert plantebasert. | Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten i den plantebaserte vurderingen. | Skårene er beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn tallene viser. | Helsevurderingen er heuristisk nutrient profiling, ikke en validert medisinsk vurdering, og tersklene er foreløpige. | Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren ennå (gjelder alle oppskrifter likt).
+
+Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
+[0] Loff (til suppen) ← «2 oz (50 g) 2–3 day-old white bread (optional—leave out for a thinner soup)»
+[1] Tomat ← «1 lb (450 g) tomatoes, skinned and quartered»
+[2] Paprika, grønn ← «½ lb (225 g) green bell peppers, seeded and trimmed»
+[3] Agurk ← «½ cucumber, peeled and cut in chunks»
+[4] Hvitløk ← «1 clove of garlic»
+[5] Løk (mild) ← «½ mild Spanish onion, chopped»
+[6] Vineddik (hvit eller rød) ← «1 tbsp white or red wine vinegar»
+[7] Olivenolje ← «2 tbsp olive oil»
+[8] Chilipepper (¼ chili) ← «¼ chile pepper, seeds removed (optional)»
+[9] Vann ← «⅓ pt (2.4 dl) iced water»
+[10] Salt (havsalt, etter smak) ← «Sea salt»
+[11] Pepper (sort, etter smak) ← «Black pepper»
+[12] Tomat ← «1 tomato, skinned and diced fine»
+[13] Paprika, grønn ← «½ green bell pepper, diced fine»
+[14] Agurk ← «¼ peeled cucumber, diced fine»
+[15] Loff ← «bread»
+[16] Olivenolje (anslått mengde; til steking av brødet) ← kildelinjen er ikke registrert [koblingen er kontrollert]
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
-- Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Gazpacho på Wikibooks, lest 26.12.2026) oppgir verken antall eller intervall. Kilden skriver at suppen vanligvis serveres sammen med hovedretten eller etterpå, så den er vurdert som forrett eller lett rett, ikke som hel middag. Hele retten er 1661 g og 952 kcal ved 4 porsjoner, hvorav 160 g er brød til garnityr (40 g per person). Uten dette brødet er det 1501 g suppe og grønnsaksgarnityr. Ved 4 porsjoner: 1501/4 = 375 g + 40 g brød = ca. 415 g, og 952/4 = 238 kcal. Det er en god skål kald suppe med garnityr, og energien passer til en forrett eller lett rett. Ved 6 porsjoner blir det 250 g + 40 g brød, en liten forrett, og ved 2 porsjoner 750 g per person, som er for mye. Usikkerhet: 5–6 er også mulig hvis suppen bare er en liten forrett. 4 er valgt fordi garnityret og brødet gjør den til en litt større servering. Kontroll: Mitt eget anslag, notert før jeg så forslaget, var 4 (godtok 3–5). Ca. 1,2 kg suppe gir rundt 3 dl per person pluss garnityr og brød, ca. 240 kcal. Det passer for en forrett eller lett rett, slik kilden beskriver serveringen. Kilden oppgir ikke antall porsjoner.
+- Ingrediens mangler på listen: Kildens trinn for garnityret sier «Dice the bread, and fry it in a little olive oil until brown». Oljen står ikke i kildens ingrediensliste, og kilden oppgir ingen mengde. Linje 7 (2 ss olivenolje) er oljen som kjøres i blenderen med suppen, og går ikke i stekepannen. Derfor trengs en egen linje i garnityret. Regel ede46865 gir 3 g fett per 100 g stekt mat. Bare brødet i garnityret (linje 15, 160 g) stekes. Brødet i suppen (linje 0) bløtlegges, og grønnsakene i garnityret serveres rå. Regnet for hånd: 160 g × 3 % = 4,8 g, altså 5 g. Brødmengden er selv en standardporsjon (40 g × 4 porsjoner), så oljen er også et anslag. Kontroll: Lest mot Cookbook:Gazpacho 26.12.2026: «Dice the bread, and fry it in a little olive oil until brown» står bare under Garnish. Kildens 2 ss olivenolje står under Soup og kjøres i blenderen (linje 7), så stekeoljen er ikke med fra før. Bare garnityrbrødet (linje 15, 160 g) stekes; brødet i suppen bløtlegges, og grønnsakene i garnityret er rå. Kilden oppgir ingen mengde. Regel ede46865: 160 g × 3 % = 4,8 g fett / 0,99 = 4,8 g olje, avrundet 5 g. Linjen legges sist, så de andre posisjonene endres ikke. Etikk regnet for hånd fra forhåndsvisningens helse og miljø: 83,1, stemmer. Mengden er merket som anslag.

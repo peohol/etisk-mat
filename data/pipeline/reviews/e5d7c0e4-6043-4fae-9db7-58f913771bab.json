@@ -5,28 +5,30 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Redaksjonens beskjed «Bruk dyrevelferdsdata for melkeku» for yoghurten (linje 1) er ikke effektuert i denne kjøringen – dyrevelferd står fortsatt som «ikke vurdert». Dette er transparent flagget (etikk-confidence 28 %, geometrisk middel av kun helse og miljø), så det overtolker ikke, men velferdsdimensjonen mangler fortsatt kilde og bør hentes via det egne velferds-kildesporet før etikkskåren kan regnes som komplett."
-      },
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Miljø (confidence 40 %) og etikk (confidence 28 %) er lave. Tallene 76,0 og 69,7 ser mer presise ut enn grunnlaget tilsier; forklaringen oppgir riktignok confidence eksplisitt, men leseren bør ikke lese én desimals presisjon som robusthet."
-      },
-      {
         "category": "annet",
-        "detail": "Skårene er beregnet fra rå råvarer inkludert 1 ts salt og lett salting av agurken. For en kald, rå rett som tzatziki er dette rimelig nær sluttproduktet, men saltbidraget til «uheldig næringsbelastning» (bidrag 30,9) avhenger av hvor mye av saltet som faktisk følger med etter at agurkvæsken er rennet av – et grovt estimat, ikke en presis verdi."
+        "detail": "Redaksjonens beskjeder om dyrevelferd, miljø og kalorier er fulgt: yoghurten er nå med i dyrevelferden, og miljøskåren dekker alle 90 vektpoeng."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (80) har bare 30 % sikkerhet, og yoghurten alene avgjør trekket. Skåren må vises som foreløpig. Forbeholdet står i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Alt saltet og all yoghurten er regnet med, selv om noe væske og salt renner av under tilberedningen. Helsetallet er derfor et anslag."
+      },
+      {
+        "category": "oversettelse",
+        "detail": "Kilden skriver hvit pepper, mens oppskriften bare sier pepper. Det påvirker ikke skårene nevneverdig, men sorten kunne stått i notatet."
       }
     ],
-    "requiredActions": [
-      "Hent kildebelagt dyrevelferdsdata for yoghurt (melkeku) via velferds-kildesporet og reassess, slik at etikkskåren kan inkludere dyrevelferd."
-    ],
+    "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.2831597582435043 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.3 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

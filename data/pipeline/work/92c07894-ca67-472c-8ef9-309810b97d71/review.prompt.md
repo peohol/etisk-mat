@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.1.1)
+# Oppgave (versjon skeptic-review@0.2.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -16,6 +16,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - svak eller feilprioritert kildebruk (jf. kildehierarkiet)
 - sannsynlige merge-feil i ingrediensidentitet
 - oversettelsesfeil
+- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,
+  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og
+  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
+  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
+  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -40,9 +45,9 @@ Skårer:
   Delskårer: Gunstig næringstetthet (bidrag 11.8, vekt 35 %); Uheldig næringsbelastning (bidrag 19.5, vekt 35 %); Makroprofil/forholdstall (bidrag 7.4, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 6.2, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 68.2/100 (confidence 48 %, environment-recipe@1.1.0)
+### environment = 66.4/100 (confidence 48 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 18.3, vekt 28 %); Arealbeslag (bidrag 10.6, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.5, vekt 11 %); Vannbruk (bidrag 4.7, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.3, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 18.3, vekt 28 %); Arealbeslag (bidrag 10.6, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.5, vekt 11 %); Vannbruk (bidrag 4.7, vekt 11 %); Biodiversitet og avskoging (bidrag 16.0, vekt 22 %); Eutrofiering og forsuring (bidrag 9.3, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
 ### welfare = 84.7/100 (confidence 31 %, welfare-recipe@2.1.0)
@@ -50,14 +55,25 @@ Skårer:
   Delskårer: Plantebaserte ingredienser (bidrag 0.7, vekt 66 %); Smør (bidrag 0.2, vekt 28 %); Egg (bidrag 0.0, vekt 5 %); Kjernemelk (bidrag 0.0, vekt 1 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Vaniljeekstrakt. | Kalori-dekning: 100 % av den løste massen har kcal-data.
 
-### ethics = 64.9/100 (confidence 48 %, ethics-recipe@2.0.0)
+### ethics = 64.3/100 (confidence 48 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 44.9, vekt 30 %); Miljø (rett) (bidrag 68.2, vekt 35 %); Dyrevelferd (rett) (bidrag 84.7, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 44.9, vekt 30 %); Miljø (rett) (bidrag 66.4, vekt 35 %); Dyrevelferd (rett) (bidrag 84.7, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.
 
-Forklaring (kort): Bananbrød får rundt 45 av 100 på helse og 68 på miljø. Dyrevelferd er rundt 85, og det er smør, egg og kjernemelk som trekker ned. Samlet etikkskår er rundt 65. Helsetallet er ganske sikkert, mens miljøtallet er mer usikkert og dyrevelferdstallet er svært usikkert.
-Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 45 (confidence 79 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 11,8 av 35, uheldig næringsbelastning 19,5 av 35, makroprofil 7,4 av 20 og kostråd-samsvar 6,2 av 10. Miljø 68 (confidence 48 %) dekker 90 av 90 vektpoeng: klimagassutslipp 18,3 av 28, arealbeslag 10,6 av 17, pesticid- og økotoksisk belastning 7,5 av 11, vannbruk 4,7 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,3 av 11. Dyrevelferd 85 (confidence 31 %) er kalorivektet med potensmiddel (r = 0,5). Animalske ingredienser står for rundt 35 % av kaloriene: smør 28 %, egg 5 % og kjernemelk 1 %. Etikk 65 (confidence 48 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.
+Forklaring (kort): Bananbrød får rundt 45 av 100 på helse og 66 på miljø. Dyrevelferd er rundt 85, og det er smør, egg og kjernemelk som trekker ned. Samlet etikkskår er rundt 64. Helsetallet er ganske sikkert, mens miljøtallet er mer usikkert og dyrevelferdstallet er svært usikkert.
+Forklaring (teknisk): Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 45 (confidence 79 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 11,8 av 35, uheldig næringsbelastning 19,5 av 35, makroprofil 7,4 av 20 og kostråd-samsvar 6,2 av 10. Miljø 66 (confidence 48 %) dekker 90 av 90 vektpoeng: klimagassutslipp 18,3 av 28, arealbeslag 10,6 av 17, pesticid- og økotoksisk belastning 7,5 av 11, vannbruk 4,7 av 11, biodiversitet og avskoging 16,0 av 22, eutrofiering og forsuring 9,3 av 11. Dyrevelferd 85 (confidence 31 %) er kalorivektet med potensmiddel (r = 0,5). Animalske ingredienser står for rundt 35 % av kaloriene: smør 28 %, egg 5 % og kjernemelk 1 %. Etikk 64 (confidence 48 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.
 Forbehold: Dyrevelferdsskåren (31 %) har lav sikkerhet og bør leses som et grovt anslag. | Vaniljeekstrakt mangler kaloridata og er holdt utenfor beregningen av dyrevelferd. Det senker sikkerheten. | Kilden oppgir ikke antall porsjoner. Antallet er et anslag. | Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser. | Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering. | Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt.
+
+Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
+[0] Sukker ← «White sugar, 1 cup (200 g)»
+[1] Smør ← «Butter, softened, ½ cup (113 g)»
+[2] Banan ← «Bananas (the riper the better), mashed, 3 ea. (243–456 g)»
+[3] Egg ← «Eggs, 2 ea. (100 g)»
+[4] Hvetemel ← «All-purpose flour, 2 cups (250 g)»
+[5] Natron ← «Baking soda, ½ tsp (2.3 g)»
+[6] Kjernemelk (surmelk eller kjernemelk) ← «Sour milk or buttermilk, ⅓ cup (81 g)»
+[7] Salt (¼ ts) ← «Salt, ¼ tsp (1.5 g)»
+[8] Vaniljeekstrakt ← «Vanilla extract, 1 tsp (4.2 g)»
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Kilden oppgir ikke antall porsjoner: Kilden (Cookbook:Banana_Bread_I, råteksten lest 26.12.2026) oppgir ikke antall porsjoner: feltet «Servings» i oppskriftsboksen er tomt, og teksten nevner verken skiver eller utbytte. Den bakes i en brødform på 20 × 10 cm.
