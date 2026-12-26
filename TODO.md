@@ -48,8 +48,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Stegene etter en kjøring går av seg selv ([#696](https://github.com/peohol/etisk-mat/issues/696),
       høy): `advance_recipe_flow` fører oppskriftene videre, og det bestilles høyst én kjøring om gangen
       (ADR 20261226-d56f). Fastlåste oppgaver åpnes igjen når årsaken er borte,
-      og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Gjenstår: timesvakten fører de fire
-      pilotoppskriftene på prøve (Peders ja 26.12), og et nytt ja før den store piloten.
+      og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Prøven med de fire
+      pilotoppskriftene er ferdig. Gjenstår: et helt løp fra ny innsending til vurdering uten kall for hånd,
+      i den store piloten. Timesvakten har Peders ja (26.12) bare for den.
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
@@ -108,6 +109,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#758](https://github.com/peohol/etisk-mat/issues/758), ADR 0120/0121), og vekt som mangler inne i en
       underoppskrift, navngis i saken ([#748](https://github.com/peohol/etisk-mat/issues/748)). Gjenstår: Kunnskap
       kobler pico de gallo i guacamole når tomaten har fått vekt, og guacamole kjøres på nytt.
+- [ ] En rett kan ikke gjøres synlig før underoppskriften er klar
+      ([#775](https://github.com/peohol/etisk-mat/issues/775), høy). Underoppskriften skrives nå til databasen
+      før retten som bruker den. Gjenstår: «Gjør synlig» og full seed stopper når underoppskriften er holdt
+      tilbake.
 - [x] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
       ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Smør er fylt og regnet
       med i de publiserte rettene i katalogen.

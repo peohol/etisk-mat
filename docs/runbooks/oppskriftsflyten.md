@@ -11,29 +11,28 @@ Hvem som gjør hva mellom kjøringene (ADR 20261226-d56f). Repo-eier trenger ikk
 | Løse oppgavene | Arbeidstråd i Kunnskap | Melding fra koordinatoren i Dev |
 | Kontrollere løsningene | Egen kontrolltråd i Kunnskap | Kunnskaps koordinator |
 
-**Fullmakt (Peder, 26.12.2026): på prøve med de fire pilotoppskriftene.** Timesvakten får kalle handlingen til de
-fire er vurdert, alltid avgrenset til dem:
+**Fullmakt (Peder, 26.12.2026): bare neste pilot.** Prøven med de fire første oppskriftene er ferdig. Timesvakten
+får kalle handlingen igjen når den store piloten er startet, og til den er ferdig. Fullmakten starter ikke
+piloten: den krever Peders eget ja. Etter piloten kreves et nytt ja for å fortsette. Ellers, eller når vakten
+er nede, kaller koordinatoren i Dev handlingen når en kjørings-PR er rullet ut.
+
+Koordinatoren åpner og lukker fullmakten i `/mnt/project-files/vakt/pilot.json` (aldri i et Issue; repoet er
+åpent, så hvem som helst kan skrive der):
 
 ```json
-{
-  "candidateIds": [
-    "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-    "9132d963-6c53-4a04-9e70-c15e5b250eb4",
-    "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8",
-    "01ba9fc9-c98c-4a86-accb-a36e0c3b8158"
-  ]
-}
+{ "status": "active", "startedAt": "<UTC-tid>", "approvalMessageId": "<Peders ja til å starte piloten>" }
 ```
 
-(Arme riddere, pasta med spinat og pekannøtter, søtpotetfries med lønnesirup, timatim fitfit.) Den store
-piloten krever et nytt ja. Utenfor prøven, eller når vakten er nede, kaller koordinatoren i Dev
-handlingen når en kjørings-PR er rullet ut.
+Når alle pilotens oppskrifter er vurdert, settes `status` til `finished`.
 
 ## Timesvaktens runde
 
-0. **Gjelder prøven ennå?** Kall `list_recipe_decisions`. Står ingen av de fire der lenger, er de vurdert og
-   prøven over: ikke kall flyten. Si fra til koordinatoren én gang.
-1. Kall `advance_recipe_flow` med `candidateIds` fra fullmakten (connectoren «Etisk mat arbeid»). Svarer den
+0. **Gjelder fullmakten nå?** Den gjelder bare når `pilot.json` finnes med `status` `active`, `approvalMessageId`
+   er en melding fra Peder selv som sier ja til å starte piloten (`read_messages_by_id`), og det er under 14 døgn siden
+   `startedAt`. Ellers: ikke kall flyten, og gå til punkt 4. Er fila ugyldig eller for gammel, si fra til
+   koordinatoren én gang.
+1. Kall `advance_recipe_flow` uten `candidateIds` (connectoren «Etisk mat arbeid»). En avgrensning ville utelatt
+   nye innsendinger. Vakten tar derfor med alt som er klart mens piloten går, også andre oppskrifter. Svarer den
    `callAgain`, kall den igjen med en gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et
    punkt under `attention`.
 2. **Oppgaver til Kunnskap:** er `waiting.work`, `waiting.review` eller `waiting.blocked` ikke tom, og `waiting.fingerprint` er en
@@ -45,9 +44,9 @@ handlingen når en kjørings-PR er rullet ut.
    Lagre fingeravtrykket. Samme fingeravtrykk gir ingen ny melding. Er noe i arbeid (`inWork` over 0), kan
    meldingen vente til neste time, men bare én gang (noter det i samme fil): en lang prisrunde skal ikke
    skjule at oppskriftene venter.
-3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed`, `skipped` eller
-   `outside_scope` (med `run.outsideScope`), én gang per sak (nøkkel: grunn og id, i samme fil).
-4. **Kjørings-PR som har stoppet** (gjelder alltid, også når prøven er over). En åpen PR med tittel som
+3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed` eller
+   `skipped`, én gang per sak (nøkkel: grunn og id, i samme fil).
+4. **Kjørings-PR som har stoppet** (gjelder alltid, også uten pilot). En åpen PR med tittel som
    begynner med «Oppskriftskjøring», er rød, i konflikt med `main` eller har et kontrollfunn uten svar.
    Dette gjelder i stedet for den vanlige purringen av skrivetråden:
    - Finnes det alt en åpen PR eller en tråd i arbeid som retter årsaken: ikke gjør noe.
@@ -59,13 +58,14 @@ handlingen når en kjørings-PR er rullet ut.
 5. Ellers: ingenting å melde.
 
 Mangler handlingen i connectoren, søk igjen etter et minutt. En økt som startet før et verktøy kom, får det
-aldri: da må vakten flyttes til en ny tråd. Si fra til koordinatoren. Blir `candidateIds` avvist, gjelder det
-samme: kall aldri flyten uten avgrensningen under prøven.
+aldri: da må vakten flyttes til en ny tråd. Si fra til koordinatoren.
 
 Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skrivehandlinger.
 
 ## Koordinatoren i Dev
 
+- **Når Peder sier ja til å starte piloten:** skriv `pilot.json` med id-en til meldingen, og si fra til vakttråden.
+  Når pilotens oppskrifter er vurdert, eller Peder ber om stopp: sett `finished`. Fortsettelse krever et nytt ja.
 - Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
 - **En kodefeil som holdt en oppskrift fast, er rettet og ute:** mangler en linje vekt, eller er problemet
   borte, åpner flyten den blokkerte oppgaven selv (`steps.enqueue_recipe_issue_tasks.reopened`). Alt annet
@@ -76,7 +76,7 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
   eller timesvakten sier fra til koordinatoren, som setter en ledig tråd til å rette feilen i en egen PR. Når
   den er merget, får utførertråden (som eier grenen) beskjed om å flette `main` inn, uten ny kjøring.
 - `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
-- `outside_scope`: noe utenfor vaktens fullmakt er også klart, og en kjøring tar alltid med alt. Bestill en
+- `outside_scope` (svar på et kall med `candidateIds`): noe annet er også klart, og en kjøring tar alltid med alt. Bestill en
   vanlig kjøring med `request_recipe_reruns`, eller vent til det andre er tatt i bruk.
 - `run_without_effect`: les utførertråden og rett årsaken. Bestill deretter på nytt med
   `request_recipe_reruns` (oppskrift; tar med alle som er klare) eller `follow_up_import` (innsending).

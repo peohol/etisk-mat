@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   AttributeProvenance,
   EvidenceItem,
@@ -327,6 +327,8 @@ describe("projectPublishedRecipe (in-memory)", () => {
 
   it("skriver foreldrerett + referert underoppskrift sammen (FK sub_recipe_id)", async () => {
     const repos = makeRepos();
+    // Fremmednøkkelen godtar ikke retten før underoppskriften er skrevet (#775).
+    const upsert = vi.spyOn(repos.recipes, "upsert");
     const result = await projectPublishedRecipe(repos, {
       raw: rawCorpusWithSubRecipe(),
       recipeId: "recipe-parent",
@@ -336,8 +338,8 @@ describe("projectPublishedRecipe (in-memory)", () => {
     expect(result.status).toBe("ready");
     expect(result.errors).toEqual([]);
     expect(result.wrote).toBe(true);
-    const written = (await repos.recipes.list()).map((r) => r.externalId).sort();
-    expect(written).toEqual(["recipe-parent", "recipe-sub"]);
+    const written = upsert.mock.calls.map(([recipe]) => Recipe.parse(recipe).externalId);
+    expect(written).toEqual(["recipe-sub", "recipe-parent"]);
   });
 
   it("skriver ingenting når oppskriften ikke er allowlistet", async () => {
