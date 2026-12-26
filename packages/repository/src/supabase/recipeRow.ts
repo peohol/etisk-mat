@@ -39,6 +39,8 @@ export interface RecipeIngredientRow {
    * `unspecifiedQuantity`-markør har ingen egen kolonne, den utledes av NULL ved lesing.
    */
   display_quantity: number | null;
+  /** Nedre verdi når kilden oppgir et intervall (#616). NULL = ikke et intervall. Bare visning. */
+  display_quantity_min: number | null;
   display_unit: string | null;
   /** Kanonisk masse (g/ml). Nullable for telte `stk`-linjer uten standardvekt (ADR 0029). */
   canonical_quantity: number | null;
@@ -75,6 +77,7 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
   return {
     ingredient_id: ingredient.ingredientId,
     display_quantity: ingredient.displayQuantity ?? null,
+    display_quantity_min: ingredient.displayQuantityMin ?? null,
     display_unit: ingredient.displayUnit ?? null,
     canonical_quantity: ingredient.canonicalQuantity ?? null,
     canonical_unit: ingredient.canonicalUnit ?? null,
@@ -139,6 +142,7 @@ export function fromRecipeRow(
       ...(line.display_quantity !== null && line.display_unit !== null
         ? { displayQuantity: line.display_quantity, displayUnit: line.display_unit }
         : { unspecifiedQuantity: true }),
+      displayQuantityMin: line.display_quantity_min ?? undefined,
       canonicalQuantity: line.canonical_quantity ?? undefined,
       canonicalUnit: line.canonical_unit ?? undefined,
       note: line.note ?? undefined,

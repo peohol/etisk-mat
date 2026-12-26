@@ -8,6 +8,7 @@ import {
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
+import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossCheck";
 import { lostSourceQuantities, lostSourceQuantityExplanation } from "./sourceQuantity";
 import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
 import type { NewRecipeSubmissionInput } from "./recipeSubmission";
@@ -202,6 +203,7 @@ function buildQuantityLine(
   delete next.unspecifiedAccepted;
   next.optional = false;
   next.displayQuantity = displayQuantity;
+  delete next.displayQuantityMin; // settes på nytt fra kildelinjen under
   next.displayUnit = displayUnit;
   if (displayUnit !== "stk") delete next.countedUnit; // countedUnit gir bare mening for stk (ADR 0006)
 
@@ -239,7 +241,10 @@ function buildQuantityLine(
       reason: `Den oppdaterte linjen er ugyldig: ${parsed.error.issues[0]?.message ?? "ukjent feil"}`,
     };
   }
-  return { line: parsed.data };
+  // Oppgir kilden et intervall, gjelder høyeste verdi, uansett hvem som setter mengden (#616).
+  const range = quantitiesNotHighestInRange([parsed.data]).get(0);
+  if (range !== undefined) return { reason: range.explanation };
+  return { line: withSourceRange(parsed.data) };
 }
 
 /** Liste av ikke-tomme, trimmede tekster fra payloaden (ikke-array eller ugyldig element ⇒ undefined). */

@@ -381,8 +381,9 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
   it.each([
     ["½ cup vegetable oil (sunflower or corn oil) for frying", 118, true],
     ["half a cup of oil for frying", 118, true],
-    // Valget i et intervall er et spørsmål til redaksjonen, ikke en mengde agenten kan sette.
-    ["2 or 3 cups oil for frying", 711, false],
+    // Av et intervall gjelder bare høyeste verdi (#616): 3 cups = 710 ml, 2 cups = 474 ml.
+    ["2 or 3 cups oil for frying", 710, true],
+    ["2 or 3 cups oil for frying", 474, false],
   ])(
     "henter en tapt mengde fra kildelinjen «%s» (#609)",
     async (sourceLine, millilitres, found) => {
@@ -915,8 +916,8 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     expect([...tasks.values()].some((item) => item.kind === "quality_check")).toBe(false);
   });
 
-  it("linjens mengde teller ikke som kilde når oppskriften oppgir et intervall", async () => {
-    const proposeTwo = async (lineOverride: Parameters<typeof setup>[0]) => {
+  it("av et intervall i oppskriften kan bare høyeste verdi settes (#616)", async () => {
+    const propose = async (displayQuantity: number, lineOverride: Parameters<typeof setup>[0]) => {
       const { ports, claim, resolveOne } = setup(lineOverride);
       await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
       const task = resolveOne("issue-q-line8");
@@ -926,18 +927,22 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         input: {
           taskId: task.id,
           claimToken: TOKEN,
-          resolution: { action: "set_quantity", displayQuantity: 2, displayUnit: "ss" },
-          rationale: "Linjen har allerede 2 ss.",
+          resolution: { action: "set_quantity", displayQuantity, displayUnit: "ss" },
+          rationale: "Mengden er lest fra linjen.",
         },
       });
     };
-    // Pipelinen valgte øvre grense i «1–2 ss»: valget er ikke kilde.
-    expect(
-      await proposeTwo({ displayQuantity: 2, displayUnit: "ss", note: "1–2 ss" }),
-    ).toMatchObject({ ok: false, code: "quantity_not_in_source" });
+    const rejected = { ok: false, code: "quantity_not_in_source" };
+    for (const range of [{ note: "1–2 ss" }, { sourceLines: ["1–2 tbsp oil"] }]) {
+      // Mengden linjen har fra før, teller ikke når den ikke er høyeste verdi.
+      const current = { displayQuantity: 1, displayUnit: "ss", ...range };
+      expect(await propose(1, current)).toMatchObject(rejected);
+      expect(await propose(1.5, current)).toMatchObject(rejected);
+      expect(await propose(2, current)).toMatchObject({ ok: true });
+    }
     // Uten intervall kan en valgfri linje beholde mengden den har.
     expect(
-      await proposeTwo({ displayQuantity: 2, displayUnit: "ss", note: "valgfritt" }),
+      await propose(2, { displayQuantity: 2, displayUnit: "ss", note: "valgfritt" }),
     ).toMatchObject({ ok: true });
   });
 

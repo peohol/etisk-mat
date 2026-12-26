@@ -338,7 +338,7 @@ async function referenceLineUnsettled(
 }
 
 const NOT_IN_SOURCE_MESSAGE =
-  "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification).";
+  "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), regner vi med høyeste verdi (2 ss).";
 
 type RuleRef = { id: string; title: string; answer: string | null };
 /** En mengde koden har regnet ut etter en regel, med grunnlaget kontrolløren trenger. */
@@ -574,7 +574,7 @@ function lostSourceLineFor(
 }
 
 const lostQuantityMessage = (sourceLine: string): string =>
-  `${lostSourceQuantityExplanation(sourceLine)} Foreslå set_quantity med kildens mengde: g, ml, ts og ss som de står, cups, oz og lignende regnet om til ml eller g (1 cup = 237 ml, 1 oz = 28 g, 1 lb = 454 g), og antall som stk. Oppgir kilden et intervall («2–3 cups»), er valget i intervallet et spørsmål til redaksjonen (raise_clarification). Er linjen overflødig, kan remove være riktig.`;
+  `${lostSourceQuantityExplanation(sourceLine)} Foreslå set_quantity med kildens mengde: g, ml, ts og ss som de står, cups, oz og lignende regnet om til ml eller g (1 cup = 237 ml, 1 oz = 28 g, 1 lb = 454 g), og antall som stk. Oppgir kilden et intervall («2–3 cups»), regner vi med høyeste verdi (3 cups = 710 ml). Er linjen overflødig, kan remove være riktig.`;
 
 /**
  * Oppskriftens egen tekst for linjen problemet gjelder: mengden linjen har, notatet, tekstverdiene i
@@ -594,11 +594,11 @@ function lineTexts(issue: RecipeIssueView, recipe: RecipeIssueRecipe): string[] 
     ...(line?.note ? [line.note] : []),
     ...contextTexts,
     ...(lostSourceLine !== undefined ? [lostSourceLine] : []),
+    ...(line?.sourceLines ?? []).filter((text) => containsQuantityRange(text)),
   ];
   // Mengden linjen allerede har (tolket av pipelinen og kryssjekket mot kilden, ADR 0101), f.eks. for
   // en valgfri ingrediens som skal beholdes med samme mengde. Står det et intervall i kilden («1–2 ss»),
-  // er linjens mengde pipelinens valg i intervallet og teller ikke som kilde: valget er et
-  // menneskelig spørsmål (raise_clarification).
+  // teller ikke linjens mengde som kilde: da gjelder høyeste verdi i intervallet (#616).
   const current =
     line?.displayQuantity != null &&
     line.displayUnit &&

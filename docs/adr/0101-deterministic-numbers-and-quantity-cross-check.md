@@ -81,7 +81,7 @@ dekker alle mål:
   tallord), ikke hvor stor den er. «Salt etter smak», «1 pinch», «½ inch thick», «2 % milk» og
   forholdstall («¾ the weight of the tomato», egen regel i ADR 0184 pkt. 9) teller ikke.
 - Hver oppskriftslinje har `sourceLines`: kildelinjene den bygger på, ordrett. Standardiseringen
-  (`recipe-standardization@0.8.0`) oppgir dem, og koden sjekker at de står i uthentingen. Vi valgte en
+  (fra `recipe-standardization@0.8.0`) oppgir dem, og koden sjekker at de står i uthentingen. Vi valgte en
   kontrollert kobling fremfor å gjette på rekkefølge og ord på tvers av språk: gjetting ville tatt feil når
   linjer er fjernet, lagt til eller fått en mengde senere. Eksisterende oppskrifter er koblet én gang for
   hånd.
@@ -95,7 +95,7 @@ dekker alle mål:
 
 - **Samme skrivemåter overalt:** enheter, brøker, engelske og norske tallord («two eggs», «saft av en halv
   sitron», «a dozen») og intervaller («2 or 3 cups») står ett sted, `quantityNotation.ts`. En mengde som
-  oppdages, kan derfor også leses når den skal rettes. I et intervall godtas ingen av endepunktene.
+  oppdages, kan derfor også leses når den skal rettes. Intervaller har egen regel i punkt 5.
 
 Begrensninger:
 
@@ -104,6 +104,30 @@ Begrensninger:
 - En artikkel rett foran varen («en løk», «juice of a lemon») og ubestemte antall («et par egg», «a few
   leaves») regnes ikke som en mengde. Artikkelen kan ikke skilles fra «en god olivenolje» uten å tolke
   varen. «Én løk» og «en halv løk» oppdages.
+
+### 5. Mengder oppgitt som intervall (tillegg 2026-12-26, #616)
+
+Repo-eier avgjorde 26.12.2026 at når kilden oppgir en mengde som et intervall, regner vi med **høyeste
+verdi**: «2–3 skiver brød» er 3 skiver. Midten ble vurdert og valgt bort. Valget undervurderer aldri
+belastningen, men gir for høy energi, klima og pris, så retter med intervall kommer dårligere ut enn andre.
+
+- **Én regel:** `sourceQuantityRange` (`packages/domain/src/quantityRange.ts`) leser intervallet, og koden
+  velger verdien, aldri modellen. Den gjelder alle mål: skjeer, stykk, deler og pakninger («1 can
+  (14–16 oz)» er 454 g). Oppgir kilden flere mål for intervallet, brukes det metriske («¼–½ cup (50–100 ml)»
+  er 100 ml).
+- **Ikke et mengdeintervall:** en eksakt mengde går foran («3 ea. (243–456 g)» er 3 stk). Alder, tid,
+  temperatur, mål på biter («2–3 day-old», «2–3 inch piece») og andeler («½–¾ av tomatens vekt») følger
+  reglene de hadde fra før. Åpne grenser («opptil 3») og antall porsjoner er ikke dekket.
+- **Standardisering:** kandidaten stoppes når linjen har en annen verdi, og meldingen oppgir den riktige.
+  Kryssjekken i punkt 1 krever også høyeste verdi.
+- **Vurdering, agent-API og kjøring:** en annen verdi gir et blokkerende `ill_defined_quantity`.
+  `set_quantity` godtar bare høyeste verdi.
+- **Visning:** leseren ser hele intervallet, og begge ender skaleres med porsjonene. `displayQuantity` er
+  alltid høyeste verdi, og den nedre lagres i `displayQuantityMin`, som koden setter fra kildelinjen
+  (`withSourceRange`). Under ingredienslista står det at næring, miljø og pris er regnet med høyeste verdi.
+
+En linje som bygger på flere kildelinjer, er en sum og kontrolleres ikke. Det samme gjelder når kilden
+oppgir både et intervall og en tilleggsmengde («1–2 tbsp, plus 1 tbsp»).
 
 ## Konsekvenser
 

@@ -32,13 +32,12 @@ tilfeller.
    (`set_quantity`), sjekker koden deterministisk (`quantityFoundInText`) at nøyaktig den mengden kan
    leses ut av oppskriftens egen tekst for linjen: mengden linjen har fra før, notatet og tekstene i
    problemets kontekst. Masse og volum sammenlignes etter omregning til gram/ml («0,3 dl» = 2 ss), og
-   `stk` som en ren telling («¼ chili» = 0,25 stk). Intervaller («1–2 ss»), «etter smak», relative
-   mengder og tall agenten finner på, gjenfinnes ikke, og forslaget avvises med
+   `stk` som en ren telling («¼ chili» = 0,25 stk). «Etter smak», relative mengder og tall agenten finner på, gjenfinnes ikke, og forslaget avvises med
    `quantity_not_in_source`. Da gir agenten fra seg oppgaven til avklaringskøen: et anslag uten tall i
-   oppskriften er et menneskelig valg. Står det et intervall i notatet eller konteksten
-   (`containsQuantityRange`), teller ikke mengden linjen har fra før: den er pipelinens valg i
-   intervallet (pilotfunn: «1–2 ss» ble 2 ss), og valget er et spørsmål til redaksjonen
-   (`raise_clarification`).
+   oppskriften er et menneskelig valg. **Endret 2026-12-26 (#616):** Står det et intervall i notatet,
+   konteksten eller kildelinjen («1–2 ss»), gjelder høyeste verdi (2 ss) etter repo-eiers beslutning
+   ([ADR 0101](0101-deterministic-numbers-and-quantity-cross-check.md) pkt. 5). Nedre verdi, midten og
+   mengden linjen har fra før, godtas ikke. Tidligere var valget et spørsmål til redaksjonen.
 5. **Ingenting lagres før uavhengig kontroll.** Koden validerer forslaget med de samme reglene som
    admin-skjemaet (`ReviewResolution`-skjemaet, oppslag av valgt ingrediens) og legger den
    deterministiske forhåndsvisningen (ADR 0149) i en `quality_check`. Et forslag som ikke ville endret

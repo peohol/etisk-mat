@@ -1,4 +1,4 @@
-import { RecipeStep } from "@etisk-mat/domain";
+import { quantityText, RecipeStep } from "@etisk-mat/domain";
 import type { Ingredient, Recipe, StepKind } from "@etisk-mat/domain";
 
 /**
@@ -37,18 +37,19 @@ export function buildGuidedSteps(input: BuildGuidedStepsInput): RecipeStep[] {
   const ingredientParts = recipe.ingredients.map((line, position) => {
     const name = ingredientsById.get(line.ingredientId)?.canonicalName ?? line.ingredientId;
     const noteText = line.note ? ` (${line.note})` : "";
-    const hasQuantity = line.displayQuantity !== undefined && line.displayUnit !== undefined;
+    const quantity =
+      line.displayQuantity !== undefined && line.displayUnit !== undefined
+        ? quantityText(line.displayQuantity, line.displayQuantityMin)
+        : undefined;
     // Telt delenhet (ADR 0099): vis/les «2 fedd» i stedet for «2 stk» – også i opplesingen, som
     // leser dette steget sin tekst.
     const unitLabel = line.countedUnit ?? line.displayUnit;
     return {
       position,
-      label: hasQuantity
-        ? `${line.displayQuantity} ${unitLabel} ${name}${noteText}`
-        : `${name}${noteText}`,
+      label: quantity ? `${quantity} ${unitLabel} ${name}${noteText}` : `${name}${noteText}`,
       ref: {
         recipeIngredientPosition: position,
-        ...(hasQuantity
+        ...(quantity
           ? { displayQuantity: line.displayQuantity, displayUnit: line.displayUnit }
           : {}),
         ...(line.note ? { note: line.note } : {}),

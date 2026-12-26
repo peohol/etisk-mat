@@ -124,6 +124,7 @@
       {
         "ingredientId": "ing-mvt-tomat",
         "displayQuantity": 3,
+        "displayQuantityMin": 2,
         "displayUnit": "stk",
         "note": "2–3 modne, uten frø",
         "optional": false,
