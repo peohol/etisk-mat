@@ -10,6 +10,7 @@ import {
   type Recipe,
 } from "@etisk-mat/domain";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
+import { hasClimateValue } from "@etisk-mat/scoring";
 import type { PipelineStores } from "./steps";
 
 /**
@@ -95,7 +96,7 @@ function isNutritionExempt(ingredient: Ingredient | undefined): boolean {
 /**
  * Er miljø N/A (ikke mulig å skaffe) for ingrediensen? Avgjøres av den AUTORITATIVE hull-listen
  * `isEnvironmentDocumentedHole` (`@etisk-mat/impact`): KUN dokumenterte hull (salt/pepper/krydder/
- * urter, smør/margarin, vann – og deres bøyninger) er N/A, for kun DE kan ikke skaffe miljøbevis.
+ * urter, vann – og deres bøyninger) er N/A, for kun DE kan ikke skaffe miljøbevis.
  *
  * VIKTIG (ADR 0091): dette er strengere enn før. Tidligere ble «alt P&N ikke kunne mappe» behandlet
  * som N/A, men det var et hull i gaten: en ikke-mappbar ikke-hull-vare (f.eks. en feilkategorisert
@@ -174,7 +175,7 @@ export async function assessIngredientReadiness(
     const readiness: LineReadiness = {
       massResolvable,
       hasNutrition,
-      hasEnvironment: environment.length > 0,
+      hasEnvironment: hasClimateValue(environment, line.ingredientId),
       nutritionNotNeeded: isNutritionExempt(ingredient) || closed("nutrition"),
     };
 

@@ -97,6 +97,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: kjøringen
       der pasta med spinat får 450 g spinat (#740). Vektene i tabbouleh, guacamole, bruschetta og pico de
       gallo er vanlige oppgaver for Kunnskap.
+- [ ] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
+      ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Gjenstår: Kunnskap
+      fyller smør, oppskriftene med smør kjøres på nytt, og `KNOWN_GAPS_IN_QUEUE` i
+      `environment-coverage.test.ts` tømmes.
 - [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
       pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe

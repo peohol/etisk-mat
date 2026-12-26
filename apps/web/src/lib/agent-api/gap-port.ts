@@ -36,7 +36,7 @@ import {
 } from "./gap-fill-nutrition";
 
 const ENVIRONMENT_HOLE_REASON =
-  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt, smør/margarin og vann. Agenter fyller det bare når en regel fra redaksjonen eksplisitt gir lov.";
+  "Ærlig hull (ADR 0074): Poore & Nemecek har ingen forsvarlig kategori for krydder, urter, salt og vann. Agenter fyller det bare når en regel fra redaksjonen eksplisitt gir lov.";
 
 /**
  * Hvorfor agenter ikke kan fylle dette hullet, eller null. Deterministisk, samme regler som lagringen.

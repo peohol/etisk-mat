@@ -88,6 +88,20 @@ describe("impactScoresFromEvidence – union-mekanismen (admin-bevis, Fase 5 sli
     expect(result.environmentSources.length).toBeGreaterThan(0);
   });
 
+  it("et avskogingsflagg alene gir skår, men ikke klimatall (smør, #750)", () => {
+    const bio = (pipelineEnvironmentEvidenceByIngredientId.get("ing-mvt-gulrot") ?? []).filter(
+      (item) => item.valueUnit === "biodiversity_risk",
+    );
+    expect(bio).toHaveLength(1);
+    const result = impactScoresFromEvidence(
+      syntheticIngredient({ id: "ing-mvt-gulrot", category: "grønnsak" }),
+      bio,
+      [],
+    );
+    expect(result.environmentScore).not.toBeNull();
+    expect(result.hasClimate).toBe(false);
+  });
+
   it("uten bevis: ingen skår", () => {
     const result = impactScoresFromEvidence(syntheticIngredient({ category: "grønnsak" }), [], []);
     expect(result.environmentScore).toBeNull();

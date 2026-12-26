@@ -89,7 +89,7 @@ function ingredientDimensionCoverage(
   );
   return {
     hasNutrition: nutrition.evidence.length > 0,
-    hasEnvironment: impact.environmentScore !== null,
+    hasEnvironment: impact.hasClimate,
     welfareApplicable: impact.welfareApplicable,
     hasWelfare: impact.welfareScore !== null,
     hasPrice: price !== null,

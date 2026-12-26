@@ -149,6 +149,7 @@ export { energyBaseForScaling } from "./energyBase";
 export {
   MIN_MASS_DATA_COVERAGE,
   dataMassCoverage,
+  isNegligibleMassLine,
   meetsMassDataCoverage,
   meetsMassResolutionCoverage,
 } from "./massCoverage";
@@ -225,6 +226,7 @@ export {
 export {
   estimateRecipeEnvironmentPerServing,
   findEnvironmentPerGram,
+  hasClimateValue,
   ENVIRONMENT_UNITS,
 } from "./recipeEnvironment";
 export type {
