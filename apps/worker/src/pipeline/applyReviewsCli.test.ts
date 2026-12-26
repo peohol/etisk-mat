@@ -2,9 +2,20 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IngredientReviewDecision } from "@etisk-mat/domain";
 import { handleApplyReviews, type ReviewDecisionsPort } from "./applyReviewsCli";
+import * as fileStores from "./fileStores";
+
+// Ekte fil-lager, men skrivingen av oppskriftene kan settes til å feile én gang (avbrutt kjøring).
+vi.mock("./fileStores", async (importOriginal) => {
+  const original = await importOriginal<typeof fileStores>();
+  return {
+    ...original,
+    saveWorkRecipe: vi.fn(original.saveWorkRecipe),
+    updateImportedRecipe: vi.fn(original.updateImportedRecipe),
+  };
+});
 
 /** Fake beslutnings-port: liste + konsumer, med logg over hva som ble slettet. */
 function fakePort(
@@ -107,6 +118,26 @@ describe("handleApplyReviews", () => {
     // Kilde-linjene er bevart.
     expect(saved.sourceIngredientLines).toEqual(["200 g røde linser"]);
   });
+
+  it.each(["saveWorkRecipe", "updateImportedRecipe"] as const)(
+    "peker om både utkastet og arbeidskopien når en kjøring avbrutt i %s gjentas",
+    async (step) => {
+      await writeJson("ingredients/ing-rode-linser.json", DRAFT);
+      await writeJson("recipes/recipe-linse.json", IMPORTED_RECIPE);
+      await writeJson("work/cand-1/recipe.json", IMPORTED_RECIPE.recipe);
+      const port = fakePort([matchDecision()]);
+
+      vi.mocked(fileStores[step]).mockRejectedValueOnce(new Error("avbrutt"));
+      await expect(handleApplyReviews(baseDir, { decisions: port })).rejects.toThrow("avbrutt");
+      expect((await handleApplyReviews(baseDir, { decisions: port })).ok).toBe(true);
+
+      const work = await fileStores.loadWorkRecipe(baseDir, "cand-1");
+      const [imported] = await fileStores.listImportedRecipes(baseDir);
+      for (const recipe of [work, imported?.recipe]) {
+        expect(recipe?.ingredients[0]?.ingredientId).toBe("ing-mvt-rode-linser");
+      }
+    },
+  );
 
   it("--dry-run endrer ingenting", async () => {
     await writeJson("ingredients/ing-rode-linser.json", DRAFT);

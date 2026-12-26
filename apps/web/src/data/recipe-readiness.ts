@@ -97,16 +97,25 @@ export interface MeasuredCoverage {
 
 /**
  * Ville en tilbakeholdt oppskrift gått videre i en ny kjøring? Samme regel som pipelinen
- * (`isRecipeHeldBack`), målt med nettappens egne data. `unresolvedWeightIds` er ingrediensene uten
- * beregnbar vekt. Pipelinen avgjør til slutt; her velges bare hvem det er verdt å kjøre. Ren funksjon.
+ * (`isRecipeHeldBack`), målt med nettappens egne data. Et sammenslått utkast pekes om først, så vekt,
+ * næring og klima måles på samme ingrediens. `unresolvedWeight` gir linjene uten beregnbar vekt.
+ * Pipelinen avgjør til slutt; her velges bare hvem det er verdt å kjøre. Ren funksjon.
  */
 export function isReadyToResume(
-  recipe: Pick<Recipe, "ingredients">,
-  unresolvedWeightIds: ReadonlySet<string>,
+  recipe: Recipe,
+  unresolvedWeight: (recipe: Recipe) => readonly Pick<UnresolvedWeightLine, "ingredientId">[],
   coverage: MeasuredCoverage,
 ): boolean {
   const resolve = resolveMergedIngredients(coverage.decisions);
-  const lines = recipe.ingredients.filter(isSubstantialLine).map((line): LineReadiness => {
+  const merged: Recipe = {
+    ...recipe,
+    ingredients: recipe.ingredients.map((line) => ({
+      ...line,
+      ingredientId: resolve(line.ingredientId),
+    })),
+  };
+  const unresolvedWeightIds = new Set(unresolvedWeight(merged).map((line) => line.ingredientId));
+  const lines = merged.ingredients.filter(isSubstantialLine).map((line): LineReadiness => {
     // En underoppskrift er publisert og har egne data (ADR 0120).
     if (line.subRecipeId !== undefined) {
       return {
@@ -116,11 +125,11 @@ export function isReadyToResume(
         nutritionNotNeeded: false,
       };
     }
-    const id = resolve(line.ingredientId);
+    const id = line.ingredientId;
     const has = (dimension: "nutrition" | "environment") =>
       coverage.measuredIds.has(id) && !coverage.gapKeys.has(gapDimensionKey(id, dimension));
     return {
-      massResolvable: !unresolvedWeightIds.has(line.ingredientId),
+      massResolvable: !unresolvedWeightIds.has(id),
       hasNutrition: has("nutrition"),
       hasEnvironment: has("environment"),
       nutritionNotNeeded: coverage.closedKeys.has(gapDimensionKey(id, "nutrition")),
@@ -153,12 +162,11 @@ export async function candidatesReadyToResume(candidateIds: readonly string[]): 
   return candidateIds.filter((candidateId) => {
     const recipe = loadCandidateRecipe(candidateId);
     if (!recipe) return false;
-    const unresolved = recipeUnresolvedWeightLines(
+    return isReadyToResume(
       recipe,
-      borrowExpansion,
-      recipesById,
-      displayOverrides,
+      (merged) =>
+        recipeUnresolvedWeightLines(merged, borrowExpansion, recipesById, displayOverrides),
+      coverage,
     );
-    return isReadyToResume(recipe, new Set(unresolved.map((line) => line.ingredientId)), coverage);
   });
 }

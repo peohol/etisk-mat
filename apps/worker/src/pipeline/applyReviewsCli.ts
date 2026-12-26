@@ -141,11 +141,12 @@ export async function handleApplyReviews(
   for (const entry of imported) {
     const remap = remapByRecipe.get(entry.recipe.id);
     if (!remap) continue;
-    await updateImportedRecipe(baseDir, remapIngredients(entry.recipe, remap));
     // Stegene leser arbeidskopien, så den må pekes om også. Den pekes om for seg (ikke overskrives med
-    // utkastet): den kan ha en utfylt vekt som bare ligger der (fill-in, ADR 0095).
+    // utkastet): den kan ha en utfylt vekt som bare ligger der (fill-in, ADR 0095). Den skrives først,
+    // fordi planen lages av utkastet: ved et avbrudd mellom de to gjør neste kjøring begge på nytt.
     const work = entry.candidateId ? await loadWorkRecipe(baseDir, entry.candidateId) : undefined;
     if (work) await saveWorkRecipe(baseDir, entry.candidateId, remapIngredients(work, remap));
+    await updateImportedRecipe(baseDir, remapIngredients(entry.recipe, remap));
   }
 
   // Slett utkastene som er slått sammen eller avvist. En sammenslåing beholdes i databasen: raden der

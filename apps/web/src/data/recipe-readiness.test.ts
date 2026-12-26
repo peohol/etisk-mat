@@ -37,7 +37,12 @@ const coverage = (extra: Partial<Parameters<typeof isReadyToResume>[2]> = {}) =>
   ...extra,
 });
 const nutritionGap = new Set([gapDimensionKey("ing-lonnesirup", "nutrition")]);
-const allWeighed = new Set<string>();
+const allWeighed = () => [];
+/** Ingen av ingrediensene i lista har beregnbar vekt. */
+const withoutWeight =
+  (...ids: string[]) =>
+  (measured: Recipe) =>
+    measured.ingredients.filter((item) => ids.includes(item.ingredientId));
 
 describe("isReadyToResume", () => {
   it("er klar når alle linjer med mengde har næring", () => {
@@ -74,10 +79,19 @@ describe("isReadyToResume", () => {
     ];
     const measuredIds = new Set(["ing-melk", "ing-sirup"]);
     expect(isReadyToResume(recipe, allWeighed, coverage({ measuredIds, decisions }))).toBe(true);
+    // Også vekten: at utkastet mangler vekt, betyr ingenting når målet har den, og omvendt.
+    const ready = (...ids: string[]) =>
+      isReadyToResume(
+        recipe,
+        withoutWeight("ing-melk", ...ids),
+        coverage({ measuredIds, decisions }),
+      );
+    expect(ready("ing-lonnesirup")).toBe(true);
+    expect(ready("ing-sirup")).toBe(false);
   });
 
   it("er ikke klar når ingen linje har beregnbar vekt", () => {
-    expect(isReadyToResume(recipe, new Set(["ing-melk", "ing-lonnesirup"]), coverage())).toBe(
+    expect(isReadyToResume(recipe, withoutWeight("ing-melk", "ing-lonnesirup"), coverage())).toBe(
       false,
     );
   });
