@@ -4,7 +4,7 @@ import { canonicalIngredientId, resolveIngredientStorageId } from "./ingredient-
 
 const sql = readFileSync(
   new URL(
-    "../../../../supabase/migrations/20261226060000_ingredient_identity_file_ids.sql",
+    "../../../../supabase/migrations/20261226070000_ingredient_identity_file_ids.sql",
     import.meta.url,
   ),
   "utf8",

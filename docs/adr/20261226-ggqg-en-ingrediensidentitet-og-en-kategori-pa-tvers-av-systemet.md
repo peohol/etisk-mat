@@ -39,7 +39,7 @@ lage?» brukte en fast liste uten redaktørens endringer og slettinger.
 - Agent-API-et svarer med fil-id-en som `id` og databasens UUID som `databaseId`, og godtar begge samt
   slug. Oppgaver for nye ingredienser beholder `subjectId` som før.
 - Eldre rader på UUID leses riktig med en gang, og flyttes av migrasjonen
-  `20261226060000_ingredient_identity_file_ids.sql` etter at koden er rullet ut. Ingen data slettes.
+  `20261226070000_ingredient_identity_file_ids.sql` etter at koden er rullet ut. Ingen data slettes.
 - Skår som endres: Gresk salat med vannmelon (helse 51,7 → 53,0) og Grønnsaksuppe (73,4 → 74,1), fordi
   vannmelon, nepe og stangselleri nå teller som frukt og grønt. Skåringsformelen er uendret.
 
