@@ -132,6 +132,14 @@ regnes med i skårene.
     med åpent spørsmål om ingredienskoblingen kan brukes når det lagrede svaret bare bekrefter den
     ingrediensen linjen har (ADR 0117), fordi linjen da ikke endres.
 
+    **Oppskrifter som alt er publisert (tillegg 2026-12-26).** Noen eldre oppskrifter ble publisert med
+    stekefett uten mengde, før porten stoppet slike linjer. En uklar mengde kan derfor avgjøres også for en
+    publisert oppskrift (`acceptsReviewDecision`), når problemet er lagt åpent i problemlista. Den får da
+    vanlig oppgave, uavhengig kontroll og ny kjøring gjennom porten, og går til vurdering hvis porten
+    stopper den. Er linjen avgjort før, åpnes problemet med `context.reopenedAt`: beslutninger som er eldre,
+    gjelder ikke lenger, og raden erstattes når den nye lagres. Grønnsaksuppe og osteomelett er åpnet slik.
+    Lasagne venter til den plantebaserte middagsdeigen har vekt.
+
 ## Konsekvenser
 
 - En oppskrift kan publiseres med linjer uten mengde når redaksjonen har bestemt det. Prinsipp 9 holder:

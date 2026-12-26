@@ -500,6 +500,36 @@ describe("handleApplyReviewIssues", () => {
     expect(await readCandidateStatus()).toBe("evidence_gathered");
   });
 
+  it("publisert kandidat med gjenåpnet linje: bare en ny beslutning tas i bruk (#728)", async () => {
+    await seed();
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
+    const reopened = { ...ISSUES[0]!, context: { reopenedAt: NOW } };
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [reopened],
+    });
+    const apply = (displayQuantity: number, updatedAt: string) =>
+      handleApplyReviewIssues(baseDir, {
+        now: () => new Date(NOW),
+        createId: () => "99999999-9999-4999-8999-999999999999",
+        resolutions: staticResolutionsPort([
+          resolution(reopened.id, "set_quantity", {
+            structuredPayload: { displayQuantity, displayUnit: "g" },
+            updatedAt,
+          }),
+        ]),
+      });
+
+    expect((await apply(10, TS)).message).toContain("0 anvendt");
+    expect((await readIssueStatuses())[reopened.id]).toBe("open");
+    expect(await readCandidateStatus()).toBe("published");
+    expect((await readRecipe()).recipe.ingredients[0]?.displayQuantity).toBeUndefined();
+
+    expect((await apply(5, NOW)).message).toContain("1 anvendt");
+    expect((await readRecipe()).recipe.ingredients[0]?.displayQuantity).toBe(5);
+    expect(await readCandidateStatus()).toBe("evidence_gathered");
+  });
+
   it("publisert kandidat: enter_data skriver IKKE bevis og lar issuet stå open", async () => {
     await writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
     await writeJson("recipes/recipe-test.json", IMPORTED_RECIPE);
