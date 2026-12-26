@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { EvidenceItem } from "./evidence";
 import { preferDbEvidence, relevantDbAdminEvidence } from "./dbAdminEvidence";
 
-function item(id: string, subjectId: string, dimension: EvidenceItem["dimension"]): EvidenceItem {
+function item(
+  id: string,
+  subjectId: string,
+  dimension: EvidenceItem["dimension"],
+  valueUnit = "kg_co2e",
+): EvidenceItem {
   return {
     id,
     subjectType: "ingredient",
@@ -10,6 +15,7 @@ function item(id: string, subjectId: string, dimension: EvidenceItem["dimension"
     dimension,
     claim: id,
     value: 1,
+    valueUnit,
   } as EvidenceItem;
 }
 
@@ -22,12 +28,27 @@ describe("DB-bevis i skåringen", () => {
     ).toEqual(["a"]);
   });
 
-  it("DB erstatter filbevis for samme dimensjon", () => {
+  it("DB erstatter filbevis for samme måltall", () => {
     expect(
       preferDbEvidence(
         [item("f-env", "x", "environment"), item("f-hel", "x", "health")],
         [item("db-env", "x", "environment")],
       ).map((e) => e.id),
     ).toEqual(["f-hel", "db-env"]);
+  });
+
+  it("filbevis for andre miljømåltall beholdes når databasen fyller klima (#764)", () => {
+    expect(
+      preferDbEvidence(
+        [
+          item("f-klima", "x", "environment"),
+          item("f-avskoging", "x", "environment", "biodiversity_risk"),
+        ],
+        [
+          item("db-klima", "x", "environment"),
+          item("db-vann", "x", "environment", "l_water_scarcity"),
+        ],
+      ).map((e) => e.id),
+    ).toEqual(["f-avskoging", "db-klima", "db-vann"]);
   });
 });

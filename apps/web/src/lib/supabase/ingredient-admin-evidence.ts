@@ -49,8 +49,8 @@ export const loadActiveAdminEvidenceByIngredientId = cache(
 );
 
 /**
- * Bevisene oppskriftsskåringen bruker for én forespørsel: DB-bevisene foran de committede filbevisene
- * (samme ingrediens og dimensjon). Uten databasen gjelder filbevisene alene.
+ * Bevisene oppskriftsskåringen bruker for én forespørsel: DB-bevisene foran filbevisene (samme
+ * ingrediens og måltall). Uten databasen gjelder filbevisene alene.
  */
 export const loadActiveAdminEvidenceExpansion = cache(async (): Promise<AdminEvidenceExpansion> =>
   appAdminEvidenceExpansion(await loadIngredientAdminEvidence()),
