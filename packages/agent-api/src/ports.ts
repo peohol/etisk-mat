@@ -16,6 +16,7 @@ import type {
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
+import type { IngredientNamePort } from "./ingredientNames";
 import type { ClarificationPort } from "./clarification";
 import type { RecipeDecisionPort } from "./recipeDecisions";
 import type { RecipeImportPort } from "./recipeImports";
@@ -220,6 +221,8 @@ export interface GapPort {
     rationale: string;
     /** Navnet på nøkkelen som fyller (sporbarhet i lagringen der den støttes). */
     filledBy?: string;
+    /** Bare pris: søkeordet som førte til varen. */
+    searchTerm?: string;
   }): Promise<GapFillOutcome>;
   /**
    * Fjerner en agentfylling (kontrolløren underkjente den) via samme vei som admin bruker – men BARE når
@@ -260,6 +263,8 @@ export interface AgentApiPorts {
   notApplicable?: NotApplicablePort;
   /** Valgfri: beslutninger og aliaser for nye ingrediensutkast (ADR 0180, `newIngredients.ts`). */
   newIngredients?: NewIngredientPort;
+  /** Valgfri: søkeord ingrediensene har i butikkene (`ingredientNames.ts`). */
+  ingredientNames?: IngredientNamePort;
   /** Valgfri: spørsmål til repo-eier og gjeldende regler (ADR 0182, `clarification.ts`). */
   clarifications?: ClarificationPort;
   /** Valgfri: problemer i oppskrifter som venter på vurdering (ADR 0181, `recipeIssues.ts`), bare i web-appen. */

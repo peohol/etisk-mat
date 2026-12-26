@@ -207,6 +207,7 @@ export function toPriceCandidate(
     nokPerKg: typical.nokPerKg,
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
     flags: candidateFlags(product),
+    matchedTerms: [],
     url: product.url?.trim() || null,
   };
 }
@@ -230,16 +231,24 @@ function nameRank(name: string, query: string): number {
   return rest.some(isTerm) ? 2 : 3;
 }
 
+/** `nameRank` for det søkeordet som passer best. */
+function bestNameRank(name: string, queries: readonly string[]): number {
+  return Math.min(...queries.map((query) => nameRank(name, query)));
+}
+
 /**
  * Merker kandidater med en kilopris som er urimelig langt fra den midterste blant treffene som passer
  * søkeordet, så de havner sist og agenten ser hvorfor.
  */
-function flagUnusualPrices(candidates: readonly PriceCandidate[], query: string): PriceCandidate[] {
+function flagUnusualPrices(
+  candidates: readonly PriceCandidate[],
+  queries: readonly string[],
+): PriceCandidate[] {
   const peers = candidates.filter(
     (candidate): candidate is PriceCandidate & { nokPerKg: number } =>
       candidate.nokPerKg !== null &&
       candidate.flags.length === 0 &&
-      nameRank(candidate.name, query) <= 1,
+      bestNameRank(candidate.name, queries) <= 1,
   );
   const typical = typicalByPrice(peers);
   if (!typical || peers.length < UNUSUAL_PRICE_MIN_PEERS) return [...candidates];
@@ -252,21 +261,30 @@ function flagUnusualPrices(candidates: readonly PriceCandidate[], query: string)
   });
 }
 
+/** Treffene på ett søkeord. */
+export interface PriceTermResult extends KassalappSearchPage {
+  query: string;
+}
+
 /**
- * Slår sammen treffene til én kandidat per strekkode og setter de mest aktuelle først. Varer uten gyldig
+ * Slår sammen treffene på alle søkeordene til én kandidat per strekkode og setter de mest aktuelle først. Varer uten gyldig
  * strekkode (tom kode eller kort butikkode) utelates, fordi de ikke kan velges som `lookupKey`.
  */
 export function rankPriceCandidates(
-  products: readonly KassalappProduct[],
-  query: string,
+  searches: readonly PriceTermResult[],
   ctx: PricePerKgContext,
 ): PriceCandidate[] {
+  const queries = searches.map((search) => search.query);
+  const termsByKey = new Map<string, Set<string>>();
   const offersByKey = new Map<string, [KassalappProduct, ...KassalappProduct[]]>();
   const seen = new Set<number>();
-  for (const product of products) {
+  for (const { product, query } of searches.flatMap(({ products, query }) =>
+    products.map((product) => ({ product, query })),
+  )) {
     const ean = product.ean?.trim() ?? "";
     if (!isEan(ean)) continue;
-    // Samme butikkrad kan komme fra begge søkene.
+    termsByKey.set(ean, (termsByKey.get(ean) ?? new Set()).add(query));
+    // Samme butikkrad kan komme fra flere søk.
     if (product.id !== undefined) {
       if (seen.has(product.id)) continue;
       seen.add(product.id);
@@ -278,11 +296,14 @@ export function rankPriceCandidates(
   const order = (candidate: PriceCandidate): number[] => [
     candidate.flags.length > 0 ? 1 : 0,
     candidate.nokPerKg === null ? 1 : 0,
-    nameRank(candidate.name, query),
+    bestNameRank(candidate.name, queries),
     -candidate.stores.length,
   ];
-  const candidates = [...offersByKey.values()].map((offers) => toPriceCandidate(offers, ctx));
-  return flagUnusualPrices(candidates, query)
+  const candidates = [...offersByKey].map(([ean, offers]) => ({
+    ...toPriceCandidate(offers, ctx),
+    matchedTerms: [...(termsByKey.get(ean) ?? [])],
+  }));
+  return flagUnusualPrices(candidates, queries)
     .map((candidate) => ({ candidate, key: order(candidate) }))
     .sort((a, b) => {
       const index = a.key.findIndex((value, i) => value !== b.key[i]);
@@ -316,6 +337,45 @@ export async function searchPriceProducts(input: {
   } catch {
     return page; // Det brede søket er fortsatt gyldig, og svaret sier at det finnes flere treff.
   }
+}
+
+/**
+ * Søker på flere ord etter tur. Er kvoten brukt opp, eller feiler et søk, beholdes treffene som er hentet,
+ * og resten av ordene meldes som ikke søkt på. Feiler det første søket, feiler hele oppslaget.
+ */
+export async function searchPriceTerms(input: {
+  queries: readonly string[];
+  category?: string;
+  search: (query: string, category?: string) => Promise<KassalappSearchPage>;
+  /** Tar ett kall av kvoten: 0 når det er lov, ellers sekunder å vente. */
+  takeCall: () => number;
+}): Promise<
+  | { ok: true; searches: PriceTermResult[]; skipped: string[] }
+  | { ok: false; code: "unavailable" | "error"; message: string }
+> {
+  const { queries, category, search, takeCall } = input;
+  const searches: PriceTermResult[] = [];
+  for (const [index, query] of queries.entries()) {
+    const skipped = queries.slice(index);
+    const waitSeconds = takeCall();
+    if (waitSeconds > 0) {
+      if (index > 0) return { ok: true, searches, skipped };
+      return { ok: false, code: "unavailable", message: rateLimitMessage(waitSeconds) };
+    }
+    try {
+      const page = await searchPriceProducts({
+        query,
+        ...(category !== undefined ? { category } : {}),
+        search,
+        canSearchAgain: () => takeCall() === 0,
+      });
+      searches.push({ query, ...page });
+    } catch (error) {
+      if (index > 0) return { ok: true, searches, skipped };
+      return { ok: false, code: "error", message: kassalappErrorMessage(error) };
+    }
+  }
+  return { ok: true, searches, skipped: [] };
 }
 
 /** Enkel grense for antall kall i et glidende vindu. `take` gir 0 når kallet er lov, ellers sekunder å vente. */
@@ -457,6 +517,7 @@ export function agentPriceSnapshot(
   lookupKey: string,
   rationale: string,
   createdBy: string,
+  searchTerm?: string,
 ): NewIngredientPriceSnapshot {
   return {
     ...observation,
@@ -465,6 +526,7 @@ export function agentPriceSnapshot(
     lookupKey,
     rationale,
     createdBy,
+    ...(searchTerm !== undefined ? { searchTerm } : {}),
   };
 }
 
@@ -563,6 +625,7 @@ export function presentCurrentPrice(
     packageUnit: observation.packageUnit,
     weightSource: observation.weightSource,
     retrievedAt: observation.retrievedAt,
+    searchTerm: snapshot?.searchTerm ?? null,
     origin: snapshot ? "database" : "snapshot",
   };
 }

@@ -22,6 +22,7 @@ import {
 import type { AgentApiPorts, AuditPort, ContentPort, QueueOutcome, QueuePort } from "./ports";
 import { applyDisplayOverrides } from "./displayOverrides";
 import { corpusIngredientIdentity } from "./ingredientLookup";
+import { createSupabaseIngredientNamePort } from "./ingredientNamesSupabase";
 
 /**
  * Supabase-adapterne for agent-API-et (server-side, service-role). Køens tilstandsoverganger går
@@ -310,6 +311,7 @@ export function createSupabaseAgentApiPorts(
     content: createSupabaseContentPort(client, ingredientIdentity),
     audit: createSupabaseAuditPort(client),
     newIngredients: createSupabaseNewIngredientPort(client),
+    ingredientNames: createSupabaseIngredientNamePort(client),
     clarifications: createSupabaseClarificationPort(client),
   };
 }

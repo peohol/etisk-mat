@@ -25,6 +25,8 @@ export interface IngredientPriceSnapshotRow {
   lookup_key: string;
   rationale: string;
   created_by: string;
+  /** Mangler i svaret til migrasjonen er kjørt. */
+  search_term?: string | null;
   created_at: string;
   retracted_at: string | null;
   retracted_reason: string | null;
@@ -66,6 +68,7 @@ export function fromIngredientPriceSnapshotRow(
     lookupKey: row.lookup_key,
     rationale: row.rationale,
     createdBy: row.created_by,
+    ...(row.search_term ? { searchTerm: row.search_term } : {}),
     createdAt: row.created_at,
     retractedAt: row.retracted_at,
     retractedReason: row.retracted_reason,

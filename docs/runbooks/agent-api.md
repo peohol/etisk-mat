@@ -142,8 +142,11 @@ hendelsesloggen.
 
 Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fast liste:
 
-1. `price_candidates` med ingrediens (id eller slug) og et søkeord. Prøv synonymer, stavemåter,
-   produktnavn og pakningsstørrelser. Svaret har én kandidat per strekkode med pakning, butikkene og
+1. `price_candidates` med ingrediens (id eller slug). Uten `query` søkes det på navnet, søkeordet
+   gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord (høyst seks ord per
+   kall; `note` sier fra om resten). Med `query` søker du på dine egne ord: stavemåter, produktnavn og
+   pakningsstørrelser. `searches` viser antall treff per ord, og `matchedTerms` hvilke ord som fant hver
+   vare. Finner ditt eget ord varer navnet ikke finner, foreslå det (se «Andre navn» under). Svaret har én kandidat per strekkode med pakning, butikkene og
    prisene deres, kodens kr/kg (butikken i midten) og flagg for varer som ikke er vanlige hverdagsvarer
    (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist. «Uvanlig kilopris» betyr at
    varen ligger mer enn 20 ganger over eller under de andre treffene, oftest fordi kilden har feil
@@ -156,11 +159,12 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
    «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
+   Oppgi ordet som fant varen i `searchTerm`, så neste oppdatering starter der.
    Mangler en butikk pakningsstørrelsen, brukes den andre butikker er enige om for samme strekkode
    (`weightSource: other_store`). Svaret nevner butikker som ikke teller med, og hvorfor.
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
-   `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (et søk bruker ett eller to).
+   `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (hvert søkeord bruker ett eller to).
    Er grensen nådd, sier svaret hvor mange sekunder du må vente.
 3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
    `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den
@@ -248,6 +252,22 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
    og aliaset i `ingredient_aliases`. Har en redaktør rukket å vurdere utkastet, svarer den
    `already_decided` og endrer ingenting. `reject` legger utkastet tilbake i køen med begrunnelsen.
 5. `pnpm apply-reviews` realiserer beslutningene i fil-køen som før.
+
+## Andre navn på ingredienser
+
+En ingrediens kan ha to slags andre navn (ADR 20261226-zbfb), og `get_ingredient` viser dem hver for seg:
+
+- **Synonym** (`aliases`): et annet navn på nøyaktig samme ingrediens, som «cayennepepper» for
+  kajennepepper. Brukes i `search`, i prissøket og når nye ingredienser kobles til eksisterende.
+- **Søkeord** (`searchTerms`): et ord som bare finner egnede varer i butikkene, som «rødvinseddik» for
+  vineddik. Brukes bare i `price_candidates`. Er du i tvil, velg søkeord.
+
+1. `propose_ingredient_name` (kunnskap, koordinator) med `ingredient`, `name`, `kind` (`synonym` eller
+   `search_term`) og `rationale`. Koden avviser navn som er kjent fra før (`name_known`), og synonymer
+   som er navnet på en annen ingrediens (`name_taken`).
+2. Forslaget blir en `quality_check` med `payload.reviewWith = "review_ingredient_name"`. Kontrolløren
+   reserverer den og avgjør med `review_ingredient_name` (`approve`/`reject`, `reason`). Ingenting lagres
+   før den er godkjent, og reglene kjøres på nytt da.
 
 ## Spørsmål på oppskrifter (trinn C)
 

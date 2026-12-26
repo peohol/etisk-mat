@@ -9,6 +9,8 @@ import {
   PRICE_GAP_OPTIONS_NOTE,
   PRICE_LOOKUP_KEY_RULE,
   PRICE_LOOKUP_MAX_EANS,
+  PRICE_SEARCH_MAX_TERMS,
+  priceSearchTerms,
   type IngredientCurrentPrice,
   type PricePort,
 } from "./priceActions";
@@ -25,6 +27,7 @@ const FETA_PRICE: IngredientCurrentPrice = {
   packageUnit: "g",
   weightSource: "field",
   retrievedAt: "2026-12-09T08:00:00.000Z",
+  searchTerm: "fetaost",
   origin: "database",
 };
 
@@ -84,14 +87,19 @@ function pricePorts(activeTasks: AgentTask[] = []) {
         key === "bulgur" || key === "ing-bulgur"
           ? { id: "ing-bulgur", slug: "bulgur", name: "Bulgur" }
           : null,
-      searchCandidates: async ({ ingredient, category }) =>
+      searchCandidates: async ({ ingredient, queries, category }) =>
         ingredient === "bulgur"
           ? {
               ok: true as const,
               ingredient: { id: "ing-bulgur", slug: "bulgur", name: "Bulgur" },
               candidates: [],
               productsFound: category ? 0 : 3,
-              moreInKassalapp: !category,
+              searches: queries.map((query) => ({
+                query,
+                productsFound: category ? 0 : 3,
+                moreInKassalapp: !category,
+              })),
+              skippedQueries: [],
             }
           : { ok: false as const, code: "not_found" as const, message: "Fant ikke ingrediensen." },
       storeNewVersion: async (input) => {
@@ -119,6 +127,79 @@ function pricePorts(activeTasks: AgentTask[] = []) {
   };
   return { ports, fills, reverts, enqueued, stored };
 }
+
+describe("søkeordene prissøket bruker når agenten ikke oppgir noe (#638)", () => {
+  it("navnet først, så ordet forrige pris ble funnet med, synonymer og søkeord, uten gjentakelser", () => {
+    expect(
+      priceSearchTerms({
+        name: "Kajennepepper",
+        priceTerm: "cayennepepper malt",
+        synonyms: ["cayennepepper", "kajennepepper"],
+        searchTerms: ["Cayennepepper", "chili malt"],
+      }),
+    ).toEqual(["Kajennepepper", "cayennepepper malt", "cayennepepper", "chili malt"]);
+  });
+
+  it("ord utover grensen per kall meldes i svaret", async () => {
+    const { ports } = pricePorts();
+    const extra = Array.from({ length: PRICE_SEARCH_MAX_TERMS }, (_, n) => `ord ${n}`);
+    ports.content = {
+      ...ports.content,
+      listIngredients: async () => [{ id: "ing-bulgur", slug: "bulgur" }] as never,
+      listAliases: async () => extra.map((alias) => ({ ingredientId: "ing-bulgur", alias })),
+    };
+    const result = await dispatch(ports, KUNNSKAP, {
+      action: "price_candidates",
+      input: { ingredient: "bulgur" },
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      data: { note: expect.stringContaining(`Det ble ikke søkt på «${extra.at(-1)}»`) },
+    });
+    const { searches } = (result as { data: { searches: unknown[] } }).data;
+    expect(searches).toHaveLength(PRICE_SEARCH_MAX_TERMS);
+  });
+
+  it("søkeordet følger med til lagringen og kontrollen, men bare for pris", async () => {
+    const { ports, fills, stored, enqueued } = pricePorts();
+    await dispatch(ports, KUNNSKAP, {
+      action: "fill_gap",
+      input: {
+        taskId: FILL_TASK.id,
+        claimToken: TOKEN,
+        lookupKey: "7038010000737",
+        rationale: "Vanlig hverdagsbulgur.",
+        searchTerm: "bulgur 500g",
+      },
+    });
+    expect(fills[0]).toMatchObject({ searchTerm: "bulgur 500g" });
+    await dispatch(ports, KUNNSKAP, {
+      action: "update_price",
+      input: {
+        ingredient: "bulgur",
+        lookupKey: "7038010000737",
+        rationale: "Vanlig hverdagsbulgur.",
+        searchTerm: "bulgur 500g",
+      },
+    });
+    expect(stored[0]).toMatchObject({ searchTerm: "bulgur 500g" });
+    expect(enqueued.map((task) => task.payload.searchTerm)).toEqual(["bulgur 500g", "bulgur 500g"]);
+
+    ports.queue.get = async () => ({ ...FILL_TASK, subjectDetail: "environment" });
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "fill_gap",
+        input: {
+          taskId: FILL_TASK.id,
+          claimToken: TOKEN,
+          lookupKey: "Oats",
+          rationale: "Vanlig hverdagsbulgur.",
+          searchTerm: "bulgur",
+        },
+      }),
+    ).toMatchObject({ code: "invalid_input" });
+  });
+});
 
 describe("prisoppslag (lookupKey)", () => {
   it("godtar 1–10 ulike strekkoder skilt med komma", () => {
@@ -178,7 +259,7 @@ describe("pris i agentflyten", () => {
       ok: true,
       data: {
         ingredient: { id: "ing-bulgur" },
-        query: "bulgur",
+        searches: [{ query: "bulgur", productsFound: 3, moreInKassalapp: true }],
         category: null,
         productsFound: 3,
         moreInKassalapp: true,
