@@ -72,19 +72,7 @@ describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () =>
     );
   });
 
-  it("tar med klimabevis lagret på en kjent ingrediens' database-id, på fil-id-en", () => {
-    const toDbId = (id: string) => (id === "ing-bonnespirer" ? "e13bf2bf-uuid" : id);
-    const db = [item("u-env", "e13bf2bf-uuid", "environment", 1.79)];
-    const withBridge = expandAdminEvidence([], db, { fileIds: ["ing-bonnespirer"], toDbId });
-    expect(
-      withBridge.evidenceByIngredientId.get("ing-bonnespirer")?.map((e) => [e.id, e.subjectId]),
-    ).toEqual([["u-env", "ing-bonnespirer"]]);
-    expect(
-      expandAdminEvidence([], db).evidenceByIngredientId.get("ing-bonnespirer"),
-    ).toBeUndefined();
-  });
-
-  it("appens oppslag bruker id-broen: bevis på databasens UUID teller på fil-id-en", () => {
+  it("appens oppslag leser bevis på databasens UUID på fil-id-en", () => {
     // UUID-en er databasens rad for Bønnespirer (live-ingredienssiden lagrer på den).
     const dbId = "e13bf2bf-0389-59dd-9087-9a8fa7669b6f";
     const expansion = appAdminEvidenceExpansion([item("u1", dbId, "environment", 1.79)]);

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { deletedIngredientKeys } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminStateRepository } from "@etisk-mat/repository";
+import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -26,7 +27,7 @@ export const loadDeletedIngredientKeys = cache(async (): Promise<ReadonlySet<str
   const repo = getIngredientAdminStateRepository();
   if (!repo) return new Set();
   try {
-    return deletedIngredientKeys(await repo.list());
+    return new Set([...deletedIngredientKeys(await repo.list())].map(canonicalIngredientId));
   } catch {
     return new Set();
   }

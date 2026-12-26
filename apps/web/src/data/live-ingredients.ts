@@ -16,26 +16,29 @@ import {
   SupabaseSourceSnapshotRepository,
 } from "@etisk-mat/repository";
 import { ingredientHealthScore } from "@etisk-mat/scoring";
-import {
-  impactScoresFromEvidence,
-  type IngredientImpactScores,
-} from "@/data/ingredient-impact";
+import { impactScoresFromEvidence, type IngredientImpactScores } from "@/data/ingredient-impact";
 import { priceViewFromEvidence, type IngredientPriceView } from "@/data/ingredient-price";
-import { resolveIngredientStorageId } from "@/data/ingredient-registry";
+import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 
 /**
- * Lagrings-id-ene (uuid) til admin-slettede katalog-ingredienser (ADR 0167) – utledet fra de slettede
- * FIXTURE-id-ene. En katalog-ingrediens sin `ingredients`-rad kan i prinsippet gjenoppstå (f.eks. hvis
- * dev-seed-verktøyene kjøres på nytt); denne filteret sørger for at den likevel forblir usynlig overalt
- * som leser direkte fra `ingredients` (ikke bare i den fixture-drevne katalogen), så «slettet» faktisk
- * betyr slettet.
+ * Databasens ingredienser med den ene ingrediens-id-en (#608), og databaseraden de kom fra. Ingredienser
+ * redaktøren har slettet (ADR 0167), er utelatt.
  */
-async function loadDeletedIngredientStorageIds(): Promise<ReadonlySet<string>> {
-  const deletedKeys = await loadDeletedIngredientKeys();
-  if (deletedKeys.size === 0) return deletedKeys;
-  return new Set([...deletedKeys].map(resolveIngredientStorageId));
+async function readLiveIngredients(
+  client: ReturnType<typeof createSupabaseServerClient>,
+): Promise<Array<{ databaseId: string; ingredient: Ingredient }>> {
+  const [rows, deletedKeys] = await Promise.all([
+    SupabaseIngredientRepository.fromSupabaseClient(client).list(),
+    loadDeletedIngredientKeys(),
+  ]);
+  return rows
+    .map((row) => ({
+      databaseId: row.id,
+      ingredient: { ...row, id: ingredientIdentity.canonicalIdForRow(row) },
+    }))
+    .filter(({ ingredient }) => !deletedKeys.has(ingredient.id));
 }
 
 /** Næringstall per 100 g for én ingrediens, nøklet på `EvidenceValueUnit` (f.eks. `g_protein`). */
@@ -71,17 +74,15 @@ export const getLiveIngredients = cache(async (): Promise<LiveIngredientsResult>
 
   try {
     const client = createSupabaseServerClient();
-    const [ingredients, deletedStorageIds] = await Promise.all([
-      SupabaseIngredientRepository.fromSupabaseClient(client).list(),
-      loadDeletedIngredientStorageIds(),
+    const [ingredients, nutritionBySubject] = await Promise.all([
+      readLiveIngredients(client),
+      readNutritionPer100g(client),
     ]);
-    const nutritionBySubject = await readNutritionPer100g(client);
 
     const items: LiveIngredientView[] = ingredients
-      .filter((ingredient) => !deletedStorageIds.has(ingredient.id))
-      .map((ingredient) => ({
+      .map(({ databaseId, ingredient }) => ({
         ingredient,
-        nutrition: nutritionBySubject.get(ingredient.id) ?? {},
+        nutrition: nutritionBySubject.get(databaseId) ?? {},
       }))
       // Deterministisk visningsrekkefølge (norsk sortering på navn).
       .sort((a, b) => a.ingredient.canonicalName.localeCompare(b.ingredient.canonicalName, "nb"));
@@ -225,6 +226,9 @@ export function deriveLiveIngredientDimensions(
 }
 
 /**
+ * For ingredienser som BARE finnes i databasen (ukjent for korpuset og utkastene): kjente ingredienser
+ * vises fra katalogen, der også fyllingene ligger.
+ *
  * Leser én ingrediens (på slug) med ALLE dens kildebelagte bevis (næring/miljø/velferd/pris) og
  * tilhørende skår/visninger. Kaster aldri – returnerer en forklarende tilstand.
  */
@@ -240,26 +244,24 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
 
   try {
     const client = createSupabaseServerClient();
-    const [ingredients, deletedStorageIds, adminEvidenceByIngredientId] = await Promise.all([
-      SupabaseIngredientRepository.fromSupabaseClient(client).list(),
-      loadDeletedIngredientStorageIds(),
+    const [ingredients, adminEvidenceByIngredientId] = await Promise.all([
+      readLiveIngredients(client),
       // Admin-godkjente «fyll hull»-bevis (pris/miljø) ligger i en EGEN tabell (`ingredient_admin_evidence`),
       // ikke i hoved-bevistabellen. Katalog-stien union-er dem inn; live-stien må gjøre det samme, ellers
       // vises et godkjent forslag ALDRI for en live (UUID) ingrediens (repo-eiers «ingenting vises»-feil).
       loadActiveAdminEvidenceByIngredientId(),
     ]);
-    const ingredient = ingredients.find(
-      (candidate) => candidate.slug === slug && !deletedStorageIds.has(candidate.id),
-    );
-    if (ingredient === undefined) {
+    const found = ingredients.find((candidate) => candidate.ingredient.slug === slug);
+    if (found === undefined) {
       return { status: "not_found" };
     }
+    const { databaseId, ingredient } = found;
 
     // Avgrenset uttrekk: ALLE dimensjoners bevis for DENNE ingrediensen (ikke hele bevistabellen) – så
     // miljø/velferd/pris vises korpus-uavhengig (Fase 5), ikke bare næring.
     const rows = await createSupabaseEvidenceItemStore(client).selectWhere({
       subjectType: "ingredient",
-      subjectId: ingredient.id,
+      subjectId: databaseId,
     });
 
     // Map rader -> validerte EvidenceItem (krever oppløselig kilde-snapshot; bevis uten kilde brukes

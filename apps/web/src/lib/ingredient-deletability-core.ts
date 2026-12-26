@@ -1,4 +1,5 @@
-import { recipeUsageByStorageId, resolveIngredientStorageId, type RecipeForUsage } from "@/data/ingredient-registry";
+import { resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
+import { recipeUsageByStorageId, type RecipeForUsage } from "@/data/ingredient-registry";
 
 /*
  * Ren, testbar kjerne for «er ingrediensen trygt slettbar?» (ADR 0167, endret av ADR 0174). Ingen
@@ -9,7 +10,7 @@ import { recipeUsageByStorageId, resolveIngredientStorageId, type RecipeForUsage
 export interface IngredientDeletability {
   /** Ikke referert av noen LIVE (live-katalog-allowlistet) oppskrift. */
   unused: boolean;
-  /** Trygt å slette for godt – se `ingredientDeletability` for hva som kreves utover `unused`. */
+  /** Trygt å slette – se `ingredientDeletability` for hva som kreves utover `unused`. */
   deletable: boolean;
 }
 

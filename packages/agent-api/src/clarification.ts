@@ -19,8 +19,8 @@ import {
   type ClarificationTarget,
   type Ingredient,
 } from "@etisk-mat/domain";
-import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ActionDefinition, ActionResult } from "./actions";
+import { findIngredient, ingredientKeys } from "./ingredientLookup";
 import type { AgentApiPorts, Caller, QueueOutcome } from "./ports";
 
 /**
@@ -128,11 +128,12 @@ export function presentRule(rule: Clarification) {
 
 /** Ingrediensens id, slug og kategori som mål for en regel. */
 export function ingredientTarget(
+  ports: AgentApiPorts,
   ingredient: Pick<Ingredient, "id" | "slug" | "category">,
   extra: Omit<ClarificationTarget, "ingredientKeys" | "category"> = {},
 ): ClarificationTarget {
   return {
-    ingredientKeys: [ingredient.id, ingredient.slug],
+    ingredientKeys: ingredientKeys(ports, ingredient),
     category: ingredient.category,
     ...extra,
   };
@@ -175,25 +176,15 @@ export async function taskTarget(
   return { ...base, ...found, category: found.category ?? stringField(task.payload, "category") };
 }
 
-/** Samme deterministiske fil-id → lagrings-id som importen bruker (ADR 0025/0049). */
-const toStorageId = createFixtureIdToUuidMapper();
-
-/**
- * Alle nøkler (id, slug) og kategorien til ingrediensen som en av `keys` peker på. En oppskriftslinje
- * i fil-køen bærer fil-id-en (`ing-mvt-salt`), mens innholdet i databasen har UUID-en importen ga den;
- * begge sammenlignes, ellers treffer aldri en regel som er avgrenset med slug («salt») linjen.
- */
+/** Alle nøkler (id, slug) og kategorien til ingrediensen som en av `keys` peker på. */
 async function ingredientKeysFor(
   ports: AgentApiPorts,
   keys: readonly string[],
 ): Promise<{ ingredientKeys: string[]; category: string | null }> {
-  const candidates = new Set(keys.flatMap((key) => [key, toStorageId(key)]));
-  const ingredient = (await ports.content.listIngredients()).find(
-    (item) => candidates.has(item.id) || candidates.has(item.slug),
-  );
+  const ingredient = findIngredient(ports, await ports.content.listIngredients(), ...keys);
   return {
     ingredientKeys: ingredient
-      ? [...new Set([...keys, ingredient.id, ingredient.slug])]
+      ? [...new Set([...keys, ...ingredientKeys(ports, ingredient)])]
       : [...keys],
     category: ingredient?.category ?? null,
   };
@@ -242,9 +233,10 @@ export function applicableRulesForIngredient(
   ingredient: Pick<Ingredient, "id" | "slug" | "category">,
 ) {
   return safeRules(async () =>
-    applicableClarificationRules(await loadDecidedRules(ports), ingredientTarget(ingredient)).map(
-      presentRule,
-    ),
+    applicableClarificationRules(
+      await loadDecidedRules(ports),
+      ingredientTarget(ports, ingredient),
+    ).map(presentRule),
   );
 }
 
@@ -427,11 +419,9 @@ export function clarificationActions(deps: {
         let target: ClarificationTarget | null = null;
         if (input.ingredient) {
           const key = input.ingredient;
-          const ingredient = (await ports.content.listIngredients()).find(
-            (item) => item.id === key || item.slug === key,
-          );
+          const ingredient = findIngredient(ports, await ports.content.listIngredients(), key);
           target = ingredient
-            ? ingredientTarget(ingredient, { dimension: input.dimension })
+            ? ingredientTarget(ports, ingredient, { dimension: input.dimension })
             : { ingredientKeys: [key], dimension: input.dimension };
         }
         const filtered = items.filter((item) => {

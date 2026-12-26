@@ -2,6 +2,7 @@ import { cache } from "react";
 import { defaultFoodCategories, indexCategoryPlacements } from "@etisk-mat/domain";
 import type { FoodCategory } from "@etisk-mat/domain";
 import { SupabaseFoodCategoryRepository } from "@etisk-mat/repository";
+import { onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -41,7 +42,7 @@ export const loadCategoryPlacements = cache(async (): Promise<Map<string, string
   const repo = getFoodCategoryRepository();
   if (!repo) return new Map();
   try {
-    return indexCategoryPlacements(await repo.listPlacements());
+    return indexCategoryPlacements(onCanonicalIngredientId(await repo.listPlacements()));
   } catch {
     return new Map();
   }

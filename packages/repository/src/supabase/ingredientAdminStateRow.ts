@@ -10,6 +10,8 @@ export interface IngredientAdminStateRow {
 export interface IngredientAdminStateRowStore {
   /** Upsert på `ingredient_key` (idempotent – å slette en allerede slettet ingrediens er en no-op). */
   upsertByKey(row: IngredientAdminStateRow): Promise<void>;
+  /** Fjern overlegget (idempotent). */
+  deleteByKey(ingredientKey: string): Promise<void>;
   selectAll(): Promise<IngredientAdminStateRow[]>;
 }
 

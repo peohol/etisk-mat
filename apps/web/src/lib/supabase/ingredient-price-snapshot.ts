@@ -6,6 +6,7 @@ import {
   SEED_PRICE_EXPANSION,
   type PriceExpansion,
 } from "@etisk-mat/public-data";
+import { onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -23,7 +24,7 @@ export async function loadIngredientPriceSnapshots(): Promise<IngredientPriceSna
   const repo = getIngredientPriceSnapshotRepository();
   if (!repo) return [];
   try {
-    return await repo.listCurrent();
+    return onCanonicalIngredientId(await repo.listCurrent());
   } catch {
     return [];
   }

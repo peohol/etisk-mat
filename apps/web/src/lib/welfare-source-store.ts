@@ -2,6 +2,7 @@ import "server-only";
 import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
+import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
 
@@ -54,7 +55,7 @@ export async function storeWelfareSource(
   },
   options: WelfareSourceOptions = {},
 ): Promise<WelfareSourceStoreResult> {
-  const ingredientId = input.ingredientId.trim();
+  const ingredientId = canonicalIngredientId(input.ingredientId);
   const proxy = NON_NORWEGIAN_DAIRY_IDS.has(ingredientId) && options.foreignDairyProxyAllowed;
   const givenRationale = input.rationale.trim();
   const rationale =

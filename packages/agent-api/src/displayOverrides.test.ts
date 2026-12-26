@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Ingredient } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { applyDisplayOverrides } from "./displayOverrides";
+import { corpusIngredientIdentity } from "./ingredientLookup";
 
 const toStorageId = createFixtureIdToUuidMapper();
 
@@ -30,6 +31,7 @@ describe("redaktørens overlegg i agent-API-et", () => {
     const [withOverride, untouched] = applyDisplayOverrides(
       [vanilla, salt],
       [{ ingredientId: "ing-vaniljeekstrakt", category: "sauser_smakstilsetninger" }],
+      corpusIngredientIdentity,
     );
     expect(withOverride?.category).toBe("sauser_smakstilsetninger");
     expect(withOverride?.canonicalName).toBe("vaniljeekstrakt");
@@ -38,6 +40,6 @@ describe("redaktørens overlegg i agent-API-et", () => {
 
   it("uten overlegg er listen uendret", () => {
     const salt = ingredient("ing-mvt-salt", "salt", "annet");
-    expect(applyDisplayOverrides([salt], [])).toEqual([salt]);
+    expect(applyDisplayOverrides([salt], [], corpusIngredientIdentity)).toEqual([salt]);
   });
 });

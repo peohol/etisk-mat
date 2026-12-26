@@ -1,0 +1,59 @@
+import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
+import reference from "./pipeline-reference.generated.json";
+
+/** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
+export interface ReviewableRecipe {
+  candidateId: string;
+  recipe: Recipe;
+}
+
+/**
+ * Prod-trygg, synkron referansedata (committet, IKKE oppskrifter). Leses ved modul-init av den uendrede
+ * skåringsstien (`pipelineRecipeView`), ingrediens-katalogen og admin-/redigeringsflatene.
+ */
+export interface PipelineReference {
+  ingredientDrafts: Ingredient[];
+  /** Admin-innlagte bevis (enter_data, ADR 0113) – union-es inn i bevis-oppslaget for web-skåringen. */
+  adminEvidence: EvidenceItem[];
+  /** Oppskrifter som venter på admins vurdering; vises kun når det finnes en godkjenning i Supabase. */
+  reviewable: ReviewableRecipe[];
+  /** Distinkte ingrediens-id-er brukt i de publiserte oppskriftene (ingrediens-katalogens kilde). */
+  recipeIngredientIds: string[];
+}
+
+let cachedReference: PipelineReference | undefined;
+
+/**
+ * Synkron lesing av den committede referansedataen (`pipeline-reference.generated.json`). Inneholder
+ * BEVISST ingen oppskrifter – kun prod-trygg referansedata som den frosne skåringsstien + katalogen +
+ * admin-/redigeringsflatene leser ved modul-init. Validert mot domeneskjemaene (CLAUDE.md-prinsipp 3).
+ */
+export function loadPipelineReference(): PipelineReference {
+  if (cachedReference) return cachedReference;
+  const source = reference as {
+    ingredientDrafts?: unknown[];
+    adminEvidence?: unknown[];
+    reviewable?: unknown[];
+    recipeIngredientIds?: unknown[];
+  };
+  const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
+    const parsed = Ingredient.safeParse(raw);
+    return parsed.success ? [parsed.data] : [];
+  });
+  const adminEvidence = (source.adminEvidence ?? []).flatMap((raw) => {
+    const parsed = EvidenceItem.safeParse(raw);
+    return parsed.success ? [parsed.data] : [];
+  });
+  const reviewable = (source.reviewable ?? []).flatMap((raw) => {
+    if (typeof raw !== "object" || raw === null) return [];
+    const entry = raw as { candidateId?: unknown; recipe?: unknown };
+    if (typeof entry.candidateId !== "string") return [];
+    const parsed = Recipe.safeParse(entry.recipe);
+    return parsed.success ? [{ candidateId: entry.candidateId, recipe: parsed.data }] : [];
+  });
+  const recipeIngredientIds = (source.recipeIngredientIds ?? []).flatMap((raw) =>
+    typeof raw === "string" ? [raw] : [],
+  );
+  cachedReference = { ingredientDrafts, adminEvidence, reviewable, recipeIngredientIds };
+  return cachedReference;
+}

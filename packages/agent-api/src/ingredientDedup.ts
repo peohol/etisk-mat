@@ -1,4 +1,8 @@
-import type { Ingredient, IngredientReviewDecision } from "@etisk-mat/domain";
+import {
+  createIngredientIdentity,
+  type Ingredient,
+  type IngredientReviewDecision,
+} from "@etisk-mat/domain";
 
 /**
  * Deterministisk dedup for nye ingredienser (ADR 0180, adminavvikling trinn B).
@@ -162,9 +166,8 @@ const isTarget = (entry: IndexedIngredient) =>
 const countsAsExisting = (entry: IndexedIngredient) => isTarget(entry) || entry.role === "other";
 
 /**
- * Bygger oversikten over ingredienser med rolle og fil-id. `mapId` er samme deterministiske
- * fil-id → UUID-mapping som seedene bruker (ADR 0025), så en databaserad kan knyttes til fil-id-en
- * beslutningene og fil-køen bruker.
+ * Bygger oversikten over ingredienser med rolle og fil-id (`createIngredientIdentity`, #608). `mapId` er
+ * den deterministiske fil-id → UUID-avbildningen seedene bruker (ADR 0025).
  */
 export function buildIngredientIndex(input: {
   ingredients: readonly Ingredient[];
@@ -174,19 +177,10 @@ export function buildIngredientIndex(input: {
   mapId: (fixtureId: string) => string;
 }): IngredientIndex {
   const corpus = new Set(input.corpusIds);
-  const knownFixtureIds = new Set<string>([
-    ...input.corpusIds,
-    ...input.decisions.map((decision) => decision.ingredientId),
-    ...input.ingredients.map((ingredient) => `ing-${ingredient.slug}`),
-  ]);
-  const fixtureByStorageId = new Map<string, string>();
-  for (const fixtureId of knownFixtureIds) {
-    // Korpus-id-er vinner over avledede utkast-id-er når begge peker på samme rad.
-    const storageId = input.mapId(fixtureId);
-    if (!fixtureByStorageId.has(storageId) || corpus.has(fixtureId)) {
-      fixtureByStorageId.set(storageId, fixtureId);
-    }
-  }
+  const identity = createIngredientIdentity({
+    fileIds: [...input.corpusIds, ...input.decisions.map((decision) => decision.ingredientId)],
+    toDatabaseId: input.mapId,
+  });
   const decisionById = new Map(
     input.decisions.map((decision) => [decision.ingredientId, decision]),
   );
@@ -196,7 +190,7 @@ export function buildIngredientIndex(input: {
   }
 
   const entries = input.ingredients.map((ingredient): IndexedIngredient => {
-    const fixtureId = fixtureByStorageId.get(ingredient.id) ?? ingredient.id;
+    const fixtureId = identity.canonicalIdForRow(ingredient);
     const decision = decisionById.get(fixtureId) ?? decisionById.get(ingredient.id) ?? null;
     let role: IngredientRole;
     if (corpus.has(fixtureId)) role = "corpus";

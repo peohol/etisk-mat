@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { applyIngredientDisplayOverride, INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { EvidenceValueUnit, Ingredient, Score } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
@@ -23,7 +23,11 @@ import { aliasesFor } from "@/data/ingredients";
 import { ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
-import { loadPublishedIngredientBySlug } from "@/data/published-ingredients";
+import {
+  isKnownIngredient,
+  loadCatalogueIngredientBySlug,
+  loadMergedIngredientTarget,
+} from "@/data/ingredient-catalogue";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
@@ -32,7 +36,7 @@ import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
-import { getLiveIngredientDetail } from "@/data/live-ingredients";
+import { getLiveIngredientDetail, getLiveIngredients } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { FavoriteButton } from "@/components/FavoriteButton";
@@ -337,58 +341,54 @@ export default async function IngredientDetailPage({
   const { slug } = await params;
   // Aktive datalån (DB∪seed, ADR 0131): brukes både til lånt næring/«lånt fra X»-banner og til å sette
   // lånt tetthet på katalog-ingrediensen, så admin-innlagte lån slår ut her uten ny deploy.
-  // Katalog-ingrediensen (DB∪seed: lånt tetthet satt + DB-utlånere har en side), ellers en live-rad.
+  // Ingrediensen fra den ene katalogen (#608), med lånt tetthet og redaktørens navn og kategori.
   const [
     borrowExpansion,
     welfareExpansion,
     adminEvidence,
-    published,
-    live,
+    ingredient,
     displayOverrides,
     priceExpansion,
   ] = await Promise.all([
     loadActiveBorrowExpansion(),
     loadActiveWelfareExpansion(),
     loadActiveAdminEvidenceByIngredientId(),
-    loadPublishedIngredientBySlug(slug),
-    getLiveIngredientDetail(slug),
+    loadCatalogueIngredientBySlug(slug),
     loadActiveDisplayOverrides(),
     loadActivePriceExpansion(),
   ]);
 
-  const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
-  // Visningsoverlegg (ADR 0152): admin-redigert navn/kategori legges oppå den valgte ingrediensen. For
-  // katalog-stien er det allerede anvendt (idempotent å gjenta); live-stien får det her.
-  const resolved = published ?? liveIngredient;
-  const ingredient = resolved
-    ? applyIngredientDisplayOverride(resolved, displayOverrides.get(resolved.id))
-    : null;
   if (!ingredient) {
-    if (live.status === "not_found") notFound();
-    if (live.status === "error") {
-      return (
-        <div className="emd-page">
-          <Link href="/ingredienser" className="emd-back">
-            <Icon name="back" size={15} /> Ingredienser
-          </Link>
-          <CaveatBox warn>Kunne ikke hente ingrediensen akkurat nå. Prøv igjen senere.</CaveatBox>
-        </div>
-      );
-    }
-    notFound();
+    // Et utkast som er slått sammen med en annen ingrediens: vis målet.
+    const target = await loadMergedIngredientTarget(slug);
+    if (target) redirect(`/ingredienser/${encodeURIComponent(target.slug)}`);
+    if ((await getLiveIngredients()).status !== "error") notFound();
+    return (
+      <div className="emd-page">
+        <Link href="/ingredienser" className="emd-back">
+          <Icon name="back" size={15} /> Ingredienser
+        </Link>
+        <CaveatBox warn>Kunne ikke hente ingrediensen akkurat nå. Prøv igjen senere.</CaveatBox>
+      </div>
+    );
   }
+  // Kjente ingredienser (korpus og utkast) har tall og fyllinger på fil-id-en, også før de er i en
+  // publisert oppskrift. Bare en ingrediens som KUN finnes i databasen, vises fra egne databasebevis.
+  const known = isKnownIngredient(ingredient.id);
+  const live = known ? null : await getLiveIngredientDetail(slug);
+  const liveDetail = live?.status === "ok" ? live.detail : null;
 
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   // Næring + helseskår: fra Matvaretabellen-korpuset for katalog-ingredienser, ellers fra databasen.
-  const corpus = published
+  const corpus = known
     ? publishedIngredientNutrition(
-        published,
+        ingredient,
         borrowExpansion,
         welfareExpansion.welfareEvidenceByIngredientId,
         adminEvidence,
       )
     : null;
-  const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
+  const evidence = corpus ? corpus.evidence : (liveDetail?.evidence ?? []);
   // Kildemerker for næringsradene: korpus-stien utleder dem (Matvaretabellen og/eller admin-innlagt,
   // så manuelt fylte rader ikke feilattribueres); live-stien er Matvaretabellen-basert.
   const nutritionSources = corpus ? corpus.nutritionSources : [MATVARETABELLEN_TAG];
@@ -421,27 +421,19 @@ export default async function IngredientDetailPage({
   }
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittel + Helsedir-kilden.)
   const showsNutritionPercent = hasReferencePercent(evidence);
-  const healthScore = corpus
-    ? corpus.healthScore
-    : live.status === "ok"
-      ? live.detail.healthScore
-      : null;
+  const healthScore = corpus ? corpus.healthScore : (liveDetail?.healthScore ?? null);
   // Kildemerker for helseskåren: korpus-stien utleder dem fra bevisene skåren faktisk brukte (så en
   // admin-fylt skår ikke feilattribueres); live-stien er Matvaretabellen-basert.
   const healthScoreSources = corpus ? corpus.healthScoreSources : [MATVARETABELLEN_TAG];
-  // Miljø/velferd: korpus-uavhengig (Fase 5). For en KATALOG-ingrediens hentes skåren fra de statiske
-  // `@etisk-mat/impact`-datasettene (nøklet på korpus-id). En LIVE ingrediens (egne UUID-er, ikke i
-  // korpuset) har derimot bevisene kun i Supabase, så vi bruker det live-detaljen hentet derfra – ellers
-  // ville f.eks. en admin-innlagt live-ingrediens vist «Ikke vurdert» selv med bevis i databasen.
-  const liveDetail = live.status === "ok" ? live.detail : null;
-  const impact =
-    !published && liveDetail
-      ? liveDetail.impact
-      : ingredientImpactScores(
-          ingredient,
-          welfareExpansion.welfareEvidenceByIngredientId,
-          adminEvidence,
-        );
+  // Miljø/velferd: for en kjent ingrediens fra `@etisk-mat/impact` og fyllingene (nøklet på fil-id-en).
+  // En ingrediens som bare finnes i databasen, har bevisene der.
+  const impact = liveDetail
+    ? liveDetail.impact
+    : ingredientImpactScores(
+        ingredient,
+        welfareExpansion.welfareEvidenceByIngredientId,
+        adminEvidence,
+      );
   const environmentScore = impact.environmentScore;
   const environmentSources = impact.environmentSources;
   const welfareScore = impact.welfareScore;
@@ -467,13 +459,12 @@ export default async function IngredientDetailPage({
     }));
   // Pris: katalog-ingrediens fra Kassalapp-snapshot/admin-bundle (korpus-nøklet); live-ingrediens fra
   // sine `price`-bevis i Supabase (samme korpus-uavhengige mønster som miljø/velferd over, Fase 5).
-  const price =
-    !published && liveDetail
-      ? // Versjonert prisrad (ADR 0177) foran live-ingrediensens egne prisbevis.
-        priceExpansion.observationByIngredientId.has(ingredient.id)
-        ? ingredientPriceView(ingredient.id, [], priceExpansion)
-        : liveDetail.priceView
-      : ingredientPriceView(ingredient.id, adminEvidence.get(ingredient.id) ?? [], priceExpansion);
+  const price = liveDetail
+    ? // Versjonert prisrad (ADR 0177) foran live-ingrediensens egne prisbevis.
+      priceExpansion.observationByIngredientId.has(ingredient.id)
+      ? ingredientPriceView(ingredient.id, [], priceExpansion)
+      : liveDetail.priceView
+    : ingredientPriceView(ingredient.id, adminEvidence.get(ingredient.id) ?? [], priceExpansion);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
   // oppskriftene (lang tankestrek, avrunding, «per», ingen konkrete varenavn).
   const priceKgLabel = price

@@ -11,7 +11,7 @@ import {
   resolveGlobalSubstitutions,
   withGlobalSubstitutions,
 } from "@/lib/preferences/global-substitutions";
-import { ingredientSearchItems } from "@/lib/search-data";
+import { loadIngredientNames } from "@/data/ingredient-catalogue";
 import { RecipeDetail } from "@/components/RecipeDetail";
 import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
 import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
@@ -95,12 +95,11 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
     : null;
 
   // Anvend brukerens GLOBALE bytteregler (ADR 0045/0146) på oppskriftens linjer – brukervalg, ikke
-  // kildebelagt (endrer ikke skår). Navn løst mot korpuset. No-op uten regler / for anonyme.
-  const substitutionNames = new Map(ingredientSearchItems.map((item) => [item.id, item.name]));
+  // kildebelagt (endrer ikke skår). Navn løst mot katalogen. No-op uten regler / for anonyme.
   const globalByLine = resolveGlobalSubstitutions(
     view.ingredients,
     userPrefs?.ingredients.substitutions,
-    (id) => substitutionNames.get(id) ?? id,
+    await loadIngredientNames(),
   );
   const viewWithGlobal =
     globalByLine.size > 0

@@ -1,7 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { FoodCategory } from "@etisk-mat/domain";
+import { isCategoryCorrection, type FoodCategory } from "@etisk-mat/domain";
+import { knownIngredient } from "@/data/ingredient-catalogue";
+import {
+  canonicalIngredientId,
+  deleteOnAllIds,
+  onCanonicalIngredientId,
+} from "@/data/ingredient-id-bridge";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getFoodCategoryRepository, loadFoodCategories } from "@/lib/supabase/food-category";
 import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
@@ -16,8 +22,7 @@ import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredien
 
 export type CategoryActionResult = { ok: true } | { ok: false; error: string };
 export type CreateCategoryResult =
-  | { ok: true; category: FoodCategory }
-  | { ok: false; error: string };
+  { ok: true; category: FoodCategory } | { ok: false; error: string };
 
 const MAX_NAME_LENGTH = 80;
 const MAX_INSTRUCTIONS_LENGTH = 2000;
@@ -155,7 +160,8 @@ export async function deleteFoodCategory(input: { id: string }): Promise<Categor
  *   via visningsoverlegget (ADR 0166) – bevar et ev. rettet visningsnavn – og fjern en ev. eksplisitt
  *   plassering, så ingrediensen følger den korrigerte standardplasseringen. Slik blir en feilplassert
  *   ingrediens riktig i BÅDE visning og skåring.
- * - Mål er en custom-kategori (ingen skåringsbetydning): lagre kun en eksplisitt visnings-plassering.
+ * - Mål er en custom-kategori (ingen skåringsbetydning), eller flyttingen er bare en gruppering (egg under
+ *   «Meieri og egg», smør under «Fett og olje», `isCategoryCorrection`): lagre kun en eksplisitt visnings-plassering.
  */
 export async function moveIngredientToCategory(input: {
   ingredientId: string;
@@ -164,7 +170,7 @@ export async function moveIngredientToCategory(input: {
 }): Promise<CategoryActionResult> {
   await assertAdminAction();
 
-  const ingredientId = input.ingredientId.trim();
+  const ingredientId = canonicalIngredientId(input.ingredientId);
   const foodCategoryId = input.foodCategoryId.trim();
   if (ingredientId.length === 0) return { ok: false, error: "Fant ikke ingrediensen." };
   if (foodCategoryId.length === 0) return { ok: false, error: "Fant ikke kategorien." };
@@ -177,11 +183,15 @@ export async function moveIngredientToCategory(input: {
   if (!target) return { ok: false, error: "Fant ikke kategorien." };
 
   try {
-    if (target.semanticKey !== undefined) {
+    const own = knownIngredient(ingredientId)?.category;
+    if (
+      target.semanticKey !== undefined &&
+      (own === undefined || isCategoryCorrection(own, target.semanticKey))
+    ) {
       const overrideRepo = getIngredientDisplayOverrideRepository();
       if (overrideRepo) {
         // Bevar et ev. eksisterende rettet visningsnavn når vi setter (retter) kategorien.
-        const existing = (await overrideRepo.list()).find(
+        const existing = onCanonicalIngredientId(await overrideRepo.list()).find(
           (override) => override.ingredientId === ingredientId,
         );
         await overrideRepo.upsert({
@@ -190,7 +200,7 @@ export async function moveIngredientToCategory(input: {
           category: target.semanticKey,
         });
       }
-      await repo.deletePlacement(ingredientId);
+      await deleteOnAllIds(ingredientId, (id) => repo.deletePlacement(id));
     } else {
       await repo.setPlacement(ingredientId, foodCategoryId);
     }

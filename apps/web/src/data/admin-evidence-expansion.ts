@@ -5,15 +5,15 @@
 // modul uten database, så den kan enhetstestes; lesingen bor i `lib/supabase/ingredient-admin-evidence.ts`.
 import { createHash } from "node:crypto";
 import {
-  dbEvidenceForIngredient,
+  canonicalizeRows,
   groupEvidenceByIngredient,
   preferDbEvidence,
   relevantDbAdminEvidence,
   stableJson,
   type EvidenceItem,
 } from "@etisk-mat/domain";
-import { ingredientDbIdForFileId, knownIngredientFileIds } from "./ingredient-id-bridge";
-import { loadPipelineReference } from "./published-recipes";
+import { ingredientIdentity } from "./ingredient-id-bridge";
+import { loadPipelineReference } from "./pipeline-reference";
 
 export interface AdminEvidenceExpansion {
   /** Bevisene per ingrediens-id, DB foran filene for samme ingrediens og dimensjon. */
@@ -51,35 +51,35 @@ export function scoredDbAdminEvidenceByIngredientId(
 export function expandAdminEvidence(
   fileEvidence: readonly EvidenceItem[],
   dbEvidence: readonly EvidenceItem[],
-  /** Kjente fil-id-er og id-broen til databasen, så bevis lagret på en ingrediens' UUID også teller. */
-  bridge?: { fileIds: Iterable<string>; toDbId: (fileId: string) => string },
 ): AdminEvidenceExpansion {
   const relevant = relevantDbAdminEvidence(dbEvidence);
   const fromDb = scoredDbAdminEvidenceByIngredientId(relevant);
   const merged = groupEvidenceByIngredient(fileEvidence);
-  const ingredientIds = new Set(fromDb.keys());
-  for (const fileId of bridge?.fileIds ?? []) {
-    if (fromDb.has(bridge!.toDbId(fileId))) ingredientIds.add(fileId);
-  }
-  for (const ingredientId of ingredientIds) {
-    const dbItems = bridge
-      ? dbEvidenceForIngredient(fromDb, ingredientId, bridge.toDbId)
-      : (fromDb.get(ingredientId) ?? []);
+  for (const [ingredientId, dbItems] of fromDb) {
     merged.set(ingredientId, preferDbEvidence(merged.get(ingredientId) ?? [], dbItems));
   }
   return { evidenceByIngredientId: merged, signature: signatureOf(relevant) };
 }
 
+/** DB-bevis på den ene ingrediens-id-en (#608); en fil-id-rad går foran en UUID-rad for samme dimensjon. */
+export function onCanonicalEvidenceIds(dbEvidence: readonly EvidenceItem[]): EvidenceItem[] {
+  return canonicalizeRows(dbEvidence, ingredientIdentity, {
+    idOf: (item) => item.subjectId ?? "",
+    withId: (item, subjectId) => ({ ...item, subjectId }),
+    discriminator: (item) => item.dimension ?? "",
+  });
+}
+
 /**
- * Bevisene appen skårer oppskriftene med: DB-bevisene foran de committede filbevisene, med id-broen så
- * bevis lagret på en ingrediens' database-id teller på fil-id-en. Felles for live-appen og fasittesten
- * (#635), så testen aldri regner med et annet grunnlag enn brukeren ser.
+ * Bevisene appen skårer oppskriftene med: DB-bevisene foran de committede filbevisene, på den ene
+ * ingrediens-id-en. Felles for live-appen og fasittesten (#635), så testen aldri regner med et annet
+ * grunnlag enn brukeren ser.
  */
 export function appAdminEvidenceExpansion(
   dbEvidence: readonly EvidenceItem[],
 ): AdminEvidenceExpansion {
-  return expandAdminEvidence(loadPipelineReference().adminEvidence, dbEvidence, {
-    fileIds: knownIngredientFileIds(),
-    toDbId: ingredientDbIdForFileId,
-  });
+  return expandAdminEvidence(
+    loadPipelineReference().adminEvidence,
+    onCanonicalEvidenceIds(dbEvidence),
+  );
 }

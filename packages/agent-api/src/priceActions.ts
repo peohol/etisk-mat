@@ -121,7 +121,7 @@ export interface PricePort {
   findIngredient(key: string): Promise<{ id: string; slug: string; name: string } | null>;
   /** Gjeldende pris for ingrediensen (id eller slug), eller null når den ikke har pris. */
   currentPrice(ingredient: { id: string; slug: string }): Promise<IngredientCurrentPrice | null>;
-  /** Id-er og slugs for ingredienser der en strekkode inngår i gjeldende pris (for search). */
+  /** Id-ene til ingrediensene der en strekkode inngår i gjeldende pris (for search). */
   ingredientKeysForBarcode(ean: string): Promise<ReadonlySet<string>>;
   searchCandidates(input: {
     ingredient: string;
@@ -171,7 +171,7 @@ export async function ingredientPriceForAgent(
 }
 
 /**
- * For search: når søket er en strekkode, id-er og slugs for ingrediensene den gir pris til. Tom mengde
+ * For search: når søket er en strekkode, id-ene til ingrediensene den gir pris til. Tom mengde
  * når søket ikke er en strekkode eller prisoppslag ikke finnes her.
  */
 export async function ingredientKeysForBarcodeQuery(

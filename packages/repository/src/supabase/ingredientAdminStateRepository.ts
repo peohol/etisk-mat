@@ -11,9 +11,8 @@ import { createSupabaseIngredientAdminStateStore } from "./ingredientAdminStateS
 
 /**
  * Repository for admins slett-overlegg for katalog-/korpus-ingredienser, backet av
- * `ingredient_admin_state` (ADR 0167). Speiler `SupabaseRecipeAdminStateRepository` (ADR 0085): en
- * katalog-ingrediens er ikke (nødvendigvis) en levende databaserad admin kan fjerne alene, så
- * sletting lagres som ett lite overlegg per ingrediens i stedet for en radsletting.
+ * `ingredient_admin_state` (ADR 0167). Speiler `SupabaseRecipeAdminStateRepository` (ADR 0085):
+ * sletting lagres som ett lite overlegg per ingrediens i stedet for en radsletting, og kan angres.
  */
 export class SupabaseIngredientAdminStateRepository {
   private readonly store: IngredientAdminStateRowStore;
@@ -42,6 +41,11 @@ export class SupabaseIngredientAdminStateRepository {
     const state = this.validateInput(input);
     await this.store.upsertByKey(toIngredientAdminStateRow(state));
     return state;
+  }
+
+  /** Angre slettingen (idempotent). Alt annet om ingrediensen lå urørt, så den er tilbake som før. */
+  async restore(ingredientKey: string): Promise<void> {
+    await this.store.deleteByKey(ingredientKey);
   }
 
   /** Alle slettede katalog-ingredienser. */

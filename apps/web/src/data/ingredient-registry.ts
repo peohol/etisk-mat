@@ -4,27 +4,11 @@
 // i bruk i NOEN oppskrift. Denne modulen regner ut hvilke lagrings-id-er (uuid) som er referert av
 // de publiserte oppskriftene, slik at en ingrediens trygt kan markeres som «ubrukt» (kan slettes).
 //
-// Id-broen: oppskriftslinjer bruker fixture-id-er (`ing-mvt-*`), mens databaseradene har uuid-er. Vi
-// mapper hver linje med NØYAKTIG samme regel som dev-seeden og favoritt-laget
-// (`mapId(canonicalIngredientFixtureId(id))`), slik at en referert ingrediens alltid treffer riktig
-// databaserad. Databasen har dessuten en hard fremmednøkkel fra `recipe_ingredients` til
-// `ingredients` (uten cascade), så en sletting av en referert ingrediens blokkeres uansett av DB –
-// denne sjekken er en tidlig, forklarbar guard på toppen av det.
+// Oppskriftslinjer bruker fil-id-er, mens databaseradene har uuid-er; `resolveIngredientStorageId` er den
+// ene oversettelsen (#608). Databasen har dessuten en hard fremmednøkkel fra `recipe_ingredients` til
+// `ingredients` (uten cascade) – denne sjekken er en tidlig, forklarbar guard på toppen av det.
 
-import { exampleIngredientIdToMatvaretabellenId } from "@etisk-mat/example-data";
-import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-
-const mapId = createFixtureIdToUuidMapper();
-
-/** Kanonisk fixture-id for en ingrediens (Matvaretabellen-motparten der den finnes), som i seeden. */
-function canonicalIngredientFixtureId(id: string): string {
-  return exampleIngredientIdToMatvaretabellenId[id] ?? id;
-}
-
-/** Lagrings-id (uuid) for en ingrediens-fixture-id – broen mellom oppskriftslinjer og databaserader. */
-export function resolveIngredientStorageId(fixtureId: string): string {
-  return mapId(canonicalIngredientFixtureId(fixtureId));
-}
+import { resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
 
 /** En minimal oppskrift for bruksopptelling (kun ingrediens-referansene teller). */
 export interface RecipeForUsage {

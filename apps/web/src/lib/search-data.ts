@@ -1,9 +1,15 @@
-import { INGREDIENT_CATEGORY_LABELS_NB, detectAllergens, mergeAllergens } from "@etisk-mat/domain";
+import {
+  INGREDIENT_CATEGORY_LABELS_NB,
+  detectAllergensKeepingImported,
+  mergeAllergens,
+} from "@etisk-mat/domain";
 import type { Allergen, Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
-import type { RecipeView } from "@/lib/recipe-data";
-import { aliasesFor, ingredients } from "@/data/ingredients";
+import { importedIngredientById, type RecipeView } from "@/lib/recipe-data";
+import { aliasesFor } from "@/data/ingredients";
+import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
+import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 
 /* Felles, serialiserbare søkedata for oppskrifter og ingredienser. Brukes både av
@@ -17,14 +23,18 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
  */
 export function recipeAllergens(recipe: RecipeView): Allergen[] {
   return mergeAllergens(
-    recipe.ingredients.map((line) =>
-      detectAllergens({
-        canonicalName: line.name,
-        category: line.category,
-        aliases: aliasesFor(line.ingredientId).map((alias) => alias.alias),
-        allergens: line.allergens,
-      }),
-    ),
+    recipe.ingredients.map((line) => {
+      const imported = importedIngredientById(line.ingredientId);
+      return detectAllergensKeepingImported(
+        {
+          canonicalName: line.name,
+          category: line.category,
+          aliases: aliasesFor(line.ingredientId).map((alias) => alias.alias),
+          allergens: line.allergens,
+        },
+        imported && { canonicalName: imported.canonicalName, category: imported.category },
+      );
+    }),
   );
 }
 
@@ -75,8 +85,8 @@ export interface IngredientSearchItem {
   imageUrl?: string;
 }
 
-/** Gjør en ingrediens (statisk eller fra databasen) om til et søkbart listeelement. */
-export function toIngredientSearchItem(ingredient: Ingredient): IngredientSearchItem {
+/** Gjør en ingrediens om til et søkbart listeelement. */
+function toIngredientSearchItem(ingredient: Ingredient): IngredientSearchItem {
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
   return {
@@ -88,15 +98,26 @@ export function toIngredientSearchItem(ingredient: Ingredient): IngredientSearch
   };
 }
 
-export const ingredientSearchItems: IngredientSearchItem[] =
-  ingredients.map(toIngredientSearchItem);
+/**
+ * Søkbare ingredienser med redaktørens navn, kategori, bilde og slettinger, for denne forespørselen.
+ *  - `catalogue`: alt som har en ingrediensside (søket),
+ *  - `published`: ingrediensene i publiserte oppskrifter (velgere for allergener, bytteregler og kurven).
+ */
+export async function loadIngredientSearchItems(
+  scope: "catalogue" | "published",
+): Promise<IngredientSearchItem[]> {
+  const ingredients = await (scope === "catalogue"
+    ? loadIngredientCatalogue()
+    : loadPublishedIngredients());
+  return withIngredientImages(ingredients.map(toIngredientSearchItem));
+}
 
 /**
  * Setter miniatyrbilde (ADR 0150) på hvert element, når ingrediensen har ett. Server-only (leser
  * bildekartet fra Supabase) – brukes av sidene som gir søkbare ingredienser videre til en flate som
  * viser dem (søket, ingrediens-søkeplukkeren i allergen-/bytte-preferansene).
  */
-export async function withIngredientImages(
+async function withIngredientImages(
   items: readonly IngredientSearchItem[],
 ): Promise<IngredientSearchItem[]> {
   const images = await loadAllEntityImages();

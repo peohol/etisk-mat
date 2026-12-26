@@ -4,6 +4,7 @@ import { SupabaseIngredientAdminEvidenceRepository } from "@etisk-mat/repository
 import { createSupabaseAdminClient } from "./admin";
 import {
   appAdminEvidenceExpansion,
+  onCanonicalEvidenceIds,
   scoredDbAdminEvidenceByIngredientId,
   type AdminEvidenceExpansion,
 } from "@/data/admin-evidence-expansion";
@@ -19,12 +20,12 @@ export function getIngredientAdminEvidenceRepository(): SupabaseIngredientAdminE
   return client ? SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client) : null;
 }
 
-/** Alle lagrede admin-bevis. Tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
+/** Alle lagrede admin-bevis, på den ene ingrediens-id-en (#608). Tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
 export async function loadIngredientAdminEvidence(): Promise<EvidenceItem[]> {
   const repo = getIngredientAdminEvidenceRepository();
   if (!repo) return [];
   try {
-    return await repo.list();
+    return onCanonicalEvidenceIds(await repo.list());
   } catch {
     return [];
   }
