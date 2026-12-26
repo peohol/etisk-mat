@@ -2,6 +2,19 @@
   "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
   "issues": [
     {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 4
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T12:50:00.000Z"
+    },
+    {
       "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-kjokkenvekt",
       "kind": "unused_equipment",
       "severity": "warning",

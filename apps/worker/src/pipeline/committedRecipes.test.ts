@@ -3,12 +3,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RecipeStep } from "@etisk-mat/domain";
 import {
+  detectMissingServingsReviewIssues,
+  detectRecipeShapeReviewIssues,
   ExtractedRecipe,
   hasEstimatedQuantityNote,
   hasPackageWeightNote,
   inventedStepNumbers,
   quantitiesNotInSource,
   Recipe,
+  ReviewIssue,
   sourceServings,
   textsWithNumbersNotInSource,
   timesAndTemperaturesNotIn,
@@ -56,8 +59,15 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
     const sourcePath = workPath("source.txt");
     const workRecipePath = workPath("recipe.json");
     const stepsPath = path.join(PIPELINE_DIR, "steps", `${entry.candidateId}.json`);
+    const issuesPath = path.join(PIPELINE_DIR, "issues", `${entry.candidateId}.json`);
     return {
+      candidateId: entry.candidateId,
       recipe: Recipe.parse(entry.recipe),
+      issues: existsSync(issuesPath)
+        ? (readJson(issuesPath) as { issues: unknown[] }).issues.map((issue) =>
+            ReviewIssue.parse(issue),
+          )
+        : [],
       source: existsSync(sourcePath) ? readFileSync(sourcePath, "utf8") : "",
       workCopy: existsSync(workRecipePath) ? Recipe.parse(readJson(workRecipePath)) : undefined,
       generatedSteps: existsSync(stepsPath)
@@ -92,6 +102,23 @@ describe("oppskriftene i køen (#674)", () => {
     for (const { recipe, stated } of ranged) {
       expect(recipe).toMatchObject({ servings: stated?.servings, servingsRange: stated?.range });
     }
+  });
+
+  // En oppskrift som ble publisert før regelen kom, skal også ha saken, så agentene ser den og kan løse den.
+  it("har en åpen sak for hvert porsjonsanslag og hver linje uten mengde som ikke er avgjort", () => {
+    const withoutCase = committed
+      .filter(({ recipe }) => recipe.status === "published")
+      .flatMap(({ candidateId, recipe, issues }) => {
+        const open = new Set(issues.filter(({ status }) => status === "open").map(({ id }) => id));
+        const detectedAt = recipe.updatedAt;
+        return [
+          ...detectMissingServingsReviewIssues(candidateId, recipe, detectedAt),
+          ...detectRecipeShapeReviewIssues(candidateId, recipe.ingredients, detectedAt),
+        ]
+          .filter(({ id }) => !open.has(id))
+          .map(({ kind, linePosition }) => `${recipe.id}: ${kind} ${linePosition ?? ""}`.trim());
+      });
+    expect(withoutCase).toEqual([]);
   });
 
   it("har ingen vekt per stykk som modellen har anslått", () => {
