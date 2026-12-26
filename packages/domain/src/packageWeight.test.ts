@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import {
+  hasPackageWeightNote,
+  isPackageUnit,
+  packageWeight,
+  packageWeightNote,
+  statesMassOrVolume,
+  type PackageItem,
+  type RecipeIngredient,
+} from "./index";
+
+const item = (override: Partial<PackageItem> = {}): PackageItem => ({
+  productName: "Spinat hakket 450g",
+  packageWeight: 450,
+  packageUnit: "g",
+  weightSource: "field",
+  basis: "weight",
+  itemForm: "edible",
+  ...override,
+});
+
+describe("packageWeight", () => {
+  // Regnet ut for hånd: 0,45 kg = 450 g, 0,5 l × 0,92 g/ml = 460 g, 1 kg med 40 % spiselig = 400 g.
+  it.each([
+    ["gram", item(), {}, 450, "contents"],
+    ["kilo", item({ packageWeight: 0.45, packageUnit: "kg" }), {}, 450, "contents"],
+    [
+      "volum med tetthet",
+      item({ packageWeight: 0.5, packageUnit: "l", basis: "volume" }),
+      { densityGramPerMl: 0.92 },
+      460,
+      "contents",
+    ],
+    ["avrent vekt", item({ packageWeight: 240, weightSource: "drained" }), {}, 240, "drained"],
+    [
+      "hel vare med skall",
+      item({ packageWeight: 1000, itemForm: "whole" }),
+      { edibleFraction: 0.4 },
+      400,
+      "edible",
+    ],
+  ] as const)("%s", (_name, observation, facts, grams, kind) => {
+    expect(packageWeight(observation, "pakke", facts)).toEqual({ ok: true, grams, kind });
+  });
+
+  it.each([
+    ["ingen pris", undefined, {}, "missing_price"],
+    [
+      "volum uten tetthet",
+      item({ packageUnit: "ml", basis: "volume" }),
+      { edibleFraction: 1 },
+      "missing_density",
+    ],
+    [
+      "stykkvare",
+      item({ packageWeight: 6, packageUnit: "stk", basis: "piece" }),
+      {},
+      "sold_by_piece",
+    ],
+    ["ukjent om den er hel", item({ itemForm: undefined }), {}, "unknown_edible_share"],
+    ["hel, ukjent andel", item({ itemForm: "whole" }), {}, "unknown_edible_share"],
+  ] as const)("%s gir ingen vekt", (_name, observation, facts, reason) => {
+    expect(packageWeight(observation, "pakke", facts)).toEqual({ ok: false, reason });
+  });
+
+  // «1 boks» av en flerpakning er én boks, ikke alle: 3 × 198 g = 594 g i alt.
+  it.each([
+    ["Maiskorn 3x198g Eldorado", "boks", 594, "field", { ok: true, grams: 198, kind: "contents" }],
+    ["Tunfisk 3 x 56 g", "boks", 120, "drained", { ok: true, grams: 40, kind: "drained" }],
+    ["Maiskorn 3x198g Eldorado", "pakke", 594, "field", { ok: false, reason: "multipack" }],
+    ["Maiskorn 3x198g Eldorado", "boks", 198, "field", { ok: false, reason: "multipack" }],
+    ["Maiskorn 3pk Eldorado", "boks", 594, "field", { ok: false, reason: "multipack" }],
+  ] as const)(
+    "flerpakning: %s, 1 %s av %i g",
+    (productName, unit, weight, weightSource, expected) => {
+      const observation = item({ productName, packageWeight: weight, weightSource });
+      expect(packageWeight(observation, unit, {})).toEqual(expected);
+    },
+  );
+});
+
+it("bare beholdere varen selges i, er pakker", () => {
+  expect(["pakke", "boks", "pose"].every(isPackageUnit)).toBe(true);
+  expect(["skive", "fedd", "bunt", "glass", null, undefined].some(isPackageUnit)).toBe(false);
+});
+
+it("notatet sier vekten per pakke, og kjennes igjen på linjen", () => {
+  const contents = { grams: 450, kind: "contents" } as const;
+  expect(packageWeightNote("pakke", contents, null)).toBe("vanlig norsk pakke, 450 g");
+  expect(packageWeightNote("boks", { grams: 240, kind: "drained" }, "skylt")).toBe(
+    "vanlig norsk boks, 240 g avrent; skylt",
+  );
+  const line: RecipeIngredient = {
+    ingredientId: "ing-spinat",
+    displayQuantity: 2,
+    displayUnit: "stk",
+    countedUnit: "pakke",
+    canonicalQuantity: 900,
+    canonicalUnit: "g",
+    note: packageWeightNote("pakke", contents, null),
+    optional: false,
+  };
+  expect(hasPackageWeightNote(line)).toBe(true);
+  expect(hasPackageWeightNote({ ...line, canonicalQuantity: 800 })).toBe(false);
+  expect(hasPackageWeightNote({ ...line, note: "frossen" })).toBe(false);
+});
+
+it.each([
+  ["1 pack (10 oz) frozen spinach", true],
+  ["1 boks tomater à 400 g", true],
+  ["1 pakke (2,5 dl) fløte", true],
+  ["1 pack of frozen spinach, or, better, a moderate amount of fresh spinach", false],
+  ["2 bokser kikerter", false],
+])("statesMassOrVolume: «%s» → %s", (text, expected) => {
+  expect(statesMassOrVolume(text)).toBe(expected);
+});

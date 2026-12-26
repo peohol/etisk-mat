@@ -10,14 +10,19 @@ import {
   sourceStatesFryingFatQuantity,
   lostSourceQuantities,
   lostSourceQuantityExplanation,
+  isPackageUnit,
   mentionsDeepFrying,
+  packageWeightNote,
   quantityFoundInText,
   resolutionActionsForIssueKind,
   lineGrams,
   relativeQuantityReference,
   standardServingPortion,
+  statesMassOrVolume,
   UnspecifiedQuantityNote,
   type AgentTask,
+  type PackageWeight,
+  type PackageWeightGap,
   type PortionMassFacts,
   type ReviewIssueKind,
   type ReviewIssueSeverity,
@@ -85,6 +90,12 @@ export interface RecipeIssueRecipe {
   preparationSteps: string[];
   cookingSteps: string[];
   steps: string[];
+}
+
+/** Vekten av en vanlig norsk pakke, og butikkvaren den er hentet fra. */
+export interface PackageWeightLookup {
+  weight: PackageWeight;
+  product: { name: string; ean: string | null; store: string | null } | null;
 }
 
 /** Agentens foreslåtte løsning, i samme form som admin-skjemaet lagrer. */
@@ -156,6 +167,14 @@ export interface RecipeIssuePort {
    * Brukes til å se om en ny kjøring kan løse en `missing_weight`-sak. `null` når det ikke kan leses.
    */
   unresolvedWeightPositions?(candidateId: string): Promise<ReadonlySet<number> | null>;
+  /**
+   * Vekten av én pakke av butikkvaren prisen bygger på (ADR 0184 pkt. 12), med varen den er hentet fra.
+   * `null` når prisene ikke kan leses.
+   */
+  packageWeight?(line: {
+    ingredientId: string;
+    countedUnit: string;
+  }): Promise<PackageWeightLookup | null>;
   /**
    * Kildens egne ingredienslinjer slik de ble hentet ut før standardisering, eller `null` når de ikke
    * kan leses. Brukes til å se om kilden selv oppgir en mengde (f.eks. olje til steking).
@@ -350,12 +369,12 @@ const NOT_IN_SOURCE_MESSAGE =
   "Mengden står ikke i oppskriftens tekst for linjen (notat eller kontekst), så den ville vært et anslag. Gi fra deg oppgaven med release_task (blocked) og forklar; da avgjør et menneske mengden. Er linjen overflødig, kan remove være riktig. Står det et intervall i oppskriften («1–2 ss»), regner vi med høyeste verdi (2 ss).";
 
 const WEIGHT_STILL_MISSING_MESSAGE =
-  "Løsningen gir fortsatt ingen vekt, så ingrediensen ville falt ut av skårene. Oppgir oppskriften en vekt i teksten («1 pakke (300 g)»), foreslå den i gram. Har ingrediensen nå fått en kildebelagt vekt eller tetthet, foreslå requeue. Ellers skal vekten ikke anslås: still spørsmålet med raise_clarification hvis ingen avgjort regel dekker det, og gi fra deg oppgaven med release_task (blocked).";
+  "Løsningen gir fortsatt ingen vekt, så ingrediensen ville falt ut av skårene. Oppgir oppskriften en vekt i teksten («1 pakke (300 g)»), foreslå den i gram. Har ingrediensen nå fått en kildebelagt vekt eller tetthet, foreslå requeue. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel gir lov (grants package_weight), foreslå linjens mengde uendret (stk): koden henter vekten fra butikkvaren. Ellers skal vekten ikke anslås: still spørsmålet med raise_clarification hvis ingen avgjort regel dekker det, og gi fra deg oppgaven med release_task (blocked).";
 
 type RuleRef = { id: string; title: string; answer: string | null };
 /** En mengde koden har regnet ut etter en regel, med grunnlaget kontrolløren trenger. */
 type DerivedQuantity = {
-  method: "standard_portion" | "relative_quantity" | "frying_oil_uptake";
+  method: "standard_portion" | "relative_quantity" | "frying_oil_uptake" | "package_weight";
   grams: number;
   /** Linjene mengden er regnet fra; de må fortsatt være avklart når kontrollen godkjenner. */
   dependsOnPositions?: number[];
@@ -574,6 +593,107 @@ async function deriveQuantity(
     rule: ruleRef,
     derived: { method: "standard_portion", ...portion, sourceFoodName: facts.sourceFoodName },
   };
+}
+
+const PACKAGE_WEIGHT_GAP_TEXT: Record<PackageWeightGap, string> = {
+  missing_price:
+    "Ingrediensen har ingen butikkpris ennå, så det finnes ingen vare å hente vekten fra. Fyll prishullet først, og ta oppgaven etterpå.",
+  missing_density:
+    "Varen selges i volum, og ingrediensen har ingen kildebelagt tetthet. Da kan vekten ikke regnes ut.",
+  sold_by_piece: "Varen prisen bygger på, selges i stykk, så pakken har ingen vekt å hente.",
+  multipack:
+    "Varen prisen bygger på, er en flerpakning, og koden vet ikke hvor mye det er i hver pakke. Velg en vare som selges enkeltvis for prisen, og ta oppgaven etterpå.",
+  unknown_edible_share:
+    "Vi vet ikke hvor mye av varen som kan spises (skall, stein, skrell). Oppdater prisen med om varen er hel eller renset, og ta oppgaven etterpå.",
+};
+
+/**
+ * «1 pakke» uten vekt i kilden får vekten av en vanlig norsk pakke når en avgjort regel gir lov (ADR 0184
+ * pkt. 12). Agenten foreslår linjens mengde uendret; koden henter vekten fra butikkvaren og setter
+ * notatet leseren ser. `null` når dette ikke er en slik linje, eller ingen regel gir lov.
+ */
+async function derivePackageWeight(
+  fail: TaskHelpers["fail"],
+  ports: AgentApiPorts,
+  port: RecipeIssuePort,
+  taskKind: AgentTask["kind"],
+  issue: RecipeIssueView,
+  recipe: RecipeIssueRecipe,
+  line: RecipeIssueRecipe["ingredients"][number] | undefined,
+  proposal: ResolutionFields,
+): Promise<
+  | ActionResult
+  | { rule: RuleRef; derived: DerivedQuantity; linePayload: Record<string, unknown> }
+  | null
+> {
+  if (proposal.action !== "set_quantity" || !line || !isPackageUnit(line.countedUnit)) return null;
+  if (
+    line.displayQuantity === null ||
+    proposal.displayUnit !== line.displayUnit ||
+    proposal.displayQuantity !== line.displayQuantity
+  ) {
+    return null;
+  }
+  const [rule] = await decidedRulesGranting(ports, "package_weight", line.ingredientId, taskKind);
+  if (!rule) return null;
+  // Kildens egen vekt går foran en vanlig norsk pakke.
+  const sourceTexts = [...(line.sourceLines ?? []), ...lineTexts(issue, recipe)];
+  const stated = sourceTexts.find(statesMassOrVolume);
+  if (stated !== undefined) {
+    return fail(
+      "source_states_quantity",
+      `Kilden oppgir selv vekt eller volum («${stated}»). Foreslå den mengden i stedet for en vanlig norsk pakke.`,
+    );
+  }
+  const found =
+    (await port.packageWeight?.({
+      ingredientId: line.ingredientId,
+      countedUnit: line.countedUnit,
+    })) ?? null;
+  if (!found) {
+    return fail("unavailable", "Koden fikk ikke lest butikkprisene nå. Prøv igjen senere.");
+  }
+  const { weight, product } = found;
+  if (!weight.ok) {
+    return fail("package_weight_unavailable", PACKAGE_WEIGHT_GAP_TEXT[weight.reason]);
+  }
+  const grams = line.displayQuantity * weight.grams;
+  return {
+    rule: { id: rule.id, title: rule.title, answer: rule.answer },
+    derived: {
+      method: "package_weight",
+      grams,
+      ingredientId: line.ingredientId,
+      countedUnit: line.countedUnit,
+      gramsPerPackage: weight.grams,
+      weightOf: weight.kind,
+      product,
+    },
+    linePayload: {
+      canonicalQuantity: grams,
+      canonicalUnit: "g",
+      note: packageWeightNote(line.countedUnit, weight, proposal.note ?? line.note),
+    },
+  };
+}
+
+/** Er butikkvaren en pakkevekt ble hentet fra, byttet ut eller trukket tilbake siden forslaget? */
+async function packageWeightChanged(
+  port: RecipeIssuePort,
+  derived: Record<string, unknown> | undefined,
+): Promise<string | null> {
+  if (derived?.method !== "package_weight") return null;
+  const now = await port.packageWeight?.({
+    ingredientId: String(derived.ingredientId),
+    countedUnit: String(derived.countedUnit),
+  });
+  const before = derived.product as PackageWeightLookup["product"];
+  return now?.weight.ok &&
+    now.weight.grams === derived.gramsPerPackage &&
+    now.product?.name === before?.name &&
+    now.product?.ean === before?.ean
+    ? null
+    : "Butikkvaren vekten ble hentet fra, er endret siden forslaget ble laget.";
 }
 
 /** Kildelinjen med en mengde som er falt bort fra oppskriftslinjen, eller `undefined`. */
@@ -810,7 +930,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
     description:
-      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen, eller requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
+      "Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten × rå vekt av det som stekes) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel har grants package_weight, foreslår du linjens mengde uendret (stk), og koden henter vekten av en vanlig norsk pakke fra butikkvaren prisen bygger på; package_weight_unavailable sier hva som mangler. Ellers: requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId), link_subrecipe (subRecipeId), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.",
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -851,17 +971,34 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       // Mangler linjen vekt (#582), må forslaget gi en. Samme mengde på nytt («1 pakke») gjør ikke det, og
       // reglene som regner ut mengder, gjelder linjer uten mengde. En ny kjøring uten ny vekt ville gitt
       // samme sak på nytt, skjult bak denne beslutningen.
+      // Unntaket er «1 pakke» når en regel lar koden hente vekten av en vanlig norsk pakke.
+      let linePayload: Record<string, unknown> | null = null;
       if (
         found.issue.kind === "missing_weight" &&
         !(await givesWeight(port, found.issue, found.recipe, line, input.resolution))
       ) {
-        return fail("weight_still_missing", WEIGHT_STILL_MISSING_MESSAGE);
+        const fromPackage = await derivePackageWeight(
+          fail,
+          ports,
+          port,
+          task.kind,
+          found.issue,
+          found.recipe,
+          line,
+          input.resolution,
+        );
+        if (fromPackage === null) return fail("weight_still_missing", WEIGHT_STILL_MISSING_MESSAGE);
+        if (isActionResult(fromPackage)) return fromPackage;
+        grantingRule = fromPackage.rule;
+        derivedQuantity = fromPackage.derived;
+        linePayload = fromPackage.linePayload;
       }
       // Prinsipp 9 / ADR 0101: mengden må kunne leses deterministisk ut av oppskriftens egen tekst.
       // Et anslag uten tall i oppskriften er et menneskelig valg. Unntak (ADR 0184 pkt. 8–9): en avgjort
       // regel gir lov til at koden regner ut mengden, og forslaget er nøyaktig kodens tall.
       if (
         input.resolution.action === "set_quantity" &&
+        derivedQuantity === null &&
         !quantityFoundInText(lineTexts(found.issue, found.recipe), input.resolution)
       ) {
         const derived = await deriveQuantity(
@@ -904,6 +1041,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         );
       }
       const proposal = toProposal(task.subjectDetail, input.resolution);
+      if (linePayload) {
+        proposal.structuredPayload = { ...proposal.structuredPayload, ...linePayload };
+      }
       const preview = await port.preview(proposal);
       if (!preview.ok) return fail(preview.code, preview.message);
 
@@ -969,7 +1109,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
   const review: ActionDefinition<typeof reviewInput> = {
     name: REVIEW_WITH,
     description:
-      "Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. approve lagrer løsningen (bare hvis problemet fortsatt er åpent); koordinatoren ber om ny kjøring med request_recipe_reruns etter runden. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
+      "Uavhengig kontroll av et forslag til løsning på et oppskriftsproblem (kun kontrollør), i en quality_check-oppgave du har reservert (payload.reviewWith = review_recipe_issue). Sjekk forslaget mot get_recipe_issue og forhåndsvisningen i payload.preview. Er vekten hentet fra en vanlig norsk pakke (payload.derivedQuantity.method = package_weight), sjekk at butikkvaren er samme type vare som linjen (frossen eller fersk, i lake eller tørr) og selges i samme slags pakke. approve lagrer løsningen (bare hvis problemet fortsatt er åpent); koordinatoren ber om ny kjøring med request_recipe_reruns etter runden. reject legger problemet tilbake i køen med begrunnelsen din; med block=true venter det i avklaringskøen i stedet. Leverer kontrolloppgaven.",
     roles: ["kontroll"],
     input: reviewInput,
     handler: async (ports, caller, input) => {
@@ -994,8 +1134,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         const rationale = typeof task.payload.rationale === "string" ? task.payload.rationale : "";
         // En utregnet mengde lagres bare når linjene den er regnet fra, fortsatt er stabile, uansett
         // rekkefølgen forslagene kontrolleres i. Ellers er forslaget utdatert og legges i kø igjen.
-        const derived = task.payload.derivedQuantity as
-          { dependsOnPositions?: unknown; relativeToPosition?: unknown } | undefined;
+        const derived = task.payload.derivedQuantity as Record<string, unknown> | undefined;
         const dependsOn = Array.isArray(derived?.dependsOnPositions)
           ? derived.dependsOnPositions.filter((item): item is number => typeof item === "number")
           : typeof derived?.relativeToPosition === "number"
@@ -1004,7 +1143,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         const unsettled =
           dependsOn.length > 0
             ? await referenceLineUnsettled(port, task.subjectId, dependsOn, task.subjectDetail)
-            : null;
+            : await packageWeightChanged(port, derived);
         const recorded = unsettled
           ? { ok: false as const, code: "stale_proposal" as const, message: unsettled }
           : await port.record({

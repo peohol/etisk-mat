@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { RecipeStep } from "@etisk-mat/domain";
 import {
   ExtractedRecipe,
+  hasPackageWeightNote,
   inventedStepNumbers,
   quantitiesNotInSource,
   Recipe,
@@ -85,7 +86,8 @@ describe("oppskriftene i køen (#674)", () => {
   it("har ingen vekt per stykk som modellen har anslått", () => {
     const estimated = queued.flatMap(({ recipe }) =>
       recipe.ingredients
-        .filter((line) => withoutEstimatedPieceMass(line) !== line)
+        // Vekten av en vanlig norsk pakke er hentet fra butikkvaren, og notatet sier det (ADR 0184).
+        .filter((line) => withoutEstimatedPieceMass(line) !== line && !hasPackageWeightNote(line))
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(estimated).toEqual([]);
