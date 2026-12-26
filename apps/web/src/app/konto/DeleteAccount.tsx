@@ -1,25 +1,35 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deleteAccount } from "./actions";
+import { deleteAccount, sendDeletionCode } from "./actions";
+import { CodeField } from "./CodeField";
 
-/** Slett-konto med to-trinns bekreftelse + passord, så det ikke skjer ved et uhell eller uten eier. */
+/** Sletting bekreftes med en ny engangskode på e-post, så det ikke skjer ved et uhell eller uten eier. */
 export function DeleteAccount() {
   const [confirming, setConfirming] = useState(false);
-  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function cancel() {
     setConfirming(false);
-    setPassword("");
+    setCode("");
     setError(null);
+  }
+
+  function onStart() {
+    setError(null);
+    startTransition(async () => {
+      const result = await sendDeletionCode();
+      if (result.email) setConfirming(true);
+      setError(result.error ?? null);
+    });
   }
 
   function onDelete() {
     setError(null);
     startTransition(async () => {
-      const result = await deleteAccount(password);
+      const result = await deleteAccount(code);
       // Ved suksess redirecter server-handlingen; vi kommer hit kun ved feil.
       if (result?.error) setError(result.error);
     });
@@ -45,33 +55,26 @@ export function DeleteAccount() {
       {!confirming ? (
         <button
           type="button"
-          onClick={() => setConfirming(true)}
+          onClick={onStart}
+          disabled={pending}
           className="em-btn em-btn--ghost em-btn--sm"
           style={{ marginTop: 12, color: "#9a3b2e", borderColor: "#d8b2a6" }}
         >
-          Slett kontoen min
+          {pending ? "Vent litt …" : "Slett kontoen min"}
         </button>
       ) : (
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
-          <label style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 320 }}>
-            <span className="em-muted" style={{ fontSize: 12.5 }}>
-              Skriv inn passordet ditt for å bekrefte
-            </span>
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              disabled={pending}
-              className="em-input"
-              aria-label="Passord"
-            />
-          </label>
+          <p style={{ fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+            Vi har sendt en kode til e-posten din. Skriv den inn for å bekrefte.
+          </p>
+          <div style={{ maxWidth: 320 }}>
+            <CodeField value={code} onChange={setCode} disabled={pending} />
+          </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <button
               type="button"
               onClick={onDelete}
-              disabled={pending || password.length === 0}
+              disabled={pending || code.trim().length === 0}
               className="em-btn em-btn--primary em-btn--sm"
               style={{ background: "#9a3b2e", borderColor: "#9a3b2e" }}
             >

@@ -25,7 +25,7 @@ export function isAdminEmail(email: string | null | undefined): boolean {
  * Hele siden er inntil videre stengt for visning: kun innlogget admin får se noe. Disse stiene må
  * likevel forbli åpne for at innlogging skal virke i det hele tatt – ellers kunne ingen logge inn:
  *   - `/konto`  : innloggings-/kontosiden (og server actions som poster tilbake til den)
- *   - `/auth/*` : auth-flyten (bekreftelseslenke, tilbakekall, passord-reset)
+ *   - `/auth/*` : innlogging med token (/auth/confirm)
  *   - `/robots.txt` : så søkeroboter får et rent «ikke indekser» i stedet for en redirect
  *   - `/api/agent`, `/api/mcp[/<nøkkel>]` : agent-API-et (ADR 0177) har egen autentisering med
  *                     agentnøkkel og avviser alt uten gyldig nøkkel; en redirect til innlogging ville

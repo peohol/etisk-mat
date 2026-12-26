@@ -38,7 +38,6 @@ export async function createEphemeralAdmin(
   url: string,
   serviceRoleKey: string,
   email: string,
-  password: string,
 ): Promise<void> {
   const client = adminClient(url, serviceRoleKey);
   const now = Date.now();
@@ -49,8 +48,27 @@ export async function createEphemeralAdmin(
     client,
     leftovers.map((user) => user.id),
   );
-  const { error } = await client.auth.admin.createUser({ email, password, email_confirm: true });
+  const { error } = await client.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw new Error(`Kunne ikke opprette kortlivet testadmin: ${error.message}`);
+}
+
+/** Sti som logger brukeren inn med et engangstoken, uten at det sendes e-post. */
+export async function loginPath(
+  access: { url: string; serviceRoleKey: string },
+  email: string,
+  next: string,
+): Promise<string> {
+  const { data, error } = await adminClient(
+    access.url,
+    access.serviceRoleKey,
+  ).auth.admin.generateLink({ type: "magiclink", email });
+  if (error) throw new Error(`Kunne ikke lage innloggingstoken: ${error.message}`);
+  const query = new URLSearchParams({
+    token_hash: data.properties.hashed_token,
+    type: "email",
+    next,
+  });
+  return `/auth/confirm?${query}`;
 }
 
 /** Sletter testadmin-en igjen (idempotent – ingen feil om den allerede er borte). */

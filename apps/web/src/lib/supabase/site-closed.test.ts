@@ -4,9 +4,7 @@ import { isPublicWhenSiteClosed } from "./admin-allowlist";
 describe("isPublicWhenSiteClosed", () => {
   it("holder innloggings-/auth-flyten åpen", () => {
     expect(isPublicWhenSiteClosed("/konto")).toBe(true);
-    expect(isPublicWhenSiteClosed("/auth/callback")).toBe(true);
     expect(isPublicWhenSiteClosed("/auth/confirm")).toBe(true);
-    expect(isPublicWhenSiteClosed("/auth/reset")).toBe(true);
     expect(isPublicWhenSiteClosed("/robots.txt")).toBe(true);
   });
 

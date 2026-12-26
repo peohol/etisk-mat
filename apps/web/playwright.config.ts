@@ -48,7 +48,7 @@ export default defineConfig({
       name: "admin-okt",
       testMatch: /support\/admin-okt\.setup\.ts/,
       teardown: "admin-opprydding",
-      // Ingen sporingsfil her: den ville inneholdt testadmin-ens passord og økt (lastes opp ved feil).
+      // Ingen sporingsfil her: den ville inneholdt testadmin-ens økt (lastes opp ved feil).
       use: { ...chromium, trace: "off" },
     },
     {
