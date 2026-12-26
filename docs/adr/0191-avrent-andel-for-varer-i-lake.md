@@ -45,8 +45,10 @@ og 130 g hos Oda. Prisen per kilo ble da opptil 45 % for lav.
    Av dem var 25 over grensen, de fleste varer i lake eller olje. Gamle rader og rader uten pris teller ikke
    med, for de kan gjelde en annen pakning. Regelen går foran den anslåtte
    andelen i pkt. 1–3, og anslår aldri hvilken vekt som er riktig.
-8. **`price_candidates` viser begge vektene** når butikkene er uenige, og slår opp strekkoden for inntil fem
-   slike varer per søk. Søket utelater nemlig rader uten pris, der den avrente vekten ofte står.
+8. **`price_candidates` viser begge vektene** når butikkene er uenige. De fem mest aktuelle varene slås opp
+   på strekkoden, de uenige først, og regnes av de samme radene som når prisen lagres (`storesComplete`). Søket
+   gir nemlig bare rader som passer søkeordet og har pris, og den avrente vekten står ofte på en annen rad
+   ([#810](https://github.com/peohol/etisk-mat/issues/810)).
 
 Oppgir alle butikkene samme vekt med lake, og ingen rad sier hva varen veier uten, kan ikke koden se det.
 Agenten må da velge en vare med kjent avrent vekt.
