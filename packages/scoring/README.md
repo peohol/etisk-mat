@@ -20,9 +20,10 @@ Versjonerte skåringsfunksjoner og forklarbare beregningshjelpere.
 - `ethicsScoreV1` – etikk på INGREDIENSNIVÅ (`ethics@1.0.0`): vektet geometrisk middel (0.30/0.35/0.35;
   0.50/0.50 uten velferd) med cap-/veto-regler. Se `docs/scoring/ethics-1.0.0.md` / ADR 0035.
 - `recipeScoresV2` – rettens skårer: helse (`health-recipe@1.3.0`) + miljø (`environment-recipe@1.1.0`)
-  UENDRET; dyrevelferd (`welfare-recipe@2.0.0`) er et KALORIVEKTET potensmiddel (plantebasert rett → 100)
+  UENDRET; dyrevelferd (`welfare-recipe@2.1.0`) er et KALORIVEKTET potensmiddel (plantebasert rett → 100)
   og etikk (`ethics-recipe@2.0.0`) bruker den FELLES formelen 0,30/0,35/0,35 for alle oppskrifter. Se
-  `docs/scoring/recipe-aggregation-2.0.0.md` / ADR 0175.
+  `docs/scoring/recipe-aggregation-2.0.0.md` / ADR 0175. Mangler en ingrediens velferdsdata, regnes retten
+  uten den eller med lånt skår; valgene står i `welfarePolicy.ts` (`docs/scoring/welfare-recipe-2.1.0.md`).
 - `FORMULA_VERSIONS` – versjonerte formel-identifikatorer. Pensjonerte versjoner (placeholder-skårene
   og de heuristiske `health@0.x`) er fjernet fra koden; dokumentasjonen står som historikk.
 - **Masseberegning** (`mass.ts`) – tetthetsbasert volum→masse-konvertering (se under).

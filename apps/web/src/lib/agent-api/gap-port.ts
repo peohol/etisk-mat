@@ -1,11 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import type { IngredientGapDimension } from "@etisk-mat/domain";
-import {
-  ruleAllowsEnvironmentHole,
-  ruleAllowsForeignDairyProxy,
-  ruleAllowsNotApplicable,
-} from "./gap-rules";
+import type { Clarification, IngredientGapDimension } from "@etisk-mat/domain";
+import { ruleAllowsEnvironmentHole, ruleAllowsNotApplicable } from "./gap-rules";
 import {
   ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
@@ -20,14 +16,14 @@ import {
   isSameAgentWelfareFill,
 } from "./agent-fill";
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
-import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { computeIngredientGaps, type IngredientGap } from "@/data/ingredient-gaps";
 import { currentImpactFor } from "./current-impact";
 import { currentMassFor } from "./current-mass";
 import { currentNutritionFor } from "./current-nutrition";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
-import { storeWelfareSource, welfareSourceIneligibility } from "@/lib/welfare-source-store";
+import { storeWelfareSource, welfareGapBlockedReason } from "@/lib/welfare-source-store";
 import { fillPriceGap, priceGapBlockedReason, revertPriceFill } from "./gap-fill-price";
 import {
   fillNutritionGap,
@@ -44,21 +40,19 @@ const ENVIRONMENT_HOLE_REASON =
  * lov til det (`fill_environment_hole`, ADR 0184).
  */
 function agentBlockedReason(
-  ingredientId: string,
-  name: string,
+  gap: IngredientGap,
   dimension: IngredientGapDimension,
   nutritionBlocked: (ingredientId: string) => string | null,
-  ruleAllowsHole: boolean,
-  foreignDairyProxyAllowed: boolean,
+  rules: readonly Clarification[],
 ): string | null {
   if (dimension === "environment") {
-    return isEnvironmentDocumentedHole(name) && !ruleAllowsHole ? ENVIRONMENT_HOLE_REASON : null;
+    return isEnvironmentDocumentedHole(gap.name) && !ruleAllowsEnvironmentHole(rules, gap)
+      ? ENVIRONMENT_HOLE_REASON
+      : null;
   }
-  if (dimension === "welfare") {
-    return welfareSourceIneligibility(ingredientId, { foreignDairyProxyAllowed });
-  }
-  if (dimension === "price") return priceGapBlockedReason(ingredientId);
-  if (dimension === "nutrition") return nutritionBlocked(ingredientId);
+  if (dimension === "welfare") return welfareGapBlockedReason(gap, rules);
+  if (dimension === "price") return priceGapBlockedReason(gap.ingredientId);
+  if (dimension === "nutrition") return nutritionBlocked(gap.ingredientId);
   return null;
 }
 
@@ -84,14 +78,7 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
         name: gap.name,
         category: gap.category,
         dimension,
-        agentBlockedReason: agentBlockedReason(
-          gap.ingredientId,
-          gap.name,
-          dimension,
-          nutritionBlocked,
-          dimension === "environment" && ruleAllowsEnvironmentHole(holeRules, gap),
-          dimension === "welfare" && ruleAllowsForeignDairyProxy(holeRules, gap),
-        ),
+        agentBlockedReason: agentBlockedReason(gap, dimension, nutritionBlocked, holeRules),
         ...(ruleAllowsNotApplicable(holeRules, { ...gap, dimension })
           ? { notApplicableAllowed: true }
           : {}),

@@ -1,11 +1,12 @@
 import "server-only";
-import { isWelfareRelevant, WelfareSourceAnimal } from "@etisk-mat/domain";
+import { isWelfareRelevant, WelfareSourceAnimal, type Clarification } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { knownIngredient } from "@/data/ingredient-catalogue";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
+import { ruleAllowsForeignDairyProxy } from "@/lib/agent-api/gap-rules";
 
 /**
  * Lagrer kildedyret for én animalsk ingrediens (ADR 0136/0138) med alle vaktene: ikke utenlandsk meieri,
@@ -45,11 +46,24 @@ export function welfareSourceIneligibility(
   if (!eligibleWelfareIngredientIds().has(ingredientId)) {
     const ingredient = knownIngredient(ingredientId);
     if (ingredient !== undefined && isWelfareRelevant(ingredient)) {
-      return "Ingrediensen er eller kan være animalsk, men er ikke kjøtt, fisk, egg eller meieri alene (som honning og majones). Vi har ingen velferdskilde som gjelder hele varen, så dyrevelferden vises som «Ikke vurdert».";
+      return "Ingrediensen er eller kan være animalsk, men er ikke kjøtt, fisk, egg eller meieri alene (som honning). Vi har ingen velferdskilde som gjelder den, så ingredienssiden viser «Ikke vurdert». Oppskrifter regnes uten den når utslaget er lite, ellers med en skår lånt fra lignende dyr.";
     }
     return "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).";
   }
   return null;
+}
+
+/**
+ * Hvorfor agenter ikke kan fylle et velferdshull, gitt redaksjonens regler, eller null når de kan. Brukes av
+ * hulloversikten og av sjekken for om en oppskrift er publiseringsklar (#756), så de aldri er uenige.
+ */
+export function welfareGapBlockedReason(
+  gap: { ingredientId: string; slug: string; category: string },
+  rules: readonly Clarification[],
+): string | null {
+  return welfareSourceIneligibility(gap.ingredientId, {
+    foreignDairyProxyAllowed: ruleAllowsForeignDairyProxy(rules, gap),
+  });
 }
 
 export async function storeWelfareSource(

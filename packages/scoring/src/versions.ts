@@ -73,8 +73,12 @@ export const FORMULA_VERSIONS = {
    *    ikke er fisk) eller uten kaloridata gir «Ikke vurdert» (egen tilstand med ingrediens-id-er), aldri
    *    en tallverdi. Fisk skåres fortsatt alltid (streng føre-var-modell = vurdering, ikke datahull).
    * Ingrediensnivåets `welfare@1.0.0` er UENDRET. Se docs/scoring/recipe-aggregation-2.0.0.md.
+   *
+   * 2.1.0 (#756): mangler en animalsk ingrediens velferdsdata, men har kjente kalorier, får retten likevel
+   * skår: uten ingrediensen når utslaget er lite selv i verste fall, ellers med en skår lånt fra lignende
+   * dyr. Retter uten slike hull får samme skår som i 2.0.0. Se docs/scoring/welfare-recipe-2.1.0.md.
    */
-  welfareRecipeV2: "welfare-recipe@2.0.0",
+  welfareRecipeV2: "welfare-recipe@2.1.0",
   /**
    * Rettens etikkskår, FELLES formel for ALLE oppskrifter (ADR 0175): geometrisk middel av helse/miljø/
    * dyrevelferd med eksponentene 0,30/0,35/0,35 – også for veganske retter (der V = 100, så
@@ -190,6 +194,12 @@ export const FORMULA_VERSIONS = {
    * og ADR 0034.
    */
   welfareV1: "welfare@1.0.0",
+  /**
+   * Dyrevelferd for en sammensatt vare med dokumentert animalsk andel av kaloriene, som majones (#756):
+   * dyrets `welfare@1.0.0`-skår veid mot planteråvarene med samme potensmiddel som en rett. Se
+   * docs/scoring/welfare-recipe-2.1.0.md.
+   */
+  welfareCompositeV1: "welfare-composite@1.0.0",
   /**
    * Godkjent målmetodikk for etikk: vektet geometrisk middel av helse/miljø/dyrevelferd med
    * eksponentene 0.30/0.35/0.35 (0.50/0.50 uten dyrevelferd) + cap-/veto-regler. Se

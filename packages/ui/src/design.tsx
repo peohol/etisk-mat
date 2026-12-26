@@ -136,6 +136,15 @@ export function ScoreRow({
             </button>
           ) : null}
         </div>
+        {score?.explanation.notices?.map((notice) => (
+          <p
+            key={notice}
+            className="em-faint"
+            style={{ fontSize: 11.5, lineHeight: 1.45, marginTop: 4 }}
+          >
+            {notice}
+          </p>
+        ))}
       </div>
     </div>
   );

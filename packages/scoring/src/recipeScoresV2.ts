@@ -15,7 +15,8 @@ import {
   type RecipeWelfareLineV2,
   type RecipeWelfareV2Result,
 } from "./recipeWelfareV2";
-import { recipeEthicsScoreV2 } from "./recipeEthicsV2";
+import { composeRecipeEthicsV2, recipeEthicsScoreV2 } from "./recipeEthicsV2";
+import type { WelfarePolicy } from "./welfarePolicy";
 
 /**
  * Oppskriftsskårer versjon 2 (`recipeScoresV2`, ADR 0175). Dimensjonsspesifikk aggregering fra
@@ -24,9 +25,10 @@ import { recipeEthicsScoreV2 } from "./recipeEthicsV2";
  *  - Helse: rettens næringsprofil per 100 g via `recipeHealthScoreV2` (`health-recipe@1.3.0`) – UENDRET.
  *  - Miljø: massevektet intensitet per kg (`environment-recipe@1.1.0`) – UENDRET, delt via
  *    `recipeAggregateCommon`.
- *  - Dyrevelferd: KALORIVEKTET POTENSMIDDEL (`welfare-recipe@2.0.0`, ny). Plantebasert rett → 100;
- *    animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd. Manglende
- *    velferds-/kaloridata gir «Ikke vurdert» (aldri en tallverdi).
+ *  - Dyrevelferd: KALORIVEKTET POTENSMIDDEL (`welfare-recipe@2.1.0`). Plantebasert rett → 100;
+ *    animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd. Mangler en
+ *    ingrediens velferdsdata, holdes den utenfor eller låner skår (#756). Manglende vekt eller kalorier gir
+ *    «Ikke vurdert» (aldri en tallverdi).
  *  - Etikk: FELLES formel (`ethics-recipe@2.0.0`, 0,30/0,35/0,35) for ALLE oppskrifter. Uvurdert
  *    dyrevelferd på en animalsk rett → ingen endelig etikkskår (null med forklaring), aldri planteformelen.
  *
@@ -50,6 +52,8 @@ export interface RecipeScoresV2Input {
 export interface RecipeScoresV2Options {
   /** Overstyr beregningstidspunktet (determinisme i tester). Default er faktisk tidspunkt. */
   computedAt?: string;
+  /** Overstyr de vedtatte valgene for dyrevelferd (sammenligning av alternativer i tester). */
+  welfarePolicy?: WelfarePolicy;
 }
 
 export interface RecipeScoresV2Result {
@@ -57,7 +61,7 @@ export interface RecipeScoresV2Result {
   health: Score | null;
   /** Rettens miljøskår per 100 g, eller null når ingen miljøbevis ble brukt. */
   environment: Score | null;
-  /** Rettens dyrevelferd (kalorivektet potensmiddel, `welfare-recipe@2.0.0`). */
+  /** Rettens dyrevelferd (kalorivektet potensmiddel, `welfare-recipe@2.1.0`). */
   welfare: RecipeWelfareV2Result;
   /** Rettens etikkskår (krever vurdert helse + miljø + dyrevelferd; null ellers, med årsak under). */
   ethics: Score | null;
@@ -130,7 +134,7 @@ export function recipeScoresV2(
   const environment =
     totalMass > 0 ? recipeEnvironment(recipe, lines, totalMass, massCaveats, computedAt) : null;
 
-  // Dyrevelferd (`welfare-recipe@2.0.0`): kalorivektet potensmiddel. Kandidatlinjene dekker BÅDE de
+  // Dyrevelferd (`welfare-recipe@2.1.0`): kalorivektet potensmiddel. Kandidatlinjene dekker BÅDE de
   // masse-løste OG de uløste linjene, så en animalsk ingrediens uten løst masse (→ ingen kaloriandel)
   // fanges som «Ikke vurdert» i stedet for å bli oversett.
   const welfareLines: RecipeWelfareLineV2[] = [];
@@ -165,6 +169,20 @@ export function recipeScoresV2(
     recipeIsExampleData: recipe.isExampleData,
     massCoverage,
     extraCaveats: massCaveats,
+    ...(options.welfarePolicy ? { policy: options.welfarePolicy } : {}),
+    ...(health && environment
+      ? {
+          ethicsValueOf: (welfareValue: number) =>
+            composeRecipeEthicsV2({
+              healthValue: health.value,
+              environmentValue: environment.value,
+              welfareValue,
+              healthConfidence: health.confidence,
+              environmentConfidence: environment.confidence,
+              welfareConfidence: 1,
+            }).value,
+        }
+      : {}),
   });
 
   // Etiske vetoer fra kritiske velferdsflagg – knyttet til ingrediens-id-ene. Videreføres også når

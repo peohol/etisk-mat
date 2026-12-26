@@ -181,6 +181,8 @@ export function recipeEthicsScoreV2(input: {
       factors,
       evidenceIds: [],
       caveats,
+      // Merknadene om dyrevelferden gjelder også etikken, som regnes av den.
+      ...(welfare.score.explanation.notices ? { notices: welfare.score.explanation.notices } : {}),
     },
     isExampleData,
   });

@@ -132,3 +132,21 @@ describe("impactScoresFromEvidence – union-mekanismen (admin-bevis, Fase 5 sli
     expect(result.environmentSources.some((source) => source.title === "Adminkilde X")).toBe(true);
   });
 });
+
+describe("sammensatt vare (#756)", () => {
+  it("majones viser kildene til både eggevelferden og den animalske andelen med navn", () => {
+    const majones = syntheticIngredient({
+      id: "ing-mvt-majones",
+      canonicalName: "Majones",
+      slug: "majones",
+      category: "sauser_smakstilsetninger",
+      isExampleData: false,
+    });
+    const { welfareScore, welfareSources } = ingredientImpactScores(majones);
+    expect(welfareScore?.value).toBeGreaterThan(95);
+    expect(welfareSources.map((tag) => tag.title)).toEqual([
+      "Animalia – Kjøttets tilstand",
+      "Matvaretabellen",
+    ]);
+  });
+});

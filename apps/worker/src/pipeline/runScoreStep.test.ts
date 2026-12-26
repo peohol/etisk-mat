@@ -432,7 +432,7 @@ describe("runScoreStep", () => {
 
   it("DB-kildedyr (ADR 0131-speil): et kildedyr fra `welfareSources`-storen gir velferdsskår", async () => {
     // `ing-kjernemelk` (meieri) er et publisert UTKAST (ikke `ing-mvt-*`) som IKKE finnes i kildedyr-
-    // seedet ⇒ uten klassifisering er velferd «Ikke vurdert». Et DB-kildedyr (melkeku) skal gi
+    // seedet ⇒ uten klassifisering er velferden lånt (#756). Et DB-kildedyr (melkeku) skal gi
     // rubrikkbevis så velferd vurderes – også for utkast-id-er (Codex P2-paritet med web-laget).
     const kjernemelk = Ingredient.parse({
       id: "ing-kjernemelk",
@@ -500,13 +500,14 @@ describe("runScoreStep", () => {
       },
     };
 
-    // Uten storen: ikke i kildedyr-seedet ⇒ velferd ikke vurdert.
+    // Uten storen: ikke i kildedyr-seedet ⇒ skåren er lånt (#756).
     const without = await runScoreStep(candidate(), dairyRecipe, base);
-    expect(without.data?.result.welfare.assessed).toBe(false);
+    expect(without.data?.result.welfare).toMatchObject({ gap: { step: "borrowed" } });
 
-    // Med storen: DB-kildedyret gir rubrikkbevis ⇒ velferd vurderes.
+    // Med storen: DB-kildedyret gir rubrikkbevis ⇒ ingrediensens egen skår.
     const withIt = await runScoreStep(candidate(), dairyRecipe, withStore);
-    expect(withIt.data?.result.welfare.assessed).toBe(true);
+    expect(withIt.data?.result.welfare).toMatchObject({ assessed: true });
+    expect(withIt.data?.result.welfare).not.toHaveProperty("gap");
   });
 
   it("DB-kildedyr: en feilende `welfareSources`-store stopper ikke skåringen (faller tilbake til seed)", async () => {

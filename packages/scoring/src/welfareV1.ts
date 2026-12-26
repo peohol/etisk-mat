@@ -7,6 +7,8 @@ import {
 } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import type { IngredientScoringInput } from "./types";
+import { calorieWeightedWelfare, WELFARE_POLICY, type WelfarePolicy } from "./welfarePolicy";
+import type { WqUnit } from "./welfareRubric";
 
 /**
  * Dyrevelferdsskår for én ingrediens, versjon `welfare@1.0.0`.
@@ -82,6 +84,18 @@ interface SubscoreObservations {
 export interface WelfareScoreV1Options {
   /** Overstyr beregningstidspunktet (determinisme i tester). Default er faktisk tidspunkt. */
   computedAt?: string;
+  /** Overstyr de vedtatte valgene for sammensatte varer (sammenligning av alternativer i tester). */
+  policy?: WelfarePolicy;
+}
+
+/** Den animalske delen av en sammensatt vare, når bare den teller (#756). */
+export interface CompositeWelfarePart {
+  /** Dyrets egen velferdsskår, før planteråvarene er regnet med. */
+  animalValue: number;
+  /** Andelen av varens kalorier som kommer fra dyret. */
+  animalCalorieShare: number;
+  /** Merknaden leseren ser, f.eks. «Bare eggeplommen i majonesen teller som animalsk.» */
+  notice: string;
 }
 
 /** Resultat: enten en velferdsskår, eller `not_applicable` for ikke-animalske ingredienser. */
@@ -91,6 +105,8 @@ export type WelfareScoreV1Result =
       score: Score;
       /** Kritiske velferdsflagg (delskår < terskel) – mater etikk-vetoet. */
       criticalFlags: string[];
+      /** Satt når bare den animalske delen av en sammensatt vare teller. */
+      composite?: CompositeWelfarePart;
     }
   | { applicable: false; reason: string };
 
@@ -230,7 +246,29 @@ export function welfareScoreV1(
     });
   }
 
-  const value = valueWeight > 0 ? clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL) : SCORE_FLOOR;
+  const animalValue = valueWeight > 0 ? clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL) : SCORE_FLOOR;
+
+  // Sammensatt vare med dokumentert animalsk andel (#756): resten av kaloriene er planter, og de to delene
+  // veies som linjene i en rett (`welfare-recipe`), så skåren blir den samme om varen lages fra bunnen.
+  const shareEvidence =
+    (options.policy ?? WELFARE_POLICY).compositeCounts === "animal_part" && evidencedWeight > 0
+      ? input.evidence.find((ev) => isAnimalCalorieShareEvidence(ev, ingredient.id))
+      : undefined;
+  const composite: CompositeWelfarePart | undefined = shareEvidence && {
+    animalValue,
+    animalCalorieShare: shareEvidence.value!,
+    notice: shareEvidence.claim,
+  };
+  const value = composite
+    ? calorieWeightedWelfare([
+        { calories: 1 - composite.animalCalorieShare, welfare: SCORE_CEIL },
+        { calories: composite.animalCalorieShare, welfare: animalValue },
+      ])!
+    : animalValue;
+  if (shareEvidence) {
+    usedEvidenceIds.push(shareEvidence.id);
+    if (shareEvidence.notes) caveats.push(shareEvidence.notes);
+  }
 
   // Confidence etter rubrikken: dekning (kun bevislagt vekt) × kildekvalitet × samsvar.
   const coverage = evidencedWeight / 100;
@@ -240,7 +278,8 @@ export function welfareScoreV1(
       : allConfidences.reduce((sum, c) => sum + c, 0) / allConfidences.length;
   const avgAgreement =
     agreements.length === 0 ? 0 : agreements.reduce((sum, a) => sum + a, 0) / agreements.length;
-  const confidence = clamp(coverage * avgEvidenceConfidence * avgAgreement, 0, 1);
+  const animalConfidence = clamp(coverage * avgEvidenceConfidence * avgAgreement, 0, 1);
+  const confidence = Math.min(animalConfidence, shareEvidence?.confidence ?? 1);
 
   if (evidencedWeight === 0) {
     caveats.push(
@@ -269,10 +308,14 @@ export function welfareScoreV1(
   }
 
   const explanation: ScoreExplanation = {
-    summary: `Dyrevelferdsskår (welfare@1.0.0, Welfare Quality) fra ${evidencedWeight} av 100 vektpoeng med bevis.`,
+    summary: composite
+      ? `Dyrevelferdsskår (${FORMULA_VERSIONS.welfareCompositeV1}): dyret får ${animalValue.toFixed(1)}/100 og står ` +
+        `for ${(composite.animalCalorieShare * 100).toFixed(1)} % av kaloriene. Resten er planter.`
+      : `Dyrevelferdsskår (welfare@1.0.0, Welfare Quality) fra ${evidencedWeight} av 100 vektpoeng med bevis.`,
     factors,
     evidenceIds: usedEvidenceIds,
     caveats,
+    ...(composite ? { notices: [composite.notice] } : {}),
   };
 
   const score = Score.parse({
@@ -282,14 +325,45 @@ export function welfareScoreV1(
     basis: "unspecified",
     value,
     confidence,
-    formulaVersion: FORMULA_VERSIONS.welfareV1,
+    formulaVersion: composite ? FORMULA_VERSIONS.welfareCompositeV1 : FORMULA_VERSIONS.welfareV1,
     dataVersion: WELFARE_V1_DATA_VERSION,
     computedAt: options.computedAt ?? new Date().toISOString(),
     explanation,
     isExampleData: ingredient.isExampleData,
   });
 
-  return { applicable: true, score, criticalFlags };
+  return { applicable: true, score, criticalFlags, ...(composite ? { composite } : {}) };
+}
+
+/** `welfare@1.0.0`-verdien for et fullt sett delskårer fra en rubrikk, uten bevis rundt. */
+export function welfareValueOfSubscores(
+  subscores: readonly { unit: WqUnit; value: number }[],
+): number {
+  const byUnit = new Map(subscores.map((row) => [row.unit, row.value] as const));
+  let weightedSum = 0;
+  let weight = 0;
+  for (const def of SUBSCORE_DEFS) {
+    const value = byUnit.get(def.unit);
+    if (value === undefined) continue;
+    weightedSum += SUBSCORE_WEIGHTS[def.key] * value;
+    weight += SUBSCORE_WEIGHTS[def.key];
+  }
+  if (weight === 0) throw new Error("Rubrikken har ingen delskårer.");
+  return clamp(weightedSum / weight, SCORE_FLOOR, SCORE_CEIL);
+}
+
+/** Dokumentert animalsk andel av kaloriene i en sammensatt vare, i ⟨0, 1]. */
+function isAnimalCalorieShareEvidence(evidence: EvidenceItem, ingredientId: string): boolean {
+  return (
+    evidence.subjectType === "ingredient" &&
+    evidence.subjectId === ingredientId &&
+    evidence.dimension === "welfare" &&
+    evidence.valueBasis === "absolute" &&
+    evidence.valueUnit === "animal_calorie_share" &&
+    evidence.value !== undefined &&
+    evidence.value > 0 &&
+    evidence.value <= 1
+  );
 }
 
 /** wq_*-enhetene `welfare@1.0.0` faktisk skårer på. */

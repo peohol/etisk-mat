@@ -141,8 +141,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Slår leseren av «Husk» og går videre før kontoen har svart, kan de lagrede valgene bli liggende på kontoen.
 - [x] Svarer ikke databasen, sier siden fra i stedet for å vise oppskrifter som ikke er gjort synlige (#721,
       ADR 20261226-h56t).
-- [ ] Repo-eier avgjør om en rett kan gjøres synlig med «Ikke vurdert» dyrevelferd når ingen godkjent kilde
-      dekker ingrediensen (honning, majones) (#714, ADR 0190).
+- [x] Mangler en ingrediens velferdsdata, får retten likevel skår: uten ingrediensen når utslaget er lite,
+      ellers lånt fra lignende dyr, med merknad til leseren. I majones teller bare eggeplommen, og hullet
+      stopper ikke «Gjør synlig» (#756, ADR 20261226-vn22).
+- [ ] Storfe til kjøtt mangler velferdsrubrikk, men hullet regnes som fyllbart for agentene. Retter med storfe
+      kan derfor ikke gjøres synlige før det er avklart (#756).
 
 ## Senere
 

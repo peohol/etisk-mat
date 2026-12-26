@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "sourceRecordId": "src-matvaretabellen",
+    "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
+    "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
+    "retrievedAt": "2026-12-26T11:42:29.512Z"
+  },
+  "foods": {
+    "02.003": {
+      "foodName": "Eggeplomme, rå",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 321,
+        "unit": "kcal"
+      },
+      "protein": {
+        "sourceId": "224b",
+        "quantity": 16,
+        "unit": "g"
+      }
+    },
+    "08.009": {
+      "foodName": "Majones, ekte",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 705,
+        "unit": "kcal"
+      },
+      "protein": {
+        "sourceId": "116a",
+        "quantity": 1,
+        "unit": "g"
+      }
+    }
+  }
+}

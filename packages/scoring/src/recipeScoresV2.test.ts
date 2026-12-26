@@ -4,7 +4,7 @@ import { recipeScoresV2 } from "./recipeScoresV2";
 
 /**
  * Deterministiske enhetstester for `recipeScoresV2` (ADR 0175): den kalorivektede dyrevelferden
- * (`welfare-recipe@2.0.0`) og den felles etikkformelen (`ethics-recipe@2.0.0`).
+ * (`welfare-recipe@2.1.0`) og den felles etikkformelen (`ethics-recipe@2.0.0`).
  *
  * Alle kalorier oppgis EKSPLISITT via kcal-bevis (per_100g). Med 100 g masse per linje er kaloribidraget
  * cᵢ = kcal-verdien, så kaloriandelene er lette å lese av. Animalsk velferdsverdi settes deterministisk
@@ -124,7 +124,7 @@ function run(
   );
 }
 
-describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => {
+describe("welfare-recipe@2.1.0 – kalorivektet potensmiddel (ADR 0175)", () => {
   it("1. vegansk oppskrift: dyrevelferd vurdert = nøyaktig 100; etikk bruker 0,30/0,35/0,35", () => {
     const result = run(
       [gLine("a", 100), gLine("b", 100)],
@@ -145,7 +145,7 @@ describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => 
         Score.parse(result.welfare.assessed ? result.welfare.score : null),
       ).not.toThrow();
       expect(result.welfare.score.value).toBe(100);
-      expect(result.welfare.score.formulaVersion).toBe("welfare-recipe@2.0.0");
+      expect(result.welfare.score.formulaVersion).toBe("welfare-recipe@2.1.0");
     }
     // Etikk: felles formel med velferdsleddet = 1.
     expect(result.ethics).not.toBeNull();
@@ -279,7 +279,7 @@ describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => 
     }
   });
 
-  it("9. manglende animalsk velferd → ingen tallverdi, ingen etikk, riktig id, ingen falsk cap/100", () => {
+  it("9. manglende animalsk velferd → lånt skår, aldri 100 eller planteformelen (#756)", () => {
     const result = run(
       [gLine("plant", 100), gLine("dairy", 100)],
       [ing("plant"), ing("dairy", { category: "meieri" })],
@@ -292,39 +292,21 @@ describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => 
         ev("dairy", "environment", "kg_co2e", 3, "per_kg"),
       ],
     );
-    expect(result.welfare.applicable).toBe(true);
-    expect(result.welfare.assessed).toBe(false);
-    if (!result.welfare.assessed) {
-      expect(result.welfare.kind).toBe("unassessed_missing_welfare");
-      expect(result.welfare.unassessedIngredientIds).toContain("dairy");
-      expect(result.welfare.reason).toMatch(/ikke vurdert/);
-    }
-    // Ingen endelig etikkskår (aldri planteformelen), ingen veto, ingen gulv-verdi/100.
-    expect(result.ethics).toBeNull();
-    expect(result.ethicsUnavailableReason).toMatch(/dyrevelferd/i);
+    // For hånd: 100 · (0,5 + 0,5·√0,582)² = 77,6944.
+    expect(result.welfare.assessed && result.welfare.score.value).toBeCloseTo(77.6944, 3);
+    expect(result.ethics).not.toBeNull();
     expect(result.ethicsVetoes).toEqual([]);
   });
 
-  it("9b. blandet rett: kritisk velferdsflagg bevares som veto selv om en ANNEN animalsk linje er uvurdert", () => {
-    // Kjøtt med kritisk velferd (wq_slaughter 10) + meieri uten velferdsdata. Rettens velferd er «Ikke
-    // vurdert» (meieriet mangler data), men det kritiske velferdsfunnet på kjøttet må fortsatt nå
-    // publiserings-gaten som veto (ADR 0175, Codex P2) – ellers forsvinner det bak datahullet.
+  it("9b. et kritisk velferdsflagg gir veto også når en ANNEN ingrediens mangler data", () => {
     const result = run(
       [gLine("meat", 100), gLine("dairy", 100)],
       [ing("meat", { category: "kjøtt" }), ing("dairy", { category: "meieri" })],
       [kcal("meat", 100), kcal("dairy", 100), wq("meat", "wq_slaughter", 10)],
     );
-    expect(result.welfare.assessed).toBe(false);
-    if (!result.welfare.assessed) {
-      expect(result.welfare.kind).toBe("unassessed_missing_welfare");
-      expect(result.welfare.unassessedIngredientIds).toContain("dairy");
-    }
-    // Vetoet fra kjøttets kritiske flagg overlever den uvurderte tilstanden.
     expect(result.ethicsVetoes).toHaveLength(1);
     expect(result.ethicsVetoes[0]!.ingredientId).toBe("meat");
     expect(result.ethicsVetoes[0]!.vetoReasons[0]).toContain("meat");
-    // Fortsatt ingen endelig etikkskår (dyrevelferd ikke vurdert).
-    expect(result.ethics).toBeNull();
   });
 
   it("10. manglende kaloridata for animalsk ingrediens → ingen tallverdi, tydelig årsak", () => {
@@ -495,25 +477,22 @@ describe("recipeScoresV2 – øvrige egenskaper", () => {
     }
   });
 
-  // Animalske varer i andre kategorier (#714). Regelen «uten velferdsdata → ikke vurdert» står i
-  // docs/scoring/recipe-aggregation-2.0.0.md.
+  // Animalske varer i andre kategorier (#714) er aldri planter: uten egne data låner de (#756).
   it.each([
-    ["Honning", "tørrvarer_bakevarer"],
-    ["Majones", "sauser_smakstilsetninger"],
-    ["Pesto", "sauser_smakstilsetninger"],
-  ])("planter + %s: dyrevelferd er ikke vurdert og etikk uteblir", (name, category) => {
-    const extra = { ...ing("extra", { category }), canonicalName: name };
+    ["Honning", "tørrvarer_bakevarer", ["ing-extra"], "egg_dairy"],
+    ["Majones", "sauser_smakstilsetninger", ["ing-extra"], "egg_dairy"],
+    ["Pesto", "sauser_smakstilsetninger", ["ing-extra"], "meat"],
+  ])("planter + %s uten velferdsdata: skåren er lånt", (name, category, ids, group) => {
+    const extra = { ...ing("ing-extra", { category }), canonicalName: name };
     const result = run(
-      [gLine("plant", 100), gLine("extra", 5)],
+      [gLine("plant", 100), gLine("ing-extra", 5)],
       [ing("plant"), extra],
-      [kcal("plant", 100), kcal("extra", 300)],
+      [kcal("plant", 100), kcal("ing-extra", 300)],
     );
-    expect(result.welfare.kind).toBe("unassessed_missing_welfare");
-    if (result.welfare.kind === "unassessed_missing_welfare") {
-      expect(result.welfare.unassessedIngredientIds).toEqual(["extra"]);
-      expect(result.welfare.reason).toContain(name);
-    }
-    expect(result.ethics).toBeNull();
+    expect(result.welfare).toMatchObject({
+      kind: "animal",
+      gap: { step: "borrowed", ingredientIds: ids, loans: [{ group }] },
+    });
   });
 
   it("planter + loff: 100 regnet uten melk og egg, men aldri omtalt som helt plantebasert", () => {

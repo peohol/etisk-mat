@@ -1,6 +1,6 @@
 # ADR 20261226-s80c: Animalsk opphav som egenskap ved ingrediensen
 
-- Status: Akseptert
+- Status: Akseptert. Hva en rett gjør når velferdsdata mangler, er endret i ADR 20261226-vn22
 - Dato: 2026-12-26
 - Bygger på: ADR 0034 (dyrevelferd), ADR 0054 (garnityr uten mengde), ADR 0074 (ærlige hull),
   ADR 0190 (publiseringsklar), ADR 20261226-ggqg (én ingrediens-id og kategori)

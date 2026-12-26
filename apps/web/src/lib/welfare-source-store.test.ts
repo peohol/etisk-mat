@@ -63,7 +63,7 @@ describe("importert meieri og stedfortreder-regelen (ADR 0190 pkt. 7)", () => {
 
 describe("animalske varer uten kildedyr (#714)", () => {
   it.each(["ing-mvt-honning", "ing-mvt-majones"])("%s kan ikke få et kildedyr", async (id) => {
-    expect(welfareSourceIneligibility(id)).toMatch(/ingen velferdskilde som gjelder hele varen/);
+    expect(welfareSourceIneligibility(id)).toMatch(/ingen velferdskilde som gjelder den/);
     const result = await storeWelfareSource({
       ingredientId: id,
       sourceAnimal: "verpehøne",
