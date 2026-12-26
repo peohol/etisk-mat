@@ -3,7 +3,7 @@
     "id": "recipe-caprese-salat",
     "title": "Caprese-salat",
     "slug": "caprese-salat",
-    "description": "Enkel italiensk salat av tomat, mozzarella og basilikum, dryppet med olivenolje og balsamico.",
+    "description": "Enkel italiensk salat av tomat, fersk mozzarella og basilikum, dryppet med olivenolje og balsamico.",
     "servings": 2,
     "servingsRange": {
       "min": 1,
@@ -31,7 +31,7 @@
         ]
       },
       {
-        "ingredientId": "ing-mozzarella",
+        "ingredientId": "ing-fersk-mozzarella",
         "displayQuantity": 71,
         "displayUnit": "g",
         "canonicalQuantity": 71,
@@ -84,7 +84,7 @@
     "cookingSteps": [],
     "steps": [
       "Skjær tomaten i ca. 5 skiver med kniv på en skjærefjøl, og legg skivene på et serveringsfat.",
-      "Legg en skive mozzarella oppå hver tomatskive.",
+      "Legg en skive fersk mozzarella oppå hver tomatskive.",
       "Skjær et vannrett snitt halvveis inn i hver skive, og legg et basilikumblad oppå.",
       "Dryss urter over hver skive.",
       "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen, og server fersk."
@@ -94,7 +94,7 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: en middels stor tomat, mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
+        "text": "Finn frem alt: en middels stor tomat, fersk mozzarella, noen basilikumblader, olivenolje og balsamicoeddik til dryssing, og italiensk krydder etter smak.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -166,7 +166,7 @@
         "id": "s-3",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær mozzarellaen i skiver.",
+        "text": "Skjær den ferske mozzarellaen i skiver.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2,
@@ -188,7 +188,7 @@
         "id": "s-4",
         "order": 4,
         "kind": "combine",
-        "text": "Legg en skive mozzarella oppå hver tomatskive på serveringsfatet.",
+        "text": "Legg en skive fersk mozzarella oppå hver tomatskive på serveringsfatet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0

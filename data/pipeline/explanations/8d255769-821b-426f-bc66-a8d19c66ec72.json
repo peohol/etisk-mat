@@ -2,13 +2,14 @@
   "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Salsa får rundt 80 av 100 på helse og 78 på miljø. Retten er helt plantebasert og får derfor 100 på dyrevelferd, og samlet etikkskår er rundt 86. Tallene er middels sikre. Pepperen er ikke regnet med, fordi den ikke har noen mengde i oppskriften.",
-    "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 80 (confidence 71 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 24,7 av 35, uheldig næringsbelastning 32,6 av 35, makroprofil 14,4 av 20 og kostråd-samsvar 8,6 av 10. Miljø 78 (confidence 59 %) dekker 90 av 90 vektpoeng: klimagassutslipp 19,9 av 28, arealbeslag 14,5 av 17, pesticid- og økotoksisk belastning 9,4 av 11, vannbruk 7,0 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,4 av 11. Dyrevelferd 100 (confidence 83 %) fordi retten er helt plantebasert. Etikk 86 (confidence 70 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+    "shortText": "Salsa får rundt 81 av 100 på helse og 78 på miljø. Retten er helt plantebasert og får derfor 100 på dyrevelferd, og samlet etikkskår er rundt 86. Tallene er middels sikre. Pepperen er ikke regnet med, fordi den ikke har noen mengde i oppskriften.",
+    "technicalText": "Modellene er health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@2.1.0 og ethics-recipe@2.0.0. Helse 81 (confidence 71 %) er regnet fra massevektet næringsprofil per 100 g: gunstig næringstetthet 25,1 av 35, uheldig næringsbelastning 32,5 av 35, makroprofil 15,0 av 20 og kostråd-samsvar 8,6 av 10. Miljø 78 (confidence 66 %) dekker 90 av 90 vektpoeng: klimagassutslipp 19,8 av 28, arealbeslag 14,6 av 17, pesticid- og økotoksisk belastning 9,3 av 11, vannbruk 6,7 av 11, biodiversitet og avskoging 17,8 av 22, eutrofiering og forsuring 9,4 av 11. Dyrevelferd 100 (confidence 83 %) fordi retten er helt plantebasert. Etikk 86 (confidence 73 %): ethics-recipe@2.0.0 er et vektet geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
     "caveats": [
       "Pepper har ingen mengde i oppskriften og er ikke med i skårene.",
       "Bunten med koriander er regnet som en vanlig norsk bunt på 34 g. Vekten er et anslag.",
-      "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten.",
+      "Chilien er av sorten serrano, men er regnet med tall for vanlig fersk chili, 7 g per stykk. Vekten er et anslag.",
       "Kilden oppgir ikke antall porsjoner. Antallet er et anslag.",
+      "Noen ingredienslinjer kunne ikke løses fullt ut, og det senker sikkerheten.",
       "Beregnet fra rå råvarer. Tilberedning kan gjøre retten sunnere eller mindre sunn enn tallene viser.",
       "Helseskåren er en forenklet beregning med foreløpige terskler, ikke en validert medisinsk vurdering.",
       "Norsk transport, sesong og kjøling er ikke vurdert ennå. Det gjelder alle oppskrifter likt."

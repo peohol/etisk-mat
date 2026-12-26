@@ -4,7 +4,7 @@ import type { IngredientCategory } from "@etisk-mat/domain";
  * Versjonen av koblingen under. Økes når en kobling endres, for da endres anslåtte priser. Testen låser
  * innholdet til versjonen, og endringene føres i `docs/scoring/recipe-price-1.2.0.md`.
  */
-export const SSB_GROUP_MAPPING_VERSION = "1.0.0";
+export const SSB_GROUP_MAPPING_VERSION = "1.1.0";
 
 /**
  * Hvilken varegruppe i SSBs konsumprisindeks (tabell 14700) en gammel butikkpris justeres med. Koblingen er
@@ -36,6 +36,7 @@ export const SSB_GROUP_BY_INGREDIENT: Readonly<Record<string, string>> = {
   "ing-mvt-kremflote": "01.1.4.3_1", // Fløte
   "ing-mvt-matflote": "01.1.4.3_1",
   "ing-mozzarella": "01.1.4.5_1", // Ost og osteprodukter
+  "ing-fersk-mozzarella": "01.1.4.5_1", // Som mozzarella (#802)
   "ing-mvt-feta": "01.1.4.5_1",
   "ing-mvt-gulost": "01.1.4.5_1",
   "ing-mvt-parmesan": "01.1.4.5_1",
