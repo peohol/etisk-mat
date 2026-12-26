@@ -1,33 +1,4 @@
 {
   "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-  "issues": [
-    {
-      "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 3 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 3
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T11:16:29.697Z"
-    },
-    {
-      "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 8,
-        "resolvedLines": 8,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T11:16:29.697Z"
-    }
-  ]
+  "issues": []
 }

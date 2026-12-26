@@ -10,7 +10,7 @@
       "confidence": 0.8427086109423428,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-26T11:13:55.272Z",
+      "computedAt": "2026-12-26T12:19:24.393Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -467,26 +467,27 @@
       "subjectId": "recipe-arme-riddere",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 59.086230340068155,
-      "confidence": 0.4952785360428675,
+      "value": 57.82636827997037,
+      "confidence": 0.49705671417108716,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-26T11:13:55.272Z",
+      "computedAt": "2026-12-26T12:19:24.393Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 17.334064153677435,
-            "value": 62.40263095323876,
+            "contribution": 16.93054619666351,
+            "value": 60.94996630798863,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-egg",
               "ev-pn-co2e-ing-mvt-melk",
               "ev-pn-co2e-ing-mvt-loff",
+              "ev-agb-fb-co2e-ing-mvt-smor",
               "ev-agb-fb-co2e-ing-mvt-sukker"
             ],
-            "note": "Delskår 62.4/100 (rettens massevektede intensitet: 2.680415 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 60.9/100 (rettens massevektede intensitet: 2.870451 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
@@ -502,36 +503,37 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 8.836654596772068,
-            "value": 79.5298913709486,
+            "contribution": 7.891487428369199,
+            "value": 71.0233868553228,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-melk",
+              "ev-agb-fb-ecotox-ing-mvt-smor",
               "ev-agb-fb-ecotox-ing-mvt-sukker"
             ],
-            "note": "Delskår 79.5/100 (rettens massevektede intensitet: 14.273494 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 71.0/100 (rettens massevektede intensitet: 25.089474 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 2.6507615161955567,
-            "value": 23.85685364576001,
+            "contribution": 2.7395845815145665,
+            "value": 24.6562612336311,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-egg",
               "ev-pn-watersc-ing-mvt-melk",
               "ev-pn-watersc-ing-mvt-loff",
+              "ev-agb-fb-watersc-ing-mvt-smor",
               "ev-agb-fb-watersc-ing-mvt-sukker"
             ],
-            "note": "Delskår 23.9/100 (rettens massevektede intensitet: 26076.073762 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 24.7/100 (rettens massevektede intensitet: 25154.434518 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 12.22222222222222,
-            "value": 54.99999999999999,
+            "contribution": 12.222222222222221,
+            "value": 55,
             "weight": 0.2222222222222222,
             "evidenceIds": [
-              "ev-deduce-bio-ing-mvt-melk",
-              "ev-deduce-bio-ing-mvt-smor"
+              "ev-deduce-bio-ing-mvt-melk"
             ],
             "note": "Delskår 55.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 55.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
@@ -555,18 +557,20 @@
           "ev-pn-co2e-ing-mvt-egg",
           "ev-pn-co2e-ing-mvt-melk",
           "ev-pn-co2e-ing-mvt-loff",
+          "ev-agb-fb-co2e-ing-mvt-smor",
           "ev-agb-fb-co2e-ing-mvt-sukker",
           "ev-pn-land-ing-mvt-egg",
           "ev-pn-land-ing-mvt-melk",
           "ev-pn-land-ing-mvt-loff",
           "ev-agb-ecotox-ing-mvt-melk",
+          "ev-agb-fb-ecotox-ing-mvt-smor",
           "ev-agb-fb-ecotox-ing-mvt-sukker",
           "ev-pn-watersc-ing-mvt-egg",
           "ev-pn-watersc-ing-mvt-melk",
           "ev-pn-watersc-ing-mvt-loff",
+          "ev-agb-fb-watersc-ing-mvt-smor",
           "ev-agb-fb-watersc-ing-mvt-sukker",
           "ev-deduce-bio-ing-mvt-melk",
-          "ev-deduce-bio-ing-mvt-smor",
           "ev-pn-so2e-ing-mvt-egg",
           "ev-pn-so2e-ing-mvt-melk",
           "ev-pn-so2e-ing-mvt-loff",
@@ -588,11 +592,11 @@
       "basis": "unspecified",
       "value": 84.96877587825095,
       "confidence": 0.32028359531667105,
-      "formulaVersion": "welfare-recipe@2.0.0",
-      "dataVersion": "welfare-recipe-calorie-powermean@2.0.0",
-      "computedAt": "2026-12-26T11:13:55.272Z",
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2026-12-26T12:19:24.393Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.0.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 34.8 % av kaloriene og trekker skåren til 85.0/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 34.8 % av kaloriene og trekker skåren til 85.0/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
@@ -658,11 +662,11 @@
       "subjectId": "recipe-arme-riddere",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 69.9130099736435,
-      "confidence": 0.498698084733637,
+      "value": 69.38760098111706,
+      "confidence": 0.49932401428417883,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-26T11:13:55.272Z",
+      "computedAt": "2026-12-26T12:19:24.393Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
@@ -676,11 +680,11 @@
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 59.086230340068155,
-            "value": 59.086230340068155,
+            "contribution": 57.82636827997037,
+            "value": 57.82636827997037,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "59.1/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "57.8/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
@@ -688,7 +692,7 @@
             "value": 84.96877587825095,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "85.0/100 (welfare-recipe@2.0.0), eksponent 0.35"
+            "note": "85.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],

@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "enhetskonvertering",
-        "detail": "Vannmengden på 1700 ml forutsetter britiske pints (3 × 568 ml). Kilden sier ikke hvilken pint den mener. Med amerikanske pints (3 × 473 ml) blir det omtrent 1420 ml. Vann er den tyngste linjen, og skårene er massevektet, så valget kan påvirke tallene. Usikkerheten er ikke nevnt i forklaringen."
+        "detail": "Vannmengden på 1420 ml forutsetter amerikanske pints (3 × 473 ml). Kilden sier ikke hvilken pint den mener. Med britiske pints (3 × 568 ml) blir det omtrent 1700 ml. Vann er den tyngste linjen, så valget kan påvirke tallene litt. Usikkerheten er ikke nevnt i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren (83) har bare 18 % sikkerhet og må leses som et grovt anslag. Forklaringen sier dette tydelig."
+        "detail": "Miljøskåren (83) har bare 20 % sikkerhet og må leses som et grovt anslag. Forklaringen sier dette tydelig."
       },
       {
         "category": "skjult_usikkerhet",
@@ -18,11 +18,11 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir 6–8 porsjoner, mens oppskriften bruker 6. Tall per porsjon blir høyere enn om man regner med 8. Skårene påvirkes ikke, fordi de regnes fra hele retten."
+        "detail": "Kilden oppgir 6–8 porsjoner, og oppskriften regner med 7. Skårene påvirkes ikke, men tall per porsjon avhenger av antallet. Kilden har bare én brødskive til hele suppen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (95) og etikk (84) har lav sikkerhet, 30 % og 34 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
+        "detail": "Dyrevelferd (95) og etikk (84) har lav sikkerhet, 30 % og 36 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
       }
     ],
     "requiredActions": [],
@@ -32,7 +32,7 @@
     "status": "publish",
     "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.18071028345418597 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.20252587626440846 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

@@ -6,11 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Smøret på 9 g er et anslag (3 g fett per 100 g mat som stekes) og ikke et tall fra kilden. Det står for omtrent 13 % av kaloriene, så det betyr noe for alle skårene. Noe av eggeblandingen kan bli igjen i bollen, og kilden åpner også for margarin eller olje. Anslaget står i forbeholdene, og beskjeden fra redaksjonen er fulgt."
-      },
-      {
-        "category": "overtolkning",
-        "detail": "Forbeholdet «Bruker du mer smør, blir skårene for gode» sier noe om retningen på feilen som ikke er beregnet i evidenspakken. Det bør leses som en advarsel, ikke som et resultat."
+        "detail": "Smøret på 9 g er et anslag (3 g fett per 100 g mat som stekes) og ikke et tall fra kilden. Det står for omtrent 13 % av kaloriene, så det betyr noe for alle skårene. Noe av eggeblandingen kan bli igjen i bollen, og kilden åpner også for margarin eller olje. Anslaget står i forbeholdene."
       },
       {
         "category": "merge_identitet",
@@ -18,27 +14,23 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir intervaller for brød (2–3 skiver) og krydder (¼–1 ts). Skårene bruker høyeste verdi, og alle de valgfrie smakstilsetningene er regnet med. Lager man retten med mindre salt eller sukker, blir resultatet et annet."
+        "detail": "Kilden oppgir intervaller for brød (2–3 skiver) og kanel (¼–1 ts). Skårene bruker høyeste verdi, og alle de valgfrie smakstilsetningene er regnet med. Lager man retten med mindre salt eller sukker, blir resultatet et annet."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden sier at oppskriften gir 2–3 skiver. Antallet på 3 porsjoner er et anslag som ikke er godkjent ennå."
+        "detail": "Kilden oppgir 2–3 porsjoner, og oppskriften regner med 3. Det følger beskjeden fra redaksjonen. Skårene påvirkes ikke, men tall per porsjon blir høyere om man deler på 2."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (85) og etikk (70) har lav sikkerhet, 32 % og 50 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
+        "detail": "Dyrevelferd (85) og etikk (69) har lav sikkerhet, 32 % og 50 %. Tallene bør leses som et grovt anslag, slik forbeholdene sier."
       }
     ],
-    "requiredActions": [
-      "Få antallet porsjoner foreslått og kontrollert."
-    ],
+    "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Kilden oppgir ikke antall porsjoner"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.32028359531667105 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
