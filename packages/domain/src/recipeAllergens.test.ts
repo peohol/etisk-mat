@@ -102,6 +102,10 @@ describe("recipeAllergensOf (#722)", () => {
     ["Øl", ["gluten"], []],
     ["Vørterøl", ["gluten"], []],
     ["Panko", ["gluten"], []],
+    ["Løkringer", ["gluten"], []],
+    ["Eggnudler", ["gluten", "egg"], []],
+    ["Blåbæris", ["melk"], []],
+    ["Blåbær", [], []],
     ["Udon", ["gluten"], []],
     ["Hummus", ["sesam"], []],
     ["Halva", ["sesam"], []],
@@ -118,6 +122,11 @@ describe("recipeAllergensOf (#722)", () => {
     expect([...recipeAllergensOf([only]).certain].sort()).toEqual([...certain].sort());
     expect(varyingIn(only)).toEqual(varying);
     expect(recipeAllergensOf([only]).unknown).toEqual([]);
+  });
+
+  it("potetlefse har sikkert gluten, og maislefse ikke", () => {
+    expect(recipeAllergensOf([item("Potetlefse")]).certain).toEqual(["gluten"]);
+    expect(recipeAllergensOf([item("Maislefse")]).certain).toEqual([]);
   });
 
   it("plantebasert middagsdeig er ukjent, med soya som sikkert og gluten og egg som mulige", () => {
