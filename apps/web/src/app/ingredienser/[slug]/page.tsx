@@ -20,7 +20,8 @@ import {
 } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
-import { ingredientPriceView } from "@/data/ingredient-price";
+import { edibleFractionOf } from "@/data/ingredient-data-borrow";
+import { ingredientEdiblePrice, ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
 import {
@@ -485,6 +486,9 @@ export default async function IngredientDetailPage({
         priceRangeHighNok: price.nokPerKgHigh,
       })
     : null;
+  const ediblePrice = price
+    ? ingredientEdiblePrice(price, edibleFractionOf(ingredient.id, borrowExpansion))
+    : null;
   const hasPriceBand = price != null && price.nokPerKgLow != null && price.nokPerKgHigh != null;
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("ingredient", slug);
@@ -786,6 +790,13 @@ export default async function IngredientDetailPage({
                 {hasPriceBand ? (
                   <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
                     Typisk {formatNok(price.nokPerKg)} kr
+                  </p>
+                ) : null}
+                {ediblePrice ? (
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                    {ediblePrice.kind === "corrected"
+                      ? `Prisen gjelder hel vare. Omtrent ${ediblePrice.ediblePercent} % er spiselig (Matvaretabellen), så oppskriftene regner med ca. ${formatNok(ediblePrice.nokPerKg)} kr per kilo spiselig vare.`
+                      : "Vi vet ikke hvor mye av varen som er skall, stein eller lignende. Oppskriftene bruker derfor kiloprisen som den er."}
                   </p>
                 ) : null}
                 <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>

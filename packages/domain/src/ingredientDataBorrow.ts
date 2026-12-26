@@ -2,6 +2,7 @@ import { canonicalizeIngredientRows, type IngredientIdentity } from "./ingredien
 import { z } from "zod";
 import { Id } from "./common";
 import type { EvidenceItem } from "./evidence";
+import { standInEdibleFraction } from "./ediblePrice";
 import { buildBorrowedNutritionEvidence, NutritionMatch } from "./enteredEvidence";
 
 /**
@@ -128,6 +129,8 @@ export interface DataBorrowContext {
   lenderEvidenceById: ReadonlyMap<string, readonly EvidenceItem[]>;
   /** Utlånernes tetthet (utlåner-id → g/ml, eller `undefined` om utlåneren selv mangler den). */
   lenderDensityById: ReadonlyMap<string, number | undefined>;
+  /** Utlånernes spiselige andel. Følger næringslånet (issue #645), se `standInEdibleFraction`. */
+  lenderEdibleFractionById?: ReadonlyMap<string, number | undefined>;
   /** Tidsstempel (`retrievedAt`) for de genererte lånte bevisene. */
   now: string;
 }
@@ -144,6 +147,8 @@ export interface ExpandedDataBorrows {
   borrowedEvidenceByIngredientId: Map<string, EvidenceItem[]>;
   /** Lånt tetthet per låntaker (brukes når låntakeren selv mangler tetthet). */
   borrowedDensityByIngredientId: Map<string, BorrowedDensity>;
+  /** Spiselig andel per låntaker, fra ingrediensen næringen er lånt fra. */
+  borrowedEdibleFractionByIngredientId: Map<string, number>;
 }
 
 /**
@@ -157,6 +162,7 @@ export function expandIngredientDataBorrows(
 ): ExpandedDataBorrows {
   const borrowedEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
   const borrowedDensityByIngredientId = new Map<string, BorrowedDensity>();
+  const borrowedEdibleFractionByIngredientId = new Map<string, number>();
   for (const borrow of borrows) {
     if (borrow.nutritionFromId !== undefined) {
       const lenderEvidence = ctx.lenderEvidenceById.get(borrow.nutritionFromId) ?? [];
@@ -169,6 +175,14 @@ export function expandIngredientDataBorrows(
       if (borrowed.length > 0) {
         borrowedEvidenceByIngredientId.set(borrow.ingredientId, borrowed);
       }
+      const lenderFraction = ctx.lenderEdibleFractionById?.get(borrow.nutritionFromId);
+      const edibleFraction =
+        borrow.nutritionMatch === "same_food"
+          ? lenderFraction
+          : standInEdibleFraction(lenderFraction);
+      if (edibleFraction !== undefined) {
+        borrowedEdibleFractionByIngredientId.set(borrow.ingredientId, edibleFraction);
+      }
     }
     if (borrow.densityFromId !== undefined) {
       const density = ctx.lenderDensityById.get(borrow.densityFromId);
@@ -180,5 +194,9 @@ export function expandIngredientDataBorrows(
       }
     }
   }
-  return { borrowedEvidenceByIngredientId, borrowedDensityByIngredientId };
+  return {
+    borrowedEvidenceByIngredientId,
+    borrowedDensityByIngredientId,
+    borrowedEdibleFractionByIngredientId,
+  };
 }

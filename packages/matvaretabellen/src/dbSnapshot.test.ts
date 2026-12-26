@@ -117,6 +117,26 @@ describe("versjonerte Matvaretabellen-snapshots i databasen (ADR 0185)", () => {
     ).toBe(1.32);
   });
 
+  it("en stedfortreder gir spiselig andel, men ikke når den er 100 % (#645)", () => {
+    const fractionOf = (foodId: string, nutritionMatch: "same_food" | "proxy") => {
+      const row = matvaretabellenTestSnapshot.rows.find((r) => r.raw.foodId === foodId)!;
+      return nutritionSnapshotData({
+        id: "00000000-0000-4000-8000-000000000003",
+        ingredientId: "ing-ny",
+        ingredientName: "Ny ingrediens",
+        foodId,
+        row,
+        lookupKey: `mvt:${foodId}`,
+        rationale: "Test.",
+        nutritionMatch,
+      }).edibleFraction;
+    };
+    expect(fractionOf("02.001", "same_food")).toBe(0.88);
+    expect(fractionOf("02.001", "proxy")).toBe(0.88);
+    expect(fractionOf("01.291", "same_food")).toBe(1);
+    expect(fractionOf("01.291", "proxy")).toBeUndefined();
+  });
+
   it("avviser rådata uten beskrevne kildekoder", () => {
     expect(
       NewIngredientNutritionSnapshot.safeParse({

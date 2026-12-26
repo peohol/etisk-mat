@@ -1,11 +1,12 @@
 {
   "recipeSlug": "tzatziki",
-  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623).",
+  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i tzatziki.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
-    "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet"
+    "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet",
+    "Spiselig andel («Spiselig del»): Matvaretabellen, 06.038 hvitløk 79 %, 06.120 dill 90 %, 06.010 agurk 97 %. For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)"
   ],
   "servings": 4,
   "tolerance": {
@@ -153,19 +154,19 @@
           "calculation": "12 g × 0,5 ÷ 1000 = 0,006 kg CO2e"
         },
         "nok": {
-          "value": 3.184,
-          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): «Hvitløk Norsk 2pk 75g», Meny, 19,90 kr / 0,075 kg (265,3333 kr/kg)",
-          "calculation": "12 g × 265,3333 kr/kg ÷ 1000 = 3,184 kr"
+          "value": 4.03038,
+          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): «Hvitløk Norsk 2pk 75g», Meny, 19,90 kr / 0,075 kg (265,3333 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "12 g ÷ 0,79 × 265,3333 kr/kg ÷ 1000 = 4,03038 kr"
         },
         "nok_low": {
-          "value": 2.628,
-          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): nedre spenn: Hvitløk u/fedd 100g, 21,90 kr / 0,1 kg (219 kr/kg)",
-          "calculation": "12 g × 219 kr/kg ÷ 1000 = 2,628 kr"
+          "value": 3.326582,
+          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): nedre spenn: Hvitløk u/fedd 100g, 21,90 kr / 0,1 kg (219 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "12 g ÷ 0,79 × 219 kr/kg ÷ 1000 = 3,326582 kr"
         },
         "nok_high": {
-          "value": 3.184,
-          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Hvitløk Norsk 2pk 75g», Meny, 19,90 kr / 0,075 kg (265,3333 kr/kg)",
-          "calculation": "12 g × 265,3333 kr/kg ÷ 1000 = 3,184 kr"
+          "value": 4.03038,
+          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Hvitløk Norsk 2pk 75g», Meny, 19,90 kr / 0,075 kg (265,3333 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "12 g ÷ 0,79 × 265,3333 kr/kg ÷ 1000 = 4,03038 kr"
         }
       }
     },
@@ -231,19 +232,19 @@
           "calculation": "1,8 g × 0,53 ÷ 1000 = 0,000954 kg CO2e"
         },
         "nok": {
-          "value": 1.5705,
-          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg)",
-          "calculation": "1,8 g × 872,5 kr/kg ÷ 1000 = 1,5705 kr"
+          "value": 1.745,
+          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
+          "calculation": "1,8 g ÷ 0,9 × 872,5 kr/kg ÷ 1000 = 1,745 kr"
         },
         "nok_low": {
-          "value": 1.5705,
-          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg)",
-          "calculation": "1,8 g × 872,5 kr/kg ÷ 1000 = 1,5705 kr"
+          "value": 1.745,
+          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
+          "calculation": "1,8 g ÷ 0,9 × 872,5 kr/kg ÷ 1000 = 1,745 kr"
         },
         "nok_high": {
-          "value": 1.5705,
-          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg)",
-          "calculation": "1,8 g × 872,5 kr/kg ÷ 1000 = 1,5705 kr"
+          "value": 1.745,
+          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
+          "calculation": "1,8 g ÷ 0,9 × 872,5 kr/kg ÷ 1000 = 1,745 kr"
         }
       }
     },
@@ -462,19 +463,19 @@
           "calculation": "650 g × 0,53 ÷ 1000 = 0,3445 kg CO2e"
         },
         "nok": {
-          "value": 55.528571,
-          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): «Agurk stykk Norsk», Joker, 29,90 kr / 0,35 kg (85,4286 kr/kg)",
-          "calculation": "650 g × 85,4286 kr/kg ÷ 1000 = 55,528571 kr"
+          "value": 57.24595,
+          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): «Agurk stykk Norsk», Joker, 29,90 kr / 0,35 kg (85,4286 kr/kg); hel vare, spiselig andel 97 % (Matvaretabellen 06.010)",
+          "calculation": "650 g ÷ 0,97 × 85,4286 kr/kg ÷ 1000 = 57,24595 kr"
         },
         "nok_low": {
-          "value": 48.5875,
-          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): nedre spenn: Norsk agurk hel (Bama), 29,90 kr / 0,4 kg (74,75 kr/kg)",
-          "calculation": "650 g × 74,75 kr/kg ÷ 1000 = 48,5875 kr"
+          "value": 50.090206,
+          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): nedre spenn: Norsk agurk hel (Bama), 29,90 kr / 0,4 kg (74,75 kr/kg); hel vare, spiselig andel 97 % (Matvaretabellen 06.010)",
+          "calculation": "650 g ÷ 0,97 × 74,75 kr/kg ÷ 1000 = 50,090206 kr"
         },
         "nok_high": {
-          "value": 55.528571,
-          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Agurk stykk Norsk», Joker, 29,90 kr / 0,35 kg (85,4286 kr/kg)",
-          "calculation": "650 g × 85,4286 kr/kg ÷ 1000 = 55,528571 kr"
+          "value": 57.24595,
+          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Agurk stykk Norsk», Joker, 29,90 kr / 0,35 kg (85,4286 kr/kg); hel vare, spiselig andel 97 % (Matvaretabellen 06.010)",
+          "calculation": "650 g ÷ 0,97 × 85,4286 kr/kg ÷ 1000 = 57,24595 kr"
         }
       }
     },
@@ -680,19 +681,19 @@
       "calculation": "1,655194 kg CO2e ÷ 4 porsjoner = 0,413799 kg CO2e"
     },
     "nok": {
-      "value": 23.565059,
+      "value": 24.249623,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "94,260234 kr ÷ 4 porsjoner = 23,5651 kr"
+      "calculation": "96,998492 kr ÷ 4 porsjoner = 24,2496 kr"
     },
     "nok_low": {
-      "value": 19.537525,
+      "value": 20.131472,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "78,1501 kr ÷ 4 porsjoner = 19,5375 kr"
+      "calculation": "80,525888 kr ÷ 4 porsjoner = 20,1315 kr"
     },
     "nok_high": {
-      "value": 24.407018,
+      "value": 25.091583,
       "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "97,628074 kr ÷ 4 porsjoner = 24,407 kr"
+      "calculation": "100,366332 kr ÷ 4 porsjoner = 25,0916 kr"
     }
   },
   "completeness": {
@@ -709,6 +710,6 @@
     "Salt: Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.",
     "Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.",
     "Klima: Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får klimatallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e). Beviset ligger i databasen og er eksportert til grunnlag/klimabevis.json, så testen ser det (#635).",
-    "Pris (oppdatert 26.12.2026, #623): Alle linjer har pris. Yoghurt og agurk er nye, og dill, hvitløk, olivenolje, sitronsaft, salt og pepper har fått nye prisrader. Agurk er den største kostnaden: 2 stk på 325 g gir 27,76 kr per stykk, litt under hylleprisen på 29,90 kr, fordi Kassalapp oppgir ulik stykkvekt for samme vare (350–400 g)."
+    "Pris (oppdatert 26.12.2026, #623): Alle linjer har pris. Yoghurt og agurk er nye, og dill, hvitløk, olivenolje, sitronsaft, salt og pepper har fått nye prisrader. Agurk er den største kostnaden: 2 stk på 325 g gir 28,62 kr per stykk (335 g med det som ikke spises), litt under hylleprisen på 29,90 kr for 350 g. Agurk, hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645)."
   ]
 }

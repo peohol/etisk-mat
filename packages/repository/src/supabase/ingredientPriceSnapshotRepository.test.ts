@@ -48,6 +48,19 @@ function memoryStore() {
 }
 
 describe("SupabaseIngredientPriceSnapshotRepository", () => {
+  it("leser merkene for hel og renset vare, og tåler rader uten dem (#645)", async () => {
+    const { store } = memoryStore();
+    const marked = { ...ROW, item_form: "whole", low_item_form: "edible", high_item_form: null };
+    const repo = new SupabaseIngredientPriceSnapshotRepository({
+      ...store,
+      selectCurrent: async () => [marked, ROW],
+    });
+    const [withForms, without] = await repo.listCurrent();
+    expect(withForms).toMatchObject({ itemForm: "whole", lowItemForm: "edible" });
+    expect(withForms).not.toHaveProperty("highItemForm");
+    expect(without).not.toHaveProperty("itemForm");
+  });
+
   it("leser rader og gjør numeric-strenger om til tall", async () => {
     const repo = new SupabaseIngredientPriceSnapshotRepository(memoryStore().store);
     const [snapshot] = await repo.listCurrent();

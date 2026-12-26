@@ -1,4 +1,9 @@
-import { RecipeIngredient, type Ingredient, type Recipe } from "@etisk-mat/domain";
+import {
+  lineWeightIncludesInedible,
+  RecipeIngredient,
+  type Ingredient,
+  type Recipe,
+} from "@etisk-mat/domain";
 import { resolveIngredientMassGrams, resolveRecipeIngredientMasses } from "./mass";
 
 /**
@@ -166,6 +171,15 @@ function flattenLines(
             displayUnit: "g",
             canonicalQuantity: grams,
             canonicalUnit: "g",
+            // Prisen leser av linjen om vekten er med skall eller bein (issue #645).
+            ...(lineWeightIncludesInedible(subLine)
+              ? {
+                  note: subLine.note,
+                  form: subLine.form,
+                  condition: subLine.condition,
+                  sourceLines: subLine.sourceLines,
+                }
+              : {}),
           }),
         );
         origins.push(lineIndex);

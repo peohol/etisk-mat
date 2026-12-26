@@ -347,8 +347,8 @@ describe("resolveRecipeMassLines", () => {
     ]);
     const r = resolveRecipeMassLines(recipe, byId);
     expect(r.resolvedMassLines).toEqual([
-      { ingredientId: "a", grams: 100 },
-      { ingredientId: "c", grams: 50 },
+      { ingredientId: "a", grams: 100, lineIndex: 0 },
+      { ingredientId: "c", grams: 50, lineIndex: 2 },
     ]);
     // ml-linje uten tetthet: vi kjenner volumet (100 ml) ⇒ øvre masse-grense = 100 × maks tetthet.
     expect(r.unresolvedMassLines).toEqual([
@@ -378,7 +378,7 @@ describe("resolveRecipeMassLines", () => {
       ["kapsel", makeIngredient("kapsel")],
     ]);
     const r = resolveRecipeMassLines(recipe, byId);
-    expect(r.resolvedMassLines).toEqual([{ ingredientId: "a", grams: 100 }]);
+    expect(r.resolvedMassLines).toEqual([{ ingredientId: "a", grams: 100, lineIndex: 0 }]);
     expect(r.unresolvedMassLines).toEqual([
       { ingredientId: "kapsel", reason: "missing_canonical_mass" },
     ]);

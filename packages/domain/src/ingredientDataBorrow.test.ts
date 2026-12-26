@@ -179,3 +179,35 @@ describe("dropBorrowsFromDeletedLenders (ADR 0174)", () => {
     expect(() => IngredientDataBorrow.parse(pruned)).not.toThrow();
   });
 });
+
+describe("spiselig andel følger næringslånet (#645)", () => {
+  const borrowedFraction = (lenderFraction: number, nutritionMatch?: "same_food" | "proxy") =>
+    expandIngredientDataBorrows(
+      [
+        {
+          ingredientId: "ing-x",
+          nutritionFromId: "ing-utlaner",
+          ...(nutritionMatch ? { nutritionMatch } : {}),
+          rationale: "Test.",
+        },
+      ],
+      {
+        lenderEvidenceById: new Map(),
+        lenderDensityById: new Map(),
+        lenderEdibleFractionById: new Map([["ing-utlaner", lenderFraction]]),
+        now: "2026-12-26T00:00:00.000Z",
+      },
+    ).borrowedEdibleFractionByIngredientId.get("ing-x");
+
+  it("samme matvare gir andelen uendret, også 100 %", () => {
+    expect(borrowedFraction(0.93, "same_food")).toBe(0.93);
+    expect(borrowedFraction(1, "same_food")).toBe(1);
+  });
+
+  it("en stedfortreder gir andelen, men 100 % regnes som ukjent", () => {
+    expect(borrowedFraction(0.93, "proxy")).toBe(0.93);
+    expect(borrowedFraction(0.93)).toBe(0.93);
+    expect(borrowedFraction(1, "proxy")).toBeUndefined();
+    expect(borrowedFraction(1)).toBeUndefined();
+  });
+});

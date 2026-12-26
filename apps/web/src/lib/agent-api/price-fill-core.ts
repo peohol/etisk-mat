@@ -2,18 +2,20 @@
 // strekkodene agenten valgte, og gjenkjenning av agentens egen versjon ved underkjenning. Ingen database
 // eller nettverk her (Kassalapp-kallet injiseres), så alt kan enhetstestes.
 import {
+  bandItemForm,
+  ediblePrice,
+  formatPriceLookupKey,
+  isEan,
+  PRICE_ITEM_FORM_LABELS,
   PRICE_RATIONALE_MAX,
+  type EdiblePriceGap,
   type Ingredient,
   type IngredientPriceSnapshot,
+  type MarkedPriceLookupItem,
   type NewIngredientPriceSnapshot,
   type PriceObservation,
 } from "@etisk-mat/domain";
-import {
-  isEan,
-  parsePriceLookupKey,
-  type IngredientCurrentPrice,
-  type PriceCandidate,
-} from "@etisk-mat/agent-api";
+import type { IngredientCurrentPrice, PriceCandidate } from "@etisk-mat/agent-api";
 import { lookupMassFacts } from "./mass-facts";
 import {
   computePriceBand,
@@ -30,6 +32,7 @@ import {
   KassalappRateLimitError,
   PRICE_PER_KG_REASON_TEXT,
   priceBandLimits,
+  priceItemsOf,
   productPricePerKg,
   withSharedPackageSize,
   type KassalappProduct,
@@ -143,12 +146,15 @@ function priceOf(product: KassalappProduct, ctx: PricePerKgContext) {
 }
 
 /**
- * Butikken i midten (nedre median av kr/kg). Laveste pris lot en enkelt utsalgsbutikk eller avvikende
+ * Butikken i midten (nedre median av prisen `priceOfRow` gir). Laveste pris lot en enkelt utsalgsbutikk eller avvikende
  * pakning styre tallet (pilotfunn 2026-12-09); midten er robust mot én avviker i hver retning og er
  * fortsatt en ekte observasjon fra én butikk.
  */
-function typicalByPrice<T extends { nokPerKg: number }>(rows: readonly T[]): T | undefined {
-  const sorted = [...rows].sort((a, b) => a.nokPerKg - b.nokPerKg);
+function typicalByPrice<T extends { nokPerKg: number }>(
+  rows: readonly T[],
+  priceOfRow: (row: T) => number = (row) => row.nokPerKg,
+): T | undefined {
+  const sorted = [...rows].sort((a, b) => priceOfRow(a) - priceOfRow(b));
   return sorted[Math.floor((sorted.length - 1) / 2)];
 }
 
@@ -159,9 +165,10 @@ function typicalByPrice<T extends { nokPerKg: number }>(rows: readonly T[]): T |
 function typicalAmongFresh<T extends { nokPerKg: number }>(
   rows: readonly T[],
   priceDate: (row: T) => string | null | undefined,
+  priceOfRow?: (row: T) => number,
 ): { typical: T | undefined; fresh: T[]; outdated: T[] } {
   const { fresh, outdated } = splitByFreshness(rows, priceDate);
-  return { typical: typicalByPrice(fresh), fresh, outdated };
+  return { typical: typicalByPrice(fresh, priceOfRow), fresh, outdated };
 }
 
 /** Om prisen var gammel allerede da den ble hentet. */
@@ -467,20 +474,35 @@ export type ObserveOutcome =
   | { ok: true; observation: PriceObservation; notes: string[]; counted: PriceObservation[] }
   | { ok: false; code: "invalid_lookup" | "error"; message: string };
 
+/** Hvorfor en pris brukes uten korreksjon for det som ikke spises, i klartekst. */
+export const EDIBLE_PRICE_GAP_TEXT: Readonly<Record<EdiblePriceGap, string>> = {
+  missing_item_form:
+    "Vi vet ikke om varen er hel eller renset, så prisen er ikke rettet for skall, stein o.l.",
+  missing_edible_fraction:
+    "Varen er hel, men ingrediensen mangler spiselig andel fra Matvaretabellen, så prisen er ikke rettet for skall, stein o.l.",
+};
+
 /**
- * Regner ut en prisversjon fra strekkodene agenten valgte. Hver strekkode hentes på nytt fra Kassalapp
- * (`fetchByEan`), og butikken i midten blant de med fersk pris gjelder for varen. Første strekkode er hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
+ * Regner ut en prisversjon fra varene agenten valgte. Hver strekkode hentes på nytt fra Kassalapp
+ * (`fetchByEan`), og butikken i midten blant de med fersk pris gjelder for varen. Første vare er
+ * hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
+ *
+ * Butikker og varer sammenlignes på pris per spiselig kilo (issue #645): samme egg kan stå per stykk i én
+ * butikk (uten skall) og per kilo i en annen (med skall). Raden lagrer butikkens egne kilopriser og merkene.
  */
 export async function observeFromEans(input: {
   ingredientId: string;
-  eans: readonly string[];
+  items: readonly MarkedPriceLookupItem[];
+  /** Spiselig andel av hel vare, når den er kjent. */
+  edibleFraction?: number;
   ctx: PricePerKgContext;
   retrievedAt: string;
   fetchByEan: (ean: string) => Promise<KassalappProduct[]>;
 }): Promise<ObserveOutcome> {
   const typicalPerEan: PriceObservation[] = [];
   const notes: string[] = [];
-  for (const ean of input.eans) {
+  const perEdibleKg = (row: PriceObservation) => ediblePrice(row, input.edibleFraction).nokPerKg;
+  for (const { ean, itemForm } of input.items) {
     let products: KassalappProduct[];
     try {
       products = withSharedPackageSize(ean, await input.fetchByEan(ean));
@@ -497,8 +519,12 @@ export async function observeFromEans(input: {
           input.retrievedAt,
         ),
       )
-      .filter((row): row is PriceObservation => row !== undefined);
-    const { typical, fresh, outdated } = typicalAmongFresh(rows, (row) => row.sourcePriceDate);
+      .flatMap((row): PriceObservation[] => (row ? [{ ...row, itemForm }] : []));
+    const { typical, fresh, outdated } = typicalAmongFresh(
+      rows,
+      (row) => row.sourcePriceDate,
+      perEdibleKg,
+    );
     if (!typical) {
       const first = products[0];
       const failed = first ? priceOf(first, input.ctx) : undefined;
@@ -540,32 +566,38 @@ export async function observeFromEans(input: {
     );
   }
   if (bandRows.length > 0) {
-    const band = computePriceBand(
-      [main, ...bandRows].map((row) => row.nokPerKg),
-      main.nokPerKg,
-    );
-    const { lo, hi } = priceBandLimits(main.nokPerKg);
+    const anchor = perEdibleKg(main);
+    const band = computePriceBand([main, ...bandRows].map(perEdibleKg), anchor);
+    const { lo, hi } = priceBandLimits(anchor);
     const keptInBand: PriceObservation[] = [];
     for (const row of bandRows) {
-      if (row.nokPerKg >= lo && row.nokPerKg <= hi) {
+      const price = perEdibleKg(row);
+      if (price >= lo && price <= hi) {
         keptInBand.push(row);
         continue;
       }
       notes.push(
-        `Spennvaren «${row.productName}» (${row.ean ?? "uten strekkode"}, ${row.nokPerKg} kr/kg) er utelatt fra «typisk spenn» fordi prisen er under ${round2(lo)} eller over ${round2(hi)} kr/kg (for langt fra hovedvaren).`,
+        `Spennvaren «${row.productName}» (${row.ean ?? "uten strekkode"}, ${round2(price)} kr per spiselig kilo) er utelatt fra «typisk spenn» fordi prisen er under ${round2(lo)} eller over ${round2(hi)} (for langt fra hovedvaren).`,
       );
     }
     if (band) {
-      main.nokPerKgLow = band.low;
-      main.nokPerKgHigh = band.high;
-      main.bandSampleSize = band.sampleSize;
       counted.push(...keptInBand);
+      const byPrice = [...counted].sort((a, b) => perEdibleKg(a) - perEdibleKg(b));
+      const low = byPrice[0]!;
+      const high = byPrice[byPrice.length - 1]!;
+      main.nokPerKgLow = low.nokPerKg;
+      main.nokPerKgHigh = high.nokPerKg;
+      main.lowItemForm = bandItemForm(low);
+      main.highItemForm = bandItemForm(high);
+      main.bandSampleSize = band.sampleSize;
     } else {
       notes.push(
         "Ingen «typisk spenn» ble lagret: for få sammenlignbare varer var igjen etter at ytterpunkter ble utelatt. Prisen gjelder bare hovedvaren.",
       );
     }
   }
+  const { gap } = ediblePrice(main, input.edibleFraction);
+  if (gap) notes.push(EDIBLE_PRICE_GAP_TEXT[gap]);
   return { ok: true, observation: main, notes, counted };
 }
 
@@ -611,11 +643,18 @@ export function isSameAgentPriceFill(
 export function describePriceObservation(
   name: string,
   observation: PriceObservation,
+  edibleFraction: number | undefined,
   notes: readonly string[] = [],
 ): string {
+  const edible = ediblePrice(observation, edibleFraction);
   const band =
-    observation.nokPerKgLow !== undefined && observation.nokPerKgHigh !== undefined
-      ? ` (typisk ${observation.nokPerKgLow}–${observation.nokPerKgHigh} kr/kg, ${observation.bandSampleSize} varer)`
+    edible.nokPerKgLow !== undefined && edible.nokPerKgHigh !== undefined
+      ? ` (typisk ${round2(edible.nokPerKgLow)}–${round2(edible.nokPerKgHigh)}, ${observation.bandSampleSize} varer)`
+      : "";
+  const form = observation.itemForm ? `, ${PRICE_ITEM_FORM_LABELS[observation.itemForm]} vare` : "";
+  const share =
+    edible.nokPerKg !== observation.nokPerKg && edibleFraction !== undefined
+      ? `, ${Math.round(edibleFraction * 100)} % spiselig`
       : "";
   const drained =
     observation.weightSource === "drained"
@@ -625,9 +664,9 @@ export function describePriceObservation(
         : observation.weightSource === "other_store"
           ? " Pakningsstørrelsen er hentet fra andre butikker med samme strekkode."
           : "";
-  const summary = `Pris for «${name}»: ${observation.nokPerKg} kr/kg${band}, fra «${observation.productName}»${
+  const summary = `Pris for «${name}»: ${round2(edible.nokPerKg)} kr per spiselig kilo${band}, fra «${observation.productName}»${
     observation.store ? ` (${observation.store})` : ""
-  } i Kassalapp.${drained}`;
+  } i Kassalapp (butikkpris ${observation.nokPerKg} kr/kg${form}${share}).${drained}`;
   return notes.length > 0 ? `${summary} Merk: ${notes.join(" ")}` : summary;
 }
 
@@ -658,21 +697,14 @@ export function priceWriteBlocker(
   return null;
 }
 
-/** Strekkodene en prisrad bygger på: hele oppslaget for DB-rader, ellers hovedvarens strekkode. */
-function eansOf(
-  observation: PriceObservation,
-  snapshot: IngredientPriceSnapshot | undefined,
-): string[] {
-  const fromLookup = snapshot ? parsePriceLookupKey(snapshot.lookupKey) : null;
-  if (fromLookup) return fromLookup;
-  return observation.ean ? [observation.ean] : [];
-}
-
 /** Gjeldende pris slik get_ingredient viser den. */
 export function presentCurrentPrice(
   observation: PriceObservation,
   snapshot: IngredientPriceSnapshot | undefined,
+  edibleFraction: number | undefined,
 ): IngredientCurrentPrice {
+  const items = priceItemsOf(observation, snapshot);
+  const edible = ediblePrice(observation, edibleFraction);
   return {
     nokPerKg: observation.nokPerKg,
     nokPerKgLow: observation.nokPerKgLow ?? null,
@@ -680,7 +712,11 @@ export function presentCurrentPrice(
     bandSampleSize: observation.bandSampleSize ?? null,
     productName: observation.productName,
     store: observation.store ?? null,
-    eans: eansOf(observation, snapshot),
+    eans: items.map((item) => item.ean),
+    lookupKey: formatPriceLookupKey(items),
+    edibleFraction: edibleFraction ?? null,
+    nokPerEdibleKg: round2(edible.nokPerKg),
+    edibleNote: edible.gap ? EDIBLE_PRICE_GAP_TEXT[edible.gap] : null,
     packageWeight: observation.packageWeight,
     packageUnit: observation.packageUnit,
     weightSource: observation.weightSource,
@@ -700,7 +736,8 @@ export function ingredientIdsForBarcode(
 ): string[] {
   const ids: string[] = [];
   for (const [ingredientId, observation] of observations) {
-    if (eansOf(observation, snapshots.get(ingredientId)).includes(ean)) ids.push(ingredientId);
+    const items = priceItemsOf(observation, snapshots.get(ingredientId));
+    if (items.some((item) => item.ean === ean)) ids.push(ingredientId);
   }
   return ids;
 }
