@@ -48,8 +48,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Stegene etter en kjøring går av seg selv ([#696](https://github.com/peohol/etisk-mat/issues/696),
       høy): `advance_recipe_flow` fører oppskriftene videre, og det bestilles høyst én kjøring om gangen
       (ADR 20261226-d56f). Fastlåste oppgaver åpnes igjen når årsaken er borte,
-      og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Gjenstår: timesvakten fører de fire
-      pilotoppskriftene på prøve (Peders ja 26.12), og et nytt ja før den store piloten.
+      og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Prøven med de fire
+      pilotoppskriftene er ferdig. Gjenstår: et helt løp fra ny innsending til vurdering uten kall for hånd,
+      i den store piloten. Timesvakten har Peders ja (26.12) bare for den.
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
