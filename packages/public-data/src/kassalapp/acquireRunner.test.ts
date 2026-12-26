@@ -101,13 +101,7 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
       fetchImpl,
       fixturesDir,
       mapping: [
-        {
-          ingredientId: "ing-mvt-melk",
-          ean: "111",
-          search: "melk",
-          match: "lettmelk",
-          note: "test",
-        },
+        { ingredientId: "ing-mvt-melk", ean: "111", search: "melk", match: "lettmelk", note: "test" },
       ],
       retrievedAt: "2026-06-16T00:00:00.000Z",
     });
@@ -218,22 +212,8 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
           data: {
             ean: "111",
             products: [
-              {
-                name: "Møllerens Hvetemel 1kg",
-                ean: "111",
-                current_price: 20,
-                weight: 1,
-                weight_unit: "kg",
-                store: { name: "KIWI" },
-              },
-              {
-                name: "Møllerens Hvetemel 1kg",
-                ean: "111",
-                current_price: 24,
-                weight: 1,
-                weight_unit: "kg",
-                store: { name: "MENY" },
-              },
+              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 20, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
+              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 24, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
             ],
           },
         }),
