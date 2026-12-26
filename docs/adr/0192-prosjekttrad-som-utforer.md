@@ -42,3 +42,9 @@ valgt da den ble laget.
   prosjektet bare jobber mot dev-databasen, som også nås via Supabase-connectoren.
 - Oppsettet krever at repo-eier én gang velger miljøet for prosjektet og lager API-token for den nye
   oppgaven (se `docs/runbooks/prosjekt-utforer.md`).
+
+## Første reelle bestilling (2026-12-26, #607)
+
+Agentkøen bestilte en kjøring kl. 06:28:51 UTC. Utføreren startet en ny prosjekttråd tre sekunder senere og
+leverte PR #670 med fire oppskrifter etter omtrent seks minutter, uten hjelp fra mennesker. PR-en ble
+kontrollert og merget som vanlig. Den gamle Routinen har vært avslått siden 2026-12-11.

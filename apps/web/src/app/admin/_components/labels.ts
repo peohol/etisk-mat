@@ -46,13 +46,6 @@ export const RECIPE_DECISION_LABEL: Record<string, string> = {
   rejected: "Forkastet",
 };
 
-/** Admins beslutning om et nytt ingrediens-utkast. */
-export const INGREDIENT_DECISION_LABEL: Record<string, string> = {
-  approved_new: "Godkjent som ny",
-  matched_existing: "Slått sammen",
-  rejected: "Avvist",
-};
-
 /** Status på en oppskrift admin har sendt inn i innboksen. */
 export const SUBMISSION_STATUS_LABEL: Record<string, string> = {
   inbox: "I innboks",

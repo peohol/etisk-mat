@@ -231,7 +231,7 @@ export default async function AdminGapsPage() {
               stillFilled && isRemovableAgentFillDimension(row.dimension)
                 ? `#${agentFillRemovalAnchor(row.dimension)}`
                 : "";
-            return slug ? `/ingredienser/${slug}${anchor}` : "/admin/ingredients";
+            return slug ? `/ingredienser/${slug}${anchor}` : "/ingredienser";
           }}
         />
       </Section>

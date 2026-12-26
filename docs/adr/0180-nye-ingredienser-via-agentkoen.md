@@ -45,11 +45,39 @@ slik at duplikater ikke oppstår og redaktøren slipper køen.
 5. **Samme realisering som før.** `apply-reviews` realiserer beslutningene uendret, men godtar nå også
    et utkast godkjent som nytt som mål for sammenslåing.
 6. `/admin/ingredients` røres ikke før piloten er verifisert (ingen duplikater, usikre tilfeller i
-   avklaringskøen). Beslutninger agentene lagrer, vises der som vanlig under «Ferdig vurdert».
+   avklaringskøen). *Verifisert og fjernet 2026-12-26, se «Pilot B» under.*
 
 ## Konsekvenser
 
 - Duplikater stoppes av kode, ikke av agentens skjønn; skjønnet brukes bare der reglene ikke kan avgjøre.
 - Aliaser lagres i databasen (`ingredient_aliases`) og brukes av agentenes søk. Fil-pipelinens egen
   kanonisering bruker dem ikke; den avvikles med Routinen.
-- Avvisning av utkast som ikke er ingredienser skjer fortsatt i admin eller via avklaringskøen.
+- Et utkast som ikke er en ingrediens, legges i avklaringskøen (`release_task` med `blocked`).
+
+## Pilot B (2026-12-26, #607)
+
+Fire oppskrifter fra Wikibooks Cookbook ga ti nye ingredienser. Fire fantes i Matvaretabellen og én var
+godkjent fra før. De fem siste ble avgjort i agentkøen: brunt sukker, chiliflak, lønnesirup, pasta og
+spinat.
+
+- **Resultat:** Kunnskap foreslo ny ingrediens for alle fem, og en uavhengig kontroll godkjente alle.
+  Kontrollen sjekket navn mot egne søk og kildelinjen, og fant ingen duplikater. Beslutningene ligger i
+  `ingredient_review_decisions`. Ingen brukte `/admin/ingredients`.
+- **Datahull:** åtte hull ble fylt og ett merket «ikke aktuelt», alle godkjent av kontrollen. Sju kunne
+  ikke fylles ennå og ble blokkert med begrunnelse i stedet for å få et dårlig tall (#683). Pris venter
+  på #645.
+- **Beslutningene tas i bruk:** den ordinære kjøringen kl. 07:20 UTC (PR #690) tok to tilbakeholdte
+  oppskrifter videre til vurdering (arme riddere og pasta med spinat og pekannøtter). To lagrede
+  sammenslåinger ble gjennomført: matolje ble rapsolje og stekt tofu ble tofu, i både oppskrift og
+  arbeidskopi. Søtpotetfries og timatim fitfit ble stående, fordi næring mangler (#683).
+- **Ikke prøvd på ekte data:** at agentkøen foreslår sammenslåing, alias, underkjenning eller blokkerer et
+  usikkert utkast. Det er dekket av tester i `packages/agent-api`, men ingen av de fem utkastene trengte det.
+- **Rettet underveis:** ingrediensene nådde ikke køen (ADR 20261226-gh79), og beslutningene ble ikke tatt
+  i bruk av utføreren (ADR 20261226-z9zq).
+- **Svakhet:** nære slektninger ble ikke foreslått (chilipulver for chiliflak, lasagneplater for pasta).
+  Begge ble funnet med eget søk. Rettet etterpå (#684).
+- **Mangler:** siden hadde «Angre», det har ikke agentkøen. En sammenslåing blir stående (ADR
+  20261226-z9zq), så en feil må rettes med en gjennomgått migrasjon til
+  [#688](https://github.com/peohol/etisk-mat/issues/688) er løst.
+
+Etter piloten er `/admin/ingredients` fjernet. Beslutninger en redaktør har lagret før, gjelder fortsatt.
