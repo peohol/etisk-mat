@@ -24,8 +24,11 @@ if [ "$existing" != "0" ]; then
   exit 1
 fi
 
+# Feilmeldinger fra Postgres kan gjengi hele rader, og loggen i GitHub kan leses av andre.
+# Derfor vises bare filnavn, linje og feilkode. Lokalt: PSQL_VERBOSITY=verbose gir hele meldingen.
 # session_replication_role=replica slår av triggere under datainnlasting (Supabase-anbefaling).
 psql "$TARGET_URL" --single-transaction --no-psqlrc --quiet -v ON_ERROR_STOP=1 \
+  -v VERBOSITY="${PSQL_VERBOSITY:-sqlstate}" \
   --file "$HERE/pre-restore.sql" \
   --file "$BACKUP_DIR/db/roles.sql" \
   --file "$BACKUP_DIR/db/schema.sql" \

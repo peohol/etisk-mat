@@ -92,6 +92,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
+- [x] Sikkerhetskopier og testrapporter krypteres før de lagres i GitHub (ADR 0183, tillegg 26.12.2026).
 - [x] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
       og navngis i vurderingene, også i publiserte oppskrifter
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
