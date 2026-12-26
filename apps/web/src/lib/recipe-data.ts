@@ -594,6 +594,8 @@ export interface RecipeView extends ServingsInfo {
   environmentSources: SourceLike[];
   /** Navn på ingredienser som ikke er med i skårene, fordi mengden ikke kan regnes om til gram (#582). */
   weightMissingIngredients: string[];
+  /** Ingrediensene uten velferdsdata som skåren er regnet uten eller har lånt skår for (#756). */
+  welfareGapIngredientIds: string[];
   energyLabel: string | null;
   /**
    * Oppskriftens naturlige energiinnhold (kcal) per porsjon, beregnet fra Matvaretabellen-bevis.
@@ -752,10 +754,9 @@ function displayOverridesSignature(overrides: DisplayOverrides): string {
 
 /**
  * Plukker de beregnede rett-skårene ut som flat liste for visning. Skårer uten reell vurdering vises
- * IKKE (de skal fremstå som «ikke vurdert»): dyrevelferd må være VURDERT (vegansk 100 eller animalsk med
- * data – ADR 0175), og etikk må ha confidence > 0 (etikkens evidenceIds er tom by design – bevisene
+ * IKKE (de skal fremstå som «ikke vurdert»): dyrevelferd må være VURDERT (ADR 0175, #756), og etikk må ha confidence > 0 (etikkens evidenceIds er tom by design – bevisene
  * ligger hos delskårene, så confidence er riktig gate der). En uvurdert dyrevelferd (animalsk uten
- * velferds-/kaloridata) gir `assessed: false` og holdes utenfor – ingen tallverdi vises.
+ * vekt eller kalorier) gir `assessed: false` og holdes utenfor – ingen tallverdi vises.
  */
 function scoresFromRecipeResult(result: RecipeScoresV2Result): Score[] {
   const scores: Score[] = [];
@@ -1166,6 +1167,9 @@ export function pipelineRecipeView(
     climateMissingIngredients: environment.missingClimateIngredientIds.map(nameOf),
     environmentSources,
     weightMissingIngredients,
+    welfareGapIngredientIds: recipeResult.welfare.assessed
+      ? (recipeResult.welfare.gap?.ingredientIds ?? [])
+      : [],
     energyLabel: null,
     energyPerServingKcal,
     energyPerServingKcalIsEstimate,

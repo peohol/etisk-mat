@@ -24,7 +24,7 @@ import {
 /**
  * Felles byggesteiner for oppskriftsskårene (delt mellom miljø-aggregeringen og velferds-/etikk-
  * aggregeringen). Miljøskåren (`environment-recipe@1.1.0`) er UENDRET fra `recipeScoresV1` – den er kun
- * flyttet hit slik at både miljø og den nye kalorivektede velferden (`welfare-recipe@2.0.0`, ADR 0175)
+ * flyttet hit slik at både miljø og den nye kalorivektede velferden (`welfare-recipe`, ADR 0175)
  * kan dele masse-/linje-plumbing uten å duplisere store kodeblokker (helse gjenbruker `recipeHealthV2`).
  */
 

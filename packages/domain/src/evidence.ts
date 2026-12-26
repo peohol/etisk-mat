@@ -77,6 +77,9 @@ export const EvidenceValueUnit = z.enum([
   "wq_health",
   "wq_behaviour",
   "wq_slaughter",
+  // Andelen av en sammensatt vares kalorier som kommer fra dyret (0–1, basis `absolute`), f.eks.
+  // eggeplommen i majones. Regnes av koden fra kildetall; en agent kan ikke skrive den inn (#756).
+  "animal_calorie_share",
   "nok",
   // Tetthet for vekt↔volum-omregning (gram per milliliter, basis `absolute`). Tenner den
   // sporbare `ml`→`g`-massen; kilde må være godkjent for `density`-dimensjonen. Se ADR 0082/0083.

@@ -276,6 +276,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../domain
+      '@etisk-mat/matvaretabellen':
+        specifier: workspace:*
+        version: link:../matvaretabellen
       '@etisk-mat/scoring':
         specifier: workspace:*
         version: link:../scoring

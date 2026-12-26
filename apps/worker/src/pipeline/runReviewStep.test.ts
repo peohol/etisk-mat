@@ -539,17 +539,19 @@ describe("runReviewStep", () => {
       const client: ModelClient = createStubModelClient(() => PASS);
       await runReviewStep(candidate(), dairyRecipe, [score(0.9)], explanation, client, s);
       return {
-        welfareAssessed: scored.data?.result.welfare.assessed,
+        // Uten kildedyr låner retten skåren (#756); med kildedyr er den ingrediensens egen.
+        ownWelfare:
+          scored.data?.result.welfare.assessed === true && !scored.data.result.welfare.gap,
         missingWelfare: (issues.get("cand-1") ?? []).filter((i) => i.kind === "missing_welfare"),
       };
     };
 
     const without = await run(false);
-    expect(without.welfareAssessed).toBe(false);
+    expect(without.ownWelfare).toBe(false);
     expect(without.missingWelfare).toHaveLength(1);
 
     const withDb = await run(true);
-    expect(withDb.welfareAssessed).toBe(true);
+    expect(withDb.ownWelfare).toBe(true);
     expect(withDb.missingWelfare).toHaveLength(0);
   });
 

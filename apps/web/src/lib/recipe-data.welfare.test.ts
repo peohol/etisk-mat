@@ -9,11 +9,8 @@ import { recipeViewBySlug } from "./recipe-data.fixtures";
  * (pipelineRecipeView). Uten den koblingen fikk animalske oppskrifter aldri velferds-/etikkskår i
  * appen – de viste «Ikke vurdert» – selv om pipelinen beregnet dem.
  *
- * Etter ADR 0175 (kalorivektet velferd + felles etikk) gjelder en STRENGERE sammenlignbarhetsregel:
- * en animalsk rett får bare en endelig velferds-/etikkskår når ALLE substansielle animalske ingredienser
- * har en gyldig velferdsvurdering. `eggerøre` (egg → verpehøne, melk → melkeku) er fullt klassifisert og
- * dekker plumbing-tilfellet; `lasagne` inneholder parmesan (utenlandsk meieri UTEN norsk velferdsrubrikk,
- * bevisst utelatt) og skal derfor ærlig vises som «Ikke vurdert» på velferd/etikk.
+ * `eggerøre` (egg → verpehøne, melk → melkeku) er fullt klassifisert og dekker plumbing-tilfellet;
+ * `lasagne` inneholder parmesan uten norsk velferdsrubrikk og får derfor lånt skår med merknad (#756).
  */
 describe("web-skårvisning: velferdsbevis er koblet inn (animalsk oppskrift)", () => {
   it("eggerøre (fullt klassifisert) får både dyrevelferd OG etikk i den reberegnede visningen", () => {
@@ -27,38 +24,41 @@ describe("web-skårvisning: velferdsbevis er koblet inn (animalsk oppskrift)", (
     expect(dims.get("welfare")!.value).toBeGreaterThan(0);
     expect(dims.get("welfare")!.value).toBeLessThan(100); // faktisk animalsk (ikke plante-100)
     expect(dims.get("ethics")!.value).toBeGreaterThan(0);
-    expect(dims.get("welfare")!.formulaVersion).toBe("welfare-recipe@2.0.0");
+    expect(dims.get("welfare")!.formulaVersion).toBe("welfare-recipe@2.1.0");
     expect(dims.get("ethics")!.formulaVersion).toBe("ethics-recipe@2.0.0");
   });
 
-  it("lasagne (med utenlandsk parmesan uten velferdsrubrikk) vises ærlig som «Ikke vurdert» (ADR 0175)", () => {
+  it("lasagne (med parmesan uten velferdsdata) får skår, og merknaden står på begge skårene (#756)", () => {
     const view = recipeViewBySlug("lasagne");
-    expect(view).toBeDefined();
-    const dims = new Set(view!.scores.map((s) => s.dimension));
-    // Strengt sammenlignbarhetskrav: én animalsk ingrediens uten velferdsdata ⇒ ingen endelig velferds-/
-    // etikkskår (aldri en delvis skår over bare NOEN animalske ingredienser). Retten vises fortsatt.
-    expect(dims.has("welfare")).toBe(false);
-    expect(dims.has("ethics")).toBe(false);
-    // Helse/miljø er upåvirket og vises som normalt.
-    expect(dims.has("health")).toBe(true);
-    expect(dims.has("environment")).toBe(true);
+    expect(view!.welfareGapIngredientIds).toEqual(["ing-mvt-parmesan"]);
+    const notices = view!.scores.flatMap((s) =>
+      s.explanation.notices ? [[s.dimension, s.explanation.notices] as const] : [],
+    );
+    expect(notices.map(([dimension]) => dimension)).toEqual(["welfare", "ethics"]);
+    expect(notices[0]![1].join(" ")).toMatch(/parmesan/i);
+    expect(notices[1]![1]).toEqual(notices[0]![1]);
   });
 });
 
 describe("animalske varer utenfor de animalske kategoriene (#714)", () => {
   // En fast oppskrift, ikke korpuset: agentene endrer oppskriftene, og det skal ikke gjøre testen rød.
-  const viewWith = (extraIngredientId: string) =>
+  const viewWith = (extraIngredientId: string, tomatoGrams = 100, extraGrams = 100) =>
     pipelineRecipeView(
       Recipe.parse({
         id: "recipe-kostmerketest",
         slug: "kostmerketest",
         title: "Tomat med noe attåt",
         servings: 4,
-        ingredients: ["ing-mvt-tomat", extraIngredientId].map((ingredientId) => ({
+        ingredients: (
+          [
+            ["ing-mvt-tomat", tomatoGrams],
+            [extraIngredientId, extraGrams],
+          ] as const
+        ).map(([ingredientId, grams]) => ({
           ingredientId,
-          displayQuantity: 100,
+          displayQuantity: grams,
           displayUnit: "g",
-          canonicalQuantity: 100,
+          canonicalQuantity: grams,
           canonicalUnit: "g",
         })),
         steps: ["Bland alt."],
@@ -78,18 +78,40 @@ describe("animalske varer utenfor de animalske kategoriene (#714)", () => {
     );
   const labels = (view: ReturnType<typeof viewWith>) => view.dietChips.map((chip) => chip.label);
 
-  it.each(["ing-mvt-majones", "ing-mvt-honning"])(
-    "%s gir vegetarisk, uten skår for dyrevelferd og etikk",
-    (ingredientId) => {
-      const view = viewWith(ingredientId);
-      expect(labels(view)).toEqual(["Vegetarisk"]);
-      expect(view.dietCondition).toBeNull();
-      const dims = new Set(view.scores.map((score) => score.dimension));
-      expect(dims.has("welfare")).toBe(false);
-      expect(dims.has("ethics")).toBe(false);
-      expect(dims.has("health")).toBe(true);
-    },
-  );
+  it("honning gir vegetarisk, og skåren er lånt fra egg og melk", () => {
+    const view = viewWith("ing-mvt-honning");
+    expect(labels(view)).toEqual(["Vegetarisk"]);
+    expect(view.dietCondition).toBeNull();
+    expect(view.welfareGapIngredientIds).toEqual(["ing-mvt-honning"]);
+    const welfare = view.scores.find((score) => score.dimension === "welfare");
+    expect(welfare?.explanation.notices).toEqual([
+      "Vi mangler data om dyrevelferd for honning. Skåren er lånt fra egg og melk.",
+    ]);
+  });
+
+  it("majones gir vegetarisk, og bare eggeplommen teller", () => {
+    const view = viewWith("ing-mvt-majones");
+    expect(labels(view)).toEqual(["Vegetarisk"]);
+    expect(view.welfareGapIngredientIds).toEqual([]);
+    const welfare = view.scores.find((score) => score.dimension === "welfare");
+    expect(welfare?.explanation.notices).toEqual([
+      "Bare eggeplommen i majonesen teller som animalsk.",
+    ]);
+    // Hele majonesen som egg ville gitt rundt 63: nesten alle kaloriene i retten er majones.
+    expect(welfare?.value).toBeGreaterThan(98);
+    expect(welfare?.value).toBeLessThan(100);
+  });
+
+  it("en rett som regnes uten honningen, kalles verken vegansk eller plantebasert", () => {
+    const view = viewWith("ing-mvt-honning", 1000, 1);
+    const welfare = view.scores.find((score) => score.dimension === "welfare");
+    expect(welfare?.value).toBe(100);
+    expect(welfare?.explanation.notices).toEqual([
+      "Skåren kan være litt for høy. Honning er ikke regnet med, fordi vi mangler data om dyrevelferd.",
+    ]);
+    expect(labels(view)).toEqual(["Vegetarisk"]);
+    expect(JSON.stringify(view.scores)).not.toMatch(/helt plantebasert rett(?! får)/i);
+  });
 
   it("loff gir vegetarisk med forbehold, og dyrevelferd 100 uten å kalle retten plantebasert", () => {
     const view = viewWith("ing-mvt-loff");

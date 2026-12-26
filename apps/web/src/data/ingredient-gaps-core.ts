@@ -107,6 +107,25 @@ export function recipeOpenDataGaps(
   return result;
 }
 
+/**
+ * Fjerner velferdshullene skåringen alt har tatt høyde for (#756). Bare hull som aldri kan fylles med et
+ * kildedyr (`isLasting`) slipper gjennom: andre skal fylles før oppskriften vises. Hullet står
+ * fortsatt i hulloversikten, så en ny kilde erstatter den lånte skåren. Ren funksjon.
+ */
+export function withoutHandledWelfareGaps(
+  gaps: readonly RecipeDataGap[],
+  handledIds: ReadonlySet<string>,
+  isLasting: (ingredientId: string) => boolean,
+): RecipeDataGap[] {
+  return gaps.filter(
+    ({ dimension, ingredientId }) =>
+      dimension !== "welfare" ||
+      ingredientId === undefined ||
+      !handledIds.has(ingredientId) ||
+      !isLasting(ingredientId),
+  );
+}
+
 /** Hullet når antallet porsjoner er et anslag som ikke er kontrollert ennå (#674). Ren funksjon. */
 export function servingsDataGap(
   recipe: Pick<Recipe, "servings"> & ServingsOrigin,

@@ -62,7 +62,8 @@ const WELFARE_VALUE_UNITS: ReadonlySet<EvidenceValueUnit> = new Set([
 
 /**
  * Skåringsdimensjonen en `EvidenceValueUnit` hører til (slik bevis-oppslagene filtrerer). `undefined`
- * for enheter uten en skåringsdimensjon (`g`/`mg`/`µg` uten kontekst, `g_per_ml`-tetthet, `unknown`).
+ * for enheter uten en skåringsdimensjon (`g`/`mg`/`µg` uten kontekst, `g_per_ml`-tetthet, `unknown`) og
+ * for `animal_calorie_share`, som bare koden regner ut (#756).
  * Ren funksjon.
  */
 export function dimensionForValueUnit(unit: EvidenceValueUnit): ScoreDimension | undefined {

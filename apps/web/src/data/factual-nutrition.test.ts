@@ -102,7 +102,7 @@ describe("faktabasert næringsdemo (Matvaretabellen)", () => {
     expect(recipeScores.welfare.assessed).toBe(true);
     if (recipeScores.welfare.assessed) {
       expect(recipeScores.welfare.score.value).toBe(100);
-      expect(recipeScores.welfare.score.formulaVersion).toBe("welfare-recipe@2.0.0");
+      expect(recipeScores.welfare.score.formulaVersion).toBe("welfare-recipe@2.1.0");
     }
   });
 });

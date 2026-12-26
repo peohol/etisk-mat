@@ -61,6 +61,8 @@ export const ScoreExplanation = z.object({
   evidenceIds: z.array(Id).default([]),
   /** Forbehold og kjente svakheter. */
   caveats: z.array(z.string()).default([]),
+  /** Korte merknader leseren ser rett under skåren, f.eks. at en delskår er lånt (#756). */
+  notices: z.array(z.string().min(1)).optional(),
 });
 export type ScoreExplanation = z.infer<typeof ScoreExplanation>;
 

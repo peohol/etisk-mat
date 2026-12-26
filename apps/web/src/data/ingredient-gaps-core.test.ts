@@ -7,6 +7,7 @@ import {
   recipeOpenDataGaps,
   servingsDataGap,
   withoutClosedGaps,
+  withoutHandledWelfareGaps,
   type GapLike,
 } from "./ingredient-gaps-core";
 
@@ -102,5 +103,31 @@ describe("servingsDataGap (#674)", () => {
         ),
       ),
     ).toBe(false);
+  });
+});
+
+describe("withoutHandledWelfareGaps (#756)", () => {
+  const welfare = (ingredientId: string) =>
+    ({ ingredientId, name: ingredientId, dimension: "welfare" }) as const;
+  const price = { ingredientId: "ing-honning", name: "Honning", dimension: "price" } as const;
+  const handled = new Set(["ing-honning", "ing-ost"]);
+  const isLasting = (id: string) => id !== "ing-ost";
+
+  it("et velferdshull skåren tar høyde for, stopper ikke, men andre hull gjør det", () => {
+    expect(withoutHandledWelfareGaps([welfare("ing-honning"), price], handled, isLasting)).toEqual([
+      price,
+    ]);
+  });
+
+  it("et hull agentene kan fylle, stopper fortsatt", () => {
+    expect(withoutHandledWelfareGaps([welfare("ing-ost")], handled, isLasting)).toEqual([
+      welfare("ing-ost"),
+    ]);
+  });
+
+  it("et hull skåren ikke har tatt høyde for (ukjent vekt eller kalorier), stopper fortsatt", () => {
+    expect(withoutHandledWelfareGaps([welfare("ing-gelatin")], handled, isLasting)).toEqual([
+      welfare("ing-gelatin"),
+    ]);
   });
 });

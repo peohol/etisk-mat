@@ -1,6 +1,6 @@
 # ADR 0175: Kalorivektet dyrevelferd og felles etikkformel på oppskriftsnivå
 
-- Status: Akseptert
+- Status: Akseptert. «Ikke vurdert» ved manglende velferdsdata er erstattet av ADR 20261226-vn22
 - Dato: 2026-07-10
 - Relatert: ADR 0034 (`welfare@1.0.0`), ADR 0035 (`ethics@1.0.0`), ADR 0037 (oppskriftsaggregering),
   ADR 0135 (uvurdert dyrevelferd ≠ lav etikk), `docs/scoring/recipe-aggregation-2.0.0.md`

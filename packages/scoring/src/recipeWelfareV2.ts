@@ -7,11 +7,23 @@ import {
   type ScoreFactor,
 } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
-import { isScorableWelfareEvidence, welfareScoreV1 } from "./welfareV1";
+import { isScorableWelfareEvidence, welfareScoreV1, type CompositeWelfarePart } from "./welfareV1";
+import {
+  calorieWeightedWelfare,
+  WELFARE_POLICY,
+  welfareQuality,
+  type WelfarePolicy,
+} from "./welfarePolicy";
+import {
+  resolveWelfareGap,
+  welfareGapNotices,
+  type WelfareCaloriePart,
+  type WelfareGapResolution,
+} from "./welfareGap";
 import { clamp, MISSING_DATA_CAVEAT, SCORE_CEIL } from "./recipeAggregateCommon";
 
 /**
- * Rettens dyrevelferdsskår `welfare-recipe@2.0.0` – KALORIVEKTET POTENSMIDDEL (ADR 0175).
+ * Rettens dyrevelferdsskår `welfare-recipe@2.1.0` – KALORIVEKTET POTENSMIDDEL (ADR 0175).
  *
  * Erstatter den massevektede `welfare-recipe@1.1.0`, som normaliserte bare over animalske ingredienser
  * og derfor ikke lot en liten animalsk andel av en ellers plantebasert rett slå riktig ut. Den nye
@@ -30,16 +42,14 @@ import { clamp, MISSING_DATA_CAVEAT, SCORE_CEIL } from "./recipeAggregateCommon"
  *  - Lave velferdsskårer trekker mer ned enn et aritmetisk snitt, men mildere enn et uvektet produkt.
  *  - En liten kaloriandel (f.eks. en ts smør) påvirker bare skåren litt.
  *  - Oppdeling av samme råvare i flere linjer endrer ikke resultatet (ingen ingrediensantallsstraff).
- *  - Manglende data tolkes ALDRI som perfekt velferd: animalske ingredienser uten velferds- eller
- *    kaloridata gir «Ikke vurdert» (egen tilstand), aldri en tallverdi.
+ *  - Mangler en animalsk ingrediens velferdsdata, regnes retten uten den når utslaget er lite selv i verste
+ *    fall, ellers med en skår lånt fra lignende dyr (#756, `welfareGap.ts`). Leseren får en merknad.
+ *  - Mangler en animalsk ingrediens vekt eller kalorier, er retten «Ikke vurdert», aldri en tallverdi.
  *
  * Ingrediensnivåets `welfare@1.0.0` (`welfareScoreV1`) er UENDRET; denne modulen aggregerer bare.
  */
 
-/** Potensmiddel-parameter r = 0,5: qᵢ = (vᵢ/100)^r, og V = 100·(Σcᵢqᵢ/Σcᵢ)^(1/r). */
-export const WELFARE_RECIPE_POWER_MEAN_R = 0.5;
-
-const WELFARE_RECIPE_V2_DATA_VERSION = "welfare-recipe-calorie-powermean@2.0.0";
+const WELFARE_RECIPE_V2_DATA_VERSION = "welfare-recipe-calorie-powermean@2.1.0";
 
 /** Én dyrevelferds-relevant kandidatlinje (etter underoppskrift-utflating og masseoppløsning). */
 export interface RecipeWelfareLineV2 {
@@ -70,72 +80,72 @@ export interface RecipeWelfareV2Options {
   massCoverage: number;
   /** Ekstra forbehold å ta med (f.eks. underoppskrift-/masse-caveats). */
   extraCaveats?: string[];
+  /**
+   * Rettens etikkskår for en gitt dyrevelferd, med dagens formel og tak. Brukes til å måle utslaget av
+   * ingredienser som mangler data (#756). Utelatt når retten ikke kan få etikkskår.
+   */
+  ethicsValueOf?: (welfareValue: number) => number;
+  /** Overstyr de vedtatte valgene (sammenligning av alternativer i tester). */
+  policy?: WelfarePolicy;
+}
+
+interface CriticalFlags {
+  /**
+   * Kritiske velferdsflagg fra ingrediensene som har velferdsdata. De følger med også når retten er «Ikke
+   * vurdert», så et dokumentert funn når publiserings-gaten selv om en annen ingrediens mangler tall.
+   */
+  criticalFlags: string[];
+  criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[];
 }
 
 /**
- * Diskriminert union som skiller de fire velferdstilstandene tydelig, slik at `applicable`/`assessed`/
- * `score` aldri kan havne i selvmotsigende tilstander:
+ * Velferdstilstandene, skilt så `assessed` og `score` aldri kan motsi hverandre:
  *  - `vegan`:  ingen vesentlig animalsk andel (score = 100). Er ikke et kostmerke; se `recipeDietOf`.
  *  - `animal`: vurdert animalsk rett (kalorivektet potensmiddel).
- *  - `unassessed_missing_welfare`:  animalsk ingrediens mangler gyldig velferdsvurdering.
- *  - `unassessed_missing_calories`: animalsk ingrediens mangler kalori-/massegrunnlag.
+ *  - `unassessed_missing_calories`: en animalsk ingrediens mangler vekt eller kalorier.
  */
-export type RecipeWelfareV2Result =
-  | {
-      kind: "vegan";
-      applicable: true;
-      assessed: true;
-      score: Score;
-      criticalFlags: string[];
-      criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[];
-    }
-  | {
-      kind: "animal";
-      applicable: true;
-      assessed: true;
-      score: Score;
-      criticalFlags: string[];
-      criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[];
-    }
-  | {
-      kind: "unassessed_missing_welfare";
-      applicable: true;
-      assessed: false;
-      reason: string;
-      unassessedIngredientIds: string[];
-      /**
-       * Kritiske velferdsflagg fra de animalske ingrediensene som FAKTISK har velferdsdata, selv om
-       * rettens samlede skår er «Ikke vurdert» (en annen animalsk ingrediens mangler data). Videreføres
-       * til etikk-vetoet/publiserings-gaten så et dokumentert kritisk velferdsfunn ikke forsvinner bare
-       * fordi en ANNEN ingrediens mangler data (Codex P2).
-       */
-      criticalFlags: string[];
-      criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[];
-    }
-  | {
-      kind: "unassessed_missing_calories";
-      applicable: true;
-      assessed: false;
-      reason: string;
-      unassessedIngredientIds: string[];
-      /** Se `unassessed_missing_welfare`: kritiske velferdsflagg videreføres også her. */
-      criticalFlags: string[];
-      criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[];
-    };
+export type RecipeWelfareV2Result = CriticalFlags &
+  (
+    | { kind: "vegan"; applicable: true; assessed: true; score: Score; gap?: undefined }
+    | {
+        kind: "animal";
+        applicable: true;
+        assessed: true;
+        score: Score;
+        /** Hvordan ingredienser uten velferdsdata er håndtert (#756). Utelatt når ingen mangler data. */
+        gap?: WelfareGapResolution;
+      }
+    | {
+        kind: "unassessed_missing_calories";
+        applicable: true;
+        assessed: false;
+        reason: string;
+        unassessedIngredientIds: string[];
+      }
+  );
 
 const VEGAN_SUMMARY =
-  "Rettens dyrevelferd (welfare-recipe@2.0.0): helt plantebasert rett – ingen direkte dyrevelferds" +
+  `Rettens dyrevelferd (${FORMULA_VERSIONS.welfareRecipeV2}): helt plantebasert rett – ingen direkte dyrevelferds` +
   "belastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.";
 
 /** Samme skår, men retten har animalsk garnityr uten mengde og skal ikke kalles plantebasert. */
 const NEGLIGIBLE_ANIMAL_SUMMARY =
-  "Rettens dyrevelferd (welfare-recipe@2.0.0): de animalske ingrediensene har ingen oppgitt mengde og " +
+  `Rettens dyrevelferd (${FORMULA_VERSIONS.welfareRecipeV2}): de animalske ingrediensene har ingen oppgitt mengde og ` +
   "regnes som ubetydelige, så skåren er 100. Retten er ikke helt plantebasert.";
 
 const WELFARE_EXPLAINER =
   "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferds" +
   "belastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser " +
   "trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).";
+
+/** Velferden en animalsk ingrediens bidrar med i retten. */
+interface IngredientWelfare {
+  value: number;
+  confidence: number;
+  composite?: CompositeWelfarePart;
+  /** Skåren er lånt fra lignende dyr fordi ingrediensen mangler data. */
+  borrowed?: true;
+}
 
 /** Distinkte ingrediens-id-er i første-forekomst-rekkefølge. */
 function distinctIds(lines: readonly RecipeWelfareLineV2[]): string[] {
@@ -150,7 +160,7 @@ function distinctIds(lines: readonly RecipeWelfareLineV2[]): string[] {
 }
 
 /**
- * Beregner `welfare-recipe@2.0.0` fra dyrevelferds-relevante kandidatlinjer. Ren funksjon – kaster aldri.
+ * Beregner `welfare-recipe` fra dyrevelferds-relevante kandidatlinjer. Ren funksjon – kaster aldri.
  * Kalorivekting: cᵢ = masse_g/100 × kcal/100 g. Se modul-doc for formelen.
  */
 export function computeRecipeWelfareV2(
@@ -159,6 +169,7 @@ export function computeRecipeWelfareV2(
 ): RecipeWelfareV2Result {
   const { computedAt, recipeId, recipeIsExampleData, massCoverage } = options;
   const extraCaveats = options.extraCaveats ?? [];
+  const policy = options.policy ?? WELFARE_POLICY;
 
   // Animalske linjer = kjente ingredienser som er, eller kan være, animalske (`animalOriginOf`, #714):
   // også honning og majones, som ligger i andre kategorier. Ukjente ingredienser (ikke i korpuset) kan
@@ -225,7 +236,7 @@ export function computeRecipeWelfareV2(
           ? VEGAN_SUMMARY
           : hasGarnish
             ? NEGLIGIBLE_ANIMAL_SUMMARY
-            : `Rettens dyrevelferd (welfare-recipe@2.0.0): 100, regnet med ${varying.join(", ")} uten melk og egg.`,
+            : `Rettens dyrevelferd (${FORMULA_VERSIONS.welfareRecipeV2}): 100, regnet med ${varying.join(", ")} uten melk og egg.`,
         factors: [
           {
             label: plantBased ? "Plantebasert rett" : "Ingen vesentlig animalsk andel",
@@ -253,15 +264,14 @@ export function computeRecipeWelfareV2(
     };
   }
 
-  // Skår hver DISTINKT animalsk ingrediens med velferdsdata FØR mangelsjekkene, så kritiske velferdsflagg
-  // (etikk-veto) samles inn selv om rettens samlede skår ender som «Ikke vurdert» fordi en ANNEN animalsk
-  // ingrediens mangler data (Codex P2). Fisk skåres alltid (streng føre-var = vurdering, ikke datahull);
+  // Skår hver DISTINKT animalsk ingrediens med velferdsdata FØR kalorisjekken, så kritiske velferdsflagg
+  // (etikk-veto) samles inn også når retten ender som «Ikke vurdert». Fisk skåres alltid (streng føre-var = vurdering, ikke datahull);
   // øvrige animalske kategorier krever skårbart velferdsbevis. Ingrediens-id er identiteten – aldri navn –
   // og samme ingrediens på flere linjer skåres én gang (invariant under linje-oppdeling).
   const isAssessable = (line: RecipeWelfareLineV2 & { ingredient: Ingredient }): boolean =>
     line.ingredient.category === "fisk_skalldyr" ||
     line.evidence.some((ev) => isScorableWelfareEvidence(ev, line.ingredient.id));
-  const welfareByIngredientId = new Map<string, { value: number; confidence: number }>();
+  const welfareByIngredientId = new Map<string, IngredientWelfare>();
   const criticalFlags: string[] = [];
   const criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[] = [];
   const usedEvidenceIds: string[] = [];
@@ -269,12 +279,13 @@ export function computeRecipeWelfareV2(
     if (!isAssessable(line) || welfareByIngredientId.has(line.ingredient.id)) continue;
     const result = welfareScoreV1(
       { ingredient: line.ingredient, evidence: line.evidence },
-      { computedAt },
+      { computedAt, policy },
     );
     if (!result.applicable) continue; // kan ikke skje (kategori-filteret), men typesikkert
     welfareByIngredientId.set(line.ingredient.id, {
       value: result.score.value,
       confidence: result.score.confidence,
+      ...(result.composite ? { composite: result.composite } : {}),
     });
     usedEvidenceIds.push(...result.score.explanation.evidenceIds);
     if (result.criticalFlags.length > 0) {
@@ -282,34 +293,6 @@ export function computeRecipeWelfareV2(
       criticalFlags.push(...flags);
       criticalFlagsByIngredient.push({ ingredientId: line.ingredient.id, flags });
     }
-  }
-
-  // ── Manglende velferdsdata: hver substansielle animalsk ingrediens MÅ ha en gyldig velferdsvurdering. ──
-  // Mangler minst én, får retten ingen endelig dyrevelferds- eller etikkskår (manglende data tolkes aldri
-  // som perfekt eller katastrofal velferd) – men kritiske flagg fra de VURDERTE animalske linjene følger med.
-  const missingWelfare = substantiveAnimalLines.filter((line) => !isAssessable(line));
-  if (missingWelfare.length > 0) {
-    const names = distinctIds(missingWelfare).map(
-      (id) => missingWelfare.find((l) => l.ingredientId === id)!.ingredient.canonicalName,
-    );
-    // Pesto og buljong kan være uten animalske råvarer, så teksten sier ikke mer enn vi vet.
-    const kindOfMissing = missingWelfare.some(
-      (line) => animalOriginOf(line.ingredient) === "uncertain",
-    )
-      ? "ingredienser som er eller kan være animalske,"
-      : "animalske ingredienser";
-    return {
-      kind: "unassessed_missing_welfare",
-      applicable: true,
-      assessed: false,
-      reason:
-        `Retten har ${kindOfMissing} uten kildebelagt velferdsdata (${names.join(", ")}); ` +
-        "dyrevelferd er ikke vurdert (ikke en dårlig skår). Retten får ingen endelig dyrevelferds- eller " +
-        "etikkskår før velferden er vurdert.",
-      unassessedIngredientIds: distinctIds(missingWelfare),
-      criticalFlags,
-      criticalFlagsByIngredient,
-    };
   }
 
   // ── Manglende kalorigrunnlag: hver animalsk linje MÅ ha løst masse OG kcal for å beregne kaloriandel. ──
@@ -340,6 +323,34 @@ export function computeRecipeWelfareV2(
     };
   }
 
+  // ── Ingredienser uten velferdsdata (#756): regn uten dem, eller lån skår fra lignende dyr. ──
+  const caloriesOf = (line: RecipeWelfareLineV2): number | undefined =>
+    line.massGrams === undefined || line.kcalPer100g === undefined
+      ? undefined
+      : (line.massGrams / 100) * line.kcalPer100g;
+  const gapParts: WelfareCaloriePart[] = lines.flatMap((line) => {
+    const calories = line.negligible === true ? undefined : caloriesOf(line);
+    if (line.ingredient === undefined || calories === undefined) return [];
+    return [
+      {
+        ingredient: line.ingredient,
+        calories,
+        welfare: isWelfareRelevant(line.ingredient)
+          ? welfareByIngredientId.get(line.ingredient.id)?.value
+          : SCORE_CEIL,
+      },
+    ];
+  });
+  const gap = resolveWelfareGap(gapParts, { policy, ethicsValueOf: options.ethicsValueOf });
+  const excludedIds = new Set(gap?.step === "excluded" ? gap.ingredientIds : []);
+  if (gap?.step === "borrowed") {
+    for (const { ingredientIds, value, confidence } of gap.loans) {
+      for (const id of ingredientIds) {
+        welfareByIngredientId.set(id, { value, confidence, borrowed: true });
+      }
+    }
+  }
+
   // ── Kalorivektet potensmiddel over rettens linjer. ──
   const factors: ScoreFactor[] = [];
   const caveats = [WELFARE_EXPLAINER, MISSING_DATA_CAVEAT, ...extraCaveats];
@@ -350,46 +361,50 @@ export function computeRecipeWelfareV2(
   // (senker i stedet kalori-dekningen og confidence). Gjelder KUN kjente plantekategorier; ukjente
   // ingredienser er allerede holdt utenfor (ikke klassifiserbare).
   let totalCalories = 0;
-  let numerator = 0; // Σ cᵢ·qᵢ
   let animalCalories = 0;
   let weightedWelfareConfidence = 0; // Σ (cᵢ/Σc_animal)·conf_i, akkumuleres og normaliseres til slutt
   let plantIncludedCalories = 0;
+  let excludedCalories = 0;
+  const weighted: { calories: number; welfare: number }[] = [];
   const plantsWithoutKcal: string[] = [];
   const negligibleAnimalIds: string[] = [];
 
   for (const line of lines) {
     const isAnimal = line.ingredient !== undefined && isWelfareRelevant(line.ingredient);
-    const hasCalories = line.massGrams !== undefined && line.kcalPer100g !== undefined;
+    const calories = caloriesOf(line);
     if (line.negligible === true) {
       // Bevisst mengdeløs garnityr (ADR 0054): neglisjerbar i masse/energi, holdes utenfor.
       if (isAnimal) negligibleAnimalIds.push(line.ingredientId);
       continue;
     }
-    if (isAnimal) {
-      if (!hasCalories) continue; // fanget av missingCalories over; defensivt
-      const c = (line.massGrams! / 100) * line.kcalPer100g!;
-      const w = welfareByIngredientId.get(line.ingredient!.id)!;
-      const q = Math.sqrt(clamp(w.value, 0, 100) / 100);
-      totalCalories += c;
-      numerator += c * q;
-      animalCalories += c;
-      weightedWelfareConfidence += c * w.confidence;
-    } else if (line.ingredient !== undefined && hasCalories) {
-      // Kjent planteingrediens med kaloridata: qᵢ = 1.
-      const c = (line.massGrams! / 100) * line.kcalPer100g!;
-      totalCalories += c;
-      numerator += c; // q = 1
-      plantIncludedCalories += c;
-    } else if (line.ingredient !== undefined && !hasCalories) {
+    if (line.ingredient === undefined) continue; // massCoverage bærer usikkerheten
+    if (calories === undefined) {
       // Kjent planteingrediens uten kaloridata eller vekt: konservativt holdt utenfor nevneren. Mangler
       // vekten, står det i masse-forbeholdet (`missingMassCaveats`), ikke som manglende kaloridata (#582).
-      if (line.massGrams !== undefined) plantsWithoutKcal.push(line.ingredient.canonicalName);
+      if (!isAnimal && line.massGrams !== undefined) {
+        plantsWithoutKcal.push(line.ingredient.canonicalName);
+      }
+      continue;
     }
-    // Ukjent ingrediens: allerede holdt utenfor; massCoverage bærer usikkerheten.
+    if (excludedIds.has(line.ingredient.id)) {
+      excludedCalories += calories;
+      continue;
+    }
+    totalCalories += calories;
+    if (isAnimal) {
+      const w = welfareByIngredientId.get(line.ingredient.id)!;
+      weighted.push({ calories, welfare: w.value });
+      animalCalories += calories;
+      weightedWelfareConfidence += calories * w.confidence;
+    } else {
+      weighted.push({ calories, welfare: SCORE_CEIL });
+      plantIncludedCalories += calories;
+    }
   }
 
   // Uten en positiv kaloribasis (f.eks. alle kcal = 0) kan intensiteten ikke dannes → «Ikke vurdert».
-  if (totalCalories <= 0) {
+  const value = calorieWeightedWelfare(weighted);
+  if (value === undefined) {
     return {
       kind: "unassessed_missing_calories",
       applicable: true,
@@ -402,9 +417,6 @@ export function computeRecipeWelfareV2(
       criticalFlagsByIngredient,
     };
   }
-
-  const ratio = numerator / totalCalories; // Σ cᵢqᵢ / Σ cᵢ  ∈ [0,1]
-  const value = clamp(100 * Math.pow(ratio, 1 / WELFARE_RECIPE_POWER_MEAN_R), 0, SCORE_CEIL);
 
   // Forklaringsfaktorer: kaloriandel pᵢ (vekt), velferdsverdi vᵢ, og bidrag pᵢ·qᵢ til middelet R (der
   // V = 100·R²). Ett samlet plantefaktor + ett per distinkt animalsk ingrediens.
@@ -423,6 +435,7 @@ export function computeRecipeWelfareV2(
   const animalCaloriesByIngredient = new Map<string, number>();
   const animalNameById = new Map<string, string>();
   for (const line of substantiveAnimalLines) {
+    if (excludedIds.has(line.ingredient.id)) continue;
     const c = (line.massGrams! / 100) * line.kcalPer100g!;
     animalCaloriesByIngredient.set(
       line.ingredient.id,
@@ -432,17 +445,20 @@ export function computeRecipeWelfareV2(
   }
   for (const [ingredientId, c] of animalCaloriesByIngredient) {
     const w = welfareByIngredientId.get(ingredientId)!;
-    const q = Math.sqrt(clamp(w.value, 0, 100) / 100);
     const p = c / totalCalories;
+    const contribution = p * welfareQuality(w.value);
+    const name = animalNameById.get(ingredientId) ?? ingredientId;
     factors.push({
-      label: animalNameById.get(ingredientId) ?? ingredientId,
-      contribution: p * q,
-      value: w.value,
+      label: w.composite ? `${name} (bare den animalske delen)` : name,
+      contribution,
+      // `value` beskriver dyrets velferd for leseren. En lånt skår sier ingenting om akkurat dette dyret.
+      ...(w.borrowed ? {} : { value: w.composite?.animalValue ?? w.value }),
       weight: Number(p.toFixed(6)),
       evidenceIds: [],
       note:
         `kaloriandel ${(p * 100).toFixed(1)} % × √(velferd ${w.value.toFixed(1)}/100) = ` +
-        `${(p * q).toFixed(4)} (welfare@1.0.0, confidence ${w.confidence.toFixed(2)})`,
+        `${contribution.toFixed(4)} (${w.borrowed ? "lånt skår" : w.composite ? FORMULA_VERSIONS.welfareCompositeV1 : FORMULA_VERSIONS.welfareV1}, ` +
+        `confidence ${w.confidence.toFixed(2)})`,
     });
   }
 
@@ -458,7 +474,10 @@ export function computeRecipeWelfareV2(
   );
   const kcalMassCoverage = resolvedMass > 0 ? massWithKcal / resolvedMass : 0;
   const confidence = clamp(
-    animalWelfareConfidence * kcalMassCoverage * clamp(massCoverage, 0, 1),
+    animalWelfareConfidence *
+      kcalMassCoverage *
+      clamp(massCoverage, 0, 1) *
+      (1 - excludedCalories / (totalCalories + excludedCalories)),
     0,
     1,
   );
@@ -487,7 +506,19 @@ export function computeRecipeWelfareV2(
     recipeIsExampleData || lines.some((line) => line.ingredient?.isExampleData ?? false);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
-  const animalShare = animalCalories / totalCalories;
+  const notices = [
+    ...new Set([...welfareByIngredientId.values()].flatMap((w) => w.composite?.notice ?? [])),
+    ...(gap ? welfareGapNotices(gap) : []),
+  ];
+  if (gap) caveats.push(...gap.caveats);
+
+  // Av en sammensatt vare er bare den animalske delen av kaloriene animalsk.
+  const animalShare =
+    [...animalCaloriesByIngredient].reduce(
+      (sum, [id, calories]) =>
+        sum + calories * (welfareByIngredientId.get(id)!.composite?.animalCalorieShare ?? 1),
+      0,
+    ) / totalCalories;
   const score = Score.parse({
     subjectType: "recipe",
     subjectId: recipeId,
@@ -500,11 +531,13 @@ export function computeRecipeWelfareV2(
     computedAt,
     explanation: {
       summary:
-        `Rettens dyrevelferd (welfare-recipe@2.0.0): kalorivektet potensmiddel (r = 0,5). Animalske ` +
-        `ingredienser står for ${(animalShare * 100).toFixed(1)} % av kaloriene og trekker skåren til ${value.toFixed(1)}/100.`,
+        `Rettens dyrevelferd (${FORMULA_VERSIONS.welfareRecipeV2}): kalorivektet potensmiddel (r = 0,5). Animalske ` +
+        `ingredienser står for ${(animalShare * 100).toFixed(1)} % av kaloriene og trekker skåren til ${value.toFixed(1)}/100.` +
+        (gap?.step === "excluded" ? ` Regnet uten ${gap.names.join(", ")}.` : ""),
       factors,
       evidenceIds: usedEvidenceIds,
       caveats,
+      ...(notices.length > 0 ? { notices } : {}),
     },
     isExampleData,
   });
@@ -515,5 +548,6 @@ export function computeRecipeWelfareV2(
     score,
     criticalFlags,
     criticalFlagsByIngredient,
+    ...(gap ? { gap } : {}),
   };
 }
