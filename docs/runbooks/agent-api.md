@@ -147,7 +147,7 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    Koden henter opptil 100 treff og søker i tillegg i varekategorien med samme navn når det finnes flere.
    `productsFound`, `moreInKassalapp` og `note` sier om lista er kuttet. `category` avgrenser til
    Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
-   Varer uten strekkode eller pris vises ikke, fordi de ikke kan velges.
+   Varer uten pris eller gyldig strekkode vises ikke, fordi de ikke kan velges.
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
    «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
