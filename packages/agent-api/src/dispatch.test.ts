@@ -30,6 +30,19 @@ describe("dispatch – autentisering og handlingsliste", () => {
     });
   });
 
+  it("godtar felt sendt som JSON-tekst fra en økt med gammelt skjema, med samme validering", async () => {
+    const { ports } = fakePorts();
+    const list = (input: unknown) => dispatch(ports, KEY_FOR.les, { action: "list_tasks", input });
+    expect(await list({ kinds: '["fill_gap"]', limit: "5" })).toMatchObject({ ok: true });
+    // Tom liste, ukjent verdi, null og tekst som ikke er JSON avvises som før, og blir aldri «utelatt».
+    for (const kinds of ["[]", '["slett_alt"]', "null", '"fill_gap"', "fill_gap", ""]) {
+      expect(await list({ kinds })).toMatchObject({ code: "invalid_input" });
+    }
+    expect(await list({ kinds: '["fill_gap"]', ukjent: "1" })).toMatchObject({
+      code: "invalid_input",
+    });
+  });
+
   it("rollen følger nøkkelen: les kan ikke ta oppgaver, kunnskap kan ikke opprette dem", async () => {
     const { ports, events, claims } = fakePorts();
     expect(await dispatch(ports, KEY_FOR.les, { action: "claim_task" })).toMatchObject({
