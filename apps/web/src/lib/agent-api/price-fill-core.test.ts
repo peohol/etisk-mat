@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { IngredientPriceSnapshot, PriceItemForm, PriceObservation } from "@etisk-mat/domain";
 import {
+  expandPriceSnapshots,
   KassalappRateLimitError,
+  SEED_PRICE_EXPANSION,
   type KassalappProduct,
   type KassalappSearchPage,
 } from "@etisk-mat/public-data";
@@ -12,6 +14,7 @@ import {
   ingredientIdsForBarcode,
   isSameAgentPriceFill,
   kassalappErrorMessage,
+  kassalappPriceStatus,
   observeFromEans,
   presentCurrentPrice,
   priceMassContext,
@@ -98,7 +101,8 @@ describe("prisversjon fra agentens strekkoder", () => {
   });
 
   // Pakkepris og dato per butikk fra Kassalapp 26.12.2026.
-  const BUTTER = [
+  type ButterOffer = readonly [store: string, price: number, day: string];
+  const BUTTER: readonly ButterOffer[] = [
     ["Joker", 69.9, "2026-12-25"],
     ["Coop", 53.9, "2023-01-30"],
     ["SPAR", 69.9, "2026-12-25"],
@@ -106,14 +110,14 @@ describe("prisversjon fra agentens strekkoder", () => {
     ["Oda", 61.9, "2026-12-25"],
     ["Bunnpris", 64.9, "2026-12-25"],
     ["KIWI", 47.2, "2023-04-14"],
-  ] as const;
-  const butter = (rows: ReadonlyArray<(typeof BUTTER)[number]>) =>
+  ];
+  const butter = (rows: readonly ButterOffer[]) =>
     rows.map(([store, price, day]) => ({
       ...product("7038010010187", price, 500, "g", store),
       name: "Meierismør 500g Tine",
       current_price: { price, date: `${day}T08:00:00.000Z` },
     }));
-  const observeButter = (rows: ReadonlyArray<(typeof BUTTER)[number]>) =>
+  const observeButter = (rows: readonly ButterOffer[]) =>
     observeFromEans({
       ingredientId: "ing-mvt-smor",
       items: marked(["7038010010187"]),
@@ -147,13 +151,16 @@ describe("prisversjon fra agentens strekkoder", () => {
   });
 
   it("har ingen butikk fersk pris, brukes de nyeste, og det sies fra (#640)", async () => {
-    const old = BUTTER.filter(([, , day]) => day.startsWith("2023"));
+    const old: readonly ButterOffer[] = [
+      ["Coop", 53.9, "2025-01-30"],
+      ["KIWI", 47.2, "2025-04-14"],
+    ];
     const result = await observeButter(old);
     // Nedre av to: 47,20 / 0,5 kg.
     expect(result).toMatchObject({
       ok: true,
       observation: { nokPerKg: 94.4, store: "KIWI", sourceStoreCount: 2 },
-      notes: [expect.stringContaining("Prisen er fra 2023-04-14")],
+      notes: [expect.stringContaining("Prisen er fra 2025-04-14")],
     });
     const [first, ...rest] = butter(old);
     expect(toPriceCandidate([first!, ...rest], {}, "2026-12-26T07:00:00.000Z").flags).toEqual([
@@ -161,8 +168,21 @@ describe("prisversjon fra agentens strekkoder", () => {
     ]);
   });
 
+  it("en pris over tre år kan ikke velges som hovedvare", async () => {
+    const expired = BUTTER.filter(([, , day]) => day.startsWith("2023"));
+    expect(await observeButter(expired)).toMatchObject({
+      ok: false,
+      code: "invalid_lookup",
+      message: expect.stringMatching(/2023-04-14.*over 3 år/),
+    });
+    const [first, ...rest] = butter(expired);
+    expect(toPriceCandidate([first!, ...rest], {}, "2026-12-26T07:00:00.000Z").flags).toEqual([
+      "for gammel pris (over 3 år)",
+    ]);
+  });
+
   it("en sammenlignbar vare uten fersk pris trekker ikke spennet ned når hovedvaren er fersk (#640)", async () => {
-    const observeWith = (mainDay: string) => {
+    const observeWith = (mainDay: string, oldDay = "2025-04-14") => {
       const at = (ean: string, price: number, day: string) => ({
         ...product(ean, price, 1000),
         current_price: { price, date: `${day}T08:00:00.000Z` },
@@ -170,7 +190,7 @@ describe("prisversjon fra agentens strekkoder", () => {
       const offers: Record<string, ReturnType<typeof at>[]> = {
         "7038010000737": [at("7038010000737", 60, mainDay)],
         "7311041013663": [at("7311041013663", 70, "2026-12-25")],
-        "7038010010187": [at("7038010010187", 40, "2023-04-14")],
+        "7038010010187": [at("7038010010187", 40, oldDay)],
       };
       return observeFromEans({
         ingredientId: "ing-mvt-bulgur",
@@ -187,10 +207,17 @@ describe("prisversjon fra agentens strekkoder", () => {
     });
     if (fresh.ok) expect(fresh.notes.at(-1)).toContain("fordi prisen er gammel");
     // Er hovedvaren selv gammel, er også de andre gamle prisene med.
-    expect(await observeWith("2023-04-14")).toMatchObject({
+    expect(await observeWith("2025-04-14")).toMatchObject({
       ok: true,
       observation: { nokPerKg: 60, nokPerKgLow: 40, nokPerKgHigh: 70, bandSampleSize: 3 },
     });
+    // En pris over tre år er aldri med.
+    const expired = await observeWith("2025-04-14", "2023-04-14");
+    expect(expired).toMatchObject({
+      ok: true,
+      observation: { nokPerKg: 60, nokPerKgLow: 60, nokPerKgHigh: 70, bandSampleSize: 2 },
+    });
+    if (expired.ok) expect(expired.notes.join(" ")).toContain("Priser over 3 år brukes ikke");
   });
 
   it("sammenlignbare varer gir typisk spenn rundt hovedtallet", async () => {
@@ -444,13 +471,94 @@ describe("kandidater og underkjenning", () => {
   });
 });
 
+/** Gjeldende pris slik agenten ser den, når prisen er i bruk som den er. */
+const shown = (
+  observation: PriceObservation,
+  edibleFraction: number | undefined,
+  snapshot?: IngredientPriceSnapshot,
+) => {
+  const prices = new Map([[observation.ingredientId, observation]]);
+  return presentCurrentPrice(
+    observation.ingredientId,
+    {
+      ...SEED_PRICE_EXPANSION,
+      storedByIngredientId: prices,
+      observationByIngredientId: prices,
+    },
+    snapshot,
+    edibleFraction,
+  );
+};
+
+describe("gjeldende pris når butikkprisen er gammel", () => {
+  const tomato = (sourcePriceDate: string | null) => {
+    const prices = expandPriceSnapshots(
+      [
+        {
+          ...OBSERVATION_FOR_ASSUMPTION,
+          ingredientId: "ing-mvt-tomat",
+          nokPerKg: 59.9,
+          basis: "weight",
+          itemForm: "edible",
+          sourcePriceDate,
+          sourceRecordId: "src-kassalapp",
+          origin: "agent",
+          lookupKey: "7038010000737:renset",
+          rationale: "Vanlig tomat.",
+          createdBy: "test",
+          id: "00000000-0000-4000-8000-000000000001",
+          createdAt: "2026-12-09T03:00:00.000Z",
+          retractedAt: null,
+          retractedReason: null,
+        },
+      ],
+      { now: new Date("2026-12-26T12:00:00.000Z") },
+    );
+    return {
+      price: presentCurrentPrice("ing-mvt-tomat", prices, undefined, undefined),
+      status: kassalappPriceStatus("ing-mvt-tomat", prices),
+    };
+  };
+
+  it("viser butikkprisen og den justerte prisen oppskriftene bruker", () => {
+    // SSB «Tomater»: 106,7 i august og 111,1 i november 2026. 59,90 × 111,1 ÷ 106,7 = 62,37.
+    expect(tomato("2026-08-19T07:00:00.000Z")).toMatchObject({
+      status: "active",
+      price: {
+        nokPerKg: 59.9,
+        nokPerEdibleKg: 62.37,
+        ageNote: expect.stringContaining("«Tomater» til 2026M11"),
+      },
+    });
+  });
+
+  it("over tre år: butikkprisen vises, men brukes ikke", () => {
+    expect(tomato("2023-08-19T07:00:00.000Z")).toMatchObject({
+      status: "expired",
+      price: {
+        nokPerKg: 59.9,
+        nokPerEdibleKg: null,
+        ageNote: expect.stringContaining("mangler pris"),
+      },
+    });
+  });
+
+  it("ukjent dato: prisen brukes som den er, og det sies fra", () => {
+    expect(tomato(null).price).toMatchObject({
+      nokPerEdibleKg: 59.9,
+      ageNote: expect.stringContaining("Prisdatoen er ukjent"),
+    });
+  });
+});
+
 describe("hvem agenten kan skrive over", () => {
-  it("fill_gap bare uten Kassalapp-pris, update_price bare med", () => {
+  it("fill_gap uten brukbar Kassalapp-pris, update_price bare med", () => {
     expect(priceWriteBlocker("fill", null)).toBeNull();
-    expect(priceWriteBlocker("fill", "seed")).toMatchObject({ code: "already_covered" });
-    expect(priceWriteBlocker("fill", "db")).toMatchObject({ code: "already_covered" });
-    expect(priceWriteBlocker("update", "db")).toBeNull();
-    expect(priceWriteBlocker("update", "seed")).toBeNull();
+    expect(priceWriteBlocker("fill", "active")).toMatchObject({ code: "already_covered" });
+    expect(priceWriteBlocker("update", "active")).toBeNull();
+    // For gammel pris: hullet kan fylles, og prisen kan oppdateres.
+    expect(priceWriteBlocker("fill", "expired")).toBeNull();
+    expect(priceWriteBlocker("update", "expired")).toBeNull();
     // Bare redaktør-pris (ingen Kassalapp-pris): agenten får ikke legge seg over den.
     expect(priceWriteBlocker("update", null)).toMatchObject({ code: "ineligible" });
   });
@@ -615,12 +723,12 @@ describe("tetthet og visning av gjeldende pris", () => {
       retractedAt: null,
       retractedReason: null,
     };
-    expect(presentCurrentPrice(stored, stored, undefined)).toMatchObject({
+    expect(shown(stored, undefined, stored)).toMatchObject({
       nokPerKg: 36,
       eans: ["7038010000737", "7311041013663"],
       origin: "database",
     });
-    expect(presentCurrentPrice(result.observation, undefined, undefined)).toMatchObject({
+    expect(shown(result.observation, undefined)).toMatchObject({
       eans: ["7038010000737"],
       origin: "snapshot",
     });
@@ -818,7 +926,7 @@ describe("pris per spiselig kilo i agentenes prisoppslag (#645)", () => {
       basis: "weight",
       itemForm: "whole",
     });
-    expect(presentCurrentPrice(result.observation, undefined, EGG_FRACTION)).toMatchObject({
+    expect(shown(result.observation, EGG_FRACTION)).toMatchObject({
       lookupKey: "7039610006945:hel",
       edibleFraction: 0.88,
       nokPerEdibleKg: 73.65,
@@ -833,7 +941,7 @@ describe("pris per spiselig kilo i agentenes prisoppslag (#645)", () => {
     const result = await observeEggs([eggs("A", 59.9, 18, "piece")], EGG_FRACTION);
     if (!result.ok) throw new Error("forventet pris");
     // 59,90 / (18 × 0,055) = 60,51.
-    expect(presentCurrentPrice(result.observation, undefined, EGG_FRACTION)).toMatchObject({
+    expect(shown(result.observation, EGG_FRACTION)).toMatchObject({
       nokPerKg: 60.51,
       nokPerEdibleKg: 60.51,
     });
@@ -843,7 +951,7 @@ describe("pris per spiselig kilo i agentenes prisoppslag (#645)", () => {
     const result = await observeEggs([eggs("B", 70, 1080, "g")]);
     if (!result.ok) throw new Error("forventet pris");
     expect(result.notes.join(" ")).toContain("mangler spiselig andel");
-    expect(presentCurrentPrice(result.observation, undefined, undefined)).toMatchObject({
+    expect(shown(result.observation, undefined)).toMatchObject({
       nokPerEdibleKg: 64.81,
       edibleNote: expect.stringContaining("ikke rettet"),
     });

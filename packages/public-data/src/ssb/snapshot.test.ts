@@ -5,9 +5,11 @@ import {
   parentSsbGroup,
   SSB_GROUP_BY_CATEGORY,
   SSB_GROUP_BY_INGREDIENT,
+  SSB_GROUP_MAPPING_VERSION,
   SSB_PRICE_GROUP_CODES,
   ssbGroupFor,
 } from "./ingredientGroups";
+import { kassalappPriceSelection } from "../kassalapp/priceList";
 import { SsbPriceIndexSnapshot } from "./rawSchema";
 import { ssbPriceIndexSnapshot } from "./snapshot";
 
@@ -15,7 +17,11 @@ const { _meta, months, rows } = ssbPriceIndexSnapshot;
 
 describe("SSB-indeksen (kildebelagt, KUN price)", () => {
   it("er et kontrollert utvalg fra SSB med attribusjon og reproduserbar hash", () => {
-    expect(_meta).toMatchObject({ isFullImport: false, sourceRecordId: "src-ssb", tableId: "14700" });
+    expect(_meta).toMatchObject({
+      isFullImport: false,
+      sourceRecordId: "src-ssb",
+      tableId: "14700",
+    });
     expect(_meta.attribution).toContain("SSB");
     expect(_meta.license).toMatch(/NLOD|CC BY/);
     expect(computeSnapshotHash({ months, rows })).toBe(_meta.snapshotHash);
@@ -41,6 +47,24 @@ describe("koblingen mellom ingrediens og SSB-gruppe", () => {
     for (const category of IngredientCategory.options) {
       expect(SSB_PRICE_GROUP_CODES).toContain(ssbGroupFor("ing-ny", category));
     }
+  });
+
+  it("alle ingrediensene i det committede prisutvalget har egen kobling", () => {
+    const unmapped = kassalappPriceSelection
+      .map((row) => row.ingredientId)
+      .filter((id) => !(id in SSB_GROUP_BY_INGREDIENT));
+    expect(unmapped).toEqual([]);
+  });
+
+  it("innholdet er låst til versjonen", () => {
+    // Endres en kobling: øk versjonen, før endringen i docs/scoring/recipe-price-1.2.0.md og oppdater her.
+    expect({
+      version: SSB_GROUP_MAPPING_VERSION,
+      hash: computeSnapshotHash({ SSB_GROUP_BY_INGREDIENT, SSB_GROUP_BY_CATEGORY }),
+    }).toEqual({
+      version: "1.0.0",
+      hash: "sha256:b6443cdf838f5f680da4b15f24ee2cf331da477c8066f53b5244817e90b8f014",
+    });
   });
 
   it("går oppover i SSBs inndeling og stopper på matvarer eller drikkevarer", () => {

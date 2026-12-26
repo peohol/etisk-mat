@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { fmtQty } from "@/lib/format-quantity";
-import { priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
+import { estimatedPriceText, priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
 import type { ShoppingItem } from "@/lib/shopping-list/aggregate";
 import { removePlannedRecipe, setShoppingItemChecked } from "./shopping-list-actions";
@@ -225,6 +225,9 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
               : ""}
             {list.uncorrectedPriceItems.length > 0
               ? ` ${uncorrectedPriceText(list.uncorrectedPriceItems)}`
+              : ""}
+            {list.estimatedPriceItems.length > 0
+              ? ` ${estimatedPriceText(list.estimatedPriceItems)}`
               : ""}
           </p>
         </section>

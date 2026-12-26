@@ -1,5 +1,6 @@
 import { EvidenceItem } from "@etisk-mat/domain";
 import { currentPriceNok, type KassalappProduct } from "./api";
+import { SSB_GROUP_MAPPING_VERSION } from "../ssb/ingredientGroups";
 import { SSB_ATTRIBUTION } from "../ssb/rawSchema";
 import type { PricePerKgOk, ResolvedPackageWeight } from "./price";
 import type { AdjustedPrice } from "./priceAdjustment";
@@ -104,7 +105,7 @@ export function buildKassalappPriceEvidenceCore(
       `Omregnet til kr/kg fra ${pkg} (${input.basis}). ${KASSALAPP_ATTRIBUTION}.`,
       ...(adjustment
         ? [
-            `Justert for prisutviklingen i «${adjustment.groupLabel}» (${adjustment.groupCode}) fra ${adjustment.fromMonth} til ${adjustment.toMonth}. Kilde: ${SSB_ATTRIBUTION}, konsumprisindeksen.`,
+            `Justert for prisutviklingen i «${adjustment.groupLabel}» (${adjustment.groupCode}) fra ${adjustment.fromMonth} til ${adjustment.toMonth}. Kilde: ${SSB_ATTRIBUTION}, konsumprisindeksen (gruppekobling ${SSB_GROUP_MAPPING_VERSION}).`,
           ]
         : []),
     ].join(" "),

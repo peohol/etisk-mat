@@ -13,9 +13,9 @@ treffes KUN av innhentingsskriptene under. Alle tall gjengis uendret med kildean
 
 ## SSB – konsumprisindeks per matvaregruppe (åpen)
 
-Henter prisnivå (indeks), 12-måneders endring (prisutvikling) og forbruksvekt for matvaregruppene
-(COICOP 01.1.1–01.1.9 + totaler) for siste tilgjengelige måned, og skriver et committet, hashet
-snapshot.
+Henter konsumprisindeksen per måned (de siste 40 månedene) for varegruppene ingrediensene er koblet til, og
+gruppene over dem, og skriver et committet, hashet snapshot. Gamle butikkpriser justeres med indeksen
+([recipe-price@1.2.0](../scoring/recipe-price-1.2.0.md)). SSB publiserer en ny måned rundt den 10.
 
 ```bash
 # Forhåndsvis (ingen skriving):
@@ -25,12 +25,14 @@ pnpm --filter @etisk-mat/public-data acquire-ssb-price -- --dry-run
 pnpm --filter @etisk-mat/public-data acquire-ssb-price
 ```
 
-- Snapshot: `packages/public-data/src/ssb/fixtures/ssb-kpi-food-snapshot.json` – **committ den**.
-- Kjør på nytt for å oppdatere til en ny måned; `snapshotHash`/`retrievedAt`/`period` endres med
-  dataen. En test gjenberegner hashen, så snapshotet er alltid verifisert.
+- Snapshot: `packages/public-data/src/ssb/fixtures/ssb-price-index-snapshot.json` – **committ den**.
+- Kjør på nytt hver måned. Skriptet svarer `UENDRET` (ingenting skrives) eller `NYE TALL`. En test
+  gjenberegner hashen, så snapshotet er alltid verifisert.
+- Får en ingrediens en ny gruppe, endres `ingredientGroups.ts`. Øk versjonen, før endringen i
+  [recipe-price-1.2.0.md](../scoring/recipe-price-1.2.0.md), og hent på nytt, så den nye gruppen er med.
 - Forutsetning: `data.ssb.no` må være i kjøremiljøets egress-allowlist (allerede åpnet).
-- Kilden brukes til **prisnivå/-utvikling**, ikke butikkpris per ingrediens. SSB-attribusjon kreves
-  der pristall vises.
+- Kilden brukes til **prisutvikling**, ikke butikkpris per ingrediens. SSB-attribusjon kreves der en
+  justert pris vises.
 
 ## Helsedirektoratet – kostråd/referanseverdier (krever nøkkel)
 

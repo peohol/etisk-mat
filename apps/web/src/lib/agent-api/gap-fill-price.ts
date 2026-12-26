@@ -5,6 +5,7 @@ import {
   packageWeight,
   parseMarkedPriceLookupKey,
   type Ingredient,
+  type IngredientPriceSnapshot,
 } from "@etisk-mat/domain";
 import {
   PRICE_LOOKUP_KEY_RULE,
@@ -31,14 +32,14 @@ import {
   getIngredientPriceSnapshotRepository,
   loadIngredientPriceSnapshots,
 } from "@/lib/supabase/ingredient-price-snapshot";
-import { expandPriceSnapshots, SEED_PRICE_EXPANSION } from "@etisk-mat/public-data";
-import type { SupabaseIngredientPriceSnapshotRepository } from "@etisk-mat/repository";
+import { activePrices } from "@/data/active-prices";
 import {
   agentPriceSnapshot,
   createCallLimiter,
   describePriceObservation,
   ingredientIdsForBarcode,
   isSameAgentPriceFill,
+  kassalappPriceStatus,
   observeFromEans,
   presentCurrentPrice,
   priceMassContext,
@@ -116,23 +117,19 @@ async function edibleFractionFor(ingredientId: string): Promise<number | undefin
   return edibleFractionOf(ingredientId, await loadActiveBorrowExpansion());
 }
 
+function priceState(snapshots: readonly IngredientPriceSnapshot[]) {
+  return { prices: activePrices(snapshots), snapshots: currentPriceSnapshots(snapshots) };
+}
+
 /** Gjeldende prisgrunnlag (DB-rader foran committet snapshot) for lesing; kaster aldri. */
 async function loadPriceState() {
-  const snapshots = await loadIngredientPriceSnapshots();
-  return {
-    observations: expandPriceSnapshots(snapshots).observationByIngredientId,
-    snapshots: currentPriceSnapshots(snapshots),
-  };
+  return priceState(await loadIngredientPriceSnapshots());
 }
 
 /** Som `loadPriceState`, men lest direkte: en lesefeil kaster og gir ikke reservepriser. */
 async function readPriceState() {
   const repo = getIngredientPriceSnapshotRepository();
-  const current = onCanonicalIngredientId(repo ? await repo.listCurrent() : []);
-  return {
-    observations: expandPriceSnapshots(current).observationByIngredientId,
-    snapshots: currentPriceSnapshots(current),
-  };
+  return priceState(onCanonicalIngredientId(repo ? await repo.listCurrent() : []));
 }
 
 /**
@@ -148,12 +145,13 @@ export async function loadPackageWeight(line: {
     return { weight: { ok: false, reason: "missing_price" }, product: null };
   }
   try {
-    const [{ observations }, massContext, edibleFraction] = await Promise.all([
+    const [{ prices }, massContext, edibleFraction] = await Promise.all([
       readPriceState(),
       massContextFor(ingredient),
       edibleFractionFor(ingredient.id),
     ]);
-    const observation = observations.get(ingredient.id);
+    // Vekten av pakken gjelder også når prisen er for gammel til å brukes.
+    const observation = prices.storedByIngredientId.get(ingredient.id);
     return {
       weight: packageWeight(observation, line.countedUnit, {
         densityGramPerMl: massContext.densityGramPerMl,
@@ -173,25 +171,23 @@ export async function loadPackageWeight(line: {
 }
 
 /**
- * Gjeldende Kassalapp-pris for ingrediensen lest direkte fra databasen (ikke den forespørsels-cachede
- * utvidelsen), så en skriving aldri bygger på en reserve etter en lesefeil. `null` = ingen pris;
- * `"error"` = databasen kunne ikke leses (skrivingen avvises da: feil lukket).
+ * Om ingrediensen har en Kassalapp-pris, lest direkte fra databasen (ikke den forespørsels-cachede
+ * utvidelsen), så en skriving aldri bygger på en reserve etter en lesefeil. `"error"` = databasen kunne
+ * ikke leses (skrivingen avvises da: feil lukket).
  */
-async function currentKassalappPrice(
-  repo: SupabaseIngredientPriceSnapshotRepository,
+async function currentPriceStatus(
   ingredientId: string,
-): Promise<"db" | "seed" | null | "error"> {
+): Promise<ReturnType<typeof kassalappPriceStatus> | "error"> {
   try {
-    if (currentPriceSnapshots(await repo.listCurrent()).has(ingredientId)) return "db";
+    return kassalappPriceStatus(ingredientId, (await readPriceState()).prices);
   } catch {
     return "error";
   }
-  return SEED_PRICE_EXPANSION.observationByIngredientId.has(ingredientId) ? "seed" : null;
 }
 
 /**
- * Regner ut og lagrer en ny prisversjon. `fill` (fill_gap) krever at ingrediensen ikke har Kassalapp-pris;
- * `update` (update_price) krever at den har det, så en agent aldri legger seg over en pris en redaktør
+ * Regner ut og lagrer en ny prisversjon. `fill` (fill_gap) krever at ingrediensen ikke har en brukbar
+ * Kassalapp-pris; `update` (update_price) krever at den har en, også når den er for gammel, så en agent aldri legger seg over en pris en redaktør
  * har lagt inn (ADR 0177, tillegg: agenter skriver bare i tomme hull eller i sin egen kilde).
  */
 async function storePriceVersion(
@@ -214,7 +210,7 @@ async function storePriceVersion(
   }
   const repo = getIngredientPriceSnapshotRepository();
   if (!repo) return { ok: false, code: "unavailable", message: "Databasen er ikke tilgjengelig." };
-  const current = await currentKassalappPrice(repo, ingredient.id);
+  const current = await currentPriceStatus(ingredient.id);
   if (current === "error") {
     return { ok: false, code: "unavailable", message: "Klarte ikke å lese prisene. Prøv igjen." };
   }
@@ -359,40 +355,31 @@ export function createWebPricePort(): PricePort {
     },
 
     async currentPrice(ingredient) {
-      const { observations, snapshots } = await loadPriceState();
+      const { prices, snapshots } = await loadPriceState();
       const id = ingredientIdentity.canonicalIdForRow(ingredient);
-      const observation = observations.get(id);
-      return observation
-        ? presentCurrentPrice(observation, snapshots.get(id), await edibleFractionFor(id))
-        : null;
+      return presentCurrentPrice(id, prices, snapshots.get(id), await edibleFractionFor(id));
     },
 
     async listCurrentPrices() {
-      const [catalogue, borrows, { observations, snapshots }] = await Promise.all([
+      const [catalogue, borrows, { prices, snapshots }] = await Promise.all([
         loadIngredientCatalogue(),
         loadActiveBorrowExpansion(),
         readPriceState(),
       ]);
       return catalogue.flatMap(({ id, slug, canonicalName }) => {
-        const observation = observations.get(id);
-        return observation
-          ? [
-              {
-                ingredient: { id, slug, name: canonicalName },
-                price: presentCurrentPrice(
-                  observation,
-                  snapshots.get(id),
-                  edibleFractionOf(id, borrows),
-                ),
-              },
-            ]
-          : [];
+        const price = presentCurrentPrice(
+          id,
+          prices,
+          snapshots.get(id),
+          edibleFractionOf(id, borrows),
+        );
+        return price ? [{ ingredient: { id, slug, name: canonicalName }, price }] : [];
       });
     },
 
     async ingredientKeysForBarcode(ean) {
-      const { observations, snapshots } = await loadPriceState();
-      return new Set(ingredientIdsForBarcode(ean, observations, snapshots));
+      const { prices, snapshots } = await loadPriceState();
+      return new Set(ingredientIdsForBarcode(ean, prices.storedByIngredientId, snapshots));
     },
 
     async storeNewVersion({ ingredientId, lookupKey, rationale, createdBy, searchTerm }) {

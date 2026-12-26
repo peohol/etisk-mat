@@ -45,7 +45,7 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
   "src-mattilsynet-opendata":
     "Mattilsynets åpne data og regelverk om dyrevelferd. Vi bruker det som grunnlag for å vurdere dyrevelferd for landdyr, sammen med rapporten fra Animalia.",
   "src-ssb":
-    "Statistisk sentralbyrå – Norges offisielle statistikkbyrå. Vi bruker tall derfra om matpriser og prisutvikling.",
+    "Statistisk sentralbyrå – Norges offisielle statistikkbyrå. Når vi ikke har en fersk butikkpris, justerer vi den siste prisen med tall derfra om hvordan matprisene har utviklet seg. Slike priser er merket «anslått».",
   "src-kassalapp":
     "En norsk tjeneste som samler priser fra dagligvarebutikker. Vi bruker den til å anslå hva ingrediensene koster.",
   "src-fao-infoods-density":

@@ -179,7 +179,9 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    Varer uten pris eller gyldig strekkode vises ikke, fordi de ikke kan velges.
    `priceDate` er når Kassalapp sist så prisen. Butikker med pris mer enn 90 dager eldre enn den nyeste
    (`outdated: true`) teller ikke med i butikken i midten. Flagget «gammel pris» betyr at ingen butikk har
-   fersk pris: let først etter en tilsvarende vare med ferskere pris. Finnes ingen, bruk varen likevel.
+   fersk pris: let først etter en tilsvarende vare med ferskere pris. Finnes ingen, bruk varen likevel;
+   koden justerer da prisen med SSBs prisindeks. En vare med «for gammel pris» (over tre år) kan ikke være
+   hovedvare, og utelates fra «typisk spenn».
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma, hver merket `:hel` eller `:renset`, f.eks.
    `2000403200005:hel,2000403100008:hel`. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer
@@ -202,6 +204,12 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 
 Priser som bør fornyes, står i `list_prices_to_renew` (eldste først, med grunn): eldre enn `olderThanDays`
 (standard 90) hos kilden, uten lagret prisdato, eller valgt med den eldre metoden. Forny dem med `update_price`.
+
+Butikkpriser over 90 døgn justeres med SSBs prisindeks og vises som «anslått»; priser over tre år brukes ikke
+([ADR 20261226-8ene](../adr/20261226-8ene-gamle-butikkpriser-justeres-med-ssbs-prisindeks.md)). I
+`get_ingredient` er `nokPerKg` alltid butikkprisen, `nokPerEdibleKg` prisen oppskriftene regner med (null når
+butikkprisen er for gammel), og `ageNote` forklaringen. En ingrediens med for gammel pris er et prishull og kan
+fylles med både `fill_gap` og `update_price`.
 
 Krever `KASSALAPP_API_TOKEN` i nettappens miljø (Vercel). Uten den viser `list_gaps` prishull med
 `agentCanFill: false`, og `price_candidates` svarer `unavailable`. Vann prises aldri (ADR 0139).

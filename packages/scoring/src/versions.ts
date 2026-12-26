@@ -198,10 +198,11 @@ export const FORMULA_VERSIONS = {
   ethicsV1: "ethics@1.0.0",
   /**
    * Kostnad per porsjon (faktatall, ikke en skår). 1.1.0 (issue #645) regner med pris per spiselig kilo: en
-   * hel butikkvare deles på matvarens spiselige andel. Før det var regelen uversjonert (1.0.0). Se
-   * docs/scoring/recipe-price-1.1.0.md.
+   * hel butikkvare deles på matvarens spiselige andel. Før det var regelen uversjonert (1.0.0).
+   * 1.2.0 justerer butikkpriser over 90 døgn med SSBs prisindeks og bruker ikke priser over tre år. Se
+   * docs/scoring/recipe-price-1.2.0.md.
    */
-  recipePrice: "recipe-price@1.1.0",
+  recipePrice: "recipe-price@1.2.0",
 } as const;
 
 export type FormulaKey = keyof typeof FORMULA_VERSIONS;

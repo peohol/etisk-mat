@@ -1,9 +1,16 @@
 import type { IngredientCategory } from "@etisk-mat/domain";
 
 /**
+ * Versjonen av koblingen under. Økes når en kobling endres, for da endres anslåtte priser. Testen låser
+ * innholdet til versjonen, og endringene føres i `docs/scoring/recipe-price-1.2.0.md`.
+ */
+export const SSB_GROUP_MAPPING_VERSION = "1.0.0";
+
+/**
  * Hvilken varegruppe i SSBs konsumprisindeks (tabell 14700) en gammel butikkpris justeres med. Koblingen er
  * et faglig valg: den nærmeste gruppen for butikkvaren prisen bygger på (frossen spinat følger «Fryste
- * grønnsaker»). Ingredienser som ikke står her, følger gruppen for kategorien sin.
+ * grønnsaker»). Ingredienser som ikke står her, følger gruppen for kategorien sin. Kunnskap har gått
+ * gjennom koblingen (#730).
  *
  * Mangler SSB tall for gruppen så langt tilbake som prisen, brukes gruppen over (se `priceIndex.ts`).
  */
@@ -11,7 +18,7 @@ export const SSB_GROUP_BY_INGREDIENT: Readonly<Record<string, string>> = {
   // Korn, mel og bakervarer
   "ing-kokt-ris": "01.1.1.1_1", // Ris
   "ing-mvt-bulgurgryn": "01.1.1.1_2", // Korn og gryn
-  "ing-mvt-havregryn": "01.1.1.1_2",
+  "ing-mvt-havregryn": "01.1.1.4_1", // Frokostkorn
   "ing-mvt-hvetemel": "01.1.1.2_1", // Mel
   "ing-mvt-loff": "01.1.1.3_1", // Brød
   "ing-mvt-pitabrod": "01.1.1.3_8", // Hamburger-/pølse-/pitabrød

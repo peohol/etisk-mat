@@ -32,7 +32,14 @@ import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/Rec
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
-import { formatNok, roundPriceDisplay } from "@/lib/format-price";
+import {
+  estimatedPriceText,
+  formatNok,
+  roundPriceDisplay,
+  unadjustedPriceText,
+  uncorrectedPriceText,
+} from "@/lib/format-price";
+import { fmtDate } from "@/lib/format-date";
 import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
 import { estimatedServingsNote, portionWord, servingsLabel } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
@@ -53,7 +60,6 @@ import {
   nextLineUnit,
   selectedLineOption,
 } from "@/lib/recipe-line-units";
-import { uncorrectedPriceText } from "@/lib/format-price";
 import { ingredientNameList, lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
@@ -479,6 +485,7 @@ export function RecipeDetail({
       lowPerServing: portionFactor * (contribution.priceLowNok ?? 0) * ratio,
       highPerServing: portionFactor * (contribution.priceHighNok ?? 0) * ratio,
       centralPerServing: portionFactor * (contribution.priceCentralNok ?? 0) * ratio,
+      estimatedFrom: contribution.priceEstimatedFrom,
     }))
     .sort((a, b) => b.centralPerServing - a.centralPerServing);
 
@@ -1202,6 +1209,9 @@ export function RecipeDetail({
                           </div>
                           <div className="em-faint" style={{ fontSize: 11 }}>
                             {line.measuredGrams} g ÷ {servings} {portionWord(servings)}
+                            {line.estimatedFrom
+                              ? ` · anslått fra butikkpris ${fmtDate(line.estimatedFrom)}`
+                              : ""}
                           </div>
                         </div>
                       ))}
@@ -1250,7 +1260,11 @@ export function RecipeDetail({
                   <span className="em-faint" style={{ fontSize: 11.5 }}>
                     Varierer med butikk og sesong
                   </span>
-                  {recipe.priceSource ? <SourceTag source={recipe.priceSource} /> : null}
+                  <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
+                    {recipe.priceSources.map((source) => (
+                      <SourceTag key={source.id} source={source} />
+                    ))}
+                  </span>
                 </div>
                 {recipe.priceComplete === false ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
@@ -1264,9 +1278,14 @@ export function RecipeDetail({
                     {uncorrectedPriceText(recipe.priceUncorrectedIngredients)}
                   </p>
                 ) : null}
-                {recipe.priceOutdatedIngredients.length > 0 ? (
+                {recipe.priceEstimatedIngredients.length > 0 ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
-                    {`Prisen for ${ingredientNameList(recipe.priceOutdatedIngredients)} er over ett år gammel, så dagens pris kan være en annen.`}
+                    {estimatedPriceText(recipe.priceEstimatedIngredients)}
+                  </p>
+                ) : null}
+                {recipe.priceUnadjustedIngredients.length > 0 ? (
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                    {unadjustedPriceText(recipe.priceUnadjustedIngredients)}
                   </p>
                 ) : null}
               </>

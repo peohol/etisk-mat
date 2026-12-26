@@ -19,8 +19,7 @@ const MINI_RESPONSE = {
   value: [102.2],
 };
 
-const respondWith = (response: Response) =>
-  vi.fn<typeof fetch>().mockResolvedValue(response);
+const respondWith = (response: Response) => vi.fn<typeof fetch>().mockResolvedValue(response);
 
 describe("buildPriceIndexQuery", () => {
   it("spør om indeksen for de koblede gruppene, og nok måneder til priser på tre år", () => {

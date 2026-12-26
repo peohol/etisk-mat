@@ -82,6 +82,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       Nye navn legges inn med en gjennomgått migrasjon; agentene har ingen fullmakt til det (Peder 26.12.2026).
 - [ ] Bare ferske butikkpriser teller, og gamle priser kan listes og fornyes
       ([#640](https://github.com/peohol/etisk-mat/issues/640)). Gjenstår: Kunnskap fornyer prisene.
+- [x] Gamle butikkpriser justeres med SSBs prisindeks og vises som «anslått», og priser over tre år brukes
+      ikke ([#730](https://github.com/peohol/etisk-mat/issues/730), ADR 20261226-8ene). Indeksen hentes på nytt
+      hver måned.
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene

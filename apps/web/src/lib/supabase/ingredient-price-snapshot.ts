@@ -1,11 +1,8 @@
 import { cache } from "react";
 import type { IngredientPriceSnapshot } from "@etisk-mat/domain";
 import { SupabaseIngredientPriceSnapshotRepository } from "@etisk-mat/repository";
-import {
-  expandPriceSnapshots,
-  SEED_PRICE_EXPANSION,
-  type PriceExpansion,
-} from "@etisk-mat/public-data";
+import type { PriceExpansion } from "@etisk-mat/public-data";
+import { activePrices } from "@/data/active-prices";
 import { onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 
@@ -32,9 +29,8 @@ export async function loadIngredientPriceSnapshots(): Promise<IngredientPriceSna
 
 /**
  * Prisgrunnlaget for denne forespørselen: gjeldende DB-rad per ingrediens foran det committede
- * snapshotet. Request-memoisert, så skåring, ingrediensside og hull-oversikt ser samme grunnlag.
+ * snapshotet, med gamle priser justert til i dag. Request-memoisert, så skåring, ingrediensside og hull-oversikt ser samme grunnlag.
  */
-export const loadActivePriceExpansion = cache(async (): Promise<PriceExpansion> => {
-  const snapshots = await loadIngredientPriceSnapshots();
-  return snapshots.length === 0 ? SEED_PRICE_EXPANSION : expandPriceSnapshots(snapshots);
-});
+export const loadActivePriceExpansion = cache(async (): Promise<PriceExpansion> =>
+  activePrices(await loadIngredientPriceSnapshots()),
+);
