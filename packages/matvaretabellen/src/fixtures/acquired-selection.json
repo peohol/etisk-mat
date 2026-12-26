@@ -398,5 +398,53 @@
     "canonicalName": "Havsalt",
     "category": "annet",
     "rationale": "Auto-hentet fra Matvaretabellen («Havsalt», matvarekode 12.026). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.156",
+    "ingredientId": "ing-mvt-kanel",
+    "slug": "kanel",
+    "canonicalName": "Kanel",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kanel, malt», matvarekode 06.156). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "09.004",
+    "ingredientId": "ing-mvt-melis",
+    "slug": "melis",
+    "canonicalName": "Melis",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Melis», matvarekode 09.004). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "09.003",
+    "ingredientId": "ing-mvt-honning",
+    "slug": "honning",
+    "canonicalName": "Honning",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Honning», matvarekode 09.003). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.503",
+    "ingredientId": "ing-mvt-bringebaer",
+    "slug": "bringebaer",
+    "canonicalName": "Bringebær",
+    "category": "frukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Bringebær, rå», matvarekode 06.503). Kategori avledet av P&N-produktkategori – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.136",
+    "ingredientId": "ing-mvt-sotpotet",
+    "slug": "sotpotet",
+    "canonicalName": "Søtpotet",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Søtpotet, rå», matvarekode 06.136). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.593",
+    "ingredientId": "ing-mvt-pekannotter",
+    "slug": "pekannotter",
+    "canonicalName": "Pekannøtter",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Pekannøtter», matvarekode 06.593). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

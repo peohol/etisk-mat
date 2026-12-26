@@ -1,0 +1,59 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-sotpotet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sotpotet",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-lonnesirup",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-lonnesirup",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-brunt-sukker",
+      "decision": "create_new",
+      "proposedNameNb": "Brunt sukker",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.93,
+      "mergeReason": "Mørkt brunt sukker finnes ikke blant kandidatene og skiller seg fra hvitt sukker.",
+      "aliasesToAdd": [
+        "dark brown sugar"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-kanel",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kanel",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-vaniljeekstrakt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-vaniljeekstrakt",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kilden sier «vanilla» målt i teskje, som betyr vaniljeekstrakt."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-matolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-matolje",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Kilden sier bare «oil» til frityrsteking. Nøytral matolje dekker det."
+    }
+  ]
+}

@@ -73,5 +73,10 @@
     "ingredientId": "ing-mvt-feta",
     "risk": "moderate",
     "commodity": "ost (storfe, soyafôr indirekte)"
+  },
+  {
+    "ingredientId": "ing-mvt-bringebaer",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
   }
 ]

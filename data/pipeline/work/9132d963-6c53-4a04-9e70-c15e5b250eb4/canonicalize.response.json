@@ -1,0 +1,80 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-pasta",
+      "decision": "create_new",
+      "proposedNameNb": "Pasta",
+      "categories": [
+        "korn"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Tørket pasta finnes ikke blant kandidatene. Lasagneplater er en annen produktform."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Kilden sier løk, helst rødløk. Løk er hovedvaren, og rødløk står i notatet."
+    },
+    {
+      "recipeIngredientId": "ing-pekannotter",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pekannotter",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-spinat",
+      "decision": "create_new",
+      "proposedNameNb": "Spinat",
+      "categories": [
+        "grønnsak"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Spinat finnes ikke blant kandidatene. Kilden bruker frossen, alternativt fersk."
+    },
+    {
+      "recipeIngredientId": "ing-chiliflak",
+      "decision": "create_new",
+      "proposedNameNb": "Chiliflak",
+      "categories": [
+        "krydder_urter"
+      ],
+      "mergeConfidence": 0.95,
+      "mergeReason": "Chiliflak skal ikke slås sammen med chilipulver.",
+      "aliasesToAdd": [
+        "red pepper flakes",
+        "crushed red pepper flakes"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare som i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-fetaost",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-feta",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Fetaost og feta er samme vare."
+    }
+  ]
+}
