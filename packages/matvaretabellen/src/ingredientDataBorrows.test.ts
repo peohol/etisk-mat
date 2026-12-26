@@ -31,6 +31,14 @@ describe("INGREDIENT_DATA_BORROWS (ADR 0130)", () => {
     expect(lender?.densityGramPerMl).toBe(1);
   });
 
+  it("dijonsennep låner bare vekten fra sennep: 1 ts (5 ml) = 5 g (#718)", () => {
+    const borrow = INGREDIENT_DATA_BORROWS.find((b) => b.ingredientId === "ing-dijonsennep");
+    expect(borrow?.nutritionFromId).toBeUndefined();
+    const lender = matvaretabellenImport.ingredients.find((i) => i.id === borrow?.densityFromId);
+    // Fasit fra Matvaretabellen 12.008 «Sennep»: 1 dl = 100 g.
+    expect(5 * (lender?.densityGramPerMl ?? Number.NaN)).toBeCloseTo(5, 5);
+  });
+
   it("rødløk låner næring og tetthet fra løk (ADR 0130)", () => {
     const byId = new Map(INGREDIENT_DATA_BORROWS.map((b) => [b.ingredientId, b] as const));
     expect(byId.get("ing-rodlok")?.nutritionFromId).toBe("ing-mvt-lok");
