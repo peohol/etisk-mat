@@ -61,14 +61,17 @@ async function getSpeilegg(listRecipeOverrides: () => Promise<RecipeOverride[]>)
 }
 
 describe("get_recipe viser oppskriften leseren får (#649)", () => {
-  it("legger på redaktørendringen, med databasens id-er, og sier hva som er endret", async () => {
+  it("legger på redaktørendringen, med samme ingrediens-id som ellers, og sier hva som er endret", async () => {
     const data = await getSpeilegg(async () => [override]);
     expect(data.ingredients).toHaveLength(2);
-    expect(data.ingredients[0]!.ingredientId).toBe(EGG_DB_ID);
+    expect(data.ingredients.map((line) => line.ingredientId)).toEqual([
+      "ing-mvt-egg",
+      "ing-mvt-havsalt",
+    ]);
     expect(data.ingredients[1]).toMatchObject({ displayQuantity: 0.25, displayUnit: "ts" });
     expect(data.editorOverride).toMatchObject({
       changedFields: ["ingredients"],
-      ingredientsBeforeOverride: [{ ingredientId: EGG_DB_ID }],
+      ingredientsBeforeOverride: [{ ingredientId: "ing-mvt-egg" }],
     });
   });
 
@@ -76,9 +79,13 @@ describe("get_recipe viser oppskriften leseren får (#649)", () => {
     expect(JSON.stringify(await getSpeilegg(async () => [override]))).not.toContain("example.no");
   });
 
-  it("uten redaktørendring er oppskriften uendret og editorOverride null", async () => {
+  it("uten redaktørendring er alt annet enn ingrediens-id-en som i databasen, og editorOverride null", async () => {
     const other = { ...override, recipeId: "recipe-tzatziki" };
-    expect(await getSpeilegg(async () => [other])).toEqual({ ...recipe, editorOverride: null });
+    expect(await getSpeilegg(async () => [other])).toEqual({
+      ...recipe,
+      ingredients: [{ ...recipe.ingredients[0], ingredientId: "ing-mvt-egg" }],
+      editorOverride: null,
+    });
   });
 
   it("sier fra når redaktørendringene ikke kan leses", async () => {

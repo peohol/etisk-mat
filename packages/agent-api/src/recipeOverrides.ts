@@ -6,7 +6,8 @@ import {
   type RecipeOverride,
 } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-import type { ContentPort } from "./ports";
+import { canonicalIngredientIdFor } from "./ingredientLookup";
+import type { AgentApiPorts } from "./ports";
 
 const toStorageId = createFixtureIdToUuidMapper();
 
@@ -35,16 +36,19 @@ export type EditorOverrideInfo =
       ingredientsBeforeOverride: RecipeIngredient[];
     };
 
-/** Redaktørendringen har fil-id-er (`ing-mvt-lok`), databasens oppskrifter UUID-er. */
-function withStorageIds(override: RecipeOverride): RecipeOverride {
-  return {
-    ...override,
-    ingredients: override.ingredients.map((line) => ({
-      ...line,
-      ingredientId: toStorageId(line.ingredientId),
-      ...(line.subRecipeId !== undefined ? { subRecipeId: toStorageId(line.subRecipeId) } : {}),
-    })),
-  };
+/**
+ * Linjene med id-ene agentene ser: ingrediensen på den ene ingrediens-id-en (#608), også når databasen har
+ * lagret den på sin UUID, og en underoppskrift på databasens oppskrifts-id, som `get_recipe` bruker.
+ */
+function withAgentIds(
+  ports: AgentApiPorts,
+  lines: readonly RecipeIngredient[],
+): RecipeIngredient[] {
+  return lines.map((line) => ({
+    ...line,
+    ingredientId: canonicalIngredientIdFor(ports, line.ingredientId),
+    ...(line.subRecipeId !== undefined ? { subRecipeId: toStorageId(line.subRecipeId) } : {}),
+  }));
 }
 
 /**
@@ -54,12 +58,13 @@ function withStorageIds(override: RecipeOverride): RecipeOverride {
  * gi den uendrede oppskriften som om den gjaldt.
  */
 export async function effectiveRecipeForAgent(
-  content: Pick<ContentPort, "listRecipeOverrides">,
-  recipe: Recipe,
+  ports: AgentApiPorts,
+  stored: Recipe,
 ): Promise<Recipe & { editorOverride: EditorOverrideInfo }> {
+  const recipe = { ...stored, ingredients: withAgentIds(ports, stored.ingredients) };
   let overrides: RecipeOverride[];
   try {
-    overrides = await content.listRecipeOverrides();
+    overrides = await ports.content.listRecipeOverrides();
   } catch {
     return {
       ...recipe,
@@ -72,7 +77,10 @@ export async function effectiveRecipeForAgent(
   const override = overrides.find((candidate) => toStorageId(candidate.recipeId) === recipe.id);
   if (!override) return { ...recipe, editorOverride: null };
 
-  const effective = applyRecipeOverride(recipe, withStorageIds(override));
+  const effective = applyRecipeOverride(recipe, {
+    ...override,
+    ingredients: withAgentIds(ports, override.ingredients),
+  });
   return {
     ...effective,
     editorOverride: {

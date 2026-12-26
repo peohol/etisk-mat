@@ -29,6 +29,11 @@ export function ingredientIdFor(
   return identityOf(ports).canonicalIdForRow(row);
 }
 
+/** Id-en agentene skal bruke for en ingrediens-id i en oppskriftslinje (fil-id eller database-id). */
+export function canonicalIngredientIdFor(ports: AgentApiPorts, id: string): string {
+  return identityOf(ports).canonicalId(id);
+}
+
 /** Alle nøkler en ingrediens kan være omtalt med i regler og oppgaver: id, database-id og slug. */
 export function ingredientKeys(
   ports: AgentApiPorts,
