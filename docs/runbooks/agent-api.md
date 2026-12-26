@@ -389,6 +389,14 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    godkjenning imens lagres ikke (`stale`, `rerun_in_progress`). Kjøringen
    (`apply-review-issues` og pipelinen) tar løsningene i bruk og kjører oppskriftene gjennom gaten.
 
+**Kildesiden er endret (#786, ADR 20261226-n31x).** Koordinatoren bestiller ny henting med `request_recipe_reruns`
+og `refetchSource: { candidateIds }` (høyst ti). Oppskriften leses på nytt fra siden med samme id og går gjennom
+hele kontrollen. Svarer handlingen `not_refetchable`, står grunnen i meldingen: ukjent eller forkastet
+oppskrift, en kilde crawleren ikke kan hente, eller en redaktørendring som må fjernes først, eller en
+beslutning om oppskriften som en vanlig kjøring må ta i bruk først. Tidligere løsninger
+og beslutninger på oppskriften gjelder ikke lenger, så nye spørsmål må avgjøres på nytt. Er siden uendret, endres
+ingenting. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
+
 ## Oppskrifter til vurdering (trinn D)
 
 ADR 0187. Gjelder oppskrifter i `needs_review` og tilbakeholdte (`blocked_on_ingredients`).

@@ -85,6 +85,15 @@ export class SupabaseRecipeReviewDecisionRepository {
     return this.store.insertIfAbsent(toRecipeReviewDecisionRow(decision));
   }
 
+  /**
+   * Erstatter en utdatert beslutning (`decidedBeforeRefetch`) med en ny for samme kandidat. Treffer bare den
+   * oppgitte raden: `false` når den er byttet ut eller fjernet imens.
+   */
+  async replaceOutdated(previousId: string, input: unknown): Promise<boolean> {
+    const decision = this.validateAndCheck(input);
+    return this.store.replaceById(previousId, toRecipeReviewDecisionRow(decision));
+  }
+
   async findById(id: string): Promise<RecipeReviewDecision | null> {
     if (!idMeetsPolicy(id, this.policy)) {
       return null;

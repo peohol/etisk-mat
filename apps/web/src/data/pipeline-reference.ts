@@ -4,6 +4,8 @@ import reference from "./pipeline-reference.generated.json";
 /** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
 export interface ReviewableRecipe {
   candidateId: string;
+  /** Når kilden ble hentet på nytt; en godkjenning fra før det gjelder ikke denne versjonen. */
+  sourceRefetchedAt?: string;
   recipe: Recipe;
 }
 
@@ -52,10 +54,19 @@ export function loadPipelineReference(): PipelineReference {
   });
   const reviewable = (source.reviewable ?? []).flatMap((raw) => {
     if (typeof raw !== "object" || raw === null) return [];
-    const entry = raw as { candidateId?: unknown; recipe?: unknown };
+    const entry = raw as { candidateId?: unknown; sourceRefetchedAt?: unknown; recipe?: unknown };
     if (typeof entry.candidateId !== "string") return [];
     const parsed = Recipe.safeParse(entry.recipe);
-    return parsed.success ? [{ candidateId: entry.candidateId, recipe: parsed.data }] : [];
+    if (!parsed.success) return [];
+    return [
+      {
+        candidateId: entry.candidateId,
+        ...(typeof entry.sourceRefetchedAt === "string"
+          ? { sourceRefetchedAt: entry.sourceRefetchedAt }
+          : {}),
+        recipe: parsed.data,
+      },
+    ];
   });
   cachedReference = {
     ingredientDrafts,

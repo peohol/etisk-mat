@@ -8,6 +8,7 @@ import {
   detectUncertainIngredientMatchReviewIssues,
   matchChoicePayload,
   type IngredientDataBorrow,
+  type RecipeReviewDecision,
   type ReviewResolution,
 } from "@etisk-mat/domain";
 import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
@@ -31,6 +32,16 @@ vi.mock("@/lib/supabase/review-resolution", () => ({
       stored[at] = resolution;
       return true;
     },
+  }),
+}));
+const overriddenRecipeIds: string[] = [];
+const recipeDecisions: RecipeReviewDecision[] = [];
+vi.mock("@/lib/supabase/recipe-review", () => ({
+  getRecipeReviewRepository: () => ({ list: async () => recipeDecisions }),
+}));
+vi.mock("@/lib/supabase/recipe-override", () => ({
+  getRecipeOverrideRepository: () => ({
+    list: async () => overriddenRecipeIds.map((recipeId) => ({ recipeId })),
   }),
 }));
 vi.mock("@/lib/supabase/review-resolution-audit", () => ({
@@ -367,6 +378,50 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("slipper låsen når kilden ble sjekket og siden var uendret (#786)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const port = createWebRecipeIssuePort();
+      await port.requestRerun([], "Siden er endret.", [CANDIDATE]);
+      expect(await port.listRerunsInProgress()).toHaveLength(1);
+      const file = path.join(copy, "data", "pipeline", "candidates", `${CANDIDATE}.json`);
+      const candidate = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+      const sourceCheckedAt = new Date().toISOString();
+      writeFileSync(file, JSON.stringify({ ...candidate, sourceCheckedAt }));
+      expect(await port.listRerunsInProgress()).toEqual([]);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("sier hvorfor kilden ikke kan hentes på nytt", async () => {
+    const port = createWebRecipeIssuePort();
+    expect(await port.checkRefetch([CANDIDATE, "ukjent"])).toEqual([
+      { candidateId: CANDIDATE, recipeTitle: expect.any(String), problem: null },
+      { candidateId: "ukjent", recipeTitle: null, problem: "ukjent oppskrift." },
+    ]);
+    // En redaktørs ingrediensliste ville lagt seg over den nye oppskriften.
+    overriddenRecipeIds.push("recipe-gazpacho");
+    expect((await port.checkRefetch([CANDIDATE]))[0]!.problem).toContain("redaktør");
+    overriddenRecipeIds.length = 0;
+    // En godkjent oppskrift er alt synlig, og ville forsvunnet når godkjenningen ikke gjaldt lenger.
+    const at = "2026-12-26T08:00:00.000Z";
+    for (const decision of ["approved", "rejected"] as const) {
+      recipeDecisions.push({
+        id: "d1",
+        candidateId: CANDIDATE,
+        decision,
+        createdAt: at,
+        updatedAt: at,
+      });
+      expect((await port.checkRefetch([CANDIDATE]))[0]!.problem).toContain("ikke tatt i bruk");
+      recipeDecisions.length = 0;
     }
   });
 

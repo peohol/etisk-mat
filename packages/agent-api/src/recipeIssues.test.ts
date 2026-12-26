@@ -143,9 +143,15 @@ function setup(
       running
         ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", requestedAt: "2026-12-09T16:00:00Z" }]
         : [],
-    requestRerun: async (candidateIds) => {
+    checkRefetch: async (candidateIds) =>
+      candidateIds.map((candidateId) => ({
+        candidateId,
+        recipeTitle: "Potetmos",
+        problem: candidateId === "ukjent" ? "ukjent oppskrift." : null,
+      })),
+    requestRerun: async (candidateIds, _reason, refetchIds = []) => {
       running = true;
-      reruns.push(candidateIds);
+      reruns.push([...candidateIds, ...refetchIds.map((id) => `refetch:${id}`)]);
       return { outcome: "sent" };
     },
   };
@@ -230,6 +236,38 @@ describe("ny kjøring etter en koderettelse", () => {
         await order({ codeFix: { pullRequest: 720, candidateIds: [CANDIDATE, other] } }),
       ).toMatchObject({ ok: false, code: "not_rerunnable" });
     }
+    expect(reruns).toEqual([]);
+  });
+});
+
+describe("ny henting av kilden", () => {
+  const order = (ports: Parameters<typeof dispatch>[0], key: string, candidateIds: string[]) =>
+    dispatch(ports, key, {
+      action: "request_recipe_reruns",
+      input: { refetchSource: { candidateIds } },
+    });
+
+  it("bestilles bare av koordinatoren, og ikke mens oppskriften kjøres", async () => {
+    const { ports, reruns } = setup();
+    expect(await order(ports, KEY_FOR.kunnskap, [CANDIDATE])).toMatchObject({ code: "forbidden" });
+    expect(await order(ports, KEY_FOR.koordinator, [CANDIDATE])).toMatchObject({
+      ok: true,
+      data: { outcome: "sent", recipes: [{ candidateId: CANDIDATE, refetchSource: true }] },
+    });
+    expect(await order(ports, KEY_FOR.koordinator, [CANDIDATE])).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run" },
+    });
+    expect(reruns).toEqual([[`refetch:${CANDIDATE}`]]);
+  });
+
+  it("bestiller ingenting når en av kildene ikke kan hentes", async () => {
+    const { ports, reruns } = setup();
+    expect(await order(ports, KEY_FOR.koordinator, [CANDIDATE, "ukjent"])).toMatchObject({
+      ok: false,
+      code: "not_refetchable",
+      message: expect.stringContaining("ukjent oppskrift"),
+    });
     expect(reruns).toEqual([]);
   });
 });

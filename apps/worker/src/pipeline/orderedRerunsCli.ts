@@ -1,4 +1,4 @@
-import type { RecipeCandidate } from "@etisk-mat/domain";
+import { REFETCH_ORDER_PREFIX, type RecipeCandidate } from "@etisk-mat/domain";
 import { createSupabaseServerClient } from "@etisk-mat/repository";
 import type { CliResult } from "./pipelineCli";
 import {
@@ -68,33 +68,43 @@ export interface OrderedRerunsOptions {
   now?: () => Date;
 }
 
+/**
+ * Når hver gjenstand sist ble bestilt, blant bestillingene som fortsatt gjelder. En streng forklarer hvorfor
+ * de ikke kunne leses.
+ */
+export async function loadLatestOrders({
+  orders = supabaseRerunOrdersPort(),
+  now = () => new Date(),
+}: Pick<OrderedRerunsOptions, "orders" | "now">): Promise<Map<string, number> | string> {
+  try {
+    const since = new Date(now().getTime() - ORDER_VALID_HOURS * 3_600_000).toISOString();
+    const latest = new Map<string, number>();
+    for (const { candidateId, requestedAt } of await orders.listSince(since)) {
+      latest.set(candidateId, Math.max(latest.get(candidateId) ?? 0, Date.parse(requestedAt)));
+    }
+    return latest;
+  } catch (error) {
+    return `Kunne ikke lese bestillingene fra Supabase: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
 export async function handleOrderedReruns(
   baseDir: string,
   options: OrderedRerunsOptions = {},
 ): Promise<CliResult> {
   await ensurePipelineDirs(baseDir);
-  const now = options.now ?? (() => new Date());
-  let orders: RerunOrder[];
-  try {
-    orders = await (options.orders ?? supabaseRerunOrdersPort()).listSince(
-      new Date(now().getTime() - ORDER_VALID_HOURS * 3_600_000).toISOString(),
-    );
-  } catch (error) {
-    return {
-      ok: false,
-      message: `Kunne ikke lese bestillingene fra Supabase: ${error instanceof Error ? error.message : String(error)}`,
-    };
-  }
-
-  const orderedAt = new Map<string, number>();
-  for (const { candidateId, requestedAt } of orders) {
-    orderedAt.set(candidateId, Math.max(orderedAt.get(candidateId) ?? 0, Date.parse(requestedAt)));
-  }
-  // Er oppskriften vurdert etter bestillingen, er den alt kjørt: kommandoen kan gjentas uten løkke.
+  const orderedAt = await loadLatestOrders(options);
+  if (typeof orderedAt === "string") return { ok: false, message: orderedAt };
+  // Er oppskriften vurdert etter bestillingen, er den alt kjørt: kommandoen kan gjentas uten løkke. En
+  // bestilling av ny henting låser også oppskriften, men skal ikke skåre den på nytt når siden er uendret.
+  const rerunOrderedAt = (id: string) => {
+    const at = orderedAt.get(id) ?? 0;
+    return at > (orderedAt.get(`${REFETCH_ORDER_PREFIX}${id}`) ?? 0) ? at : 0;
+  };
   const waiting = (await listCandidates(baseDir)).filter(
     (candidate) =>
       candidate.status === "needs_review" &&
-      Date.parse(candidate.statusChangedAt) < (orderedAt.get(candidate.id) ?? 0),
+      Date.parse(candidate.statusChangedAt) < rerunOrderedAt(candidate.id),
   );
   if (waiting.length === 0) {
     return { ok: true, message: "Ingen bestilte oppskrifter venter på å bli kjørt på nytt." };

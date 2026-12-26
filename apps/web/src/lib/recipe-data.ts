@@ -14,6 +14,7 @@ import type {
 import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
+  currentRecipeReviewDecisions,
   recipeAllergensOf,
   isFreshNote,
   recipeDietOf,
@@ -1343,7 +1344,13 @@ export function mergeApprovedReviewableViews(
 
 /** Kandidat-id-er admin har godkjent for publisering (Supabase). Tom mengde ved feil/ukonfigurert. */
 async function approvedCandidateIds(): Promise<Set<string>> {
-  const decisions = await loadRecipeReviewDecisions();
+  const decisions = currentRecipeReviewDecisions(
+    await loadRecipeReviewDecisions(),
+    loadPipelineReference().reviewable.map(({ candidateId, sourceRefetchedAt }) => ({
+      id: candidateId,
+      ...(sourceRefetchedAt ? { sourceRefetchedAt } : {}),
+    })),
+  );
   return new Set(
     decisions.filter((decision) => decision.decision === "approved").map((d) => d.candidateId),
   );

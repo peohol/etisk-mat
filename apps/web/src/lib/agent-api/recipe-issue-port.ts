@@ -2,10 +2,13 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import {
   acceptsReviewDecision,
+  canRefetchCandidate,
+  currentRecipeReviewDecisions,
   matchChoicePayload,
   pendingReviewIssues,
   resolutionAppliesToIssue,
   type Recipe,
+  type RecipeReviewDecision,
   type ReviewIssue,
   type ReviewResolution,
 } from "@etisk-mat/domain";
@@ -15,6 +18,7 @@ import type {
   RecipeIssueRecipe,
   RecipeIssueView,
 } from "@etisk-mat/agent-api";
+import { crawlableRecipePage } from "@etisk-mat/recipe-crawler";
 import {
   candidateById,
   loadCandidateIngredientNames,
@@ -36,6 +40,7 @@ import {
   loadSubRecipeLinkPreview,
   loadUnresolvedWeightPositions,
 } from "@/data/recipe-readiness";
+import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
@@ -301,6 +306,21 @@ const RERUN_IN_PROGRESS = {
     "Oppskriften er sendt til en ny kjøring som ikke er ferdig ennå. Ingenting lagres før kjøringen er tatt i bruk: problemet legges i kø igjen etterpå hvis det fortsatt finnes.",
 };
 
+/**
+ * Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i bruk ennå:
+ * oppskriften står fortsatt til vurdering, eller er holdt tilbake og forkastet.
+ */
+function unusedDecisions(decisions: readonly RecipeReviewDecision[]): RecipeReviewDecision[] {
+  const { candidates } = loadPipelineAdminData();
+  return currentRecipeReviewDecisions(decisions, candidates).filter((decision) => {
+    const status = candidateById(decision.candidateId)?.status;
+    return (
+      status === "needs_review" ||
+      (status === "blocked_on_ingredients" && decision.decision === "rejected")
+    );
+  });
+}
+
 /** Hvilke oppskrifter en ny kjøring kan gjøre noe med, og hvilke som fortsatt mangler data. */
 async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
   const [resolutions, running, decisions, history] = await Promise.all([
@@ -322,24 +342,13 @@ async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
     noteInput(issue.candidateId, decidedAt);
     byCandidate.set(issue.candidateId, (byCandidate.get(issue.candidateId) ?? 0) + 1);
   }
-  // Beslutninger om hele oppskriften (redaktør eller agentkontroll, ADR 0187) som ikke er tatt i
-  // bruk ennå: oppskriften står fortsatt til vurdering, eller er holdt tilbake og forkastet.
-  const statusById = new Map(
-    loadPipelineAdminData().candidates.map((candidate) => [candidate.id, candidate.status]),
-  );
+  const { candidates } = loadPipelineAdminData();
+  const statusById = new Map(candidates.map((candidate) => [candidate.id, candidate.status]));
   const decisionByCandidate = new Map(
-    decisions
-      .filter((decision) => {
-        const status = statusById.get(decision.candidateId);
-        return (
-          status === "needs_review" ||
-          (status === "blocked_on_ingredients" && decision.decision === "rejected")
-        );
-      })
-      .map((decision) => {
-        noteInput(decision.candidateId, decision.updatedAt);
-        return [decision.candidateId, decision.decision] as const;
-      }),
+    unusedDecisions(decisions).map((decision) => {
+      noteInput(decision.candidateId, decision.updatedAt);
+      return [decision.candidateId, decision.decision] as const;
+    }),
   );
   // Tilbakeholdte oppskrifter der agentene har fylt det som manglet.
   const resume = await loadResumeStatus(
@@ -402,6 +411,28 @@ async function rerunOverview(): ReturnType<RecipeIssuePort["rerunOverview"]> {
     ];
   });
   return { awaiting, heldBack };
+}
+
+/**
+ * Hvorfor kilden ikke kan hentes på nytt. En redaktørs endring erstatter hele ingredienslista, så den ville
+ * lagt den gamle lista over den nye oppskriften. En beslutning som ikke er tatt i bruk, ville sluttet å gjelde:
+ * en godkjent oppskrift ville forsvunnet fra nettstedet, og en forkastet ville kommet tilbake.
+ */
+function refetchProblem(
+  candidate: ReturnType<typeof candidateById>,
+  editedRecipeIds: ReadonlySet<string>,
+  decidedIds: ReadonlySet<string>,
+): string | null {
+  if (!candidate) return "ukjent oppskrift.";
+  if (!crawlableRecipePage(candidate.sourceUrl)) return "kilden kan ikke hentes automatisk.";
+  if (!canRefetchCandidate(candidate.status)) return `oppskriften har status ${candidate.status}.`;
+  if (candidate.recipeId && editedRecipeIds.has(candidate.recipeId)) {
+    return "en redaktør har endret ingrediensene. Endringen må fjernes først.";
+  }
+  if (decidedIds.has(candidate.id)) {
+    return "en beslutning om oppskriften er ikke tatt i bruk ennå. Bestill en vanlig kjøring først.";
+  }
+  return null;
 }
 
 export function createWebRecipeIssuePort(): RecipeIssuePort {
@@ -626,7 +657,24 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }));
     },
 
-    requestRerun: (candidateIds, reason) =>
-      requestPipelineRun({ candidateIds }, reason, "Agentkøen (request_recipe_reruns)"),
+    requestRerun: (candidateIds, reason, refetchIds) =>
+      requestPipelineRun({ candidateIds, refetchIds }, reason, "Agentkøen (request_recipe_reruns)"),
+
+    async checkRefetch(candidateIds) {
+      const [overrides, decisions] = await Promise.all([
+        getRecipeOverrideRepository()?.list() ?? [],
+        getRecipeReviewRepository()?.list() ?? [],
+      ]);
+      const decided = new Set(unusedDecisions(decisions).map((item) => item.candidateId));
+      const edited = new Set(overrides.map((override) => override.recipeId));
+      return candidateIds.map((candidateId) => {
+        const candidate = candidateById(candidateId);
+        return {
+          candidateId,
+          recipeTitle: loadCandidateRecipe(candidateId)?.title ?? null,
+          problem: refetchProblem(candidate, edited, decided),
+        };
+      });
+    },
   };
 }

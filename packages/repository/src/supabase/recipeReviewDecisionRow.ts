@@ -17,6 +17,8 @@ export interface RecipeReviewDecisionRowStore {
   upsertByCandidate(row: RecipeReviewDecisionRow): Promise<void>;
   /** Setter inn bare når kandidaten ikke har en beslutning fra før. `true` hvis raden ble lagt inn. */
   insertIfAbsent(row: RecipeReviewDecisionRow): Promise<boolean>;
+  /** Bytter ut nettopp raden med denne id-en, for samme kandidat. `false` når den ikke finnes lenger. */
+  replaceById(previousId: string, row: RecipeReviewDecisionRow): Promise<boolean>;
   selectById(id: string): Promise<RecipeReviewDecisionRow | null>;
   selectByCandidate(candidateId: string): Promise<RecipeReviewDecisionRow | null>;
   selectAll(): Promise<RecipeReviewDecisionRow[]>;

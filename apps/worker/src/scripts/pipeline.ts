@@ -8,6 +8,7 @@ import { handleCrawl } from "../pipeline/crawlCli";
 import { handleOrchestrate } from "../pipeline/orchestrateCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
 import { handleOrderedReruns } from "../pipeline/orderedRerunsCli";
+import { handleOrderedRefetches } from "../pipeline/orderedRefetchesCli";
 import { handleResumeHeldBack } from "../pipeline/resumeHeldBackCli";
 import {
   buildLocalRecipeReviewDecisions,
@@ -35,6 +36,7 @@ import { handleFillIn } from "../pipeline/fillInCli";
  *        publisering nektes for kandidater med lagrede, ennå ikke anvendte resolusjoner – kjør apply-review-issues først, ADR 0161)
  *   pnpm pipeline apply-review-issues [--resolutions-file <sti>] [--dry-run]
  *       (effektuer admins review-resolusjoner: rett mengde/fjern linje osv.; Supabase eller lokal JSON-fil, ADR 0102/0103)
+ *   pnpm pipeline refetch-ordered [--dry-run]   (hent kildesiden på nytt for bestilte oppskrifter; før apply-review-issues, ADR 20261226-n31x)
  *   pnpm pipeline rerun-ordered [--dry-run]   (kjør bestilte oppskrifter på nytt når bare koden er rettet; etter apply-recipe-reviews)
  *   pnpm pipeline intake-submissions [--dry-run]   (broer admin-innboksen recipe_submissions → fil-pipelinen, ADR 0116)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
@@ -171,6 +173,14 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "refetch-ordered") {
+    const result = await handleOrderedRefetches(baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "resume-held-back") {
     const result = await handleResumeHeldBack(baseDir, {
       dryRun: process.argv.includes("--dry-run"),
@@ -285,7 +295,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|rerun-ordered|intake-submissions|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|intake-submissions|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

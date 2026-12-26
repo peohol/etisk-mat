@@ -21,6 +21,11 @@ class FakeStore implements RecipeReviewDecisionRowStore {
     this.rows.set(row.candidate_id, row);
     return true;
   }
+  async replaceById(previousId: string, row: RecipeReviewDecisionRow): Promise<boolean> {
+    if (this.rows.get(row.candidate_id)?.id !== previousId) return false;
+    this.rows.set(row.candidate_id, row);
+    return true;
+  }
   async selectById(id: string): Promise<RecipeReviewDecisionRow | null> {
     return [...this.rows.values()].find((r) => r.id === id) ?? null;
   }
@@ -80,6 +85,16 @@ describe("SupabaseRecipeReviewDecisionRepository", () => {
     expect(await r.insertIfAbsent({ ...base, id: UUID_A, decision: "approved" })).toBe(true);
     expect(await r.insertIfAbsent({ ...base, id: UUID_B, decision: "rejected" })).toBe(false);
     expect((await r.findByCandidate("cand-1"))?.decision).toBe("approved");
+  });
+
+  it("replaceOutdated bytter bare ut den beslutningen som ble vurdert som utdatert", async () => {
+    const { repo: r } = repo();
+    const base = { candidateId: "cand-1", createdAt: TS, updatedAt: TS };
+    await r.insertIfAbsent({ ...base, id: UUID_A, decision: "approved" });
+    const next = { ...base, id: UUID_B, decision: "rejected" };
+    expect(await r.replaceOutdated(UUID_B, next)).toBe(false);
+    expect(await r.replaceOutdated(UUID_A, next)).toBe(true);
+    expect((await r.findByCandidate("cand-1"))?.decision).toBe("rejected");
   });
 
   it("avviser ugyldig avgjørelse", async () => {

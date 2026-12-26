@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { REFETCH_ORDER_PREFIX } from "@etisk-mat/domain";
 import { candidateById, loadCandidateRecipe } from "@/data/recipe-review";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
@@ -28,7 +29,9 @@ export interface RunRequest {
 /** Bestilte gjenstander etter `sinceIso`, nyeste først. Tom uten lager. Kaster ved lagringsfeil. */
 export async function listRunRequests(sinceIso: string): Promise<RunRequest[]> {
   const rows = (await getRecipeRerunRequestStore()?.listSince(sinceIso)) ?? [];
-  return rows.map(({ candidateId, baseline, requestedAt }) => {
+  return rows.flatMap(({ candidateId, baseline, requestedAt }) => {
+    // Bestillingen av ny henting står ved siden av oppskriftens egen låsrad, og er ikke et eget mål.
+    if (candidateId.startsWith(REFETCH_ORDER_PREFIX)) return [];
     const isSubmission = candidateId.startsWith(SUBMISSION_LOCK_PREFIX);
     return {
       type: isSubmission ? "submission" : "recipe",
@@ -46,15 +49,28 @@ export const submissionLockRow = (submissionId: string) => ({
 });
 
 /**
+ * Låsraden for en oppskrift. Skal kilden hentes på nytt (`refetch`), følger bestillingen med i en egen rad som
+ * `refetch-ordered` leser. Låsraden er den samme for begge, så to bestillinger av samme oppskrift aldri går.
+ */
+export const recipeLockRows = (candidateId: string, refetch = false) => {
+  const lock = { candidateId, baseline: candidateBaseline(candidateId) };
+  return refetch
+    ? [lock, { ...lock, candidateId: `${REFETCH_ORDER_PREFIX}${candidateId}` }]
+    : [lock];
+};
+
+/**
  * Fingeravtrykk av oppskriftens filer i fil-køen: kandidatens status, oppskriften og problemlista.
  * Statusen er med fordi en kjøring kan ta i bruk en beslutning uten å røre oppskrift eller problemer
  * (forkasting endrer bare kandidatens status). For en oppskrift til vurdering er tidspunktet også med: en
- * kjøring som gir samme utfall uten problemer i lista, ville ellers sett ut som den fortsatt pågår.
+ * kjøring som gir samme utfall uten problemer i lista, ville ellers sett ut som den fortsatt pågår. Det
+ * samme gjelder en sjekk av kilden der siden var uendret.
  */
 export function candidateBaseline(candidateId: string): string {
   const candidate = candidateById(candidateId);
   const hash = createHash("sha256").update(JSON.stringify(candidate?.status ?? null));
   if (candidate?.status === "needs_review") hash.update(candidate.statusChangedAt ?? "");
+  if (candidate?.sourceCheckedAt) hash.update(candidate.sourceCheckedAt);
   return hash
     .update("|")
     .update(JSON.stringify(loadCandidateRecipe(candidateId) ?? null))

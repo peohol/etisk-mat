@@ -64,6 +64,16 @@ describe("handleOrderedReruns", () => {
     expect(await status("c1")).toBe("needs_review");
   });
 
+  it("skårer ikke på nytt når bestillingen gjaldt ny henting av kilden (#786)", async () => {
+    const requestedAt = "2026-12-26T09:00:00.000Z";
+    const orders = ["c1", "refetch:c1"].map((candidateId) => ({ candidateId, requestedAt }));
+    await run(orders);
+    expect(await status("c1")).toBe("needs_review");
+    // En vanlig bestilling etterpå gjelder.
+    await run([...orders, { candidateId: "c1", requestedAt: "2026-12-26T09:30:00.000Z" }]);
+    expect(await status("c1")).toBe("evidence_gathered");
+  });
+
   it("rører ikke det som ikke er bestilt, er bestilt for lenge siden eller ikke står til vurdering", async () => {
     await addCandidate("c2", "published");
     await addCandidate("c3", "blocked_on_ingredients");
