@@ -26,6 +26,7 @@ Agentene løser saker som kjøringen har funnet. Det kjøringen er sikker på el
    det i de strukturerte stegene. Det er en advarsel, for steget kan mene fett som alt er i pannen.
    Fett til å smøre en form eller et brett, og steking i ovn, gir ingen sak. Det blir én sak per oppskrift, for
    stegene skrives på nytt ved hver kjøring, og en avvisning må overleve det.
+   Finnes saken på nytt etter at en linje er lagt til, trenger den en ny beslutning.
 3. **`add_ingredient` legger til linjen.** Ingrediensen må finnes, delen må finnes i oppskriften, og kildens ord må
    stå ordrett i ingredienslisten eller trinnene. Mengden må stå der, eller regnes ut av koden etter en
    avgjort regel (ADR 0184). Teller kilden fedd, skiver eller pakninger, må enheten følge med (`countedUnit`), så to
@@ -38,8 +39,8 @@ Agentene løser saker som kjøringen har funnet. Det kjøringen er sikker på el
 6. **Begge sakstypene kan avgjøres for publiserte oppskrifter,** som manglende vekt og stekefett.
 
 Rollene, den uavhengige kontrollen og publiseringsporten er de samme som før: agentene svarer bare på saker
-kjøringen har funnet. At en agent selv kan melde en feil kjøringen ikke har sett, ville vært en ny fullmakt og avgjøres av
-Peder.
+kjøringen har funnet. At en agent selv kan melde en feil kjøringen ikke har sett, ville vært en ny fullmakt.
+Peder ble spurt og valgte å beholde dagens grense (26.12.2026).
 
 ## Konsekvenser
 

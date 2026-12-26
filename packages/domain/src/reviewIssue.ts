@@ -579,12 +579,22 @@ export function decidedBeforeReopening(
   return reopenedAt.success && Date.parse(resolution.updatedAt) < Date.parse(reopenedAt.data);
 }
 
-/** Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje eller vraket? */
+/**
+ * Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje eller vraket?
+ * Et manglende fett har samme id i hver kjøring. Finnes det på nytt etter at en beslutning er tatt i bruk,
+ * mangler det noe annet, så en eldre beslutning gjelder ikke (#769).
+ */
 export function resolutionAppliesToIssue(
   resolution: Pick<ReviewResolution, "action" | "structuredPayload" | "updatedAt">,
-  issue: Pick<ReviewIssue, "ingredientId" | "context">,
+  issue: Pick<ReviewIssue, "kind" | "ingredientId" | "context" | "detectedAt">,
 ): boolean {
   if (decidedBeforeReopening(resolution, issue)) return false;
+  if (
+    issue.kind === "missing_ingredient" &&
+    Date.parse(resolution.updatedAt) < Date.parse(issue.detectedAt)
+  ) {
+    return false;
+  }
   if (resolution.action !== "choose_match") return true;
   const context = MatchChoiceLine.safeParse(issue.context);
   return matchChoiceAppliesTo(resolution.structuredPayload, {

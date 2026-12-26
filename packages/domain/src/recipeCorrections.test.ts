@@ -4,6 +4,7 @@ import {
   acceptsReviewDecision,
   carryOverDismissedWarnings,
   matchChoicePayload,
+  pendingReviewIssues,
   ReviewResolution,
   type ReviewIssue,
   type ReviewResolutionAction,
@@ -248,6 +249,35 @@ describe("det kjøringen selv melder", () => {
     expect(carryOverDismissedWarnings(again, [{ ...first!, status: "dismissed" }])).toMatchObject([
       { status: "dismissed" },
     ]);
+  });
+
+  it("et annet fett som mangler etter at oljen er lagt til, trenger en ny beslutning", () => {
+    const decidedAt = "2026-12-26T12:00:00.000Z";
+    const decision = (issueId: string) =>
+      ReviewResolution.parse({
+        id: "res-1",
+        issueId,
+        action: "add_ingredient",
+        structuredPayload: {
+          ingredientId: "ing-mvt-olivenolje",
+          displayQuantity: 5,
+          displayUnit: "g",
+        },
+        createdAt: decidedAt,
+        updatedAt: decidedAt,
+      });
+    const steps = [step("Stek løken i olje.", [1]), step("Stek kjøttet i smør.", [1])];
+    const [before] = detect(...steps);
+    expect(pendingReviewIssues([before!], [decision(before!.id)])).toEqual([]);
+    // Neste kjøring: oljen er på plass, smøret mangler fortsatt.
+    const [after] = detectMissingFryingFatReviewIssues(
+      CANDIDATE,
+      names,
+      [step("Stek løken i olje.", [0, 1]), steps[1]!],
+      "2026-12-26T13:00:00.000Z",
+    );
+    expect(after!.id).toBe(before!.id);
+    expect(pendingReviewIssues([after!], [decision(after!.id)])).toEqual([after]);
   });
 
   it("skeptikerens funn om feil kobling blir et problem på linjen, til den er bekreftet", () => {
