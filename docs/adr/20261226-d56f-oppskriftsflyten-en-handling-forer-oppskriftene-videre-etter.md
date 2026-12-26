@@ -40,6 +40,9 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
    avgrenser kallet til dem (`candidateIds`). Er noe utenfor avgrensningen klart, bestilles ingenting
    (`outside_scope`), fordi kjøringen ville tatt det med. Da bestiller koordinatoren en vanlig kjøring. Utenfor
    prøven er koordinatoren i Dev eier. Kunnskap kaller den selv når en runde er ferdig.
+   *Etter prøven (26.12.2026):* Peder valgte at vakten bare får drive neste pilot, ikke alle oppskrifter fast.
+   Da kaller den uten avgrensning, for ellers kommer nye innsendinger ikke med. Koordinatoren åpner fullmakten
+   når Peder har sagt ja til å starte piloten, og lukker den når oppskriftene er vurdert.
 7. **Tilbakeholdte oppskrifter** (`blocked_on_ingredients`) får ingen vurderingsoppgave fra flyten: de trenger
    data, og en slik oppgave ville stoppet kjøringen de venter på. Mangler dataene fortsatt, og ingen ledig
    oppgave dekker dem, står oppskriften i `attention` med det den mangler.
