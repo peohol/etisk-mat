@@ -54,6 +54,12 @@ describe("animalOriginOf", () => {
     ["Buljongpulver", "sauser_smakstilsetninger", "uncertain"],
     ["Margarin, myk", "fett_olje", "uncertain"],
     ["Mørk sjokolade", "annet", "uncertain"],
+    // Navn regelen ikke kjenner, i kategoriene der sammensatte varer havner (#714)
+    ["Husets saus", "sauser_smakstilsetninger", "uncertain"],
+    ["Aspik", "annet", "uncertain"],
+    ["Hjerte i biter", "annet", "uncertain"],
+    ["Potetgrateng", "annet", "uncertain"],
+    ["Tomatsaus", "sauser_smakstilsetninger", "uncertain"],
     ["Krydderblanding til stekt ris", "krydder_urter", "uncertain"],
     ["Pasta, fersk", "korn", "uncertain"],
     ["Pasta, naturell, fersk, rå", "korn", "uncertain"],
@@ -98,6 +104,9 @@ describe("animalOriginOf", () => {
     ["Vegansk majones", "sauser_smakstilsetninger", "none"],
     ["Plantebasert middagsdeig", "annet", "none"],
     ["Soyasaus", "sauser_smakstilsetninger", "none"],
+    ["Pak choi", "grønnsak", "none"],
+    ["Tamarindpasta", "sauser_smakstilsetninger", "none"],
+    ["Hermetiske tomater", "annet", "none"],
     ["Sukker", "tørrvarer_bakevarer", "none"],
   ])("%s (%s) → %s", (name, category, expected) => {
     expect(animalOriginOf(ingredient(name, category))).toBe(expected);
@@ -117,7 +126,20 @@ describe("animalOriginOf", () => {
     expect(animalOriginOf(ingredient("Husets saus", "annet", { allergens: ["fisk"] }))).toBe(
       "non_vegetarian",
     );
-    expect(animalOriginOf(ingredient("Majones uten egg", "annet", { allergens: [] }))).toBe("none");
+    // Uten egg er ikke det samme som uten noe animalsk.
+    expect(animalOriginOf(ingredient("Majones uten egg", "annet", { allergens: [] }))).toBe(
+      "uncertain",
+    );
+  });
+
+  it("en ukjent vare i «annet» blir kjent når kategorien rettes til grønnsak", () => {
+    const draft = ingredient("Pak choi", "annet");
+    expect(animalOriginOf(draft)).toBe("uncertain");
+    const corrected = applyIngredientDisplayOverride(draft, {
+      ingredientId: "ing-test",
+      category: "grønnsak",
+    });
+    expect(animalOriginOf(corrected)).toBe("none");
   });
 
   it("et nytt visningsnavn skjuler ikke at varen er animalsk", () => {

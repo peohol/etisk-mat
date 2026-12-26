@@ -37,6 +37,9 @@ describe("recipeAllergensOf (#722)", () => {
     "Plantebasert middagsdeig",
     "Pesto",
     "Fersk pasta",
+    "Husets saus",
+    "Tacokrydder",
+    "Pizzakrydder, kjøpt",
   ])("%s har ukjent innhold", (name) => {
     expect(recipeAllergensOf([item(name)]).unknown).toEqual([name.toLowerCase()]);
   });
@@ -50,6 +53,19 @@ describe("recipeAllergensOf (#722)", () => {
   ])("%s (%s) får ikke noe forbehold", (name, category) => {
     const { varying, unknown } = recipeAllergensOf([item(name, category)]);
     expect({ varying, unknown }).toEqual({ varying: [], unknown: [] });
+  });
+
+  it.each<[string, readonly string[], readonly string[]]>([
+    ["Tamari", ["soya"], []],
+    ["Teriyakisaus", ["soya"], ["gluten"]],
+    ["Hoisinsaus", ["soya"], ["gluten"]],
+    ["Skalldyr", ["skalldyr"], []],
+    ["Nutella", ["soya", "melk", "nøtter"], []],
+  ])("%s har kjente allergener", (name, expectedCertain, expectedVarying) => {
+    const result = recipeAllergensOf([item(name, "sauser_smakstilsetninger")]);
+    expect([...result.certain].sort()).toEqual([...expectedCertain].sort());
+    expect(result.varying.flatMap((v) => v.allergens)).toEqual(expectedVarying);
+    expect(result.unknown).toEqual([]);
   });
 
   it("vegansk loff har verken melk eller egg", () => {

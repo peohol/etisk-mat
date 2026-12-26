@@ -111,8 +111,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       eller dyrevelferd 100, og usikre varer som loff får forbehold (#714, ADR 20261226-s80c).
 - [x] Allergener som varierer mellom merker (loff) eller er ukjente (krydderblanding), vises på oppskriften og
       tas med i allergenfilteret (#722).
-- [ ] Nye varer i sauser og «annet» som navneregelen ikke kjenner, skal stå som ukjente til de er vurdert, og en
-      animalsk hovedingrediens uten mengde skal gi «Ikke vurdert» dyrevelferd (#714).
+- [x] Nye varer i sauser og «annet» som navneregelen ikke kjenner, står som ukjente til de er vurdert, og en
+      animalsk hovedingrediens uten mengde gir «Ikke vurdert» dyrevelferd (#714).
 - [ ] Repo-eier avgjør om en rett kan gjøres synlig med «Ikke vurdert» dyrevelferd når ingen godkjent kilde
       dekker ingrediensen (honning, majones) (#714, ADR 0190).
 

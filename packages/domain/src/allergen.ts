@@ -129,7 +129,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
     ],
   },
   skalldyr: {
-    keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill"],
+    keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill", "skalldyr"],
   },
   egg: {
     keywords: [
@@ -175,7 +175,18 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
     keywords: ["peanøtt", "jordnøtt"],
   },
   soya: {
-    keywords: ["soya", "soja", "tofu", "edamame", "miso", "tempeh"],
+    keywords: [
+      "soya",
+      "soja",
+      "tofu",
+      "edamame",
+      "miso",
+      "tempeh",
+      "tamari",
+      "teriyaki",
+      "hoisin",
+      "nutella",
+    ],
   },
   melk: {
     keywords: [
@@ -189,6 +200,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "kasein",
       "laktose",
       "kefir",
+      "nutella",
       "kvarg",
       "skyr",
       // Meierivarer uten et melkeord i navnet (kategorien fanger dem bare når varen er alene).
@@ -258,6 +270,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "pekan",
       "pistasj",
       "makadamia",
+      "nutella",
       "macadamia",
     ],
     excludePrefixes: ["mandelpotet"],

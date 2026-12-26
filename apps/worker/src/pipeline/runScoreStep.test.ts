@@ -23,7 +23,7 @@ function badIngredient(): { ingredient: Ingredient; evidence: EvidenceItem[] } {
     id: "ing-test-bad",
     canonicalName: "Testråvare",
     slug: "test-bad",
-    category: "annet",
+    category: "grønnsak",
     evidenceIds: [],
     status: "needs_review",
     isExampleData: false,
@@ -339,21 +339,27 @@ describe("runScoreStep", () => {
       createdAt: TS,
       updatedAt: TS,
     });
-    const source = { id: "srcmeta-test", sourceType: "database" as const, title: "T", retrievedAt: TS };
-    const lenderHealth = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"].map((u, i) =>
-      EvidenceItem.parse({
-        id: `ev-db-${i}`,
-        subjectType: "ingredient",
-        subjectId: "ing-mvt-sitronsaft",
-        claim: `${u}=1`,
-        dimension: "health",
-        value: 1,
-        valueUnit: u,
-        valueBasis: "per_100g",
-        source,
-        confidence: 0.85,
-        retrievedAt: TS,
-      }),
+    const source = {
+      id: "srcmeta-test",
+      sourceType: "database" as const,
+      title: "T",
+      retrievedAt: TS,
+    };
+    const lenderHealth = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"].map(
+      (u, i) =>
+        EvidenceItem.parse({
+          id: `ev-db-${i}`,
+          subjectType: "ingredient",
+          subjectId: "ing-mvt-sitronsaft",
+          claim: `${u}=1`,
+          dimension: "health",
+          value: 1,
+          valueUnit: u,
+          valueBasis: "per_100g",
+          source,
+          confidence: 0.85,
+          retrievedAt: TS,
+        }),
     );
     const byId = new Map([
       [lender.id, lender],
@@ -440,7 +446,12 @@ describe("runScoreStep", () => {
       updatedAt: TS,
     });
     const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
-    const source = { id: "srcmeta-test", sourceType: "database" as const, title: "T", retrievedAt: TS };
+    const source = {
+      id: "srcmeta-test",
+      sourceType: "database" as const,
+      title: "T",
+      retrievedAt: TS,
+    };
     // Kalorigrunnlag: `welfare-recipe@2.0.0` krever kcal for animalske linjer (ellers «Ikke vurdert»).
     const kcalEv = EvidenceItem.parse({
       id: "ev-km-kcal",
@@ -480,7 +491,11 @@ describe("runScoreStep", () => {
       welfareSources: {
         list: () =>
           Promise.resolve([
-            { ingredientId: "ing-kjernemelk", sourceAnimal: "melkeku", rationale: "kumelkprodukt (test)" },
+            {
+              ingredientId: "ing-kjernemelk",
+              sourceAnimal: "melkeku",
+              rationale: "kumelkprodukt (test)",
+            },
           ]),
       },
     };

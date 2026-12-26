@@ -1,4 +1,10 @@
-import { detectAllergensKeepingImported, mergeAllergens, type Allergen } from "./allergen";
+import {
+  detectAllergensKeepingImported,
+  mergeAllergens,
+  tokenizeIngredientName,
+  type Allergen,
+} from "./allergen";
+import { animalOriginOf } from "./animalOrigin";
 import type { Ingredient } from "./ingredient";
 import {
   BREAD,
@@ -20,7 +26,7 @@ const VARYING_ALLERGENS: readonly { rule: NameRule; allergens: readonly Allergen
   // Talt av Kunnskap blant 123 loffvarer med ingrediensliste (#722).
   { rule: BREAD, allergens: ["melk", "soya", "egg", "sesam"] },
   // Soyasaus brygges oftest med hvete; tamari er uten.
-  { rule: { keywords: ["soyasaus"] }, allergens: ["gluten"] },
+  { rule: { keywords: ["soyasaus", "teriyaki", "hoisin"] }, allergens: ["gluten"] },
   { rule: { keywords: ["sjømat"] }, allergens: ["skalldyr", "bløtdyr", "fisk"] },
 ];
 
@@ -40,6 +46,9 @@ const UNKNOWN_PLANT_CONTENT: NameRule = {
   keywords: ["buljong", "grønnsaksfond", "grønnsakskraft", "soppfond", "soppkraft", "plantebasert"],
 };
 
+/** «Tacokrydder», «grillkrydder»: en blanding, i motsetning til «krydder» som eget ord. */
+const SPICE_MIX = /[\p{L}]krydder$/u;
+
 export interface VaryingAllergens {
   /** Varens navn slik det står i oppskriften, med liten forbokstav. */
   name: string;
@@ -55,7 +64,10 @@ export interface RecipeAllergens {
   unknown: string[];
 }
 
-type AllergenSource = Pick<Ingredient, "canonicalName" | "category" | "allergens" | "animalOrigin">;
+type AllergenSource = Pick<
+  Ingredient,
+  "canonicalName" | "category" | "allergens" | "animalOrigin" | "diet"
+>;
 
 export interface RecipeAllergenItem {
   /** Navnet som vises når ingrediensen ikke finnes. */
@@ -109,7 +121,11 @@ export function recipeAllergensOf(items: readonly RecipeAllergenItem[]): RecipeA
     if (ingredient.allergens !== undefined) continue;
     const names = [ingredient.canonicalName, ...(imported ? [imported.canonicalName] : [])];
     const tokenLists = names.map(contentTokens);
-    if (tokenLists.some(hasUnknownAllergens) || ingredient.animalOrigin === "uncertain") {
+    if (
+      tokenLists.some(hasUnknownAllergens) ||
+      names.some((n) => tokenizeIngredientName(n).some((token) => SPICE_MIX.test(token))) ||
+      animalOriginOf(ingredient) === "uncertain"
+    ) {
       unknown.push(shownName);
       continue;
     }
