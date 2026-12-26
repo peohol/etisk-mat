@@ -113,6 +113,22 @@ regnes med i skårene.
     også kan være et drikkeglass. Kontrolløren ser varen og vurderer om den er samme type som linjen
     (frossen eller fersk). Er varen byttet eller trukket tilbake før kontrollen godkjenner, er forslaget
     utdatert. Endres prisvaren senere, beholder oppskriften vekten som ble kontrollert.
+13. **Smør og olje til steking (tillegg 2026-12-26, issue #728).** Repo-eier valgte «Regn med fett fra
+    Matvaretabellen» for smør og olje til steking i panne eller på brød når kilden ikke oppgir mengden
+    (regel ede46865, for smør, olivenolje, rapsolje og solsikkeolje). Regelen får
+    `grants: ["cooking_fat_estimate"]` (migrasjon 20261226200000), i stedet for `standard_portion`, som
+    ikke passer for stekefett. Tallene er fettet maten tar opp: 3 g per 100 g mat stekt i panne, 10 g for
+    eggerøre, og 5 g smør per brødskive (`cookingFat` i domenet). De kommer fra Matvaretabellens par
+    «stekt i fett» og «stekt uten fett», justert for vanntap med proteininnholdet, og fra målet
+    «pr brødskive» for smør. Agenten leser hva fettet brukes til og hvilke linjer det gjelder. Koden
+    ganger med den kildebelagte vekten av linjene og deler på fettinnholdet i varen (smør 82 %), så det
+    er smøret, ikke fettet, som står på linjen. Leseren ser «ca. 9 g smør» og «anslått mengde». Koden gir
+    ingen mengde når kilden oppgir den selv, ved frityr (pkt. 11), når noe av det som stekes mangler vekt
+    eller er valgfritt, eller når oppskriften har to slags stekefett (tallet gjelder alt fettet samlet).
+    Steking i ovn og fett til å smøre en form er ikke med i regelen; det må agenten og kontrolløren lese av
+    stegene. Endres mengden av det som stekes etterpå, regnes ikke stekefettet om av seg selv. En linje
+    med åpent spørsmål om ingredienskoblingen kan brukes når det lagrede svaret bare bekrefter den
+    ingrediensen linjen har (ADR 0117), fordi linjen da ikke endres.
 
 ## Konsekvenser
 

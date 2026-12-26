@@ -65,6 +65,8 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  *   Kontrolløren vurderer vilkåret (ADR 0190 pkt. 9).
  * - `package_weight`: «1 pakke» uten vekt i kilden får vekten av en vanlig norsk pakke, hentet av koden
  *   fra butikkvaren prisen er regnet ut fra, og merket i notatet (ADR 0184 pkt. 12).
+ * - `cooking_fat_estimate`: smør og olje til steking i panne eller på brød uten oppgitt mengde regnes ut
+ *   av koden fra Matvaretabellen, og merkes som anslag (ADR 0184 pkt. 13).
  */
 export const ClarificationGrant = z.enum([
   "accept_unspecified",
@@ -78,6 +80,7 @@ export const ClarificationGrant = z.enum([
   "counted_spice_without_weight",
   "allow_not_applicable",
   "package_weight",
+  "cooking_fat_estimate",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;
 

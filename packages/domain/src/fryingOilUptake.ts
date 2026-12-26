@@ -52,9 +52,9 @@ export const FRYING_OIL_UPTAKE_STUDIES: readonly FryingOilUptakeStudy[] = [
 export const FRIED_MASS_ASSUMPTION_NOTE =
   "Antakelse: stekt vekt regnes lik rå vekt av ingrediensene som stekes (vann som damper bort ≈ olje som tas opp).";
 
-/** Står det i linjens egen tekst at oljen er til frityr? */
+/** Står det i linjens egen tekst eller kildelinje at oljen er til frityr? */
 export function mentionsDeepFrying(texts: readonly string[]): boolean {
-  return texts.some((text) => /frityr/i.test(text));
+  return texts.some((text) => /frityr|deep[-\s]?fr(?:y|ied)/i.test(text));
 }
 
 /** Opptakstallet for oppskriften: nøyaktig én studie må treffe tittelen, ellers `null`. */

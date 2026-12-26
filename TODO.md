@@ -89,6 +89,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
       «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12). Gjenstår: pris på
       frossen spinat, så pasta med spinat får vekt.
+- [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
+      «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
+      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere. Frityr venter på Peders svar (57c79a60).
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
       ([#718](https://github.com/peohol/etisk-mat/issues/718)).
 - [ ] Følg opp risikobasert CI (ADR 20261212-d125) rundt 19.12: sjekk at nattlig full kjøring ikke

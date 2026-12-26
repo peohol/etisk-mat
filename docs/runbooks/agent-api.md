@@ -332,7 +332,10 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    en mengde, men ingen vekt, f.eks. «1 pakke spinat») krever en mengde som gir vekt, ellers
    `weight_still_missing` (ADR 0190 pkt. 10). Sier kilden bare «1 pakke» eller «1 boks», foreslås
    linjens mengde uendret, og koden henter vekten av butikkvaren prisen bygger på (ADR 0184 pkt. 12);
-   mangler prisen, fylles den først. Blokkerende
+   mangler prisen, fylles den først. Smør og olje til steking i panne, i eggerøre eller på brød regner koden
+   ut når kilden ikke oppgir mengden: legg ved `cookingFat` med `use` (`pan_frying`, `scrambled_eggs` eller
+   `bread_spread`) og `positions` (linjene som stekes eller smøres); `not_derived_quantity` oppgir tallet
+   (ADR 0184 pkt. 13). Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner
    (`missing_servings`, #674): agenten anslår antallet ut fra retten og `recipe.servingsBasis` (hele
    rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser
