@@ -24,6 +24,13 @@ describe("INGREDIENT_DATA_BORROWS (ADR 0130)", () => {
     expect(byId.get("ing-kajennepepper")?.densityFromId).toBe("ing-mvt-chilipulver");
   });
 
+  it("vaniljeekstrakt veier som vann, 1 g/ml, og låner ikke næring (regel c2f57179, #582)", () => {
+    const borrow = INGREDIENT_DATA_BORROWS.find((b) => b.ingredientId === "ing-vaniljeekstrakt");
+    expect(borrow?.nutritionFromId).toBeUndefined();
+    const lender = matvaretabellenImport.ingredients.find((i) => i.id === borrow?.densityFromId);
+    expect(lender?.densityGramPerMl).toBe(1);
+  });
+
   it("rødløk låner næring og tetthet fra løk (ADR 0130)", () => {
     const byId = new Map(INGREDIENT_DATA_BORROWS.map((b) => [b.ingredientId, b] as const));
     expect(byId.get("ing-rodlok")?.nutritionFromId).toBe("ing-mvt-lok");

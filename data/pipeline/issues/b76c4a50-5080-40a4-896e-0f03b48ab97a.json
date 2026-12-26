@@ -15,21 +15,6 @@
       "detectedAt": "2026-12-26T07:22:50.144Z"
     },
     {
-      "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-missing_weight-line4",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "ingredientId": "ing-vaniljeekstrakt",
-      "linePosition": 4,
-      "explanation": "«Vaniljeekstrakt» er ikke med i skårene: mengden er «0,5 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "½ teaspoon vanilla extract or similar"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T07:47:28.300Z"
-    },
-    {
       "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-ill_defined_quantity-line3",
       "kind": "ill_defined_quantity",
       "severity": "blocker",

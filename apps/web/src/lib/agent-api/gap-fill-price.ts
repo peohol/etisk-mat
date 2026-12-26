@@ -43,6 +43,7 @@ import {
 } from "./price-fill-core";
 import { ruleAllowsDrainedFraction, ruleAllowsWaterDensity } from "./gap-rules";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
+import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 
 /**
  * Pris i agentflyten, web-appens del (ADR 0177). Søker og henter varer i Kassalapp med nøkkelen i
@@ -88,7 +89,10 @@ async function findIngredient(key: string): Promise<Ingredient | undefined> {
  * kall; kan de ikke leses, antas ingenting.
  */
 async function massContextFor(ingredient: Ingredient) {
-  const rules = await loadDecidedClarificationRules();
+  const [rules, borrowExpansion] = await Promise.all([
+    loadDecidedClarificationRules(),
+    loadActiveBorrowExpansion(),
+  ]);
   const subject = {
     ingredientId: ingredient.id,
     slug: ingredient.slug,
@@ -97,6 +101,7 @@ async function massContextFor(ingredient: Ingredient) {
   return priceMassContext(ingredient, {
     assumeWaterDensity: ruleAllowsWaterDensity(rules, subject),
     allowDrainedFraction: ruleAllowsDrainedFraction(rules, subject),
+    borrowedDensity: borrowExpansion.borrowedDensityByIngredientId.get(ingredient.id)?.value,
   });
 }
 

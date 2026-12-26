@@ -493,6 +493,22 @@ describe("tetthet og visning av gjeldende pris", () => {
     ).toEqual({ densityGramPerMl: 1.022 });
   });
 
+  it("antakelsen merkes også når den er lagt inn som et datalån fra vann (#582)", () => {
+    const borrowed = { id: "x", canonicalName: "Vaniljeekstrakt", densityGramPerMl: 1 };
+    expect(priceMassContext(borrowed, { assumeWaterDensity: true, borrowedDensity: 1 })).toEqual({
+      densityGramPerMl: 1,
+      densityAssumed: true,
+    });
+    // Uten regelen, eller når lånet kommer fra en annen vare, er tettheten et vanlig datalån.
+    expect(priceMassContext(borrowed, { borrowedDensity: 1 })).toEqual({ densityGramPerMl: 1 });
+    expect(
+      priceMassContext(
+        { ...borrowed, densityGramPerMl: 1.02 },
+        { assumeWaterDensity: true, borrowedDensity: 1.02 },
+      ),
+    ).toEqual({ densityGramPerMl: 1.02 });
+  });
+
   it("begrunnelsen får fast merknad om antakelsen, og underkjenning kjenner den igjen", () => {
     const stored = storedPriceRationale("Vanlig vaniljeekstrakt.", [WATER_DENSITY_ASSUMPTION_NOTE]);
     expect(stored).toBe(`Vanlig vaniljeekstrakt. ${WATER_DENSITY_ASSUMPTION_NOTE}`);
