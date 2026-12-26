@@ -4,7 +4,7 @@
       "id": "s-0",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: hermetiske tomater, koriander, jalapeño, løk, salt og pepper. Du kan bruke hvitløk i tillegg til eller i stedet for pepperen.",
+      "text": "Finn frem alt: hermetiske tomater, koriander, serranochili, løk, salt og pepper. Du kan bruke hvitløk i tillegg til eller i stedet for pepperen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -22,7 +22,7 @@
           "recipeIngredientPosition": 2,
           "displayQuantity": 6,
           "displayUnit": "stk",
-          "note": "etter ønsket styrke, begynn med 3"
+          "note": "serrano, etter ønsket styrke, begynn med 3"
         },
         {
           "recipeIngredientPosition": 3,
@@ -82,13 +82,13 @@
       "id": "s-3",
       "order": 3,
       "kind": "prep",
-      "text": "Skyll og hakk jalapeñoen, og ha den i den middels store bollen sammen med korianderen. Begynn med 3 hvis du er usikker på styrken. Vask hendene godt etterpå.",
+      "text": "Skyll og hakk chilien, og ha den i den middels store bollen sammen med korianderen. Begynn med 3 chilier hvis du er usikker på styrken. Vask hendene godt etterpå.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2,
           "displayQuantity": 6,
           "displayUnit": "stk",
-          "note": "etter ønsket styrke, begynn med 3"
+          "note": "serrano, etter ønsket styrke, begynn med 3"
         }
       ],
       "equipment": [
@@ -120,7 +120,7 @@
       "id": "s-5",
       "order": 5,
       "kind": "combine",
-      "text": "Tilsett koriander og jalapeño fra den middels store bollen i blenderen.",
+      "text": "Tilsett koriander og chili fra den middels store bollen i blenderen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 1
