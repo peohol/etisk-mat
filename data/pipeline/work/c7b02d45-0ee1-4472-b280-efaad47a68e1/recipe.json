@@ -1219,10 +1219,12 @@
       "middag"
     ],
     "servingRoles": [
-      "tilbehor"
+      "tilbehor",
+      "snacks"
     ],
     "dishTypes": [
-      "saus_dressing"
+      "saus_dressing",
+      "dipp_rore"
     ]
   },
   "status": "published",

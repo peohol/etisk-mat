@@ -38,14 +38,16 @@ rettstype er ikke grunn nok.
 ### Serveringsrolle
 
 - **Hovedrett:** porsjonen må kunne bære et måltid, også frokost eller lunsj. Se på mengden, ikke navnet:
-  linsesuppe med mye linser er hovedrett, mens en lett grønnsaksuppe er forrett og smårett.
+  linsesuppe med mye linser er hovedrett, mens en lett grønnsaksuppe er forrett og smårett. Eggerøre av
+  tre egg er hovedrett, mens ett speilegg er smårett og tilbehør.
 - **Forrett og smårett:** bare når retten vanligvis serveres slik. En mindre porsjon av en hovedrett
   teller ikke.
 - **Tilbehør:** serveres vanligvis sammen med noe annet. En salat er tilbehør, og i tillegg smårett når
-  den har nok i seg til å stå alene (feta, bulgur).
+  den har nok i seg til å stå alene (feta, bulgur). En salat som vanligvis serveres for seg selv før
+  maten, som caprese, er forrett og smårett i stedet.
 - **Dessert:** serveres naturlig som avslutning på et måltid. Kaffebakst som bananbrød er snacks, ikke
   dessert.
-- **Snacks:** typisk småspising. Guacamole og salsa får snacks i tillegg til tilbehør fordi de vanligvis
+- **Snacks:** typisk småspising. Guacamole og salsa (også pico de gallo) får snacks i tillegg til tilbehør fordi de vanligvis
   også spises med chips. Andre dipper og sauser er bare tilbehør.
 
 ### Rettstype
@@ -53,8 +55,8 @@ rettstype er ikke grunn nok.
 - **Ovnsrett:** bare når ovnen kjennetegner retten (lasagne, ovnsbakte grønnsaker). Kaker og brød får
   ikke ovnsrett.
 - **Saus og dressing / dipp og røre:** saus og dressing helles eller skjes over maten. Dipp og røre er
-  tykk nok til å dyppe i. Tzatziki og salsa er begge deler, guacamole er bare dipp og røre, og pico de
-  gallo er bare saus og dressing.
+  tykk nok til å dyppe i. Tzatziki og salsa (også pico de gallo) er begge deler, mens guacamole er bare
+  dipp og røre.
 - **Kake / annen bakst:** søt formkake er kake, også når den heter brød (bananbrød).
 - **Pålegg:** mat laget for å ha på brød. Egg som kan ligge på en brødskive, er ikke pålegg.
 - Egg, falafel, bruschetta, potetmos og fries har ingen passende rettstype. Da står feltet tomt.
@@ -65,7 +67,8 @@ rettstype er ikke grunn nok.
 |---|---|---|---|
 | Havregrøt | Frokost, kveldsmat | Hovedrett | Grøt |
 | Arme riddere | Frokost, kveldsmat | Hovedrett, dessert | – |
-| Speilegg (ett egg) | Frokost, lunsj, kveldsmat | Hovedrett, tilbehør | – |
+| Speilegg (ett egg) | Frokost, lunsj, kveldsmat | Smårett, tilbehør | – |
+| Caprese | Lunsj, middag | Forrett, smårett | Salat |
 | Bananbrød | Mellommåltid | Snacks | Kake |
 | Lasagne | Middag | Hovedrett | Pastarett, ovnsrett |
 | Rød linsegryte | Lunsj, middag | Hovedrett | Gryterett |
