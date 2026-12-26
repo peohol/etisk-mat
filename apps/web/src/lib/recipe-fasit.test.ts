@@ -10,7 +10,7 @@ import {
 } from "@etisk-mat/domain";
 import { expandPriceSnapshots } from "@etisk-mat/public-data";
 import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
-import { ingredientFileIdForDbId } from "@/data/ingredient-id-bridge";
+import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
 import {
@@ -103,7 +103,7 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
       const fasit = fasitFor(slug);
       if (fasit === undefined)
         throw new Error(`Oppskriftsgrunnlaget har «${slug}», som mangler fasit.`);
-      const deviations = compareWithSiteRecipe(fasit, site, ingredientFileIdForDbId);
+      const deviations = compareWithSiteRecipe(fasit, site, canonicalIngredientId);
       if (deviations.length > 0) {
         throw new Error(
           formatDeviations(slug, deviations, "Fasiten har andre linjer enn nettstedet"),
@@ -116,7 +116,7 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
     const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
     const fasit = fasitFor("speilegg")!;
     const where = (changed: RecipeFasit) =>
-      compareWithSiteRecipe(changed, site, ingredientFileIdForDbId).map((d) => d.where);
+      compareWithSiteRecipe(changed, site, canonicalIngredientId).map((d) => d.where);
     expect(where(fasit)).toEqual([]);
     // Fasiten slik den var før #652: bare egget, mens nettstedet har pepper og havsalt.
     expect(where({ ...fasit, lines: fasit.lines.slice(0, 1) })).toEqual([
@@ -136,7 +136,7 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
     const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
     const changed = structuredClone(fasitFor("speilegg")!);
     changed.lines[1]!.line.note = "et annet notat";
-    expect(compareWithSiteRecipe(changed, site, ingredientFileIdForDbId)).toEqual([]);
+    expect(compareWithSiteRecipe(changed, site, canonicalIngredientId)).toEqual([]);
   });
 });
 

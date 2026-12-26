@@ -259,7 +259,7 @@ function calculationLine(line: RecipeIngredient): string {
 export function compareWithSiteRecipe(
   fasit: RecipeFasit,
   site: FasitSiteRecipe,
-  toFileId: (dbId: string) => string | undefined,
+  toFileId: (id: string) => string,
 ): FasitDeviation[] {
   const deviations: FasitDeviation[] = [];
   if (fasit.servings !== site.servings) {
@@ -270,7 +270,7 @@ export function compareWithSiteRecipe(
   }
   const siteLines = site.ingredients.map((line) => ({
     ...line,
-    ingredientId: toFileId(line.ingredientId) ?? line.ingredientId,
+    ingredientId: toFileId(line.ingredientId),
   }));
   for (let i = 0; i < Math.max(fasit.lines.length, siteLines.length); i += 1) {
     const own = fasit.lines[i]?.line;
