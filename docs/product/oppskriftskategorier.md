@@ -4,7 +4,8 @@ Faglig praksis for hvordan oppskrifter kategoriseres i tre uavhengige dimensjone
 man det vanligvis?), **serveringsrolle** (hvilken funksjon har retten i måltidet?) og **rettstype** (hva
 slags mat er det?). Den autoritative listen over kategorier, med ett kort kriterium for hver, er
 [`recipeCategory.ts`](../../packages/domain/src/recipeCategory.ts). Dette dokumentet utdyper kriteriene og
-lister ikke opp kategoriene på nytt.
+lister ikke opp kategoriene på nytt. Kriteriene går inn i importprompten, så endres ett av dem, økes versjonen av
+`recipeStandardization` i `packages/prompts/src/versions.ts` i samme PR.
 
 ## Slik vurderer du en oppskrift
 
