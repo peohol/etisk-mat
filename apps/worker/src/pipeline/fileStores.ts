@@ -449,6 +449,30 @@ export async function saveWorkRecipe(
   await writeJson(path.join(dir, "recipe.json"), validateOrThrow(Recipe, recipe, "Recipe"));
 }
 
+/**
+ * Lagrer oppskriften i utkastet og arbeidskopien samtidig. Brukes når oppskriften endres utenfor et vanlig
+ * steg, slik at neste kjøring bygger på den samme oppskriften (#798).
+ */
+export async function saveRecipeAndWorkCopy(
+  baseDir: string,
+  candidateId: string,
+  recipe: Recipe,
+): Promise<void> {
+  await updateImportedRecipe(baseDir, recipe);
+  await saveWorkRecipe(baseDir, candidateId, recipe);
+}
+
+/**
+ * Gjør arbeidskopien lik oppskriften i `recipes/`, som er fasiten. Kalles før en ferdig oppskrift skåres på
+ * nytt: ellers går rettelser som bare er gjort i oppskriften, tapt når arbeidskopien skrives tilbake (#798).
+ */
+export async function resetWorkCopyFromRecipe(baseDir: string, candidateId: string): Promise<void> {
+  const imported = (await listImportedRecipes(baseDir)).find(
+    (entry) => entry.candidateId === candidateId,
+  );
+  if (imported) await saveWorkRecipe(baseDir, candidateId, imported.recipe);
+}
+
 /** Kandidatens arbeidskopi av oppskriften (`work/<id>/recipe.json`), eller `undefined` uten fil. */
 export async function loadWorkRecipe(
   baseDir: string,

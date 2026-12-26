@@ -12,7 +12,10 @@
       "displayUnit": "g",
       "canonicalQuantity": 45,
       "canonicalUnit": "g",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "½ cup (45 g) rolled oats or other grain"
+      ]
     },
     {
       "ingredientId": "ing-mvt-vann",
@@ -20,7 +23,10 @@
       "displayUnit": "ml",
       "canonicalQuantity": 180,
       "canonicalUnit": "ml",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "¾ cup (180 ml) water"
+      ]
     },
     {
       "ingredientId": "ing-mvt-melk",
@@ -28,7 +34,10 @@
       "displayUnit": "ml",
       "canonicalQuantity": 180,
       "canonicalUnit": "ml",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "¾ cup (180 ml) milk"
+      ]
     }
   ],
   "equipment": [

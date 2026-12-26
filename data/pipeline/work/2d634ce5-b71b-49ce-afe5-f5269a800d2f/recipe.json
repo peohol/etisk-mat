@@ -10,152 +10,225 @@
       "ingredientId": "ing-kokt-ris",
       "unspecifiedQuantity": true,
       "note": "helst kald, tidligere kokt ris",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Cooked rice (leftover rice that has been left refrigerated works well)"
+      ]
     },
     {
       "ingredientId": "ing-mvt-soyasaus",
       "unspecifiedQuantity": true,
       "note": "etter smak",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Soy sauce"
+      ]
     },
     {
       "ingredientId": "ing-mvt-rapsolje",
       "unspecifiedQuantity": true,
       "note": "til steking",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Oil"
+      ]
     },
     {
       "ingredientId": "ing-mvt-erter",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Peas"
+      ]
     },
     {
       "ingredientId": "ing-bonnespirer",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Bean sprouts"
+      ]
     },
     {
       "ingredientId": "ing-pak-choi",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Bok choy"
+      ]
     },
     {
       "ingredientId": "ing-mvt-kidneybonner",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Kidney beans"
+      ]
     },
     {
       "ingredientId": "ing-sopp",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Mushroom"
+      ]
     },
     {
       "ingredientId": "ing-mvt-gulrot",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Carrot"
+      ]
     },
     {
       "ingredientId": "ing-mvt-mais",
       "unspecifiedQuantity": true,
       "note": "hermetisk eller frossen, etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Sweet corn"
+      ]
     },
     {
       "ingredientId": "ing-mvt-tofu",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Fried tofu"
+      ]
     },
     {
       "ingredientId": "ing-mvt-egg",
       "unspecifiedQuantity": true,
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Egg"
+      ]
     },
     {
       "ingredientId": "ing-mvt-lok",
       "unspecifiedQuantity": true,
       "note": "eller sjalottløk, vårløk eller hvitløk",
       "optional": false,
-      "form": "finhakket"
+      "form": "finhakket",
+      "sourceLines": [
+        "Aromatics (e.g. onion, shallot, scallion, garlic)"
+      ]
     },
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
       "section": "Krydder",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Black pepper"
+      ]
     },
     {
       "ingredientId": "ing-mvt-sukker",
       "unspecifiedQuantity": true,
       "note": "en klype eller to",
       "section": "Krydder",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "Sugar"
+      ]
     },
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
       "note": "etter smak",
       "section": "Krydder",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Salt"
+      ]
     },
     {
       "ingredientId": "ing-chili",
       "unspecifiedQuantity": true,
       "note": "etter ønske",
       "section": "Krydder",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Chilli pepper"
+      ]
     },
     {
       "ingredientId": "ing-krydder-til-stekt-ris",
       "unspecifiedQuantity": true,
       "note": "ferdig krydderblanding til stekt ris, etter ønske",
       "section": "Krydder",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Fried rice spice"
+      ]
     },
     {
       "ingredientId": "ing-kylling",
       "unspecifiedQuantity": true,
       "section": "Kjøtt (valgfritt)",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Chicken"
+      ]
     },
     {
       "ingredientId": "ing-svin-char-siu",
       "unspecifiedQuantity": true,
       "note": "kinesisk bbq-svin",
       "section": "Kjøtt (valgfritt)",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Char siu (Chinese barbecue pork)"
+      ]
     },
     {
       "ingredientId": "ing-oksekjott",
       "unspecifiedQuantity": true,
       "section": "Kjøtt (valgfritt)",
       "optional": true,
-      "form": "marinert"
+      "form": "marinert",
+      "sourceLines": [
+        "Marinated beef"
+      ]
     },
     {
       "ingredientId": "ing-svinekjott",
       "unspecifiedQuantity": true,
       "section": "Kjøtt (valgfritt)",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Pork"
+      ]
     },
     {
       "ingredientId": "ing-sjomat",
       "unspecifiedQuantity": true,
       "note": "tilsett karripulver for karrismak",
       "section": "Kjøtt (valgfritt)",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Seafood (add curry powder for curry flavor)"
+      ]
     },
     {
       "ingredientId": "ing-mvt-reker",
       "unspecifiedQuantity": true,
       "section": "Kjøtt (valgfritt)",
-      "optional": true
+      "optional": true,
+      "sourceLines": [
+        "Prawns",
+        "Shrimps"
+      ]
     }
   ],
   "equipment": [],

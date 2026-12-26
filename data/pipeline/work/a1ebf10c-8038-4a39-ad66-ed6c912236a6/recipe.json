@@ -11,7 +11,10 @@
       "ingredientId": "ing-mvt-egg",
       "displayQuantity": 1,
       "displayUnit": "stk",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "1 egg"
+      ]
     }
   ],
   "equipment": [

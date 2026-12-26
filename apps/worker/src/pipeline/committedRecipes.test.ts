@@ -225,18 +225,10 @@ describe("mengdene er like overalt (#695)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("arbeidskopien har samme mengder som oppskriften", () => {
-    const quantities = (recipe: Recipe) =>
-      recipe.ingredients.map((line) => [
-        line.displayQuantity,
-        line.displayQuantityMin,
-        line.displayUnit,
-        line.countedUnit,
-        line.canonicalQuantity,
-        line.canonicalUnit,
-      ]);
+  // Hele linjen, også ingrediens-id og kildelinjer: en ny kjøring bygger på arbeidskopien (#798).
+  it("arbeidskopien har samme ingredienslinjer som oppskriften", () => {
     for (const { recipe, workCopy } of committed) {
-      if (workCopy) expect(quantities(workCopy), recipe.id).toEqual(quantities(recipe));
+      if (workCopy) expect(workCopy.ingredients, recipe.id).toEqual(recipe.ingredients);
     }
   });
 });

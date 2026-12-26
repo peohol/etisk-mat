@@ -11,7 +11,12 @@ import {
   FillInTemplate,
   handleFillIn,
 } from "./fillInCli";
-import { createFilePipelineStores, ensurePipelineDirs, loadCandidate } from "./fileStores";
+import {
+  createFilePipelineStores,
+  ensurePipelineDirs,
+  listImportedRecipes,
+  loadCandidate,
+} from "./fileStores";
 
 /**
  * Admin-utfylling (ADR 0095): mal-skriving, masse-apply på oppskriftslinja, og re-inntak av en
@@ -215,6 +220,15 @@ describe("handleFillIn (ende-til-ende)", () => {
       JSON.stringify(parkedRecipe(), null, 2),
       "utf8",
     );
+    await writeFile(
+      path.join(baseDir, "recipes", "recipe-guac.json"),
+      JSON.stringify({
+        recipe: parkedRecipe(),
+        sourceIngredientLines: [],
+        candidateId: "cand-guac",
+      }),
+      "utf8",
+    );
   }
 
   it("--list viser tilbakeholdte kandidater med arbeidslista", async () => {
@@ -325,6 +339,8 @@ describe("handleFillIn (ende-til-ende)", () => {
     const line = recipe.ingredients.find((l) => l.ingredientId === "ing-avokado");
     expect(line?.canonicalQuantity).toBe(200);
     expect(line?.canonicalUnit).toBe("g");
+    // Oppskriften følger med, ellers mister en senere ny kjøring vekten (#798).
+    expect((await listImportedRecipes(baseDir))[0]?.recipe.ingredients).toEqual(recipe.ingredients);
   });
 
   it("--apply mapper miljø (injisert impact-fixtur) og re-innta kandidaten", async () => {

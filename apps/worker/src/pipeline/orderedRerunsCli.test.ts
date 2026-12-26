@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { loadCandidate } from "./fileStores";
+import { loadCandidate, loadWorkRecipe } from "./fileStores";
 import { handleOrderedReruns, type RerunOrder } from "./orderedRerunsCli";
 
 const REVIEWED = "2026-12-26T08:00:00.000Z";
@@ -79,6 +79,29 @@ describe("handleOrderedReruns", () => {
     });
     await run(orders);
     expect(await status("c2")).toBe("published");
+  });
+
+  it("starter fra oppskriften når arbeidskopien er eldre, så rettelser ikke går tapt (#798)", async () => {
+    const recipe = (line: object) => ({
+      id: "recipe-c2",
+      title: "Tzatziki",
+      slug: "tzatziki",
+      servings: 2,
+      ingredients: [
+        { displayQuantity: 5, displayUnit: "g", canonicalQuantity: 5, canonicalUnit: "g", ...line },
+      ],
+      steps: ["Bland."],
+      source: { id: "s", sourceType: "database", title: "Testkilde", retrievedAt: REVIEWED },
+      createdAt: REVIEWED,
+      updatedAt: REVIEWED,
+    });
+    const corrected = { ingredientId: "ing-mvt-majones", sourceLines: ["5 g majones"] };
+    await addCandidate("c2", "published");
+    await writeJson("recipes/recipe-c2.json", { recipe: recipe(corrected), candidateId: "c2" });
+    await writeJson("work/c2/recipe.json", recipe({ ingredientId: "ing-majones" }));
+
+    await run([{ candidateId: "c2", requestedAt: "2026-12-26T09:00:00.000Z" }]);
+    expect((await loadWorkRecipe(baseDir, "c2"))?.ingredients[0]).toMatchObject(corrected);
   });
 
   it("skårer ikke på nytt når bestillingen gjaldt ny henting av kilden (#786)", async () => {
