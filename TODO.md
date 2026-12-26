@@ -48,6 +48,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
+- [ ] Ingen anslåtte tall i importerte oppskrifter ([#674](https://github.com/peohol/etisk-mat/issues/674),
+      høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
+      kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
+      Gjenstår: hvordan et anslått antall skal vises og avklares (Peders valg), også for gresk salat,
+      speilegg og tzatziki, som alt ligger på nettstedet.
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
@@ -77,7 +82,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 ## Senere
 
-- [ ] Pipeline-funn: porsjoner, kanonisering, DB-aliaser og regler pipelinen ikke leser
+- [ ] Pipeline-funn: kanonisering, DB-aliaser og regler pipelinen ikke leser
       ([#610](https://github.com/peohol/etisk-mat/issues/610), lav).
 - [ ] Avpublisering av oppskrifter ([#612](https://github.com/peohol/etisk-mat/issues/612), lav).
 - [ ] Matlagingsmodus og mengder: gjenstående ønsker

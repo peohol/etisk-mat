@@ -68,10 +68,11 @@ export const GAP_DIMENSION_LABEL: Record<IngredientGapDimension, string> = {
   price: "Pris",
 };
 
-/** Hva som mangler før en oppskrift er publiseringsklar (ADR 0190): områdene pluss vekt. */
+/** Hva som mangler før en oppskrift er publiseringsklar (ADR 0190): områdene pluss vekt og porsjoner. */
 export const READINESS_GAP_LABEL: Record<RecipeReadinessDimension, string> = {
   ...GAP_DIMENSION_LABEL,
   weight: "Vekt (mengden kan ikke regnes om til gram)",
+  servings: "Antall porsjoner",
 };
 
 /** Hva slags arbeid en avgjørelse gjelder for (agentoppgavetyper i hverdagsspråk). */

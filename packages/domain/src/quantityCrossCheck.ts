@@ -214,6 +214,22 @@ export function quantityFoundInText(
   return false;
 }
 
+/**
+ * Fjerner en vekt modellen har anslått på en telt linje («3 skiver» → 90 g). Vekten av et stykke eller
+ * en del («skive», «fedd») skal komme fra ingrediensens kildebelagte fakta (`gramPerPiece`,
+ * `gramPerCountedUnit`), og mangler ellers synlig (prinsipp 9, #674). Vekten beholdes bare når
+ * kildelinjen selv oppgir den, samlet eller per stykk («2 cans (400 g each)»). Ren funksjon.
+ */
+export function withoutEstimatedPieceMass(line: RecipeIngredient): RecipeIngredient {
+  const { canonicalQuantity, canonicalUnit, ...rest } = line;
+  if (line.displayUnit !== "stk" || canonicalQuantity === undefined || !canonicalUnit) return line;
+  const count = line.displayQuantity ?? 1;
+  const statedInSource = [canonicalQuantity, canonicalQuantity / count].some((displayQuantity) =>
+    quantityFoundInText(line.sourceLines ?? [], { displayQuantity, displayUnit: canonicalUnit }),
+  );
+  return statedInSource ? line : rest;
+}
+
 /** Høyeste verdi i intervallet, i visningsenheter («14–16 oz» → 454 g, «2–3 tbsp» → 3 ss). */
 function highestQuantity(range: SourceQuantityRange): {
   displayQuantity: number;

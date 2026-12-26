@@ -4,6 +4,7 @@
   "slug": "caprese-salat",
   "description": "Enkel italiensk salat av tomat, mozzarella og basilikum, dryppet med olivenolje og balsamico.",
   "servings": 2,
+  "servingsNotInSource": true,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-tomat",

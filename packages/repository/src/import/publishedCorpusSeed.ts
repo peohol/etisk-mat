@@ -21,7 +21,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Ingredient, Recipe, SourceMetadata, SourceRecord } from "@etisk-mat/domain";
+import {
+  Ingredient,
+  isReadyForCatalog,
+  Recipe,
+  SourceMetadata,
+  SourceRecord,
+} from "@etisk-mat/domain";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { findSourceRecord } from "@etisk-mat/sources";
 import type { Repository } from "../types";
@@ -174,7 +180,7 @@ export function preparePublishedCorpusSeed(
   const allowlist = options.allowlist;
   const publishedRaw = raw.recipes.flatMap((value) => {
     const parsed = Recipe.safeParse(value);
-    if (!parsed.success || parsed.data.status !== "published") return [];
+    if (!parsed.success || !isReadyForCatalog(parsed.data)) return [];
     if (allowlist !== undefined && !allowlist.has(parsed.data.id)) return [];
     return [parsed.data];
   });
@@ -378,8 +384,18 @@ async function persistPreparedCorpus(
 ): Promise<SeedPhaseResult<PublishedCorpusEntityKind>[]> {
   return [
     await persistPhase("sourceRecord", prepared.sourceRecords, repositories.sourceRecords, true),
-    await persistPhase("sourceSnapshot", prepared.sourceSnapshots, repositories.sourceSnapshots, true),
-    await persistPhase("ingredientDraft", prepared.ingredientDrafts, repositories.ingredients, true),
+    await persistPhase(
+      "sourceSnapshot",
+      prepared.sourceSnapshots,
+      repositories.sourceSnapshots,
+      true,
+    ),
+    await persistPhase(
+      "ingredientDraft",
+      prepared.ingredientDrafts,
+      repositories.ingredients,
+      true,
+    ),
     await persistPhase("recipe", prepared.recipes, repositories.recipes, true),
   ];
 }
@@ -426,7 +442,7 @@ export function prepareSinglePublishedRecipeProjection(
     .map((value) => Recipe.safeParse(value))
     .find((parsed) => parsed.success && parsed.data.id === recipeId);
   if (!rawMatch?.success) return { status: "not_found" };
-  if (rawMatch.data.status !== "published") return { status: "not_published" };
+  if (!isReadyForCatalog(rawMatch.data)) return { status: "not_published" };
   if (options.allowlist !== undefined && !options.allowlist.has(recipeId)) {
     return { status: "not_allowlisted" };
   }
@@ -459,7 +475,9 @@ export function prepareSinglePublishedRecipeProjection(
   }
   const recipes = [...includedRecipes.values()];
 
-  const ingredientIds = new Set(recipes.flatMap((r) => r.ingredients.map((line) => line.ingredientId)));
+  const ingredientIds = new Set(
+    recipes.flatMap((r) => r.ingredients.map((line) => line.ingredientId)),
+  );
   const ingredientDrafts = prepared.ingredientDrafts.filter((draft) => ingredientIds.has(draft.id));
   const recipeSnapshotIds = new Set(recipes.map((r) => r.source.id));
   const sourceSnapshots = prepared.sourceSnapshots.filter((snapshot) =>
@@ -470,9 +488,7 @@ export function prepareSinglePublishedRecipeProjection(
       .map((snapshot) => snapshot.sourceRecordId)
       .filter((id): id is string => id !== undefined),
   );
-  const sourceRecords = prepared.sourceRecords.filter((record) =>
-    snapshotRecordIds.has(record.id),
-  );
+  const sourceRecords = prepared.sourceRecords.filter((record) => snapshotRecordIds.has(record.id));
 
   return {
     status: "ready",
@@ -520,7 +536,9 @@ function collectMatvaretabellenGroundingIds(
     const parsed = Ingredient.safeParse(rawDraft);
     if (parsed.success) draftFixtureByRemappedId.set(mapId(parsed.data.id), parsed.data.id);
   }
-  const borrowsByBorrower = new Map(INGREDIENT_DATA_BORROWS.map((borrow) => [borrow.ingredientId, borrow]));
+  const borrowsByBorrower = new Map(
+    INGREDIENT_DATA_BORROWS.map((borrow) => [borrow.ingredientId, borrow]),
+  );
   for (const draft of prepared.ingredientDrafts) {
     const fixtureId = draftFixtureByRemappedId.get(draft.id);
     if (fixtureId === undefined) continue;
@@ -600,9 +618,23 @@ export async function projectPublishedRecipe(
     ...collectInvariantErrors(prepared, matvaretabellenIngredientIds),
   ];
   if (errors.length > 0) {
-    return { status: "ready", projection: prepared, matvaretabellen, phases: [], errors, wrote: false };
+    return {
+      status: "ready",
+      projection: prepared,
+      matvaretabellen,
+      phases: [],
+      errors,
+      wrote: false,
+    };
   }
 
   const phases = await persistPreparedCorpus(repositories, prepared);
-  return { status: "ready", projection: prepared, matvaretabellen, phases, errors: [], wrote: true };
+  return {
+    status: "ready",
+    projection: prepared,
+    matvaretabellen,
+    phases,
+    errors: [],
+    wrote: true,
+  };
 }

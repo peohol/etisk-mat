@@ -17,6 +17,7 @@ import {
   loadLiveCatalogAllowlist,
   loadPipelineCorpus,
   preparePublishedCorpusSeed,
+  prepareSinglePublishedRecipeProjection,
   seedPublishedCorpus,
   type PublishedCorpusSeedRepositories,
   type RawPipelineCorpus,
@@ -142,6 +143,15 @@ describe("preparePublishedCorpusSeed", () => {
     expect(prepared.recipes.map((recipe) => recipe.id)).toEqual(["recipe-demo"]);
   });
 
+  it("tar ikke med en oppskrift der antallet porsjoner er et anslag (#674)", () => {
+    const raw: RawPipelineCorpus = {
+      recipes: [publishedRecipeFixture({ servingsNotInSource: true })],
+      ingredientDrafts: [DRAFT_FIXTURE],
+    };
+    expect(preparePublishedCorpusSeed(raw).recipes).toEqual([]);
+    expect(prepareSinglePublishedRecipeProjection(raw, "recipe-demo").status).toBe("not_published");
+  });
+
   it("ADR 0157: allowlist begrenser til godkjente oppskrifter", () => {
     const raw: RawPipelineCorpus = {
       recipes: [
@@ -264,7 +274,11 @@ describe("seedPublishedCorpus (in-memory)", () => {
     const mapId = createFixtureIdToUuidMapper();
     // En «spøkelses»-oppskrift ligger alt i databasen (fra en tidligere seed).
     await repos.recipes.upsert(
-      publishedRecipeFixture({ id: mapId("recipe-ghost"), slug: "ghost", externalId: "recipe-ghost" }),
+      publishedRecipeFixture({
+        id: mapId("recipe-ghost"),
+        slug: "ghost",
+        externalId: "recipe-ghost",
+      }),
     );
 
     const result = await seedPublishedCorpus(repos, {
@@ -283,7 +297,11 @@ describe("seedPublishedCorpus (in-memory)", () => {
     const repos = makeRepos();
     const mapId = createFixtureIdToUuidMapper();
     await repos.recipes.upsert(
-      publishedRecipeFixture({ id: mapId("recipe-ghost"), slug: "ghost", externalId: "recipe-ghost" }),
+      publishedRecipeFixture({
+        id: mapId("recipe-ghost"),
+        slug: "ghost",
+        externalId: "recipe-ghost",
+      }),
     );
 
     const result = await seedPublishedCorpus(repos, { raw: rawCorpus(), mapId });

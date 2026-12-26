@@ -4,6 +4,7 @@
   "slug": "bruschetta",
   "description": "Ristet brød gnidd med hvitløk og ringlet med olivenolje. Toppes med ferske råvarer etter ønske.",
   "servings": 4,
+  "servingsNotInSource": true,
   "totalTimeMinutes": 10,
   "ingredients": [
     {

@@ -33,9 +33,14 @@ describe("recipeExtractionPrompt", () => {
   });
 
   it("instruerer trinn-nevnte ingredienser og seksjoner (ADR 0054)", () => {
-    expect(PROMPT_VERSIONS.recipeExtraction).toContain("0.2.1");
+    expect(PROMPT_VERSIONS.recipeExtraction).toContain("0.3.0");
     expect(prompt).toContain("kun nevnes i fremgangsmåten");
     expect(prompt).toContain("ingredientSections");
+  });
+
+  it("krever kildens egne ord for antall porsjoner, og forbyr anslag (#674)", () => {
+    expect(prompt).toContain('"servingsText"');
+    expect(prompt).toContain("Anslå ALDRI antallet");
   });
 });
 
@@ -47,7 +52,7 @@ describe("recipeStandardizationPrompt (v0.6.0 med stilguide)", () => {
 
   it("inkluderer ny versjon og ALLE stilguide-reglene", () => {
     expect(prompt).toContain(PROMPT_VERSIONS.recipeStandardization);
-    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.9.0");
+    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.10.0");
     for (const rule of RECIPE_STYLE_RULES) {
       expect(prompt).toContain(rule);
     }
@@ -70,6 +75,11 @@ describe("recipeStandardizationPrompt (v0.6.0 med stilguide)", () => {
     expect(prompt).toContain("ALDRI estimer");
     expect(prompt).toContain('"section"');
     expect(prompt).toContain("mangler i ingredienslisten");
+  });
+
+  it("ber aldri om anslått vekt på stykker og deler (#674)", () => {
+    expect(prompt).toContain("Anslå ALDRI vekten av et stykke eller en del");
+    expect(prompt).not.toContain("≈");
   });
 
   it("forventer typisk ExtractedRecipe-JSON som inndata", () => {
