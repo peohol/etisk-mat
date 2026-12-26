@@ -42,6 +42,10 @@ const withoutPieceWeight = pick(
 const withoutPrice = pick("mangler pris", (i) => !hasPrice(i.id));
 const withPrice = pick("har pris", (i) => hasPrice(i.id));
 
+const pricedIngredient = pick("har pris fra Kassalapp", (i) =>
+  SEED_PRICE_EXPANSION.observationByIngredientId.has(i.id),
+);
+
 const base = loadFallbackRecipes().find((recipe) => recipe.slug === "tzatziki")!;
 
 function viewWith(lines: RecipeIngredient[]) {
@@ -114,6 +118,29 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     // Linjen med pris har fortsatt sitt bidrag; linjen uten har ingen kostnad (ikke 0).
     expect(view.ingredientContributions[0]!.priceCentralNok).toBeGreaterThan(0);
     expect(view.ingredientContributions[1]!.priceCentralNok).toBeUndefined();
+  });
+
+  it("pris over ett år gammel hos kilden: retten har pris, og det står hvilken som er gammel (#640)", () => {
+    const viewWithPriceDate = (sourcePriceDate: string | undefined) => {
+      const observations = new Map(SEED_PRICE_EXPANSION.observationByIngredientId);
+      observations.set(pricedIngredient.id, {
+        ...observations.get(pricedIngredient.id)!,
+        sourcePriceDate,
+      });
+      return pipelineRecipeView(
+        Recipe.parse({ ...base, ingredients: [grams(pricedIngredient.id, 100)] }),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { ...SEED_PRICE_EXPANSION, observationByIngredientId: observations },
+      );
+    };
+    const old = viewWithPriceDate("2023-04-14T07:00:53.000Z");
+    expect(old.pricePerServingNok).toBeGreaterThan(0);
+    expect(old.priceOutdatedIngredients).toEqual([pricedIngredient.canonicalName]);
+    // Ukjent dato er ikke det samme som gammel.
+    expect(viewWithPriceDate(undefined).priceOutdatedIngredients).toEqual([]);
   });
 
   it("ingen linjer med pris: ingen kr per porsjon og ingen priskilde", () => {
