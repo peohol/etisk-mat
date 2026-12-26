@@ -3,7 +3,10 @@ import type { Ingredient, IngredientReviewDecision } from "@etisk-mat/domain";
 
 vi.mock("server-only", () => ({}));
 
-const { mergeIngredientCatalogue } = await import("./ingredient-catalogue");
+const { loadCatalogueIngredientBySlug, mergeIngredientCatalogue } =
+  await import("./ingredient-catalogue");
+const { loadGapCatalogueIngredients } = await import("./published-ingredients");
+const { loadPipelineReference } = await import("./published-recipes");
 
 const ingredient = (id: string, extra: Partial<Ingredient> = {}): Ingredient =>
   ({
@@ -54,4 +57,27 @@ describe("hvilke ingredienser katalogen viser (#608)", () => {
     const sameSlug = ingredient("ing-korpus", { slug: "tomat" });
     expect(merge([sameId, sameSlug])).toEqual(["ing-tomat"]);
   });
+});
+
+describe("en ingrediens som bare låner bort vekt («Sennep» til dijonsennep, #718)", () => {
+  const SENNEP = "ing-mvt-sennep";
+  const measuredIds = async () => (await loadGapCatalogueIngredients()).map(({ id }) => id);
+
+  it("har sin egen side, men måles ikke for hull", async () => {
+    expect((await loadCatalogueIngredientBySlug("sennep"))?.id).toBe(SENNEP);
+    expect(await measuredIds()).not.toContain(SENNEP);
+  });
+
+  it.each(["recipeIngredientIds", "pendingIngredientIds"] as const)(
+    "måles når en oppskrift bruker den (%s)",
+    async (field) => {
+      const ids = loadPipelineReference()[field];
+      ids.push(SENNEP);
+      try {
+        expect(await measuredIds()).toContain(SENNEP);
+      } finally {
+        ids.pop();
+      }
+    },
+  );
 });
