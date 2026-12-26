@@ -64,12 +64,16 @@ export {
 } from "./kassalapp/ingredientMap";
 export {
   searchProducts,
+  searchProductPage,
   productsByEan,
   currentPriceNok,
   readApiToken,
   MissingKassalappKeyError,
+  KassalappRateLimitError,
   KassalappProduct,
   KASSALAPP_API_BASE,
   KASSALAPP_KEY_ENV,
+  KASSALAPP_CATEGORY_MIN_LENGTH,
   type KassalappClientOptions,
+  type KassalappSearchPage,
 } from "./kassalapp/api";
