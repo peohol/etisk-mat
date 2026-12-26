@@ -392,7 +392,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
 **Kildesiden er endret (#786, ADR 20261226-n31x).** Koordinatoren bestiller ny henting med `request_recipe_reruns`
 og `refetchSource: { candidateIds }` (høyst ti). Oppskriften leses på nytt fra siden med samme id og går gjennom
 hele kontrollen. Svarer handlingen `not_refetchable`, står grunnen i meldingen: ukjent eller forkastet
-oppskrift, en kilde crawleren ikke kan hente, eller en redaktørendring som må fjernes først. Tidligere løsninger
+oppskrift, en kilde crawleren ikke kan hente, eller en redaktørendring som må fjernes først, eller en
+beslutning om oppskriften som en vanlig kjøring må ta i bruk først. Tidligere løsninger
 og beslutninger på oppskriften gjelder ikke lenger, så nye spørsmål må avgjøres på nytt. Er siden uendret, endres
 ingenting. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
 

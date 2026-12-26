@@ -54,7 +54,15 @@ function describeMissingPage({ title }: Order, result: CrawlResult, requested: O
   return `siden peker videre til en annen side${moved.length > 0 ? ` (${moved.map((item) => item.sourceUrl).join(", ")})` : ""}`;
 }
 
-/** Tar den nye teksten i bruk, eller merker bare at siden er sjekket når den er uendret. */
+/** Ble et tidligere bytte til ny kildetekst avbrutt? `sourceCheckedAt` settes først når alt er på plass. */
+const switchInterrupted = ({ sourceRefetchedAt, sourceCheckedAt }: RecipeCandidate): boolean =>
+  sourceRefetchedAt !== undefined &&
+  Date.parse(sourceCheckedAt ?? "1970-01-01T00:00:00Z") < Date.parse(sourceRefetchedAt);
+
+/**
+ * Tar den nye teksten i bruk, eller merker bare at siden er sjekket når den er uendret. Byttet kan gjentas
+ * etter et avbrudd: den gamle kildeteksten fjernes først, og bestillingen er utført først til slutt.
+ */
 async function takeIntoUse(
   baseDir: string,
   order: Order,
@@ -67,8 +75,13 @@ async function takeIntoUse(
   const page = result.items.find(
     (item) => normalizeSourceUrlKey(item.sourceUrl) === candidate.fingerprint,
   );
+  const interrupted = switchInterrupted(candidate);
+  if (page === undefined && interrupted) {
+    return `IKKE HENTET: ${describeMissingPage(order, result, requested)}. Et tidligere bytte ble avbrutt, og oppskriften mangler kildetekst. Kjør kommandoen på nytt.`;
+  }
   const unchanged =
     page !== undefined &&
+    !interrupted &&
     (await readSource(baseDir, candidate.id))?.trim() === page.rawSourceContent.trim();
   if (page === undefined || unchanged) {
     // Sjekken lagres, så bestillingen er utført og kjøringen har noe å levere.
@@ -82,15 +95,15 @@ async function takeIntoUse(
     ...(candidate.submissionId ? { submissionId: candidate.submissionId } : {}),
   });
   await clearWorkFiles(baseDir, candidate.id);
-  await writeSource(baseDir, candidate.id, item);
-  await writeExtractPrompt(baseDir, candidate.id, item);
-  // Kandidaten flyttes til slutt: stopper det før, tas bestillingen på nytt.
-  await advanceCandidate(
+  const moved = await advanceCandidate(
     candidate,
     "prefiltered",
-    { sourceRefetchedAt: checkedAt, sourceCheckedAt: checkedAt },
+    { sourceRefetchedAt: checkedAt },
     stores,
   );
+  await writeExtractPrompt(baseDir, candidate.id, item);
+  await writeSource(baseDir, candidate.id, item);
+  await stores.candidates.save({ ...moved, sourceCheckedAt: checkedAt });
   return `ny tekst hentet (→ prefiltered).\n  ${nextInstruction(baseDir, candidate.id, "extract")}`;
 }
 

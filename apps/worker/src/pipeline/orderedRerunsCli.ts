@@ -1,4 +1,4 @@
-import type { RecipeCandidate } from "@etisk-mat/domain";
+import { REFETCH_ORDER_PREFIX, type RecipeCandidate } from "@etisk-mat/domain";
 import { createSupabaseServerClient } from "@etisk-mat/repository";
 import type { CliResult } from "./pipelineCli";
 import {
@@ -95,11 +95,16 @@ export async function handleOrderedReruns(
   await ensurePipelineDirs(baseDir);
   const orderedAt = await loadLatestOrders(options);
   if (typeof orderedAt === "string") return { ok: false, message: orderedAt };
-  // Er oppskriften vurdert etter bestillingen, er den alt kjørt: kommandoen kan gjentas uten løkke.
+  // Er oppskriften vurdert etter bestillingen, er den alt kjørt: kommandoen kan gjentas uten løkke. En
+  // bestilling av ny henting låser også oppskriften, men skal ikke skåre den på nytt når siden er uendret.
+  const rerunOrderedAt = (id: string) => {
+    const at = orderedAt.get(id) ?? 0;
+    return at > (orderedAt.get(`${REFETCH_ORDER_PREFIX}${id}`) ?? 0) ? at : 0;
+  };
   const waiting = (await listCandidates(baseDir)).filter(
     (candidate) =>
       candidate.status === "needs_review" &&
-      Date.parse(candidate.statusChangedAt) < (orderedAt.get(candidate.id) ?? 0),
+      Date.parse(candidate.statusChangedAt) < rerunOrderedAt(candidate.id),
   );
   if (waiting.length === 0) {
     return { ok: true, message: "Ingen bestilte oppskrifter venter på å bli kjørt på nytt." };

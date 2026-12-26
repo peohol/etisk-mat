@@ -29,14 +29,13 @@ export interface RunRequest {
 /** Bestilte gjenstander etter `sinceIso`, nyeste først. Tom uten lager. Kaster ved lagringsfeil. */
 export async function listRunRequests(sinceIso: string): Promise<RunRequest[]> {
   const rows = (await getRecipeRerunRequestStore()?.listSince(sinceIso)) ?? [];
-  return rows.map(({ candidateId, baseline, requestedAt }) => {
+  return rows.flatMap(({ candidateId, baseline, requestedAt }) => {
+    // Bestillingen av ny henting står ved siden av oppskriftens egen låsrad, og er ikke et eget mål.
+    if (candidateId.startsWith(REFETCH_ORDER_PREFIX)) return [];
     const isSubmission = candidateId.startsWith(SUBMISSION_LOCK_PREFIX);
-    const prefix = [SUBMISSION_LOCK_PREFIX, REFETCH_ORDER_PREFIX].find((item) =>
-      candidateId.startsWith(item),
-    );
     return {
       type: isSubmission ? "submission" : "recipe",
-      id: candidateId.slice(prefix?.length ?? 0),
+      id: isSubmission ? candidateId.slice(SUBMISSION_LOCK_PREFIX.length) : candidateId,
       baseline,
       requestedAt,
     };
@@ -49,11 +48,16 @@ export const submissionLockRow = (submissionId: string) => ({
   baseline: createHash("sha256").update(`intake:${submissionId}`).digest("hex"),
 });
 
-/** Låsraden for en oppskrift. `refetch`: kilden skal også hentes på nytt (`refetch-ordered` leser raden). */
-export const recipeLockRow = (candidateId: string, refetch = false) => ({
-  candidateId: `${refetch ? REFETCH_ORDER_PREFIX : ""}${candidateId}`,
-  baseline: candidateBaseline(candidateId),
-});
+/**
+ * Låsraden for en oppskrift. Skal kilden hentes på nytt (`refetch`), følger bestillingen med i en egen rad som
+ * `refetch-ordered` leser. Låsraden er den samme for begge, så to bestillinger av samme oppskrift aldri går.
+ */
+export const recipeLockRows = (candidateId: string, refetch = false) => {
+  const lock = { candidateId, baseline: candidateBaseline(candidateId) };
+  return refetch
+    ? [lock, { ...lock, candidateId: `${REFETCH_ORDER_PREFIX}${candidateId}` }]
+    : [lock];
+};
 
 /**
  * Fingeravtrykk av oppskriftens filer i fil-køen: kandidatens status, oppskriften og problemlista.

@@ -1,4 +1,5 @@
 import "server-only";
+import { REFETCH_ORDER_PREFIX } from "@etisk-mat/domain";
 import type { PipelineRunPort, PipelineRunView, RecipeImportView } from "@etisk-mat/agent-api";
 import { loadCandidateRecipe } from "@/data/recipe-review";
 import { triggerPipelineRun, type TriggerPipelineResult } from "@/lib/pipeline-trigger";
@@ -9,7 +10,7 @@ import {
   hoursAgo,
   intakeDeadline,
   listRunRequests,
-  recipeLockRow,
+  recipeLockRows,
   submissionLockRow,
   type RunRequest,
 } from "./run-locks";
@@ -203,7 +204,7 @@ export async function requestPipelineRun(
   // så en samtidig forespørsel for det samme ikke får dem. Radene vi har sett, er fra ferdige kjøringer; en
   // rad som er kommet til etterpå, er nyere og blir stående.
   const rows = [
-    ...candidateIds.map((id) => recipeLockRow(id, refetch.has(id))),
+    ...candidateIds.flatMap((id) => recipeLockRows(id, refetch.has(id))),
     ...submissionIds.map(submissionLockRow),
   ];
   const store = getRecipeRerunRequestStore();
@@ -211,14 +212,24 @@ export async function requestPipelineRun(
     ? await store.claim(rows, requestedBy, state.runs[0]?.requestedAt ?? hoursAgo(HISTORY_HOURS))
     : rows.map(({ candidateId }) => ({ id: "", candidateId }));
   const claimedIds = new Set(claimed.map((row) => row.candidateId));
-  const recipesToRun = candidateIds.filter((id) =>
-    claimedIds.has(recipeLockRow(id, refetch.has(id)).candidateId),
-  );
+  const recipesToRun = candidateIds.filter((id) => claimedIds.has(id));
   const submissionsToRun = submissionIds.filter((id) =>
     claimedIds.has(submissionLockRow(id).candidateId),
   );
   const toRun = new Set([...recipesToRun, ...submissionsToRun]);
   const alreadyRunning = targets.filter((id) => !toRun.has(id));
+  const releaseLocks = async (released: typeof claimed) => {
+    try {
+      await store?.release(released.map((row) => row.id));
+    } catch (error) {
+      console.warn(
+        `[pipeline-run] kjøringslåsen ble ikke sluppet (utløper av seg selv innen ${RUN_LOCK_HOURS} timer): ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  };
+  // Tok en samtidig bestilling oppskriften, skal den ikke få med seg vår bestilling av ny henting.
+  const lost = new Set(alreadyRunning.map((id) => `${REFETCH_ORDER_PREFIX}${id}`));
+  await releaseLocks(claimed.filter((row) => lost.has(row.candidateId)));
   if (toRun.size === 0) return { outcome: "already_running", alreadyRunning };
 
   const steps = [
@@ -246,16 +257,8 @@ export async function requestPipelineRun(
   const result = await triggerPipelineRun(
     `${reason} ${steps.join(" ")} Alt i ÉN kjøring og ÉN PR. Finnes det alt en åpen kjørings-PR, oppdater den i stedet for å lage en ny.`,
   );
-  if (result.outcome !== "sent" && store) {
-    // Ingen kjøring ble sendt: slipp egne låser, ellers ville alt vært låst til de utløper.
-    try {
-      await store.release(claimed.map((row) => row.id));
-    } catch (error) {
-      console.warn(
-        `[pipeline-run] kjøringslåsen ble ikke sluppet (utløper av seg selv innen ${RUN_LOCK_HOURS} timer): ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
-  }
+  // Ingen kjøring ble sendt: slipp egne låser, ellers ville alt vært låst til de utløper.
+  if (result.outcome !== "sent") await releaseLocks(claimed);
   return alreadyRunning.length > 0 ? { ...result, alreadyRunning } : result;
 }
 

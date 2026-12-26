@@ -1,8 +1,9 @@
 import { existsSync } from "node:fs";
+import type * as FsPromises from "node:fs/promises";
 import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   REFETCH_ORDER_PREFIX,
   Recipe,
@@ -15,6 +16,27 @@ import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIss
 import { loadCandidate, loadReviewIssues } from "./fileStores";
 import { handleOrderedRefetches, type OrderedRefetchesOptions } from "./orderedRefetchesCli";
 import { handleSubmit, type SubmitStep } from "./pipelineCli";
+
+/** Lar en test avbryte arbeidet etter et gitt antall skrivinger og slettinger. */
+const fileOps = vi.hoisted(() => ({ left: Infinity }));
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const fs = await importOriginal<typeof FsPromises>();
+  const step = () => {
+    if (fileOps.left <= 0) throw new Error("avbrutt");
+    fileOps.left -= 1;
+  };
+  return {
+    ...fs,
+    writeFile: async (...args: Parameters<typeof fs.writeFile>) => {
+      step();
+      return fs.writeFile(...args);
+    },
+    rm: async (...args: Parameters<typeof fs.rm>) => {
+      step();
+      return fs.rm(...args);
+    },
+  };
+});
 
 const FETCHED = "2026-06-17T08:00:00.000Z";
 const DECIDED = "2026-08-01T08:00:00.000Z";
@@ -305,6 +327,43 @@ describe("handleOrderedRefetches", () => {
     await addCandidate("published", "https://www.example.com/potetmos");
     expect((await order(NEW_TEXT, { fetchImpl })).message).toContain("HOPPET OVER");
     expect(calls).toEqual([]);
+  });
+
+  it("tar den nye teksten i bruk ved neste forsøk, uansett hvor byttet ble avbrutt", async () => {
+    // Stans etter 0, 1, 2 … filer skrevet eller slettet i byttet, til det går helt gjennom.
+    let interrupted = 0;
+    for (let stopAfter = 0; ; stopAfter += 1) {
+      await addCandidate();
+      await writeJson(`work/${ID}/source.txt`, `${OLD_TEXT}\n`);
+      fileOps.left = stopAfter;
+      const first = await order(NEW_TEXT).catch((error: Error) => error.message);
+      fileOps.left = Infinity;
+      if (typeof first !== "string") break;
+      expect(first).toBe("avbrutt");
+      interrupted += 1;
+
+      expect((await order(NEW_TEXT)).message).toContain("ny tekst hentet");
+      expect(await loadCandidate(baseDir, ID)).toMatchObject({
+        status: "prefiltered",
+        sourceRefetchedAt: NOW,
+        sourceCheckedAt: NOW,
+      });
+      expect(await read(`work/${ID}/source.txt`)).toContain(NEW_TEXT);
+      expect(await read(`work/${ID}/extract.prompt.md`)).toContain(NEW_TEXT);
+      expect(existsSync(path.join(baseDir, `work/${ID}/extract.response.json`))).toBe(false);
+    }
+    expect(interrupted).toBe(6);
+  });
+
+  it("kvitterer ikke ut et avbrutt bytte når siden er borte ved neste forsøk", async () => {
+    await writeJson(`candidates/${ID}.json`, {
+      ...(await loadCandidate(baseDir, ID)),
+      status: "prefiltered",
+      sourceRefetchedAt: NOW,
+    });
+    expect((await order(null)).message).toContain("Et tidligere bytte ble avbrutt");
+    expect((await loadCandidate(baseDir, ID)).sourceCheckedAt).toBeUndefined();
+    expect((await order(NEW_TEXT)).message).toContain("ny tekst hentet");
   });
 
   it("endrer ingenting når kilden feiler, så kommandoen kan gjentas", async () => {

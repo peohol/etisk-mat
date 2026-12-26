@@ -27,20 +27,23 @@ starte på nytt er sletting av innhold, bryter lenker og koblinger, og tar dagen
    synlig (ADR 0157/0172).
 3. **Oppskriften forkastes ikke fordi siden er endret.** Er den nye siden ikke en oppskrift, eller ligner den en
    annen rett, stopper kandidaten med en forklaring. Forkasting er endelig, og versjonen vi har, er like god som
-   før. Oppskriften sammenlignes ikke med seg selv.
+   før. Er den synlig på nettstedet, blir den stående der. Oppskriften sammenlignes ikke med seg selv.
 4. **Gamle svar gjelder ikke den nye teksten.** Problem-id-er bygger på kandidat og linjenummer, så en gammel
    løsning kunne truffet en annen linje. Nye problemer merkes derfor som åpnet på nytt da kilden ble hentet
    (`reopenedAt`, samme regel som ellers), og en beslutning om hele oppskriften fra før hentingen teller ikke
    (`decidedBeforeRefetch`). Uten det siste kunne en gammel godkjenning publisert den nye versjonen utenom gaten.
    Radene slettes ikke; en ny beslutning erstatter dem.
 5. **Bestilles av koordinatoren** med `refetchSource` i `request_recipe_reruns`, som `codeFix`. Bestillingen er en
-   rad i `recipe_rerun_requests` med prefikset `refetch:`, og låser oppskriften som andre bestillinger.
-   Pipelinen leser den fra databasen, én gang per bestilling.
+   egen rad i `recipe_rerun_requests` med prefikset `refetch:`, ved siden av den vanlige låsraden for oppskriften.
+   Låsen er dermed den samme for alle bestillinger, og bare én av to samtidige går. Pipelinen leser bestillingen
+   fra databasen, én gang per bestilling. Et avbrudd midt i byttet av kildetekst rettes av neste forsøk.
 6. **Ingen ny kilde eller fullmakt.** Bare sider crawleren alt har lov til å hente (`crawlableRecipePage`), med
    de samme pausene og høyst ti sider per kjøring. Koordinatoren kunne alt bestille kjøringer, og kan ikke
    publisere mer enn før.
-7. **Redaktørendringer stopper bestillingen.** De erstatter hele ingredienslista, og ville lagt den gamle lista
-   over den nye oppskriften.
+7. **Redaktørendringer og ubrukte beslutninger stopper bestillingen.** En redaktørendring erstatter hele
+   ingredienslista, og ville lagt den gamle lista over den nye oppskriften. En beslutning om hele oppskriften som
+   ingen kjøring har tatt i bruk, ville sluttet å gjelde (punkt 4): en godkjent oppskrift, som er synlig straks,
+   ville forsvunnet fra nettstedet. Den må tas i bruk av en vanlig kjøring først.
 
 ## Konsekvenser
 
@@ -49,4 +52,9 @@ starte på nytt er sletting av innhold, bryter lenker og koblinger, og tar dagen
 - Løsninger agentene har lagret på den gamle teksten, må avgjøres på nytt hvis spørsmålet fortsatt finnes.
 - Stopper lesingen før dedup, står kandidaten i et tidlig steg med den gamle oppskriftsfila. Kontrollene av
   innholdet i `data/pipeline/` hopper over den, fordi arbeidsfilene hører til en annen versjon.
+- Mens lesingen er stoppet, regnes oppskriften som holdt tilbake: er den ikke gjort synlig ennå, kan den ikke
+  gjøres synlig, og retter som bruker den som underoppskrift, må vente til siden er endret og hentet igjen.
+- Admin-siden er ikke låst mens en kjøring pågår. En beslutning tatt der etter hentingen gjelder den nye versjonen,
+  selv om redaktøren så den gamle. En godkjenning gitt mellom bestillingen og hentingen slutter å gjelde. Det
+  første gjelder også vanlige kjøringer.
 - Ingenting sier fra av seg selv når en kildeside endres. Det må oppdages og bestilles.

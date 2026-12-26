@@ -8,6 +8,7 @@ import {
   detectUncertainIngredientMatchReviewIssues,
   matchChoicePayload,
   type IngredientDataBorrow,
+  type RecipeReviewDecision,
   type ReviewResolution,
 } from "@etisk-mat/domain";
 import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
@@ -34,6 +35,10 @@ vi.mock("@/lib/supabase/review-resolution", () => ({
   }),
 }));
 const overriddenRecipeIds: string[] = [];
+const recipeDecisions: RecipeReviewDecision[] = [];
+vi.mock("@/lib/supabase/recipe-review", () => ({
+  getRecipeReviewRepository: () => ({ list: async () => recipeDecisions }),
+}));
 vi.mock("@/lib/supabase/recipe-override", () => ({
   getRecipeOverrideRepository: () => ({
     list: async () => overriddenRecipeIds.map((recipeId) => ({ recipeId })),
@@ -405,6 +410,19 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     overriddenRecipeIds.push("recipe-gazpacho");
     expect((await port.checkRefetch([CANDIDATE]))[0]!.problem).toContain("redaktør");
     overriddenRecipeIds.length = 0;
+    // En godkjent oppskrift er alt synlig, og ville forsvunnet når godkjenningen ikke gjaldt lenger.
+    const at = "2026-12-26T08:00:00.000Z";
+    for (const decision of ["approved", "rejected"] as const) {
+      recipeDecisions.push({
+        id: "d1",
+        candidateId: CANDIDATE,
+        decision,
+        createdAt: at,
+        updatedAt: at,
+      });
+      expect((await port.checkRefetch([CANDIDATE]))[0]!.problem).toContain("ikke tatt i bruk");
+      recipeDecisions.length = 0;
+    }
   });
 
   it("tar bare porsjoner og uklare mengder for en oppskrift som alt er ferdig vurdert (#674, #728)", async () => {
