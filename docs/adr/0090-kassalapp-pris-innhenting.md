@@ -1,6 +1,6 @@
 # ADR 0090: Kassalapp-prisinnhenting i acquire-gaps (best-effort, blokkerer ikke)
 
-Status: akseptert (delvis revidert av ADR 0165)
+Status: akseptert (delvis revidert av ADR 0165 og ADR 20261226-sdbw: bare kuraterte varer prises automatisk)
 Dato: 2026-06-16
 
 > **Revidert av ADR 0165 (2026-07-04):** designvalget «Typisk spenn beregnes IKKE her» gjelder nå kun
