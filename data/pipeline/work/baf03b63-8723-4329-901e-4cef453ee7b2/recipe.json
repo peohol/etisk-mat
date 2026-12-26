@@ -14,7 +14,10 @@
       "canonicalQuantity": 200,
       "canonicalUnit": "g",
       "optional": false,
-      "form": "i biter"
+      "form": "i biter",
+      "sourceLines": [
+        "200 g vannmelon"
+      ]
     },
     {
       "ingredientId": "ing-mvt-feta",
@@ -22,14 +25,20 @@
       "displayUnit": "g",
       "canonicalQuantity": 200,
       "canonicalUnit": "g",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "200 g fetaost"
+      ]
     },
     {
       "ingredientId": "ing-rodlok",
       "displayQuantity": 0.5,
       "displayUnit": "stk",
       "optional": false,
-      "form": "i tynne skiver"
+      "form": "i tynne skiver",
+      "sourceLines": [
+        "1/2 rødløk"
+      ]
     },
     {
       "ingredientId": "ing-mvt-olivenolje",
@@ -37,7 +46,10 @@
       "displayUnit": "ml",
       "canonicalQuantity": 75,
       "canonicalUnit": "ml",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "75 ml olivenolje"
+      ]
     },
     {
       "ingredientId": "ing-mvt-balsamicoeddik",
@@ -45,7 +57,10 @@
       "displayUnit": "ml",
       "canonicalQuantity": 75,
       "canonicalUnit": "ml",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "75 ml balsamicoeddik"
+      ]
     },
     {
       "ingredientId": "ing-mvt-havsalt",
@@ -53,7 +68,10 @@
       "displayUnit": "ts",
       "canonicalQuantity": 2.5,
       "canonicalUnit": "ml",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "1/2 ts havsalt"
+      ]
     },
     {
       "ingredientId": "ing-mvt-pepper",
@@ -61,7 +79,10 @@
       "displayUnit": "ts",
       "canonicalQuantity": 2.5,
       "canonicalUnit": "ml",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "1/2 ts pepper"
+      ]
     }
   ],
   "equipment": [

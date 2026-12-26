@@ -55,6 +55,8 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
    oppskrifter (`published`), når rettelsen endrer skårene eller forklaringsteksten. De går gjennom hele
    publiseringsgaten og kan bli holdt tilbake. Versjonen som alt er synlig på nettstedet, endres ikke av kjøringen.
    En ferdig oppskrift som en redaktør har endret, avvises: kjøringen skårer filversjonen, ikke den leseren får.
+   En ny skåring starter alltid fra oppskriften i `data/pipeline/recipes/`, som er fasiten, og ikke fra en
+   eldre arbeidskopi ([#798](https://github.com/peohol/etisk-mat/issues/798)).
 9. **En kjørings-PR som stopper, får en eier.** Utførertråden er avsluttet når PR-en er laget. Timesvakten finner
    derfor røde PR-er, konflikter og ubesvarte funn hver time: utførertråden vekkes når det holder å flette inn
    `main`, og koordinatoren peker ut hvem som retter når det trengs kode. (PR 740 ble stående uten eier.)

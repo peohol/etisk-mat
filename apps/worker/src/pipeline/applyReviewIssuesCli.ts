@@ -27,9 +27,8 @@ import {
   loadReviewIssues,
   saveAdminEvidence,
   saveAdminInstructions,
+  saveRecipeAndWorkCopy,
   saveReviewIssues,
-  saveWorkRecipe,
-  updateImportedRecipe,
 } from "./fileStores";
 
 /**
@@ -297,12 +296,9 @@ export async function handleApplyReviewIssues(
     if (!dryRun) {
       await saveAdminInstructions(baseDir, candidateId, instructions);
       if (recipeUpdated) {
-        await updateImportedRecipe(baseDir, plan.recipe);
-        // Hold arbeidskopien (work/<id>/recipe.json) i takt med utkastet: en requeue re-skårer
-        // arbeidskopien, så uten dette ville set_quantity/choose_match/link_subrecipe blitt re-skåret
-        // mot den UTDATERTE oppskriften. Kritisk for mal-uten-mengder-ruten (ADR 0163/0164), der
-        // set_quantity er nettopp det som skal gi retten mengder å skåre på.
-        await saveWorkRecipe(baseDir, candidateId, plan.recipe);
+        // Også arbeidskopien: det er den en requeue skårer. Kritisk for mal-uten-mengder-ruten (ADR
+        // 0163/0164), der set_quantity er nettopp det som skal gi retten mengder å skåre på.
+        await saveRecipeAndWorkCopy(baseDir, candidateId, plan.recipe);
       }
       if (evidenceCount > 0) await saveAdminEvidence(baseDir, plan.evidenceToWrite);
       // Underoppskrifter (incorporate_subrecipe): id/tidsstempel settes her, deretter inn i innboksen.

@@ -21,6 +21,7 @@ import {
   ensurePipelineDirs,
   listCandidates,
   loadCandidate,
+  saveRecipeAndWorkCopy,
 } from "./fileStores";
 
 /**
@@ -381,14 +382,8 @@ export async function handleFillIn(
     };
   }
 
-  // Masse settes på oppskriftslinja → skriv recipe.json på nytt (kun ved masse-endringer).
-  if (mass.applied.length > 0) {
-    await writeFile(
-      workPath(baseDir, candidateId, "recipe.json"),
-      `${JSON.stringify(mass.recipe, null, 2)}\n`,
-      "utf8",
-    );
-  }
+  // Masse settes på oppskriftslinja (kun ved masse-endringer).
+  if (mass.applied.length > 0) await saveRecipeAndWorkCopy(baseDir, candidateId, mass.recipe);
   // blocked_on_ingredients → canonicalized (tillatt overgang; statusmaskinen håndhever den).
   await advanceCandidate(candidate, "canonicalized", {}, stores);
 

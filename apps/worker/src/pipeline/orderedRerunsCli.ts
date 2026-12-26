@@ -6,6 +6,7 @@ import {
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
+  resetWorkCopyFromRecipe,
 } from "./fileStores";
 import { advanceCandidate, type PipelineStores } from "./steps";
 
@@ -50,14 +51,16 @@ export function supabaseRerunOrdersPort(): RerunOrdersPort {
 }
 
 /**
- * Setter en oppskrift som er ferdig eller til vurdering, tilbake til skåring (→ evidence_gathered) og sletter
- * de gamle KI-svarene, som ble laget mot de forrige skårene.
+ * Setter en oppskrift som er ferdig eller til vurdering, tilbake til skåring (→ evidence_gathered). Kjøringen
+ * starter fra oppskriften slik den er lagret (#798), og de gamle KI-svarene slettes, for de ble laget mot de
+ * forrige skårene.
  */
 export async function returnToScoring(
   baseDir: string,
   candidate: RecipeCandidate,
   stores: PipelineStores,
 ): Promise<void> {
+  await resetWorkCopyFromRecipe(baseDir, candidate.id);
   await advanceCandidate(candidate, "evidence_gathered", {}, stores);
   await clearDownstreamResponses(baseDir, candidate.id);
 }

@@ -10,7 +10,10 @@
       "displayUnit": "g",
       "canonicalQuantity": 800,
       "canonicalUnit": "g",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "800 g poteter"
+      ]
     },
     {
       "ingredientId": "ing-mvt-hvitlok",
@@ -19,7 +22,10 @@
       "canonicalQuantity": 20,
       "canonicalUnit": "g",
       "optional": false,
-      "form": "finhakket"
+      "form": "finhakket",
+      "sourceLines": [
+        "20 g hvitløk"
+      ]
     },
     {
       "ingredientId": "ing-mvt-olivenolje",
@@ -27,7 +33,10 @@
       "displayUnit": "g",
       "canonicalQuantity": 30,
       "canonicalUnit": "g",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "30 g olivenolje"
+      ]
     },
     {
       "ingredientId": "ing-mvt-salt",
@@ -35,7 +44,10 @@
       "displayUnit": "g",
       "canonicalQuantity": 5,
       "canonicalUnit": "g",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "5 g salt"
+      ]
     },
     {
       "ingredientId": "ing-mvt-pepper",
@@ -43,7 +55,10 @@
       "displayUnit": "g",
       "canonicalQuantity": 1,
       "canonicalUnit": "g",
-      "optional": false
+      "optional": false,
+      "sourceLines": [
+        "1 g pepper"
+      ]
     }
   ],
   "equipment": [
