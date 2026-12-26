@@ -118,8 +118,13 @@ describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
       },
     );
     // Forkastingen venter på en ny kjøring (apply-recipe-reviews).
-    expect(await createWebRecipeIssuePort().listAwaitingRerun()).toEqual([
-      { candidateId: STEKT_RIS, recipeTitle: "Stekt ris", resolutions: 0, decision: "rejected" },
+    expect(await createWebRecipeIssuePort().listAwaitingRerun()).toMatchObject([
+      {
+        candidateId: STEKT_RIS,
+        recipeTitle: "Stekt ris",
+        resolutions: 0,
+        decision: "rejected",
+      },
     ]);
   });
 
@@ -135,8 +140,13 @@ describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
     ]);
     readyToResume.add(STEKT_RIS);
     expect((await port.rerunOverview()).heldBack).toEqual([]);
-    expect(await port.listAwaitingRerun()).toEqual([
-      { candidateId: STEKT_RIS, recipeTitle: "Stekt ris", resolutions: 0, dataComplete: true },
+    expect(await port.listAwaitingRerun()).toMatchObject([
+      {
+        candidateId: STEKT_RIS,
+        recipeTitle: "Stekt ris",
+        resolutions: 0,
+        dataComplete: true,
+      },
     ]);
   });
 

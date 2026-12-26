@@ -31,6 +31,7 @@ function setup(
   const awaiting: AwaitingRerun[] = (state.awaiting ?? []).map((candidateId) => ({
     candidateId,
     recipeTitle: `Tittel ${candidateId}`,
+    ingredientIds: ["ing-pasta", "ing-ost"],
     resolutions: 1,
     ...(state.tried?.includes(candidateId) ? { triedAt: hoursAgo(2) } : {}),
   }));
@@ -140,7 +141,7 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     }
   });
 
-  it("legger datahull i køen, venter på runden, og melder det samme bare én gang", async () => {
+  it("legger datahull i køen, venter på dem, og melder det samme bare én gang", async () => {
     const { advance, requests } = setup({
       awaiting: ["k1"],
       gaps: [
@@ -158,7 +159,7 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     const first = await advance();
     expect(first.steps.enqueue_gap_tasks).toEqual({ created: 1 });
     expect(first.waiting.work).toEqual({ "fill_gap: nutrition": 1 });
-    expect(first.run.outcome).toBe("waiting_for_round");
+    expect(first.run).toMatchObject({ outcome: "nothing_to_run", waitingForTasks: ["Tittel k1"] });
     const second = await advance();
     expect(second.steps.enqueue_gap_tasks).toEqual({ created: 0 });
     expect(second.waiting.fingerprint).toBe(first.waiting.fingerprint);
@@ -329,21 +330,46 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     expect((await draft.advance()).attention).toEqual([]);
   });
 
-  it("holder kjøringen igjen for ferske oppgaver i runden, men ikke for pris eller gamle oppgaver", async () => {
+  it("lar en oppskrift vente på ingrediensene den bruker, men ikke på pris eller gamle oppgaver", async () => {
     const review = setup({ awaiting: ["k1"] });
-    review.addTask({ kind: "quality_check", subjectDetail: "new_ingredient" });
+    review.addTask({
+      kind: "quality_check",
+      subjectId: "uuid-fra-databasen",
+      subjectDetail: "new_ingredient",
+      payload: { fixtureId: "ing-ost" },
+    });
     const held = await review.advance();
-    expect(held.run.outcome).toBe("waiting_for_round");
+    expect(held.run).toMatchObject({ outcome: "nothing_to_run", waitingForTasks: ["Tittel k1"] });
     expect(held.waiting).toMatchObject({
       work: {},
       review: { "quality_check: new_ingredient": 1 },
       onlyReviewLeft: true,
     });
 
-    const price = setup({ awaiting: ["k1"] });
-    price.addTask({ kind: "fill_gap", subjectDetail: "price" });
-    price.addTask({ kind: "review_ingredient", subjectDetail: "", updatedAt: hoursAgo(3) });
-    expect((await price.advance()).run.outcome).toBe("sent");
+    const ready = setup({ awaiting: ["k1"] });
+    ready.addTask({ kind: "fill_gap", subjectId: "ing-ost", subjectDetail: "price" });
+    ready.addTask({ kind: "fill_gap", subjectId: "ing-fisk", subjectDetail: "nutrition" });
+    ready.addTask({
+      kind: "review_ingredient",
+      subjectId: "ing-pasta",
+      subjectDetail: "",
+      updatedAt: hoursAgo(3),
+    });
+    expect((await ready.advance()).run.outcome).toBe("sent");
+  });
+
+  it("venter ikke på andre oppskrifters ledige oppgaver, bare på arbeid kjøringen ville ødelagt", async () => {
+    const withTask = async (task: Partial<AgentTask>) => {
+      const { advance, addTask } = setup({ awaiting: ["k1", "k2"] });
+      addTask({ kind: "resolve_recipe_issue", subjectType: "candidate", subjectId: "k2", ...task });
+      return (await advance()).run.outcome;
+    };
+    expect(await withTask({})).toBe("sent");
+    // Oppskriften uten lagrede løsninger låses ikke, så arbeidet der forstyrres ikke.
+    expect(await withTask({ subjectId: "k9", status: "claimed" })).toBe("sent");
+    expect(await withTask({ status: "claimed" })).toBe("waiting_for_round");
+    expect(await withTask({ kind: "quality_check" })).toBe("waiting_for_round");
+    expect(await withTask({ kind: "quality_check", updatedAt: hoursAgo(3) })).toBe("sent");
   });
 
   it("bestiller ikke på nytt når forrige kjøring ikke ga noe, men sier fra", async () => {

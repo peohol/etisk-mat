@@ -57,6 +57,9 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
 ## Koordinatoren i Dev
 
 - Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
+- **En kodefeil som holdt en oppskrift fast, er rettet og ute:** mangler en linje vekt, eller er problemet
+  borte, åpner flyten den blokkerte oppgaven selv (`steps.enqueue_recipe_issue_tasks.reopened`). Alt annet
+  svarer den som rettet feilen på med `answer_blocked_task`, med lenke til PR-en.
 - `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
 - `outside_scope`: noe utenfor vaktens fullmakt er også klart, og en kjøring tar alltid med alt. Bestill en
   vanlig kjøring med `request_recipe_reruns`, eller vent til det andre er tatt i bruk.

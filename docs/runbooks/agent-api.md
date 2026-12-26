@@ -320,6 +320,7 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    (miljø, pris, dyrevelferd, næring) står ikke her; de fylles med `fill_gap`.
 2. `enqueue_recipe_issue_tasks` (koordinator) legger dem inn som `resolve_recipe_issue`-oppgaver
    (`subjectId` = kandidat, `subjectDetail` = problemets id). Blokkerende problemer får prioritet 10.
+   En blokkert oppgave åpnes igjen når linjen har fått vekt, eller problemet ikke er åpent lenger.
 3. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["resolve_recipe_issue"]`), leser
    `get_recipe_issue` (hele oppskriften med linjeposisjoner, utstyr og steg) og foreslår med
    `resolve_recipe_issue`: `resolution` er én av `set_quantity` (`displayQuantity`, `displayUnit`
@@ -376,7 +377,7 @@ Agentene kan bare foreslå å **forkaste**; publisering skjer bare når en ny kj
 ## Oppskriftsflyten: alle leddene i ett kall
 
 `advance_recipe_flow` (koordinator) legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til
-vurdering i køen, og ber om høyst én kjøring når runden er ferdig. Bruk den i stedet for å huske
+vurdering i køen, og ber om høyst én kjøring når minst én oppskrift er klar. Bruk den i stedet for å huske
 `enqueue_*`-kallene og `request_recipe_reruns` hver for seg. Hvem som kaller den, og hva svaret krever, står i
 [oppskriftsflyten](oppskriftsflyten.md). Alle bestillinger av en kjøring svarer `already_running` mens en annen
 kjøring pågår; det nye tas med i den neste.
