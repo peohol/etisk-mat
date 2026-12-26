@@ -63,7 +63,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#695](https://github.com/peohol/etisk-mat/issues/695)). Tre varer mangler kildebelagt vekt for
       målet kilden bruker (helt brød, bunt persille og hakket fersk tomat). Cheddar i osteomelett står som
       gulost og byttes når cheddar har miljøtall.
-- [ ] Forny 76 gamle priser og fyll ti prishull med prisdato og merket hel eller renset
+- [x] Forny 76 gamle priser og fyll ti prishull med prisdato og merket hel eller renset
       ([#702](https://github.com/peohol/etisk-mat/issues/702)). Fasiten for tzatziki, gresk salat og
       speilegg er regnet på nytt med de nye prisene.
 - [x] Amerikanske pannekaker og tabbouleh har kildens antall porsjoner, 3 og 8
