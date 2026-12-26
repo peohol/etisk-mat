@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { IngredientPicker } from "@/components/IngredientPicker";
 import { usePreferences } from "@/lib/preferences/usePreferences";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import {
   addIngredientSwap,
   ingredientSwaps,
@@ -22,15 +22,13 @@ import type { IngredientSearchItem } from "@/lib/search-data";
    «hva kan jeg lage»-bryteren) styres et annet sted og er urørt her. */
 
 export function SubstitutionPreferences({
-  isLoggedIn,
   serverInitial,
   ingredients,
 }: {
-  isLoggedIn: boolean;
-  serverInitial: PersistedPreferences | null;
+  serverInitial: ServerPreferences | null;
   ingredients: IngredientSearchItem[];
 }) {
-  const { prefs, update } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs, update } = usePreferences(serverInitial);
   const [fromId, setFromId] = useState<string | null>(null);
   const [toId, setToId] = useState<string | null>(null);
 
@@ -65,28 +63,47 @@ export function SubstitutionPreferences({
       style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
       <div>
-        <h2 className="em-display" style={{ fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}>
+        <h2
+          className="em-display"
+          style={{ fontSize: 17, display: "flex", alignItems: "center", gap: 8 }}
+        >
           <Icon name="swap" size={18} />
           Mine faste bytter
         </h2>
         <p className="em-muted" style={{ fontSize: 13.5, marginTop: 4 }}>
-          Bytt alltid en ingrediens med en annen for deg – f.eks. «bytt kumelk med havremelk». Byttene
-          vises når du åpner en oppskrift og i matlagingsmodus. Dette er dine egne valg, ikke en
-          faglig anbefaling.
+          Bytt alltid en ingrediens med en annen for deg – f.eks. «bytt kumelk med havremelk».
+          Byttene vises når du åpner en oppskrift og i matlagingsmodus. Dette er dine egne valg,
+          ikke en faglig anbefaling.
         </p>
       </div>
 
       {swaps.length > 0 ? (
-        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+        <ul
+          style={{
+            listStyle: "none",
+            padding: 0,
+            margin: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+          }}
+        >
           {swaps.map((swap) => (
             <li
               key={swap.fromIngredientId}
               className="em-chip em-chip--neutral"
-              style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "space-between" }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                justifyContent: "space-between",
+              }}
             >
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <strong>{displayName(swap.fromIngredientId)}</strong>
-                <span aria-hidden style={{ opacity: 0.6 }}>→</span>
+                <span aria-hidden style={{ opacity: 0.6 }}>
+                  →
+                </span>
                 <strong>{displayName(swap.toIngredientId)}</strong>
               </span>
               <button
@@ -128,7 +145,14 @@ export function SubstitutionPreferences({
                 type="button"
                 onClick={() => setFromId(null)}
                 aria-label="Fjern valgt ingrediens"
-                style={{ background: "none", border: "none", cursor: "pointer", display: "inline-flex", padding: 0, color: "inherit" }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  padding: 0,
+                  color: "inherit",
+                }}
               >
                 <Icon name="close" size={12} />
               </button>
@@ -157,7 +181,14 @@ export function SubstitutionPreferences({
                 type="button"
                 onClick={() => setToId(null)}
                 aria-label="Fjern valgt erstatning"
-                style={{ background: "none", border: "none", cursor: "pointer", display: "inline-flex", padding: 0, color: "inherit" }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  padding: 0,
+                  color: "inherit",
+                }}
               >
                 <Icon name="close" size={12} />
               </button>

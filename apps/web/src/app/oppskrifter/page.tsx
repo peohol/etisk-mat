@@ -6,7 +6,7 @@ import { publishedRecipeViews } from "@/lib/recipe-data";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadIngredientSearchItems } from "@/lib/search-data";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import { toServerPreferences } from "@/lib/preferences/types";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 
 export const metadata: Metadata = {
@@ -80,21 +80,13 @@ export default async function RecipesPage({
   const items = await withLiveRatings(visibleItems);
   // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage).
   const userPrefs = await loadPreferences();
-  const isLoggedIn = userPrefs !== null;
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
+  const serverInitial = toServerPreferences(userPrefs);
   const isAdmin = await isCurrentUserAdmin();
   return (
     <>
       <RecipesList
         items={items}
         initialQuery={q ?? ""}
-        isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
         ingredients={await loadIngredientSearchItems("published")}
       />

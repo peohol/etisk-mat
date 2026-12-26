@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Icon } from "@etisk-mat/ui";
-import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { loadIngredientSearchItems } from "@/lib/search-data";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import { toServerPreferences } from "@/lib/preferences/types";
 import { AllergenPreferences } from "@/app/konto/AllergenPreferences";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 
@@ -14,18 +13,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AllergenerPage() {
-  const configured = isSupabaseAuthConfigured();
-  const user = configured ? await getAuthenticatedUser() : null;
-
   // Allergen-/ingrediensvalg lagres i brukerpreferansene (Supabase for innloggede, lokalt ellers).
-  const userPrefs = user ? await loadPreferences() : null;
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
+  const serverInitial = toServerPreferences(await loadPreferences());
 
   return (
     <div className="emd-page">
@@ -44,7 +33,6 @@ export default async function AllergenerPage() {
       </div>
 
       <AllergenPreferences
-        isLoggedIn={user !== null}
         serverInitial={serverInitial}
         ingredients={await loadIngredientSearchItems("published")}
       />

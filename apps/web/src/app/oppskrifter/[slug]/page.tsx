@@ -18,7 +18,7 @@ import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
 import { loadEntityImageView } from "@/lib/supabase/entity-image";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadPreferences } from "@/app/konto/preferences-actions";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import { toServerPreferences } from "@/lib/preferences/types";
 
 // Siden viser ekte brukervurderinger (per request) og innlogget brukers egen stemme (cookies),
 // så den må alltid renderes dynamisk – aldri prerendres med innbakt statistikk.
@@ -85,14 +85,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
   // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage). Brukes for å
   // anvende et ev. standard kcal-mål («Bruk som standard» i søket) automatisk på oppskriften.
   const userPrefs = await loadPreferences();
-  const isLoggedIn = userPrefs !== null;
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
+  const serverInitial = toServerPreferences(userPrefs);
 
   // Anvend brukerens GLOBALE bytteregler (ADR 0045/0146) på oppskriftens linjer – brukervalg, ikke
   // kildebelagt (endrer ikke skår). Navn løst mot katalogen. No-op uten regler / for anonyme.
@@ -129,7 +122,6 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
       favorite={favorite ? { active: favorite.active } : null}
       guidedSteps={guidedSteps}
-      isLoggedIn={isLoggedIn}
       serverInitial={serverInitial}
       image={image}
       imageEditor={imageEditor}

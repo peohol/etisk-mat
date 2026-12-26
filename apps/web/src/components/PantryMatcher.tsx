@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceFields } from "@/components/ChoiceFields";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -14,7 +15,7 @@ import {
 } from "@etisk-mat/domain";
 import { EmptyInline, Icon } from "@etisk-mat/ui";
 import { usePreferences } from "@/lib/preferences/usePreferences";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
 import { AddToShoppingListButton } from "@/components/AddToShoppingListButton";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
@@ -39,7 +40,7 @@ export interface PantryMatcherProps {
   ingredients: PantryIngredient[];
   recipes: PantryRecipe[];
   isLoggedIn: boolean;
-  serverInitial: PersistedPreferences | null;
+  serverInitial: ServerPreferences | null;
   /** Recipe-id-er som allerede ligger i brukerens handleliste (for «I handlelista»-tilstand). */
   plannedRecipeIds: string[];
   /** Søkbare ingredienser for allergen-kontrollens «legg til ingrediens å unngå». */
@@ -58,7 +59,7 @@ export function PantryMatcher({
 }: PantryMatcherProps) {
   const plannedRecipes = useMemo(() => new Set(plannedRecipeIds), [plannedRecipeIds]);
   // Auto-lagrende preferanser: utvalget og erstatt-bryteren huskes uten egen lagre-knapp.
-  const { prefs, update, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs, update, remember, setRemember, ready } = usePreferences(serverInitial);
   const [query, setQuery] = useState("");
   const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
   const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
@@ -204,104 +205,106 @@ export function PantryMatcher({
                 : "Huking huskes ikke (skrudd av i Oppskrifter)."}
             </p>
           </div>
-          <div className="em-search" style={{ height: 40 }}>
-            <Icon name="search" size={16} />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Søk etter ingrediens …"
-              aria-label="Søk etter ingrediens"
-            />
-            {query ? (
+          <ChoiceFields ready={ready}>
+            <div className="em-search" style={{ height: 40 }}>
+              <Icon name="search" size={16} />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Søk etter ingrediens …"
+                aria-label="Søk etter ingrediens"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="em-sheet__close"
+                  style={{ width: 22, height: 22 }}
+                  onClick={() => setQuery("")}
+                  aria-label="Tøm søk"
+                >
+                  <Icon name="close" size={12} />
+                </button>
+              ) : null}
+            </div>
+            <label className="em-checkrow" style={{ fontSize: 13 }}>
+              <input
+                type="checkbox"
+                checked={substituteMeat}
+                onChange={(e) => setSubstitute(e.target.checked)}
+              />
+              Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
+            </label>
+            <div
+              style={{
+                maxHeight: 420,
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+              }}
+            >
+              {groupedIngredients.length === 0 ? (
+                <p className="em-faint" style={{ fontSize: 12, margin: 0 }}>
+                  Ingen ingredienser passer søket.
+                </p>
+              ) : (
+                groupedIngredients.map((group) => (
+                  <div key={group.category}>
+                    <div className="em-eyebrow" style={{ marginBottom: 6 }}>
+                      {group.label}
+                    </div>
+                    <ul
+                      style={{
+                        listStyle: "none",
+                        margin: 0,
+                        padding: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                      }}
+                    >
+                      {group.items.map((ingredient) => (
+                        <li key={ingredient.id}>
+                          <label className="em-checkrow">
+                            <input
+                              type="checkbox"
+                              checked={selected.has(ingredient.id)}
+                              onChange={() => togglePantry(ingredient.id)}
+                            />
+                            {ingredient.name}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              )}
+            </div>
+            {selected.size > 0 ? (
               <button
                 type="button"
-                className="em-sheet__close"
-                style={{ width: 22, height: 22 }}
-                onClick={() => setQuery("")}
-                aria-label="Tøm søk"
+                onClick={() => update({ pantryIngredientIds: [] })}
+                className="em-linkbtn"
               >
-                <Icon name="close" size={12} />
+                Nullstill ({selected.size} valgt)
               </button>
             ) : null}
-          </div>
-          <label className="em-checkrow" style={{ fontSize: 13 }}>
-            <input
-              type="checkbox"
-              checked={substituteMeat}
-              onChange={(e) => setSubstitute(e.target.checked)}
+
+            {/* Allergen-kontrollen er nederst i SAMME kort, skilt fra ingrediensvalget med en linje. */}
+            <hr className="em-divider" />
+
+            <AllergenFilterControl
+              ingredients={searchIngredients}
+              excludedAllergens={excludedAllergenList}
+              excludedIngredientIds={excludedIngredientIds}
+              onToggleAllergen={toggleAllergen}
+              onAddIngredient={addExcludedIngredient}
+              onRemoveIngredient={removeExcludedIngredient}
+              remember={remember}
+              setRemember={setRemember}
             />
-            Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
-          </label>
-          <div
-            style={{
-              maxHeight: 420,
-              overflowY: "auto",
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-            }}
-          >
-            {groupedIngredients.length === 0 ? (
-              <p className="em-faint" style={{ fontSize: 12, margin: 0 }}>
-                Ingen ingredienser passer søket.
-              </p>
-            ) : (
-              groupedIngredients.map((group) => (
-                <div key={group.category}>
-                  <div className="em-eyebrow" style={{ marginBottom: 6 }}>
-                    {group.label}
-                  </div>
-                  <ul
-                    style={{
-                      listStyle: "none",
-                      margin: 0,
-                      padding: 0,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 2,
-                    }}
-                  >
-                    {group.items.map((ingredient) => (
-                      <li key={ingredient.id}>
-                        <label className="em-checkrow">
-                          <input
-                            type="checkbox"
-                            checked={selected.has(ingredient.id)}
-                            onChange={() => togglePantry(ingredient.id)}
-                          />
-                          {ingredient.name}
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))
-            )}
-          </div>
-          {selected.size > 0 ? (
-            <button
-              type="button"
-              onClick={() => update({ pantryIngredientIds: [] })}
-              className="em-linkbtn"
-            >
-              Nullstill ({selected.size} valgt)
-            </button>
-          ) : null}
-
-          {/* Allergen-kontrollen er nederst i SAMME kort, skilt fra ingrediensvalget med en linje. */}
-          <hr className="em-divider" />
-
-          <AllergenFilterControl
-            ingredients={searchIngredients}
-            excludedAllergens={excludedAllergenList}
-            excludedIngredientIds={excludedIngredientIds}
-            onToggleAllergen={toggleAllergen}
-            onAddIngredient={addExcludedIngredient}
-            onRemoveIngredient={removeExcludedIngredient}
-            remember={remember}
-            setRemember={setRemember}
-          />
+          </ChoiceFields>
         </section>
       </aside>
 

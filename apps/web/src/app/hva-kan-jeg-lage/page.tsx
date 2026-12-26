@@ -11,7 +11,7 @@ import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { loadPlannedRecipeIds } from "@/lib/shopping-list/shopping-list";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import { toServerPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
   title: "Hva kan jeg lage? – Etisk mat",
@@ -55,13 +55,7 @@ export default async function HvaKanJegLagePage() {
   // Innlogget brukers serverlagrede preferanser (null hvis ikke innlogget → klienten bruker localStorage).
   const userPrefs = await loadPreferences();
   const isLoggedIn = userPrefs !== null;
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
+  const serverInitial = toServerPreferences(userPrefs);
   // Rettene som allerede ligger i handlelista (kun innlogget) – for «I handlelista»-tilstand på kortene.
   const plannedRecipeIds = isLoggedIn ? [...(await loadPlannedRecipeIds())] : [];
 

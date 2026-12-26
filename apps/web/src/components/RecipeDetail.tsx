@@ -36,7 +36,7 @@ import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { usePreferences } from "@/lib/preferences/usePreferences";
-import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { ServerPreferences } from "@/lib/preferences/types";
 import { formatNok, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
 import { estimatedServingsNote, portionWord, servingsLabel } from "@/lib/format-servings";
@@ -278,7 +278,6 @@ export function RecipeDetail({
   userRatings,
   favorite,
   guidedSteps,
-  isLoggedIn = false,
   serverInitial = null,
   image = null,
   imageEditor = null,
@@ -296,10 +295,8 @@ export function RecipeDetail({
    * med utstyr per steg. Utelatt → fall tilbake til de tekstbaserte stegene.
    */
   guidedSteps?: RecipeStep[];
-  /** Innlogget? Styrer om standard kcal-mål leses fra kontoen (server) eller localStorage. */
-  isLoggedIn?: boolean;
   /** Innlogget brukers serverlagrede preferanser (kun for å lese standard kcal-mål). */
-  serverInitial?: PersistedPreferences | null;
+  serverInitial?: ServerPreferences | null;
   /** Oppskriftens bilde (ADR 0150). Null/utelatt → ingen bildeplass vises. */
   image?: EntityImageView | null;
   /** Admin-modul for å legge inn/bytte bildet – rendres rett under bildet. Kalleren gater på admin. */
@@ -335,7 +332,7 @@ export function RecipeDetail({
   // Standard kcal-mål fra preferansene («Bruk som standard» i søket). Når brukeren har slått det på,
   // overstyrer det oppskriftens naturlige kcal automatisk når siden åpnes. Leses fra kontoen (innlogget)
   // eller localStorage. Brukeren kan fortsatt endre/nullstille målet på selve oppskriftssiden.
-  const { prefs, ready: prefsReady } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs, ready: prefsReady } = usePreferences(serverInitial);
   const defaultTargetKcal = prefs.recipeFilters.applyTargetKcalAsDefault
     ? prefs.recipeFilters.targetKcal
     : null;

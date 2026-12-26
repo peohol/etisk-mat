@@ -11,9 +11,9 @@ import { ADMIN_STATE_PATH, adminEmailsForTestServer, adminSessionMode } from "./
  * egne E2E_*-variabler og hopper ellers over seg selv (aldri falske rødt uten oppsett).
  *
  * Siden er stengt for alle unntatt innloggede admins når Supabase er konfigurert (ADR 0166). Derfor
- * er testene delt i to prosjekter: `uinnlogget` (siden er faktisk stengt, admin-vakten, kontosiden)
- * og `innlogget-admin` (innholdet slik admin ser det), der sistnevnte bruker en admin-økt som
- * oppsettet `admin-okt` skaffer (e2e/support/miljo.ts) og ryddes bort etterpå.
+ * er testene delt i prosjektene `uinnlogget` (siden er faktisk stengt, admin-vakten, kontosiden),
+ * `innlogget-admin` (innholdet slik admin ser det) og `innlogget-valg` (valg som lagres på kontoen).
+ * De to siste bruker en admin-økt som oppsettet `admin-okt` skaffer (e2e/support/miljo.ts) og ryddes bort etterpå.
  *
  * Nettleser: bruker forhåndsinstallert Chromium når PLAYWRIGHT_BROWSERS_PATH er satt (agent-miljøet
  * har /opt/pw-browsers); ellers Playwrights egen nedlasting (CI).
@@ -65,6 +65,13 @@ export default defineConfig({
       name: "innlogget-admin",
       testMatch: /innlogget-admin\/.*\.spec\.ts/,
       dependencies: ["admin-okt"],
+      use: { ...chromium, storageState: ADMIN_STATE_PATH },
+    },
+    {
+      // Endrer testadmin-ens lagrede valg, og må derfor vente til innholdstestene er ferdige.
+      name: "innlogget-valg",
+      testMatch: /innlogget-valg\/.*\.spec\.ts/,
+      dependencies: ["innlogget-admin"],
       use: { ...chromium, storageState: ADMIN_STATE_PATH },
     },
   ],

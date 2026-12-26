@@ -21,8 +21,13 @@ async function listEphemeralUsers(client: SupabaseClient) {
   return data.users.filter((user) => isEphemeralAdminEmail(user.email));
 }
 
+/** Sletter testbrukerne og valgene de lagret (`user_preferences` ryddes ikke sammen med kontoen). */
 async function deleteUsers(client: SupabaseClient, ids: string[]): Promise<void> {
   for (const id of ids) {
+    const saved = await client.from("user_preferences").delete().eq("user_id", id);
+    if (saved.error) {
+      throw new Error(`Kunne ikke slette valgene til testbruker ${id}: ${saved.error.message}`);
+    }
     const { error } = await client.auth.admin.deleteUser(id);
     if (error) throw new Error(`Kunne ikke slette testbruker ${id}: ${error.message}`);
   }
