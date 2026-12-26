@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import {
   buildReviewAuditEntry,
   type ReviewAuditEvent,
-  type ReviewResolutionAuditEntry,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
 import { SupabaseReviewResolutionAuditRepository } from "@etisk-mat/repository";
@@ -39,18 +38,5 @@ export async function recordReviewAuditEvent(
     return true;
   } catch {
     return false;
-  }
-}
-
-/** Audit-historikken for én kandidat (oppskrift), nyeste først (tom liste uten lager / ved feil). */
-export async function loadAuditEntriesForCandidate(
-  candidateId: string,
-): Promise<ReviewResolutionAuditEntry[]> {
-  const repo = getReviewResolutionAuditRepository();
-  if (!repo) return [];
-  try {
-    return await repo.listByCandidate(candidateId);
-  } catch {
-    return [];
   }
 }

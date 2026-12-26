@@ -14,7 +14,6 @@ const gap = (over: Partial<OpenGap>): OpenGap => ({
   name: "X",
   category: "annet",
   dimension: "environment",
-  hint: null,
   ...over,
 });
 
@@ -224,7 +223,6 @@ describe("«ikke aktuelt» for hull (ADR 0178)", () => {
       name: "Vaniljeekstrakt",
       category: "sauser_smakstilsetninger",
       dimension: "nutrition" as const,
-      hint: null,
     };
     const input = {
       ingredient: "vaniljeekstrakt",

@@ -17,7 +17,6 @@ export const PROMPT_VERSIONS = {
   guidedStepGeneration: "guided-step-generation@0.7.1",
   substitutionSuggestion: "substitution-suggestion@0.1.1",
   welfareSourceClassification: "welfare-source-classification@0.3.1",
-  gapFillSourceSelection: "gap-fill-source-selection@0.1.1",
   imageGeneration: "image-generation@0.1.1",
 } as const;
 

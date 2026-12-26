@@ -1,6 +1,6 @@
 # ADR 0160: Vurderingssiden som ferdig oppskrift, trekkspill-beslutningskort og beskjeder til agentene
 
-- Status: Vedtatt
+- Status: Vedtatt; beslutningskortene er erstattet av ADR 20261226-14sp
 - Dato: 2026-07-03
 - Bygger på: ADR 0082 (review-beslutning), 0102/0103 (review-issues/resolusjoner), 0122 (audit/angre),
   0148 (blokker-bevisst overstyring), 0149 (effekt-forhåndsvisning), 0152 (admin på innholdssidene),

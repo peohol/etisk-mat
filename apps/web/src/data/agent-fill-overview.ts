@@ -1,6 +1,6 @@
 import type { AgentTask } from "@etisk-mat/domain";
 import { NUTRITION_LENDERS } from "@etisk-mat/matvaretabellen";
-import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
+import { welfareAnimalLabel } from "./welfare-animal-label";
 
 /**
  * Redaktørens innsyn i «fyll hull» som agentene gjør selv (ADR 0177, adminavvikling trinn A). Når klima
@@ -8,8 +8,6 @@ import { welfareAnimalLabel } from "./agent-gap-fill-suggestions";
  * godkjenne noe, men skal kunne se hva som er gjort og hva som står fast. Ren logikk over agentkøen, så
  * den kan enhetstestes; siden henter oppgavene og viser resultatet i dagligdags språk.
  */
-
-export { ADMIN_APPROVAL_RETIRED_DIMENSIONS } from "@etisk-mat/domain";
 
 /**
  * Dimensjonene redaktøren ser i innsynet «Fylles automatisk»: de som er prøvd ut i pilot. Redaktøren

@@ -1,18 +1,20 @@
 import "server-only";
-import type { EvidenceItem, Ingredient, IngredientCategory } from "@etisk-mat/domain";
-import { IngredientGapDimension } from "@etisk-mat/domain";
+import type {
+  EvidenceItem,
+  Ingredient,
+  IngredientCategory,
+  IngredientGapDimension,
+} from "@etisk-mat/domain";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadGapCatalogueIngredients } from "@/data/published-ingredients";
-import { getLiveIngredients } from "@/data/live-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { ingredientPriceView } from "@/data/ingredient-price";
 import type { PriceExpansion } from "@etisk-mat/public-data";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import type { BorrowExpansion } from "@/data/ingredient-data-borrow";
-import { gapKey } from "@/data/agent-gap-fill-suggestions";
 import {
   missingGapDimensions,
   withoutClosedGaps,
@@ -42,8 +44,7 @@ export interface IngredientGap {
 
 /**
  * De delte dekningsinngangene (DB∪seed per forespørsel): datalån-utvidelsen, kildedyr-velferdsbevisene og
- * de live admin-innlagte bevisene. Lastes én gang og gjenbrukes av BÅDE hull-beregningen og dekningsnøkkel-
- * beregningen, så de garantert måler dekning på nøyaktig samme grunnlag.
+ * de live admin-innlagte bevisene. Lastes én gang per beregning.
  */
 interface CoverageInputs {
   borrowExpansion: BorrowExpansion;
@@ -69,9 +70,7 @@ async function loadCoverageInputs(): Promise<CoverageInputs> {
 
 /**
  * Dekningssignal for ÉN ingrediens, målt med NØYAKTIG de samme kildene og betingelsene som
- * ingredienssidens kort (datalån/kildedyr-utvidelser, admin-innlagte bevis, Kassalapp/admin-pris). Delt
- * mellom `computeIngredientGaps` og `computeCoveredDimensionKeys` så «mangler» og «finnes» aldri kan
- * sprike.
+ * ingredienssidens kort (datalån/kildedyr-utvidelser, admin-innlagte bevis, Kassalapp/admin-pris).
  */
 function ingredientDimensionCoverage(
   ingredient: Ingredient,
@@ -134,42 +133,4 @@ export async function computeIngredientGaps(): Promise<IngredientGap[]> {
 export async function computeOpenIngredientGaps(): Promise<IngredientGap[]> {
   const [gaps, closedKeys] = await Promise.all([computeIngredientGaps(), loadClosedGapKeys()]);
   return withoutClosedGaps(gaps, closedKeys);
-}
-
-/** Ingrediensene vi kan måle dekning for: korpuset (DB∪seed, inkl. oppskrifter til vurdering) ∪ de live admin-opprettede radene. */
-async function loadCoverableIngredients(): Promise<Ingredient[]> {
-  const [corpus, live] = await Promise.all([loadGapCatalogueIngredients(), getLiveIngredients()]);
-  const byId = new Map<string, Ingredient>();
-  if (live.status === "ok") {
-    for (const { ingredient } of live.items) byId.set(ingredient.id, ingredient);
-  }
-  for (const ingredient of corpus) byId.set(ingredient.id, ingredient);
-  return [...byId.values()];
-}
-
-/**
- * Dekningsnøkler (`gapKey(id, dimensjon)`) for HVER dimensjon som ALLEREDE er dekket, målt med nøyaktig
- * samme signaler som ingredienssiden / `computeIngredientGaps`. Dette er den AUTORITATIVE kilden til
- * «finnes dataen nå?»: de innebakte agent-forslagene (`agent-gap-fill-suggestions`) gates av dette settet
- * så admin ALDRI bes om å reviewe et «mangler …» for data som faktisk finnes (CLAUDE.md; ADR 0176). En
- * dimensjon regnes som dekket når den IKKE er blant `missingGapDimensions(...)` – dvs. samme definisjon
- * som hull-lista, bare invertert (velferd som ikke er relevant regnes derfor som «dekket», så et
- * velferdsforslag for en plante aldri overlever).
- *
- * Tar en valgfri ingrediensliste (kalleren har den ofte allerede – korpus ∪ live); utelatt laster vi
- * korpuset og de live radene selv.
- */
-export async function computeCoveredDimensionKeys(
-  ingredients?: Iterable<Ingredient>,
-): Promise<Set<string>> {
-  const inputs = await loadCoverageInputs();
-  const list = ingredients ?? (await loadCoverableIngredients());
-  const covered = new Set<string>();
-  for (const ingredient of list) {
-    const missing = new Set(missingGapDimensions(ingredientDimensionCoverage(ingredient, inputs)));
-    for (const dimension of IngredientGapDimension.options) {
-      if (!missing.has(dimension)) covered.add(gapKey(ingredient.id, dimension));
-    }
-  }
-  return covered;
 }

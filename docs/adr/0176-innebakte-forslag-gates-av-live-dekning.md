@@ -1,6 +1,6 @@
 # ADR 0176: Innebakte «fyll hull»-forslag gates av LIVE dekning, ikke et stillbilde fra bundlingen
 
-- Status: Akseptert
+- Status: Erstattet av ADR 20261226-14sp
 - Dato: 2026-07-15
 - Relaterte: `apps/web/src/data/ingredient-gaps.ts` (`computeCoveredDimensionKeys`,
   `computeIngredientGaps`), `apps/web/src/data/agent-gap-fill-suggestions.ts`

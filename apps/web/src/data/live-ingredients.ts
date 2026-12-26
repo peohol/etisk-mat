@@ -58,7 +58,7 @@ export type LiveIngredientsResult =
 /**
  * Leser ingredienser + per-100g-næringstall fra databasen. Kaster aldri – returnerer en tilstand.
  * Request-memoisert (`react`-cache): flere kall innen én forespørsel (f.eks. ingredienslisten OG
- * dekningsberegningen i «Mangler») deler ett DB-oppslag i stedet for å spørre på nytt.
+ * hull-beregningen) deler ett DB-oppslag i stedet for å spørre på nytt.
  */
 export const getLiveIngredients = cache(async (): Promise<LiveIngredientsResult> => {
   if (typeof window !== "undefined") {
