@@ -994,8 +994,31 @@ describe("detectMissingWeightReviewIssues (#582)", () => {
     expect(issues[0]!.explanation).toContain("«Chili», «Hvitløk»");
   });
 
+  it("peker på råvaren og underoppskriften når det er der vekten mangler (#748)", () => {
+    const [found] = detectMissingWeightReviewIssues(
+      "cand-1",
+      lines,
+      [
+        {
+          linePosition: 1,
+          ingredientId: "ing-tomat",
+          ingredientName: "Tomat",
+          missing: "density",
+          subRecipeTitle: "Pico de gallo",
+        },
+      ],
+      TS,
+    );
+    expect(found!.explanation).toContain("«Tomat» i underoppskriften «Pico de gallo» mangler vekt");
+    expect(found!.explanation).toContain("skal ikke endres");
+  });
+
   it("kan ikke fjernes eller avvises, bare få en vekt", () => {
-    expect(resolutionActionsForIssueKind("missing_weight")).toEqual(["set_quantity", "requeue"]);
+    expect(resolutionActionsForIssueKind("missing_weight")).toEqual([
+      "set_quantity",
+      "link_subrecipe",
+      "requeue",
+    ]);
   });
 });
 

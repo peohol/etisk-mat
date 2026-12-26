@@ -261,6 +261,30 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     expect(triggers[0]).toContain("ÉN kjøring");
   });
 
+  it("avviser en underoppskrift som ikke kan brukes, både ved forslag og lagring (#758)", async () => {
+    const port = createWebRecipeIssuePort();
+    const link = {
+      issueId: CHILI,
+      action: "link_subrecipe" as const,
+      structuredPayload: { subRecipeId: "finnes-ikke" },
+    };
+    const rejected = {
+      ok: false,
+      code: "invalid",
+      message: expect.stringContaining("Fant ikke oppskriften"),
+    };
+    expect(await port.preview(link)).toMatchObject(rejected);
+    expect(
+      await port.record({
+        ...link,
+        reviewedBy: "agent",
+        notes: "x",
+        fingerprint: await fingerprint(),
+      }),
+    ).toMatchObject(rejected);
+    expect(stored).toEqual([]);
+  });
+
   it("avviser et ingrediensvalg som ikke finnes", async () => {
     const result = await createWebRecipeIssuePort().preview({
       issueId: issueId("optional_ingredient-line0"),

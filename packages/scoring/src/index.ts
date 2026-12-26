@@ -92,6 +92,8 @@ export {
   MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML,
 } from "./mass";
 export { missingMassCaveats, unresolvedWeightLines } from "./unresolvedWeight";
+export { checkSubRecipeLink } from "./subRecipeLink";
+export type { SubRecipeLinkCheck, SubRecipeLinkProblem } from "./subRecipeLink";
 export type { UnresolvedWeightLineRef } from "./unresolvedWeight";
 export type {
   IngredientMassResult,
@@ -104,7 +106,11 @@ export type {
 
 // Underoppskrift-utflating (ADR 0120): flat-ut-lag som lar foreldrerettens skår beregnes fra
 // underoppskriftens FAKTISKE råvarer (massevektet, prinsipp 8), ikke fra dens ferdige skår.
-export { buildEffectiveRecipe, MAX_SUBRECIPE_DEPTH } from "./subRecipeFlatten";
+export {
+  buildEffectiveRecipe,
+  ingredientIdsWithSubRecipes,
+  MAX_SUBRECIPE_DEPTH,
+} from "./subRecipeFlatten";
 export type { EffectiveRecipeResult, FlattenContext, SubRecipeExpansion } from "./subRecipeFlatten";
 
 // Oppskriftsskårer (ADR 0037/0175): per 100 g, fra underliggende data. `recipeScoresV2` bruker den

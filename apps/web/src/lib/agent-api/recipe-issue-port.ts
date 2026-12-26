@@ -31,7 +31,11 @@ import {
 import { buildResolutionPreview, recipeServingsBasis } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
-import { loadResumeStatus, loadUnresolvedWeightPositions } from "@/data/recipe-readiness";
+import {
+  loadResumeStatus,
+  loadSubRecipeLinkPreview,
+  loadUnresolvedWeightPositions,
+} from "@/data/recipe-readiness";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
@@ -236,6 +240,21 @@ function normalize(
   return matchedIngredientId
     ? { ...proposal, structuredPayload: matchChoicePayload(matchedIngredientId, line) }
     : null;
+}
+
+/**
+ * Hva linjen får av `link_subrecipe` (#758), eller hvorfor den ikke kan kobles. Sjekkes både ved
+ * forslaget og når løsningen lagres. `null` for alle andre handlinger.
+ */
+async function subRecipeLink(
+  proposal: ProposedRecipeResolution,
+  { recipe, issue }: { recipe: Recipe; issue: ReviewIssue },
+) {
+  if (proposal.action !== "link_subrecipe") return null;
+  const id = proposal.structuredPayload?.subRecipeId;
+  return typeof id === "string" && issue.linePosition !== undefined
+    ? loadSubRecipeLinkPreview(recipe, issue.linePosition, id)
+    : { problem: "Problemet gjelder ikke en linje som kan kobles til en oppskrift." };
 }
 
 function build(proposal: ProposedRecipeResolution, extra: { reviewedBy?: string; notes?: string }) {
@@ -446,6 +465,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
             "Stegene i denne oppskriften er alt rettet, og rettelsen er ikke tatt i bruk ennå. Gi fra deg oppgaven med release_task (not_attempted) og prøv igjen etter neste kjøring.",
         };
       }
+      const link = await subRecipeLink(normalized, found);
+      if (link && "problem" in link) return { ok: false, code: "invalid", message: link.problem };
       const viewer = await loadRecipeViewer();
       try {
         const preview = buildResolutionPreview({
@@ -462,7 +483,11 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
             message: `Løsningen ville ikke endret oppskriften: ${preview.reason ?? "ukjent grunn"}.`,
           };
         }
-        return { ok: true, preview: { ...preview }, fingerprint: found.fingerprint };
+        return {
+          ok: true,
+          preview: { ...preview, ...(link ? { subRecipe: link } : {}) },
+          fingerprint: found.fingerprint,
+        };
       } catch {
         return {
           ok: false,
@@ -489,6 +514,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       const normalized = normalize(proposal, found);
       if (!normalized)
         return { ok: false, code: "invalid", message: "Fant ikke den valgte ingrediensen." };
+      const link = await subRecipeLink(normalized, found);
+      if (link && "problem" in link) return { ok: false, code: "invalid", message: link.problem };
       let resolution;
       try {
         resolution = build(normalized, { reviewedBy: proposal.reviewedBy, notes: proposal.notes });

@@ -1836,6 +1836,9 @@ function missingWeightLines(
         ingredientId: line.ingredientId,
         ingredientName: ingredient.canonicalName,
         missing: line.reason === "missing_density" ? "density" : "piece",
+        ...(line.subRecipeId !== undefined
+          ? { subRecipeTitle: recipesById.get(line.subRecipeId)?.title ?? line.subRecipeId }
+          : {}),
       },
     ];
   });
@@ -1929,8 +1932,12 @@ export async function runReviewStep(
   // Samme kildedyr-utvidelse som skåringen (DB foran seedet), ellers gir et kildedyr som bare finnes i
   // databasen en falsk «mangler velferd» her mens skåren har velferd.
   const resolveWelfare = await activeWelfareResolver(stores);
+  const subRecipesById = await resolveSubRecipes(recipe, stores);
 
   for (const [linePosition, line] of recipe.ingredients.entries()) {
+    // Koblet til en underoppskrift (ADR 0120): skårene bruker råvarene der, ikke plassholderens data.
+    // Mangler noe i den vekt, fanges det av `missingWeightLines` (#748).
+    if (line.subRecipeId !== undefined && subRecipesById.has(line.subRecipeId)) continue;
     const ingredient = await stores.ingredients.getById(line.ingredientId);
 
     // Bevis samles én gang per linje og deles av detektorene + kcal-faktaene.

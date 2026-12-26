@@ -10,6 +10,7 @@ import {
   type LineReadiness,
 } from "@etisk-mat/domain";
 import { loadPipelineCorpus } from "@etisk-mat/repository";
+import { ingredientIdsWithSubRecipes } from "@etisk-mat/scoring";
 import {
   computeOpenIngredientGaps,
   measureIngredientGaps,
@@ -27,6 +28,7 @@ import { loadCandidateRecipe } from "@/data/recipe-review";
 import { ruleAllowsCountedSpiceWithoutWeight } from "@/lib/agent-api/gap-rules";
 import {
   pipelineRecipeView,
+  previewSubRecipeLink,
   recipeUnresolvedWeightLines,
   type UnresolvedWeightLine,
 } from "@/lib/recipe-data";
@@ -103,7 +105,7 @@ export async function loadRecipeDataGapsByCandidate(
     const recipe = loadCandidateRecipe(candidateId);
     if (!recipe) continue;
     const dataGaps = recipeOpenDataGaps(
-      recipe.ingredients.map((line) => line.ingredientId),
+      ingredientIdsWithSubRecipes(recipe, recipesById),
       gaps,
       recipeUnresolvedWeightLines(recipe, borrowExpansion, recipesById, displayOverrides).filter(
         needsWeight,
@@ -140,6 +142,26 @@ export async function loadUnresolvedWeightPositions(
       pipelineRecipesById(),
       displayOverrides,
     ).map((line) => line.linePosition),
+  );
+}
+
+/** Hva linjen får av å kobles til en underoppskrift, målt med samme data som nettsiden (#758). */
+export async function loadSubRecipeLinkPreview(
+  recipe: Recipe,
+  linePosition: number,
+  subRecipeId: string,
+): Promise<ReturnType<typeof previewSubRecipeLink>> {
+  const [borrowExpansion, displayOverrides] = await Promise.all([
+    loadActiveBorrowExpansion(),
+    loadActiveDisplayOverrides(),
+  ]);
+  return previewSubRecipeLink(
+    recipe,
+    linePosition,
+    subRecipeId,
+    borrowExpansion,
+    pipelineRecipesById(),
+    displayOverrides,
   );
 }
 

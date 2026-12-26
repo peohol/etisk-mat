@@ -63,3 +63,12 @@ tittelmatch og forhåndsfyller id-en).
 - **Gjenstår (egen slice):** review-skjemaet (web) tilbyr `link_subrecipe`-feltet med autocomplete over
   oppskriftskorpuset (forhåndsfylt fra `matchedRecipeId`). Denne ADR-en + apply-effektueringen er
   fundamentet; UI-et kobles på etter samme mønster som `choose_match`-datalisten (ADR 0118).
+
+## Tillegg 2026-12-26: agentene kan koble, og koblingen må gi vekt (#758)
+
+`link_subrecipe` er også lov for `missing_weight`, så agentene kan koble «2 ss pico de gallo» i guacamole
+til oppskriften. Før forslaget lages, og igjen når det lagres, sjekker `checkSubRecipeLink`
+(`packages/scoring`) at oppskriften finnes og er publisert, at den ikke viser tilbake til retten, og at
+linjen får en vekt. Ellers avvises koblingen med grunnen. Kontrolløren ser vekten av linjen og råvarene med
+gram (`preview.subRecipe`). Apply-laget i pipelinen er uendret: blir underoppskriften borte senere, holder
+`missing_weight` retten tilbake.

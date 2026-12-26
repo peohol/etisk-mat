@@ -4,7 +4,13 @@ import {
   type Ingredient,
   type Recipe,
 } from "@etisk-mat/domain";
-import { resolveIngredientMassGrams, resolveRecipeIngredientMasses } from "./mass";
+import {
+  resolveIngredientMassGrams,
+  resolveRecipeMassLines,
+  type RecipeMassLines,
+  type UnresolvedMassLine,
+} from "./mass";
+import { isNegligibleMassLine } from "./massCoverage";
 
 /**
  * Underoppskrift-utflating (ADR 0120). Bygger en «effektiv» flat oppskrift der hver linje som refererer
@@ -17,6 +23,9 @@ import { resolveIngredientMassGrams, resolveRecipeIngredientMasses } from "./mas
  * Dette laget henter ingen data og endrer ingen database; det leser kun domeneobjektene kalleren
  * oppgir, og kaster aldri. Manglende masse holder aldri retten tilbake: en linje som ikke kan flates ut
  * beholdes uflatet (faller tilbake til plassholderingrediensen) med en forklarende caveat.
+ *
+ * Vekten av et volum («2 ss pico de gallo») regnes ut fra underoppskriften selv når plassholderen ikke
+ * har noen tetthet (#758): vekten av linjene som er oppgitt i volum, delt på volumet av dem.
  */
 
 /** Maks rekursjonsdybde for nøstede underoppskrifter (hard backstop mot patologiske kjeder). */
@@ -58,6 +67,11 @@ export interface EffectiveRecipeResult {
   expansions: SubRecipeExpansion[];
   /** Forklarende caveats (mangler/sykler/dybde/degradering). Tom når alt gikk rent. */
   caveats: string[];
+  /**
+   * Linjer som ikke ble flatet ut fordi noe INNE I underoppskriften mangler vekt (#748), per indeks i
+   * `recipe.ingredients`. Vekten må på plass der, ikke på linjen i foreldreretten.
+   */
+  missingWithinSubRecipe: ReadonlyMap<number, UnresolvedMassLine[]>;
 }
 
 export interface FlattenContext {
@@ -65,6 +79,29 @@ export interface FlattenContext {
   recipesById: ReadonlyMap<string, Recipe>;
   /** Oppslag for ingrediensdata (id → Ingredient), brukt til masseresolusjon. */
   ingredientsById: ReadonlyMap<string, Ingredient>;
+}
+
+/**
+ * Ingrediensene skårene bygger på: linjer koblet til en kjent underoppskrift gir råvarene i den, ikke
+ * plassholderen. Uten duplikater, i oppskriftens rekkefølge.
+ */
+export function ingredientIdsWithSubRecipes(
+  recipe: Recipe,
+  recipesById: ReadonlyMap<string, Recipe>,
+): string[] {
+  const ids = new Set<string>();
+  const seen = new Set<string>();
+  const visit = (current: Recipe): void => {
+    if (seen.has(current.id)) return;
+    seen.add(current.id);
+    for (const { ingredientId, subRecipeId } of current.ingredients) {
+      const sub = subRecipeId === undefined ? undefined : recipesById.get(subRecipeId);
+      if (sub === undefined) ids.add(ingredientId);
+      else visit(sub);
+    }
+  };
+  visit(recipe);
+  return [...ids];
 }
 
 /** Løser én linjes masse i gram, eller undefined når den ikke kan fastsettes. */
@@ -83,12 +120,43 @@ function resolveLineGrams(
   return undefined;
 }
 
+/**
+ * Minste andel av underoppskriftens vekt som må være oppgitt i volum, for at de linjene kan stå for
+ * tettheten til hele retten. Resten (et fedd hvitløk, en klype salt) endrer den lite.
+ */
+export const MIN_VOLUME_BASED_SHARE = 0.8;
+
+/**
+ * Vekten per milliliter av en ferdig underoppskrift, regnet ut av linjene som har både volum og vekt.
+ * `undefined` når en linje mangler vekt, eller når for lite av retten er oppgitt i volum.
+ */
+function subRecipeDensity(
+  ingredients: readonly RecipeIngredient[],
+  { resolvedMassLines, unresolvedMassLines, totalResolvedMassGrams }: RecipeMassLines,
+): number | undefined {
+  if (!unresolvedMassLines.every(isNegligibleMassLine)) return undefined;
+  let grams = 0;
+  let milliliters = 0;
+  for (const resolved of resolvedMassLines) {
+    const line = ingredients[resolved.lineIndex];
+    if (line?.canonicalUnit !== "ml" || line.canonicalQuantity === undefined) continue;
+    grams += resolved.grams;
+    milliliters += line.canonicalQuantity;
+  }
+  if (milliliters <= 0 || grams < MIN_VOLUME_BASED_SHARE * totalResolvedMassGrams) return undefined;
+  return grams / milliliters;
+}
+
+const scaled = (quantity: number, factor: number | undefined): number | undefined =>
+  factor === undefined ? undefined : quantity * factor;
+
 interface FlattenedLines {
   ingredients: RecipeIngredient[];
   /** Per produsert linje: indeksen i `recipe.ingredients` (denne oppskriften) som ga den. */
   origins: number[];
   expansions: SubRecipeExpansion[];
   caveats: string[];
+  missingWithinSubRecipe: Map<number, UnresolvedMassLine[]>;
   /** True hvis en utflatet underoppskrift (eller noe nøstet i den) var eksempeldata. */
   exampleData: boolean;
 }
@@ -103,6 +171,7 @@ function flattenLines(
   const origins: number[] = [];
   const expansions: SubRecipeExpansion[] = [];
   const caveats: string[] = [];
+  const missingWithinSubRecipe = new Map<number, UnresolvedMassLine[]>();
   let exampleData = recipe.isExampleData;
 
   for (const [lineIndex, line] of recipe.ingredients.entries()) {
@@ -138,15 +207,23 @@ function flattenLines(
     // Flat ut underoppskriften FØRST (rekursivt), så nøstede underoppskrifter blir vanlige linjer.
     const subFlat = flattenLines(sub, ctx, new Set([...visited, recipe.id]), depth + 1);
     const effectiveSub: Recipe = { ...sub, ingredients: subFlat.ingredients };
-    const subResults = resolveRecipeIngredientMasses(effectiveSub, ctx.ingredientsById);
-    const subTotalGrams = subResults.reduce((sum, r) => sum + (r.ok ? (r.grams ?? 0) : 0), 0);
-    const parentLineGrams = resolveLineGrams(line, ctx.ingredientsById);
+    const subMass = resolveRecipeMassLines(effectiveSub, ctx.ingredientsById);
+    const subTotalGrams = subMass.totalResolvedMassGrams;
+    const gramsBySubLine = new Map(subMass.resolvedMassLines.map((l) => [l.lineIndex, l.grams]));
+    const ownGrams = resolveLineGrams(line, ctx.ingredientsById);
+    const parentLineGrams =
+      ownGrams ??
+      (line.canonicalUnit === "ml" && line.canonicalQuantity !== undefined
+        ? scaled(line.canonicalQuantity, subRecipeDensity(effectiveSub.ingredients, subMass))
+        : undefined);
 
     if (parentLineGrams === undefined || parentLineGrams <= 0 || subTotalGrams <= 0) {
       const why =
         parentLineGrams === undefined || parentLineGrams <= 0
           ? "foreldrelinjen mangler løsbar masse"
           : "underoppskriften fikk ingen løsbar masse";
+      const missing = subMass.unresolvedMassLines.filter((item) => !isNegligibleMassLine(item));
+      if (missing.length > 0) missingWithinSubRecipe.set(lineIndex, missing);
       // Ta med nøstede spor/caveats som ble oppdaget under, selv om denne linjen ikke kunne skaleres.
       expansions.push(...subFlat.expansions);
       caveats.push(...subFlat.caveats);
@@ -159,14 +236,13 @@ function flattenLines(
     let unresolvedLineCount = 0;
 
     effectiveSub.ingredients.forEach((subLine, subIndex) => {
-      const res = subResults[subIndex];
-      if (!res) return;
-      if (res.ok && res.grams !== undefined) {
+      const subGrams = gramsBySubLine.get(subIndex);
+      if (subGrams !== undefined) {
         // Løst linje: injiser én masse-skalert gram-linje.
-        const grams = res.grams * scaleFactor;
+        const grams = subGrams * scaleFactor;
         ingredients.push(
           RecipeIngredient.parse({
-            ingredientId: res.ingredientId,
+            ingredientId: subLine.ingredientId,
             displayQuantity: grams,
             displayUnit: "g",
             canonicalQuantity: grams,
@@ -196,7 +272,7 @@ function flattenLines(
         const scaledQty = subLine.canonicalQuantity * scaleFactor;
         ingredients.push(
           RecipeIngredient.parse({
-            ingredientId: res.ingredientId,
+            ingredientId: subLine.ingredientId,
             displayQuantity: scaledQty,
             displayUnit: subLine.canonicalUnit,
             canonicalQuantity: scaledQty,
@@ -225,10 +301,13 @@ function flattenLines(
       unresolvedLineCount,
     });
     caveats.push(...subFlat.caveats);
+    if (ownGrams === undefined) {
+      caveats.push(`Vekten av «${sub.title}» er regnet ut fra mengdene i oppskriften på den.`);
+    }
     exampleData = exampleData || sub.isExampleData || subFlat.exampleData;
   }
 
-  return { ingredients, origins, expansions, caveats, exampleData };
+  return { ingredients, origins, expansions, caveats, missingWithinSubRecipe, exampleData };
 }
 
 /**
@@ -247,6 +326,7 @@ export function buildEffectiveRecipe(recipe: Recipe, ctx: FlattenContext): Effec
       lineOrigins: recipe.ingredients.map((_, index) => index),
       expansions: [],
       caveats: [],
+      missingWithinSubRecipe: new Map(),
     };
   }
   const flat = flattenLines(recipe, ctx, new Set<string>(), 0);
@@ -260,5 +340,6 @@ export function buildEffectiveRecipe(recipe: Recipe, ctx: FlattenContext): Effec
     lineOrigins: flat.origins,
     expansions: flat.expansions,
     caveats: flat.caveats,
+    missingWithinSubRecipe: flat.missingWithinSubRecipe,
   };
 }

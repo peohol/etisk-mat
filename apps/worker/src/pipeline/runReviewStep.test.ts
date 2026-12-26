@@ -621,6 +621,62 @@ describe("runReviewStep", () => {
     expect(composite[0]?.context?.matchedRecipeTitle).toBe("Pesto");
   });
 
+  it("en linje koblet til en underoppskrift vurderes på råvarene der, ikke på plassholderen (#758, #748)", async () => {
+    const review = async (basil: Partial<Ingredient>) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const ingredients = new Map([
+        ["ing-a", ingredient("ing-a", "Pasta")],
+        ["ing-pesto", ingredient("ing-pesto", "Pesto")],
+        ["ing-basilikum", { ...ingredient("ing-basilikum", "Basilikum"), ...basil }],
+      ]);
+      const volume = (ingredientId: string, quantity: number) => ({
+        ingredientId,
+        displayQuantity: quantity,
+        displayUnit: "ml",
+        canonicalQuantity: quantity,
+        canonicalUnit: "ml",
+      });
+      const pesto = Recipe.parse({
+        ...recipe(),
+        id: "recipe-pesto",
+        title: "Pesto",
+        slug: "pesto",
+        ingredients: [volume("ing-basilikum", 100)],
+      });
+      await runReviewStep(
+        candidate(),
+        Recipe.parse({
+          ...recipe(),
+          ingredients: [
+            { ...recipe().ingredients[0], ingredientId: "ing-a" },
+            { ...volume("ing-pesto", 30), subRecipeId: pesto.id },
+          ],
+        }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: (id) => Promise.resolve(ingredients.get(id)),
+          },
+          corpus: {
+            hasFingerprint: () => Promise.resolve(false),
+            findComparableRecipes: () =>
+              Promise.resolve([{ recipeId: pesto.id, title: pesto.title, ingredientNames: [] }]),
+            getRecipeById: (id) => Promise.resolve(id === pesto.id ? pesto : undefined),
+          },
+        }),
+      );
+      return (issues.get("cand-1") ?? []).filter((issue) => issue.linePosition === 1);
+    };
+    expect(await review({ densityGramPerMl: 0.5 })).toEqual([]);
+    const missing = await review({});
+    expect(missing.map((issue) => issue.kind)).toEqual(["missing_weight"]);
+    expect(missing[0]?.explanation).toContain("«Basilikum» i underoppskriften «Pesto»");
+  });
+
   it("ingen kcal-advarsel når kaloriene er lånt og resten er «etter smak» (#750)", async () => {
     // Pasta med spinat: pastaen låner næring, og salt er «etter smak». Helseskåren har alt med.
     const saved = { candidates: [] as RecipeCandidate[] };
