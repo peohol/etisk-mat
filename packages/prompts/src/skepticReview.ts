@@ -36,7 +36,8 @@ export function skepticReviewPrompt(ctx: SkepticReviewContext): string {
           "- ingredienslinjer som er koblet til en annen ingrediens enn kildelinjen mener (en annen sort,",
           "  art eller vare). Meld hver slik linje som et eget funn med category 'merge_identitet' og",
           "  linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som",
-          "  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet.",
+          "  kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen",
+          "  ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.",
         ]
       : []),
     "- ugyldige enhetskonverteringer",

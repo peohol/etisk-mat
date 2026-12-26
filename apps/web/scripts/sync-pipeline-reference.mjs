@@ -44,9 +44,11 @@ function readJsonDir(dir) {
 // `candidateId` (autoritativ), ikke via filnavn/recipe.id. Oppskriftene deres bakes med som `reviewable`,
 // slik at admins «Godkjenn» kan vise dem i runtime uten ny deploy (ADR 0082).
 const statusByCandidateId = new Map();
+const refetchedAtByCandidateId = new Map();
 for (const raw of readJsonDir(path.join(pipelineDir, "candidates"))) {
   if (raw && typeof raw === "object" && typeof raw.id === "string") {
     statusByCandidateId.set(raw.id, raw.status);
+    refetchedAtByCandidateId.set(raw.id, raw.sourceRefetchedAt);
   }
 }
 // Oppskrifter som trenger data for ingrediensene sine før de kan publiseres.
@@ -84,7 +86,9 @@ for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
     if (recipe.structuredSteps === undefined && stepsByCandidateId.has(candidateId)) {
       recipe.structuredSteps = stepsByCandidateId.get(candidateId);
     }
-    reviewable.push({ candidateId, recipe });
+    // Utelates av JSON når kilden aldri er hentet på nytt.
+    const sourceRefetchedAt = refetchedAtByCandidateId.get(candidateId);
+    reviewable.push({ candidateId, sourceRefetchedAt, recipe });
   }
 }
 

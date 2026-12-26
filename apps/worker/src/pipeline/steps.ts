@@ -361,7 +361,8 @@ export function recipeImportPolicyViolation(
  * Pakker modellklienten slik at de MEKANISKE provenance-feltene i standardiseringssvaret settes
  * deterministisk (ADR 0055): `source` bygges alltid fra kandidaten + kilderegisteret, og
  * `createdAt`/`updatedAt` settes alltid til pipelinens klokke – aldri av modellen (Codex P2:
- * modell-leverte tidsstempler skal heller ikke overleve). Resten av svaret beholdes uendret,
+ * modell-leverte tidsstempler skal heller ikke overleve). En oppskrift som leses på nytt fra kilden, beholder
+ * id, adresse og opprettelsestid, så lenker og koblinger til den består. Resten av svaret beholdes uendret,
  * og valideres som før mot Recipe-skjemaet i runAgent. Svar som ikke er parsbar JSON passerer
  * urørt (runAgent gir da needs_review med JSON-feilen).
  */
@@ -370,8 +371,10 @@ function withDeterministicProvenance(
   context: {
     candidate: Pick<
       RecipeCandidate,
-      "id" | "sourceRecordId" | "sourceUrl" | "sourceTitle" | "discoveredAt"
+      "id" | "sourceRecordId" | "sourceUrl" | "sourceTitle" | "discoveredAt" | "sourceRefetchedAt"
     >;
+    /** Oppskriften kandidaten alt har, når kilden er hentet på nytt. */
+    existing?: Pick<Recipe, "id" | "slug" | "createdAt">;
     record: SourceRecord;
     extractTitle: string;
     now: () => Date;
@@ -388,24 +391,27 @@ function withDeterministicProvenance(
       }
       if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return response;
       const value = parsed as Record<string, unknown>;
+      const { existing } = context;
       const recipeId =
-        typeof value.id === "string" && value.id.length > 0 ? value.id : context.candidate.id;
+        existing?.id ??
+        (typeof value.id === "string" && value.id.length > 0 ? value.id : context.candidate.id);
       const timestamp = context.now().toISOString();
       const next = {
         ...value,
+        ...(existing ? { id: existing.id, slug: existing.slug } : {}),
         source: {
           id: `srcmeta-${recipeId.replace(/^recipe-/, "")}`,
           sourceRecordId: context.candidate.sourceRecordId,
           sourceType: context.record.sourceType,
           title: context.candidate.sourceTitle ?? context.extractTitle,
           url: context.candidate.sourceUrl,
-          retrievedAt: context.candidate.discoveredAt,
+          retrievedAt: context.candidate.sourceRefetchedAt ?? context.candidate.discoveredAt,
           retrievalMethod: "manual",
           reliabilityTier: context.record.reliabilityTier,
           ...(context.record.publisher ? { publisher: context.record.publisher } : {}),
           ...(context.record.license ? { license: context.record.license } : {}),
         },
-        createdAt: timestamp,
+        createdAt: existing?.createdAt ?? timestamp,
         updatedAt: timestamp,
       };
       return { ...response, text: JSON.stringify(next) };
@@ -455,6 +461,26 @@ export async function haltCandidate(
   const next = parseCandidate({ ...candidate, lastError: error });
   await stores.candidates.save(next);
   return next;
+}
+
+/** Å forkaste er endelig, så en oppskrift vi alt har, forkastes ikke fordi kildesiden er endret. */
+const KEEPS_CURRENT_VERSION =
+  "Oppskriften forkastes ikke: versjonen vi har, blir stående til dette er avklart.";
+
+/**
+ * Problem-id-er bygger på kandidat og linjenummer, så en ny kildetekst kan gi en gammel id til en annen
+ * linje. Problemene merkes derfor som åpnet på nytt da kilden ble hentet: løsninger fra før det gjelder ikke.
+ */
+function openedAfterRefetch(
+  candidate: Pick<RecipeCandidate, "sourceRefetchedAt">,
+  issues: ReviewIssue[],
+): ReviewIssue[] {
+  const { sourceRefetchedAt } = candidate;
+  if (sourceRefetchedAt === undefined) return issues;
+  return issues.map((issue) => ({
+    ...issue,
+    context: { ...issue.context, reopenedAt: sourceRefetchedAt },
+  }));
 }
 
 /** Den faste kildebeskrivelsen standardiseringssteget bruker (provenance i utdata). */
@@ -540,6 +566,14 @@ export async function runExtractStep(
   // den (samme mønster som dedup-forkastning) – ikke stå fast på en valideringsfeil og 3 nytteløse
   // forsøk. Fingeravtrykket i arkivet hindrer at samme side tas inn igjen senere.
   if (extraction.noRecipe) {
+    if (candidate.sourceRefetchedAt !== undefined) {
+      const halted = await haltCandidate(
+        candidate,
+        `Den nye kildesiden er ikke en komplett oppskrift: ${extraction.noRecipe.message} ${KEEPS_CURRENT_VERSION}`,
+        stores,
+      );
+      return { candidate: halted, run: extraction.run, outcome: "halted" };
+    }
     await stores.rejected.save(
       validateOrThrow(
         RejectedCandidate,
@@ -640,6 +674,10 @@ export async function runStandardizeStep(
     const halted = await haltCandidate(candidate, violation ?? "Ukjent kilde.", stores);
     return { candidate: halted, outcome: "halted" };
   }
+  const existing =
+    candidate.recipeId === undefined
+      ? undefined
+      : await stores.corpus.getRecipeById?.(candidate.recipeId);
   const standardization = await standardizeRecipe(
     {
       // Oppgir kilden et intervall av porsjoner, får modellen antallet koden regner med (#674).
@@ -648,6 +686,7 @@ export async function runStandardizeStep(
     },
     withDeterministicProvenance(client, {
       candidate,
+      ...(existing ? { existing } : {}),
       record,
       extractTitle: extract.title,
       now: nowOf(stores),
@@ -766,6 +805,14 @@ export async function runDedupStep(
     ...candidate,
     provenanceRunIds: [...candidate.provenanceRunIds, dedup.run.id],
   });
+  if (dedup.data.decision === "duplicate" && candidate.sourceRefetchedAt !== undefined) {
+    const halted = await haltCandidate(
+      withRun,
+      `Den nye kildeteksten gir samme rett som ${dedup.data.duplicateOfRecipeId ?? "en annen oppskrift"}: ${dedup.data.reasoning} ${KEEPS_CURRENT_VERSION}`,
+      stores,
+    );
+    return { candidate: halted, run: dedup.run, outcome: "halted", data: dedup.data };
+  }
   if (dedup.data.decision === "duplicate") {
     await stores.rejected.save(
       validateOrThrow(
@@ -1145,10 +1192,10 @@ export async function runGatherEvidenceStep(
     !readiness.viable && readiness.substantialLines === 0 && readiness.unspecifiedLines > 0;
   if (isUnspecifiedTemplate && stores.reviewIssues) {
     const detectedAt = nowOf(stores)().toISOString();
-    const shapeIssues = [
+    const shapeIssues = openedAfterRefetch(candidate, [
       ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
       ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
-    ];
+    ]);
     await stores.reviewIssues.save(candidate.id, shapeIssues);
     // Ingen `lastError`: dette er en normal ruting til vurdering, ikke et stoppet forsøk – forklaringen
     // ligger i review-issuene admin faktisk løser, ikke i en feiltekst.
@@ -1859,9 +1906,10 @@ export async function skepticIngredientLines(
     [
       `[${position}] ${named[position]!.name}`,
       ...(line.note ? [`(${line.note})`] : []),
+      // Eldre oppskrifter er laget før linjene viste til kilden, så dette betyr ikke at kilden mangler den.
       line.sourceLines
         ? `← «${line.sourceLines.join("», «")}»`
-        : "← ikke i kildens ingrediensliste",
+        : "← kildelinjen er ikke registrert",
       ...(line.confirmedIngredientId === line.ingredientId ? ["[koblingen er kontrollert]"] : []),
     ].join(" "),
   );
@@ -2140,7 +2188,7 @@ export async function runReviewStep(
     recipe.ingredients.map(({ ingredientId }) => ingredientId),
     stores,
   );
-  const detectedReviewIssues = [
+  const detectedReviewIssues = openedAfterRefetch(candidate, [
     ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
     ...detectMissingWeightReviewIssues(
       candidate.id,
@@ -2192,7 +2240,7 @@ export async function runReviewStep(
       detectedAt,
     ),
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
-  ];
+  ]);
   // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0193) – ellers ville den holdt
   // oppskriften igjen ved hver kjøring.
   const reviewIssues = stores.reviewIssues

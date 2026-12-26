@@ -76,7 +76,7 @@ export function describeDecisionInput(
     case "add_ingredient": {
       const id = payloadString(payload, "ingredientId");
       const quantity = payloadNumber(payload, "displayQuantity");
-      const unit = payloadString(payload, "displayUnit");
+      const unit = payloadString(payload, "countedUnit") ?? payloadString(payload, "displayUnit");
       if (id) lines.push(`Ny linje: ${nameOf(id)}, ${quantity ?? "?"} ${unit ?? ""}`.trim());
       const source = payloadString(payload, "sourceText");
       if (source) lines.push(`Kilden sier: «${source}»`);

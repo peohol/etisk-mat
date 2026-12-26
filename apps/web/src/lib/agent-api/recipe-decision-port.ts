@@ -1,6 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import {
+  currentRecipeReviewDecisions,
+  decidedBeforeRefetch,
   isAgentDecidableCandidateStatus,
   quantityCoverage,
   type RecipeReviewDecision,
@@ -32,10 +34,13 @@ import { candidateBaseline } from "./run-locks";
  * kandidatene og gatens grunner leses fra fil-køen, og beslutningene ligger i `recipe_review_decisions`.
  */
 
-/** Alle lagrede beslutninger. Kaster ved lagringsfeil, så en feil aldri ser ut som «ingen beslutning». */
+/** Alle lagrede beslutninger som gjelder. Kaster ved lagringsfeil, så en feil aldri ser ut som «ingen beslutning». */
 async function loadDecisions(): Promise<Map<string, RecipeReviewDecision>> {
   const repo = getRecipeReviewRepository();
-  const decisions = repo ? await repo.list() : [];
+  const decisions = currentRecipeReviewDecisions(
+    repo ? await repo.list() : [],
+    loadPipelineAdminData().candidates,
+  );
   return new Map(decisions.map((decision) => [decision.candidateId, decision]));
 }
 
@@ -185,12 +190,15 @@ export function createWebRecipeDecisionPort(): RecipeDecisionPort {
         };
       }
       const now = new Date().toISOString();
-      const inserted = await repo.insertIfAbsent(
-        buildRecipeReviewDecision(
-          { candidateId: input.candidateId, decision: "rejected", notes: input.notes },
-          { id: randomUUID(), now, reviewedBy: input.reviewedBy },
-        ),
+      const decision = buildRecipeReviewDecision(
+        { candidateId: input.candidateId, decision: "rejected", notes: input.notes },
+        { id: randomUUID(), now, reviewedBy: input.reviewedBy },
       );
+      const previous = await repo.findByCandidate(input.candidateId);
+      const inserted =
+        previous && decidedBeforeRefetch(previous, candidate)
+          ? await repo.replaceOutdated(previous.id, decision)
+          : await repo.insertIfAbsent(decision);
       return inserted
         ? { ok: true }
         : {

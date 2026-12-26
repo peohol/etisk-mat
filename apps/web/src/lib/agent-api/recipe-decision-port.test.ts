@@ -1,3 +1,5 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +15,14 @@ vi.mock("@/lib/supabase/recipe-review", () => ({
     insertIfAbsent: async (decision: RecipeReviewDecision) => {
       if (decisions.some((item) => item.candidateId === decision.candidateId)) return false;
       decisions.push(decision);
+      return true;
+    },
+    findByCandidate: async (candidateId: string) =>
+      decisions.find((item) => item.candidateId === candidateId) ?? null,
+    replaceOutdated: async (previousId: string, decision: RecipeReviewDecision) => {
+      const at = decisions.findIndex((item) => item.id === previousId);
+      if (at === -1) return false;
+      decisions[at] = decision;
       return true;
     },
   }),
@@ -66,7 +76,49 @@ beforeEach(() => {
   readyToResume.clear();
 });
 
+/** Kjører mot en kopi av fil-køen der kandidaten er endret. */
+async function withCandidate(change: Record<string, unknown>, run: () => Promise<void>) {
+  const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-d-"));
+  cpSync(FIXTURE_ROOT, copy, { recursive: true });
+  const file = path.join(copy, "data", "pipeline", "candidates", `${STEKT_RIS}.json`);
+  const candidate = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+  writeFileSync(file, JSON.stringify({ ...candidate, ...change }));
+  const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+  try {
+    await run();
+  } finally {
+    cwd.mockReturnValue(FIXTURE_ROOT);
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
+
 describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
+  it("regner ikke med en beslutning fra før kilden ble hentet på nytt, og erstatter den (#786)", async () => {
+    const old = "2026-08-01T08:00:00.000Z";
+    decisions.push({
+      id: "gammel",
+      candidateId: STEKT_RIS,
+      decision: "rejected",
+      createdAt: old,
+      updatedAt: old,
+    });
+    await withCandidate({ sourceRefetchedAt: "2026-12-26T10:00:00.000Z" }, async () => {
+      const port = createWebRecipeDecisionPort();
+      const found = await port.get(STEKT_RIS);
+      expect(found?.detail.decision).toBeNull();
+      expect(await createWebRecipeIssuePort().listAwaitingRerun()).toEqual([]);
+      const input = {
+        candidateId: STEKT_RIS,
+        notes: "Ny vurdering.",
+        reviewedBy: "kontroll",
+        fingerprint: found!.fingerprint,
+      };
+      expect(await port.recordRejection(input)).toEqual({ ok: true });
+      expect(decisions).toEqual([expect.objectContaining({ notes: "Ny vurdering." })]);
+      expect(await port.recordRejection(input)).toMatchObject({ code: "already_decided" });
+    });
+  });
+
   it("lister bare oppskrifter som kan avgjøres, med mengdedekning og grunn", async () => {
     const views = await createWebRecipeDecisionPort().list();
     expect(views.map((view) => view.candidateId)).toEqual([STEKT_RIS]);

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDateTime } from "./common";
+import type { RecipeCandidate } from "./recipeCandidate";
 
 /**
  * En admins review-beslutning for én oppskriftskandidat i import-køen (ADR 0082).
@@ -31,6 +32,31 @@ export const RecipeReviewDecision = z.object({
   updatedAt: IsoDateTime,
 });
 export type RecipeReviewDecision = z.infer<typeof RecipeReviewDecision>;
+
+/** Det en beslutning må vurderes mot: kandidaten, og når kilden sist ble hentet på nytt. */
+export type RefetchableCandidate = Pick<RecipeCandidate, "id" | "sourceRefetchedAt">;
+
+/** Ble beslutningen tatt før kilden ble hentet på nytt? Da gjaldt den en annen versjon av oppskriften. */
+export function decidedBeforeRefetch(
+  decision: Pick<RecipeReviewDecision, "updatedAt">,
+  candidate: Pick<RecipeCandidate, "sourceRefetchedAt"> | undefined,
+): boolean {
+  return (
+    candidate?.sourceRefetchedAt !== undefined &&
+    Date.parse(decision.updatedAt) < Date.parse(candidate.sourceRefetchedAt)
+  );
+}
+
+/** Beslutningene som fortsatt gjelder. Utdaterte rader blir stående til en ny beslutning erstatter dem. */
+export function currentRecipeReviewDecisions(
+  decisions: readonly RecipeReviewDecision[],
+  candidates: readonly RefetchableCandidate[],
+): RecipeReviewDecision[] {
+  const byId = new Map(candidates.map((candidate) => [candidate.id, candidate]));
+  return decisions.filter(
+    (decision) => !decidedBeforeRefetch(decision, byId.get(decision.candidateId)),
+  );
+}
 
 /**
  * Kandidat-id-er som fortsatt venter på review: de i `candidateIds` som ikke har en beslutning ennå.

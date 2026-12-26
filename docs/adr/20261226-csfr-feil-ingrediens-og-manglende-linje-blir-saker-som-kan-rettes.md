@@ -24,9 +24,12 @@ Agentene løser saker som kjøringen har funnet. Det kjøringen er sikker på el
    (`confirmedIngredientId`), gir ikke ny sak.
 2. **Et steg som steker i fett ingen linje i steget dekker, blir en sak** (`missing_ingredient`). Koden finner
    det i de strukturerte stegene. Det er en advarsel, for steget kan mene fett som alt er i pannen.
+   Fett til å smøre en form eller et brett, og steking i ovn, gir ingen sak. Det blir én sak per oppskrift, for
+   stegene skrives på nytt ved hver kjøring, og en avvisning må overleve det.
 3. **`add_ingredient` legger til linjen.** Ingrediensen må finnes, delen må finnes i oppskriften, og kildens ord må
    stå ordrett i ingredienslisten eller trinnene. Mengden må stå der, eller regnes ut av koden etter en
-   avgjort regel (ADR 0184). Det som er tatt ut etter en vurdering, legges ikke til igjen. Linjen legges sist, så
+   avgjort regel (ADR 0184). Teller kilden fedd, skiver eller pakninger, må enheten følge med (`countedUnit`), så to
+   fedd hvitløk ikke blir to hele. Det som er tatt ut etter en vurdering, legges ikke til igjen. Linjen legges sist, så
    de andre linjene beholder posisjonen, og stegene lages på nytt.
 4. **`choose_match` kan ta med sorten** (`variety`, «serrano») når ingrediensen er mer generell. Den må stå i
    kildelinjen og vises først i notatet. Ingrediensen må finnes; ellers avvises forslaget.
@@ -40,8 +43,8 @@ Peder.
 
 ## Konsekvenser
 
-- Funnene skeptikeren og koden alt kunne gjort i salsa og gazpacho, er lagt inn som saker i samme PR, så de kan løses
-  uten en ekstra kjøring først.
+- Saken koden finner i gazpacho, er lagt inn i samme PR. En publisert oppskrift kan ikke kjøres på nytt uten en løst
+  sak. Funnet skeptikeren alt hadde skrevet om salsa, legges inn når den pågående kjøringen av salsa er ferdig.
 - Skeptikeren er en modell og kan overse en feil kobling. Stekefettet finnes av koden.
 - Revisjonsloggen i databasen manglet `accept_unspecified` og `set_servings` i lista over lovlige handlinger, så
   de beslutningene ble lagret uten rad i loggen. Migrasjonen retter lista for begge tabellene.

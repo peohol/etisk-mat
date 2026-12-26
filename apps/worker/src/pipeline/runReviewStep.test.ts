@@ -157,7 +157,9 @@ describe("runReviewStep", () => {
   it("viser skeptikeren kildelinjen bak hver ingrediens, og gjør funn om feil kobling til en sak på linjen (#787)", async () => {
     const requests: string[] = [];
     const detected: ReviewIssue[] = [];
-    const lines = [{ ...recipe().ingredients[0]!, sourceLines: ["3 serrano chili peppers"] }];
+    const [line] = recipe().ingredients;
+    // Eldre linjer viser ikke til kilden. Det skal ikke se ut som om kilden mangler dem.
+    const lines = [{ ...line!, sourceLines: ["3 serrano chili peppers"] }, line!];
     await runReviewStep(
       candidate(),
       { ...recipe(), ingredients: lines },
@@ -181,6 +183,7 @@ describe("runReviewStep", () => {
       },
     );
     expect(requests.join()).toContain("← «3 serrano chili peppers»");
+    expect(requests.join()).toContain("← kildelinjen er ikke registrert");
     expect(detected).toContainEqual(
       expect.objectContaining({
         kind: "uncertain_ingredient_match",

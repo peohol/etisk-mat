@@ -551,6 +551,35 @@ export async function clearDownstreamResponses(
   return cleared;
 }
 
+/** Mappene med resultatene av stegene etter at oppskriften er lagret: én fil per kandidat. */
+const RECIPE_RESULT_SUBDIRS = [
+  "canonicalizations",
+  "evidence",
+  "scores",
+  "explanations",
+  "steps",
+  "reviews",
+  "issues",
+  "instructions",
+] as const satisfies readonly (typeof PIPELINE_SUBDIRS)[number][];
+
+/**
+ * Sletter resultatene som hører til den forrige versjonen av oppskriften. Kalles idet en ny versjon lagres,
+ * så skår, steg og problemer aldri blandes mellom to versjoner. En ny kandidat har ingen.
+ */
+export async function clearRecipeResults(baseDir: string, candidateId: string): Promise<void> {
+  assertSafePathSegment(candidateId, "candidateId");
+  for (const subdir of RECIPE_RESULT_SUBDIRS) {
+    await rm(path.join(baseDir, subdir, `${candidateId}.json`), { force: true });
+  }
+}
+
+/** Sletter arbeidsfilene (prompter, svar og mellomresultater), så ingen gamle svar brukes på en ny kildetekst. */
+export async function clearWorkFiles(baseDir: string, candidateId: string): Promise<void> {
+  assertSafePathSegment(candidateId, "candidateId");
+  await rm(path.join(baseDir, "work", candidateId), { recursive: true, force: true });
+}
+
 export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {
   const files = await listJsonFiles(path.join(baseDir, "recipes"));
   const imported: ImportedRecipeFile[] = [];
@@ -568,7 +597,7 @@ export async function listImportedRecipes(baseDir: string): Promise<ImportedReci
 }
 
 export interface FilePipelineStoreOptions {
-  /** Kandidat-id som IKKE skal regnes som «sett før» i fingeravtrykk-oppslaget (kandidaten selv). */
+  /** Kandidaten det arbeides med: verken «sett før» eller en annen oppskrift å sammenligne seg med. */
   excludeCandidateId?: string;
   /** Kilderegister-overstyring for tester. Default: det delte registeret (@etisk-mat/sources). */
   sourceRecords?: SourceRecord[];
@@ -726,7 +755,10 @@ export function createFilePipelineStores(
       findComparableRecipes: async (): Promise<RecipeDedupExistingRecipe[]> => {
         // Lite korpus i lang tid: gi agenten hele listen (med tak) og la den dømme.
         // Tittel-/ingrediensbasert forhåndsfiltrering innføres når korpuset vokser.
-        const imported = await listImportedRecipes(baseDir);
+        // Kandidatens egen oppskrift finnes alt når kilden er hentet på nytt, og er ikke en annen rett.
+        const imported = (await listImportedRecipes(baseDir)).filter(
+          (entry) => entry.candidateId !== options.excludeCandidateId,
+        );
         return imported.slice(0, MAX_COMPARABLE_RECIPES).map((entry) => ({
           recipeId: entry.recipe.id,
           title: entry.recipe.title,

@@ -984,13 +984,40 @@ export function detectSuspectedMismatchReviewIssues(
 }
 
 const FAT = String.raw`(?:\p{L}*olje|smør|margarin|smult)(?:en|et|n|t)?`;
+/** «smør» er også et verb: «smør en form», «smør stekebrettet». */
+const FAT_USED = String.raw`(?!smør\s+(?:en|et|den|det|dem|\p{L}*(?:form|brett|panne|jern)))${FAT}`;
 const FAT_WORD = new RegExp(String.raw`(?<!\p{L})${FAT}(?!\p{L})`, "iu");
-const FRYING_WORD = /(?<!\p{L})(?:stek|fres|brun|surr)/iu;
+/** Steking i panne eller gryte. Steking i ovn og ord som «stekebrett» og «brunt sukker» er ikke med. */
+const FRYING = String.raw`(?<!\p{L})(?:stek|fres|brun|surr)(?:e|er|es|t|te)?(?!\p{L})(?<!brunt)(?![^.,;]*ovn)`;
+const FRYING_WORD = new RegExp(FRYING, "iu");
+/** «stek løken i litt olje». Fett til å smøre eller pensle med teller ikke. */
+const FRY_IN_FAT = new RegExp(
+  String.raw`${FRYING}(?:(?!smur|smør\s|pensl)[^.,;])*?(?<!\p{L})(?:i|med)\s+(?:[^\s.,;]+\s+){0,4}?${FAT_USED}(?!\p{L})`,
+  "iu",
+);
+/** «varm litt olje», «smelt smøret», «ha oljen i pannen»: fettet er på vei i pannen. */
+const HEAT_FAT = new RegExp(
+  String.raw`(?<!\p{L})(?:varm|smelt|ha|hell|tilsett)(?:e|es|er)?\s+(?:(?!\p{L}*ovn|smur|pensl)[^\s.,;]+\s+){0,6}?${FAT_USED}(?!\p{L})`,
+  "iu",
+);
+const PAN = /(?:panne|gryte|kjele)[nr]?(?!\p{L})/iu;
+
+/** Steker steget i fett, eller varmer det opp fett til steking? Ren funksjon. */
+function friesInFat(text: string): boolean {
+  const sentences = text.split(/(?<=[.!?])\s+/u);
+  return sentences.some(
+    (sentence, index) =>
+      FRY_IN_FAT.test(sentence) ||
+      (HEAT_FAT.test(sentence) &&
+        (PAN.test(sentence) || FRYING_WORD.test(sentences.slice(index).join(" ")))),
+  );
+}
 
 /**
- * Steg som steker i fett ingen linje i steget dekker («stek brødet i litt olivenolje», #769). Da mangler
- * fettet på listen, og det teller verken i skårene eller i innkjøpene. `warning`: steget kan mene fett som
- * alt er i pannen. Ren funksjon; `names` er ingrediensnavnet per linje.
+ * Oppskrifter der et steg steker i fett steget ikke har på ingredienslisten («stek brødet i litt olivenolje»,
+ * #769). Da teller fettet verken i skårene eller i innkjøpene. `warning`: steget kan mene fett som alt er i
+ * pannen. Én sak per oppskrift, med stegene i `context`: stegene skrives på nytt ved hver kjøring, og en
+ * avvisning må overleve ny ordlyd og nytt stegnummer. Ren funksjon; `names` er ingrediensnavnet per linje.
  */
 export function detectMissingFryingFatReviewIssues(
   candidateId: string,
@@ -998,31 +1025,29 @@ export function detectMissingFryingFatReviewIssues(
   structuredSteps: readonly RecipeStep[] | undefined,
   detectedAt: string,
 ): ReviewIssue[] {
-  return (structuredSteps ?? []).flatMap((step) => {
-    if (step.kind === "gather_ingredients" || step.kind === "gather_equipment") return [];
-    const frying = step.text
-      .split(/(?<=[.!?])\s+/u)
-      .some((sentence) => FAT_WORD.test(sentence) && FRYING_WORD.test(sentence));
-    const covered = step.ingredientRefs.some((ref) =>
-      FAT_WORD.test(names[ref.recipeIngredientPosition] ?? ""),
-    );
-    if (!frying || covered) return [];
-    const kind = "missing_ingredient" as const;
-    return [
-      ReviewIssue.parse({
-        id: deriveReviewIssueId({ kind, candidateId, stepOrder: step.order }),
-        kind,
-        severity: "warning",
-        subjectType: "recipe_step",
-        candidateId,
-        stepOrder: step.order,
-        explanation:
-          `Steget steker i fett som ikke står på ingredienslisten: «${step.text}» ` +
-          "Legg til linjen fra kilden, eller avvis hvis fettet alt er med.",
-        detectedAt,
-      }),
-    ];
-  });
+  const steps = (structuredSteps ?? []).filter(
+    (step) =>
+      step.kind !== "gather_ingredients" &&
+      step.kind !== "gather_equipment" &&
+      friesInFat(step.text) &&
+      !step.ingredientRefs.some((ref) => FAT_WORD.test(names[ref.recipeIngredientPosition] ?? "")),
+  );
+  if (steps.length === 0) return [];
+  const kind = "missing_ingredient" as const;
+  return [
+    ReviewIssue.parse({
+      id: deriveReviewIssueId({ kind, candidateId, discriminator: "stekefett" }),
+      kind,
+      severity: "warning",
+      subjectType: "recipe_candidate",
+      candidateId,
+      explanation:
+        "Oppskriften steker i fett som ikke står på ingredienslisten. Legg til linjen fra kilden, " +
+        "eller avvis hvis fettet alt er med.",
+      context: { steps: steps.map(({ text }) => text) },
+      detectedAt,
+    }),
+  ];
 }
 
 // ── Manglende kcal-skalering på oppskriftsnivå (ADR 0111, Fase 2) ──

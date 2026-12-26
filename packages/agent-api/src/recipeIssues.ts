@@ -25,6 +25,7 @@ import {
   packageWeightNote,
   PRICE_ITEM_FORM_LABELS,
   quantityFoundInText,
+  countedUnitCheck,
   resolutionActionsForIssueKind,
   isBread,
   lineGrams,
@@ -281,15 +282,21 @@ export interface RecipeIssuePort {
   /**
    * Ber om ÉN ny pipelinekjøring for oppskriftene, så de lagrede løsningene tas i bruk (best-effort).
    * Hver forespørsel starter en egen kjøring, så den skal samles: én etter en runde, ikke én per løsning.
+   * `refetchIds` leses på nytt fra kilden i den samme kjøringen.
    */
   requestRerun(
     candidateIds: string[],
     reason: string,
+    refetchIds?: string[],
   ): Promise<{
     outcome: "sent" | "skipped" | "failed" | "already_running";
     /** Oppskrifter en samtidig forespørsel alt har sendt til kjøring; de er ikke med i denne. */
     alreadyRunning?: string[];
   }>;
+  /** Om kilden kan hentes på nytt for oppskriftene. `problem` sier hvorfor ikke. */
+  checkRefetch(
+    candidateIds: string[],
+  ): Promise<Array<{ candidateId: string; recipeTitle: string | null; problem: string | null }>>;
   /**
    * Oppskrifter med en pågående kjøring: bedt om, men filene er ikke endret ennå (kjørings-PR-en er
    * ikke merget). De er låst – ingen løsninger lagres og ingen ny kjøring bes om for dem imens.
@@ -355,6 +362,8 @@ export function agentActionsForIssue(issue: {
 
 /** Høyeste antall porsjoner en agent kan anslå. Fanger tastefeil; ingen vanlig oppskrift gir flere. */
 const MAX_ESTIMATED_SERVINGS = 50;
+/** Samme tak som `refetch-ordered` har på sider per kjøring. */
+const MAX_REFETCH_PER_ORDER = 10;
 
 /** Kontrolloppgavene for oppskriftsproblemer skilles fra andre kontroller på `reviewWith`. */
 const REVIEW_WITH = "review_recipe_issue";
@@ -393,6 +402,8 @@ const AddIngredientFields = z
     sourceText: text.min(3).max(500),
     displayQuantity: z.number().positive().finite(),
     displayUnit: DisplayUnit,
+    /** Det en stk-linje teller når det ikke er hele stykker («fedd», «skive», «boks»). */
+    countedUnit: text.max(40).optional(),
     note: text.max(200).optional(),
     cookingFat: CookingFatField,
   })
@@ -1326,7 +1337,12 @@ async function checkAddedIngredient(
     subject: { ...issue.subject, linePosition: position, ingredientName: line.name },
     context: { sourceText: quote },
   };
-  if (quantityFoundInText([quote, ...(sourceLine !== undefined ? [sourceLine] : [])], fields)) {
+  const quantityTexts = [quote, ...(sourceLine !== undefined ? [sourceLine] : [])];
+  if (quantityFoundInText(quantityTexts, fields)) {
+    const counted = fields.displayUnit === "stk" ? countedUnitCheck(quantityTexts, fields) : null;
+    if (counted?.ok === false) {
+      return fail("counted_unit_mismatch", countedUnitMessage(counted.expected));
+    }
     return { linePayload, sourcePassage };
   }
   const derived = await deriveQuantity(
@@ -1347,6 +1363,13 @@ async function checkAddedIngredient(
     sourcePassage,
   };
 }
+
+const countedUnitMessage = (expected: string[] | null): string =>
+  expected === null
+    ? "Kilden teller hele stykker, så countedUnit skal utelates."
+    : expected.length > 0
+      ? `Kilden teller ikke hele stykker. Legg ved countedUnit: ${expected.map((unit) => `«${unit}»`).join(" eller ")}.`
+      : "Kilden teller en del av ingrediensen som koden ikke kjenner vekten av. Bruk g eller ml hvis kilden oppgir det, ellers gi fra deg oppgaven med release_task (blocked).";
 
 const UNKNOWN_INGREDIENT_MESSAGE =
   "Fant ikke ingrediensen. Bruk id-en fra search; finnes den ikke, må den opprettes først.";
@@ -1672,7 +1695,7 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
     .strict();
   const resolve: ActionDefinition<typeof resolveInput> = {
     name: "resolve_recipe_issue",
-    description: `Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten eller nærmeste lignende rett × vekten av det som stekes; koden velger linjene som stekes og navngir dem i svaret, så les stegene og gi fra deg oppgaven som blocked hvis de er feil) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); gir regelen grants cooking_fat_estimate (smør eller olje til steking i panne, i eggerøre eller på brødskiver), legger du ved cookingFat: { use: pan_frying | scrambled_eggs | bread_spread, positions: linjene som stekes i fettet eller smøres, ikke valgfrie linjer }. Gir regelen grants bread_oil_estimate (olje som helles eller ringles over brød), gjør du det samme med use: bread_drizzle og brødet i positions; ikke bruk accept_unspecified på slik olje. Les hva som stekes i stegene: ${FRIED_LINES_RULE}. Les stegene først, og sjekk at de ikke oppgir mengden, og at ikke noe annet fett i oppskriften går i samme panne (tallet gjelder alt stekefettet samlet; da gir du fra deg oppgaven som blocked). Gjelder ikke frityr, steking i ovn eller fett til å smøre en form; en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel har grants package_weight, foreslår du linjens mengde uendret (stk), og koden henter vekten av en vanlig norsk pakke fra butikkvaren prisen bygger på; package_weight_unavailable sier hva som mangler. Med grants whole_item_weight gjelder det samme for ${WholeItemUnit.options.map((unit) => `«1 ${unit}»`).join(", ")}. Der kan du legge ved wholeItem: countedUnit når linjen mangler enheten («helt brød»), og lookupKey («strekkode:${PRICE_ITEM_FORM_LABELS.edible}» eller «strekkode:${PRICE_ITEM_FORM_LABELS.whole}») når varen prisen bygger på, ikke er av typen kilden beskriver; finn en slik vare med price_candidates. Mangler ingrediensen vekt per volum eller stykk, kan den lånes med propose_borrowed_weight. Ellers: requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing), add_ingredient (bare for missing_ingredient: ingrediensen kilden bruker, men som mangler på listen: ingredientId (må finnes; bruk search), section når oppskriften er delt opp, sourceText = kildens ord om ingrediensen, ordrett og på kildens språk, fra ingredienslisten eller trinnene, displayQuantity og displayUnit, valgfri note. Mengden må stå i kildens ord, ellers må en avgjort regel la koden regne den ut som for set_quantity, med cookingFat for stekefett. Valgfrie ingredienser uten mengde legges ikke til), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId: ingrediensen linjen skal ha. Er koblingen i et uncertain_ingredient_match-problem alt riktig, velg linjens egen ingredientId for å bekrefte den, og begrunn med kildelinjen og hvilke andre ingredienser du vurderte. variety er sorten kilden navngir, ordrett, når ingrediensen er mer generell), link_subrecipe (subRecipeId: id-en til en publisert oppskrift, fra matchedRecipeId i problemets kontekst eller oppskriftslista i avvisningen; når «ingrediensen» er en egen rett vi har oppskrift på, som pico de gallo i guacamole. Koden regner ut vekten av linjen fra oppskriften på den, og råvarene teller i skårene. Mangler noe i underoppskriften vekt, avvises det til vekten er på plass der), set_servings (servings: helt tall; bare når kilden ikke oppgir antall porsjoner. Anslå hvor mange porsjoner oppskriften gir ut fra hva slags rett det er, og vekten og energien til hele retten i recipe.servingsBasis fra get_recipe_issue, og skriv regnestykket i rationale. Leseren ser antallet som et anslag. Står det likevel et antall eller et intervall («6–8») i kilden, gi fra deg oppgaven med release_task (blocked) og skriv kildens ord. Linjer med gramPerServing har én standardporsjon per person; koden regner dem om til det nye antallet), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.`,
+    description: `Foreslå en løsning på en resolve_recipe_issue-oppgave du har reservert, med en av de lovlige handlingene: accept_unspecified (godta linjen uten mengde, valgfri note «etter smak»/«til dryssing»/«til servering»/«til pynt» som erstatter et tomt notat og ellers settes foran det eksisterende; en valgfri linje blir ikke-valgfri; bare når en avgjort regel som gjelder ingrediensen, gir lov til det (grants), ellers no_rule. Les regelen: sier den at valgfrie linjer uten mengde skal fjernes, er remove riktig; oppgir kilden selv en mengde for linjen, avvises det med source_states_quantity, og mengden skal hentes fra kildelinjen), set_quantity (displayQuantity + displayUnit g/ml/ts/ss/stk, valgfri note; en stk-linje med countedUnit («fedd») beholder den, så mengden teller delene; mengden må stå i linjens notat eller kontekst, også som cups, oz eller lb regnet om til ml eller g, ellers avvises den med quantity_not_in_source; unntak: gir en avgjort regel grants standard_portion, relative_quantity eller frying_oil_uptake (olje «til frityr»: kildebelagt oljeopptak for retten eller nærmeste lignende rett × vekten av det som stekes; koden velger linjene som stekes og navngir dem i svaret, så les stegene og gi fra deg oppgaven som blocked hvis de er feil) for ingrediensen, foreslår du mengden i gram som koden regner ut (not_derived_quantity oppgir tallet); gir regelen grants cooking_fat_estimate (smør eller olje til steking i panne, i eggerøre eller på brødskiver), legger du ved cookingFat: { use: pan_frying | scrambled_eggs | bread_spread, positions: linjene som stekes i fettet eller smøres, ikke valgfrie linjer }. Gir regelen grants bread_oil_estimate (olje som helles eller ringles over brød), gjør du det samme med use: bread_drizzle og brødet i positions; ikke bruk accept_unspecified på slik olje. Les hva som stekes i stegene: ${FRIED_LINES_RULE}. Les stegene først, og sjekk at de ikke oppgir mengden, og at ikke noe annet fett i oppskriften går i samme panne (tallet gjelder alt stekefettet samlet; da gir du fra deg oppgaven som blocked). Gjelder ikke frityr, steking i ovn eller fett til å smøre en form; en relativ mengde («¾ av tomatens vekt») krever relativeToPosition = linjen teksten viser til, og avvises med reference_unsettled så lenge den linjen selv har et åpent eller vedtatt, ikke innført mengdeproblem), et problem av typen missing_weight (linjen har en mengde, men ingen vekt) krever en mengde som gir vekt, f.eks. gram fra kildelinjen. Sier kilden bare «1 pakke», «1 boks» eller lignende, og en avgjort regel har grants package_weight, foreslår du linjens mengde uendret (stk), og koden henter vekten av en vanlig norsk pakke fra butikkvaren prisen bygger på; package_weight_unavailable sier hva som mangler. Med grants whole_item_weight gjelder det samme for ${WholeItemUnit.options.map((unit) => `«1 ${unit}»`).join(", ")}. Der kan du legge ved wholeItem: countedUnit når linjen mangler enheten («helt brød»), og lookupKey («strekkode:${PRICE_ITEM_FORM_LABELS.edible}» eller «strekkode:${PRICE_ITEM_FORM_LABELS.whole}») når varen prisen bygger på, ikke er av typen kilden beskriver; finn en slik vare med price_candidates. Mangler ingrediensen vekt per volum eller stykk, kan den lånes med propose_borrowed_weight. Ellers: requeue når ingrediensen har fått en kildebelagt vekt eller tetthet; ellers avvises det med weight_still_missing), add_ingredient (bare for missing_ingredient: ingrediensen kilden bruker, men som mangler på listen: ingredientId (må finnes; bruk search), section når oppskriften er delt opp, sourceText = kildens ord om ingrediensen, ordrett og på kildens språk, fra ingredienslisten eller trinnene, displayQuantity og displayUnit, countedUnit når en stk-linje teller deler eller pakninger («fedd», «skive», «boks»), valgfri note. Mengden må stå i kildens ord, ellers må en avgjort regel la koden regne den ut som for set_quantity, med cookingFat for stekefett. Valgfrie ingredienser uten mengde legges ikke til), remove (fjern linjen eller utstyret), edit_steps (hele den rettede fremgangsmåten, ett steg per element, valgfri rettet utstyrsliste), choose_match (matchedIngredientId: ingrediensen linjen skal ha. Er koblingen i et uncertain_ingredient_match-problem alt riktig, velg linjens egen ingredientId for å bekrefte den, og begrunn med kildelinjen og hvilke andre ingredienser du vurderte. variety er sorten kilden navngir, ordrett, når ingrediensen er mer generell), link_subrecipe (subRecipeId: id-en til en publisert oppskrift, fra matchedRecipeId i problemets kontekst eller oppskriftslista i avvisningen; når «ingrediensen» er en egen rett vi har oppskrift på, som pico de gallo i guacamole. Koden regner ut vekten av linjen fra oppskriften på den, og råvarene teller i skårene. Mangler noe i underoppskriften vekt, avvises det til vekten er på plass der), set_servings (servings: helt tall; bare når kilden ikke oppgir antall porsjoner. Anslå hvor mange porsjoner oppskriften gir ut fra hva slags rett det er, og vekten og energien til hele retten i recipe.servingsBasis fra get_recipe_issue, og skriv regnestykket i rationale. Leseren ser antallet som et anslag. Står det likevel et antall eller et intervall («6–8») i kilden, gi fra deg oppgaven med release_task (blocked) og skriv kildens ord. Linjer med gramPerServing har én standardporsjon per person; koden regner dem om til det nye antallet), dismiss (ingen endring trengs – begrunn; ikke lov for blokkerende problemer) eller requeue (ny kjøring). Koden validerer forslaget og viser hva det gjør med oppskriften. Ingenting lagres ennå: forslaget går til uavhengig kontroll, og oppgaven leveres. Er du usikker, gi fra deg oppgaven med release_task (blocked) og forklar.`,
     roles: ["kunnskap", "koordinator"],
     input: resolveInput,
     handler: async (ports, caller, input) => {
@@ -1925,23 +1948,40 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
         })
         .strict()
         .optional(),
+      refetchSource: z
+        .object({ candidateIds: z.array(text.max(200)).min(1).max(MAX_REFETCH_PER_ORDER) })
+        .strict()
+        .optional(),
     })
     .strict();
   const rerun: ActionDefinition<typeof rerunInput> = {
     name: "request_recipe_reruns",
     description:
-      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. codeFix tar i tillegg med oppskrifter til vurdering (needs_review) som ikke har noe annet nytt enn at en feil i koden er rettet: pullRequest = PR-en med rettelsen (merget og rullet ut), candidateIds = oppskriftene den gjelder. De går gjennom den samme publiseringsgaten; er en av dem ikke til vurdering, bestilles ingenting (not_rerunnable). Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall, unntatt codeFix.",
+      "Be om ÉN ny pipelinekjøring for alle oppskrifter med godkjente løsninger eller beslutninger (forkastet/godkjent) som ikke er tatt i bruk ennå, og for oppskrifter som ble holdt tilbake av manglende ingrediensdata og nå har det de trenger (dataComplete) (kun koordinator). Kall den én gang når en runde med løsninger og kontroller er ferdig – ikke per løsning. codeFix tar i tillegg med oppskrifter til vurdering (needs_review) som ikke har noe annet nytt enn at en feil i koden er rettet: pullRequest = PR-en med rettelsen (merget og rullet ut), candidateIds = oppskriftene den gjelder. De går gjennom den samme publiseringsgaten; er en av dem ikke til vurdering, bestilles ingenting (not_rerunnable). refetchSource henter i tillegg kildesiden på nytt for oppskrifter der siden er endret etter at vi hentet den (candidateIds, høyst ti; bare kilder crawleren kan hente). Er teksten endret, leses oppskriften på nytt fra den med samme id og går gjennom hele kontrollen; tidligere løsninger og beslutninger på den gjelder ikke lenger, og dagens versjon på nettstedet står til en redaktør gjør den nye synlig. Er siden uendret, endres ikke oppskriften. Kan en av dem ikke hentes, bestilles ingenting (not_refetchable). Oppskrifter med en kjøring som ikke er ferdig (kjørings-PR-en er ikke merget), er låst: de kommer ikke med (runningRecipes), og løsninger på dem lagres ikke før kjøringen er tatt i bruk. Pågår en annen kjøring, bestilles ingenting (already_running). advance_recipe_flow gjør dette og leddene før i ett kall, unntatt codeFix og refetchSource.",
     roles: ["koordinator"],
     input: rerunInput,
-    handler: async (ports, _caller, { codeFix }) => {
+    handler: async (ports, _caller, { codeFix, refetchSource }) => {
       const port = portOrFail(ports);
       if (isActionResult(port)) return port;
-      const [awaiting, running, decidable] = await Promise.all([
+      const [allAwaiting, running, decidable, refetchChecks] = await Promise.all([
         port.listAwaitingRerun(),
         port.listRerunsInProgress(),
         codeFix ? ports.recipeDecisions?.list() : [],
+        refetchSource ? port.checkRefetch([...new Set(refetchSource.candidateIds)]) : [],
       ]);
       if (!decidable) return fail("unavailable", "Oppskrifter til vurdering kan ikke leses her.");
+      const notRefetchable = refetchChecks.filter((item) => item.problem !== null);
+      if (notRefetchable.length > 0) {
+        return fail(
+          "not_refetchable",
+          `Kilden kan ikke hentes på nytt for ${notRefetchable.map((item) => `${item.candidateId}: ${item.problem}`).join(" ")}`,
+        );
+      }
+      const runningIds = new Set(running.map((item) => item.candidateId));
+      const refetches = refetchChecks.filter((item) => !runningIds.has(item.candidateId));
+      // Leses oppskriften på nytt fra kilden, er det ikke noe annet å ta i bruk på den.
+      const refetchIds = new Set(refetches.map((item) => item.candidateId));
+      const awaiting = allAwaiting.filter((item) => !refetchIds.has(item.candidateId));
       const awaitingIds = new Set(awaiting.map((item) => item.candidateId));
       const underReview = new Map(
         decidable
@@ -1956,9 +1996,10 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
           `Bare oppskrifter til vurdering kan kjøres på nytt etter en koderettelse. Gjelder ikke: ${notRerunnable.join(", ")}.`,
         );
       }
-      const runningIds = new Set(running.map((item) => item.candidateId));
-      const fixed = fixedIds.filter((id) => !awaitingIds.has(id) && !runningIds.has(id));
-      if (awaiting.length + fixed.length === 0) {
+      const fixed = fixedIds.filter(
+        (id) => !awaitingIds.has(id) && !runningIds.has(id) && !refetchIds.has(id),
+      );
+      if (awaiting.length + fixed.length + refetches.length === 0) {
         return ok({ outcome: "nothing_to_run", recipes: [], runningRecipes: running });
       }
       const checks = await activeReviews(ports);
@@ -1973,8 +2014,13 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
               `${fixed.length} oppskrift(er) kjøres på nytt fordi koden er rettet i PR ${codeFix.pullRequest}.`,
             ]
           : []),
+        ...(refetches.length > 0
+          ? [`${refetches.length} oppskrift(er) leses på nytt fra kilden fordi siden er endret.`]
+          : []),
       ];
-      const result = await port.requestRerun([...awaitingIds, ...fixed], reasons.join(" "));
+      const result = await port.requestRerun([...awaitingIds, ...fixed], reasons.join(" "), [
+        ...refetchIds,
+      ]);
       return ok({
         outcome: result.outcome,
         recipes: [
@@ -1983,6 +2029,11 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
             candidateId,
             recipeTitle: underReview.get(candidateId) ?? null,
             codeFix: codeFix?.pullRequest,
+          })),
+          ...refetches.map(({ candidateId, recipeTitle }) => ({
+            candidateId,
+            recipeTitle,
+            refetchSource: true,
           })),
         ].filter((item) => !result.alreadyRunning?.includes(item.candidateId)),
         // Oppskrifter med en kjøring som ikke er ferdig, er låst og kommer ikke med.

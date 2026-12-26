@@ -104,6 +104,38 @@ describe("én vei til en ny pipelinekjøring", () => {
     ]);
   });
 
+  it("bestiller ny henting av kilden på samme måte, med ett mål per oppskrift (#786)", async () => {
+    const targets = { candidateIds: [CANDIDATE], refetchIds: [CANDIDATE] };
+    expect(await requestPipelineRun(targets, "Test.", "t")).toEqual({ outcome: "sent" });
+    expect(locks.map((lock) => lock.candidateId)).toEqual([CANDIDATE, `refetch:${CANDIDATE}`]);
+    // Hentingen må komme før løsningene, som gjelder den gamle teksten.
+    expect(triggers[0]).toMatch(/refetch-ordered.*apply-review-issues/s);
+    expect([...(await rerunsInProgress()).keys()]).toEqual([CANDIDATE]);
+    expect((await recipeRunHistory()).get(CANDIDATE)).toMatchObject({ count: 1, unchanged: true });
+    expect(await requestPipelineRun({ candidateIds: [OTHER] }, "Test.", "t")).toMatchObject({
+      outcome: "already_running",
+    });
+  });
+
+  it("slipper bare én av en vanlig kjøring og en ny henting som bestilles samtidig (#786)", async () => {
+    for (const refetchFirst of [true, false]) {
+      locks.length = 0;
+      triggers.length = 0;
+      const orders = [{ refetchIds: [CANDIDATE] }, { candidateIds: [CANDIDATE] }];
+      const outcomes = await Promise.all(
+        (refetchFirst ? orders : orders.reverse()).map((targets) =>
+          requestPipelineRun(targets, "Test.", "t"),
+        ),
+      );
+      expect(outcomes.map((item) => item.outcome)).toEqual(["sent", "already_running"]);
+      expect(triggers).toHaveLength(1);
+      // Taperen legger ikke igjen en bestilling av ny henting i den andre kjøringen.
+      expect(locks.map((lock) => lock.candidateId)).toEqual(
+        refetchFirst ? [CANDIDATE, `refetch:${CANDIDATE}`] : [CANDIDATE],
+      );
+    }
+  });
+
   it("regner en innsending som er tatt inn, men ikke merget, som en pågående kjøring", async () => {
     submissions.push(submission("s1", "queued"), submission("s2"));
     expect(await requestPipelineRun({ submissionIds: ["s2"] }, "Test.", "t")).toMatchObject({

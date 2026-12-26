@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  decidedBeforeRefetch,
   openBlockerIssues,
   parseAgentRejectionNotes,
+  resolutionAppliesToIssue,
   type EvidenceItem,
   type Recipe,
   type ReviewIssue,
@@ -292,15 +294,19 @@ export default async function AdminRecipeReviewPage({
   if (!detail) notFound();
 
   const repo = getRecipeReviewRepository();
-  const decision = repo ? await repo.findByCandidate(candidateId).catch(() => null) : null;
+  const stored = repo ? await repo.findByCandidate(candidateId).catch(() => null) : null;
+  const decision = stored && !decidedBeforeRefetch(stored, detail.candidate) ? stored : null;
   const title = detail.recipe?.title ?? detail.candidate.sourceTitle ?? candidateId;
 
   // Review-issues (ADR 0102/0103): fil-artefaktene + lagrede løsninger (Supabase).
   const issues = loadReviewIssuesForCandidate(candidateId);
-  const issueIds = new Set(issues.map((issue) => issue.id));
+  const issueById = new Map(issues.map((issue) => [issue.id, issue]));
   const resolutions =
     issues.length > 0
-      ? (await loadReviewResolutions()).filter((resolution) => issueIds.has(resolution.issueId))
+      ? (await loadReviewResolutions()).filter((resolution) => {
+          const issue = issueById.get(resolution.issueId);
+          return issue !== undefined && resolutionAppliesToIssue(resolution, issue);
+        })
       : [];
   const resolutionByIssue = new Map(
     resolutions.map((resolution) => [resolution.issueId, resolution]),

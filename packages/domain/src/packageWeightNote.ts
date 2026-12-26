@@ -93,6 +93,45 @@ export function wholeItemsCountedInText(
   });
 }
 
+/** Ordene kildene bruker om enheten et antall teller, når den ikke er hele stykker av ingrediensen. */
+const COUNTED_UNIT_WORDS: Record<string, readonly string[]> = {
+  ...WHOLE_ITEM_WORDS,
+  fedd: ["clove", "cloves", "fedd"],
+  skive: ["slice", "slices", "skive", "skiver"],
+  båt: ["wedge", "wedges", "båt", "båter"],
+  stilk: ["stalk", "stalks", "stilk", "stilker"],
+  kvist: ["sprig", "sprigs", "kvist", "kvister"],
+  pakke: ["package", "packages", "packet", "packets", "pack", "packs", "pakke", "pakker"],
+  boks: ["can", "cans", "tin", "tins", "boks", "bokser"],
+  pose: ["bag", "bags", "pose", "poser"],
+  flaske: ["bottle", "bottles", "flaske", "flasker"],
+  beger: ["tub", "tubs", "beger"],
+  glass: ["jar", "jars", "glass", "glasses"],
+};
+/** Deler uten en enhet vi kjenner vekten av. */
+const OTHER_PARTS = [
+  ...["stick", "sticks", "piece", "pieces", "half", "halves", "quarters", "cube", "cubes"],
+  ...["chunk", "chunks", "round", "rounds", "bit", "biter", "terning", "terninger"],
+];
+/** Inntil tre ord kan stå foran enheten («2 large garlic cloves»), men ikke et bindeord («2 løk i skiver»). */
+const COUNTED_UNIT = new RegExp(
+  "^\\s*(?:(?!(?:in|into|cut|with|and|or|of|to|i|med|og|eller|av|til)\\s)\\p{L}[\\p{L}-]*\\s+){0,3}?" +
+    `(${alternatives([...Object.values(COUNTED_UNIT_WORDS).flat(), ...OTHER_PARTS])})(?!\\p{L})`,
+  "iu",
+);
+
+/**
+ * Enhetene et antall kan telle, lest av teksten rett etter tallet: «cloves of garlic» gir `["fedd"]`.
+ * En del vi ikke kjenner («pieces of ginger») gir en tom liste, og hele stykker («large onions») `null`.
+ */
+export function countedUnitsAfterNumber(rest: string): string[] | null {
+  const word = COUNTED_UNIT.exec(rest)?.[1]?.toLowerCase();
+  if (word === undefined) return null;
+  return Object.entries(COUNTED_UNIT_WORDS).flatMap(([unit, words]) =>
+    words.includes(word) ? [unit] : [],
+  );
+}
+
 /** Hva vekten gjelder: hele innholdet, avrent vekt, eller bare det som spises av en hel vare. */
 export type PackageWeightKind = "contents" | "drained" | "edible";
 

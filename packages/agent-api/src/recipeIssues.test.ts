@@ -143,9 +143,15 @@ function setup(
       running
         ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", requestedAt: "2026-12-09T16:00:00Z" }]
         : [],
-    requestRerun: async (candidateIds) => {
+    checkRefetch: async (candidateIds) =>
+      candidateIds.map((candidateId) => ({
+        candidateId,
+        recipeTitle: "Potetmos",
+        problem: candidateId === "ukjent" ? "ukjent oppskrift." : null,
+      })),
+    requestRerun: async (candidateIds, _reason, refetchIds = []) => {
       running = true;
-      reruns.push(candidateIds);
+      reruns.push([...candidateIds, ...refetchIds.map((id) => `refetch:${id}`)]);
       return { outcome: "sent" };
     },
   };
@@ -230,6 +236,38 @@ describe("ny kjøring etter en koderettelse", () => {
         await order({ codeFix: { pullRequest: 720, candidateIds: [CANDIDATE, other] } }),
       ).toMatchObject({ ok: false, code: "not_rerunnable" });
     }
+    expect(reruns).toEqual([]);
+  });
+});
+
+describe("ny henting av kilden", () => {
+  const order = (ports: Parameters<typeof dispatch>[0], key: string, candidateIds: string[]) =>
+    dispatch(ports, key, {
+      action: "request_recipe_reruns",
+      input: { refetchSource: { candidateIds } },
+    });
+
+  it("bestilles bare av koordinatoren, og ikke mens oppskriften kjøres", async () => {
+    const { ports, reruns } = setup();
+    expect(await order(ports, KEY_FOR.kunnskap, [CANDIDATE])).toMatchObject({ code: "forbidden" });
+    expect(await order(ports, KEY_FOR.koordinator, [CANDIDATE])).toMatchObject({
+      ok: true,
+      data: { outcome: "sent", recipes: [{ candidateId: CANDIDATE, refetchSource: true }] },
+    });
+    expect(await order(ports, KEY_FOR.koordinator, [CANDIDATE])).toMatchObject({
+      ok: true,
+      data: { outcome: "nothing_to_run" },
+    });
+    expect(reruns).toEqual([[`refetch:${CANDIDATE}`]]);
+  });
+
+  it("bestiller ingenting når en av kildene ikke kan hentes", async () => {
+    const { ports, reruns } = setup();
+    expect(await order(ports, KEY_FOR.koordinator, [CANDIDATE, "ukjent"])).toMatchObject({
+      ok: false,
+      code: "not_refetchable",
+      message: expect.stringContaining("ukjent oppskrift"),
+    });
     expect(reruns).toEqual([]);
   });
 });
@@ -2121,11 +2159,13 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
         { ...missing, subject: { ...missing.subject, linePosition: null, stepOrder: 9 } },
       ],
     );
-    const ingredients = ["Olivenolje", "Loff", "Chili", "Jalapeño", "Koriander"].map((name) => ({
-      id: `ing-${name.toLowerCase()}`,
-      slug: name.toLowerCase(),
-      canonicalName: name,
-    }));
+    const ingredients = ["Olivenolje", "Loff", "Chili", "Jalapeño", "Koriander", "Hvitløk"].map(
+      (name) => ({
+        id: `ing-${name.toLowerCase()}`,
+        slug: name.toLowerCase(),
+        canonicalName: name,
+      }),
+    );
     const ports = {
       ...base.ports,
       ingredientIdentity: {
@@ -2138,7 +2178,12 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
         ...base.ports.recipeIssues,
         portionMassFacts: async () => null,
         openLineIssues: async () => [],
-        sourceIngredientLines: async () => ["2 tbsp olive oil", "bread", "Cilantro (optional)"],
+        sourceIngredientLines: async () => [
+          "2 tbsp olive oil",
+          "bread",
+          "Cilantro (optional)",
+          "2 cloves of garlic",
+        ],
         sourceSteps: async () => ["Serve chilled.", STEP],
       } as RecipeIssuePort,
       gaps: {
@@ -2249,6 +2294,26 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
       expect(await propose({ ...ADD_OIL, ...change })).toMatchObject({ ok: false, code });
     }
     expect(check()).toBeUndefined();
+  });
+
+  it("to fedd hvitløk blir ikke to hele hvitløk", async () => {
+    const { propose, check } = start();
+    const garlic = {
+      action: "add_ingredient",
+      ingredientId: "ing-hvitløk",
+      section: "Suppe",
+      sourceText: "2 cloves of garlic",
+      displayQuantity: 2,
+      displayUnit: "stk",
+    };
+    expect(await propose(garlic)).toMatchObject({
+      code: "counted_unit_mismatch",
+      message: expect.stringContaining("«fedd»"),
+    });
+    expect(await propose({ ...garlic, countedUnit: "fedd" })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: { structuredPayload: { displayQuantity: 2, countedUnit: "fedd" } },
+    });
   });
 
   it("en manglende linje kan legges til, men en linje kan ikke legges til fra andre problemer", () => {

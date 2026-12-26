@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Recipe } from "./recipe";
 import {
   acceptsReviewDecision,
+  carryOverDismissedWarnings,
   matchChoicePayload,
   ReviewResolution,
   type ReviewIssue,
@@ -12,6 +13,7 @@ import {
   detectSuspectedMismatchReviewIssues,
 } from "./reviewIssueDetection";
 import { planReviewResolutions } from "./reviewResolutionPlan";
+import { countedUnitCheck } from "./quantityCrossCheck";
 import { withSourceOptional } from "./sourceQuantity";
 
 const TS = "2026-06-25T00:00:00.000Z";
@@ -206,15 +208,46 @@ describe("det kjøringen selv melder", () => {
     detectMissingFryingFatReviewIssues(CANDIDATE, names, steps, TS);
 
   it("steking i fett som ikke står på listen", () => {
-    expect(detect(step("Stek brødet sprøtt i litt olivenolje i stekepannen.", [1]))).toMatchObject([
-      { kind: "missing_ingredient", severity: "warning", stepOrder: 0 },
-    ]);
+    for (const text of [
+      "Stek brødet sprøtt i litt olivenolje i stekepannen.",
+      "Varm litt olje i en panne. Stek løken gyllen.",
+      "Smelt smøret i stekepannen.",
+      "Fres løken i 2 ss smør til den er blank.",
+      "Varm en panne med litt rapsolje, og brun kjøttet.",
+    ]) {
+      expect(detect(step(text, [1])), text).toMatchObject([
+        { kind: "missing_ingredient", severity: "warning", context: { steps: [text] } },
+      ]);
+    }
   });
 
   it("men ikke når linjen er med, når fettet ikke stekes i, eller i «finn frem»", () => {
     expect(detect(step("Stek brødet i olivenoljen.", [0, 1]))).toEqual([]);
     expect(detect(step("Stek brødet. Drypp over litt olivenolje.", [1]))).toEqual([]);
     expect(detect(step("Finn frem olje og stekepanne.", [], "gather_ingredients"))).toEqual([]);
+  });
+
+  it("og ikke når fettet smører en form eller et brett, eller steget ikke steker i panne", () => {
+    for (const text of [
+      "Smør stekebrettet.",
+      "Smør stekebrettet med litt olje.",
+      "Smør en stekeform med litt olje.",
+      "Smør formen, og stek kaken i 40 minutter.",
+      "Kle stekebrettet med bakepapir og pensle med olje.",
+      "Rør sammen smør og brunt sukker.",
+      "Varm stekeovnen til 200 °C, og pensle formen med olje. Stek i 20 minutter.",
+      "Stek grønnsakene med litt olje i ovnen.",
+    ]) {
+      expect(detect(step(text, [1])), text).toEqual([]);
+    }
+  });
+
+  it("en avvisning overlever at steget får ny ordlyd og nytt nummer", () => {
+    const [first] = detect(step("Stek brødet i litt olje.", [1]));
+    const again = detect({ ...step("Fres brødterningene sprø i olivenolje.", [1]), order: 4 });
+    expect(carryOverDismissedWarnings(again, [{ ...first!, status: "dismissed" }])).toMatchObject([
+      { status: "dismissed" },
+    ]);
   });
 
   it("skeptikerens funn om feil kobling blir et problem på linjen, til den er bekreftet", () => {
@@ -229,6 +262,30 @@ describe("det kjøringen selv melder", () => {
     expect(run()).toMatchObject([{ kind: "uncertain_ingredient_match", linePosition: 1 }]);
     expect(run(SALSA.ingredients, [1])).toEqual([]);
     expect(run(chooseChili().recipe.ingredients)).toEqual([]);
+  });
+});
+
+describe("countedUnitCheck", () => {
+  const check = (text: string, displayQuantity: number, countedUnit?: string) =>
+    countedUnitCheck([text], { displayQuantity, ...(countedUnit ? { countedUnit } : {}) });
+  it("to fedd hvitløk er ikke to hele hvitløk", () => {
+    for (const text of ["2 cloves of garlic", "2 large garlic cloves, minced", "2 fedd hvitløk"]) {
+      expect(check(text, 2)).toEqual({ ok: false, expected: ["fedd"] });
+      expect(check(text, 2, "skive")).toEqual({ ok: false, expected: ["fedd"] });
+      expect(check(text, 2, "fedd")).toEqual({ ok: true });
+    }
+    expect(check("1 can of beans", 1)).toEqual({ ok: false, expected: ["boks"] });
+    expect(check("2 pieces of ginger", 2)).toEqual({ ok: false, expected: [] });
+  });
+  it("hele stykker har ingen enhet", () => {
+    for (const text of [
+      "2 large onions, cut into wedges",
+      "2 onions in slices",
+      "2 løk i skiver",
+    ]) {
+      expect(check(text, 2), text).toEqual({ ok: true });
+      expect(check(text, 2, "båt"), text).toEqual({ ok: false, expected: null });
+    }
   });
 });
 

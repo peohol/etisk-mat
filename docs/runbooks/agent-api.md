@@ -342,7 +342,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `choose_match` (`matchedIngredientId`; velg linjens egen ingrediens for å bekrefte at en usikker
    kobling er riktig, og ta med `variety` når kilden navngir en sort ingrediensen ikke har i navnet, f.eks.
    `serrano`), `add_ingredient` (bare for `missing_ingredient`: `ingredientId`, `section`, `sourceText` =
-   kildens ord ordrett, `displayQuantity`, `displayUnit`, valgfri `note` og `cookingFat`;
+   kildens ord ordrett, `displayQuantity`, `displayUnit`, `countedUnit` når kilden teller
+   fedd, skiver eller pakninger, valgfri `note` og `cookingFat`;
    ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
    eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
@@ -391,6 +392,14 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    (eller i 12 timer): de kommer ikke med (`runningRecipes`), problemene deres vises ikke i køen, og en
    godkjenning imens lagres ikke (`stale`, `rerun_in_progress`). Kjøringen
    (`apply-review-issues` og pipelinen) tar løsningene i bruk og kjører oppskriftene gjennom gaten.
+
+**Kildesiden er endret (#786, ADR 20261226-n31x).** Koordinatoren bestiller ny henting med `request_recipe_reruns`
+og `refetchSource: { candidateIds }` (høyst ti). Oppskriften leses på nytt fra siden med samme id og går gjennom
+hele kontrollen. Svarer handlingen `not_refetchable`, står grunnen i meldingen: ukjent eller forkastet
+oppskrift, en kilde crawleren ikke kan hente, eller en redaktørendring som må fjernes først, eller en
+beslutning om oppskriften som en vanlig kjøring må ta i bruk først. Tidligere løsninger
+og beslutninger på oppskriften gjelder ikke lenger, så nye spørsmål må avgjøres på nytt. Er siden uendret, endres
+ingenting. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
 
 ## Oppskrifter til vurdering (trinn D)
 
