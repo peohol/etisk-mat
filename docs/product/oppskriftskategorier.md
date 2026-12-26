@@ -2,8 +2,9 @@
 
 Faglig praksis for hvordan oppskrifter kategoriseres i tre uavhengige dimensjoner: **måltid** (når spiser
 man det vanligvis?), **serveringsrolle** (hvilken funksjon har retten i måltidet?) og **rettstype** (hva
-slags mat er det?). Hvilke verdier som finnes, og hvilke felt som er påkrevd, bestemmes av skjemaet i
-`packages/domain`. Dette dokumentet sier bare hvordan verdiene brukes.
+slags mat er det?). Den autoritative listen over kategorier, med ett kort kriterium for hver, er
+[`recipeCategory.ts`](../../packages/domain/src/recipeCategory.ts). Dette dokumentet utdyper kriteriene og
+lister ikke opp kategoriene på nytt.
 
 ## Slik vurderer du en oppskrift
 
@@ -82,6 +83,12 @@ Tabellen er et utvalg som forankrer skjønnet, ikke en liste over alle oppskrift
 
 Frie emneknagger beskriver andre egenskaper, som kjøkken («gresk»), servering («kald») eller hovedråvare
 («egg»). Måltid, serveringsrolle og rettstype skrives aldri som emneknagg.
+
+## Endre kategoriene på en oppskrift
+
+Nye oppskrifter får kategorier i importkjøringen. Skal de rettes etterpå, lag en JSON-fil med oppskrift-id
+som nøkkel og kjør `pnpm pipeline set-categories <fil>` og `pnpm sync:reference`. Ikke rediger
+oppskriftsfilene for hånd: arbeidskopien må være lik, ellers går endringen tapt ved neste kjøring.
 
 ## Kontroll
 
