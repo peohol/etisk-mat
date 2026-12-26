@@ -2,7 +2,7 @@ import { canonicalizeIngredientRows, type IngredientIdentity } from "./ingredien
 import { z } from "zod";
 import { Id } from "./common";
 import type { EvidenceItem } from "./evidence";
-import { buildBorrowedNutritionEvidence } from "./enteredEvidence";
+import { buildBorrowedNutritionEvidence, NutritionMatch } from "./enteredEvidence";
 
 /**
  * Deklarativt datalån mellom ingredienser (ADR 0130).
@@ -18,7 +18,8 @@ import { buildBorrowedNutritionEvidence } from "./enteredEvidence";
  *
  * Sporbarhet: utlåneren MÅ finnes som en ekte ingrediens i korpuset (håndheves der registeret bor), så
  * brukeren kan følge lenken til kilden. Lånte næringsbevis bygges med {@link buildBorrowedNutritionEvidence}
- * (ADR 0115): de beholder utlånerens kilde, men får lavere confidence og «lånt»-merking.
+ * (ADR 0115): de beholder utlånerens kilde, får «lånt»-merking og lavere confidence med mindre det er
+ * samme matvare (`nutritionMatch`).
  */
 export const IngredientDataBorrow = z
   .object({
@@ -26,6 +27,8 @@ export const IngredientDataBorrow = z
     ingredientId: Id,
     /** Utlåner for NÆRING (en korpus-ingrediens). Utelatt hvis bare tetthet lånes. */
     nutritionFromId: Id.optional(),
+    /** Er utlåneren samme matvare eller en stedfortreder? Utelatt = stedfortreder (lavere confidence). */
+    nutritionMatch: NutritionMatch.optional(),
     /** Utlåner for TETTHET (en korpus-ingrediens). Utelatt hvis bare næring lånes. */
     densityFromId: Id.optional(),
     /** Kildebelagt begrunnelse for at analogien er forsvarlig (vises/loggføres for sporbarhet). */
@@ -161,6 +164,7 @@ export function expandIngredientDataBorrows(
         targetIngredientId: borrow.ingredientId,
         sourceIngredientId: borrow.nutritionFromId,
         now: ctx.now,
+        ...(borrow.nutritionMatch !== undefined ? { match: borrow.nutritionMatch } : {}),
       });
       if (borrowed.length > 0) {
         borrowedEvidenceByIngredientId.set(borrow.ingredientId, borrowed);

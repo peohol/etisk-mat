@@ -1022,7 +1022,10 @@ export {
   buildAgribalyseFallbackEvidence,
   AgribalyseFallbackSelectionSchema,
   ACQUIRED_AGRIBALYSE_FALLBACK_SELECTION,
-  AGRIBALYSE_FALLBACK_PRODUCT_NAMES,
+  agribalyseLookupKey,
+  agribalyseProductForLookupKey,
+  buildAgribalyseProductEvidence,
+  searchAgribalyseProducts,
   type AgribalyseFallbackSelection,
   type AgribalyseLcaProduct,
 } from "./agribalyseFallback";

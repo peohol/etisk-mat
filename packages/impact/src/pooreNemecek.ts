@@ -249,9 +249,15 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 // a76136bb (klima for salt, vann og tørket krydder er «ikke aktuelt»: bidraget er 0 og summen er
 // komplett). Resten (ferske urter, smør/margarin) er ekte hull: varen har et klimaavtrykk vi mangler
 // kilde for, så summen er et minstemål.
-const ENVIRONMENT_NOT_APPLICABLE_STEMS =
-  "salt|havsalt|sjøsalt|pepper|muskat|muskatnøtt|kanel|krydder|laurbær|laurbærblad|korianderfrø|spisskummen|chilipulver|paprikapulver|kajennepepper|cayennepepper|vaniljeekstrakt|vann";
-const NO_POORE_NEMECEK_MATCH_STEMS = `${ENVIRONMENT_NOT_APPLICABLE_STEMS}|urt|basilikum|persille|oregano|timian|dill|smør|margarin`;
+//
+// Tørket krydder må stå her med navn (#683: «chiliflak» manglet, så det kunne ikke merkes). Ta bare med
+// ord som alltid betyr tørket krydder; «ingefær» og «chili» er også ferske varer og hører ikke hjemme her.
+// Løk- og hvitløkspulver er tørkede grønnsaker med egne AGRIBALYSE-rader, og skal ha tall.
+const DRIED_SPICE_STEMS =
+  "pepper|kajennepepper|cayennepepper|chilipulver|chiliflak|chiliflakes|paprikapulver|muskat|muskatnøtt|muskatblomme|kanel|kardemomme|nellik|nelliker|allehånde|stjerneanis|anisfrø|fennikelfrø|karvefrø|korianderfrø|sennepsfrø|bukkehornkløver|spisskummen|gurkemeie|karri|safran|sumak|ingefærpulver|laurbær|laurbærblad|krydder";
+const ENVIRONMENT_NOT_APPLICABLE_STEMS = `salt|havsalt|sjøsalt|vann|vaniljeekstrakt|${DRIED_SPICE_STEMS}`;
+const HERB_AND_FAT_STEMS = "urt|basilikum|persille|oregano|timian|dill|smør|margarin";
+const NO_POORE_NEMECEK_MATCH_STEMS = `${ENVIRONMENT_NOT_APPLICABLE_STEMS}|${HERB_AND_FAT_STEMS}`;
 
 /**
  * Foreslår en P&N-produktkategori for en ingrediens ut fra navn (nøkkelord) og evt. kategori
@@ -273,6 +279,12 @@ const FOLDED_KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = KEYWORD
   ([stems, product]) => [foldedInflectedPattern(stems), product] as const,
 );
 const FOLDED_NO_MATCH = foldedInflectedPattern(NO_POORE_NEMECEK_MATCH_STEMS);
+// Sier navnet at varen er fersk («Fersk gurkemeie», «Gurkemeie, rå»), gjelder ikke krydderlista: roten
+// har et klimaavtrykk som skal fylles. Ferske urter, også laurbær, er fortsatt hull.
+const FOLDED_FRESH = new RegExp(
+  `\\b(?:${foldDiacritics("fersk|ferske|ferskt|frisk|friske|friskt|rå")})\\b`,
+);
+const FOLDED_FRESH_NO_MATCH = foldedInflectedPattern(`${HERB_AND_FAT_STEMS}|laurbær|laurbærblad`);
 // Streng match for «ikke aktuelt» (ingen bøyninger): et feiltreff gir et klimatall som ser komplett
 // ut, men er for lavt («Saltet smør», «Laks, saltet»). Hull-lista over beholder det brede mønsteret.
 const NOT_APPLICABLE_WORDS: ReadonlySet<string> = new Set(
@@ -299,7 +311,8 @@ const CHEESE_OST_SUFFIX = new RegExp(`[a-ln-z]ost${NORWEGIAN_INFLECTION_SUFFIX}`
  * miljøbevis er et ekte hull (parkerer). Folder navnet, så ASCII-slugger («smor») også treffer.
  */
 export function isEnvironmentDocumentedHole(ingredientName: string): boolean {
-  return FOLDED_NO_MATCH.test(foldDiacritics(ingredientName.toLowerCase().normalize("NFC")));
+  const name = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
+  return (FOLDED_FRESH.test(name) ? FOLDED_FRESH_NO_MATCH : FOLDED_NO_MATCH).test(name);
 }
 
 /**
@@ -307,12 +320,15 @@ export function isEnvironmentDocumentedHole(ingredientName: string): boolean {
  * salt, vann og tørket krydder: bidraget er 0, og en oppskriftssum uten dem er komplett, ikke et
  * minstemål. Alltid en delmengde av `isEnvironmentDocumentedHole`: ferske urter og smør/margarin er
  * hull (mangler), ikke «ikke aktuelt». Streng: hovedleddet eller dets siste ord må være et av ordene,
- * uten bøyning, så «Saltet smør» og «Laks, saltet» ikke blir «ikke aktuelt».
+ * uten bøyning, så «Saltet smør» og «Laks, saltet» ikke blir «ikke aktuelt». Det blir heller ikke en
+ * vare navnet sier er fersk.
  */
 export function isEnvironmentNotApplicable(ingredientName: string): boolean {
   // Hovedleddet er delen før første komma («Pepper, sort, malt» → «pepper»). Det, eller dets siste
   // ord («Italiensk krydder» → «krydder»), må være et av ordene uten bøyning.
-  const head = foldDiacritics(ingredientName.toLowerCase().normalize("NFC")).split(",")[0]!.trim();
+  const name = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
+  if (FOLDED_FRESH.test(name)) return false;
+  const head = name.split(",")[0]!.trim();
   const lastWord = head.split(/\s+/).at(-1) ?? "";
   return NOT_APPLICABLE_WORDS.has(head) || NOT_APPLICABLE_WORDS.has(lastWord);
 }

@@ -101,8 +101,8 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
 
 1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden, også for oppskrifter som er til vurdering eller holdt tilbake av manglende ingrediensdata.
 2. En kunnskapstråd tar ut en oppgave (`claim_task` med `kinds: ["fill_gap"]`), ser på ingrediensen
-   (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier, kildedyr eller
-   utlånere for næring; kodens forslag er bare et startpunkt).
+   (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier med tall, kildedyr
+   eller utlånere for næring; kodens forslag er bare et startpunkt).
 3. `fill_gap` med `taskId`, `claimToken`, `lookupKey` og en begrunnelse. Koden bekrefter uttaket, måler
    dekningen på nytt (et hull som er fylt i mellomtiden overskrives aldri), bygger tallene deterministisk
    fra snapshotet og lagrer dem med de samme vaktene som admin-godkjenningen (f.eks. aldri velferd for
@@ -125,6 +125,18 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
    før noe fjernes; gi da fra deg kontrolloppgaven (`not_attempted`) og prøv igjen senere.
    Tallene som er lagret nå, står i `get_ingredient`: `nutrition`, `price`, `environment` og `welfare`, de to
    siste med kilde, confidence og begrunnelse (kildedyret står i `welfare.classification`). `unavailable` betyr lesefeil, ikke at tallene mangler.
+
+**Klima fra AGRIBALYSE** (ADR 0107 og 20261226-r8cf). Har Poore & Nemecek ingen forsvarlig kategori, søk
+med `environment_candidates` på engelsk eller fransk («maple syrup», «miel») og bruk `lookupKey`
+(`agb:<kode>`) i `fill_gap`. Bruk også AGRIBALYSE når den nærmeste beslektede ingrediensen alt gjør det, så
+like varer måles likt. Tallene lagres med lavere sikkerhet (0,5). Sammenlign med nære rader før du velger:
+ett tall som avviker mye, må vurderes og nevnes i begrunnelsen.
+
+**Samme matvare eller stedfortreder.** `fill_gap` for næring krever `match`. Bruk `same_food` når matvaren er
+samme råvare med samme bearbeiding, eventuelt under et annet navn. Ellers er den en stedfortreder (`proxy`),
+for eksempel «Sirup» for lønnesirup. Koden setter sikkerheten: `same_food` beholder kildens, `proxy` får 60 %
+av den og aldri over 0,4, og ingredienssiden sier hvilken matvare som er brukt. Er du i tvil, bruk `proxy`.
+Kontrolløren ser valget i `payload.match`.
 
 **Næring som datalån.** For næring er `lookupKey` id-en til en korpus-ingrediens med egne
 Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer et næringslån i
@@ -261,14 +273,17 @@ Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godk
    Matvaretabellen kaller matvaren (lasagneplater er «Pasta, naturell, tørr»); `why` sier hvilken. Rene
    synonymer fanges ikke, så søk videre med `search` og `nutrition_candidates`.
 3. Avgjør med `decide_new_ingredient`: `choice` `merge` (med `target`), `alias` (med `target`, og
-   eventuelt `alias`; standard er utkastets navn) eller `create_new`, og en `rationale`. Avvist valg
-   (`duplicate_exists`, `duplicate_pending`, `invalid_target`, `alias_known`, `alias_taken`): du beholder
+   eventuelt `alias`; standard er utkastets navn) eller `create_new`, og en `rationale`. Har utkastet feil
+   kategori eller «annet», oppgi riktig `category` sammen med `create_new`. Avvist valg
+   (`duplicate_exists`, `duplicate_pending`, `invalid_target`, `alias_known`, `alias_taken`,
+   `invalid_category`): du beholder
    oppgaven og kan velge annerledes. Usikker, eller ikke en ekte ingrediens: `release_task` med `blocked`
    og en forklaring; oppgaven havner i avklaringskøen.
 4. Valget blir en `quality_check` med `payload.reviewWith = "review_new_ingredient"`. Kontrolløren
    avgjør med `review_new_ingredient` (`approve`/`reject`, `reason`, eventuelt `block: true`). `approve`
    kjører dedup på nytt og lagrer beslutningen i `ingredient_review_decisions` og aliaset i
-   `ingredient_aliases`. Er utkastet allerede avgjort, svarer den
+   `ingredient_aliases`. En foreslått kategori (`payload.proposedCategory`) lagres samtidig, men
+   overskriver aldri en redaktørs valg (`categoryStored: false`). Er utkastet allerede avgjort, svarer den
    `already_decided` og endrer ingenting. `reject` legger utkastet tilbake i køen med begrunnelsen.
 5. Neste oppskriftskjøring tar beslutningene i bruk i fil-køen (`pnpm pipeline resume-held-back`).
 6. En ny ingrediens får hullene sine (næring, klima, dyrevelferd, pris) i køen som andre

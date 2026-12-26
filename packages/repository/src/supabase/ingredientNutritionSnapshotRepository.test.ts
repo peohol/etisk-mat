@@ -75,5 +75,13 @@ describe("versjonerte næringsrader (ADR 0185)", () => {
     const current = await repository.listCurrent();
     expect(current.map((item) => item.id)).toEqual(["3f2a9c1e-0000-4000-8000-000000000000"]);
     expect(current[0]?.row.snapshotHash).toBe(sample.snapshotHash);
+    expect(current[0]?.nutritionMatch).toBe("same_food");
+  });
+
+  it("lagrer og leser stedfortreder-merkingen (#683)", async () => {
+    const { repository, inserted } = repo([row({ nutrition_match: "proxy" })]);
+    await repository.insert({ ...valid, nutritionMatch: "proxy" });
+    expect(inserted).toEqual([expect.objectContaining({ nutritionMatch: "proxy" })]);
+    expect((await repository.listCurrent())[0]?.nutritionMatch).toBe("proxy");
   });
 });

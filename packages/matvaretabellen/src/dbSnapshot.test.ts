@@ -74,6 +74,47 @@ describe("versjonerte Matvaretabellen-snapshots i databasen (ADR 0185)", () => {
     expect(data.evidence.every((item) => item.subjectId === "ing-ny")).toBe(true);
     const corpusIds = new Set(matvaretabellenImport.evidence.map((item) => item.id));
     expect(data.evidence.some((item) => corpusIds.has(item.id))).toBe(false);
+    // Uten merking er raden samme matvare (rader fra før #683), med uendret sikkerhet.
+    expect(snapshot.nutritionMatch).toBe("same_food");
+    expect(data.evidence.map((item) => item.confidence)).toEqual(
+      corpus.map((item) => item.confidence),
+    );
+    expect(data.standInFoodName).toBeUndefined();
+  });
+
+  it("en stedfortreder gir samme tall med lavere sikkerhet, og ikke sine egne stykkvekter (#683)", () => {
+    const row = matvaretabellenTestSnapshot.rows.find((candidate) =>
+      ["stk", "dl"].every((unit) =>
+        (candidate.portions ?? []).some(
+          (p) => p.portionUnit === unit && (unit === "dl" || /^stk\b/i.test(p.portionName)),
+        ),
+      ),
+    )!;
+    const base = {
+      id: "00000000-0000-4000-8000-000000000002",
+      ingredientId: "ing-ny",
+      ingredientName: "Ny ingrediens",
+      foodId: row.raw.foodId,
+      row,
+      lookupKey: `mvt:${row.raw.foodId}`,
+      rationale: "Nærmeste matvare.",
+    };
+    const same = nutritionSnapshotData(base);
+    const proxy = nutritionSnapshotData({ ...base, nutritionMatch: "proxy" });
+    expect(proxy.evidence.map((item) => item.value)).toEqual(same.evidence.map((i) => i.value));
+    // 0,85 × 0,6 = 0,51 → taket på 0,4.
+    expect(new Set(same.evidence.map((item) => item.confidence))).toEqual(new Set([0.85]));
+    expect(new Set(proxy.evidence.map((item) => item.confidence))).toEqual(new Set([0.4]));
+    expect(proxy.evidence[0]?.notes).toContain(`Stedfortreder: «${row.raw.foodName}»`);
+    expect(proxy.standInFoodName).toBe(row.raw.foodName);
+    expect(same.gramPerPiece).toBeGreaterThan(0);
+    expect(proxy.gramPerPiece).toBeUndefined();
+    expect(proxy.densityGramPerMl).toBe(same.densityGramPerMl);
+    // Ingrediensens egen tetthet i FAO/INFOODS («Syrup, maple», 1,32 g/ml) går foran stedfortrederens.
+    expect(
+      nutritionSnapshotData({ ...base, ingredientName: "Lønnesirup", nutritionMatch: "proxy" })
+        .densityGramPerMl,
+    ).toBe(1.32);
   });
 
   it("avviser rådata uten beskrevne kildekoder", () => {

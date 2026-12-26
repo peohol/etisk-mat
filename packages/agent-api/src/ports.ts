@@ -11,6 +11,7 @@ import type {
   IngredientGapDimension,
   IngredientIdentity,
   IngredientWelfareSource,
+  NutritionMatch,
   Recipe,
   RecipeOverride,
 } from "@etisk-mat/domain";
@@ -198,6 +199,12 @@ export interface IngredientCurrentNutrition {
   source: string;
   foodId: string | null;
   lenderId: string | null;
+  /**
+   * Samme matvare eller en stedfortreder med lavere sikkerhet (#683). Null for korpusets egne tall.
+   */
+  match: NutritionMatch | null;
+  /** Sikkerheten tallene er lagret med (den laveste av dem). */
+  confidence: number;
   values: NutritionValue[];
 }
 
@@ -241,6 +248,8 @@ export interface GapPort {
     rationale: string;
     /** Navnet på nøkkelen som fyller (sporbarhet i lagringen der den støttes). */
     filledBy?: string;
+    /** Bare næring: er matvaren samme matvare som ingrediensen, eller en stedfortreder? */
+    nutritionMatch?: NutritionMatch;
     /** Bare pris: søkeordet som førte til varen. */
     searchTerm?: string;
   }): Promise<GapFillOutcome>;

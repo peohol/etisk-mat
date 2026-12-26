@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { EvidenceItem, type EvidenceValueBasis, type EvidenceValueUnit } from "./evidence";
 import type { ScoreDimension } from "./score";
 
@@ -262,38 +263,58 @@ export function buildEnteredEvidence(
 }
 
 /**
+ * Hvor godt matvaren næringstallene kommer fra, passer ingrediensen (#683): `same_food` er samme matvare
+ * (pasta ← lasagneplater, begge vanlig tørr pasta), `proxy` er en stedfortreder (lønnesirup ← sirup).
+ * Avgjør sikkerheten, uavhengig av om tallene lånes i korpuset eller hentes fra Matvaretabellen.
+ */
+export const NutritionMatch = z.enum(["same_food", "proxy"]);
+export type NutritionMatch = z.infer<typeof NutritionMatch>;
+
+/** Sikkerheten til et næringstall fra en stedfortreder: høyst 0,4, og aldri over 60 % av originalen. */
+export function proxyNutritionConfidence(confidence: number): number {
+  return Math.min(confidence * 0.6, 0.4);
+}
+
+/**
  * Bygger LÅNTE næringsbevis (`borrow_data`, ADR 0115): admin låner et lignende ingrediens' nærings-
  * bevis til en ingrediens som mangler egen næring (`missing_nutrition`/`borrowed_nutrition`). Hvert
  * skårbart kildebevis (dimensjon `health`, med tallverdi) re-nøkles til mål-ingrediensen med BEVART
- * kilde (provenance), men LAVERE confidence (analog usikkerhet) og tydelig «lånt»-merking i `notes`.
+ * kilde (provenance) og tydelig «lånt»-merking i `notes`. En stedfortreder (standard) får LAVERE
+ * confidence (analog usikkerhet); er det samme matvare (`match: "same_food"`), beholdes originalens.
  * Deterministisk id ⇒ idempotent. Ren funksjon. Returnerer tom liste hvis kilden ikke har skårbar næring.
  */
 export function buildBorrowedNutritionEvidence(
   sourceEvidence: readonly EvidenceItem[],
-  params: { targetIngredientId: string; sourceIngredientId: string; now: string },
+  params: {
+    targetIngredientId: string;
+    sourceIngredientId: string;
+    now: string;
+    match?: NutritionMatch;
+  },
 ): EvidenceItem[] {
+  const sameFood = params.match === "same_food";
   const borrowed: EvidenceItem[] = [];
   for (const ev of sourceEvidence) {
     if (ev.subjectType !== "ingredient") continue;
     if (ev.dimension !== "health") continue;
     if (ev.value === undefined || ev.valueUnit === undefined || ev.valueBasis === undefined)
       continue;
-    // Analog/lånt: confidence senkes (maks 0,4, og aldri over 60 % av originalen).
-    const loweredConfidence = Math.min(ev.confidence * 0.6, 0.4);
     borrowed.push(
       EvidenceItem.parse({
         id: `ev-borrow-${params.targetIngredientId}-from-${params.sourceIngredientId}-${ev.valueUnit}-${ev.valueBasis}`,
         subjectType: "ingredient",
         subjectId: params.targetIngredientId,
-        claim: `Lånt næring (${ev.valueUnit}, ${ev.valueBasis}) fra «${params.sourceIngredientId}»: ${ev.value}. Analog – lavere confidence.`,
+        claim: `Lånt næring (${ev.valueUnit}, ${ev.valueBasis}) fra «${params.sourceIngredientId}»: ${ev.value}. ${sameFood ? "Samme matvare." : "Analog – lavere confidence."}`,
         dimension: "health",
         value: ev.value,
         valueUnit: ev.valueUnit,
         valueBasis: ev.valueBasis,
         source: ev.source,
-        confidence: loweredConfidence,
+        confidence: sameFood ? ev.confidence : proxyNutritionConfidence(ev.confidence),
         retrievedAt: params.now,
-        notes: `Lånt fra «${params.sourceIngredientId}» (analog næring, borrowed_nutrition) – lavere confidence.`,
+        notes: sameFood
+          ? `Lånt fra «${params.sourceIngredientId}» (samme matvare, borrowed_nutrition).`
+          : `Lånt fra «${params.sourceIngredientId}» (analog næring, borrowed_nutrition) – lavere confidence.`,
       }),
     );
   }

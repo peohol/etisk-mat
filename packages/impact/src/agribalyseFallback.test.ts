@@ -3,9 +3,13 @@ import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { environmentScoreV1 } from "@etisk-mat/scoring";
 import {
   agribalyseFallbackEvidenceByIngredientId,
+  agribalyseLookupKey,
+  agribalyseProductForLookupKey,
   buildAgribalyseFallbackEvidence,
+  buildAgribalyseProductEvidence,
   pipelineEnvironmentEvidenceByIngredientId,
   pooreNemecekEnvironmentEvidenceByIngredientId,
+  searchAgribalyseProducts,
 } from "./index";
 
 const FALLBACK_UNITS = ["ctue_ecotox", "kg_co2e", "l_water_scarcity"].sort();
@@ -80,5 +84,45 @@ describe("AGRIBALYSE sekundærkilde-fallback for miljø (ADR 0107)", () => {
         label: "X",
       }),
     ).toThrow(/Ukjent AGRIBALYSE-fallback-produkt/);
+  });
+});
+
+describe("AGRIBALYSE-rader valgt med kode (#683)", () => {
+  // Lest for hånd fra arket «Synthese» i AGRIBALYSE 3.2 (kolonnene klima, økotoksisitet og vann).
+  it.each([
+    ["agb:11013", "Moutarde", 1.59, 13.7, 0.436],
+    ["agb:31008", "Miel", 1.57, 19.8, 1.62],
+    ["agb:31034", "Sirop d'érable", 2.3, 12.6, 2.5],
+    ["agb:31017", "Sucre roux", 1.04, 350, 6.6],
+  ])("%s gir kildens tall for «%s»", (lookupKey, name, climate, ecotox, water) => {
+    const product = agribalyseProductForLookupKey(lookupKey);
+    expect(product?.product).toBe(name);
+    expect(agribalyseLookupKey(product!)).toBe(lookupKey);
+    const evidence = buildAgribalyseProductEvidence(product!, {
+      ingredientId: "ing-x",
+      label: "X",
+    });
+    const valueOf = (unit: string) => evidence.find((item) => item.valueUnit === unit)?.value;
+    expect(valueOf("kg_co2e")).toBeCloseTo(climate, 6);
+    expect(valueOf("ctue_ecotox")).toBeCloseTo(ecotox, 6);
+    expect(valueOf("l_water_scarcity")).toBeCloseTo(water * 1000, 6);
+    expect(evidence.every((item) => item.confidence === 0.5)).toBe(true);
+  });
+
+  it("ukjente nøkler og P&N-navn gir ingen rad", () => {
+    for (const key of ["agb:", "agb:99999999", "31034", "Milk", "mvt:09.015"]) {
+      expect(agribalyseProductForLookupKey(key), key).toBeUndefined();
+    }
+  });
+
+  it("søket finner raden på engelsk og fransk, med og uten aksenter", () => {
+    expect(searchAgribalyseProducts("honey")[0]?.code).toBe("31008");
+    expect(searchAgribalyseProducts("mustard")[0]?.code).toBe("11013");
+    expect(searchAgribalyseProducts("maple syrup")[0]?.code).toBe("31034");
+    expect(searchAgribalyseProducts("sirop erable")[0]?.code).toBe("31034");
+    expect(searchAgribalyseProducts("oeuf cru").length).toBeGreaterThan(0);
+    expect(searchAgribalyseProducts("finnesikke")).toEqual([]);
+    expect(searchAgribalyseProducts(" , ")).toEqual([]);
+    expect(searchAgribalyseProducts("raw", 5)).toHaveLength(5);
   });
 });

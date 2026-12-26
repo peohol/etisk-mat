@@ -352,6 +352,15 @@ begin
     raise exception 'Mangler CHECK ingredient_data_borrows_no_self_borrow (ADR 0130)';
   end if;
 
+  -- (16a) #683: treffet (samme matvare / stedfortreder) skal finnes på lån og på gjeldende næringsrader.
+  foreach t in array array['ingredient_data_borrows', 'ingredient_nutrition_snapshots', 'ingredient_nutrition_snapshots_current']
+  loop
+    if not exists (select 1 from pg_attribute
+        where attrelid = t::regclass and attname = 'nutrition_match' and not attisdropped) then
+      raise exception 'Mangler kolonnen %.nutrition_match (#683)', t;
+    end if;
+  end loop;
+
   -- (16b) ADR 0131-speil: ingredient_welfare_sources skal binde source_animal til WelfareSourceAnimal-
   -- vokabularet (oppdiktet/ikke-rubrikk-dekt dyr avvises). FK til ingredients er BEVISST utelatt
   -- (ingrediensen kan være et pipeline-utkast).

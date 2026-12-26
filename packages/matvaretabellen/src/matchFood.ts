@@ -57,11 +57,7 @@ function normalize(value: string): string {
  * kuratert: kun varianter vi har sett bomme i praksis (Fase A-funn #2). Substring-erstatning slik
  * at også sammensetninger dekkes («kajennepepper» → «cayennepepper»).
  */
-const FOLDED_ALIASES: readonly (readonly [string, string])[] = [
-  ["kajenne", "cayenne"],
-  // Katalogen skiller ikke mellom sennepstyper; «Sennep» er eneste vanlige sennep der.
-  ["dijonsennep", "sennep"],
-];
+const FOLDED_ALIASES: readonly (readonly [string, string])[] = [["kajenne", "cayenne"]];
 
 /** Folder diakritikk OG normaliserer kjente stavevarianter (kun til sammenligning, aldri visning). */
 function foldAlias(value: string): string {

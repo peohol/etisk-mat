@@ -3,6 +3,7 @@ import { EvidenceItem, EvidenceValueUnit } from "./evidence";
 import {
   allowedBasesForValueUnit,
   buildBorrowedNutritionEvidence,
+  proxyNutritionConfidence,
   buildEnteredEvidence,
   crossCheckEnteredNumber,
   dimensionForValueUnit,
@@ -252,6 +253,22 @@ describe("buildEnteredEvidence", () => {
     expect(ev.source.title).toBe("Matvaretabellen"); // kilde bevart (provenance)
     expect(ev.confidence).toBeLessThanOrEqual(0.4); // lavere – analog usikkerhet
     expect(ev.notes).toContain("Lånt fra");
+
+    // Samme matvare (#683): usikkerheten er den samme som hos utlåneren, og teksten sier ikke «analog».
+    const [same] = buildBorrowedNutritionEvidence([source], {
+      targetIngredientId: "ing-bog",
+      sourceIngredientId: "ing-storfe",
+      now: NOW,
+      match: "same_food",
+    });
+    expect(same).toMatchObject({ id: ev.id, value: 2, confidence: 0.9 });
+    expect(`${same!.claim} ${same!.notes}`).not.toMatch(/analog/i);
+    expect(same!.notes).toContain("Lånt fra");
+  });
+
+  it("stedfortreder: 60 % av sikkerheten, men aldri over 0,4", () => {
+    expect(proxyNutritionConfidence(0.85)).toBe(0.4); // 0,85 × 0,6 = 0,51 → taket
+    expect(proxyNutritionConfidence(0.5)).toBeCloseTo(0.3, 10);
   });
 
   it("låner kun skårbar næring (hopper over ikke-health/uten tallverdi)", () => {

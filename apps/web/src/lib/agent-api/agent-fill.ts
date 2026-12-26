@@ -1,5 +1,10 @@
 import type { EvidenceItem, IngredientWelfareSource } from "@etisk-mat/domain";
-import { buildPooreNemecekEvidence, pooreNemecekProducts } from "@etisk-mat/impact";
+import {
+  agribalyseProductForLookupKey,
+  buildAgribalyseProductEvidence,
+  buildPooreNemecekEvidence,
+  pooreNemecekProducts,
+} from "@etisk-mat/impact";
 
 /**
  * Hvordan en agentfylling ser ut når den er lagret (ADR 0177, tillegg om «fyll hull»), og hvordan vi
@@ -10,16 +15,33 @@ import { buildPooreNemecekEvidence, pooreNemecekProducts } from "@etisk-mat/impa
 /** Merker agentvalget i bevisene, så det kan spores og kjennes igjen. */
 export const AGENT_FILL_NOTE_PREFIX = "Valgt av agent: ";
 
+/**
+ * Miljøbevisene for agentens valg: en Poore & Nemecek-kategori, eller en AGRIBALYSE-rad («agb:<kode>»)
+ * når P&N ikke har en forsvarlig kategori (ADR 0107, #683). Kaster når oppslaget er ukjent.
+ */
 export function agentEnvironmentEvidence(
   ingredientId: string,
   label: string,
-  product: string,
+  lookupKey: string,
   rationale: string,
 ): EvidenceItem[] {
-  return buildPooreNemecekEvidence({ ingredientId, product, label, rationale }).map((item) => ({
+  const agribalyse = agribalyseProductForLookupKey(lookupKey);
+  const items = agribalyse
+    ? buildAgribalyseProductEvidence(agribalyse, { ingredientId, label })
+    : buildPooreNemecekEvidence({ ingredientId, product: lookupKey, label, rationale });
+  return items.map((item) => ({
     ...item,
-    notes: `${item.notes ?? ""} ${AGENT_FILL_NOTE_PREFIX}${product}. ${rationale.trim()}`.trim(),
+    notes: `${item.notes ?? ""} ${AGENT_FILL_NOTE_PREFIX}${lookupKey}. ${rationale.trim()}`.trim(),
   }));
+}
+
+/** Kilden og raden bak et oppslag, med navn (for oppsummeringer), eller `null` når det er ukjent. */
+export function describeEnvironmentLookup(lookupKey: string): string | null {
+  const agribalyse = agribalyseProductForLookupKey(lookupKey);
+  if (agribalyse) return `AGRIBALYSE-raden «${agribalyse.product}» (kode ${agribalyse.code})`;
+  return pooreNemecekProducts.some(({ product }) => product === lookupKey)
+    ? `Poore & Nemecek-kategorien «${lookupKey}»`
+    : null;
 }
 
 /**
@@ -32,9 +54,11 @@ export function isAgentEnvironmentFill(stored: readonly EvidenceItem[]): boolean
   );
 }
 
-/** Kategorien agenten valgte, lest fra agentmerknaden. `null` når bevisene ikke er en agentfylling. */
-export function agentEnvironmentProduct(stored: readonly EvidenceItem[]): string | null {
+/** Oppslaget agenten valgte, lest fra agentmerknaden. `null` når bevisene ikke er en agentfylling. */
+export function agentEnvironmentLookupKey(stored: readonly EvidenceItem[]): string | null {
   const choice = stored[0]?.notes?.split(AGENT_FILL_NOTE_PREFIX)[1];
+  const agribalyseKey = choice?.match(/^(agb:\w+)\. /)?.[1];
+  if (agribalyseKey && agribalyseProductForLookupKey(agribalyseKey)) return agribalyseKey;
   return (
     pooreNemecekProducts.find(({ product }) => choice?.startsWith(`${product}. `))?.product ?? null
   );
@@ -44,12 +68,12 @@ export function agentEnvironmentProduct(stored: readonly EvidenceItem[]): string
 export function isSameAgentEnvironmentFill(
   stored: readonly EvidenceItem[],
   ingredientId: string,
-  product: string,
+  lookupKey: string,
   rationale: string,
 ): boolean {
   let expected: EvidenceItem[];
   try {
-    expected = agentEnvironmentEvidence(ingredientId, "", product, rationale);
+    expected = agentEnvironmentEvidence(ingredientId, "", lookupKey, rationale);
   } catch {
     return false;
   }
