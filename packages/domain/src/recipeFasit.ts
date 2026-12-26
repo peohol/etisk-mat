@@ -1,7 +1,9 @@
 import { z } from "zod";
-import { EvidenceValueUnit } from "./evidence";
+import { groupEvidenceByIngredient, relevantDbAdminEvidence } from "./dbAdminEvidence";
+import { EvidenceItem, EvidenceValueUnit } from "./evidence";
 import { IngredientPriceSnapshot } from "./priceSnapshot";
 import { RecipeIngredient } from "./recipe";
+import { stableJson } from "./stableJson";
 
 /**
  * Uavhengig fasit for beregningene på hele oppskrifter (issue #603, AGENTS.md «Uavhengig fasit»).
@@ -190,33 +192,38 @@ export const FasitPriceBasis = z
   });
 export type FasitPriceBasis = z.infer<typeof FasitPriceBasis>;
 
-/** Forskjellen mellom et committet prisgrunnlag og de gjeldende radene, per ingrediens. */
-export interface FasitPriceBasisDiff {
-  /** Ingrediens-id-er som har fått pris siden eksporten. */
+/** Forskjellen mellom et committet grunnlag (pris eller klima) og databasen, per ingrediens. */
+export interface FasitBasisDiff {
+  /** Ingrediens-id-er som har kommet til siden eksporten. */
   added: string[];
-  /** Ingrediens-id-er som har fått ny prisversjon siden eksporten. */
+  /** Ingrediens-id-er som er endret siden eksporten. */
   changed: string[];
-  /** Ingrediens-id-er som ikke lenger har gjeldende rad (trukket tilbake). */
+  /** Ingrediens-id-er som ikke lenger har gjeldende data. */
   removed: string[];
 }
 
-/** Sammenligner på rad-id per ingrediens (radene er uforanderlige). Tom diff = grunnlaget er gjeldende. */
+/** Sammenligner versjonen per ingrediens. Tom diff = grunnlaget er gjeldende. */
+function diffVersions(
+  before: ReadonlyMap<string, string>,
+  after: ReadonlyMap<string, string>,
+): FasitBasisDiff {
+  return {
+    added: [...after.keys()].filter((id) => !before.has(id)).sort(),
+    changed: [...after.keys()]
+      .filter((id) => before.has(id) && before.get(id) !== after.get(id))
+      .sort(),
+    removed: [...before.keys()].filter((id) => !after.has(id)).sort(),
+  };
+}
+
+/** Sammenligner prisrader på rad-id per ingrediens (radene er uforanderlige). */
 export function diffFasitPriceBasis(
   committed: readonly IngredientPriceSnapshot[],
   current: readonly IngredientPriceSnapshot[],
-): FasitPriceBasisDiff {
-  const before = new Map(committed.map((row) => [row.ingredientId, row.id] as const));
-  const after = new Map(current.map((row) => [row.ingredientId, row.id] as const));
-  const sorted = (ids: Iterable<string>) => [...ids].sort();
-  return {
-    added: sorted([...after.keys()].filter((id) => !before.has(id))),
-    changed: sorted(
-      [...after]
-        .filter(([id, rowId]) => before.has(id) && before.get(id) !== rowId)
-        .map(([id]) => id),
-    ),
-    removed: sorted([...before.keys()].filter((id) => !after.has(id))),
-  };
+): FasitBasisDiff {
+  const versions = (rows: readonly IngredientPriceSnapshot[]) =>
+    new Map(rows.map((row) => [row.ingredientId, row.id] as const));
+  return diffVersions(versions(committed), versions(current));
 }
 
 /** Bygger et prisgrunnlag fra gjeldende rader, sortert så samme rader alltid gir samme fil. */
@@ -229,4 +236,81 @@ export function buildFasitPriceBasis(
     a.ingredientId < b.ingredientId ? -1 : a.ingredientId > b.ingredientId ? 1 : 0,
   );
   return FasitPriceBasis.parse({ exportedAt, source, snapshots });
+}
+
+/**
+ * Klimagrunnlaget fasiten er regnet mot (issue #635): DB-bevisene skåringen bruker
+ * (`ingredient_admin_evidence`, avgrenset med `relevantDbAdminEvidence`), eksportert og committet.
+ * Live-appen legger dem foran filbevisene; fasittesten gjør det samme med eksporten, så testen ser
+ * samme klimatall og samme «mangler» som live-appen. `subjectId` står som i databasen (fil-id eller
+ * database-UUID); id-broen brukes først når bevisene leses, som i live-appen.
+ * Fil: `docs/scoring/fasit/grunnlag/klimabevis.json`.
+ */
+export const FasitClimateBasis = z
+  .object({
+    /** Når eksporten ble tatt (ISO). */
+    exportedAt: z.string().min(1),
+    /** Hvor bevisene kom fra. */
+    source: z.string().min(1),
+    /** Bevisene skåringen bruker, sortert på ingrediens-id og bevis-id. */
+    evidence: z.array(EvidenceItem),
+  })
+  .strict()
+  .superRefine((basis, ctx) => {
+    if (relevantDbAdminEvidence(basis.evidence).length !== basis.evidence.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          "Grunnlaget har bevis skåringen ikke tar fra databasen (bare klima hører hjemme her).",
+      });
+    }
+    const seen = new Set<string>();
+    for (const item of basis.evidence) {
+      if (seen.has(item.id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Beviset ${item.id} står to ganger i grunnlaget.`,
+        });
+      }
+      seen.add(item.id);
+    }
+  });
+export type FasitClimateBasis = z.infer<typeof FasitClimateBasis>;
+
+/** DB-bevisene som hører hjemme i klimagrunnlaget, sortert så samme bevis alltid gir samme fil. */
+function climateBasisEvidence(dbEvidence: readonly EvidenceItem[]): EvidenceItem[] {
+  const key = (item: EvidenceItem) => `${item.subjectId} ${item.id}`;
+  return relevantDbAdminEvidence(dbEvidence).sort((a, b) =>
+    key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0,
+  );
+}
+
+/**
+ * Sammenligner klimabevis på INNHOLD per ingrediens: et bevis kan byttes ut med nytt tall under samme
+ * id (`replace_ingredient_admin_evidence`), så id-ene alene avslører ikke en endring.
+ */
+export function diffFasitClimateBasis(
+  committed: readonly EvidenceItem[],
+  dbEvidence: readonly EvidenceItem[],
+): FasitBasisDiff {
+  const versions = (items: readonly EvidenceItem[]) =>
+    new Map(
+      [...groupEvidenceByIngredient(climateBasisEvidence(items))].map(
+        ([ingredientId, own]) => [ingredientId, stableJson(own)] as const,
+      ),
+    );
+  return diffVersions(versions(committed), versions(dbEvidence));
+}
+
+/** Bygger et klimagrunnlag fra alle DB-bevisene (bevis skåringen ikke bruker, tas ikke med). */
+export function buildFasitClimateBasis(
+  dbEvidence: readonly EvidenceItem[],
+  exportedAt: string,
+  source: string,
+): FasitClimateBasis {
+  return FasitClimateBasis.parse({
+    exportedAt,
+    source,
+    evidence: climateBasisEvidence(dbEvidence),
+  });
 }

@@ -182,9 +182,10 @@ describe("workspace i repoet", () => {
     expect(ekte.pakker.filter((p) => p.vercel).map((p) => p.dir)).toEqual(["apps/web"]);
   });
 
-  it("fasittestene (#603) kjører når fasiten, beregningen, mengdedata eller priser endres", () => {
+  it("fasittestene (#603) kjører når fasiten, beregningen, mengdedata, priser eller klimabevis endres", () => {
     for (const fil of [
       "docs/scoring/fasit/tzatziki.json",
+      "docs/scoring/fasit/grunnlag/klimabevis.json",
       "packages/scoring/src/mass.ts",
       "packages/domain/src/units.ts",
       "packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json",
