@@ -22,6 +22,18 @@ export const IngredientCategory = z.enum([
 ]);
 export type IngredientCategory = z.infer<typeof IngredientCategory>;
 
+const ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<IngredientCategory>([
+  "kjøtt",
+  "fisk_skalldyr",
+  "egg",
+  "meieri",
+]);
+
+/** Kategorier med direkte animalsk opphav: dyrevelferd gjelder, og retten er ikke vegansk. */
+export function isAnimalCategory(category: IngredientCategory): boolean {
+  return ANIMAL_CATEGORIES.has(category);
+}
+
 /** Norsk bokmål-etiketter for ingredienskategorier. */
 export const INGREDIENT_CATEGORY_LABELS_NB: Record<IngredientCategory, string> = {
   korn: "Korn",

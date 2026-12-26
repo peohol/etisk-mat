@@ -12,7 +12,7 @@ import {
   type PipelineDbData,
 } from "./dbOverlay";
 import { kassalappPriceSelection } from "@etisk-mat/public-data";
-import type { PipelineStores } from "./steps";
+import { recipeBorrowedNutrition, type PipelineStores } from "./steps";
 
 const TS = "2026-12-10T07:00:00.000Z";
 const sample = matvaretabellenTestSnapshot.rows[0]!;
@@ -260,6 +260,54 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     );
     expect(await stores.welfareSources?.list()).toEqual([welfare]);
     expect(await stores.dataBorrows?.list()).toEqual([]);
+  });
+
+  describe("lån fra en slettet ingrediens (ADR 0174)", () => {
+    // Database-id-en til dill, lest fra databasen; lånet er lagret på den, slettingen på fil-id-en.
+    const DILL_DB_ID = "1395d672-0b84-534b-b41c-19ec19fcef24";
+    const borrow = {
+      ingredientId: "ing-ny",
+      nutritionFromId: DILL_DB_ID,
+      rationale: "Lignende urt.",
+    };
+    const deleted = { ingredientKey: "ing-mvt-dill", createdAt: TS };
+    const recipe = { ingredients: [{ ingredientId: "ing-ny" }] } as Parameters<
+      typeof recipeBorrowedNutrition
+    >[0];
+    const storesWith = (data: Partial<PipelineDbData>) =>
+      withDbOverlay(
+        fileStores({ nutrition: [evidence("dill-kcal", "ing-mvt-dill", "health", 43)] }),
+        overlayFrom({ ...EMPTY, dataBorrows: [borrow], ...data }, ["ing-mvt-dill", "ing-ny"]),
+      );
+
+    it("gjelder ikke i pipelinen, men er tilbake når slettingen angres", async () => {
+      const whileDeleted = await recipeBorrowedNutrition(
+        recipe,
+        storesWith({ deletedIngredients: [deleted] }),
+      );
+      expect(whileDeleted.size).toBe(0);
+      const restored = await recipeBorrowedNutrition(recipe, storesWith({}));
+      expect(restored.get("ing-ny")?.lenderId).toBe("ing-mvt-dill");
+    });
+
+    it("også et lån fra kode-seedet faller bort, og låntakerens egen rad brukes", async () => {
+      const seeded = INGREDIENT_DATA_BORROWS.find((b) => b.nutritionFromId !== undefined)!;
+      const data = {
+        ...EMPTY,
+        nutritionSnapshots: [snapshot(seeded.ingredientId)],
+        deletedIngredients: [{ ingredientKey: seeded.nutritionFromId!, createdAt: TS }],
+      };
+      expect(overlayFrom(data).snapshotNutritionByIngredientId.has(seeded.ingredientId)).toBe(true);
+      const stores = withDbOverlay(
+        fileStores({ nutrition: [evidence("l", seeded.nutritionFromId!, "health", 1)] }),
+        overlayFrom(data),
+      );
+      const borrowed = await recipeBorrowedNutrition(
+        { ingredients: [{ ingredientId: seeded.ingredientId }] } as typeof recipe,
+        stores,
+      );
+      expect(borrowed.size).toBe(0);
+    });
   });
 
   it("redaktørens navn og kategori gjelder i pipelinen, og slettede ingredienser foreslås ikke", async () => {

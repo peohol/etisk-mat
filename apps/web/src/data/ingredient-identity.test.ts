@@ -7,6 +7,7 @@ import {
   ingredientIdentity,
   onCanonicalIngredientId,
   resolveIngredientStorageId,
+  deleteOnAllIds,
 } from "./ingredient-id-bridge";
 import { loadPipelineReference } from "./pipeline-reference";
 import { applyDisplayOverridesToCatalogue } from "./published-ingredients";
@@ -98,5 +99,14 @@ describe("én kategori per ingrediens (#608)", () => {
     ]);
     const onFileId = { ingredientId: "ing-vineddik", category: "annet" };
     expect(onCanonicalIngredientId([onDatabaseId, onFileId])).toEqual([onFileId]);
+  });
+});
+
+describe("fjerne et lagret valg", () => {
+  it("fjerner både raden på fil-id-en og den eldre raden på databasens UUID", async () => {
+    // Dill: begge id-ene slik de står i databasen.
+    const rows = new Set(["ing-mvt-dill", "1395d672-0b84-534b-b41c-19ec19fcef24", "ing-mvt-mais"]);
+    await deleteOnAllIds("1395d672-0b84-534b-b41c-19ec19fcef24", async (id) => rows.delete(id));
+    expect([...rows]).toEqual(["ing-mvt-mais"]);
   });
 });

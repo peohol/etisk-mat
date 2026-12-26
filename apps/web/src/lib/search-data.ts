@@ -1,8 +1,12 @@
-import { INGREDIENT_CATEGORY_LABELS_NB, detectAllergens, mergeAllergens } from "@etisk-mat/domain";
+import {
+  INGREDIENT_CATEGORY_LABELS_NB,
+  detectAllergensKeepingImported,
+  mergeAllergens,
+} from "@etisk-mat/domain";
 import type { Allergen, Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
-import { ingredientNameById, type RecipeView } from "@/lib/recipe-data";
+import { importedIngredientById, type RecipeView } from "@/lib/recipe-data";
 import { aliasesFor } from "@/data/ingredients";
 import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
@@ -19,18 +23,18 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
  */
 export function recipeAllergens(recipe: RecipeView): Allergen[] {
   return mergeAllergens(
-    recipe.ingredients.map((line) =>
-      detectAllergens({
-        canonicalName: line.name,
-        category: line.category,
-        // Det importerte navnet tas med, så et nytt visningsnavn aldri skjuler et allergen.
-        aliases: [
-          ingredientNameById(line.ingredientId),
-          ...aliasesFor(line.ingredientId).map((alias) => alias.alias),
-        ],
-        allergens: line.allergens,
-      }),
-    ),
+    recipe.ingredients.map((line) => {
+      const imported = importedIngredientById(line.ingredientId);
+      return detectAllergensKeepingImported(
+        {
+          canonicalName: line.name,
+          category: line.category,
+          aliases: aliasesFor(line.ingredientId).map((alias) => alias.alias),
+          allergens: line.allergens,
+        },
+        imported && { canonicalName: imported.canonicalName, category: imported.category },
+      );
+    }),
   );
 }
 

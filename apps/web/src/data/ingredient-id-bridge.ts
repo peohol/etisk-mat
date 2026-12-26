@@ -46,3 +46,17 @@ export function onCanonicalIngredientId<T extends { ingredientId: string }>(
 ): T[] {
   return canonicalizeIngredientRows(rows, ingredientIdentity, discriminator);
 }
+
+/**
+ * Fjerner det som er lagret for ingrediensen, også en eldre rad på databasens UUID. Uten det ville et
+ * eldre valg dukket opp igjen når raden på fil-id-en er borte.
+ */
+export async function deleteOnAllIds(
+  id: string,
+  remove: (storedId: string) => Promise<unknown>,
+): Promise<void> {
+  const canonical = canonicalIngredientId(id);
+  for (const storedId of new Set([canonical, resolveIngredientStorageId(canonical)])) {
+    await remove(storedId);
+  }
+}

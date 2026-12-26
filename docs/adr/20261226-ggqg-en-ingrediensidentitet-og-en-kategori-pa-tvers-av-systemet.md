@@ -22,11 +22,12 @@ lage?» brukte en fast liste uten redaktørens endringer og slettinger.
    alt som lagres, skrives på den. Finnes det to rader, gjelder den på fil-id-en.
 2. **Én kategori: redaktørens foran den importerte**, også i skåringen og fil-pipelinen. Dette
    gjennomfører valget i ADR 0168 (å flytte en ingrediens til en standardkategori retter den også i
-   skåringen). Unntak: egg er en egen gruppe med eget allergen og kan ikke rettes til meieri. «Meieri og
+   skåringen). Unntak: kjøtt, fisk, egg og meieri kan ikke rettes til en annen kategori, fordi den
+   styrer allergener, vegansk-merking og dyrevelferd. Å dra smør til «Fett og olje» eller egg til «Meieri og
    egg» i oversikten er en gruppering og lagres som plassering.
 3. **Én katalog på nettsiden** (`loadIngredientCatalogue`) for oversikten, ingredienssiden, søket,
    favorittene og prisoppslaget. Handlelista bruker navn og kategori fra oppskriftene i lista. Allergener
-   sjekkes også mot det importerte navnet, så et nytt visningsnavn aldri skjuler et allergen.
+   sjekkes også mot det importerte navnet og kategorien, så en redaktørendring aldri skjuler et allergen.
 4. **Nye ingredienser** følger beslutningen i køen: et uavgjort utkast finnes bare der. Godkjent som ny
    gir en full ingrediens med hull, fyllinger og side fra godkjenningen, også før oppskriften er
    publisert. Slått sammen med en annen viser målet. Avvist vises ikke.

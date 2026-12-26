@@ -8,7 +8,7 @@
   et fritekstfelt med instrukser til agenter per kategori.»)
 
 > **Oppdatert av ADR 20261226-ggqg:** valget om at flytting til en standardkategori også retter skåringen, er nå
-> gjennomført. Egg flyttet til «Meieri og egg» lagres som plassering.
+> gjennomført. Kjøtt, fisk, egg og meieri beholder kategorien; flyttes de, lagres det som plassering.
 
 ## Kontekst
 

@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { EntityImageType } from "@etisk-mat/domain";
-import { canonicalIngredientId, resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
+import { canonicalIngredientId, deleteOnAllIds } from "@/data/ingredient-id-bridge";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -153,10 +153,10 @@ export async function removeEntityImage(input: {
 
   const existing = await loadStoredEntityImage(entityType.data, entityId);
   try {
-    await repo.delete(entityType.data, entityId);
-    // Et eldre bilde kan stå på databasens id; uten dette ville det dukket opp igjen.
     if (entityType.data === "ingredient") {
-      await repo.delete(entityType.data, resolveIngredientStorageId(entityId));
+      await deleteOnAllIds(entityId, (id) => repo.delete(entityType.data, id));
+    } else {
+      await repo.delete(entityType.data, entityId);
     }
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne bildet. Prøv igjen." };

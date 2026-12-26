@@ -1,6 +1,6 @@
 import { cache } from "react";
 import type { IngredientDataBorrow } from "@etisk-mat/domain";
-import { dropBorrowsFromDeletedLenders } from "@etisk-mat/domain";
+import { canonicalizeDataBorrows, dropBorrowsFromDeletedLenders } from "@etisk-mat/domain";
 import { SupabaseIngredientDataBorrowRepository } from "@etisk-mat/repository";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import {
@@ -9,7 +9,7 @@ import {
   SEED_BORROW_EXPANSION,
   type BorrowExpansion,
 } from "@/data/ingredient-data-borrow";
-import { canonicalIngredientId, onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
+import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 import { loadDeletedIngredientKeys } from "./ingredient-admin-state";
 import {
@@ -28,16 +28,9 @@ export function getIngredientDataBorrowRepository(): SupabaseIngredientDataBorro
   return client ? SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client) : null;
 }
 
-/** Både låntakeren og utlånerne på den ene ingrediens-id-en (#608). */
-function toCanonicalBorrows(borrows: readonly IngredientDataBorrow[]): IngredientDataBorrow[] {
-  return onCanonicalIngredientId(borrows).map((borrow) => ({
-    ...borrow,
-    ...(borrow.nutritionFromId
-      ? { nutritionFromId: canonicalIngredientId(borrow.nutritionFromId) }
-      : {}),
-    ...(borrow.densityFromId ? { densityFromId: canonicalIngredientId(borrow.densityFromId) } : {}),
-  }));
-}
+/** Lagrede lån på den ene ingrediens-id-en. */
+const toCanonicalBorrows = (borrows: readonly IngredientDataBorrow[]): IngredientDataBorrow[] =>
+  canonicalizeDataBorrows(borrows, ingredientIdentity);
 
 /**
  * Alle lagrede datalån, ordnet etter låntaker-id. Tom liste når Supabase mangler eller kallet feiler

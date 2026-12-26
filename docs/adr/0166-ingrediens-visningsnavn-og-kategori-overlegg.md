@@ -5,8 +5,8 @@
 - **Beslutningstaker:** Claude (autonomt, etter repo-eier-bestilling: «Gjør det mulig for admin å endre
   visningsnavn og kategori på ingredienser.»)
 
-> **Oppdatert av ADR 20261226-ggqg:** kategorien gjelder nå også i skåringen og fil-pipelinen, og egg kan ikke
-> rettes til en annen kategori.
+> **Oppdatert av ADR 20261226-ggqg:** kategorien gjelder nå også i skåringen og fil-pipelinen, og kjøtt, fisk, egg og
+> meieri kan ikke rettes til en annen kategori.
 
 ## Kontekst
 

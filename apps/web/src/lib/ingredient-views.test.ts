@@ -16,6 +16,9 @@ const viewWith = (slug: string, overrides: IngredientDisplayOverride[] = []) =>
     new Map(overrides.map((override) => [override.ingredientId, override])),
   );
 
+const scoreValues = (view: ReturnType<typeof viewWith>) =>
+  view.scores.map((score) => [score.dimension, score.value]);
+
 const MELON = { ingredientId: "ing-mvt-vannmelon", category: "frukt" } as const;
 const GREEK_SALAD = "gresk-salat-med-vannmelon-og-feta";
 
@@ -48,5 +51,20 @@ describe("oppskrift, skåring og handleliste bruker redaktørens navn og kategor
     const allergens = recipeAllergens(renamed);
     expect(allergens).toEqual(recipeAllergens(viewWith("speilegg")));
     expect(allergens).toContain("egg");
+  });
+
+  it("feta og smør flyttet til en annen kategori er fortsatt melk, animalsk og med dyrevelferd", () => {
+    const before = viewWith(GREEK_SALAD);
+    const after = viewWith(GREEK_SALAD, [{ ingredientId: "ing-mvt-feta", category: "annet" }]);
+    expect(recipeAllergens(after)).toContain("melk");
+    expect(scoreValues(after)).toEqual(scoreValues(before));
+    expect(after.dietChips).toEqual(before.dietChips);
+
+    const soup = viewWith("gronnsaksuppe", [
+      { ingredientId: "ing-mvt-smor", category: "fett_olje" },
+    ]);
+    expect(recipeAllergens(soup)).toContain("melk");
+    expect(soup.dietChips.map((chip) => chip.label)).not.toContain("Vegansk");
+    expect(scoreValues(soup)).toEqual(scoreValues(viewWith("gronnsaksuppe")));
   });
 });

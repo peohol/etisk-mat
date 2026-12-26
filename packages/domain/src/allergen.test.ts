@@ -4,6 +4,7 @@ import {
   ALLERGEN_LABELS_NB,
   ALLERGEN_ORDER,
   detectAllergens,
+  detectAllergensKeepingImported,
   mergeAllergens,
 } from "./allergen";
 import type { Allergen } from "./allergen";
@@ -139,5 +140,25 @@ describe("mergeAllergens", () => {
 
   it("tom inndata gir tom liste", () => {
     expect(mergeAllergens([])).toEqual([]);
+  });
+});
+
+describe("detectAllergensKeepingImported", () => {
+  it("filodeig flyttet fra korn til tørrvarer har fortsatt gluten", () => {
+    const shown = { canonicalName: "Filodeig", category: "tørrvarer_bakevarer" } as const;
+    expect(detectAllergens(shown)).toEqual([]);
+    expect(
+      detectAllergensKeepingImported(shown, { canonicalName: "Filodeig", category: "korn" }),
+    ).toEqual(["gluten"]);
+  });
+
+  it("et nytt navn skjuler ikke allergenet i det importerte navnet, og nye allergener kommer til", () => {
+    const imported = { canonicalName: "Peanøttsmør", category: "annet" } as const;
+    expect(
+      detectAllergensKeepingImported({ canonicalName: "Pålegg", category: "annet" }, imported),
+    ).toContain("peanøtter");
+    expect(detectAllergensKeepingImported({ canonicalName: "Sesampålegg" }, imported)).toContain(
+      "sesam",
+    );
   });
 });

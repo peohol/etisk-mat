@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { isCategoryCorrection, type FoodCategory } from "@etisk-mat/domain";
 import { knownIngredient } from "@/data/ingredient-catalogue";
-import { canonicalIngredientId, onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
+import {
+  canonicalIngredientId,
+  deleteOnAllIds,
+  onCanonicalIngredientId,
+} from "@/data/ingredient-id-bridge";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getFoodCategoryRepository, loadFoodCategories } from "@/lib/supabase/food-category";
 import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
@@ -157,7 +161,7 @@ export async function deleteFoodCategory(input: { id: string }): Promise<Categor
  *   plassering, så ingrediensen følger den korrigerte standardplasseringen. Slik blir en feilplassert
  *   ingrediens riktig i BÅDE visning og skåring.
  * - Mål er en custom-kategori (ingen skåringsbetydning), eller flyttingen er bare en gruppering (egg under
- *   «Meieri og egg», `isCategoryCorrection`): lagre kun en eksplisitt visnings-plassering.
+ *   «Meieri og egg», smør under «Fett og olje», `isCategoryCorrection`): lagre kun en eksplisitt visnings-plassering.
  */
 export async function moveIngredientToCategory(input: {
   ingredientId: string;
@@ -196,7 +200,7 @@ export async function moveIngredientToCategory(input: {
           category: target.semanticKey,
         });
       }
-      await repo.deletePlacement(ingredientId);
+      await deleteOnAllIds(ingredientId, (id) => repo.deletePlacement(id));
     } else {
       await repo.setPlacement(ingredientId, foodCategoryId);
     }

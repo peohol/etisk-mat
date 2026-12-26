@@ -14,10 +14,12 @@
 // Uten databasen (lokalt/CI) eller ved lesefeil gjelder filene alene, som før.
 import {
   applyIngredientDisplayOverride,
+  canonicalizeDataBorrows,
   canonicalizeIngredientRows,
   canonicalizeRows,
   createIngredientIdentity,
   deletedIngredientKeys,
+  dropBorrowsFromDeletedLenders,
   groupEvidenceByIngredient,
   indexIngredientDisplayOverrides,
   preferDbEvidence,
@@ -90,7 +92,7 @@ function onCanonicalIds(data: PipelineDbData, fileIds: Iterable<string>): Pipeli
   const identity = createIngredientIdentity({ fileIds, toDatabaseId });
   return {
     welfareSources: canonicalizeIngredientRows(data.welfareSources, identity),
-    dataBorrows: canonicalizeIngredientRows(data.dataBorrows, identity),
+    dataBorrows: canonicalizeDataBorrows(data.dataBorrows, identity),
     adminEvidence: canonicalizeRows(data.adminEvidence, identity, {
       idOf: (item) => item.subjectId ?? "",
       withId: (item, subjectId) => ({ ...item, subjectId }),
@@ -115,7 +117,12 @@ export function buildPipelineDbOverlay(
   fileIds: Iterable<string>,
 ): PipelineDbOverlay {
   const data = onCanonicalIds(raw, fileIds);
-  const activeBorrows = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, data.dataBorrows);
+  const deletedIngredientIds = deletedIngredientKeys(data.deletedIngredients);
+  // Lån fra en slettet ingrediens gjelder ikke (ADR 0174), så låntakerens egen rad kan brukes.
+  const activeBorrows = dropBorrowsFromDeletedLenders(
+    unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, data.dataBorrows),
+    deletedIngredientIds,
+  );
   const nutritionBorrowers = new Set(
     activeBorrows.filter((b) => b.nutritionFromId !== undefined).map((b) => b.ingredientId),
   );
@@ -158,7 +165,7 @@ export function buildPipelineDbOverlay(
     snapshotPieceWeightsByIngredientId: snapshotPieceWeights,
     priceEvidenceByIngredientId: expandPriceSnapshots(data.priceSnapshots).evidenceByIngredientId,
     displayOverrideByIngredientId: indexIngredientDisplayOverrides(data.displayOverrides),
-    deletedIngredientIds: deletedIngredientKeys(data.deletedIngredients),
+    deletedIngredientIds,
   };
 }
 
@@ -217,7 +224,10 @@ export function withDbOverlay(
         ),
     },
     welfareSources: { list: async () => overlay.welfareSources },
-    dataBorrows: { list: async () => overlay.dataBorrows },
+    dataBorrows: {
+      list: async () => overlay.dataBorrows,
+      deletedLenderIds: overlay.deletedIngredientIds,
+    },
   };
 }
 

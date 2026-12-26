@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id } from "./common";
-import { IngredientCategory } from "./ingredient";
+import { IngredientCategory, isAnimalCategory } from "./ingredient";
 import type { Ingredient } from "./ingredient";
 
 /**
@@ -35,12 +35,13 @@ export const IngredientDisplayOverride = z
 export type IngredientDisplayOverride = z.infer<typeof IngredientDisplayOverride>;
 
 /**
- * Om en ønsket kategori er en gyldig retting av ingrediensens egen. Egg er en matvaregruppe for seg (eget
- * allergen, egen dyrevelferd og helsevurdering) og kan ikke rettes til f.eks. meieri: da ville egg blitt
- * merket med melk. «Meieri og egg» i oversikten er en gruppering, altså en plassering.
+ * Om en ønsket kategori er en gyldig retting av ingrediensens egen. De animalske kategoriene styrer
+ * allergener, diettmerker og dyrevelferd, så en ingrediens kan aldri rettes ut av sin: feta som «annet»
+ * ville mistet melk og gjort retten vegansk, og egg som meieri ville blitt merket med melk. Å vise smør
+ * under «Fett og olje» eller egg under «Meieri og egg» er en gruppering, altså en plassering.
  */
 export function isCategoryCorrection(own: IngredientCategory, wanted: IngredientCategory): boolean {
-  return own !== "egg" || wanted === "egg";
+  return !isAnimalCategory(own) || wanted === own;
 }
 
 /**

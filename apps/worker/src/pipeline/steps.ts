@@ -53,6 +53,7 @@ import {
   type IngredientWelfareSource,
   type WelfareSourceAnimal,
   expandIngredientDataBorrows,
+  dropBorrowsFromDeletedLenders,
   unionIngredientDataBorrows,
   unionIngredientWelfareSources,
 } from "@etisk-mat/domain";
@@ -201,6 +202,8 @@ export interface CanonicalizationStorePort {
 export interface DataBorrowStorePort {
   /** Alle redigerbare datalån (ADR 0131), f.eks. fra `SupabaseIngredientDataBorrowRepository`. */
   list(): Promise<IngredientDataBorrow[]>;
+  /** Ingredienser redaktøren har slettet; lån fra dem gjelder ikke. */
+  deletedLenderIds?: ReadonlySet<string>;
 }
 
 export interface WelfareSourceStorePort {
@@ -940,6 +943,21 @@ interface BorrowedNutrition {
 }
 
 /**
+ * Datalånene som gjelder: de redigerbare fra databasen foran kode-seedet, uten lån fra slettede
+ * ingredienser (ADR 0174), som på nettsiden. En forbigående DB-feil stopper ikke kjøringen; da gjelder
+ * kode-seedet alene.
+ */
+async function activeDataBorrows(
+  stores: Pick<PipelineStores, "dataBorrows">,
+): Promise<IngredientDataBorrow[]> {
+  const fromDb = (await stores.dataBorrows?.list().catch(() => [])) ?? [];
+  return dropBorrowsFromDeletedLenders(
+    unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, fromDb),
+    stores.dataBorrows?.deletedLenderIds ?? new Set(),
+  );
+}
+
+/**
  * Oppskriftens låntaker-ingredienser som får NÆRING via et aktivt datalån (ADR 0130/0131), nøklet på
  * låntakerens id, med utlånerens faktiske næringsbevis. Dette er de SAMME lånene skåringen union-er inn
  * (`runScoreStep`). Brukes konsistent av levedyktighets-/tom-side-gaten (`assessIngredientReadiness`),
@@ -954,15 +972,7 @@ export async function recipeBorrowedNutrition(
   stores: Pick<PipelineStores, "evidence" | "dataBorrows">,
 ): Promise<Map<string, BorrowedNutrition>> {
   const byBorrower = new Map<string, BorrowedNutrition>();
-  let dbBorrows: IngredientDataBorrow[] = [];
-  if (stores.dataBorrows) {
-    try {
-      dbBorrows = await stores.dataBorrows.list();
-    } catch {
-      dbBorrows = [];
-    }
-  }
-  const active = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows);
+  const active = await activeDataBorrows(stores);
   const recipeIngredientIds = new Set(recipe.ingredients.map((line) => line.ingredientId));
   for (const borrow of active) {
     if (!recipeIngredientIds.has(borrow.ingredientId)) continue;
@@ -1299,17 +1309,7 @@ export async function runScoreStep(
   // store er injisert) union-es over kode-seedet, DB vinner per låntaker; ellers brukes kun seedet.
   // Utlånerens data hentes via de samme storene (korpuset). Lånt tetthet settes på låntakeren (kun når
   // den selv mangler den), lånte næringsbevis union-es inn. Kun næring/tetthet – IKKE miljø/velferd.
-  let dbBorrows: IngredientDataBorrow[] = [];
-  if (stores.dataBorrows) {
-    try {
-      dbBorrows = await stores.dataBorrows.list();
-    } catch {
-      // En forbigående DB-/RLS-/tabellfeil skal ikke stoppe skåringen – fall tilbake til kode-seedet,
-      // akkurat som web-stien (`loadIngredientDataBorrows` fanger samme feil og returnerer []) (Codex P2).
-      dbBorrows = [];
-    }
-  }
-  const activeBorrows = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows);
+  const activeBorrows = await activeDataBorrows(stores);
   const borrowsInRecipe = activeBorrows.filter((b) => ingredientsById.has(b.ingredientId));
   if (borrowsInRecipe.length > 0) {
     const lenderIds = new Set(

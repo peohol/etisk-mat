@@ -10,7 +10,7 @@ import type {
   SourceType,
   IngredientDisplayOverride,
 } from "@etisk-mat/domain";
-import { applyIngredientDisplayOverride } from "@etisk-mat/domain";
+import { applyIngredientDisplayOverride, isAnimalCategory } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -577,13 +577,7 @@ export interface RecipeView {
   ingredientContributions: IngredientContribution[];
 }
 
-/** Animalske ingredienskategorier (for å utlede Vegansk/Vegetarisk fra rettens ingredienser). */
-const ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<IngredientCategory>([
-  "kjøtt",
-  "fisk_skalldyr",
-  "egg",
-  "meieri",
-]);
+/** Animalske kategorier som er forenlige med «Vegetarisk». */
 const VEGETARIAN_ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<IngredientCategory>([
   "egg",
   "meieri",
@@ -595,7 +589,7 @@ const VEGETARIAN_ANIMAL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set<In
  */
 function deriveDietChipsFromCategories(categories: IngredientCategory[]): RecipeCardChip[] {
   if (categories.length === 0) return [];
-  const animal = categories.filter((category) => ANIMAL_CATEGORIES.has(category));
+  const animal = categories.filter(isAnimalCategory);
   if (animal.length === 0) return [{ kind: "neutral", icon: "leaf", label: "Vegansk" }];
   if (animal.every((category) => VEGETARIAN_ANIMAL_CATEGORIES.has(category))) {
     return [{ kind: "neutral", icon: "leaf", label: "Vegetarisk" }];
@@ -638,7 +632,12 @@ const EMPTY_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
  * id-en for ukjente ingredienser. Brukes bl.a. av effekt-forhåndsvisningen (ADR 0149) til lesbare linjer.
  */
 export function ingredientNameById(ingredientId: string): string {
-  return mvtIngredientById.get(ingredientId)?.canonicalName ?? ingredientId;
+  return importedIngredientById(ingredientId)?.canonicalName ?? ingredientId;
+}
+
+/** Ingrediensen slik den ble importert, uten redaktørens navn og kategori. */
+export function importedIngredientById(ingredientId: string): Ingredient | undefined {
+  return mvtIngredientById.get(ingredientId);
 }
 
 /**

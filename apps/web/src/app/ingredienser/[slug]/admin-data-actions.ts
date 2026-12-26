@@ -12,7 +12,7 @@ import { cancelPendingFillReviewOrLog } from "@/lib/agent-api/cancel-fill-review
 import { storeDataBorrow } from "@/lib/data-borrow-store";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { knownIngredient } from "@/data/ingredient-catalogue";
-import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
+import { canonicalIngredientId, deleteOnAllIds } from "@/data/ingredient-id-bridge";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { ingredientDeletability } from "@/lib/ingredient-deletability-core";
 
@@ -69,7 +69,7 @@ export async function deleteIngredientDataBorrow(input: {
   const repo = getIngredientDataBorrowRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
   try {
-    await repo.delete(canonicalIngredientId(input.ingredientId));
+    await deleteOnAllIds(input.ingredientId, (id) => repo.delete(id));
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne lånet. Prøv igjen." };
   }
@@ -117,7 +117,7 @@ export async function deleteIngredientWelfareSource(input: {
   const repo = getIngredientWelfareSourceRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
   try {
-    await repo.delete(canonicalIngredientId(input.ingredientId));
+    await deleteOnAllIds(input.ingredientId, (id) => repo.delete(id));
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne valget. Prøv igjen." };
   }
@@ -164,7 +164,7 @@ export async function saveIngredientDisplay(input: {
     return {
       ok: false,
       error:
-        "Egg er en egen gruppe (eget allergen). Vil du vise ingrediensen under en annen overskrift, dra den dit i ingrediensoversikten.",
+        "Kjøtt, fisk, egg og meieri kan ikke bytte kategori her, fordi den styrer allergener, vegansk-merking og dyrevelferd. Vil du vise ingrediensen under en annen overskrift, dra den dit i ingrediensoversikten.",
     };
   }
 
@@ -190,7 +190,7 @@ export async function resetIngredientDisplay(input: {
   const repo = getIngredientDisplayOverrideRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
   try {
-    await repo.delete(canonicalIngredientId(input.ingredientId));
+    await deleteOnAllIds(input.ingredientId, (id) => repo.delete(id));
   } catch {
     return { ok: false, error: "Klarte ikke å tilbakestille. Prøv igjen." };
   }
@@ -251,7 +251,7 @@ export async function restoreIngredient(input: {
   const repo = getIngredientAdminStateRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
   try {
-    await repo.restore(canonicalIngredientId(input.ingredientId));
+    await deleteOnAllIds(input.ingredientId, (id) => repo.restore(id));
   } catch {
     return { ok: false, error: "Klarte ikke å angre slettingen. Prøv igjen." };
   }
