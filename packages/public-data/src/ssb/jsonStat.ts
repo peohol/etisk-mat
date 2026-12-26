@@ -6,7 +6,7 @@ import { z } from "zod";
  * Dette er det ENESTE stedet vi tolker JSON-stat2-formatet. Funksjonen er ren (ingen nettverk),
  * så den er fullt testbar mot et lagret svar. JSON-stat2 lagrer verdiene i ÉN flat, rad-major
  * `value`-array indeksert av dimensjonene i `id`-rekkefølge; vi regner ut steglengder (strides) og
- * plukker ut hver (varegruppe × statistikkvariabel)-celle for den valgte måneden.
+ * plukker ut hver (varegruppe × måned)-celle.
  *
  * Vi gjør INGEN antakelser om dimensjonsnavnet på varegruppen (det heter `VareTjenesteGrp` i tabell
  * 14700, `Konsumgrp` i den avsluttede 03013): «gruppe»-dimensjonen er den i `id` som verken er
@@ -51,41 +51,43 @@ export const JsonStatDataset = z
     id: z.array(z.string()).min(1),
     size: z.array(z.number().int().positive()).min(1),
     dimension: z.record(z.string(), JsonStatDimension),
-    // SSB utelater `value`-celler som mangler og legger dem i `status` (indeks → symbol). For våre
-    // aggregerte matvaregrupper er det ingen hull, men vi håndterer det robust uansett.
+    // SSB utelater `value`-celler som mangler og legger dem i `status` (indeks → symbol). Mange
+    // undergrupper har hull før 2026.
     value: z.array(z.number().nullable()),
     status: z.record(z.string(), z.string()).optional(),
   })
   .passthrough();
 export type JsonStatDataset = z.infer<typeof JsonStatDataset>;
 
-/** Én varegruppe med alle de etterspurte statistikkvariablene for den valgte måneden. */
+/** Én varegruppe med verdien for hver måned. */
 export interface ParsedGroup {
-  /** COICOP/ECOICOP-kode, f.eks. "01.1.2". */
+  /** COICOP-kode, f.eks. "01.1.2". */
   code: string;
   /** SSBs egen etikett, gjengitt uendret (NLOD: ikke endre det faglige innholdet). */
   label: string;
-  /** Verdi per statistikkvariabel-kode (KpiIndMnd, Tolvmanedersendring, ...). `null` = mangler. */
-  byContent: Record<string, number | null>;
+  /** Verdien per måned, i samme rekkefølge som `months`. `null` = SSB har ikke tall. */
+  values: (number | null)[];
 }
 
 export interface ParsedKpiDataset {
   tableTitle: string | undefined;
-  source: string | undefined;
   /** Når SSB sist oppdaterte tabellen (datasettets `updated`). */
   updated: string | undefined;
-  /** Den valgte måneden, f.eks. "2026M05" (kode + etikett). */
-  period: { code: string; label: string };
-  /** Statistikkvariabel-kode → menneskelesbar etikett (f.eks. KpiIndMnd → "Konsumprisindeks (2025=100)"). */
-  contentLabels: Record<string, string>;
+  /** Månedene, eldste først, f.eks. "2026M05". */
+  months: string[];
+  /** Statistikkvariabelens etikett, f.eks. "Konsumprisindeks (2025=100)". */
+  contentLabel: string;
   groups: ParsedGroup[];
 }
 
+/** Kodene i en dimensjon i SSBs egen rekkefølge, med posisjonen i `value`-arrayen. */
+function codesOf(dataset: JsonStatDataset, dimId: string): [string, number][] {
+  return Object.entries(dataset.dimension[dimId]?.category.index ?? {}).sort((a, b) => a[1] - b[1]);
+}
+
 /**
- * Tolker et JSON-stat2-datasett til varegruppe-rader for ÉN måned.
- *
- * Krever nøyaktig én tidsperiode (vi spør alltid om siste måned, `top 1`); flere perioder ville gjort
- * «én rad per gruppe» tvetydig. Kaster med en forklarende feil ved uventet struktur.
+ * Tolker et JSON-stat2-datasett til én serie per varegruppe. Krever nøyaktig én statistikkvariabel (vi spør
+ * bare om indeksen); flere ville gjort serien tvetydig. Kaster med en forklarende feil ved uventet struktur.
  */
 export function parseKpiDataset(dataset: JsonStatDataset): ParsedKpiDataset {
   const timeId = dataset.role.time?.[0];
@@ -100,57 +102,39 @@ export function parseKpiDataset(dataset: JsonStatDataset): ParsedKpiDataset {
     );
   }
 
-  // Steglengder for den rad-major `value`-arrayen: stride[p] = produktet av størrelsene etter p.
-  const strides = dataset.size.map((_, p) =>
-    dataset.size.slice(p + 1).reduce((product, s) => product * s, 1),
-  );
-  const posOf = (dimId: string): number => {
-    const p = dataset.id.indexOf(dimId);
-    if (p === -1) throw new Error(`Dimensjonen «${dimId}» finnes ikke i id-listen.`);
-    return p;
+  // Steglengden til en dimensjon i den rad-major `value`-arrayen: produktet av størrelsene etter den.
+  const strideOf = (dimId: string): number => {
+    const position = dataset.id.indexOf(dimId);
+    if (position === -1) throw new Error(`Dimensjonen «${dimId}» finnes ikke i id-listen.`);
+    return dataset.size.slice(position + 1).reduce((product, size) => product * size, 1);
   };
-  const groupPos = posOf(groupId);
-  const metricPos = posOf(metricId);
-  const timePos = posOf(timeId);
+  const groupStride = strideOf(groupId);
+  const timeStride = strideOf(timeId);
+  const metricStride = strideOf(metricId);
 
-  const timeIndex = dataset.dimension[timeId]?.category.index ?? {};
-  const timeEntries = Object.entries(timeIndex);
-  if (timeEntries.length !== 1) {
-    throw new Error(
-      `Forventet nøyaktig én måned, fikk ${timeEntries.length}. Spør om én periode (top 1).`,
-    );
+  const metrics = codesOf(dataset, metricId);
+  const [metric] = metrics;
+  if (metric === undefined || metrics.length !== 1) {
+    throw new Error(`Forventet nøyaktig én statistikkvariabel, fikk ${metrics.length}.`);
   }
-  const [timeCode, timeIdx] = timeEntries[0] as [string, number];
-  const timeLabel = dataset.dimension[timeId]?.category.label[timeCode] ?? timeCode;
-
-  const metricCategory = dataset.dimension[metricId]?.category;
-  const contentCodes = Object.entries(metricCategory?.index ?? {});
-  const contentLabels = metricCategory?.label ?? {};
-
-  const groupCategory = dataset.dimension[groupId]?.category;
-  const groupIndex = groupCategory?.index ?? {};
-  const groupLabels = groupCategory?.label ?? {};
-
-  // Bevar SSBs egen rekkefølge (etter posisjon), ikke objektnøkkel-rekkefølge.
-  const groupCodes = Object.entries(groupIndex).sort((a, b) => a[1] - b[1]);
-
-  const groups: ParsedGroup[] = groupCodes.map(([code, gIdx]) => {
-    const byContent: Record<string, number | null> = {};
-    for (const [contentCode, cIdx] of contentCodes) {
-      const flat =
-        gIdx * strides[groupPos]! + cIdx * strides[metricPos]! + timeIdx * strides[timePos]!;
-      const status = dataset.status?.[String(flat)];
-      byContent[contentCode] = status !== undefined ? null : (dataset.value[flat] ?? null);
-    }
-    return { code, label: groupLabels[code] ?? code, byContent };
-  });
+  const [metricCode, metricIndex] = metric;
+  const months = codesOf(dataset, timeId);
+  const groupLabels = dataset.dimension[groupId]?.category.label ?? {};
 
   return {
     tableTitle: dataset.label,
-    source: dataset.source,
     updated: dataset.updated,
-    period: { code: timeCode, label: timeLabel },
-    contentLabels,
-    groups,
+    months: months.map(([code]) => code),
+    contentLabel: dataset.dimension[metricId]?.category.label[metricCode] ?? metricCode,
+    groups: codesOf(dataset, groupId).map(([code, groupIndex]) => ({
+      code,
+      label: groupLabels[code] ?? code,
+      values: months.map(([, monthIndex]) => {
+        const flat =
+          groupIndex * groupStride + metricIndex * metricStride + monthIndex * timeStride;
+        const missing = dataset.status?.[String(flat)] !== undefined;
+        return missing ? null : (dataset.value[flat] ?? null);
+      }),
+    })),
   };
 }

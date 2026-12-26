@@ -2,8 +2,11 @@ import { z } from "zod";
 import {
   EAN_MAX_DIGITS,
   EAN_MIN_DIGITS,
+  FRESH_PRICE_WINDOW_DAYS,
   isEan,
+  MAX_PRICE_AGE_YEARS,
   parseMarkedPriceLookupKey,
+  priceAge,
   PRICE_ITEM_FORM_LABELS,
   PRICE_LOOKUP_KEY_MAX_LENGTH,
   PRICE_LOOKUP_MAX_CODES,
@@ -134,10 +137,15 @@ export interface IngredientCurrentPrice {
   lookupKey: string;
   /** Spiselig andel av en hel vare (0–1) fra Matvaretabellen, eller null når den er ukjent. */
   edibleFraction: number | null;
-  /** Prisen oppskriftene regner med: per spiselig kilo. */
-  nokPerEdibleKg: number;
+  /**
+   * Prisen oppskriftene regner med: per spiselig kilo, og justert for prisstigning når butikkprisen er
+   * gammel. Null når prisen er for gammel til å brukes.
+   */
+  nokPerEdibleKg: number | null;
   /** Hvorfor prisen ikke kunne rettes for det som ikke spises, eller null. */
   edibleNote: string | null;
+  /** Hva alderen på butikkprisen gjør med prisen oppskriftene regner med, eller null når den er fersk. */
+  ageNote: string | null;
   packageWeight: number;
   packageUnit: string;
   weightSource: string;
@@ -161,14 +169,15 @@ export interface IngredientWithPrice {
 
 /** Hvorfor en pris bør fornyes. */
 export const PRICE_RENEWAL_REASONS = {
-  old_price: "prisen er gammel hos kilden",
+  expired: `prisen er over ${MAX_PRICE_AGE_YEARS} år gammel, så ingrediensen mangler pris`,
+  old_price: "prisen er gammel hos kilden, så oppskriftene bruker et anslag",
   unknown_date: "prisdatoen ble ikke lagret",
   old_method: "valgt med den eldre metoden (laveste pris)",
 } as const;
 export type PriceRenewalReason = keyof typeof PRICE_RENEWAL_REASONS;
 
 /** Alder i dager før en pris bør fornyes, når kalleren ikke oppgir noe annet. */
-export const PRICE_RENEWAL_DEFAULT_DAYS = 90;
+export const PRICE_RENEWAL_DEFAULT_DAYS = FRESH_PRICE_WINDOW_DAYS;
 
 export interface PriceToRenew extends IngredientWithPrice {
   ageDays: number;
@@ -187,7 +196,12 @@ export function pricesToRenew(
     .map(({ ingredient, price }) => {
       const seen = Date.parse(price.priceDate ?? price.retrievedAt);
       const ageDays = Math.floor((options.now.getTime() - seen) / 86_400_000);
+      const age = priceAge(
+        { sourcePriceDate: price.priceDate, retrievedAt: price.retrievedAt },
+        options.now,
+      );
       const reasons: PriceRenewalReason[] = [
+        ...(age === "expired" ? (["expired"] as const) : []),
         ...(ageDays > options.olderThanDays ? (["old_price"] as const) : []),
         ...(price.origin === "snapshot"
           ? (["old_method"] as const)
@@ -352,7 +366,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode, og én per butikk for varer uten strekkode, med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk lookupCode med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options; samme løsvektvare i flere butikker slås sammen med «+»), og ordet som fant varen som searchTerm.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode, og én per butikk for varer uten strekkode, med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Hovedvaren kan ikke ha en pris over tre år. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk lookupCode med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options; samme løsvektvare i flere butikker slås sammen med «+»), og ordet som fant varen som searchTerm.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z
@@ -401,7 +415,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "list_prices_to_renew",
     description:
-      "Priser som bør fornyes med update_price, eldste først: priser eldre enn olderThanDays (standard 90) hos kilden, priser uten lagret prisdato, og priser fra den eldre metoden (laveste pris). reasons sier hvorfor. Finnes det ingen vare med ferskere pris, er den gamle prisen fortsatt den beste vi har.",
+      "Priser som bør fornyes med update_price, eldste først: priser eldre enn olderThanDays (standard 90) hos kilden, priser uten lagret prisdato, og priser fra den eldre metoden (laveste pris). reasons sier hvorfor. Finnes det ingen vare med ferskere pris, justerer koden den gamle prisen med SSBs prisindeks og viser den som «anslått» (ageNote). Priser over tre år (expired) brukes ikke; da mangler ingrediensen pris til du finner en nyere.",
     roles: ["les", "kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z
       .object({

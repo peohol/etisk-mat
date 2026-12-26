@@ -4,7 +4,8 @@
 > kilde for `price` (`approved + full`). Dette dokumentet er både beslutningsgrunnlaget og protokollen.
 > Kilden gir **prisnivå/-utvikling** (konsumpris/prisindeks), ikke presise butikkpriser per ingrediens.
 > **Kontrollert live henting er gjort** (ADR 0077): et committet, hashet snapshot av konsumprisindeks
-> per matvaregruppe (tabell 14700) ligger i `@etisk-mat/public-data`.
+> per måned og matvaregruppe (tabell 14700) ligger i `@etisk-mat/public-data`, og brukes til å justere gamle
+> butikkpriser (ADR 20261226-8ene).
 > Se `docs/source-policy/source-approval-policy.md` for flyten.
 
 ## Beslutning (protokoll)
@@ -63,5 +64,6 @@ strukturerte fakta, snapshot + `retrievedAt`/`snapshotHash`); aldri systematisk 
 
 - **Status:** `approved + full` for `price` (besluttet 2026-06-14); kontrollert henting gjort (ADR 0077).
 - **Bruk:** prisnivå/-utvikling som grunnlag for pris-dimensjonen, med kildeangivelse til SSB.
-- **Neste steg:** en ratifisert, versjonert pris-formel som bruker SSB-nivå/-utvikling, og å koble
-  pris inn i oppskriftsaggregeringen. Oppdater snapshotet (ny måned) ved å kjøre `acquire-ssb-price`.
+- **I bruk siden 26.12.2026:** gamle butikkpriser justeres med indeksen for nærmeste varegruppe og vises som
+  «anslått» med SSB som kilde ([recipe-price@1.2.0](../../scoring/recipe-price-1.2.0.md)). Oppdater
+  snapshotet (ny måned) ved å kjøre `acquire-ssb-price`.

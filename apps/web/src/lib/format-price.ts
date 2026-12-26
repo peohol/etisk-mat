@@ -85,6 +85,16 @@ export function priceEstimateLabel(
   return `ca. ${formatRoundedNok(shown.low)} kr`;
 }
 
+/** Forklaringen når prisen er en gammel butikkpris justert med SSBs prisindeks. */
+export function estimatedPriceText(names: readonly string[]): string {
+  return `Prisen for ${ingredientNameList(names)} er anslått: vi har ingen fersk butikkpris, så den siste er justert for prisutviklingen med tall fra Statistisk sentralbyrå (SSB).`;
+}
+
+/** Forbeholdet når prisen kan være gammel, men ikke kan justeres. */
+export function unadjustedPriceText(names: readonly string[]): string {
+  return `Prisen for ${ingredientNameList(names)} kan være gammel, og vi kan ikke justere den, så dagens pris kan være en annen.`;
+}
+
 /** Forbeholdet når prisen ikke kunne rettes for det som ikke spises (issue #645). */
 export function uncorrectedPriceText(names: readonly string[]): string {
   return `Vi vet ikke hvor mye av varen som er skall, stein eller lignende for ${ingredientNameList(names)}, så prisen kan være litt for lav.`;

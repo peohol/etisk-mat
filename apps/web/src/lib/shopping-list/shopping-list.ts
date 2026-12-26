@@ -61,13 +61,14 @@ export function shoppingContributions(
   return missingIngredientIds.flatMap((ingredientId): ShoppingContribution[] => {
     const lines = view.ingredientContributions.filter((line) => line.ingredientId === ingredientId);
     return lines.length > 0
-      ? lines.map(({ grams, priceCentralNok, priceLowNok, priceHighNok, priceUncorrected }) => ({
+      ? lines.map((line) => ({
           ingredientId,
-          grams,
-          priceCentralNok,
-          priceLowNok,
-          priceHighNok,
-          priceUncorrected,
+          grams: line.grams,
+          priceCentralNok: line.priceCentralNok,
+          priceLowNok: line.priceLowNok,
+          priceHighNok: line.priceHighNok,
+          priceUncorrected: line.priceUncorrected,
+          priceEstimatedFrom: line.priceEstimatedFrom,
         }))
       : [{ ingredientId }];
   });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Recipe, type Ingredient, type RecipeIngredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { SEED_PRICE_EXPANSION } from "@etisk-mat/public-data";
+import { SEED_PRICE_EXPANSION, type PriceAdjustment } from "@etisk-mat/public-data";
 import { findPricePerGram } from "@etisk-mat/scoring";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { loadPipelineReference } from "@/data/published-recipes";
@@ -155,34 +155,49 @@ describe("manglende forutsetninger gir «mangler», ikke et tall", () => {
     expect(view.ingredientContributions[1]!.priceCentralNok).toBeUndefined();
   });
 
-  it("pris over ett år gammel hos kilden: retten har pris, og det står hvilken som er gammel (#640)", () => {
-    const viewWithPriceDate = (sourcePriceDate: string | undefined) => {
-      const observations = new Map(SEED_PRICE_EXPANSION.observationByIngredientId);
-      observations.set(pricedIngredient.id, {
-        ...observations.get(pricedIngredient.id)!,
-        sourcePriceDate,
-      });
-      return pipelineRecipeView(
+  it("gammel butikkpris: retten bruker den justerte prisen, og det står hvilken som er anslått", () => {
+    const priceDate = "2026-08-19T07:00:00.000Z";
+    const viewWith = (adjustment?: PriceAdjustment) =>
+      pipelineRecipeView(
         Recipe.parse({ ...base, ingredients: [grams(pricedIngredient.id, 100)] }),
         undefined,
         undefined,
         undefined,
         undefined,
-        { ...SEED_PRICE_EXPANSION, observationByIngredientId: observations },
+        {
+          ...SEED_PRICE_EXPANSION,
+          adjustmentByIngredientId: new Map(adjustment ? [[pricedIngredient.id, adjustment]] : []),
+        },
       );
-    };
-    const old = viewWithPriceDate("2023-04-14T07:00:53.000Z");
-    expect(old.pricePerServingNok).toBeGreaterThan(0);
-    expect(old.priceOutdatedIngredients).toEqual([pricedIngredient.canonicalName]);
-    // Ukjent dato er ikke det samme som gammel.
-    expect(viewWithPriceDate(undefined).priceOutdatedIngredients).toEqual([]);
+    const estimated = viewWith({
+      kind: "adjusted",
+      storeNokPerKg: 10,
+      priceDate,
+      factor: 1.05,
+      groupCode: "01.1",
+      groupLabel: "Matvarer",
+      fromMonth: "2026M08",
+      toMonth: "2026M11",
+    });
+    expect(estimated.priceEstimatedIngredients).toEqual([pricedIngredient.canonicalName]);
+    expect(estimated.ingredientContributions[0]!.priceEstimatedFrom).toBe(priceDate);
+    expect(estimated.priceSources.map((source) => source.id)).toEqual(["src-kassalapp", "src-ssb"]);
+
+    // Ukjent dato er ikke et anslag, men det sies fra.
+    const undated = viewWith({ kind: "unadjusted", reason: "unknown_date" });
+    expect(undated.priceEstimatedIngredients).toEqual([]);
+    expect(undated.priceUnadjustedIngredients).toEqual([pricedIngredient.canonicalName]);
+
+    const fresh = viewWith();
+    expect(fresh.priceUnadjustedIngredients).toEqual([]);
+    expect(fresh.priceSources.map((source) => source.id)).toEqual(["src-kassalapp"]);
   });
 
   it("ingen linjer med pris: ingen kr per porsjon og ingen priskilde", () => {
     const view = viewWith([grams(withoutPrice.id, 100)]);
     expect(view.pricePerServingNok).toBeUndefined();
     expect(view.priceRangeLowNok).toBeUndefined();
-    expect(view.priceSource).toBeNull();
+    expect(view.priceSources).toEqual([]);
     expect(view.priceComplete).toBeUndefined();
   });
 

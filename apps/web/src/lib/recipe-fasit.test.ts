@@ -8,7 +8,7 @@ import {
   RecipeFasit,
   type Recipe,
 } from "@etisk-mat/domain";
-import { expandPriceSnapshots } from "@etisk-mat/public-data";
+import { activePrices } from "@/data/active-prices";
 import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
@@ -49,7 +49,9 @@ const fasitFiles = readdirSync(FASIT_DIR)
 function readBasis(name: string): unknown {
   return JSON.parse(readFileSync(`${FASIT_DIR}grunnlag/${name}`, "utf8"));
 }
-const prices = expandPriceSnapshots(FasitPriceBasis.parse(readBasis("prisrader.json")).snapshots);
+const priceBasis = FasitPriceBasis.parse(readBasis("prisrader.json"));
+// Prisene gjelder dagen de ble eksportert, så nye måneder i SSB-indeksen ikke endrer fasiten.
+const prices = activePrices(priceBasis.snapshots, { now: new Date(priceBasis.exportedAt) });
 const adminEvidence = appAdminEvidenceExpansion(
   FasitClimateBasis.parse(readBasis("klimabevis.json")).evidence,
 );

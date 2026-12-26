@@ -80,8 +80,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Prissøket kjenner butikkenes navn på ingrediensene, som «cayennepepper»
       ([#638](https://github.com/peohol/etisk-mat/issues/638), ADR 20261226-zbfb).
       Nye navn legges inn med en gjennomgått migrasjon; agentene har ingen fullmakt til det (Peder 26.12.2026).
-- [ ] Bare ferske butikkpriser teller, og gamle priser kan listes og fornyes
-      ([#640](https://github.com/peohol/etisk-mat/issues/640)). Gjenstår: Kunnskap fornyer prisene.
+- [x] Bare ferske butikkpriser teller, og gamle priser kan listes og fornyes
+      ([#640](https://github.com/peohol/etisk-mat/issues/640)).
+- [x] Gamle butikkpriser justeres med SSBs prisindeks og vises som «anslått», og priser over tre år brukes
+      ikke ([#730](https://github.com/peohol/etisk-mat/issues/730), ADR 20261226-8ene). Indeksen hentes på nytt
+      hver måned.
 - [x] Løsvekt og andre varer uten strekkode kan velges som pris
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP

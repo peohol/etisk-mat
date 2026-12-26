@@ -48,7 +48,6 @@ import type {
 import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
 import {
-  isYearOldPrice,
   KASSALAPP_LICENSE,
   KASSALAPP_PRICE_DENYLIST,
   KASSALAPP_TITLE,
@@ -69,7 +68,13 @@ import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-d
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
-import { SEED_PRICE_EXPANSION, type PriceExpansion } from "@etisk-mat/public-data";
+import {
+  SEED_PRICE_EXPANSION,
+  type PriceAdjustment,
+  type PriceExpansion,
+} from "@etisk-mat/public-data";
+import { SSB_PRICE_INDEX_SOURCE } from "@/data/ingredient-price";
+import { earliestIsoDate } from "@/lib/format-date";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
 import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
 import { aliasesFor } from "@/data/ingredients";
@@ -331,6 +336,8 @@ export interface IngredientContribution {
   priceHighNok?: number;
   /** Prisen kunne ikke rettes for skall, stein o.l. (issue #645). */
   priceUncorrected?: true;
+  /** Satt når prisen er anslått fra en gammel butikkpris: når den (eldste) butikkprisen gjaldt (ISO). */
+  priceEstimatedFrom?: string;
 }
 
 /**
@@ -380,6 +387,8 @@ function contributionForLine(
     contribution.priceLowNok = price.lowNok;
     contribution.priceHighNok = price.highNok;
     if (price.gap) contribution.priceUncorrected = true;
+    const adjustment = prices.adjustmentByIngredientId.get(line.ingredientId);
+    if (adjustment?.kind === "adjusted") contribution.priceEstimatedFrom = adjustment.priceDate;
   }
   return contribution;
 }
@@ -436,6 +445,7 @@ function buildIngredientContributions(
     if (c.priceHighNok !== undefined)
       target.priceHighNok = (target.priceHighNok ?? 0) + c.priceHighNok;
     if (c.priceUncorrected) target.priceUncorrected = true;
+    target.priceEstimatedFrom = earliestIsoDate(target.priceEstimatedFrom, c.priceEstimatedFrom);
   });
   return aligned;
 }
@@ -546,8 +556,10 @@ export interface RecipeView {
   priceMissingIngredients: string[];
   /** Navn på ingrediensene der prisen ikke kunne rettes for skall, stein o.l. (issue #645). */
   priceUncorrectedIngredients: string[];
-  /** Ingredienser der prisen er over ett år gammel hos kilden. */
-  priceOutdatedIngredients: string[];
+  /** Navn på ingrediensene der prisen er anslått fra en gammel butikkpris og SSBs prisindeks. */
+  priceEstimatedIngredients: string[];
+  /** Navn på ingrediensene der prisen kan være utdatert, men ikke kan justeres. */
+  priceUnadjustedIngredients: string[];
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
   priceBreakdown?: RecipePriceLineView[];
   tags: string[];
@@ -557,7 +569,8 @@ export interface RecipeView {
   cookingSteps: string[];
   steps: string[];
   source: SourceLike;
-  priceSource: SourceLike | null;
+  /** Kildene bak prisen. Tom når retten ikke har pris. */
+  priceSources: SourceLike[];
   dietChips: RecipeCardChip[];
   /** Forbehold for varer med usikkert innhold: «Vegansk hvis loff er uten melk og egg» (#714). */
   dietCondition: string | null;
@@ -976,23 +989,29 @@ export function pipelineRecipeView(
   const nameOf = (id: string) => ingredientsById.get(id)?.canonicalName ?? id;
   const priceMissingIngredients = priceResult.missingPriceIngredientIds.map(nameOf);
   const priceUncorrectedIngredients = priceResult.uncorrectedPriceIngredientIds.map(nameOf);
-  const now = new Date();
-  const priceOutdatedIngredients = [...new Set(priceResult.lineItems.map((li) => li.ingredientId))]
-    .filter((id) => isYearOldPrice(prices.observationByIngredientId.get(id)?.sourcePriceDate, now))
-    .map(nameOf);
+  const pricedIngredientIds = [...new Set(priceResult.lineItems.map((li) => li.ingredientId))];
+  const namesWithAdjustment = (kind: PriceAdjustment["kind"]) =>
+    pricedIngredientIds
+      .filter((id) => prices.adjustmentByIngredientId.get(id)?.kind === kind)
+      .map(nameOf);
+  const priceEstimatedIngredients = namesWithAdjustment("adjusted");
+  const priceUnadjustedIngredients = namesWithAdjustment("unadjusted");
   const pricePerServingNok = hasPrice
     ? Math.round((priceResult.price?.nokPerServing ?? 0) * 10) / 10
     : undefined;
-  const priceSource: SourceLike | null = hasPrice
-    ? {
-        id: "src-kassalapp",
-        title: KASSALAPP_TITLE,
-        sourceType: "database",
-        notes: KASSALAPP_LICENSE,
-        approvalStatus: "approved",
-        allowedForDimensions: ["price"],
-      }
-    : null;
+  const priceSources: SourceLike[] = hasPrice
+    ? [
+        {
+          id: "src-kassalapp",
+          title: KASSALAPP_TITLE,
+          sourceType: "database",
+          notes: KASSALAPP_LICENSE,
+          approvalStatus: "approved",
+          allowedForDimensions: ["price"],
+        },
+        ...(priceEstimatedIngredients.length > 0 ? [SSB_PRICE_INDEX_SOURCE] : []),
+      ]
+    : [];
   // Typisk kr/porsjon-spenn: summen av ingrediensenes lave og høye pris.
   const round1 = (n: number) => Math.round(n * 10) / 10;
   const hasPriceRange = hasPrice && priceResult.lineItems.some((li) => li.hasBand);
@@ -1112,7 +1131,8 @@ export function pipelineRecipeView(
     priceComplete: hasPrice ? priceResult.complete : undefined,
     priceMissingIngredients,
     priceUncorrectedIngredients,
-    priceOutdatedIngredients,
+    priceEstimatedIngredients,
+    priceUnadjustedIngredients,
     priceBreakdown,
     tags: recipe.tags,
     ingredients: ingredientViews,
@@ -1121,7 +1141,7 @@ export function pipelineRecipeView(
     cookingSteps: recipe.cookingSteps,
     steps: recipe.steps,
     source: toSourceLike(recipe.source),
-    priceSource,
+    priceSources,
     dietChips,
     dietCondition,
     allergens: recipeAllergensOf(

@@ -117,3 +117,10 @@ godtas (uten nøkkel svarer API-et `401`; med nøkkel `200`). Datakranen for Hel
   i `packages/scoring/src/referenceIntake.ts` (ADR 0102) og hentes ikke herfra.
 - Ny test-dekning: normalisering (verbatim + null-håndtering + feiler på manglende felt), hash-
   reproduserbarhet/rekkefølge-uavhengighet, og fixture-validering mot det kuraterte utvalget.
+
+## Addendum 2026-12-26 (SSB: serie i stedet for én måned)
+
+Snapshotet med én måned var ikke i bruk. Det er erstattet av konsumprisindeksen per måned for varegruppene
+ingrediensene er koblet til (`ssb-price-index-snapshot.json`), som brukes til å justere gamle butikkpriser
+([ADR 20261226-8ene](20261226-8ene-gamle-butikkpriser-justeres-med-ssbs-prisindeks.md)). 12-måneders endring og
+forbruksvekt hentes ikke lenger.
