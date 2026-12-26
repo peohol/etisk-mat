@@ -38,12 +38,13 @@ export const ADMIN_LABEL = "Admin";
  * /api/admin/oppgaver) som ev. vises som rød indikator på punktet.
  */
 export const ADMIN_NAV_ITEMS: readonly (NavLeaf & {
-  badge?: "gaps" | "questions";
+  badge?: "gaps" | "questions" | "images";
 })[] = [
   { href: "/admin", label: "Oversikt", icon: "gear" },
   { href: "/admin/recipes/new", label: "Ny oppskrift", icon: "plus" },
   { href: "/admin/gaps", label: "Oppskrifter og data", icon: "missing", badge: "gaps" },
   { href: "/admin/sporsmal", label: "Spørsmål til deg", icon: "help", badge: "questions" },
+  { href: "/admin/bilder", label: "Bilder", icon: "camera", badge: "images" },
   { href: "/admin/sources", label: "Kilder", icon: "sourced" },
 ];
 
@@ -51,12 +52,14 @@ export const ADMIN_NAV_ITEMS: readonly (NavLeaf & {
 export interface AdminTaskCountsView {
   gaps: number;
   questions: number;
+  images: number;
   total: number;
 }
 
 export const EMPTY_ADMIN_TASK_COUNTS: AdminTaskCountsView = {
   gaps: 0,
   questions: 0,
+  images: 0,
   total: 0,
 };
 

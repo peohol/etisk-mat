@@ -7,13 +7,11 @@ import {
   CLARIFICATION_COMMENT_MAX,
   clarificationAnswerText,
 } from "@etisk-mat/domain";
+import { DECIDED_IN_APP } from "@/lib/admin-actor";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getClarificationPort } from "@/lib/supabase/clarifications";
 
 const PAGE_PATH = "/admin/sporsmal";
-
-/** Hvem som står bak et svar gitt i appen (sporbarhet uten personopplysninger). */
-const DECIDED_IN_APP = "Administrator i appen";
 
 /** Felles avslutning: revalidér siden og hopp tilbake med status-flagg for banneret. */
 function finish(status: string, unblocked = 0): never {

@@ -30,7 +30,7 @@ export const EntityImageSource = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("ai_generated"),
-    /** Agent-kjøringen som genererte bildet (run-type `image_generation`). */
+    /** Bildeforslaget bildet kom fra (`EntityImageCandidate`), eller kjøringen (`image_generation`). */
     provenanceRunId: Id,
   }),
 ]);

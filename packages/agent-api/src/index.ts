@@ -36,12 +36,15 @@ export type {
   WeightMeasure,
 } from "./borrowedWeight";
 export type {
+  ImageBrief,
+  ImagePort,
+  ImageRejection,
   ImageRejectionCode,
-  ImageTransferDetails,
-  ImageTransferOutcome,
-  ImageTransferPort,
-  ReceivedImage,
-} from "./imageUploadTest";
+  ImageRejectionDetails,
+  ImageSubject,
+  ImageSubmission,
+  ImageSubmissionOutcome,
+} from "./images";
 export { DEFAULT_LISTED_GAP_STATES, GapState } from "./notApplicable";
 export type { NotApplicableChangeOutcome, NotApplicablePort } from "./notApplicable";
 export { createSupabaseNotApplicablePort } from "./notApplicableSupabase";

@@ -5,6 +5,7 @@ import { selectPublishedNotLive } from "@/data/live-catalog-status";
 import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
 import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
 import { countOpenClarifications } from "@/lib/supabase/clarifications";
+import { countPendingImageCandidates } from "@/lib/supabase/image-candidate";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 
 /*
@@ -15,6 +16,7 @@ import { publishedRecipeViews } from "@/lib/recipe-data";
  *  - Oppskrifter og data: publiseringsklare oppskrifter som kan gjøres synlige. Oppskrifter til
  *    vurdering, problemene i dem og datahull teller IKKE: dem løser systemet selv (ADR 0189/0190).
  *    Nye ingredienser avgjøres i agentkøen (ADR 0180).
+ *  - Bilder: forslag fra ChatGPT som venter på godkjenning.
  */
 
 export interface AdminTaskCounts {
@@ -22,14 +24,17 @@ export interface AdminTaskCounts {
   gaps: number;
   /** Faglige spørsmål fra agentene som venter på svar (avklaringskøen, ADR 0182). */
   questions: number;
+  /** Bildeforslag fra ChatGPT som venter på godkjenning (#812). */
+  images: number;
   total: number;
 }
 
 export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
-  const [openGaps, views, questions] = await Promise.all([
+  const [openGaps, views, questions, images] = await Promise.all([
     computeOpenIngredientGaps(),
     publishedRecipeViews(),
     countOpenClarifications(),
+    countPendingImageCandidates(),
   ]);
 
   const pipeline = loadPipelineAdminData();
@@ -50,5 +55,5 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
       (dataGapsByCandidate.get(recipe.candidateId) ?? []).length === 0,
   ).length;
 
-  return { gaps, questions, total: gaps + questions };
+  return { gaps, questions, images, total: gaps + questions + images };
 }

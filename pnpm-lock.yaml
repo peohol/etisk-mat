@@ -56,6 +56,9 @@ importers:
       '@etisk-mat/matvaretabellen':
         specifier: workspace:*
         version: link:../../packages/matvaretabellen
+      '@etisk-mat/prompts':
+        specifier: workspace:*
+        version: link:../../packages/prompts
       '@etisk-mat/public-data':
         specifier: workspace:*
         version: link:../../packages/public-data

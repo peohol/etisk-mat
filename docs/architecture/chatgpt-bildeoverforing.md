@@ -7,6 +7,9 @@ resultatene står i [#780](https://github.com/peohol/etisk-mat/issues/780).
 **Svar 2026-12-26: ja.** Repo-eier kjørte alle fem testene i ChatGPT. Ni av ni bilder kom frem på første forsøk, og
 kontrollsummen ChatGPT regnet av sin egen fil, var lik serverens for alle.
 
+**Permanent løsning:** [ADR 20261226-jks2](../adr/20261226-jks2-bilder-fra-chatgpt-som-private-forslag-med-innlogging.md). Dette dokumentet beskriver forsøket og hva vi vet om
+filoverføringen. Mottaket (`chatgpt-image-transfer.ts`) er det samme; testverktøyet er erstattet av `submit_image`.
+
 ## Resultater
 
 Lest fra `agent_task_events`, ikke fra ChatGPTs egen rapport. Alle bildene var 1536 × 1024.
@@ -31,10 +34,11 @@ opp i godkjenningen.
 
 ## Valgt mekanisme
 
-`test_image_upload` er en handling i det eksisterende agent-API-et (ADR 0177). ChatGPT kobles til `/api/mcp/<nøkkel>`.
+`test_image_upload` var en handling i det eksisterende agent-API-et (ADR 0177). ChatGPT ble koblet til `/api/mcp/<nøkkel>`;
+den permanente løsningen bruker OAuth, fordi ChatGPT ikke støtter egne nøkler [8].
 Verktøyet lister feltet `file` i `_meta["openai/fileParams"]`, og ChatGPT fyller det med et filobjekt:
 `download_url` og `file_id`, og ofte `mime_type` og `file_name`. Serveren henter fila, kontrollerer den, svarer
-med en kvittering og forkaster bytene.
+med en kvittering. Testverktøyet forkastet bytene; `submit_image` lagrer bildet som et privat forslag.
 
 Hvorfor denne:
 
@@ -45,7 +49,7 @@ Hvorfor denne:
 
 ### Kontrollen
 
-- **Tilgang:** egen nøkkel med rollen `bilder`, som bare har dette verktøyet. Køfunksjonene i databasen avviser den.
+- **Tilgang:** rollen `bilder`, som bare har bildeverktøyene. Køfunksjonene i databasen avviser den.
 - **Nedlasting:** bare https fra `chatgpt.com` og `*.oaiusercontent.com`, standardport, høyst tre omdirigeringer
   som kontrolleres på nytt, 20 sekunder og 20 MB.
 - **Innhold:** SHA-256 regnes av bytene slik de kom. Formatet leses av innholdet (PNG, JPEG, WebP), og hele bildet
@@ -86,7 +90,7 @@ Kvitteringen og loggen viser hvor det stoppet:
 | `invalid_input` på `file`, eller `invalid_file_reference` | ChatGPT sendte en filsti eller id i stedet for fila | Prøv Work i nettleseren, deretter alternativ B |
 | `host_not_allowed` | Ny filvert hos OpenAI | Vurder verten i svaret og utvid lista |
 | `file_unavailable` | Adressen er utløpt | Send på nytt; se om det gjelder alle bilder |
-| `sha256Matches: false` | Fila er endret på veien, eller summen ble regnet av en annen fil | Sammenlign størrelse og format |
+| `checksum_mismatch` | Fila er endret på veien, eller summen ble regnet av en annen fil | Sammenlign størrelse og format |
 
 Alternativer, i den rekkefølgen de bør prøves:
 
@@ -98,21 +102,7 @@ Alternativer, i den rekkefølgen de bør prøves:
 - **D. Samlet opplasting i admin** av filer lastet ned fra ChatGPT. Virker alltid, men er manuelt.
 
 Forkastet: base64 i verktøykall (store bilder gjengitt av språkmodellen er upålitelig og sprenger grensen for
-kallet) og OpenAIs bilde-API (separat fakturert; skal ikke tas i bruk i dette forsøket).
-
-## Anbefaling for permanent løsning
-
-Bestilt av repo-eier 2026-12-26. Egen sak: [#812](https://github.com/peohol/etisk-mat/issues/812).
-
-- Behold mottaket (`chatgpt-image-transfer.ts`) og bytt testverktøyet med `submit_image`. Bildet lagres som privat
-  forslag i WebP til det er godkjent, og kobles med id-en fra `list_missing_images`, ikke med et navn.
-- Bruk OAuth før verktøyene får skrive. ChatGPT støtter ikke egne API-nøkler, bare OAuth eller ingen innlogging [8].
-  Nøkkelen i adressen er forsvarlig her fordi den bare gir et verktøy som ikke lagrer noe. Huskis har en løsning som
-  virker med ChatGPT.
-- Godkjenning skal gjøres av et menneske, og et godkjent bilde skal ikke overskrives uten et uttrykkelig valg.
-
-Forsøksnøkkelen og `test_image_upload` beholdes til den permanente løsningen overtar, og trekkes da tilbake
-(`revoked_at`).
+kallet) og OpenAIs bilde-API (separat fakturert; skal ikke tas i bruk uten repo-eiers ja).
 
 ## Kilder
 

@@ -9,7 +9,7 @@ import { Id, IsoDateTime } from "./common";
 
 /**
  * Roller følger agentnøkkelen og er aldri en parameter fra agenten. `bilder` er for ChatGPT og har bare
- * verktøyet for bildeoverføring: ingen lesing av innhold og ingen tilgang til køen.
+ * bildeverktøyene: se hva som mangler bilde, og sende inn forslag. Ingen tilgang til køen eller tallene.
  */
 export const AgentRole = z.enum(["les", "kunnskap", "kontroll", "koordinator", "bilder"]);
 export type AgentRole = z.infer<typeof AgentRole>;

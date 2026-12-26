@@ -32,7 +32,9 @@ describe("selectPublishedNotLive", () => {
       catalog,
       liveRecipeIds,
     );
-    expect(result).toEqual([{ candidateId: "cand-1", title: "Rett 1", waitingFor: [] }]);
+    expect(result).toEqual([
+      { candidateId: "cand-1", recipeId: "recipe-1", title: "Rett 1", waitingFor: [] },
+    ]);
   });
 
   it("utelater oppskrifter som allerede er live", () => {

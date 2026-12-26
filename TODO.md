@@ -228,8 +228,6 @@ Revurderes enkeltvis etter beslutning fra repo-eier; ingen sletting nå (moderni
 
 - Direkte modelltilkobling (Anthropic-adapteren, ADR 0050) og Inngest. Fil-pipelinen kjøres av
   utføreren (ADR 0192).
-- KI-generering av bilder
-  ([ADR 0150](docs/adr/0150-entitetsbilder-storage-og-ki-generering.md)); bilder lastes opp manuelt.
-  Overføring av bilder laget i ChatGPT er vist å virke
-  ([forsøket](docs/architecture/chatgpt-bildeoverforing.md)); permanent løsning er bestilt
-  ([#812](https://github.com/peohol/etisk-mat/issues/812)).
+- KI-generering av bilder med OpenAIs bilde-API
+  ([ADR 0150](docs/adr/0150-entitetsbilder-storage-og-ki-generering.md)). Bilder lastes opp manuelt, eller lages i
+  ChatGPT og godkjennes i admin ([ADR 20261226-jks2](docs/adr/20261226-jks2-bilder-fra-chatgpt-som-private-forslag-med-innlogging.md)).

@@ -1,12 +1,12 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import type { ImageTransferOutcome, ImageTransferPort, ReceivedImage } from "@etisk-mat/agent-api";
+import type { ImageRejection } from "@etisk-mat/agent-api";
 import { sniffImageMimeType } from "@/lib/image-format";
 
 /**
- * Henter en bildefil ChatGPT har levert til et MCP-verktøy, og kontrollerer bytene. Ingenting lagres: fila
- * finnes bare i minnet så lenge kallet varer (docs/architecture/chatgpt-bildeoverforing.md).
+ * Henter en bildefil ChatGPT har levert til et MCP-verktøy, og kontrollerer bytene
+ * (docs/architecture/chatgpt-bildeoverforing.md). Hva som lagres, avgjøres i `image-port.ts`.
  *
  * Adressen kommer fra verktøykallet og er derfor ikke til å stole på. Serveren henter bare fra vertene under,
  * over https på standardporten, og hver omdirigering kontrolleres på nytt. Domenene styres av OpenAI, så en
@@ -28,30 +28,44 @@ export type ImageTransferLimits = typeof DEFAULT_LIMITS;
 const UNAVAILABLE_STATUSES = new Set([401, 403, 404, 410]);
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
-type Rejection = Extract<ImageTransferOutcome, { ok: false }>;
+/** Fila slik serveren mottok den. */
+export interface ReceivedImage {
+  bytes: Buffer;
+  mimeType: "image/png" | "image/jpeg" | "image/webp";
+  /** Vises liggende eller stående slik en bildeviser gjør det (EXIF-retningen er tatt med). */
+  width: number;
+  height: number;
+  /** SHA-256 (hex) av bytene slik de ble mottatt, før annen behandling. */
+  sha256: string;
+}
+export type ReceiveOutcome = { ok: true; image: ReceivedImage; host: string } | ImageRejection;
+export type ReceiveImage = (downloadUrl: string) => Promise<ReceiveOutcome>;
 
-const reject = (code: Rejection["code"], details: Rejection["details"] = {}): Rejection => ({
+export const rejectImage = (
+  code: ImageRejection["code"],
+  details: ImageRejection["details"] = {},
+): ImageRejection => ({
   ok: false,
   code,
   details,
 });
 
 /** Godkjent adresse, eller hvorfor den er avvist. Bare vertsnavnet gjengis, aldri resten av adressen. */
-export function checkDownloadUrl(raw: string, base?: URL): URL | Rejection {
+export function checkDownloadUrl(raw: string, base?: URL): URL | ImageRejection {
   let url: URL;
   try {
     url = new URL(raw, base);
   } catch {
-    return reject("invalid_file_reference");
+    return rejectImage("invalid_file_reference");
   }
   if (url.protocol !== "https:") {
-    return reject("invalid_file_reference", { scheme: url.protocol.slice(0, 20) });
+    return rejectImage("invalid_file_reference", { scheme: url.protocol.slice(0, 20) });
   }
   const host = url.hostname;
   const allowed =
     ALLOWED_HOSTS.includes(host) || ALLOWED_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix));
   if (!allowed || url.port !== "" || url.username !== "" || url.password !== "") {
-    return reject("host_not_allowed", { host });
+    return rejectImage("host_not_allowed", { host });
   }
   return url;
 }
@@ -81,7 +95,7 @@ async function download(
   rawUrl: string,
   fetchFile: typeof fetch,
   limits: ImageTransferLimits,
-): Promise<{ bytes: Buffer; host: string } | Rejection> {
+): Promise<{ bytes: Buffer; host: string } | ImageRejection> {
   let checked = checkDownloadUrl(rawUrl);
   const signal = AbortSignal.timeout(limits.timeoutMs);
   let host: string | null = null;
@@ -93,13 +107,13 @@ async function download(
       if (REDIRECT_STATUSES.has(response.status)) {
         await response.body?.cancel();
         const location = response.headers.get("location");
-        if (!location) return reject("download_failed", { host, httpStatus: response.status });
+        if (!location) return rejectImage("download_failed", { host, httpStatus: response.status });
         checked = checkDownloadUrl(location, checked);
         continue;
       }
       if (!response.ok) {
         await response.body?.cancel();
-        return reject(
+        return rejectImage(
           UNAVAILABLE_STATUSES.has(response.status) ? "file_unavailable" : "download_failed",
           { host, httpStatus: response.status },
         );
@@ -107,12 +121,12 @@ async function download(
       const bytes = await readCapped(response, limits.maxBytes);
       return bytes
         ? { bytes, host }
-        : reject("file_too_large", { host, maxBytes: limits.maxBytes });
+        : rejectImage("file_too_large", { host, maxBytes: limits.maxBytes });
     }
-    return reject("download_failed", { host, tooManyRedirects: true });
+    return rejectImage("download_failed", { host, tooManyRedirects: true });
   } catch {
     // Feilteksten kan inneholde adressen, så den tas ikke med.
-    return reject(signal.aborted ? "download_timeout" : "download_failed", { host });
+    return rejectImage(signal.aborted ? "download_timeout" : "download_failed", { host });
   }
 }
 
@@ -120,36 +134,35 @@ async function download(
 export async function inspectImage(
   bytes: Buffer,
   maxPixels = DEFAULT_LIMITS.maxPixels,
-): Promise<{ ok: true; image: ReceivedImage } | Rejection> {
+): Promise<{ ok: true; image: ReceivedImage } | ImageRejection> {
   const sizeBytes = bytes.byteLength;
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const mimeType = sniffImageMimeType(bytes);
-  if (!mimeType) return reject("not_an_image", { sizeBytes });
+  if (!mimeType) return rejectImage("not_an_image", { sizeBytes });
   try {
-    const { width, height } = await sharp(bytes, { limitInputPixels: false }).metadata();
+    const { autoOrient } = await sharp(bytes, { limitInputPixels: false }).metadata();
+    const { width, height } = autoOrient;
     if (width * height > maxPixels) {
-      return reject("image_too_large", { width, height, maxPixels });
+      return rejectImage("image_too_large", { width, height, maxPixels });
     }
     await sharp(bytes, { limitInputPixels: maxPixels }).stats();
-    return { ok: true, image: { mimeType, width, height, sizeBytes, sha256 } };
+    return { ok: true, image: { bytes, mimeType, width, height, sha256 } };
   } catch {
-    return reject("not_an_image", { sizeBytes });
+    return rejectImage("not_an_image", { sizeBytes });
   }
 }
 
-export function createChatGptImageTransferPort(
+export function createImageReceiver(
   fetchFile: typeof fetch = fetch,
   overrides: Partial<ImageTransferLimits> = {},
-): ImageTransferPort {
+): ReceiveImage {
   const limits = { ...DEFAULT_LIMITS, ...overrides };
-  return {
-    receive: async (downloadUrl) => {
-      const file = await download(downloadUrl, fetchFile, limits);
-      if (!("bytes" in file)) return file;
-      const outcome = await inspectImage(file.bytes, limits.maxPixels);
-      return outcome.ok
-        ? { ...outcome, host: file.host }
-        : reject(outcome.code, { ...outcome.details, host: file.host });
-    },
+  return async (downloadUrl) => {
+    const file = await download(downloadUrl, fetchFile, limits);
+    if (!("bytes" in file)) return file;
+    const outcome = await inspectImage(file.bytes, limits.maxPixels);
+    return outcome.ok
+      ? { ...outcome, host: file.host }
+      : rejectImage(outcome.code, { ...outcome.details, host: file.host });
   };
 }

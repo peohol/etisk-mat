@@ -26,7 +26,8 @@ declare
     'recipe_overrides', 'ingredient_welfare_sources', 'recipe_override_audit',
     'ingredient_gap_hints', 'ingredient_admin_evidence', 'entity_images',
     'recipe_submissions', 'recipe_admin_state',
-    'agent_keys', 'agent_tasks', 'agent_task_events'
+    'agent_keys', 'agent_tasks', 'agent_task_events',
+    'entity_image_candidates', 'agent_oauth_tokens'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -64,7 +65,14 @@ declare
     'agent_heartbeat_task(uuid, uuid, uuid, integer)',
     'agent_release_task(uuid, uuid, uuid, text, text)',
     'agent_complete_task(uuid, uuid, uuid, jsonb)',
-    'agent_cancel_subject_tasks(text, text, text, text, text)'
+    'agent_cancel_subject_tasks(text, text, text, text, text)',
+    'submit_image_candidate(jsonb, uuid)',
+    'approve_image_candidate(uuid, text, text, text, text)',
+    'reject_image_candidate(uuid, text, text)',
+    'agent_oauth_issue(uuid, text, text, text)',
+    'agent_oauth_exchange(text, text, text, text, text, text, text)',
+    'agent_oauth_refresh(text, text, text, text)',
+    'agent_key_for_access_token(text)'
   ];
 begin
   -- (1) + (2) tabeller finnes og har RLS aktivert.

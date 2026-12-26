@@ -30,22 +30,35 @@ export function entityImagePublicUrl(storagePath: string): string | null {
 }
 
 /**
+ * Alle bilderader, eller en feil når de ikke kan leses. For beslutninger der «ingen bilder» og «vet ikke» må
+ * holdes fra hverandre (hva som mangler bilde, og om et bilde blir erstattet).
+ */
+export async function listEntityImages(): Promise<StoredEntityImage[]> {
+  const repo = getEntityImageRepository();
+  if (!repo) return [];
+  // Ingrediensbilder leses på den ene ingrediens-id-en (#608); oppskrifts-id-er er uberørt.
+  return canonicalizeRows(await repo.list(), ingredientIdentity, {
+    idOf: (image) => image.entityId,
+    withId: (image, entityId) => ({ ...image, entityId }),
+    discriminator: (image) => image.entityType,
+  });
+}
+
+export const entityImageKey = (entityType: EntityImageType, entityId: string) =>
+  `${entityType}:${entityId}`;
+
+/**
  * Alle bilderader for én forespørsel, nøklet `entityType:entityId`. Tom map når Supabase mangler
  * eller kallet feiler – kaster aldri. Request-memoisert (`react`-cache): oppskriftssiden og
  * ingredienssiden gjør maks ett DB-kall hver forespørsel.
  */
 export const loadAllEntityImages = cache(
   async (): Promise<ReadonlyMap<string, StoredEntityImage>> => {
-    const repo = getEntityImageRepository();
-    if (!repo) return new Map();
     try {
-      // Ingrediensbilder leses på den ene ingrediens-id-en (#608); oppskrifts-id-er er uberørt.
-      const images = canonicalizeRows(await repo.list(), ingredientIdentity, {
-        idOf: (image) => image.entityId,
-        withId: (image, entityId) => ({ ...image, entityId }),
-        discriminator: (image) => image.entityType,
-      });
-      return new Map(images.map((image) => [`${image.entityType}:${image.entityId}`, image]));
+      const images = await listEntityImages();
+      return new Map(
+        images.map((image) => [entityImageKey(image.entityType, image.entityId), image]),
+      );
     } catch {
       return new Map();
     }
@@ -58,7 +71,7 @@ export async function loadStoredEntityImage(
   entityId: string,
 ): Promise<StoredEntityImage | null> {
   const images = await loadAllEntityImages();
-  return images.get(`${entityType}:${entityId}`) ?? null;
+  return images.get(entityImageKey(entityType, entityId)) ?? null;
 }
 
 /** Visningsklar bildemodell for én entitet (ferdig URL), eller null uten bilde. */
@@ -83,6 +96,6 @@ export function resolveEntityImageUrl(
   entityType: EntityImageType,
   entityId: string,
 ): string | null {
-  const image = images.get(`${entityType}:${entityId}`);
+  const image = images.get(entityImageKey(entityType, entityId));
   return image ? entityImagePublicUrl(image.storagePath) : null;
 }

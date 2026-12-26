@@ -23,7 +23,7 @@ import {
   type AdminTaskCountsView,
   type NavGroup,
 } from "./app-nav";
-import { fetchAdminTaskCounts } from "@/lib/admin-task-counts";
+import { fetchAdminTaskCounts, onAdminTaskCounts } from "@/lib/admin-task-counts";
 
 /* Selve navigasjonsdataene (toppnav/bunnfaner) bor i ./app-nav, så de kan enhetstestes uten React
    og utvides ett sted. AppShell står for oppførselen rundt dem (nedtrekk, oppsprett, søk). */
@@ -386,6 +386,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         /* avbrutt eller feilet – admin-lenke er valgfri */
       });
   }, []);
+
+  useEffect(() => onAdminTaskCounts(setAdminCounts), []);
 
   // Hent ved oppstart og ved hver navigasjon (avbryt forrige kall). En innlogget admin har som regel
   // en vedvarende økt, så lenka er på plass allerede ved første lasting.
