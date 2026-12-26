@@ -322,6 +322,10 @@ importers:
         version: 5.9.3
 
   packages/prompts:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
     devDependencies:
       typescript:
         specifier: ^5.7.2

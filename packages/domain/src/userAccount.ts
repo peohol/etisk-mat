@@ -61,8 +61,13 @@ export const RecipeFilterPreferences = z.object({
    * beholder sin egen kcal til brukeren ev. oppgir et mål der).
    */
   applyTargetKcalAsDefault: z.boolean().default(false),
-  /** Måltidstagger som forhåndsvelges (f.eks. "middag", "suppe"). */
+  /**
+   * Valgte kategorier per dimensjon. Leses med `savedCategoryChoices`, som tåler id-er fra før #825 og
+   * kategorier som er tatt ut, så et gammelt valg aldri gjør preferansene ugyldige.
+   */
   meals: z.array(z.string().min(1)).default([]),
+  servingRoles: z.array(z.string().min(1)).default([]),
+  dishTypes: z.array(z.string().min(1)).default([]),
   /** Minimum helseskår (0 = ingen grense). */
   minHealth: z.number().min(0).max(100).default(0),
   /** Minimum miljøskår (0 = ingen grense). */

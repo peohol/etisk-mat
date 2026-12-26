@@ -20,6 +20,7 @@ export * from "./recipeReviewDecision";
 export * from "./recipeAgentDecision";
 export * from "./equipment";
 export * from "./equipmentCategory";
+export * from "./recipeCategory";
 export * from "./reviewIssue";
 export * from "./reviewIssueDetection";
 export * from "./reviewResolutionPlan";

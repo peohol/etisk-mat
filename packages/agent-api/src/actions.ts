@@ -431,7 +431,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_recipe",
     description:
-      "Hent én oppskrift (id eller slug) med ingredienslinjer, steg, kilde og status, slik leseren får den: har redaktøren endret oppskriften, er endringen lagt på, og editorOverride sier hva som er endret og viser ingredienslinjene før endringen. editorOverride null = ingen redaktørendring; unavailable = endringene kunne ikke leses, og da kan nettstedet vise en annen versjon.",
+      "Hent én oppskrift (id eller slug) med ingredienslinjer, steg, kategorier (måltid, serveringsrolle og rettstype), kilde og status, slik leseren får den: har redaktøren endret oppskriften, er endringen lagt på, og editorOverride sier hva som er endret og viser ingredienslinjene før endringen. editorOverride null = ingen redaktørendring; unavailable = endringene kunne ikke leses, og da kan nettstedet vise en annen versjon.",
     roles: ALL_ROLES,
     input: z.object({ recipe: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
