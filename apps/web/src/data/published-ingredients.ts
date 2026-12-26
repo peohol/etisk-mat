@@ -303,8 +303,25 @@ export function resolveCanonicalIngredientId(input: string): string | undefined 
 }
 
 /**
+ * Katalogen uten ingredienser som bare står der fordi de låner bort vekten sin («Sennep» til
+ * dijonsennep, #718). Ingen oppskrift bruker dem, så klima og pris for dem er ikke arbeid som gjenstår.
+ * De har fortsatt en ingrediensside, så lånet kan spores (ADR 0130).
+ */
+export function withoutUnusedWeightLenders(
+  catalogue: readonly Ingredient[],
+  borrowExpansion: Pick<BorrowExpansion, "weightOnlyLenderIds">,
+  recipeIngredientIds: readonly string[] = loadPipelineReference().recipeIngredientIds,
+): Ingredient[] {
+  const usedIds = new Set(recipeIngredientIds);
+  return catalogue.filter(
+    ({ id }) => usedIds.has(id) || !borrowExpansion.weightOnlyLenderIds.has(id),
+  );
+}
+
+/**
  * Ingrediensene agentene og «Mangler»-oversikten måler hull for (per forespørsel, DB∪seed): katalogen
- * pluss ingrediensene i oppskrifter på vei gjennom pipelinen. Slettede ingredienser er alltid utelatt.
+ * (uten rene vektutlånere) pluss ingrediensene i oppskrifter på vei gjennom pipelinen. Slettede
+ * ingredienser er alltid utelatt.
  */
 export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
   const [catalogue, borrowExpansion, deletedKeys, decisions, overrides] = await Promise.all([
@@ -324,11 +341,17 @@ export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
   // Overleggene legges på til slutt, så også ingrediensene fra oppskrifter til vurdering får redaktørens
   // navn og kategori (idempotent for resten).
   return applyDisplayOverridesToCatalogue(
-    withReviewableRecipeIngredients(catalogue, borrowExpansion, approvedNewDraftIds, deletedKeys, {
-      ...source,
-      // Et utkast som er slått sammen, måles på ingrediensen det ble slått sammen med.
-      ingredientIds: source.ingredientIds.map(resolveMergedIngredients(decisions)),
-    }),
+    withReviewableRecipeIngredients(
+      withoutUnusedWeightLenders(catalogue, borrowExpansion),
+      borrowExpansion,
+      approvedNewDraftIds,
+      deletedKeys,
+      {
+        ...source,
+        // Et utkast som er slått sammen, måles på ingrediensen det ble slått sammen med.
+        ingredientIds: source.ingredientIds.map(resolveMergedIngredients(decisions)),
+      },
+    ),
     overrides,
   );
 }
