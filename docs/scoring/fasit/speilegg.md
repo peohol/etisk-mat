@@ -66,15 +66,15 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
 ## 4. Pris
 
-Oppdatert 26.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): alle linjer bruker prisrader i databasen (`ingredient_price_snapshots`, Kassalapp). Lav og høy er «typisk spenn»; en linje uten spennvare i en retning bruker hovedprisen der. Hvilke varer spennet bygger på, står i JSON-fila.
+Oppdatert 26.12.2026 ([#702](https://github.com/peohol/etisk-mat/issues/702)): alle linjer bruker prisrader i databasen (`ingredient_price_snapshots`, Kassalapp). Lav og høy er «typisk spenn»; en linje uten spennvare i en retning bruker hovedprisen der. Hvilke varer spennet bygger på, står i JSON-fila.
 
 | Linje | Gram | Vare (butikk, hyllepris / pakning) | Hentet | kr per kg | kr i oppskriften | Lav | Høy |
 |---|---:|---|---|---:|---:|---:|---:|
-| Egg | 55,00 | Egg Frittgående 18stk S/M First Price, SPAR, 59,90 kr / (18 stk × 0,055 kg) | 26.12. | 60,51 | 3,328 | 2,217 | 5,650 |
-| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, SPAR, 7,90 kr / 0,013 kg | 26.12. | 607,69 | 0,456 | 0,409 | 0,520 |
-| Havsalt | 1,625 | Havsalt Fint 1kg Confecta, SPAR, 32,50 kr / 1 kg | 26.12. | 32,50 | 0,053 | 0,053 | 0,099 |
-| **Sum** | 57,375 | | | | **3,836** | 2,678 | 6,270 |
-| **Per porsjon (÷ 1)** | | | | | **3,836** | 2,678 | 6,270 |
+| Egg | 55,00 | Egg Frittgående 18stk S/M First Price, SPAR, 59,90 kr / (18 stk × 0,055 kg) | 26.12. | 60,51 | 3,328 | 2,512 | 5,650 |
+| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | 0,456 | 0,213 | 0,536 |
+| Havsalt | 1,625 | Havsalt Fint 1kg Confecta, Meny, 35,90 kr / 1 kg | 26.12. | 35,90 | 0,058 | 0,058 | 0,119 |
+| **Sum** | 57,375 |  |  |  | **3,842** | 2,783 | 6,305 |
+| **Per porsjon (÷ 1)** |  |  |  |  | **3,842** | 2,783 | 6,305 |
 | Massedekning for pris | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
@@ -84,7 +84,7 @@ Oppdatert 26.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): a
 - **Klima:** Pepper og havsalt er «ikke aktuelt» (regel a76136bb), så klimatallet er komplett.
 - Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.
 - **Egg:** 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.
-- **Pris (#623 og [#642](https://github.com/peohol/etisk-mat/issues/642), 26.12.2026):** Ett egg koster pakkeprisen delt på antallet, 59,90 kr ÷ 18 = 3,33 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Alle fire butikkene teller med (KIWI 39,90, SPAR 59,90, Meny 61,40 og Joker 64,90 kr), og nedre midtverdi er SPAR. Nedre spenn er Prior 18 stk hos Meny, 39,90 kr ÷ 18 = 2,22 kr.
+- **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Ett egg koster pakkeprisen delt på antallet, 59,90 kr ÷ 18 = 3,33 kr. Kassalapp oppgir pakningen i stykk, og 55 g er vekten uten skall, så prisen rettes ikke. Nedre spenn er 18 egg solgt etter vekt, 43,40 kr for 1,08 kg med skall hos Oda. Der regnes spiselig andel 88 % (Matvaretabellen 02.001): 55 g ÷ 0,88 × 40,1852 kr/kg = 2,51 kr (#645).
 
 ## Sammenligning med appen
 
@@ -96,4 +96,4 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `b6a4
 | Protein / fett / karbo | 7,228 / 5,910 / 0,455 g | 7,228 / 5,910 / 0,455 g | likt |
 | Mettet / sukker / fiber / salt | 1,661 / 0,170 / 0,188 / 1,748 g | 1,661 / 0,170 / 0,188 / 1,748 g | likt |
 | Klima | 0,2569 kg CO2e | 0,2569 kg CO2e, komplett | likt |
-| Pris (spenn) | 3,84 kr (2,68–6,27) | 3,8 kr (2,7–6,3) | stemmer (samme prisrader 26.12.2026, ny eggpris etter #642) |
+| Pris (spenn) | 3,84 kr (2,78–6,31) | ikke sammenlignet etter #702 | fasiten er regnet på nytt etter prisfornyingen; fasittesten sammenligner |

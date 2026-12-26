@@ -1,12 +1,12 @@
 {
   "recipeSlug": "tzatziki",
-  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645).",
+  "preparedBy": "Gram per linje: Dev (#603), 13.12.2026. Næring, klima og pris: Kunnskap (#602, PR #624), 13.12.2026, omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i tzatziki.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
     "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet",
-    "Spiselig andel («Spiselig del»): Matvaretabellen, 06.038 hvitløk 79 %, 06.120 dill 90 %, 06.010 agurk 97 %. For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)"
+    "Spiselig andel («Spiselig del»): Matvaretabellen, 06.038 hvitløk 79 % og 06.120 dill 90 %. For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)"
   ],
   "servings": 4,
   "tolerance": {
@@ -76,17 +76,17 @@
         },
         "nok": {
           "value": 17.208,
-          "source": "DB-prisrad (ingredient_price_snapshots dff0020e, Kassalapp 26.12.2026): «Yoghurt Naturell 500g Tine», SPAR, 23,90 kr / 0,5 kg (47,8 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 79849239, Kassalapp 26.12.2026): «Yoghurt Naturell 500g Tine», Meny, 23,90 kr / 0,5 kg (47,8 kr/kg)",
           "calculation": "360 g × 47,8 kr/kg ÷ 1000 = 17,208 kr"
         },
         "nok_low": {
-          "value": 15.525,
-          "source": "DB-prisrad (ingredient_price_snapshots dff0020e, Kassalapp 26.12.2026): nedre spenn: Q Yoghurt Naturell 800g, 34,50 kr / 0,8 kg (43,125 kr/kg)",
-          "calculation": "360 g × 43,125 kr/kg ÷ 1000 = 15,525 kr"
+          "value": 14.357647,
+          "source": "DB-prisrad (ingredient_price_snapshots 79849239, Kassalapp 26.12.2026): nedre spenn: «Yoghurt Naturell 850g Tine», SPAR, 33,90 kr / 0,85 kg (39,8824 kr/kg)",
+          "calculation": "360 g × 39,8824 kr/kg ÷ 1000 = 14,357647 kr"
         },
         "nok_high": {
           "value": 17.208,
-          "source": "DB-prisrad (ingredient_price_snapshots dff0020e, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Yoghurt Naturell 500g Tine», SPAR, 23,90 kr / 0,5 kg (47,8 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 79849239, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Yoghurt Naturell 500g Tine», Meny, 23,90 kr / 0,5 kg (47,8 kr/kg)",
           "calculation": "360 g × 47,8 kr/kg ÷ 1000 = 17,208 kr"
         }
       }
@@ -154,18 +154,18 @@
           "calculation": "12 g × 0,5 ÷ 1000 = 0,006 kg CO2e"
         },
         "nok": {
-          "value": 4.03038,
-          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): «Hvitløk Norsk 2pk 75g», Meny, 19,90 kr / 0,075 kg (265,3333 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
-          "calculation": "12 g ÷ 0,79 × 265,3333 kr/kg ÷ 1000 = 4,03038 kr"
+          "value": 2.263291,
+          "source": "DB-prisrad (ingredient_price_snapshots ff2e1d31, Kassalapp 26.12.2026): «Hvitløk 100g pakke», SPAR, 14,90 kr / 0,1 kg (149 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "12 g ÷ 0,79 × 149 kr/kg ÷ 1000 = 2,263291 kr"
         },
         "nok_low": {
-          "value": 3.326582,
-          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): nedre spenn: Hvitløk u/fedd 100g, 21,90 kr / 0,1 kg (219 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
-          "calculation": "12 g ÷ 0,79 × 219 kr/kg ÷ 1000 = 3,326582 kr"
+          "value": 2.263291,
+          "source": "DB-prisrad (ingredient_price_snapshots ff2e1d31, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Hvitløk 100g pakke», SPAR, 14,90 kr / 0,1 kg (149 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "12 g ÷ 0,79 × 149 kr/kg ÷ 1000 = 2,263291 kr"
         },
         "nok_high": {
           "value": 4.03038,
-          "source": "DB-prisrad (ingredient_price_snapshots 074fae28, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Hvitløk Norsk 2pk 75g», Meny, 19,90 kr / 0,075 kg (265,3333 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "source": "DB-prisrad (ingredient_price_snapshots ff2e1d31, Kassalapp 26.12.2026): øvre spenn: «Hvitløk Norsk 2pk 75g», Meny, 19,90 kr / 0,075 kg (265,3333 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
           "calculation": "12 g ÷ 0,79 × 265,3333 kr/kg ÷ 1000 = 4,03038 kr"
         }
       }
@@ -233,17 +233,17 @@
         },
         "nok": {
           "value": 1.745,
-          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
+          "source": "DB-prisrad (ingredient_price_snapshots ca225fd4, Kassalapp 26.12.2026): «Dill 40g pakke», SPAR, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
           "calculation": "1,8 g ÷ 0,9 × 872,5 kr/kg ÷ 1000 = 1,745 kr"
         },
         "nok_low": {
           "value": 1.745,
-          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
+          "source": "DB-prisrad (ingredient_price_snapshots ca225fd4, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», SPAR, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
           "calculation": "1,8 g ÷ 0,9 × 872,5 kr/kg ÷ 1000 = 1,745 kr"
         },
         "nok_high": {
           "value": 1.745,
-          "source": "DB-prisrad (ingredient_price_snapshots 3821a2ef, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», Joker, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
+          "source": "DB-prisrad (ingredient_price_snapshots ca225fd4, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Dill 40g pakke», SPAR, 34,90 kr / 0,04 kg (872,5 kr/kg); hel vare, spiselig andel 90 % (Matvaretabellen 06.120)",
           "calculation": "1,8 g ÷ 0,9 × 872,5 kr/kg ÷ 1000 = 1,745 kr"
         }
       }
@@ -310,17 +310,17 @@
         },
         "nok": {
           "value": 2.697,
-          "source": "DB-prisrad (ingredient_price_snapshots 1950687d, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
           "calculation": "27 g × 99,8889 kr/kg ÷ 1000 = 2,697 kr"
         },
         "nok_low": {
           "value": 2.697,
-          "source": "DB-prisrad (ingredient_price_snapshots 1950687d, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
           "calculation": "27 g × 99,8889 kr/kg ÷ 1000 = 2,697 kr"
         },
         "nok_high": {
           "value": 5.994,
-          "source": "DB-prisrad (ingredient_price_snapshots 1950687d, Kassalapp 26.12.2026): øvre spenn: Olivenolje 500ml Eldorado, 99,90 kr / (0,5 l × 0,90 kg/l) (222 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): øvre spenn: «Olivenolje 500ml Eldorado», SPAR, 99,90 kr / (0,5 l × 0,90 kg/l) (222 kr/kg)",
           "calculation": "27 g × 222 kr/kg ÷ 1000 = 5,994 kr"
         }
       }
@@ -387,17 +387,17 @@
         },
         "nok": {
           "value": 13.513043,
-          "source": "DB-prisrad (ingredient_price_snapshots 7d90d997, Kassalapp 26.12.2026): «Sitronsaft 115ml Sicilia», SPAR, 25,90 kr / (0,115 l × 1,00 kg/l) (225,2174 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 91132133, Kassalapp 26.12.2026): «Sitronsaft 115ml Sicilia», Meny, 25,90 kr / (0,115 l × 1,00 kg/l) (225,2174 kr/kg)",
           "calculation": "60 g × 225,2174 kr/kg ÷ 1000 = 13,513043 kr"
         },
         "nok_low": {
-          "value": 6.63,
-          "source": "DB-prisrad (ingredient_price_snapshots 7d90d997, Kassalapp 26.12.2026): nedre spenn: Sitronsaft 100ml Lemona, 11,05 kr / (0,1 l × 1,00 kg/l) (110,5 kr/kg)",
-          "calculation": "60 g × 110,5 kr/kg ÷ 1000 = 6,63 kr"
+          "value": 5.988,
+          "source": "DB-prisrad (ingredient_price_snapshots 91132133, Kassalapp 26.12.2026): nedre spenn: «ReaLemon Sitronjuice 500ml», FUDI, 49,90 kr / (0,5 l × 1,00 kg/l) (99,8 kr/kg)",
+          "calculation": "60 g × 99,8 kr/kg ÷ 1000 = 5,988 kr"
         },
         "nok_high": {
           "value": 13.513043,
-          "source": "DB-prisrad (ingredient_price_snapshots 7d90d997, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Sitronsaft 115ml Sicilia», SPAR, 25,90 kr / (0,115 l × 1,00 kg/l) (225,2174 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 91132133, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Sitronsaft 115ml Sicilia», Meny, 25,90 kr / (0,115 l × 1,00 kg/l) (225,2174 kr/kg)",
           "calculation": "60 g × 225,2174 kr/kg ÷ 1000 = 13,513043 kr"
         }
       }
@@ -463,19 +463,19 @@
           "calculation": "650 g × 0,53 ÷ 1000 = 0,3445 kg CO2e"
         },
         "nok": {
-          "value": 57.24595,
-          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): «Agurk stykk Norsk», Joker, 29,90 kr / 0,35 kg (85,4286 kr/kg); hel vare, spiselig andel 97 % (Matvaretabellen 06.010)",
-          "calculation": "650 g ÷ 0,97 × 85,4286 kr/kg ÷ 1000 = 57,24595 kr"
+          "value": 69.8,
+          "source": "DB-prisrad (ingredient_price_snapshots 280b70e9, Kassalapp 26.12.2026): «Agurk Norge, 1 stk», Oda, 34,90 kr / (1 stk × 0,325 kg) (107,3846 kr/kg); pris per stykk, 1 stk = 325 g spiselig vekt (Matvaretabellen 06.010), rettes ikke",
+          "calculation": "650 g × 107,3846 kr/kg ÷ 1000 = 69,8 kr"
         },
         "nok_low": {
-          "value": 50.090206,
-          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): nedre spenn: Norsk agurk hel (Bama), 29,90 kr / 0,4 kg (74,75 kr/kg); hel vare, spiselig andel 97 % (Matvaretabellen 06.010)",
-          "calculation": "650 g ÷ 0,97 × 74,75 kr/kg ÷ 1000 = 50,090206 kr"
+          "value": 69.8,
+          "source": "DB-prisrad (ingredient_price_snapshots 280b70e9, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Agurk Norge, 1 stk», Oda, 34,90 kr / (1 stk × 0,325 kg) (107,3846 kr/kg); pris per stykk, 1 stk = 325 g spiselig vekt (Matvaretabellen 06.010), rettes ikke",
+          "calculation": "650 g × 107,3846 kr/kg ÷ 1000 = 69,8 kr"
         },
         "nok_high": {
-          "value": 57.24595,
-          "source": "DB-prisrad (ingredient_price_snapshots c0cb5af4, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Agurk stykk Norsk», Joker, 29,90 kr / 0,35 kg (85,4286 kr/kg); hel vare, spiselig andel 97 % (Matvaretabellen 06.010)",
-          "calculation": "650 g ÷ 0,97 × 85,4286 kr/kg ÷ 1000 = 57,24595 kr"
+          "value": 69.8,
+          "source": "DB-prisrad (ingredient_price_snapshots 280b70e9, Kassalapp 26.12.2026): ingen spennvarer, så hovedvaren gjelder: «Agurk Norge, 1 stk», Oda, 34,90 kr / (1 stk × 0,325 kg) (107,3846 kr/kg); pris per stykk, 1 stk = 325 g spiselig vekt (Matvaretabellen 06.010), rettes ikke",
+          "calculation": "650 g × 107,3846 kr/kg ÷ 1000 = 69,8 kr"
         }
       }
     },
@@ -540,19 +540,19 @@
           "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
         },
         "nok": {
-          "value": 0.10335,
-          "source": "DB-prisrad (ingredient_price_snapshots b231dc06, Kassalapp 26.12.2026): «Salt Fint m/Jod 1kg Jozo», Meny, 15,90 kr / 1 kg (15,9 kr/kg)",
-          "calculation": "6,5 g × 15,9 kr/kg ÷ 1000 = 0,10335 kr"
+          "value": 0.10985,
+          "source": "DB-prisrad (ingredient_price_snapshots ec6f8b0e, Kassalapp 26.12.2026): «HUSHOLDNINGSSALT M/jod 1 kg», Bunnpris, 16,90 kr / 1 kg (16,9 kr/kg)",
+          "calculation": "6,5 g × 16,9 kr/kg ÷ 1000 = 0,10985 kr"
         },
         "nok_low": {
-          "value": 0.10335,
-          "source": "DB-prisrad (ingredient_price_snapshots b231dc06, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Salt Fint m/Jod 1kg Jozo», Meny, 15,90 kr / 1 kg (15,9 kr/kg)",
-          "calculation": "6,5 g × 15,9 kr/kg ÷ 1000 = 0,10335 kr"
+          "value": 0.10985,
+          "source": "DB-prisrad (ingredient_price_snapshots ec6f8b0e, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «HUSHOLDNINGSSALT M/jod 1 kg», Bunnpris, 16,90 kr / 1 kg (16,9 kr/kg)",
+          "calculation": "6,5 g × 16,9 kr/kg ÷ 1000 = 0,10985 kr"
         },
         "nok_high": {
-          "value": 0.10985,
-          "source": "DB-prisrad (ingredient_price_snapshots b231dc06, Kassalapp 26.12.2026): øvre spenn: Salt Fint u/jod 1kg Jozo, 16,90 kr / 1 kg (16,9 kr/kg)",
-          "calculation": "6,5 g × 16,9 kr/kg ÷ 1000 = 0,10985 kr"
+          "value": 0.215583,
+          "source": "DB-prisrad (ingredient_price_snapshots ec6f8b0e, Kassalapp 26.12.2026): øvre spenn: «Salt Fint m/jod 600g Jozo», SPAR, 19,90 kr / 0,6 kg (33,1667 kr/kg)",
+          "calculation": "6,5 g × 33,1667 kr/kg ÷ 1000 = 0,215583 kr"
         }
       }
     },
@@ -618,18 +618,18 @@
         },
         "nok": {
           "value": 0.455769,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», SPAR, 7,90 kr / 0,013 kg (607,6923 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», Meny, 7,90 kr / 0,013 kg (607,6923 kr/kg)",
           "calculation": "0,75 g × 607,6923 kr/kg ÷ 1000 = 0,455769 kr"
         },
         "nok_low": {
-          "value": 0.40875,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): nedre spenn: Santa Maria Malt Sort Pepper 20g, 10,90 kr / 0,02 kg (545 kr/kg)",
-          "calculation": "0,75 g × 545 kr/kg ÷ 1000 = 0,40875 kr"
+          "value": 0.213214,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): nedre spenn: «Pepper Sort hel Refill 70g Eldorado», SPAR, 19,90 kr / 0,07 kg (284,2857 kr/kg)",
+          "calculation": "0,75 g × 284,2857 kr/kg ÷ 1000 = 0,213214 kr"
         },
         "nok_high": {
-          "value": 0.520109,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): øvre spenn: Pepper Sort Malt 46g glass Hindu, 31,90 kr / 0,046 kg (693,4783 kr/kg)",
-          "calculation": "0,75 g × 693,4783 kr/kg ÷ 1000 = 0,520109 kr"
+          "value": 0.536413,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): øvre spenn: «Pepper Sort Malt 46g glass Hindu», Meny, 32,90 kr / 0,046 kg (715,2174 kr/kg)",
+          "calculation": "0,75 g × 715,2174 kr/kg ÷ 1000 = 0,536413 kr"
         }
       }
     }
@@ -681,19 +681,19 @@
       "calculation": "1,655194 kg CO2e ÷ 4 porsjoner = 0,413799 kg CO2e"
     },
     "nok": {
-      "value": 24.249623,
+      "value": 26.947988,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "96,998492 kr ÷ 4 porsjoner = 24,2496 kr"
+      "calculation": "107,791953 kr ÷ 4 porsjoner = 26,948 kr"
     },
     "nok_low": {
-      "value": 20.131472,
+      "value": 24.2935,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "80,525888 kr ÷ 4 porsjoner = 20,1315 kr"
+      "calculation": "97,174002 kr ÷ 4 porsjoner = 24,2935 kr"
     },
     "nok_high": {
-      "value": 25.091583,
+      "value": 28.260605,
       "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "100,366332 kr ÷ 4 porsjoner = 25,0916 kr"
+      "calculation": "113,042419 kr ÷ 4 porsjoner = 28,2606 kr"
     }
   },
   "completeness": {
@@ -710,6 +710,6 @@
     "Salt: Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.",
     "Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.",
     "Klima: Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får klimatallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e). Beviset ligger i databasen og er eksportert til grunnlag/klimabevis.json, så testen ser det (#635).",
-    "Pris (oppdatert 26.12.2026, #623): Alle linjer har pris. Yoghurt og agurk er nye, og dill, hvitløk, olivenolje, sitronsaft, salt og pepper har fått nye prisrader. Agurk er den største kostnaden: 2 stk på 325 g gir 28,62 kr per stykk (335 g med det som ikke spises), litt under hylleprisen på 29,90 kr for 350 g. Agurk, hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645)."
+    "Pris: Alle linjer har pris, fornyet 26.12.2026 (#702). Agurk er den største kostnaden: 2 stk à 34,90 kr = 69,80 kr. Bare Oda har fersk pris på agurk. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. Hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645)."
   ]
 }

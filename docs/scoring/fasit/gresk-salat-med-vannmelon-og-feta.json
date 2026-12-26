@@ -1,6 +1,6 @@
 {
   "recipeSlug": "gresk-salat-med-vannmelon-og-feta",
-  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris oppdatert av Kunnskap 14.12.2026 (#623). Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645).",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris oppdatert av Kunnskap 14.12.2026 (#623). Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i gresk-salat.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -76,17 +76,17 @@
         },
         "nok": {
           "value": 10.826087,
-          "source": "DB-prisrad (ingredient_price_snapshots ab42260c, Kassalapp 26.12.2026): «Vannmelon hel Rød (ca. 4 kg)», SPAR, 99,60 kr / 4 kg (24,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
+          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): «Vannmelon hel Rød», SPAR, 99,60 kr / 4 kg (24,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
           "calculation": "200 g ÷ 0,46 × 24,9 kr/kg ÷ 1000 = 10,826087 kr"
         },
         "nok_low": {
           "value": 10.826087,
-          "source": "DB-prisrad (ingredient_price_snapshots ab42260c, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Vannmelon hel Rød (ca. 4 kg)», SPAR, 99,60 kr / 4 kg (24,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
+          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Vannmelon hel Rød», SPAR, 99,60 kr / 4 kg (24,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
           "calculation": "200 g ÷ 0,46 × 24,9 kr/kg ÷ 1000 = 10,826087 kr"
         },
         "nok_high": {
           "value": 15.173913,
-          "source": "DB-prisrad (ingredient_price_snapshots ab42260c, Kassalapp 26.12.2026): øvre spenn: Vannmelon kvart ca. 1kg, 34,90 kr / 1 kg (34,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
+          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): øvre spenn: «Vannmelon Delt Rød», SPAR, 34,90 kr / 1 kg (34,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
           "calculation": "200 g ÷ 0,46 × 34,9 kr/kg ÷ 1000 = 15,173913 kr"
         }
       }
@@ -153,18 +153,18 @@
         },
         "nok": {
           "value": 74.9,
-          "source": "DB-prisrad (ingredient_price_snapshots 6b6d6272, Kassalapp 14.12.2026): «Fetaost Gresk 200g Kolios», Meny, 74,90 kr / 0,2 kg (374,5 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 691668ad, Kassalapp 26.12.2026): «Gresk feta PDO 200 g», Oda, 74,90 kr / 0,2 kg (374,5 kr/kg)",
           "calculation": "200 g × 374,5 kr/kg ÷ 1000 = 74,9 kr"
         },
         "nok_low": {
           "value": 49.9,
-          "source": "DB-prisrad (ingredient_price_snapshots 6b6d6272, Kassalapp 14.12.2026): nedre spenn: Fetaost 200 g REMA 1000, 49,90 kr / 0,2 kg (249,5 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 691668ad, Kassalapp 26.12.2026): nedre spenn: «Fetaost 200 g», Oda, 49,90 kr / 0,2 kg (249,5 kr/kg)",
           "calculation": "200 g × 249,5 kr/kg ÷ 1000 = 49,9 kr"
         },
         "nok_high": {
-          "value": 79.866667,
-          "source": "DB-prisrad (ingredient_price_snapshots 6b6d6272, Kassalapp 14.12.2026): øvre spenn: Fetaost Gresk PDO 150g Jacobs Utvalgte, 59,90 kr / 0,15 kg (399,3333 kr/kg)",
-          "calculation": "200 g × 399,3333 kr/kg ÷ 1000 = 79,866667 kr"
+          "value": 74.9,
+          "source": "DB-prisrad (ingredient_price_snapshots 691668ad, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Gresk feta PDO 200 g», Oda, 74,90 kr / 0,2 kg (374,5 kr/kg)",
+          "calculation": "200 g × 374,5 kr/kg ÷ 1000 = 74,9 kr"
         }
       }
     },
@@ -228,19 +228,19 @@
           "calculation": "80 g × 0,5 ÷ 1000 = 0,04 kg CO2e"
         },
         "nok": {
-          "value": 3.002151,
-          "source": "DB-prisrad (ingredient_price_snapshots 0295e88c, Kassalapp 26.12.2026): «Rødløk 1kg First Price», Meny, 34,90 kr / 1 kg (34,9 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042, lånt fra løk)",
-          "calculation": "80 g ÷ 0,93 × 34,9 kr/kg ÷ 1000 = 3,002151 kr"
+          "value": 3.432258,
+          "source": "DB-prisrad (ingredient_price_snapshots ec1c8259, Kassalapp 26.12.2026): «Rødløk 1kg First Price», SPAR, 39,90 kr / 1 kg (39,9 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042, lånt fra løk)",
+          "calculation": "80 g ÷ 0,93 × 39,9 kr/kg ÷ 1000 = 3,432258 kr"
         },
         "nok_low": {
-          "value": 1.711828,
-          "source": "DB-prisrad (ingredient_price_snapshots 0295e88c, Kassalapp 26.12.2026): nedre spenn: X-tra Rødløk 1kg, 19,90 kr / 1 kg (19,9 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042, lånt fra løk)",
-          "calculation": "80 g ÷ 0,93 × 19,9 kr/kg ÷ 1000 = 1,711828 kr"
+          "value": 3.432258,
+          "source": "DB-prisrad (ingredient_price_snapshots ec1c8259, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Rødløk 1kg First Price», SPAR, 39,90 kr / 1 kg (39,9 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042, lånt fra løk)",
+          "calculation": "80 g ÷ 0,93 × 39,9 kr/kg ÷ 1000 = 3,432258 kr"
         },
         "nok_high": {
-          "value": 5.677419,
-          "source": "DB-prisrad (ingredient_price_snapshots 0295e88c, Kassalapp 26.12.2026): øvre spenn: Stjernerødløk 250g, 16,50 kr / 0,25 kg (66 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042, lånt fra løk)",
-          "calculation": "80 g ÷ 0,93 × 66 kr/kg ÷ 1000 = 5,677419 kr"
+          "value": 6.566308,
+          "source": "DB-prisrad (ingredient_price_snapshots ec1c8259, Kassalapp 26.12.2026): øvre spenn: «Rødløk 2stk i Strømpe», SPAR, 22,90 kr / 0,3 kg (76,3333 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042, lånt fra løk)",
+          "calculation": "80 g ÷ 0,93 × 76,3333 kr/kg ÷ 1000 = 6,566308 kr"
         }
       }
     },
@@ -306,17 +306,17 @@
         },
         "nok": {
           "value": 6.7425,
-          "source": "DB-prisrad (ingredient_price_snapshots 1950687d, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
           "calculation": "67,5 g × 99,8889 kr/kg ÷ 1000 = 6,7425 kr"
         },
         "nok_low": {
           "value": 6.7425,
-          "source": "DB-prisrad (ingredient_price_snapshots 1950687d, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Olivenolje 1l First Price», Meny, 89,90 kr / (1 l × 0,90 kg/l) (99,8889 kr/kg)",
           "calculation": "67,5 g × 99,8889 kr/kg ÷ 1000 = 6,7425 kr"
         },
         "nok_high": {
           "value": 14.985,
-          "source": "DB-prisrad (ingredient_price_snapshots 1950687d, Kassalapp 26.12.2026): øvre spenn: Olivenolje 500ml Eldorado, 99,90 kr / (0,5 l × 0,90 kg/l) (222 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 54974659, Kassalapp 26.12.2026): øvre spenn: «Olivenolje 500ml Eldorado», SPAR, 99,90 kr / (0,5 l × 0,90 kg/l) (222 kr/kg)",
           "calculation": "67,5 g × 222 kr/kg ÷ 1000 = 14,985 kr"
         }
       }
@@ -382,19 +382,19 @@
           "calculation": "75 g × 0,96 ÷ 1000 = 0,072 kg CO2e"
         },
         "nok": {
-          "value": 17.07,
-          "source": "DB-prisrad (ingredient_price_snapshots f11743b1, Kassalapp 14.12.2026): «Balsamico Eddik 250 ml Il Torrione», Bunnpris, 56,90 kr / (0,25 l × 1,00 kg/l) (227,6 kr/kg)",
-          "calculation": "75 g × 227,6 kr/kg ÷ 1000 = 17,07 kr"
+          "value": 17.82,
+          "source": "DB-prisrad (ingredient_price_snapshots 02575d17, Kassalapp 26.12.2026): «Balsamico vineddik 0,25 l», Oda, 59,40 kr / (0,25 l × 1,00 kg/l) (237,6 kr/kg)",
+          "calculation": "75 g × 237,6 kr/kg ÷ 1000 = 17,82 kr"
         },
         "nok_low": {
-          "value": 14.25,
-          "source": "DB-prisrad (ingredient_price_snapshots f11743b1, Kassalapp 14.12.2026): nedre spenn: Balsamico Eddik Di Modena IGP 250ml Eldorado, 47,50 kr / (0,25 l × 1,00 kg/l) (190 kr/kg)",
-          "calculation": "75 g × 190 kr/kg ÷ 1000 = 14,25 kr"
+          "value": 14.07,
+          "source": "DB-prisrad (ingredient_price_snapshots 02575d17, Kassalapp 26.12.2026): nedre spenn: «Balsamico Eddik Di Modena I.g.p 250ml Eldorado», SPAR, 46,90 kr / (0,25 l × 1,00 kg/l) (187,6 kr/kg)",
+          "calculation": "75 g × 187,6 kr/kg ÷ 1000 = 14,07 kr"
         },
         "nok_high": {
-          "value": 17.07,
-          "source": "DB-prisrad (ingredient_price_snapshots f11743b1, Kassalapp 14.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Balsamico Eddik 250 ml Il Torrione», Bunnpris, 56,90 kr / (0,25 l × 1,00 kg/l) (227,6 kr/kg)",
-          "calculation": "75 g × 227,6 kr/kg ÷ 1000 = 17,07 kr"
+          "value": 17.82,
+          "source": "DB-prisrad (ingredient_price_snapshots 02575d17, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder: «Balsamico vineddik 0,25 l», Oda, 59,40 kr / (0,25 l × 1,00 kg/l) (237,6 kr/kg)",
+          "calculation": "75 g × 237,6 kr/kg ÷ 1000 = 17,82 kr"
         }
       }
     },
@@ -458,19 +458,19 @@
           "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
         },
         "nok": {
-          "value": 0.105625,
-          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): «Havsalt Fint 1kg Confecta», SPAR, 32,50 kr / 1 kg (32,5 kr/kg)",
-          "calculation": "3,25 g × 32,5 kr/kg ÷ 1000 = 0,105625 kr"
+          "value": 0.116675,
+          "source": "DB-prisrad (ingredient_price_snapshots 2c87bb80, Kassalapp 26.12.2026): «Havsalt Fint 1kg Confecta», Meny, 35,90 kr / 1 kg (35,9 kr/kg)",
+          "calculation": "3,25 g × 35,9 kr/kg ÷ 1000 = 0,116675 kr"
         },
         "nok_low": {
-          "value": 0.105625,
-          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Havsalt Fint 1kg Confecta», SPAR, 32,50 kr / 1 kg (32,5 kr/kg)",
-          "calculation": "3,25 g × 32,5 kr/kg ÷ 1000 = 0,105625 kr"
+          "value": 0.116675,
+          "source": "DB-prisrad (ingredient_price_snapshots 2c87bb80, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Havsalt Fint 1kg Confecta», Meny, 35,90 kr / 1 kg (35,9 kr/kg)",
+          "calculation": "3,25 g × 35,9 kr/kg ÷ 1000 = 0,116675 kr"
         },
         "nok_high": {
-          "value": 0.1989,
-          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): øvre spenn: Havsalt Fint 750g Confecta, 45,90 kr / 0,75 kg (61,2 kr/kg)",
-          "calculation": "3,25 g × 61,2 kr/kg ÷ 1000 = 0,1989 kr"
+          "value": 0.2379,
+          "source": "DB-prisrad (ingredient_price_snapshots 2c87bb80, Kassalapp 26.12.2026): øvre spenn: «Havsalt Fint 750g Confecta», Meny, 54,90 kr / 0,75 kg (73,2 kr/kg)",
+          "calculation": "3,25 g × 73,2 kr/kg ÷ 1000 = 0,2379 kr"
         }
       }
     },
@@ -535,18 +535,18 @@
         },
         "nok": {
           "value": 0.911538,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», SPAR, 7,90 kr / 0,013 kg (607,6923 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», Meny, 7,90 kr / 0,013 kg (607,6923 kr/kg)",
           "calculation": "1,5 g × 607,6923 kr/kg ÷ 1000 = 0,911538 kr"
         },
         "nok_low": {
-          "value": 0.8175,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): nedre spenn: Santa Maria Malt Sort Pepper 20g, 10,90 kr / 0,02 kg (545 kr/kg)",
-          "calculation": "1,5 g × 545 kr/kg ÷ 1000 = 0,8175 kr"
+          "value": 0.426429,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): nedre spenn: «Pepper Sort hel Refill 70g Eldorado», SPAR, 19,90 kr / 0,07 kg (284,2857 kr/kg)",
+          "calculation": "1,5 g × 284,2857 kr/kg ÷ 1000 = 0,426429 kr"
         },
         "nok_high": {
-          "value": 1.040217,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): øvre spenn: Pepper Sort Malt 46g glass Hindu, 31,90 kr / 0,046 kg (693,4783 kr/kg)",
-          "calculation": "1,5 g × 693,4783 kr/kg ÷ 1000 = 1,040217 kr"
+          "value": 1.072826,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): øvre spenn: «Pepper Sort Malt 46g glass Hindu», Meny, 32,90 kr / 0,046 kg (715,2174 kr/kg)",
+          "calculation": "1,5 g × 715,2174 kr/kg ÷ 1000 = 1,072826 kr"
         }
       }
     }
@@ -598,19 +598,19 @@
       "calculation": "Sum over linjene ÷ 2 porsjoner = 2,731925 kg CO2e"
     },
     "nok": {
-      "value": 56.77895,
+      "value": 57.374529,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "113,5579 kr ÷ 2 porsjoner = 56,779 kr"
+      "calculation": "114,749058 kr ÷ 2 porsjoner = 57,3745 kr"
     },
     "nok_low": {
-      "value": 42.17677,
+      "value": 42.756974,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "84,35354 kr ÷ 2 porsjoner = 42,1768 kr"
+      "calculation": "85,513949 kr ÷ 2 porsjoner = 42,757 kr"
     },
     "nok_high": {
-      "value": 67.006058,
+      "value": 65.377973,
       "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "134,012116 kr ÷ 2 porsjoner = 67,0061 kr"
+      "calculation": "130,755947 kr ÷ 2 porsjoner = 65,378 kr"
     }
   },
   "completeness": {
@@ -624,6 +624,6 @@
     "Feta: Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).",
     "Balsamicoeddik, klima: AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen brukte eplecidereddik som proxy til #622 ble rettet 14.12.2026; nå bruker den samme rad.",
     "Klima: Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.",
-    "Pris (oppdatert 26.12.2026, #623): Feta er en vanlig dagligvarefeta (Kolios 200 g) og balsamico en vanlig balsamico (Il Torrione 250 ml), begge fra 14.12.2026 og godkjent i uavhengig kontroll. Rødløk har egen pris med spenn 19,9–66 kr/kg. Vannmelon, olivenolje, havsalt og pepper har fått nye prisrader i stedet for sommerprisene i snapshotet. Vannmelon og rødløk selges hele, så prisen er regnet per spiselig kilo (#645). Feta er den største kostnaden."
+    "Pris: Alle linjer har pris, fornyet 26.12.2026 (#702). Vannmelon har ingen fersk pris hos Kassalapp; prisen er fra 19.8.2026. Vannmelon og rødløk selges hele, så prisen er regnet per spiselig kilo (#645). Feta er den største kostnaden."
   ]
 }

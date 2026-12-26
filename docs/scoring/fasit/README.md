@@ -103,7 +103,7 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 Næring og masse stemmer på alle tre oppskriftene. Avvikene som gjaldt Dev er rettet
 ([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md), #628 og #635),
-og alle linjer har pris (#623): feta og balsamico fra 14.12.2026, resten fra 26.12.2026. Ingen
+og alle linjer har pris (#623), sist fornyet 26.12.2026 (#702). Ingen
 `knownDeviation` står igjen. #649 er også rettet: testen krever de samme linjene som på nettstedet.
 
 | Avvik | Oppskrift | Rettet slik | Sak |
@@ -111,7 +111,7 @@ og alle linjer har pris (#623): feta og balsamico fra 14.12.2026, resten fra 26.
 | Klima merket «minstemål» selv når bare «ikke aktuelt»-linjer manglet | Gresk salat | Salt, vann og tørket krydder teller som dekket (bidrag 0) | [#620](https://github.com/peohol/etisk-mat/issues/620) |
 | Pris vist som beløp når 90 % av massen manglet pris | Tzatziki | Kr per porsjon vises først når minst 90 % av massen har pris; ellers «Mangler pris for …» | [#621](https://github.com/peohol/etisk-mat/issues/621) |
 | Balsamico brukte eplecidereddik som klimaproxy | Gresk salat | AGRIBALYSE «Vinaigre balsamique» (11091) og «Vinaigre» (11018) for vineddik | [#622](https://github.com/peohol/etisk-mat/issues/622) |
-| Manglende og lite representative priser | Alle | Vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026; yoghurt, agurk og egg lagt inn og de øvrige linjenes priser fornyet 26.12.2026 | [#623](https://github.com/peohol/etisk-mat/issues/623) |
+| Manglende og lite representative priser | Alle | Vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026; yoghurt, agurk og egg lagt inn 26.12.2026. Alle linjenes priser er fornyet med prisdato og merket hel eller renset samme dag ([#702](https://github.com/peohol/etisk-mat/issues/702)) | [#623](https://github.com/peohol/etisk-mat/issues/623) |
 | Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Hull-oversikt, ingredientside og agent-API teller bare DB-bevis skåringen bruker; testen regner med eksporterte prisrader | [#628](https://github.com/peohol/etisk-mat/issues/628) |
 | Testen så ikke klimabevisene i databasen; dill sto som «mangler» | Tzatziki | Testen regner med eksporterte klimabevis; klima er fullstendig | [#635](https://github.com/peohol/etisk-mat/issues/635) |
 | Fasit og test så ikke redaktørendringer (`recipe_overrides`) | Speilegg, gresk salat | Speilegg er regnet på nytt med ¼ ts pepper og ¼ ts havsalt. Salaten står med rødløk, som i kilden; den utdaterte endringen til løk er rettet i databasen. `get_recipe` viser redaktørendringene, og testen feiler når linjene avviker | [#649](https://github.com/peohol/etisk-mat/issues/649) |

@@ -1,11 +1,12 @@
 {
   "recipeSlug": "speilegg",
-  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pepper og havsalt fra redaktørendringen lagt til og summene regnet ut på nytt av Kunnskap 26.12.2026 (#649). Eggpris, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter #642.",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pepper og havsalt fra redaktørendringen lagt til og summene regnet ut på nytt av Kunnskap 26.12.2026 (#649). Eggpris, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter #642. Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i speilegg.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
-    "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet"
+    "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet",
+    "Spiselig andel («Spiselig del»): Matvaretabellen, 02.001 egg 88 %, brukt bare for egg solgt etter vekt (nedre spenn) (#645)"
   ],
   "servings": 1,
   "tolerance": {
@@ -72,17 +73,17 @@
         },
         "nok": {
           "value": 3.327778,
-          "source": "DB-prisrad (ingredient_price_snapshots 4c662a5f, Kassalapp 26.12.2026): «Egg Frittgående 18stk S/M First Price», SPAR, 59,90 kr / (18 stk × 0,055 kg) (60,5051 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 42429805, Kassalapp 26.12.2026): «Egg Frittgående 18stk S/M First Price», SPAR, 59,90 kr / (18 stk × 0,055 kg) (60,5051 kr/kg)",
           "calculation": "55 g × 60,5051 kr/kg ÷ 1000 = 3,327778 kr"
         },
         "nok_low": {
-          "value": 2.216667,
-          "source": "DB-prisrad (ingredient_price_snapshots 4c662a5f, Kassalapp 26.12.2026): nedre spenn: Egg Frittgående M 18stk Prior, Meny, 39,90 kr / (18 stk × 0,055 kg) (40,3030 kr/kg)",
-          "calculation": "55 g × 40,3030 kr/kg ÷ 1000 = 2,216667 kr"
+          "value": 2.511574,
+          "source": "DB-prisrad (ingredient_price_snapshots 42429805, Kassalapp 26.12.2026): nedre spenn: «Egg Str S/M, Vår Laveste Pris, 18 stk», Oda, 43,40 kr / 1,08 kg med skall (40,1852 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 02.001)",
+          "calculation": "55 g ÷ 0,88 × 40,1852 kr/kg ÷ 1000 = 2,511574 kr"
         },
         "nok_high": {
           "value": 5.65,
-          "source": "DB-prisrad (ingredient_price_snapshots 4c662a5f, Kassalapp 26.12.2026): øvre spenn: Egg Frittgående M/L 6pk Prior, 33,90 kr / (6 stk × 0,055 kg) (102,7273 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 42429805, Kassalapp 26.12.2026): øvre spenn: «Egg Frittgående m/L 6pk Prior», Joker, 33,90 kr / (6 stk × 0,055 kg) (102,7273 kr/kg)",
           "calculation": "55 g × 102,7273 kr/kg ÷ 1000 = 5,65 kr"
         }
       }
@@ -149,18 +150,18 @@
         },
         "nok": {
           "value": 0.455769,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», SPAR, 7,90 kr / 0,013 kg (607,6923 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», Meny, 7,90 kr / 0,013 kg (607,6923 kr/kg)",
           "calculation": "0,75 g × 607,6923 kr/kg ÷ 1000 = 0,455769 kr"
         },
         "nok_low": {
-          "value": 0.40875,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): nedre spenn: Santa Maria Malt Sort Pepper 20g, 10,90 kr / 0,02 kg (545 kr/kg)",
-          "calculation": "0,75 g × 545 kr/kg ÷ 1000 = 0,40875 kr"
+          "value": 0.213214,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): nedre spenn: «Pepper Sort hel Refill 70g Eldorado», SPAR, 19,90 kr / 0,07 kg (284,2857 kr/kg)",
+          "calculation": "0,75 g × 284,2857 kr/kg ÷ 1000 = 0,213214 kr"
         },
         "nok_high": {
-          "value": 0.520109,
-          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): øvre spenn: Pepper Sort Malt 46g glass Hindu, 31,90 kr / 0,046 kg (693,4783 kr/kg)",
-          "calculation": "0,75 g × 693,4783 kr/kg ÷ 1000 = 0,520109 kr"
+          "value": 0.536413,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): øvre spenn: «Pepper Sort Malt 46g glass Hindu», Meny, 32,90 kr / 0,046 kg (715,2174 kr/kg)",
+          "calculation": "0,75 g × 715,2174 kr/kg ÷ 1000 = 0,536413 kr"
         }
       }
     },
@@ -224,19 +225,19 @@
           "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
         },
         "nok": {
-          "value": 0.052812,
-          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): «Havsalt Fint 1kg Confecta», SPAR, 32,50 kr / 1 kg (32,5 kr/kg)",
-          "calculation": "1,625 g × 32,5 kr/kg ÷ 1000 = 0,052812 kr"
+          "value": 0.058338,
+          "source": "DB-prisrad (ingredient_price_snapshots 2c87bb80, Kassalapp 26.12.2026): «Havsalt Fint 1kg Confecta», Meny, 35,90 kr / 1 kg (35,9 kr/kg)",
+          "calculation": "1,625 g × 35,9 kr/kg ÷ 1000 = 0,058338 kr"
         },
         "nok_low": {
-          "value": 0.052812,
-          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Havsalt Fint 1kg Confecta», SPAR, 32,50 kr / 1 kg (32,5 kr/kg)",
-          "calculation": "1,625 g × 32,5 kr/kg ÷ 1000 = 0,052812 kr"
+          "value": 0.058338,
+          "source": "DB-prisrad (ingredient_price_snapshots 2c87bb80, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Havsalt Fint 1kg Confecta», Meny, 35,90 kr / 1 kg (35,9 kr/kg)",
+          "calculation": "1,625 g × 35,9 kr/kg ÷ 1000 = 0,058338 kr"
         },
         "nok_high": {
-          "value": 0.09945,
-          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): øvre spenn: Havsalt Fint 750g Confecta, 45,90 kr / 0,75 kg (61,2 kr/kg)",
-          "calculation": "1,625 g × 61,2 kr/kg ÷ 1000 = 0,09945 kr"
+          "value": 0.11895,
+          "source": "DB-prisrad (ingredient_price_snapshots 2c87bb80, Kassalapp 26.12.2026): øvre spenn: «Havsalt Fint 750g Confecta», Meny, 54,90 kr / 0,75 kg (73,2 kr/kg)",
+          "calculation": "1,625 g × 73,2 kr/kg ÷ 1000 = 0,11895 kr"
         }
       }
     }
@@ -288,19 +289,19 @@
       "calculation": "(0,25685) ÷ 1 porsjon = 0,25685 kg CO2e"
     },
     "nok": {
-      "value": 3.836359,
+      "value": 3.841885,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "(3,327778 + 0,455769 + 0,052812) ÷ 1 porsjon = 3,836359 kr"
+      "calculation": "3,841885 kr ÷ 1 porsjon = 3,8419 kr"
     },
     "nok_low": {
-      "value": 2.678229,
+      "value": 2.783126,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "(2,216667 + 0,40875 + 0,052812) ÷ 1 porsjon = 2,678229 kr"
+      "calculation": "2,783126 kr ÷ 1 porsjon = 2,7831 kr"
     },
     "nok_high": {
-      "value": 6.269559,
+      "value": 6.305363,
       "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "(5,65 + 0,520109 + 0,09945) ÷ 1 porsjon = 6,269559 kr"
+      "calculation": "6,305363 kr ÷ 1 porsjon = 6,3054 kr"
     }
   },
   "completeness": {
@@ -314,6 +315,6 @@
     "Klima: pepper og havsalt er «ikke aktuelt» (regel a76136bb), så klimatallet er komplett.",
     "Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.",
     "Egg: 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.",
-    "Pris (oppdatert 26.12.2026, #623 og #642): Ett egg koster pakkeprisen delt på antallet, 59,90 kr ÷ 18 = 3,33 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Alle fire butikkene teller med (KIWI 39,90, SPAR 59,90, Meny 61,40 og Joker 64,90 kr), og nedre midtverdi er SPAR."
+    "Pris: Alle linjer har pris, fornyet 26.12.2026 (#702). Ett egg koster pakkeprisen delt på antallet, 59,90 kr ÷ 18 = 3,33 kr. Kassalapp oppgir pakningen i stykk, og 55 g er vekten uten skall, så prisen rettes ikke. Nedre spenn er 18 egg solgt etter vekt, 43,40 kr for 1,08 kg med skall hos Oda. Der regnes spiselig andel 88 % (Matvaretabellen 02.001): 55 g ÷ 0,88 × 40,1852 kr/kg = 2,51 kr (#645)."
   ]
 }

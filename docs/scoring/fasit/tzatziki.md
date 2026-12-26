@@ -85,22 +85,22 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 
 ## 4. Pris
 
-Oppdatert 26.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): alle linjer bruker prisrader i databasen (`ingredient_price_snapshots`, Kassalapp). Lav og høy er «typisk spenn»; en linje uten spennvare i en retning bruker hovedprisen der. Hvilke varer spennet bygger på, står i JSON-fila.
+Oppdatert 26.12.2026 ([#702](https://github.com/peohol/etisk-mat/issues/702)): alle linjer bruker prisrader i databasen (`ingredient_price_snapshots`, Kassalapp). Lav og høy er «typisk spenn»; en linje uten spennvare i en retning bruker hovedprisen der. Hvilke varer spennet bygger på, står i JSON-fila.
 
-Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengdene er spiselig vekt, mens en hel vare også veier skall, skrell og stilk. For hele varer er kr = gram ÷ spiselig andel × kr per kg. Andelene er Matvaretabellens «Spiselig del»: hvitløk 79 % (06.038), dill 90 % (06.120) og agurk 97 % (06.010). At hvitløk og dill selges hele, er vurdert, ikke oppgitt av kilden. Hvitløken i nedre spenn er trolig solohvitløk, som ikke har en egen andel. «–» betyr ingen korreksjon.
+Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengdene er spiselig vekt, mens en hel vare også veier skall, skrell og stilk. For hele varer er kr = gram ÷ spiselig andel × kr per kg. Andelene er Matvaretabellens «Spiselig del»: hvitløk 79 % (06.038) og dill 90 % (06.120). At hvitløk og dill selges hele, er vurdert, ikke oppgitt av kilden. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. «–» betyr ingen korreksjon.
 
 | Linje | Gram | Vare (butikk, hyllepris / pakning) | Hentet | kr per kg | Spiselig andel | kr i oppskriften | Lav | Høy |
 |---|---:|---|---|---:|---:|---:|---:|---:|
-| Yoghurt naturell | 360,00 | Yoghurt Naturell 500g Tine, SPAR, 23,90 kr / 0,5 kg | 26.12. | 47,80 | – | 17,208 | 15,525 | 17,208 |
-| Hvitløk | 12,00 | Hvitløk Norsk 2pk 75g, Meny, 19,90 kr / 0,075 kg | 26.12. | 265,33 | 79 % | 4,030 | 3,327 | 4,030 |
-| Dill | 1,80 | Dill 40g pakke, Joker, 34,90 kr / 0,04 kg | 26.12. | 872,50 | 90 % | 1,745 | 1,745 | 1,745 |
+| Yoghurt naturell | 360,00 | Yoghurt Naturell 500g Tine, Meny, 23,90 kr / 0,5 kg | 26.12. | 47,80 | – | 17,208 | 14,358 | 17,208 |
+| Hvitløk | 12,00 | Hvitløk 100g pakke, SPAR, 14,90 kr / 0,1 kg | 26.12. | 149,00 | 79 % | 2,263 | 2,263 | 4,030 |
+| Dill | 1,80 | Dill 40g pakke, SPAR, 34,90 kr / 0,04 kg | 26.12. | 872,50 | 90 % | 1,745 | 1,745 | 1,745 |
 | Olivenolje | 27,00 | Olivenolje 1l First Price, Meny, 89,90 kr / (1 l × 0,90 kg/l) | 26.12. | 99,89 | – | 2,697 | 2,697 | 5,994 |
-| Sitronsaft (valgfri) | 60,00 | Sitronsaft 115ml Sicilia, SPAR, 25,90 kr / (0,115 l × 1,00 kg/l) | 26.12. | 225,22 | – | 13,513 | 6,630 | 13,513 |
-| Agurk | 650,00 | Agurk stykk Norsk, Joker, 29,90 kr / 0,35 kg | 26.12. | 85,43 | 97 % | 57,246 | 50,090 | 57,246 |
-| Salt | 6,50 | Salt Fint m/Jod 1kg Jozo, Meny, 15,90 kr / 1 kg | 26.12. | 15,90 | – | 0,103 | 0,103 | 0,110 |
-| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, SPAR, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,456 | 0,409 | 0,520 |
-| **Sum** | 1 118,05 | | | | | **96,998** | 80,526 | 100,366 |
-| **Per porsjon (÷ 4)** | | | | | | **24,250** | 20,131 | 25,092 |
+| Sitronsaft (valgfri) | 60,00 | Sitronsaft 115ml Sicilia, Meny, 25,90 kr / (0,115 l × 1,00 kg/l) | 26.12. | 225,22 | – | 13,513 | 5,988 | 13,513 |
+| Agurk | 650,00 | Agurk Norge, 1 stk, Oda, 34,90 kr / (1 stk × 0,325 kg) | 26.12. | 107,38 | – | 69,800 | 69,800 | 69,800 |
+| Salt | 6,50 | HUSHOLDNINGSSALT M/jod 1 kg, Bunnpris, 16,90 kr / 1 kg | 26.12. | 16,90 | – | 0,110 | 0,110 | 0,216 |
+| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, Meny, 7,90 kr / 0,013 kg | 26.12. | 607,69 | – | 0,456 | 0,213 | 0,536 |
+| **Sum** | 1 118,05 |  |  |  |  | **107,792** | 97,174 | 113,042 |
+| **Per porsjon (÷ 4)** |  |  |  |  |  | **26,948** | 24,294 | 28,261 |
 | Massedekning for pris | | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
@@ -110,7 +110,7 @@ Spiselig andel ([#645](https://github.com/peohol/etisk-mat/issues/645)): mengden
 - **Salt:** Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.
 - Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.
 - **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får tallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e), så klimatallet er komplett. Klimabeviset ligger i databasen og er eksportert til [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json), så fasittesten ser det ([#635](https://github.com/peohol/etisk-mat/issues/635)).
-- **Pris (#623, 26.12.2026):** Alle linjer har pris. Yoghurt og agurk er nye, og dill, hvitløk, olivenolje, sitronsaft, salt og pepper har fått nye prisrader. Agurk er den største kostnaden: 2 stk på 325 g gir 28,62 kr per stykk (335 g med det som ikke spises), litt under hylleprisen på 29,90 kr for 350 g. Agurk, hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645).
+- **Pris:** Alle linjer har pris, fornyet 26.12.2026 (#702). Agurk er den største kostnaden: 2 stk à 34,90 kr = 69,80 kr. Bare Oda har fersk pris på agurk. Agurken selges per stykk, så pakkevekten er standardvekten 325 g. Den er spiselig vekt, og prisen rettes derfor ikke. Hvitløk og dill selges hele, så prisen er regnet per spiselig kilo (#645).
 
 ## Sammenligning med appen
 
@@ -123,4 +123,4 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Protein / fett / karbo | 5,231 / 9,772 / 7,976 g | 5,231 / 9,772 / 7,976 g | likt |
 | Mettet / sukker / fiber / salt | 2,931 / 7,464 / 0,781 / 1,688 g | 2,931 / 7,464 / 0,781 / 1,688 g | likt |
 | Klima | 0,4138 kg CO2e, komplett | 0,4138 kg CO2e, komplett | likt etter at testen fikk klimabeviset for dill ([#635](https://github.com/peohol/etisk-mat/issues/635)) |
-| Pris (spenn) | 24,25 kr (20,13–25,09) | ikke sammenlignet etter #645 | fasiten er regnet på nytt med spiselig andel 26.12.2026; fasittesten sammenligner |
+| Pris (spenn) | 26,95 kr (24,29–28,26) | ikke sammenlignet etter #702 | fasiten er regnet på nytt etter prisfornyingen; fasittesten sammenligner |
