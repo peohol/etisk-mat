@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { IngredientGapDimension, Ingredient } from "@etisk-mat/domain";
-import { pendingReviewCandidateIds } from "@etisk-mat/domain";
+import { gapDimensionKey, pendingReviewCandidateIds } from "@etisk-mat/domain";
 import { loadLiveCatalogAllowlist } from "@etisk-mat/repository";
 import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
@@ -11,7 +11,7 @@ import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { selectPublishedNotLive } from "@/data/live-catalog-status";
 import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
-import { gapDimensionKey, hasServingsGap } from "@/data/ingredient-gaps-core";
+import { hasServingsGap } from "@/data/ingredient-gaps-core";
 import { candidateStatusLabel, GAP_DIMENSION_LABEL } from "../_components/labels";
 import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
 import {

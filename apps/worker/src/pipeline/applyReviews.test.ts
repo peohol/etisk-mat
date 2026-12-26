@@ -77,7 +77,7 @@ describe("planReviewApplication", () => {
     expect(plan.warnings.join(" ")).toContain("ing-finnes-ikke");
   });
 
-  it("rejected fjerner utkastet og advarer om oppskrifter som fortsatt refererer det", () => {
+  it("rejected lar utkastet stå med en advarsel så lenge en oppskrift bruker det", () => {
     const plan = planReviewApplication({
       draftIds: ["ing-feil"],
       recipes: [{ id: "recipe-2", ingredientIds: ["ing-feil", "ing-mvt-lok"] }],
@@ -85,9 +85,20 @@ describe("planReviewApplication", () => {
       canonicalIds,
     });
     expect(plan.rejectedIds).toEqual(["ing-feil"]);
-    expect(plan.removeDraftIds).toEqual(["ing-feil"]);
+    expect(plan.removeDraftIds).toEqual([]);
     expect(plan.recipeRemap).toEqual([]); // avvist ⇒ ingen automatisk ompeking
     expect(plan.warnings.join(" ")).toContain("recipe-2");
+  });
+
+  it("rejected fjerner utkastet når ingen oppskrift bruker det", () => {
+    const plan = planReviewApplication({
+      draftIds: ["ing-feil"],
+      recipes: [{ id: "recipe-2", ingredientIds: ["ing-mvt-lok"] }],
+      decisions: [decision("ing-feil", "rejected")],
+      canonicalIds,
+    });
+    expect(plan.removeDraftIds).toEqual(["ing-feil"]);
+    expect(plan.warnings).toEqual([]);
   });
 
   it("beslutning for et id som ikke lenger er utkast hoppes over (idempotent)", () => {

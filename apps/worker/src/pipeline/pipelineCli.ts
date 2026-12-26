@@ -473,8 +473,7 @@ export async function handleSubmit(
         message:
           `${result.candidate.lastError ?? "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)."}\n` +
           `  Kandidat ${candidateId} er HOLDT TILBAKE (blocked_on_ingredients) – IKKE til manuell vurdering.\n` +
-          `  Fyll dataene (kjør «acquire-gaps --candidate ${candidateId}» eller kurater ingrediensene),\n` +
-          `  re-innta kandidaten til «canonicalized» og kjør «submit --step evidence» på nytt.`,
+          `  Dataene fylles i agentkøen. «pnpm pipeline resume-held-back» slipper den videre når de er på plass.`,
       };
     }
     // Mal-uten-mengder-ruten (ADR 0163/0164): ALLE ingredienslinjer er uspesifiserte («etter smak»)/
@@ -947,7 +946,7 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
       "kjør acquire-gaps --candidate <id> (auto-innhent nye ingredienser), så submit --step canonicalize",
     canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
     blocked_on_ingredients:
-      "HOLDT TILBAKE (for tynn til noen skår, IKKE manuell review): fyll dataene (acquire-gaps/kurater), re-innta til canonicalized og kjør på nytt (se lastError)",
+      "HOLDT TILBAKE (for tynn til noen skår, IKKE manuell review): dataene fylles i agentkøen; kjør «pnpm pipeline resume-held-back» når de er på plass (se lastError)",
     evidence_gathered: "kjør submit --step score (deterministisk skåring)",
     scored: "svar på explain.prompt.md → submit --step explain",
     explained: "svar på equip.prompt.md → submit --step equip",

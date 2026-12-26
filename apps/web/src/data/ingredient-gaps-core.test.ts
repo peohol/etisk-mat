@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { gapDimensionKey } from "@etisk-mat/domain";
 import {
-  gapDimensionKey,
   groupRecipeDataGaps,
   hasServingsGap,
   missingGapDimensions,

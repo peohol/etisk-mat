@@ -1,4 +1,4 @@
-import type { IngredientGapDimension, Recipe } from "@etisk-mat/domain";
+import { gapDimensionKey, type IngredientGapDimension, type Recipe } from "@etisk-mat/domain";
 
 /*
  * Ren, testbar kjerne for hull-deteksjonen (Fase 5). Ingen server-/data-avhengigheter, så den kan
@@ -33,11 +33,6 @@ export interface GapLike {
   ingredientId: string;
   name: string;
   missing: IngredientGapDimension[];
-}
-
-/** Nøkkelen for ett (ingrediens, område)-hull. */
-export function gapDimensionKey(ingredientId: string, dimension: string): string {
-  return `${ingredientId}::${dimension}`;
 }
 
 /**

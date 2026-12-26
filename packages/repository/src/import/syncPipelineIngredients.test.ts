@@ -139,6 +139,20 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
     expect(added).toEqual(["brukt"]);
   });
 
+  it("et avbrudd midt i en ingrediens fullføres av neste kall, også kildesporingen", async () => {
+    const repos = makeRepos();
+    const upsert = repos.attributeProvenance.upsert.bind(repos.attributeProvenance);
+    repos.attributeProvenance.upsert = async () => {
+      throw new Error("avbrutt");
+    };
+    const raw = queue([]);
+    await expect(syncPipelineIngredients(repos, { raw, corpus })).rejects.toThrow("avbrutt");
+    repos.attributeProvenance.upsert = upsert;
+    const { added } = await syncPipelineIngredients(repos, { raw, corpus });
+    expect(added).toHaveLength(corpus.length);
+    expect((await repos.attributeProvenance.list()).length).toBeGreaterThan(0);
+  });
+
   it("stopper når tiden er ute, og neste kall tar resten", async () => {
     const repos = makeRepos();
     const raw = queue([draft("ing-a"), draft("ing-b")]);

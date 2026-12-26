@@ -11,8 +11,9 @@ import type { IngredientReviewDecision } from "@etisk-mat/domain";
  *   - matched_existing → oppskriftslinjer som peker på utkastet, pekes om til match-målet, og utkastet
  *                        fjernes (slått sammen). Målet er korpuset eller et utkast godkjent som nytt;
  *                        ugyldig/ukjent match-mål hoppes over (advarsel).
- *   - rejected       → utkastet fjernes. Oppskrifter som fortsatt refererer det, flagges (advarsel) –
- *                        en avvist ingrediens skal ikke stillytisk forsvinne fra en oppskrift.
+ *   - rejected       → utkastet fjernes når ingen oppskrift bruker det. Er det fortsatt i bruk, blir
+ *                        både utkast og beslutning stående (advarsel) – ellers ville oppskriften pekt på
+ *                        en ingrediens som ikke finnes.
  *
  * Beslutninger for id-er som ikke lenger er aktive utkast (allerede anvendt/fjernet) hoppes over, så
  * jobben er idempotent.
@@ -98,7 +99,11 @@ export function planReviewApplication(input: PlanReviewApplicationInput): Review
 
   const merges = [...mergeById.entries()].map(([draftId, targetId]) => ({ draftId, targetId }));
   const rejectedSet = new Set(rejectedIds);
-  const removeDraftIds = [...merges.map((m) => m.draftId), ...rejectedIds];
+  const usedIds = new Set(input.recipes.flatMap((recipe) => recipe.ingredientIds));
+  const removeDraftIds = [
+    ...merges.map((m) => m.draftId),
+    ...rejectedIds.filter((id) => !usedIds.has(id)),
+  ];
 
   const recipeRemap: { recipeId: string; remap: Record<string, string> }[] = [];
   for (const recipe of input.recipes) {
@@ -108,7 +113,7 @@ export function planReviewApplication(input: PlanReviewApplicationInput): Review
       if (target) remap[ingredientId] = target;
       if (rejectedSet.has(ingredientId)) {
         warnings.push(
-          `Oppskrift ${recipe.id} refererer den avviste ingrediensen ${ingredientId} – fjern eller erstatt den manuelt.`,
+          `Oppskrift ${recipe.id} bruker den avviste ingrediensen ${ingredientId}, så utkastet blir stående til linjen er fjernet eller erstattet.`,
         );
       }
     }
