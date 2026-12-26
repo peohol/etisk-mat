@@ -184,14 +184,9 @@ describe("hull måles også for oppskrifter som venter på vurdering", () => {
   const reference = loadPipelineReference();
   const draftIds = new Set(reference.ingredientDrafts.map((draft) => draft.id));
   const catalogueIds = new Set(publishedIngredients.map((ingredient) => ingredient.id));
-  const reviewableIds = [
-    ...new Set(
-      reference.reviewable.flatMap(({ recipe }) =>
-        recipe.ingredients.map((line) => line.ingredientId),
-      ),
-    ),
-  ];
-  const newCorpusIds = reviewableIds.filter((id) => !catalogueIds.has(id) && !draftIds.has(id));
+  const newCorpusIds = reference.pendingIngredientIds.filter(
+    (id) => !catalogueIds.has(id) && !draftIds.has(id),
+  );
   const ids = (list: readonly { id: string }[]) => new Set(list.map((item) => item.id));
 
   it("beholder hele katalogen og tar med nye korpus-ingredienser uten duplikater", () => {

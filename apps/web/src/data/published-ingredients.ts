@@ -86,28 +86,28 @@ function addResolvedIngredients(
 }
 
 /**
- * Katalogen UTVIDET med ingrediensene i oppskrifter som venter på vurdering (needs_review). Ren funksjon
- * (testbar uten Supabase). Brukes til å måle hull, så agentene kan skaffe data for en ny ingrediens
- * (f.eks. mozzarella i caprese) FØR oppskriften publiseres, i stedet for at den publiseres uten tall.
+ * Katalogen UTVIDET med ingrediensene i oppskrifter på vei gjennom pipelinen: til vurdering
+ * (needs_review) eller holdt tilbake av manglende ingrediensdata (blocked_on_ingredients). Uten de siste
+ * ville hullet som holder oppskriften tilbake, aldri blitt en oppgave. Ren funksjon (testbar uten Supabase).
+ * Brukes til å måle hull, så agentene kan skaffe data for en ny ingrediens (f.eks. mozzarella i caprese)
+ * FØR oppskriften publiseres, i stedet for at den publiseres uten tall.
  *
  * Korpus-ingredienser tas alltid med. Et pipeline-utkast tas bare med når det er godkjent som NY
  * ingrediens (`approvedNewDraftIds`): et uavgjort utkast kan senere slås sammen med en eksisterende
  * ingrediens, og da ville fyllingene blitt foreldreløse eller gitt avvikende data.
  */
 export interface ReviewableIngredientSource {
-  /** Ingrediens-id-ene i oppskriftene som venter på vurdering. */
+  /** Ingrediens-id-ene i oppskriftene som er på vei gjennom pipelinen. */
   ingredientIds: readonly string[];
   /** Pipeline-utkastene (ingredienser uten Matvaretabellen-motpart). */
   ingredientDrafts: readonly Ingredient[];
 }
 
-/** Oppskriftene som venter på vurdering, fra fil-køen. */
+/** Oppskriftene på vei gjennom pipelinen, fra fil-køen. */
 function pipelineReviewableSource(): ReviewableIngredientSource {
   const reference = loadPipelineReference();
   return {
-    ingredientIds: reference.reviewable.flatMap(({ recipe }) =>
-      recipe.ingredients.map((line) => line.ingredientId),
-    ),
+    ingredientIds: reference.pendingIngredientIds,
     ingredientDrafts: reference.ingredientDrafts,
   };
 }
@@ -282,7 +282,7 @@ export function resolveCanonicalIngredientId(input: string): string | undefined 
 
 /**
  * Ingrediensene agentene og «Mangler»-oversikten måler hull for (per forespørsel, DB∪seed): katalogen
- * pluss ingrediensene i oppskrifter som venter på vurdering. Slettede ingredienser er alltid utelatt.
+ * pluss ingrediensene i oppskrifter på vei gjennom pipelinen. Slettede ingredienser er alltid utelatt.
  */
 export async function loadGapCatalogueIngredients(): Promise<Ingredient[]> {
   const [catalogue, borrowExpansion, deletedKeys, decisions, overrides] = await Promise.all([

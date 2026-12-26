@@ -39,8 +39,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
-      (ADR 20261226-0mm0). Gjenstår: pilot E med første
-      bestilling til utføreren, pilot B, og deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
+      (ADR 20261226-0mm0). Pilot E og første bestilling til utføreren er verifisert, og nye
+      ingredienser fra en kjøring når nå agentkøen (ADR 20261226-gh79). Gjenstår: pilot B, at en
+      tilbakeholdt oppskrift går videre når dataene er på plass, og deretter fjerne
+      `/admin/ingredients` og «Send til ny kjøring».
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).

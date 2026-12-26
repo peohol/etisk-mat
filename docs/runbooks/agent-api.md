@@ -94,7 +94,7 @@ miljøhull kan agenter bare fylle når en avgjort regel gir lov med `fill_enviro
 godtar `subjectId` fra oppgaven, slug og databasens UUID, og svarer med den samme `id`-en som hull og oppgaver
 bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
 
-1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
+1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden, også for oppskrifter som er til vurdering eller holdt tilbake av manglende ingrediensdata.
 2. En kunnskapstråd tar ut en oppgave (`claim_task` med `kinds: ["fill_gap"]`), ser på ingrediensen
    (`get_ingredient`) og henter lovlige valg med `gap_options` (P&N-produktkategorier, kildedyr eller
    utlånere for næring; kodens forslag er bare et startpunkt).
@@ -248,7 +248,10 @@ Nye ingrediensutkast fra pipelinen avgjøres i agentkøen i stedet for i `/admin
 Dedup håndheves i kode; ingenting lagres før en uavhengig kontrollør har godkjent.
 
 1. `enqueue_new_ingredient_tasks` (koordinator) legger utkast uten beslutning inn som
-   `review_ingredient`-oppgaver. Idempotent; utkast som venter på kontroll hoppes over.
+   `review_ingredient`-oppgaver. Idempotent; utkast som venter på kontroll hoppes over. Handlingen
+   overfører først nye ingredienser fra siste sammenslåtte kjøring til databasen
+   (ADR 20261226-gh79); `fromPipeline` i svaret viser hvilke. Er `fromPipeline.remaining` over 0, kall
+   den igjen. Kall den når kjørings-PR-en er rullet ut.
 2. En kunnskapstråd tar oppgaven (`claim_task` med `kinds: ["review_ingredient"]`) og ser på
    `new_ingredient_candidates` (`ingredient` = slug eller id fra payload): `exactMatches` (samme navn,
    da er `create_new` ulovlig), `nearMatches` (rangerte nære treff, til vurdering), `createNewAllowed` og
