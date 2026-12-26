@@ -9,6 +9,8 @@
  *   - stykkvarer (stk)     → via gram-per-stykk (aldri en bunt, potte eller pakke med ukjent innhold)
  *   - varer i lake/olje    → avrent vekt når den er oppgitt; ellers en kildebelagt andel når en regel
  *                            gir lov (ADR 0191); ellers ingen pris
+ * Åpenbare feil i kildedataene (pakningsvekt som strider mot varenavnet, plassholderpris, pris nær null)
+ * gir en grunn i stedet for et tall.
  * Mangler tettheten/gram-per-stykk for en volum-/stykkvare, returneres en forklarende `reason` i
  * stedet for å gjette (kvalitetsgate, samme ånd som masse-/innhentingslagene ellers).
  */
@@ -20,6 +22,12 @@ import { drainedFractionFor } from "./drainedFraction";
 export type PricePerKgReason =
   | "missing_price"
   | "missing_weight"
+  /** Butikken har lagt inn en fast pris som ikke gjelder varen (`PLACEHOLDER_PRICE_NOK`). */
+  | "placeholder_price"
+  /** Oppgitt pakningsvekt strider klart mot størrelsen i varenavnet. */
+  | "package_size_conflict"
+  /** Kiloprisen er så lav at pris eller pakningsvekt må være feil. */
+  | "implausible_price"
   | "unknown_unit"
   | "missing_density"
   | "missing_gram_per_piece"
@@ -34,6 +42,9 @@ export type PricePerKgReason =
 export const PRICE_PER_KG_REASON_TEXT: Readonly<Record<PricePerKgReason, string>> = {
   missing_price: "mangler pris",
   missing_weight: "mangler pakningsstørrelse",
+  placeholder_price: "prisen er en plassholder fra butikken (nøyaktig 1000 kr), ikke varens pris",
+  package_size_conflict: "pakningsstørrelsen i Kassalapp strider mot størrelsen i varenavnet",
+  implausible_price: "kiloprisen er urimelig lav, så pris eller pakningsstørrelse må være feil",
   unknown_unit: "ukjent enhet på pakningen",
   missing_density:
     "volumvare, men ingen godkjent kilde (Matvaretabellen eller FAO/INFOODS) har tetthet for ingrediensen",
@@ -93,6 +104,11 @@ export interface ParsedWeight {
 
 /** Alle enheter vi kan tolke i et navn (vekt + volum), for navn-parseren. */
 const NAME_WEIGHT_UNITS = "kg|g|hg|mg|l|dl|cl|ml";
+/**
+ * Ett størrelses-token i et navn. Lookbehind `(?<![/\\d])` hindrer at brøk-størrelser som «1/2kg»
+ * feiltolkes som «2 kg».
+ */
+const NAME_SIZE = `(?<![/\\d])(\\d+(?:[.,]\\d+)?)\\s*(${NAME_WEIGHT_UNITS})\\b`;
 
 /**
  * Utleder pakkestørrelse fra et produktNAVN når de strukturerte feltene mangler. Bekreftet ved første
@@ -121,11 +137,8 @@ export function parseWeightFromName(name: string | null | undefined): ParsedWeig
     }
   }
 
-  // Enkelt størrelses-token: «1kg», «2000 g», «5 dl». Lookbehind `(?<!/)` hindrer at brøk-størrelser
-  // som «1/2kg» feiltolkes som «2 kg» – da returnerer vi heller undefined enn å gjette feil.
-  const single = new RegExp(`(?<![/\\d])(\\d+(?:[.,]\\d+)?)\\s*(${NAME_WEIGHT_UNITS})\\b`).exec(
-    text,
-  );
+  // Enkelt størrelses-token: «1kg», «2000 g», «5 dl».
+  const single = new RegExp(NAME_SIZE).exec(text);
   if (single) {
     const [, sizeStr, unit] = single;
     const size = Number(sizeStr?.replace(",", "."));
@@ -135,8 +148,31 @@ export function parseWeightFromName(name: string | null | undefined): ParsedWeig
 }
 
 /**
+ * Tegn på at varenavnet har flere antall, så det er uklart hva som telles: ytteremballasje («Kartong 6stk»),
+ * pakker («2 pk 6 stk», «12-pk 6stk») og regnestykker («6 stk x 2», «10+2 stk»).
+ */
+const AMBIGUOUS_COUNT =
+  /\b(?:kartong|eske|brett|kasse)\b|\d[\s-]*(?:pk|pakk|pakn)|\d\s*[x×+]|[x×+]\s*\d/iu;
+/** «18stk», «2 stk», men ikke «8-10 stk» eller «1/2 stk». */
+const NAME_COUNT = /(?<![\d.,/–-])(\d+)\s*(?:stk|stykk|stykker)(?![\p{L}])/giu;
+
+/**
+ * Antall stykk fra varenavnet («Egg Frittgående 18stk»), eller undefined når det ikke er entydig. «1 stk»
+ * leses ikke: det sier ikke mer enn at varen selges enkeltvis.
+ */
+export function parseCountFromName(name: string | null | undefined): ParsedWeight | undefined {
+  if (!name || AMBIGUOUS_COUNT.test(name)) return undefined;
+  const counts = [...name.matchAll(NAME_COUNT)].map((match) => Number(match[1]));
+  const [count] = counts;
+  if (counts.length !== 1 || count === undefined || count < 2) return undefined;
+  return { weight: count, unit: "stk" };
+}
+
+/**
  * Finner pakkestørrelse for et produkt: foretrekker de strukturerte feltene (`weight`/`weight_unit`),
- * og faller tilbake på navn-parseren når de mangler. Returnerer `source` for sporbarhet i beviset.
+ * og faller tilbake på vekt, volum eller antall i navnet når de mangler. Sier feltet bare «1 stk» om en vare
+ * med vekt i navnet («Sukker 10kg 10x1kg»), er det pakningen som er stykket, og navnets vekt gjelder.
+ * Returnerer `source` for sporbarhet i beviset.
  */
 export function resolveProductWeight(input: {
   weight?: number | null;
@@ -151,9 +187,11 @@ export function resolveProductWeight(input: {
     typeof input.weightUnit === "string" &&
     input.weightUnit.trim().length > 0
   ) {
-    return { weight: input.weight, unit: input.weightUnit, source: "field" };
+    const field = { weight: input.weight, unit: input.weightUnit };
+    const nameWeight = isOnePiece(field) ? parseWeightFromName(input.name) : undefined;
+    return nameWeight ? { ...nameWeight, source: "name" } : { ...field, source: "field" };
   }
-  const parsed = parseWeightFromName(input.name);
+  const parsed = parseWeightFromName(input.name) ?? parseCountFromName(input.name);
   return parsed ? { weight: parsed.weight, unit: parsed.unit, source: "name" } : undefined;
 }
 
@@ -175,6 +213,67 @@ const VOLUME_UNIT_TO_LITER: Record<string, number> = {
 };
 /** Enheter som betyr «stykk» – inkl. Kassalapps engelske `piece` og norske aliaser. */
 const PIECE_UNITS = new Set(["piece", "pieces", "pcs", "stk", "stk.", "stykk", "stykker", "stuks"]);
+
+function isPieceUnit(unit: string): boolean {
+  return PIECE_UNITS.has(unit.trim().toLowerCase());
+}
+
+/** «1 stk» sier bare at varen selges enkeltvis, ikke hvor mye pakningen inneholder. */
+function isOnePiece(size: ParsedWeight): boolean {
+  return size.weight === 1 && isPieceUnit(size.unit);
+}
+
+/** Størrelsen i grunnenhet (kg, liter eller stykk), så «500 g» og «0,5 kg» kan sammenlignes. */
+function baseSize(
+  size: ParsedWeight,
+): { kind: "mass" | "volume" | "piece"; amount: number } | undefined {
+  const unit = size.unit.trim().toLowerCase();
+  const kg = MASS_UNIT_TO_KG[unit];
+  if (kg !== undefined) return { kind: "mass", amount: size.weight * kg };
+  const liter = VOLUME_UNIT_TO_LITER[unit];
+  if (liter !== undefined) return { kind: "volume", amount: size.weight * liter };
+  return PIECE_UNITS.has(unit) ? { kind: "piece", amount: size.weight } : undefined;
+}
+
+/**
+ * Så mange ganger må oppgitt pakningsvekt avvike fra varenavnet før den regnes som feil. Avrent mot
+ * nettovekt og brutto mot netto gir ekte avvik på inntil det dobbelte.
+ */
+const SIZE_CONFLICT_FACTOR = 2;
+/** Antall i navnet som en størrelse kan være ganget med: «0,33l … 20stk», «3pk», «x 3». */
+const NAME_MULTIPLIER = /(\d+)\s*(?:stk|stykk|pk|pkn|pakke|pakker|pakning|x|×)|[x×]\s*(\d+)/giu;
+
+/** Næringsmengder i navnet («20g protein», «protein 20g») er ikke pakningens størrelse. */
+const NUTRIENTS = "protein|karbohydrat(?:er)?|fiber|fett|koffein";
+const NAME_PACKAGE_SIZE = new RegExp(
+  `(?<!(?<![\\p{L}])(?:${NUTRIENTS})\\s*)${NAME_SIZE}(?!\\s*(?:${NUTRIENTS})(?![\\p{L}]))`,
+  "gu",
+);
+
+/**
+ * Strider oppgitt pakningsvekt klart mot varenavnet («3pk 450g» oppgitt som 450 000 g)? Feltet godtas når
+ * det passer med én av størrelsene i navnet, alene eller ganget med et antall i navnet.
+ */
+function conflictsWithName(field: ParsedWeight, name: string): boolean {
+  const size = baseSize(field);
+  if (!size || size.kind === "piece") return false;
+  const text = name.toLowerCase();
+  const named = [...text.matchAll(NAME_PACKAGE_SIZE)]
+    .map((match) => baseSize({ weight: Number(match[1]!.replace(",", ".")), unit: match[2]! }))
+    .filter((candidate) => candidate?.kind === size.kind && candidate.amount > 0)
+    .map((candidate) => candidate!.amount);
+  if (named.length === 0) return false;
+  const multipliers = [
+    1,
+    ...[...text.matchAll(NAME_MULTIPLIER)].map((match) => Number(match[1] ?? match[2])),
+  ];
+  return !named.some((amount) =>
+    multipliers.some((count) => {
+      const ratio = size.amount / (amount * count);
+      return ratio <= SIZE_CONFLICT_FACTOR && ratio >= 1 / SIZE_CONFLICT_FACTOR;
+    }),
+  );
+}
 
 /**
  * Pakninger med ukjent innhold (bunt dill, potte basilikum, pakke egg): ett «stykk» av disse er ikke ett
@@ -276,6 +375,36 @@ export function parseDrainedWeight(
 }
 
 /**
+ * Fast pris enkelte butikker legger inn på ferskvarer som prises i butikken («Poteter Kokte pr Kg»,
+ * «Pizza … Stykke Husets»). 26.12.2026 var alle varer til nøyaktig 1000 kr slike varer eller gavekort.
+ */
+const PLACEHOLDER_PRICE_NOK = 1000;
+/**
+ * Skjønnsmessig nedre grense for en ekte kilopris. I et uttrekk på 3148 varer 26.12.2026 lå alle
+ * feilregistrerte pakninger på 0,14–0,15 kr/kg og den nest laveste gruppen på 5 kr/kg og oppover.
+ */
+const MIN_PLAUSIBLE_NOK_PER_KG = 0.5;
+
+function plausiblePrice(
+  price: number,
+  basis: PricePerKgOk["basis"],
+  packageKg: number,
+): PricePerKgResult {
+  const nokPerKg = price / packageKg;
+  return nokPerKg < MIN_PLAUSIBLE_NOK_PER_KG
+    ? { ok: false, reason: "implausible_price" }
+    : { ok: true, nokPerKg, basis, packageKg };
+}
+
+/** Avrent vekt oppgitt i varenavnet, ellers i Kassalapps beskrivelse. */
+function statedDrainedWeight(product: PricedProductInput): ParsedWeight | undefined {
+  return (
+    parseDrainedWeight(product.name, { allowTrailing: true }) ??
+    parseDrainedWeight(product.description)
+  );
+}
+
+/**
  * Regner et Kassalapp-produkt om til NOK/kg. Kaster aldri – returnerer `{ ok: false, reason }` når
  * omregningen ikke er forsvarlig (manglende pris/vekt/enhet eller manglende tetthet/gram-per-stykk).
  */
@@ -287,6 +416,7 @@ export function productToPricePerKg(
   if (price === undefined || price === null || !Number.isFinite(price) || price <= 0) {
     return { ok: false, reason: "missing_price" };
   }
+  if (price === PLACEHOLDER_PRICE_NOK) return { ok: false, reason: "placeholder_price" };
   const weight = input.weight;
   if (weight === undefined || weight === null || !Number.isFinite(weight) || weight <= 0) {
     return { ok: false, reason: "missing_weight" };
@@ -295,8 +425,7 @@ export function productToPricePerKg(
 
   const massFactor = MASS_UNIT_TO_KG[unit];
   if (massFactor !== undefined) {
-    const packageKg = weight * massFactor;
-    return { ok: true, nokPerKg: price / packageKg, basis: "weight", packageKg };
+    return plausiblePrice(price, "weight", weight * massFactor);
   }
 
   const literFactor = VOLUME_UNIT_TO_LITER[unit];
@@ -306,8 +435,7 @@ export function productToPricePerKg(
       return { ok: false, reason: "missing_density" };
     }
     // kg = liter × (kg/l); kg/l == g/ml == densityGramPerMl.
-    const packageKg = weight * literFactor * density;
-    return { ok: true, nokPerKg: price / packageKg, basis: "volume", packageKg };
+    return plausiblePrice(price, "volume", weight * literFactor * density);
   }
 
   if (BUNDLE_UNITS.has(unit)) return { ok: false, reason: "bundle_not_piece" };
@@ -317,8 +445,7 @@ export function productToPricePerKg(
     if (gpp === undefined || !Number.isFinite(gpp) || gpp <= 0) {
       return { ok: false, reason: "missing_gram_per_piece" };
     }
-    const packageKg = (weight * gpp) / 1000;
-    return { ok: true, nokPerKg: price / packageKg, basis: "piece", packageKg };
+    return plausiblePrice(price, "piece", (weight * gpp) / 1000);
   }
 
   return { ok: false, reason: "unknown_unit" };
@@ -332,6 +459,8 @@ export interface PricedProductInput {
   weight_unit?: string | null;
   /** Pakkeprisen i NOK, allerede hentet ut (`currentPriceNok`). */
   currentPrice?: number | null;
+  /** Størrelsen andre butikker oppgir for samme strekkode (`withSharedPackageSize`). */
+  sharedSize?: ParsedWeight;
 }
 
 /** Pakkestørrelsen prisen ble delt på, og hvor den kom fra. */
@@ -374,16 +503,17 @@ function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWei
  *  2. Ligger varen i væske uten oppgitt avrent vekt, avvises den (`drained_weight_unknown`), med mindre en
  *     regel gir lov til standardens kildebelagte andel (ADR 0191).
  *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk, og en
- *     potteplantes vekt (med jord og potte) brukes aldri (`potted_plant`).
+ *     potteplantes vekt (med jord og potte) brukes aldri (`potted_plant`). Strider feltet klart mot navnet,
+ *     brukes det ikke (`package_size_conflict`). Mangler størrelsen, eller står det
+ *     bare «1 stk», gjelder den andre butikker er enige om
+ *     for samme strekkode (`withSharedPackageSize`).
  * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet.
  */
 export function productPricePerKg(
   product: PricedProductInput,
   ctx: PricePerKgContext = {},
 ): ProductPricePerKgResult {
-  const drained =
-    parseDrainedWeight(product.name, { allowTrailing: true }) ??
-    parseDrainedWeight(product.description);
+  const drained = statedDrainedWeight(product);
   let pkg: ResolvedPackageWeight | undefined;
   if (drained) {
     pkg = { ...drained, source: "drained" };
@@ -397,19 +527,21 @@ export function productPricePerKg(
       weightUnit: product.weight_unit,
       name: product.name,
     });
+    if (pkg?.source === "field" && conflictsWithName(pkg, product.name)) {
+      return { ok: false, reason: "package_size_conflict", package: pkg };
+    }
+    if (product.sharedSize && (!pkg || isOnePiece(pkg))) {
+      pkg = { ...product.sharedSize, source: "other_store" };
+    }
   }
   if (!pkg) return { ok: false, reason: "missing_weight" };
   // En potteplante veies med jord og potte: kiloprisen ville bli flere ganger for lav (pilotfunn
   // 2026-12-10: basilikum, koriander, persille og dill på 94–134 kr/kg mot 750–1000 kr/kg for skårne).
-  if (POTTED_PATTERN.test(product.name) && !PIECE_UNITS.has(pkg.unit.trim().toLowerCase())) {
+  if (POTTED_PATTERN.test(product.name) && !isPieceUnit(pkg.unit)) {
     return { ok: false, reason: "potted_plant", package: pkg };
   }
   // «1 stk» som egentlig er én bunt/potte/pakke: antallet sier ingenting om hvor mange stykk som er i.
-  if (
-    pkg.weight === 1 &&
-    PIECE_UNITS.has(pkg.unit.trim().toLowerCase()) &&
-    BUNDLE_PATTERN.test(product.name)
-  ) {
+  if (isOnePiece(pkg) && BUNDLE_PATTERN.test(product.name)) {
     return { ok: false, reason: "bundle_not_piece", package: pkg };
   }
   const price = productToPricePerKg(
@@ -417,4 +549,54 @@ export function productPricePerKg(
     ctx,
   );
   return { ...price, package: pkg };
+}
+
+/**
+ * Koder butikkene lager selv (GS1-prefiks 02, 04 og 20–29, og korte koder): samme kode kan være ulike varer
+ * i ulike kjeder.
+ */
+function isGlobalBarcode(ean: string): boolean {
+  if (!/^\d{8,14}$/.test(ean)) return false;
+  if (ean.length === 8) return !/^[02]/.test(ean);
+  return !/^(?:0[24]|2)/.test(ean.padStart(14, "0").slice(1));
+}
+
+/** Største forskjell (andel) mellom to oppgitte størrelser som fortsatt regnes som samme pakning. */
+const SAME_SIZE_TOLERANCE = 0.02;
+
+/**
+ * Gir butikkene den størrelsen de andre butikkene oppgir for samme strekkode, når
+ * alle som oppgir en, er enige. Gjelder ikke butikkenes egne koder eller varer i lake eller med oppgitt avrent vekt (der blandes netto og
+ * avrent vekt). `offers` er samme strekkode i ulike butikker.
+ */
+export function withSharedPackageSize<T extends PricedProductInput>(
+  ean: string | null | undefined,
+  offers: readonly T[],
+): Array<T & { sharedSize?: ParsedWeight }> {
+  const isInLiquid = (offer: T) =>
+    isLiquidPacked(offer.name) || statedDrainedWeight(offer) !== undefined;
+  if (!isGlobalBarcode(ean?.trim() ?? "") || offers.some(isInLiquid)) {
+    return [...offers];
+  }
+  const sizes = offers.flatMap((offer) => {
+    const size = resolveProductWeight({
+      weight: offer.weight,
+      weightUnit: offer.weight_unit,
+      name: offer.name,
+    });
+    const base = size && baseSize(size);
+    if (!size || !base || conflictsWithName(size, offer.name)) return [];
+    return isOnePiece(size) ? [] : [{ size, base }];
+  });
+  const [first] = sizes;
+  const agreed =
+    first !== undefined &&
+    sizes.every(
+      ({ base }) =>
+        base.kind === first.base.kind &&
+        Math.abs(base.amount - first.base.amount) <= first.base.amount * SAME_SIZE_TOLERANCE,
+    );
+  if (!agreed) return [...offers];
+  const sharedSize = { weight: first.size.weight, unit: first.size.unit };
+  return offers.map((offer) => ({ ...offer, sharedSize }));
 }

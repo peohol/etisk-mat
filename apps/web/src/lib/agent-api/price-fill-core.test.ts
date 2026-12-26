@@ -534,3 +534,79 @@ describe("prissøket mot Kassalapp (#637)", () => {
     expect(kassalappErrorMessage(new Error("nett"))).not.toContain("sekunder");
   });
 });
+
+describe("butikker og kilopriser som ikke stemmer (#642)", () => {
+  const egg = (store: string, price: number, weight: number | null) =>
+    ({
+      name: "Egg Frittgående 18stk S/M First Price",
+      ean: "7035620053573",
+      current_price: price,
+      weight,
+      weight_unit: weight === null ? null : "piece",
+      store: { name: store },
+    }) as KassalappProduct;
+  const observeProducts = (ean: string, products: KassalappProduct[], ctx = {}) =>
+    observeFromEans({
+      ingredientId: "ing-mvt-egg",
+      eans: [ean],
+      ctx,
+      retrievedAt: "2026-12-26T06:00:00.000Z",
+      fetchByEan: async () => products,
+    });
+
+  it("alle fire butikkene teller med for egg der én mangler størrelsen", async () => {
+    // Butikken i midten av 39,90 / 59,90 / 61,40 / 64,90 er 59,90 kr. 18 × 55 g = 0,99 kg → 60,51 kr/kg.
+    const result = await observeProducts(
+      "7035620053573",
+      [
+        egg("KIWI", 39.9, null),
+        egg("Meny", 61.4, 18),
+        egg("SPAR", 59.9, 18),
+        egg("Joker", 64.9, 18),
+      ],
+      { gramPerPiece: 55 },
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      notes: [],
+      observation: { nokPerKg: 60.51, store: "SPAR" },
+    });
+  });
+
+  it("svaret sier hvor størrelsen kommer fra og hvilke butikker som falt ut", async () => {
+    const ean = "3083681127621";
+    const corn = (store: string, name: string, price: number, weight: number | null) =>
+      ({ ...product(ean, price, weight ?? 0, "g", store), name, weight }) as KassalappProduct;
+    const result = await observeProducts(ean, [
+      corn("Meny", "Gourmetmais Crispy 3pk 450g", 66.9, 450000),
+      corn("Coop", "Bonduelle Gourmetmais Crispy 3pk", 51.9, null),
+      corn("Oda", "Gourmetmais 3pk 450g", 0, 450),
+    ]);
+    if (!result.ok) throw new Error("forventet pris");
+    // 51,90 kr / 0,45 kg.
+    expect(result.observation).toMatchObject({
+      nokPerKg: 115.33,
+      store: "Coop",
+      weightSource: "other_store",
+    });
+    expect(result.notes).toHaveLength(1);
+    expect(result.notes[0]).toContain("Meny (pakningsstørrelsen i Kassalapp strider");
+    expect(describePriceObservation("Mais", result.observation)).toContain("fra andre butikker");
+  });
+
+  it("merker en kilopris langt fra de andre treffene, og setter den sist", () => {
+    const sugar = (n: number, name: string, price: number, weight: number, unit = "g") =>
+      ({ ...product(`700000000001${n}`, price, weight, unit), name }) as KassalappProduct;
+    const products = [
+      sugar(0, "Sukker løst", 40, 1, "piece"), // 40 kr / 2 g = 20 000 kr/kg
+      ...[1, 2, 3, 4, 5].map((n) => sugar(n, `Sukker ${n}`, 20 + n, 1000)),
+      sugar(6, "Sukker Brunt", 50, 500), // 100 kr/kg: dyrere, men ikke uvanlig
+    ];
+    const ranked = rankPriceCandidates(products, "sukker", { gramPerPiece: 2 });
+    expect(ranked.at(-1)).toMatchObject({ name: "Sukker løst", flags: ["uvanlig kilopris"] });
+    expect(ranked.filter((candidate) => candidate.flags.length > 0)).toHaveLength(1);
+    // Med for få treff vet vi ikke hva som er vanlig.
+    const few = rankPriceCandidates(products.slice(0, 4), "sukker", { gramPerPiece: 2 });
+    expect(few.every((candidate) => candidate.flags.length === 0)).toBe(true);
+  });
+});

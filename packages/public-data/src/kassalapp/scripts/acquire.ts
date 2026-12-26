@@ -22,7 +22,7 @@ import {
   currentPriceNok,
   type KassalappProduct,
 } from "../api";
-import { productPricePerKg, type PricePerKgContext } from "../price";
+import { productPricePerKg, withSharedPackageSize, type PricePerKgContext } from "../price";
 import { buildKassalappPriceEvidence } from "../evidence";
 import { KASSALAPP_PRICE_DENYLIST } from "../priceDenylist";
 
@@ -97,7 +97,7 @@ async function main(): Promise<number> {
   console.log(`Fant ${products.length} produkter for EAN ${ean}.`);
 
   let chosen: { product: KassalappProduct; nokPerKg: number; packageKg: number } | undefined;
-  for (const product of products) {
+  for (const product of withSharedPackageSize(ean, products)) {
     const price = productPricePerKg({ ...product, currentPrice: currentPriceNok(product) }, ctx);
     if (price.ok) {
       chosen = { product, nokPerKg: price.nokPerKg, packageKg: price.packageKg };

@@ -25,7 +25,7 @@ import {
   currentPriceNok,
   type KassalappProduct,
 } from "../api";
-import { productPricePerKg } from "../price";
+import { productPricePerKg, withSharedPackageSize } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
 import { KASSALAPP_NONREPRESENTATIVE_MARKERS } from "../nameSearchExclusions";
 import { computePriceBand, type PriceBand } from "../priceBand";
@@ -106,7 +106,7 @@ async function collectCandidates(
   const candidates: Candidate[] = [];
 
   // Pinnet EAN – stabil identitet, flere butikker.
-  for (const product of await productsByEan(m.ean)) {
+  for (const product of withSharedPackageSize(m.ean, await productsByEan(m.ean))) {
     const c = toCandidate(m, product, density, gpp, retrievedAt);
     if (c) candidates.push(c);
   }

@@ -45,8 +45,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).
-- [ ] Prissøket henter flere treff: Kunnskap kjører de 18 søkene på nytt og lukker saken
-      ([#637](https://github.com/peohol/etisk-mat/issues/637), høy).
+- [ ] Prissøket kjenner butikkenes navn på ingrediensene, som «cayennepepper»
+      ([#638](https://github.com/peohol/etisk-mat/issues/638), middels).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] Publiseringsklar og linjer uten løst masse: gjenstår å ta med underoppskrifter når den første
