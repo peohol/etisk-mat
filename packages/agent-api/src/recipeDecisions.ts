@@ -11,7 +11,7 @@ import {
 import type { ActionDefinition, ActionResult } from "./actions";
 import { BLOCKED_BY_REVIEW } from "./clarification";
 import type { AgentApiPorts } from "./ports";
-import type { RecipeIssueRecipe } from "./recipeIssues";
+import { CandidateScope, inScope, type RecipeIssueRecipe } from "./recipeIssues";
 import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers } from "./taskHold";
 
 /**
@@ -250,12 +250,13 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
         .array(z.enum(AGENT_DECIDABLE_CANDIDATE_STATUSES))
         .min(1)
         .default([...AGENT_DECIDABLE_CANDIDATE_STATUSES]),
+      candidateIds: CandidateScope,
     })
     .strict();
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_recipe_decision_tasks",
     description:
-      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår, uten lagrede løsninger som ikke er innført, uten problemer trinn C kan løse, og som ikke er beholdt (keep) på de samme filene. statuses avgrenser til needs_review eller blocked_on_ingredients. Idempotent.",
+      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår, uten lagrede løsninger som ikke er innført, uten problemer trinn C kan løse, og som ikke er beholdt (keep) på de samme filene. statuses avgrenser til needs_review eller blocked_on_ingredients, candidateIds til disse oppskriftene. Idempotent.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
@@ -270,6 +271,7 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
       const ready = views.filter(
         (view) =>
           input.statuses.includes(view.status) &&
+          inScope(view.candidateId, input.candidateIds) &&
           readyForDecision(view, kept) &&
           !underReview.has(view.candidateId),
       );

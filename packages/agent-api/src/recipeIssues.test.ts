@@ -267,6 +267,14 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
     expect(
       await dispatch(ports, KEY_FOR.kontroll, { action: "request_recipe_reruns" }),
     ).toMatchObject({ code: "forbidden" });
+    // Avgrenset til en annen oppskrift skjer ingenting.
+    expect(
+      await dispatch(ports, KEY_FOR.koordinator, {
+        action: "request_recipe_reruns",
+        input: { candidateIds: ["en-annen"] },
+      }),
+    ).toMatchObject({ ok: true, data: { outcome: "nothing_to_run" } });
+    expect(reruns).toEqual([]);
     const run = await dispatch(ports, KEY_FOR.koordinator, { action: "request_recipe_reruns" });
     expect(run).toMatchObject({ ok: true, data: { outcome: "sent" } });
     expect(reruns).toEqual([[CANDIDATE]]);

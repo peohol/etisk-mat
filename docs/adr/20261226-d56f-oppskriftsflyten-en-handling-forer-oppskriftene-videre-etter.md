@@ -1,6 +1,6 @@
 # ADR 20261226-d56f: Oppskriftsflyten: én handling fører oppskriftene videre etter en kjøring
 
-- Status: Akseptert (at timesvakten kaller handlingen, krever Peders ja, se punkt 6)
+- Status: Akseptert (timesvakten på prøve etter Peders ja, se punkt 6)
 - Dato: 2026-12-26
 - Bygger på: ADR 0177 (agent-API og kø), ADR 0181 (kjøringslås), ADR 0188 (innsendinger), ADR 0192
   (utføreren), ADR 20261226-gh79 og 20261226-z9zq (nye ingredienser og tilbakeholdte oppskrifter)
@@ -32,7 +32,8 @@ innsendinger kunne gitt 20 samtidige PR-er mot de samme filene.
    viser det sammen med kjøringer eldre enn tre timer, ledd som feilet og innsendinger som står fast.
 6. **Eier:** timesvakten i Etisk mat Dev kaller handlingen hver time og melder fra om det som venter
    ([runbook](../runbooks/oppskriftsflyten.md)). Det er en ny fullmakt for en planlagt oppgave (AGENTS.md,
-   «Mandat og godkjenning» punkt 3). Peder svarte 26.12.2026: på prøve, bare for de fire pilotoppskriftene. Utenfor
+   «Mandat og godkjenning» punkt 3). Peder svarte 26.12.2026: på prøve, bare for de fire pilotoppskriftene, og
+   vakten avgrenser kallet til dem (`candidateIds`). Utenfor
    prøven er koordinatoren i Dev eier. Kunnskap kaller den selv når en runde er ferdig.
 7. **Tilbakeholdte oppskrifter** (`blocked_on_ingredients`) får ingen vurderingsoppgave fra flyten: de trenger
    data, og en slik oppgave ville stoppet kjøringen de venter på. Mangler dataene fortsatt, og ingen ledig

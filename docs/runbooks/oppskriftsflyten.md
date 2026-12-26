@@ -10,16 +10,29 @@ Hvem som gjør hva mellom kjøringene (ADR 20261226-d56f). Repo-eier trenger ikk
 | Løse oppgavene | Arbeidstråd i Kunnskap | Melding fra koordinatoren i Dev |
 | Kontrollere løsningene | Egen kontrolltråd i Kunnskap | Kunnskaps koordinator |
 
-**Fullmakt (Peder, 26.12.2026): på prøve med de fire pilotoppskriftene.** Timesvakten får kalle handlingen til
-arme riddere, pasta med spinat og pekannøtter, søtpotetfries med lønnesirup og timatim fitfit er vurdert. Den
-store piloten krever et nytt ja. Utenfor prøven, eller når vakten er nede, kaller koordinatoren i Dev
+**Fullmakt (Peder, 26.12.2026): på prøve med de fire pilotoppskriftene.** Timesvakten får kalle handlingen til de
+fire er vurdert, alltid avgrenset til dem:
+
+```json
+{
+  "candidateIds": [
+    "b76c4a50-5080-40a4-896e-0f03b48ab97a",
+    "9132d963-6c53-4a04-9e70-c15e5b250eb4",
+    "648b66c7-5fcb-4bf7-8a5c-a4ffad48e9d8",
+    "01ba9fc9-c98c-4a86-accb-a36e0c3b8158"
+  ]
+}
+```
+
+(Arme riddere, pasta med spinat og pekannøtter, søtpotetfries med lønnesirup, timatim fitfit.) Den store
+piloten krever et nytt ja. Utenfor prøven, eller når vakten er nede, kaller koordinatoren i Dev
 handlingen når en kjørings-PR er rullet ut.
 
 ## Timesvaktens runde
 
-0. **Gjelder prøven ennå?** Kall `list_recipe_decisions` og `list_recipe_imports`. Står det en annen oppskrift
-   enn de fire der, eller er alle fire ferdig vurdert: ikke kall flyten. Si fra til koordinatoren én gang.
-1. Kall `advance_recipe_flow` (connectoren «Etisk mat arbeid»). Svarer den `callAgain`, kall den igjen med en
+0. **Gjelder prøven ennå?** Kall `list_recipe_decisions`. Står ingen av de fire der lenger, er de vurdert og
+   prøven over: ikke kall flyten. Si fra til koordinatoren én gang.
+1. Kall `advance_recipe_flow` med `candidateIds` fra fullmakten (connectoren «Etisk mat arbeid»). Svarer den `callAgain`, kall den igjen med en
    gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et punkt under `attention`.
 2. **Oppgaver til Kunnskap:** er `waiting.work` eller `waiting.review` ikke tom, og `waiting.fingerprint` er en
    annen enn i `/mnt/project-files/vakt/oppskriftsflyt.json`: send koordinatoren én melding med
@@ -35,7 +48,8 @@ handlingen når en kjørings-PR er rullet ut.
 4. Ellers: ingenting å melde.
 
 Mangler handlingen i connectoren, søk igjen etter et minutt. En økt som startet før et verktøy kom, får det
-aldri: da må vakten flyttes til en ny tråd. Si fra til koordinatoren.
+aldri: da må vakten flyttes til en ny tråd. Si fra til koordinatoren. Blir `candidateIds` avvist, gjelder det
+samme: kall aldri flyten uten avgrensningen under prøven.
 
 Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skrivehandlinger.
 
