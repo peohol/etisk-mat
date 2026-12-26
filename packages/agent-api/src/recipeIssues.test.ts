@@ -1475,6 +1475,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
           grams: 9,
           friedGrams: 237,
           fatPer100Gram: 82,
+          otherFats: [],
           notCounted: ["Vanilje"],
           dependsOnPositions: [0, 1, 2, 4],
         },
@@ -1544,6 +1545,22 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       const oil = line(7, "Rapsolje", { ingredientId: "ing-mvt-rapsolje", note: "til steking" });
       const two = await start({ others: [EGG, MILK, TOAST, oil] });
       expect(await two.propose(9, TOASTED)).toMatchObject(noBasis);
+    });
+
+    it("annet fett uten nevnt bruk navngis, så agenten og kontrolløren leser stegene", async () => {
+      const oil = line(7, "Rapsolje", {
+        ingredientId: "ing-mvt-rapsolje",
+        displayQuantity: 1,
+        displayUnit: "ss",
+        sourceLines: ["1 ss rapsolje"],
+      });
+      const { propose, check } = await start({ others: [EGG, MILK, TOAST, oil] });
+      const wrong = JSON.stringify(await propose(15, TOASTED));
+      expect(wrong).toContain("«Rapsolje»");
+      expect(wrong).toContain("samme panne");
+      // Oljen kan høre til en dressing, så den stopper ikke smøret av seg selv.
+      expect(await propose(9, TOASTED)).toMatchObject({ ok: true });
+      expect(check().payload).toMatchObject({ derivedQuantity: { otherFats: ["Rapsolje"] } });
     });
 
     it("linjene må finnes, ikke være valgfrie og ikke være fettet selv", async () => {

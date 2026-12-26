@@ -124,7 +124,9 @@ regnes med i skårene.
     ganger med den kildebelagte vekten av linjene og deler på fettinnholdet i varen (smør 82 %), så det
     er smøret, ikke fettet, som står på linjen. Leseren ser «ca. 9 g smør» og «anslått mengde». Koden gir
     ingen mengde når kilden oppgir den selv, ved frityr (pkt. 11), når noe av det som stekes mangler vekt
-    eller er valgfritt, eller når oppskriften har to slags stekefett (tallet gjelder alt fettet samlet).
+    eller er valgfritt, eller når en annen linje også er fett til steking (tallet gjelder alt fettet
+    samlet). Annet fett regelen gjelder for, men der linjen ikke sier hva det brukes til, navngis i
+    forslaget (`otherFats`): agenten og kontrolløren leser stegene og stopper hvis det går i samme panne.
     Steking i ovn og fett til å smøre en form er ikke med i regelen; det må agenten og kontrolløren lese av
     stegene. Endres mengden av det som stekes etterpå, regnes ikke stekefettet om av seg selv. En linje
     med åpent spørsmål om ingredienskoblingen kan brukes når det lagrede svaret bare bekrefter den
