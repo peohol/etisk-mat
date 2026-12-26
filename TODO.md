@@ -23,7 +23,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 ## Nå
 
-- [ ] Uavhengig fasit for beregninger på hele oppskrifter
+- [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og
       rød linsesuppe testes i [`docs/scoring/fasit/`](docs/scoring/fasit/README.md). Dev-avvikene
@@ -35,8 +35,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#623](https://github.com/peohol/etisk-mat/issues/623)). Speilegg er regnet med pepper og
       havsalt, som på nettstedet. `get_recipe` viser oppskriften med redaktørendringer, og fasittesten
       krever at linjene er de leseren får (`pnpm fasit:sjekk`,
-      [#649](https://github.com/peohol/etisk-mat/issues/649)). Gjenstår: Kunnskap prøver dette og lukker
-      #603.
+      [#649](https://github.com/peohol/etisk-mat/issues/649)). Kunnskap har prøvd testen og lukket saken.
 - [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook

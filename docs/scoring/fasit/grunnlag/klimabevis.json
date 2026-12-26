@@ -1,11 +1,11 @@
 {
-  "exportedAt": "2026-12-26T05:31:02.836Z",
+  "exportedAt": "2026-12-26T06:17:10.940Z",
   "source": "Klimabevisene skåringen bruker fra ingredient_admin_evidence (DEV-databasen), eksportert med pnpm fasit:klimagrunnlag",
   "evidence": [
     {
-      "id": "ev-pn-co2e-e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "id": "ev-pn-co2e-ing-bonnespirer",
       "subjectType": "ingredient",
-      "subjectId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "subjectId": "ing-bonnespirer",
       "claim": "Bønnespirer: 1.79 kg CO2e per kg (Poore & Nemecek 2018, globalt snitt)",
       "dimension": "environment",
       "value": 1.79,
@@ -29,9 +29,9 @@
       "notes": "Globalt snitt (Mean) fra Poore & Nemecek 2018, datasett S2 «Results - Retail Weight». Globale snitt; norsk kontekst må vurderes per vare."
     },
     {
-      "id": "ev-pn-land-e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "id": "ev-pn-land-ing-bonnespirer",
       "subjectType": "ingredient",
-      "subjectId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "subjectId": "ing-bonnespirer",
       "claim": "Bønnespirer: 15.57 m² land per kg/år (Poore & Nemecek 2018, globalt snitt)",
       "dimension": "environment",
       "value": 15.57,
@@ -55,9 +55,9 @@
       "notes": "Globalt snitt (Mean) fra Poore & Nemecek 2018, datasett S2 «Results - Retail Weight». Globale snitt; norsk kontekst må vurderes per vare."
     },
     {
-      "id": "ev-pn-po4e-e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "id": "ev-pn-po4e-ing-bonnespirer",
       "subjectType": "ingredient",
-      "subjectId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "subjectId": "ing-bonnespirer",
       "claim": "Bønnespirer: 17.08 g PO4e per kg (eutrofiering) (Poore & Nemecek 2018, globalt snitt)",
       "dimension": "environment",
       "value": 17.08,
@@ -81,9 +81,9 @@
       "notes": "Globalt snitt (Mean) fra Poore & Nemecek 2018, datasett S2 «Results - Retail Weight». Globale snitt; norsk kontekst må vurderes per vare."
     },
     {
-      "id": "ev-pn-so2e-e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "id": "ev-pn-so2e-ing-bonnespirer",
       "subjectType": "ingredient",
-      "subjectId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "subjectId": "ing-bonnespirer",
       "claim": "Bønnespirer: 22.07 g SO2e per kg (forsuring) (Poore & Nemecek 2018, globalt snitt)",
       "dimension": "environment",
       "value": 22.07,
@@ -107,9 +107,9 @@
       "notes": "Globalt snitt (Mean) fra Poore & Nemecek 2018, datasett S2 «Results - Retail Weight». Globale snitt; norsk kontekst må vurderes per vare."
     },
     {
-      "id": "ev-pn-watersc-e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "id": "ev-pn-watersc-ing-bonnespirer",
       "subjectType": "ingredient",
-      "subjectId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "subjectId": "ing-bonnespirer",
       "claim": "Bønnespirer: 22477.4 L-ekv per kg (knapphetsvektet vann) (Poore & Nemecek 2018, globalt snitt)",
       "dimension": "environment",
       "value": 22477.4,
