@@ -228,7 +228,7 @@ export function recipeServingsBasis(recipe: Recipe): RecipeServingsBasis {
 }
 
 function servingsChange(before: Recipe, after: Recipe): ServingsChange {
-  const { totalGrams, totalKcal } = recipeServingsBasis(before);
+  const { totalGrams, totalKcal } = recipeServingsBasis(after);
   const perServing = (total: number | null) =>
     total === null ? null : Math.round(total / after.servings);
   return {

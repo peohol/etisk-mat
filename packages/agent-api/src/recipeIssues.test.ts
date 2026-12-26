@@ -599,6 +599,8 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         unitLabel: "skive",
         sourceFoodName: "Loff, kjøpt",
       },
+      // Linjen husker mengden per person, så den følger et nytt antall porsjoner (#674).
+      resolution: { structuredPayload: { displayQuantity: 160, gramPerServing: 40 } },
     });
   });
 

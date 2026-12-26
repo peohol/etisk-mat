@@ -152,7 +152,8 @@
       "section": "Garnityr",
       "optional": false,
       "form": "i terninger, stekt sprø",
-      "isGarnish": true
+      "isGarnish": true,
+      "gramPerServing": 40
     }
   ],
   "equipment": [

@@ -130,7 +130,8 @@ export function applyRecipeOverride(recipe: Recipe, override: RecipeOverride): R
 
   return Recipe.parse({
     ...recipe,
-    ingredients: override.ingredients,
+    // Redaktørens mengder gjelder slik de står, også når antallet porsjoner endres samtidig (#674).
+    ingredients: override.ingredients.map(({ gramPerServing: _portion, ...line }) => line),
     ...(overriddenSteps
       ? {
           structuredSteps: overriddenSteps,

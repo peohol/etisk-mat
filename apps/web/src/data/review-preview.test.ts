@@ -232,6 +232,32 @@ describe("set_servings (#674)", () => {
     });
   });
 
+  it("viser at tilbehør regnet per person følger det nye antallet", () => {
+    // 50 g per person: 100 g for 2, 300 g for 6. Hele retten 400 + 300 = 700 g, 117 g per porsjon.
+    const withSide = makeRecipe([
+      ...recipe.ingredients,
+      line({
+        ingredientId: "ing-mvt-hvetemel",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+        gramPerServing: 50,
+      }),
+    ]);
+    const estimated: Recipe = { ...withSide, servingsNotInSource: true };
+    const [issue] = detectMissingServingsReviewIssues("cand-1", estimated, TS);
+    const preview = buildResolutionPreview({
+      recipe: estimated,
+      issue: issue!,
+      resolution: resolution(issue!.id, "set_servings", { structuredPayload: { servings: 6 } }),
+      now: NOW,
+    });
+    expect(preview.ingredientChanges).toHaveLength(1);
+    expect(preview.ingredientChanges[0]?.after).toContain("300 g");
+    expect(preview.servingsChange).toMatchObject({ after: 6, gramsPerServing: 117 });
+  });
+
   it("sier at grunnlaget mangler når ingrediensen er ukjent", () => {
     const unknown = makeRecipe([
       line({ ingredientId: "ing-finnes-ikke", unspecifiedQuantity: true }),

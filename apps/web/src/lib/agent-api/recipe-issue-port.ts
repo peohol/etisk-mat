@@ -178,6 +178,7 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
       optional: line.optional,
       unspecifiedQuantity: line.unspecifiedQuantity === true,
       section: line.section ?? null,
+      ...(line.gramPerServing ? { gramPerServing: line.gramPerServing } : {}),
       ...(line.sourceLines ? { sourceLines: line.sourceLines } : {}),
     })),
     equipment: recipe.equipment,

@@ -43,7 +43,9 @@ fikk kategorien «annet».
    og den kan vises. `servingsNotInSource` blir stående, også når redaktøren endrer antallet. En ny
    standardisering fjerner godkjenningen, og modellen kan ikke sette noen av merkene. Handlingen gjelder
    også oppskrifter som ble ferdige før regelen kom (`acceptsReviewDecision`, unntak fra ADR 0170). En
-   standardporsjon per person regnes først ut når antallet er avgjort.
+   standardporsjon per person regnes først ut når antallet er avgjort. Linjen husker mengden per person
+   (`gramPerServing`), så koden regner den om når `set_servings` endrer antallet. Domeneskjemaet avviser en
+   oppskrift der de to ikke stemmer.
 
 ## Konsekvenser
 

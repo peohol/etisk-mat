@@ -1304,6 +1304,59 @@ describe("set_servings: et anslag når kilden ikke oppgir porsjoner (#674)", () 
     expect(result.outcomes[0]?.applied).toBe(false);
   });
 
+  it("regner tilbehør med én standardporsjon per person om til det nye antallet, også i stegene", () => {
+    // Falafel: ett pitabrød à 75 g per person, 300 g for 4. For 6 personer: 6 × 75 = 450 g.
+    const grams = (quantity: number) => ({
+      displayQuantity: quantity,
+      displayUnit: "g" as const,
+      canonicalQuantity: quantity,
+      canonicalUnit: "g" as const,
+    });
+    const falafel = Recipe.parse({
+      ...estimated,
+      servings: 4,
+      ingredients: [
+        line({ ingredientId: "ing-kikerter", ...grams(480) }),
+        line({ ingredientId: "ing-pitabrod", ...grams(300), gramPerServing: 75 }),
+      ],
+      structuredSteps: [
+        {
+          id: "s-0",
+          order: 0,
+          kind: "gather_ingredients",
+          text: "Finn frem kikerter og pitabrød.",
+          ingredientRefs: [
+            { recipeIngredientPosition: 0, displayQuantity: 480, displayUnit: "g" },
+            { recipeIngredientPosition: 1, displayQuantity: 300, displayUnit: "g" },
+          ],
+        },
+      ],
+    });
+    const quantities = (servings: number) => {
+      const { recipe } = plan(falafel, { servings });
+      return {
+        lines: recipe.ingredients.map((item) => [item.displayQuantity, item.canonicalQuantity]),
+        steps: recipe.structuredSteps?.[0]?.ingredientRefs.map((ref) => ref.displayQuantity),
+      };
+    };
+    expect(quantities(4)).toEqual({
+      lines: [
+        [480, 480],
+        [300, 300],
+      ],
+      steps: [480, 300],
+    });
+    expect(quantities(6)).toEqual({
+      lines: [
+        [480, 480],
+        [450, 450],
+      ],
+      steps: [480, 450],
+    });
+    // En oppskrift der mengden ikke lenger følger antallet, er ugyldig.
+    expect(Recipe.safeParse({ ...falafel, servings: 6 }).success).toBe(false);
+  });
+
   it("rører ikke et antall som står i kilden", () => {
     const fromSource = withServingsOrigin(estimated, { servings: 2 });
     const result = plan(fromSource, { servings: 5 });

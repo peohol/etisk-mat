@@ -9,6 +9,7 @@ import {
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
 import { RecipeStep } from "./recipeStep";
+import { gramsForServings } from "./standardPortion";
 
 /**
  * En ingrediens slik den brukes i en oppskrift.
@@ -111,6 +112,12 @@ export const RecipeIngredient = z
      * som ikke står i kildens ingrediensliste. Intern sporbarhet: vises ikke og lagres ikke i databasen.
      */
     sourceLines: z.array(z.string().min(1)).min(1).optional(),
+    /**
+     * Mengden er én kildebelagt standardporsjon per person (ADR 0184 pkt. 8): så mange gram per porsjon.
+     * Endres et anslått antall porsjoner, regner koden mengden om (#674). Settes av beslutningen
+     * `set_quantity`, aldri av en modell. Intern sporbarhet: vises ikke og lagres ikke i databasen.
+     */
+    gramPerServing: z.number().positive().optional(),
   })
   .superRefine((ingredient, ctx) => {
     // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
@@ -293,6 +300,18 @@ export const Recipe = z
   .refine((recipe) => !recipe.servingsEstimateApproved || recipe.servingsNotInSource, {
     message: "Et godkjent anslag på porsjoner gjelder bare når kilden ikke oppgir antallet.",
     path: ["servingsEstimateApproved"],
+  })
+  .superRefine((recipe, ctx) => {
+    recipe.ingredients.forEach((line, position) => {
+      if (line.gramPerServing === undefined) return;
+      const grams = gramsForServings(line.gramPerServing, recipe.servings);
+      if (line.displayUnit === "g" && line.displayQuantity === grams) return;
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ingredients", position, "gramPerServing"],
+        message: `Mengden skal være ${grams} g: ${line.gramPerServing} g per porsjon × ${recipe.servings} porsjoner.`,
+      });
+    });
   });
 export type Recipe = z.infer<typeof Recipe>;
 
@@ -300,6 +319,7 @@ export type Recipe = z.infer<typeof Recipe>;
  * Fjerner det modellen ikke har lov til å bestemme når den standardiserer en oppskrift:
  *  - `unspecifiedAccepted` settes bare av `planReviewResolutions` etter en regel og uavhengig kontroll
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
+ *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - skår og pris regnes ut av koden fra kildebelagte data (prinsipp 9, #689);
@@ -319,7 +339,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
     scores: [],
     status: "draft",
     ingredients: recipe.ingredients.map((line) => {
-      const { unspecifiedAccepted: _dropped, ...kept } = line;
+      const { unspecifiedAccepted: _accepted, gramPerServing: _portion, ...kept } = line;
       return kept;
     }),
   };

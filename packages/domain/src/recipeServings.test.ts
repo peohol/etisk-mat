@@ -39,7 +39,7 @@ describe("unsupportedServingsReason (#674)", () => {
 });
 
 describe("antallets opprinnelse i oppskriften (#674)", () => {
-  const recipe = { servings: 4, status: "published" } as Recipe;
+  const recipe = { servings: 4, status: "published", ingredients: [] as unknown } as Recipe;
 
   it("merker et anslag, og fjerner merket når kilden oppgir antallet", () => {
     const marked = withServingsOrigin(recipe, {});

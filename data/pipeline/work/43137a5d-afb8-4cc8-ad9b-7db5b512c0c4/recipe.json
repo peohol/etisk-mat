@@ -98,7 +98,8 @@
       "canonicalUnit": "g",
       "note": "til servering",
       "optional": false,
-      "isGarnish": true
+      "isGarnish": true,
+      "gramPerServing": 75
     }
   ],
   "equipment": [

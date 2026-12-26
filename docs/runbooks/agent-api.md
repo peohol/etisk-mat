@@ -336,7 +336,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    (`missing_servings`, #674): agenten anslår antallet ut fra retten og `recipe.servingsBasis` (hele
    rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser
    «ca. 4 porsjoner (anslått)». Oppgir kilden et intervall («6–8»), er det ikke avgjort hva som gjelder:
-   gi fra deg oppgaven som `blocked`. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
+   gi fra deg oppgaven som `blocked`. Linjer med `gramPerServing` (én standardporsjon per person) regnes om
+   av koden til det nye antallet. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
    admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
    `blocked`.
 4. Forslaget blir en `quality_check` med `payload.reviewWith = "review_recipe_issue"` og forhåndsvisningen

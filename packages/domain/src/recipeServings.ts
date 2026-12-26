@@ -2,6 +2,7 @@ import type { ExtractedRecipe } from "./extractedRecipe";
 import { countWordValue } from "./quantityNotation";
 import type { Recipe } from "./recipe";
 import { isQuotedFromSource } from "./sourceText";
+import { gramsForServings } from "./standardPortion";
 
 /**
  * Hvor antallet porsjoner kommer fra (#674). Alle tall per porsjon bygger på antallet, så det skal komme
@@ -63,9 +64,40 @@ export function hasUndecidedServings(recipe: ServingsOrigin): boolean {
   return recipe.servingsNotInSource === true && recipe.servingsEstimateApproved !== true;
 }
 
-/** Setter et godkjent anslag på antall porsjoner. Merket om at kilden ikke oppgir det, blir stående. */
+/**
+ * Setter et godkjent anslag på antall porsjoner. Merket om at kilden ikke oppgir det, blir stående. Linjer
+ * med én standardporsjon per person (`gramPerServing`) regnes om til det nye antallet, også i stegene.
+ */
 export function withApprovedServingsEstimate(recipe: Recipe, servings: number): Recipe {
-  return { ...recipe, servings, servingsNotInSource: true, servingsEstimateApproved: true };
+  const ingredients = recipe.ingredients.map((line) => {
+    if (line.gramPerServing === undefined) return line;
+    const grams = gramsForServings(line.gramPerServing, servings);
+    return { ...line, displayQuantity: grams, canonicalQuantity: grams };
+  });
+  return {
+    ...recipe,
+    servings,
+    servingsNotInSource: true,
+    servingsEstimateApproved: true,
+    ingredients,
+    ...(recipe.structuredSteps
+      ? {
+          structuredSteps: recipe.structuredSteps.map((step) => ({
+            ...step,
+            ingredientRefs: step.ingredientRefs.map((ref) => {
+              // Et steg som bare bruker en del av mengden, får samme andel av den nye.
+              const perPerson = recipe.ingredients[ref.recipeIngredientPosition]?.gramPerServing;
+              return perPerson === undefined || ref.displayQuantity === undefined
+                ? ref
+                : {
+                    ...ref,
+                    displayQuantity: Math.round((ref.displayQuantity * servings) / recipe.servings),
+                  };
+            }),
+          })),
+        }
+      : {}),
+  };
 }
 
 /**
