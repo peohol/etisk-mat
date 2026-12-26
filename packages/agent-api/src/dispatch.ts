@@ -43,8 +43,13 @@ export function describeActions(role?: Caller["role"]) {
     name: action.name,
     description: action.description,
     roles: action.roles,
-    input: zodToJsonSchema(action.input, { target: "jsonSchema7", $refStrategy: "none" }),
+    input: toJsonSchema(action.input),
+    ...(action.mcp ? { mcp: { ...action.mcp, output: toJsonSchema(action.mcp.output) } } : {}),
   }));
+}
+
+function toJsonSchema(schema: z.ZodTypeAny) {
+  return zodToJsonSchema(schema, { target: "jsonSchema7", $refStrategy: "none" });
 }
 
 async function safeLog(
@@ -151,7 +156,17 @@ export async function dispatchAs(
 
   const input = parseInput(action.input, rawInput ?? {});
   if (!input.success) {
-    await safeLog(ports, { ...base, outcome: "rejected", detail: { code: "invalid_input" } });
+    await safeLog(ports, {
+      ...base,
+      outcome: "rejected",
+      // Bare hvilke felt som feilet og hvordan, aldri verdiene.
+      detail: {
+        code: "invalid_input",
+        issues: input.error.issues
+          .slice(0, 10)
+          .map((issue) => ({ path: issue.path.join("."), code: issue.code })),
+      },
+    });
     return {
       ok: false,
       code: "invalid_input",
@@ -166,7 +181,7 @@ export async function dispatchAs(
       await safeLog(ports, {
         ...base,
         outcome: result.ok ? "ok" : "rejected",
-        detail: result.ok ? {} : { code: result.code },
+        detail: { ...action.auditDetail?.(result), ...(result.ok ? {} : { code: result.code }) },
       });
     }
     return result;

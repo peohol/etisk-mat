@@ -205,3 +205,5 @@ Revurderes enkeltvis etter beslutning fra repo-eier; ingen sletting nå (moderni
   utføreren (ADR 0192).
 - KI-generering av bilder
   ([ADR 0150](docs/adr/0150-entitetsbilder-storage-og-ki-generering.md)); bilder lastes opp manuelt.
+  Overføring av bilder laget i ChatGPT prøves ut
+  ([#780](https://github.com/peohol/etisk-mat/issues/780)).

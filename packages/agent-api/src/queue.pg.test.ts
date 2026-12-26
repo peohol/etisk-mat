@@ -104,6 +104,15 @@ describe.skipIf(!DATABASE_URL)("agentkø mot ephemeral Postgres", () => {
     expect(other.created).toBe(true);
   });
 
+  it("en bildenøkkel (ChatGPT) avvises av køen i databasen, også utenom rollekontrollen i API-et", async () => {
+    await enqueue("ing-1");
+    const images = await addKey("bilder", "bilder");
+    expect(await queue.claim(images, null, 900)).toEqual({
+      ok: false,
+      code: "forbidden",
+    });
+  });
+
   it("samtidige uttak gir aldri samme oppgave to ganger", async () => {
     await enqueue("ing-1");
     await enqueue("ing-2");

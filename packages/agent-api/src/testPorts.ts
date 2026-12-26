@@ -21,12 +21,14 @@ export const KEYS: Record<string, Caller> = {
     role: "koordinator",
     label: "koord",
   },
+  [hashAgentKey("nokkel-bilder-0000000000")]: { keyId: "k-bil", role: "bilder", label: "bilder" },
 };
 export const KEY_FOR: Record<AgentRole | "ukjent", string> = {
   les: "nokkel-les-0000000000000",
   kunnskap: "nokkel-kunnskap-000000000",
   koordinator: "nokkel-koordinator-000000",
   kontroll: "nokkel-kontroll-00000000",
+  bilder: "nokkel-bilder-0000000000",
   ukjent: "nokkel-finnes-ikke-00000",
 };
 

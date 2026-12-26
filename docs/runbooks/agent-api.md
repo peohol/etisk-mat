@@ -25,7 +25,7 @@ Nøkkelen leses fra `ETISK_MAT_AGENT_KEY` eller fila i `ETISK_MAT_AGENT_KEY_FILE
 
 ## Regler som håndheves i kode/database
 
-- Rollen følger nøkkelen (`les`, `kunnskap`, `kontroll`, `koordinator`), aldri forespørselen.
+- Rollen følger nøkkelen (`les`, `kunnskap`, `kontroll`, `koordinator`, `bilder`), aldri forespørselen.
 - Ukjente felt avvises. Køavvisninger (`stale_claim`, `lease_expired` …) er tilstand med forklaring.
 - Én aktiv oppgave per gjenstand og type; uttak med `FOR UPDATE SKIP LOCKED`; nytt håndtak per uttak.
 - Hvert uttak teller mot maks forsøk (standard 3), og deretter blokkeres oppgaven. Unntaket er
@@ -52,8 +52,9 @@ i en migrasjon, slik at utstedelsen er sporbar. Trekk tilbake ved å sette `revo
 |---|---|---|
 | Kunnskap – arbeid (connector) | `koordinator` | Legge hull i køen, ta ut og fylle oppgaver |
 | Kunnskap – kontroll (connector) | `kontroll` | Kontrollere fyllinger med `review_fill` |
+| ChatGPT – bilder (test av overføring) | `bilder` | Bare `test_image_upload` ([forsøket](../architecture/chatgpt-bildeoverforing.md)) |
 
-De to nøklene er to separate connectorer, så kontrollen er en annen identitet enn den som fyller.
+De to nøklene for Kunnskap er to separate connectorer, så kontrollen er en annen identitet enn den som fyller.
 Nøklene ligger bare i `/mnt/project-files/.hemmelig/`, aldri i git eller i chat.
 
 ## Nettverk (CLI)
