@@ -43,6 +43,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ingredienser fra en kjøring når nå agentkøen (ADR 20261226-gh79). Gjenstår: pilot B, at en
       tilbakeholdt oppskrift går videre når dataene er på plass, og deretter fjerne
       `/admin/ingredients` og «Send til ny kjøring».
+      Innholdet i de fire pilotkladdene er lest mot kildene og rettet; de kjøres ikke videre før
+      [#674](https://github.com/peohol/etisk-mat/issues/674) er lukket.
 - [x] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk, agent-API og
       skåring, og sletting kan angres ([#608](https://github.com/peohol/etisk-mat/issues/608),
       [#653](https://github.com/peohol/etisk-mat/issues/653), ADR 20261226-ggqg).

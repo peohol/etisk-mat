@@ -32,11 +32,10 @@
     {
       "ingredientId": "ing-mvt-loff",
       "displayQuantity": 3,
+      "displayQuantityMin": 2,
       "displayUnit": "stk",
-      "canonicalQuantity": 90,
-      "canonicalUnit": "g",
       "countedUnit": "skive",
-      "note": "2–3 skiver; helst brød med fast skorpe",
+      "note": "helst brød med fast skorpe",
       "section": "Arme riddere",
       "optional": false,
       "sourceLines": [
@@ -68,10 +67,11 @@
     {
       "ingredientId": "ing-mvt-kanel",
       "displayQuantity": 1,
+      "displayQuantityMin": 0.25,
       "displayUnit": "ts",
       "canonicalQuantity": 5,
       "canonicalUnit": "ml",
-      "note": "¼–1 ts; eller muskatnøtt eller annet malt krydder som passer til søt mat",
+      "note": "eller muskatnøtt eller annet malt krydder som passer til søt mat",
       "section": "Smakstilsetninger",
       "optional": true,
       "form": "malt",
@@ -116,95 +116,6 @@
       "sourceLines": [
         "¼ teaspoon pepper"
       ]
-    },
-    {
-      "ingredientId": "ing-lonnesirup",
-      "unspecifiedQuantity": true,
-      "note": "til servering",
-      "section": "Tilbehør",
-      "optional": true,
-      "isGarnish": true,
-      "sourceLines": [
-        "Maple syrup"
-      ]
-    },
-    {
-      "ingredientId": "ing-syltetoy",
-      "unspecifiedQuantity": true,
-      "note": "til servering; eller gelé eller fruktsirup",
-      "section": "Tilbehør",
-      "optional": true,
-      "isGarnish": true,
-      "sourceLines": [
-        "Jam, jelly, fruit syrup"
-      ]
-    },
-    {
-      "ingredientId": "ing-mvt-kremflote",
-      "unspecifiedQuantity": true,
-      "note": "til servering",
-      "section": "Tilbehør",
-      "optional": true,
-      "form": "pisket",
-      "isGarnish": true,
-      "sourceLines": [
-        "Whipped cream"
-      ]
-    },
-    {
-      "ingredientId": "ing-mvt-melis",
-      "unspecifiedQuantity": true,
-      "note": "til servering",
-      "section": "Tilbehør",
-      "optional": true,
-      "isGarnish": true,
-      "sourceLines": [
-        "Powdered sugar"
-      ]
-    },
-    {
-      "ingredientId": "ing-notter",
-      "unspecifiedQuantity": true,
-      "note": "til servering",
-      "section": "Tilbehør",
-      "optional": true,
-      "isGarnish": true,
-      "sourceLines": [
-        "Nuts"
-      ]
-    },
-    {
-      "ingredientId": "ing-mvt-honning",
-      "unspecifiedQuantity": true,
-      "note": "til servering",
-      "section": "Tilbehør",
-      "optional": true,
-      "isGarnish": true,
-      "sourceLines": [
-        "Honey"
-      ]
-    },
-    {
-      "ingredientId": "ing-bacon",
-      "unspecifiedQuantity": true,
-      "note": "til servering",
-      "section": "Tilbehør",
-      "optional": true,
-      "isGarnish": true,
-      "sourceLines": [
-        "Bacon"
-      ]
-    },
-    {
-      "ingredientId": "ing-mvt-bringebaer",
-      "unspecifiedQuantity": true,
-      "note": "til servering; eller jordbær, blåbær og/eller banan",
-      "section": "Tilbehør",
-      "optional": true,
-      "isGarnish": true,
-      "sourceLines": [
-        "Raspberries, strawberries, blueberries, and/or bananas"
-      ]
     }
   ],
   "equipment": [],
@@ -216,7 +127,7 @@
     "Smelt smøret i pannen.",
     "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
     "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
-    "Legg skivene på tallerkener og server med tilbehøret du ønsker."
+    "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan."
   ],
   "steps": [
     "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.",
@@ -224,7 +135,7 @@
     "Smelt smøret i pannen.",
     "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
     "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
-    "Legg skivene på tallerkener og server med tilbehøret du ønsker."
+    "Legg skivene på tallerkener. Server gjerne med lønnesirup, syltetøy, pisket krem, melis, nøtter, honning, bacon, bær eller banan."
   ],
   "source": {
     "id": "srcmeta-arme-riddere",
