@@ -1,4 +1,23 @@
 {
   "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
-  "issues": []
+  "issues": [
+    {
+      "id": "issue-8d255769-821b-426f-bc66-a8d19c66ec72-uncertain_ingredient_match-line2",
+      "kind": "uncertain_ingredient_match",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
+      "ingredientId": "ing-mvt-jalape-o",
+      "linePosition": 2,
+      "explanation": "Kvalitetskontrollen mener linjen kan være koblet til feil ingrediens: Kilden bruker serrano, mens oppskriften er koblet til jalapeño. Serrano er mindre, så vekten av chilien er trolig for høy (84 g mot rundt 42 g), og det samme er prisen. Leseren får også feil navn på chilien. Skårene endres lite, men koblingen bør rettes før oppskriften vises på nettstedet. Det står ikke i forklaringen. Velg ingrediensen linjen skal ha. Er koblingen riktig, velg den samme for å bekrefte den.",
+      "context": {
+        "matchedIngredientId": "ing-mvt-jalape-o",
+        "sourceLines": [
+          "3–6 fresh serrano chili peppers (start with 3)"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-26T16:23:08.671Z"
+    }
+  ]
 }
