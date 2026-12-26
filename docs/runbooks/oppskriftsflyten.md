@@ -27,11 +27,15 @@ handlingen når en kjørings-PR er rullet ut.
    - hvilke oppskrifter runden gjelder (`run.waitingForTasks`, `run.ready`)
    - hva som er blokkert, og hvorfor
 
-   Lagre fingeravtrykket. Er noe i arbeid (`inWork` over 0), vent til neste time. Samme fingeravtrykk gir
-   ingen ny melding.
+   Lagre fingeravtrykket. Samme fingeravtrykk gir ingen ny melding. Er noe i arbeid (`inWork` over 0), kan
+   meldingen vente til neste time, men bare én gang (noter det i samme fil): en lang prisrunde skal ikke
+   skjule at oppskriftene venter.
 3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed` eller `skipped`,
    én gang per sak (nøkkel: grunn og id, i samme fil).
 4. Ellers: ingenting å melde.
+
+Mangler handlingen i connectoren, søk igjen etter et minutt. En økt som startet før et verktøy kom, får det
+aldri: da må vakten flyttes til en ny tråd. Si fra til koordinatoren.
 
 Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skrivehandlinger.
 
