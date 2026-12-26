@@ -34,9 +34,10 @@ export const PriceObservation = z.object({
   /** Pakkestørrelse + enhet. */
   packageWeight: z.number().positive(),
   packageUnit: z.string().min(1),
-  /** Hvor pakkestørrelsen kom fra: strukturerte felt, varenavnet, oppgitt avrent vekt, eller avrent vekt
-   *  anslått med en kildebelagt andel etter regel (varer i lake, ADR 0191). */
-  weightSource: z.enum(["field", "name", "drained", "drained_estimated"]),
+  /** Hvor pakkestørrelsen kom fra: strukturerte felt, varenavnet, oppgitt avrent vekt, avrent vekt
+   *  anslått med en kildebelagt andel etter regel (varer i lake, ADR 0191), eller størrelsen andre
+   *  butikker oppgir for samme strekkode. */
+  weightSource: z.enum(["field", "name", "drained", "drained_estimated", "other_store"]),
   /** Hva kr/kg-omregningen bygde på. */
   basis: z.enum(["weight", "volume", "piece"]),
   /** Produkt-URL (kildelenke). */

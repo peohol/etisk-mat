@@ -144,7 +144,10 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 1. `price_candidates` med ingrediens (id eller slug) og et søkeord. Prøv synonymer, stavemåter,
    produktnavn og pakningsstørrelser. Svaret har én kandidat per strekkode med pakning, butikkene og
    prisene deres, kodens kr/kg (butikken i midten) og flagg for varer som ikke er vanlige hverdagsvarer
-   (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist.
+   (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist. «Uvanlig kilopris» betyr at
+   varen ligger mer enn 20 ganger over eller under de andre treffene, oftest fordi kilden har feil
+   pakningsstørrelse. Varer der pakningsvekten strider mot navnet, eller prisen er en plassholder
+   (nøyaktig 1000 kr), får ingen kr/kg, og `notConvertibleReason` sier hvorfor.
    Koden henter opptil 100 treff og søker i tillegg i varekategorien med samme navn når det finnes flere.
    `productsFound`, `moreInKassalapp` og `note` sier om lista er kuttet. `category` avgrenser til
    Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
@@ -152,6 +155,8 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
    «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
+   Mangler en butikk pakningsstørrelsen, brukes den andre butikker er enige om for samme strekkode
+   (`weightSource: other_store`). Svaret nevner butikker som ikke teller med, og hvorfor.
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
    `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (et søk bruker ett eller to).

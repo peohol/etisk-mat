@@ -27,6 +27,7 @@ import {
   PRICE_PER_KG_REASON_TEXT,
   priceBandLimits,
   productPricePerKg,
+  withSharedPackageSize,
   type KassalappProduct,
   type KassalappSearchPage,
   type PricePerKgContext,
@@ -151,6 +152,13 @@ function typicalByPrice<T extends { nokPerKg: number }>(rows: readonly T[]): T |
 const BABY_FOOD_CATEGORY = "barneprodukter";
 const BABY_FOOD_FLAG = "barnemat";
 
+/** Merker varer med en kilopris langt fra de andre treffene; oftest feil pakningsstørrelse i kilden. */
+const UNUSUAL_PRICE_FLAG = "uvanlig kilopris";
+/** Så mange ganger må kiloprisen avvike fra de andre treffene. Vidt, så dyre varianter ikke merkes. */
+const UNUSUAL_PRICE_FACTOR = 20;
+/** Færre sammenlignbare treff enn dette sier ikke hva som er vanlig. */
+const UNUSUAL_PRICE_MIN_PEERS = 5;
+
 function candidateFlags(product: KassalappProduct): string[] {
   const name = product.name.toLowerCase();
   const isBabyFood = product.category?.some((c) => c.name.toLowerCase() === BABY_FOOD_CATEGORY);
@@ -168,7 +176,7 @@ export function toPriceCandidate(
   offers: readonly [KassalappProduct, ...KassalappProduct[]],
   ctx: PricePerKgContext,
 ): PriceCandidate {
-  const priced = offers.map((product) => {
+  const priced = withSharedPackageSize(offers[0].ean, offers).map((product) => {
     const price = priceOf(product, ctx);
     return { product, price, nokPerKg: price.ok ? round2(price.nokPerKg) : null };
   });
@@ -192,6 +200,7 @@ export function toPriceCandidate(
     })),
     packageWeight: price.package?.weight ?? null,
     packageUnit: price.package?.unit ?? null,
+    packageSizeFromOtherStore: price.package?.source === "other_store",
     drainedWeight:
       price.package?.source === "drained" || price.package?.source === "drained_estimated",
     packagePriceNok: currentPriceNok(product) ?? null,
@@ -219,6 +228,28 @@ function nameRank(name: string, query: string): number {
   if (isTerm(first)) return 0;
   if (terms.some((term) => first.endsWith(term))) return 1;
   return rest.some(isTerm) ? 2 : 3;
+}
+
+/**
+ * Merker kandidater med en kilopris som er urimelig langt fra den midterste blant treffene som passer
+ * søkeordet, så de havner sist og agenten ser hvorfor.
+ */
+function flagUnusualPrices(candidates: readonly PriceCandidate[], query: string): PriceCandidate[] {
+  const peers = candidates.filter(
+    (candidate): candidate is PriceCandidate & { nokPerKg: number } =>
+      candidate.nokPerKg !== null &&
+      candidate.flags.length === 0 &&
+      nameRank(candidate.name, query) <= 1,
+  );
+  const typical = typicalByPrice(peers);
+  if (!typical || peers.length < UNUSUAL_PRICE_MIN_PEERS) return [...candidates];
+  return candidates.map((candidate) => {
+    if (candidate.nokPerKg === null) return candidate;
+    const ratio = candidate.nokPerKg / typical.nokPerKg;
+    return ratio > UNUSUAL_PRICE_FACTOR || ratio < 1 / UNUSUAL_PRICE_FACTOR
+      ? { ...candidate, flags: [...candidate.flags, UNUSUAL_PRICE_FLAG] }
+      : candidate;
+  });
 }
 
 /**
@@ -250,8 +281,8 @@ export function rankPriceCandidates(
     nameRank(candidate.name, query),
     -candidate.stores.length,
   ];
-  return [...offersByKey.values()]
-    .map((offers) => toPriceCandidate(offers, ctx))
+  const candidates = [...offersByKey.values()].map((offers) => toPriceCandidate(offers, ctx));
+  return flagUnusualPrices(candidates, query)
     .map((candidate) => ({ candidate, key: order(candidate) }))
     .sort((a, b) => {
       const index = a.key.findIndex((value, i) => value !== b.key[i]);
@@ -312,8 +343,27 @@ export function kassalappErrorMessage(error: unknown): string {
     : "Kassalapp svarte ikke. Prøv igjen om litt.";
 }
 
+/** Butikkene som ikke teller med i prisen for en vare, og hvorfor; null når alle gjør det. */
+function leftOutStoresNote(
+  ean: string,
+  products: readonly KassalappProduct[],
+  ctx: PricePerKgContext,
+): string | null {
+  const leftOut = products.flatMap((product) => {
+    const price = priceOf(product, ctx);
+    // Grossistrader uten pris er ikke butikker prisen kunne ha bygd på.
+    if (price.ok || price.reason === "missing_price") return [];
+    return [
+      `${product.store?.name ?? "ukjent butikk"} (${PRICE_PER_KG_REASON_TEXT[price.reason]})`,
+    ];
+  });
+  return leftOut.length > 0
+    ? `Butikker som ikke teller med for ${ean}: ${leftOut.join(", ")}.`
+    : null;
+}
+
 export type ObserveOutcome =
-  /** `notes`: det agenten må vite om resultatet, f.eks. spennvarer som falt ut av «typisk spenn». */
+  /** `notes`: det agenten må vite om resultatet, f.eks. butikker og spennvarer som falt ut. */
   /** `counted`: varene tallene bygger på (hovedvaren og spennvarene som ble med i «typisk spenn»). */
   | { ok: true; observation: PriceObservation; notes: string[]; counted: PriceObservation[] }
   | { ok: false; code: "invalid_lookup" | "error"; message: string };
@@ -330,10 +380,11 @@ export async function observeFromEans(input: {
   fetchByEan: (ean: string) => Promise<KassalappProduct[]>;
 }): Promise<ObserveOutcome> {
   const typicalPerEan: PriceObservation[] = [];
+  const notes: string[] = [];
   for (const ean of input.eans) {
     let products: KassalappProduct[];
     try {
-      products = await input.fetchByEan(ean);
+      products = withSharedPackageSize(ean, await input.fetchByEan(ean));
     } catch (error) {
       return { ok: false, code: "error", message: kassalappErrorMessage(error) };
     }
@@ -362,9 +413,10 @@ export async function observeFromEans(input: {
       };
     }
     typicalPerEan.push(typical);
+    const leftOut = leftOutStoresNote(ean, products, input.ctx);
+    if (leftOut) notes.push(leftOut);
   }
   const main = { ...typicalPerEan[0]! };
-  const notes: string[] = [];
   const counted: PriceObservation[] = [typicalPerEan[0]!];
   const bandRows = typicalPerEan.slice(1);
   if (bandRows.length > 0) {
@@ -448,7 +500,9 @@ export function describePriceObservation(
       ? " Regnet ut fra avrent vekt."
       : observation.weightSource === "drained_estimated"
         ? " Regnet ut fra anslått avrent vekt."
-        : "";
+        : observation.weightSource === "other_store"
+          ? " Pakningsstørrelsen er hentet fra andre butikker med samme strekkode."
+          : "";
   const summary = `Pris for «${name}»: ${observation.nokPerKg} kr/kg${band}, fra «${observation.productName}»${
     observation.store ? ` (${observation.store})` : ""
   } i Kassalapp.${drained}`;

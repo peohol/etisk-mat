@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { drainedFractionFor } from "./drainedFraction";
 import {
   isLiquidPacked,
+  parseCountFromName,
   parseDrainedWeight,
   parseWeightFromName,
   productPricePerKg,
   productToPricePerKg,
   resolveProductWeight,
+  withSharedPackageSize,
+  type PricedProductInput,
 } from "./price";
 
 describe("productToPricePerKg", () => {
@@ -347,5 +350,155 @@ describe("productPricePerKg: varer i lake og bunter", () => {
       ok: true,
       nokPerKg: 1250,
     });
+  });
+});
+
+describe("feil i kildedataene (#642)", () => {
+  // Navn, felt og priser er hentet fra Kassalapp 26.12.2026; fasiten er regnet for hånd.
+  it("«1 stk» på en storpakning: navnets vekt gjelder, ikke ingrediensens vekt per stykk", () => {
+    // 369 kr / 10 kg. Med 2 g per sukkerbit ble det 184 500 kr/kg.
+    expect(
+      productPricePerKg(
+        { name: "Sukker 10kg 10x1kg", weight: 1, weight_unit: "piece", currentPrice: 369 },
+        { gramPerPiece: 2 },
+      ),
+    ).toMatchObject({ ok: true, nokPerKg: 36.9, package: { weight: 10, source: "name" } });
+    // Flere stykk i feltet er et ekte antall: 12 egg à 55 g = 0,66 kg.
+    const eggs = productPricePerKg(
+      { name: "Egg 12stk 63g", weight: 12, weight_unit: "piece", currentPrice: 33 },
+      { gramPerPiece: 55 },
+    );
+    expect(eggs).toMatchObject({ ok: true, basis: "piece" });
+    if (eggs.ok) expect(eggs.nokPerKg).toBeCloseTo(50);
+  });
+
+  it("pakningsvekt som strider klart mot navnet, brukes ikke", () => {
+    expect(
+      productPricePerKg({
+        name: "Gourmetmais Crispy 3pk 450g Bonduelle",
+        weight: 450000,
+        weight_unit: "g",
+        currentPrice: 66.9,
+      }),
+    ).toMatchObject({ ok: false, reason: "package_size_conflict" });
+    expect(
+      productPricePerKg({
+        name: "Safran 0,5g Mill&Mortar",
+        weight: 0.05,
+        weight_unit: "g",
+        currentPrice: 185,
+      }),
+    ).toMatchObject({ ok: false, reason: "package_size_conflict" });
+  });
+
+  it("felt som passer med navnet, godtas også for flerpakninger, avrent vekt og to størrelser", () => {
+    const ok = (name: string, weight: number, weight_unit: string) =>
+      productPricePerKg({ name, weight, weight_unit, currentPrice: 100 }, { densityGramPerMl: 1 })
+        .ok;
+    expect(ok("Sprite u/sukker 0,33l boks Brett A 20stk", 6600, "ml")).toBe(true);
+    expect(ok("Laffy Taffy Banana 23 g (3 pakke)", 75, "g")).toBe(true);
+    expect(ok("Mr Beast Bar 60 g x 3", 190, "g")).toBe(true);
+    expect(ok("Kikerter 410 g", 0.25, "kg")).toBe(true);
+    expect(ok("Southern Fried Kyllingfilet 30-50g, 5kg", 5000, "g")).toBe(true);
+    // Ulike slags størrelser kan ikke sammenlignes.
+    expect(ok("Proteinshake 25g protein", 330, "ml")).toBe(true);
+  });
+
+  it("plassholderpris og kilopris nær null er ikke en pris", () => {
+    expect(
+      productPricePerKg({
+        name: "Poteter Kokte pr Kg",
+        weight: 1000,
+        weight_unit: "g",
+        currentPrice: 1000,
+      }),
+    ).toMatchObject({ ok: false, reason: "placeholder_price" });
+    expect(
+      productPricePerKg({
+        name: "Superbrød Glutenfri",
+        weight: 480,
+        weight_unit: "kg",
+        currentPrice: 68,
+      }),
+    ).toMatchObject({ ok: false, reason: "implausible_price" });
+  });
+});
+
+describe("antall i varenavnet", () => {
+  it("leser et entydig antall", () => {
+    expect(parseCountFromName("Egg Frittgående 18stk S/M First Price")).toEqual({
+      weight: 18,
+      unit: "stk",
+    });
+    expect(parseCountFromName("Egg fra frittgående høner Str M, 18 stk")).toMatchObject({
+      weight: 18,
+    });
+  });
+
+  it("gjetter ikke når det er uklart hva som telles", () => {
+    for (const name of [
+      "Økologisk Mangoyoghurt (Kartong 6stk)",
+      "Muffins 2pk 6stk",
+      "Rundstykker 4x6stk",
+      "Pølser 8-10 stk",
+      "Vaniljestang 1stk",
+      "Gulrot pr stk",
+      "Avocado 2pk Spisemoden",
+      null,
+    ]) {
+      expect(parseCountFromName(name)).toBeUndefined();
+    }
+  });
+
+  it("vekt i navnet går foran antallet", () => {
+    expect(resolveProductWeight({ name: "Gårdsegg Norske L 12stk 756g" })).toEqual({
+      weight: 756,
+      unit: "g",
+      source: "name",
+    });
+  });
+});
+
+describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => {
+  const butter: PricedProductInput[] = [
+    { name: "Meierismør 500g Tine", weight: 500, weight_unit: "g", currentPrice: 69.9 },
+    { name: "Ekte meierismør 500 g", weight: 0.5, weight_unit: "kg", currentPrice: 61.9 },
+    { name: "Tine Meierismør 1/2kg", weight: null, weight_unit: null, currentPrice: 53.9 },
+  ];
+  const last = (ean: string, offers: PricedProductInput[]) =>
+    productPricePerKg(withSharedPackageSize(ean, offers).at(-1)!);
+
+  it("gjenbruker størrelsen når butikkene er enige", () => {
+    // 53,90 kr / 0,5 kg.
+    expect(last("7038010010187", butter)).toMatchObject({
+      ok: true,
+      nokPerKg: 107.8,
+      package: { weight: 500, unit: "g", source: "other_store" },
+    });
+  });
+
+  it("gjenbruker ikke når butikkene er uenige", () => {
+    const [first, second, missing] = butter;
+    expect(
+      last("7038010010187", [first!, { ...second!, name: "Smør 250 g", weight: 0.25 }, missing!]),
+    ).toEqual({ ok: false, reason: "missing_weight" });
+  });
+
+  it("gjenbruker ikke for butikkenes egne koder", () => {
+    for (const ean of ["4664", "2000407300008", "23753329", "0212345678901"]) {
+      expect(last(ean, butter)).toEqual({ ok: false, reason: "missing_weight" });
+    }
+  });
+
+  it("låner ikke bort en størrelse som strider mot navnet, eller vekt fra varer i lake", () => {
+    const missing = { name: "Mais 3pk", weight: null, weight_unit: null, currentPrice: 51.9 };
+    const wrong = { name: "Mais 3pk 450g", weight: 450000, weight_unit: "g", currentPrice: 66.9 };
+    expect(productPricePerKg(withSharedPackageSize("3083681127621", [wrong, missing])[1]!)).toEqual(
+      { ok: false, reason: "missing_weight" },
+    );
+    const brine = { name: "Fetaost i lake 400g", weight: 400, weight_unit: "g", currentPrice: 50 };
+    expect(productPricePerKg(withSharedPackageSize("7038010000737", [brine, missing])[1]!)).toEqual(
+      { ok: false, reason: "missing_weight" },
+    );
   });
 });

@@ -28,7 +28,7 @@ import {
   type KassalappClientOptions,
   type KassalappProduct,
 } from "./api";
-import { productPricePerKg, type PricePerKgContext } from "./price";
+import { productPricePerKg, withSharedPackageSize, type PricePerKgContext } from "./price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ingredientMap";
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
@@ -202,7 +202,8 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
 
   const candidates: KassalappPriceSelectionRow[] = [];
   try {
-    for (const product of await productsByEan(mapping.ean, client)) {
+    const offers = withSharedPackageSize(mapping.ean, await productsByEan(mapping.ean, client));
+    for (const product of offers) {
       const row = kassalappProductToObservation(
         ingredientId,
         mapping.ean,

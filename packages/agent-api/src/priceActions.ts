@@ -65,13 +65,15 @@ export interface PriceCandidate {
   stores: PriceCandidateStore[];
   packageWeight: number | null;
   packageUnit: string | null;
+  /** Butikken mangler pakningsstørrelsen; den er hentet fra andre butikker med samme strekkode. */
+  packageSizeFromOtherStore: boolean;
   /** Pakningen er avrent vekt (varen ligger i lake/olje), ikke nettovekt med væske. */
   drainedWeight: boolean;
   packagePriceNok: number | null;
   /** Utregnet av koden; null når varen ikke kan regnes om til kr/kg (se `notConvertibleReason`). */
   nokPerKg: number | null;
   notConvertibleReason: string | null;
-  /** Kjennetegn som tyder på at varen ikke er en vanlig hverdagsvare (økologisk, barnemat …). */
+  /** Kjennetegn som tyder på at varen ikke er en vanlig hverdagsvare (økologisk, barnemat, uvanlig kilopris …). */
   flags: string[];
   url: string | null;
 }
@@ -205,7 +207,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Prøv flere søkeord: synonymer, stavemåter, produktnavn og pakningsstørrelser. Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. Varer med flagg (barnemat, økologisk …) står sist. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden som lookupKey i fill_gap (pris) eller update_price.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Prøv flere søkeord: synonymer, stavemåter, produktnavn og pakningsstørrelser. Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden som lookupKey i fill_gap (pris) eller update_price.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z
