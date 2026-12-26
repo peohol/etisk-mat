@@ -50,8 +50,7 @@ import {
   priceMassContext,
   priceWriteBlocker,
   priceAssumptionNotes,
-  rankPriceCandidates,
-  resolveDisputedSizes,
+  rankCompletedCandidates,
   searchPriceTerms,
   storedPriceRationale,
 } from "./price-fill-core";
@@ -368,11 +367,11 @@ export function createWebPricePort(): PricePort {
         takeCall,
       });
       if (!found.ok) return found;
-      const searches = await resolveDisputedSizes(found.searches, {
-        fetchByEan: (ean) => productsByEan(ean),
-        takeCall,
-      });
-      const candidates = rankPriceCandidates(searches, await massContextFor(ingredient));
+      const candidates = await rankCompletedCandidates(
+        found.searches,
+        await massContextFor(ingredient),
+        { fetchByEan: (ean) => productsByEan(ean), takeCall },
+      );
       return {
         ok: true,
         ingredient: { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName },

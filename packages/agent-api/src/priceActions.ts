@@ -74,6 +74,11 @@ export interface PriceCandidate {
   category: string | null;
   store: string | null;
   stores: PriceCandidateStore[];
+  /**
+   * Alle radene for strekkoden er med, så kiloprisen er den samme som når prisen lagres. Ellers bygger den bare
+   * på radene søket ga, og kan endre seg.
+   */
+  storesComplete: boolean;
   packageWeight: number | null;
   packageUnit: string | null;
   /** Butikken mangler pakningsstørrelsen; den er hentet fra andre butikker med samme strekkode. */
@@ -366,7 +371,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode, og én per butikk for varer uten strekkode, med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Hovedvaren kan ikke ha en pris over tre år. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk lookupCode med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options; samme løsvektvare i flere butikker slås sammen med «+»), og ordet som fant varen som searchTerm.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode, og én per butikk for varer uten strekkode, med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. storesComplete: true betyr at kiloprisen er regnet av de samme radene som når prisen lagres; ellers bare av søketreffene, og den kan bli en annen (for eksempel for varer i lake). «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Hovedvaren kan ikke ha en pris over tre år. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk lookupCode med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options; samme løsvektvare i flere butikker slås sammen med «+»), og ordet som fant varen som searchTerm.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z

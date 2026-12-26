@@ -210,7 +210,9 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    en annen vare. Svaret nevner butikker som ikke teller med, og hvorfor.
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
-   `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (hvert søkeord bruker ett eller to).
+   `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (hvert søkeord bruker ett eller to, og
+   hvert søk opptil fem oppslag på strekkode). Kandidater med `storesComplete: false` er bare regnet av
+   søketreffene, så kiloprisen kan bli en annen når prisen lagres.
    Er grensen nådd, sier svaret hvor mange sekunder du må vente.
 3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
    `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den

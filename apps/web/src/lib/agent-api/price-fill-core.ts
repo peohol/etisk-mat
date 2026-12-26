@@ -288,6 +288,8 @@ export function toPriceCandidate(
         priceDate: offer.priceDate,
         outdated: ignored.has(offer.product),
       })),
+    // En vare uten strekkode er bare én rad.
+    storesComplete: ean === null,
     packageWeight: price.package?.weight ?? null,
     packageUnit: price.package?.unit ?? null,
     packageSizeFromOtherStore: price.package?.source === "other_store",
@@ -415,37 +417,42 @@ export function rankPriceCandidates(
     .map(({ candidate }) => candidate);
 }
 
-/** Så mange omstridte varer slås opp per søk, så kvoten rekker til søkene. */
-const MAX_DISPUTED_LOOKUPS = 5;
+/** Så mange varer slås opp på strekkoden per søk, så kvoten rekker til søkene. */
+const MAX_BARCODE_LOOKUPS = 5;
 
 /**
- * Henter alle radene for varer der butikkene i søket er uenige om pakningsvekten. Søket utelater rader uten
- * pris, og det er gjerne der navnet sier hva som er lake og hva som er vare (#807). Da viser kandidaten det
- * samme som en fylling med strekkoden ville gitt. Er kvoten brukt opp, eller feiler et oppslag, står
- * kandidaten som uenig.
+ * Kandidatene, der de mest aktuelle er regnet av alle radene for strekkoden (`storesComplete`), som når
+ * prisen lagres. Søket gir bare rader som passer søkeordet og har pris, mens den avrente vekten kan stå på en
+ * rad som mangler (#807, #810). Varer butikkene er uenige om, slås opp først. Er kvoten brukt opp, eller
+ * feiler et oppslag, vises varen slik søket ga den.
  */
-export async function resolveDisputedSizes(
+export async function rankCompletedCandidates(
   searches: readonly PriceTermResult[],
+  ctx: PricePerKgContext,
   source: Pick<PriceSource, "fetchByEan"> & { takeCall: () => number },
-): Promise<PriceTermResult[]> {
-  const offersByEan = new Map<string, KassalappProduct[]>();
-  for (const product of searches.flatMap((search) => search.products)) {
-    const ean = product.ean?.trim() ?? "";
-    if (isEan(ean)) offersByEan.set(ean, [...(offersByEan.get(ean) ?? []), product]);
-  }
-  const disputed = [...offersByEan]
-    .filter(([ean, offers]) => withSharedPackageSize(ean, offers)[0]?.disputedSizes)
-    .slice(0, MAX_DISPUTED_LOOKUPS);
-  const rowsByEan = new Map<string, KassalappProduct[]>();
-  for (const [ean] of disputed) {
+  retrievedAt: string = new Date().toISOString(),
+): Promise<PriceCandidate[]> {
+  const ranked = rankPriceCandidates(searches, ctx, retrievedAt);
+  const isDisputed = ({ notConvertibleReason }: PriceCandidate): boolean =>
+    notConvertibleReason === PRICE_PER_KG_REASON_TEXT.package_size_disputed;
+  const wanted = [
+    ...ranked.filter(isDisputed),
+    ...ranked.filter((candidate) => !isDisputed(candidate)),
+  ]
+    .flatMap(({ ean }) => ean ?? [])
+    .slice(0, MAX_BARCODE_LOOKUPS);
+  const lookups: Array<Promise<[string, KassalappProduct[]]>> = [];
+  for (const ean of wanted) {
     if (source.takeCall() > 0) break;
-    try {
-      rowsByEan.set(ean, await source.fetchByEan(ean));
-    } catch {
-      break;
-    }
+    lookups.push(source.fetchByEan(ean).then((rows) => [ean, rows]));
   }
-  return searches.map((search) => {
+  const rowsByEan = new Map(
+    (await Promise.allSettled(lookups)).flatMap((lookup) =>
+      lookup.status === "fulfilled" && lookup.value[1].length > 0 ? [lookup.value] : [],
+    ),
+  );
+  if (rowsByEan.size === 0) return ranked;
+  const completed = searches.map((search) => {
     const eans = new Set(search.products.map(({ ean }) => ean?.trim() ?? ""));
     const known = new Set(search.products.map(({ id }) => id));
     const extra = [...eans].flatMap((ean) => rowsByEan.get(ean) ?? []);
@@ -454,6 +461,11 @@ export async function resolveDisputedSizes(
       products: [...search.products, ...extra.filter(({ id }) => !known.has(id))],
     };
   });
+  return rankPriceCandidates(completed, ctx, retrievedAt).map((candidate) =>
+    candidate.ean && rowsByEan.has(candidate.ean)
+      ? { ...candidate, storesComplete: true }
+      : candidate,
+  );
 }
 
 /**

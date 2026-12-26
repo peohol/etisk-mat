@@ -26,8 +26,8 @@ import {
   priceMassContext,
   priceWriteBlocker,
   priceAssumptionNotes,
+  rankCompletedCandidates,
   rankPriceCandidates,
-  resolveDisputedSizes,
   searchPriceProducts,
   searchPriceTerms,
   storedPriceRationale,
@@ -1017,10 +1017,15 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
   });
 
   it("slår opp strekkoden, så kandidaten og fyllingen får samme kilopris", async () => {
-    const resolved = await resolveDisputedSizes(searches, { fetchByEan, takeCall: () => 0 });
-    const [candidate] = rankPriceCandidates(resolved, {});
+    const source = { fetchByEan, takeCall: () => 0 };
+    const [candidate] = await rankCompletedCandidates(searches, {}, source);
     // Butikken i midten av 31,80 / 33,50 / 33,90 / 35,90 er 33,50 kr. 33,50 / 0,125 kg = 268 kr/kg.
-    expect(candidate).toMatchObject({ nokPerKg: 268, drainedWeight: true, flags: [] });
+    expect(candidate).toMatchObject({
+      nokPerKg: 268,
+      drainedWeight: true,
+      storesComplete: true,
+      flags: [],
+    });
     expect(candidate!.stores.map(({ store }) => store)).toEqual(["Meny", "SPAR", "Oda", "Joker"]);
 
     const filled = await observePrice({
@@ -1038,23 +1043,50 @@ describe("fersk mozzarella med og uten lake (#807)", () => {
     });
   });
 
-  it("lar varen stå som uenig når kvoten er brukt opp eller oppslaget feiler", async () => {
+  it("får med vekten uten lake også når søket bare ga butikker som er enige", async () => {
+    // «norsk mozzarella tine» gir ikke Oda, så de tre andre er enige om 225 g, vekten med lake.
+    const agreeing = [found("norsk mozzarella tine", [inSearch[0]!, inSearch[1]!, inSearch[3]!])];
+    expect(rankPriceCandidates(agreeing, {})[0]).toMatchObject({
+      drainedWeight: false,
+      storesComplete: false,
+    });
+    const source = { fetchByEan, takeCall: () => 0 };
+    const [candidate] = await rankCompletedCandidates(agreeing, {}, source);
+    expect(candidate).toMatchObject({ nokPerKg: 268, drainedWeight: true, storesComplete: true });
+    expect(candidate!.stores).toHaveLength(4);
+  });
+
+  it("viser varen slik søket ga den når kvoten er brukt opp eller oppslaget feiler", async () => {
     const attempts = [
       { fetchByEan, takeCall: () => 30 },
       { fetchByEan: () => Promise.reject(new Error("nede")), takeCall: () => 0 },
     ];
     for (const attempt of attempts) {
-      expect(await resolveDisputedSizes(searches, attempt)).toEqual(searches);
+      const [candidate] = await rankCompletedCandidates(searches, {}, attempt);
+      expect(candidate).toMatchObject({ nokPerKg: null, storesComplete: false });
     }
   });
 
-  it("slår ikke opp varer butikkene er enige om", async () => {
-    const agreed = [found("mozzarella", [inSearch[0]!, inSearch[1]!])];
-    const unexpected = {
-      fetchByEan: () => Promise.reject(new Error("skal ikke kalles")),
-      takeCall: () => expect.unreachable("skal ikke bruke av kvoten"),
-    };
-    expect(await resolveDisputedSizes(agreed, unexpected)).toEqual(agreed);
+  it("slår opp høyst fem varer, de uenige først", async () => {
+    const others = Array.from({ length: 7 }, (_, index) => ({
+      ...product(`703801000000${index}`, 30, 200),
+      id: 100 + index,
+    }));
+    const asked: string[] = [];
+    const candidates = await rankCompletedCandidates(
+      [found("mozzarella", [...others, ...inSearch])],
+      {},
+      {
+        fetchByEan: async (ean) => {
+          asked.push(ean);
+          return ean === EAN ? fetchByEan(ean) : others.filter((other) => other.ean === ean);
+        },
+        takeCall: () => 0,
+      },
+    );
+    expect(asked).toHaveLength(5);
+    expect(asked[0]).toBe(EAN);
+    expect(candidates.filter(({ storesComplete }) => storesComplete)).toHaveLength(5);
   });
 });
 
