@@ -1,12 +1,13 @@
 {
   "recipeSlug": "gresk-salat-med-vannmelon-og-feta",
-  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris oppdatert av Kunnskap 14.12.2026 (#623). Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702).",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris oppdatert av Kunnskap 14.12.2026 (#623). Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pris regnet om med spiselig andel av Kunnskap 26.12.2026 (#645). Alle priser, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter prisfornyingen (#702). Vannmelon og summene regnet ut på nytt av Kunnskap 26.12.2026 med prisjustering fra SSB (#730).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i gresk-salat.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
     "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU); ellers AGRIBALYSE 3.2, ark «Synthese», «Changement climatique»",
     "Pris: Kassalapp-snapshot packages/public-data/src/kassalapp/fixtures/kassalapp-price-selection.json og gjeldende prisrader i databasen (ingredient_price_snapshots); kr/kg = hyllepris ÷ pakningsvekt, volumvarer ÷ tetthet",
-    "Spiselig andel («Spiselig del»): Matvaretabellen, 06.543 vannmelon 46 %, 06.042 løk 93 % (lånt til rødløk). For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)"
+    "Spiselig andel («Spiselig del»): Matvaretabellen, 06.543 vannmelon 46 %, 06.042 løk 93 % (lånt til rødløk). For en hel vare er kr = gram ÷ spiselig andel × kr/kg (#645)",
+    "Prisjustering: Statistisk sentralbyrå, tabell 14700 (konsumprisindeksen, 2025=100), gruppe 01.1.6.5_2 «Melon», 2026M08 = 85,0 og 2026M11 = 89,2, lest fra data.ssb.no 26.12.2026 (tabellen oppdatert 10.12.2026). Regel: #730"
   ],
   "servings": 2,
   "tolerance": {
@@ -75,19 +76,19 @@
           "calculation": "200 g × 1,05 ÷ 1000 = 0,21 kg CO2e"
         },
         "nok": {
-          "value": 10.826087,
-          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): «Vannmelon hel Rød», SPAR, 99,60 kr / 4 kg (24,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
-          "calculation": "200 g ÷ 0,46 × 24,9 kr/kg ÷ 1000 = 10,826087 kr"
+          "value": 11.36087,
+          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): «Vannmelon hel Rød», SPAR, 99,60 kr / 4 kg (24,9 kr/kg, butikkpris 19.8.2026), justert til 26,13 kr/kg etter SSB-tabell 14700, «Melon» (01.1.6.5_2), 2025=100: 85,0 i august 2026 og 89,2 i november 2026; hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
+          "calculation": "24,90 × 89,2 ÷ 85,0 = 26,13 kr/kg; 200 g ÷ 0,46 × 26,13 kr/kg ÷ 1000 = 11,36087 kr"
         },
         "nok_low": {
-          "value": 10.826087,
-          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Vannmelon hel Rød», SPAR, 99,60 kr / 4 kg (24,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
-          "calculation": "200 g ÷ 0,46 × 24,9 kr/kg ÷ 1000 = 10,826087 kr"
+          "value": 11.36087,
+          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Vannmelon hel Rød», SPAR, 99,60 kr / 4 kg (24,9 kr/kg, butikkpris 19.8.2026), justert til 26,13 kr/kg etter SSB-tabell 14700, «Melon» (01.1.6.5_2), 2025=100: 85,0 i august 2026 og 89,2 i november 2026; hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
+          "calculation": "24,90 × 89,2 ÷ 85,0 = 26,13 kr/kg; 200 g ÷ 0,46 × 26,13 kr/kg ÷ 1000 = 11,36087 kr"
         },
         "nok_high": {
-          "value": 15.173913,
-          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): øvre spenn: «Vannmelon Delt Rød», SPAR, 34,90 kr / 1 kg (34,9 kr/kg); hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
-          "calculation": "200 g ÷ 0,46 × 34,9 kr/kg ÷ 1000 = 15,173913 kr"
+          "value": 15.921739,
+          "source": "DB-prisrad (ingredient_price_snapshots 8b55f70e, Kassalapp 26.12.2026): øvre spenn: «Vannmelon Delt Rød», SPAR, 34,90 kr / 1 kg (34,9 kr/kg, ukjent prisdato). Høyeste av butikkpris og justert pris gjelder, altså 36,62 kr/kg etter SSB-tabell 14700, «Melon» (01.1.6.5_2), 2025=100: 85,0 i august 2026 og 89,2 i november 2026; hel vare, spiselig andel 46 % (Matvaretabellen 06.543)",
+          "calculation": "34,90 × 89,2 ÷ 85,0 = 36,62 kr/kg; 200 g ÷ 0,46 × 36,62 kr/kg ÷ 1000 = 15,921739 kr"
         }
       }
     },
@@ -598,19 +599,19 @@
       "calculation": "Sum over linjene ÷ 2 porsjoner = 2,731925 kg CO2e"
     },
     "nok": {
-      "value": 57.374529,
+      "value": 57.64192,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "114,749058 kr ÷ 2 porsjoner = 57,3745 kr"
+      "calculation": "115,283841 kr ÷ 2 porsjoner = 57,6419 kr"
     },
     "nok_low": {
-      "value": 42.756974,
+      "value": 43.024366,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "85,513949 kr ÷ 2 porsjoner = 42,757 kr"
+      "calculation": "86,048732 kr ÷ 2 porsjoner = 43,0244 kr"
     },
     "nok_high": {
-      "value": 65.377973,
+      "value": 65.751887,
       "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "130,755947 kr ÷ 2 porsjoner = 65,378 kr"
+      "calculation": "131,503773 kr ÷ 2 porsjoner = 65,7519 kr"
     }
   },
   "completeness": {
@@ -624,6 +625,6 @@
     "Feta: Matvaretabellen 01.188 er «Feta, ost med geitmelk». Klima bruker P&N «Cheese» (globalt ostesnitt, vedtatt mapping, ADR 0159).",
     "Balsamicoeddik, klima: AGRIBALYSE 3.2 har en egen rad, «Vinaigre balsamique» (kode 11091, 0,96 kg CO2e/kg). Fasiten bruker den. Appen brukte eplecidereddik som proxy til #622 ble rettet 14.12.2026; nå bruker den samme rad.",
     "Klima: Havsalt og pepper er «ikke aktuelt» (regel a76136bb). Klimatallet er derfor komplett.",
-    "Pris: Alle linjer har pris, fornyet 26.12.2026 (#702). Vannmelon har ingen fersk pris hos Kassalapp; prisen er fra 19.8.2026. Vannmelon og rødløk selges hele, så prisen er regnet per spiselig kilo (#645). Feta er den største kostnaden."
+    "Pris: Alle linjer har pris, fornyet 26.12.2026 (#702). Vannmelon har ingen fersk pris hos Kassalapp; butikkprisen er fra 19.8.2026 og er justert med SSBs prisindeks for melon til november 2026 (#730). Tallene gjelder så lenge november 2026 er siste måned i indeksen. Vannmelon og rødløk selges hele, så prisen er regnet per spiselig kilo (#645). Feta er den største kostnaden."
   ]
 }
