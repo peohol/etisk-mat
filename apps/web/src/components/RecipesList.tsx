@@ -3,9 +3,17 @@
 import { ChoiceFields } from "@/components/ChoiceFields";
 import { useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import {
+  NO_RECIPE_CATEGORIES,
+  countRecipeCategories,
+  matchesRecipeCategories,
+  savedCategoryChoices,
+} from "@etisk-mat/domain";
 import type {
   Allergen,
   RecipeAllergens,
+  RecipeCategories,
+  RecipeCategoryCounts,
   RecipeSortKey,
   RecipeSortDirection,
   Score,
@@ -22,11 +30,12 @@ import {
 } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
+import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
-import { partitionByExclusions } from "@/lib/exclusions";
+import { partitionByExclusions, type ExclusionPrefs } from "@/lib/exclusions";
 import { priceEstimateDisplay, priceEstimateLabel } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
 import { energyScaleFactor } from "@/lib/energy-scaling";
@@ -43,7 +52,8 @@ export interface RecipeListItem {
   priceRangeHighNok?: number;
   /** Naturlig energi (kcal) per porsjon når fullt kildebelagt – for kcal-mål-skalering i søket. */
   energyPerServingKcal: number | null;
-  tags: string[];
+  /** Måltid, serveringsrolle og rettstype (#825). Mangler til oppskriften er kategorisert. */
+  categories?: RecipeCategories;
   scores: Score[];
   dietChips: RecipeCardChip[];
   rating?: { average: number; count: number };
@@ -66,27 +76,20 @@ function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; la
   return meta;
 }
 
-/** Filter-delmengde (måltid/min-skårer). Sortering og kcal-mål huskes separat på recipeFilters. */
+/** Filter-delmengde (kategorier/min-skårer). Sortering og kcal-mål huskes separat på recipeFilters. */
 export interface Filters {
-  meals: string[];
+  categories: RecipeCategories;
   minHealth: number;
   minEnvironment: number;
   minEthics: number;
 }
 
 const DEFAULT_FILTERS: Filters = {
-  meals: [],
+  categories: NO_RECIPE_CATEGORIES,
   minHealth: 0,
   minEnvironment: 0,
   minEthics: 0,
 };
-
-const MEALS: [string, string][] = [
-  ["frokost", "Frokost"],
-  ["middag", "Middag"],
-  ["suppe", "Suppe"],
-  ["gryterett", "Gryterett"],
-];
 
 /**
  * Sorteringsnøkler (domenet er kilde til sannhet). «ratio-*» = skår per krone («mest mulig
@@ -215,50 +218,41 @@ export function sortRecipes(
     .map(({ item }) => item);
 }
 
-function applyFilters(items: RecipeListItem[], query: string, filters: Filters): RecipeListItem[] {
-  const q = query.trim().toLowerCase();
-  return items.filter((item) => {
-    if (q && !item.searchText.includes(q)) return false;
-    if (filters.meals.length && !filters.meals.some((meal) => item.tags.includes(meal)))
-      return false;
-    if (filters.minHealth > 0 && (item.healthValue == null || item.healthValue < filters.minHealth))
-      return false;
-    if (filters.minEnvironment > 0) {
-      const env = dimensionValue(item, "environment");
-      if (env == null || env < filters.minEnvironment) return false;
-    }
-    if (filters.minEthics > 0) {
-      const ethics = dimensionValue(item, "ethics");
-      if (ethics == null || ethics < filters.minEthics) return false;
-    }
-    return true;
-  });
+function matchesSearchAndScores(item: RecipeListItem, query: string, filters: Filters): boolean {
+  if (query && !item.searchText.includes(query)) return false;
+  if (filters.minHealth > 0 && (item.healthValue == null || item.healthValue < filters.minHealth))
+    return false;
+  if (filters.minEnvironment > 0) {
+    const env = dimensionValue(item, "environment");
+    if (env == null || env < filters.minEnvironment) return false;
+  }
+  if (filters.minEthics > 0) {
+    const ethics = dimensionValue(item, "ethics");
+    if (ethics == null || ethics < filters.minEthics) return false;
+  }
+  return true;
 }
 
-function Toggle({
-  active,
-  icon,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  icon?: "leaf" | "sourced" | "info";
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className="em-filterchip"
-      aria-pressed={active}
-      onClick={onClick}
-      style={{ height: 34 }}
-    >
-      {icon ? <Icon name={icon} size={13} /> : null}
-      {children}
-      {active ? <Icon name="check" size={13} /> : null}
-    </button>
-  );
+/**
+ * Oppskriftene som passer søket og filtrene, og antall treff per kategori. Tallene regnes av de samme
+ * oppskriftene leseren ser: retter som er skjult av allergenvalgene, telles bare når de vises likevel.
+ */
+export function filterRecipes(
+  items: readonly RecipeListItem[],
+  {
+    query,
+    filters,
+    exclusion,
+    showExcluded,
+  }: { query: string; filters: Filters; exclusion: ExclusionPrefs; showExcluded: boolean },
+): { matching: RecipeListItem[]; counts: RecipeCategoryCounts } {
+  const q = query.trim().toLowerCase();
+  const others = items.filter((item) => matchesSearchAndScores(item, q, filters));
+  const counted = showExcluded ? others : partitionByExclusions(others, exclusion).visible;
+  return {
+    matching: others.filter((item) => matchesRecipeCategories(item.categories, filters.categories)),
+    counts: countRecipeCategories(counted, filters.categories),
+  };
 }
 
 /** Glidebryter (visuell analog skala) for en minimums-skår. Bevisst uten tallvisning. */
@@ -311,6 +305,8 @@ function FilterRail({
   flushKcal,
   applyKcalAsDefault,
   setApplyKcalAsDefault,
+  availableCategories,
+  categoryCounts,
   allergenControl,
 }: {
   /** Lagrede valg er lest inn, og feltene kan brukes. */
@@ -329,16 +325,12 @@ function FilterRail({
   flushKcal: () => void;
   applyKcalAsDefault: boolean;
   setApplyKcalAsDefault: (value: boolean) => void;
+  availableCategories: RecipeCategoryCounts;
+  categoryCounts: RecipeCategoryCounts;
   /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
   allergenControl: ReactNode;
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
-  const toggleMeal = (meal: string) =>
-    update({
-      meals: filters.meals.includes(meal)
-        ? filters.meals.filter((m) => m !== meal)
-        : [...filters.meals, meal],
-    });
   return (
     <aside className="emd-rail">
       {/* Kortrammen er fast (klippes aldri); .emd-rail__scroll er child-div-en som scroller internt. */}
@@ -459,20 +451,12 @@ function FilterRail({
 
               <hr className="em-divider" />
 
-              <div className="emd-rail__group">
-                <div className="em-eyebrow">Måltid</div>
-                <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-                  {MEALS.map(([meal, label]) => (
-                    <Toggle
-                      key={meal}
-                      active={filters.meals.includes(meal)}
-                      onClick={() => toggleMeal(meal)}
-                    >
-                      {label}
-                    </Toggle>
-                  ))}
-                </div>
-              </div>
+              <CategoryFilterGroups
+                available={availableCategories}
+                counts={categoryCounts}
+                chosen={filters.categories}
+                onChange={(categories) => update({ categories })}
+              />
 
               <hr className="em-divider" />
 
@@ -526,22 +510,19 @@ export function RecipesList({
   } = usePreferences(serverInitial);
   // Memoisert på de primitive feltene, ellers lages et nytt objekt hver render og
   // `results`-memoet under treffer aldri cachen (re-sortering på hvert tastetrykk).
+  const { meals, servingRoles, dishTypes, minHealth, minEnvironment, minEthics } =
+    prefs.recipeFilters;
   const filters: Filters = useMemo(
     () => ({
-      meals: prefs.recipeFilters.meals,
-      minHealth: prefs.recipeFilters.minHealth,
-      minEnvironment: prefs.recipeFilters.minEnvironment,
-      minEthics: prefs.recipeFilters.minEthics,
+      categories: savedCategoryChoices({ meals, servingRoles, dishTypes }),
+      minHealth,
+      minEnvironment,
+      minEthics,
     }),
-    [
-      prefs.recipeFilters.meals,
-      prefs.recipeFilters.minHealth,
-      prefs.recipeFilters.minEnvironment,
-      prefs.recipeFilters.minEthics,
-    ],
+    [meals, servingRoles, dishTypes, minHealth, minEnvironment, minEthics],
   );
-  const setFilters = (f: Filters) =>
-    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...f } });
+  const setFilters = ({ categories, ...minimums }: Filters) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...minimums, ...categories } });
   // Sortering og kcal-mål huskes som de øvrige filtrene (innlogget bruker / localStorage).
   const sortKey = prefs.recipeFilters.sort;
   const setSortKey = (key: SortKey) =>
@@ -556,10 +537,6 @@ export function RecipesList({
   const applyKcalAsDefault = prefs.recipeFilters.applyTargetKcalAsDefault;
   const setApplyKcalAsDefault = (value: boolean) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, applyTargetKcalAsDefault: value } });
-  const allResults = useMemo(
-    () => sortRecipes(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
-    [items, q, filters, sortKey, sortDir, targetKcal],
-  );
   // Allergen-/ingrediensutelatelser (satt i profilen) skjuler matchende retter SOM STANDARD; brukeren
   // kan avsløre dem igjen. Eldre lagrede preferanser kan mangle feltene, derfor `?? []`.
   const exclusion = useMemo(
@@ -569,11 +546,23 @@ export function RecipesList({
     }),
     [prefs.ingredients.excludedAllergens, prefs.ingredients.excludedIngredientIds],
   );
+  const [showExcluded, setShowExcluded] = useState(false);
+  const { matching, counts } = useMemo(
+    () => filterRecipes(items, { query: q, filters, exclusion, showExcluded }),
+    [items, q, filters, exclusion, showExcluded],
+  );
+  const availableCategories = useMemo(
+    () => countRecipeCategories(items, NO_RECIPE_CATEGORIES),
+    [items],
+  );
+  const allResults = useMemo(
+    () => sortRecipes(matching, sortKey, sortDir, targetKcal),
+    [matching, sortKey, sortDir, targetKcal],
+  );
   const { visible, hidden } = useMemo(
     () => partitionByExclusions(allResults, exclusion),
     [allResults, exclusion],
   );
-  const [showExcluded, setShowExcluded] = useState(false);
   // «Vis allergeninfo» (oppskriftsfilteret): når på vises allergen-piller på kortene. Lokal visnings-
   // tilstand (som showExcluded) – av som standard, ikke lagret i preferansene.
   const [showAllergenInfo, setShowAllergenInfo] = useState(false);
@@ -651,6 +640,8 @@ export function RecipesList({
           flushKcal={flushPrefs}
           applyKcalAsDefault={applyKcalAsDefault}
           setApplyKcalAsDefault={setApplyKcalAsDefault}
+          availableCategories={availableCategories}
+          categoryCounts={counts}
           allergenControl={
             <AllergenFilterControl
               ingredients={ingredients}

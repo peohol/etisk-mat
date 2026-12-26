@@ -8,7 +8,7 @@ import { loadPipelineReference, withRecipeCategories } from "./pipeline-referenc
 /* Kategoriene i de ekte oppskriftsfilene (#825): oppskriften, arbeidskopien og referansedataen må si det samme.
    Ellers går en kategori tapt ved neste kjøring, eller nettstedet viser en gammel. */
 
-const pipelineDir = findPipelineDir();
+const pipelineDir = findPipelineDir()!;
 const recipesDir = path.join(pipelineDir, "recipes");
 const readRecipe = (file: string, pick: (raw: Record<string, unknown>) => unknown) =>
   Recipe.parse(pick(JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>));

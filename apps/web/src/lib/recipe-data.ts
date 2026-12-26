@@ -9,6 +9,7 @@ import type {
   SourceType,
   IngredientDisplayOverride,
   RecipeAllergens,
+  RecipeCategories,
   RecipeDiet,
 } from "@etisk-mat/domain";
 import {
@@ -566,6 +567,8 @@ export interface RecipeView extends ServingsInfo {
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
   priceBreakdown?: RecipePriceLineView[];
   tags: string[];
+  /** Måltid, serveringsrolle og rettstype (#825). */
+  categories?: RecipeCategories;
   ingredients: RecipeIngredientView[];
   equipment: string[];
   preparationSteps: string[];
@@ -1203,6 +1206,7 @@ export function pipelineRecipeView(
     priceUnadjustedIngredients,
     priceBreakdown,
     tags: recipe.tags,
+    categories: recipe.categories,
     ingredients: ingredientViews,
     equipment: recipe.equipment,
     preparationSteps: recipe.preparationSteps,

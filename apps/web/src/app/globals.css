@@ -818,6 +818,10 @@
   color: #fff;
   border-color: var(--em-accent);
 }
+.em-filterchip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .em-filterchip .count {
   background: var(--em-surface-sunken);
   color: var(--em-ink-2);
@@ -828,6 +832,41 @@
 .em-filterchip[aria-pressed="true"] .count {
   background: rgba(255, 255, 255, 0.25);
   color: #fff;
+}
+
+/* Sammenleggbar filtergruppe (måltid, serveringsrolle, rettstype). */
+.em-filtergroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  text-align: left;
+  color: var(--em-ink-3);
+}
+.em-filtergroup:hover .em-eyebrow,
+.em-filtergroup:hover .em-filtergroup__chevron {
+  color: var(--em-ink);
+}
+.em-filtergroup__count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--em-accent);
+}
+.em-filtergroup__chevron {
+  margin-left: auto;
+  transition: transform 0.2s ease;
+}
+.em-filtergroup[aria-expanded="true"] .em-filtergroup__chevron {
+  transform: rotate(180deg);
+}
+.em-filtergroup__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.em-filtergroup__options[hidden] {
+  display: none;
 }
 
 /* ── Sheets / overlay ──────────────────────────────────────────────────────── */
@@ -1115,6 +1154,22 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 1.45;
+}
+
+/* Kategoriene på oppskriftssiden: «Suppe · Forrett, smårett · Lunsj, middag». */
+.em-categoryline {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--em-ink-3);
+}
+.em-categoryline li:not(:last-child)::after {
+  content: "·";
+  margin: 0 7px;
 }
 
 /* steg */
