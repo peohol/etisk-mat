@@ -57,22 +57,23 @@ export {
   type PriceAcquireStatus,
 } from "./kassalapp/acquireRunner";
 export { KASSALAPP_PRICE_DENYLIST } from "./kassalapp/priceDenylist";
-export {
-  KASSALAPP_NONREPRESENTATIVE_MARKERS,
-  uncuratedNameSearchExcludes,
-} from "./kassalapp/nameSearchExclusions";
+export { KASSALAPP_NONREPRESENTATIVE_MARKERS } from "./kassalapp/nameSearchExclusions";
 export {
   KASSALAPP_INGREDIENT_MAP,
   type KassalappIngredientMapping,
 } from "./kassalapp/ingredientMap";
 export {
   searchProducts,
+  searchProductPage,
   productsByEan,
   currentPriceNok,
   readApiToken,
   MissingKassalappKeyError,
+  KassalappRateLimitError,
   KassalappProduct,
   KASSALAPP_API_BASE,
   KASSALAPP_KEY_ENV,
+  KASSALAPP_CATEGORY_MIN_LENGTH,
   type KassalappClientOptions,
+  type KassalappSearchPage,
 } from "./kassalapp/api";

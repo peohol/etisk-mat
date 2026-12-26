@@ -28,14 +28,20 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og
       rød linsesuppe testes i [`docs/scoring/fasit/`](docs/scoring/fasit/README.md). Dev-avvikene
       (#620, #621, #622) og [#628](https://github.com/peohol/etisk-mat/issues/628) er rettet: eldre
-      redaktørpriser skjuler ikke lenger prishull, og fasittesten regner med de eksporterte prisradene
-      (`pnpm fasit:prisgrunnlag`). Ingen `knownDeviation` står igjen. Gjenstår: Kunnskap fyller pris for
-      yoghurt, agurk og egg ([#623](https://github.com/peohol/etisk-mat/issues/623)), regner de linjene
-      inn i fasiten med ny eksport, og lukker #603.
+      redaktørpriser skjuler ikke lenger prishull, og fasittesten regner med prisradene og klimabevisene
+      fra databasen (`pnpm fasit:prisgrunnlag`, `pnpm fasit:klimagrunnlag`,
+      [#635](https://github.com/peohol/etisk-mat/issues/635)). Ingen `knownDeviation` står igjen. Alle
+      linjer i de tre oppskriftene har pris, og kroner per porsjon med spenn er regnet inn i fasiten
+      ([#623](https://github.com/peohol/etisk-mat/issues/623)). Gjenstår: Kunnskap prøver løsningen for
+      klima (#635) og lukker #603.
 - [ ] Fullfør adminavviklingen: pilot B og E, første bestilling til utføreren, slå av den gamle
       Routinen og rydd rester etter den ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
 - [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring
       ([#608](https://github.com/peohol/etisk-mat/issues/608), middels).
+- [ ] Prissøket: automatisk pris gis bare for en valgt vare (ADR 20261226-sdbw), og `price_candidates`
+      henter flere treff. Gjenstår: Kunnskap kontrollerer de gamle prisradene fra navnesøk
+      ([#636](https://github.com/peohol/etisk-mat/issues/636), høy) og kjører de 18 søkene på nytt
+      ([#637](https://github.com/peohol/etisk-mat/issues/637), høy).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
 - [ ] Publiseringsklar og linjer uten løst masse: gjenstår å ta med underoppskrifter når den første

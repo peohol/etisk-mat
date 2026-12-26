@@ -152,6 +152,9 @@ describe("quantityFoundInText (ADR 0181)", () => {
     ["one and a half cups oil", 355, "ml"],
     ["1 and a half cups oil", 355, "ml"],
     ["1-1/2 cups oil", 355, "ml"],
+    ["a cup and a half of milk", 355, "ml"],
+    ["two half chickens", 2, "stk"],
+    ["Eggs (two)", 2, "stk"],
     ["1 and 1/2 cups oil", 355, "ml"],
     ["½ a cup of oil", 118, "ml"],
     ["1⁄2 cup oil", 118, "ml"],
@@ -195,6 +198,7 @@ describe("quantityFoundInText (ADR 0181)", () => {
     ["two to three eggs", 2, 3, "stk"],
     ["to til tre egg", 2, 3, "stk"],
     ["en eller to løk", 1, 2, "stk"],
+    ["Lemon, one or two", 1, 2, "stk"],
   ])("«%s» er et intervall: ingen av endepunktene er kildens mengde", (text, low, high, unit) => {
     expect(statesQuantity(text)).toBe(true);
     expect(containsQuantityRange(text)).toBe(true);

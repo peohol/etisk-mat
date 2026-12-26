@@ -195,14 +195,20 @@ const AFTER_RANGE_LINK = new RegExp(
 const RANGE_AHEAD = new RegExp(`^\\s+(?:to|til|or|eller)\\s+(?:\\d|${COUNT_WORD}(?=\\s))`, "iu");
 
 /** Står tallordet der det angir en mengde («to egg», «saft av en halv sitron», «a cup»)? */
-function countsAsNumber(word: string, isArticle: boolean, before: string, after: string): boolean {
+function countsAsNumber(
+  word: string,
+  { isArticle, isFraction }: { isArticle: boolean; isFraction: boolean },
+  before: string,
+  after: string,
+): boolean {
   const ambiguous = AMBIGUOUS_COUNT.test(word);
   if (ambiguous && ENGLISH_CONTINUATION.test(after)) return false;
   if (UNIT_AHEAD.test(after)) return true;
-  if (!/^\s+\S/u.test(after)) return false;
+  if (!(isFraction ? /^\s+\S/u : /^\s|^$|^[,;)]/u).test(after)) return false;
   if (isArticle && !RANGE_AHEAD.test(after)) return false;
+  if (!isArticle && AFTER_RANGE_LINK.test(before)) return true;
   const position = ambiguous ? AT_NORWEGIAN_COUNT_POSITION : AT_COUNT_POSITION;
-  return position.test(before) || (!isArticle && AFTER_RANGE_LINK.test(before));
+  return position.test(before);
 }
 
 const countValue = (word: string | undefined): number =>
@@ -221,7 +227,9 @@ function spelledNumberInDigits(groups: Record<string, string | undefined>): stri
     const countWord = added !== undefined ? addedCount : parts;
     const numerator = countValue(countWord);
     const needsCount = countWord === undefined && !(fractionWord in FRACTION_WORDS);
-    if (denominator === undefined || needsCount || numerator >= denominator) return null;
+    if (denominator === undefined || needsCount) return null;
+    // «two half chickens»: antallet er to, og «half» beskriver varen.
+    if (numerator >= denominator) return `${numerator} ${fractionWord}`;
     return `${whole === undefined ? "" : `${countValue(whole)} `}${numerator}/${denominator}`;
   }
   return count !== undefined || article !== undefined ? String(countValue(count)) : null;
@@ -234,6 +242,11 @@ const JOINED_MIXED_NUMBER = new RegExp(
   "giu",
 );
 const FRACTION_OF_A = new RegExp(`(\\d/\\d+|[${FRACTION_CHARS}])\\s+(?:of\\s+)?an?\\s+`, "giu");
+/** «a cup and a half of milk» → «a and a half cup of milk». */
+const HALF_AFTER_UNIT = new RegExp(
+  `(?<![\\p{L}\\d.,/-])(\\d+|${COUNT_WORD}|${ARTICLE})\\s+(${UNIT})\\s+((?:and|og)\\s+(?:${ARTICLE}\\s+)?${FRACTION_WORD})(?=\\s+(?:of|av)\\s|\\s*(?:$|[,;)]))`,
+  "giu",
+);
 const NUMBER_BEFORE_UNIT = new RegExp(`(${SINGLE})[\\s-]*(?:${SIZE})?(?=${UNIT})`, "giu");
 
 /**
@@ -245,7 +258,8 @@ const NUMBER_BEFORE_UNIT = new RegExp(`(${SINGLE})[\\s-]*(?:${SIZE})?(?=${UNIT})
 export function normalizeQuantityText(text: string): string {
   const withPlainFractions = text
     .replace(/(\d)\s*[/⁄]\s*(?=\d)/gu, "$1/")
-    .replace(FRACTION_OF_A, "$1 ");
+    .replace(FRACTION_OF_A, "$1 ")
+    .replace(HALF_AFTER_UNIT, "$1 $3 $2");
   return withPlainFractions
     .replace(SPELLED_NUMBER, (match: string, ...args: unknown[]) => {
       const groups = args.at(-1) as Record<string, string | undefined>;
@@ -257,7 +271,10 @@ export function normalizeQuantityText(text: string): string {
         /^[\d½]/.test(match) ||
         countsAsNumber(
           match,
-          groups.article !== undefined,
+          {
+            isArticle: groups.article !== undefined,
+            isFraction: (groups.added ?? groups.part) !== undefined,
+          },
           withPlainFractions.slice(0, offset),
           after,
         );

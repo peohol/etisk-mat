@@ -38,6 +38,7 @@ import {
 } from "@etisk-mat/impact";
 import {
   runPriceAcquire,
+  type KassalappIngredientMapping,
   type PriceAcquireResult,
   type PriceAcquireStatus,
 } from "@etisk-mat/public-data";
@@ -112,6 +113,8 @@ export interface AgentCliIo {
   impactFixturesDir?: string;
   /** Fixtures-katalog for pris-innhentingen (test). Default: public-data-pakkens egen. */
   priceFixturesDir?: string;
+  /** Kuraterte varer (pinnet strekkode) per ingrediens (test). Default: `KASSALAPP_INGREDIENT_MAP`. */
+  priceMapping?: readonly KassalappIngredientMapping[];
   /** Eksplisitt Kassalapp-nøkkel (test/live). Default: leses fra miljøet (KASSALAPP_API_TOKEN). */
   kassalappToken?: string;
   /** Injiserbar fetch for Kassalapp (test). Default: global fetch (live). */
@@ -911,10 +914,6 @@ export type GapFillAcquisition =
       lookupKey: string;
       /** Kandidat kr/kg – et deterministisk tall fra Kassalapp (best-effort, kan mangle). */
       nokPerKg?: number;
-      /** «Typisk spenn» (kr/kg) fra sammenlignbare hverdagsvarer (ADR 0080), når et bånd finnes. */
-      nokPerKgLow?: number;
-      nokPerKgHigh?: number;
-      bandSampleSize?: number;
       productName?: string;
       store?: string;
       message: string;
@@ -1065,8 +1064,9 @@ async function acquireGapCandidate(
     let price: PriceAcquireResult;
     try {
       price = await runPriceAcquire({
+        // Bare kuraterte varer (pinnet strekkode) prises her; et navnesøk kan ikke avgjøre hvilken vare som
+        // er ingrediensen. Uten kuratert vare fylles hullet i agentkøen (price_candidates + fill_gap).
         ingredientId: context.ingredientId,
-        name: lookupKey,
         // Volum-/stykkvarer trenger tetthet/gram-per-stykk for kr/kg-omregningen (samme som acquire-gaps).
         ...(massFacts.densityGramPerMl !== undefined
           ? { densityGramPerMl: massFacts.densityGramPerMl }
@@ -1077,6 +1077,7 @@ async function acquireGapCandidate(
         ...(io.kassalappBase ? { base: io.kassalappBase } : {}),
         dryRun,
         ...(io.priceFixturesDir ? { fixturesDir: io.priceFixturesDir } : {}),
+        ...(io.priceMapping ? { mapping: io.priceMapping } : {}),
       });
     } catch (error) {
       // runPriceAcquire skal aldri kaste; defensiv – pris forblir best-effort.
@@ -1092,9 +1093,6 @@ async function acquireGapCandidate(
       status: price.status,
       lookupKey,
       ...(price.nokPerKg !== undefined ? { nokPerKg: price.nokPerKg } : {}),
-      ...(price.nokPerKgLow !== undefined ? { nokPerKgLow: price.nokPerKgLow } : {}),
-      ...(price.nokPerKgHigh !== undefined ? { nokPerKgHigh: price.nokPerKgHigh } : {}),
-      ...(price.bandSampleSize !== undefined ? { bandSampleSize: price.bandSampleSize } : {}),
       ...(price.productName ? { productName: price.productName } : {}),
       ...(price.store ? { store: price.store } : {}),
       message: price.message,
@@ -1130,11 +1128,6 @@ function describeAcquisition(acq: GapFillAcquisition): string {
     case "price":
       return acq.nokPerKg !== undefined
         ? `Kandidatpris: ${acq.nokPerKg} kr/kg` +
-            `${
-              acq.nokPerKgLow !== undefined && acq.nokPerKgHigh !== undefined
-                ? ` (typisk ${acq.nokPerKgLow}–${acq.nokPerKgHigh} kr/kg fra ${acq.bandSampleSize ?? "?"} varer)`
-                : ""
-            }` +
             `${acq.productName ? ` [${acq.productName}${acq.store ? ` – ${acq.store}` : ""}]` : ""} ` +
             `(Kassalapp, best-effort).`
         : `Ingen kandidatpris (${acq.status}): ${acq.message}`;

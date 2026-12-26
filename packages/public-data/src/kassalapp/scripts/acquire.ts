@@ -2,8 +2,11 @@
  * Innhentings-/beredskapsskript for pris fra Kassalapp.
  *
  *   pnpm --filter @etisk-mat/public-data acquire-kassalapp-price \
- *     --ingredient-id ing-mvt-melk --name "lettmelk" [--ean 7038010009457] \
+ *     --ingredient-id ing-mvt-melk --ean 7038010009457 \
  *     [--density 1.03] [--gram-per-piece 60] [--dry-run]
+ *
+ * Kjenner du ikke strekkoden, viser `--name "lettmelk"` i stedet for `--ean` treffene med strekkode, uten å
+ * lagre noe: en pris lagres bare for en vare noen har valgt.
  *
  * Uten API-nøkkel (KASSALAPP_API_TOKEN) eller egress til kassal.app gjør skriptet INGEN kall: det
  * forklarer hva repo-eier må gjøre, og avslutter rent. Med nøkkel henter det produkter, regner om til
@@ -66,7 +69,7 @@ async function main(): Promise<number> {
   }
   if (ingredientId === undefined || (name === undefined && ean === undefined)) {
     console.error(
-      'Bruk: acquire-kassalapp-price --ingredient-id <id> --name "<søk>" [--ean <ean>] [--density <g/ml>] [--gram-per-piece <g>] [--dry-run]',
+      'Bruk: acquire-kassalapp-price --ingredient-id <id> (--ean <strekkode> | --name "<søk>") [--density <g/ml>] [--gram-per-piece <g>] [--dry-run]',
     );
     return 1;
   }
@@ -80,11 +83,18 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  const products: KassalappProduct[] =
-    ean !== undefined ? await productsByEan(ean) : await searchProducts(name ?? "");
-  console.log(
-    `Fant ${products.length} produkter for ${ean !== undefined ? `EAN ${ean}` : `«${name}»`}.`,
-  );
+  if (ean === undefined) {
+    const found = await searchProducts(name ?? "");
+    console.log(
+      `Fant ${found.length} treff for «${name}». Velg en vare og kjør på nytt med --ean:`,
+    );
+    for (const p of found) {
+      console.log(`  ${p.ean ?? "(uten strekkode)"}  ${p.name} (${p.store?.name ?? "?"})`);
+    }
+    return 0;
+  }
+  const products: KassalappProduct[] = await productsByEan(ean);
+  console.log(`Fant ${products.length} produkter for EAN ${ean}.`);
 
   let chosen: { product: KassalappProduct; nokPerKg: number; packageKg: number } | undefined;
   for (const product of products) {

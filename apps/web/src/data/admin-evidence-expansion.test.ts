@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EvidenceItem } from "@etisk-mat/domain";
-import { expandAdminEvidence } from "./admin-evidence-expansion";
+import { appAdminEvidenceExpansion, expandAdminEvidence } from "./admin-evidence-expansion";
 
 const item = (
   id: string,
@@ -82,5 +82,14 @@ describe("bevis for ingredienser i oppskriftsskåringen (DB foran filer)", () =>
     expect(
       expandAdminEvidence([], db).evidenceByIngredientId.get("ing-bonnespirer"),
     ).toBeUndefined();
+  });
+
+  it("appens oppslag bruker id-broen: bevis på databasens UUID teller på fil-id-en", () => {
+    // UUID-en er databasens rad for Bønnespirer (live-ingredienssiden lagrer på den).
+    const dbId = "e13bf2bf-0389-59dd-9087-9a8fa7669b6f";
+    const expansion = appAdminEvidenceExpansion([item("u1", dbId, "environment", 1.79)]);
+    expect(
+      expansion.evidenceByIngredientId.get("ing-bonnespirer")?.map((e) => [e.id, e.value]),
+    ).toEqual([["u1", 1.79]]);
   });
 });

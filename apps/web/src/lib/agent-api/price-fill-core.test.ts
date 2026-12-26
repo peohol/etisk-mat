@@ -1,16 +1,24 @@
 import { describe, expect, it } from "vitest";
 import type { IngredientPriceSnapshot, PriceObservation } from "@etisk-mat/domain";
-import type { KassalappProduct } from "@etisk-mat/public-data";
+import {
+  KassalappRateLimitError,
+  type KassalappProduct,
+  type KassalappSearchPage,
+} from "@etisk-mat/public-data";
 import {
   agentPriceSnapshot,
+  createCallLimiter,
   describePriceObservation,
   ingredientIdsForBarcode,
   isSameAgentPriceFill,
+  kassalappErrorMessage,
   observeFromEans,
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
   priceAssumptionNotes,
+  rankPriceCandidates,
+  searchPriceProducts,
   storedPriceRationale,
   toPriceCandidate,
   usesAssumedDensity,
@@ -137,13 +145,13 @@ describe("prisversjon fra agentens strekkoder", () => {
 describe("kandidater og underkjenning", () => {
   it("kandidaten viser kodens kr/kg og flagger ikke-representative varer", () => {
     const candidate = toPriceCandidate(
-      { ...product("7038010000737", 40, 500), name: "Økologisk bulgur 500g" } as KassalappProduct,
+      [{ ...product("7038010000737", 40, 500), name: "Økologisk bulgur 500g" } as KassalappProduct],
       {},
     );
     expect(candidate).toMatchObject({ nokPerKg: 80, notConvertibleReason: null });
     expect(candidate.flags).toContain("økologisk");
     const noWeight = toPriceCandidate(
-      { name: "Bulgur", current_price: 30 } as KassalappProduct,
+      [{ name: "Bulgur", current_price: 30 } as KassalappProduct],
       {},
     );
     expect(noWeight).toMatchObject({
@@ -151,11 +159,13 @@ describe("kandidater og underkjenning", () => {
       notConvertibleReason: "mangler pakningsstørrelse",
     });
     const olives = toPriceCandidate(
-      {
-        ...product("7000000000004", 30, 340),
-        name: "Kalamata oliven 340g",
-        description: "Avrent vekt: 200 g.",
-      } as KassalappProduct,
+      [
+        {
+          ...product("7000000000004", 30, 340),
+          name: "Kalamata oliven 340g",
+          description: "Avrent vekt: 200 g.",
+        } as KassalappProduct,
+      ],
       {},
     );
     expect(olives).toMatchObject({
@@ -165,11 +175,87 @@ describe("kandidater og underkjenning", () => {
       drainedWeight: true,
     });
     const bunch = toPriceCandidate(
-      { ...product("7000000000005", 25, 1, "stk"), name: "Dill bunt" } as KassalappProduct,
+      [{ ...product("7000000000005", 25, 1, "stk"), name: "Dill bunt" } as KassalappProduct],
       { gramPerPiece: 5 },
     );
     expect(bunch.nokPerKg).toBeNull();
     expect(bunch.notConvertibleReason).toContain("bunt");
+  });
+
+  /** Butikkrad med id og navn, slik søket gir dem. */
+  let nextId = 1;
+  const offer = (
+    name: string,
+    ean: string,
+    price: number,
+    grams: number,
+    store = "Meny",
+    category?: string[],
+  ) =>
+    ({
+      ...product(ean, price, grams, "g", store),
+      id: nextId++,
+      name,
+      ...(category ? { category: category.map((c) => ({ name: c })) } : {}),
+    }) as KassalappProduct;
+
+  it("samme strekkode blir én kandidat med alle butikkene, og butikken i midten gir prisen (#637)", () => {
+    const rows = [
+      offer("Bulgur 500g Jasmin", "1111111111111", 30, 500, "Meny"),
+      offer("Bulgur 500g Jasmin", "1111111111111", 20, 500, "Spar"),
+      offer("Bulgur 500g Jasmin", "1111111111111", 25, 500, "Joker"),
+    ];
+    // Siste rad kommer to ganger, slik den gjør når begge søkene finner den.
+    const candidates = rankPriceCandidates([...rows, rows[2]!], "bulgur", {});
+    expect(candidates).toHaveLength(1);
+    // For hånd: 60, 40 og 50 kr/kg → midten er 50 (Joker).
+    expect(candidates[0]).toMatchObject({
+      nokPerKg: 50,
+      store: "Joker",
+      packagePriceNok: 25,
+      stores: [
+        { store: "Meny", packagePriceNok: 30, nokPerKg: 60 },
+        { store: "Spar", packagePriceNok: 20, nokPerKg: 40 },
+        { store: "Joker", packagePriceNok: 25, nokPerKg: 50 },
+      ],
+    });
+  });
+
+  it("hverdagsvaren kommer først og barnemat sist, uansett rekkefølgen i Kassalapp (#637)", () => {
+    const candidates = rankPriceCandidates(
+      [
+        offer("Hippis Eple Banan 100g", "1000000000001", 21, 100, "Meny", [
+          "Barneprodukter",
+          "Barnedessert",
+        ]),
+        offer("Melkesjokolade 200g Freia", "1000000000002", 55, 200),
+        offer("Sjokolade m/ melk 100g", "1000000000003", 30, 100),
+        offer("Lettmelk 1kg", "1000000000004", 25, 1000),
+        offer("Melk 1kg", "1000000000005", 25, 1000),
+      ],
+      "melk",
+      {},
+    );
+    expect(candidates.map((c) => c.name)).toEqual([
+      "Melk 1kg",
+      "Lettmelk 1kg",
+      "Sjokolade m/ melk 100g",
+      "Melkesjokolade 200g Freia",
+      "Hippis Eple Banan 100g",
+    ]);
+    expect(candidates.at(-1)).toMatchObject({
+      flags: ["barnemat"],
+      category: "Barneprodukter › Barnedessert",
+    });
+    const [banana] = rankPriceCandidates(
+      [
+        offer("Smoothie Banan 90g", "1000000000006", 15, 90),
+        offer("Bananer Kg", "1000000000007", 20, 1000),
+      ],
+      "banan",
+      {},
+    );
+    expect(banana?.name).toBe("Bananer Kg");
   });
 
   it("bare agentens egen, uendrede versjon kan trekkes tilbake", async () => {
@@ -361,5 +447,76 @@ describe("tetthet og visning av gjeldende pris", () => {
       "ing-mvt-bulgur",
     ]);
     expect(ingredientIdsForBarcode("7000000000009", observations, snapshots)).toEqual([]);
+  });
+});
+
+describe("prissøket mot Kassalapp (#637)", () => {
+  const row = (name: string) => ({ name, ean: "7000000000001" }) as KassalappProduct;
+  const run = (
+    pages: Record<string, KassalappSearchPage | Error>,
+    query: string,
+    options: { category?: string; canSearchAgain?: boolean } = {},
+  ) => {
+    const calls: string[] = [];
+    const result = searchPriceProducts({
+      query,
+      ...(options.category ? { category: options.category } : {}),
+      canSearchAgain: () => options.canSearchAgain ?? true,
+      search: async (text, category) => {
+        const key = category ? `${text}|${category}` : text;
+        calls.push(key);
+        const page = pages[key];
+        if (!page || page instanceof Error) throw page ?? new Error(`uventet søk: ${key}`);
+        return page;
+      },
+    });
+    return { calls, result };
+  };
+
+  it("kuttet søk utvides med varekategorien som heter det samme", async () => {
+    const { calls, result } = run(
+      {
+        sukker: { products: [row("Gele u/sukker")], hasMore: true },
+        "sukker|sukker": { products: [row("Sukker 1kg")], hasMore: false },
+      },
+      "sukker",
+    );
+    expect(await result).toEqual({
+      products: [row("Gele u/sukker"), row("Sukker 1kg")],
+      hasMore: true,
+    });
+    expect(calls).toEqual(["sukker", "sukker|sukker"]);
+  });
+
+  it("ett kall er nok når alt kom med, agenten valgte kategori, søket har tall eller kvoten er brukt", async () => {
+    const all = { products: [row("Bulgur")], hasMore: false };
+    const cut = { products: [row("Tomat")], hasMore: true };
+    const cases = [
+      run({ bulgur: all }, "bulgur"),
+      run({ "tomat|grønnsaker": cut }, "tomat", { category: "grønnsaker" }),
+      run({ "sukker 1kg": cut }, "sukker 1kg"),
+      run({ tomat: cut }, "tomat", { canSearchAgain: false }),
+    ];
+    for (const { calls, result } of cases) {
+      await result;
+      expect(calls).toHaveLength(1);
+    }
+  });
+
+  it("feiler bare det ekstra søket, gjelder det første; feiler det første, feiler søket", async () => {
+    const cut = { products: [row("Tomat")], hasMore: true };
+    expect(await run({ tomat: cut, "tomat|tomat": new Error("429") }, "tomat").result).toEqual(cut);
+    await expect(run({ tomat: new Error("nett") }, "tomat").result).rejects.toThrow("nett");
+  });
+
+  it("søkegrensen sier hvor mange sekunder som gjenstår", () => {
+    const limiter = createCallLimiter(2, 60_000);
+    expect(limiter.take(0)).toBe(0);
+    expect(limiter.take(10_000)).toBe(0);
+    expect(limiter.take(15_500)).toBe(45); // 60 − 15,5 = 44,5 s, rundet opp
+    expect(limiter.take(60_000)).toBe(0);
+    expect(limiter.take(60_000)).toBe(10);
+    expect(kassalappErrorMessage(new KassalappRateLimitError(17))).toContain("17 sekunder");
+    expect(kassalappErrorMessage(new Error("nett"))).not.toContain("sekunder");
   });
 });

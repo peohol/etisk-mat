@@ -1,6 +1,6 @@
 # ADR 0162: Kuratert unntaksliste for det ukuraterte Kassalapp-navnesøket
 
-- Status: Vedtatt
+- Status: Erstattet av ADR 20261226-sdbw (navnesøket lagrer ikke lenger pris; markørlista består som flagg)
 - Dato: 2026-07-03
 - Bakgrunn: Fase A-funn #6 (Codex-review på PR #457); mønster fra prisbånd-eksklusjonen
   (tidl. `GLOBAL_BAND_EXCLUDE`) og prisdenylisten (ADR 0139).
