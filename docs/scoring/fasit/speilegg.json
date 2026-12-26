@@ -1,6 +1,6 @@
 {
   "recipeSlug": "speilegg",
-  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pepper og havsalt fra redaktørendringen lagt til og summene regnet ut på nytt av Kunnskap 26.12.2026 (#649).",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pepper og havsalt fra redaktørendringen lagt til og summene regnet ut på nytt av Kunnskap 26.12.2026 (#649). Eggpris, spenn og summer regnet ut på nytt av Kunnskap 26.12.2026 etter #642.",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i speilegg.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -71,18 +71,18 @@
           "calculation": "55 g × 4,67 ÷ 1000 = 0,25685 kg CO2e"
         },
         "nok": {
-          "value": 3.411111,
-          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): «Egg Frittgående 18stk S/M First Price», Meny, 61,40 kr / (18 stk × 0,055 kg) (62,0202 kr/kg)",
-          "calculation": "55 g × 62,0202 kr/kg ÷ 1000 = 3,411111 kr"
+          "value": 3.327778,
+          "source": "DB-prisrad (ingredient_price_snapshots 4c662a5f, Kassalapp 26.12.2026): «Egg Frittgående 18stk S/M First Price», SPAR, 59,90 kr / (18 stk × 0,055 kg) (60,5051 kr/kg)",
+          "calculation": "55 g × 60,5051 kr/kg ÷ 1000 = 3,327778 kr"
         },
         "nok_low": {
-          "value": 3.411111,
-          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Egg Frittgående 18stk S/M First Price», Meny, 61,40 kr / (18 stk × 0,055 kg) (62,0202 kr/kg)",
-          "calculation": "55 g × 62,0202 kr/kg ÷ 1000 = 3,411111 kr"
+          "value": 2.216667,
+          "source": "DB-prisrad (ingredient_price_snapshots 4c662a5f, Kassalapp 26.12.2026): nedre spenn: Egg Frittgående M 18stk Prior, Meny, 39,90 kr / (18 stk × 0,055 kg) (40,3030 kr/kg)",
+          "calculation": "55 g × 40,3030 kr/kg ÷ 1000 = 2,216667 kr"
         },
         "nok_high": {
           "value": 5.65,
-          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): øvre spenn: Egg Frittgående M/L 6pk Prior, 33,90 kr / (6 stk × 0,055 kg) (102,7273 kr/kg)",
+          "source": "DB-prisrad (ingredient_price_snapshots 4c662a5f, Kassalapp 26.12.2026): øvre spenn: Egg Frittgående M/L 6pk Prior, 33,90 kr / (6 stk × 0,055 kg) (102,7273 kr/kg)",
           "calculation": "55 g × 102,7273 kr/kg ÷ 1000 = 5,65 kr"
         }
       }
@@ -288,14 +288,14 @@
       "calculation": "(0,25685) ÷ 1 porsjon = 0,25685 kg CO2e"
     },
     "nok": {
-      "value": 3.919692,
+      "value": 3.836359,
       "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
-      "calculation": "(3,411111 + 0,455769 + 0,052812) ÷ 1 porsjon = 3,919692 kr"
+      "calculation": "(3,327778 + 0,455769 + 0,052812) ÷ 1 porsjon = 3,836359 kr"
     },
     "nok_low": {
-      "value": 3.872673,
+      "value": 2.678229,
       "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
-      "calculation": "(3,411111 + 0,40875 + 0,052812) ÷ 1 porsjon = 3,872673 kr"
+      "calculation": "(2,216667 + 0,40875 + 0,052812) ÷ 1 porsjon = 2,678229 kr"
     },
     "nok_high": {
       "value": 6.269559,
@@ -314,6 +314,6 @@
     "Klima: pepper og havsalt er «ikke aktuelt» (regel a76136bb), så klimatallet er komplett.",
     "Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.",
     "Egg: 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.",
-    "Pris (oppdatert 26.12.2026, #623): Ett egg koster pakkeprisen delt på antallet, 61,40 kr ÷ 18 = 3,41 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Nedre spenn er trolig for høyt: KIWI selger samme pakning for 39,90 kr, men den raden mangler antall i Kassalapp og faller ut."
+    "Pris (oppdatert 26.12.2026, #623 og #642): Ett egg koster pakkeprisen delt på antallet, 59,90 kr ÷ 18 = 3,33 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Alle fire butikkene teller med (KIWI 39,90, SPAR 59,90, Meny 61,40 og Joker 64,90 kr), og nedre midtverdi er SPAR."
   ]
 }
