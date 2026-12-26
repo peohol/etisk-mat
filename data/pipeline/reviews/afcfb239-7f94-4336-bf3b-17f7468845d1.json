@@ -6,15 +6,19 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Olivenoljen har ingen mengde og er ikke med i skårene, selv om oppskriften sier at skivene skal ringles godt. Oljen ville påvirket både energi, fett og miljø, så skårene viser i praksis bare brød og hvitløk. Det står i forklaringen, og spørsmålet om mengde er fortsatt åpent hos redaksjonen."
+        "detail": "Mengden olivenolje (20 g) er anslått med 8 g per 100 g brød og står ikke i kilden. Den kan være litt lav, siden kilden sier at oljen skal ringles godt. Anslaget er merket i ingredienslisten og nevnt i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Helseskåren har lav sikkerhet (34 %), dyrevelferd 40 % og etikk 42 %. Tallene bør leses som grove anslag."
+        "detail": "Sikkerheten er middels: helse 51 %, miljø 53 %, dyrevelferd 60 % og etikk 55 %. Tallene bør leses som grove anslag."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Delskårene for pesticider og for biodiversitet bygger bare på hvitløk og olivenolje. Brødet, som utgjør det meste av vekten, mangler data for disse to. Det står ikke i forklaringen."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Brødvekten på 250 g er en vanlig norsk baguette og ikke et tall fra kilden. Brød varierer mye i størrelse."
+        "detail": "Brødvekten på 250 g er en vanlig norsk baguette og ikke et tall fra kilden. Brød varierer mye i størrelse, og oljemengden følger brødvekten."
       },
       {
         "category": "merge_identitet",
@@ -22,7 +26,7 @@
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Et halvt hvitløkshode (ca. 23 g) er regnet med fullt ut, men skivene gnis bare med snittflaten. Det som faktisk spises, er trolig langt mindre."
+        "detail": "Et halvt hvitløkshode er regnet med fullt ut, men skivene gnis bare med snittflaten. Det som faktisk spises, er trolig langt mindre."
       },
       {
         "category": "skjult_usikkerhet",
@@ -33,12 +37,9 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 5)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.34117647058823564 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

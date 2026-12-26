@@ -2,32 +2,11 @@
   "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
   "instructions": [
     {
-      "issueId": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-missing_weight-line0",
+      "issueId": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-ill_defined_quantity-line4",
       "action": "set_quantity",
-      "instruction": "Kilden (Cookbook:Bruschetta, råteksten lest 26.12.2026) sier «1 loaf of Italian or French bread, sliced ½ inch (1.25 cm) thick on the bias», uten vekt. Innledningen presiserer typen: «an Italian or French baguette-style loaf». Regel 4e665527 (avgjort av repo-eier 26.12.2026): ett helt brød får vekten av en vanlig norsk butikkvare av typen kilden beskriver.\nVaren bak loff-prisen er toastbrød på 660 g (PR 762), som er feil type. Valgt vare er «Baguette Fin Steinovnsbakt 250g Eldorado» (EAN 7035620061745), registrert hos Joker, Meny og Spar. Den er av hvetemel med surdeig og stekt i steinovn, altså en fransk baguette. Alt kan spises, så vekten er 250 g.\nUsikkerhet: baguetter i norske butikker varierer (Eldorado selger også 2 × 150 g, og Spar har en på 470 g), og varen er halvstekt og mister litt vann i ovnen. De siste prisene hos Kassalapp er fra 2024–2025, men her brukes bare vekten.\nAntall porsjoner (4) er ikke en del av forslaget. Det er et anslag som ikke er godkjent: kilden sier «servings = depends on loaf size» og foreslår 1–2 skiver per person. Kontroll: Kilden (råteksten lest selv) sier «1 loaf of Italian or French bread» uten vekt, og innledningen presiserer «Italian or French baguette-style loaf». En fin baguette er derfor riktig type; toastloffen på 660 g som prisen bygger på, er det ikke. 250 g er oppgitt i varenavnet, og alt spises. Baguetter varierer i størrelse, så tallet er omtrentlig. Godkjenningen gjelder bare vekten, ikke de 4 anslåtte porsjonene.",
-      "context": "Mangler vekt (linje 1)",
-      "recordedAt": "2026-12-26T12:44:21.9+00:00"
-    },
-    {
-      "issueId": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-missing_servings",
-      "action": "set_servings",
-      "instruction": "Kilden (Cookbook:Bruschetta, råteksten lest 26.12.2026) oppgir ikke antall porsjoner: «servings=depends on loaf size». Den gir en rettesnor: «you can serve 1 or 2 bruschette per person», altså 1–2 skiver. Det er mengde per person, ikke et antall porsjoner.\nRegnestykke: Brødet er kontrollert til 250 g (én baguette, a4e782c5). Skivene er 1,25 cm tykke og skåret på skrå. Jeg anslår 11–15 g per skive, som gir ca. 17–23 skiver. Med 2 skiver per person, øverst i kildens rettesnor, blir det 8–11 personer. Jeg velger 8, som gir ca. 31 g brød og 2–3 skiver hver. Det passer for en forrett (kilden kaller den «appetizer»).\nDagens tall, 4, ville gitt 62 g brød og 4–6 skiver hver, godt over det kilden foreslår.\nUsikkerhet: vekten per skive er mitt anslag, ikke hentet fra en kilde. 6 er også forsvarlig hvis bruschettaen er et lett måltid. servingsBasis viser bare 23 g fordi brødet ikke er innført ennå. Kontroll: Kilden sier bare «depends on loaf size», og gir 1–2 bruschette per person som rettesnor. 250 g brød på 8 gir ca. 31 g brød hver, rimelig for en forrett; 4 (62 g) er for mye. Forbehold: antall skiver er usikkert. En lang, smal baguette gir flere og lettere skiver (ca. 30 på 7–8 g) enn forslaget regner med, så ikke vis noe skiveantall til leseren. Gram brød per person er det som bærer anslaget. Forhåndsvisningens 3 g mangler brødet og sier ingenting om porsjonen.",
-      "context": "Kilden oppgir ikke antall porsjoner",
-      "recordedAt": "2026-12-26T13:19:17.616+00:00"
-    },
-    {
-      "issueId": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-ill_defined_quantity-line2",
-      "action": "accept_unspecified",
-      "instruction": "Kilden (Cookbook:Bruschetta, råteksten lest 26.12.2026) sier «Kosher salt or sea salt» uten mengde, og «Sprinkle with salt and black pepper» i fremgangsmåten. Det er salt til dryssing, som regel 6b54d4c1 lar stå uten mengde. Kontroll: Kilden oppgir ingen mengde og sier «Sprinkle with salt and black pepper». Det er til dryssing, og regel 6b54d4c1 nevner salt. Saltet i retten vises dermed noe for lavt, slik regelen godtar.",
-      "context": "Uklar/uspesifisert mengde (linje 3)",
-      "recordedAt": "2026-12-26T13:19:19.855+00:00"
-    },
-    {
-      "issueId": "issue-afcfb239-7f94-4336-bf3b-17f7468845d1-ill_defined_quantity-line3",
-      "action": "accept_unspecified",
-      "instruction": "Kilden (Cookbook:Bruschetta, råteksten lest 26.12.2026) sier «Freshly-ground black pepper» uten mengde, og «Sprinkle with salt and black pepper» i fremgangsmåten. Det er pepper til dryssing, som regel 6b54d4c1 lar stå uten mengde. Kontroll: Kilden oppgir ingen mengde og sier «Sprinkle with salt and black pepper». Pepper til dryssing er dekket av regel 6b54d4c1 og 1170f1de.",
-      "context": "Uklar/uspesifisert mengde (linje 4)",
-      "recordedAt": "2026-12-26T13:19:20.893+00:00"
+      "instruction": "Nytt forslag etter at regel e0431b1b ble avgjort: når olje helles over brød og kilden ikke oppgir mengden, regnes det med 8 g olje per 100 g brød, vist som anslag.\nKilden (Cookbook:Bruschetta, råteksten lest på nytt 26.12.2026) oppgir ingen mengde: ingredienslisten sier bare «Extra-virgin olive oil», og fremgangsmåten sier «drizzle generously with extra-virgin olive oil».\nOljen brukes bare på brødet. Den nevnes i ett steg, rett etter at de ristede skivene er gnidd med hvitløk. Pålegget er valgfritt og ikke med i oppskriften vår.\nRegnestykke: linje 0 er loff, 250 g (vanlig norsk brød, godkjent). 250 g × 8 / 100 = 20 g. Det er ca. 2,5 g per porsjon med 8 porsjoner.\nUsikkerhet: tallet er utledet av Matvaretabellens bruschetta og kan være litt lavt, siden kilden sier «generously». Kontrollens prøveregning med 15 og 25 g ga helse 67,8 og 66,1 og miljø 66,0 og 64,3, så 20 g bør ligge mellom dem. Kontroll: Kilden (Cookbook:Bruschetta) er lest på nytt i råtekst. Olivenolje står uten mengde i ingredienslisten, og steg 2 sier bare «drizzle generously with extra-virgin olive oil». Den helles bare på de ristede brødskivene. Oljen er ikke brukt til annet i oppskriften vår, og pålegget er valgfritt og ikke tatt med. Regel e0431b1b gjelder derfor. Riktig linje er brukt: linje 0, loff, 1 helt brød på 250 g. 250 × 8 / 100 = 20 g. Jeg regnet også grunnlaget på nytt: 13,3/44,8 gir 29,7 g brød og 2,39 g olje per 100 g bruschetta, altså 8,05 g per 100 g brød. Skårene i forhåndsvisningen (helse 66,9, miljø 65,1) ligger mellom de tidligere prøvene med 15 og 25 g. Mengden er merket som anslag og kan være litt lav, siden kilden sier «generously»; det er kjent og godtatt i regelen.",
+      "context": "Uklar/uspesifisert mengde (linje 5)",
+      "recordedAt": "2026-12-26T14:57:00.551+00:00"
     }
   ]
 }

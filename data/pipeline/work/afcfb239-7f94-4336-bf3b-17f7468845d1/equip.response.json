@@ -28,7 +28,9 @@
         },
         {
           "recipeIngredientPosition": 4,
-          "note": "til ringling"
+          "displayQuantity": 20,
+          "displayUnit": "g",
+          "note": "anslått mengde; til ringling"
         }
       ]
     },
@@ -159,7 +161,9 @@
         },
         {
           "recipeIngredientPosition": 4,
-          "note": "til ringling"
+          "displayQuantity": 20,
+          "displayUnit": "g",
+          "note": "anslått mengde; til ringling"
         }
       ],
       "equipment": [
