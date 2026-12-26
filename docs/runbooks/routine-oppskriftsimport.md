@@ -197,12 +197,12 @@ GJØR DETTE:
 6. Effektuer så de endelige vurderingene av needs_review-oppskrifter (ADR 0082), som ligger i
    Supabase: `pnpm pipeline apply-recipe-reviews` (overstyrt publisering → published + skårer, forkastet → rejected).
    Web leser publiserte oppskrifter live fra Supabase (ADR 0141–0143) – intet oppskrifts-bundle.
+   Kjør så `pnpm pipeline rerun-ordered`. Den setter oppskrifter som er bestilt på nytt etter en rettelse i
+   koden, tilbake til skåring. Ble noen satt tilbake: kjør status-loopen i punkt 4 for dem. Idempotent.
    Kjør deretter `pnpm --filter @etisk-mat/web sync:reference` og commit den hvis fila endret seg: den
    regenererer referansedataen + ingrediens-katalogens `recipeIngredientIds`-indeks, som også endrer seg
    når en nypublisert oppskrift er den FØRSTE som bruker en eksisterende Matvaretabellen-ingrediens
    (ellers mangler ingrediensen i søk/handleliste/ingredienssider). Idempotent (`git status` viser endring).
-   Kjør så `pnpm pipeline rerun-ordered`. Den setter oppskrifter som er bestilt på nytt etter en rettelse i
-   koden, tilbake til skåring. Ble noen satt tilbake: kjør status-loopen i punkt 4 for dem. Idempotent.
    Kjør til slutt `pnpm pipeline intake-submissions` én gang til. Kom det nye innsendinger mens du
    arbeidet, tar du dem gjennom punkt 3 og 4 i samme kjøring. Gjør dette bare én gang.
 7. Hvis NOE ble endret (ny import, auto-hentede ingredienser eller en effektuert vurdering): commit
