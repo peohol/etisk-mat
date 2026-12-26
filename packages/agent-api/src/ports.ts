@@ -21,6 +21,7 @@ import type { NewIngredientPort } from "./newIngredients";
 import type { IngredientNamePort } from "./ingredientNames";
 import type { ClarificationPort } from "./clarification";
 import type { RecipeDecisionPort } from "./recipeDecisions";
+import type { PipelineRunPort } from "./recipeFlow";
 import type { RecipeImportPort } from "./recipeImports";
 import type { RecipeIssuePort } from "./recipeIssues";
 
@@ -308,4 +309,6 @@ export interface AgentApiPorts {
   recipeDecisions?: RecipeDecisionPort;
   /** Valgfri: nye oppskrifter fra admin og oppfølgingen av dem (ADR 0188, `recipeImports.ts`). */
   recipeImports?: RecipeImportPort;
+  /** Valgfri: kjøringene av fil-pipelinen, for oppskriftsflyten (`recipeFlow.ts`). */
+  pipelineRuns?: PipelineRunPort;
 }

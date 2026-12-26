@@ -63,6 +63,7 @@ import { findIngredient, ingredientIdFor, ingredientKeys } from "./ingredientLoo
 import { searchTermsFor } from "./ingredientNames";
 import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
+import { recipeFlowActions } from "./recipeFlow";
 import { recipeImportActions } from "./recipeImports";
 import { recipeIssueActions } from "./recipeIssues";
 import { listAllTasks } from "./taskHold";
@@ -997,6 +998,7 @@ export const ACTIONS = [
   ...recipeIssueActions({ ok, fail, fromQueue }),
   ...recipeDecisionActions({ ok, fail, fromQueue }),
   ...recipeImportActions({ ok, fail, fromQueue }),
+  ...recipeFlowActions({ ok, fail, fromQueue }, callAction),
 ] as const;
 
 /** Gjeldende næringstall for get_ingredient. Null når oppslaget ikke finnes her eller ingrediensen
@@ -1109,6 +1111,18 @@ export type ActionName = (typeof ACTIONS)[number]["name"];
 const ACTIONS_BY_NAME = new Map<string, ActionDefinition>(
   ACTIONS.map((action) => [action.name, action as unknown as ActionDefinition]),
 );
+
+/** Kaller en annen handling i lista med dens egen inputregel (oppskriftsflyten kjeder flere). */
+async function callAction(
+  name: string,
+  ports: AgentApiPorts,
+  caller: Caller,
+  input: Record<string, unknown>,
+): Promise<ActionResult> {
+  const action = findAction(name);
+  if (!action) return fail("unknown_action", `Ukjent handling «${name}».`);
+  return action.handler(ports, caller, action.input.parse(input));
+}
 
 export function findAction(name: string): ActionDefinition | undefined {
   return ACTIONS_BY_NAME.get(name);

@@ -201,6 +201,8 @@ GJØR DETTE:
    regenererer referansedataen + ingrediens-katalogens `recipeIngredientIds`-indeks, som også endrer seg
    når en nypublisert oppskrift er den FØRSTE som bruker en eksisterende Matvaretabellen-ingrediens
    (ellers mangler ingrediensen i søk/handleliste/ingredienssider). Idempotent (`git status` viser endring).
+   Kjør til slutt `pnpm pipeline intake-submissions` én gang til. Kom det nye innsendinger mens du
+   arbeidet, tar du dem gjennom punkt 3 og 4 i samme kjøring. Gjør dette bare én gang.
 7. Hvis NOE ble endret (ny import, auto-hentede ingredienser eller en effektuert vurdering): commit
    endringene under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`)
    og den genererte referansedataen fra `sync:reference`
@@ -234,6 +236,8 @@ NÅR DU KJØRER SOM TRÅD I ET CLAUDE-PROSJEKT:
 - Gi tråden tittelen «Oppskriftskjøring <dato>: <kort utfall>».
 - Ble det laget en PR: post én kort melding (2–4 setninger, hverdagsnorsk) med lenke til PR-en og hva
   som ble importert, forkastet, stoppet eller publisert. Ingen spørsmål til repo-eier.
+- Si fra om PR-en til kontrolltråden med `message_thread`: den nyeste tråden som ikke er løst, med en
+  tittel som begynner med «Kontrollere PR». Finnes ingen, si fra med `message_coordinator`.
 - Var det ingenting å gjøre: ikke skriv noe til repo-eier.
 - Løs alltid tråden til slutt (også ved feil, etter en kort melding om hva som feilet), så den ikke
   blir stående som arbeid som pågår.

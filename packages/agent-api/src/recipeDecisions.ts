@@ -4,6 +4,7 @@ import {
   hasNoQuantities,
   RecipeRejectionReason,
   RECIPE_REJECTION_REASON_LABELS_NB,
+  AGENT_DECIDABLE_CANDIDATE_STATUSES,
   type AgentDecidableCandidateStatus,
   type AgentTask,
 } from "@etisk-mat/domain";
@@ -242,11 +243,19 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
     },
   };
 
-  const enqueueInput = z.object({ limit: z.number().int().min(1).max(100).default(20) }).strict();
+  const enqueueInput = z
+    .object({
+      limit: z.number().int().min(1).max(100).default(20),
+      statuses: z
+        .array(z.enum(AGENT_DECIDABLE_CANDIDATE_STATUSES))
+        .min(1)
+        .default([...AGENT_DECIDABLE_CANDIDATE_STATUSES]),
+    })
+    .strict();
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_recipe_decision_tasks",
     description:
-      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår, uten lagrede løsninger som ikke er innført, uten problemer trinn C kan løse, og som ikke er beholdt (keep) på de samme filene. Idempotent.",
+      "Legg oppskrifter som er klare for vurdering inn i køen som review_recipe-oppgaver (kun koordinator). Bare oppskrifter uten beslutning, uten kjøring som pågår, uten lagrede løsninger som ikke er innført, uten problemer trinn C kan løse, og som ikke er beholdt (keep) på de samme filene. statuses avgrenser til needs_review eller blocked_on_ingredients. Idempotent.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
@@ -259,7 +268,10 @@ export function recipeDecisionActions(helpers: TaskHelpers): ActionDefinition[] 
       ]);
       const underReview = new Set(reviews.map((task) => task.subjectId));
       const ready = views.filter(
-        (view) => readyForDecision(view, kept) && !underReview.has(view.candidateId),
+        (view) =>
+          input.statuses.includes(view.status) &&
+          readyForDecision(view, kept) &&
+          !underReview.has(view.candidateId),
       );
       let created = 0;
       for (const view of ready.slice(0, input.limit)) {

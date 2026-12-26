@@ -1,0 +1,52 @@
+# Runbook: Oppskriftsflyten fra innsending til vurdering
+
+Hvem som gjør hva mellom kjøringene (ADR 20261226-d56f). Repo-eier trenger ikke denne siden.
+
+| Ledd | Hvem | Hva starter det |
+|---|---|---|
+| Importere og kjøre oppskrifter, lage kjørings-PR | Utføreren | Innsending eller `advance_recipe_flow` |
+| Kontrollere og merge kjørings-PR-en | Kontrolltråden i Dev | Melding fra utføreren; timesvakten purrer |
+| Legge oppgaver i køen og bestille neste kjøring | `advance_recipe_flow` | Timesvakten, og Kunnskap etter hver runde |
+| Løse oppgavene | Arbeidstråd i Kunnskap | Melding fra koordinatoren i Dev |
+| Kontrollere løsningene | Egen kontrolltråd i Kunnskap | Kunnskaps koordinator |
+
+**Fullmakt (Peder, 26.12.2026): på prøve med de fire pilotoppskriftene.** Timesvakten får kalle handlingen til
+arme riddere, pasta med spinat og pekannøtter, søtpotetfries med lønnesirup og timatim fitfit er vurdert. Den
+store piloten krever et nytt ja. Utenfor prøven, eller når vakten er nede, kaller koordinatoren i Dev
+handlingen når en kjørings-PR er rullet ut.
+
+## Timesvaktens runde
+
+0. **Gjelder prøven ennå?** Kall `list_recipe_decisions` og `list_recipe_imports`. Står det en annen oppskrift
+   enn de fire der, eller er alle fire ferdig vurdert: ikke kall flyten. Si fra til koordinatoren én gang.
+1. Kall `advance_recipe_flow` (connectoren «Etisk mat arbeid»). Svarer den `callAgain`, kall den igjen med en
+   gang, høyst fem ganger. Er den fortsatt ikke ferdig, behandle det som et punkt under `attention`.
+2. **Oppgaver til Kunnskap:** er `waiting.work` eller `waiting.review` ikke tom, og `waiting.fingerprint` er en
+   annen enn i `/mnt/project-files/vakt/oppskriftsflyt.json`: send koordinatoren én melding med
+   - antall per type, og om bare kontrollen gjenstår (`onlyReviewLeft`)
+   - hvilke oppskrifter runden gjelder (`run.waitingForTasks`, `run.ready`)
+   - hva som er blokkert, og hvorfor
+
+   Lagre fingeravtrykket. Er noe i arbeid (`inWork` over 0), vent til neste time. Samme fingeravtrykk gir
+   ingen ny melding.
+3. **Noe står fast:** send koordinatoren hvert punkt i `attention`, og `run.outcome` `failed` eller `skipped`,
+   én gang per sak (nøkkel: grunn og id, i samme fil).
+4. Ellers: ingenting å melde.
+
+Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skrivehandlinger.
+
+## Koordinatoren i Dev
+
+- Send meldingen om oppgaver videre til Kunnskap (AGENTS.md, «Samarbeid mellom Dev og Kunnskap»).
+- `run_overdue`: finn kjørings-PR-en eller utførertråden og få den ferdig.
+- `run_without_effect`: les utførertråden og rett årsaken. Bestill deretter på nytt med
+  `request_recipe_reruns` (oppskrift; tar med alle som er klare) eller `follow_up_import` (innsending).
+- `held_back`: oppskriften mangler det som står i `missing`, og ingen ledig oppgave dekker det. Løs den
+  blokkerte oppgaven, eller lag et Issue til den som eier mangelen.
+- `source_not_approved` og `import_stuck`: se trinn E i [agent-API-runbooken](agent-api.md).
+- `ingredient_conflict` og `step_failed`: teknisk feil, eget Issue til Dev.
+
+## Kunnskap
+
+Start en arbeidstråd og en egen kontrolltråd når meldingen kommer. Kall `advance_recipe_flow` når runden er
+ferdig; da kommer neste ledd med en gang i stedet for ved neste hele time.

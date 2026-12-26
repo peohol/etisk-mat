@@ -29,7 +29,18 @@ vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
 // Hvilke tilbakeholdte oppskrifter som har fått dataene sine (egen test: recipe-readiness.test.ts).
 const readyToResume = new Set<string>();
 vi.mock("@/data/recipe-readiness", () => ({
-  candidatesReadyToResume: async (ids: string[]) => ids.filter((id) => readyToResume.has(id)),
+  loadResumeStatus: async (ids: string[]) =>
+    new Map(
+      ids.map((id) => [
+        id,
+        readyToResume.has(id)
+          ? { ready: true, missing: [] }
+          : { ready: false, missing: [{ ingredientId: "ing-ris", lacks: "nutrition" }] },
+      ]),
+    ),
+}));
+vi.mock("@/lib/supabase/recipe-submission", () => ({
+  getRecipeSubmissionRepository: () => null,
 }));
 vi.mock("@/lib/pipeline-trigger", () => ({
   triggerPipelineRun: async () => ({ outcome: "sent" }),
@@ -115,7 +126,15 @@ describe("oppskrifter til vurdering for agentkontrollen (ADR 0187)", () => {
   it("en tilbakeholdt oppskrift tas med i neste kjøring først når dataene er på plass", async () => {
     const port = createWebRecipeIssuePort();
     expect(await port.listAwaitingRerun()).toEqual([]);
+    expect((await port.rerunOverview()).heldBack).toEqual([
+      {
+        candidateId: STEKT_RIS,
+        recipeTitle: "Stekt ris",
+        missing: [{ ingredientId: "ing-ris", name: "ing-ris", lacks: "nutrition" }],
+      },
+    ]);
     readyToResume.add(STEKT_RIS);
+    expect((await port.rerunOverview()).heldBack).toEqual([]);
     expect(await port.listAwaitingRerun()).toEqual([
       { candidateId: STEKT_RIS, recipeTitle: "Stekt ris", resolutions: 0, dataComplete: true },
     ]);
