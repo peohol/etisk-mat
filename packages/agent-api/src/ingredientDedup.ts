@@ -163,8 +163,7 @@ export interface IngredientIndex {
 
 const isTarget = (entry: IndexedIngredient) =>
   entry.role === "corpus" || entry.role === "approved_draft";
-export const countsAsExisting = (entry: IndexedIngredient) =>
-  isTarget(entry) || entry.role === "other";
+const countsAsExisting = (entry: IndexedIngredient) => isTarget(entry) || entry.role === "other";
 
 /**
  * Bygger oversikten over ingredienser med rolle og fil-id (`createIngredientIdentity`, #608). `mapId` er
@@ -221,7 +220,7 @@ export function buildIngredientIndex(input: {
 }
 
 /** Alle navn en ingrediens er kjent under (navn, slug som ord, aliaser). */
-export function knownNames(entry: IndexedIngredient): string[] {
+function knownNames(entry: IndexedIngredient): string[] {
   return [entry.name, entry.slug.replace(/-/g, " "), ...entry.aliases];
 }
 

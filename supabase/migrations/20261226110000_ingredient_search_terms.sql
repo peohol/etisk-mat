@@ -14,8 +14,9 @@ create table if not exists ingredient_search_terms (
   created_at     timestamptz not null default now()
 );
 alter table ingredient_search_terms enable row level security;
-revoke all on ingredient_search_terms from public, anon, authenticated;
-grant select, insert, delete on ingredient_search_terms to service_role;
+-- Serveren leser bare. Ordene legges inn med gjennomgåtte migrasjoner.
+revoke all on ingredient_search_terms from public, anon, authenticated, service_role;
+grant select on ingredient_search_terms to service_role;
 
 create unique index if not exists ingredient_search_terms_ingredient_term_key
   on ingredient_search_terms (ingredient_id, lower(term));

@@ -146,7 +146,7 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord (høyst seks ord per
    kall; `note` sier fra om resten). Med `query` søker du på dine egne ord: stavemåter, produktnavn og
    pakningsstørrelser. `searches` viser antall treff per ord, og `matchedTerms` hvilke ord som fant hver
-   vare. Finner ditt eget ord varer navnet ikke finner, foreslå det (se «Andre navn» under). Svaret har én kandidat per strekkode med pakning, butikkene og
+   vare. Svaret har én kandidat per strekkode med pakning, butikkene og
    prisene deres, kodens kr/kg (butikken i midten) og flagg for varer som ikke er vanlige hverdagsvarer
    (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist. «Uvanlig kilopris» betyr at
    varen ligger mer enn 20 ganger over eller under de andre treffene, oftest fordi kilden har feil
@@ -262,12 +262,8 @@ En ingrediens kan ha to slags andre navn (ADR 20261226-zbfb), og `get_ingredient
 - **Søkeord** (`searchTerms`): et ord som bare finner egnede varer i butikkene, som «rødvinseddik» for
   vineddik. Brukes bare i `price_candidates`. Er du i tvil, velg søkeord.
 
-1. `propose_ingredient_name` (kunnskap, koordinator) med `ingredient`, `name`, `kind` (`synonym` eller
-   `search_term`) og `rationale`. Koden avviser navn som er kjent fra før (`name_known`), og synonymer
-   som er navnet på en annen ingrediens (`name_taken`).
-2. Forslaget blir en `quality_check` med `payload.reviewWith = "review_ingredient_name"`. Kontrolløren
-   reserverer den og avgjør med `review_ingredient_name` (`approve`/`reject`, `reason`). Ingenting lagres
-   før den er godkjent, og reglene kjøres på nytt da.
+Navnene legges inn med en gjennomgått migrasjon. Finner du et ord som mangler, skriv det i saken om
+prissøket med ingrediensen, varen ordet fant, og om det er synonym eller søkeord.
 
 ## Spørsmål på oppskrifter (trinn C)
 

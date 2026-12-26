@@ -51,7 +51,7 @@ import {
   rulesForTask,
 } from "./clarification";
 import { findIngredient, ingredientIdFor, ingredientKeys } from "./ingredientLookup";
-import { ingredientNameActions, searchTermsFor } from "./ingredientNames";
+import { searchTermsFor } from "./ingredientNames";
 import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeImportActions } from "./recipeImports";
@@ -881,7 +881,6 @@ export const ACTIONS = [
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
   ...clarificationActions({ ok, fail, fromQueue, presentTask }),
   ...newIngredientActions({ ok, fail, fromQueue }),
-  ...ingredientNameActions({ ok, fail, fromQueue }),
   ...recipeIssueActions({ ok, fail, fromQueue }),
   ...recipeDecisionActions({ ok, fail, fromQueue }),
   ...recipeImportActions({ ok, fail, fromQueue }),

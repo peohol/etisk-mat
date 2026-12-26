@@ -62,10 +62,7 @@ function corpusIds(): string[] {
   return corpusIdsCache;
 }
 
-export async function loadIngredientIndex(
-  ports: AgentApiPorts,
-  port: NewIngredientPort,
-): Promise<IngredientIndex> {
+async function loadIndex(ports: AgentApiPorts, port: NewIngredientPort): Promise<IngredientIndex> {
   const [ingredients, aliases, decisions] = await Promise.all([
     ports.content.listIngredients(),
     ports.content.listAliases(),
@@ -133,10 +130,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
     handler: async (ports, caller, input) => {
       const port = portOrFail(ports);
       if (isResult(port)) return port;
-      const [index, reviews] = await Promise.all([
-        loadIngredientIndex(ports, port),
-        activeReviews(ports),
-      ]);
+      const [index, reviews] = await Promise.all([loadIndex(ports, port), activeReviews(ports)]);
       const underReview = new Set(reviews.map((task) => task.subjectId));
       const drafts = index.entries
         .filter((entry) => entry.role === "pending_draft" && !underReview.has(entry.id))
@@ -178,10 +172,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
     handler: async (ports, _caller, input) => {
       const port = portOrFail(ports);
       if (isResult(port)) return port;
-      const [index, reviews] = await Promise.all([
-        loadIngredientIndex(ports, port),
-        activeReviews(ports),
-      ]);
+      const [index, reviews] = await Promise.all([loadIndex(ports, port), activeReviews(ports)]);
       const draft = index.byLookup.get(input.ingredient);
       if (!draft) {
         return fail("not_found", `Fant ingen ingrediens «${input.ingredient}».`);
@@ -233,10 +224,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
       );
       if (isResult(task)) return task;
 
-      const [index, reviews] = await Promise.all([
-        loadIngredientIndex(ports, port),
-        activeReviews(ports),
-      ]);
+      const [index, reviews] = await Promise.all([loadIndex(ports, port), activeReviews(ports)]);
       const draft = index.byLookup.get(task.subjectId);
       if (!draft) return fail("not_found", "Utkastet finnes ikke lenger i databasen.");
       if (reviews.some((review) => review.subjectId === draft.id)) {
@@ -335,10 +323,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
 
       let outcome: Record<string, unknown>;
       if (input.verdict === "approve") {
-        const [index, reviews] = await Promise.all([
-          loadIngredientIndex(ports, port),
-          activeReviews(ports),
-        ]);
+        const [index, reviews] = await Promise.all([loadIndex(ports, port), activeReviews(ports)]);
         const draft = index.byLookup.get(task.subjectId);
         if (!draft) return fail("not_found", "Utkastet finnes ikke lenger i databasen.");
         const expected = proposal.choice === "create_new" ? "approved_new" : "matched_existing";
@@ -408,8 +393,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
           ...(aliasProblem ? { aliasProblem } : {}),
         };
       } else if (
-        (await loadIngredientIndex(ports, port)).byLookup.get(task.subjectId)?.role !==
-        "pending_draft"
+        (await loadIndex(ports, port)).byLookup.get(task.subjectId)?.role !== "pending_draft"
       ) {
         // En redaktør har vurdert utkastet imens (eller det er borte): ingenting å legge i kø igjen.
         outcome = { verdict: "reject", requeued: false };

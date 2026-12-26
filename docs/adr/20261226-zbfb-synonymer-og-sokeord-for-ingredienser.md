@@ -18,10 +18,9 @@ synonymer: «rødvinseddik» finner en god vare for vineddik, men er ikke det sa
    `ingredient_aliases`, som også brukes når ingredienser kobles sammen. Et søkeord ligger i
    `ingredient_search_terms` og brukes bare i prissøket. De er skilt i stedet for merket i samme tabell, så
    ingen kode kan bruke et søkeord som synonym ved å glemme et filter.
-2. **Forslag og uavhengig kontroll.** `propose_ingredient_name` (kunnskap, koordinator) og
-   `review_ingredient_name` (kontroll) følger mønsteret fra ADR 0180: koden sjekker at navnet er nytt, og at et
-   synonym ikke tilhører en annen ingrediens, både ved forslag og godkjenning. Ingenting lagres før
-   godkjenning. Rollene er de samme som allerede kan foreslå og godkjenne alias for nye ingredienser.
+2. **Navn legges inn med en gjennomgått migrasjon.** Agentene får ingen ny skrivetilgang: serveren kan bare
+   lese søkeordene. Om agentene skal kunne foreslå og kontrollere navn selv, er en ny fullmakt som Peder
+   avgjør.
 3. **Prissøket bruker navnene selv.** `price_candidates` uten `query` søker på navnet, ordet gjeldende pris
    ble funnet med, synonymene og søkeordene, og viser hvilke ord som fant hver vare. Høyst seks ord per kall,
    av hensyn til kvoten i Kassalapp. Ord det ikke ble søkt på, meldes i svaret.
@@ -29,8 +28,7 @@ synonymer: «rødvinseddik» finner en god vare for vineddik, men er ikke det sa
 
 ## Konsekvenser
 
-- Kunnskap kan legge inn navn uten kodeendring.
-- Agentene kan ikke fjerne et navn. Et galt navn rettes foreløpig med en gjennomgått migrasjon; en egen
-  handling lages hvis behovet oppstår.
+- Et galt navn rettes også med en migrasjon. Migrasjonene kjøres på nytt hver gang, så navnet fjernes i en
+  senere fil, ikke for hånd i databasen.
 - Når pipelinen skal kjenne igjen ingredienser på navn fra databasen (#610), skal den bruke
   `ingredient_aliases`, aldri søkeordene.

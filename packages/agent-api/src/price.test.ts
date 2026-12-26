@@ -140,6 +140,37 @@ describe("søkeordene prissøket bruker når agenten ikke oppgir noe (#638)", ()
     ).toEqual(["Kajennepepper", "cayennepepper malt", "cayennepepper", "chili malt"]);
   });
 
+  it("søker på synonymer og søkeord, men bare synonymene er andre navn på ingrediensen", async () => {
+    const { ports } = pricePorts();
+    const bulgur = { id: "ing-bulgur", slug: "bulgur", canonicalName: "Bulgur" };
+    const withNames = {
+      ...ports,
+      content: {
+        ...ports.content,
+        listIngredients: async () => [bulgur] as never,
+        listAliases: async () => [{ ingredientId: "ing-bulgur", alias: "knust hvete" }],
+      },
+      ingredientNames: {
+        listSearchTerms: async () => [
+          { ingredientId: "ing-bulgur", term: "bulgur grov" },
+          { ingredientId: "ing-annen", term: "noe annet" },
+        ],
+      },
+    };
+    const run = (action: string, input: object) => dispatch(withNames, KUNNSKAP, { action, input });
+    expect(await run("price_candidates", { ingredient: "bulgur" })).toMatchObject({
+      data: { searches: [{ query: "Bulgur" }, { query: "knust hvete" }, { query: "bulgur grov" }] },
+    });
+    expect(await run("get_ingredient", { ingredient: "bulgur" })).toMatchObject({
+      data: { aliases: ["knust hvete"], searchTerms: ["bulgur grov"] },
+    });
+    // Synonymet finner ingrediensen i vanlig søk, søkeordet gjør det ikke.
+    expect(JSON.stringify(await run("search", { query: "knust hvete" }))).toContain("ing-bulgur");
+    expect(JSON.stringify(await run("search", { query: "bulgur grov" }))).not.toContain(
+      "ing-bulgur",
+    );
+  });
+
   it("ord utover grensen per kall meldes i svaret", async () => {
     const { ports } = pricePorts();
     const extra = Array.from({ length: PRICE_SEARCH_MAX_TERMS }, (_, n) => `ord ${n}`);
