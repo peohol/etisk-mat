@@ -4,9 +4,9 @@
  *   pnpm --filter @etisk-mat/public-data acquire-kassalapp-pricelist [--dry-run]
  *
  * Leser den kuraterte mappingen (`ingredientMap.ts`), henter tetthet/gram-per-stykk fra
- * Matvaretabellen-ingrediensen (én kilde til sannhet), og henter pris pr ingrediens:
- *   1. `productsByEan(pinnet EAN)` – stabil produktidentitet, ferske priser fra flere butikker.
- *   2. fallback `searchProducts(search)` filtrert på `match` hvis EAN-oppslaget ikke gir treff.
+ * Matvaretabellen-ingrediensen (én kilde til sannhet), og henter pris pr ingrediens med
+ * `productsByEan(pinnet EAN)` – stabil produktidentitet, ferske priser fra flere butikker. Finnes ikke
+ * varen lenger, utelates ingrediensen: et navnesøk kan ikke avgjøre at en annen vare er ingrediensen.
  * Hvert konverterbart treff regnes om til NOK/kg (`productPricePerKg`);
  * vi velger DETERMINISTISK den laveste gyldige NOK/kg (beste tilgjengelige pris) og skriver en
  * snapshot-rad. Rate-limit-vennlig (pause mellom ingredienser; gratis-tier = 60 req/min).
@@ -35,8 +35,7 @@ import type { KassalappPriceSelectionRow } from "../priceList";
  * Global eksklusjon fra «typisk spenn»-grunnlaget. Økologisk/premium holdes utenfor (repo-eier-valg).
  * I tillegg utelukker vi tydelig bearbeidede former/sammensatte produkter og barnemat/snacks som ofte
  * sniker seg inn på et råvare-søk og forvrenger kr/kg (f.eks. «stappe», «6mnd», kjente barnemat-merker).
- * Selve lista bor nå i `nameSearchExclusions.ts` (delt med det ukuraterte navne-søket i
- * `runPriceAcquire`, Fase A-funn #6).
+ * Selve lista bor i `nameSearchExclusions.ts`.
  */
 const GLOBAL_BAND_EXCLUDE = KASSALAPP_NONREPRESENTATIVE_MARKERS;
 
@@ -106,20 +105,10 @@ async function collectCandidates(
   const gpp = ingredient?.gramPerPiece;
   const candidates: Candidate[] = [];
 
-  // 1) Pinnet EAN – stabil identitet, flere butikker.
+  // Pinnet EAN – stabil identitet, flere butikker.
   for (const product of await productsByEan(m.ean)) {
     const c = toCandidate(m, product, density, gpp, retrievedAt);
     if (c) candidates.push(c);
-  }
-  // 2) Fallback: søk + navnefilter, kun hvis EAN-oppslaget ikke ga noe konverterbart.
-  if (candidates.length === 0) {
-    await sleep(1100);
-    const needle = m.match.toLowerCase();
-    for (const product of await searchProducts(m.search)) {
-      if (!product.name.toLowerCase().includes(needle)) continue;
-      const c = toCandidate(m, product, density, gpp, retrievedAt);
-      if (c) candidates.push(c);
-    }
   }
   return candidates;
 }
@@ -168,9 +157,7 @@ async function main(): Promise<number> {
       const candidates = await collectCandidates(m, retrievedAt);
       if (candidates.length === 0) {
         missing.push(m.ingredientId);
-        console.log(
-          `  – ${m.ingredientId}: ingen konverterbare treff (EAN ${m.ean} / «${m.search}»).`,
-        );
+        console.log(`  – ${m.ingredientId}: ingen konverterbare treff (EAN ${m.ean}).`);
       } else {
         // Hovedtall: laveste gyldige NOK/kg for det kuraterte produktet (deterministisk).
         candidates.sort((a, b) => a.row.nokPerKg - b.row.nokPerKg);

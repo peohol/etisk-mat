@@ -102,11 +102,14 @@ pnpm --filter @etisk-mat/public-data acquire-kassalapp-pricelist [--dry-run]
 
 # 2) ENKELT (beredskap, per ingrediens; volum/stykk-varer trenger tetthet/gram-per-stykk):
 pnpm --filter @etisk-mat/public-data acquire-kassalapp-price -- \
-  --ingredient-id ing-mvt-hvetemel --name "hvetemel" [--ean <ean>] [--density 0.55] [--gram-per-piece 60] [--dry-run]
+  --ingredient-id ing-mvt-hvetemel --ean <strekkode> [--density 0.55] [--gram-per-piece 60] [--dry-run]
+#    Ukjent strekkode? `--name "hvetemel"` i stedet for `--ean` lister treffene uten å lagre noe.
 ```
 
+En pris lagres bare for en vare noen har valgt (ADR 20261226-sdbw): navnesøk gir aldri en lagret pris.
+
 Batch-runneren pinner et representativt produkt per ingrediens (`ingredientMap.ts`), slår opp via EAN
-(fallback: søk + navnefilter), henter tetthet/gram-per-stykk fra Matvaretabellen-ingrediensen, og
+(finnes ikke varen lenger, utelates ingrediensen), henter tetthet/gram-per-stykk fra Matvaretabellen-ingrediensen, og
 velger deterministisk laveste gyldige NOK/kg som **hovedtall**. I tillegg beregnes et **«typisk
 spenn»** (`computePriceBand`, ADR 0080) fra sammenlignbare hverdagsvarer i samme søk – økologisk/
 premium/barnemat filtreres bort, og spennet trimmes rundt hovedtallet. Snapshotet bygges om til

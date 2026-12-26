@@ -409,9 +409,24 @@ describe("handleAcquireGaps (ADR 0076)", () => {
         readFileSync(path.join(priceFixturesDir, "kassalapp-price-selection.json"), "utf8"),
       ) as unknown[];
     }
+    /** Den kuraterte varen (pinnet strekkode) for brokkoli; de andre ingrediensene har ingen. */
+    const BROKKOLI_MAPPING = [
+      {
+        ingredientId: "ing-mvt-brokkoli",
+        ean: "7000000000001",
+        search: "brokkoli",
+        match: "brokkoli",
+        note: "test",
+      },
+    ];
     /** Kjør med pris PÅ og injisert Kassalapp-fetch (ingen ekte nettverk). */
     function runWithPrice(
-      over: { dryRun?: boolean; kassalappFetch?: typeof fetch; priceEnabled?: boolean } = {},
+      over: {
+        dryRun?: boolean;
+        kassalappFetch?: typeof fetch;
+        priceEnabled?: boolean;
+        priceMapping?: typeof BROKKOLI_MAPPING;
+      } = {},
     ) {
       return handleAcquireGaps(CANDIDATE.id, baseDir, {
         dryRun: over.dryRun ?? false,
@@ -424,11 +439,28 @@ describe("handleAcquireGaps (ADR 0076)", () => {
         kassalappToken: "test-token",
         ...(over.kassalappFetch ? { kassalappFetch: over.kassalappFetch } : {}),
         priceFixturesDir,
+        priceMapping: over.priceMapping ?? BROKKOLI_MAPPING,
         alreadyPricedIds: new Set<string>(),
       });
     }
 
-    it("henter og rapporterer pris når et produkt matcher (legges til radens dimensjoner)", async () => {
+    it("ny ingrediens uten kuratert vare får INGEN pris: ingen søk, ingen rad, tydelig notat (#636)", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(brokkoliPrice()) as unknown as typeof fetch;
+      const result = await runWithPrice({
+        dryRun: true,
+        kassalappFetch: fetchImpl,
+        priceMapping: [],
+      });
+      expect(result.ok).toBe(true);
+      expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+      expect(result.message).not.toContain("pris (");
+      expect(result.message).toContain("ing-mvt-brokkoli har ingen kuratert vare");
+      expect(readPriceRows()).toHaveLength(0);
+      // Pris påvirker aldri gaten.
+      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+    });
+
+    it("henter og rapporterer pris for den kuraterte varen (legges til radens dimensjoner)", async () => {
       // Dry-run: ernærings-skriving krever fulle konstituenter, men pris-STIEN testes uavhengig –
       // den faktiske prisrad-skrivingen er grundig dekket i acquireRunner.test.ts (injisert fetch).
       const fetchImpl = vi.fn().mockResolvedValue(brokkoliPrice()) as unknown as typeof fetch;
