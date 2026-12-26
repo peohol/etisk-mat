@@ -15,5 +15,5 @@ export function servingsLabel(servings: number, estimated: boolean): string {
 
 /** Forbeholdet ved tall per porsjon når antallet er et anslag. */
 export function estimatedServingsNote(servings: number): string {
-  return `Kilden oppgir ikke hvor mange porsjoner oppskriften gir. Tallene per porsjon er derfor omtrentlige og bygger på vårt anslag: ${servings} ${portionWord(servings)}.`;
+  return `Omtrentlige tall: Kilden oppgir ikke antall porsjoner, så vi har anslått ${servings}.`;
 }

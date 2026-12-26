@@ -10,6 +10,6 @@ describe("servingsLabel (#674)", () => {
   });
 
   it("forklarer hva tallene per porsjon bygger på", () => {
-    expect(estimatedServingsNote(1)).toContain("vårt anslag: 1 porsjon.");
+    expect(estimatedServingsNote(4)).toContain("vi har anslått 4.");
   });
 });
