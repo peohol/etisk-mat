@@ -1544,6 +1544,17 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       });
     });
 
+    it("fyll som ikke ligger i fettet, regnes ikke med, men vises for kontrolløren", async () => {
+      // Osteomelett: 2 egg × 55 g = 110 g; × 3 % = 3,3 g fett; / 0,82 = 4,0 g smør. Osten strøs på toppen.
+      const cheese = line(3, "Ost", { displayQuantity: 190, displayUnit: "g" });
+      const { propose, check } = await start({ others: [{ ...EGG, displayQuantity: 2 }, cheese] });
+      const omelette = { use: "pan_frying", positions: [0] };
+      expect(await propose(4, omelette)).toMatchObject({ ok: true });
+      expect(check().payload).toMatchObject({
+        derivedQuantity: { friedGrams: 110, notCounted: ["Ost"] },
+      });
+    });
+
     it("smør på brød er 5 g per skive, bare for fett kilden har målet for", async () => {
       const spread = { use: "bread_spread", positions: [2] };
       const sourceLines = ["3 slices of bread, buttered"];
