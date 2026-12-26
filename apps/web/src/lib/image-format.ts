@@ -8,6 +8,8 @@
 export const ENTITY_IMAGE_ASPECT = { width: 3, height: 2 } as const;
 export const ENTITY_IMAGE_MAX_WIDTH = 1536;
 export const ENTITY_IMAGE_MAX_HEIGHT = 1024;
+/** Smaleste innsendte bilde etter beskjæring; mindre blir uskarpt på detaljsidene. */
+export const ENTITY_IMAGE_MIN_WIDTH = 900;
 
 /** Øvre grense for opplastet fil (etter klient-beskjæring ligger typisk resultat langt under). */
 export const ENTITY_IMAGE_MAX_UPLOAD_BYTES = 8 * 1024 * 1024;

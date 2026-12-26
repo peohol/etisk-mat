@@ -19,6 +19,10 @@ describe("isPublicWhenSiteClosed", () => {
     expect(isPublicWhenSiteClosed("/api/mcp/emk_abc")).toBe(true);
     expect(isPublicWhenSiteClosed("/api/mcp/emk_abc/mer")).toBe(false);
     expect(isPublicWhenSiteClosed("/api/mcpx")).toBe(false);
+    // ChatGPT henter tokener her; samtykket krever innlogget admin (#812).
+    expect(isPublicWhenSiteClosed("/api/oauth/token")).toBe(true);
+    expect(isPublicWhenSiteClosed("/api/oauthx")).toBe(false);
+    expect(isPublicWhenSiteClosed("/admin/koble-til")).toBe(false);
     // OAuth-oppdagelse må gi 404, ikke innloggingssiden (ellers krever claude.ai OAuth).
     expect(isPublicWhenSiteClosed("/.well-known/oauth-protected-resource/api/mcp/emk_abc")).toBe(
       true,

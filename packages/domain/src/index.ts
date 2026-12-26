@@ -73,6 +73,7 @@ export * from "./globalSubstitutions";
 export * from "./ingredientGap";
 export * from "./ingredientGapNotApplicable";
 export * from "./entityImage";
+export * from "./entityImageCandidate";
 export * from "./userAccount";
 export * from "./shoppingList";
 export * from "./recipeStep";

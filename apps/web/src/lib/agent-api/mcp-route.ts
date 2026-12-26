@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { handleMcpRequest, PARSE_ERROR, type McpHttpOutcome } from "@etisk-mat/agent-api";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { resourceMetadataUrl } from "./oauth";
 import { createWebAgentApiPorts } from "./ports";
 
 /**
- * Felles håndtering for MCP-rutene (ADR 0177). Nøkkelen kommer enten fra `Authorization: Bearer` eller
+ * Felles håndtering for MCP-rutene (ADR 0177). Nøkkelen kommer enten fra `Authorization: Bearer` (en
+ * agentnøkkel, eller tilgangstokenet ChatGPT får ved innlogging, #812) eller
  * fra stien (`/api/mcp/<nøkkel>`) for klienter som bare tar imot en adresse (egendefinert connector).
  * Uten tilstand: hvert POST er én JSON-RPC-melding, svaret er JSON.
  */
@@ -53,7 +55,11 @@ export function mcpHttpResponse(outcome: McpHttpOutcome, keySource: McpKeySource
     return keySource === "header"
       ? NextResponse.json(outcome.body, {
           status: 401,
-          headers: { ...NO_STORE, "www-authenticate": 'Bearer realm="etisk-mat-agent"' },
+          headers: {
+            ...NO_STORE,
+            // Viser ChatGPT hvor den logger inn (RFC 9728).
+            "www-authenticate": `Bearer realm="etisk-mat-agent", resource_metadata="${resourceMetadataUrl()}"`,
+          },
         })
       : NextResponse.json(outcome.body, { status: 403, headers: NO_STORE });
   }

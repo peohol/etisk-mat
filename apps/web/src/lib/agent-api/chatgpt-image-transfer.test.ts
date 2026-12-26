@@ -4,8 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { checkDownloadUrl, createChatGptImageTransferPort } =
-  await import("./chatgpt-image-transfer");
+const { checkDownloadUrl, createImageReceiver } = await import("./chatgpt-image-transfer");
 
 const URL_OK = "https://files.oaiusercontent.com/file-1?sig=hemmelig";
 const files: Record<"png" | "jpeg" | "webp", Buffer> = {} as never;
@@ -25,7 +24,7 @@ function portWith(responses: Array<() => Response>, limits = {}) {
     fetched.push(String(url));
     return responses[fetched.length - 1]!();
   }) as unknown as typeof fetch;
-  return { port: createChatGptImageTransferPort(fetchFile, limits), fetched };
+  return { receive: createImageReceiver(fetchFile, limits), fetched };
 }
 const body =
   (bytes: Buffer, headers = {}) =>
@@ -40,15 +39,15 @@ describe("mottak av bildefil fra ChatGPT", () => {
     async (format) => {
       const bytes = files[format];
       // Oppgitt filtype er bevisst feil: bare innholdet teller.
-      const { port } = portWith([body(bytes, { "content-type": "text/plain" })]);
-      expect(await port.receive(URL_OK)).toEqual({
+      const { receive } = portWith([body(bytes, { "content-type": "text/plain" })]);
+      expect(await receive(URL_OK)).toEqual({
         ok: true,
         host: "files.oaiusercontent.com",
         image: {
+          bytes,
           mimeType: `image/${format}`,
           width: 1536,
           height: 1024,
-          sizeBytes: bytes.length,
           sha256: createHash("sha256").update(bytes).digest("hex"),
         },
       });
@@ -66,22 +65,22 @@ describe("mottak av bildefil fra ChatGPT", () => {
       Buffer.alloc(0),
     ];
     for (const bytes of broken) {
-      const { port } = portWith([body(bytes, png)]);
-      expect(await port.receive(URL_OK)).toMatchObject({ ok: false, code: "not_an_image" });
+      const { receive } = portWith([body(bytes, png)]);
+      expect(await receive(URL_OK)).toMatchObject({ ok: false, code: "not_an_image" });
     }
   });
 
   it("stopper for store filer, både når størrelsen er oppgitt og når den ikke er det", async () => {
     const limits = { maxBytes: 100 };
     const declared = portWith([body(files.png, { "content-length": "5000" })], limits);
-    expect(await declared.port.receive(URL_OK)).toMatchObject({
+    expect(await declared.receive(URL_OK)).toMatchObject({
       ok: false,
       code: "file_too_large",
     });
     const undeclared = portWith([body(files.png)], limits);
-    expect(await undeclared.port.receive(URL_OK)).toMatchObject({ code: "file_too_large" });
+    expect(await undeclared.receive(URL_OK)).toMatchObject({ code: "file_too_large" });
     const pixels = portWith([body(files.png)], { maxPixels: 1000 });
-    expect(await pixels.port.receive(URL_OK)).toMatchObject({ code: "image_too_large" });
+    expect(await pixels.receive(URL_OK)).toMatchObject({ code: "image_too_large" });
   });
 
   it.each([
@@ -90,8 +89,8 @@ describe("mottak av bildefil fra ChatGPT", () => {
     [410, "file_unavailable"],
     [500, "download_failed"],
   ])("HTTP %i gir %s", async (status, code) => {
-    const { port } = portWith([() => new Response("nei", { status })]);
-    expect(await port.receive(URL_OK)).toEqual({
+    const { receive } = portWith([() => new Response("nei", { status })]);
+    expect(await receive(URL_OK)).toEqual({
       ok: false,
       code,
       details: { host: "files.oaiusercontent.com", httpStatus: status },
@@ -103,9 +102,7 @@ describe("mottak av bildefil fra ChatGPT", () => {
       new Promise((_resolve, fail) =>
         init.signal!.addEventListener("abort", () => fail(new Error(URL_OK))),
       )) as unknown as typeof fetch;
-    const outcome = await createChatGptImageTransferPort(hanging, { timeoutMs: 20 }).receive(
-      URL_OK,
-    );
+    const outcome = await createImageReceiver(hanging, { timeoutMs: 20 })(URL_OK);
     expect(outcome).toMatchObject({ ok: false, code: "download_timeout" });
     expect(JSON.stringify(outcome)).not.toContain("hemmelig");
   });
@@ -127,8 +124,8 @@ describe("mottak av bildefil fra ChatGPT", () => {
     ["https://bruker:pass@chatgpt.com/x", "host_not_allowed"],
     ["https://files.oaiusercontent.com:8443/x", "host_not_allowed"],
   ])("henter aldri fra %s", async (url, code) => {
-    const { port, fetched } = portWith([]);
-    expect(await port.receive(url)).toMatchObject({ ok: false, code });
+    const { receive, fetched } = portWith([]);
+    expect(await receive(url)).toMatchObject({ ok: false, code });
     expect(fetched).toEqual([]);
   });
 
@@ -140,15 +137,15 @@ describe("mottak av bildefil fra ChatGPT", () => {
 
   it("følger omdirigering til godkjent vert, men aldri ut av lista og aldri i ring", async () => {
     const good = portWith([redirect("https://a.oaiusercontent.com/y"), body(files.png)]);
-    expect(await good.port.receive("https://chatgpt.com/x")).toMatchObject({
+    expect(await good.receive("https://chatgpt.com/x")).toMatchObject({
       ok: true,
       host: "a.oaiusercontent.com",
     });
     const out = portWith([redirect("http://169.254.169.254/"), body(files.png)]);
-    expect(await out.port.receive(URL_OK)).toMatchObject({ ok: false });
+    expect(await out.receive(URL_OK)).toMatchObject({ ok: false });
     expect(out.fetched).toHaveLength(1);
     const loop = portWith(Array.from({ length: 9 }, () => redirect("/igjen")));
-    expect(await loop.port.receive(URL_OK)).toMatchObject({ code: "download_failed" });
+    expect(await loop.receive(URL_OK)).toMatchObject({ code: "download_failed" });
     expect(loop.fetched).toHaveLength(4);
   });
 });

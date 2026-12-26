@@ -139,6 +139,9 @@ Køfunksjonene i databasen kjenner ikke rollen og avviser nøkkelen. Handlinger 
 strukturert svar (`mcp` i handlingslista), og hva hendelsesloggen skal ha med (`auditDetail`). Mekanisme, kilder og
 resultater: [chatgpt-bildeoverforing.md](../architecture/chatgpt-bildeoverforing.md).
 
+Testverktøyet og nøkkelen er senere erstattet av private bildeforslag og innlogging, se
+[ADR 20261226-jks2](20261226-jks2-bilder-fra-chatgpt-som-private-forslag-med-innlogging.md).
+
 ## Bevisst ikke kopiert fra referanseprosjektene
 
 Git-gren-håndtrykk som kø (tregt og skjørt, slik dagens fil-håndtrykk også er), flerarkitekt-

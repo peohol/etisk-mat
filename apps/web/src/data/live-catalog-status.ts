@@ -47,6 +47,8 @@ const subRecipesBlocking = (readiness: CatalogReadiness): string[] =>
 export interface PublishedNotLiveRecipe {
   /** Kandidat-id (rute til vurderings-/detaljsiden der «gjør synlig»-knappen bor). */
   candidateId: string;
+  /** Oppskriftens id, den samme som når den er synlig. */
+  recipeId: string;
   title: string;
   /** Underoppskriftene som må bli klare før den kan gjøres synlig (#775). Tom når ingen gjør det. */
   waitingFor: string[];
@@ -68,6 +70,7 @@ export function selectPublishedNotLive(
     return [
       {
         candidateId: id,
+        recipeId,
         title: titleOf(recipeId),
         waitingFor: subRecipesBlocking(readiness).map(titleOf),
       },

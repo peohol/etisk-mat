@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (!isPublicWhenSiteClosed(pathname) && !isAdminEmail(data.user?.email)) {
     const loginUrl = new URL("/konto", request.url);
-    loginUrl.searchParams.set("neste", pathname);
+    loginUrl.searchParams.set("neste", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
   }
 

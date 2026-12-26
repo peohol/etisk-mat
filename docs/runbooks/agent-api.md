@@ -52,7 +52,7 @@ i en migrasjon, slik at utstedelsen er sporbar. Trekk tilbake ved å sette `revo
 |---|---|---|
 | Kunnskap – arbeid (connector) | `koordinator` | Legge hull i køen, ta ut og fylle oppgaver |
 | Kunnskap – kontroll (connector) | `kontroll` | Kontrollere fyllinger med `review_fill` |
-| ChatGPT – bilder (test av overføring) | `bilder` | Bare `test_image_upload` ([forsøket](../architecture/chatgpt-bildeoverforing.md)) |
+| ChatGPT – bilder (innlogging, ikke utstedt nøkkel) | `bilder` | Se hva som mangler bilde og sende inn private forslag ([ADR 20261226-jks2](../adr/20261226-jks2-bilder-fra-chatgpt-som-private-forslag-med-innlogging.md)) |
 
 De to nøklene for Kunnskap er to separate connectorer, så kontrollen er en annen identitet enn den som fyller.
 Nøklene ligger bare i `/mnt/project-files/.hemmelig/`, aldri i git eller i chat.
@@ -62,6 +62,16 @@ Nøklene ligger bare i `/mnt/project-files/.hemmelig/`, aldri i git eller i chat
 Trådenes miljø må kunne nå web-appens domene. Er det blokkert av miljøets nettverksregler, feiler
 `pnpm kall` med en proxy-feil; da må domenet legges til i miljøets tillatelsesliste, eller trådene
 bruke MCP-endepunktet når det er på plass (plan steg 5).
+
+## Tilkoblingen til ChatGPT
+
+ChatGPT bruker `https://www.etiskmat.no/api/mcp` med OAuth. Repo-eier legger adressen til i ChatGPT, logger inn og
+godkjenner på `/admin/koble-til`. Tilkoblingen er en rad i `agent_keys` med `oauth_client_id`; den kobles fra på
+`/admin/bilder` eller ved å sette `revoked_at`. En ny tilkobling erstatter den forrige.
+
+Feilsøking: `/.well-known/oauth-protected-resource/api/mcp` og `/.well-known/oauth-authorization-server/api/oauth`
+skal svare 200, og de samme adressene uten sti skal svare 404. Får ChatGPT beskjed om at siden må åpnes fra ChatGPT,
+har OpenAI trolig endret klient-id eller tilbakeadresse; se `lib/agent-api/oauth.ts` i `apps/web`.
 
 ## MCP (for Claude-connectorer og andre MCP-klienter)
 

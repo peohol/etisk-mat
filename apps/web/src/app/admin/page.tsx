@@ -95,7 +95,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default async function AdminLandingPage() {
   const [d, tasks] = await Promise.all([loadAdminDashboard(), loadAdminTaskCounts()]);
   const nothingWaiting =
-    d.openQuestions === 0 && tasks.gaps === 0 && d.needsReviewRecipes === 0 && d.inboxItems === 0;
+    d.openQuestions === 0 &&
+    tasks.gaps === 0 &&
+    tasks.images === 0 &&
+    d.needsReviewRecipes === 0 &&
+    d.inboxItems === 0;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -136,6 +140,16 @@ export default async function AdminLandingPage() {
                 description="Oppskrifter som har alt på plass. Legg gjerne inn et bilde, og gjør dem synlige."
                 href="/admin/gaps"
                 cta="Se dem"
+              />
+            ) : null}
+            {tasks.images > 0 ? (
+              <AttentionCard
+                tone="action"
+                count={tasks.images}
+                title="Bilder til godkjenning"
+                description="Forslag fra ChatGPT. Ingen ser dem før du har godkjent dem."
+                href="/admin/bilder"
+                cta="Se bildene"
               />
             ) : null}
             {d.needsReviewRecipes > 0 ? (
@@ -182,6 +196,11 @@ export default async function AdminLandingPage() {
             href="/admin/gaps"
             title="Oppskrifter og data"
             description="Oppskrifter som er klare til å vises, oppskrifter systemet arbeider med, og data systemet har fylt inn."
+          />
+          <ToolLink
+            href="/admin/bilder"
+            title="Bilder"
+            description="Godkjenn bilder ChatGPT har laget, og se hvor mange som mangler."
           />
           <ToolLink
             href="/admin/sources"

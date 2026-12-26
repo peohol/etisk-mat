@@ -96,3 +96,5 @@ Prinsipp 9 (deterministiske tall) berøres ikke – et bilde er ikke et faktatal
   til Storage – hele resten (port, adapter, prompt, run-type, sporing, lagringsmodell) er på plass.
 - Oppskriftskort/lister og cook-modus viser ikke bilder ennå (bevisst lite første steg); thumbnails
   kan legges på med samme `loadAllEntityImages`-oppslag senere.
+- **Tillegg 2026-12-26:** KI-bilder kommer nå fra ChatGPT som private forslag som godkjennes i admin
+  ([ADR 20261226-jks2](20261226-jks2-bilder-fra-chatgpt-som-private-forslag-med-innlogging.md)), uten `OPENAI_API_KEY`.

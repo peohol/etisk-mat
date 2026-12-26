@@ -9,7 +9,7 @@ import {
   EMPTY_ADMIN_TASK_COUNTS,
   type AdminTaskCountsView,
 } from "@/components/app-nav";
-import { fetchAdminTaskCounts } from "@/lib/admin-task-counts";
+import { fetchAdminTaskCounts, onAdminTaskCounts } from "@/lib/admin-task-counts";
 
 /**
  * Vedvarende admin-navigasjon (ADR 0152). Ligger fast (sticky) under hovedmenyen når man scroller,
@@ -50,6 +50,7 @@ export function AdminNav() {
       active = false;
     };
   }, [pathname]);
+  useEffect(() => onAdminTaskCounts(setCounts), []);
 
   return (
     <nav className="emd-adminnav border-b border-gray-200 bg-white/80 backdrop-blur">

@@ -64,7 +64,12 @@ import {
 import { findIngredient, ingredientIdFor, ingredientKeys } from "./ingredientLookup";
 import { searchTermsFor } from "./ingredientNames";
 import { borrowedWeightActions } from "./borrowedWeight";
-import { imageUploadTestAction } from "./imageUploadTest";
+import {
+  getImageBriefAction,
+  listImageCandidatesAction,
+  listMissingImagesAction,
+  submitImageAction,
+} from "./images";
 import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeFlowActions } from "./recipeFlow";
@@ -111,7 +116,7 @@ function defineAction<S extends z.ZodTypeAny>(
   return definition;
 }
 
-/** Rollene som arbeider med kunnskapsinnholdet. `bilder` er utelatt: den har bare sitt eget verktøy. */
+/** Rollene som arbeider med kunnskapsinnholdet. `bilder` er utelatt: den har bare bildeverktøyene. */
 const ALL_ROLES = [
   "les",
   "kunnskap",
@@ -1022,7 +1027,10 @@ export const ACTIONS = [
   }),
   ...PRICE_ACTIONS,
   ...borrowedWeightActions({ ok, fail, fromQueue }),
-  imageUploadTestAction,
+  listMissingImagesAction,
+  getImageBriefAction,
+  submitImageAction,
+  listImageCandidatesAction,
   ...notApplicableActions({ blockedReason: gapBlockedReason, fail, ok, fromQueue }),
   ...clarificationActions({ ok, fail, fromQueue, presentTask }),
   ...newIngredientActions({ ok, fail, fromQueue }),

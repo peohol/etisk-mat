@@ -286,6 +286,24 @@ function createSupabaseContentPort(
   };
 }
 
+interface KeyRow {
+  id: string;
+  label: string;
+  role: string;
+}
+
+/** Tilkoblingen et tilgangstoken fra innloggingen hører til (#812), eller null når det er ukjent eller utløpt. */
+async function findAccessTokenOwner(
+  client: SupabaseClient,
+  tokenHash: string,
+): Promise<KeyRow | null> {
+  const rows = throwOnError(
+    await client.rpc("agent_key_for_access_token", { p_token_hash: tokenHash }),
+    "Oppslag av tilgangstoken",
+  ) as KeyRow[] | null;
+  return rows?.[0] ?? null;
+}
+
 function createSupabaseAuditPort(client: SupabaseClient): AuditPort {
   return {
     findCallerByKeyHash: async (keyHash) => {
@@ -297,9 +315,10 @@ function createSupabaseAuditPort(client: SupabaseClient): AuditPort {
           .is("revoked_at", null)
           .maybeSingle(),
         "Oppslag av agentnøkkel",
-      ) as { id: string; label: string; role: string } | null;
-      if (!row) return null;
-      return { keyId: row.id, label: row.label, role: AgentRole.parse(row.role) };
+      ) as KeyRow | null;
+      const owner = row ?? (await findAccessTokenOwner(client, keyHash));
+      if (!owner) return null;
+      return { keyId: owner.id, label: owner.label, role: AgentRole.parse(owner.role) };
     },
     logEvent: async (event) => {
       throwOnError(

@@ -10,6 +10,22 @@ const TTL_MS = 15_000;
 
 let cached: { at: number; counts: AdminTaskCountsView } | null = null;
 let inflight: Promise<AdminTaskCountsView | null> | null = null;
+const listeners = new Set<(counts: AdminTaskCountsView) => void>();
+
+/** Sier fra når tallene er hentet på nytt uten sidebytte. Returnerer avmeldingen. */
+export function onAdminTaskCounts(listener: (counts: AdminTaskCountsView) => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** Henter tallene på nytt etter en handling som gjorde ferdig oppgaver på siden man står på. */
+export async function refreshAdminTaskCounts(): Promise<void> {
+  // Et kall som alt er på vei, kan ha tallene fra før handlingen.
+  await inflight;
+  cached = null;
+  const counts = await fetchAdminTaskCounts();
+  if (counts) for (const listener of listeners) listener(counts);
+}
 
 export async function fetchAdminTaskCounts(): Promise<AdminTaskCountsView | null> {
   if (cached && Date.now() - cached.at < TTL_MS) return cached.counts;

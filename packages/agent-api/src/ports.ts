@@ -16,7 +16,7 @@ import type {
   RecipeOverride,
 } from "@etisk-mat/domain";
 import type { BorrowedWeightPort } from "./borrowedWeight";
-import type { ImageTransferPort } from "./imageUploadTest";
+import type { ImagePort } from "./images";
 import type { PricePort } from "./priceActions";
 import type { NotApplicablePort } from "./notApplicable";
 import type { NewIngredientPort } from "./newIngredients";
@@ -138,7 +138,7 @@ export interface ContentPort {
 }
 
 export interface AuditPort {
-  /** Slår opp en aktiv (ikke tilbaketrukket) nøkkel på SHA-256-hash. */
+  /** Slår opp en aktiv nøkkel, eller nøkkelen et gyldig tilgangstoken hører til, på SHA-256-hash. */
   findCallerByKeyHash(keyHash: string): Promise<Caller | null>;
   /** Append-only hendelse. Skal aldri inneholde nøkler eller kildetekst. */
   logEvent(event: {
@@ -348,6 +348,6 @@ export interface AgentApiPorts {
   recipeImports?: RecipeImportPort;
   /** Valgfri: kjøringene av fil-pipelinen, for oppskriftsflyten (`recipeFlow.ts`). */
   pipelineRuns?: PipelineRunPort;
-  /** Valgfri: tar imot en bildefil fra ChatGPT uten å lagre den (`imageUploadTest.ts`), bare i web-appen. */
-  imageTransfer?: ImageTransferPort;
+  /** Valgfri: bildeforslag fra ChatGPT (`images.ts`), bare i web-appen. */
+  images?: ImagePort;
 }

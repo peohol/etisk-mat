@@ -30,6 +30,8 @@ export function isAdminEmail(email: string | null | undefined): boolean {
  *   - `/api/agent`, `/api/mcp[/<nøkkel>]` : agent-API-et (ADR 0177) har egen autentisering med
  *                     agentnøkkel og avviser alt uten gyldig nøkkel; en redirect til innlogging ville
  *                     bare ødelegge klienten
+ *   - `/api/oauth/*` : token-endepunktet for ChatGPT (#812) krever en engangskode eller et token. Selve
+ *                     samtykket (`/admin/koble-til`) krever innlogget admin som resten av admin
  * Alt annet krever innlogget admin. Ren funksjon (ingen next/*-avhengigheter) så den kan brukes i
  * Edge-middleware.
  */
@@ -43,8 +45,9 @@ export function isPublicWhenSiteClosed(pathname: string): boolean {
     pathname === "/api/agent" ||
     pathname === "/api/mcp" ||
     /^\/api\/mcp\/[^/]+$/.test(pathname) ||
-    // OAuth-oppdagelse (MCP-klienter som claude.ai spør her før de kobler til). Må gi et ærlig 404, ikke
-    // en omdirigering til innloggingssiden, ellers tror klienten at connectoren krever OAuth-innlogging.
+    pathname.startsWith("/api/oauth/") ||
+    // OAuth-oppdagelse. Bare `/api/mcp` har innlogging; for connectorene med nøkkel i adressen må svaret være
+    // et ærlig 404, ikke en omdirigering til innloggingssiden, ellers tror klienten at de krever innlogging.
     pathname.startsWith("/.well-known/oauth-")
   );
 }

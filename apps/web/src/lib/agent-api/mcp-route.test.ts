@@ -15,6 +15,10 @@ describe("MCP-svar ved avvist nøkkel", () => {
     const response = mcpHttpResponse(REJECTED, "header");
     expect(response.status).toBe(401);
     expect(response.headers.get("www-authenticate")).toContain("Bearer");
+    // Slik finner ChatGPT innloggingen (#812).
+    expect(response.headers.get("www-authenticate")).toMatch(
+      /resource_metadata="https?:\/\/[^"]+\/\.well-known\/oauth-protected-resource\/api\/mcp"/,
+    );
   });
 
   it("nøkkel i adressen gir 403 uten WWW-Authenticate, så claude.ai ikke starter OAuth", () => {
