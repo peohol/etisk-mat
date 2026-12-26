@@ -330,6 +330,29 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     filling.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "nutrition" });
     expect((await filling.advance()).attention).toEqual([]);
 
+    // Mangler den vekt, er det et lån til kontroll som gir den, ikke en næringsoppgave (#723).
+    const lacksWeight: HeldBackRecipe[] = [
+      {
+        ...heldBack[0]!,
+        missing: [{ ingredientId: "ing-lonnesirup", name: "Lønnesirup", lacks: "weight" }],
+      },
+    ];
+    const loan = {
+      kind: "quality_check",
+      subjectId: "ing-lonnesirup",
+      subjectDetail: "volume_weight",
+      payload: { reviewWith: "review_borrowed_weight" },
+    } as const;
+    const borrowing = setup({ heldBack: lacksWeight });
+    borrowing.addTask(loan);
+    expect((await borrowing.advance()).attention).toEqual([]);
+    const stuck = setup({ heldBack: lacksWeight });
+    stuck.addTask({ ...loan, status: "blocked" });
+    stuck.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "nutrition" });
+    expect((await stuck.advance()).attention).toEqual([
+      expect.objectContaining({ reason: "held_back", id: "k1" }),
+    ]);
+
     // Et nytt utkast: databasens id på oppgaven, fil-id-en i payload, og ingen subjectDetail.
     const draft = setup({ heldBack });
     draft.addTask({

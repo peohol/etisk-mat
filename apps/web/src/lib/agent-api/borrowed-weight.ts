@@ -2,11 +2,12 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { revalidatePath } from "next/cache";
 import type {
+  BorrowableWeights,
   BorrowedWeightPort,
   BorrowedWeightProposal,
   WeightMeasure,
 } from "@etisk-mat/agent-api";
-import type { Ingredient, PortionMassFacts } from "@etisk-mat/domain";
+import type { Ingredient } from "@etisk-mat/domain";
 import {
   acquireNutritionSnapshot,
   NewIngredientNutritionSnapshot,
@@ -28,7 +29,7 @@ import { findIngredient } from "./gap-fill-price";
  */
 
 const USE: Record<WeightMeasure, SnapshotUse> = { volume: "volume_weight", piece: "piece_weight" };
-const MEASURE_TEXT: Record<WeightMeasure, string> = { volume: "volum", piece: "stykk" };
+const MEASURE_TEXT: Record<WeightMeasure, string> = { volume: "volum", piece: "helt stykk" };
 
 type Prepared =
   | { ok: true; proposal: BorrowedWeightProposal; snapshot: NewIngredientNutritionSnapshot }
@@ -42,12 +43,9 @@ const UNAVAILABLE = {
 
 /** Bare vektene raden gir som ingrediensen ikke har selv: egen vekt går alltid foran. */
 export function missingWeights(
-  current: Pick<Ingredient, "densityGramPerMl" | "gramPerPiece" | "gramPerCountedUnit">,
-  lent: Pick<NutritionSnapshotData, "densityGramPerMl" | "gramPerPiece" | "gramPerCountedUnit">,
-): PortionMassFacts {
-  const counted = Object.entries(lent.gramPerCountedUnit ?? {}).filter(
-    ([unit]) => current.gramPerCountedUnit?.[unit] === undefined,
-  );
+  current: Pick<Ingredient, "densityGramPerMl" | "gramPerPiece">,
+  lent: Pick<NutritionSnapshotData, "densityGramPerMl" | "gramPerPiece">,
+): BorrowableWeights {
   return {
     ...(lent.densityGramPerMl !== undefined && current.densityGramPerMl === undefined
       ? { densityGramPerMl: lent.densityGramPerMl }
@@ -55,7 +53,6 @@ export function missingWeights(
     ...(lent.gramPerPiece !== undefined && current.gramPerPiece === undefined
       ? { gramPerPiece: lent.gramPerPiece }
       : {}),
-    ...(counted.length > 0 ? { gramPerCountedUnit: Object.fromEntries(counted) } : {}),
   };
 }
 
@@ -93,7 +90,7 @@ async function prepare(
     ...meta,
   });
   const lent = nutritionSnapshotData({ ...snapshot, id: "forslag" });
-  if (!lent.densityGramPerMl && !lent.gramPerPiece && !lent.gramPerCountedUnit) {
+  if (!lent.densityGramPerMl && !lent.gramPerPiece) {
     return {
       ok: false,
       code: "invalid_lookup",

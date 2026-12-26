@@ -176,7 +176,10 @@ regnes med i skårene.
     - Bare vekten lånes. Den lagres som en egen rad (`used_for` = `volume_weight` eller `piece_weight`,
       ADR 0185 pkt. 5) når den er godkjent, ikke før. Næring, klima, pris og dyrevelferd er uendret.
     - Ingrediensens egen vekt går alltid foran, også når den kommer senere. Volum og stykk lånes hver for seg.
-    - Vekten vises med matvarens navn og «stedfortreder» på ingrediensen, og får lavere confidence.
+    - Merkingen følger hvert tall: den lånte vekten vises med matvarens navn og får lavere confidence, mens
+      ingrediensens egen vekt vises umerket ved siden av.
+    - Bare vekt per volum og per helt stykk kan lånes. Vekten av en del («skive», «fedd») vises ikke med egen
+      kilde, så et slikt lån ville vært usynlig for leseren.
 
 ## Konsekvenser
 

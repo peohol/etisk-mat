@@ -249,8 +249,8 @@ describe("en rad som bare låner bort vekten (#723)", () => {
     expect(volume.massSources[0]?.evidence.confidence).toBeLessThan(0.5);
     expect(lend("06.010", "piece_weight")).toEqual({
       evidence: [],
+      // Vekten av en skive følger ikke med: bare vekt som vises med kilde, kan lånes.
       gramPerPiece: 325,
-      gramPerCountedUnit: { skive: 6 },
       massSources: [expect.objectContaining({ attribute: "gramPerPiece", standIn: true })],
     });
   });

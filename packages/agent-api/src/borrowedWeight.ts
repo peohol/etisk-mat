@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Ingredient, PortionMassFacts } from "@etisk-mat/domain";
+import type { AgentTask, Ingredient, PortionMassFacts } from "@etisk-mat/domain";
 import { nutritionSnapshotFoodId } from "@etisk-mat/matvaretabellen";
 import type { ActionDefinition, ActionResult } from "./actions";
 import { decidedRulesGranting } from "./clarification";
@@ -13,16 +13,19 @@ import { createTaskHolder, isActionResult, type TaskHelpers } from "./taskHold";
  * kontroll har godkjent valget. Bare vekten lånes, og ingrediensens egen vekt går alltid foran.
  */
 
-/** Vekt per volum (dl, ss, ts) eller per stykk («stk», «skive», «fedd»). */
+/** Vekt per volum (dl, ss, ts) eller per helt stykk. Vekten av en del («skive», «fedd») kan ikke lånes. */
 export const WeightMeasure = z.enum(["volume", "piece"]);
 export type WeightMeasure = z.infer<typeof WeightMeasure>;
+
+/** Vektene som kan lånes: de som vises med kilde på ingrediensen. */
+export type BorrowableWeights = Omit<PortionMassFacts, "gramPerCountedUnit">;
 
 /** Lånet slik det blir: matvaren, og bare vektene ingrediensen ikke har fra før. */
 export interface BorrowedWeightProposal {
   ingredient: Pick<Ingredient, "id" | "slug"> & { name: string };
   foodId: string;
   foodName: string;
-  weights: PortionMassFacts;
+  weights: BorrowableWeights;
   /** Målene vektene er lest av («1 dl = 55 g»). */
   basis: string[];
 }
@@ -51,7 +54,7 @@ export interface BorrowedWeightPort {
    */
   store(
     request: BorrowedWeightRequest & {
-      expected: PortionMassFacts;
+      expected: BorrowableWeights;
       rationale: string;
       createdBy: string;
     },
@@ -69,13 +72,16 @@ const ReviewPayload = z.object({
     .object({
       densityGramPerMl: z.number().positive(),
       gramPerPiece: z.number().positive(),
-      gramPerCountedUnit: z.record(z.string(), z.number().positive()),
     })
     .partial()
     .strict(),
   rationale: z.string(),
   proposedBy: z.string(),
 });
+
+/** Venter denne oppgaven på kontroll av en lånt vekt? */
+export const isBorrowedWeightReview = (task: AgentTask) =>
+  task.kind === "quality_check" && task.payload.reviewWith === REVIEW_WITH;
 
 export function borrowedWeightActions(helpers: TaskHelpers): ActionDefinition[] {
   const { ok, fail } = helpers;
@@ -94,7 +100,7 @@ export function borrowedWeightActions(helpers: TaskHelpers): ActionDefinition[] 
   const propose: ActionDefinition<typeof proposeInput> = {
     name: "propose_borrowed_weight",
     description:
-      "Foreslå at en ingrediens uten vekt per volum (measure: volume, for ts/ss/dl/ml) eller per stykk (measure: piece) låner vekten fra en lignende matvare i Matvaretabellen. Krever en avgjort regel med grants borrow_weight. Velg en matvare med samme form og oppdeling (hakket hvitløk fra hakket løk), og finn den med nutrition_candidates: portions viser hvilke mål den har vekt for. lookupKey er «mvt:<matvarekode>». Koden leser tallet; du oppgir aldri tall. Bare vekten lånes, ikke næring, klima eller pris, og har ingrediensen en egen vekt, gjelder den. Vekten gjelder ingrediensen i alle oppskrifter, så skriv i rationale hvorfor formen passer også der, og hvilke andre matvarer du vurderte. Ingenting lagres før uavhengig kontroll. Venter en resolve_recipe_issue-oppgave på vekten, gi den fra deg med release_task (blocked); den åpnes igjen når linjen har fått vekt.",
+      "Foreslå at en ingrediens uten vekt per volum (measure: volume, for ts/ss/dl/ml) eller per helt stykk (measure: piece) låner vekten fra en lignende matvare i Matvaretabellen. Vekten av en del, som en skive eller et fedd, kan ikke lånes. Krever en avgjort regel med grants borrow_weight. Velg en matvare med samme form og oppdeling (hakket hvitløk fra hakket løk), og finn den med nutrition_candidates: portions viser hvilke mål den har vekt for. lookupKey er «mvt:<matvarekode>». Koden leser tallet; du oppgir aldri tall. Bare vekten lånes, ikke næring, klima eller pris, og har ingrediensen en egen vekt, gjelder den. Vekten gjelder ingrediensen i alle oppskrifter, så skriv i rationale hvorfor formen passer også der, og hvilke andre matvarer du vurderte. Ingenting lagres før uavhengig kontroll. Venter en resolve_recipe_issue-oppgave på vekten, gi den fra deg med release_task (blocked); den åpnes igjen når linjen har fått vekt.",
     roles: ["kunnskap", "koordinator"],
     input: proposeInput,
     handler: async (ports, caller, input) => {
@@ -172,8 +178,7 @@ export function borrowedWeightActions(helpers: TaskHelpers): ActionDefinition[] 
         ports,
         caller,
         input,
-        (candidate) =>
-          candidate.kind === "quality_check" && candidate.payload.reviewWith === REVIEW_WITH,
+        isBorrowedWeightReview,
         "Dette er ikke en kontrolloppgave for en lånt vekt.",
       );
       if (isActionResult(task)) return task;

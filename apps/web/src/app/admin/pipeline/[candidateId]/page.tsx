@@ -34,8 +34,7 @@ import { loadRecipeDataGaps } from "@/data/recipe-readiness";
 import { candidateRecipeAsItWillBe } from "@/data/recipe-edit-baseline";
 import { ScrollToSection } from "../_components/ScrollToSection";
 import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
-import { deriveLabels, ingredientNameById, pipelineRecipeView } from "@/lib/recipe-data";
-import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
+import { deriveLabels, ingredientNameById, loadRecipeViewer } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
@@ -359,16 +358,7 @@ export default async function AdminRecipeReviewPage({
   let recipePreview: ReactNode = null;
   if (effectiveRecipe) {
     try {
-      const view = pipelineRecipeView(
-        effectiveRecipe,
-        undefined,
-        undefined,
-        undefined,
-        extraEvidence,
-        undefined,
-        undefined,
-        await loadActiveDisplayOverrides(),
-      );
+      const view = (await loadRecipeViewer())(effectiveRecipe, extraEvidence);
       const adminData = canEditCandidate
         ? await buildRecipeAdminData(effectiveRecipe, { kind: "candidate", candidateId })
         : null;

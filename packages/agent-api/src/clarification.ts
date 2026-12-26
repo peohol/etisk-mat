@@ -144,11 +144,15 @@ function stringField(record: Record<string, unknown>, key: string): string | nul
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-/** Hva slags arbeid en kontrolloppgave gjelder, lest av handlingen den avgjøres med. */
+/**
+ * Hva slags arbeid en kontrolloppgave gjelder, lest av handlingen den avgjøres med. En lånt vekt foreslås for
+ * et oppskriftsproblem, så kontrolløren ser de samme reglene.
+ */
 const REVIEWED_TASK_KIND: Readonly<Record<string, AgentTask["kind"]>> = {
   review_not_applicable: "fill_gap",
   review_new_ingredient: "review_ingredient",
   review_recipe_issue: "resolve_recipe_issue",
+  review_borrowed_weight: "resolve_recipe_issue",
   review_recipe_decision: "review_recipe",
 };
 

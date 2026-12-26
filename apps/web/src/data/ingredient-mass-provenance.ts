@@ -155,3 +155,29 @@ export function massFactProvenanceFor(
   }
   return [...byAttribute.values()];
 }
+
+/** Hvordan ett av tallene på «Volum og vekt»-kortet skal forklares for leseren. */
+export interface MassFactNote {
+  attribute: MassAttribute;
+  /** `sourced`: egen kilde. `stand_in`: lest av en lignende matvare. `missing`: ingen kilde ennå. */
+  status: "sourced" | "stand_in" | "missing";
+  provenance?: MassFactProvenance;
+}
+
+/**
+ * Én forklaring for hvert tall ingrediensen viser. Vekt per volum og per stykk kan ha ulik kilde, og bare den
+ * ene kan være lånt (#723), så merkingen følger alltid tallet, aldri kortet som helhet.
+ */
+export function massFactNotes(
+  ingredient: Ingredient,
+  snapshotSources?: readonly SnapshotMassSource[],
+): MassFactNote[] {
+  const provenance = massFactProvenanceFor(ingredient, snapshotSources);
+  return (["densityGramPerMl", "gramPerPiece"] as const)
+    .filter((attribute) => ingredient[attribute] !== undefined)
+    .map((attribute) => {
+      const own = provenance.find((item) => item.attribute === attribute);
+      if (!own?.publishable) return { attribute, status: "missing" };
+      return { attribute, status: own.standIn ? "stand_in" : "sourced", provenance: own };
+    });
+}

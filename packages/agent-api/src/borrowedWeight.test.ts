@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Clarification } from "@etisk-mat/domain";
 import type { BorrowedWeightPort } from "./borrowedWeight";
-import type { ClarificationPort } from "./clarification";
+import { taskTarget, type ClarificationPort } from "./clarification";
 import { dispatch } from "./dispatch";
 import { fakePorts, KEY_FOR, memoryQueue } from "./testPorts";
 
@@ -71,7 +71,7 @@ function setup(
       input: { taskId: task.id, claimToken: TOKEN, verdict, reason: "Samme form og oppdeling." },
     });
   };
-  return { propose, review, stored, tasks };
+  return { propose, review, stored, tasks, ports };
 }
 
 describe("lånt vekt fra en lignende matvare (ADR 0184 pkt. 15, #723)", () => {
@@ -115,6 +115,15 @@ describe("lånt vekt fra en lignende matvare (ADR 0184 pkt. 15, #723)", () => {
     expect(await without.propose()).toMatchObject({ ok: false, code: "no_rule" });
     expect(without.tasks.size).toBe(0);
     expect(await setup().propose("0,55")).toMatchObject({ ok: false, code: "invalid_lookup" });
+  });
+
+  it("kontrolløren ser også reglene som bare gjelder oppskriftsproblemer", async () => {
+    const { propose, tasks, ports } = setup();
+    await propose();
+    expect(await taskTarget(ports, [...tasks.values()][0]!)).toMatchObject({
+      taskKind: "quality_check",
+      reviewedTaskKind: "resolve_recipe_issue",
+    });
   });
 
   it("underkjent og utdatert forslag lagrer ingenting", async () => {

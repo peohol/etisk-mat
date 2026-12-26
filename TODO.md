@@ -107,13 +107,15 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata
       ([#750](https://github.com/peohol/etisk-mat/issues/750), ADR 20261214-0rc7 pkt. 6–9). Smør er fylt og regnet
       med i de publiserte rettene i katalogen.
-- [ ] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
+- [x] Smør og olje til steking i panne eller på brød regnes ut når kilden ikke oppgir mengden, og vises som
       «ca.» og «anslått mengde» ([#728](https://github.com/peohol/etisk-mat/issues/728), høy, ADR 0184
-      pkt. 13). Gjenstår: Kunnskap legger inn smøret i arme riddere, grønnsaksuppe
-      og osteomelett. Lasagne får oppgave når middagsdeigen har vekt.
-- [ ] Olje til frityr regnes ut for søtpotetfries, med pommes frites som tydelig merket stedfortreder
-      ([#751](https://github.com/peohol/etisk-mat/issues/751), ADR 0184 pkt. 11). Gjenstår: Kunnskap legger
-      inn 39 g rapsolje og får det kontrollert.
+      pkt. 13). Smøret er med i arme riddere, grønnsaksuppe og osteomelett. Lasagne får oppgave når
+      middagsdeigen har vekt.
+- [x] Olje til frityr regnes ut for søtpotetfries, med pommes frites som tydelig merket stedfortreder
+      ([#751](https://github.com/peohol/etisk-mat/issues/751), ADR 0184 pkt. 11).
+- [x] Forhåndsvisningen i admin og vekten agentene ser når de anslår porsjoner, bruker databasen på samme måte
+      som nettsiden ([#708](https://github.com/peohol/etisk-mat/issues/708),
+      [#755](https://github.com/peohol/etisk-mat/issues/755)).
 - [x] Dijonsennep har vekt per teskje: tettheten lånes fra «Sennep» i Matvaretabellen, næringen ikke
       ([#718](https://github.com/peohol/etisk-mat/issues/718)). En ingrediens som bare låner bort vekt og
       ikke er i noen oppskrift, vises ikke som datahull.

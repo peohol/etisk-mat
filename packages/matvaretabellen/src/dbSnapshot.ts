@@ -149,7 +149,8 @@ function rowMassSources(mapped: RowImport): SnapshotMassSource[] {
  * (`standInEdibleFraction`).
  *
  * En rad som bare låner bort vekten (`usedFor`), gir ingen næring og ingen spiselig andel, bare vekten den
- * er valgt for, merket som stedfortreder (#723).
+ * er valgt for, merket som stedfortreder (#723). Vekten av en del («skive», «fedd») lånes ikke: den har
+ * ingen kilde i `massSources`, så leseren ville ikke sett at den var lånt.
  */
 export function nutritionSnapshotData(
   snapshot: Pick<
@@ -202,12 +203,12 @@ export function nutritionSnapshotData(
     },
   });
   if (snapshot.usedFor === "piece_weight") {
-    const { gramPerPiece, gramPerCountedUnit } = mapped.ingredient;
+    const pieceSources = rowSources.filter((item) => item.attribute === "gramPerPiece");
+    const gramPerPiece = pieceSources[0]?.value;
     return {
       evidence: [],
       ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
-      ...(gramPerCountedUnit !== undefined ? { gramPerCountedUnit } : {}),
-      massSources: rowSources.filter((item) => item.attribute === "gramPerPiece").map(asStandIn),
+      massSources: pieceSources.map(asStandIn),
     };
   }
   // Ingrediensens egen tetthet går foran stedfortrederens.
