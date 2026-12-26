@@ -97,6 +97,70 @@ describe("prisversjon fra agentens strekkoder", () => {
     expect(withOutlet).toMatchObject({ ok: true, observation: { nokPerKg: 36, store: "Rema" } });
   });
 
+  // Pakkepris og dato per butikk fra Kassalapp 26.12.2026.
+  const BUTTER = [
+    ["Joker", 69.9, "2026-12-25"],
+    ["Coop", 53.9, "2023-01-30"],
+    ["SPAR", 69.9, "2026-12-25"],
+    ["Meny", 68.9, "2026-12-25"],
+    ["Oda", 61.9, "2026-12-25"],
+    ["Bunnpris", 64.9, "2026-12-25"],
+    ["KIWI", 47.2, "2023-04-14"],
+  ] as const;
+  const butter = (rows: ReadonlyArray<(typeof BUTTER)[number]>) =>
+    rows.map(([store, price, day]) => ({
+      ...product("7038010010187", price, 500, "g", store),
+      name: "Meierismør 500g Tine",
+      current_price: { price, date: `${day}T08:00:00.000Z` },
+    }));
+  const observeButter = (rows: ReadonlyArray<(typeof BUTTER)[number]>) =>
+    observeFromEans({
+      ingredientId: "ing-mvt-smor",
+      items: marked(["7038010010187"]),
+      ctx: {},
+      retrievedAt: "2026-12-26T07:00:00.000Z",
+      fetchByEan: async () => butter(rows),
+    });
+
+  it("butikker med flere år gammel pris teller ikke med, og nevnes med dato (#640)", async () => {
+    const result = await observeButter(BUTTER);
+    // For hånd: de fem ferske er 61,90, 64,90, 68,90, 69,90 og 69,90. Midten er 68,90 / 0,5 kg.
+    expect(result).toMatchObject({
+      ok: true,
+      observation: {
+        nokPerKg: 137.8,
+        store: "Meny",
+        sourcePriceDate: "2026-12-25T08:00:00.000Z",
+        sourceStoreCount: 5,
+      },
+    });
+    if (!result.ok) return;
+    expect(result.notes).toEqual([expect.stringContaining("Coop (2023-01-30), KIWI (2023-04-14)")]);
+
+    const [first, ...rest] = butter(BUTTER);
+    const candidate = toPriceCandidate([first!, ...rest], {}, "2026-12-26T07:00:00.000Z");
+    expect(candidate).toMatchObject({ nokPerKg: 137.8, store: "Meny", flags: [] });
+    expect(candidate.stores.filter((s) => s.outdated).map((s) => s.store)).toEqual([
+      "Coop",
+      "KIWI",
+    ]);
+  });
+
+  it("har ingen butikk fersk pris, brukes de nyeste, og det sies fra (#640)", async () => {
+    const old = BUTTER.filter(([, , day]) => day.startsWith("2023"));
+    const result = await observeButter(old);
+    // Nedre av to: 47,20 / 0,5 kg.
+    expect(result).toMatchObject({
+      ok: true,
+      observation: { nokPerKg: 94.4, store: "KIWI", sourceStoreCount: 2 },
+      notes: [expect.stringContaining("Prisen er fra 2023-04-14")],
+    });
+    const [first, ...rest] = butter(old);
+    expect(toPriceCandidate([first!, ...rest], {}, "2026-12-26T07:00:00.000Z").flags).toEqual([
+      "gammel pris",
+    ]);
+  });
+
   it("sammenlignbare varer gir typisk spenn rundt hovedtallet", async () => {
     const result = await observe(["7038010000737", "7311041013663"]);
     expect(result).toMatchObject({

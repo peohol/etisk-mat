@@ -22,7 +22,10 @@ const USER_AGENT =
  * Pris kan komme som et flatt tall ELLER som et objekt `{ price: <tall> }` (Kassalapp dokumenterer
  * sistnevnte for bl.a. EAN-oppslag). Vi godtar begge og henter ut tallet med `currentPriceNok`.
  */
-const PriceValue = z.union([z.number(), z.object({ price: z.number() }).passthrough()]);
+const PriceValue = z.union([
+  z.number(),
+  z.object({ price: z.number(), date: z.string().nullable().optional().catch(null) }).passthrough(),
+]);
 
 /** Lett-validert produkt – bare feltene vi bruker; `passthrough` beholder resten. */
 export const KassalappProduct = z
@@ -43,6 +46,12 @@ export const KassalappProduct = z
       .catch(null),
     current_price: PriceValue.nullable().optional(),
     current_unit_price: PriceValue.nullable().optional(),
+    /** Når Kassalapp så prisen i butikken. Finnes også i søkesvar, der `current_price` er uten dato. */
+    price_history: z
+      .array(z.object({ date: z.string().nullable().optional() }).passthrough())
+      .nullable()
+      .optional()
+      .catch(null),
     weight: z.number().nullable().optional(),
     weight_unit: z.string().nullable().optional(),
     store: z
@@ -59,6 +68,18 @@ export function currentPriceNok(product: KassalappProduct): number | undefined {
   const cp = product.current_price;
   if (cp === undefined || cp === null) return undefined;
   return typeof cp === "number" ? cp : cp.price;
+}
+
+/**
+ * Når Kassalapp sist så prisen i butikken (ISO), eller `null` når datoen mangler eller er uleselig. Kassalapp
+ * registrerer prisen på nytt også når den er uendret, så en gammel dato betyr at butikken ikke lenger følges.
+ */
+export function currentPriceDate(product: KassalappProduct): string | null {
+  const cp = product.current_price;
+  const own = typeof cp === "object" && cp !== null ? cp.date : undefined;
+  const dates = own ? [own] : (product.price_history ?? []).map((entry) => entry.date);
+  const times = dates.map((date) => Date.parse(date ?? "")).filter(Number.isFinite);
+  return times.length > 0 ? new Date(Math.max(...times)).toISOString() : null;
 }
 
 /** Kastes når API-nøkkelen mangler – med en klar oppskrift på hva repo-eier må gjøre. */

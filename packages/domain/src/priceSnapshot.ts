@@ -51,6 +51,10 @@ export const PriceObservation = z.object({
   highItemForm: PriceItemForm.optional(),
   /** Produkt-URL (kildelenke). */
   url: z.string().nullable().optional(),
+  /** Når kilden sist så prisen i butikken (ISO). Mangler når kilden ikke oppgir det. */
+  sourcePriceDate: z.string().min(1).nullable().optional(),
+  /** Hvor mange butikker prisen er valgt blant. */
+  sourceStoreCount: z.number().int().positive().optional(),
   /** Hentetidspunkt (ISO). */
   retrievedAt: z.string().min(1),
 });

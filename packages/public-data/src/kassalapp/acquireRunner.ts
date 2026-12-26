@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  currentPriceDate,
   currentPriceNok,
   productsByEan,
   readApiToken,
@@ -133,6 +134,7 @@ export function kassalappProductToObservation(
     weightSource: rw.source,
     basis: price.basis,
     url: product.url?.trim() || null,
+    sourcePriceDate: currentPriceDate(product),
     retrievedAt,
   };
 }

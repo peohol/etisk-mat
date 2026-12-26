@@ -1,0 +1,228 @@
+{
+  "id": "recipe-arme-riddere",
+  "title": "Arme riddere",
+  "slug": "arme-riddere",
+  "description": "Brødskiver vendt i egg og melk og stekt gylne i panne, med valgfritt krydder og tilbehør.",
+  "servings": 3,
+  "ingredients": [
+    {
+      "ingredientId": "ing-egg",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "section": "Arme riddere",
+      "sourceLines": [
+        "1 egg"
+      ]
+    },
+    {
+      "ingredientId": "ing-melk",
+      "displayQuantity": 60,
+      "displayUnit": "ml",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "note": "eller fløte; mer gir mykere arme riddere, mindre gir fastere",
+      "section": "Arme riddere",
+      "sourceLines": [
+        "About ¼ cup (60 ml / 2 oz) milk or cream (more for softer, less eggy French toast; less for firmer, more eggy toast)"
+      ]
+    },
+    {
+      "ingredientId": "ing-loff",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "countedUnit": "skive",
+      "canonicalQuantity": 90,
+      "canonicalUnit": "g",
+      "note": "2–3 skiver; helst brød med fast skorpe",
+      "section": "Arme riddere",
+      "sourceLines": [
+        "2–3 slices bread (see notes)"
+      ]
+    },
+    {
+      "ingredientId": "ing-smor",
+      "unspecifiedQuantity": true,
+      "note": "til steking; eller margarin eller matolje",
+      "section": "Arme riddere",
+      "sourceLines": [
+        "Butter, margarine, or cooking oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-vaniljeekstrakt",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "section": "Smakstilsetninger",
+      "optional": true,
+      "sourceLines": [
+        "½ teaspoon vanilla extract or similar"
+      ]
+    },
+    {
+      "ingredientId": "ing-kanel",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "note": "¼–1 ts; eller muskatnøtt eller annet malt krydder som passer til søt mat",
+      "section": "Smakstilsetninger",
+      "optional": true,
+      "sourceLines": [
+        "¼–1 teaspoon nutmeg, cinnamon or other powdered spices suitable for sweet foods"
+      ]
+    },
+    {
+      "ingredientId": "ing-sukker",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "note": "eller honning",
+      "section": "Smakstilsetninger",
+      "optional": true,
+      "sourceLines": [
+        "½ teaspoon sugar or honey"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "section": "Smakstilsetninger",
+      "optional": true,
+      "sourceLines": [
+        "¼ teaspoon salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "section": "Smakstilsetninger",
+      "optional": true,
+      "sourceLines": [
+        "¼ teaspoon pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-lonnesirup",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Maple syrup"
+      ]
+    },
+    {
+      "ingredientId": "ing-syltetoy",
+      "unspecifiedQuantity": true,
+      "note": "til servering; eller gelé eller fruktsirup",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Jam, jelly, fruit syrup"
+      ]
+    },
+    {
+      "ingredientId": "ing-kremflote",
+      "unspecifiedQuantity": true,
+      "form": "pisket",
+      "note": "til servering",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Whipped cream"
+      ]
+    },
+    {
+      "ingredientId": "ing-melis",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Powdered sugar"
+      ]
+    },
+    {
+      "ingredientId": "ing-notter",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Nuts"
+      ]
+    },
+    {
+      "ingredientId": "ing-honning",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Honey"
+      ]
+    },
+    {
+      "ingredientId": "ing-bacon",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Bacon"
+      ]
+    },
+    {
+      "ingredientId": "ing-bringebaer",
+      "unspecifiedQuantity": true,
+      "note": "til servering; eller jordbær, blåbær og/eller banan",
+      "section": "Tilbehør",
+      "optional": true,
+      "isGarnish": true,
+      "sourceLines": [
+        "Raspberries, strawberries, blueberries, and/or bananas"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke."
+  ],
+  "cookingSteps": [
+    "Varm en stekepanne på middels til lav varme.",
+    "Smelt smøret i pannen.",
+    "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
+    "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
+    "Legg skivene på tallerkener og server med tilbehøret du ønsker."
+  ],
+  "steps": [
+    "Visp egg og melk i en bolle til det ikke er striper av eggehvite igjen. Visp inn smakstilsetningene du vil bruke.",
+    "Varm en stekepanne på middels til lav varme.",
+    "Smelt smøret i pannen.",
+    "Vend loffskivene i eggeblandingen til begge sider er dekket og har trukket til seg litt. Mykt brød trenger bare et raskt dypp, fastere brød noen sekunder til.",
+    "Stek skivene til de er gylne på begge sider og gjennomstekte. Snu dem én gang.",
+    "Legg skivene på tallerkener og server med tilbehøret du ønsker."
+  ],
+  "totalTimeMinutes": 10,
+  "tags": [
+    "frokost",
+    "egg"
+  ]
+}

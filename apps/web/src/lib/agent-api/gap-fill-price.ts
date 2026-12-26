@@ -20,7 +20,11 @@ import {
 import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
 import { edibleFractionOf } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
-import { canonicalIngredientId, ingredientIdentity } from "@/data/ingredient-id-bridge";
+import {
+  onCanonicalIngredientId,
+  canonicalIngredientId,
+  ingredientIdentity,
+} from "@/data/ingredient-id-bridge";
 import {
   getIngredientPriceSnapshotRepository,
   loadIngredientPriceSnapshots,
@@ -308,6 +312,34 @@ export function createWebPricePort(): PricePort {
       return observation
         ? presentCurrentPrice(observation, snapshots.get(id), await edibleFractionFor(id))
         : null;
+    },
+
+    async listCurrentPrices() {
+      // Leses direkte, så en lesefeil gir feil og ikke en liste med reservepriser.
+      const repo = getIngredientPriceSnapshotRepository();
+      const [catalogue, borrows, rows] = await Promise.all([
+        loadIngredientCatalogue(),
+        loadActiveBorrowExpansion(),
+        repo ? repo.listCurrent() : [],
+      ]);
+      const current = onCanonicalIngredientId(rows);
+      const observations = expandPriceSnapshots(current).observationByIngredientId;
+      const snapshots = currentPriceSnapshots(current);
+      return catalogue.flatMap(({ id, slug, canonicalName }) => {
+        const observation = observations.get(id);
+        return observation
+          ? [
+              {
+                ingredient: { id, slug, name: canonicalName },
+                price: presentCurrentPrice(
+                  observation,
+                  snapshots.get(id),
+                  edibleFractionOf(id, borrows),
+                ),
+              },
+            ]
+          : [];
+      });
     },
 
     async ingredientKeysForBarcode(ean) {

@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { ALL_AGRIBALYSE_FALLBACK_SELECTION } from "./agribalyseFallback";
 import { runBiodiversityAcquire, runEnvironmentAcquire, runWelfareAcquire } from "./acquireRunner";
 
 function makeFixtures(): string {
@@ -56,6 +57,19 @@ describe("impact acquireRunner (ADR 0076)", () => {
     }[];
     expect(welfareRows).toHaveLength(1);
     expect(welfareRows[0]).toMatchObject({ ingredientId: "ing-mvt-melk", sourceAnimal: "melkeku" });
+  });
+
+  it("skriver ikke P&N-rad for en ingrediens med AGRIBALYSE-fallback (ADR 0107, #669)", () => {
+    dir = makeFixtures();
+    for (const { ingredientId } of ALL_AGRIBALYSE_FALLBACK_SELECTION) {
+      const env = runEnvironmentAcquire({
+        ingredientId,
+        product: "Other Vegetables",
+        fixturesDir: dir,
+      });
+      expect(env.status, ingredientId).toBe("covered_by_fallback");
+    }
+    expect(read(dir, "acquired-environment-selection.json")).toEqual([]);
   });
 
   it("generaliserer til sau/lam/geit (ikke bare melkeku) og er idempotent", () => {

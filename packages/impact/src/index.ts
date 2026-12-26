@@ -31,11 +31,9 @@ import acquiredEnvironmentJson from "./fixtures/acquired-environment-selection.j
 import { BiodiversitySelectionSchema } from "./biodiversityRubric";
 import acquiredBiodiversityJson from "./fixtures/acquired-biodiversity-selection.json";
 import {
+  ALL_AGRIBALYSE_FALLBACK_SELECTION,
   buildAgribalyseFallbackEvidence,
-  AgribalyseFallbackSelectionSchema,
-  type AgribalyseFallbackSelection,
 } from "./agribalyseFallback";
-import acquiredAgribalyseFallbackJson from "./fixtures/acquired-agribalyse-fallback.json";
 
 // Lite, KILDEBELAGT utvalg av miljø- (Poore & Nemecek 2018) og dyrevelferdstall
 // (Veterinærinstituttets Fiskehelserapport 2025). Kildene er menneskelig godkjent (se
@@ -920,77 +918,7 @@ export const exampleSourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceI
 })();
 
 // --- AGRIBALYSE sekundærkilde-fallback for miljø (ADR 0107) ---
-// Korpus-ingredienser som Poore & Nemecek (hovedkilden) IKKE har en forsvarlig produktkategori for,
-// får et kildebelagt fallback fra AGRIBALYSE (klima + knapphetsvektet vann + økotoksisitet). Uten
-// dette sto bl.a. avokado, oliven og paprika HELT uten miljøskår. `rationale` begrunner proxy-valg
-// der produktet ikke er et 1:1-treff (chilisaus → harissa, oliven → fylte grønne oliven osv.).
-const AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
-  { ingredientId: "ing-mvt-avokado", product: "Avocat, pulpe, cru", label: "Avokado" },
-  {
-    ingredientId: "ing-mvt-paprika",
-    product: "Poivron, vert, jaune ou rouge, cru",
-    label: "Paprika",
-  },
-  {
-    ingredientId: "ing-mvt-jalape-o",
-    product: "Piment, cru",
-    label: "Jalapeño",
-    rationale: "Proxy: generisk frisk chili/paprika (AGRIBALYSE «Piment, cru»).",
-  },
-  {
-    ingredientId: "ing-mvt-koriander",
-    product: "Coriandre, fraiche",
-    label: "Koriander",
-    rationale: "Frisk koriander (urt), ikke frø.",
-  },
-  {
-    ingredientId: "ing-mvt-oliven",
-    product: "Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)",
-    label: "Oliven",
-    rationale: "Proxy: eneste rene oliven-matvare i AGRIBALYSE (fylte grønne oliven).",
-  },
-  { ingredientId: "ing-mvt-sukker", product: "Sucre blanc", label: "Sukker" },
-  { ingredientId: "ing-mvt-eplecidereddik", product: "Vinaigre de cidre", label: "Eplesidereddik" },
-  {
-    ingredientId: "ing-mvt-balsamicoeddik",
-    product: "Vinaigre balsamique",
-    label: "Balsamicoeddik",
-    rationale: "AGRIBALYSE har egen rad for balsamicoeddik (kode 11091), fasitfunn #622.",
-  },
-  {
-    ingredientId: "ing-vineddik",
-    product: "Vinaigre",
-    label: "Vineddik",
-    rationale:
-      "AGRIBALYSE «Vinaigre» (kode 11018) er vineddik/eddik, fasitfunn #622. Næring lånes fortsatt " +
-      "fra eplesidereddik.",
-  },
-  { ingredientId: "ing-mvt-hvitlokspulver", product: "Ail séché, poudre", label: "Hvitløkspulver" },
-  {
-    ingredientId: "ing-mvt-bakepulver",
-    product: "Levure chimique ou Poudre à lever",
-    label: "Bakepulver",
-  },
-  { ingredientId: "ing-mvt-natron", product: "Bicarbonate de soude", label: "Natron" },
-  { ingredientId: "ing-mvt-majones", product: "Mayonnaise (70% MG min.)", label: "Majones" },
-  {
-    ingredientId: "ing-mvt-chilisaus",
-    product: "Harissa (sauce condimentaire)",
-    label: "Chilisaus",
-    rationale: "Proxy: harissa er nærmeste chilibaserte saus-kondiment i AGRIBALYSE.",
-  },
-];
-
-/** Auto-hentede fallback-mappinger lagt til av miljø-fallback-agenten (ADR 0107). Validert ved innlasting. */
-export const ACQUIRED_AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = z
-  .array(AgribalyseFallbackSelectionSchema)
-  .parse(acquiredAgribalyseFallbackJson);
-
-/** Alle AGRIBALYSE-fallback-mappinger (kuratert + auto-hentet). */
-const ALL_AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
-  ...AGRIBALYSE_FALLBACK_SELECTION,
-  ...ACQUIRED_AGRIBALYSE_FALLBACK_SELECTION,
-];
+// Valgene (kuratert + auto-hentet) ligger i `agribalyseFallback.ts`, så innhentingen kan lese dem.
 
 // Data-integritetsinvarianter (ADR 0107):
 //  1. Ingen ingrediens kan ha to fallback-mappinger.
@@ -1093,6 +1021,7 @@ export * from "./pooreNemecek";
 export {
   buildAgribalyseFallbackEvidence,
   AgribalyseFallbackSelectionSchema,
+  ACQUIRED_AGRIBALYSE_FALLBACK_SELECTION,
   AGRIBALYSE_FALLBACK_PRODUCT_NAMES,
   type AgribalyseFallbackSelection,
   type AgribalyseLcaProduct,

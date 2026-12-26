@@ -1,0 +1,106 @@
+{
+  "id": "recipe-sotpotetfries-med-lonnesirup",
+  "title": "Søtpotetfries med lønnesirup",
+  "slug": "sotpotetfries-med-lonnesirup",
+  "description": "Frityrstekte søtpotetstaver med kanel og brunt sukker, vendt i varm lønnesirup.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-sotpotet",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "form": "i tynne staver",
+      "sourceLines": [
+        "4 sweet potatoes, julienned"
+      ]
+    },
+    {
+      "ingredientId": "ing-lonnesirup",
+      "displayQuantity": 178,
+      "displayUnit": "ml",
+      "canonicalQuantity": 178,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "¾ cup maple syrup"
+      ]
+    },
+    {
+      "ingredientId": "ing-brunt-sukker",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "note": "mørkt",
+      "sourceLines": [
+        "2 tbsp dark brown sugar"
+      ]
+    },
+    {
+      "ingredientId": "ing-kanel",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "1 tsp cinnamon"
+      ]
+    },
+    {
+      "ingredientId": "ing-vaniljeekstrakt",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tsp vanilla"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "en klype",
+      "sourceLines": [
+        "1 pinch of salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-matolje",
+      "unspecifiedQuantity": true,
+      "note": "til frityrsteking",
+      "sourceLines": [
+        "Oil for deep frying"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skjær søtpotetene i tynne staver.",
+    "Bland lønnesirup og vaniljeekstrakt, og sett blandingen til side.",
+    "Bland brunt sukker, kanel og salt."
+  ],
+  "cookingSteps": [
+    "Legg søtpotetene i en kjele, dekk dem med vann og kok dem møre.",
+    "Hell av vannet, avkjøl søtpotetene i isvann og la dem renne godt av seg.",
+    "Varm matoljen til 190 °C.",
+    "Frityrstek søtpotetene i flere omganger til de er gylne og sprø, og la dem renne av seg på en rist.",
+    "Dryss sukkerblandingen over søtpotetene.",
+    "Varm sirupsblandingen på lav varme i en stor kjele.",
+    "Vend søtpotetene i sirupen, og server."
+  ],
+  "steps": [
+    "Skjær søtpotetene i tynne staver.",
+    "Bland lønnesirup og vaniljeekstrakt, og sett blandingen til side.",
+    "Bland brunt sukker, kanel og salt.",
+    "Legg søtpotetene i en kjele, dekk dem med vann og kok dem møre.",
+    "Hell av vannet, avkjøl søtpotetene i isvann og la dem renne godt av seg.",
+    "Varm matoljen til 190 °C.",
+    "Frityrstek søtpotetene i flere omganger til de er gylne og sprø, og la dem renne av seg på en rist.",
+    "Dryss sukkerblandingen over søtpotetene.",
+    "Varm sirupsblandingen på lav varme i en stor kjele.",
+    "Vend søtpotetene i sirupen, og server."
+  ],
+  "tags": [
+    "tilbehør",
+    "søtpotet"
+  ]
+}

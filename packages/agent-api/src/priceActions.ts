@@ -44,6 +44,10 @@ export interface PriceCandidateStore {
   store: string | null;
   packagePriceNok: number | null;
   nokPerKg: number | null;
+  /** Når Kassalapp sist så prisen i butikken, eller null når datoen mangler. */
+  priceDate: string | null;
+  /** Prisen er for gammel til å telle med. */
+  outdated: boolean;
 }
 
 /**
@@ -67,6 +71,8 @@ export interface PriceCandidate {
   packagePriceNok: number | null;
   /** Utregnet av koden; null når varen ikke kan regnes om til kr/kg (se `notConvertibleReason`). */
   nokPerKg: number | null;
+  /** Prisdatoen i butikken i midten (`store`). */
+  priceDate: string | null;
   notConvertibleReason: string | null;
   /** Kjennetegn som tyder på at varen ikke er en vanlig hverdagsvare (økologisk, barnemat, uvanlig kilopris …). */
   flags: string[];
@@ -126,6 +132,11 @@ export interface IngredientCurrentPrice {
   packageWeight: number;
   packageUnit: string;
   weightSource: string;
+  /** Når Kassalapp så prisen i butikken. null = ukjent (eldre rader mangler datoen). */
+  priceDate: string | null;
+  /** Hvor mange butikker prisen er valgt blant. null = ukjent. */
+  storeCount: number | null;
+  /** Når vi hentet prisen. */
   retrievedAt: string;
   /** Søkeordet varen ble funnet med, når det er lagret. */
   searchTerm: string | null;
@@ -133,10 +144,60 @@ export interface IngredientCurrentPrice {
   origin: "database" | "snapshot";
 }
 
+/** En ingrediens og prisen den har nå. */
+export interface IngredientWithPrice {
+  ingredient: { id: string; slug: string; name: string };
+  price: IngredientCurrentPrice;
+}
+
+/** Hvorfor en pris bør fornyes. */
+export const PRICE_RENEWAL_REASONS = {
+  old_price: "prisen er gammel hos kilden",
+  unknown_date: "prisdatoen ble ikke lagret",
+  old_method: "valgt med den eldre metoden (laveste pris)",
+} as const;
+export type PriceRenewalReason = keyof typeof PRICE_RENEWAL_REASONS;
+
+/** Alder i dager før en pris bør fornyes, når kalleren ikke oppgir noe annet. */
+export const PRICE_RENEWAL_DEFAULT_DAYS = 90;
+
+export interface PriceToRenew extends IngredientWithPrice {
+  ageDays: number;
+  reasons: PriceRenewalReason[];
+}
+
+/**
+ * Prisene som bør fornyes, eldste først. Alderen regnes fra kildens prisdato, ellers fra da vi hentet
+ * prisen. Den committede reserven er valgt med laveste pris og bør alltid fornyes.
+ */
+export function pricesToRenew(
+  prices: readonly IngredientWithPrice[],
+  options: { olderThanDays: number; now: Date },
+): PriceToRenew[] {
+  return prices
+    .map(({ ingredient, price }) => {
+      const seen = Date.parse(price.priceDate ?? price.retrievedAt);
+      const ageDays = Math.floor((options.now.getTime() - seen) / 86_400_000);
+      const reasons: PriceRenewalReason[] = [
+        ...(ageDays > options.olderThanDays ? (["old_price"] as const) : []),
+        ...(price.origin === "snapshot"
+          ? (["old_method"] as const)
+          : price.priceDate === null
+            ? (["unknown_date"] as const)
+            : []),
+      ];
+      return { ingredient, price, ageDays, reasons };
+    })
+    .filter(({ reasons }) => reasons.length > 0)
+    .sort((a, b) => b.ageDays - a.ageDays || a.ingredient.slug.localeCompare(b.ingredient.slug));
+}
+
 /** Prisoppslag og ny prisversjon. Implementeres i web-appen, der Kassalapp-nøkkelen og databasen er. */
 export interface PricePort {
   /** Slår opp ingrediensen (id eller slug) som prisarbeidet gjelder. */
   findIngredient(key: string): Promise<{ id: string; slug: string; name: string } | null>;
+  /** Alle ingredienser med Kassalapp-pris. */
+  listCurrentPrices(): Promise<IngredientWithPrice[]>;
   /** Gjeldende pris for ingrediensen (id eller slug), eller null når den ikke har pris. */
   currentPrice(ingredient: { id: string; slug: string }): Promise<IngredientCurrentPrice | null>;
   /** Id-ene til ingrediensene der en strekkode inngår i gjeldende pris (for search). */
@@ -282,7 +343,7 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options), og ordet som fant varen som searchTerm.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Begynn uten query: da søkes det på navnet, søkeordet gjeldende pris ble funnet med, og ingrediensens registrerte synonymer og søkeord. Med query søker du på dine egne ord (stavemåter, produktnavn, pakningsstørrelser). Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. matchedTerms viser hvilke ord som fant varen. Varer med flagg (barnemat, økologisk, uvanlig kilopris …) står sist; «uvanlig kilopris» tyder på feil pakningsstørrelse i kilden, så ikke velg varen uten å ha sjekket den. priceDate er når Kassalapp sist så prisen; butikker med outdated: true teller ikke med. «gammel pris» betyr at ingen butikk har fersk pris: let først etter en tilsvarende vare med fersk pris. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden med merket hel eller renset som lookupKey i fill_gap (pris) eller update_price (formatet står i gap_options), og ordet som fant varen som searchTerm.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
     input: z
@@ -325,6 +386,37 @@ export const PRICE_ACTIONS: ActionDefinition[] = [
           skippedQueries,
         }),
         candidates,
+      });
+    },
+  },
+  {
+    name: "list_prices_to_renew",
+    description:
+      "Priser som bør fornyes med update_price, eldste først: priser eldre enn olderThanDays (standard 90) hos kilden, priser uten lagret prisdato, og priser fra den eldre metoden (laveste pris). reasons sier hvorfor. Finnes det ingen vare med ferskere pris, er den gamle prisen fortsatt den beste vi har.",
+    roles: ["les", "kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
+    input: z
+      .object({
+        olderThanDays: z.number().int().min(1).max(3650).default(PRICE_RENEWAL_DEFAULT_DAYS),
+        limit: z.number().int().min(1).max(200).default(100),
+      })
+      .strict(),
+    handler: async (ports: AgentApiPorts, _caller: Caller, input: unknown) => {
+      const port = pricePortOrFail(ports);
+      if (!isPort(port)) return port;
+      const { olderThanDays, limit } = input as { olderThanDays: number; limit: number };
+      let prices: IngredientWithPrice[];
+      try {
+        prices = await port.listCurrentPrices();
+      } catch {
+        return fail("unavailable", "Klarte ikke å lese prisene. Prøv igjen.");
+      }
+      const toRenew = pricesToRenew(prices, { olderThanDays, now: new Date() });
+      return ok({
+        olderThanDays,
+        pricesTotal: prices.length,
+        toRenewTotal: toRenew.length,
+        reasonTexts: PRICE_RENEWAL_REASONS,
+        prices: toRenew.slice(0, limit),
       });
     },
   },

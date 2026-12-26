@@ -156,6 +156,9 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    `productsFound`, `moreInKassalapp` og `note` sier om lista er kuttet. `category` avgrenser til
    Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
    Varer uten pris eller gyldig strekkode vises ikke, fordi de ikke kan velges.
+   `priceDate` er når Kassalapp sist så prisen. Butikker med pris mer enn 90 dager eldre enn den nyeste
+   (`outdated: true`) teller ikke med i butikken i midten. Flagget «gammel pris» betyr at ingen butikk har
+   fersk pris: let først etter en tilsvarende vare med ferskere pris. Finnes ingen, bruk varen likevel.
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma, hver merket `:hel` eller `:renset`, f.eks.
    `2000403200005:hel,2000403100008:hel`. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer
@@ -175,6 +178,9 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
 3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
    `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den
    committede fila) gjelder igjen. En underkjent `update_price` legger ikke noe nytt hull i køen.
+
+Priser som bør fornyes, står i `list_prices_to_renew` (eldste først, med grunn): eldre enn `olderThanDays`
+(standard 90) hos kilden, uten lagret prisdato, eller valgt med den eldre metoden. Forny dem med `update_price`.
 
 Krever `KASSALAPP_API_TOKEN` i nettappens miljø (Vercel). Uten den viser `list_gaps` prishull med
 `agentCanFill: false`, og `price_candidates` svarer `unavailable`. Vann prises aldri (ADR 0139).

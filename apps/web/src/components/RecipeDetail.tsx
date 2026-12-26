@@ -1221,6 +1221,11 @@ export function RecipeDetail({
                     {uncorrectedPriceText(recipe.priceUncorrectedIngredients)}
                   </p>
                 ) : null}
+                {recipe.priceOutdatedIngredients.length > 0 ? (
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                    {`Prisen for ${ingredientNameList(recipe.priceOutdatedIngredients)} er over ett år gammel, så dagens pris kan være en annen.`}
+                  </p>
+                ) : null}
               </>
             ) : (
               <EmptyInline

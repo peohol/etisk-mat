@@ -46,6 +46,7 @@ export { helsedirMethodologySnapshot } from "./helsedir/snapshot";
 export * from "./kassalapp/price";
 export * from "./kassalapp/drainedFraction";
 export * from "./kassalapp/priceBand";
+export * from "./kassalapp/priceFreshness";
 export * from "./kassalapp/evidence";
 export * from "./kassalapp/priceList";
 export * from "./kassalapp/priceExpansion";
@@ -67,6 +68,7 @@ export {
   searchProducts,
   searchProductPage,
   productsByEan,
+  currentPriceDate,
   currentPriceNok,
   readApiToken,
   MissingKassalappKeyError,

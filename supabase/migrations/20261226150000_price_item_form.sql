@@ -8,10 +8,7 @@
 alter table ingredient_price_snapshots
   add column if not exists item_form text,
   add column if not exists low_item_form text,
-  add column if not exists high_item_form text,
-  -- Fra #640. Tas med her også, så rekkefølgen på de to migrasjonene ikke betyr noe for funksjonen under.
-  add column if not exists source_price_date timestamptz,
-  add column if not exists source_store_count integer;
+  add column if not exists high_item_form text;
 alter table ingredient_price_snapshots
   drop constraint if exists ingredient_price_snapshots_item_form_check;
 alter table ingredient_price_snapshots

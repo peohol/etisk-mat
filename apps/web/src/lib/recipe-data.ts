@@ -45,6 +45,7 @@ import type {
 import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
 import {
+  isYearOldPrice,
   KASSALAPP_LICENSE,
   KASSALAPP_PRICE_DENYLIST,
   KASSALAPP_TITLE,
@@ -539,6 +540,8 @@ export interface RecipeView {
   priceMissingIngredients: string[];
   /** Navn på ingrediensene der prisen ikke kunne rettes for skall, stein o.l. (issue #645). */
   priceUncorrectedIngredients: string[];
+  /** Ingredienser der prisen er over ett år gammel hos kilden. */
+  priceOutdatedIngredients: string[];
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
   priceBreakdown?: RecipePriceLineView[];
   tags: string[];
@@ -965,6 +968,10 @@ export function pipelineRecipeView(
   const nameOf = (id: string) => ingredientsById.get(id)?.canonicalName ?? id;
   const priceMissingIngredients = priceResult.missingPriceIngredientIds.map(nameOf);
   const priceUncorrectedIngredients = priceResult.uncorrectedPriceIngredientIds.map(nameOf);
+  const now = new Date();
+  const priceOutdatedIngredients = [...new Set(priceResult.lineItems.map((li) => li.ingredientId))]
+    .filter((id) => isYearOldPrice(prices.observationByIngredientId.get(id)?.sourcePriceDate, now))
+    .map(nameOf);
   const pricePerServingNok = hasPrice
     ? Math.round((priceResult.price?.nokPerServing ?? 0) * 10) / 10
     : undefined;
@@ -1095,6 +1102,7 @@ export function pipelineRecipeView(
     priceComplete: hasPrice ? priceResult.complete : undefined,
     priceMissingIngredients,
     priceUncorrectedIngredients,
+    priceOutdatedIngredients,
     priceBreakdown,
     tags: recipe.tags,
     ingredients: ingredientViews,

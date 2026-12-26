@@ -1,0 +1,130 @@
+{
+  "id": "recipe-timatim-fitfit",
+  "title": "Timatim fitfit (etiopisk tomatsalat)",
+  "slug": "timatim-fitfit",
+  "description": "Kald tomatsalat med løk, jalapeño og en syrlig dressing med sitron og dijonsennep.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-tomat",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "form": "i terninger",
+      "condition": "moden",
+      "sourceLines": [
+        "4 ripe tomatoes, diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "note": "liten",
+      "sourceLines": [
+        "1 small onion, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-jalapeno",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "note": "uten frø; gir styrke",
+      "optional": true,
+      "sourceLines": [
+        "1 jalapeño pepper, seeded and finely chopped (optional, for spice)"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2 tablespoons olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-sitronsaft",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "ferskpresset",
+      "sourceLines": [
+        "1 tablespoon freshly squeezed lemon juice"
+      ]
+    },
+    {
+      "ingredientId": "ing-dijonsennep",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 teaspoon Dijon mustard"
+      ]
+    },
+    {
+      "ingredientId": "ing-honning",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "note": "eller sukker",
+      "optional": true,
+      "sourceLines": [
+        "1 teaspoon honey or sugar (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-koriander",
+      "unspecifiedQuantity": true,
+      "form": "hakket",
+      "condition": "fersk",
+      "note": "til pynt; eller persille",
+      "isGarnish": true,
+      "sourceLines": [
+        "Fresh cilantro or parsley, chopped, for garnish"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skjær tomatene i terninger, og finhakk løken.",
+    "Fjern frøene fra jalapeñoen, og finhakk den."
+  ],
+  "cookingSteps": [
+    "Bland tomat, løk og jalapeño i en bolle.",
+    "Visp sammen olivenolje, sitronsaft, dijonsennep, honning og en klype salt i en liten bolle.",
+    "Hell dressingen over tomatblandingen, og vend forsiktig til alt er dekket.",
+    "Smak til med salt, og eventuelt mer sitronsaft eller honning.",
+    "Dekk til bollen, og sett salaten i kjøleskapet i minst 30 minutter.",
+    "Hakk korianderen, og dryss den over.",
+    "Server salaten kald."
+  ],
+  "steps": [
+    "Skjær tomatene i terninger, og finhakk løken.",
+    "Fjern frøene fra jalapeñoen, og finhakk den.",
+    "Bland tomat, løk og jalapeño i en bolle.",
+    "Visp sammen olivenolje, sitronsaft, dijonsennep, honning og en klype salt i en liten bolle.",
+    "Hell dressingen over tomatblandingen, og vend forsiktig til alt er dekket.",
+    "Smak til med salt, og eventuelt mer sitronsaft eller honning.",
+    "Dekk til bollen, og sett salaten i kjøleskapet i minst 30 minutter.",
+    "Hakk korianderen, og dryss den over.",
+    "Server salaten kald."
+  ],
+  "tags": [
+    "salat",
+    "tilbehør"
+  ]
+}

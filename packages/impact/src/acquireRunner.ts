@@ -3,7 +3,7 @@
  * auto-innhentingen (`acquire-gaps` i apps/worker). Hver leser sin acquired-fixture FRISKT fra disk
  * (så flere ingredienser hentet i SAMME prosess ser hverandre) og skriver mappingen tilbake.
  *
- * Importerer KUN bladmoduler (pooreNemecek, biodiversityRubric) – ikke index.ts – for å unngå
+ * Importerer KUN bladmoduler (pooreNemecek, agribalyseFallback, biodiversityRubric) – ikke index.ts – for å unngå
  * sirkulær import. «Allerede kuratert?»-sjekken gjøres av kalleren via index-kartene; runnerne her
  * vokter bare mot duplikat i den auto-hentede fixturen. Ingen nettverk.
  */
@@ -19,6 +19,7 @@ import {
   suggestPooreNemecekProduct,
   type PooreNemecekSelection,
 } from "./pooreNemecek";
+import { hasAgribalyseFallback } from "./agribalyseFallback";
 import {
   BiodiversitySelectionSchema,
   suggestBiodiversityRisk,
@@ -44,7 +45,8 @@ function writeJsonFile(path: string, value: unknown): void {
 }
 
 export interface EnvironmentAcquireResult {
-  status: "acquired" | "already_present" | "no_suggestion";
+  /** `covered_by_fallback`: AGRIBALYSE-fallback gir alt miljøtallene, og en P&N-rad ville brutt ADR 0107. */
+  status: "acquired" | "already_present" | "covered_by_fallback" | "no_suggestion";
   product?: string;
   message: string;
 }
@@ -70,6 +72,13 @@ export function runEnvironmentAcquire(opts: {
       status: "already_present",
       product: existing.product,
       message: `${opts.ingredientId} har allerede P&N-miljømapping («${existing.product}»).`,
+    };
+  }
+  // Invarianten i index.ts stopper hele innlastingen når begge finnes, så raden må aldri skrives (#669).
+  if (hasAgribalyseFallback(opts.ingredientId)) {
+    return {
+      status: "covered_by_fallback",
+      message: `${opts.ingredientId} har alt miljødata fra AGRIBALYSE-fallback (ADR 0107).`,
     };
   }
   const product =
