@@ -6,7 +6,7 @@
         "id": "step-osteomelett-gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn fram alt du trenger: 2 egg (romtemperert), 0,5 g finkornet salt, 225 g gulost (romtemperert) og 15 g smør til steking.",
+        "text": "Finn fram alt du trenger: 2 egg (romtemperert), en klype finkornet salt, ostene (romtemperert) og smør til steking.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -19,6 +19,15 @@
           },
           {
             "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
           }
         ],
         "equipment": [],
@@ -63,13 +72,19 @@
         "id": "step-osteomelett-prep-cheese",
         "order": 3,
         "kind": "prep",
-        "text": "Riv de 225 g gulost på rivjernet og ha den i skålen.",
+        "text": "Riv Monterey Jack, mozzarella og cheddar på rivjernet, skjær Pepper Jack i svært små terninger, og ha all osten i skålen.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 225,
-            "displayUnit": "g",
-            "note": "revet"
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
           }
         ],
         "equipment": [
@@ -82,12 +97,10 @@
         "id": "step-osteomelett-melt-butter",
         "order": 4,
         "kind": "cook",
-        "text": "Smelt de 15 g smør i den lille slippbelagte stekepannen på middels høy varme til det bobler når du svinger det rundt.",
+        "text": "Smelt smøret i den lille slippbelagte stekepannen på middels høy varme til det bobler når du svinger det rundt.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 15,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 6
           }
         ],
         "equipment": [
@@ -100,15 +113,13 @@
         "id": "step-osteomelett-cook-eggs",
         "order": 5,
         "kind": "cook",
-        "text": "Hell de vispede eggene fra bollen i pannen, dryss over de 0,5 g finkornet salt, og stek til undersiden er fint brunet.",
+        "text": "Hell de vispede eggene fra bollen i pannen, dryss over saltet, og stek til undersiden er fint brunet.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
           },
           {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 0.5,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 1
           }
         ],
         "equipment": [
@@ -129,6 +140,15 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
           }
         ],
         "equipment": [

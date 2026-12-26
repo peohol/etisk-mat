@@ -10,13 +10,13 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 360,
-            "displayUnit": "g"
+            "displayQuantity": 473,
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 80,
-            "displayUnit": "g"
+            "displayQuantity": 118,
+            "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 2,
@@ -100,14 +100,14 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
-            "displayQuantity": 360,
-            "displayUnit": "g",
+            "displayQuantity": 473,
+            "displayUnit": "ml",
             "note": "hakket"
           },
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 80,
-            "displayUnit": "g",
+            "displayQuantity": 118,
+            "displayUnit": "ml",
             "note": "hakket"
           },
           {

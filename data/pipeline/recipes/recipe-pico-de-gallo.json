@@ -9,11 +9,11 @@
     "ingredients": [
       {
         "ingredientId": "ing-mvt-tomat",
-        "displayQuantity": 360,
-        "displayUnit": "g",
-        "canonicalQuantity": 360,
-        "canonicalUnit": "g",
-        "note": "ca. 2 kopper, uten frø",
+        "displayQuantity": 473,
+        "displayUnit": "ml",
+        "canonicalQuantity": 473,
+        "canonicalUnit": "ml",
+        "note": "uten frø",
         "optional": false,
         "form": "hakket",
         "sourceLines": [
@@ -22,11 +22,11 @@
       },
       {
         "ingredientId": "ing-mvt-lok",
-        "displayQuantity": 80,
-        "displayUnit": "g",
-        "canonicalQuantity": 80,
-        "canonicalUnit": "g",
-        "note": "ca. ½ kopp hvit eller gul løk",
+        "displayQuantity": 118,
+        "displayUnit": "ml",
+        "canonicalQuantity": 118,
+        "canonicalUnit": "ml",
+        "note": "hvit eller gul",
         "optional": false,
         "form": "hakket",
         "sourceLines": [

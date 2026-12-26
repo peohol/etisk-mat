@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { RecipeStep } from "@etisk-mat/domain";
 import {
   ExtractedRecipe,
   inventedStepNumbers,
@@ -29,46 +30,19 @@ const LIVE_BEFORE_RULE = new Set(["recipe-gresk-salat", "recipe-speilegg", "reci
 
 /**
  * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: standardporsjon (pitabrød, loff), en andel
- * av en annen linje (mozzarella) og mengder repo-eier har satt selv (tzatziki).
+ * av en annen linje (mozzarella), ett pund potet når kilden oppgir smør og melk per pund (potetmos), og
+ * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-mozzarella",
   "recipe-falafel: ing-mvt-pitabrod",
   "recipe-gazpacho: ing-mvt-loff",
-  "recipe-tzatziki: ing-mvt-salt",
-  "recipe-tzatziki: ing-mvt-pepper",
-];
-
-/**
- * Eldre linjer der modellen anslo mengden før kontrollen kom. De rettes i #695 og fjernes herfra etter
- * hvert; testen feiler når en rettet linje blir stående. Nye oppskrifter skal ikke inn her.
- */
-const WAITING_FOR_CORRECTION = [
-  "recipe-bruschetta: ing-mvt-loff",
-  "recipe-bruschetta: ing-mvt-hvitlok",
-  "recipe-coleslaw: ing-mvt-hodekal",
-  "recipe-coleslaw: ing-mvt-lok",
-  "recipe-gazpacho: ing-mvt-agurk",
-  "recipe-gazpacho: ing-mvt-agurk",
-  "recipe-gazpacho: ing-mvt-lok",
-  "recipe-gazpacho: ing-mvt-paprika-gronn",
-  "recipe-gronnsaksuppe: ing-mvt-smor",
-  "recipe-krydret-tomatsuppe: ing-mvt-hermetiske-tomater",
-  "recipe-krydret-tomatsuppe: ing-mvt-kremflote",
   "recipe-lasagne-etisk-mat: ing-mvt-miso",
-  "recipe-osteomelett: ing-mvt-salt",
-  "recipe-osteomelett: ing-mvt-gulost",
-  "recipe-osteomelett: ing-mvt-smor",
-  "recipe-pico-de-gallo: ing-mvt-tomat",
-  "recipe-pico-de-gallo: ing-mvt-lok",
   "recipe-potetmos: ing-mvt-potet",
   "recipe-potetmos: ing-mvt-smor",
   "recipe-potetmos: ing-mvt-melk",
-  "recipe-salsa: ing-mvt-lok",
-  "recipe-tabbouleh: ing-mvt-bulgurgryn",
-  "recipe-tabbouleh: ing-mvt-persille",
-  "recipe-tabbouleh: ing-mvt-paprika",
-  "recipe-tabbouleh: ing-mvt-paprika",
+  "recipe-tzatziki: ing-mvt-salt",
+  "recipe-tzatziki: ing-mvt-pepper",
 ];
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));
@@ -83,9 +57,15 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
     const workPath = (file: string) => path.join(PIPELINE_DIR, "work", entry.candidateId, file);
     const extractPath = workPath("extract.json");
     const sourcePath = workPath("source.txt");
+    const workRecipePath = workPath("recipe.json");
+    const stepsPath = path.join(PIPELINE_DIR, "steps", `${entry.candidateId}.json`);
     return {
       recipe: Recipe.parse(entry.recipe),
       source: existsSync(sourcePath) ? readFileSync(sourcePath, "utf8") : "",
+      workCopy: existsSync(workRecipePath) ? Recipe.parse(readJson(workRecipePath)) : undefined,
+      generatedSteps: existsSync(stepsPath)
+        ? (readJson(stepsPath) as { result: { steps: RecipeStep[] } }).result.steps
+        : [],
       extract: existsSync(extractPath) ? ExtractedRecipe.parse(readJson(extractPath)) : undefined,
     };
   });
@@ -156,12 +136,49 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("har bare mengder kilden oppgir, utenom dem som er avgjort eller venter på retting", () => {
+  it("har bare mengder kilden oppgir, utenom dem som er avgjort", () => {
     const wrong = imported.flatMap(({ recipe, extract }) =>
       [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()].map(
         (position) => `${recipe.id}: ${recipe.ingredients[position]!.ingredientId}`,
       ),
     );
-    expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES, ...WAITING_FOR_CORRECTION].sort());
+    expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());
+  });
+});
+
+/*
+ * Mengden står flere steder: i oppskriften, i arbeidskopien neste kjøring bygger på, og i trinnene leseren
+ * følger. Rettes den ett sted, skal den rettes alle steder (#695). Ingen trinn deler en linje i dag; deles
+ * en mengde med vilje mellom to trinn, må testen få et unntak for den linjen.
+ */
+describe("mengdene er like overalt (#695)", () => {
+  it("trinnene har samme mengde som ingredienslinjen", () => {
+    const wrong = committed.flatMap(({ recipe, generatedSteps }) =>
+      [...generatedSteps, ...(recipe.structuredSteps ?? [])].flatMap((step) =>
+        step.ingredientRefs.flatMap((ref) => {
+          const line = recipe.ingredients[ref.recipeIngredientPosition];
+          const same =
+            ref.displayQuantity === undefined ||
+            (ref.displayQuantity === line?.displayQuantity && ref.displayUnit === line.displayUnit);
+          return same ? [] : [`${recipe.id} ${step.id}: ${ref.displayQuantity} ${ref.displayUnit}`];
+        }),
+      ),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("arbeidskopien har samme mengder som oppskriften", () => {
+    const quantities = (recipe: Recipe) =>
+      recipe.ingredients.map((line) => [
+        line.displayQuantity,
+        line.displayQuantityMin,
+        line.displayUnit,
+        line.countedUnit,
+        line.canonicalQuantity,
+        line.canonicalUnit,
+      ]);
+    for (const { recipe, workCopy } of committed) {
+      if (workCopy) expect(quantities(workCopy), recipe.id).toEqual(quantities(recipe));
+    }
   });
 });

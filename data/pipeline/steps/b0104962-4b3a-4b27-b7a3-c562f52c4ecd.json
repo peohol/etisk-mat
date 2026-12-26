@@ -15,18 +15,18 @@
           },
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 75,
+            "displayQuantity": 100,
             "displayUnit": "ml"
           },
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 900,
-            "displayUnit": "g"
+            "displayQuantity": 1,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 150,
-            "displayUnit": "g"
+            "displayQuantity": 1,
+            "displayUnit": "stk"
           }
         ],
         "equipment": [],
@@ -55,8 +55,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2,
-            "displayQuantity": 900,
-            "displayUnit": "g",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
             "note": "strimlet"
           }
         ],
@@ -75,8 +75,8 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 150,
-            "displayUnit": "g",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
             "note": "tynt skåret"
           }
         ],
@@ -100,7 +100,7 @@
           },
           {
             "recipeIngredientPosition": 1,
-            "displayQuantity": 75,
+            "displayQuantity": 100,
             "displayUnit": "ml"
           }
         ],

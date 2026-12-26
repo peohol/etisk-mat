@@ -8,11 +8,11 @@
     "ingredients": [
       {
         "ingredientId": "ing-mvt-bulgurgryn",
-        "displayQuantity": 140,
-        "displayUnit": "g",
-        "canonicalQuantity": 140,
-        "canonicalUnit": "g",
-        "note": "1 kopp, tørr",
+        "displayQuantity": 240,
+        "displayUnit": "ml",
+        "canonicalQuantity": 240,
+        "canonicalUnit": "ml",
+        "note": "tørr",
         "optional": false,
         "sourceLines": [
           "1 cup (240 ml) bulgur wheat (medium grind)"
@@ -65,11 +65,9 @@
       },
       {
         "ingredientId": "ing-mvt-persille",
-        "displayQuantity": 50,
-        "displayUnit": "g",
-        "canonicalQuantity": 50,
-        "canonicalUnit": "g",
-        "note": "1 bunt",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "countedUnit": "bunt",
         "optional": false,
         "form": "finhakket",
         "sourceLines": [
@@ -78,11 +76,9 @@
       },
       {
         "ingredientId": "ing-mvt-paprika",
-        "displayQuantity": 75,
-        "displayUnit": "g",
-        "canonicalQuantity": 75,
-        "canonicalUnit": "g",
-        "note": "ca. ½ grønn paprika",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
+        "note": "grønn",
         "optional": true,
         "form": "finhakket",
         "sourceLines": [
@@ -91,11 +87,9 @@
       },
       {
         "ingredientId": "ing-mvt-paprika",
-        "displayQuantity": 75,
-        "displayUnit": "g",
-        "canonicalQuantity": 75,
-        "canonicalUnit": "g",
-        "note": "ca. ½ rød paprika",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
+        "note": "rød",
         "optional": true,
         "form": "finhakket",
         "sourceLines": [

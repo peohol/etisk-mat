@@ -43,11 +43,8 @@
     },
     {
       "ingredientId": "ing-mvt-lok",
-      "displayQuantity": 75,
-      "displayUnit": "g",
-      "canonicalQuantity": 75,
-      "canonicalUnit": "g",
-      "note": "ca. ½ løk",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
       "optional": false,
       "form": "finhakket",
       "sourceLines": [

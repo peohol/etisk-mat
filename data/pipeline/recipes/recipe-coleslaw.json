@@ -34,11 +34,9 @@
       },
       {
         "ingredientId": "ing-mvt-hodekal",
-        "displayQuantity": 900,
-        "displayUnit": "g",
-        "canonicalQuantity": 900,
-        "canonicalUnit": "g",
-        "note": "ca. 1 hode",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "helt hode",
         "optional": false,
         "form": "strimlet",
         "sourceLines": [
@@ -47,11 +45,9 @@
       },
       {
         "ingredientId": "ing-mvt-lok",
-        "displayQuantity": 150,
-        "displayUnit": "g",
-        "canonicalQuantity": 150,
-        "canonicalUnit": "g",
-        "note": "1 middels rødløk",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "middels rødløk",
         "optional": false,
         "form": "tynt skåret",
         "sourceLines": [

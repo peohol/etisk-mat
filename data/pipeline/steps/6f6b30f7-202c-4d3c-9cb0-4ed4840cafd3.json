@@ -25,8 +25,8 @@
           },
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 150,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 4,
@@ -35,8 +35,8 @@
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 6,
@@ -69,13 +69,13 @@
           },
           {
             "recipeIngredientPosition": 13,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 14,
-            "displayQuantity": 75,
-            "displayUnit": "g"
+            "displayQuantity": 0.25,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 15,
@@ -172,13 +172,13 @@
           },
           {
             "recipeIngredientPosition": 3,
-            "displayQuantity": 150,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 4
@@ -304,13 +304,13 @@
           },
           {
             "recipeIngredientPosition": 13,
-            "displayQuantity": 60,
-            "displayUnit": "g"
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 14,
-            "displayQuantity": 75,
-            "displayUnit": "g"
+            "displayQuantity": 0.25,
+            "displayUnit": "stk"
           }
         ],
         "equipment": [],

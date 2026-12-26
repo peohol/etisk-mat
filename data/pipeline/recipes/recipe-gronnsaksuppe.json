@@ -78,10 +78,7 @@
       },
       {
         "ingredientId": "ing-mvt-smor",
-        "displayQuantity": 10,
-        "displayUnit": "g",
-        "canonicalQuantity": 10,
-        "canonicalUnit": "g",
+        "unspecifiedQuantity": true,
         "note": "til brødskiven",
         "optional": false,
         "sourceLines": [
