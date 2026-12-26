@@ -91,6 +91,7 @@ import {
   estimateRecipeNutrientsPerServing,
   findNutrientValue,
   findPricePerGram,
+  hasClimateValue,
   hasEnvironmentCoverage,
   isNegligibleMassLine,
   isScorableWelfareEvidence,
@@ -2010,6 +2011,7 @@ export async function runReviewStep(
   const welfareLines: WelfareCoverageLine[] = [];
   const nutritionLines: DataCoverageLine[] = [];
   const environmentLines: DataCoverageLine[] = [];
+  let hasClimateLine = false;
   const priceLines: DataCoverageLine[] = [];
   const compositeLines: CompositeIngredientLine[] = [];
   const uncertainMatchLines: UncertainIngredientMatchLine[] = [];
@@ -2080,6 +2082,7 @@ export async function runReviewStep(
       // Datalån teller som næringsdekning (ADR 0130/0131) – konsistent med skåringen og gaten.
       hasEvidence: nutrition.length > 0 || borrowedNutrition.has(line.ingredientId),
     });
+    hasClimateLine ||= hasClimateValue(environment, line.ingredientId);
     environmentLines.push({
       ingredientId: line.ingredientId,
       linePosition,
@@ -2127,7 +2130,7 @@ export async function runReviewStep(
   // tatt – men flagger de reelle hullene når dekningen er delvis. Eksempeldata-retter hoppes helt over.
   const recipeIsExample = recipe.isExampleData;
   const nutritionSourceActive = !recipeIsExample && nutritionLines.some((l) => l.hasEvidence);
-  const environmentSourceActive = !recipeIsExample && environmentLines.some((l) => l.hasEvidence);
+  const environmentSourceActive = !recipeIsExample && hasClimateLine;
   const priceSourceActive = !recipeIsExample && priceLines.some((l) => l.hasEvidence);
   const gatedNutritionLines = nutritionLines.map((l) => ({
     ...l,
