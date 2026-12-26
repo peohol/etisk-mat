@@ -128,7 +128,14 @@ function setup(
     rerunOverview: async () => ({ awaiting: await port.listAwaitingRerun(), heldBack: [] }),
     listAwaitingRerun: async () =>
       recorded.length > 0 && !running
-        ? [{ candidateId: CANDIDATE, recipeTitle: "Gazpacho", resolutions: recorded.length }]
+        ? [
+            {
+              candidateId: CANDIDATE,
+              recipeTitle: "Gazpacho",
+              ingredientIds: [],
+              resolutions: recorded.length,
+            },
+          ]
         : [],
     listRerunsInProgress: async () =>
       running

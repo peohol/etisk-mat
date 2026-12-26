@@ -159,6 +159,8 @@ export const inScope = (candidateId: string, scope: z.infer<typeof CandidateScop
 export interface AwaitingRerun {
   candidateId: string;
   recipeTitle: string | null;
+  /** Ingrediensene oppskriften bruker. */
+  ingredientIds: string[];
   resolutions: number;
   /** Beslutning om hele oppskriften (ADR 0187) som ikke er tatt i bruk ennå. */
   decision?: "approved" | "rejected";
@@ -1378,7 +1380,9 @@ export function recipeIssueActions(helpers: TaskHelpers): ActionDefinition[] {
       );
       return ok({
         outcome: result.outcome,
-        recipes: awaiting.filter((item) => !result.alreadyRunning?.includes(item.candidateId)),
+        recipes: awaiting
+          .filter((item) => !result.alreadyRunning?.includes(item.candidateId))
+          .map(({ ingredientIds: _ingredientIds, ...item }) => item),
         // Oppskrifter med en kjøring som ikke er ferdig, er låst og kommer ikke med.
         runningRecipes: running,
         // Forslag som fortsatt venter på kontroll, kommer ikke med i denne kjøringen.

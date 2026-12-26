@@ -10,7 +10,13 @@ import {
   needsImportRun,
   type RecipeImportView,
 } from "./recipeImports";
-import { CandidateScope, inScope, type HeldBackRecipe, type RecipeIssuePort } from "./recipeIssues";
+import {
+  CandidateScope,
+  inScope,
+  type AwaitingRerun,
+  type HeldBackRecipe,
+  type RecipeIssuePort,
+} from "./recipeIssues";
 import { listAllTasks, type TaskHelpers } from "./taskHold";
 
 /**
@@ -45,7 +51,7 @@ export interface PipelineRunPort {
   }>;
 }
 
-/** Oppgaver i en runde som pågår, holder kjøringen tilbake så lenge, så runden blir én kjøring. */
+/** Så lenge holder en oppgave ingen har rørt, noe tilbake: en ingrediens oppskriften bruker, eller arbeid i gang. */
 export const ROUND_QUIET_HOURS = 3;
 /** En kjøring som ikke er tatt i bruk etter så lang tid, må noen se på. */
 export const RUN_OVERDUE_HOURS = 3;
@@ -91,15 +97,39 @@ const hoursSince = (iso: string, now: Date) => (now.getTime() - Date.parse(iso))
 const isNewIngredientTask = (task: AgentTask) =>
   task.kind === "review_ingredient" || task.subjectDetail === NEW_INGREDIENT_REVIEW_DETAIL;
 
+/** Er oppgaven rørt nylig, og ikke blokkert? */
+const isFresh = (task: AgentTask, now: Date) =>
+  task.status !== "blocked" && hoursSince(task.updatedAt, now) < ROUND_QUIET_HOURS;
+
+/** Gjelder oppgaven denne ingrediensen? Et nytt utkast har databasens id på oppgaven, og fil-id-en i payload. */
+const isAboutIngredient = (task: AgentTask, ingredientId: string) =>
+  task.subjectType === "ingredient" &&
+  (task.subjectId === ingredientId || task.payload.fixtureId === ingredientId);
+
 /**
- * Hører oppgaven til runden før neste kjøring? Pris, klima og dyrevelferd leses direkte fra databasen
- * og holder ingen oppskrift tilbake, så de teller ikke.
+ * Venter oppskriften på en egen oppgave? Det er en oppgave om oppskriften selv (også en blokkert), eller en
+ * fersk oppgave om næring eller en ny ingrediens den bruker. Pris, klima og dyrevelferd leses direkte fra
+ * databasen og holder ingen oppskrift tilbake. Oppgaver om andre oppskrifter teller aldri.
  */
-function affectsNextRun(task: AgentTask): boolean {
-  if (task.kind === "import_recipe") return false;
-  if (task.subjectType !== "ingredient") return true;
-  return isNewIngredientTask(task) || task.subjectDetail.startsWith("nutrition");
+function waitsForOwnTask(recipe: AwaitingRerun, tasks: readonly AgentTask[], now: Date): boolean {
+  return tasks.some((task) =>
+    task.subjectType === "candidate"
+      ? task.subjectId === recipe.candidateId
+      : isFresh(task, now) &&
+        (isNewIngredientTask(task) || task.subjectDetail.startsWith("nutrition")) &&
+        recipe.ingredientIds.some((id) => isAboutIngredient(task, id)),
+  );
 }
+
+/**
+ * Ville kjøringen ødelagt arbeid noen er midt i? Den låser alle oppskrifter med lagrede løsninger, så et
+ * forslag som er under arbeid eller til kontroll på en av dem, måtte gjøres om. En ledig oppgave hindrer ingenting.
+ */
+const isWorkInProgress = (task: AgentTask, locked: ReadonlySet<string>, now: Date) =>
+  task.subjectType === "candidate" &&
+  locked.has(task.subjectId) &&
+  (task.status === "claimed" || task.kind === "quality_check") &&
+  isFresh(task, now);
 
 /**
  * Er noen i gang med, eller klar til å ta, det oppskriften mangler? Blokkerte oppgaver teller ikke, og heller
@@ -107,11 +137,10 @@ function affectsNextRun(task: AgentTask): boolean {
  */
 function isBeingFilled(recipe: HeldBackRecipe, tasks: readonly AgentTask[]): boolean {
   return tasks.some((task) => {
-    if (task.status === "blocked" || task.subjectType !== "ingredient") return false;
+    if (task.status === "blocked") return false;
     return recipe.missing.some(
       ({ ingredientId, lacks }) =>
-        // Et nytt utkast har databasens id på oppgaven, og fil-id-en i payload.
-        (task.subjectId === ingredientId || task.payload.fixtureId === ingredientId) &&
+        isAboutIngredient(task, ingredientId) &&
         (isNewIngredientTask(task) ||
           (lacks === "nutrition" && task.subjectDetail.startsWith("nutrition"))),
     );
@@ -253,21 +282,14 @@ export function recipeFlowActions(
       ),
       ...leftBehind,
     ];
-    const busy = new Set(
-      tasks.filter((task) => task.subjectType === "candidate").map((task) => task.subjectId),
-    );
     const submissions = imports.filter(
       (view) => !scope && needsImportRun(view, now) && !leftBehindIds.has(view.submissionId),
     );
     const untried = awaiting.filter((item) => !item.triedAt);
-    const recipes = untried.filter((item) => !busy.has(item.candidateId));
-    const waitingForTasks = untried.filter((item) => busy.has(item.candidateId));
-    const roundOpen = tasks.some(
-      (task) =>
-        task.status !== "blocked" &&
-        affectsNextRun(task) &&
-        hoursSince(task.updatedAt, now) < ROUND_QUIET_HOURS,
-    );
+    const waitingForTasks = untried.filter((item) => waitsForOwnTask(item, tasks, now));
+    const recipes = untried.filter((item) => !waitingForTasks.includes(item));
+    const locked = new Set(awaiting.map((item) => item.candidateId));
+    const workInProgress = tasks.some((task) => isWorkInProgress(task, locked, now));
     const titles = (items: Array<{ recipeTitle: string | null; candidateId: string }>) =>
       items.map((item) => item.recipeTitle ?? item.candidateId);
     const base = {
@@ -297,8 +319,7 @@ export function recipeFlowActions(
 
     if (inProgress.length > 0) return { run: { outcome: "run_in_progress", ...base }, attention };
     if (base.ready.length === 0) return { run: { outcome: "nothing_to_run", ...base }, attention };
-    // Nye innsendinger venter ikke på en runde om andre oppskrifter.
-    if (submissions.length === 0 && roundOpen) {
+    if (submissions.length === 0 && workInProgress) {
       return { run: { outcome: "waiting_for_round", ...base }, attention };
     }
     if (outsideScope.length > 0) return { run: { outcome: "outside_scope", ...base }, attention };
@@ -318,7 +339,7 @@ export function recipeFlowActions(
   const advance: ActionDefinition<typeof input> = {
     name: "advance_recipe_flow",
     description:
-      "Før oppskriftene videre etter en kjøring (kun koordinator): legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til vurdering i køen, og ber om HØYST ÉN ny kjøring når runden er ferdig og ingen annen kjøring pågår. Kall den når en runde er ferdig, eller fast hver time; den er idempotent og tar aldri en beslutning, kontrollerer eller publiserer noe. candidateIds avgrenser til disse oppskriftene: bare de får oppskriftsoppgaver (oppgaver om ingredienser er felles). En kjøring tar alltid med alt som er klart, så er noe annet klart (run.outsideScope), bestilles ingenting (outside_scope). callAgain: kall den igjen med en gang, alt rakk ikke å bli med. run.outcome: sent, run_in_progress, waiting_for_round (oppgaver i runden er ikke ferdige), nothing_to_run, outside_scope, skipped/failed. waiting viser oppgaver som venter på arbeid og på kontroll (onlyReviewLeft: bare kontrollen gjenstår), og hva som er blokkert og hvorfor; samme waiting.fingerprint som sist betyr at ingenting er nytt. attention er det som står fast og må følges opp av et menneske eller koordinatoren.",
+      "Før oppskriftene videre etter en kjøring (kun koordinator): legger nye ingredienser, datahull, oppskriftsproblemer og oppskrifter til vurdering i køen, og ber om HØYST ÉN ny kjøring når minst én oppskrift er klar og ingen annen kjøring pågår. En oppskrift venter bare på sine egne oppgaver og ingrediensene den bruker. Kall den når en runde er ferdig, eller fast hver time; den er idempotent og tar aldri en beslutning, kontrollerer eller publiserer noe. candidateIds avgrenser til disse oppskriftene: bare de får oppskriftsoppgaver (oppgaver om ingredienser er felles). En kjøring tar alltid med alt som er klart, så er noe annet klart (run.outsideScope), bestilles ingenting (outside_scope). callAgain: kall den igjen med en gang, alt rakk ikke å bli med. run.outcome: sent, run_in_progress, waiting_for_round (noen er midt i arbeid eller kontroll på en oppskrift kjøringen ville låst), nothing_to_run (ingen oppskrift er klar; de i waitingForTasks venter på egne oppgaver), outside_scope, skipped/failed. waiting viser oppgaver som venter på arbeid og på kontroll (onlyReviewLeft: bare kontrollen gjenstår), og hva som er blokkert og hvorfor; samme waiting.fingerprint som sist betyr at ingenting er nytt. attention er det som står fast og må følges opp av et menneske eller koordinatoren.",
     roles: ["koordinator"],
     input,
     handler: async (ports, caller, { candidateIds: scope }) => {
