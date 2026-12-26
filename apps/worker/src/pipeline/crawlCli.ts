@@ -1,10 +1,11 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { normalizeSourceUrlKey } from "@etisk-mat/domain";
-import { findSourceRecord, isApprovedForFullUse } from "@etisk-mat/sources";
 import {
+  WIKIBOOKS_SOURCE_ID,
   crawlWikibooksCookbook,
   inboxFileName,
+  isApprovedRecipeSource,
   planCrawl,
   type CookbookSeed,
   type CrawledInboxItem,
@@ -20,8 +21,6 @@ import type { CliResult } from "./pipelineCli";
  * URL-nøkkel som forfilteret.
  */
 
-const WIKIBOOKS_SOURCE_ID = "src-wikibooks-cookbook";
-
 export interface CrawlCliOptions {
   dryRun?: boolean;
   limit?: number;
@@ -34,7 +33,7 @@ export interface CrawlCliOptions {
 }
 
 /** Samler de normaliserte kilde-URL-nøklene pipelinen allerede kjenner (kø + korpus + innboks). */
-async function collectSeenUrlKeys(baseDir: string): Promise<Set<string>> {
+export async function collectSeenUrlKeys(baseDir: string): Promise<Set<string>> {
   const seen = new Set<string>();
   const add = (url: string | undefined): void => {
     if (!url) return;
@@ -73,8 +72,7 @@ export async function handleCrawl(
   // Tidlig, vennlig gate: kilden må være godkjent for full bruk + recipe (ADR 0051). Selve
   // import-gaten håndheves uansett i `start`, men vi unngår å skrive innboks-elementer som blir
   // avvist senere.
-  const record = findSourceRecord(sourceRecordId);
-  if (!record || !isApprovedForFullUse(record) || !record.allowedForDimensions.includes("recipe")) {
+  if (!isApprovedRecipeSource(sourceRecordId)) {
     return {
       ok: false,
       message: `Kilden «${sourceRecordId}» er ikke godkjent for recipe-crawling (krever approved + allowedUse: full + recipe i kilderegisteret).`,

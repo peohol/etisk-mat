@@ -1,18 +1,25 @@
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import {
-  hasExternalSourceUrl,
+  normalizeSourceUrlKey,
   submissionSourceUrl,
   type RecipeSubmission,
   type RecipeSubmissionStatus,
 } from "@etisk-mat/domain";
 
-// Delt med web-appen (trinn E); re-eksportert for eksisterende kallere.
-export { hasExternalSourceUrl, submissionSourceUrl };
 import {
   SupabaseRecipeSubmissionRepository,
   createSupabaseServerClient,
 } from "@etisk-mat/repository";
+import {
+  crawlWikibooksCookbook,
+  crawlableRecipePage,
+  submissionRoute,
+  type CrawlableRecipePage,
+} from "@etisk-mat/recipe-crawler";
+import { collectSeenUrlKeys } from "./crawlCli";
 import { INBOX_ITEM_SCHEMA, type InboxItem } from "./pipelineCli";
 import { ensurePipelineDirs } from "./fileStores";
 
@@ -29,6 +36,9 @@ import { ensurePipelineDirs } from "./fileStores";
  * recipe, manual) og en synket sourceUrl på etiskmat.no passerer den UENDREDE kildepolicy-gaten
  * (ADR 0051) i `pipeline start` akkurat som egne oppskrifter. Råteksten tolkes ikke her – det er
  * pipelinens ekstraksjons-/standardiseringssteg.
+ *
+ * En innsending med lenke til en kilde som er godkjent for oppskrifter (Wikibooks Cookbook), hentes av
+ * crawleren under den kilden (ADR 20261226-0mm0); innlimt tekst brukes da ikke. Andre lenker tas aldri inn.
  *
  * Idempotent: fil-innboks-elementets navn er deterministisk per innsending (`submission-<id>.json`),
  * og prefilteret i `start` deduperer på kildens fingeravtrykk (synket URL er deterministisk per id),
@@ -53,6 +63,9 @@ export interface IntakeSubmissionsOptions {
   submissions?: RecipeSubmissionsIntakePort;
   /** Klokke (test). Default: systemtid. */
   now?: () => Date;
+  /** Injiserbar fetch og pause for lenker til godkjente kilder (test). */
+  fetchImpl?: typeof fetch;
+  sleepImpl?: (seconds: number) => Promise<void>;
 }
 
 /**
@@ -71,7 +84,66 @@ export function buildInboxItemFromSubmission(submission: RecipeSubmission): Inbo
     sourceUrl: submissionSourceUrl(submission.id),
     ...(submission.sourceTitle !== undefined ? { sourceTitle: submission.sourceTitle } : {}),
     rawSourceContent: submission.rawText,
+    submissionId: submission.id,
   });
+}
+
+/** Tak på sider hentet per kjøring (ingen tømming av kilden, ADR 0051). Resten tas i neste kjøring. */
+export const MAX_LINKED_PAGES_PER_RUN = 10;
+
+/** Pause før neste side når robots.txt ikke ber om mer (sekunder). */
+const MIN_PAGE_DELAY_SECONDS = 1;
+
+type LinkedIntake =
+  | { kind: "item"; item: InboxItem; delaySeconds: number }
+  /** Siden er kjent fra før; `redirected` når lenken peker videre til den kjente siden. */
+  | { kind: "known"; redirected: boolean; delaySeconds?: number }
+  | { kind: "failed"; reason: string; delaySeconds: number };
+
+/** Henter siden en innsending lenker til, med crawlerens robots-, rate- og duplikatregler. */
+async function fetchLinkedPage(
+  submission: RecipeSubmission,
+  page: CrawlableRecipePage,
+  baseDir: string,
+  options: Pick<IntakeSubmissionsOptions, "fetchImpl" | "sleepImpl">,
+): Promise<LinkedIntake> {
+  const seenUrlKeys = await collectSeenUrlKeys(baseDir);
+  if (seenUrlKeys.has(normalizeSourceUrlKey(page.url))) return { kind: "known", redirected: false };
+  try {
+    const result = await crawlWikibooksCookbook({
+      sourceRecordId: page.sourceRecordId,
+      seeds: [{ title: page.title, note: `innsending ${submission.id}` }],
+      seenUrlKeys,
+      fetchImpl: options.fetchImpl,
+      sleepImpl: options.sleepImpl,
+    });
+    const { delaySeconds } = result;
+    const item = result.items[0];
+    if (!item) {
+      return result.skipped.some((entry) => entry.known)
+        ? { kind: "known", redirected: true, delaySeconds }
+        : {
+            kind: "failed",
+            reason: result.skipped[0]?.reason ?? "ingen side hentet",
+            delaySeconds,
+          };
+    }
+    // En redirect kan peke ut av kokeboka; da er det ikke en side kilden er godkjent for.
+    if (!crawlableRecipePage(item.sourceUrl)) {
+      return { kind: "failed", reason: `siden peker videre til ${item.sourceUrl}`, delaySeconds };
+    }
+    return {
+      kind: "item",
+      item: INBOX_ITEM_SCHEMA.parse({ ...item, submissionId: submission.id }),
+      delaySeconds,
+    };
+  } catch (error) {
+    return {
+      kind: "failed",
+      reason: error instanceof Error ? error.message : String(error),
+      delaySeconds: MIN_PAGE_DELAY_SECONDS,
+    };
+  }
 }
 
 /** Statisk innboks-kilde (lokal/test) – ingen Supabase. Sporer status-flyttinger i en delt array. */
@@ -146,6 +218,24 @@ export async function handleIntakeSubmissions(
   let intakenCount = 0;
   let failedStatusCount = 0;
   let skippedExternalCount = 0;
+  let linkedPages = 0;
+  let nextPageDelay = 0;
+
+  const sleep = options.sleepImpl ?? ((seconds: number) => wait(seconds * 1000));
+
+  /**
+   * Flytter status og gir `null`, eller en forklaring når raden ikke fantes eller lageret feilet. Én rad
+   * som feiler, stopper ikke resten: den står «inbox» og tas trygt på nytt i neste kjøring.
+   */
+  const moveStatus = async (id: string, status: RecipeSubmissionStatus): Promise<string | null> => {
+    try {
+      if (await port.setStatus(id, status, now().toISOString())) return null;
+      return " (raden står «inbox»)";
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return ` (feil: ${message}) (raden står «inbox»)`;
+    }
+  };
 
   for (const submission of pending) {
     // Sti-traversering: innsendings-id-en blir et filnavn-segment. `Id` er bare en ikke-tom streng,
@@ -157,7 +247,9 @@ export async function handleIntakeSubmissions(
     // Provenans-vern (prinsipp 2): en innsending med en ekstern kilde-URL er ikke et manuelt
     // originalbidrag og skal IKKE hvitvaskes inn under den godkjente manuelle kilden. Hopp over og la
     // raden stå (admin kan fjerne URL-en hvis det faktisk er eget bidrag, eller få kilden godkjent).
-    if (hasExternalSourceUrl(submission)) {
+    // Er kilden godkjent for oppskrifter, hentes siden derfra under kildens egen id.
+    const route = submissionRoute(submission);
+    if (route.kind === "external") {
       lines.push(
         `  - ${submission.id}: HOPPET OVER (ekstern kilde-URL «${submission.sourceUrl}» – ikke manuelt ` +
           `originalbidrag; få kilden godkjent eller fjern URL-en. Status uendret).`,
@@ -167,13 +259,52 @@ export async function handleIntakeSubmissions(
     }
 
     const fileName = `submission-${submission.id}.json`;
-    let item: InboxItem;
-    try {
-      item = buildInboxItemFromSubmission(submission);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      lines.push(`  - ${submission.id}: HOPPET OVER (ugyldig innboks-element: ${message}).`);
-      continue;
+    // Elementet kan ligge der fra en kjøring som ikke fikk flyttet status; en side hentes da ikke igjen.
+    const alreadyWritten = existsSync(path.join(baseDir, "inbox", fileName));
+    let item: InboxItem | undefined;
+    if (route.kind === "own") {
+      try {
+        item = buildInboxItemFromSubmission(submission);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        lines.push(`  - ${submission.id}: HOPPET OVER (ugyldig innboks-element: ${message}).`);
+        continue;
+      }
+    } else if (!alreadyWritten) {
+      if (linkedPages >= MAX_LINKED_PAGES_PER_RUN) {
+        lines.push(
+          `  - ${submission.id}: VENTER (over ${MAX_LINKED_PAGES_PER_RUN} lenker i én kjøring; tas i neste).`,
+        );
+        continue;
+      }
+      linkedPages += 1;
+      if (dryRun) {
+        lines.push(`  - ${submission.id}: ville hentet ${route.page.url} (queued).`);
+        intakenCount += 1;
+        continue;
+      }
+      if (nextPageDelay > 0) await sleep(nextPageDelay);
+      const linked = await fetchLinkedPage(submission, route.page, baseDir, options);
+      nextPageDelay = linked.delaySeconds ?? nextPageDelay;
+      if (linked.kind === "failed") {
+        lines.push(
+          `  - ${submission.id}: HOPPET OVER (${route.page.url}: ${linked.reason}. Status uendret).`,
+        );
+        continue;
+      }
+      if (linked.kind === "known") {
+        // Siden er alt en kandidat, og innsendingen følger den. Pekte lenken videre til en kjent side,
+        // kan den ikke kobles til kandidaten, så innsendingen avsluttes.
+        const status = linked.redirected ? "discarded" : "queued";
+        const problem = await moveStatus(submission.id, status);
+        if (problem !== null) failedStatusCount += 1;
+        lines.push(
+          `  - ${submission.id}: oppskriften finnes fra før (${route.page.url}), ` +
+            `${problem === null ? `status → ${status}` : `men status ble IKKE flyttet${problem}`}.`,
+        );
+        continue;
+      }
+      item = linked.item;
     }
 
     if (dryRun) {
@@ -182,24 +313,14 @@ export async function handleIntakeSubmissions(
       continue;
     }
 
-    await writeInboxFile(baseDir, fileName, item);
-    // Flytt status FØR start-kjøring: én rad skal bare tas inn én gang. Flyttingen kan mislykkes på to
-    // måter – `false` (rad ikke funnet) ELLER en kastet feil (Supabase-feil). Begge håndteres likt: vi
-    // svelger feilen, teller den, løfter advarselen, og fortsetter med resten av innsendingene. Fil-
-    // elementet ligger klart (deterministisk navn ⇒ trygt å overskrive); prefilterets fingeravtrykk-
-    // dedup hindrer uansett en duplikatkandidat ved en senere intak. (Idempotent, ikke en hard CLI-feil.)
-    let moved = false;
-    let statusError: string | undefined;
-    try {
-      moved = await port.setStatus(submission.id, "queued", now().toISOString());
-    } catch (error) {
-      statusError = error instanceof Error ? error.message : String(error);
-    }
-    if (!moved) {
+    if (item) await writeInboxFile(baseDir, fileName, item);
+    // Flytt status FØR start-kjøring: én rad skal bare tas inn én gang. Fil-elementet ligger klart
+    // (deterministisk navn), og prefilterets fingeravtrykk-dedup hindrer uansett en duplikatkandidat.
+    const problem = await moveStatus(submission.id, "queued");
+    if (problem !== null) {
       failedStatusCount += 1;
       lines.push(
-        `  - ${submission.id}: inbox/${fileName} skrevet, men status ble IKKE flyttet til «queued»` +
-          `${statusError !== undefined ? ` (feil: ${statusError})` : ""} (raden står «inbox»).`,
+        `  - ${submission.id}: inbox/${fileName} skrevet, men status ble IKKE flyttet til «queued»${problem}.`,
       );
       continue;
     }

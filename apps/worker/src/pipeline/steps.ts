@@ -435,7 +435,12 @@ export function standardizeSourceDescription(
 
 /** Oppretter og lagrer en ny kandidat i status `fetched`. */
 export async function startCandidate(
-  input: { sourceRecordId: string; sourceUrl: string; sourceTitle?: string },
+  input: {
+    sourceRecordId: string;
+    sourceUrl: string;
+    sourceTitle?: string;
+    submissionId?: string;
+  },
   stores: PipelineStores,
 ): Promise<RecipeCandidate> {
   const timestamp = nowOf(stores)().toISOString();
@@ -446,6 +451,7 @@ export async function startCandidate(
     sourceUrl: input.sourceUrl,
     fingerprint: normalizeSourceUrlKey(input.sourceUrl),
     ...(input.sourceTitle ? { sourceTitle: input.sourceTitle } : {}),
+    ...(input.submissionId ? { submissionId: input.submissionId } : {}),
     provenanceRunIds: [],
     discoveredAt: timestamp,
     statusChangedAt: timestamp,

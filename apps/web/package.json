@@ -26,6 +26,7 @@
     "@etisk-mat/public-data": "workspace:*",
     "@etisk-mat/repository": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
+    "@etisk-mat/recipe-crawler": "workspace:*",
     "@etisk-mat/sources": "workspace:*",
     "@etisk-mat/ui": "workspace:*",
     "@supabase/ssr": "^0.12.0",
