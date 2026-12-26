@@ -133,6 +133,29 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     ]);
   });
 
+  it("beholder avskogingsrisikoen fra filene når databasen fyller klima (smør, #764)", async () => {
+    const overlay = overlayFrom({
+      ...EMPTY,
+      adminEvidence: [evidence("db-klima", "ing-mvt-smor", "environment", 7.88)],
+    });
+    const stores = withDbOverlay(
+      fileStores({
+        environment: [
+          evidence("fil-klima", "ing-mvt-smor", "environment", 9),
+          evidence("fil-avskoging", "ing-mvt-smor", "environment", 55, {
+            valueUnit: "biodiversity_risk",
+            valueBasis: "absolute",
+          }),
+        ],
+      }),
+      overlay,
+    );
+    expect((await stores.evidence.environmentFor("ing-mvt-smor")).map((e) => e.id)).toEqual([
+      "fil-avskoging",
+      "db-klima",
+    ]);
+  });
+
   it("klimabevis lagret på ingrediensens database-id teller på fil-id-en", async () => {
     // UUID-en slik den står i databasen (lest derfra, ikke regnet ut her).
     const dbId = "e13bf2bf-0389-59dd-9087-9a8fa7669b6f";

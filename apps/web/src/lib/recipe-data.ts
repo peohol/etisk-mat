@@ -59,10 +59,7 @@ import {
 import { scoreState } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
-import {
-  pipelineEnvironmentEvidenceByIngredientId,
-  pipelineWelfareEvidenceByIngredientId,
-} from "@/data/sourced-impact";
+import { pipelineWelfareEvidenceByIngredientId } from "@/data/sourced-impact";
 import {
   loadPublishedPipelineData,
   loadPipelineReference,
@@ -81,7 +78,10 @@ import {
 import { SSB_PRICE_INDEX_SOURCE } from "@/data/ingredient-price";
 import { earliestIsoDate } from "@/lib/format-date";
 import { loadActivePriceExpansion } from "@/lib/supabase/ingredient-price-snapshot";
-import { expandAdminEvidence, type AdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
+import {
+  appAdminEvidenceExpansion,
+  type AdminEvidenceExpansion,
+} from "@/data/admin-evidence-expansion";
 import { aliasesFor } from "@/data/ingredients";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceExpansion } from "@/lib/supabase/ingredient-admin-evidence";
@@ -666,14 +666,10 @@ export function importedIngredientById(ingredientId: string): Ingredient | undef
 }
 
 /**
- * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-datasettet.
- * Union-es inn i bevis-oppslaget i `pipelineRecipeView` slik at et manuelt fylt datahull faktisk teller
- * i web-skåringen. `publishedRecipeViews()` sender inn DB-bevisene foran filene per forespørsel.
+ * Miljøbevisene og de admin-innlagte bevisene (enter_data, ADR 0113) per ingrediens-id, bare fra filene.
+ * `publishedRecipeViews()` sender inn DB-bevisene foran filene per forespørsel.
  */
-const SEED_ADMIN_EVIDENCE: AdminEvidenceExpansion = expandAdminEvidence(
-  loadPipelineReference().adminEvidence,
-  [],
-);
+const SEED_ADMIN_EVIDENCE: AdminEvidenceExpansion = appAdminEvidenceExpansion([]);
 
 /** Helse-bevis (Matvaretabellen) per ingrediens-id, for skåring i visningen. */
 const mvtHealthEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -957,14 +953,13 @@ export function pipelineRecipeView(
     if (ingredient) ingredientsById.set(id, ingredient);
     evidenceByIngredientId.set(id, [
       ...(mvtHealthEvidenceByIngredientId.get(id) ?? []),
-      ...(pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []),
       // Dyrevelferdsbevis (wq_*, ADR 0069/0075) – samme kilde som pipelinens skåring bruker. Uten
       // dette fikk animalske oppskrifter (f.eks. lasagne med meieri) aldri velferds-/etikkskår i
       // web-visningen, selv om pipelinen beregnet dem. DB∪seed-kildedyr (ADR 0131-speil) slår ut her
       // når `publishedRecipeViews()` sender inn det per-forespørsel-utvidede kartet.
       ...(welfareEvidenceByIngredientId.get(id) ?? []),
       ...(prices.evidenceByIngredientId.get(id) ?? []),
-      // Admin-innlagte bevis (enter_data, ADR 0113) – fylte datahull teller i web-skåringen (Codex P1).
+      // Miljøbevisene og fylte datahull (enter_data, ADR 0113), DB foran filene per måltall (#764).
       ...(adminEvidence.evidenceByIngredientId.get(id) ?? []),
       // Deklarativt datalån (ADR 0130/0131): lånte næringsbevis (seed eller DB∪seed) for ingredienser
       // uten egen næring.

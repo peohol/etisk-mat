@@ -35,16 +35,22 @@ export function groupEvidenceByIngredient(
   return map;
 }
 
+/** Måltallet et bevis gjelder: dimensjonen og enheten, f.eks. klimagassutslipp eller avskogingsrisiko. */
+function measureKey(item: EvidenceItem): string {
+  return `${item.dimension ?? ""}|${item.valueUnit ?? ""}`;
+}
+
 /**
- * Én ingrediens' bevis med DB-bevisene foran filbevisene: har databasen bevis for en dimensjon,
- * erstatter de filbevisene for akkurat den dimensjonen (databasen er sannheten, ADR 0177), så samme
- * hull aldri telles to ganger. Øvrige filbevis beholdes.
+ * Én ingrediens' bevis med DB-bevisene foran filbevisene, per MÅLTALL: har databasen klimagassutslipp
+ * for smør, erstatter det filenes klimagassutslipp (databasen er sannheten, ADR 0177), så samme måltall
+ * aldri telles to ganger. Filbevis for andre måltall, som avskogingsrisikoen, beholdes (#764).
+ * Felles for pipelinen, oppskriftssidene, ingredienssidene og agent-API-et.
  */
 export function preferDbEvidence(
   fileItems: readonly EvidenceItem[],
   dbItems: readonly EvidenceItem[],
 ): EvidenceItem[] {
   if (dbItems.length === 0) return [...fileItems];
-  const dbDimensions = new Set(dbItems.map((item) => item.dimension));
-  return [...fileItems.filter((item) => !dbDimensions.has(item.dimension)), ...dbItems];
+  const dbMeasures = new Set(dbItems.map(measureKey));
+  return [...fileItems.filter((item) => !dbMeasures.has(measureKey(item))), ...dbItems];
 }
