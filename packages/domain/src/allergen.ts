@@ -131,7 +131,16 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
     keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill"],
   },
   egg: {
-    keywords: ["egg", "majones", "aioli", "remulade", "bearnaise", "bernaise", "hollandaise"],
+    keywords: [
+      "egg",
+      "majones",
+      "aioli",
+      "remulade",
+      "bearnaise",
+      "bernaise",
+      "hollandaise",
+      "marengs",
+    ],
     categories: ["egg"],
     excludeWords: ["pålegg", "eggplante"],
   },
@@ -156,6 +165,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "dashi",
     ],
     excludePrefixes: ["seitan"],
+    excludeWords: ["kviteseid"],
   },
   peanøtter: {
     keywords: ["peanøtt", "jordnøtt"],
@@ -188,6 +198,7 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
       "fraiche",
       "tzatziki",
       "ghee",
+      "cheese",
       "bremykt",
       "brelett",
     ],
@@ -219,7 +230,11 @@ export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
     excludeWords: [
       "frokost",
       "toast",
-      "postei",
+      // Bare plantepostei: lever-, bacon- og kyllingpostei har melk hos flere merker (#714).
+      "sesampostei",
+      "grønnsakspostei",
+      "bønnepostei",
+      "linsepostei",
       "peanøttsmør",
       "mandelsmør",
       "cashewsmør",

@@ -31,6 +31,8 @@ describe("animalOriginOf", () => {
     ["Eggnudler", "korn", "vegetarian"],
     ["Smør", "fett_olje", "vegetarian"],
     ["Crème fraîche", "annet", "vegetarian"],
+    ["Marengs", "annet", "vegetarian"],
+    ["Kviteseidsmør", "fett_olje", "vegetarian"],
     ["Laktosefri melk", "annet", "vegetarian"],
     // Kjøtt, fisk og slakteprodukter
     ["Gelatin, plater/pulver", "annet", "non_vegetarian"],
@@ -49,11 +51,29 @@ describe("animalOriginOf", () => {
     ["Mørk sjokolade", "annet", "uncertain"],
     ["Krydderblanding til stekt ris", "krydder_urter", "uncertain"],
     ["Pasta, fersk", "korn", "uncertain"],
+    ["Pasta, naturell, fersk, rå", "korn", "uncertain"],
+    ["Fersk tagliatelle", "korn", "uncertain"],
+    ["Lasagneplater, ferske", "korn", "uncertain"],
+    ["Granola, hjemmelaget", "korn", "uncertain"],
+    ["Kornblanding, müsli med bær", "korn", "uncertain"],
+    ["Naan", "korn", "uncertain"],
+    ["Potetmos, potetstappe, hjemmelaget", "grønnsak", "uncertain"],
+    ["Nøttepålegg, Nugatti", "annet", "uncertain"],
+    ["Cæsarsalat", "annet", "uncertain"],
+    ["Panna cotta", "annet", "uncertain"],
+    ["Cappucino, enkel", "annet", "uncertain"],
+    ["Muffins, med sitron", "annet", "uncertain"],
     // Varen vi regner med er uten, men noen merker har melk eller egg
     ["Loff", "korn", "varies"],
     ["Grovbrød", "korn", "varies"],
     // Kontrollert av Kunnskap i #714
     ["Pitabrød", "korn", "none"],
+    ["Makaroni, tørr", "korn", "none"],
+    ["Pizzabunn, uten fyll", "korn", "none"],
+    ["Grøtris", "korn", "none"],
+    ["Fersk basilikum", "krydder_urter", "none"],
+    ["Fersken", "frukt", "none"],
+    ["Grønnsakspostei", "annet", "none"],
     ["Pasta, tørr", "korn", "none"],
     ["Lasagneplater, tørre", "korn", "none"],
     ["Vaniljeekstrakt", "sauser_smakstilsetninger", "none"],
@@ -91,6 +111,7 @@ describe("animalOriginOf", () => {
     expect(animalOriginOf(ingredient("Husets saus", "annet", { allergens: ["fisk"] }))).toBe(
       "non_vegetarian",
     );
+    expect(animalOriginOf(ingredient("Majones uten egg", "annet", { allergens: [] }))).toBe("none");
   });
 
   it("et nytt visningsnavn skjuler ikke at varen er animalsk", () => {

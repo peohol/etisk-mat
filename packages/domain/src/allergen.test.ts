@@ -159,6 +159,16 @@ describe("ord som ligner et allergen, og varer uten allergenordet i navnet (#714
     expect(detectAllergens({ canonicalName })).toEqual(expected);
   });
 
+  it("plantepostei er ikke melk, men leverpostei og baconpostei kan ha det og beholder melk", () => {
+    expect(detectAllergens({ canonicalName: "Grønnsakspostei" })).toEqual([]);
+    expect(detectAllergens({ canonicalName: "Leverpostei" })).toContain("melk");
+    expect(detectAllergens({ canonicalName: "Baconpostei" })).toContain("melk");
+  });
+
+  it("Kviteseidsmør er melk, ikke fisk", () => {
+    expect(detectAllergens({ canonicalName: "Kviteseidsmør" })).toEqual(["melk"]);
+  });
+
   it("speilegg er fortsatt egg", () => {
     expect(detectAllergens({ canonicalName: "Speilegg" })).toEqual(["egg"]);
   });

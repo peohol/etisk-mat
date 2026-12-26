@@ -38,7 +38,9 @@ innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
 - I dagens katalog endres opphavet for honning, majones, loff og krydder til stekt ris. Coleslaw og timatim
   fitfit blir vegetariske uten skår for dyrevelferd og etikk. Bruschetta og gazpacho beholder tallene, men
   blir «Vegetarisk» med forbehold.
-- Navneregelen kan ta feil av en ny vare. Usikre varer gir derfor aldri et kostmerke, og en feil rettes med
-  `animalOrigin` på ingrediensen. En test lister varene i katalogen som er rammet, så nye blir sett.
+- Navneregelen kan ta feil av en ny vare. En sammensatt vare som regelen ikke kjenner igjen, regnes som
+  plantebasert og kan fortsatt gi «Vegansk» uten grunn. Regelen er prøvd mot alle varenavn i Matvaretabellen,
+  og en feil rettes i navneregelen eller med `animalOrigin` på ingrediensen. En test lister varene i den
+  innebygde katalogen som ikke er rene planteråvarer.
 - Et velferdshull for honning eller majones kan ikke fylles med dagens kilder. Etter ADR 0190 kan slike retter
   ikke gjøres synlige før repo-eier har avgjort om «Ikke vurdert» er godt nok da.

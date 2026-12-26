@@ -89,28 +89,55 @@ const HONEY: NameRule = { keywords: ["honning"], excludePrefixes: ["honningmelon
  * ingrediensliste, talt av Kunnskap i #714). Pitabrød er kontrollert og er uten.
  */
 const BREAD: NameRule = {
-  keywords: ["loff", "brød", "baguette", "rundstykke"],
+  keywords: [
+    "loff",
+    "brød",
+    "bagel",
+    "baguett",
+    "ciabatta",
+    "focaccia",
+    "kavring",
+    "krutong",
+    "rundstykke",
+  ],
   excludePrefixes: ["pitabrød"],
 };
 
 /** Sammensatte varer med ukjent innhold: de har ofte, men ikke alltid, noe animalsk i seg. */
 const UNKNOWN_CONTENT: NameRule = {
   keywords: [
+    "au lait",
+    "barbecue",
+    "barbeque",
+    "barnemat",
+    "bbq",
     "bechamel",
+    "biscotti",
     "bolle",
     "brioche",
+    "brownie",
     "brun saus",
     "buljong",
     "butterdeig",
+    "børek",
+    "cappuc",
     "coleslaw",
+    "cookie",
+    "cortado",
     "croissant",
+    "crüsli",
     "currypasta",
+    "cæsar",
+    "dessert topping",
     "dressing",
-    "fersk pasta",
-    "ferske lasagneplater",
     "fond",
+    "frokostblanding",
     "fromasj",
     "gele",
+    "gnocchi",
+    "granola",
+    "grytebasis",
+    "grøt",
     "hvit saus",
     "kaffehvitt",
     "kake",
@@ -118,50 +145,110 @@ const UNKNOWN_CONTENT: NameRule = {
     "karripasta",
     "kimchi",
     "kjeks",
+    "kornblanding",
     "kraft",
     "krem",
+    "kringle",
     "krydderblanding",
-    "lasagneplater fersk",
+    "lakris",
+    "latte",
+    "lefse",
+    "lussekatt",
+    "macchiato",
+    "makron",
+    "mandelbunn",
     "margarin",
+    "mazarin",
+    "mocca",
     "mousse",
+    "muffins",
+    "musli",
+    "müsli",
+    "naan",
+    "nicoise",
     "nougat",
-    "pasta fersk",
+    "nugatti",
+    "nøttebunn",
+    "pai",
+    "panna cotta",
+    "peppernøtt",
     "peppersaus",
     "pesto",
+    "pizza",
     "ponzu",
+    "potetmos",
+    "potetsalat",
+    "potetstappe",
     "pudding",
+    "quiche",
     "ravioli",
+    "scones",
     "sjokolade",
     "sjysaus",
     "skolebrød",
     "skumgodt",
     "smultring",
+    "smågodt",
+    "sommerrull",
+    "stuing",
     "sukkerbrød",
+    "sukkertøy",
     "suppe",
+    "svele",
+    "tebirkes",
+    "tebriks",
+    "terte",
+    "tilskuddsblanding",
     "tortellini",
     "vaffel",
     "vafler",
+    "vaniljeis",
+    "vaniljesaus",
+    "vannbakkels",
     "vegetar",
     "viltsaus",
-    "wienerbrød",
     "vingummi",
+    "vårrull",
+    "waldorfsalat",
+    "wienerbrød",
     "wonton",
   ],
   excludePrefixes: [
+    "byggrynsgrøt",
     "fondant",
     "grønnsaksbuljong",
     "grønnsaksfond",
     "grønnsakskraft",
+    "grøtris",
+    "havregrøt",
     "kikertbolle",
     "kokoskrem",
     "kraftig",
+    "lakrisrot",
     "maiskake",
+    "maislefse",
+    "makroni",
+    "pizzabunn",
+    "pizzasaus",
+    "potetlefse",
+    "rabarbragrøt",
     "riskake",
     "soppbuljong",
     "soppfond",
     "soppkraft",
+    "vårrullark",
+    "vårrulldeig",
   ],
 };
+
+/** Fersk pasta har ofte egg, tørr pasta er uten. Ordene kan stå i ulik rekkefølge i navnet. */
+const FRESH = /^(fersk|ferske)$/u;
+const PASTA =
+  /(pasta|lasagne|lasagneplater?|spagh?etti|tagliatelle|fettuccine|linguine|pappardelle|penne|nudler)$/u;
+
+function isFreshPasta(tokens: readonly string[]): boolean {
+  return tokens.some((t) => FRESH.test(t)) && tokens.some((t) => PASTA.test(t));
+}
 
 /** «Vegansk majones», «plantebasert deig»: navnet sier selv at varen er uten animalske råvarer. */
 const PLANT_BASED_PREFIXES = ["vegan", "vegetabilsk", "plante"] as const;
@@ -207,17 +294,17 @@ export function animalOriginOf(ingredient: AnimalOriginInput): AnimalOrigin {
   if (tokens.some((token) => PLANT_BASED_PREFIXES.some((prefix) => token.startsWith(prefix)))) {
     return "none";
   }
-  const allergens = new Set([
-    ...(ingredient.allergens ?? []),
-    ...detectAllergens({ canonicalName: tokens.join(" ") }),
-  ]);
+  // En eksplisitt allergenvurdering overstyrer navnet, som i `detectAllergens`.
+  const allergens = new Set(
+    ingredient.allergens ?? detectAllergens({ canonicalName: tokens.join(" ") }),
+  );
   if (NON_VEGETARIAN_ALLERGENS.some((a) => allergens.has(a)) || matches(MEAT_AND_FISH, tokens)) {
     return "non_vegetarian";
   }
   if (VEGETARIAN_ALLERGENS.some((a) => allergens.has(a)) || matches(HONEY, tokens)) {
     return "vegetarian";
   }
-  if (matches(UNKNOWN_CONTENT, tokens)) return "uncertain";
+  if (matches(UNKNOWN_CONTENT, tokens) || isFreshPasta(tokens)) return "uncertain";
   return matches(BREAD, tokens) ? "varies" : "none";
 }
 
