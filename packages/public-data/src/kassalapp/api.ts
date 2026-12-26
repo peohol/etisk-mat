@@ -35,6 +35,12 @@ export const KassalappProduct = z
     /** Varebeskrivelsen; kan oppgi avrent vekt for varer i lake/olje. */
     description: z.string().nullable().optional(),
     url: z.string().optional(),
+    /** Kassalapps varekategorier fra bred til smal. Mangler for mange varer, og er iblant feil. */
+    category: z
+      .array(z.object({ name: z.string() }).passthrough())
+      .nullable()
+      .optional()
+      .catch(null),
     current_price: PriceValue.nullable().optional(),
     current_unit_price: PriceValue.nullable().optional(),
     weight: z.number().nullable().optional(),
@@ -66,6 +72,22 @@ export class MissingKassalappKeyError extends Error {
     );
     this.name = "MissingKassalappKeyError";
   }
+}
+
+/** Kastes når Kassalapp avviser kallet fordi kvoten per minutt er brukt opp (429). */
+export class KassalappRateLimitError extends Error {
+  constructor(readonly retryAfterSeconds: number) {
+    super(`Kassalapp svarte 429 (for mange kall). Prøv igjen om ${retryAfterSeconds} sekunder.`);
+    this.name = "KassalappRateLimitError";
+  }
+}
+
+/** Kvoten gjelder per minutt, så et helt minutt er trygt når svaret ikke sier hvor lenge man må vente. */
+const DEFAULT_RETRY_AFTER_SECONDS = 60;
+
+function retryAfterSeconds(response: Response): number {
+  const seconds = Number(response.headers.get("Retry-After") ?? NaN);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : DEFAULT_RETRY_AFTER_SECONDS;
 }
 
 /** Leser API-nøkkelen fra miljøet. Returnerer `undefined` hvis den ikke er satt. */
@@ -100,6 +122,7 @@ async function getJson(path: string, options: KassalappClientOptions): Promise<u
       Accept: "application/json",
     },
   });
+  if (response.status === 429) throw new KassalappRateLimitError(retryAfterSeconds(response));
   if (!response.ok) {
     const hint = response.status === 401 ? " (401 = manglende/ugyldig API-nøkkel)" : "";
     throw new Error(
@@ -140,13 +163,45 @@ function parseProducts(json: unknown): KassalappProduct[] {
   return products;
 }
 
-/** Søker etter produkter på navn. Returnerer lett-validerte produkter (ufullstendige hoppes over). */
+/** Flest treff Kassalapp gir i ett kall (standarden er bare 10). */
+export const KASSALAPP_MAX_PAGE_SIZE = 100;
+
+/** Korteste kategorinavn Kassalapp kan avgrense et søk på. */
+export const KASSALAPP_CATEGORY_MIN_LENGTH = 3;
+
+export interface KassalappSearchPage {
+  products: KassalappProduct[];
+  /** Kassalapp har flere treff enn de som ble hentet. Kilden oppgir ikke hvor mange. */
+  hasMore: boolean;
+}
+
+/**
+ * Søker etter produkter på navn, eventuelt avgrenset til varekategorier som inneholder `category`.
+ * Kassalapp sorterer ikke treffene etter relevans, så vi henter så mange som mulig i ett kall og ber om
+ * bare varer som kan brukes (med strekkode og pris). Ufullstendige produkter hoppes over.
+ */
+export async function searchProductPage(
+  query: string,
+  options: KassalappClientOptions & { category?: string } = {},
+): Promise<KassalappSearchPage> {
+  const params = new URLSearchParams({
+    search: query,
+    size: String(KASSALAPP_MAX_PAGE_SIZE),
+    exclude_without_ean: "1",
+    price_min: "0.01",
+    ...(options.category ? { category: options.category } : {}),
+  });
+  const json = await getJson(`products?${params.toString()}`, options);
+  const next = (json as { links?: { next?: unknown } | null } | null)?.links?.next;
+  return { products: parseProducts(json), hasMore: typeof next === "string" };
+}
+
+/** Som `searchProductPage`, men bare produktene. */
 export async function searchProducts(
   query: string,
   options: KassalappClientOptions = {},
 ): Promise<KassalappProduct[]> {
-  const json = await getJson(`products?search=${encodeURIComponent(query)}`, options);
-  return parseProducts(json);
+  return (await searchProductPage(query, options)).products;
 }
 
 /** Henter produkter for en strekkode (EAN). Kan gi flere (én per butikk). */

@@ -43,6 +43,7 @@ import { IssueAccordion, type IssueAccordionCard } from "../_components/IssueAcc
 import { ScrollToSection } from "../_components/ScrollToSection";
 import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
 import { deriveLabels, ingredientNameById, pipelineRecipeView } from "@/lib/recipe-data";
+import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
@@ -454,6 +455,9 @@ export default async function AdminRecipeReviewPage({
         undefined,
         undefined,
         extraEvidence,
+        undefined,
+        undefined,
+        await loadActiveDisplayOverrides(),
       );
       const adminData = canEditCandidate
         ? await buildRecipeAdminData(effectiveRecipe, { kind: "candidate", candidateId })

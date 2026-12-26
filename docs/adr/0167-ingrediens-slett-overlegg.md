@@ -6,6 +6,9 @@
   ADR 0133 (dev-seed av publisert korpus), ADR 0141–0143 (web leser oppskrifter live fra DB),
   ADR 0152 (admin på innholdssidene), ADR 0157 (live-katalog-allowlist).
 
+> **Oppdatert av ADR 20261226-ggqg:** slettingen er ikke lenger permanent. Den er bare overlegget, databaseraden
+> beholdes, og redaktøren kan angre den fra ingrediensoversikten.
+
 ## Kontekst
 
 Admin kunne ikke slette ingrediensene «Yoghurt» og «Pico de gallo» fra ingrediens-siden. Årsaken:

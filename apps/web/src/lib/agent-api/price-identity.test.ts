@@ -32,13 +32,16 @@ const CASES = [
 ] as const;
 
 describe("prisoppslag for ingredienser som bare er brukt i en kladd (#653)", () => {
-  it.each(CASES)("%s finnes med id, databasens id og slug, og viser prisen", async (id, row, nok) => {
-    // Forutsetningen for saken: ingen publisert oppskrift bruker ingrediensen.
-    expect(loadPipelineReference().recipeIngredientIds).not.toContain(id);
-    const port = createWebPricePort();
-    for (const key of [id, row.id, row.slug]) {
-      expect(await port.findIngredient(key), key).toMatchObject({ id, slug: row.slug });
-    }
-    expect((await port.currentPrice(row))?.nokPerKg).toBeCloseTo(nok, 2);
-  });
+  it.each(CASES)(
+    "%s finnes med id, databasens id og slug, og viser prisen",
+    async (id, row, nok) => {
+      // Forutsetningen for saken: ingen publisert oppskrift bruker ingrediensen.
+      expect(loadPipelineReference().recipeIngredientIds).not.toContain(id);
+      const port = createWebPricePort();
+      for (const key of [id, row.id, row.slug]) {
+        expect(await port.findIngredient(key), key).toMatchObject({ id, slug: row.slug });
+      }
+      expect((await port.currentPrice(row))?.nokPerKg).toBeCloseTo(nok, 2);
+    },
+  );
 });

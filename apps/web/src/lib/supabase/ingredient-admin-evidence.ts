@@ -1,11 +1,10 @@
 import { cache } from "react";
-import { canonicalizeRows, type EvidenceItem } from "@etisk-mat/domain";
+import type { EvidenceItem } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminEvidenceRepository } from "@etisk-mat/repository";
-import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
-import { loadPipelineReference } from "@/data/published-recipes";
 import {
-  expandAdminEvidence,
+  appAdminEvidenceExpansion,
+  onCanonicalEvidenceIds,
   scoredDbAdminEvidenceByIngredientId,
   type AdminEvidenceExpansion,
 } from "@/data/admin-evidence-expansion";
@@ -26,11 +25,7 @@ export async function loadIngredientAdminEvidence(): Promise<EvidenceItem[]> {
   const repo = getIngredientAdminEvidenceRepository();
   if (!repo) return [];
   try {
-    return canonicalizeRows(await repo.list(), ingredientIdentity, {
-      idOf: (item) => item.subjectId ?? "",
-      withId: (item, subjectId) => ({ ...item, subjectId }),
-      discriminator: (item) => item.dimension ?? "",
-    });
+    return onCanonicalEvidenceIds(await repo.list());
   } catch {
     return [];
   }
@@ -52,9 +47,6 @@ export const loadActiveAdminEvidenceByIngredientId = cache(
  * Bevisene oppskriftsskåringen bruker for én forespørsel: DB-bevisene foran de committede filbevisene
  * (samme ingrediens og dimensjon). Uten databasen gjelder filbevisene alene.
  */
-export const loadActiveAdminEvidenceExpansion = cache(async (): Promise<AdminEvidenceExpansion> => {
-  return expandAdminEvidence(
-    loadPipelineReference().adminEvidence,
-    await loadIngredientAdminEvidence(),
-  );
-});
+export const loadActiveAdminEvidenceExpansion = cache(async (): Promise<AdminEvidenceExpansion> =>
+  appAdminEvidenceExpansion(await loadIngredientAdminEvidence()),
+);

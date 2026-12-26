@@ -4,7 +4,7 @@ Fasitfilene her er regnet ut for hånd fra kildetallene, uten å lese appens res
 «Uavhengig fasit»; issue #603, fasitverdier fra Kunnskap i #602). Testen
 `apps/web/src/lib/recipe-fasit.test.ts` kjører appens vanlige oppskriftsberegning på hver fil og
 feiler med linje, fasitverdi, appens verdi og fasitens utregning når noe avviker mer enn toleransen.
-CI kjører testen når fasiten, beregningen, mengdedata, priser eller oppskriftene endres.
+CI kjører testen når fasiten, beregningen, mengdedata, priser, klimabevis eller oppskriftene endres.
 
 ## Status
 
@@ -67,9 +67,9 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 ## Regler for fasiten
 
-- Bruk kildene appen bruker i repoet: de committede snapshotene og prisgrunnlaget
-  [`grunnlag/prisrader.json`](grunnlag/prisrader.json) (se under), ikke databaseverdier som ikke er
-  eksportert. Oppgi fil, kode/rad og hentedato i `sources` eller i verdiens `source`.
+- Bruk kildene appen bruker i repoet: de committede snapshotene og databasegrunnlaget i
+  [`grunnlag/`](grunnlag/) (se under), ikke databaseverdier som ikke er eksportert. Oppgi
+  fil, kode/rad og hentedato i `sources` eller i verdiens `source`.
 - Følg de avgjorte reglene: 1 ts = 5 ml og 1 ss = 15 ml; tetthet fra dl-mål, ellers FAO-alias,
   ellers skjemål (ADR 0126); stk bruker hel-vare-vekt, delenheter som fedd egen vekt (ADR 0099/0123);
   datalån (ADR 0130); stk uten kildebelagt vekt gir ingen masse (ADR 0029).
@@ -84,7 +84,9 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 
 ## Slik er fasiten laget
 
-1. Ingredienslinjene er hentet fra den publiserte oppskriften (agent-API-et `get_recipe`).
+1. Ingredienslinjene er hentet fra den publiserte oppskriften (agent-API-et `get_recipe`) og kontrollert
+   mot redaktørendringer i databasen (`recipe_overrides`), som nettstedet legger oppå oppskriften og
+   `get_recipe` ikke viser ennå (#649).
 2. Hver mengde er regnet om til gram med Matvaretabellens porsjonsmål (tetthet fra «1 dl = X g»,
    ellers skjemål; standardvekt fra «stk»/«fedd») og de vedtatte reglene: valgfrie linjer med mengde
    telles (ADR 0171), datalån (ADR 0130), klima «ikke aktuelt» for salt, vann og tørket krydder
@@ -97,32 +99,41 @@ porsjon vises avrundet til 0,1 kr, så pristall per porsjon godtas alltid innenf
 ## Funn
 
 Næring og masse stemmer på alle tre oppskriftene. Avvikene som gjaldt Dev er rettet
-([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md) og #628), og
-ingen `knownDeviation` står igjen. Bare manglende priser (#623, Kunnskap) er åpen:
+([ADR 20261214-0rc7](../../adr/20261214-0rc7-dekning-for-klima-og-pris-per-porsjon.md), #628 og #635),
+og alle linjer har pris (#623): feta og balsamico fra 14.12.2026, resten fra 26.12.2026. Ingen
+`knownDeviation` står igjen. #649 er åpen hos Dev; tallene i fasiten er regnet på riktige linjer.
 
 | Avvik | Oppskrift | Rettet slik | Sak |
 |---|---|---|---|
 | Klima merket «minstemål» selv når bare «ikke aktuelt»-linjer manglet | Gresk salat | Salt, vann og tørket krydder teller som dekket (bidrag 0) | [#620](https://github.com/peohol/etisk-mat/issues/620) |
 | Pris vist som beløp når 90 % av massen manglet pris | Tzatziki | Kr per porsjon vises først når minst 90 % av massen har pris; ellers «Mangler pris for …» | [#621](https://github.com/peohol/etisk-mat/issues/621) |
 | Balsamico brukte eplecidereddik som klimaproxy | Gresk salat | AGRIBALYSE «Vinaigre balsamique» (11091) og «Vinaigre» (11018) for vineddik | [#622](https://github.com/peohol/etisk-mat/issues/622) |
-| Manglende og lite representative priser | Alle | Åpen (Kunnskap): vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026. Yoghurt, agurk og egg mangler fortsatt | [#623](https://github.com/peohol/etisk-mat/issues/623) |
+| Manglende og lite representative priser | Alle | Vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026; yoghurt, agurk og egg lagt inn og de øvrige linjenes priser fornyet 26.12.2026 | [#623](https://github.com/peohol/etisk-mat/issues/623) |
 | Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Hull-oversikt, ingredientside og agent-API teller bare DB-bevis skåringen bruker; testen regner med eksporterte prisrader | [#628](https://github.com/peohol/etisk-mat/issues/628) |
+| Testen så ikke klimabevisene i databasen; dill sto som «mangler» | Tzatziki | Testen regner med eksporterte klimabevis; klima er fullstendig | [#635](https://github.com/peohol/etisk-mat/issues/635) |
+| Fasit og test så ikke redaktørendringer (`recipe_overrides`) | Speilegg, gresk salat | Speilegg er regnet på nytt med ¼ ts pepper og ¼ ts havsalt. Salaten står med rødløk, som i kilden; den utdaterte endringen til løk rettes i databasen. Åpen (Dev): databaserettingen, testen og `get_recipe` | [#649](https://github.com/peohol/etisk-mat/issues/649) |
 
 `completeness.environment` gjelder klimatallet (kg CO2e), som er miljøtallet fasiten regner ut.
 Arealbruk kan være en delsum når en kilde mangler den (AGRIBALYSE har ikke arealbruk); appen merker
 da raden med †, ikke klimatallet.
 
-## Prisgrunnlag
+## Pris- og klimagrunnlag fra databasen
 
-Live-appen legger de versjonerte prisradene i databasen (`ingredient_price_snapshots`, ADR 0177)
-foran det committede Kassalapp-snapshotet. Testen gjør det samme med
-[`grunnlag/prisrader.json`](grunnlag/prisrader.json), en committet eksport av de gjeldende radene, så
-den ser samme pris som live-appen (#628).
+Live-appen legger to slags data fra databasen foran de committede filene (ADR 0177). Testen gjør det
+samme med committede eksporter, så den ser samme pris og klima som live-appen (#628, #635):
 
-- `pnpm fasit:prisgrunnlag` oppdaterer eksporten fra databasen (krever `SUPABASE_URL` og
-  `SUPABASE_SERVICE_ROLE_KEY` i miljøet). Fila skrives bare når radene er endret.
-- `pnpm fasit:prisgrunnlag -- --sjekk` sier om eksporten fortsatt er gjeldende, og hvilke ingredienser
-  som har fått ny pris.
-- Når en pris en fasit bruker er byttet i databasen: kjør eksporten, regn linjen ut på nytt for hånd
-  fra den nye raden og oppdater fasiten i samme PR. Radene er uforanderlige, så rad-id-en i verdiens
-  `source` viser hvilken versjon fasiten bygger på.
+| Fil | Innhold | Oppdater |
+|---|---|---|
+| [`grunnlag/prisrader.json`](grunnlag/prisrader.json) | gjeldende prisrader (`ingredient_price_snapshots`) | `pnpm fasit:prisgrunnlag` |
+| [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json) | klimabevisene skåringen bruker (`ingredient_admin_evidence`) | `pnpm fasit:klimagrunnlag` |
+
+- Kommandoene leser databasen (krever `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` i miljøet) og
+  skriver fila bare når innholdet er endret.
+- Med `-- --sjekk` (f.eks. `pnpm fasit:klimagrunnlag -- --sjekk`) sier de bare om eksporten fortsatt er
+  gjeldende, og hvilke ingredienser som er nye, endret eller fjernet.
+- Når en pris eller et klimatall en fasit bruker er byttet i databasen: kjør eksporten, regn linjen ut på
+  nytt for hånd fra kilden og oppdater fasiten i samme PR. Prisradene er uforanderlige, så rad-id-en i
+  verdiens `source` viser hvilken versjon fasiten bygger på. Klimabevis kan få nytt tall under samme id;
+  sjekken sammenligner derfor innholdet.
+- Datalån og næringsrader i databasen (ADR 0130/0185) eksporteres ikke. Per 26.12.2026 gjelder de ingen
+  ingredienser i fasitoppskriftene. Brukes en slik ingrediens i en ny fasit, må testen få dem også.

@@ -85,12 +85,14 @@ function pricePorts(activeTasks: AgentTask[] = []) {
         key === "bulgur" || key === "ing-bulgur"
           ? { id: "ing-bulgur", slug: "bulgur", name: "Bulgur" }
           : null,
-      searchCandidates: async ({ ingredient }) =>
+      searchCandidates: async ({ ingredient, category }) =>
         ingredient === "bulgur"
           ? {
               ok: true as const,
               ingredient: { id: "ing-bulgur", slug: "bulgur", name: "Bulgur" },
               candidates: [],
+              productsFound: category ? 0 : 3,
+              moreInKassalapp: !category,
             }
           : { ok: false as const, code: "not_found" as const, message: "Fant ikke ingrediensen." },
       storeNewVersion: async (input) => {
@@ -173,7 +175,23 @@ describe("pris i agentflyten", () => {
         action: "price_candidates",
         input: { ingredient: "bulgur", query: "bulgur" },
       }),
-    ).toMatchObject({ ok: true, data: { ingredient: { id: "ing-bulgur" }, query: "bulgur" } });
+    ).toMatchObject({
+      ok: true,
+      data: {
+        ingredient: { id: "ing-bulgur" },
+        query: "bulgur",
+        category: null,
+        productsFound: 3,
+        moreInKassalapp: true,
+        note: expect.stringContaining("Viser 0 av 3 varer"),
+      },
+    });
+    expect(
+      await dispatch(ports, KUNNSKAP, {
+        action: "price_candidates",
+        input: { ingredient: "bulgur", query: "bulgur", category: "bulgur" },
+      }),
+    ).toMatchObject({ ok: true, data: { category: "bulgur", moreInKassalapp: false, note: null } });
     expect(
       await dispatch(ports, KUNNSKAP, {
         action: "price_candidates",

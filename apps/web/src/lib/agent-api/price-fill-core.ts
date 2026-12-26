@@ -19,12 +19,15 @@ import {
   currentPriceNok,
   DRAINED_FRACTION_TABLES,
   drainedFractionFor,
+  KASSALAPP_CATEGORY_MIN_LENGTH,
   KASSALAPP_NONREPRESENTATIVE_MARKERS,
   kassalappProductToObservation,
+  KassalappRateLimitError,
   PRICE_PER_KG_REASON_TEXT,
   priceBandLimits,
   productPricePerKg,
   type KassalappProduct,
+  type KassalappSearchPage,
   type PricePerKgContext,
 } from "@etisk-mat/public-data";
 
@@ -133,28 +136,175 @@ function priceOf(product: KassalappProduct, ctx: PricePerKgContext) {
   return productPricePerKg({ ...product, currentPrice: currentPriceNok(product) ?? null }, ctx);
 }
 
-/** Viser én Kassalapp-vare slik agenten trenger den: hva den er, og kodens kr/kg (eller hvorfor ikke). */
+/**
+ * Butikken i midten (nedre median av kr/kg). Laveste pris lot en enkelt utsalgsbutikk eller avvikende
+ * pakning styre tallet (pilotfunn 2026-12-09); midten er robust mot én avviker i hver retning og er
+ * fortsatt en ekte observasjon fra én butikk.
+ */
+function typicalByPrice<T extends { nokPerKg: number }>(rows: readonly T[]): T | undefined {
+  const sorted = [...rows].sort((a, b) => a.nokPerKg - b.nokPerKg);
+  return sorted[Math.floor((sorted.length - 1) / 2)];
+}
+
+/** Kassalapps kategori for barnemat; fanger barnemat som ikke har et kjent merke i navnet. */
+const BABY_FOOD_CATEGORY = "barneprodukter";
+const BABY_FOOD_FLAG = "barnemat";
+
+function candidateFlags(product: KassalappProduct): string[] {
+  const name = product.name.toLowerCase();
+  const isBabyFood = product.category?.some((c) => c.name.toLowerCase() === BABY_FOOD_CATEGORY);
+  return [
+    ...KASSALAPP_NONREPRESENTATIVE_MARKERS.filter((marker) => name.includes(marker)),
+    ...(isBabyFood ? [BABY_FOOD_FLAG] : []),
+  ].map((flag) => flag.trim());
+}
+
+/**
+ * Viser én vare slik agenten trenger den: hva den er, butikkene som har den, og kodens kr/kg (eller hvorfor
+ * ikke). `offers` er samme strekkode i ulike butikker.
+ */
 export function toPriceCandidate(
-  product: KassalappProduct,
+  offers: readonly [KassalappProduct, ...KassalappProduct[]],
   ctx: PricePerKgContext,
 ): PriceCandidate {
-  const price = priceOf(product, ctx);
-  const lowerName = product.name.toLowerCase();
+  const priced = offers.map((product) => {
+    const price = priceOf(product, ctx);
+    return { product, price, nokPerKg: price.ok ? round2(price.nokPerKg) : null };
+  });
+  const typical =
+    typicalByPrice(
+      priced.filter(
+        (offer): offer is typeof offer & { nokPerKg: number } => offer.nokPerKg !== null,
+      ),
+    ) ?? priced[0]!;
+  const { product, price } = typical;
   return {
     ean: product.ean ?? null,
     name: product.name,
     brand: product.brand ?? null,
+    category: product.category?.map((c) => c.name).join(" › ") || null,
     store: product.store?.name ?? null,
+    stores: priced.map((offer) => ({
+      store: offer.product.store?.name ?? null,
+      packagePriceNok: currentPriceNok(offer.product) ?? null,
+      nokPerKg: offer.nokPerKg,
+    })),
     packageWeight: price.package?.weight ?? null,
     packageUnit: price.package?.unit ?? null,
     drainedWeight:
       price.package?.source === "drained" || price.package?.source === "drained_estimated",
     packagePriceNok: currentPriceNok(product) ?? null,
-    nokPerKg: price.ok ? Math.round(price.nokPerKg * 100) / 100 : null,
+    nokPerKg: typical.nokPerKg,
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
-    flags: KASSALAPP_NONREPRESENTATIVE_MARKERS.filter((marker) => lowerName.includes(marker)),
+    flags: candidateFlags(product),
     url: product.url?.trim() || null,
   };
+}
+
+/** Bøyninger der varenavnet fortsatt er selve ordet: «banan» → «bananer», «potet» → «poteter». */
+const NOUN_ENDINGS = ["", "e", "r", "er", "en", "et"];
+
+/**
+ * Hvor godt et varenavn passer søkeordet (lavest er best). Brukes bare til rekkefølgen, aldri til å velge
+ * eller utelukke en vare. Siste ledd bestemmer hva et norsk sammensatt ord er: «lettmelk» er melk, mens
+ * «melkesjokolade» ikke er det.
+ */
+function nameRank(name: string, query: string): number {
+  const words = (text: string): string[] => text.toLowerCase().match(/[\p{L}]+/gu) ?? [];
+  const terms = words(query);
+  const [first = "", ...rest] = words(name);
+  const isTerm = (word: string): boolean =>
+    terms.some((term) => NOUN_ENDINGS.some((ending) => word === term + ending));
+  if (isTerm(first)) return 0;
+  if (terms.some((term) => first.endsWith(term))) return 1;
+  return rest.some(isTerm) ? 2 : 3;
+}
+
+/** Slår sammen treffene til én kandidat per strekkode og setter de mest aktuelle først. */
+export function rankPriceCandidates(
+  products: readonly KassalappProduct[],
+  query: string,
+  ctx: PricePerKgContext,
+): PriceCandidate[] {
+  const offersByKey = new Map<string, [KassalappProduct, ...KassalappProduct[]]>();
+  const seen = new Set<number>();
+  for (const product of products) {
+    // Samme butikkrad kan komme fra begge søkene.
+    if (product.id !== undefined) {
+      if (seen.has(product.id)) continue;
+      seen.add(product.id);
+    }
+    const key = product.ean ?? `uten strekkode: ${product.name}`;
+    const offers = offersByKey.get(key);
+    if (offers) offers.push(product);
+    else offersByKey.set(key, [product]);
+  }
+  const order = (candidate: PriceCandidate): number[] => [
+    candidate.flags.length > 0 ? 1 : 0,
+    candidate.nokPerKg === null ? 1 : 0,
+    nameRank(candidate.name, query),
+    -candidate.stores.length,
+  ];
+  return [...offersByKey.values()]
+    .map((offers) => toPriceCandidate(offers, ctx))
+    .map((candidate) => ({ candidate, key: order(candidate) }))
+    .sort((a, b) => {
+      const index = a.key.findIndex((value, i) => value !== b.key[i]);
+      return index === -1 ? 0 : a.key[index]! - b.key[index]!;
+    })
+    .map(({ candidate }) => candidate);
+}
+
+/**
+ * Søker etter priskandidater. Kassalapp sorterer ikke etter relevans, så for vanlige råvarer («sukker»,
+ * «melk») ligger hverdagsvaren bak de hundre første treffene. Er det brede søket kuttet, søker vi derfor
+ * også i varekategorier som heter det samme som søkeordet, og slår treffene sammen. Oppgir agenten selv en
+ * kategori, brukes bare den.
+ */
+export async function searchPriceProducts(input: {
+  query: string;
+  category?: string;
+  search: (query: string, category?: string) => Promise<KassalappSearchPage>;
+  /** Om kvoten tillater et ekstra søk nå. */
+  canSearchAgain: () => boolean;
+}): Promise<KassalappSearchPage> {
+  const { query, category, search } = input;
+  const page = await search(query, category);
+  const canUseAsCategory = query.length >= KASSALAPP_CATEGORY_MIN_LENGTH && !/\d/.test(query);
+  if (!page.hasMore || category !== undefined || !canUseAsCategory || !input.canSearchAgain()) {
+    return page;
+  }
+  try {
+    const inCategory = await search(query, query);
+    return { products: [...page.products, ...inCategory.products], hasMore: true };
+  } catch {
+    return page; // Det brede søket er fortsatt gyldig, og svaret sier at det finnes flere treff.
+  }
+}
+
+/** Enkel grense for antall kall i et glidende vindu. `take` gir 0 når kallet er lov, ellers sekunder å vente. */
+export function createCallLimiter(limit: number, windowMs: number) {
+  const calls: number[] = [];
+  return {
+    take(now: number): number {
+      while (calls.length > 0 && now - calls[0]! >= windowMs) calls.shift();
+      if (calls.length >= limit) return Math.ceil((calls[0]! + windowMs - now) / 1000);
+      calls.push(now);
+      return 0;
+    },
+  };
+}
+
+/** Svaret til agenten når søkekvoten er brukt opp, med hvor lenge den må vente. */
+export function rateLimitMessage(seconds: number): string {
+  return `For mange kall til Kassalapp akkurat nå. Prøv igjen om ${seconds} sekunder.`;
+}
+
+/** Svaret til agenten når et Kassalapp-kall feiler. */
+export function kassalappErrorMessage(error: unknown): string {
+  return error instanceof KassalappRateLimitError
+    ? rateLimitMessage(error.retryAfterSeconds)
+    : "Kassalapp svarte ikke. Prøv igjen om litt.";
 }
 
 export type ObserveOutcome =
@@ -165,10 +315,7 @@ export type ObserveOutcome =
 
 /**
  * Regner ut en prisversjon fra strekkodene agenten valgte. Hver strekkode hentes på nytt fra Kassalapp
- * (`fetchByEan`), og butikken i midten (nedre median av kr/kg) gjelder for varen. Laveste pris lot en
- * enkelt utsalgsbutikk eller avvikende pakning styre tallet (pilotfunn 2026-12-09); midten er robust mot
- * én avviker i hver retning og er fortsatt en ekte observasjon fra én butikk. Første strekkode er
- * hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
+ * (`fetchByEan`), og butikken i midten (`typicalByPrice`) gjelder for varen. Første strekkode er hovedvaren; alle varene sammen gir «typisk spenn» (ADR 0080).
  */
 export async function observeFromEans(input: {
   ingredientId: string;
@@ -182,8 +329,8 @@ export async function observeFromEans(input: {
     let products: KassalappProduct[];
     try {
       products = await input.fetchByEan(ean);
-    } catch {
-      return { ok: false, code: "error", message: "Kassalapp svarte ikke. Prøv igjen om litt." };
+    } catch (error) {
+      return { ok: false, code: "error", message: kassalappErrorMessage(error) };
     }
     const rows = products
       .map((product) =>
@@ -195,9 +342,8 @@ export async function observeFromEans(input: {
           input.retrievedAt,
         ),
       )
-      .filter((row): row is PriceObservation => row !== undefined)
-      .sort((a, b) => a.nokPerKg - b.nokPerKg);
-    const typical = rows[Math.floor((rows.length - 1) / 2)];
+      .filter((row): row is PriceObservation => row !== undefined);
+    const typical = typicalByPrice(rows);
     if (!typical) {
       const first = products[0];
       const failed = first ? priceOf(first, input.ctx) : undefined;

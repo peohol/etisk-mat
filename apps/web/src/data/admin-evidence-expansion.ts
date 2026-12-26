@@ -5,29 +5,21 @@
 // modul uten database, så den kan enhetstestes; lesingen bor i `lib/supabase/ingredient-admin-evidence.ts`.
 import { createHash } from "node:crypto";
 import {
+  canonicalizeRows,
   groupEvidenceByIngredient,
   preferDbEvidence,
   relevantDbAdminEvidence,
+  stableJson,
   type EvidenceItem,
 } from "@etisk-mat/domain";
+import { ingredientIdentity } from "./ingredient-id-bridge";
+import { loadPipelineReference } from "./pipeline-reference";
 
 export interface AdminEvidenceExpansion {
   /** Bevisene per ingrediens-id, DB foran filene for samme ingrediens og dimensjon. */
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Innholdssignatur av DB-bevisene (for cache-nøkler). «seed» når databasen ikke har noen. */
   signature: string;
-}
-
-/** Stabil JSON med sorterte nøkler, så samme innhold alltid gir samme tekst. */
-function stableJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
-  if (value !== null && typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
 }
 
 /**
@@ -67,4 +59,27 @@ export function expandAdminEvidence(
     merged.set(ingredientId, preferDbEvidence(merged.get(ingredientId) ?? [], dbItems));
   }
   return { evidenceByIngredientId: merged, signature: signatureOf(relevant) };
+}
+
+/** DB-bevis på den ene ingrediens-id-en (#608); en fil-id-rad går foran en UUID-rad for samme dimensjon. */
+export function onCanonicalEvidenceIds(dbEvidence: readonly EvidenceItem[]): EvidenceItem[] {
+  return canonicalizeRows(dbEvidence, ingredientIdentity, {
+    idOf: (item) => item.subjectId ?? "",
+    withId: (item, subjectId) => ({ ...item, subjectId }),
+    discriminator: (item) => item.dimension ?? "",
+  });
+}
+
+/**
+ * Bevisene appen skårer oppskriftene med: DB-bevisene foran de committede filbevisene, på den ene
+ * ingrediens-id-en. Felles for live-appen og fasittesten (#635), så testen aldri regner med et annet
+ * grunnlag enn brukeren ser.
+ */
+export function appAdminEvidenceExpansion(
+  dbEvidence: readonly EvidenceItem[],
+): AdminEvidenceExpansion {
+  return expandAdminEvidence(
+    loadPipelineReference().adminEvidence,
+    onCanonicalEvidenceIds(dbEvidence),
+  );
 }

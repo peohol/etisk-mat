@@ -12,7 +12,7 @@ import {
   KASSALAPP_PRICE_DENYLIST,
   productsByEan,
   readApiToken,
-  searchProducts,
+  searchProductPage,
 } from "@etisk-mat/public-data";
 import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
 import { canonicalIngredientId, ingredientIdentity } from "@/data/ingredient-id-bridge";
@@ -24,16 +24,20 @@ import { expandPriceSnapshots, SEED_PRICE_EXPANSION } from "@etisk-mat/public-da
 import type { SupabaseIngredientPriceSnapshotRepository } from "@etisk-mat/repository";
 import {
   agentPriceSnapshot,
+  createCallLimiter,
   describePriceObservation,
   ingredientIdsForBarcode,
   isSameAgentPriceFill,
+  kassalappErrorMessage,
   observeFromEans,
   presentCurrentPrice,
   priceMassContext,
   priceWriteBlocker,
   priceAssumptionNotes,
+  rankPriceCandidates,
+  rateLimitMessage,
+  searchPriceProducts,
   storedPriceRationale,
-  toPriceCandidate,
 } from "./price-fill-core";
 import { ruleAllowsDrainedFraction, ruleAllowsWaterDensity } from "./gap-rules";
 import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
@@ -44,17 +48,14 @@ import { loadDecidedClarificationRules } from "@/lib/supabase/clarifications";
  * `ingredient_price_snapshots`. Skåring og ingrediensside leser gjeldende versjon per forespørsel.
  */
 
+/** Nok til at hverdagsvarene er med, uten at svaret blir tungt å lese for agenten. */
 const MAX_CANDIDATES = 30;
-/** Skåner Kassalapp-kvoten (gratis-tilgangen): enkel grense per serverinstans. */
-const SEARCH_LIMIT_PER_MINUTE = 20;
-const recentSearches: number[] = [];
-
-function takeSearchSlot(now = Date.now()): boolean {
-  while (recentSearches.length > 0 && now - recentSearches[0]! > 60_000) recentSearches.shift();
-  if (recentSearches.length >= SEARCH_LIMIT_PER_MINUTE) return false;
-  recentSearches.push(now);
-  return true;
-}
+/**
+ * Søk mot Kassalapp per minutt og serverinstans. Kvoten er 60 kall i minuttet for hele nøkkelen; resten er
+ * til strekkodeoppslagene når en pris lagres.
+ */
+const SEARCH_LIMIT_PER_MINUTE = 40;
+const searchLimiter = createCallLimiter(SEARCH_LIMIT_PER_MINUTE, 60_000);
 const AGENT_CREATED_BY_FALLBACK = "agent-api";
 
 const NO_TOKEN_REASON =
@@ -241,14 +242,7 @@ export async function revertPriceFill(input: {
 
 export function createWebPricePort(): PricePort {
   return {
-    async searchCandidates({ ingredient: key, query }) {
-      if (!takeSearchSlot()) {
-        return {
-          ok: false,
-          code: "unavailable",
-          message: `For mange prissøk akkurat nå (maks ${SEARCH_LIMIT_PER_MINUTE} i minuttet). Vent litt og prøv igjen.`,
-        };
-      }
+    async searchCandidates({ ingredient: key, query, category }) {
       const ingredient = await findIngredient(key);
       if (!ingredient) return { ok: false, code: "not_found", message: "Fant ikke ingrediensen." };
       const blocked = priceGapBlockedReason(ingredient.id);
@@ -259,19 +253,33 @@ export function createWebPricePort(): PricePort {
           message: blocked,
         };
       }
-      let products;
-      try {
-        products = await searchProducts(query);
-      } catch {
-        return { ok: false, code: "error", message: "Kassalapp svarte ikke. Prøv igjen om litt." };
+      const waitSeconds = searchLimiter.take(Date.now());
+      if (waitSeconds > 0) {
+        return { ok: false, code: "unavailable", message: rateLimitMessage(waitSeconds) };
       }
-      const ctx = await massContextFor(ingredient);
+      let page;
+      try {
+        page = await searchPriceProducts({
+          query,
+          ...(category !== undefined ? { category } : {}),
+          search: (text, within) =>
+            searchProductPage(text, within !== undefined ? { category: within } : {}),
+          canSearchAgain: () => searchLimiter.take(Date.now()) === 0,
+        });
+      } catch (error) {
+        return { ok: false, code: "error", message: kassalappErrorMessage(error) };
+      }
+      const candidates = rankPriceCandidates(
+        page.products,
+        query,
+        await massContextFor(ingredient),
+      );
       return {
         ok: true,
         ingredient: { id: ingredient.id, slug: ingredient.slug, name: ingredient.canonicalName },
-        candidates: products
-          .slice(0, MAX_CANDIDATES)
-          .map((product) => toPriceCandidate(product, ctx)),
+        candidates: candidates.slice(0, MAX_CANDIDATES),
+        productsFound: candidates.length,
+        moreInKassalapp: page.hasMore,
       };
     },
 

@@ -1,6 +1,6 @@
 {
   "recipeSlug": "speilegg",
-  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris kontrollert av Kunnskap 14.12.2026 (#623).",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623). Pepper og havsalt fra redaktørendringen lagt til og summene regnet ut på nytt av Kunnskap 26.12.2026 (#649).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i speilegg.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -71,72 +71,249 @@
           "calculation": "55 g × 4,67 ÷ 1000 = 0,25685 kg CO2e"
         },
         "nok": {
+          "value": 3.411111,
+          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): «Egg Frittgående 18stk S/M First Price», Meny, 61,40 kr / (18 stk × 0,055 kg) (62,0202 kr/kg)",
+          "calculation": "55 g × 62,0202 kr/kg ÷ 1000 = 3,411111 kr"
+        },
+        "nok_low": {
+          "value": 3.411111,
+          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Egg Frittgående 18stk S/M First Price», Meny, 61,40 kr / (18 stk × 0,055 kg) (62,0202 kr/kg)",
+          "calculation": "55 g × 62,0202 kr/kg ÷ 1000 = 3,411111 kr"
+        },
+        "nok_high": {
+          "value": 5.65,
+          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): øvre spenn: Egg Frittgående M/L 6pk Prior, 33,90 kr / (6 stk × 0,055 kg) (102,7273 kr/kg)",
+          "calculation": "55 g × 102,7273 kr/kg ÷ 1000 = 5,65 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 0.25,
+        "displayUnit": "ts",
+        "canonicalQuantity": 1.25,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "note": "Strø på"
+      },
+      "grams": {
+        "value": 0.75,
+        "source": "Matvaretabellen 12.111",
+        "calculation": "¼ ts (1,25 ml): 1,25 ml × 0,60 g/ml (12.111: 1 ts = 3 g) = 0,75 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 2.0775,
+          "source": "Matvaretabellen 12.111: 277 kcal per 100 g",
+          "calculation": "0,75 g × 277 ÷ 100 = 2,0775 kcal"
+        },
+        "g_protein": {
+          "value": 0.078,
+          "source": "Matvaretabellen 12.111: 10,4 g per 100 g",
+          "calculation": "0,75 g × 10,4 ÷ 100 = 0,078 g"
+        },
+        "g_fat": {
+          "value": 0.02475,
+          "source": "Matvaretabellen 12.111: 3,3 g per 100 g",
+          "calculation": "0,75 g × 3,3 ÷ 100 = 0,02475 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0105,
+          "source": "Matvaretabellen 12.111: 1,4 g per 100 g",
+          "calculation": "0,75 g × 1,4 ÷ 100 = 0,0105 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.29025,
+          "source": "Matvaretabellen 12.111: 38,7 g per 100 g",
+          "calculation": "0,75 g × 38,7 ÷ 100 = 0,29025 g"
+        },
+        "g_sugar": {
+          "value": 0.0045,
+          "source": "Matvaretabellen 12.111: 0,6 g per 100 g",
+          "calculation": "0,75 g × 0,6 ÷ 100 = 0,0045 g"
+        },
+        "g_fiber": {
+          "value": 0.1875,
+          "source": "Matvaretabellen 12.111: 25 g per 100 g",
+          "calculation": "0,75 g × 25 ÷ 100 = 0,1875 g"
+        },
+        "g_salt": {
+          "value": 0.00075,
+          "source": "Matvaretabellen 12.111: 0,1 g per 100 g",
+          "calculation": "0,75 g × 0,1 ÷ 100 = 0,00075 g"
+        },
+        "kg_co2e": {
           "missing": true,
-          "reason": "Ingen gjeldende pris skåringen bruker. Databasen har en eldre redaktørpris i ingredient_admin_evidence (98,33 kr/kg, juli 2026), men oppskriftsskåringen leser bare prisrader (DB_ADMIN_EVIDENCE_DIMENSIONS = klima), og den eldre prisen skjuler hullet så agenter ikke kan fylle det (#628)"
+          "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
+        },
+        "nok": {
+          "value": 0.455769,
+          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», SPAR, 7,90 kr / 0,013 kg (607,6923 kr/kg)",
+          "calculation": "0,75 g × 607,6923 kr/kg ÷ 1000 = 0,455769 kr"
+        },
+        "nok_low": {
+          "value": 0.40875,
+          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): nedre spenn: Santa Maria Malt Sort Pepper 20g, 10,90 kr / 0,02 kg (545 kr/kg)",
+          "calculation": "0,75 g × 545 kr/kg ÷ 1000 = 0,40875 kr"
+        },
+        "nok_high": {
+          "value": 0.520109,
+          "source": "DB-prisrad (ingredient_price_snapshots bad2f25d, Kassalapp 26.12.2026): øvre spenn: Pepper Sort Malt 46g glass Hindu, 31,90 kr / 0,046 kg (693,4783 kr/kg)",
+          "calculation": "0,75 g × 693,4783 kr/kg ÷ 1000 = 0,520109 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-havsalt",
+        "displayQuantity": 0.25,
+        "displayUnit": "ts",
+        "canonicalQuantity": 1.25,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      "grams": {
+        "value": 1.625,
+        "source": "Matvaretabellen 12.026",
+        "calculation": "¼ ts (1,25 ml): 1,25 ml × 1,30 g/ml (12.026: 1 dl = 130 g) = 1,625 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.026: 0 kcal per 100 g",
+          "calculation": "1,625 g × 0 ÷ 100 = 0 kcal"
+        },
+        "g_protein": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "1,625 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "1,625 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "1,625 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "1,625 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "1,625 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.026: 0 g per 100 g",
+          "calculation": "1,625 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 1.5275,
+          "source": "Matvaretabellen 12.026: 94 g per 100 g",
+          "calculation": "1,625 g × 94 ÷ 100 = 1,5275 g"
+        },
+        "kg_co2e": {
+          "missing": true,
+          "reason": "Ingen klimatall: ikke aktuelt/hull (salt, vann og tørket krydder er «ikke aktuelt» etter regel a76136bb; ellers dokumentert hull)"
+        },
+        "nok": {
+          "value": 0.052812,
+          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): «Havsalt Fint 1kg Confecta», SPAR, 32,50 kr / 1 kg (32,5 kr/kg)",
+          "calculation": "1,625 g × 32,5 kr/kg ÷ 1000 = 0,052812 kr"
+        },
+        "nok_low": {
+          "value": 0.052812,
+          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Havsalt Fint 1kg Confecta», SPAR, 32,50 kr / 1 kg (32,5 kr/kg)",
+          "calculation": "1,625 g × 32,5 kr/kg ÷ 1000 = 0,052812 kr"
+        },
+        "nok_high": {
+          "value": 0.09945,
+          "source": "DB-prisrad (ingredient_price_snapshots df701077, Kassalapp 26.12.2026): øvre spenn: Havsalt Fint 750g Confecta, 45,90 kr / 0,75 kg (61,2 kr/kg)",
+          "calculation": "1,625 g × 61,2 kr/kg ÷ 1000 = 0,09945 kr"
         }
       }
     }
   ],
   "perServing": {
     "kcal": {
-      "value": 81.95,
+      "value": 84.0275,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 81,95 kcal"
+      "calculation": "(81,95 + 2,0775 + 0) ÷ 1 porsjon = 84,0275 kcal"
     },
     "g_protein": {
-      "value": 7.15,
+      "value": 7.228,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 7,15 g"
+      "calculation": "(7,15 + 0,078 + 0) ÷ 1 porsjon = 7,228 g"
     },
     "g_fat": {
-      "value": 5.885,
+      "value": 5.90975,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 5,885 g"
+      "calculation": "(5,885 + 0,02475 + 0) ÷ 1 porsjon = 5,90975 g"
     },
     "g_saturated_fat": {
-      "value": 1.65,
+      "value": 1.6605,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 1,65 g"
+      "calculation": "(1,65 + 0,0105 + 0) ÷ 1 porsjon = 1,6605 g"
     },
     "g_carbohydrate": {
-      "value": 0.165,
+      "value": 0.45525,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,165 g"
+      "calculation": "(0,165 + 0,29025 + 0) ÷ 1 porsjon = 0,45525 g"
     },
     "g_sugar": {
-      "value": 0.165,
+      "value": 0.1695,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,165 g"
+      "calculation": "(0,165 + 0,0045 + 0) ÷ 1 porsjon = 0,1695 g"
     },
     "g_fiber": {
-      "value": 0,
+      "value": 0.1875,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 0 g"
+      "calculation": "(0 + 0,1875 + 0) ÷ 1 porsjon = 0,1875 g"
     },
     "g_salt": {
-      "value": 0.22,
+      "value": 1.74825,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,22 g"
+      "calculation": "(0,22 + 0,00075 + 1,5275) ÷ 1 porsjon = 1,74825 g"
     },
     "kg_co2e": {
       "value": 0.25685,
       "source": "Sum av linjenes klimabidrag (se linjene)",
-      "calculation": "Sum over linjene ÷ 1 porsjoner = 0,25685 kg CO2e"
+      "calculation": "(0,25685) ÷ 1 porsjon = 0,25685 kg CO2e"
     },
     "nok": {
-      "missing": true,
-      "reason": "Bare 0 % av massen har pris (delsum 0 kr per porsjon); det reelle beløpet er ukjent"
+      "value": 3.919692,
+      "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
+      "calculation": "(3,411111 + 0,455769 + 0,052812) ÷ 1 porsjon = 3,919692 kr"
+    },
+    "nok_low": {
+      "value": 3.872673,
+      "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
+      "calculation": "(3,411111 + 0,40875 + 0,052812) ÷ 1 porsjon = 3,872673 kr"
+    },
+    "nok_high": {
+      "value": 6.269559,
+      "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
+      "calculation": "(5,65 + 0,520109 + 0,09945) ÷ 1 porsjon = 6,269559 kr"
     }
   },
   "completeness": {
     "nutrition": true,
     "environment": true,
-    "price": false
+    "price": true
   },
   "notes": [
-    "Masse per porsjon: 55 g. Prisdekning (andel av massen med pris): 0 %.",
+    "Masse per porsjon: 57,375 g. Prisdekning (andel av massen med pris): 100 %.",
+    "Linjene er de nettstedet bruker: oppskriftsfila har bare egget, og en redaktørendring i databasen (recipe_overrides, 04.07.2026) legger til ¼ ts pepper og ¼ ts havsalt. Fasiten hadde bare egget til 26.12.2026 (#649).",
+    "Klima: pepper og havsalt er «ikke aktuelt» (regel a76136bb), så klimatallet er komplett.",
     "Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.",
     "Egg: 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.",
-    "Pris (oppdatert 14.12.2026, #623): Egg mangler fortsatt pris i skåringen, så prisen er «mangler», ikke 0 kr. Databasen har en eldre redaktørpris (ingredient_admin_evidence, 98,33 kr/kg, 2026-07-04), men oppskriftsskåringen bruker den ikke, og den skjuler hullet så agentene ikke kan fylle det (#628)."
+    "Pris (oppdatert 26.12.2026, #623): Ett egg koster pakkeprisen delt på antallet, 61,40 kr ÷ 18 = 3,41 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Nedre spenn er trolig for høyt: KIWI selger samme pakning for 39,90 kr, men den raden mangler antall i Kassalapp og faller ut."
   ]
 }

@@ -5,6 +5,11 @@
  * prisliste-fixturen. Den brukes både av batch-/CLI-skriptene og av auto-innhentingen
  * (`acquire-gaps` i apps/worker) som et BEST-EFFORT-steg.
  *
+ * BARE KURATERTE VARER: en pris lagres automatisk bare for en vare noen har valgt (pinnet strekkode i
+ * `KASSALAPP_INGREDIENT_MAP`). Et søk på ingrediensnavnet sier ikke at varen ER ingrediensen («tomat» ga
+ * barnemat, «melk» soyadessert), så uten kuratert vare står prisen som et synlig hull til en agent velger
+ * vare med `fill_gap` og en uavhengig kontrollør ser den.
+ *
  * BEST-EFFORT (ADR 0089): pris er IKKE en del av fullstendighets-gaten. Mangler nøkkel/egress, finnes
  * ingen produkt-treff, eller feiler nettverket – da hopper vi skadefritt over (status forklarer hvorfor)
  * og skriver INGENTING. Vi fabrikkerer aldri priser.
@@ -20,7 +25,6 @@ import {
   currentPriceNok,
   productsByEan,
   readApiToken,
-  searchProducts,
   type KassalappClientOptions,
   type KassalappProduct,
 } from "./api";
@@ -28,8 +32,6 @@ import { productPricePerKg, type PricePerKgContext } from "./price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ingredientMap";
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
-import { uncuratedNameSearchExcludes } from "./nameSearchExclusions";
-import { computePriceBand } from "./priceBand";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const SELECTION_FILE = "kassalapp-price-selection.json";
@@ -46,7 +48,9 @@ export type PriceAcquireStatus =
   | "acquired"
   /** Ingrediensen hadde allerede en prisrad i snapshotet – ingenting skrevet. */
   | "already_present"
-  /** Fant ingen konverterbar pris (ingen treff / mangler vekt-enhet / mangler tetthet-stykk). */
+  /** Ingrediensen har ingen kuratert vare – prisen står som hull til en agent velger vare. */
+  | "no_curated_product"
+  /** Den kuraterte varen ga ingen konverterbar pris (ingen treff / mangler vekt-enhet / tetthet-stykk). */
   | "no_match"
   /** Ingen API-nøkkel i miljøet – best-effort hopp (ingen nettverkskall). */
   | "no_token"
@@ -58,14 +62,8 @@ export type PriceAcquireStatus =
 export interface PriceAcquireResult {
   status: PriceAcquireStatus;
   ingredientId: string;
-  /** NOK/kg ved `acquired`/`already_present` (hovedtallet – laveste representative hverdagsvare). */
+  /** NOK/kg ved `acquired`/`already_present` (laveste butikkpris for den kuraterte varen). */
   nokPerKg?: number;
-  /** Nedre «typisk» kr/kg (trimmet bånd fra sammenlignbare hverdagsvarer), når et bånd finnes. */
-  nokPerKgLow?: number;
-  /** Øvre «typisk» kr/kg, når et bånd finnes. */
-  nokPerKgHigh?: number;
-  /** Antall sammenlignbare varer båndet bygger på, når et bånd finnes. */
-  bandSampleSize?: number;
   /** Det valgte produktets navn (for rapporten), ved treff. */
   productName?: string;
   /** Butikk (for rapporten), ved treff. */
@@ -77,11 +75,6 @@ export interface PriceAcquireResult {
 export interface PriceAcquireOptions {
   /** Ingrediensen prisen skal hentes for (Matvaretabellen-id, f.eks. ing-mvt-melk). */
   ingredientId: string;
-  /**
-   * Søkenavn brukt KUN når ingrediensen ikke står i den kuraterte mappingen (fallback-søk). Kan
-   * utelates – da forsøkes bare den kuraterte mappingen, og ukjente ingredienser gir «no_match».
-   */
-  name?: string;
   /** Tetthet (g/ml = kg/l) for volum→masse, fra Matvaretabellen-ingrediensen. */
   densityGramPerMl?: number;
   /** Gram per stykk for stykk→masse, fra Matvaretabellen-ingrediensen. */
@@ -102,7 +95,7 @@ export interface PriceAcquireOptions {
   retrievedAt?: string;
   /**
    * Overstyr den kuraterte mappingen (test). Default: `KASSALAPP_INGREDIENT_MAP`. Slås opp på
-   * ingrediens-id; en oppføring her foretrekkes (EAN-oppslag) framfor navne-søket.
+   * ingrediens-id; uten oppføring hentes ingen pris.
    */
   mapping?: readonly KassalappIngredientMapping[];
 }
@@ -146,18 +139,10 @@ export function kassalappProductToObservation(
 
 /**
  * Henter pris for ÉN ingrediens fra Kassalapp og skriver en snapshot-rad. Kaster ALDRI – enhver
- * mangel/feil returneres som en status (best-effort, ADR 0090/0089). Strategi (samme som batch-
- * skriptet): finnes ingrediensen i den kuraterte mappingen brukes det pinnede EAN-oppslaget (med
- * navne-søk som reserve); ellers et rent navne-søk. Av de konverterbare treffene velges
- * DETERMINISTISK den laveste gyldige NOK/kg som hovedtall (beste tilgjengelige pris).
- *
- * «Typisk spenn» (ADR 0080): for det ukuraterte navne-søket – der treffene ER sammenlignbare
- * HVERDAGSvarer (samme brede søk, økologisk/premium/bearbeidet allerede luket av
- * `uncuratedNameSearchExcludes`) – bygges i tillegg et trimmet kr/kg-bånd fra NETTOPP DE PRODUKTENE
- * vi allerede hentet (`computePriceBand`, forankret i hovedtallet). Ingen ekstra nettverkskall. Slik
- * refererer også gap-fyll-/auto-innhentingen (ADR 0090/0147) et spenn med Kassalapp som kilde – ikke
- * bare ett enkeltprodukt. Den kuraterte mappingens EAN-oppslag gir bare samme produkt per butikk (ikke
- * et vareutvalg), så der overlates det rikere båndet fortsatt til batch-skriptet.
+ * mangel/feil returneres som en status (best-effort, ADR 0090/0089). Prisen hentes bare for den
+ * kuraterte varen (pinnet EAN-oppslag). Av butikkene som har varen, velges DETERMINISTISK den laveste
+ * gyldige NOK/kg. Oppslaget gir samme produkt per butikk (ikke et vareutvalg), så «typisk spenn»
+ * (ADR 0080) overlates til batch-skriptet og til agentens valg av sammenlignbare varer.
  */
 export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceAcquireResult> {
   const { ingredientId } = opts;
@@ -197,6 +182,13 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
   const mapping = (opts.mapping ?? Array.from(MAPPING_BY_INGREDIENT_ID.values())).find(
     (m) => m.ingredientId === ingredientId,
   );
+  if (!mapping) {
+    return {
+      status: "no_curated_product",
+      ingredientId,
+      message: `${ingredientId} har ingen kuratert vare – prisen står som hull til en agent velger vare med fill_gap.`,
+    };
+  }
   const ctx: PricePerKgContext = {
     ...(opts.densityGramPerMl !== undefined ? { densityGramPerMl: opts.densityGramPerMl } : {}),
     ...(opts.gramPerPiece !== undefined ? { gramPerPiece: opts.gramPerPiece } : {}),
@@ -209,58 +201,16 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
   };
 
   const candidates: KassalappPriceSelectionRow[] = [];
-  // kr/kg for de sammenlignbare hverdagsvarene «typisk spenn» skal bygge på. Settes KUN for det
-  // ukuraterte navne-søket, der treffene faktisk er ulike varer (ikke samme EAN per butikk).
-  let bandValues: number[] | undefined;
   try {
-    if (mapping) {
-      // 1) Pinnet EAN – stabil produktidentitet, flere butikker.
-      for (const product of await productsByEan(mapping.ean, client)) {
-        const row = kassalappProductToObservation(
-          ingredientId,
-          mapping.ean,
-          product,
-          ctx,
-          retrievedAt,
-        );
-        if (row) candidates.push(row);
-      }
-      // 2) Reserve: navne-søk filtrert på `match`, kun hvis EAN-oppslaget ikke ga noe konverterbart.
-      if (candidates.length === 0) {
-        const needle = mapping.match.toLowerCase();
-        for (const product of await searchProducts(mapping.search, client)) {
-          if (!product.name.toLowerCase().includes(needle)) continue;
-          const row = kassalappProductToObservation(
-            ingredientId,
-            mapping.ean,
-            product,
-            ctx,
-            retrievedAt,
-          );
-          if (row) candidates.push(row);
-        }
-      }
-    } else if (opts.name && opts.name.trim().length > 0) {
-      // Ukjent ingrediens (ikke i mappingen): rent navne-søk, ingen EAN. Søket er ufiltrert av
-      // natur, så de kuraterte unntakene (Fase A-funn #6) luker falske sammensetninger («erter» ⊂
-      // «Kikerter») og ikke-representative produkter (bearbeidet/premium/barnemat) FØR prisvalget –
-      // uten å røre lovlig sammensetnings-matching («melk» → «Lettmelk»). Heller ærlig `no_match`
-      // enn en feil pris (prinsipp 9).
-      const excludes = uncuratedNameSearchExcludes(opts.name);
-      for (const product of await searchProducts(opts.name, client)) {
-        const productName = product.name.toLowerCase();
-        if (excludes.some((marker) => productName.includes(marker))) continue;
-        const row = kassalappProductToObservation(
-          ingredientId,
-          undefined,
-          product,
-          ctx,
-          retrievedAt,
-        );
-        if (row) candidates.push(row);
-      }
-      // Alle de konverterbare, hverdagsvare-filtrerte treffene er grunnlaget for «typisk spenn».
-      bandValues = candidates.map((row) => row.nokPerKg);
+    for (const product of await productsByEan(mapping.ean, client)) {
+      const row = kassalappProductToObservation(
+        ingredientId,
+        mapping.ean,
+        product,
+        ctx,
+        retrievedAt,
+      );
+      if (row) candidates.push(row);
     }
   } catch (error) {
     // Nettverks-/API-feil (401, 429, host not in allowlist, …): skadefritt hopp.
@@ -275,27 +225,13 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     return {
       status: "no_match",
       ingredientId,
-      message: mapping
-        ? `Ingen konverterbar pris for ${ingredientId} (EAN ${mapping.ean}/«${mapping.search}»).`
-        : `Ingen prismapping/treff for ${ingredientId}${opts.name ? ` («${opts.name}»)` : ""}.`,
+      message: `Ingen konverterbar pris for ${ingredientId} (EAN ${mapping.ean}).`,
     };
   }
 
-  // Deterministisk: laveste gyldige NOK/kg (beste tilgjengelige pris) som hovedtall. Kloner raden så en
-  // ev. bånd-berikelse under ikke muterer et delt objekt.
+  // Deterministisk: laveste gyldige NOK/kg blant butikkene som har den kuraterte varen.
   candidates.sort((a, b) => a.nokPerKg - b.nokPerKg);
-  const best: KassalappPriceSelectionRow = { ...candidates[0]! };
-
-  // «Typisk spenn» (ADR 0080): trimmet bånd fra de sammenlignbare hverdagsvarene vi allerede hentet
-  // (kun det ukuraterte navne-søket). Forankret i hovedtallet; for tynt grunnlag ⇒ intet bånd.
-  if (bandValues && bandValues.length > 0) {
-    const band = computePriceBand(bandValues, best.nokPerKg);
-    if (band) {
-      best.nokPerKgLow = band.low;
-      best.nokPerKgHigh = band.high;
-      best.bandSampleSize = band.sampleSize;
-    }
-  }
+  const best = candidates[0]!;
 
   if (!opts.dryRun) {
     const next = existing.filter((r) => r.ingredientId !== ingredientId);
@@ -306,19 +242,12 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`, "utf8");
   }
 
-  const bandNote =
-    best.nokPerKgLow !== undefined && best.nokPerKgHigh !== undefined
-      ? ` (typisk ${best.nokPerKgLow}–${best.nokPerKgHigh} kr/kg, n=${best.bandSampleSize})`
-      : "";
   return {
     status: "acquired",
     ingredientId,
     nokPerKg: best.nokPerKg,
-    ...(best.nokPerKgLow !== undefined ? { nokPerKgLow: best.nokPerKgLow } : {}),
-    ...(best.nokPerKgHigh !== undefined ? { nokPerKgHigh: best.nokPerKgHigh } : {}),
-    ...(best.bandSampleSize !== undefined ? { bandSampleSize: best.bandSampleSize } : {}),
     productName: best.productName,
     store: best.store ?? undefined,
-    message: `Pris: ${ingredientId} → ${best.nokPerKg} kr/kg${bandNote} (${best.store ?? "?"}; ${best.productName}).`,
+    message: `Pris: ${ingredientId} → ${best.nokPerKg} kr/kg (${best.store ?? "?"}; ${best.productName}).`,
   };
 }

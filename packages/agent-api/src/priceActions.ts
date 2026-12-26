@@ -44,11 +44,25 @@ export const PRICE_GAP_OPTIONS_NOTE = {
   howTo: `Pris har ingen fast liste. Søk med price_candidates (prøv synonymer, stavemåter og produktnavn), velg en representativ hverdagsvare og gi strekkoden som lookupKey. Legg gjerne til opptil ${PRICE_LOOKUP_MAX_EANS - 1} sammenlignbare hverdagsvarer etter komma for «typisk spenn», f.eks. «7038010000737,7311041013663». Spennvarer som ligger for langt fra hovedvaren, utelates, og svaret sier fra om det. Koden henter varene på nytt og regner ut prisen; du oppgir aldri tall.`,
 };
 
+/** Prisen for en vare i én butikk. */
+export interface PriceCandidateStore {
+  store: string | null;
+  packagePriceNok: number | null;
+  nokPerKg: number | null;
+}
+
+/**
+ * Én vare (strekkode) i Kassalapp. Pakning, pris og kr/kg gjelder butikken i midten (`store`), samme regel
+ * som når prisen lagres; `stores` viser alle butikkene.
+ */
 export interface PriceCandidate {
   ean: string | null;
   name: string;
   brand: string | null;
+  /** Kassalapps varekategori, bred til smal. Mangler for mange varer og er iblant feil. */
+  category: string | null;
   store: string | null;
+  stores: PriceCandidateStore[];
   packageWeight: number | null;
   packageUnit: string | null;
   /** Pakningen er avrent vekt (varen ligger i lake/olje), ikke nettovekt med væske. */
@@ -67,6 +81,10 @@ export type PriceSearchOutcome =
       ok: true;
       ingredient: { id: string; slug: string; name: string };
       candidates: PriceCandidate[];
+      /** Antall ulike varer som ble hentet; kan være flere enn `candidates` viser. */
+      productsFound: number;
+      /** Kassalapp har flere treff enn de som ble hentet (kilden oppgir ikke hvor mange). */
+      moreInKassalapp: boolean;
     }
   | { ok: false; code: "not_found" | "unavailable" | "ineligible" | "error"; message: string };
 
@@ -105,7 +123,12 @@ export interface PricePort {
   currentPrice(ingredient: { id: string; slug: string }): Promise<IngredientCurrentPrice | null>;
   /** Id-ene til ingrediensene der en strekkode inngår i gjeldende pris (for search). */
   ingredientKeysForBarcode(ean: string): Promise<ReadonlySet<string>>;
-  searchCandidates(input: { ingredient: string; query: string }): Promise<PriceSearchOutcome>;
+  searchCandidates(input: {
+    ingredient: string;
+    query: string;
+    /** Avgrenser til varekategorier som inneholder teksten. */
+    category?: string;
+  }): Promise<PriceSearchOutcome>;
   /**
    * Legger inn en ny prisversjon for en ingrediens som allerede har pris (oppdatering). Hull fylles med
    * fill_gap; begge går gjennom samme utregning og lagring.
@@ -159,22 +182,63 @@ export async function ingredientKeysForBarcodeQuery(
   return ports.prices.ingredientKeysForBarcode(query.trim());
 }
 
+/** Sier fra når agenten ikke ser alle treffene, og hva den kan gjøre; null når lista er hel. */
+export function priceSearchNote(result: {
+  shown: number;
+  productsFound: number;
+  moreInKassalapp: boolean;
+}): string | null {
+  const cut = result.shown < result.productsFound;
+  if (!cut && !result.moreInKassalapp) return null;
+  return [
+    cut
+      ? `Viser ${result.shown} av ${result.productsFound} varer; de minst relevante er utelatt.`
+      : null,
+    result.moreInKassalapp ? "Kassalapp har flere treff enn de som ble hentet." : null,
+    "Mangler hverdagsvaren, søk smalere (f.eks. med pakningsstørrelse) eller avgrens med category.",
+  ]
+    .filter((part) => part !== null)
+    .join(" ");
+}
+
 export const PRICE_ACTIONS: ActionDefinition[] = [
   {
     name: "price_candidates",
     description:
-      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Prøv flere søkeord: synonymer, stavemåter, produktnavn og pakningsstørrelser. Du får strekkode, pakning, pakkepris og kodens utregnede kr/kg per vare, og flagg for varer som ikke er vanlige hverdagsvarer. Bruk strekkoden som lookupKey i fill_gap (pris) eller update_price.",
+      "Søk i Kassalapp etter varer for en ingrediens (id eller slug). Prøv flere søkeord: synonymer, stavemåter, produktnavn og pakningsstørrelser. Du får én kandidat per strekkode med pakning, butikker, pakkepris og kodens utregnede kr/kg. Varer med flagg (barnemat, økologisk …) står sist. Svaret sier hvor mange varer som ble funnet, og note sier fra når lista er kuttet. Med category (f.eks. «grønnsaker») avgrenser du til Kassalapps varekategorier; varer uten kategori faller da ut. Bruk strekkoden som lookupKey i fill_gap (pris) eller update_price.",
     // Bruker nettappens Kassalapp-nøkkel, så bare roller som faktisk arbeider med innhold får søke.
     roles: ["kunnskap", "kontroll", "koordinator"] satisfies AgentRole[],
-    input: z.object({ ingredient: Ingredient, query: z.string().trim().min(2).max(100) }).strict(),
+    input: z
+      .object({
+        ingredient: Ingredient,
+        query: z.string().trim().min(2).max(100),
+        category: z.string().trim().min(3).max(60).optional(),
+      })
+      .strict(),
     handler: async (ports: AgentApiPorts, _caller: Caller, input: unknown) => {
       const port = pricePortOrFail(ports);
       if (!isPort(port)) return port;
-      const { ingredient, query } = input as { ingredient: string; query: string };
-      const result = await port.searchCandidates({ ingredient, query });
-      return result.ok
-        ? ok({ ingredient: result.ingredient, query, candidates: result.candidates })
-        : fail(result.code, result.message);
+      const { ingredient, query, category } = input as {
+        ingredient: string;
+        query: string;
+        category?: string;
+      };
+      const result = await port.searchCandidates({
+        ingredient,
+        query,
+        ...(category !== undefined ? { category } : {}),
+      });
+      if (!result.ok) return fail(result.code, result.message);
+      const { candidates, productsFound, moreInKassalapp } = result;
+      return ok({
+        ingredient: result.ingredient,
+        query,
+        category: category ?? null,
+        productsFound,
+        moreInKassalapp,
+        note: priceSearchNote({ shown: candidates.length, productsFound, moreInKassalapp }),
+        candidates,
+      });
     },
   },
   {

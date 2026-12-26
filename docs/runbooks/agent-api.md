@@ -91,8 +91,9 @@ vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan), vises me
 forklaring. Slike hull legges aldri i køen, og
 `fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem. Har en redaktør skrevet en
 kommentar på et ærlig miljøhull (f.eks. «bruk nærmeste overordnede kategori»), regnes det som en bevisst
-menneskelig overstyring, og agenten kan fylle det. Bruk ingrediensens `slug` med `get_ingredient`; `subjectId`
-i en oppgave kan være en korpus-id som ikke finnes i databasen.
+menneskelig overstyring, og agenten kan fylle det. `get_ingredient` godtar
+`subjectId` fra oppgaven, slug og databasens UUID, og svarer med den samme `id`-en som hull og oppgaver
+bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
 
 1. Koordinatoren legger åpne hull i køen med `enqueue_gap_tasks` (idempotent; hull med redaktørhint får
    høyere prioritet). Hullene måles med nøyaktig samme dekningsberegning som ingredienssiden.
@@ -140,14 +141,20 @@ hendelsesloggen.
 Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fast liste:
 
 1. `price_candidates` med ingrediens (id eller slug) og et søkeord. Prøv synonymer, stavemåter,
-   produktnavn og pakningsstørrelser. Svaret viser strekkode, pakning, pakkepris, kodens kr/kg og flagg for
-   varer som ikke er vanlige hverdagsvarer (økologisk, barnemat …).
+   produktnavn og pakningsstørrelser. Svaret har én kandidat per strekkode med pakning, butikkene og
+   prisene deres, kodens kr/kg (butikken i midten) og flagg for varer som ikke er vanlige hverdagsvarer
+   (økologisk, barnemat …). Hverdagsvarer står først, varer med flagg sist.
+   Koden henter opptil 100 treff og søker i tillegg i varekategorien med samme navn når det finnes flere.
+   `productsFound`, `moreInKassalapp` og `note` sier om lista er kuttet. `category` avgrenser til
+   Kassalapps varekategorier (f.eks. «grønnsaker»), men mange varer mangler kategori og faller da ut.
+   Varer uten strekkode eller pris vises ikke, fordi de ikke kan velges.
 2. `fill_gap` (hull) eller `update_price` (ny versjon av en eksisterende pris) med `lookupKey` = 1–10
    strekkoder skilt med komma. Den første er hovedvaren; resten er sammenlignbare hverdagsvarer som gir
    «typisk spenn». Koden henter varene på nytt og regner ut tallene; agenten oppgir aldri tall.
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
-   `price_candidates` er begrenset til 20 søk i minuttet for å skåne Kassalapp-kvoten.
+   `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (et søk bruker ett eller to).
+   Er grensen nådd, sier svaret hvor mange sekunder du må vente.
 3. Resultatet lagres som en ny, uforanderlig rad i `ingredient_price_snapshots` og vises straks.
    `review_fill` med `reject` trekker tilbake nettopp agentens versjon, slik at forrige versjon (eller den
    committede fila) gjelder igjen. En underkjent `update_price` legger ikke noe nytt hull i køen.
