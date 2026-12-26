@@ -16,6 +16,8 @@ i prosjektet. Arbeidsstegene står i [`routine-oppskriftsimport.md`](routine-opp
 
 1. **Miljø:** claude.ai/code → Projects → «Etisk mat Dev» → **Project settings → Environment** →
    velg skymiljøet **«Etisk mat»** (det har Supabase- og Kassalapp-nøklene og riktig nettverkstilgang).
+   Løypa trenger variablene `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` og `KASSALAPP_API_TOKEN`, og
+   nettverkstilgang til `*.supabase.co`, `www.matvaretabellen.no`, `kassal.app` og `en.wikibooks.org`.
 2. **API-token:** åpne den planlagte oppgaven «Oppskriftskjøring (utfører)» (prosjektets
    **Scheduled tasks**, eller claude.ai/code/routines) → meny → **Edit** → **Trigger +** → **API**.
    Kopiér **Fire URL**, trykk **Generate token** og kopiér tokenet (vises bare én gang).
@@ -39,5 +41,7 @@ og gjentar ikke testene. Den faglige kontrollen av innholdet er uendret.
 
 ## Tilbakeføring
 
-Slå på Routinen «Agent-kjøring (etisk-mat)» igjen og sett Routinens gamle URL/token tilbake i Vercel
-(tokenet må da regenereres på Routinen). Arbeidsstegene er de samme.
+Den gamle Routinen «Agent-kjøring (etisk-mat)» har vært avslått siden 11.12.2026 og trenger ingen
+handling. Faller den planlagte oppgaven ut, kan løypa kjøres i en vanlig prosjekttråd med
+[utfører-prompten](routine-oppskriftsimport.md#utfører-prompt); innsendinger ligger trygt i databasen
+til noen kjører den.

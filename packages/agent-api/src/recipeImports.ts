@@ -6,8 +6,8 @@ import { createTaskHolder, isActionResult, type TaskHelpers } from "./taskHold";
 /**
  * Nye oppskrifter fra admin som agentoppgave (ADR 0188, adminavvikling trinn E).
  *
- * Når redaktøren limer inn en oppskrift, lagres innsendingen, Routinen varsles som før, og det
- * opprettes en `import_recipe`-oppgave i agentkøen. Routinen er fortsatt den som kjører importen
+ * Når redaktøren limer inn en oppskrift, lagres innsendingen, utføreren varsles som før, og det
+ * opprettes en `import_recipe`-oppgave i agentkøen. Utføreren er den som kjører importen
  * (fil-pipelinens KI-steg), så ingen innsending blir liggende om ingen agent er i arbeid. Oppgaven er
  * oppfølgingen: en agent sjekker om oppskriften er kommet inn i pipelinen, ber om én ny kjøring hvis
  * varselet ikke virket, og sier fra når en innsending står fast. Når oppskriften står til vurdering,
@@ -16,9 +16,9 @@ import { createTaskHolder, isActionResult, type TaskHelpers } from "./taskHold";
 
 /** Hvor innsendingen er nå, avledet av innsendingen og fil-køen på main. */
 export type RecipeImportState =
-  /** Ikke tatt inn av Routinen ennå. */
+  /** Ikke tatt inn av utføreren ennå. */
   | "waiting_for_intake"
-  /** Har en ekstern kilde-URL; Routinen tar den ikke inn (prinsipp 2). Trenger redaktøren. */
+  /** Har en ekstern kilde-URL; utføreren tar den ikke inn (prinsipp 2). Trenger redaktøren. */
   | "external_source"
   /** Tatt inn av en kjøring, men kjørings-PR-en er ikke merget ennå. */
   | "taken_in"
@@ -41,7 +41,7 @@ export interface RecipeImportPort {
   list(): Promise<RecipeImportView[]>;
   get(submissionId: string): Promise<RecipeImportView | null>;
   /**
-   * Ber Routinen om ÉN kjøring som tar inn innsendingene (best-effort). Hver innsending låses en stund,
+   * Ber utføreren om ÉN kjøring som tar inn innsendingene (best-effort). Hver innsending låses en stund,
    * så gjentatte kall ikke starter flere kjøringer.
    */
   requestRun(
@@ -163,7 +163,7 @@ export function recipeImportActions(
   const follow: ActionDefinition<typeof followInput> = {
     name: "follow_up_import",
     description:
-      "Følg opp en import_recipe-oppgave du har reservert. Koden ser hvor innsendingen er og gjør det som trengs: er den i pipelinen (eller forkastet), leveres oppgaven. Er den ikke tatt inn etter 30 minutter, bes Routinen om én ny kjøring (låst i to timer), og oppgaven leveres; neste runde legger den inn igjen hvis den fortsatt venter. Har den en ekstern kilde-URL, eller står den fast i over et døgn, gis oppgaven fra seg som blokkert med forklaring, så koordinatoren kan spørre redaksjonen (raise_clarification). Du trenger ikke vurdere selve oppskriften; det gjør trinn C og D.",
+      "Følg opp en import_recipe-oppgave du har reservert. Koden ser hvor innsendingen er og gjør det som trengs: er den i pipelinen (eller forkastet), leveres oppgaven. Er den ikke tatt inn etter 30 minutter, bes utføreren om én ny kjøring (låst i to timer), og oppgaven leveres; neste runde legger den inn igjen hvis den fortsatt venter. Har den en ekstern kilde-URL, eller står den fast i over et døgn, gis oppgaven fra seg som blokkert med forklaring, så koordinatoren kan spørre redaksjonen (raise_clarification). Du trenger ikke vurdere selve oppskriften; det gjør trinn C og D.",
     roles: ["kunnskap", "koordinator"],
     input: followInput,
     handler: async (ports, caller, input) => {
@@ -219,7 +219,7 @@ export function recipeImportActions(
       }
       if (isImportStuck(view, now)) {
         return block(
-          `Innsendingen er ikke kommet inn i pipelinen etter mer enn ${IMPORT_STUCK_AFTER_HOURS} timer (${view.state}). Sjekk Routinens kjøringer og kjørings-PR-en.`,
+          `Innsendingen er ikke kommet inn i pipelinen etter mer enn ${IMPORT_STUCK_AFTER_HOURS} timer (${view.state}). Sjekk utførerens kjøringer og kjørings-PR-en.`,
           { state: view.state, stuck: true },
         );
       }

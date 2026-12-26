@@ -1,5 +1,5 @@
 import type { EvidenceItem, IngredientWelfareSource } from "@etisk-mat/domain";
-import { buildPooreNemecekEvidence } from "@etisk-mat/impact";
+import { buildPooreNemecekEvidence, pooreNemecekProducts } from "@etisk-mat/impact";
 
 /**
  * Hvordan en agentfylling ser ut når den er lagret (ADR 0177, tillegg om «fyll hull»), og hvordan vi
@@ -29,6 +29,14 @@ export function agentEnvironmentEvidence(
 export function isAgentEnvironmentFill(stored: readonly EvidenceItem[]): boolean {
   return (
     stored.length > 0 && stored.every((item) => (item.notes ?? "").includes(AGENT_FILL_NOTE_PREFIX))
+  );
+}
+
+/** Kategorien agenten valgte, lest fra agentmerknaden. `null` når bevisene ikke er en agentfylling. */
+export function agentEnvironmentProduct(stored: readonly EvidenceItem[]): string | null {
+  const choice = stored[0]?.notes?.split(AGENT_FILL_NOTE_PREFIX)[1];
+  return (
+    pooreNemecekProducts.find(({ product }) => choice?.startsWith(`${product}. `))?.product ?? null
   );
 }
 

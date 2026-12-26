@@ -61,7 +61,7 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
   } catch {
     finish("error");
   }
-  // Hendelse-trigging (ADR 0155/0158): varsle Routinens «kjør nå»-API så kjøringen starter uten
+  // Hendelse-trigging (ADR 0155/0158): varsle utførerens «kjør nå»-API så kjøringen starter uten
   // manuell hånd. Best-effort ETTER at innsendingen er trygt lagret. Vi AVVENTER varselet (bundet av
   // en 5 s timeout, kaster aldri) i stedet for å legge det i `after()`: på Vercel kan post-respons-
   // arbeid («after») fryses/forkastes når funksjonen avsluttes, så varselet ble aldri sendt. Ved å
@@ -81,7 +81,7 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
 
 /**
  * Oppfølging i agentkøen (ADR 0188, trinn E): en `import_recipe`-oppgave følger med på at innsendingen
- * kommer inn i pipelinen, og ber om en ny kjøring hvis varselet til Routinen ikke virket. Routinen er
+ * kommer inn i pipelinen, og ber om en ny kjøring hvis varselet til utføreren ikke virket. Utføreren er
  * fortsatt den som importerer. Best-effort: innsendingen er lagret, så en feil her stopper ikke admin.
  */
 async function enqueueImportFollowUp(submission: RecipeSubmission): Promise<void> {

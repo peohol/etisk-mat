@@ -32,8 +32,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       (`pnpm fasit:prisgrunnlag`). Ingen `knownDeviation` står igjen. Gjenstår: Kunnskap fyller pris for
       yoghurt, agurk og egg ([#623](https://github.com/peohol/etisk-mat/issues/623)), regner de linjene
       inn i fasiten med ny eksport, og lukker #603.
-- [ ] Fullfør adminavviklingen: pilot B og E, første bestilling til utføreren, slå av den gamle
-      Routinen og rydd rester etter den ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
+- [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
+      Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
+      Routinen er avslått. Gjenstår: lenke fra godkjent kilde i «Ny oppskrift», pilot E med første
+      bestilling til utføreren, pilot B, og deretter fjerne `/admin/ingredients` og «Send til ny kjøring».
 - [ ] Én ingrediensidentitet: id, kategori og katalog likt i korpus, database, søk og skåring
       ([#608](https://github.com/peohol/etisk-mat/issues/608), middels).
 - [ ] Deterministisk sjekk når standardiseringen mister en kildemengde («½ cup»)

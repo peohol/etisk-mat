@@ -3,19 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { currentPriceSnapshots } from "@etisk-mat/domain";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
-import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { getIngredientPriceSnapshotRepository } from "@/lib/supabase/ingredient-price-snapshot";
-import {
-  getIngredientGapHintRepository,
-  loadGapHintsForIngredient,
-} from "@/lib/supabase/ingredient-gap-hint";
-import { isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
+import { agentEnvironmentProduct, isAgentEnvironmentFill } from "@/lib/agent-api/agent-fill";
 import { cancelPendingFillReview } from "@/lib/agent-api/cancel-fill-review";
+import { requeueRemovedFill } from "@/lib/agent-api/requeue-removed-fill";
 import {
   decidePriceRemoval,
   executeAgentFillRemoval,
   isRemovableAgentFillDimension,
+  removalReason,
   type AgentFillRemovalPlan,
   type AgentFillRemovalResult,
   type RemovableAgentFillDimension,
@@ -32,7 +29,11 @@ export type AgentFillActionResult = AgentFillRemovalResult;
  */
 const REMOVAL_PLANNERS: Record<
   RemovableAgentFillDimension,
-  (ingredientId: string, expected: string | undefined) => Promise<AgentFillRemovalPlan>
+  (
+    ingredientId: string,
+    expected: string | undefined,
+    reason: string,
+  ) => Promise<AgentFillRemovalPlan>
 > = {
   async environment(ingredientId) {
     const repo = getIngredientAdminEvidenceRepository();
@@ -40,7 +41,7 @@ const REMOVAL_PLANNERS: Record<
     const stored = (await repo.list()).filter(
       (item) => item.subjectId === ingredientId && item.dimension === "environment",
     );
-    // Allerede fjernet (f.eks. et nytt trykk etter at kommentaren feilet): ingenting å gjøre.
+    // Allerede fjernet (f.eks. et nytt trykk etter at køen feilet): ingenting å gjøre.
     if (stored.length === 0) return { kind: "nothing_to_do" };
     if (!isAgentEnvironmentFill(stored)) {
       return {
@@ -48,14 +49,19 @@ const REMOVAL_PLANNERS: Record<
         error: "Klimatallene her er ikke lagt inn automatisk, så de kan ikke fjernes herfra.",
       };
     }
-    return { kind: "remove", apply: () => repo.deleteFor(ingredientId, "environment") };
+    return {
+      kind: "remove",
+      lookupKey: agentEnvironmentProduct(stored),
+      apply: () => repo.deleteFor(ingredientId, "environment"),
+    };
   },
-  async price(ingredientId, expected) {
+  async price(ingredientId, expected, reason) {
     if (!expected) return { kind: "refused", error: "Last siden på nytt og prøv igjen." };
     const repo = getIngredientPriceSnapshotRepository();
     if (!repo) return { kind: "refused", error: "Databasen er ikke tilgjengelig akkurat nå." };
+    const current = currentPriceSnapshots(await repo.listCurrent()).get(ingredientId);
     const decision = await decidePriceRemoval({
-      current: currentPriceSnapshots(await repo.listCurrent()).get(ingredientId),
+      current,
       expectedId: expected,
       expectedRetracted: () => repo.isRetracted(expected),
     });
@@ -63,9 +69,10 @@ const REMOVAL_PLANNERS: Record<
       case "retract":
         return {
           kind: "remove",
+          lookupKey: current?.lookupKey ?? null,
           // `false` betyr at noen andre trakk den tilbake i mellomtiden – like greit.
           apply: async () => {
-            await repo.retract(expected, "Fjernet av redaktør.");
+            await repo.retract(expected, reason);
           },
         };
       case "already_removed":
@@ -86,8 +93,8 @@ const REMOVAL_PLANNERS: Record<
 
 /**
  * Redaktøren fjerner en verdi systemet la inn automatisk (ADR 0177, adminavvikling trinn A). ADMIN-only.
- * En ev. kommentar lagres på hullet, så neste automatiske forsøk tar hensyn til den (og den uavhengige
- * kontrollen ser den). En ventende kontroll av fyllingen avbrytes – men bare når noe faktisk fjernes.
+ * Er hullet åpent igjen, får agentkøen en ny oppgave med det forkastede valget og kommentaren, på samme
+ * måte som når kontrollen underkjenner en fylling (`rejectedFillTask`). En ventende kontroll av fyllingen avbrytes – men bare når noe faktisk fjernes.
  */
 export async function removeAgentFill(input: {
   ingredientId: string;
@@ -104,10 +111,15 @@ export async function removeAgentFill(input: {
   if (!isRemovableAgentFillDimension(input.dimension))
     return { ok: false, error: "Ukjent område." };
   const dimension = input.dimension;
+  const reason = removalReason(input.comment);
 
   let plan: AgentFillRemovalPlan;
   try {
-    plan = await REMOVAL_PLANNERS[dimension](ingredientId, input.expected?.trim() || undefined);
+    plan = await REMOVAL_PLANNERS[dimension](
+      ingredientId,
+      input.expected?.trim() || undefined,
+      reason,
+    );
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne verdien. Prøv igjen." };
   }
@@ -116,34 +128,18 @@ export async function removeAgentFill(input: {
   );
   if (!removed.ok) return removed;
 
-  const revalidate = () => {
-    revalidatePath(`/ingredienser/${input.slug}`);
-    revalidatePath("/admin/gaps");
-  };
-
-  const comment = input.comment?.trim();
-  if (comment) {
-    const user = await getAuthenticatedUser();
-    try {
-      // Behold en ev. kildelenke som alt ligger på hullet (upsert ville ellers satt den til NULL).
-      const existing = (await loadGapHintsForIngredient(ingredientId)).get(dimension);
-      await getIngredientGapHintRepository()?.upsert({
-        ingredientId,
-        dimension,
-        status: "submitted",
-        comment,
-        ...(existing?.sourceUrl ? { sourceUrl: existing.sourceUrl } : {}),
-        ...(user?.email ? { submittedBy: user.email } : {}),
-      });
-    } catch {
-      revalidate();
-      return {
+  const requeued = await requeueRemovedFill({
+    ingredientId,
+    dimension,
+    lookupKey: plan.kind === "remove" ? plan.lookupKey : null,
+    reason,
+  });
+  revalidatePath(`/ingredienser/${input.slug}`);
+  revalidatePath("/admin/gaps");
+  return requeued
+    ? { ok: true }
+    : {
         ok: false,
-        error: "Verdien er fjernet, men kommentaren ble ikke lagret. Skriv den på nytt i kortet.",
+        error: "Verdien er fjernet, men kommentaren kom ikke fram til systemet.",
       };
-    }
-  }
-
-  revalidate();
-  return { ok: true };
 }

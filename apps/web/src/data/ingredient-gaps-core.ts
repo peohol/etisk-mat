@@ -35,7 +35,7 @@ export interface GapLike {
   missing: IngredientGapDimension[];
 }
 
-/** Nøkkelen for ett (ingrediens, område)-hull. Samme format som `gapKey` i agent-forslagene. */
+/** Nøkkelen for ett (ingrediens, område)-hull. */
 export function gapDimensionKey(ingredientId: string, dimension: string): string {
   return `${ingredientId}::${dimension}`;
 }

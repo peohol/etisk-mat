@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IsoDateTime } from "./common";
 import { AgentTaskKind } from "./agentTask";
 import { IngredientCategory } from "./ingredient";
-import { IngredientGapDimension } from "./ingredientGapHint";
+import { IngredientGapDimension } from "./ingredientGap";
 
 /**
  * Avklaringskøen, del 2 (ADR 0177 pkt. 4, ADR 0182). Et spørsmål som krever repo-eiers faglige eller

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AgentTask } from "@etisk-mat/domain";
-import {
-  ADMIN_APPROVAL_RETIRED_DIMENSIONS,
-  AGENT_FILL_OVERVIEW_DIMENSIONS,
-  buildAgentFillOverview,
-} from "./agent-fill-overview";
+import { AGENT_FILL_OVERVIEW_DIMENSIONS, buildAgentFillOverview } from "./agent-fill-overview";
 
 const BASE: AgentTask = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -109,15 +105,6 @@ describe("buildAgentFillOverview", () => {
         openGapKeys: new Set(["ing-dill::environment"]),
       }).stuck,
     ).toHaveLength(1);
-  });
-
-  it("admin-godkjenningen er avviklet for klima, dyrevelferd, næring og pris", () => {
-    expect([...ADMIN_APPROVAL_RETIRED_DIMENSIONS].sort()).toEqual([
-      "environment",
-      "nutrition",
-      "price",
-      "welfare",
-    ]);
   });
 
   it("automatisk pris vises uten strekkoder", () => {

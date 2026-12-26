@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReviewIssue } from "@etisk-mat/domain";
-import {
-  decisionNextStepText,
-  decisionUpdatesPreview,
-  describeDecisionInput,
-  sortIssuesForCards,
-} from "./review-decision-summary";
+import { describeDecisionInput, sortBlockersFirst } from "./review-decision-summary";
 
 const nameOf = (id: string) => (id === "ing-mvt-lok" ? "Løk" : id);
 
@@ -33,9 +28,9 @@ describe("describeDecisionInput", () => {
         nameOf,
       ),
     ).toEqual(["Valgt ingrediens: Løk"]);
-    expect(describeDecisionInput({ action: "borrow_data", freeText: "ing-mvt-lok" }, nameOf)).toEqual([
-      "Lånes fra: Løk",
-    ]);
+    expect(
+      describeDecisionInput({ action: "borrow_data", freeText: "ing-mvt-lok" }, nameOf),
+    ).toEqual(["Lånes fra: Løk"]);
   });
 
   it("oppsummerer edit_steps med antall steg og ev. utstyrsliste", () => {
@@ -55,26 +50,7 @@ describe("describeDecisionInput", () => {
   });
 });
 
-describe("decisionNextStepText", () => {
-  it("requeue-teksten nevner beskjeden kun når den finnes", () => {
-    expect(decisionNextStepText({ action: "requeue", notes: "x" })).toContain("beskjeden din");
-    expect(decisionNextStepText({ action: "requeue" })).not.toContain("beskjeden din");
-  });
-  it("dismiss forklarer at ingenting endres", () => {
-    expect(decisionNextStepText({ action: "dismiss" })).toContain("uten endring");
-  });
-});
-
-describe("decisionUpdatesPreview", () => {
-  it("recipe-endrende handlinger oppdaterer visningen, dismiss/requeue gjør ikke", () => {
-    expect(decisionUpdatesPreview("set_quantity")).toBe(true);
-    expect(decisionUpdatesPreview("remove")).toBe(true);
-    expect(decisionUpdatesPreview("dismiss")).toBe(false);
-    expect(decisionUpdatesPreview("requeue")).toBe(false);
-  });
-});
-
-describe("sortIssuesForCards", () => {
+describe("sortBlockersFirst", () => {
   it("sorterer blokkere først og bevarer ellers rekkefølgen (stabil)", () => {
     const issue = (id: string, severity: "blocker" | "warning"): ReviewIssue =>
       ({
@@ -87,7 +63,7 @@ describe("sortIssuesForCards", () => {
         explanation: "x",
         detectedAt: "2026-07-03T10:00:00.000Z",
       }) as ReviewIssue;
-    const sorted = sortIssuesForCards([
+    const sorted = sortBlockersFirst([
       issue("w1", "warning"),
       issue("b1", "blocker"),
       issue("w2", "warning"),
