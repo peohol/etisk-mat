@@ -2,43 +2,16 @@
   "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
   "issues": [
     {
-      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-missing_weight-line5",
-      "kind": "missing_weight",
-      "severity": "blocker",
+      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-missing_welfare-line6",
+      "kind": "missing_welfare",
+      "severity": "warning",
       "subjectType": "recipe_line",
       "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
-      "ingredientId": "ing-dijonsennep",
-      "linePosition": 5,
-      "explanation": "«Dijonsennep» er ikke med i skårene: mengden er «1 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "1 teaspoon Dijon mustard"
-      },
+      "ingredientId": "ing-mvt-honning",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-26T08:51:36.160Z"
-    },
-    {
-      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-ill_defined_quantity-line7",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 7,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T08:51:36.160Z"
-    },
-    {
-      "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-ill_defined_quantity-line8",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "01ba9fc9-c98c-4a86-accb-a36e0c3b8158",
-      "ingredientId": "ing-mvt-koriander",
-      "linePosition": 8,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-26T08:51:36.160Z"
+      "detectedAt": "2026-12-26T10:21:07.423Z"
     },
     {
       "id": "issue-01ba9fc9-c98c-4a86-accb-a36e0c3b8158-missing_kcal_scaling",
@@ -53,7 +26,7 @@
         "unresolvedMassLines": 3
       },
       "status": "open",
-      "detectedAt": "2026-12-26T08:51:36.160Z"
+      "detectedAt": "2026-12-26T10:21:07.423Z"
     }
   ]
 }

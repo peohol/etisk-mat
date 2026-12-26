@@ -12,7 +12,7 @@
         "estimatedServings": 3
       },
       "status": "open",
-      "detectedAt": "2026-12-26T07:22:50.144Z"
+      "detectedAt": "2026-12-26T10:21:23.729Z"
     },
     {
       "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-ill_defined_quantity-line3",
@@ -24,51 +24,7 @@
       "linePosition": 3,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-26T07:22:50.144Z"
-    },
-    {
-      "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-unused_equipment-malebeger",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "equipmentName": "Målebeger",
-      "explanation": "Utstyret «Målebeger» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-12-26T07:22:50.144Z"
-    },
-    {
-      "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-missing_price-line5",
-      "kind": "missing_price",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "ingredientId": "ing-mvt-kanel",
-      "linePosition": 5,
-      "explanation": "Ingrediensen på linje 6 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
-      "status": "open",
-      "detectedAt": "2026-12-26T07:22:50.144Z"
-    },
-    {
-      "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-uncertain_ingredient_match-line2",
-      "kind": "uncertain_ingredient_match",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "b76c4a50-5080-40a4-896e-0f03b48ab97a",
-      "ingredientId": "ing-mvt-loff",
-      "linePosition": 2,
-      "explanation": "Linjen ble matchet til «Loff» med lav sikkerhet (78 %). Kilden sier bare «bread». Loff er nærmeste vanlige brød og er brukt for tilsvarende linjer. Velg riktig kanonisk ingrediens, eller avvis hvis matchen likevel er rett.",
-      "context": {
-        "matchedIngredientId": "ing-mvt-loff",
-        "matchedIngredientName": "Loff",
-        "mergeConfidence": 0.78,
-        "mergeReason": "Kilden sier bare «bread». Loff er nærmeste vanlige brød og er brukt for tilsvarende linjer.",
-        "reviewFlags": [
-          "Kilden oppgir ikke brødtype; notatene anbefaler brød med fast skorpe"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2026-12-26T07:22:50.144Z"
+      "detectedAt": "2026-12-26T10:21:23.729Z"
     },
     {
       "id": "issue-b76c4a50-5080-40a4-896e-0f03b48ab97a-missing_kcal_scaling",
@@ -83,7 +39,7 @@
         "unresolvedMassLines": 2
       },
       "status": "open",
-      "detectedAt": "2026-12-26T07:22:50.144Z"
+      "detectedAt": "2026-12-26T10:21:23.729Z"
     }
   ]
 }
