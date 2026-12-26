@@ -38,7 +38,10 @@ export const ExtractedRecipe = z
     /** Trinn som korte handlinger (kun faktainnholdet i fremgangsmåten). */
     steps: z.array(z.string().min(1)).min(1),
     servings: z.number().int().positive().optional(),
-    /** Kildens egne ord om porsjonene («Serves 4»), ordrett. Kontrolleres mot råkilden (#674). */
+    /**
+     * Kildens egne ord om porsjonene («Serves 4»), ordrett. Kontrolleres mot råkilden (#674). Står uten
+     * `servings` når kilden oppgir et intervall («Serves 6–8»); da regner koden ut antallet.
+     */
     servingsText: z.string().min(1).optional(),
     totalTimeMinutes: z.number().int().positive().optional(),
     /** Kildens egne ord om samlet tid («Time: 30 minutes»), ordrett. Kontrolleres mot råkilden (#689). */

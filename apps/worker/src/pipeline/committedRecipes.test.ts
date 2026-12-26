@@ -9,6 +9,7 @@ import {
   inventedStepNumbers,
   quantitiesNotInSource,
   Recipe,
+  sourceServings,
   textsWithNumbersNotInSource,
   timesAndTemperaturesNotIn,
   unsupportedTotalTimeReason,
@@ -71,9 +72,26 @@ describe("oppskriftene i køen (#674)", () => {
     const wrong = committed.filter(
       ({ recipe, extract }) =>
         extract !== undefined &&
-        (extract.servings === undefined) !== (recipe.servingsNotInSource === true),
+        (sourceServings(extract) === null) !== (recipe.servingsNotInSource === true),
     );
     expect(wrong.map(({ recipe }) => recipe.id)).toEqual([]);
+  });
+
+  it("har kildens intervall av porsjoner og antallet koden regner ut fra det", () => {
+    const ranged = committed.flatMap(({ recipe, extract }) => {
+      const stated = extract ? sourceServings(extract) : null;
+      return stated?.range || recipe.servingsRange ? [{ recipe, stated }] : [];
+    });
+    expect(ranged.map(({ recipe }) => recipe.id)).toEqual(
+      expect.arrayContaining([
+        "recipe-caprese-salat",
+        "recipe-arme-riddere",
+        "recipe-gronnsaksuppe",
+      ]),
+    );
+    for (const { recipe, stated } of ranged) {
+      expect(recipe).toMatchObject({ servings: stated?.servings, servingsRange: stated?.range });
+    }
   });
 
   it("har ingen vekt per stykk som modellen har anslått", () => {

@@ -29,6 +29,7 @@ export * from "./dbAdminEvidence";
 export * from "./ingredientDisplayOverride";
 export * from "./foodCategory";
 export * from "./welfareSource";
+export * from "./welfareSourceRules";
 export * from "./ediblePrice";
 export * from "./priceAge";
 export * from "./priceLookup";

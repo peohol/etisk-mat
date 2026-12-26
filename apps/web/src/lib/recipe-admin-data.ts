@@ -11,6 +11,7 @@ import {
 } from "@/data/recipe-edit-apply";
 import { editFactsByIngredientId, nameByIngredientId } from "@/data/recipe-edit-facts";
 import { recipeEditFingerprint } from "@/data/recipe-edit-baseline";
+import { servingsInfo } from "@/lib/format-servings";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
 import { loadOverrideAuditForRecipe } from "@/lib/supabase/recipe-override-audit";
@@ -114,8 +115,7 @@ export async function buildRecipeAdminData(
     slug: recipe.slug,
     title: recipe.title,
     description: recipe.description ?? "",
-    servings: recipe.servings,
-    servingsEstimated: recipe.servingsNotInSource === true,
+    ...servingsInfo(recipe),
     totalTimeMinutes: recipe.totalTimeMinutes ?? null,
     lines: recipe.ingredients.map((line, position) => {
       const facts = editFactsByIngredientId.get(line.ingredientId) ?? {};

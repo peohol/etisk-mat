@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { buildWelfareSourceFromSuggestion, Ingredient } from "@etisk-mat/domain";
+import {
+  buildWelfareSourceFromSuggestion,
+  Ingredient,
+  IngredientCategory,
+  welfareAnimalRejection,
+  welfareRubricMissingReason,
+} from "@etisk-mat/domain";
 import type { ProvenanceRun } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
@@ -157,6 +163,7 @@ export async function handleWelfareSourceList(
   const needing = [...byId.values()]
     .filter((i) => i.category !== undefined && ANIMAL_WELFARE_CATEGORIES.has(i.category))
     .filter((i) => !alreadyMapped.has(i.id) && !nonNorwegianDairy.has(i.id))
+    .filter((i) => welfareRubricMissingReason(i) === null)
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
   if (needing.length === 0) {
@@ -311,6 +318,13 @@ export async function handleWelfareSourceSubmit(
         `norske velferdsfakta og gjelder ikke – ingen auto-innhenting (heller hull enn feil provenans).`,
     };
   }
+
+  // Samme regler som lagringen på nettstedet (#760): storfe til kjøtt har ingen rubrikk, og melkeku er feil dyr.
+  const category = IngredientCategory.safeParse(context.category).data;
+  const rejection =
+    (category && welfareRubricMissingReason({ canonicalName: context.name, category })) ??
+    welfareAnimalRejection(category, suggestion.sourceAnimal);
+  if (rejection) return { ok: false, message: `AVVIST: «${context.name}». ${rejection}` };
 
   // Allerede kildedyr-mappet (kuratert seed eller tidligere innhentet) → ingenting å gjøre.
   const alreadyMapped =

@@ -69,8 +69,18 @@ describe("recipeRow: anslått antall porsjoner (#674)", () => {
     ).toMatchObject({ servings: 2, servingsNotInSource: true, servingsEstimateApproved: true });
   });
 
+  it("bevarer intervallet kilden oppgir", () => {
+    const row = toRecipeRow({ ...buildRecipe(), servingsRange: { min: 1, max: 2 } });
+    expect(row).toMatchObject({ servings: 2, servings_min: 1, servings_max: 2 });
+    expect(
+      fromRecipeRow(row, [toRecipeIngredientRow(buildRecipe().ingredients[0]!)], SOURCE),
+    ).toMatchObject({ servings: 2, servingsRange: { min: 1, max: 2 } });
+  });
+
   it("leser en rad uten feltene som et antall fra kilden", () => {
     const {
+      servings_min: _min,
+      servings_max: _max,
       servings_not_in_source: _origin,
       servings_estimate_approved: _approved,
       ...old
@@ -81,6 +91,7 @@ describe("recipeRow: anslått antall porsjoner (#674)", () => {
       SOURCE,
     );
     expect(recipe.servingsNotInSource).toBeUndefined();
+    expect(recipe.servingsRange).toBeUndefined();
   });
 });
 

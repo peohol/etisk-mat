@@ -108,6 +108,11 @@ describe.skipIf(!DATABASE_URL)(
         for (const want of withEquipment) {
           expect(byId.get(want.id)?.equipment).toEqual(want.equipment);
         }
+        // Kildens intervall av porsjoner (#674): publiserte oppskrifter har det, og det må overleve.
+        expect(intended.some((r) => r.servingsRange !== undefined)).toBe(true);
+        for (const want of intended) {
+          expect(byId.get(want.id)?.servingsRange).toEqual(want.servingsRange);
+        }
       },
     );
 

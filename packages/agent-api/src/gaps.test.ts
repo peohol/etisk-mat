@@ -173,6 +173,14 @@ describe("fyll hull via agent-API-et", () => {
       input: { dimension: "welfare" },
     });
     expect((result as { data: { options: string[] } }).data.options).toContain("and");
+    // Melkeku er feil dyr for kjøtt (#760).
+    const meat = await dispatch(ports, LESER, {
+      action: "gap_options",
+      input: { dimension: "welfare", category: "kjøtt" },
+    });
+    const meatOptions = (meat as { data: { options: string[] } }).data.options;
+    expect(meatOptions).toContain("gris");
+    expect(meatOptions).not.toContain("melkeku");
     const env = await dispatch(ports, LESER, {
       action: "gap_options",
       input: { dimension: "environment", ingredientName: "Ost", category: "meieri" },

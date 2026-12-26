@@ -129,6 +129,23 @@ describe("welfare-source handshake", () => {
     expect(result.message).toContain("STOPPET");
   });
 
+  it.each([
+    ["oksekjøtt", "gris"],
+    ["ukjent kjøtt", "melkeku"],
+  ])("avviser %s som %s uten å lagre (#760)", async (name, sourceAnimal) => {
+    await handleWelfareSourceStart(ING, baseDir, { name, category: "kjøtt" }, IO);
+    await writeResponse(ING, {
+      suggestion: { ingredientId: ING, sourceAnimal, rationale: "feil dyr", confidence: 0.9 },
+      status: "needs_review",
+    });
+    const result = await handleWelfareSourceSubmit(ING, baseDir, { ...IO, welfareFixturesDir });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("AVVIST");
+    expect(
+      await readFile(path.join(welfareFixturesDir, "acquired-welfare-sources.json"), "utf8"),
+    ).toBe("[]\n");
+  });
+
   it("manglende svar-fil gir veiledning, ikke krasj", async () => {
     await handleWelfareSourceStart(ING, baseDir, { name: "matfløte" }, IO);
     const result = await handleWelfareSourceSubmit(ING, baseDir, { ...IO, welfareFixturesDir });

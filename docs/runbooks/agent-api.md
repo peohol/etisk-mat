@@ -92,7 +92,8 @@ nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.
 Første skrivetype for agenter (ADR 0177, adminavvikling trinn A). Gjelder klima/miljø, dyrevelferd,
 næring (som datalån fra en ingrediens med egne Matvaretabellen-tall, se under) og pris (se «Pris» under).
 Hull koden vet at agenter ikke kan fylle forsvarlig: ærlige miljøhull etter ADR 0074 (krydder, urter, salt,
-vann) og dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan), vises med `agentCanFill: false` og en
+vann), dyrevelferd for utenlandske meieriprodukter (f.eks. parmesan) og dyrevelferd for storfekjøtt, som
+venter på egen rubrikk (#760; melkeku avvises for alt kjøtt), vises med `agentCanFill: false` og en
 forklaring. Slike hull legges aldri i køen, og
 `fill_gap` avviser dem med `ineligible`; en redaktør kan fortsatt avgjøre dem på ingredienssiden. Et ærlig
 miljøhull kan agenter bare fylle når en avgjort regel gir lov med `fill_environment_hole`. `get_ingredient`
@@ -356,9 +357,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner
    (`missing_servings`, #674): agenten anslår antallet ut fra retten og `recipe.servingsBasis` (hele
    rettens vekt og energi), og kontrolløren gjør sitt eget anslag før godkjenning. Leseren ser
-   «ca. 4 porsjoner (anslått)». Oppgir kilden et intervall («6–8»), er det ikke avgjort hva som gjelder:
-   gi fra deg oppgaven som `blocked`. Linjer med `gramPerServing` (én standardporsjon per person) regnes om
-   av koden til det nye antallet. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
+   «ca. 4 porsjoner (anslått)». Oppgir kilden et intervall («6–8»), regner koden ut antallet, og
+   `recipe.servingsRange` viser intervallet: da skal det ikke anslås. Linjer med `gramPerServing`
+   (én standardporsjon per person) regnes om av koden til det nye antallet. Koden viser hva løsningen gjør med oppskriften (samme forhåndsvisning som
    admin) og avviser en løsning som ikke ville endret noe (`not_applied`). Usikker: `release_task` med
    `blocked`.
 4. Forslaget blir en `quality_check` med `payload.reviewWith = "review_recipe_issue"` og forhåndsvisningen

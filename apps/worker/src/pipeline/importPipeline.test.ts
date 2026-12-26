@@ -192,6 +192,22 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     expect(savedCandidates.at(-1)?.lastError).toContain("Kilden oppgir 4 porsjoner");
   });
 
+  it("gir modellen antallet koden regner ut av et intervall, og tar vare på intervallet (#674)", async () => {
+    const { servings: _servings, ...extract } = VALID_EXTRACT;
+    let standardizePrompt = "";
+    const client = stubClient({
+      "recipe-extraction": () => JSON.stringify({ ...extract, servingsText: "Serves 6–8" }),
+      "recipe-standardization": ({ prompt }) => {
+        standardizePrompt = prompt;
+        return JSON.stringify({ ...VALID_RECIPE, servings: 7 });
+      },
+    });
+    const result = await runImportPipeline(inputWith("Serves 6–8"), memoryDeps({ client }).deps);
+    expect(standardizePrompt).toContain('"servings":7');
+    expect(result.recipe).toMatchObject({ servings: 7, servingsRange: { min: 6, max: 8 } });
+    expect(result.recipe?.servingsNotInSource).toBeUndefined();
+  });
+
   it("tar samlet tid fra uthentingen, aldri fra modellens eget svar (#689)", async () => {
     const importWith = async (extract: object, source = INPUT) => {
       const client = stubClient({

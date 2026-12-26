@@ -431,9 +431,7 @@ export default async function AdminRecipeReviewPage({
               Full forhåndsvisning er ikke tilgjengelig for denne kandidaten ennå (en eller flere
               ingredienser mangler i registeret) – her er en forenklet visning.
             </p>
-            <p className="mt-3 text-sm text-gray-600">
-              {servingsLabel(detail.recipe.servings, detail.recipe.servingsEstimated)}
-            </p>
+            <p className="mt-3 text-sm text-gray-600">{servingsLabel(detail.recipe)}</p>
             {detail.recipe.ingredientLines.length > 0 ? (
               <>
                 <p className="mt-3 text-sm font-medium text-gray-900">Ingredienser</p>
