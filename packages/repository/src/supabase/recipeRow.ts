@@ -18,6 +18,9 @@ export interface RecipeRow {
   servings_not_in_source: boolean;
   /** Anslaget er godkjent og kan vises merket. */
   servings_estimate_approved: boolean;
+  /** Kildens intervall av porsjoner («6–8»). Begge NULL når kilden ikke oppgir et. */
+  servings_min: number | null;
+  servings_max: number | null;
   steps: string[];
   source_snapshot_id: string;
   status: string;
@@ -109,6 +112,8 @@ export function toRecipeRow(recipe: Recipe): RecipeRow {
     servings: recipe.servings,
     servings_not_in_source: recipe.servingsNotInSource === true,
     servings_estimate_approved: recipe.servingsEstimateApproved === true,
+    servings_min: recipe.servingsRange?.min ?? null,
+    servings_max: recipe.servingsRange?.max ?? null,
     steps: recipe.steps,
     source_snapshot_id: recipe.source.id,
     status: recipe.status,
@@ -143,6 +148,9 @@ export function fromRecipeRow(
     servings: row.servings,
     ...(row.servings_not_in_source ? { servingsNotInSource: true } : {}),
     ...(row.servings_estimate_approved ? { servingsEstimateApproved: true } : {}),
+    ...(row.servings_min != null && row.servings_max != null
+      ? { servingsRange: { min: row.servings_min, max: row.servings_max } }
+      : {}),
     steps: row.steps,
     ingredients: lines.map((line) => ({
       ingredientId: line.ingredient_id,

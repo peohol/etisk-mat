@@ -59,8 +59,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       høy). Antall porsjoner må være belagt i kilden, ellers holdes oppskriften tilbake; vekt per del
       kommer fra Matvaretabellen, og innhentingen finner riktig variant og kategori (ADR 20261226-a2bw).
       Et anslått antall foreslås og kontrolleres av agenter og vises som «ca. 4 porsjoner (anslått)».
-- [ ] Kunnskap: anslå og kontrollere antall porsjoner i caprese, falafel, gazpacho, pasta med spinat og arme
-      riddere (`missing_servings` i agentkøen, #674).
+- [x] Oppgir kilden et intervall av porsjoner («6–8»), ser leseren hele, og koden regner med midten, rundet
+      opp (#674, avklaring 4e3b0f5f). Gjelder caprese, arme riddere og grønnsaksuppe. De to siste skåres i
+      neste oppskriftskjøring.
 - [x] Tider, grader og mengder i importerte oppskrifter må stå i kilden
       ([#689](https://github.com/peohol/etisk-mat/issues/689), ADR 20261226-hp95). Mangler samlet tid i
       kilden, står den tom.

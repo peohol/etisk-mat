@@ -176,6 +176,7 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
     servings: recipe.servings,
     ...(recipe.servingsNotInSource ? { servingsNotInSource: true as const } : {}),
     ...(recipe.servingsEstimateApproved ? { servingsEstimateApproved: true as const } : {}),
+    ...(recipe.servingsRange ? { servingsRange: recipe.servingsRange } : {}),
     source: { title: recipe.source.title, url: recipe.source.url ?? null },
     ingredients: recipe.ingredients.map((line, position) => ({
       position,

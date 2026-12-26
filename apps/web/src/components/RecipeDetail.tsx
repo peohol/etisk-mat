@@ -46,7 +46,7 @@ import {
 } from "@/lib/format-price";
 import { fmtDate } from "@/lib/format-date";
 import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
-import { estimatedServingsNote, portionWord, servingsLabel } from "@/lib/format-servings";
+import { portionWord, servingsLabel, servingsNote } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
@@ -357,10 +357,11 @@ export function RecipeDetail({
   // til porsjonsvalget – den justerer mengdene slik at hver porsjon treffer kcal-målet.
   const scale = (servings / recipe.servings) * energyScale;
 
-  // Tallene per porsjon er omtrentlige når antallet porsjoner er et anslag (#674).
-  const servingsNote = recipe.servingsEstimated ? (
+  // Tallene per porsjon er omtrentlige når kilden ikke oppgir ett bestemt antall porsjoner (#674).
+  const servingsNoteText = servingsNote(recipe);
+  const servingsCaveat = servingsNoteText ? (
     <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
-      {estimatedServingsNote(recipe.servings)}
+      {servingsNoteText}
     </p>
   ) : null;
 
@@ -521,7 +522,7 @@ export function RecipeDetail({
         style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
       >
         <Icon name="portions" size={15} />
-        {servingsLabel(recipe.servings, recipe.servingsEstimated)}
+        {servingsLabel(recipe)}
         {recipe.servingsEstimated ? null : " (oppskrift)"}
       </span>
       <span
@@ -1102,7 +1103,7 @@ export function RecipeDetail({
                         : "mangler"
                     }
                   />
-                  {nutritionMode === "perServing" ? servingsNote : null}
+                  {nutritionMode === "perServing" ? servingsCaveat : null}
                   {baseKcalIsEstimate ? (
                     <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
                       ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er
@@ -1153,7 +1154,7 @@ export function RecipeDetail({
                     ))}
                   </div>
                 ) : null}
-                {servingsNote}
+                {servingsCaveat}
                 {!recipe.environmentComplete ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
                     {recipe.climateMissingIngredients.length > 0
@@ -1200,7 +1201,7 @@ export function RecipeDetail({
                     Typisk {typicalPriceNok} kr
                   </p>
                 ) : null}
-                {servingsNote}
+                {servingsCaveat}
                 {priceBreakdownLines.length > 0 ? (
                   <AnimatedDetails
                     style={{ marginTop: 10 }}

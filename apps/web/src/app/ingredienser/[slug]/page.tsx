@@ -771,7 +771,7 @@ export default async function IngredientDetailPage({
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600, fontSize: 14 }}>{recipe.title}</div>
                       <div className="em-faint" style={{ fontSize: 12 }}>
-                        {servingsLabel(recipe.servings, recipe.servingsEstimated)}
+                        {servingsLabel(recipe)}
                       </div>
                     </div>
                     <Icon name="chevron" size={14} style={{ color: "var(--em-ink-3)" }} />

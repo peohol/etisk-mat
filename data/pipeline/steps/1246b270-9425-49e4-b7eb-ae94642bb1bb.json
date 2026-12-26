@@ -36,7 +36,7 @@
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 1700,
+            "displayQuantity": 1420,
             "displayUnit": "ml"
           },
           {
@@ -165,7 +165,7 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 1700,
+            "displayQuantity": 1420,
             "displayUnit": "ml"
           }
         ],

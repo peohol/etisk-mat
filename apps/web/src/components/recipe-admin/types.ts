@@ -1,4 +1,5 @@
 import type { DisplayUnit, RecipeStep } from "@etisk-mat/domain";
+import type { ServingsInfo } from "@/lib/format-servings";
 
 /*
  * Delte typer for admin-verktøyene på oppskriftssiden (ADR 0152). Serialiserbare visningsdata bygget
@@ -47,16 +48,13 @@ export interface AdminSubstitutionView {
 }
 
 /** Alt redigeringsflaten trenger, bygget server-side kun når betrakteren er admin. */
-export interface RecipeAdminData {
+export interface RecipeAdminData extends ServingsInfo {
   /** Hva som redigeres: publisert oppskrift (default) eller pipeline-kandidat (ADR 0160). */
   target: RecipeAdminTarget;
   recipeId: string;
   slug: string;
   title: string;
   description: string;
-  servings: number;
-  /** Kilden oppgir ikke antallet; det vises som et anslag også når redaktøren endrer det. */
-  servingsEstimated: boolean;
   totalTimeMinutes: number | null;
   lines: AdminLineView[];
   /** Hele det gjeldende stegsettet (inkl. «finn fram»-stegene, som bevares urørt). */

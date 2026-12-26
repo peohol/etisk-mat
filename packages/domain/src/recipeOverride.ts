@@ -147,7 +147,10 @@ export function applyRecipeOverride(recipe: Recipe, override: RecipeOverride): R
     ...(details?.description !== undefined
       ? { description: details.description === "" ? undefined : details.description }
       : {}),
-    ...(details?.servings !== undefined ? { servings: details.servings } : {}),
+    // Setter redaktøren et annet antall, gjelder det i stedet for kildens intervall.
+    ...(details?.servings !== undefined && details.servings !== recipe.servings
+      ? { servings: details.servings, servingsRange: undefined }
+      : {}),
     // `null` = eksplisitt fjernet tid (Codex P2 på #456): overstyr buntens tid med «ingen».
     ...(details?.totalTimeMinutes !== undefined
       ? { totalTimeMinutes: details.totalTimeMinutes ?? undefined }

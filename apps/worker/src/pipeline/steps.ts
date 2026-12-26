@@ -17,6 +17,7 @@ import {
   withSourceTotalTime,
   withoutEstimatedPieceMass,
   servingsMismatch,
+  sourceServings,
   detectCompositeIngredientReviewIssues,
   detectContainerInconsistencyReviewIssues,
   detectEquipmentReviewIssues,
@@ -637,7 +638,8 @@ export async function runStandardizeStep(
   }
   const standardization = await standardizeRecipe(
     {
-      rawRecipeText: JSON.stringify(extract),
+      // Oppgir kilden et intervall av porsjoner, får modellen antallet koden regner med (#674).
+      rawRecipeText: JSON.stringify({ ...extract, servings: sourceServings(extract)?.servings }),
       sourceDescription: standardizeSourceDescription(candidate),
     },
     withDeterministicProvenance(client, {

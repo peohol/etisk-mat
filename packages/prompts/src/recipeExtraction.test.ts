@@ -33,7 +33,7 @@ describe("recipeExtractionPrompt", () => {
   });
 
   it("instruerer trinn-nevnte ingredienser og seksjoner (ADR 0054)", () => {
-    expect(PROMPT_VERSIONS.recipeExtraction).toContain("0.4.0");
+    expect(PROMPT_VERSIONS.recipeExtraction).toContain("0.5.0");
     expect(prompt).toContain("kun nevnes i fremgangsmåten");
     expect(prompt).toContain("ingredientSections");
   });
@@ -41,6 +41,7 @@ describe("recipeExtractionPrompt", () => {
   it("krever kildens egne ord for antall porsjoner, og forbyr anslag (#674)", () => {
     expect(prompt).toContain('"servingsText"');
     expect(prompt).toContain("Anslå ALDRI antallet");
+    expect(prompt).toContain('UTELAT "servings"; pipelinen');
   });
 });
 

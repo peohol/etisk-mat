@@ -4,7 +4,11 @@
     "title": "Grønnsaksuppe",
     "slug": "gronnsaksuppe",
     "description": "Enkel, klassisk grønnsaksuppe med løk, rotgrønnsaker og selleri, servert over ristet brød.",
-    "servings": 6,
+    "servings": 7,
+    "servingsRange": {
+      "min": 6,
+      "max": 8
+    },
     "totalTimeMinutes": 15,
     "ingredients": [
       {
@@ -56,9 +60,9 @@
       },
       {
         "ingredientId": "ing-mvt-vann",
-        "displayQuantity": 1700,
+        "displayQuantity": 1420,
         "displayUnit": "ml",
-        "canonicalQuantity": 1700,
+        "canonicalQuantity": 1420,
         "canonicalUnit": "ml",
         "optional": false,
         "sourceLines": [
@@ -148,7 +152,7 @@
           },
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 1700,
+            "displayQuantity": 1420,
             "displayUnit": "ml"
           },
           {
@@ -277,7 +281,7 @@
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 5,
-            "displayQuantity": 1700,
+            "displayQuantity": 1420,
             "displayUnit": "ml"
           }
         ],

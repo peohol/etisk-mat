@@ -47,9 +47,16 @@ fikk kategorien «annet».
    (`gramPerServing`), så koden regner den om når `set_servings` endrer antallet. Domeneskjemaet avviser en
    oppskrift der de to ikke stemmer.
 
+7. **Et intervall vises helt, og koden regner med midten, rundet opp.** Sier kilden «6–8 porsjoner», ser
+   leseren «6–8 porsjoner», og tallene per porsjon er regnet med 7 og merket som omtrentlige («1–2» er 2,
+   «2–3» er 3). Uthentingen siterer bare kildens ord (`servingsText`), og `servingsForRange` regner ut
+   antallet. Et eksakt tall i kilden går foran. Regelen gjelder alle oppskrifter
+   (avgjort i appen 26.12.2026, avklaring 4e3b0f5f).
+
 ## Konsekvenser
 
 - Oppskriftene i køen er merket og ryddet etter samme regler, og en test holder dem slik.
 - Tre oppskrifter var alt på nettstedet uten belagt antall. De er merket som godkjente anslag med samme antall
   som før: gresk salat 2, speilegg 1 og tzatziki 4. Anslagene er kontrollert i PR-en som innførte pkt. 6.
-- Oppgir kilden et intervall («6–8 porsjoner»), er regelen ikke avgjort. `set_servings` skal ikke brukes for dem før det er bestemt.
+- `set_servings` brukes ikke når kilden oppgir et intervall. Tre oppskrifter er rettet: caprese (1–2, regnet
+  som 2), arme riddere (2–3, regnet som 3) og grønnsaksuppe (6–8, regnet som 7; før 6).

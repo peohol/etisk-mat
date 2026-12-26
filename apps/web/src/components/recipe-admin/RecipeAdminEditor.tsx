@@ -12,6 +12,7 @@ import {
   type RecipeAdminEditPayload,
 } from "@/app/oppskrifter/[slug]/admin-actions";
 import { useUnsavedChangesWarning } from "@/lib/form-draft/use-unsaved-changes-warning";
+import { servingsLabel } from "@/lib/format-servings";
 import { lowerFirst } from "@/lib/text";
 import { AnchoredDropdown } from "@/components/AnchoredDropdown";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
@@ -653,6 +654,11 @@ export default function RecipeAdminEditor({
               {data.servingsEstimated ? (
                 <span className="em-faint" style={{ fontSize: 12, fontWeight: 400 }}>
                   Kilden oppgir ikke antallet. Det vises som et anslag.
+                </span>
+              ) : null}
+              {data.servingsRange ? (
+                <span className="em-faint" style={{ fontSize: 12, fontWeight: 400 }}>
+                  Kilden oppgir {servingsLabel(data)}. Et annet tall vises i stedet for intervallet.
                 </span>
               ) : null}
             </label>
