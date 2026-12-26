@@ -442,9 +442,11 @@ export async function advanceCandidate(
   }
   // En vellykket overgang nullstiller gammel lastError (fra et tidligere stoppet forsøk),
   // med mindre kalleren eksplisitt setter en ny.
-  const { lastError: _staleError, ...rest } = candidate;
+  const { lastError: _staleError, keepsCatalogPlacement, ...rest } = candidate;
   const next = parseCandidate({
     ...rest,
+    // Gjelder til kjøringen er ferdig, også når oppskriften blir holdt tilbake underveis.
+    ...(keepsCatalogPlacement && to !== "published" ? { keepsCatalogPlacement } : {}),
     ...changes,
     status: to,
     statusChangedAt: nowOf(stores)().toISOString(),

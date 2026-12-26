@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Recipe, ReviewResolution, SourceRecord } from "@etisk-mat/domain";
 import { handleStart, handleStatus, handleSubmit } from "./pipelineCli";
 import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
+import { handleOrderedReruns } from "./orderedRerunsCli";
 import { listCandidates, loadCandidate, loadReviewIssues, saveReviewIssues } from "./fileStores";
 
 const TS = "2026-06-12T12:00:00.000Z";
@@ -744,6 +745,51 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(recipeFile.status).toBe("published");
     expect(recipeFile.scores.length).toBeGreaterThan(0);
   });
+
+  it.each([
+    { name: "utenfor", recipeIds: ["recipe-annen"] },
+    { name: "på", recipeIds: ["recipe-annen", "recipe-linsegryte-med-gulrot"] },
+  ])(
+    "en ferdig oppskrift som regnes ut på nytt, blir stående $name katalogen (ADR 0157)",
+    async ({ recipeIds }) => {
+      const testIo = { ...io(), nutritionEvidence: undefined };
+      const PASS = { status: "pass", noncriticalFindings: [] };
+      const allowlist = path.join(baseDir, "live-catalog-allowlist.json");
+      const listed = async () =>
+        (JSON.parse(await readFile(allowlist, "utf8")) as { recipeIds: string[] }).recipeIds;
+
+      // Første gang: den nye oppskriften føres opp.
+      const candidateId = await driveToEquipped(testIo);
+      await putResponse(candidateId, "review", PASS);
+      await handleSubmit(candidateId, "review", baseDir, testIo);
+      expect(await listed()).toEqual(["recipe-linsegryte-med-gulrot"]);
+
+      await writeFile(allowlist, JSON.stringify({ recipeIds }), "utf8");
+      const later = new Date(Date.now() + 60_000);
+      await handleOrderedReruns(baseDir, {
+        now: () => later,
+        orders: {
+          listSince: async () => [{ candidateId, requestedAt: later.toISOString() }],
+        },
+      });
+      expect((await loadCandidate(baseDir, candidateId)).status).toBe("evidence_gathered");
+      await handleSubmit(candidateId, "score", baseDir, testIo);
+      await putResponse(candidateId, "explain", {
+        subjectType: "recipe",
+        shortText: "Grovt anslag.",
+        technicalText: "Lav confidence; flere delskårer mangler bevis.",
+      });
+      await handleSubmit(candidateId, "explain", baseDir, testIo);
+      await putResponse(candidateId, "equip", VALID_GUIDED_STEPS);
+      await handleSubmit(candidateId, "equip", baseDir, testIo);
+      await putResponse(candidateId, "review", PASS);
+      const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
+      expect(reviewed.message).toContain("PUBLISERT");
+      expect(await listed()).toEqual(recipeIds);
+      // Merket gjaldt bare denne kjøringen.
+      expect((await loadCandidate(baseDir, candidateId)).keepsCatalogPlacement).toBeUndefined();
+    },
+  );
 
   describe("samme publiseringsregel for alle (ADR 0193)", () => {
     // Kokesteget bruker ikke linsene (ingen ingredientRefs) ⇒ advarselen «Ubrukt ingrediens».

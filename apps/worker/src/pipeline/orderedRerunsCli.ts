@@ -54,14 +54,23 @@ export function supabaseRerunOrdersPort(): RerunOrdersPort {
  * Setter en oppskrift som er ferdig eller til vurdering, tilbake til skåring (→ evidence_gathered). Kjøringen
  * starter fra oppskriften slik den er lagret (#798), og de gamle KI-svarene slettes, for de ble laget mot de
  * forrige skårene.
+ *
+ * `recalculationOnly`: ingenting i oppskriften er rettet, bare koden eller formelen. En ferdig oppskrift beholder da
+ * plassen sin på eller utenfor lista over den offentlige katalogen (ADR 0157).
  */
 export async function returnToScoring(
   baseDir: string,
   candidate: RecipeCandidate,
   stores: PipelineStores,
+  { recalculationOnly = false }: { recalculationOnly?: boolean } = {},
 ): Promise<void> {
   await resetWorkCopyFromRecipe(baseDir, candidate.id);
-  await advanceCandidate(candidate, "evidence_gathered", {}, stores);
+  await advanceCandidate(
+    candidate,
+    "evidence_gathered",
+    recalculationOnly && candidate.status === "published" ? { keepsCatalogPlacement: true } : {},
+    stores,
+  );
   await clearDownstreamResponses(baseDir, candidate.id);
 }
 
@@ -114,7 +123,9 @@ export async function handleOrderedReruns(
   }
   if (!options.dryRun) {
     const stores = createFilePipelineStores(baseDir, { now: options.now });
-    for (const candidate of waiting) await returnToScoring(baseDir, candidate, stores);
+    for (const candidate of waiting) {
+      await returnToScoring(baseDir, candidate, stores, { recalculationOnly: true });
+    }
   }
   return {
     ok: true,
