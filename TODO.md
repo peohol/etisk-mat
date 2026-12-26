@@ -96,6 +96,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og navngis i vurderingene, også i publiserte oppskrifter
       ([#582](https://github.com/peohol/etisk-mat/issues/582), ADR 0190 pkt. 10–11), og
       «1 pakke» får vekten av en vanlig norsk pakke (Peder 26.12.2026, ADR 0184 pkt. 12).
+- [ ] «1 bunt» og «1 brød» får vekten av en vanlig norsk butikkvare av typen kilden beskriver (Peder
+      26.12.2026, ADR 0184 pkt. 14). Gjenstår: Kunnskap legger inn persillen i tabbouleh og brødet i
+      bruschetta.
 - [ ] Vekt som mangler inne i en underoppskrift, blir en sak på hovedoppskriften
       ([#748](https://github.com/peohol/etisk-mat/issues/748), lav, når den første underoppskriften tas i bruk).
 - [ ] Et klimatall som mangler, vises som hull også når ingrediensen har andre miljødata

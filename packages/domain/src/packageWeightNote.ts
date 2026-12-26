@@ -1,3 +1,6 @@
+import { z } from "zod";
+import type { ClarificationGrant } from "./agentClarification";
+import { alternatives } from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
 
 /**
@@ -16,8 +19,41 @@ const PACKAGE_UNITS: ReadonlySet<string> = new Set([
   "tube",
 ]);
 
+/**
+ * Andre hele salgsenheter («1 bunt», «1 brød»), med ordene kildene bruker (ADR 0184 pkt. 14). «Potte» er
+ * ikke med, fordi vekten av en potteplante også er jord og potte.
+ */
+const WHOLE_ITEM_WORDS = {
+  bunt: ["bunch", "bunches", "bunt", "bunter"],
+  brød: ["loaf", "loaves", "baguette", "baguettes", "brød"],
+  eske: ["box", "boxes", "punnet", "punnets", "eske", "esker"],
+  kurv: ["basket", "baskets", "punnet", "punnets", "kurv", "kurver"],
+  nett: ["net", "nets", "nett"],
+} satisfies Record<string, string[]>;
+
+export const WholeItemUnit = z.enum(
+  Object.keys(WHOLE_ITEM_WORDS) as [WholeItemUnit, ...WholeItemUnit[]],
+);
+export type WholeItemUnit = keyof typeof WHOLE_ITEM_WORDS;
+
+/** Regelen som må gi lov til å hente vekten av enheten fra butikkvaren, eller `null` når ingen kan det. */
+export function packageWeightGrant(
+  countedUnit: string | null | undefined,
+): Extract<ClarificationGrant, "package_weight" | "whole_item_weight"> | null {
+  if (typeof countedUnit !== "string") return null;
+  if (PACKAGE_UNITS.has(countedUnit)) return "package_weight";
+  return WholeItemUnit.safeParse(countedUnit).success ? "whole_item_weight" : null;
+}
+
 export const isPackageUnit = (countedUnit: string | null | undefined): countedUnit is string =>
-  typeof countedUnit === "string" && PACKAGE_UNITS.has(countedUnit);
+  packageWeightGrant(countedUnit) !== null;
+
+/** Sier kildeteksten selv at varen telles i denne enheten («1 loaf of Italian bread» → «brød»)? */
+export function wholeItemInText(countedUnit: WholeItemUnit, texts: readonly string[]): boolean {
+  const words = alternatives(WHOLE_ITEM_WORDS[countedUnit]);
+  const pattern = new RegExp(`(?<!\\p{L})(?:${words})(?!\\p{L})`, "iu");
+  return texts.some((text) => pattern.test(text));
+}
 
 /** Hva vekten gjelder: hele innholdet, avrent vekt, eller bare det som spises av en hel vare. */
 export type PackageWeightKind = "contents" | "drained" | "edible";

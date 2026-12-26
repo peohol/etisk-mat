@@ -180,7 +180,7 @@ export function readLeadingNumber(text: string): { value: number; rest: string }
   return { value, rest: after };
 }
 
-const alternatives = (words: readonly string[]): string =>
+export const alternatives = (words: readonly string[]): string =>
   [...words]
     .sort((a, b) => b.length - a.length)
     .map((word) => word.replace(/\./g, "\\.").replace(/ /g, "\\s*"))

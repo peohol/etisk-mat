@@ -4,8 +4,10 @@ import {
   isPackageUnit,
   lineWeightIncludesInedible,
   packageWeight,
+  packageWeightGrant,
   packageWeightNote,
   statesMassOrVolume,
+  wholeItemInText,
   type PackageItem,
   type RecipeIngredient,
 } from "./index";
@@ -94,7 +96,29 @@ describe("packageWeight", () => {
 
 it("bare beholdere varen selges i, er pakker", () => {
   expect(["pakke", "boks", "pose"].every(isPackageUnit)).toBe(true);
-  expect(["skive", "fedd", "bunt", "glass", null, undefined].some(isPackageUnit)).toBe(false);
+  expect(["skive", "fedd", "potte", "glass", null, undefined].some(isPackageUnit)).toBe(false);
+});
+
+it("«1 bunt» og «1 brød» krever regelen for hele salgsenheter, ikke den for pakker", () => {
+  expect(["pakke", "boks"].map(packageWeightGrant)).toEqual(["package_weight", "package_weight"]);
+  expect(["bunt", "brød"].map(packageWeightGrant)).toEqual([
+    "whole_item_weight",
+    "whole_item_weight",
+  ]);
+  // 40 g bladpersille med stilk, 66 % spiselig: 40 × 0,66 = 26,4 g.
+  const parsley = item({ productName: "Bladpersille 40g pakke", packageWeight: 40 });
+  expect(
+    packageWeight({ ...parsley, itemForm: "whole" }, "bunt", { edibleFraction: 0.66 }),
+  ).toEqual({ ok: true, grams: 26, kind: "edible" });
+});
+
+it.each([
+  ["brød", "1 loaf of Italian or French bread, sliced", true],
+  ["brød", "2 slices of bread", false],
+  ["bunt", "1 bunch parsley", true],
+  ["bunt", "1 cup parsley", false],
+] as const)("%s står i «%s»: %s", (unit, sourceLine, expected) => {
+  expect(wholeItemInText(unit, [sourceLine])).toBe(expected);
 });
 
 it("notatet sier vekten per pakke, og kjennes igjen på linjen", () => {

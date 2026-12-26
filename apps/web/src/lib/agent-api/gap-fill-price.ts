@@ -6,11 +6,14 @@ import {
   parseMarkedPriceLookupKey,
   type Ingredient,
   type IngredientPriceSnapshot,
+  type MarkedPriceLookupItem,
+  type PriceObservation,
 } from "@etisk-mat/domain";
 import {
   PRICE_LOOKUP_KEY_RULE,
   type GapFillOutcome,
   type PackageWeightLookup,
+  type PackageWeightRequest,
   type PricePort,
   type PriceUpdateOutcome,
 } from "@etisk-mat/agent-api";
@@ -20,6 +23,7 @@ import {
   productsByEan,
   readApiToken,
   searchProductPage,
+  type PricePerKgContext,
 } from "@etisk-mat/public-data";
 import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
 import { edibleFractionOf } from "@/data/ingredient-data-borrow";
@@ -136,26 +140,55 @@ async function readPriceState() {
   return priceState(onCanonicalIngredientId(repo ? await repo.listCurrent() : []));
 }
 
+/** Henter varene på nytt fra Kassalapp og regner dem ut som en pris. */
+const observeItems = (
+  ingredientId: string,
+  items: readonly MarkedPriceLookupItem[],
+  ctx: PricePerKgContext,
+  edibleFraction: number | undefined,
+) =>
+  observePrice({
+    ingredientId,
+    items,
+    edibleFraction,
+    ctx,
+    retrievedAt: new Date().toISOString(),
+    fetchByEan: (ean) => productsByEan(ean),
+    fetchById: (id) => productById(id),
+  });
+
 /**
  * Vekten av én pakke av butikkvaren prisen bygger på (ADR 0184 pkt. 12), med samme tetthet og spiselige
- * andel som prisen. `null` når prisene ikke kan leses, så en reservepris aldri gir vekten.
+ * andel som prisen. Med `lookupKey` hentes vekten fra den varen i stedet (pkt. 14), kontrollert som en ny
+ * pris. `null` når prisene ikke kan leses, så en reservepris aldri gir vekten.
  */
-export async function loadPackageWeight(line: {
-  ingredientId: string;
-  countedUnit: string;
-}): Promise<PackageWeightLookup | null> {
+export async function loadPackageWeight(
+  line: PackageWeightRequest,
+): Promise<PackageWeightLookup | { invalidLookup: string } | null> {
   const ingredient = await findIngredient(line.ingredientId);
   if (!ingredient) {
     return { weight: { ok: false, reason: "missing_price" }, product: null };
   }
+  const items = line.lookupKey === undefined ? null : parseMarkedPriceLookupKey(line.lookupKey);
+  if (line.lookupKey !== undefined && items?.length !== 1) {
+    return { invalidLookup: `Oppgi nøyaktig én vare. ${PRICE_LOOKUP_KEY_RULE}` };
+  }
   try {
-    const [{ prices }, massContext, edibleFraction] = await Promise.all([
-      readPriceState(),
+    const [massContext, edibleFraction] = await Promise.all([
       massContextFor(ingredient),
       edibleFractionFor(ingredient.id),
     ]);
-    // Vekten av pakken gjelder også når prisen er for gammel til å brukes.
-    const observation = prices.storedByIngredientId.get(ingredient.id);
+    let observation: PriceObservation | undefined;
+    if (items) {
+      const observed = await observeItems(ingredient.id, items, massContext, edibleFraction);
+      if (!observed.ok) {
+        return observed.code === "invalid_lookup" ? { invalidLookup: observed.message } : null;
+      }
+      observation = observed.observation;
+    } else {
+      // Vekten av pakken gjelder også når prisen er for gammel til å brukes.
+      observation = (await readPriceState()).prices.storedByIngredientId.get(ingredient.id);
+    }
     return {
       weight: packageWeight(observation, line.countedUnit, {
         densityGramPerMl: massContext.densityGramPerMl,
@@ -226,15 +259,7 @@ async function storePriceVersion(
     massContextFor(ingredient),
     edibleFractionFor(ingredient.id),
   ]);
-  const observed = await observePrice({
-    ingredientId: ingredient.id,
-    items,
-    edibleFraction,
-    ctx,
-    retrievedAt: new Date().toISOString(),
-    fetchByEan: (ean) => productsByEan(ean),
-    fetchById: (id) => productById(id),
-  });
+  const observed = await observeItems(ingredient.id, items, ctx, edibleFraction);
   if (!observed.ok) return observed;
   const assumptions = priceAssumptionNotes(observed.counted, ctx);
   try {

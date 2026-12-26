@@ -156,6 +156,15 @@ regnes med i skårene.
     stopper den. Er linjen avgjort før, åpnes problemet med `context.reopenedAt`: beslutninger som er eldre,
     gjelder ikke lenger, og raden erstattes når den nye lagres. Grønnsaksuppe og osteomelett er åpnet slik.
     Lasagne venter til den plantebaserte middagsdeigen har vekt.
+14. **«1 bunt», «1 brød» og andre hele salgsenheter (tillegg 2026-12-26).** Repo-eier valgte «Ja, også bunt
+    og brød» (regel 4e665527, for alle ingredienser). `grants: ["whole_item_weight"]` (migrasjon
+    20261226230000) gir samme behandling som pkt. 12 for bunt, brød, eske, kurv og nett. «Potte» er ikke
+    med, fordi vekten av en potteplante også er jord og potte. To ting er nytt, fordi regelen krever at
+    varen er av typen kilden beskriver, og prisvaren kan være en annen (loffens prisvare er toastbrød,
+    kilden sier italiensk eller fransk brød): agenten kan peke på en annen butikkvare (`wholeItem.lookupKey`),
+    og koden henter vekten fra den med samme kontroll som en ny pris. Prisen endres ikke. Mangler linjen
+    enheten («1 stk», «helt brød»), kan agenten oppgi den (`wholeItem.countedUnit`) når kildelinjen sier
+    det («1 loaf»). Kontrolløren ser varen og vurderer typen.
 
 ## Konsekvenser
 

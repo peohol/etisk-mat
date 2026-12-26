@@ -9,6 +9,7 @@ import {
   type RecipeIssueRecipe,
   type RecipeIssuePort,
   type PackageWeightLookup,
+  type PackageWeightRequest,
   type RecipeIssueView,
 } from "./recipeIssues";
 import type { GapPort } from "./ports";
@@ -1360,7 +1361,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       options: {
         rules?: Clarification[];
         sourceLine?: string;
-        countedUnit?: string;
+        countedUnit?: string | null;
         lookup?: PackageWeightLookup | null;
       } = {},
     ) {
@@ -1370,6 +1371,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         countedUnit = "pakke",
       } = options;
       let lookup = options.lookup === undefined ? FROZEN : options.lookup;
+      const requests: PackageWeightRequest[] = [];
       const base = setup(
         {
           ingredientId: "ing-spinat",
@@ -1387,7 +1389,13 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       );
       const ports = {
         ...base.ports,
-        recipeIssues: { ...base.ports.recipeIssues, packageWeight: async () => lookup },
+        recipeIssues: {
+          ...base.ports.recipeIssues,
+          packageWeight: async (request: PackageWeightRequest) => {
+            requests.push(request);
+            return lookup;
+          },
+        },
         clarifications: {
           list: async ({ statuses }: { statuses: string[] }) =>
             rules.filter((item) => statuses.includes(item.status)),
@@ -1396,13 +1404,18 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
       const task = base.resolveOne("issue-vekt");
       base.claim(task.id);
-      const propose = (displayQuantity = 2, displayUnit = "stk") =>
+      const propose = (displayQuantity = 2, displayUnit = "stk", wholeItem?: object) =>
         dispatch(ports, KEY_FOR.kunnskap, {
           action: "resolve_recipe_issue",
           input: {
             taskId: task.id,
             claimToken: TOKEN,
-            resolution: { action: "set_quantity", displayQuantity, displayUnit },
+            resolution: {
+              action: "set_quantity",
+              displayQuantity,
+              displayUnit,
+              ...(wholeItem ? { wholeItem } : {}),
+            },
             rationale: "Kilden sier bare to pakker frossen spinat.",
           },
         });
@@ -1421,6 +1434,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       };
       return {
         ...base,
+        requests,
         propose,
         approve,
         setLookup: (next: PackageWeightLookup | null) => {
@@ -1448,6 +1462,7 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         displayUnit: "stk",
         canonicalQuantity: 900,
         canonicalUnit: "g",
+        countedUnit: "pakke",
         note: "vanlig norsk pakke, 450 g; eller fersk spinat",
       });
     });
@@ -1458,9 +1473,65 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
       expect(
         await (await start({ rules: [{ ...rule, chosenOption: 1 }] })).propose(),
       ).toMatchObject(missing);
+      expect(await (await start({ countedUnit: "potte" })).propose()).toMatchObject(missing);
       expect(await (await start({ countedUnit: "bunt" })).propose()).toMatchObject(missing);
       expect(await (await start()).propose(900, "g")).toMatchObject(missing);
       expect(await (await start()).propose(3)).toMatchObject(missing);
+    });
+
+    describe("hele salgsenheter: «1 brød» (pkt. 14)", () => {
+      const wholeItemRule = {
+        ...rule,
+        options: [{ ...rule.options[0]!, grants: ["whole_item_weight"] }, rule.options[1]!],
+      } as Clarification;
+      const loaves = {
+        rules: [wholeItemRule],
+        sourceLine: "2 loaves of Italian or French bread, sliced",
+        countedUnit: null,
+        lookup: {
+          weight: { ok: true, grams: 250, kind: "contents" },
+          product: { name: "Baguette Fin 250g", ean: "7035620061745", store: "SPAR" },
+        },
+      } satisfies Parameters<typeof start>[0];
+      const wholeItem = { countedUnit: "brød", lookupKey: "7035620061745:renset" };
+
+      it("agenten oppgir enheten og en vare av riktig type; koden henter vekten og sjekker på nytt", async () => {
+        const { propose, approve, requests, recorded, setLookup } = await start(loaves);
+        expect(await propose(2, "stk", wholeItem)).toMatchObject({ ok: true });
+        // Navnet kan variere mellom butikker; koden er den samme.
+        setLookup({
+          ...loaves.lookup,
+          product: { ...loaves.lookup.product, name: "Baguette fin" },
+        });
+        expect(await approve()).toMatchObject({ ok: true, data: { verdict: "approve" } });
+        expect(requests).toEqual([
+          { ingredientId: "ing-spinat", ...wholeItem },
+          { ingredientId: "ing-spinat", ...wholeItem },
+        ]);
+        expect(recorded[0]?.structuredPayload).toEqual({
+          displayQuantity: 2,
+          displayUnit: "stk",
+          canonicalQuantity: 500,
+          canonicalUnit: "g",
+          countedUnit: "brød",
+          note: "vanlig norsk brød, 250 g; eller fersk spinat",
+        });
+      });
+
+      it("enheten må stå i kilden, og regelen for pakker gir ikke lov", async () => {
+        const slices = await start({ ...loaves, sourceLine: "2 slices of bread" });
+        expect(await slices.propose(2, "stk", wholeItem)).toMatchObject({
+          code: "unit_not_in_source",
+        });
+        const packageRule = await start({ ...loaves, rules: [rule] });
+        expect(await packageRule.propose(2, "stk", wholeItem)).toMatchObject({
+          code: "weight_still_missing",
+        });
+        const pack = await start();
+        expect(await pack.propose(2, "stk", { lookupKey: "7035620061745:renset" })).toMatchObject({
+          code: "whole_item_not_applicable",
+        });
+      });
     });
 
     it("kildens egen vekt går foran", async () => {
