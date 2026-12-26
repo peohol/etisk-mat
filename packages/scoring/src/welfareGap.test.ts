@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { composeRecipeEthicsV2 } from "./recipeEthicsV2";
 import { computeRecipeWelfareV2, type RecipeWelfareLineV2 } from "./recipeWelfareV2";
-import { BORROWED_WELFARE } from "./sourceAnimalWelfare";
-import { WELFARE_POLICY, type WelfarePolicy } from "./welfarePolicy";
+import { BORROWED_WELFARE, SOURCE_ANIMAL_WELFARE } from "./sourceAnimalWelfare";
+import { calorieWeightedWelfare, WELFARE_POLICY, type WelfarePolicy } from "./welfarePolicy";
+import { welfareValueOfSubscores } from "./welfareV1";
 
 /**
  * Dyrevelferd når ingredienser mangler data (#756). Fasiten er regnet for hånd i saken, fra vekt og kalorier i
@@ -149,9 +150,24 @@ describe("fasiten fra #756", () => {
     ]);
   });
 
-  it("medianene er 58,2 og 47,975, og sau og lam teller som ett dyr", () => {
+  // Fasit fra tabellen i #760, regnet for hånd: 100·(del·√0,5175 + (1 − del))².
+  it.each([
+    [0.25, 86.5],
+    [0.5, 73.9],
+    [0.75, 62.3],
+  ])("en rett der storfekjøtt er %d av kaloriene, får %d", (share, expected) => {
+    const beef = welfareValueOfSubscores(SOURCE_ANIMAL_WELFARE.storfe.subscores);
+    const value = calorieWeightedWelfare([
+      { calories: 1000 * share, welfare: beef },
+      { calories: 1000 * (1 - share), welfare: 100 },
+    ]);
+    expect(value).toBeCloseTo(expected, 1);
+  });
+
+  // Kjøtt: 36,55, 45, 46,5, 49,45, 51,75, 56,75 og 57,9. Den midterste er gris.
+  it("medianene er 58,2 og 49,45, og sau og lam teller som ett dyr", () => {
     expect(BORROWED_WELFARE.egg_dairy.value).toBeCloseTo(58.2, 10);
-    expect(BORROWED_WELFARE.meat.value).toBeCloseTo(47.975, 10);
+    expect(BORROWED_WELFARE.meat.value).toBeCloseTo(49.45, 10);
     expect(BORROWED_WELFARE.meat.animals).toEqual([
       "sau",
       "geit",
@@ -159,6 +175,7 @@ describe("fasiten fra #756", () => {
       "slaktekylling",
       "kalkun",
       "and",
+      "storfe",
     ]);
     expect(BORROWED_WELFARE.egg_dairy.confidence).toBeCloseTo(0.18, 10);
     expect(BORROWED_WELFARE.meat.confidence).toBeCloseTo(0.18, 10);

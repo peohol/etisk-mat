@@ -31,9 +31,10 @@ avgjør dyrevelferden alene. Sikkerheten ganges med `1 − kaloriandelen som er 
 | Gruppe | Når | Kildedyr | Median |
 | --- | --- | --- | --- |
 | Egg og melk | `animalOriginOf` er `vegetarian` | verpehøne 62, melkeku 58,5, sau 57,9, geit 56,75 | 58,2 |
-| Kjøtt | `non_vegetarian` eller `uncertain` | sau og lam 57,9, geit 56,75, gris 49,45, slaktekylling 46,5, kalkun 45, and 36,55 | 47,975 |
+| Kjøtt | `non_vegetarian` eller `uncertain` | sau og lam 57,9, geit 56,75, storfe 51,75, gris 49,45, slaktekylling 46,5, kalkun 45, and 36,55 | 49,45 |
 
-Dyr med samme rubrikk teller én gang. Medianen regnes av rubrikkene. Fisk er ikke med, fordi den alltid får
+Dyr med samme rubrikk teller én gang. Medianen regnes av rubrikkene (kjøtt var 47,975 før storfe fikk egen
+rubrikk, #760). Fisk er ikke med, fordi den alltid får
 skår av den strenge modellen. Sikkerheten følger regelen for lånt næring (`× 0,6`, høyst 0,4) på den laveste
 sikkerheten i medianen, nå 0,18. Mangler alle ingrediensene data, lånes det alltid.
 

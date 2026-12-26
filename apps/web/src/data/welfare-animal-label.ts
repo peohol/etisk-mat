@@ -15,6 +15,7 @@ const WELFARE_ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
   slaktekylling: "kylling",
   kalkun: "kalkun",
   and: "and",
+  storfe: "storfe (kjøtt)",
 };
 
 /** Etiketten for et kildedyr, eller `undefined` når nøkkelen ikke er et kjent kildedyr. */

@@ -728,3 +728,61 @@ export function mapDuckWelfareRubric(input: DuckWelfareRubricInput = {}): FishWe
 
   return { formulaVersion: FORMULA_VERSIONS.welfareRubricDuck, subscores };
 }
+
+/**
+ * Velferdsrubrikk `welfare-rubric-beef@0.1.0` (storfe til kjøtt), ADR 20261226-rch8.
+ *
+ * Melkeku-rubrikken passer ikke for kjøtt: 51,4 % av kjøttvekten kommer fra ung okse og okse (Animalia,
+ * «Kjøttets tilstand 2026», s. 133), som er unntatt beitekravet. Forankret på samme rapport og Mattilsynets
+ * veileder om hold av storfe. Miljø og atferd er skjønn: kildene sier hva som er tillatt for okser, ikke hvor
+ * mange som lever slik. Repo-eier godkjente delskårene 26.12.2026.
+ */
+export interface BeefWelfareRubricInput {
+  /** Med i dyrevelferdsprogram for storfe. Default `true` (98,4 % av besetningene per 31.12.2025). */
+  dvpEnrolled?: boolean;
+}
+
+const BEEF_ENVIRONMENT = 40;
+const BEEF_HEALTH = 55;
+const BEEF_BEHAVIOUR = 40;
+const BEEF_SLAUGHTER = 50;
+const BEEF_FEEDING = 55;
+const BEEF_DVP_BONUS = 5;
+
+/** Beregner de fem `wq_*`-delskårene for storfe til kjøtt fra norske velferdsfakta. Ren funksjon. */
+export function mapBeefWelfareRubric(input: BeefWelfareRubricInput = {}): FishWelfareRubricResult {
+  const dvp = (input.dvpEnrolled ?? true) ? BEEF_DVP_BONUS : 0;
+  return {
+    formulaVersion: FORMULA_VERSIONS.welfareRubricBeef,
+    subscores: [
+      {
+        unit: "wq_environment",
+        value: clamp(BEEF_ENVIRONMENT + dvp, 0, 100),
+        rationale:
+          "Okser over seks måneder kan stå på drenerende gulv, og liggeplass er det vanligste avviket (sjablong)",
+      },
+      {
+        unit: "wq_health",
+        value: clamp(BEEF_HEALTH + dvp, 0, 100),
+        rationale: "Lite smittsom sykdom, men kalvetap og kalvingsvansker trekker ned (sjablong)",
+      },
+      {
+        unit: "wq_behaviour",
+        value: clamp(BEEF_BEHAVIOUR + dvp, 0, 100),
+        rationale:
+          "Ukastrerte okser over seks måneder er unntatt beitekravet; kyr, kviger og kastrater er ikke (sjablong)",
+      },
+      {
+        unit: "wq_slaughter",
+        value: clamp(BEEF_SLAUGHTER, 0, 100),
+        rationale: "Svært få dør under transport, og dyrene bedøves med boltpistol (sjablong)",
+      },
+      {
+        unit: "wq_feeding",
+        value: clamp(BEEF_FEEDING, 0, 100),
+        rationale:
+          "Trenger mye grovfôr; vi har ingen kilde om fôringen av okser, derfor lavere enn melkeku (sjablong)",
+      },
+    ],
+  };
+}

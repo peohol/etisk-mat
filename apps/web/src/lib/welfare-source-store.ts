@@ -1,9 +1,13 @@
 import "server-only";
-import { isWelfareRelevant, WelfareSourceAnimal, type Clarification } from "@etisk-mat/domain";
+import {
+  isWelfareRelevant,
+  welfareAnimalRejection,
+  WelfareSourceAnimal,
+  type Clarification,
+} from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { knownIngredient } from "@/data/ingredient-catalogue";
-import { welfareAnimalRejection, welfareRubricMissingReason } from "@etisk-mat/domain";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
@@ -44,9 +48,6 @@ export function welfareSourceIneligibility(
       ? null
       : "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.";
   }
-  const known = knownIngredient(ingredientId);
-  const rubricMissing = known && welfareRubricMissingReason(known);
-  if (rubricMissing) return rubricMissing;
   if (!eligibleWelfareIngredientIds().has(ingredientId)) {
     const ingredient = knownIngredient(ingredientId);
     if (ingredient !== undefined && isWelfareRelevant(ingredient)) {
@@ -73,7 +74,7 @@ export function welfareGapBlockedReason(
 /**
  * Kan hullet aldri fylles med et kildedyr (honning)? Bare da kan en oppskrift gjøres synlig med en skår som
  * er regnet uten ingrediensen eller lånt (#756). Kjøtt, egg og norsk meieri skal ha skåren til sitt eget dyr,
- * så hullet stopper også når dyret ennå mangler rubrikk og agentene derfor ikke kan fylle det (storfe, #760).
+ * så hullet stopper også når dyret ennå mangler rubrikk.
  */
 export function isLastingWelfareGap(
   gap: { ingredientId: string; slug: string; category: string },

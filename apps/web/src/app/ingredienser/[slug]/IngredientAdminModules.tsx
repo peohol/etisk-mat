@@ -36,6 +36,7 @@ export const ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
   slaktekylling: "Slaktekylling",
   kalkun: "Kalkun",
   and: "And",
+  storfe: "Storfe (kjøtt)",
 };
 
 export interface LenderOption {

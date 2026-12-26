@@ -179,7 +179,7 @@ describe("fyll hull via agent-API-et", () => {
       input: { dimension: "welfare", category: "kjøtt" },
     });
     const meatOptions = (meat as { data: { options: string[] } }).data.options;
-    expect(meatOptions).toContain("gris");
+    expect(meatOptions).toContain("storfe");
     expect(meatOptions).not.toContain("melkeku");
     const env = await dispatch(ports, LESER, {
       action: "gap_options",

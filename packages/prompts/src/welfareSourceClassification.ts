@@ -9,12 +9,12 @@ export interface WelfareSourceAnimalOption {
 }
 
 /**
- * Det rubrikk-dekte kildedyr-vokabularet (speiler `WelfareSourceAnimal`, ADR 0136/0137/0141/0151). Agenten
+ * Det rubrikk-dekte kildedyr-vokabularet (speiler `WelfareSourceAnimal`, ADR 0136/0137/0141/0151/20261226-rch8). Agenten
  * skal KUN velge en `value` herfra, eller «usikker» (null) når opphavet er tvetydig. Holdes her (ikke i
  * domenet) så prompten kan gi en forklaring per dyr uten å lekke domeneavhengighet inn i prompts.
  */
 export const WELFARE_SOURCE_ANIMAL_OPTIONS: readonly WelfareSourceAnimalOption[] = [
-  { value: "melkeku", description: "Kumelkprodukter: melk, fløte, smør, ost, rømme, yoghurt fra ku." },
+  { value: "melkeku", description: "Kumelkprodukter: melk, fløte, smør, ost, rømme, yoghurt fra ku. Ikke kjøtt." },
   { value: "verpehøne", description: "Egg og eggprodukter (eggeplomme, eggehvite)." },
   { value: "oppdrettslaks", description: "Oppdrettet laks/ørret (sjøfase)." },
   { value: "sau", description: "Sauekjøtt/fårekjøtt og sauemelkprodukter (f.eks. fårikålkjøtt, pinnekjøtt)." },
@@ -24,6 +24,7 @@ export const WELFARE_SOURCE_ANIMAL_OPTIONS: readonly WelfareSourceAnimalOption[]
   { value: "slaktekylling", description: "Kyllingkjøtt fra slaktekylling: kyllingfilet/-bryst/-lår/-vinger, kyllingkjøttdeig." },
   { value: "kalkun", description: "Kalkunkjøtt: kalkunfilet/-bryst/-lår, kalkunkjøttdeig, kalkunpålegg." },
   { value: "and", description: "Andekjøtt: andebryst, andelår, confit og andre andeprodukter." },
+  { value: "storfe", description: "Storfe- og kalvekjøtt: oksekjøtt, biff, entrecôte, karbonadedeig. Ikke melk og meieri." },
 ];
 
 export interface WelfareSourceClassificationContext {

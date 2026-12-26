@@ -279,7 +279,7 @@ const rawSourceRecords = [
   },
   {
     id: "src-animalia-kjottets-tilstand",
-    title: "Animalia – Kjøttets tilstand", // siste utgave: 2025
+    title: "Animalia – Kjøttets tilstand", // siste utgave: 2026
     sourceType: "scientific_publication",
     publisher: "Animalia AS",
     url: "https://www.animalia.no/no/dyr/kjottets-tilstand/",

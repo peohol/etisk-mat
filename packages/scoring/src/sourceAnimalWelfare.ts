@@ -1,6 +1,7 @@
 import { proxyNutritionConfidence, type WelfareSourceAnimal } from "@etisk-mat/domain";
 import { welfareValueOfSubscores } from "./welfareV1";
 import {
+  mapBeefWelfareRubric,
   mapBroilerWelfareRubric,
   mapDairyCattleWelfareRubric,
   mapDuckWelfareRubric,
@@ -58,6 +59,7 @@ export const SOURCE_ANIMAL_WELFARE: Readonly<Record<WelfareSourceAnimal, SourceA
   },
   kalkun: { ...mapTurkeyWelfareRubric({ dvpEnrolled: true }), confidence: 0.3 },
   and: { ...mapDuckWelfareRubric({ waterAccess: false }), confidence: 0.3 },
+  storfe: { ...mapBeefWelfareRubric({ dvpEnrolled: true }), confidence: 0.3 },
 };
 
 /**
@@ -67,7 +69,7 @@ export const SOURCE_ANIMAL_WELFARE: Readonly<Record<WelfareSourceAnimal, SourceA
 const LENDER_GROUPS = {
   egg_dairy: { animals: ["verpehøne", "melkeku", "sau", "geit"], label: "egg og melk" },
   meat: {
-    animals: ["sau", "lam", "geit", "gris", "slaktekylling", "kalkun", "and"],
+    animals: ["sau", "lam", "geit", "gris", "slaktekylling", "kalkun", "and", "storfe"],
     label: "andre kjøttslag",
   },
 } as const satisfies Record<string, { animals: readonly WelfareSourceAnimal[]; label: string }>;

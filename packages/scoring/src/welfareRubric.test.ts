@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  mapBeefWelfareRubric,
   mapBroilerWelfareRubric,
   mapDairyCattleWelfareRubric,
   mapDuckWelfareRubric,
@@ -450,5 +451,33 @@ describe("mapDuckWelfareRubric (welfare-rubric-duck@0.1.0)", () => {
     for (const s of mapDuckWelfareRubric().subscores) {
       expect(s.value).toBeLessThanOrEqual(70);
     }
+  });
+});
+
+describe("mapBeefWelfareRubric (welfare-rubric-beef@0.1.0, #760)", () => {
+  const values = (result: ReturnType<typeof mapBeefWelfareRubric>) =>
+    Object.fromEntries(result.subscores.map((s) => [s.unit, s.value]));
+
+  // Fasiten er delskårene repo-eier godkjente (avklaring d828e5ce), ikke lest ut av koden.
+  it("treffer de godkjente delskårene", () => {
+    const result = mapBeefWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-beef@0.1.0");
+    expect(values(result)).toEqual({
+      wq_feeding: 55,
+      wq_environment: 45,
+      wq_health: 60,
+      wq_behaviour: 45,
+      wq_slaughter: 50,
+    });
+  });
+
+  it("uten dyrevelferdsprogram faller miljø, helse og atferd med 5", () => {
+    expect(values(mapBeefWelfareRubric({ dvpEnrolled: false }))).toEqual({
+      wq_feeding: 55,
+      wq_environment: 40,
+      wq_health: 55,
+      wq_behaviour: 40,
+      wq_slaughter: 50,
+    });
   });
 });

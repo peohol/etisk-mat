@@ -130,10 +130,10 @@ describe("welfare-source handshake", () => {
   });
 
   it.each([
-    ["oksekjøtt", "gris"],
-    ["ukjent kjøtt", "melkeku"],
-  ])("avviser %s som %s uten å lagre (#760)", async (name, sourceAnimal) => {
-    await handleWelfareSourceStart(ING, baseDir, { name, category: "kjøtt" }, IO);
+    ["oksekjøtt", "kjøtt", "melkeku"],
+    ["matfløte", "meieri", "storfe"],
+  ])("avviser %s (%s) som %s uten å lagre (#760)", async (name, category, sourceAnimal) => {
+    await handleWelfareSourceStart(ING, baseDir, { name, category }, IO);
     await writeResponse(ING, {
       suggestion: { ingredientId: ING, sourceAnimal, rationale: "feil dyr", confidence: 0.9 },
       status: "needs_review",

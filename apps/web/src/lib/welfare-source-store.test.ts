@@ -89,7 +89,7 @@ describe("isLastingWelfareGap (#756)", () => {
     expect(isLastingWelfareGap(gap("ing-mvt-honning", "tørrvare"), [])).toBe(true);
   });
 
-  it("oksekjøtt venter på sin egen rubrikk, så hullet stopper (#760)", () => {
+  it("oksekjøtt skal ha skåren for storfe, så hullet stopper til den er lagt inn (#760)", () => {
     expect(isLastingWelfareGap(gap("ing-oksekjott", "kjøtt"), [])).toBe(false);
   });
 });
