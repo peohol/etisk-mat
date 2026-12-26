@@ -1,13 +1,9 @@
 import "server-only";
-import {
-  isWelfareRelevant,
-  welfareAnimalRejection,
-  welfareRubricMissingReason,
-  WelfareSourceAnimal,
-} from "@etisk-mat/domain";
+import { isWelfareRelevant, WelfareSourceAnimal } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { knownIngredient } from "@/data/ingredient-catalogue";
+import { welfareAnimalRejection, welfareRubricMissingReason } from "@etisk-mat/domain";
 import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { withForeignDairyProxyNote } from "@/lib/agent-api/agent-fill";
@@ -47,14 +43,17 @@ export function welfareSourceIneligibility(
       ? null
       : "Dette er et utenlandsk meieriprodukt (f.eks. parmesan). De norske dyrevelferdsvurderingene gjelder ikke for det.";
   }
-  const ingredient = knownIngredient(ingredientId);
+  const known = knownIngredient(ingredientId);
+  const rubricMissing = known && welfareRubricMissingReason(known);
+  if (rubricMissing) return rubricMissing;
   if (!eligibleWelfareIngredientIds().has(ingredientId)) {
+    const ingredient = knownIngredient(ingredientId);
     if (ingredient !== undefined && isWelfareRelevant(ingredient)) {
       return "Ingrediensen er eller kan være animalsk, men er ikke kjøtt, fisk, egg eller meieri alene (som honning og majones). Vi har ingen velferdskilde som gjelder hele varen, så dyrevelferden vises som «Ikke vurdert».";
     }
     return "Fant ikke ingrediensen, eller den er ikke animalsk (dyrevelferd gjelder bare dyr).";
   }
-  return ingredient === undefined ? null : welfareRubricMissingReason(ingredient);
+  return null;
 }
 
 export async function storeWelfareSource(
