@@ -65,6 +65,16 @@ describe("isSameEquipment", () => {
 });
 
 describe("completeEquipmentList", () => {
+  it.each([
+    ["Liten skål til revet parmesan", "liten skål til revet gulost"],
+    ["Bolle til løk og gulrot", "bolle til smør og mel"],
+    ["Bolle til løk og gulrot", "bolle til løk og selleri"],
+    ["Bolle til hakket løk", "bolle til hakket hvitløk"],
+  ])("«%s» dekker ikke «%s»", (listed, container) => {
+    expect(isSameEquipment(listed, container)).toBe(false);
+    expect(names([listed], [container])).toEqual([listed, container]);
+  });
+
   it("beholder navnene ordrett, med antall, størrelse og kvalifikasjoner", () => {
     const equipment = ["1 stor bolle", "2 små skåler", "Kjele med lokk", "Ildfast form (2 liter)"];
     expect(names(equipment)).toEqual(equipment);

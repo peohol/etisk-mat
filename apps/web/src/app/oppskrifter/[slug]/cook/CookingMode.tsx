@@ -197,6 +197,9 @@ export function CookingMode({
   const counter = useRef(0);
   // Hvilke steg-indekser som allerede har gått automatisk videre (så man fritt kan navigere tilbake).
   const didAutoAdvance = useRef<Set<number>>(new Set());
+  // Steg der noe manglet mens man så på: bare det SISTE krysset går videre, ikke en ferdig liste man
+  // åpner igjen (etter ny lasting eller ved å gå tilbake).
+  const seenIncomplete = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     try {
@@ -216,8 +219,6 @@ export function CookingMode({
         if (typeof saved.current === "number") {
           const restored = Math.min(Math.max(0, saved.current), maxIndex);
           setCurrent(restored);
-          // Ikke gå automatisk videre fra steg man allerede har nådd/passert ved gjenoppptak.
-          for (let i = 0; i <= restored; i += 1) didAutoAdvance.current.add(i);
         }
         if (Array.isArray(saved.gathered)) setGathered(new Set(saved.gathered));
         if (Array.isArray(saved.gatheredEquipment))
@@ -280,6 +281,7 @@ export function CookingMode({
     setGatheredEquipment(new Set());
     setCompleted(new Set());
     didAutoAdvance.current = new Set();
+    seenIncomplete.current = new Set();
     try {
       window.localStorage.removeItem(storageKey);
     } catch {
@@ -381,7 +383,7 @@ export function CookingMode({
   // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av
   // (gjelder både ingrediens- og utstyrs-steget, og kun én gang per steg).
   useEffect(() => {
-    if (step === undefined || didAutoAdvance.current.has(current)) return;
+    if (!hydrated || step === undefined || didAutoAdvance.current.has(current)) return;
     let allChecked = false;
     if (step.kind === "gather_ingredients") {
       allChecked = totalGather > 0 && gathered.size >= totalGather;
@@ -390,11 +392,24 @@ export function CookingMode({
     } else {
       return;
     }
-    if (!allChecked) return;
+    if (!allChecked) {
+      seenIncomplete.current.add(current);
+      return;
+    }
+    if (!seenIncomplete.current.has(current)) return;
     didAutoAdvance.current.add(current);
     const id = window.setTimeout(() => goNext(), 500);
     return () => window.clearTimeout(id);
-  }, [gathered, equipmentFound, step, current, totalGather, equipmentItems.length, goNext]);
+  }, [
+    hydrated,
+    gathered,
+    equipmentFound,
+    step,
+    current,
+    totalGather,
+    equipmentItems.length,
+    goNext,
+  ]);
 
   // Vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene. Nullstill lagret framdrift.
   useEffect(() => {

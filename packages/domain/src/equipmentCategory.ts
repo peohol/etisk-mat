@@ -66,13 +66,21 @@ function countOf(name: string): number {
   return words[first] ?? (/^(?:små|noen|flere)$/u.test(first) ? Infinity : 1);
 }
 
-/** Er de to navnene samme ting? «Liten bolle til løk» og «løkbolle», men ikke «eggebolle». */
+/**
+ * Er de to navnene samme ting? «Liten bolle til løk» og «løkbolle» er det. Hele bruken må være lik, så
+ * «skål til revet parmesan» ikke dekker «skål til revet gulost»: tvil gir to linjer, aldri en bolle for lite.
+ */
 export function isSameEquipment(a: string, b: string): boolean {
   if (nameKey(a) === nameKey(b)) return true;
   const type = equipmentTypeOf(a)?.entry.id;
   if (type === undefined || type !== equipmentTypeOf(b)?.entry.id) return false;
-  const purposes = purposesOf(a);
-  return [...purposesOf(b)].some((purpose) => purposes.has(purpose));
+  const purposesA = purposesOf(a);
+  const purposesB = purposesOf(b);
+  return (
+    purposesA.size > 0 &&
+    purposesA.size === purposesB.size &&
+    [...purposesA].every((purpose) => purposesB.has(purpose))
+  );
 }
 
 /**
