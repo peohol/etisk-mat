@@ -1,6 +1,6 @@
 {
   "recipeSlug": "speilegg",
-  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris kontrollert av Kunnskap 14.12.2026 (#623).",
+  "preparedBy": "Kunnskap (#602, PR #624), 13.12.2026. Omformet til dette formatet av Dev uten å endre tall eller kilder. Pris og prisspenn regnet ut på nytt av Kunnskap 26.12.2026 (#623).",
   "sources": [
     "Kunnskaps fasit for #602 (PR #624), regnet ut 13.12.2026 fra råkildene i repoet uten å lese appens resultat; utregning og merknader i speilegg.md",
     "Næring, tetthet og standardvekt: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json (matvaretabellen.no/api/nb/foods.json)",
@@ -71,8 +71,19 @@
           "calculation": "55 g × 4,67 ÷ 1000 = 0,25685 kg CO2e"
         },
         "nok": {
-          "missing": true,
-          "reason": "Ingen gjeldende pris skåringen bruker. Databasen har en eldre redaktørpris i ingredient_admin_evidence (98,33 kr/kg, juli 2026), men oppskriftsskåringen leser bare prisrader (DB_ADMIN_EVIDENCE_DIMENSIONS = klima), og den eldre prisen skjuler hullet så agenter ikke kan fylle det (#628)"
+          "value": 3.411111,
+          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): «Egg Frittgående 18stk S/M First Price», Meny, 61,40 kr / (18 stk × 0,055 kg) (62,0202 kr/kg)",
+          "calculation": "55 g × 62,0202 kr/kg ÷ 1000 = 3,411111 kr"
+        },
+        "nok_low": {
+          "value": 3.411111,
+          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder: «Egg Frittgående 18stk S/M First Price», Meny, 61,40 kr / (18 stk × 0,055 kg) (62,0202 kr/kg)",
+          "calculation": "55 g × 62,0202 kr/kg ÷ 1000 = 3,411111 kr"
+        },
+        "nok_high": {
+          "value": 5.65,
+          "source": "DB-prisrad (ingredient_price_snapshots 269b6f7d, Kassalapp 26.12.2026): øvre spenn: Egg Frittgående M/L 6pk Prior, 33,90 kr / (6 stk × 0,055 kg) (102,7273 kr/kg)",
+          "calculation": "55 g × 102,7273 kr/kg ÷ 1000 = 5,65 kr"
         }
       }
     }
@@ -124,19 +135,30 @@
       "calculation": "Sum over linjene ÷ 1 porsjoner = 0,25685 kg CO2e"
     },
     "nok": {
-      "missing": true,
-      "reason": "Bare 0 % av massen har pris (delsum 0 kr per porsjon); det reelle beløpet er ukjent"
+      "value": 3.411111,
+      "source": "Sum av linjenes kostnad (se linjene); 100 % av massen har pris",
+      "calculation": "3,411111 kr ÷ 1 porsjon = 3,4111 kr"
+    },
+    "nok_low": {
+      "value": 3.411111,
+      "source": "Sum av linjenes nedre spenn (se linjene); 100 % av massen har pris",
+      "calculation": "3,411111 kr ÷ 1 porsjon = 3,4111 kr"
+    },
+    "nok_high": {
+      "value": 5.65,
+      "source": "Sum av linjenes øvre spenn (se linjene); 100 % av massen har pris",
+      "calculation": "5,65 kr ÷ 1 porsjon = 5,65 kr"
     }
   },
   "completeness": {
     "nutrition": true,
     "environment": true,
-    "price": false
+    "price": true
   },
   "notes": [
-    "Masse per porsjon: 55 g. Prisdekning (andel av massen med pris): 0 %.",
+    "Masse per porsjon: 55 g. Prisdekning (andel av massen med pris): 100 %.",
     "Oppskriften har ingen stekefett. Fasiten følger oppskriften som den står.",
     "Egg: 1 stk = 55 g er Matvaretabellens porsjonsmål for 02.001 «Egg, rå». Næringstallene gjelder spiselig del.",
-    "Pris (oppdatert 14.12.2026, #623): Egg mangler fortsatt pris i skåringen, så prisen er «mangler», ikke 0 kr. Databasen har en eldre redaktørpris (ingredient_admin_evidence, 98,33 kr/kg, 2026-07-04), men oppskriftsskåringen bruker den ikke, og den skjuler hullet så agentene ikke kan fylle det (#628)."
+    "Pris (oppdatert 26.12.2026, #623): Ett egg koster pakkeprisen delt på antallet, 61,40 kr ÷ 18 = 3,41 kr. Kassalapp oppgir pakningen i stykk, så 55 g går opp i begge ledd. Nedre spenn er trolig for høyt: KIWI selger samme pakning for 39,90 kr, men den raden mangler antall i Kassalapp og faller ut."
   ]
 }

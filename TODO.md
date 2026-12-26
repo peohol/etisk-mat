@@ -29,9 +29,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       rød linsesuppe testes i [`docs/scoring/fasit/`](docs/scoring/fasit/README.md). Dev-avvikene
       (#620, #621, #622) og [#628](https://github.com/peohol/etisk-mat/issues/628) er rettet: eldre
       redaktørpriser skjuler ikke lenger prishull, og fasittesten regner med de eksporterte prisradene
-      (`pnpm fasit:prisgrunnlag`). Ingen `knownDeviation` står igjen. Gjenstår: Kunnskap fyller pris for
-      yoghurt, agurk og egg ([#623](https://github.com/peohol/etisk-mat/issues/623)), regner de linjene
-      inn i fasiten med ny eksport, og lukker #603.
+      (`pnpm fasit:prisgrunnlag`). Alle linjer i de tre oppskriftene har pris, og kroner per porsjon med
+      spenn er regnet inn i fasiten
+      ([#623](https://github.com/peohol/etisk-mat/issues/623)). Gjenstår: Dev lar testen se klimabevis
+      fra databasen, så avviket for dill kan fjernes
+      ([#635](https://github.com/peohol/etisk-mat/issues/635)), og #603 lukkes.
 - [ ] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. Gjenstår: lenke fra godkjent kilde i «Ny oppskrift», pilot E med første

@@ -73,40 +73,42 @@ Bidrag i hele oppskriften = gram / 100 × verdi per 100 g:
 |---|---:|---|---:|---:|
 | Yoghurt naturell | 360,00 | P&N «Milk» | 3,15 | 1,1340 |
 | Hvitløk | 12,00 | P&N «Onions & Leeks» | 0,50 | 0,0060 |
-| Dill | 1,80 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
+| Dill | 1,80 | P&N «Other Vegetables» (stedfortreder for ferske urter) | 0,53 | 0,0010 |
 | Olivenolje | 27,00 | P&N «Olive Oil» | 5,42 | 0,1463 |
 | Sitronsaft (valgfri) | 60,00 | P&N «Citrus Fruit» | 0,39 | 0,0234 |
 | Agurk | 650,00 | P&N «Other Vegetables» | 0,53 | 0,3445 |
 | Salt | 6,50 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
 | Pepper | 0,75 | ikke aktuelt / dokumentert hull (se merknader) | – | – |
-| **Sum** | | | | **1,6542** |
-| **Per porsjon (÷ 4)** | | | | **0,4136** (vist: 0,41 kg) |
-| Intensitet (sum ÷ masse med klimatall 1 109,00 g) | | | | 1,492 kg CO2e per kg |
+| **Sum** | | | | **1,6552** |
+| **Per porsjon (÷ 4)** | | | | **0,4138** (vist: 0,41 kg) |
+| Intensitet (sum ÷ masse med klimatall 1 110,80 g) | | | | 1,490 kg CO2e per kg |
 
 ## 4. Pris
 
-| Linje | Gram | Vare i Kassalapp-snapshot (butikk, hyllepris / pakning) | kr per kg | kr i oppskriften |
-|---|---:|---|---:|---:|
-| Yoghurt naturell | 360,00 | **mangler pris** | – | – |
-| Hvitløk | 12,00 | Hvitløk Norsk 2pk 75g, Meny, 16,90 kr / 75 g | 225,33 | 2,704 |
-| Dill | 1,80 | Dill 40g pakke, Meny, 39,90 kr / 40 g | 997,50 | 1,795 |
-| Olivenolje | 27,00 | Olivenolje 1l First Price, KIWI, 64,90 kr / 1 l ÷ 0,90 kg/l | 72,11 | 1,947 |
-| Sitronsaft (valgfri) | 60,00 | Sitronsaft 115ml Sicilia, KIWI, 19,40 kr / 0,115 l ÷ 1,00 kg/l | 168,70 | 10,122 |
-| Agurk | 650,00 | **mangler pris** | – | – |
-| Salt | 6,50 | Salt Fint m/Jod 1kg Jozo, KIWI, 7,90 kr / 1 kg | 7,90 | 0,051 |
-| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, KIWI, 5,90 kr / 13 g | 453,85 | 0,340 |
-| **Sum (linjer med pris)** | 108,05 | | | **16,960** |
-| **Per porsjon (÷ 4)** | | | | **4,240** |
-| Massedekning for pris | | | | 9,7 % |
+Oppdatert 26.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): alle linjer bruker prisrader i databasen (`ingredient_price_snapshots`, Kassalapp). Lav og høy er «typisk spenn»; en linje uten spennvare i en retning bruker hovedprisen der. Hvilke varer spennet bygger på, står i JSON-fila.
+
+| Linje | Gram | Vare (butikk, hyllepris / pakning) | Hentet | kr per kg | kr i oppskriften | Lav | Høy |
+|---|---:|---|---|---:|---:|---:|---:|
+| Yoghurt naturell | 360,00 | Yoghurt Naturell 500g Tine, SPAR, 23,90 kr / 0,5 kg | 26.12. | 47,80 | 17,208 | 15,525 | 17,208 |
+| Hvitløk | 12,00 | Hvitløk Norsk 2pk 75g, Meny, 19,90 kr / 0,075 kg | 26.12. | 265,33 | 3,184 | 2,628 | 3,184 |
+| Dill | 1,80 | Dill 40g pakke, Joker, 34,90 kr / 0,04 kg | 26.12. | 872,50 | 1,571 | 1,571 | 1,571 |
+| Olivenolje | 27,00 | Olivenolje 1l First Price, Meny, 89,90 kr / (1 l × 0,90 kg/l) | 26.12. | 99,89 | 2,697 | 2,697 | 5,994 |
+| Sitronsaft (valgfri) | 60,00 | Sitronsaft 115ml Sicilia, SPAR, 25,90 kr / (0,115 l × 1,00 kg/l) | 26.12. | 225,22 | 13,513 | 6,630 | 13,513 |
+| Agurk | 650,00 | Agurk stykk Norsk, Joker, 29,90 kr / 0,35 kg | 26.12. | 85,43 | 55,529 | 48,587 | 55,529 |
+| Salt | 6,50 | Salt Fint m/Jod 1kg Jozo, Meny, 15,90 kr / 1 kg | 26.12. | 15,90 | 0,103 | 0,103 | 0,110 |
+| Pepper | 0,75 | Pepper Sort Malt 13g Pos Hindu, SPAR, 7,90 kr / 0,013 kg | 26.12. | 607,69 | 0,456 | 0,409 | 0,520 |
+| **Sum** | 1 118,05 | | | | **94,260** | 78,150 | 97,628 |
+| **Per porsjon (÷ 4)** | | | | | **23,565** | 19,538 | 24,407 |
+| Massedekning for pris | | | | | 100,0 % | | |
 
 ## Merknader til fasiten
 
 - **Sitronsaft er valgfri**, men telles med. Valgfrie linjer med mengde skåres som andre linjer (ADR 0171).
-- **«2 små agurker»:** Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og (når den finnes) pris.
+- **«2 små agurker»:** Matvaretabellen har bare én standardvekt for agurk (1 stk = 325 g), ikke «liten». Fasiten bruker 2 × 325 g = 650 g. «Små» er dermed ikke tallfestet, så agurkmassen er sannsynligvis noe for høy. Det påvirker næring per porsjon lite, siden agurk er energifattig, men påvirker klima og pris.
 - **Salt:** Matvaretabellen 12.022 har både «1 dl = 130 g» (1,30 g/ml) og «1 ts = 7 g» (1,40 g/ml). Regelen bruker dl-målet: 6,5 g. Med ts-målet ville det blitt 7 g. Forskjellen er mindre enn usikkerheten.
 - Halvparten av saltet brukes til å trekke vann ut av agurken og helles delvis av. Fasiten teller hele mengden, slik oppskriften er skrevet.
-- **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill (1,8 g) er et dokumentert hull uten miljøkilde. Bidraget er under 0,1 % av massen.
-- **Pris:** Yoghurt og agurk mangler pris, så prisen er bare en delsum av 9,7 % av massen. Det reelle beløpet per porsjon er ukjent. Kontrollert 14.12.2026 ([#623](https://github.com/peohol/etisk-mat/issues/623)): databasen har eldre redaktørpriser for begge (`ingredient_admin_evidence`, 49,8 og 74,75 kr/kg, juli 2026). Oppskriftsskåringen bruker dem ikke, men hull-oversikten teller dem som dekket, så agentene kan verken fylle eller oppdatere prisen ([#628](https://github.com/peohol/etisk-mat/issues/628)). Forslag når hullet kan fylles: «Yoghurt Naturell 500g Tine» og «Agurk Norge, 1 stk». Fasiten bruker den gjeldende DB-prisen for dill («Dill 40g pakke», Meny, 39,90 kr, 2026-12-10). Snapshotet har også en potteplante («Dill 6,5cm Potte», 22,90 kr / 200 g = 114,50 kr/kg), men potteplantens vekt omfatter jord og potte og er ikke representativ.
+- **Klima:** Salt og pepper er «ikke aktuelt» (redaksjonens regel a76136bb). Dill får tallet for «Other Vegetables» som stedfortreder (avgjort regel 2ee2b97e), så klimatallet er komplett. Fasittesten ser ikke databasebeviset ennå ([#635](https://github.com/peohol/etisk-mat/issues/635)).
+- **Pris (#623, 26.12.2026):** Alle linjer har pris. Yoghurt og agurk er nye, og dill, hvitløk, olivenolje, sitronsaft, salt og pepper har fått nye prisrader. Agurk er den største kostnaden: 2 stk på 325 g gir 27,76 kr per stykk, litt under hylleprisen på 29,90 kr, fordi Kassalapp oppgir ulik stykkvekt for samme vare (350–400 g).
 
 ## Sammenligning med appen
 
@@ -118,9 +120,5 @@ Appens resultat er regnet med appens egen kode (`pipelineRecipeView`, main `5f60
 | Energi | 142,05 kcal | 142,05 kcal | likt |
 | Protein / fett / karbo | 5,231 / 9,772 / 7,976 g | 5,231 / 9,772 / 7,976 g | likt |
 | Mettet / sukker / fiber / salt | 2,931 / 7,464 / 0,781 / 1,688 g | 2,931 / 7,464 / 0,781 / 1,688 g | likt |
-| Klima | 0,4136 kg CO2e | 0,4136 kg CO2e, merket «minstemål» | likt tall. Merknaden er formelt riktig (dill mangler), se [#620](https://github.com/peohol/etisk-mat/issues/620) |
-| Pris | **mangler** (delsum 4,24 kr for 9,7 % av massen) | 3,8 kr (2,9–5,5), merket «minstemål» | **avvik:** appen viser et beløp når 90 % av massen mangler pris ([#621](https://github.com/peohol/etisk-mat/issues/621)). Manglende priser: [#623](https://github.com/peohol/etisk-mat/issues/623) |
-
-Oppdatert 14.12.2026: #621 er rettet (ADR 20261214-0rc7). Appen viser nå «Mangler pris for yoghurt naturell og agurk» i stedet for et beløp.
-
-Prisdelsummen avviker fordi appens standardsti (uten database) bruker potteplante-dillen (114,50 kr/kg). Live-appen legger DB-prisen foran og får samme dill som fasiten. Fasiten mener at pris per porsjon skal vises som «mangler» til yoghurt og agurk har pris.
+| Klima | 0,4138 kg CO2e, komplett | 0,4136 kg CO2e, merket «minstemål» | testen ser ikke databasebeviset for dill ([#635](https://github.com/peohol/etisk-mat/issues/635)) |
+| Pris (spenn) | 23,57 kr (19,54–24,41) | 23,6 kr (19,5–24,4) | stemmer (samme prisrader 26.12.2026) |
