@@ -236,6 +236,16 @@ describe("oppskriftsflyten (advance_recipe_flow)", () => {
     const filling = setup({ heldBack });
     filling.addTask({ subjectId: "ing-lonnesirup", subjectDetail: "nutrition" });
     expect((await filling.advance()).attention).toEqual([]);
+
+    // Et nytt utkast: databasens id på oppgaven, fil-id-en i payload, og ingen subjectDetail.
+    const draft = setup({ heldBack });
+    draft.addTask({
+      kind: "review_ingredient",
+      subjectId: "7b0c6f1e-1111-4111-8111-111111111111",
+      subjectDetail: "",
+      payload: { fixtureId: "ing-lonnesirup" },
+    });
+    expect((await draft.advance()).attention).toEqual([]);
   });
 
   it("holder kjøringen igjen for ferske oppgaver i runden, men ikke for pris eller gamle oppgaver", async () => {

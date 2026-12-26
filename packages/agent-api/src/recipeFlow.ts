@@ -83,17 +83,18 @@ type CallAction = (
 
 const hoursSince = (iso: string, now: Date) => (now.getTime() - Date.parse(iso)) / 3_600_000;
 
+/** Vurderingen av en ny ingrediens, eller kontrollen av den. */
+const isNewIngredientTask = (task: AgentTask) =>
+  task.kind === "review_ingredient" || task.subjectDetail === NEW_INGREDIENT_REVIEW_DETAIL;
+
 /**
  * Hører oppgaven til runden før neste kjøring? Pris, klima og dyrevelferd leses direkte fra databasen
  * og holder ingen oppskrift tilbake, så de teller ikke.
  */
 function affectsNextRun(task: AgentTask): boolean {
   if (task.kind === "import_recipe") return false;
-  if (task.subjectType !== "ingredient" || task.kind === "review_ingredient") return true;
-  return (
-    task.subjectDetail === NEW_INGREDIENT_REVIEW_DETAIL ||
-    task.subjectDetail.startsWith("nutrition")
-  );
+  if (task.subjectType !== "ingredient") return true;
+  return isNewIngredientTask(task) || task.subjectDetail.startsWith("nutrition");
 }
 
 /**
@@ -107,7 +108,7 @@ function isBeingFilled(recipe: HeldBackRecipe, tasks: readonly AgentTask[]): boo
       ({ ingredientId, lacks }) =>
         // Et nytt utkast har databasens id på oppgaven, og fil-id-en i payload.
         (task.subjectId === ingredientId || task.payload.fixtureId === ingredientId) &&
-        (task.subjectDetail === NEW_INGREDIENT_REVIEW_DETAIL ||
+        (isNewIngredientTask(task) ||
           (lacks === "nutrition" && task.subjectDetail.startsWith("nutrition"))),
     );
   });
