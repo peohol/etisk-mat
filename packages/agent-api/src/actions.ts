@@ -232,6 +232,15 @@ function canClaim(role: AgentRole, kind: AgentTaskKind): boolean {
   return role !== "les" && (role === "kontroll") === (kind === "quality_check");
 }
 
+/** Oppgaven er ledig: venter, eller leien er utløpt, og har forsøk igjen (samme regel som databasen). */
+function isClaimable(task: AgentTask, now: number): boolean {
+  const leaseExpired =
+    task.status === "claimed" &&
+    task.leaseExpiresAt !== null &&
+    Date.parse(task.leaseExpiresAt) < now;
+  return (task.status === "pending" || leaseExpired) && task.attempts < task.maxAttempts;
+}
+
 /**
  * Hva kalleren kan ta ut nå, samlet per type. `subjectDetail` er hulltypen («price») eller
  * «new_ingredient» for ingredienser; for oppskrifter er den en intern id og utelates.
@@ -239,7 +248,10 @@ function canClaim(role: AgentRole, kind: AgentTaskKind): boolean {
 async function summarizeReadyTasks(ports: AgentApiPorts, caller: Caller) {
   const kinds = AgentTaskKind.options.filter((kind) => canClaim(caller.role, kind));
   if (kinds.length === 0) return [];
-  const tasks = await listAllTasks(ports, { statuses: ["pending"], kinds });
+  const now = Date.now();
+  const tasks = (await listAllTasks(ports, { statuses: ["pending", "claimed"], kinds })).filter(
+    (task) => isClaimable(task, now),
+  );
   const groups = new Map<
     string,
     { kind: AgentTaskKind; subjectDetail?: string; count: number; oldestCreatedAt: string }
@@ -364,7 +376,7 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser (synonymer), searchTerms (ord som bare brukes i prissøket), gjeldende pris (kr/kg, vare, strekkoder og søkeordet den ble funnet med), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), environment og welfare: gjeldende klima- og dyrevelferdstall med kilde, confidence og begrunnelsen for valget, også når de er fylt gjennom køen (bruk dem når du kontrollerer en fylling; null = ingen tall; unavailable som for næring), øvrige bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
+      "Hent én ingrediens (id eller slug) med aliaser (synonymer), searchTerms (ord som bare brukes i prissøket), gjeldende pris (kr/kg, vare, strekkoder og søkeordet den ble funnet med), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), environment og welfare: gjeldende klima- og dyrevelferdstall med kilde, confidence og begrunnelsen for valget, også når de er fylt gjennom køen (welfare.classification viser kildedyret og hvorfor det ble valgt; bruk dem når du kontrollerer en fylling; null = ingen tall; unavailable som for næring), øvrige bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
@@ -957,7 +969,14 @@ async function ingredientImpactForAgent(
     const [summary] = summarizeEvidence(items);
     return summary ? { ...summary, notes: uniqueNotes(items) } : null;
   };
-  return { environment: present(impact.environment), welfare: present(impact.welfare) };
+  const welfare = present(impact.welfare);
+  return {
+    environment: present(impact.environment),
+    welfare:
+      welfare && impact.welfareSource
+        ? { ...welfare, classification: impact.welfareSource }
+        : welfare,
+  };
 }
 
 const uniqueNotes = (items: readonly EvidenceItem[]) => [

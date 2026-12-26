@@ -47,6 +47,23 @@ describe("currentImpactFor (get_ingredient for kontrolløren, #684)", () => {
     expect(result.environment[0]?.notes).toContain("Bladgrønnsak uten egen kategori.");
   });
 
+  it("tar med kildedyret og begrunnelsen bak dyrevelferdstallene", async () => {
+    state.welfare = [
+      {
+        ingredientId: "ing-pecorino",
+        sourceAnimal: "sau",
+        rationale: "Sauemelk. Norsk rubrikk brukt som stedfortreder.",
+      },
+    ];
+    const result = await currentImpactFor({ id: "ing-pecorino", slug: "pecorino" });
+    if ("unavailable" in result) throw new Error("forventet tall");
+    expect(result.welfare.length).toBeGreaterThan(0);
+    expect(result.welfareSource).toEqual({
+      sourceAnimal: "sau",
+      rationale: "Sauemelk. Norsk rubrikk brukt som stedfortreder.",
+    });
+  });
+
   it("skiller lesefeil fra «har ikke tall»", async () => {
     const unknown = { id: "ing-finnes-ikke", slug: "finnes-ikke" };
     state.evidence = null;

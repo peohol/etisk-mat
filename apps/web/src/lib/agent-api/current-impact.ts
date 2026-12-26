@@ -4,9 +4,11 @@ import {
   type DataUnavailable,
   type IngredientCurrentImpact,
 } from "@etisk-mat/agent-api";
+import { INGREDIENT_WELFARE_SOURCES } from "@etisk-mat/impact";
 import { scoredDbAdminEvidenceByIngredientId } from "@/data/admin-evidence-expansion";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { ingredientImpactEvidence } from "@/data/ingredient-impact";
+import { unionWelfareSources } from "@/data/ingredient-welfare-source";
 import { loadIngredientAdminEvidenceStrict } from "@/lib/supabase/ingredient-admin-evidence";
 import {
   loadIngredientWelfareSourcesStrict,
@@ -27,9 +29,19 @@ export async function currentImpactFor(ingredient: {
     loadIngredientWelfareSourcesStrict(),
   ]);
   if (adminEvidence === null || welfareSources === null) return IMPACT_UNAVAILABLE;
-  return ingredientImpactEvidence(
-    ingredientIdentity.canonicalIdForRow(ingredient),
-    welfareExpansionFrom(welfareSources).welfareEvidenceByIngredientId,
-    scoredDbAdminEvidenceByIngredientId(adminEvidence),
+  const ingredientId = ingredientIdentity.canonicalIdForRow(ingredient);
+  // Rubrikktallene sier ikke hvorfor kildedyret ble valgt; kontrolløren trenger begrunnelsen.
+  const source = unionWelfareSources(INGREDIENT_WELFARE_SOURCES, welfareSources).find(
+    (entry) => entry.ingredientId === ingredientId,
   );
+  return {
+    ...ingredientImpactEvidence(
+      ingredientId,
+      welfareExpansionFrom(welfareSources).welfareEvidenceByIngredientId,
+      scoredDbAdminEvidenceByIngredientId(adminEvidence),
+    ),
+    ...(source
+      ? { welfareSource: { sourceAnimal: source.sourceAnimal, rationale: source.rationale } }
+      : {}),
+  };
 }

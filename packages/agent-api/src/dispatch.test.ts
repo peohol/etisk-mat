@@ -80,6 +80,26 @@ describe("dispatch – autentisering og handlingsliste", () => {
       task({ createdAt: "2026-12-26T07:01:00.000Z" }),
       task({ kind: "quality_check", subjectDetail: "new_ingredient" }),
       task({ kind: "quality_check", subjectType: "candidate", subjectDetail: "intern-id" }),
+      // Avbrutt uttak: ledig igjen når leien er utløpt, men ikke uten forsøk igjen eller med løpende leie.
+      task({
+        kind: "quality_check",
+        subjectDetail: "welfare",
+        status: "claimed",
+        leaseExpiresAt: "2026-12-26T07:00:00.000Z",
+      }),
+      task({
+        kind: "quality_check",
+        subjectDetail: "nutrition",
+        status: "claimed",
+        attempts: 3,
+        leaseExpiresAt: "2026-12-26T07:00:00.000Z",
+      }),
+      task({
+        kind: "quality_check",
+        subjectDetail: "environment",
+        status: "claimed",
+        leaseExpiresAt: "2999-01-01T00:00:00.000Z",
+      }),
     ];
     const queue: AgentApiPorts["queue"] = {
       ...ports.queue,
@@ -103,6 +123,7 @@ describe("dispatch – autentisering og handlingsliste", () => {
     expect(await ready("kontroll")).toMatchObject([
       { kind: "quality_check", subjectDetail: "new_ingredient", count: 1 },
       { kind: "quality_check", count: 1 },
+      { kind: "quality_check", subjectDetail: "welfare", count: 1 },
     ]);
     expect(await ready("les")).toEqual([]);
   });

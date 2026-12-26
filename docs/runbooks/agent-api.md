@@ -124,7 +124,7 @@ bruker (`databaseId` er bare lagring, ADR 20261226-ggqg).
    hullet, blokkeres den. Har en agent reservert hullet akkurat nå, avvises kallet med `fill_in_progress`
    før noe fjernes; gi da fra deg kontrolloppgaven (`not_attempted`) og prøv igjen senere.
    Tallene som er lagret nå, står i `get_ingredient`: `nutrition`, `price`, `environment` og `welfare`, de to
-   siste med kilde, confidence og agentens begrunnelse. `unavailable` betyr lesefeil, ikke at tallene mangler.
+   siste med kilde, confidence og begrunnelse (kildedyret står i `welfare.classification`). `unavailable` betyr lesefeil, ikke at tallene mangler.
 
 **Næring som datalån.** For næring er `lookupKey` id-en til en korpus-ingrediens med egne
 Matvaretabellen-tall (`gap_options` gir `lenders` med id og navn). Koden lagrer et næringslån i

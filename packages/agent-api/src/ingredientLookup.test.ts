@@ -81,6 +81,19 @@ describe("klima og dyrevelferd i get_ingredient (#684)", () => {
     });
   });
 
+  it("viser kildedyret og forbeholdet bak dyrevelferdstallene", async () => {
+    const welfareSource = {
+      sourceAnimal: "melkeku" as const,
+      rationale: "Kumelk. Norsk melkeku er brukt som stedfortreder.",
+    };
+    const result = await read(async () => ({
+      environment: [],
+      welfare: [{ ...climate, dimension: "welfare" } as EvidenceItem],
+      welfareSource,
+    }));
+    expect(result).toMatchObject({ data: { welfare: { classification: welfareSource } } });
+  });
+
   it("en lesefeil vises som utilgjengelig, aldri som manglende tall", async () => {
     const result = await read(async () => {
       throw new Error("databasen svarte ikke");

@@ -10,6 +10,7 @@ import type {
   Ingredient,
   IngredientGapDimension,
   IngredientIdentity,
+  IngredientWelfareSource,
   Recipe,
   RecipeOverride,
 } from "@etisk-mat/domain";
@@ -211,6 +212,8 @@ export type NutritionUnavailable = DataUnavailable;
 export interface IngredientCurrentImpact {
   environment: EvidenceItem[];
   welfare: EvidenceItem[];
+  /** Kildedyret velferdstallene følger, med begrunnelsen (og eventuelt stedfortrederforbehold). */
+  welfareSource?: Pick<IngredientWelfareSource, "sourceAnimal" | "rationale">;
 }
 
 export interface GapPort {
