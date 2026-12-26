@@ -9,28 +9,19 @@
 // live-ingredienser (navn/slug) bruker service-role (ingredients-tabellen er server-only) og skal
 // derfor ALDRI importeres fra en klientkomponent.
 
-import { exampleIngredientIdToMatvaretabellenId } from "@etisk-mat/example-data";
-import type { Favorite, FavoriteKind } from "@etisk-mat/domain";
+import type { Favorite, FavoriteKind, Ingredient } from "@etisk-mat/domain";
+import { createFixtureIdToUuidMapper, SupabaseFavoriteRepository } from "@etisk-mat/repository";
 import {
-  createFixtureIdToUuidMapper,
-  SupabaseFavoriteRepository,
-  SupabaseIngredientRepository,
-} from "@etisk-mat/repository";
-import { ingredients as catalogueIngredients } from "@/data/ingredients";
-import { resolveIngredientStorageId } from "@/data/ingredient-registry";
-import { loadPublishedIngredients } from "@/data/published-ingredients";
+  loadCatalogueIngredientBySlug,
+  loadIngredientCatalogue,
+} from "@/data/ingredient-catalogue";
+import { resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
 const mapId = createFixtureIdToUuidMapper();
-
-/** Kanonisk fixture-id for en ingrediens (Matvaretabellen-motparten der den finnes, som i seeden). */
-function canonicalIngredientFixtureId(id: string): string {
-  return exampleIngredientIdToMatvaretabellenId[id] ?? id;
-}
 
 /** Et favoriserbart subjekt: lagrings-id (uuid) + visningsdata. */
 export interface FavoriteSubject {
@@ -57,31 +48,14 @@ export async function resolveFavoriteSubject(
     return { subjectId: mapId(view.id), title: view.title, href: `/oppskrifter/${view.slug}` };
   }
 
-  // Ingrediens: katalogen først (samme oppløsning som ingredienssiden), ellers live-raden.
-  const catalogue = catalogueIngredients.find((ingredient) => ingredient.slug === slug);
-  if (catalogue) {
-    return {
-      subjectId: mapId(canonicalIngredientFixtureId(catalogue.id)),
-      title: catalogue.canonicalName,
-      href: `/ingredienser/${catalogue.slug}`,
-    };
-  }
-  const admin = createSupabaseAdminClient();
-  if (!admin) return null;
-  try {
-    const live = (await SupabaseIngredientRepository.fromSupabaseClient(admin).list()).find(
-      (ingredient) => ingredient.slug === slug,
-    );
-    if (!live) return null;
-    return {
-      subjectId: live.id,
-      title: live.canonicalName,
-      href: `/ingredienser/${live.slug}`,
-    };
-  } catch (error) {
-    console.error("Feil ved oppslag av ingrediens for favoritt:", error);
-    return null;
-  }
+  // Ingrediens: samme katalog som oversikten og ingredienssiden.
+  const ingredient = await loadCatalogueIngredientBySlug(slug);
+  if (!ingredient) return null;
+  return {
+    subjectId: resolveIngredientStorageId(ingredient.id),
+    title: ingredient.canonicalName,
+    href: `/ingredienser/${ingredient.slug}`,
+  };
 }
 
 /** Tilstand for favorittknappen på en side. Null → knappen vises ikke (ikke innlogget e.l.). */
@@ -155,41 +129,17 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
       .map((view) => [mapId(view.id), view]),
   );
 
-  // Ingredienser: live-radene dekker alle seedede subjekter (service-role; tom ved feil/ukonfigurert).
-  const ingredientBySubjectId = new Map<string, { name: string; slug: string }>();
-  const admin = createSupabaseAdminClient();
-  const hasIngredientFavorite = favorites.some((favorite) => favorite.kind === "ingredient");
-  if (admin && hasIngredientFavorite) {
-    try {
-      for (const ingredient of await SupabaseIngredientRepository.fromSupabaseClient(
-        admin,
-      ).list()) {
-        ingredientBySubjectId.set(ingredient.id, {
-          name: ingredient.canonicalName,
-          slug: ingredient.slug,
-        });
-      }
-    } catch (error) {
-      console.error("Feil ved oppslag av ingrediensnavn for favoritter:", error);
-    }
-  }
-
-  // Lagrings-id (uuid) → katalog-fixture-id, den motsatte veien av `resolveIngredientStorageId`.
-  // Entitetsbilder (ADR 0150) på en katalog-ingrediens er nøklet på fixture-id-en (samme som
-  // ingredienssiden), mens en favoritts `subjectId` er lagrings-uuid-en. Bygges fra den PER-FORESPØRSEL
-  // publiserte katalogen (ikke den statiske `catalogueIngredients`) så en ingrediens som bare er
-  // publisert via et aktivt datalån (utlåner uten egen oppskrift, ADR 0130/0131) også broes riktig.
-  const catalogueFixtureIdByStorageId = hasIngredientFavorite
+  // Ingredienser: lagrings-id → ingrediensen i katalogen (navn, lenke og bilde som på ingredienssiden).
+  const ingredientBySubjectId = favorites.some((favorite) => favorite.kind === "ingredient")
     ? new Map(
-        (await loadPublishedIngredients()).map((ingredient) => [
+        (await loadIngredientCatalogue()).map((ingredient) => [
           resolveIngredientStorageId(ingredient.id),
-          ingredient.id,
+          ingredient,
         ]),
       )
-    : new Map<string, string>();
+    : new Map<string, Ingredient>();
 
-  // Miniatyrbilder (ADR 0150): oppskrifter nøklet på sin egen id, ingredienser på katalog-fixture-id-en
-  // når subjektet er en katalog-ingrediens (broen over), ellers direkte på lagrings-id-en (live-only).
+  // Miniatyrbilder (ADR 0150).
   const images = await loadAllEntityImages();
 
   return favorites.map((favorite) => {
@@ -200,19 +150,19 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
         kind: favorite.kind,
         title: view?.title ?? "(ukjent oppskrift)",
         href: view ? `/oppskrifter/${view.slug}` : null,
-        imageUrl: view ? (resolveEntityImageUrl(images, "recipe", view.id) ?? undefined) : undefined,
+        imageUrl: view
+          ? (resolveEntityImageUrl(images, "recipe", view.id) ?? undefined)
+          : undefined,
       };
     }
     const ingredient = ingredientBySubjectId.get(favorite.subjectId);
-    const ingredientEntityId =
-      catalogueFixtureIdByStorageId.get(favorite.subjectId) ?? favorite.subjectId;
     return {
       favoriteId: favorite.id,
       kind: favorite.kind,
-      title: ingredient?.name ?? "(ukjent ingrediens)",
+      title: ingredient?.canonicalName ?? "(ukjent ingrediens)",
       href: ingredient ? `/ingredienser/${ingredient.slug}` : null,
       imageUrl: ingredient
-        ? (resolveEntityImageUrl(images, "ingredient", ingredientEntityId) ?? undefined)
+        ? (resolveEntityImageUrl(images, "ingredient", ingredient.id) ?? undefined)
         : undefined,
     };
   });

@@ -9,8 +9,6 @@ import {
   exampleIngredientIdToMatvaretabellenId,
 } from "@etisk-mat/example-data";
 
-export { publishedIngredients as ingredients } from "@/data/published-ingredients";
-
 // Katalog-id (Matvaretabellen) → eksempel-id, så synonymene som er registrert på eksempel-id-ene
 // (f.eks. «Gulrøtter» på ing-gulrot) fortsatt gjelder for katalog-ingrediensene (ing-mvt-gulrot)
 // etter at katalogen byttet til Matvaretabellen-id-er.

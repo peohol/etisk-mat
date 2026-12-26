@@ -171,6 +171,28 @@ describe("regler om hele krydder og «ikke aktuelt» (ADR 0190 pkt. 8–9)", () 
     ).toBe(false);
   });
 
+  it("«1 stk dill» trenger fortsatt vekt når dill er krydder og urter (#608, regel 4ea97974)", () => {
+    const rule = herbRule({ categories: ["krydder_urter"] }, ["counted_spice_without_weight"]);
+    const dill = { ...DILL, category: "krydder_urter", name: "Dill" };
+    expect(ruleAllowsCountedSpiceWithoutWeight([rule], dill)).toBe(false);
+  });
+
+  it("ferske urter får klimatall, ikke «ikke aktuelt», også som krydder og urter (regel 2ee2b97e og a76136bb)", () => {
+    const dill = { ...DILL, category: "krydder_urter" };
+    const freshHerbs = herbRule(
+      { ingredients: ["basilikum", "koriander", "dill", "persille"], dimensions: ["environment"] },
+      ["fill_environment_hole"],
+    );
+    // Regelen for salt, vann og tørket krydder gjelder kategorien, men gir ingen automatisk tillatelse.
+    const driedSpice = herbRule({
+      categories: ["krydder_urter", "annet", "sauser_smakstilsetninger"],
+      dimensions: ["environment"],
+    });
+    const rules = [freshHerbs, driedSpice];
+    expect(ruleAllowsEnvironmentHole(rules, dill)).toBe(true);
+    expect(ruleAllowsNotApplicable(rules, { ...dill, dimension: "environment" })).toBe(false);
+  });
+
   it("«ikke aktuelt» gjelder bare dimensjonen og kategorien i regelen", () => {
     const rule = herbRule({ categories: ["sauser_smakstilsetninger"], dimensions: ["nutrition"] }, [
       "allow_not_applicable",

@@ -19,6 +19,9 @@ class FakeStore implements IngredientAdminStateRowStore {
     if (this.rows.has(row.ingredient_key)) return;
     this.rows.set(row.ingredient_key, row);
   }
+  async deleteByKey(ingredientKey: string): Promise<void> {
+    this.rows.delete(ingredientKey);
+  }
   async selectAll(): Promise<IngredientAdminStateRow[]> {
     return [...this.rows.values()];
   }
@@ -46,6 +49,15 @@ describe("SupabaseIngredientAdminStateRepository", () => {
     });
     expect(store.rows.size).toBe(1);
     expect(store.rows.get("ing-pico-de-gallo")?.created_at).toBe(TS);
+  });
+
+  it("restore fjerner bare den ene slettingen, og er idempotent", async () => {
+    const { repo: r } = repo();
+    await r.markDeleted({ ingredientKey: "ing-mvt-yoghurt", createdAt: TS });
+    await r.markDeleted({ ingredientKey: "ing-pico-de-gallo", createdAt: TS });
+    await r.restore("ing-mvt-yoghurt");
+    await r.restore("ing-mvt-yoghurt");
+    expect((await r.list()).map((s) => s.ingredientKey)).toEqual(["ing-pico-de-gallo"]);
   });
 
   it("avviser ugyldig input", async () => {

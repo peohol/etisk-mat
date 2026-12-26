@@ -4,7 +4,7 @@ import { RecipesList } from "@/components/RecipesList";
 import { loadRecipeVisibility, loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
-import { ingredientSearchItems, withIngredientImages } from "@/lib/search-data";
+import { loadIngredientSearchItems } from "@/lib/search-data";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
@@ -38,10 +38,19 @@ async function HiddenRecipesForAdmin() {
           Skjulte oppskrifter (vises bare for deg som administrator)
         </h2>
         <p className="em-faint" style={{ fontSize: 12.5, marginTop: 0 }}>
-          Disse er skjult for besøkende. Åpne en oppskrift for å se den, redigere den eller vise
-          den igjen.
+          Disse er skjult for besøkende. Åpne en oppskrift for å se den, redigere den eller vise den
+          igjen.
         </p>
-        <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <ul
+          style={{
+            margin: 0,
+            padding: 0,
+            listStyle: "none",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
           {hidden.map((view) => (
             <li key={view.slug}>
               <Link
@@ -87,7 +96,7 @@ export default async function RecipesPage({
         initialQuery={q ?? ""}
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
-        ingredients={await withIngredientImages(ingredientSearchItems)}
+        ingredients={await loadIngredientSearchItems("published")}
       />
       {isAdmin ? <HiddenRecipesForAdmin /> : null}
     </>

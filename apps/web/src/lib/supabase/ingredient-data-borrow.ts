@@ -9,6 +9,7 @@ import {
   SEED_BORROW_EXPANSION,
   type BorrowExpansion,
 } from "@/data/ingredient-data-borrow";
+import { canonicalIngredientId, onCanonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 import { loadDeletedIngredientKeys } from "./ingredient-admin-state";
 import {
@@ -27,6 +28,17 @@ export function getIngredientDataBorrowRepository(): SupabaseIngredientDataBorro
   return client ? SupabaseIngredientDataBorrowRepository.fromSupabaseClient(client) : null;
 }
 
+/** Både låntakeren og utlånerne på den ene ingrediens-id-en (#608). */
+function toCanonicalBorrows(borrows: readonly IngredientDataBorrow[]): IngredientDataBorrow[] {
+  return onCanonicalIngredientId(borrows).map((borrow) => ({
+    ...borrow,
+    ...(borrow.nutritionFromId
+      ? { nutritionFromId: canonicalIngredientId(borrow.nutritionFromId) }
+      : {}),
+    ...(borrow.densityFromId ? { densityFromId: canonicalIngredientId(borrow.densityFromId) } : {}),
+  }));
+}
+
 /**
  * Alle lagrede datalån, ordnet etter låntaker-id. Tom liste når Supabase mangler eller kallet feiler
  * – kaster aldri.
@@ -35,7 +47,7 @@ export async function loadIngredientDataBorrows(): Promise<IngredientDataBorrow[
   const repo = getIngredientDataBorrowRepository();
   if (!repo) return [];
   try {
-    return await repo.list();
+    return toCanonicalBorrows(await repo.list());
   } catch {
     return [];
   }
@@ -83,7 +95,7 @@ export async function loadBorrowExpansionStrict(): Promise<BorrowExpansion | nul
   const repo = getIngredientDataBorrowRepository();
   if (!repo) return null;
   const [fromDb, snapshots, deletedLenderIds] = await Promise.all([
-    repo.list().catch(() => null),
+    repo.list().then(toCanonicalBorrows, () => null),
     loadCurrentNutritionSnapshotsStrict(),
     loadDeletedIngredientKeys(),
   ]);

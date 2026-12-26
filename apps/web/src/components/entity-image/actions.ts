@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { EntityImageType } from "@etisk-mat/domain";
+import { canonicalIngredientId, resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -19,6 +20,11 @@ function revalidate(entityType: EntityImageType, slug: string): void {
   revalidatePath(entityType === "recipe" ? `/oppskrifter/${slug}` : `/ingredienser/${slug}`);
 }
 
+/** Ingredienser lagres på den ene ingrediens-id-en (#608); oppskrifter på sin egen. */
+function canonicalEntityId(entityType: EntityImageType, entityId: string): string {
+  return entityType === "ingredient" ? canonicalIngredientId(entityId) : entityId;
+}
+
 const DB_UNAVAILABLE = "Databasen er ikke tilgjengelig akkurat nå. Prøv igjen senere.";
 
 /**
@@ -33,7 +39,7 @@ export async function saveEntityImage(formData: FormData): Promise<EntityImageAc
   await assertAdminAction();
 
   const entityType = EntityImageType.safeParse(formData.get("entityType"));
-  const entityId = String(formData.get("entityId") ?? "").trim();
+  const rawEntityId = String(formData.get("entityId") ?? "").trim();
   const slug = String(formData.get("slug") ?? "").trim();
   const altText = String(formData.get("altText") ?? "")
     .trim()
@@ -42,9 +48,10 @@ export async function saveEntityImage(formData: FormData): Promise<EntityImageAc
   const height = Number(formData.get("height"));
   const file = formData.get("file");
 
-  if (!entityType.success || entityId.length === 0 || slug.length === 0) {
+  if (!entityType.success || rawEntityId.length === 0 || slug.length === 0) {
     return { ok: false, error: "Noe manglet i forespørselen. Last siden på nytt og prøv igjen." };
   }
+  const entityId = canonicalEntityId(entityType.data, rawEntityId);
   // entityId inngår i Storage-stien – lås til tegnsettet fixture-id-er/UUID-er faktisk bruker.
   if (!/^[A-Za-z0-9._-]+$/.test(entityId)) {
     return { ok: false, error: "Noe manglet i forespørselen. Last siden på nytt og prøv igjen." };
@@ -79,8 +86,7 @@ export async function saveEntityImage(formData: FormData): Promise<EntityImageAc
   // Den gamle raden (om noen) – for opprydding av den gamle filen ETTER vellykket bytte.
   const previous = await loadStoredEntityImage(entityType.data, entityId);
 
-  const extension =
-    mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
+  const extension = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
   const storagePath = `${entityType.data}/${entityId}/${randomUUID()}.${extension}`;
 
   const upload = await client.storage
@@ -134,11 +140,12 @@ export async function removeEntityImage(input: {
   await assertAdminAction();
 
   const entityType = EntityImageType.safeParse(input.entityType);
-  const entityId = input.entityId.trim();
+  const rawEntityId = input.entityId.trim();
   const slug = input.slug.trim();
-  if (!entityType.success || entityId.length === 0 || slug.length === 0) {
+  if (!entityType.success || rawEntityId.length === 0 || slug.length === 0) {
     return { ok: false, error: "Noe manglet i forespørselen. Last siden på nytt og prøv igjen." };
   }
+  const entityId = canonicalEntityId(entityType.data, rawEntityId);
 
   const client = createSupabaseAdminClient();
   const repo = getEntityImageRepository();
@@ -147,6 +154,10 @@ export async function removeEntityImage(input: {
   const existing = await loadStoredEntityImage(entityType.data, entityId);
   try {
     await repo.delete(entityType.data, entityId);
+    // Et eldre bilde kan stå på databasens id; uten dette ville det dukket opp igjen.
+    if (entityType.data === "ingredient") {
+      await repo.delete(entityType.data, resolveIngredientStorageId(entityId));
+    }
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne bildet. Prøv igjen." };
   }

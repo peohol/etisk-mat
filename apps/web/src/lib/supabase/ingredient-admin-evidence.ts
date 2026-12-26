@@ -1,7 +1,7 @@
 import { cache } from "react";
-import type { EvidenceItem } from "@etisk-mat/domain";
+import { canonicalizeRows, type EvidenceItem } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminEvidenceRepository } from "@etisk-mat/repository";
-import { ingredientDbIdForFileId, knownIngredientFileIds } from "@/data/ingredient-id-bridge";
+import { ingredientIdentity } from "@/data/ingredient-id-bridge";
 import { createSupabaseAdminClient } from "./admin";
 import { loadPipelineReference } from "@/data/published-recipes";
 import {
@@ -21,12 +21,16 @@ export function getIngredientAdminEvidenceRepository(): SupabaseIngredientAdminE
   return client ? SupabaseIngredientAdminEvidenceRepository.fromSupabaseClient(client) : null;
 }
 
-/** Alle lagrede admin-bevis. Tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
+/** Alle lagrede admin-bevis, på den ene ingrediens-id-en (#608). Tom liste når Supabase mangler eller kallet feiler – kaster aldri. */
 export async function loadIngredientAdminEvidence(): Promise<EvidenceItem[]> {
   const repo = getIngredientAdminEvidenceRepository();
   if (!repo) return [];
   try {
-    return await repo.list();
+    return canonicalizeRows(await repo.list(), ingredientIdentity, {
+      idOf: (item) => item.subjectId ?? "",
+      withId: (item, subjectId) => ({ ...item, subjectId }),
+      discriminator: (item) => item.dimension ?? "",
+    });
   } catch {
     return [];
   }
@@ -49,13 +53,8 @@ export const loadActiveAdminEvidenceByIngredientId = cache(
  * (samme ingrediens og dimensjon). Uten databasen gjelder filbevisene alene.
  */
 export const loadActiveAdminEvidenceExpansion = cache(async (): Promise<AdminEvidenceExpansion> => {
-  // Bevis lagret på en live ingrediens' database-id teller på fil-id-en (felles id-bro).
   return expandAdminEvidence(
     loadPipelineReference().adminEvidence,
     await loadIngredientAdminEvidence(),
-    {
-      fileIds: knownIngredientFileIds(),
-      toDbId: ingredientDbIdForFileId,
-    },
   );
 });

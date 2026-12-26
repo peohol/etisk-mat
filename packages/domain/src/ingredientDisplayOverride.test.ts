@@ -4,6 +4,7 @@ import {
   IngredientDisplayOverride,
   applyIngredientDisplayOverride,
   indexIngredientDisplayOverrides,
+  isCategoryCorrection,
 } from "./ingredientDisplayOverride";
 
 const baseIngredient: Ingredient = {
@@ -86,6 +87,20 @@ describe("applyIngredientDisplayOverride", () => {
     const once = applyIngredientDisplayOverride(baseIngredient, override);
     const twice = applyIngredientDisplayOverride(once, override);
     expect(twice).toEqual(once);
+  });
+});
+
+describe("retting av kategori", () => {
+  it("egg forblir egg (eget allergen), også med et eldre overlegg til meieri", () => {
+    const egg: Ingredient = { ...baseIngredient, id: "ing-mvt-egg", category: "egg" };
+    const shown = applyIngredientDisplayOverride(egg, {
+      ingredientId: "ing-mvt-egg",
+      displayName: "Egg",
+      category: "meieri",
+    });
+    expect(shown).toMatchObject({ category: "egg", canonicalName: "Egg" });
+    expect(isCategoryCorrection("egg", "meieri")).toBe(false);
+    expect(isCategoryCorrection("annet", "krydder_urter")).toBe(true);
   });
 });
 

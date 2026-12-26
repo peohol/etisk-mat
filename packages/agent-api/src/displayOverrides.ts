@@ -1,30 +1,27 @@
 import {
   applyIngredientDisplayOverride,
+  canonicalizeIngredientRows,
   type Ingredient,
   type IngredientDisplayOverride,
+  type IngredientIdentity,
 } from "@etisk-mat/domain";
-import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-
-const toStorageId = createFixtureIdToUuidMapper();
 
 /**
- * Legger redaktørens visningsoverlegg (navn og kategori, ADR 0152) oppå ingrediensene agent-API-et leser,
- * så agentene ser samme kategori som nettsiden og hull-oversikten. Et overlegg kan være lagret på
- * fil-id-en (`ing-vaniljeekstrakt`) mens databasen har UUID-en importen ga ingrediensen, så begge
- * nøklene slås opp. Uten dette traff regler avgrenset med kategori ulikt i hull-listen og i
- * oppgavens regler (vaniljeekstrakt: «krydder og urter» i databasen, «smakstilsetninger» i overlegget).
+ * Legger redaktørens overlegg (navn og kategori, ADR 0152) oppå ingrediensene agent-API-et leser fra
+ * databasen, så agentene ser samme kategori som nettsiden, hullene og skåringen (#608).
  */
 export function applyDisplayOverrides(
   ingredients: readonly Ingredient[],
   overrides: readonly IngredientDisplayOverride[],
+  identity: IngredientIdentity,
 ): Ingredient[] {
-  if (overrides.length === 0) return [...ingredients];
-  const byKey = new Map<string, IngredientDisplayOverride>();
-  for (const override of overrides) {
-    byKey.set(override.ingredientId, override);
-    byKey.set(toStorageId(override.ingredientId), override);
-  }
+  const byDatabaseId = new Map(
+    canonicalizeIngredientRows(overrides, identity).map((override) => [
+      identity.databaseId(override.ingredientId),
+      override,
+    ]),
+  );
   return ingredients.map((ingredient) =>
-    applyIngredientDisplayOverride(ingredient, byKey.get(ingredient.id)),
+    applyIngredientDisplayOverride(ingredient, byDatabaseId.get(ingredient.id)),
   );
 }

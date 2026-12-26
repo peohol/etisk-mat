@@ -9,6 +9,7 @@ import type {
   EvidenceItem,
   Ingredient,
   IngredientGapDimension,
+  IngredientIdentity,
   Recipe,
 } from "@etisk-mat/domain";
 import type { PricePort } from "./priceActions";
@@ -105,6 +106,10 @@ export interface QueuePort {
 
 export interface ContentPort {
   listRecipes(): Promise<Recipe[]>;
+  /**
+   * Ingrediensene i databasen (`id` = databasens UUID), med redaktørens navn og kategori og uten slettede.
+   * Id-en agentene skal se, gir `ingredientIdFor` (`ingredientLookup.ts`).
+   */
   listIngredients(): Promise<Ingredient[]>;
   /** Alle aliaser (ett kall, brukes av søk og ingrediensoppslag). */
   listAliases(): Promise<Array<{ ingredientId: string; alias: string }>>;
@@ -243,6 +248,8 @@ export interface AgentApiPorts {
   queue: QueuePort;
   content: ContentPort;
   audit: AuditPort;
+  /** Den ene ingrediens-id-en (#608). Uten den kjennes bare korpusets id-er igjen (`ingredientLookup.ts`). */
+  ingredientIdentity?: IngredientIdentity;
   /** Valgfri: bare der dekningsberegningen finnes (web-appen). Uten den svarer hull-handlingene «unavailable». */
   gaps?: GapPort;
   /** Valgfri: prisoppslag i Kassalapp og nye prisversjoner (`priceActions.ts`), bare i web-appen. */

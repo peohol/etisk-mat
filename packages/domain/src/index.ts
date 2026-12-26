@@ -13,6 +13,7 @@ export * from "./ingredientCanonicalization";
 export * from "./ingredientReviewDecision";
 export * from "./recipeAdminState";
 export * from "./ingredientAdminState";
+export * from "./ingredientIdentity";
 export * from "./recipeReviewDecision";
 export * from "./recipeAgentDecision";
 export * from "./equipment";

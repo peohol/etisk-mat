@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import {
   INGREDIENT_DATA_BORROWS,
@@ -65,7 +64,13 @@ const EMPTY: PipelineDbData = {
   adminEvidence: [],
   nutritionSnapshots: [],
   priceSnapshots: [],
+  displayOverrides: [],
+  deletedIngredients: [],
 };
+
+/** Overlegget uten kjente utkast; id-oversettelsen har egne tester under. */
+const overlayFrom = (data: PipelineDbData, fileIds: string[] = []) =>
+  buildPipelineDbOverlay(data, fileIds);
 
 function fileStores(files: {
   ingredient?: Ingredient;
@@ -101,7 +106,7 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
   });
 
   it("klimabevis fra databasen erstatter filbevis for samme ingrediens; pris fra databasen ignoreres", async () => {
-    const overlay = buildPipelineDbOverlay({
+    const overlay = overlayFrom({
       ...EMPTY,
       adminEvidence: [
         evidence("db-env", "ing-mozzarella", "environment", 9.5),
@@ -126,11 +131,12 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
   });
 
   it("klimabevis lagret på ingrediensens database-id teller på fil-id-en", async () => {
-    const dbId = createFixtureIdToUuidMapper()("ing-bonnespirer");
-    const overlay = buildPipelineDbOverlay({
-      ...EMPTY,
-      adminEvidence: [evidence("u-env", dbId, "environment", 1.79)],
-    });
+    // UUID-en slik den står i databasen (lest derfra, ikke regnet ut her).
+    const dbId = "e13bf2bf-0389-59dd-9087-9a8fa7669b6f";
+    const overlay = overlayFrom(
+      { ...EMPTY, adminEvidence: [evidence("u-env", dbId, "environment", 1.79)] },
+      ["ing-bonnespirer"],
+    );
     const stores = withDbOverlay(fileStores({}), overlay);
     expect(
       (await stores.evidence.environmentFor("ing-bonnespirer")).map((e) => [e.id, e.subjectId]),
@@ -139,7 +145,7 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
 
   it("pris: databasens prisrad foran det committede Kassalapp-utvalget, ellers filene", async () => {
     const seeded = kassalappPriceSelection[0]!;
-    const overlay = buildPipelineDbOverlay({
+    const overlay = overlayFrom({
       ...EMPTY,
       priceSnapshots: [
         {
@@ -190,7 +196,7 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
   });
 
   it("en versjonert Matvaretabellen-rad gir næring og tetthet når filene mangler dem", async () => {
-    const overlay = buildPipelineDbOverlay({ ...EMPTY, nutritionSnapshots: [snapshot("ing-ny")] });
+    const overlay = overlayFrom({ ...EMPTY, nutritionSnapshots: [snapshot("ing-ny")] });
     const stores = withDbOverlay(
       fileStores({ ingredient: { id: "ing-ny", canonicalName: "Ny" } as Ingredient }),
       overlay,
@@ -206,7 +212,7 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
   });
 
   it("ingrediensens egen standardvekt går foran radens", async () => {
-    const overlay = buildPipelineDbOverlay(EMPTY);
+    const overlay = overlayFrom(EMPTY);
     const withWeights = {
       ...overlay,
       snapshotPieceWeightsByIngredientId: new Map([["ing-ny", { gramPerPiece: 99 }]]),
@@ -227,14 +233,14 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
 
   it("filenes egne næringstall går foran raden", async () => {
     const own = evidence("file-kcal", "ing-ny", "health", 250);
-    const overlay = buildPipelineDbOverlay({ ...EMPTY, nutritionSnapshots: [snapshot("ing-ny")] });
+    const overlay = overlayFrom({ ...EMPTY, nutritionSnapshots: [snapshot("ing-ny")] });
     const stores = withDbOverlay(fileStores({ nutrition: [own] }), overlay);
     expect(await stores.evidence.nutritionFor("ing-ny")).toEqual([own]);
   });
 
   it("et datalån går foran raden (lånet er et bevisst valg)", () => {
     const borrower = INGREDIENT_DATA_BORROWS.find((b) => b.nutritionFromId !== undefined)!;
-    const overlay = buildPipelineDbOverlay({
+    const overlay = overlayFrom({
       ...EMPTY,
       nutritionSnapshots: [snapshot(borrower.ingredientId), snapshot("ing-ny")],
     });
@@ -250,10 +256,46 @@ describe("databasens fyllinger i pipelinen (ADR 0177)", () => {
     };
     const stores = withDbOverlay(
       fileStores({}),
-      buildPipelineDbOverlay({ ...EMPTY, welfareSources: [welfare] }),
+      overlayFrom({ ...EMPTY, welfareSources: [welfare] }),
     );
     expect(await stores.welfareSources?.list()).toEqual([welfare]);
     expect(await stores.dataBorrows?.list()).toEqual([]);
+  });
+
+  it("redaktørens navn og kategori gjelder i pipelinen, og slettede ingredienser foreslås ikke", async () => {
+    const files = fileStores({
+      ingredient: {
+        id: "ing-mvt-dill",
+        canonicalName: "Dill, rå",
+        category: "annet",
+      } as Ingredient,
+    });
+    const candidates = ["ing-mvt-dill", "ing-mvt-yoghurt"].map((id) => ({ id }));
+    files.ingredients.listCanonical = () =>
+      Promise.resolve(candidates as Awaited<ReturnType<typeof files.ingredients.listCanonical>>);
+    const stores = withDbOverlay(
+      files,
+      overlayFrom(
+        {
+          ...EMPTY,
+          displayOverrides: [
+            {
+              // Overlegget står på databasens UUID, som i eldre rader.
+              ingredientId: "1395d672-0b84-534b-b41c-19ec19fcef24",
+              displayName: "Dill",
+              category: "krydder_urter",
+            },
+          ],
+          deletedIngredients: [{ ingredientKey: "ing-mvt-yoghurt", createdAt: TS }],
+        },
+        ["ing-mvt-dill", "ing-mvt-yoghurt"],
+      ),
+    );
+    expect(await stores.ingredients.getById("ing-mvt-dill")).toMatchObject({
+      canonicalName: "Dill",
+      category: "krydder_urter",
+    });
+    expect((await stores.ingredients.listCanonical()).map((c) => c.id)).toEqual(["ing-mvt-dill"]);
   });
 
   it("leser bare databasen når miljøet har adresse og nøkkel", () => {

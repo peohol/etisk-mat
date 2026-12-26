@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
-import {
-  applyIngredientDisplayOverride,
-  INGREDIENT_CATEGORY_LABELS_NB,
-  resolveIngredientCategoryId,
-} from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB, resolveIngredientCategoryId } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
-import { loadPublishedIngredients } from "@/data/published-ingredients";
-import { getLiveIngredients } from "@/data/live-ingredients";
+import { loadDeletedIngredients, loadIngredientCatalogue } from "@/data/ingredient-catalogue";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
+import { DeletedIngredients } from "./DeletedIngredients";
 import { IngredientCategoryBrowser } from "@/components/IngredientCategoryBrowser";
 import type {
   CategorizedIngredient,
@@ -18,8 +14,7 @@ import type {
 import type { StoredEntityImage } from "@etisk-mat/domain";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { ingredientUsageByStorage } from "@/lib/ingredient-admin-data";
-import { resolveIngredientStorageId } from "@/data/ingredient-registry";
-import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
+import { resolveIngredientStorageId } from "@/data/ingredient-id-bridge";
 import { loadCategoryPlacements, loadFoodCategories } from "@/lib/supabase/food-category";
 
 export const metadata: Metadata = {
@@ -55,39 +50,16 @@ function toCategorized(
 }
 
 export default async function IngredientsPage() {
-  // DB∪seed-katalog per forespørsel (ADR 0131): datalån-utlånere får alltid en oppføring/side, og
-  // lånt tetthet er satt. Rask sti til den statiske seed-katalogen når ingen DB-lån finnes.
-  const published = await loadPublishedIngredients();
+  // Hele katalogen for denne forespørselen (#608): samme liste, id-er, navn og kategorier som søket,
+  // ingredienssiden og hullene.
+  const ingredients = await loadIngredientCatalogue();
 
-  // Kildebelagte ingredienser fra databasen tas med i SAMME kategori-visning (ikke en egen
-  // «Fra databasen»-seksjon, som bare duplikerte oppføringene). Katalog-ingrediensene vinner ved
-  // slug-kollisjon (samme regel som `/sok` og detaljsiden), så en DB-ingrediens som IKKE er i det
-  // publiserte korpuset (verken oppskriftsbrukt eller datalån-utlåner) fortsatt vises – under sin
-  // egen kategori – i stedet for å forsvinne fra ingredienssiden.
-  const live = await getLiveIngredients();
-  const publishedSlugs = new Set(published.map((ingredient) => ingredient.slug));
-  // Visningsoverlegg (ADR 0152): katalog-ingrediensene har allerede fått sitt (via loadPublishedIngredients);
-  // DB-egne ingredienser får det her, så et rettet navn/kategori også slår ut i oversikten.
-  const displayOverrides = await loadActiveDisplayOverrides();
-  const liveOnly =
-    live.status === "ok"
-      ? live.items
-          .map(({ ingredient }) =>
-            applyIngredientDisplayOverride(ingredient, displayOverrides.get(ingredient.id)),
-          )
-          .filter((ingredient) => !publishedSlugs.has(ingredient.slug))
-      : [];
-
-  // «Ikke i bruk»-merking (ADR 0152): kun for admin. Katalog-id-er broes til lagrings-id før
-  // oppslag; live-rader bruker sin egen id. Vanlige besøkende får aldri merkingen i markup-en.
+  // «Ikke i bruk»-merking (ADR 0152): kun for admin. Vanlige besøkende får aldri merkingen i markup-en.
   const isAdmin = await isCurrentUserAdmin();
   const usage = isAdmin ? await ingredientUsageByStorage() : null;
   const isUnused = (ingredient: Ingredient): boolean => {
     if (!usage) return false;
-    const storageId = publishedSlugs.has(ingredient.slug)
-      ? resolveIngredientStorageId(ingredient.id)
-      : ingredient.id;
-    return (usage.get(storageId) ?? 0) === 0;
+    return (usage.get(resolveIngredientStorageId(ingredient.id)) ?? 0) === 0;
   };
 
   const images = await loadAllEntityImages();
@@ -97,8 +69,7 @@ export default async function IngredientsPage() {
   // via semantisk grovkategori → «Annet». Rører aldri den semantiske kategorien eller skåringen.
   const categories = await loadFoodCategories();
   const placements = await loadCategoryPlacements();
-  const allIngredients = [...published, ...liveOnly];
-  const items: CategorizedIngredient[] = allIngredients.map((ingredient) =>
+  const items: CategorizedIngredient[] = ingredients.map((ingredient) =>
     toCategorized(
       ingredient,
       resolveIngredientCategoryId(ingredient, placements, categories),
@@ -140,6 +111,7 @@ export default async function IngredientsPage() {
           ingredients={items}
           isAdmin={isAdmin}
         />
+        {isAdmin ? <DeletedIngredients ingredients={await loadDeletedIngredients()} /> : null}
       </div>
     </div>
   );

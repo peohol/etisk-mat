@@ -2,6 +2,7 @@ import "server-only";
 import { isNutritionLender, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
 import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
+import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
 import { loadPipelineReference } from "@/data/published-recipes";
 
 /**
@@ -56,8 +57,8 @@ export async function storeDataBorrow(input: {
   borrowDensity: boolean;
   rationale: string;
 }): Promise<DataBorrowStoreResult> {
-  const ingredientId = input.ingredientId.trim();
-  const lenderId = input.lenderId.trim();
+  const ingredientId = canonicalIngredientId(input.ingredientId);
+  const lenderId = canonicalIngredientId(input.lenderId);
   const rationale = input.rationale.trim();
 
   if (ingredientId.length === 0 || !isKnownBorrower(ingredientId)) {

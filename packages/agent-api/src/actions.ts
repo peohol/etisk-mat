@@ -48,6 +48,7 @@ import {
   clarificationActions,
   rulesForTask,
 } from "./clarification";
+import { findIngredient, ingredientIdFor, ingredientKeys } from "./ingredientLookup";
 import { newIngredientActions } from "./newIngredients";
 import { recipeDecisionActions } from "./recipeDecisions";
 import { recipeImportActions } from "./recipeImports";
@@ -148,9 +149,10 @@ function summarizeRecipe(recipe: Recipe) {
   return { id: recipe.id, slug: recipe.slug, title: recipe.title, status: recipe.status };
 }
 
-function summarizeIngredient(ingredient: Ingredient, aliases: string[]) {
+function summarizeIngredient(ports: AgentApiPorts, ingredient: Ingredient, aliases: string[]) {
   return {
-    id: ingredient.id,
+    id: ingredientIdFor(ports, ingredient),
+    databaseId: ingredient.id,
     slug: ingredient.slug,
     name: ingredient.canonicalName,
     category: ingredient.category,
@@ -291,8 +293,7 @@ export const ACTIONS = [
         ingredients: ingredients
           .filter(
             (ingredient) =>
-              barcodeKeys.has(ingredient.id) ||
-              barcodeKeys.has(ingredient.slug) ||
+              ingredientKeys(ports, ingredient).some((key) => barcodeKeys.has(key)) ||
               matches([
                 ingredient.canonicalName,
                 ingredient.slug,
@@ -301,7 +302,7 @@ export const ACTIONS = [
           )
           .slice(0, input.limit)
           .map((ingredient) =>
-            summarizeIngredient(ingredient, aliasesByIngredient.get(ingredient.id) ?? []),
+            summarizeIngredient(ports, ingredient, aliasesByIngredient.get(ingredient.id) ?? []),
           ),
       });
     },
@@ -320,26 +321,31 @@ export const ACTIONS = [
   defineAction({
     name: "get_ingredient",
     description:
-      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). Viser hva som faktisk finnes i databasen. For hull og fill_gap-oppgaver: bruk slug (subjectId kan være en korpus-id som ikke finnes i databasen).",
+      "Hent én ingrediens (id eller slug) med aliaser, gjeldende pris (kr/kg, vare og strekkoder), gjeldende næringstall per 100 g med kilde (egen rad, versjonert Matvaretabellen-rad eller lån; bruk dem når du kontrollerer en næringsfylling; null = ingen næring; unavailable = kunne ikke leses, da gir du fra deg oppgaven med release_task i stedet for å underkjenne), bevis gruppert per dimensjon (kilde, confidence, verdier) og rules: repo-eiers avgjørelser som gjelder ingrediensen (følg dem). id er den samme som i hull, oppgaver (subjectId) og på ingredienssiden; databaseId er bare lagring.",
     roles: ALL_ROLES,
     input: z.object({ ingredient: Lookup }).strict(),
     handler: async (ports, _caller, input) => {
-      const ingredient = findByIdOrSlug(await ports.content.listIngredients(), input.ingredient);
+      const ingredient = findIngredient(
+        ports,
+        await ports.content.listIngredients(),
+        input.ingredient,
+      );
       if (!ingredient) {
         return fail(
           "not_found",
-          `Fant ingen ingrediens «${input.ingredient}». Bruk slug (står i hullet og i oppgavens payload) eller search.`,
+          `Fant ingen ingrediens «${input.ingredient}». Bruk id-en fra hullet eller oppgaven (subjectId), eller search.`,
         );
       }
+      const id = ingredientIdFor(ports, ingredient);
       const [aliases, evidence, price, nutrition, rules] = await Promise.all([
         ports.content.listAliases(),
         ports.content.listEvidenceForSubject(ingredient.id),
-        ingredientPriceForAgent(ports, ingredient),
-        ingredientNutritionForAgent(ports, ingredient),
+        ingredientPriceForAgent(ports, { id, slug: ingredient.slug }),
+        ingredientNutritionForAgent(ports, { id, slug: ingredient.slug }),
         applicableRulesForIngredient(ports, ingredient),
       ]);
       return ok({
-        ingredient,
+        ingredient: { ...ingredient, id, databaseId: ingredient.id },
         aliases: groupAliases(aliases).get(ingredient.id) ?? [],
         price,
         nutrition,

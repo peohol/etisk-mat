@@ -738,7 +738,7 @@ export function UnusedIngredientAdminModule({
         confirming ? (
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <span style={{ fontSize: 12.5, color: "#9a3b2e", fontWeight: 600 }}>
-              Slette «{name}» for godt?
+              Slette «{name}»? Du kan angre fra ingrediensoversikten.
             </span>
             <button
               type="button"
