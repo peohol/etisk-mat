@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Recipe } from "@etisk-mat/domain";
 import { SEED_BORROW_EXPANSION } from "@/data/ingredient-data-borrow";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
+import { isRecipeExcluded } from "./exclusions";
+import { toRecipeListItem } from "./search-data";
 import { loadRecipeViewer, pipelineRecipeView, previewSubRecipeLink } from "./recipe-data";
 
 const template = loadFallbackRecipes()[0]!;
@@ -60,6 +62,17 @@ describe("previewSubRecipeLink (#758)", () => {
       "Løk",
       "Jalapeño",
     ]);
+  });
+
+  it("skjuler en rett for den som unngår en vare i underoppskriften", () => {
+    const linked: Recipe = {
+      ...dip,
+      ingredients: [{ ...dip.ingredients[1]!, subRecipeId: "relish" }],
+    };
+    const item = toRecipeListItem(pipelineRecipeView(linked, SEED_BORROW_EXPANSION, recipesById));
+    const avoid = (id: string) => ({ excludedAllergens: [], excludedIngredientIds: [id] });
+    expect(isRecipeExcluded(item, avoid("ing-mvt-jalape-o"))).toBe(true);
+    expect(isRecipeExcluded(item, avoid("ing-mvt-gulrot"))).toBe(false);
   });
 
   it("sier på norsk hva som mangler", () => {

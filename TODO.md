@@ -24,6 +24,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 ## Nå
 
+- [ ] Personlig måltidsplanlegging med brukerens egen KI-agent, etappe 1
+      ([#835](https://github.com/peohol/etisk-mat/issues/835), høy).
+      [#837](https://github.com/peohol/etisk-mat/issues/837): felles filtre og kontroll av menyforslag er
+      på plass. Gjenstår: tilgang for brukere
+      ([#838](https://github.com/peohol/etisk-mat/issues/838)) og verktøyene
+      ([#839](https://github.com/peohol/etisk-mat/issues/839)). Etappe 2–6 venter på evaluering av piloten.
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og

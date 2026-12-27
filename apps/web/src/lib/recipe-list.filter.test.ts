@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NO_RECIPE_CATEGORIES, type RecipeCategories, type Score } from "@etisk-mat/domain";
-import { filterRecipes, type Filters, type RecipeListItem } from "./RecipesList";
+import { filterRecipes, type Filters, type RecipeListItem } from "./recipe-list";
 
 /* Kategoriene sammen med søk, minsteskår og allergener. Selve ELLER/OG-regelen testes i domenepakken. */
 

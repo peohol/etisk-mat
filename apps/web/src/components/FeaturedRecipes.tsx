@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { RecipeCard } from "@/components/RecipeCard";
-import type { RecipeListItem } from "@/components/RecipesList";
+import type { RecipeListItem } from "@/lib/recipe-list";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { ServerPreferences } from "@/lib/preferences/types";
 import { partitionByExclusions } from "@/lib/exclusions";

@@ -9,7 +9,7 @@ import {
   isRecipeSlugVisible,
   type RecipeVisibilityIndex,
 } from "@etisk-mat/domain";
-import type { RecipeListItem } from "@/components/RecipesList";
+import type { RecipeListItem } from "@/lib/recipe-list";
 import { publishedRecipeViews, type RecipeView } from "@/lib/recipe-data";
 import { toRecipeListItem } from "@/lib/search-data";
 import { loadRecipeAdminStates } from "@/lib/supabase/recipe-admin-state";
