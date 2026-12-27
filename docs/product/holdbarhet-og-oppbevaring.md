@@ -1,17 +1,19 @@
 # Holdbarhet og oppbevaring: faglig prøvegrunnlag
 
-27. desember 2026 · Del A av [#836](https://github.com/peohol/etisk-mat/issues/836) · Status: utredning, ikke vedtatt metode
+27. desember 2026 · Del A av [#836](https://github.com/peohol/etisk-mat/issues/836) · Status: kilder og regel for
+rester er vedtatt av Peder 27. desember 2026, resten er forslag
 
 Grunnlag for etappe 4 i [planen for måltidsplanlegging](../plans/maltidsplanlegging-og-bruker-mcp.md). Ingen tall
 herfra er lagt i databasen. **Alle dager er anslag for planlegging, aldri en garanti for at maten er trygg.**
 
 ## Kort svar
 
-- **Rester:** Mattilsynet gir et tall, 2–4 dager i kjøleskap. Det egner seg for hele kategorien, men kan først
-  brukes når Peder har godkjent Mattilsynet som kilde for holdbarhet (valg 1 nederst).
-- **Tint mat:** Mattilsynet sier at den brukes samme dag og varmebehandles. Samme forbehold.
+- **Rester:** Mattilsynet gir et tall, 2–4 dager i kjøleskap. Det brukes for hele kategorien. Planlegg
+  innen dag 2. Dag 3–4 krever «sjekk maten først». Etter dag 4 foreslås maten ikke.
+- **Tint mat:** Mattilsynet sier at den brukes samme dag og varmebehandles.
 - **Åpnet yoghurt:** Ingen kilde vi har lest, oppgir dager. EFSA finner at åpning normalt ikke gjør yoghurt utrygg
-  før datoen. Smak og konsistens må brukeren vurdere.
+  før datoen. Vi foreslår derfor at den kan planlegges til og med «best før», med «se, lukt og
+  smak først».
 - **Fersk spinat:** Vi har ikke noe kontrollert tall. Appen må avstå.
 - **Tørrvarer:** Ingen dager etter åpning. Datoen på pakken og tørr, lukket oppbevaring er det vi kan bygge på.
 - **Datoen på pakken gjelder bare uåpnet vare.** Etter åpning kan grensen bli kortere, men aldri lengre.
@@ -76,7 +78,8 @@ Matvett er mindre streng: gryter og supper opptil en uke, kjøtt og fisk kortere
 koke bare det man trenger (M1, M3). Appen foreslår derfor aldri å koke ekstra for å få rester. Har brukeren likevel
 en rest, gjelder 2–4 dager bare når brukeren bekrefter at den ble kjølt raskt og satt i kjøleskap. Det er vår
 tolkning av M1 og M3. Har resten stått i romtemperatur, eller er det ukjent, foreslås den ikke. Da skal appen heller
-ikke si «se, lukt og smak», fordi det ikke avslører giften.
+ikke si «se, lukt og smak», fordi det ikke avslører giften. Av samme grunn betyr «sjekk maten først» på dag 3–4 her at
+brukeren også bekrefter kjølingen.
 
 ## Regler for beregningen
 
@@ -89,8 +92,8 @@ Regel 1 går foran alle de andre.
 3. **«Best før» er ikke en grense for uåpnet vare.** Er datoen passert, kan varen foreslås med «se, lukt og smak
    først».
 4. **Etter åpning** gjelder den tidligste av datoen på pakken og grensen etter åpning, aldri senere enn datoen (E1).
-   Mangler grensen etter åpning, er svaret «ukjent». Foreslått unntak hvis E1 godkjennes (valg 2): yoghurt kan
-   planlegges til og med «best før», med «se, lukt og smak først».
+   Mangler grensen etter åpning, er svaret «ukjent». Forslag til
+   unntak, vår tolkning av E1: yoghurt kan planlegges til og med «best før», med «se, lukt og smak først».
 5. **Ved tilberedning** får retten ny tid fra tilberedningsdagen. Råvarene må ha vært innenfor «siste forbruksdag»
    da retten ble laget. Dette er vår tolkning; kilden sier det ikke direkte.
 6. **Frys tidlig, og bruk maten samme dag som den tines.** Tint mat skal varmebehandles (M2). Appen foreslår ikke å
@@ -115,9 +118,9 @@ pasta med ukjent eller for varm oppbevaring: der hjelper det ikke å sjekke, og 
 
 | Kategori | Svar | Hvorfor |
 |---|---|---|
-| Tilberedte rester | Ja, hvis valg 1 godkjennes | Mattilsynet gir selv ett felles tall. Kokt ris og pasta har egne vilkår |
-| Fryst og tint mat | Ja, hvis valg 1 godkjennes | Mattilsynet gir felles råd |
-| Tørrvarer | Ja, hvis valg 1 godkjennes, men bare regelen «følg datoen, hold tørt» | Ingen dager etter åpning er funnet |
+| Tilberedte rester | Ja | Mattilsynet gir selv ett felles tall. Kokt ris og pasta har egne vilkår |
+| Fryst og tint mat | Ja | Mattilsynet gir felles råd |
+| Tørrvarer | Ja, men bare regelen «følg datoen, hold tørt» | Ingen dager etter åpning er funnet |
 | Meierivarer | Nei | EFSA får ulike svar for yoghurt og langtidsholdbar melk |
 | Grønnsaker | Nei | Bladgrønt og rotgrønnsaker er for ulike |
 | Kjøtt, fisk, egg | Nei | Bruk datoen på pakken |
@@ -131,7 +134,7 @@ Regnet for hånd. 4. januar 2027 er en mandag.
 | 1 | Gryte laget 4.1., 3 av 6 porsjoner spist samme dag, resten i kjøleskap | Lunsj 5.1. og 6.1. er innenfor. 7.1. og 8.1. krever «sjekk maten først». Middag 9.1. avvises |
 | 2 | Samme gryte, 3 porsjoner fryst 5.1. og tint 20.1. | Varmes og brukes 20.1. Middag 21.1. avvises |
 | 3 | Yoghurt åpnet 4.1., best før 20.1., pakken sier 5 dager etter åpning | Til og med 9.1., ikke 20.1. |
-| 4 | Samme yoghurt, pakken sier ingenting | Ukjent. Godkjennes E1: til og med 20.1., med «se, lukt og smak først» |
+| 4 | Samme yoghurt, pakken sier ingenting | Til og med 20.1., med «se, lukt og smak først» (foreslått unntak i regel 4). Uten unntaket: ukjent |
 | 5 | Uåpnet kjøttdeig med siste forbruksdag 6.1., planlagt 7.1. | Avvises. Kan brukes til og med 6.1. Skal den fryses, må det skje senest 5.1. |
 | 6 | Kjøttdeigen i 5 åpnet og stekt i en gryte 6.1. | Rettens dag 2 er 8.1. og dag 4 er 10.1. |
 | 7 | Kjøttdeigen i 5 åpnet 5.1., pakken sier ingenting om tiden etter åpning | Bruk 6.1. er ukjent. Bruk 7.1. avvises |
@@ -139,8 +142,7 @@ Regnet for hånd. 4. januar 2027 er en mandag.
 | 9 | Bulgur best før utgangen av desember 2026, uåpnet, planlagt 5.1. | Tillatt, med «se, lukt og smak først» |
 | 10 | Rest med ukjent tilberedningsdato | Ukjent. Foreslås ikke automatisk |
 
-Eksempel 1, 2 og 6 forutsetter valg 1 nederst. Delingen mellom dag 2, dag 3–4 og dag 5 i eksempel 1 og 6 forutsetter
-valg 3.
+Eksempel 1 og 6 følger vedtaket om rester nederst.
 
 ## Forslag til felter
 
@@ -175,13 +177,16 @@ Hentet 27.12.2026.
 | V4 | Matvett, [Middagsrester](https://www.matvett.no/brukopp-leksikon/middagsrester) | rester |
 | K1 | [NMSU E-118](https://pubs.nmsu.edu/_e/E118/) (3–5 dager) og ulike utgaver av USDAs [FoodKeeper](https://catalog.data.gov/dataset/fsis-foodkeeper-data) (1–2 og 3–7 dager). **Ikke lest i original**, nettstedet til USDA avviser oss | fersk spinat |
 
-## Må avgjøres av Peder
+## Vedtatt av Peder 27. desember 2026
 
-1. **Mattilsynet som kilde for holdbarhet.** Kilden er i dag bare godkjent for dyrevelferd. Anbefaling: ja.
-2. **EFSA som ny kilde for tid etter åpning.** Vilkårene for bruk må vurderes. Anbefaling: ja. Uten den står åpnet
-   yoghurt som «ukjent».
-3. **Hvor forsiktig planen skal være med rester.** Anbefaling: planlegg innen dag 2. Dag 3–4 kan velges, med «sjekk
-   maten først». Etter dag 4 foreslås de ikke.
+1. **Mattilsynet er kilde for holdbarhet.**
+2. **EFSA er kilde for tid etter åpning.** Vilkårene for bruk er vurdert.
+3. **Rester** planlegges innen dag 2. Dag 3–4 kan velges, med «sjekk maten først». Etter dag 4 foreslås de ikke.
 
-Matvett og FoodKeeper anbefales ikke som datakilder nå. Fersk spinat står derfor som «ukjent» til vi finner en bedre
+Vilkår og avgrensning for begge kildene står i
+[kildevurderingen](../source-policy/reviews/holdbarhet-mattilsynet-efsa.md). Kildene legges i registeret når Dev lager
+datamodellen i etappe 4.
+
+Fortsatt forslag: unntaket for yoghurt i regel 4, grensen på 0,5 for confidence, vilkårene for kokt ris og pasta, tolkningene i regel 5 og 7, og
+feltene. Matvett og FoodKeeper er ikke godkjent som datakilder. Fersk spinat står som «ukjent» til vi finner en bedre
 kilde.

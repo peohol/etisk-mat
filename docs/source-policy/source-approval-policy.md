@@ -20,7 +20,9 @@ et menneske trygt kan avgjøre om en kilde kan brukes, og at status er synlig.
 > metode-/valideringsreferanse, aldri innebygd data. Øvrige reelle kilder (BarentsWatch, Open Food
 > Facts, Mattilsynet-pesticid m.fl.) er `candidate` til lisens/endepunkt er bekreftet. Ingen live
 > import eller crawling skjer ennå; henting fra de godkjente API-ene (Helsedirektoratet/SSB/Kassalapp/
-> Mattilsynet) forutsetter dessuten at vertene legges i miljøets egress-allowlist.
+> Mattilsynet) forutsetter dessuten at vertene legges i miljøets egress-allowlist. **Mattilsynet** og **EFSA** er
+> også godkjent for holdbarhet (2026-12-27), men legges i registeret først når dimensjonen finnes, se
+> [vurderingen](reviews/holdbarhet-mattilsynet-efsa.md).
 
 ## Formål
 
