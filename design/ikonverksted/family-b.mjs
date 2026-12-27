@@ -17,7 +17,7 @@ import {
   soften,
   turn,
 } from "./shapes.mjs";
-import { both, contour, pens, starPoints, starShape, wash, weight } from "./ink.mjs";
+import { arc, both, contour, pens, starPoints, starShape, wash, weight } from "./ink.mjs";
 import { icons as appIcons } from "./family-b-app.mjs";
 import { icons as glyphs } from "./family-b-glyphs.mjs";
 
@@ -173,41 +173,29 @@ function ethics(small) {
   ];
 }
 
+/** Bankkort med brikke og bølgene for å betale uten å taste kode. */
 function price(small) {
   const p = weight(small);
-  const [x, y, r] = [27, 16.5, 13.2];
-  const face = circle(x, y, r);
-  const hole = circle(x, y, 3.7);
-  // Samme mynt sett rett på og fra siden, slik en håndbok viser et funn.
-  const rows = [
-    [5, 28],
-    [8, 33.4],
-    [4.4, 38.8],
-  ];
-  const stack = rows.map(([sx, sy]) => rect(sx, sy, 32, 5.4, 1.2));
-  const reeds = small
+  const tilt = (shape) => resize(turn(shape, -10, 24, 24), 0.95);
+  const card = tilt(rect(3, 9.4, 42, 29.2, 4));
+  const chip = tilt(rect(8.8, small ? 16.4 : 16, small ? 11 : 10.4, 8.6, 1.8));
+  const contacts = small
     ? []
-    : rows.flatMap(([sx, sy]) =>
-        [4, 7.4, 10.8, 14.2, 17.6, 21, 24.4, 27.8].map((dx) =>
-          pen([sx + dx, sy + 2.6, sx + dx, sy + 4.6], 0.9, 1.2),
-        ),
-      );
-  const rim = small
-    ? []
-    : [clip(cut(circle(x, y, 9.4), circle(x, y, 8.2)), rect(x - 1, y - 12, 14, 24))];
-  const gap = grow(face, p.w / 2 + 0.4);
+    : [tilt(pen([12.4, 16.6, 12.4, 24], 1, 1.3)), tilt(pen([15.8, 16.6, 15.8, 24], 1, 1.3))];
+  const waves = [4.4, 8.4].map((r) => tilt(arc(31.6, 20.4, r, -42, 42, 1.5 * p.k, 2.5 * p.k)));
+  const digits = (
+    small
+      ? [[9.4, 24]]
+      : [
+          [9, 15.6],
+          [19, 25.6],
+          [29, 38.6],
+        ]
+  ).map(([from, to]) => tilt(pen([from, 31.8, to, 31.8], 2 * p.k, 2.8 * p.k)));
   return [
-    ["kantarell", cut(wash(face), hole)],
-    ["kantarell", cut(join(...stack), gap)],
-    [
-      "ink",
-      join(
-        contour(face, p),
-        contour(hole, p, 0.85),
-        ...rim,
-        cut(join(...stack.map((s) => contour(s, p, 0.9)), ...reeds), gap),
-      ),
-    ],
+    ["fjord", cut(wash(card), chip)],
+    ["kantarell", chip],
+    ["ink", join(contour(card, p), contour(chip, p, 0.65), ...contacts, ...waves, ...digits)],
   ];
 }
 

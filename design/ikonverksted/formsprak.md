@@ -37,7 +37,7 @@ skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene.
   Farge uten omriss er bare for små ting inne i et motiv, som hjertet på genseren og kongler på grana.
 - Pennestrøk smalner av mot enden og kommer i små bunter av parallelle strøk, som linjene i logoen.
 - Fargen er flyttet 3,4 enheter til høyre og 2,6 ned inne i formen, så papiret synes på den lyse siden.
-- Hvert motiv har én karakteristisk detalj: kongler på grana, bladet i boka, riflene på mynten, åpningene i nettet.
+- Hvert motiv har én karakteristisk detalj: kongler på grana, bladet i boka, brikken på bankkortet, åpningene i nettet.
 
 **Farger.** Blekk `#24352D` til all tegning. Rødbete `#B04C69`, ert `#91AA61`, molte `#DE963B`,
 kantarell `#EBC36B` og fjord `#7FB0BE` er bare pensel, og skal alltid ligge innenfor blekk. Høyst tre per motiv.
@@ -56,7 +56,7 @@ stjernen i snakkeboblen, skal ha full styrke. Styrken settes som tredje verdi i 
 fargen. Lag den lille tegningen til slutt, og ta bort heller enn å krympe.
 
 **Vurdering.** Rikest og lettest å bli glad i når ikonet er 32 piksler eller større. Høna, kjøleskapet, gulrota,
-hytta og peanøtten er de tydeligste. Under 20 piksler er myntene tettest. Alle ikonene i farger gir en mer
+hytta og peanøtten er de tydeligste. Alle ikonene i farger gir en mer
 livlig meny enn i dag, så det er teksten og bakgrunnen, og ikke ikonet, som må vise hvilket punkt som er valgt.
 
 ### Valg av motiv
@@ -65,6 +65,7 @@ livlig meny enn i dag, så det er teksten og bakgrunnen, og ikke ikonet, som må
 | --- | --- |
 | Favoritter: stjerne | Peders ønske. Fylt når den er lagret, bare omriss når den ikke er det. |
 | Etikk: vanlig hjerte | Peders ønske. Hjertet brukes nå bare til etikk. Personen på helseikonet har et lite hjerte på brystet. |
+| Pris: bankkort | Peders ønske. Få bruker mynter i dag, og de yngste kjenner dem kanskje ikke igjen. |
 | Brukervurderinger: snakkeboble med stjerne | Stjernen alene betyr nå favoritt. Raden med fem stjerner for vurderinger er som før. |
 | Allergener: peanøtt med strek over | Bare i menyen og på siden. |
 | Allergen i en liste: ring med strek | Nøytralt tegn. En overstrøket peanøtt ved «Melk» kunne blitt lest som «uten nøtter». |
