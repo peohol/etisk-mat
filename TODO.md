@@ -242,7 +242,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 
 - Ernæring over tid og bruk av skårene sammen: [forslag 09](docs/scoring/proposals/09-ernaeringsdekning-over-tid.md)
-  og regneeksempler levert. Seks valg for Peder gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
+  og regneeksempler levert, og valgene er vedtatt ([ADR 20261227-6v9h](docs/adr/20261227-6v9h-ernaering-over-tid-og-bruk-av-skarene-sammen.md)).
+  Bygges i etappe 5 og 6, etter at Peder har evaluert piloten.
 - Holdbarhet og oppbevaring: [prøvegrunnlag](docs/product/holdbarhet-og-oppbevaring.md) levert. Kilder og hvor
   forsiktig planen skal være, gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
