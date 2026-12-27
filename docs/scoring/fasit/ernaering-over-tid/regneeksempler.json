@@ -6,7 +6,8 @@
   },
   "sources": {
     "foods": "https://www.matvaretabellen.no/api/nb/foods.json (2026-12-27)",
-    "reference": "https://www.matvaretabellen.no/api/nb/rda.json (2026-12-27), Kvinne 25-50 år; fiber = nedre ende av 25–35 g"
+    "reference": "https://www.matvaretabellen.no/api/nb/rda.json (2026-12-27), Kvinne 25-50 år; fiber = nedre ende av 25–35 g",
+    "saltLimit": "Helsedirektoratet, referanseverdier tabell 12, voksne (2026-12-27)"
   },
   "foodsPer100g": {
     "04.342": {
@@ -265,7 +266,7 @@
     },
     "5-ovre-grense": {
       "scope": "complete_diet",
-      "limitGSaltPerDay": 6,
+      "limitGSaltPerDay": 5.75,
       "cases": [
         {
           "knownPerDay": 4.6,

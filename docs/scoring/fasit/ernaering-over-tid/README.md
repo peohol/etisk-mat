@@ -7,10 +7,10 @@ appens kode. Maskinlesbare verdier: [`regneeksempler.json`](regneeksempler.json)
 
 **Kilder**
 
-- Næringstall per 100 g: Matvaretabellen, `matvaretabellen.no/api/nb/foods.json`, hentet 27.12.2026. Tallene gjelder ferdig
-  tilberedt, spiselig vare, så ingen omregning for koketap trengs.
+- Næringstall per 100 g: Matvaretabellen, `matvaretabellen.no/api/nb/foods.json`, hentet 27.12.2026. Tallene gjelder spiselig
+  vare slik den er oppført. Alle er oppført som tilberedt, unntatt tempeh, der tilberedning ikke er oppgitt. Eksemplene regner ikke koketap.
 - Anbefalt inntak: Matvaretabellen, `matvaretabellen.no/api/nb/rda.json`, hentet 27.12.2026, profil «Kvinne 25–50 år».
-  Fiber er nedre ende av intervallet 25–35 g.
+  Fiber er nedre ende av intervallet 25–35 g, som er Helsedirektoratets minstemål for kvinner.
 
 Mengder merket **fiktiv** er laget for eksempelet. Retter, porsjoner og datoer er alltid fiktive.
 
@@ -82,12 +82,14 @@ planen. Teksten skal ikke si at brukeren har jernmangel eller får for lite. Anb
 
 ## 5. Øvre grenser snur logikken
 
-**Fiktivt** saltinnhold i et komplett ukeoppsett, grense 6 g per dag (`rda.json`). Én ingrediens mangler salttall i begge tilfellene.
+**Fiktivt** saltinnhold i et komplett ukeoppsett, grense 5,75 g per dag for voksne (Helsedirektoratet). Én ingrediens mangler salttall i begge tilfellene.
 
 | Kjent salt per dag | Riktig konklusjon | Hvorfor |
 |---:|---|---|
-| 4,6 g | `unknown` (minst 4,6 g) | Det som mangler, kan løfte summen over 6 g |
+| 4,6 g | `unknown` (minst 4,6 g) | Det som mangler, kan løfte summen over grensen |
 | 6,3 g | `above` | Mer salt kan bare øke summen |
+
+Konklusjonene blir de samme med 5 g (dagens tall i appen) og 6 g (Matvaretabellen).
 
 For anbefalt inntak er det motsatt: en ufullstendig sum over nivået er nok til `reaches`, en ufullstendig sum under gir `unknown`.
 
