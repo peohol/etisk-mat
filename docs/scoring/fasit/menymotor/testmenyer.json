@@ -1,0 +1,387 @@
+{
+  "preparedBy": "Kunnskap, 2026-12-27 (#835)",
+  "isExampleData": true,
+  "tolerance": { "absolute": 0.05 },
+  "sources": {
+    "recipes": "Fiktive retter, mengder, tider og priser, laget for prøvene. Ingen av dem skal inn i katalogen.",
+    "leftovers": "docs/product/holdbarhet-og-oppbevaring.md, vedtatt regel: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4",
+    "nutritionOverTime": "docs/scoring/fasit/ernaering-over-tid/"
+  },
+  "conventions": {
+    "time": "Minutter. low/high er grensene i anslaget. Bindende krav prøves mot high. null er ukjent, aldri 0.",
+    "price": "Fiktive kroner. purchase = hele pakker i kassen, consumed = verdien av det som spises.",
+    "leftoverDay": "Tilberedningsdagen er dag 0."
+  },
+  "tests": [
+    {
+      "id": "1-gyldig-middag",
+      "asks": "Hvilke kandidater kan stå alene som middag?",
+      "recipes": [
+        {
+          "id": "a",
+          "meals": ["middag"],
+          "servingRoles": ["hovedrett"],
+          "standsAlone": true,
+          "visible": true,
+          "gramsKnown": true,
+          "servings": "source"
+        },
+        {
+          "id": "b",
+          "meals": ["middag"],
+          "servingRoles": ["tilbehor"],
+          "standsAlone": false,
+          "visible": true,
+          "gramsKnown": true,
+          "servings": "source"
+        },
+        {
+          "id": "c",
+          "meals": ["frokost"],
+          "servingRoles": ["hovedrett"],
+          "standsAlone": true,
+          "visible": true,
+          "gramsKnown": true,
+          "servings": "source"
+        },
+        {
+          "id": "d",
+          "meals": ["lunsj", "middag"],
+          "servingRoles": ["hovedrett"],
+          "standsAlone": false,
+          "visible": true,
+          "gramsKnown": true,
+          "servings": "source"
+        },
+        {
+          "id": "e",
+          "meals": ["middag"],
+          "servingRoles": ["hovedrett"],
+          "standsAlone": true,
+          "visible": true,
+          "gramsKnown": false,
+          "servings": "source"
+        },
+        {
+          "id": "f",
+          "meals": ["middag"],
+          "servingRoles": ["hovedrett"],
+          "standsAlone": true,
+          "visible": false,
+          "gramsKnown": true,
+          "servings": "source"
+        },
+        {
+          "id": "g",
+          "meals": ["middag"],
+          "servingRoles": ["hovedrett"],
+          "standsAlone": true,
+          "visible": true,
+          "gramsKnown": true,
+          "servings": "approved_estimate"
+        }
+      ],
+      "combinations": [
+        { "id": "d+brod", "components": ["d", "brod"], "status": "approved" },
+        { "id": "d+b", "components": ["d", "b"], "status": "proposed" },
+        { "id": "a+f", "components": ["a", "f"], "status": "approved" }
+      ],
+      "simpleComponents": ["brod"],
+      "expected": {
+        "allowed": ["a", "g", "d+brod"],
+        "rejected": {
+          "b": "ikke hovedrett",
+          "c": "ikke middag",
+          "d": "ikke et helt måltid alene",
+          "e": "mengde mangler for en vesentlig linje",
+          "f": "ikke synlig",
+          "d+b": "kombinasjonen er ikke kontrollert",
+          "a+f": "en komponent er ikke synlig"
+        }
+      }
+    },
+    {
+      "id": "2-harde-krav",
+      "asks": "Tre middager uten gjentakelse. Alle høyst 30 minutter aktiv tid, ingen koriander, minst to vegetariske. Rekkefølgen på dagene teller ikke.",
+      "recipes": [
+        {
+          "id": "a",
+          "diet": "vegansk",
+          "activeMinutes": { "low": 15, "high": 25 },
+          "ingredientIds": ["linser", "korianderfro"]
+        },
+        {
+          "id": "b",
+          "diet": "vegetarisk",
+          "activeMinutes": { "low": 20, "high": 30 },
+          "ingredientIds": ["egg", "potet"]
+        },
+        {
+          "id": "c",
+          "diet": "vegansk",
+          "activeMinutes": { "low": 10, "high": 20 },
+          "ingredientIds": ["bonner", "koriander"]
+        },
+        {
+          "id": "d",
+          "diet": null,
+          "activeMinutes": { "low": 10, "high": 20 },
+          "ingredientIds": ["torsk", "potet"]
+        },
+        {
+          "id": "e",
+          "diet": null,
+          "activeMinutes": { "low": 15, "high": 25 },
+          "ingredientIds": ["kylling", "ris"]
+        },
+        {
+          "id": "f",
+          "diet": "vegansk",
+          "activeMinutes": { "low": 25, "high": 35 },
+          "ingredientIds": ["kikerter"]
+        }
+      ],
+      "input": {
+        "dinners": 3,
+        "maxActiveMinutes": 30,
+        "avoidIngredientIds": ["koriander"],
+        "minVegetarian": 2,
+        "noRepeats": true
+      },
+      "expected": {
+        "candidates": ["a", "b", "d", "e"],
+        "rejected": { "c": "inneholder koriander", "f": "øvre anslag 35 er over 30" },
+        "allowedMenus": [
+          ["a", "b", "d"],
+          ["a", "b", "e"]
+        ],
+        "allCandidateMenus": 4
+      }
+    },
+    {
+      "id": "3-delt-ravare",
+      "asks": "To middager til lavest mulig sum i kassen. Spinat selges bare i pakker på 200 g til 40 kr. Alt annet i rettene kjøpes i riktig mengde.",
+      "recipes": [
+        { "id": "a", "spinachGrams": 100, "otherCost": 20 },
+        { "id": "b", "spinachGrams": 100, "otherCost": 20 },
+        { "id": "c", "spinachGrams": 0, "otherCost": 50 },
+        { "id": "d", "spinachGrams": 0, "otherCost": 52 }
+      ],
+      "expected": {
+        "purchaseAlone": { "a": 60, "b": 60, "c": 50, "d": 52 },
+        "purchaseByMenu": { "a+b": 80, "a+c": 110, "a+d": 112, "b+c": 110, "b+d": 112, "c+d": 102 },
+        "best": "a+b",
+        "consumedForBest": 80,
+        "leftoverSpinachGramsForBest": 0,
+        "whenPackageCannotKeep": {
+          "why": "Spinaten kan ikke brukes frem til den andre retten, så a+b trenger to pakker.",
+          "a+b": 120,
+          "best": "c+d",
+          "bestPurchase": 102
+        }
+      }
+    },
+    {
+      "id": "4-ingen-losning",
+      "asks": "Tre ulike veganske middager med høyst 10 minutter totaltid. Skill umulig fra ukjent, og vis hvilken enkeltendring som hjelper.",
+      "recipes": [
+        { "id": "a", "diet": "vegansk", "totalMinutes": { "low": 15, "high": 20 } },
+        { "id": "b", "diet": "vegansk", "totalMinutes": { "low": 15, "high": 20 } },
+        { "id": "c", "diet": "vegansk", "totalMinutes": { "low": 25, "high": 30 } },
+        { "id": "d", "diet": "vegetarisk", "totalMinutes": { "low": 5, "high": 10 } },
+        { "id": "e", "diet": "vegetarisk", "totalMinutes": { "low": 5, "high": 10 } }
+      ],
+      "input": { "dinners": 3, "diet": "vegansk", "maxTotalMinutes": 10, "noRepeats": true },
+      "expected": {
+        "status": "impossible",
+        "qualified": 0,
+        "singleChanges": {
+          "maxTotalMinutes=20": { "qualified": 2, "helps": false },
+          "maxTotalMinutes=30": { "qualified": 3, "helps": true },
+          "diet=vegetarisk": { "qualified": 2, "helps": false },
+          "noRepeats=false": { "qualified": 0, "helps": false }
+        },
+        "withThreeVeganUnknownTime": {
+          "why": "Tre veganske retter til, uten kjent tid, legges i utvalget.",
+          "status": "missing_data",
+          "qualified": 0,
+          "mayQualify": 3
+        }
+      }
+    },
+    {
+      "id": "5-tid",
+      "asks": "Hvilke tidskrav er oppfylt?",
+      "recipes": [
+        {
+          "id": "a",
+          "activeMinutes": { "low": 20, "high": 35 },
+          "totalMinutes": { "low": 40, "high": 50 },
+          "unattendedAdvanceMinutes": 0
+        },
+        {
+          "id": "b",
+          "activeMinutes": { "low": 20, "high": 30 },
+          "totalMinutes": { "low": 30, "high": 40 },
+          "unattendedAdvanceMinutes": 480
+        },
+        {
+          "id": "c",
+          "activeMinutes": null,
+          "totalMinutes": { "low": 20, "high": 25 },
+          "unattendedAdvanceMinutes": 0
+        },
+        {
+          "id": "d",
+          "activeMinutes": null,
+          "totalMinutes": { "low": 60, "high": 60 },
+          "unattendedAdvanceMinutes": 0
+        },
+        { "id": "e", "activeMinutes": null, "totalMinutes": null, "unattendedAdvanceMinutes": null }
+      ],
+      "expected": {
+        "maxActive30": { "a": "broken", "b": "met", "c": "met", "d": "unknown", "e": "unknown" },
+        "maxTotal45": { "a": "broken", "b": "met", "c": "met", "d": "broken", "e": "unknown" },
+        "mustStartDayBefore": ["b"],
+        "notes": "c: aktiv tid kan ikke være lengre enn totaltiden. b: totaltiden gjelder fra matlagingen starter, og bløtleggingen vises for seg."
+      }
+    },
+    {
+      "id": "6-rester",
+      "asks": "Seks porsjoner lages søndag 3. januar 2027. Tre spises samme dag og tre senere.",
+      "input": {
+        "cookedOn": "2027-01-03",
+        "servingsCooked": 6,
+        "eatenSameDay": 3,
+        "ingredientCost": 180,
+        "activeMinutes": 40,
+        "reheatMinutes": 5
+      },
+      "expected": {
+        "leftoverDates": {
+          "2027-01-04": "allowed",
+          "2027-01-05": "allowed",
+          "2027-01-06": "check_first",
+          "2027-01-07": "check_first",
+          "2027-01-08": "rejected"
+        },
+        "cookings": 1,
+        "meals": 2,
+        "ingredientCostTotal": 180,
+        "costPerServing": 30,
+        "costPerMeal": 90,
+        "activeMinutesTotal": 45,
+        "afterCorrection": {
+          "why": "Bare to ble spist søndag og tre tirsdag. Den siste ble kastet onsdag.",
+          "servingsEaten": 5,
+          "servingsDiscarded": 1,
+          "ingredientCostTotal": 180,
+          "valueEaten": 150,
+          "valueDiscarded": 30,
+          "cookings": 1
+        }
+      }
+    },
+    {
+      "id": "7-kombinasjon",
+      "asks": "Suppe og brød som én middag for én person.",
+      "components": [
+        {
+          "id": "suppe",
+          "servingsPerPerson": 1,
+          "perServing": { "kcal": 240, "g_protein": 13, "nok": 7 },
+          "activeMinutes": 20,
+          "totalMinutes": 45,
+          "allergens": []
+        },
+        {
+          "id": "brod",
+          "gramsPerPerson": 80,
+          "per100g": { "kcal": 250, "g_protein": 9, "nok": 5 },
+          "activeMinutes": 5,
+          "totalMinutes": 5,
+          "allergens": ["gluten"]
+        }
+      ],
+      "checkedTogether": { "activeMinutes": 25, "totalMinutes": 45 },
+      "expected": {
+        "perPerson": { "kcal": 440, "g_protein": 20.2, "nok": 11 },
+        "allergens": ["gluten"],
+        "activeMinutes": 25,
+        "totalMinutes": 45,
+        "wrongTotalMinutes": 50,
+        "withoutCheckedTime": { "activeMinutes": null, "totalMinutes": null }
+      }
+    },
+    {
+      "id": "8-bytt-en-dag",
+      "asks": "Onsdag blir «spiser ute». Fredag er låst. Bare onsdag skal endres.",
+      "input": {
+        "menu": { "mandag": "a", "tirsdag": "b", "onsdag": "c", "torsdag": "d", "fredag": "pizza" },
+        "locked": ["fredag"],
+        "spinachGrams": { "a": 75, "c": 50, "d": 125 },
+        "spinachAtHomeGrams": 50,
+        "packageGrams": 200
+      },
+      "expected": {
+        "changedDays": ["onsdag"],
+        "before": { "needGrams": 250, "buyGrams": 200, "leftoverGrams": 0 },
+        "after": { "needGrams": 200, "buyGrams": 200, "leftoverGrams": 50 },
+        "assumption": "Hele pakken er spiselig, og datoene tillater bruken."
+      }
+    },
+    {
+      "id": "9-variasjon",
+      "asks": "Egenskaper som må gjelde uansett hvilken variasjonsformel som velges. Alt annet er likt.",
+      "expected": {
+        "ranksHigher": [
+          { "higher": "laget for 30 dager siden", "lower": "laget for 3 dager siden" },
+          { "higher": "laget én gang siste 30 dager", "lower": "laget fire ganger siste 30 dager" },
+          { "higher": "annen hovedråvare enn i går", "lower": "samme hovedråvare som i går" }
+        ],
+        "noEffect": ["forkastet forslag", "retten er åpnet, men ikke laget"],
+        "oneCookingTwoMeals": "En rest som spises, teller som måltid, men ikke som ny tilberedning."
+      }
+    },
+    {
+      "id": "10-statistikk",
+      "asks": "Oppsummer en periode med seks tilberedninger.",
+      "cookings": [
+        { "servingsEaten": 4, "ingredientCost": 120, "activeMinutes": 30 },
+        { "servingsEaten": 2, "ingredientCost": 80, "activeMinutes": 20 },
+        { "servingsEaten": 6, "ingredientCost": 150, "activeMinutes": null },
+        { "servingsEaten": 4, "ingredientCost": null, "activeMinutes": 25 },
+        { "servingsEaten": 3, "ingredientCost": 90, "activeMinutes": 45 },
+        { "servingsEaten": 1, "ingredientCost": 40, "activeMinutes": null }
+      ],
+      "expected": {
+        "cookings": 6,
+        "servingsEaten": 20,
+        "costPerServing": 30,
+        "costCoverage": { "cookings": 5, "of": 6, "servings": 16 },
+        "wrongCostPerServing": { "missingAsZero": 24, "meanOfMeans": 33 },
+        "meanActiveMinutes": 30,
+        "activeCoverage": { "cookings": 4, "of": 6 },
+        "wrongMeanActiveMinutes": 20
+      }
+    },
+    {
+      "id": "11-personlig-tid",
+      "asks": "Enkel referansemetode for personlig tid (forslag): oppskriftens anslag ganget med en personlig faktor som trekkes mot 1 ved få målinger.",
+      "input": {
+        "recipeEstimateMinutes": 30,
+        "priorWeight": 5,
+        "ratios": [1.5, 1.5, 1.5, 1.5, 1.5]
+      },
+      "expected": {
+        "formula": "faktor = exp(sum(ln(forhold)) / (antall + 5))",
+        "byCount": {
+          "0": { "factor": 1.0, "minutes": 30.0 },
+          "1": { "factor": 1.07, "minutes": 32.1 },
+          "5": { "factor": 1.225, "minutes": 36.7 }
+        },
+        "neverForBindingLimit": "Et personlig anslag alene oppfyller ikke en absolutt tidsgrense før Peder har valgt tidsmargin."
+      }
+    }
+  ]
+}
