@@ -21,7 +21,7 @@ export default async function AllergenerPage() {
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
-            <Icon name="ban" size={26} />
+            <Icon name="allergens" size={26} />
             Allergener
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>

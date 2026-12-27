@@ -1,0 +1,202 @@
+{
+  "health": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "environment": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "welfare": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "ethics": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "price": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "book": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "ingredient": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "fridge": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "cart": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "favorite": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "favoriteOff": {
+    "simplified": true,
+    "inkOnly": true
+  },
+  "pot": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "measuringJug": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "knife": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "home": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "search": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "scoring": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "sources": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "user": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "ratings": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "allergens": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "clock": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "portions": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "leaf": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "guide": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "energy": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "utensils": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "bowl": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "bakingTin": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "blender": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "more": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "info": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "help": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "alert": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "missing": {
+    "simplified": true,
+    "inkOnly": true
+  },
+  "camera": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "gear": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "sound": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "play": {
+    "simplified": true,
+    "inkOnly": false
+  },
+  "back": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "chevron": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "chevronDown": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "close": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "check": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "plus": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "minus": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "external": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "swap": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "restart": {
+    "simplified": false,
+    "inkOnly": true
+  },
+  "ban": {
+    "simplified": false,
+    "inkOnly": true
+  }
+}

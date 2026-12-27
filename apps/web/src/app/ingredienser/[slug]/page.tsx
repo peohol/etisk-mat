@@ -76,7 +76,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-// Kildemerker (skjold + navn) som lenker til kildekortet på /kilder.
+// Kildemerker (ikon + navn) som lenker til kildekortet på /kilder.
 const MATVARETABELLEN_TAG: SourceLike = {
   id: "src-matvaretabellen",
   title: "Matvaretabellen",

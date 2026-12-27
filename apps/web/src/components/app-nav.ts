@@ -45,7 +45,7 @@ export const ADMIN_NAV_ITEMS: readonly (NavLeaf & {
   { href: "/admin/gaps", label: "Oppskrifter og data", icon: "missing", badge: "gaps" },
   { href: "/admin/sporsmal", label: "Spørsmål til deg", icon: "help", badge: "questions" },
   { href: "/admin/bilder", label: "Bilder", icon: "camera", badge: "images" },
-  { href: "/admin/sources", label: "Kilder", icon: "sourced" },
+  { href: "/admin/sources", label: "Kilder", icon: "sources" },
 ];
 
 /** Oppgavetallene slik API-et leverer dem (speiler `AdminTaskCounts` i datalaget). */
@@ -84,18 +84,18 @@ export const BASE_NAV: NavItem[] = [
     items: [
       { href: "/oppskrifter", label: "Oppskrifter", icon: "book" },
       { href: "/ingredienser", label: "Ingredienser", icon: "ingredient" },
-      { href: "/hva-kan-jeg-lage", label: "Hva kan jeg lage?", icon: "search" },
+      { href: "/hva-kan-jeg-lage", label: "Hva kan jeg lage?", icon: "fridge" },
     ],
   },
   {
     kind: "group",
     label: "Metode og kilder",
     mobileLabel: "Metode",
-    icon: "monitor",
+    icon: "scoring",
     match: (p) => p.startsWith("/metode") || p.startsWith("/kilder"),
     items: [
-      { href: "/metode", label: "Metode", icon: "monitor" },
-      { href: "/kilder", label: "Kilder", icon: "sourced" },
+      { href: "/metode", label: "Metode", icon: "scoring" },
+      { href: "/kilder", label: "Kilder", icon: "sources" },
     ],
   },
   {
@@ -110,9 +110,9 @@ export const BASE_NAV: NavItem[] = [
       p.startsWith("/handleliste"),
     items: [
       { href: "/konto", label: "Konto", icon: "user" },
-      { href: "/favoritter", label: "Favoritter", icon: "heart" },
-      { href: "/brukervurderinger", label: "Brukervurderinger", icon: "star" },
-      { href: "/allergener", label: "Allergener", icon: "ban" },
+      { href: "/favoritter", label: "Favoritter", icon: "favorite" },
+      { href: "/brukervurderinger", label: "Brukervurderinger", icon: "ratings" },
+      { href: "/allergener", label: "Allergener", icon: "allergens" },
       { href: "/handleliste", label: "Handleliste", icon: "cart" },
     ],
   },

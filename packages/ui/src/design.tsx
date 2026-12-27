@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import type { Score, ScoreDimension, SourceType } from "@etisk-mat/domain";
-import { Icon } from "./Icon";
+import { Icon, TileIcon } from "./Icon";
 import type { IconName } from "./Icon";
 import {
   barFillStyle,
   scoreColor,
-  readableInk,
   SCALE_GRADIENT_CSS,
   confInfo,
   dimLabel,
@@ -79,7 +78,7 @@ export function ScoreRow({
         className="em-scorerow__icon"
         style={{ color: unscored ? "var(--em-ink-3)" : color.ink }}
       >
-        <Icon name={dimension as IconName} size={18} />
+        <Icon name={dimension} size={18} />
       </span>
       <div className="em-scorerow__main">
         <div className="em-scorerow__top">
@@ -164,7 +163,7 @@ export function CompactScores({
         const state = scoreState(scores.find((s) => s.dimension === dimension));
         const color = scoreColor(state);
         const missing = state.band === "missing";
-        // Fullmettet bakgrunnsfarge med symbol i den fargen (svart/hvit) som gir best kontrast.
+        // Skåren er fargen på ruta. Ikonet har sine egne farger, og er grått når skåren mangler.
         return (
           <span
             key={dimension}
@@ -177,12 +176,16 @@ export function CompactScores({
               alignItems: "center",
               justifyContent: "center",
               background: missing ? "transparent" : color.solid,
-              color: missing ? "var(--em-ink-3)" : readableInk(color.solid),
+              color: "var(--em-ink-3)",
               border: missing ? "1px dashed var(--em-line-strong)" : "1px solid transparent",
               opacity: state.band === "prelim" ? 0.7 : 1,
             }}
           >
-            <Icon name={dimension as IconName} size={16} />
+            {missing ? (
+              <Icon name={dimension} size={16} mono />
+            ) : (
+              <TileIcon name={dimension} size={20} />
+            )}
           </span>
         );
       })}
@@ -317,14 +320,14 @@ export interface SourceLike {
 }
 
 /**
- * Liten kildemerkelapp (skjold + navn). Når kilden har en id, blir merket en lenke til kildekortet
+ * Liten kildemerkelapp (ikon + navn). Når kilden har en id, blir merket en lenke til kildekortet
  * på «Kilder»-siden (#id), så brukeren kan lese mer om kilden og hvordan vi bruker den.
  */
 export function SourceTag({ source }: { source: SourceLike }) {
   const approved = source.approvalStatus !== "candidate" && source.approvalStatus !== "rejected";
   const body = (
     <>
-      <Icon name={approved ? "sourced" : "info"} size={12} />
+      <Icon name={approved ? "sources" : "info"} size={12} />
       {source.title}
     </>
   );

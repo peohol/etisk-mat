@@ -17,7 +17,7 @@ function ethicsPriceRatio(item: RecipeListItem): number {
 
 const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
   {
-    icon: "monitor",
+    icon: "scoring",
     title: "Datadrevet skåring",
     text: "Hver oppskrift skåres på helse, miljø, dyrevelferd og etikk. Vi bruker kun pålitelige kilder.",
   },
@@ -32,7 +32,7 @@ const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
     text: "Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og pris.",
   },
   {
-    icon: "search",
+    icon: "fridge",
     title: "Hva kan jeg lage?",
     text: "Vi finner ut hvilke oppskrifter du er nærmest å kunne lage med de matvarene du har. Hvis du mangler noe viktig, lager vi en handleliste for deg.",
   },
@@ -42,7 +42,7 @@ const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
     text: "Våre oppskrifter lister ikke bare opp hvilke ingredienser, men også hvilket utstyr du trenger for å lage maten.",
   },
   {
-    icon: "method",
+    icon: "guide",
     title: "Veiledet matlaging",
     text: "Vi tar deg gjennom matlagingen live, steg for steg, mens du lager maten i ditt tempo. Ryddig, enkelt og stressfritt.",
   },
@@ -97,7 +97,7 @@ export default async function HomePage() {
                   justifyContent: "center",
                 }}
               >
-                <Icon name={card.icon} size={17} />
+                <Icon name={card.icon} size={22} />
               </span>
               <div>
                 <h3 className="em-cardtitle" style={{ marginBottom: 5 }}>

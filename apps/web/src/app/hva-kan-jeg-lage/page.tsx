@@ -64,7 +64,7 @@ export default async function HvaKanJegLagePage() {
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
-            <Icon name="search" size={26} />
+            <Icon name="fridge" size={26} />
             Hva kan jeg lage?
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 620 }}>

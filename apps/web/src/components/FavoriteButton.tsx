@@ -5,7 +5,7 @@ import type { FavoriteKind } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { setFavorite } from "@/app/konto/favorite-actions";
 
-/* Favoritt-hjerte for innloggede brukere (vises ikke for uinnloggede – tilstanden kommer fra
+/* Favorittstjerne for innloggede brukere (vises ikke for uinnloggede – tilstanden kommer fra
    serveren). Klienten sender ØNSKET tilstand (ikke «toggle»), så et klikk i en utdatert fane gjør
    aldri det motsatte av det brukeren ser. Optimistisk fylling mens lagringen pågår; feil vises i
    klartekst og tilstanden rulles tilbake. */
@@ -48,7 +48,7 @@ export function FavoriteButton({
         aria-pressed={active}
         style={active ? { color: "var(--em-accent)" } : undefined}
       >
-        <Icon name="heart" size={15} style={active ? { fill: "currentColor" } : undefined} />
+        <Icon name={active ? "favorite" : "favoriteOff"} size={15} />
         {active ? "Favoritt" : "Lagre som favoritt"}
       </button>
       {error ? (

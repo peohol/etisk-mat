@@ -24,11 +24,11 @@ export default async function FavoritterPage() {
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
-            <Icon name="heart" size={26} />
+            <Icon name="favorite" size={26} />
             Favoritter
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
-            Oppskrifter og ingredienser du har trykket hjerte på, samlet på ett sted.
+            Oppskrifter og ingredienser du har lagret som favoritt, samlet på ett sted.
           </p>
         </div>
       </div>
