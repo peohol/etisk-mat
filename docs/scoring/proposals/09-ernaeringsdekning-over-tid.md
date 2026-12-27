@@ -135,7 +135,9 @@ Setninger appen ikke skal bruke: «dekker behovet ditt», «du mangler», «nær
 
 ## Regler mot dobbelttelling
 
-Regel 2 og 4 er vedtatt (valg 3 og 6). De andre er faglige anbefalinger.
+Vedtatt er bare dette: i regel 2 at etikk holdes utenfor når brukeren prioriterer helse, miljø eller dyrevelferd (valg 3), og i
+regel 4 at et komplett kosthold vurderes etter dekning og kostråd (valg 6). Resten, også at bare etikk brukes når brukeren velger
+etikk, er faglige anbefalinger.
 
 1. **Krav først.** Allergener, låste måltider og andre absolutte krav avgjøres før noe sammenlignes. Ingen skår veier opp for et brudd.
 2. **Etikk eller delene, aldri begge.** Velger brukeren etikk, brukes bare den. Velger brukeren helse, miljø eller dyrevelferd, brukes de, og
