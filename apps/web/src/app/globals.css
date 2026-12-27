@@ -662,6 +662,17 @@
   color: var(--em-ink-2);
 }
 
+/* Innlogging: andre måter enn kode på e-post. QR-koden vises på PC og skannes med mobil. */
+.em-loginalternatives {
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 860px) {
+  .em-loginalternatives__qr {
+    display: none;
+  }
+}
+
 /* Feilmelding i skjemaer/handlinger (erstatter hardkodet rød hex spredt i DOM-et). Layout
    (margin) settes ev. av kalleren; her kun typografi + farge fra paletten. */
 .em-formerror {

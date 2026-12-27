@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
-import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import {
+  arePasskeysEnabled,
+  createSupabaseAuthClient,
+  getAuthenticatedUser,
+  isSupabaseAuthConfigured,
+} from "@/lib/supabase/server";
 import { loadIngredientSearchItems } from "@/lib/search-data";
 import { toServerPreferences } from "@/lib/preferences/types";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
 import { DeleteAccount } from "./DeleteAccount";
 import { LoginForm } from "./LoginForm";
+import { Passkeys, type PasskeyView } from "./Passkeys";
 import { SubstitutionPreferences } from "./SubstitutionPreferences";
 import { loadPreferences } from "./preferences-actions";
 import { signOut, signOutEverywhere } from "./actions";
@@ -16,6 +22,21 @@ export const metadata: Metadata = {
 
 // Auth leser cookies per forespørsel – siden kan ikke prerendres statisk.
 export const dynamic = "force-dynamic";
+
+/** Null når passkeys ikke er slått på i Supabase, så skjules delen i stedet for å feile. */
+async function loadPasskeys(): Promise<PasskeyView[] | null> {
+  const client = await createSupabaseAuthClient();
+  const { data } = client ? await client.auth.passkey.list() : { data: null };
+  return (
+    data?.map((passkey) => ({
+      id: passkey.id,
+      name: passkey.friendly_name || "Passkey",
+      detail: `Lagt til ${DATE.format(new Date(passkey.created_at))}`,
+    })) ?? null
+  );
+}
+
+const DATE = new Intl.DateTimeFormat("nb-NO", { dateStyle: "long", timeZone: "Europe/Oslo" });
 
 export default async function KontoPage({
   searchParams,
@@ -29,6 +50,8 @@ export default async function KontoPage({
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
   const { feil, slettet, neste } = await searchParams;
+
+  const passkeys = user ? await loadPasskeys() : null;
 
   // Globale bytteregler lagres i brukerpreferansene (Supabase for innloggede).
   const userPrefs = user ? await loadPreferences() : null;
@@ -94,6 +117,8 @@ export default async function KontoPage({
               </form>
             </div>
 
+            {passkeys ? <Passkeys passkeys={passkeys} /> : null}
+
             <SubstitutionPreferences
               serverInitial={serverInitial}
               ingredients={searchIngredients}
@@ -102,7 +127,7 @@ export default async function KontoPage({
             <DeleteAccount />
           </div>
         ) : (
-          <LoginForm next={neste} />
+          <LoginForm next={neste} passkeys={await arePasskeysEnabled()} />
         )}
       </div>
     </div>

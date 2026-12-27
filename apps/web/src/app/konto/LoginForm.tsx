@@ -4,6 +4,8 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { CODE_REMEMBERED_MS, RESEND_WAIT_SECONDS } from "@/lib/auth/login-code";
 import { sendLoginCode, verifyLoginCode } from "./actions";
 import { CodeField } from "./CodeField";
+import { PasskeyLogin } from "./PasskeyLogin";
+import { QrLogin } from "./QrLogin";
 
 interface SentCode {
   email: string;
@@ -46,12 +48,14 @@ function useResendWait(sentAt: number): number {
 }
 
 /**
- * Innlogging med engangskode på e-post: adresse → kode. Samme skjema for nye og eksisterende kontoer.
+ * Innlogging med engangskode på e-post: adresse → kode. Samme skjema for nye og eksisterende kontoer. Den som har en
+ * passkey, eller er innlogget på mobilen, kan bruke det i stedet.
  */
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, passkeys }: { next?: string; passkeys: boolean }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState<SentCode | null>(null);
+  const [showQr, setShowQr] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -110,10 +114,12 @@ export function LoginForm({ next }: { next?: string }) {
       style={{ maxWidth: 420, marginInline: "auto", width: "100%" }}
     >
       <h2 className="em-display" style={{ fontSize: 19, marginBottom: 12 }}>
-        {sent ? "Skriv inn koden" : "Logg inn"}
+        {showQr ? "Logg inn med mobilen" : sent ? "Skriv inn koden" : "Logg inn"}
       </h2>
 
-      {sent ? (
+      {showQr ? (
+        <QrLogin next={next} onCancel={() => setShowQr(false)} />
+      ) : sent ? (
         <form onSubmit={onSubmit} style={formStyle}>
           <p style={{ fontSize: 14, margin: 0, lineHeight: 1.5 }}>
             Vi har sendt en kode til <strong>{sent.email}</strong>. Finner du den ikke, se i
@@ -163,6 +169,20 @@ export function LoginForm({ next }: { next?: string }) {
           <button type="submit" disabled={pending} className="em-btn em-btn--primary em-btn--block">
             {pending ? "Sender …" : "Send kode"}
           </button>
+          <div className="em-loginalternatives">
+            {passkeys ? <PasskeyLogin next={next} onError={setError} /> : null}
+            {/* På en mobil er det ingen annen mobil å skanne med. */}
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setShowQr(true);
+              }}
+              className="em-btn em-btn--ghost em-btn--block em-loginalternatives__qr"
+            >
+              Skann QR-kode med mobilen
+            </button>
+          </div>
         </form>
       )}
 
