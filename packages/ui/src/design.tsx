@@ -78,7 +78,7 @@ export function ScoreRow({
         className="em-scorerow__icon"
         style={{ color: unscored ? "var(--em-ink-3)" : color.ink }}
       >
-        <Icon name={dimension} size={18} />
+        <Icon name={dimension} size={18} mono={unscored} />
       </span>
       <div className="em-scorerow__main">
         <div className="em-scorerow__top">
