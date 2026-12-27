@@ -22,12 +22,7 @@ export {
 } from "./dispatch";
 export type { AgentApiResponse } from "./dispatch";
 export { generateAgentKey, hashAgentKey, parseBearer } from "./auth";
-export {
-  handleMcpMessage,
-  handleMcpRequest,
-  PARSE_ERROR,
-  SUPPORTED_PROTOCOL_VERSIONS,
-} from "./mcp";
+export { handleMcpMessage, handleMcpRequest } from "./mcp";
 export type { McpHttpOutcome } from "./mcp";
 export type {
   BorrowableWeights,

@@ -1,0 +1,329 @@
+import { describe, expect, it, vi } from "vitest";
+import { handleMcpMessage } from "@etisk-mat/mcp";
+import type { UserPreferences } from "@etisk-mat/domain";
+import { publishedIngredients } from "@/data/published-ingredients";
+import { partitionByExclusions } from "@/lib/exclusions";
+import { recipeViews } from "@/lib/recipe-data.fixtures";
+import { DEFAULT_FILTERS, filterRecipes, sortRecipes } from "@/lib/recipe-list";
+import { toRecipeListItem } from "@/lib/search-data";
+import { DEFAULT_PREFERENCES } from "@/lib/preferences/types";
+import { createMenuData } from "./menu-data";
+import { createMenuServer } from "./server";
+
+/* Kjøres mot de ekte oppskriftene i repoet. Forventede retter er lest av oppskriftene, ikke av verktøyene. */
+
+const SPINACH = "ing-spinat";
+const CORIANDER = "ing-mvt-koriander";
+const SPINACH_PASTA = "recipe-pasta-med-spinat-og-pekannotter";
+const LENTIL_STEW = "recipe-rod-linsegryte";
+const LENTIL_SOUP = "recipe-rod-linsesuppe";
+const TOMATO_SOUP = "recipe-krydret-tomatsuppe";
+const PORRIDGE = "recipe-havregrot";
+
+type Saved = Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds">;
+const saved = (
+  ingredients: Partial<Saved["ingredients"]> = {},
+  pantryIngredientIds: string[] = [],
+): Saved => ({
+  ...DEFAULT_PREFERENCES,
+  ingredients: { ...DEFAULT_PREFERENCES.ingredients, ...ingredients },
+  pantryIngredientIds,
+});
+
+const serverFor = (preferences: Saved | null, recipes = recipeViews) =>
+  createMenuServer(async () =>
+    createMenuData({
+      recipes,
+      ingredients: publishedIngredients.map(({ id, canonicalName, category }) => ({
+        id,
+        name: canonicalName,
+        category,
+        aliases: [],
+      })),
+      saved: preferences,
+    }),
+  );
+
+async function raw(name: string, args: unknown, server = serverFor(null)) {
+  const response = await handleMcpMessage(server, {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: { name, arguments: args },
+  });
+  const { content, isError } = (
+    response as { result: { content: { text: string }[]; isError: boolean } }
+  ).result;
+  return { text: content[0]!.text, isError };
+}
+async function call(
+  name: string,
+  args: unknown,
+  server?: ReturnType<typeof serverFor>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any> {
+  const { text, isError } = await raw(name, args, server);
+  expect(isError, text).toBe(false);
+  return JSON.parse(text);
+}
+const ids = (result: { recipes: { id: string }[] }) => result.recipes.map(({ id }) => id);
+
+describe("verktøylista", () => {
+  it("har bare lesende verktøy, krever innloggingen og er kort", async () => {
+    const tools = await serverFor(null).listTools();
+    expect(tools.map(({ name }) => name).sort()).toEqual([
+      "check_menu",
+      "find_ingredients",
+      "get_filters",
+      "get_my_food_profile",
+      "get_recipes",
+      "search_recipes",
+    ]);
+    for (const tool of tools) {
+      expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+      expect(tool.securitySchemes).toEqual([{ type: "oauth2", scopes: ["meny.les"] }]);
+      // Ingen verktøy tar imot en bruker. Den kommer bare fra tokenet.
+      const { properties } = tool.inputSchema as { properties: Record<string, unknown> };
+      expect(Object.keys(properties).join()).not.toMatch(/user|bruker|mail|konto/i);
+    }
+    expect(JSON.stringify(tools).length).toBeLessThan(12_000);
+  });
+
+  it("slipper ikke til redaksjonelle handlinger eller ukjente felt", async () => {
+    expect((await raw("overview", {})).isError).toBe(true);
+    expect((await raw("submit_image", {})).isError).toBe(true);
+    expect((await raw("get_my_food_profile", { userId: "en-annen" })).isError).toBe(true);
+  });
+});
+
+describe("search_recipes", () => {
+  it("gir de samme treffene i samme rekkefølge som nettstedet", async () => {
+    const preferences = saved({ excludedAllergens: ["egg"], excludedIngredientIds: [CORIANDER] });
+    const categories = { meals: ["middag" as const], servingRoles: [], dishTypes: [] };
+    const items = recipeViews.map(toRecipeListItem);
+    const { matching } = filterRecipes(items, {
+      query: "",
+      filters: { ...DEFAULT_FILTERS, categories, minHealth: 50 },
+      exclusion: preferences.ingredients,
+      showExcluded: false,
+    });
+    const { visible, hidden } = partitionByExclusions(matching, preferences.ingredients);
+    const expected = sortRecipes(visible, "health", "desc", null).map(({ title }) => title);
+    expect(expected.length).toBeGreaterThan(3);
+
+    const result = await call(
+      "search_recipes",
+      { meals: ["middag"], minHealth: 50, sort: "health", limit: 25 },
+      serverFor(preferences),
+    );
+    expect(result.recipes.map(({ title }: { title: string }) => title)).toEqual(expected);
+    expect(result.total).toBe(expected.length);
+    expect(result.hiddenByProfile).toBe(hidden.length);
+  });
+
+  it("skjuler det profilen unngår, og viser det bare når det bes om uttrykkelig", async () => {
+    const server = serverFor(saved({ excludedAllergens: ["melk"] }));
+    const search = { query: "tomatsuppe", limit: 25 };
+    expect(ids(await call("search_recipes", search, server))).not.toContain(TOMATO_SOUP);
+    expect(ids(await call("search_recipes", { ...search, ignoreProfile: true }, server))).toContain(
+      TOMATO_SOUP,
+    );
+  });
+
+  it("sier hvor mange som mangler tid, og hva som gir flere treff", async () => {
+    const result = await call("search_recipes", {
+      diet: "vegansk",
+      servingRoles: ["hovedrett"],
+      maxTotalMinutes: 30,
+    });
+    // Linsegryta, linsesuppa og falafelen er veganske hovedretter uten oppgitt tid.
+    expect(result.leftOutAsUnknown.maxTotalMinutes).toBeGreaterThanOrEqual(3);
+    expect(result.moreWithout.maxTotalMinutes).toBeGreaterThanOrEqual(3);
+  });
+
+  it("finner retter med spinat og stopper på en id som ikke finnes", async () => {
+    const result = await call("search_recipes", { useIngredientIds: [SPINACH] });
+    expect(ids(result)).toEqual([SPINACH_PASTA]);
+    expect(result.recipes[0].uses).toEqual(["Spinat"]);
+    const wrong = await raw("search_recipes", { avoidIngredientIds: ["ing-koriandr"] });
+    expect(wrong).toMatchObject({ isError: true });
+    expect(wrong.text).toContain("ing-koriandr");
+  });
+
+  it("rangerer etter det brukeren har hjemme, uten å si noe om mengden", async () => {
+    const server = serverFor(saved({}, [SPINACH, "ing-mvt-lok"]));
+    const { recipes } = await call("search_recipes", { sort: "at-home", limit: 25 }, server);
+    const pasta = recipes.find(({ id }: { id: string }) => id === SPINACH_PASTA);
+    expect(pasta.hasAtHome.sort()).toEqual(["Løk", "Spinat"]);
+    expect(pasta.missing).toContain("Pasta");
+    // Dekningen er synkende: andelen av varene brukeren har.
+    const share = recipes.map(
+      ({ hasAtHome, missing }: { hasAtHome: string[]; missing: string[] }) =>
+        hasAtHome.length / (hasAtHome.length + missing.length),
+    );
+    expect(share).toEqual([...share].sort((x, y) => y - x));
+    expect(share[0]).toBeGreaterThan(0);
+  });
+
+  it("merker foreløpige skårer og manglende priser i selve verdien", async () => {
+    const [pasta] = (await call("search_recipes", { useIngredientIds: [SPINACH] })).recipes;
+    expect(pasta.scores.welfare).toContain("foreløpig");
+    expect(pasta.pricePerServing).toBe("ukjent");
+    expect(pasta.totalMinutes).toBe("ukjent");
+  });
+});
+
+describe("get_my_food_profile og find_ingredients", () => {
+  it("viser valgene med navn, også når en vare er tatt ut", async () => {
+    const server = serverFor(
+      saved({ excludedAllergens: ["egg"], excludedIngredientIds: [CORIANDER, "ing-borte"] }, [
+        SPINACH,
+      ]),
+    );
+    const profile = await call("get_my_food_profile", {}, server);
+    expect(profile.avoid.allergens).toEqual([{ id: "egg", name: "Egg" }]);
+    expect(profile.avoid.ingredients).toEqual([
+      { id: CORIANDER, name: "Koriander" },
+      { id: "ing-borte", name: "en vare vi ikke lenger har" },
+    ]);
+    expect(profile.atHome.items).toEqual([{ id: SPINACH, name: "Spinat" }]);
+    expect((await call("get_my_food_profile", {})).note).toContain("ikke lagret");
+  });
+
+  it("finner varer på navn", async () => {
+    const found = await call("find_ingredients", { names: ["Spinat", "enhjørning"] });
+    expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: 1 });
+    expect(found["enhjørning"]).toEqual([]);
+  });
+});
+
+describe("get_filters", () => {
+  it("lister filtrene fra registeret med antall fra oppskriftene", async () => {
+    const { recipeCount, categories, noDataAbout } = await call("get_filters", {});
+    expect(recipeCount).toBe(recipeViews.length);
+    const mains = recipeViews.filter((view) => view.categories?.servingRoles.includes("hovedrett"));
+    expect(categories.servingRoles.hovedrett).toBe(`Hovedrett (${mains.length})`);
+    expect(noDataAbout.join()).toContain("aktiv tid");
+  });
+});
+
+describe("get_recipes", () => {
+  it("regner mengdene om til porsjonene det bes om, og henter bare delene det bes om", async () => {
+    // Linsegryta har 250 g røde linser til 4 porsjoner. Til 2 er det 125 g, som vises med to gjeldende siffer.
+    const lentils = async (servings: number) => {
+      const [recipe] = await call("get_recipes", { ids: [LENTIL_STEW], servings });
+      return recipe.ingredients.map(({ text }: { text: string }) => text).join();
+    };
+    expect(await lentils(4)).toContain("250 g Røde linser");
+    expect(await lentils(2)).toContain("130 g Røde linser");
+    const [four] = await call("get_recipes", { ids: [LENTIL_STEW] });
+    expect(four.ingredients).toBeDefined();
+    expect(four.steps).toBeUndefined();
+    expect((await raw("get_recipes", { ids: ["finnes-ikke"] })).text).toContain("finnes-ikke");
+  });
+
+  it("gir ikke ut en oppskrift som ikke er synlig", async () => {
+    const visible = recipeViews.filter(({ id }) => id !== LENTIL_STEW);
+    const server = serverFor(null, visible);
+    expect((await raw("get_recipes", { ids: [LENTIL_STEW] }, server)).isError).toBe(true);
+    expect((await raw("check_menu", { menu: [{ recipeId: LENTIL_STEW }] }, server)).text).toContain(
+      "Ukjente oppskrifter",
+    );
+  });
+});
+
+describe("check_menu: planens eksempel", () => {
+  // Uke 1 i 2027: mandag 4. til søndag 10. januar.
+  const day = (offset: number) => `2027-01-${String(4 + offset).padStart(2, "0")}`;
+  const server = serverFor(saved({ excludedIngredientIds: [CORIANDER] }, ["ing-mvt-lok"]));
+  const requirements = [
+    { kind: "use_ingredients", level: "krav", ingredientIds: [SPINACH], by: day(2) },
+    { kind: "diet", level: "krav", diet: "vegetarisk", min: 3 },
+    { kind: "no_repeats", level: "onske" },
+  ];
+  const menu = [SPINACH_PASTA, LENTIL_STEW, LENTIL_SOUP, TOMATO_SOUP].map((recipeId, index) => ({
+    date: day(index),
+    recipeId,
+    servings: 4,
+  }));
+  const pizza = { date: day(4), title: "Fredagspizza" };
+  const statusOf = (result: { results: { kind: string; status: string }[] }, kind: string) =>
+    result.results.find((item) => item.kind === kind)?.status;
+
+  it("kontrollerer krav, profil og ønsker", async () => {
+    const result = await call("check_menu", { menu, requirements }, server);
+    expect(statusOf(result, "use_ingredients")).toBe("oppfylt");
+    expect(statusOf(result, "diet")).toBe("oppfylt");
+    expect(statusOf(result, "no_repeats")).toBe("oppfylt");
+    expect(result.results[0]).toMatchObject({
+      kind: "avoid_ingredients",
+      label: "Fra matprofilen",
+    });
+  });
+
+  it("bekrefter ikke kravene for et måltid vi ikke kjenner, og endrer det ikke", async () => {
+    const result = await call("check_menu", { menu: [...menu, pizza], requirements }, server);
+    expect(statusOf(result, "avoid_ingredients")).toBe("uavklart");
+    expect(result.status).toBe("uavklart");
+    expect(result.meals.at(-1).meal).toBe(`fredag ${day(4)}: Fredagspizza`);
+  });
+
+  it("finner et brutt krav og en konflikt", async () => {
+    const late = menu.map((entry, index) => ({ ...entry, date: day(6 - index) }));
+    const broken = await call("check_menu", { menu: late, requirements }, server);
+    expect(statusOf(broken, "use_ingredients")).toBe("brutt");
+    expect(broken.status).toBe("brutt");
+
+    const conflict = await call(
+      "check_menu",
+      {
+        menu,
+        requirements: [{ kind: "use_ingredients", level: "krav", ingredientIds: [CORIANDER] }],
+      },
+      server,
+    );
+    expect(conflict.conflicts).toEqual(["Koriander skal både brukes og unngås."]);
+  });
+
+  it("deler varene på handledagene, summerer dem og skiller ut det brukeren har", async () => {
+    const twoStews = [
+      { date: day(0), recipeId: LENTIL_STEW, servings: 4 },
+      { date: day(1), recipeId: LENTIL_STEW, servings: 2 },
+      { date: day(4), recipeId: PORRIDGE },
+    ];
+    const { shopping } = await call(
+      "check_menu",
+      { menu: twoStews, shoppingDates: [day(3), day(0)] },
+      server,
+    );
+    expect(Object.keys(shopping)).toEqual([day(0), day(3)]);
+    // 250 g + 125 g = 375 g, vist med to gjeldende siffer.
+    expect(shopping[day(0)].buy).toContain("Røde linser ca. 380 g");
+    expect(shopping[day(0)].checkAtHome.join()).toContain("Løk");
+    expect(shopping[day(0)].buy.join()).not.toContain("Løk");
+  });
+
+  it("sier fra når profilen ikke er kontrollert, og avviser ufullstendige krav", async () => {
+    const ignored = await call("check_menu", { menu, ignoreProfile: true }, server);
+    expect(ignored.note).toContain("ikke kontrollert");
+    expect(ignored.results).toEqual([]);
+    const invalid = await raw("check_menu", {
+      menu,
+      requirements: [{ kind: "diet", level: "krav" }],
+    });
+    expect(invalid).toMatchObject({ isError: true });
+    expect(invalid.text).toContain("diet");
+  });
+});
+
+it("skjuler en intern feil for agenten og logger ikke innholdet i kallet", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const server = createMenuServer(async () => {
+    throw new Error("intern detalj");
+  });
+  const result = await raw("find_ingredients", { names: ["hemmelig allergi"] }, server);
+  expect(result.isError).toBe(true);
+  expect(result.text).not.toContain("intern detalj");
+  expect(JSON.stringify(log.mock.calls)).not.toContain("hemmelig allergi");
+  log.mockRestore();
+});

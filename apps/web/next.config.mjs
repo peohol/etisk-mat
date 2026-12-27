@@ -104,6 +104,7 @@ const nextConfig = {
     "@etisk-mat/example-data",
     "@etisk-mat/impact",
     "@etisk-mat/matvaretabellen",
+    "@etisk-mat/mcp",
     "@etisk-mat/prompts",
     "@etisk-mat/public-data",
     "@etisk-mat/recipe-crawler",

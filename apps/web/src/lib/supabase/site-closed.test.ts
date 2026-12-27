@@ -21,6 +21,11 @@ describe("isPublicWhenSiteClosed", () => {
     expect(isPublicWhenSiteClosed("/api/oauth/token")).toBe(true);
     expect(isPublicWhenSiteClosed("/api/oauthx")).toBe(false);
     expect(isPublicWhenSiteClosed("/admin/koble-til")).toBe(false);
+    // Brukernes egne KI-agenter har egen innlogging (#838).
+    expect(isPublicWhenSiteClosed("/api/bruker/mcp")).toBe(true);
+    expect(isPublicWhenSiteClosed("/api/bruker/oauth/token")).toBe(true);
+    expect(isPublicWhenSiteClosed("/api/bruker")).toBe(false);
+    expect(isPublicWhenSiteClosed("/api/bruker/mcp/annet")).toBe(false);
     // OAuth-oppdagelse må gi 404, ikke innloggingssiden (ellers krever claude.ai OAuth).
     expect(isPublicWhenSiteClosed("/.well-known/oauth-protected-resource/api/mcp/emk_abc")).toBe(
       true,

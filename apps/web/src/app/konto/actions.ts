@@ -85,6 +85,8 @@ const USER_OWNED_TABLES = [
   "favorites",
   "user_preferences",
   "shopping_lists",
+  "user_agent_tokens",
+  "user_agent_connections",
 ] as const;
 
 /** Sender koden som bekrefter sletting. Adressen kommer fra økten, aldri fra klienten. */
