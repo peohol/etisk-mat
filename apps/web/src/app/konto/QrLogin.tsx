@@ -34,15 +34,15 @@ export function QrLogin({ next, onCancel }: { next?: string; onCancel: () => voi
     void start();
   }, [start]);
 
-  const waiting = state.step === "waiting";
+  const waitingFor = state.step === "waiting" ? state.login.approveSecret : null;
   useEffect(() => {
-    if (!waiting) return;
+    if (!waitingFor) return;
     let timer: ReturnType<typeof setTimeout>;
     let active = true;
     // Neste spørsmål sendes først når det forrige er besvart, så de aldri hoper seg opp.
     const poll = async () => {
       try {
-        const result = await pollQrLogin(next);
+        const result = await pollQrLogin(waitingFor, next);
         if (!active || !result) return;
         if ("error" in result) return setState({ step: "stopped", message: result.error });
         if (result.status !== "pending") {
@@ -58,7 +58,7 @@ export function QrLogin({ next, onCancel }: { next?: string; onCancel: () => voi
       active = false;
       clearTimeout(timer);
     };
-  }, [waiting, next]);
+  }, [waitingFor, next]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

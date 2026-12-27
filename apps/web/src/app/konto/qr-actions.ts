@@ -47,6 +47,7 @@ export async function startQrLogin(): Promise<QrLoginView | { error: string }> {
 
 /** PC-en spør om mobilen har godkjent. Er det gjort, får PC-en sin egen økt, og serveren sender den videre. */
 export async function pollQrLogin(
+  approveSecret: string,
   next?: string,
 ): Promise<{ status: "pending" | "denied" | "expired" } | { error: string }> {
   const cookieStore = await cookies();
@@ -56,7 +57,7 @@ export async function pollQrLogin(
   const client = await createSupabaseAuthClient();
   if (!admin || !client) return { error: NOT_CONFIGURED.error! };
   try {
-    const state = await claimQrLogin(admin, secret);
+    const state = await claimQrLogin(admin, approveSecret, secret);
     if (state.status !== "approved") return { status: state.status };
 
     const { data: found, error: userError } = await admin.auth.admin.getUserById(state.userId);

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import type { NewQrLogin } from "@/lib/auth/qr-login";
 import { claimQrLogin, decideQrLogin, findOpenQrLogin, openQrLogin } from "./qr-login-store";
 
 type Row = Record<string, unknown>;
@@ -33,6 +34,10 @@ function memoryClient(rows: Row[]): SupabaseClient {
         };
         return builder;
       },
+      match(values: Row) {
+        filters.push((row) => Object.entries(values).every(([key, value]) => row[key] === value));
+        return builder;
+      },
       eq(key: string, value: unknown) {
         filters.push((row) => row[key] === value);
         return builder;
@@ -61,6 +66,8 @@ describe("innlogging med QR-kode", () => {
   let client: SupabaseClient;
   const open = async () => (await openQrLogin(client, "Chrome på Windows"))!;
 
+  const claim = (login: NewQrLogin) => claimQrLogin(client, login.approveSecret, login.pollSecret);
+
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date("2026-12-27T12:00:00Z") });
     rows = [];
@@ -70,15 +77,15 @@ describe("innlogging med QR-kode", () => {
 
   it("gir PC-en innloggingen én gang når mobilen velger riktig tall", async () => {
     const login = await open();
-    expect(await claimQrLogin(client, login.pollSecret)).toEqual({ status: "pending" });
+    expect(await claim(login)).toEqual({ status: "pending" });
     expect(await decideQrLogin(client, login.approveSecret, "bruker-1", login.confirmNumber)).toBe(
       "approved",
     );
-    expect(await claimQrLogin(client, login.pollSecret)).toEqual({
+    expect(await claim(login)).toEqual({
       status: "approved",
       userId: "bruker-1",
     });
-    expect(await claimQrLogin(client, login.pollSecret)).toEqual({ status: "expired" });
+    expect(await claim(login)).toEqual({ status: "expired" });
   });
 
   it("avslår for godt ved feil tall eller nei", async () => {
@@ -91,7 +98,7 @@ describe("innlogging med QR-kode", () => {
       expect(
         await decideQrLogin(client, login.approveSecret, "bruker-1", login.confirmNumber),
       ).toBeNull();
-      expect(await claimQrLogin(client, login.pollSecret)).toEqual({ status: "denied" });
+      expect(await claim(login)).toEqual({ status: "denied" });
     }
   });
 
@@ -104,16 +111,28 @@ describe("innlogging med QR-kode", () => {
     expect(
       await decideQrLogin(client, waiting.approveSecret, "bruker-1", waiting.confirmNumber),
     ).toBeNull();
-    expect(await claimQrLogin(client, approved.pollSecret)).toEqual({ status: "expired" });
+    expect(await claim(approved)).toEqual({ status: "expired" });
   });
 
   it("kan ikke hentes med det som står i QR-koden, og lagrer ingen hemmelighet i klartekst", async () => {
     const login = await open();
     await decideQrLogin(client, login.approveSecret, "bruker-1", login.confirmNumber);
-    expect(await claimQrLogin(client, login.approveSecret)).toEqual({ status: "expired" });
+    expect(await claimQrLogin(client, login.approveSecret, login.approveSecret)).toEqual({
+      status: "expired",
+    });
     const stored = JSON.stringify(rows);
     expect(stored).not.toContain(login.approveSecret);
     expect(stored).not.toContain(login.pollSecret);
+  });
+
+  it("er utløpt i en gammel fane når en ny QR-kode har overtatt kapselen", async () => {
+    const oldTab = await open();
+    const newTab = await open();
+    await decideQrLogin(client, oldTab.approveSecret, "bruker-1", oldTab.confirmNumber);
+    expect(await claimQrLogin(client, oldTab.approveSecret, newTab.pollSecret)).toEqual({
+      status: "expired",
+    });
+    expect(await claim(newTab)).toEqual({ status: "pending" });
   });
 
   it("sier nei når for mange venter, og rydder bort de utløpte", async () => {

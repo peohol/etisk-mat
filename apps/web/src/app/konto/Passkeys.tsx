@@ -56,7 +56,8 @@ export function Passkeys({ passkeys }: { passkeys: PasskeyView[] }) {
         </h2>
         <p className="em-muted" style={{ fontSize: 13.5, marginTop: 4, lineHeight: 1.5 }}>
           Logg inn med fingeravtrykk, ansikt eller skjermlås i stedet for kode på e-post. Koden
-          virker fortsatt.
+          virker fortsatt. Mister du en enhet, sletter du passkeyen her, for «Logg ut på alle
+          enheter» gjør ikke det.
         </p>
       </div>
       {passkeys.length > 0 ? (

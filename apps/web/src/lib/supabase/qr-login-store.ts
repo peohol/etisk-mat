@@ -92,16 +92,23 @@ export async function decideQrLogin(
 export type QrLoginState =
   { status: "approved"; userId: string } | { status: "pending" | "denied" | "expired" };
 
-/** PC-ens spørsmål om det er godkjent. En godkjenning slettes idet den hentes, så den bare virker én gang. */
+/**
+ * PC-ens spørsmål om det er godkjent. En godkjenning slettes idet den hentes, så den bare virker én gang. Begge
+ * hemmelighetene må høre til samme forespørsel: åpnes en ny QR-kode i en annen fane, er den gamle utløpt.
+ */
 export async function claimQrLogin(
   client: SupabaseClient,
+  approveSecret: string,
   pollSecret: string,
 ): Promise<QrLoginState> {
-  const pollHash = hashQrSecret(pollSecret);
+  const hashes = {
+    approve_hash: hashQrSecret(approveSecret),
+    poll_hash: hashQrSecret(pollSecret),
+  };
   const claimed = await client
     .from(TABLE)
     .delete()
-    .eq("poll_hash", pollHash)
+    .match(hashes)
     .eq("status", "approved")
     .gt("expires_at", now())
     .select("user_id");
@@ -112,7 +119,7 @@ export async function claimQrLogin(
   const { data, error } = await client
     .from(TABLE)
     .select("status")
-    .eq("poll_hash", pollHash)
+    .match(hashes)
     .gt("expires_at", now())
     .maybeSingle<{ status: string }>();
   check(error, "status");
