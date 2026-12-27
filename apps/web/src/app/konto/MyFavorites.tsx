@@ -5,7 +5,7 @@ import { EntityThumbnail } from "@/components/EntityThumbnail";
 import type { FavoriteListItem } from "@/lib/favorites/favorites";
 import { removeFavorite } from "./favorite-actions";
 
-/* «Mine favoritter»: oppskrifter og ingredienser brukeren har hjertet, delt i to kort (Oppskrifter
+/* «Mine favoritter»: oppskrifter og ingredienser brukeren har lagret, delt i to kort (Oppskrifter
    og Ingredienser) med seksjonsikon. Lenke + fjern-knapp per rad; skillelinjer kun MELLOM radene.
    Server-komponent; fjerning går via server-handlingen (RLS: egne rader). */
 
@@ -19,8 +19,8 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
     return (
       <div className="em-card em-card--pad">
         <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
-          Ingen favoritter ennå. Trykk på hjertet på en oppskrift eller ingrediens for å samle dem
-          her.
+          Ingen favoritter ennå. Trykk på «Lagre som favoritt» på en oppskrift eller ingrediens for
+          å samle dem her.
         </p>
       </div>
     );

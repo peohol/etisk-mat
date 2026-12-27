@@ -27,8 +27,8 @@ export default function AboutPage() {
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
             Etisk mat er en oppskriftsplattform som samler matoppskrifter, standardiserer dem til
             norsk bokmål og norske enheter, bygger en ingrediensdatabase, og beregner forklarbare
-            skårer for helse, miljø, dyrevelferd, etikk og pris. Hvor god maten smaker, overlater
-            vi til brukerne: vurderinger fra ekte mennesker, ikke en beregnet «nytelsesskår».
+            skårer for helse, miljø, dyrevelferd, etikk og pris. Hvor god maten smaker, overlater vi
+            til brukerne: vurderinger fra ekte mennesker, ikke en beregnet «nytelsesskår».
           </p>
         </header>
 
@@ -55,8 +55,8 @@ export default function AboutPage() {
         </section>
 
         <CaveatBox icon="info" title="Om skårene. ">
-          Skårene bygger på dokumenterte kilder og versjonerte formler. Der vi ennå mangler gode
-          nok data, viser vi «ikke vurdert» i stedet for å gjette – du skal alltid kunne se hva en
+          Skårene bygger på dokumenterte kilder og versjonerte formler. Der vi ennå mangler gode nok
+          data, viser vi «ikke vurdert» i stedet for å gjette – du skal alltid kunne se hva en
           vurdering bygger på.
         </CaveatBox>
 
@@ -65,7 +65,7 @@ export default function AboutPage() {
           className="em-btn em-btn--ghost em-btn--sm"
           style={{ alignSelf: "flex-start" }}
         >
-          <Icon name="method" size={15} /> Les om metoden
+          <Icon name="scoring" size={15} /> Les om metoden
         </Link>
       </div>
     </div>

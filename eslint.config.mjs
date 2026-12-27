@@ -41,8 +41,8 @@ export default tseslint.config(
     },
   },
   {
-    // Node-skript (.mjs i scripts/) – kjøres med `node`, så Node-globals (console, process …).
-    files: ["**/scripts/**/*.mjs"],
+    // Node-skript (.mjs i scripts/ og ikonene) – kjøres med `node`, så Node-globals (console, process …).
+    files: ["**/scripts/**/*.mjs", "design/ikonverksted/*.mjs"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",

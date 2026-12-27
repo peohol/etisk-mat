@@ -196,7 +196,7 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
         <div ref={menuRef} className="em-searchmenu" onKeyDown={onMenuKeyDown}>
           <div id="em-search-suggestions" role="listbox" aria-label="Søkeforslag">
             {hits.favorites.length > 0 ? (
-              <SuggestionGroup label="Favoritter" icon="heart">
+              <SuggestionGroup label="Favoritter" icon="favorite">
                 {hits.favorites.map((favorite) => (
                   <SuggestionRow
                     key={`fav-${favorite.href}`}
@@ -518,7 +518,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="em-tab"
               aria-current={item.match(pathname)}
             >
-              <Icon name={item.icon} size={21} strokeWidth={item.match(pathname) ? 2 : 1.7} />
+              <Icon name={item.icon} size={21} />
               <span>{item.label}</span>
             </Link>
           ) : (
@@ -532,7 +532,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
               style={{ position: "relative" }}
             >
-              <Icon name={item.icon} size={21} strokeWidth={item.match(pathname) ? 2 : 1.7} />
+              <Icon name={item.icon} size={21} />
               <span>{item.mobileLabel ?? item.label}</span>
               {item.label === ADMIN_LABEL && adminCounts.total > 0 ? (
                 <span

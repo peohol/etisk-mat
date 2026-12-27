@@ -718,7 +718,7 @@ export function CookingMode({
             {step.timer ? (
               runningTimer ? (
                 <button type="button" className="emd-cook__timerbtn is-disabled" disabled>
-                  <Icon name="clock" size={15} /> Vent til forrige timer er ferdig om{" "}
+                  <Icon name="clock" size={15} mono /> Vent til forrige timer er ferdig om{" "}
                   {formatClock(runningTimer.remaining)}
                 </button>
               ) : (
@@ -727,7 +727,7 @@ export function CookingMode({
                   className="emd-cook__timerbtn"
                   onClick={() => startTimer(step)}
                 >
-                  <Icon name="clock" size={15} /> Start timer (
+                  <Icon name="clock" size={15} mono /> Start timer (
                   {formatClock(step.timer.durationSeconds)})
                 </button>
               )

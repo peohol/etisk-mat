@@ -580,7 +580,7 @@ export function RecipeDetail({
       style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}
     >
       <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
-        <Icon name="play" size={15} /> Start veiledning
+        <Icon name="play" size={15} mono /> Start veiledning
       </Link>
       {favorite ? (
         <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
@@ -740,7 +740,7 @@ export function RecipeDetail({
                     gap: 6,
                   }}
                 >
-                  <Icon name="spark" size={14} />
+                  <Icon name="energy" size={14} />
                   Energi per porsjon
                 </label>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>

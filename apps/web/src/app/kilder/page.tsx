@@ -103,7 +103,7 @@ export default function KilderPage() {
       <div className="emd-article" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
         <header>
           <h1 className="emd-h1">
-            <Icon name="sourced" size={26} />
+            <Icon name="sources" size={26} />
             Kilder
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
@@ -147,7 +147,7 @@ export default function KilderPage() {
                         justifyContent: "center",
                       }}
                     >
-                      <Icon name="sourced" size={18} />
+                      <Icon name="sources" size={22} />
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{record.title}</h3>

@@ -1307,7 +1307,7 @@
   margin-top: 1px;
 }
 
-/* klikkbar kildemerkelapp (skjold + navn) → lenker til kildekortet på /kilder */
+/* klikkbar kildemerkelapp (ikon + navn) → lenker til kildekortet på /kilder */
 a.em-srctag {
   text-decoration: none;
   cursor: pointer;
@@ -2032,13 +2032,22 @@ a.em-card:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    padding: 4px 0;
+    gap: 2px;
+    padding: 2px 0;
     color: var(--em-ink-3);
     text-decoration: none;
   }
   .em-tab[aria-current="true"] {
     color: var(--em-accent-ink);
+  }
+  /* Ikonene har egne farger, så flata bak viser hvilken fane som er valgt. */
+  .em-tab > svg {
+    box-sizing: content-box;
+    padding: 3px 14px;
+    border-radius: 999px;
+  }
+  .em-tab[aria-current="true"] > svg {
+    background: var(--em-accent-soft);
   }
   .em-tab span {
     font-size: 10.5px;

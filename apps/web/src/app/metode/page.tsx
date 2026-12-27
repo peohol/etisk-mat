@@ -162,7 +162,7 @@ function ScoreExplainerCard({ explainer }: { explainer: ScoreExplainer }) {
             justifyContent: "center",
           }}
         >
-          <Icon name={explainer.icon} size={17} />
+          <Icon name={explainer.icon} size={22} />
         </span>
         {explainer.title}
       </h2>
@@ -198,7 +198,7 @@ export default function MetodePage() {
       <div className="emd-article" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <header>
           <h1 className="emd-h1">
-            <Icon name="monitor" size={26} />
+            <Icon name="scoring" size={26} />
             Slik blir en oppskrift til
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
@@ -278,7 +278,7 @@ export default function MetodePage() {
                   justifyContent: "center",
                 }}
               >
-                <Icon name={dimension.icon} size={17} />
+                <Icon name={dimension.icon} size={22} />
               </span>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 15 }}>{dimension.title}</div>
