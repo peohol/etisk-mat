@@ -46,8 +46,6 @@ export function friendlyAuthError(error: AuthErrorLike): string {
   switch (error.code) {
     case "otp_expired":
       return "Koden er feil eller utløpt. Bruk koden i den nyeste e-posten, eller be om en ny.";
-    case "invalid_credentials":
-      return "Feil e-post eller passord.";
     case "email_address_invalid":
     case "validation_failed":
       return "E-postadressen ser ikke riktig ut.";

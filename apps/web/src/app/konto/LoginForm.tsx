@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { CODE_REMEMBERED_MS, RESEND_WAIT_SECONDS } from "@/lib/auth/login-code";
-import { sendLoginCode, signInWithPassword, verifyLoginCode, type AuthResult } from "./actions";
+import { sendLoginCode, verifyLoginCode } from "./actions";
 import { CodeField } from "./CodeField";
 
 interface SentCode {
@@ -45,24 +45,13 @@ function useResendWait(sentAt: number): number {
   return seconds;
 }
 
-function LinkButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="em-btn em-btn--ghost em-btn--sm">
-      {children}
-    </button>
-  );
-}
-
 /**
  * Innlogging med engangskode på e-post: adresse → kode. Samme skjema for nye og eksisterende kontoer.
- * Passord ligger igjen som en midlertidig reserve til kodene er bekreftet i drift.
  */
 export function LoginForm({ next }: { next?: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
   const [sent, setSent] = useState<SentCode | null>(null);
-  const [usePassword, setUsePassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -88,22 +77,25 @@ export function LoginForm({ next }: { next?: string }) {
     });
   }
 
-  /** Steget glemmes før koden sjekkes, for ved suksess forlater vi siden. Det huskes igjen hvis koden er feil. */
-  async function verify(current: SentCode): Promise<AuthResult> {
-    writeSentCode(null);
-    const result = await verifyLoginCode(current.email, code, next);
-    if (result?.error) writeSentCode(current);
-    return result;
-  }
-
-  /** Ved suksess sender serveren brukeren videre; vi får bare et svar når noe er galt. */
-  function submit(event: FormEvent, action: () => Promise<AuthResult>) {
-    event.preventDefault();
+  /**
+   * Ved suksess sender serveren brukeren videre, så vi får bare et svar når koden er feil. Steget glemmes derfor
+   * før koden sjekkes, og huskes igjen hvis den ikke ble godtatt.
+   */
+  function verify(current: SentCode) {
     setError(null);
     startTransition(async () => {
-      const result = await action();
-      setError(result?.error ?? null);
+      writeSentCode(null);
+      const result = await verifyLoginCode(current.email, code, next);
+      if (!result?.error) return;
+      writeSentCode(current);
+      setError(result.error);
     });
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (sent) verify(sent);
+    else send(email);
   }
 
   const errorText = error ? (
@@ -112,63 +104,17 @@ export function LoginForm({ next }: { next?: string }) {
     </p>
   ) : null;
   const formStyle = { display: "flex", flexDirection: "column", gap: 14 } as const;
-  const emailField = (
-    <label className="em-field">
-      E-post
-      <input
-        type="email"
-        name="email"
-        required
-        autoComplete="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        className="em-input"
-      />
-    </label>
-  );
-
   return (
     <div
       className="em-card em-card--pad"
       style={{ maxWidth: 420, marginInline: "auto", width: "100%" }}
     >
       <h2 className="em-display" style={{ fontSize: 19, marginBottom: 12 }}>
-        {sent && !usePassword ? "Skriv inn koden" : "Logg inn"}
+        {sent ? "Skriv inn koden" : "Logg inn"}
       </h2>
 
-      {usePassword ? (
-        <form
-          onSubmit={(event) => submit(event, () => signInWithPassword(email, password, next))}
-          style={formStyle}
-        >
-          {emailField}
-          <label className="em-field">
-            Passord
-            <input
-              type="password"
-              name="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="em-input"
-            />
-          </label>
-          {errorText}
-          <button type="submit" disabled={pending} className="em-btn em-btn--primary em-btn--block">
-            {pending ? "Vent litt …" : "Logg inn"}
-          </button>
-          <LinkButton
-            onClick={() => {
-              setUsePassword(false);
-              setError(null);
-            }}
-          >
-            Bruk kode på e-post
-          </LinkButton>
-        </form>
-      ) : sent ? (
-        <form onSubmit={(event) => submit(event, () => verify(sent))} style={formStyle}>
+      {sent ? (
+        <form onSubmit={onSubmit} style={formStyle}>
           <p style={{ fontSize: 14, margin: 0, lineHeight: 1.5 }}>
             Vi har sendt en kode til <strong>{sent.email}</strong>. Finner du den ikke, se i
             søppelposten.
@@ -184,40 +130,39 @@ export function LoginForm({ next }: { next?: string }) {
               disabled={pending}
               onResend={() => send(sent.email)}
             />
-            <LinkButton
+            <button
+              type="button"
               onClick={() => {
                 goTo(null);
                 setError(null);
               }}
+              className="em-btn em-btn--ghost em-btn--sm"
             >
               Bytt e-post
-            </LinkButton>
+            </button>
           </div>
         </form>
       ) : (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            send(email);
-          }}
-          style={formStyle}
-        >
+        <form onSubmit={onSubmit} style={formStyle}>
           <p style={{ fontSize: 14, margin: 0, lineHeight: 1.5 }}>
             Vi sender en engangskode til e-posten din. Har du ikke konto, blir den opprettet.
           </p>
-          {emailField}
+          <label className="em-field">
+            E-post
+            <input
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="em-input"
+            />
+          </label>
           {errorText}
           <button type="submit" disabled={pending} className="em-btn em-btn--primary em-btn--block">
             {pending ? "Sender …" : "Send kode"}
           </button>
-          <LinkButton
-            onClick={() => {
-              setUsePassword(true);
-              setError(null);
-            }}
-          >
-            Bruk passord
-          </LinkButton>
         </form>
       )}
 

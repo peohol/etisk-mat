@@ -319,8 +319,8 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
 
 **Status:** [~] E2E-laget bygd 2026-07-02: `@playwright/test` + `apps/web/playwright.config.ts`
 (bygger/starter appen selv) + spec-ene `e2e/bruker.spec.ts` (U1–U8 + offentlige sider),
-`e2e/konto.spec.ts` (U9/U10, gated på `E2E_USER_EMAIL/-PASSWORD`) og `e2e/admin.spec.ts` (A10
-fail-closed + A1 gated på `E2E_ADMIN_EMAIL/-PASSWORD`). Robust mot tom katalog (ærlige hopp).
+`e2e/konto.spec.ts` (U9/U10, gated på `E2E_USER_EMAIL`) og `e2e/admin.spec.ts` (A10
+fail-closed + A1 gated på `E2E_ADMIN_EMAIL`). Robust mot tom katalog (ærlige hopp).
 Kjørt grønt lokalt mot live-data (14 passerte / 3 ærlige hopp). Ny workflow `e2e.yml`
 (manuell + nattlig). Gjenstår: A2–A9 (krever admin-legitimasjon i miljøet) og U4/U5-dybde når
 katalogen er fylt igjen (Fase 3/5).
