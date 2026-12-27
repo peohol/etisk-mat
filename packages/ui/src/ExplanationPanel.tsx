@@ -104,7 +104,7 @@ export function ExplanationPanel({
                 display: "flex",
               }}
             >
-              <Icon name={dimension} size={18} />
+              <Icon name={dimension} size={18} mono={state.kind === "unscored"} />
             </span>
             {state.bandLabel}
             {state.value != null ? (
