@@ -59,7 +59,7 @@ kan trolig spises helt, men det er en vurdering, ikke et funn. Frem til det er a
 | Spiselig andel | Finnes for 2047 matvarer i Matvaretabellen |
 | Flere pakningsstørrelser av samme vare | Mangler. Søket finner dem, men bare én hovedvare lagres |
 | Løssalg eller fast pakning | Mangler. «Paprika 180 g» er ett stykk, «gulrot 1000 g» er en pose |
-| Minste mengde som kan kjøpes | Mangler, følger av punktet over |
+| Minste mengde som kan kjøpes | Mangler. Kan ikke leses av at prisen er per kilo |
 | Fersk og frossen vare hver for seg | Mangler for spinat |
 
 Kassalapp er bare godkjent som priskilde. Pakningsvekten brukes allerede i prisberegningen, og den samme bruken
@@ -69,12 +69,14 @@ trengs her. Gratis tilgang gjelder ikke-kommersiell bruk.
 
 1. **Behov og beholdning regnes i spiselig vekt.** Det brukeren kjøper, regnes i butikkvekt.
    Butikkvekt = spiselig vekt ÷ spiselig andel.
-2. **Pakninger rundes opp til hele.** Løssalg per stykk rundes opp til hele stykk. Løssalg per kilo rundes ikke.
+2. **Kjøpet rundes opp til hele kjøpsenheter.** Kjøpsenheten er en pakning, et stykk eller fri vekt. Bare fri vekt
+   rundes ikke. **Pris per kilo betyr ikke fri vekt:** en hel vannmelon prises per kilo, men kjøpes som ett stykk.
+   Er kjøpsenheten ukjent, er resten også ukjent.
 3. **Rest = kjøpt spiselig vekt − brukt spiselig vekt.** Lake og uspiselig del er trukket fra før dette.
 4. **To priser vises hver for seg:** det handlingen koster, og verdien av det som spises. Forskjellen er verdien av
    resten. Den er først tapt når resten kastes.
 5. **Lavest kilopris er ikke lavest svinn.** Vis begge når pakningene gir ulikt svar.
-6. **Ukjent forblir ukjent.** Mangler pakning, avrent vekt eller spiselig andel, vises behovet uten beregnet rest.
+6. **Ukjent forblir ukjent.** Mangler pakning, kjøpsenhet, avrent vekt eller spiselig andel, vises behovet uten beregnet rest.
 7. **Stykkvekter er omtrentlige.** Rester av løsvarer vises rundt («ca. 50 g»), ikke på grammet.
 
 ## Regneeksempler
@@ -127,8 +129,9 @@ om landet, ikke om én brukers rest, og skal ikke gjøres om til en sannsynlighe
 
 ## Til Dev og Peder
 
-- **Dev, etappe 4:** Lagre flere pakninger per ingrediens, med salgsform (fast pakning, per stykk, per kilo) og
-  vareform (fersk, frossen, tørr). [#665](https://github.com/peohol/etisk-mat/issues/665) bør løses først, fordi søk
+- **Dev, etappe 4:** Lagre flere pakninger per ingrediens, med kjøpsenhet (fast pakning, stykk, fri vekt),
+  prisgrunnlag (per pakning, stykk eller kilo) og vareform (fersk, frossen, tørr). Kjøpsenhet og prisgrunnlag er to
+  felter. [#665](https://github.com/peohol/etisk-mat/issues/665) bør løses først, fordi søk
   og lagring kan gi ulik pakningsstørrelse.
 - **Kunnskap:** Avklare spiselig andel for fersk spinat i pose.
 - **Peder:** Ingen valg i denne delen.
