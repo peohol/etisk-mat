@@ -70,6 +70,13 @@ function climateText(view: RecipeView): string {
   return `${row.partial ? "minst " : "ca. "}${formatEnvironmentValue(row.unit, row.amountPerServing)}`;
 }
 
+/** Energien i én porsjon slik oppskriften er skrevet, så agenten ser om porsjonen er en middag eller et tilbehør. */
+export function energyText(view: RecipeView): string {
+  if (view.energyPerServingKcal === null) return "ukjent";
+  const estimate = view.energyPerServingKcalIsEstimate ? " (anslag)" : "";
+  return `ca. ${fmtQty(view.energyPerServingKcal)} kcal${estimate}`;
+}
+
 /** Det agenten trenger for å velge mellom retter. */
 export function recipeSummary(view: RecipeView) {
   return {
@@ -77,6 +84,7 @@ export function recipeSummary(view: RecipeView) {
     title: view.title,
     url: recipeUrl(view),
     servings: servingsLabel(view),
+    energyPerServing: energyText(view),
     totalMinutes: view.totalTimeMinutes ?? "ukjent",
     diet: view.diet ?? view.dietCondition ?? "ikke merket",
     allergens: allergenSummary(view.allergens),

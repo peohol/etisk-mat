@@ -31,8 +31,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       tilgang for brukere ([#838](https://github.com/peohol/etisk-mat/issues/838)) og verktøyene
       ([#839](https://github.com/peohol/etisk-mat/issues/839)) er på plass
       ([ADR 20261227-hk4j](docs/adr/20261227-hk4j-brukerens-egen-ki-agent-far-egen-lesende-tilgang.md),
-      [runbook](docs/runbooks/brukerens-ki-agent.md)). Gjenstår: Peders prøve i ChatGPT. Etappe 2–6 venter på
-      evaluering av piloten.
+      [runbook](docs/runbooks/brukerens-ki-agent.md)). Peder prøvde det i ChatGPT 27.12.2026, og
+      det virket. Etappe 2–6 venter på at Peder velger neste steg.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)). Ny typografi, layout og illustrasjoner (fase 4 i
       [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.

@@ -16,7 +16,6 @@ function standardFilters({ recipeFilters }: MenuData) {
     minHealth: recipeFilters.minHealth,
     minEnvironment: recipeFilters.minEnvironment,
     minEthics: recipeFilters.minEthics,
-    targetKcalPerServing: recipeFilters.targetKcal,
   }).filter(([, value]) => (Array.isArray(value) ? value.length > 0 : Boolean(value)));
   return Object.fromEntries(chosen);
 }
@@ -50,6 +49,14 @@ export const foodProfileTool = menuTool({
           `${fromCategory ? INGREDIENT_CATEGORY_LABELS_NB[fromCategory] : nameOf(fromIngredientId ?? "")} kan byttes med ${orList.format(toIngredientIds.map(nameOf))}`,
       ),
       usualFilters: standardFilters(data),
+      ...(data.recipeFilters.targetKcal
+        ? {
+            portionSize: {
+              targetKcalPerServing: data.recipeFilters.targetKcal,
+              note: "Hvor store porsjoner brukeren vil ha, ikke et filter. Treff målet med antall porsjoner eller tilbehør, og sammenlign med energyPerServing.",
+            },
+          }
+        : {}),
       atHome: {
         items: [...data.pantry].map((id) => ({ id, name: nameOf(id) })),
         note: "Vi vet ikke hvor mye brukeren har, eller når det går ut.",

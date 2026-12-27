@@ -206,6 +206,20 @@ describe("get_my_food_profile og find_ingredients", () => {
     expect((await call("get_my_food_profile", {})).note).toContain("ikke lagret");
   });
 
+  it("gir ønsket porsjonsstørrelse for seg, så den ikke leses som et filter", async () => {
+    const preferences = saved();
+    const { portionSize, usualFilters } = await call(
+      "get_my_food_profile",
+      {},
+      serverFor({
+        ...preferences,
+        recipeFilters: { ...preferences.recipeFilters, targetKcal: 800 },
+      }),
+    );
+    expect(portionSize).toMatchObject({ targetKcalPerServing: 800 });
+    expect(usualFilters).toEqual({});
+  });
+
   it("finner varer på navn", async () => {
     const found = await call("find_ingredients", { names: ["Spinat", "enhjørning"] });
     expect(found.Spinat[0]).toMatchObject({ id: SPINACH, recipes: 1 });
@@ -317,6 +331,21 @@ describe("check_menu: planens eksempel", () => {
     expect(shopping[day(0)].buy).toContain("Røde linser: 380 g");
     expect(shopping[day(0)].checkAtHome.join()).toContain("Løk");
     expect(shopping[day(0)].buy.join()).not.toContain("Løk");
+  });
+
+  it("viser energien og sier fra når en rett hører til et annet måltid, uten å felle menyen", async () => {
+    const { status, meals } = await call("check_menu", {
+      menu: [
+        { meal: "middag", recipeId: PORRIDGE },
+        { meal: "middag", recipeId: LENTIL_SOUP },
+      ],
+    });
+    expect(status).toBe("oppfylt");
+    expect(meals[0].note).toMatch(/^Retten er kategorisert som .*frokost/);
+    expect(meals[1]).not.toHaveProperty("note");
+    for (const { energyPerServing } of meals) {
+      expect(energyPerServing).toMatch(/^(ukjent|ca\. \d+ kcal( \(anslag\))?)$/);
+    }
   });
 
   it("sier fra når profilen ikke er kontrollert, og avviser ufullstendige krav", async () => {

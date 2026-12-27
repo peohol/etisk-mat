@@ -11,12 +11,13 @@ import {
   menuPrice,
   type MenuRecipe,
   type MenuScoreDimension,
+  recipeCategoryGroups,
 } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aggregateShoppingList, shoppingAmount } from "@/lib/shopping-list/aggregate";
 import { ingredientName, type MenuData } from "../menu-data";
-import { priceText, recipePrice, recipeUrl } from "../present";
+import { energyText, priceText, recipePrice, recipeUrl } from "../present";
 import { menuTool } from "../tool";
 
 /**
@@ -131,6 +132,15 @@ function shoppingDay(entry: MenuEntry, dates: readonly IsoDate[]): string {
   return dates.filter((day) => day <= date).at(-1) ?? "før første handledag";
 }
 
+/** Sier fra når retten er kategorisert til andre måltider enn det den er satt til. Det er ikke et brudd. */
+function otherMeals({ meal }: MenuEntry, { categories }: RecipeView) {
+  if (meal === undefined || categories === undefined || categories.meals.includes(meal)) return {};
+  const labels = recipeCategoryGroups(categories)
+    .find(({ key }) => key === "meals")
+    ?.categories.map(({ label }) => label.toLowerCase());
+  return labels ? { note: `Retten er kategorisert som ${labels.join(", ")}.` } : {};
+}
+
 /** Varene menyen trenger, summert per handling med samme regel som handlelista på nettstedet. */
 function shoppingNeeds(data: MenuData, menu: readonly MenuEntry[], dates: readonly IsoDate[]) {
   const byDay = new Map<string, { view: RecipeView; scale: number }[]>();
@@ -226,7 +236,12 @@ export const checkMenuTool = menuTool({
         return {
           meal: mealName(entry),
           ...(view
-            ? { url: recipeUrl(view), servings: entry.servings ?? view.servings }
+            ? {
+                url: recipeUrl(view),
+                servings: entry.servings ?? view.servings,
+                energyPerServing: energyText(view),
+                ...otherMeals(entry, view),
+              }
             : { note: "Ikke en av våre oppskrifter, så den er ikke med i pris og varer." }),
         };
       }),
