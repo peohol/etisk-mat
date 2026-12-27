@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { parseAuthorizationRequest } from "@/lib/agent-api/oauth";
+import { ConsentForm } from "@/components/oauth/ConsentForm";
+import { imageOAuth } from "@/lib/agent-api/oauth";
+import { authorizationQuery } from "@/lib/oauth/server";
 import { Banner, PageHeader } from "../_components/admin-ui";
-import { ConsentForm } from "./ConsentForm";
+import { answerConnection } from "./actions";
 
 export const metadata: Metadata = {
   title: "Koble til ChatGPT (admin) – Etisk mat",
@@ -17,12 +19,8 @@ export default async function ConnectPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const query = new URLSearchParams();
-  for (const [name, value] of Object.entries(await searchParams)) {
-    // En parameter som står flere ganger, er ugyldig i OAuth. Da regnes den som manglende.
-    if (typeof value === "string") query.set(name, value);
-  }
-  const outcome = parseAuthorizationRequest(query);
+  const query = authorizationQuery(await searchParams);
+  const outcome = imageOAuth.parseAuthorizationRequest(query);
   if (outcome.kind === "redirect") redirect(outcome.url);
 
   return (
@@ -53,7 +51,7 @@ export default async function ConnectPage({
             Var ChatGPT koblet til fra før, blir den gamle tilkoblingen erstattet. Du kan koble fra
             når som helst under Admin, Bilder.
           </p>
-          <ConsentForm query={query.toString()} />
+          <ConsentForm onAnswer={answerConnection.bind(null, query.toString())} />
         </div>
       )}
     </main>

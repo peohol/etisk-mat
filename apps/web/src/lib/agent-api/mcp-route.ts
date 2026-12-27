@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { handleMcpRequest, PARSE_ERROR, type McpHttpOutcome } from "@etisk-mat/agent-api";
+import { handleMcpRequest, type McpHttpOutcome } from "@etisk-mat/agent-api";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { resourceMetadataUrl } from "./oauth";
+import { NO_STORE, readMcpMessage } from "@/lib/mcp-http";
+import { imageOAuth } from "./oauth";
 import { createWebAgentApiPorts } from "./ports";
 
 /**
@@ -10,9 +11,6 @@ import { createWebAgentApiPorts } from "./ports";
  * fra stien (`/api/mcp/<nøkkel>`) for klienter som bare tar imot en adresse (egendefinert connector).
  * Uten tilstand: hvert POST er én JSON-RPC-melding, svaret er JSON.
  */
-
-const MAX_BODY_BYTES = 64 * 1024;
-const NO_STORE = { "cache-control": "no-store" };
 
 /**
  * Hvor nøkkelen kom fra. Med nøkkel i headeren svarer vi 401 + `WWW-Authenticate` som spesifikasjonen
@@ -31,20 +29,9 @@ export async function handleMcpPost(
   if (!client) {
     return NextResponse.json({ error: "Agent-API-et er ikke konfigurert her." }, { status: 503 });
   }
-  const body = await request.text();
-  if (Buffer.byteLength(body, "utf8") > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "Forespørselen er for stor." }, { status: 413 });
-  }
-  let message: unknown;
-  try {
-    message = JSON.parse(body) as unknown;
-  } catch {
-    return NextResponse.json(
-      { jsonrpc: "2.0", id: null, error: { code: PARSE_ERROR, message: "Ugyldig JSON." } },
-      { status: 400, headers: NO_STORE },
-    );
-  }
-  const outcome = await handleMcpRequest(createWebAgentApiPorts(client), agentKey, message);
+  const read = await readMcpMessage(request);
+  if ("response" in read) return read.response;
+  const outcome = await handleMcpRequest(createWebAgentApiPorts(client), agentKey, read.message);
   return mcpHttpResponse(outcome, keySource);
 }
 
@@ -58,15 +45,10 @@ export function mcpHttpResponse(outcome: McpHttpOutcome, keySource: McpKeySource
           headers: {
             ...NO_STORE,
             // Viser ChatGPT hvor den logger inn (RFC 9728).
-            "www-authenticate": `Bearer realm="etisk-mat-agent", resource_metadata="${resourceMetadataUrl()}"`,
+            "www-authenticate": `Bearer realm="etisk-mat-agent", resource_metadata="${imageOAuth.resourceMetadataUrl()}"`,
           },
         })
       : NextResponse.json(outcome.body, { status: 403, headers: NO_STORE });
   }
   return NextResponse.json(outcome.body, { status: outcome.status, headers: NO_STORE });
-}
-
-/** Ingen server-initierte strømmer (GET/SSE) eller økter å avslutte (DELETE). */
-export function methodNotAllowed(): Response {
-  return new Response(null, { status: 405, headers: { allow: "POST" } });
 }

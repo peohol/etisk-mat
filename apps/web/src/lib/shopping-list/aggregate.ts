@@ -10,6 +10,7 @@
 
 import type { IngredientCategory } from "@etisk-mat/domain";
 import { earliestIsoDate } from "@/lib/format-date";
+import { fmtQty } from "@/lib/format-quantity";
 
 /** Ett bidrag fra én planlagt rett til handlelista: en manglende ingrediens + dens masse (gram). */
 export interface ShoppingContribution {
@@ -39,6 +40,8 @@ export interface ShoppingItem {
   category: IngredientCategory;
   /** Summert masse (gram), eller udefinert når alle bidrag var uspesifiserte. */
   grams?: number;
+  /** Minst én rett oppgir ikke mengden, så `grams` og prisen er for lave. */
+  gramsIncomplete?: true;
   /** Prisanslag for den summerte mengden (kr) – hovedtall + typisk spenn. Udefinert uten pris/masse. */
   priceCentralNok?: number;
   priceLowNok?: number;
@@ -65,7 +68,7 @@ export interface ShoppingListView {
   totalHighNok: number;
   /** True hvis minst én rad hadde et pris-bånd (ellers er low == high == hovedtall). */
   hasBand: boolean;
-  /** True hvis minst én listet ingrediens manglet prisanslag (samlet sum er da en delsum). */
+  /** True hvis minst én ingrediens manglet pris eller mengde i en av rettene (samlet sum er da en delsum). */
   hasUnpricedItems: boolean;
   /** Navn på varene der prisen ikke kunne rettes for skall, stein o.l. */
   uncorrectedPriceItems: string[];
@@ -81,6 +84,11 @@ export interface AggregateShoppingListArgs {
   checkedIngredientIds: ReadonlySet<string>;
   categoryOrder: readonly IngredientCategory[];
   categoryLabels: Readonly<Record<IngredientCategory, string>>;
+}
+
+/** Mengden til visning, med «minst» når en rett ikke oppgir den. Null når ingen gjør det. */
+export function shoppingAmount({ grams, gramsIncomplete }: ShoppingItem): string | null {
+  return grams === undefined ? null : `${gramsIncomplete ? "minst " : ""}${fmtQty(grams)} g`;
 }
 
 /** Bygger den utledede handlelista fra rettenes ingrediensbidrag. Ren funksjon (ingen I/O). */
@@ -102,6 +110,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
       if (value === undefined || !Number.isFinite(value)) continue;
       item[field] = (item[field] ?? 0) + value;
     }
+    if (contribution.grams === undefined) item.gramsIncomplete = true;
     if (contribution.priceUncorrected) item.priceUncorrected = true;
     item.priceEstimatedFrom = earliestIsoDate(
       item.priceEstimatedFrom,
@@ -135,6 +144,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
   let checkedCount = 0;
   for (const item of items) {
     if (item.checked) checkedCount += 1;
+    if (item.gramsIncomplete) hasUnpricedItems = true;
     if (item.priceCentralNok === undefined) {
       hasUnpricedItems = true;
       continue;

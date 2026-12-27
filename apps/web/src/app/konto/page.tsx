@@ -8,7 +8,10 @@ import {
 } from "@/lib/supabase/server";
 import { loadIngredientSearchItems } from "@/lib/search-data";
 import { toServerPreferences } from "@/lib/preferences/types";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { loadUserAgentConnections } from "@/lib/supabase/user-agent";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
+import { ConnectedAgents, type ConnectedAgentView } from "./ConnectedAgents";
 import { DeleteAccount } from "./DeleteAccount";
 import { LoginForm } from "./LoginForm";
 import { Passkeys, type PasskeyView } from "./Passkeys";
@@ -36,6 +39,28 @@ async function loadPasskeys(): Promise<PasskeyView[] | null> {
   );
 }
 
+/** Tom når ingen er koblet til, så delen vises bare for dem som bruker det. */
+async function loadConnectedAgents(userId: string): Promise<ConnectedAgentView[]> {
+  const client = createSupabaseAdminClient();
+  if (!client) return [];
+  try {
+    return (await loadUserAgentConnections(client, userId)).map((agent) => ({
+      id: agent.id,
+      name: agent.name,
+      detail: [
+        `Koblet til ${DATE.format(new Date(agent.connectedAt))}.`,
+        agent.lastUsedAt === null
+          ? "Ikke brukt ennå."
+          : `Sist brukt ${DATE.format(new Date(agent.lastUsedAt))}.`,
+      ].join(" "),
+    }));
+  } catch (cause) {
+    // Resten av kontosiden skal virke selv om denne delen ikke gjør det.
+    console.error("Tilkoblede KI-agenter kunne ikke hentes.", cause);
+    return [];
+  }
+}
+
 const DATE = new Intl.DateTimeFormat("nb-NO", { dateStyle: "long", timeZone: "Europe/Oslo" });
 
 export default async function KontoPage({
@@ -51,7 +76,9 @@ export default async function KontoPage({
   const user = configured ? await getAuthenticatedUser() : null;
   const { feil, slettet, neste } = await searchParams;
 
-  const passkeys = user ? await loadPasskeys() : null;
+  const [passkeys, agents] = user
+    ? await Promise.all([loadPasskeys(), loadConnectedAgents(user.id)])
+    : [null, []];
 
   // Globale bytteregler lagres i brukerpreferansene (Supabase for innloggede).
   const userPrefs = user ? await loadPreferences() : null;
@@ -118,6 +145,8 @@ export default async function KontoPage({
             </div>
 
             {passkeys ? <Passkeys passkeys={passkeys} /> : null}
+
+            {agents.length > 0 ? <ConnectedAgents agents={agents} /> : null}
 
             <SubstitutionPreferences
               serverInitial={serverInitial}

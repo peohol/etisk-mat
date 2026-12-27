@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
+import { toJsonSchema } from "@etisk-mat/mcp";
 import { ACTIONS, findAction, type ActionResult } from "./actions";
 import { hashAgentKey } from "./auth";
 import type { AgentApiPorts, Caller } from "./ports";
@@ -46,10 +46,6 @@ export function describeActions(role?: Caller["role"]) {
     input: toJsonSchema(action.input),
     ...(action.mcp ? { mcp: { ...action.mcp, output: toJsonSchema(action.mcp.output) } } : {}),
   }));
-}
-
-function toJsonSchema(schema: z.ZodTypeAny) {
-  return zodToJsonSchema(schema, { target: "jsonSchema7", $refStrategy: "none" });
 }
 
 async function safeLog(

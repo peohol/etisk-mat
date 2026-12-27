@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { fmtQty } from "@/lib/format-quantity";
 import { estimatedPriceText, priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
-import type { ShoppingItem } from "@/lib/shopping-list/aggregate";
+import { shoppingAmount, type ShoppingItem } from "@/lib/shopping-list/aggregate";
 import { removePlannedRecipe, setShoppingItemChecked } from "./shopping-list-actions";
 
 /* «Min handleliste» på konto-siden (ADR 0086): planlagte retter (med fjern-knapp) + den utledede,
@@ -199,7 +198,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
                         >
                           {item.name}
                           <span className="em-faint" style={{ fontSize: 12, marginLeft: 8 }}>
-                            {item.grams !== undefined ? `${fmtQty(item.grams)} g` : "etter behov"}
+                            {shoppingAmount(item) ?? "etter behov"}
                           </span>
                         </span>
                         <span
@@ -221,7 +220,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
             tvers av rettene. Prisanslaget er det samme som på oppskriftssidene. Grovt anslag;
             varierer med butikk, merke og sesong.
             {list.hasUnpricedItems
-              ? " Noen ingredienser mangler prisdata og er ikke med i summen (markert med +)."
+              ? " Noen ingredienser mangler pris eller mengde og er ikke med i summen (markert med +)."
               : ""}
             {list.uncorrectedPriceItems.length > 0
               ? ` ${uncorrectedPriceText(list.uncorrectedPriceItems)}`
