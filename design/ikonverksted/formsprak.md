@@ -12,8 +12,11 @@ skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene.
   skåren. Det gjør tallet, ordet og streken.
 - **Alltid sammen med tekst.** Ikonene er dekorative for skjermlesere. En knapp med bare ikon må ha et eget navn.
 - **Bare flate farger.** Ingen gradienter, skygger eller faste bakgrunnsbrikker.
-- **Ensfarget under 15 piksler og på fargede flater.** Der tegnes ikonet i tekstfargen, med svakere styrke for
+- **Ensfarget under 15 piksler og på fargede knapper.** Der tegnes ikonet i tekstfargen, med svakere styrke for
   de lyse flatene.
+- **Farger på skårrutene.** Ikonet får et ark papir bak seg i sin egen form, så den lyse siden er lys også på en farget
+  rute. Ruta viser skåren, som før. Uten skår er ruta tom og ikonet grått. Alternativene er en lys rute med
+  skårfargen som ramme, og ensfarget ikon. Peder skal velge.
 - **Ulike motiver for ulike ting.** I dag har etikk og favoritt samme hjerte. Nå er etikk et hjerte og favoritt en
   stjerne.
 
@@ -21,7 +24,7 @@ skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene.
 | --- | --- | --- |
 | Pris på oppskriftskort | 13 | ensfarget |
 | Favorittknapp | 15 | farger, forenklet der den finnes |
-| Skårrute på oppskriftskort | 16 | ensfarget, forenklet der den finnes |
+| Skårrute på oppskriftskort | 20 | farger på papir |
 | Skårrad, meny og forsidekort | 17–18 | farger, forenklet der den finnes |
 | Utstyr | 22 | farger |
 

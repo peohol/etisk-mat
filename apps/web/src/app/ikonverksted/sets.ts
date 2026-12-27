@@ -149,6 +149,10 @@ export const MOTIFS = Object.fromEntries(ALL_MOTIFS.map((motif) => [motif.id, mo
   Motif
 >;
 
+export function isMotifId(name: string): name is MotifId {
+  return name in MOTIFS;
+}
+
 /** Motivet som erstatter et av dagens ikoner, eller motivet til en side når adressen er kjent. */
 export function motifFor(icon: IconName, href?: string): MotifId | undefined {
   const candidates = ALL_MOTIFS.filter((motif) => motif.today === icon);

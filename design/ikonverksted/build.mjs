@@ -1,6 +1,6 @@
 /* Lager de ferdige SVG-filene og den samlede ikonfila verkstedet i appen bruker. Se README.md. */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { flatten, toPath } from "./shapes.mjs";
+import { flatten, join, outline, toPath } from "./shapes.mjs";
 import { motifs } from "./motifs.mjs";
 
 const here = new URL("./", import.meta.url);
@@ -9,6 +9,9 @@ const drawingsFile = new URL("../../apps/web/src/app/ikonverksted/drawings.gener
 const FAMILIES = ["a", "b", "c"];
 /** Familien Peder valgte. Bare den er med i appen; de to andre ligger som ferdige SVG-filer. */
 const CHOSEN = "b";
+/** Motivene som også står på fargede skårruter. Der trenger de et ark papir bak seg, så den lyse siden blir lys. */
+const ON_TILE = ["health", "environment", "welfare", "ethics", "price"];
+const PAPER = "#FFFDF7";
 
 const paths = (layers) =>
   layers.map(([attributes, shape]) => `<path ${attributes} d="${toPath(shape)}"/>`).join("");
@@ -34,9 +37,12 @@ for (const family of FAMILIES) {
   ];
   const draw = (id, small) => {
     const layers = icons[id](small);
+    const color = paths(layers.map(([tone, shape]) => [`fill="${palette[tone]}"`, shape]));
+    const paper = () => outline(join(...layers.map(([, shape]) => shape)));
     return {
       inkOnly: layers.every(([tone]) => tone === "ink"),
-      color: paths(layers.map(([tone, shape]) => [`fill="${palette[tone]}"`, shape])),
+      color,
+      tile: ON_TILE.includes(id) ? paths([[`fill="${PAPER}"`, paper()]]) + color : undefined,
       mono: paths(flatten(layers).map(mono)),
     };
   };
@@ -54,7 +60,8 @@ for (const family of FAMILIES) {
       ...(hasSmall ? [["small", small, "-liten"]] : []),
     ]) {
       writeFileSync(new URL(`${fileName}${suffix}.svg`, folder), file(name, drawing.color));
-      for (const mode of drawing.inkOnly ? ["mono"] : ["color", "mono"]) {
+      for (const mode of drawing.inkOnly ? ["mono"] : ["color", "mono", "tile"]) {
+        if (!drawing[mode]) continue;
         symbols.push(
           `<symbol id="${id}-${size}-${mode}" viewBox="0 0 48 48" fill-rule="evenodd">${drawing[mode]}</symbol>`,
         );

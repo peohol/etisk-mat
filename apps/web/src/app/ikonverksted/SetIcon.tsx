@@ -16,19 +16,23 @@ export function SetIcon({
   motif,
   size,
   mono = false,
+  onTile = false,
   className,
   style,
 }: {
   motif: MotifId;
   size: number;
-  /** Tegn i tekstfargen i stedet for ikonets egne farger, for ikoner på fargede flater. */
+  /** Tegn i tekstfargen i stedet for ikonets egne farger, for ikoner på fargede knapper. */
   mono?: boolean;
+  /** Legg et ark papir bak ikonet, for ikoner i farger på skårrutene. Finnes for vurderingene og pris. */
+  onTile?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
   const { small, inkOnly } = DRAWINGS[motif];
   const drawing = small && size < MIN_REGULAR_SIZE ? "small" : "regular";
-  const mode = mono || inkOnly || size < MIN_COLOR_SIZE ? "mono" : "color";
+  const color = onTile ? "tile" : "color";
+  const mode = mono || inkOnly || size < MIN_COLOR_SIZE ? "mono" : color;
   return (
     <svg
       width={size}

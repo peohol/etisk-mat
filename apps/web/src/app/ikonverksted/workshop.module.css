@@ -232,26 +232,16 @@
   justify-content: center;
 }
 
-.openCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 20px;
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--em-space-1);
+  margin-bottom: var(--em-space-4);
 }
-.openScores {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--em-space-4);
-  margin-top: var(--em-space-4);
-}
-.openScores li {
-  display: grid;
-  justify-items: start;
-  gap: 5px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.openScores :global(.em-bar) {
-  width: 100%;
+.looks legend {
+  margin-bottom: var(--em-space-1);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 /* ── Alle ikonene ── */

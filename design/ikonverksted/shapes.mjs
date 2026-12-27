@@ -125,6 +125,14 @@ export const resize = (shape, k, cx = 24, cy = 24) =>
 /** Speiler om en loddrett akse. */
 export const flip = (shape, cx = 24) => matrix(-1, 0, 2 * cx, 0, 1, 0)(shape);
 
+/** Hele formen sett utenfra, med alle hull fylt. */
+export const outline = (shape) =>
+  join(
+    ...toPath(shape)
+      .split(/(?=M)/)
+      .map((part) => d(part)),
+  );
+
 /** Ferdig bane med to desimaler. Hull tegnes med `fill-rule="evenodd"`. */
 export const toPath = (shape) =>
   scaled(shape.copy().simplify(), 1 / SCALE)

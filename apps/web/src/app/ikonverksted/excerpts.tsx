@@ -8,9 +8,6 @@ import {
   type IconName,
   RatingStars,
   ScoreRow,
-  dimLabel,
-  scoreColor,
-  scoreState,
 } from "@etisk-mat/ui";
 import type { RecipeAllergens, ScoreDimension } from "@etisk-mat/domain";
 import { AllergenInfo } from "@/components/AllergenInfo";
@@ -21,6 +18,7 @@ import { RecipeCard } from "@/components/RecipeCard";
 import { priceEstimateLabel } from "@/lib/format-price";
 import { lowerFirst } from "@/lib/text";
 import { MotifIcon } from "./MotifIcon";
+import { TILE_LOOKS, type TileLook } from "./ScoreTiles";
 import {
   FALAFEL_EQUIPMENT,
   GREEK_SALAD,
@@ -43,6 +41,8 @@ export interface SampleState {
   activePage: string;
   foundEquipment: readonly number[];
   servings: number;
+  /** Hvordan de nye ikonene står på skårrutene. */
+  tileLook: TileLook;
 }
 
 export const INITIAL_SAMPLE_STATE: SampleState = {
@@ -50,6 +50,7 @@ export const INITIAL_SAMPLE_STATE: SampleState = {
   activePage: "/oppskrifter",
   foundEquipment: [6],
   servings: 4,
+  tileLook: "color",
 };
 
 interface ExcerptProps {
@@ -73,25 +74,45 @@ function cardMeta(recipe: SampleRecipe): { icon: IconName; label: string }[] {
   ];
 }
 
-function RecipeCards({ set }: ExcerptProps) {
+function RecipeCards({ set, state, onChange }: ExcerptProps) {
   return (
-    <div className="emd-cards">
-      {CARD_RECIPES.map((recipe) =>
-        swapIcons(
-          <RecipeCard
-            key={recipe.slug}
-            href={`/oppskrifter/${recipe.slug}`}
-            title={recipe.title}
-            description={recipe.description}
-            meta={cardMeta(recipe)}
-            chips={recipe.dietChips}
-            scores={recipe.scores}
-            imageUrl={recipe.imageUrl}
-          />,
-          set,
-        ),
-      )}
-    </div>
+    <>
+      {set === "nature" ? (
+        <fieldset className={styles.looks}>
+          <legend>Skårrutene</legend>
+          {TILE_LOOKS.map(({ id, label }) => (
+            <label key={id} className={styles.choice}>
+              <input
+                type="radio"
+                name="skarruter"
+                className="sr-only"
+                checked={state.tileLook === id}
+                onChange={() => onChange({ ...state, tileLook: id })}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      <div className="emd-cards">
+        {CARD_RECIPES.map((recipe) =>
+          swapIcons(
+            <RecipeCard
+              key={recipe.slug}
+              href={`/oppskrifter/${recipe.slug}`}
+              title={recipe.title}
+              description={recipe.description}
+              meta={cardMeta(recipe)}
+              chips={recipe.dietChips}
+              scores={recipe.scores}
+              imageUrl={recipe.imageUrl}
+            />,
+            set,
+            state.tileLook,
+          ),
+        )}
+      </div>
+    </>
   );
 }
 
@@ -422,7 +443,7 @@ const SCORE_LEVELS = [
   { label: "Eksempel uten data", score: undefined },
 ];
 
-function ScoreLevels({ set }: ExcerptProps) {
+function ScoreLevels({ set, state }: ExcerptProps) {
   return (
     <div className={`em-card em-card--pad ${styles.levels}`}>
       {SCORE_LEVELS.map(({ label, score }) => (
@@ -430,7 +451,11 @@ function ScoreLevels({ set }: ExcerptProps) {
           <h3>{label}</h3>
           {swapIcons(<ScoreRow dimension="environment" score={score} />, set)}
           <div className={styles.levelTile}>
-            {swapIcons(<CompactScores scores={score ? [score] : []} dims={["environment"]} />, set)}
+            {swapIcons(
+              <CompactScores scores={score ? [score] : []} dims={["environment"]} />,
+              set,
+              state.tileLook,
+            )}
             <span className="em-faint">slik på oppskriftskortet</span>
           </div>
         </div>
@@ -494,54 +519,18 @@ function FeatureCards({ set }: ExcerptProps) {
   );
 }
 
-const OPEN_SCORE_DIMENSIONS: readonly (ScoreDimension & MotifId)[] = [
-  "health",
-  "environment",
-  "ethics",
-];
-
-/** Ikke i appen i dag: ikonet står på lys flate, og skåren er en strek under. */
-function OpenScores({ set }: ExcerptProps) {
-  return (
-    <div className={styles.openCards}>
-      {[...CARD_RECIPES, VEGETABLE_SOUP].map((recipe) => (
-        <div key={recipe.slug} className="em-card em-card--pad">
-          <h3 className="em-display" style={{ fontSize: 18.5, lineHeight: 1.12 }}>
-            {recipe.title}
-          </h3>
-          <ul className={styles.openScores}>
-            {OPEN_SCORE_DIMENSIONS.map((dimension) => {
-              const state = scoreState(scoreOf(recipe, dimension));
-              return (
-                <li key={dimension}>
-                  <MotifIcon set={set} motif={dimension} size={28} />
-                  <span>{dimLabel(dimension)}</span>
-                  <span className="em-bar" aria-hidden="true">
-                    <span
-                      className="em-bar__fill"
-                      style={{
-                        right: `${100 - (state.value ?? 0)}%`,
-                        background: scoreColor(state).solid,
-                      }}
-                    />
-                  </span>
-                  <span className="em-faint">{state.bandLabel}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export const EXCERPTS: readonly {
   id: string;
   title: string;
   note: string;
   Excerpt: (props: ExcerptProps) => ReactNode;
 }[] = [
+  {
+    id: "oppskriftskort",
+    title: "Oppskriftskort",
+    note: "Fargen på ruta viser fortsatt skåren. Bytt mellom tre måter å vise ikonene på.",
+    Excerpt: RecipeCards,
+  },
   {
     id: "meny",
     title: "Meny",
@@ -553,12 +542,6 @@ export const EXCERPTS: readonly {
     title: "Overskrifter på sidene",
     note: "Slik står ikonene ved navnet øverst på hver side.",
     Excerpt: PageTitles,
-  },
-  {
-    id: "oppskriftskort",
-    title: "Oppskriftskort",
-    note: "Rutene for helse, miljø og etikk har farge etter skåren. Ikonene må derfor være ensfargede her, som i dag.",
-    Excerpt: RecipeCards,
   },
   {
     id: "oppskriftsside",
@@ -595,11 +578,5 @@ export const EXCERPTS: readonly {
     title: "Kort på forsiden",
     note: "«Hva kan jeg lage?» låner søkeikonet i dag og har nå sitt eget.",
     Excerpt: FeatureCards,
-  },
-  {
-    id: "proev",
-    title: "Prøv også: ikoner i farger på kortet",
-    note: "Dette er en idé, ikke dagens design. Ikonet står på lys flate, og skåren vises som en strek under, så ikonfarge og skårfarge ikke blandes.",
-    Excerpt: OpenScores,
   },
 ];
