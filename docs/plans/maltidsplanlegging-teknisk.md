@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [Produktplanen](maltidsplanlegging-og-bruker-mcp.md) | Dev | Hva brukeren skal få, og kravene |
 | Denne planen | Dev | Hvordan, i hvilken rekkefølge og med hvilken kontroll |
-| `kunnskapsgrunnlag-menymotor.md` (kommer i egen PR) | Kunnskap | Oppskriftsdekning, kriterier, kombinasjoner, tidsanslag og fasit |
+| [Kunnskapsplanen](kunnskapsgrunnlag-menymotor.md) | Kunnskap | Oppskriftsdekning, kriterier, kombinasjoner, tidsanslag og fasit |
 
 ## 1. Anbefaling
 

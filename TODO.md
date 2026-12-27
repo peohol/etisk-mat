@@ -253,6 +253,9 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   for rester er vedtatt. Kildene legges i registeret i etappe 4 ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
+- Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
+  [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager er ikke bestilt; Peder
+  avgjør ([#835](https://github.com/peohol/etisk-mat/issues/835)).
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.
