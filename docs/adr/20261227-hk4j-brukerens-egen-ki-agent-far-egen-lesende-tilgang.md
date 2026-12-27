@@ -34,7 +34,7 @@ tilkoblingene.
 kommer med. Det brukeren unngår i profilen, skjuler retter i søket og kontrolleres som krav i hver meny.
 
 **Svarene er korte og ærlige.** Tallene er avrundet som på nettstedet, og forbeholdet står i selve verdien
-(«ca. 60 (foreløpig)», «minst …», «ukjent»), så det ikke forsvinner når agenten gjengir det. Søket sier hvor mange
+(«god (ca. 72)», «foreløpig (ca. 60)», «minst …», «ukjent»), så det ikke forsvinner når agenten gjengir det. Søket sier hvor mange
 retter som er utelatt fordi en opplysning mangler, og hvilket kriterium som gir flere treff.
 
 **Klienter.** ChatGPT og Claude. En ny tjeneste er én linje i `lib/user-agent/oauth.ts`: domenet og den nøyaktige

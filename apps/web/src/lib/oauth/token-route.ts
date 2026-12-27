@@ -19,11 +19,17 @@ export function tokenRoute(
     if (Buffer.byteLength(body, "utf8") > MAX_BODY_BYTES) {
       return NextResponse.json({ error: "invalid_request" }, { status: 413, headers: HEADERS });
     }
-    const reply = await server.handleTokenRequest(
-      new URLSearchParams(body),
-      createStore(client),
-      newSecret,
-    );
-    return NextResponse.json(reply.body, { status: reply.status, headers: HEADERS });
+    try {
+      const reply = await server.handleTokenRequest(
+        new URLSearchParams(body),
+        createStore(client),
+        newSecret,
+      );
+      return NextResponse.json(reply.body, { status: reply.status, headers: HEADERS });
+    } catch (cause) {
+      // Ikke et avslag: klienten skal beholde tokenet og prøve igjen.
+      console.error("En tilkobling kunne ikke fornyes eller opprettes.", cause);
+      return NextResponse.json({ error: "server_error" }, { status: 503, headers: HEADERS });
+    }
   };
 }

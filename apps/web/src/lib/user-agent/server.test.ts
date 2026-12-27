@@ -165,6 +165,22 @@ describe("search_recipes", () => {
     expect(share[0]).toBeGreaterThan(0);
   });
 
+  it("gir skårene som bånd med et omtrentlig tall", async () => {
+    const { recipes } = await call("search_recipes", { limit: 25 });
+    const texts: string[] = recipes.flatMap(({ scores }: { scores: object }) =>
+      Object.values(scores),
+    );
+    for (const text of texts) {
+      const [, band, value] = /^(.+) \(ca\. (\d+)\)$/.exec(text) ?? [text, text];
+      if (value === undefined) expect(band).toBe("ikke vurdert");
+      else if (band !== "foreløpig") {
+        // Grensene på nettstedet: god fra 65, middels fra 40. Avrundingen kan løfte tallet til grensa.
+        expect(Number(value) >= 65 ? ["god", "middels"] : ["middels", "lav"]).toContain(band);
+      }
+    }
+    expect(texts.some((text) => text.startsWith("god (ca. "))).toBe(true);
+  });
+
   it("merker foreløpige skårer og manglende priser i selve verdien", async () => {
     const [pasta] = (await call("search_recipes", { useIngredientIds: [SPINACH] })).recipes;
     expect(pasta.scores.welfare).toContain("foreløpig");
@@ -298,7 +314,7 @@ describe("check_menu: planens eksempel", () => {
     );
     expect(Object.keys(shopping)).toEqual([day(0), day(3)]);
     // 250 g + 125 g = 375 g, vist med to gjeldende siffer.
-    expect(shopping[day(0)].buy).toContain("Røde linser ca. 380 g");
+    expect(shopping[day(0)].buy).toContain("Røde linser: 380 g");
     expect(shopping[day(0)].checkAtHome.join()).toContain("Løk");
     expect(shopping[day(0)].buy.join()).not.toContain("Løk");
   });
@@ -319,11 +335,18 @@ describe("check_menu: planens eksempel", () => {
 it("skjuler en intern feil for agenten og logger ikke innholdet i kallet", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
   const server = createMenuServer(async () => {
-    throw new Error("intern detalj");
+    throw new TypeError("intern detalj\n    at melk");
   });
   const result = await raw("find_ingredients", { names: ["hemmelig allergi"] }, server);
   expect(result.isError).toBe(true);
   expect(result.text).not.toContain("intern detalj");
-  expect(JSON.stringify(log.mock.calls)).not.toContain("hemmelig allergi");
+  const logged = JSON.stringify(log.mock.calls);
+  for (const secret of ["hemmelig allergi", "intern detalj", "melk"]) {
+    expect(logged).not.toContain(secret);
+  }
+  // Nok til å finne feilen.
+  expect(logged).toContain("find_ingredients");
+  expect(logged).toContain("TypeError");
+  expect(logged).toContain("server.test.ts");
   log.mockRestore();
 });

@@ -152,11 +152,17 @@ describe.skipIf(!DATABASE_URL)("brukernes KI-agenter mot ephemeral Postgres", ()
     await connect(ANNE, "t1");
     await addCode("venter", ANNE, { client: "Claude" });
     await switchAccess(false);
-    expect(await owner("t1")).toBeUndefined();
-    expect(await refresh("t1-fornyelse", "t2")).toBe(false);
-    expect(await exchange("venter", "t3")).toBe(false);
+    // Feil, ikke avslag: et avslag ville fått KI-tjenesten til å glemme tilkoblingen.
+    for (const attempt of [
+      () => owner("t1"),
+      () => refresh("t1-fornyelse", "t2"),
+      () => exchange("venter", "t3"),
+    ]) {
+      await expect(attempt()).rejects.toThrow("slått av");
+    }
     await switchAccess(true);
     expect(await owner("t1")).toBeDefined();
+    expect(await refresh("t1-fornyelse", "t2")).toBe(true);
   });
 
   it("begrenser antall kall i minuttet, for én tilkobling om gangen", async () => {

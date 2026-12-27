@@ -64,6 +64,12 @@ create or replace function user_agent_enabled() returns boolean language sql sta
   select coalesce((select enabled from user_agent_access), false)
 $$;
 
+-- Er piloten slått av, er det en feil, ikke et avslag. Et avslag ville fått KI-tjenesten til å glemme tilkoblingen.
+create or replace function user_agent_require_enabled() returns void language plpgsql stable as $$
+begin
+  if not user_agent_enabled() then raise exception 'Tilgangen for KI-agenter er slått av.'; end if;
+end $$;
+
 create or replace function user_agent_issue(
   p_connection user_agent_connections, p_access_hash text, p_refresh_hash text
 ) returns void language sql as $$
@@ -86,7 +92,7 @@ declare
   c user_agent_tokens;
   v_connection user_agent_connections;
 begin
-  if not user_agent_enabled() then return false; end if;
+  perform user_agent_require_enabled();
   select * into c from user_agent_tokens where token_hash = p_code_hash and kind = 'code' for update;
   if not found then return false; end if;
   if c.used_at is not null then
@@ -119,7 +125,7 @@ declare
   t user_agent_tokens;
   v_connection user_agent_connections;
 begin
-  if not user_agent_enabled() then return false; end if;
+  perform user_agent_require_enabled();
   select * into t from user_agent_tokens where token_hash = p_refresh_hash and kind = 'refresh' for update;
   if not found or t.expires_at < now() or t.client_id <> p_client_id then return false; end if;
   select * into v_connection from user_agent_connections where id = t.connection_id and revoked_at is null;
@@ -133,14 +139,13 @@ begin
   return true;
 end $$;
 
--- Hvem et gyldig tilgangstoken hører til. Tomt svar når det er ukjent, utløpt eller trukket tilbake, eller når piloten
--- er slått av. `limited` når tilkoblingen har brukt opp kallene sine dette minuttet, så en løpsk agent ikke
+-- Hvem et gyldig tilgangstoken hører til. Tomt svar når det er ukjent, utløpt eller trukket tilbake. `limited` når tilkoblingen har brukt opp kallene sine dette minuttet, så en løpsk agent ikke
 -- belaster nettstedet.
 create or replace function user_agent_authenticate(p_token_hash text)
 returns table (connection_id uuid, user_id uuid, scope text, limited boolean) language plpgsql as $$
 declare c_max_per_minute constant integer := 60;
 begin
-  if not user_agent_enabled() then return; end if;
+  perform user_agent_require_enabled();
   return query
     update user_agent_connections k
       set minute_calls = case
@@ -162,6 +167,7 @@ declare
 begin
   foreach fn in array array[
     'user_agent_enabled()',
+    'user_agent_require_enabled()',
     'user_agent_issue(user_agent_connections, text, text)',
     'user_agent_exchange(text, text, text, text, text, text)',
     'user_agent_refresh(text, text, text, text)',

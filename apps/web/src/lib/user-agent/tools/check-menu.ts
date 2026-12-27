@@ -13,9 +13,8 @@ import {
   type MenuScoreDimension,
 } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
-import { fmtQty } from "@/lib/format-quantity";
 import type { RecipeView } from "@/lib/recipe-data";
-import { aggregateShoppingList } from "@/lib/shopping-list/aggregate";
+import { aggregateShoppingList, shoppingAmount } from "@/lib/shopping-list/aggregate";
 import { ingredientName, type MenuData } from "../menu-data";
 import { priceText, recipePrice, recipeUrl } from "../present";
 import { menuTool } from "../tool";
@@ -160,7 +159,7 @@ function shoppingNeeds(data: MenuData, menu: readonly MenuEntry[], dates: readon
         });
         const items = list.groups.flatMap((group) => group.items);
         const text = (item: (typeof items)[number]) =>
-          item.grams === undefined ? item.name : `${item.name} ca. ${fmtQty(item.grams)} g`;
+          `${item.name}: ${shoppingAmount(item) ?? "mengde ikke oppgitt"}`;
         return [
           day,
           {
@@ -176,7 +175,7 @@ export const checkMenuTool = menuTool({
   name: "check_menu",
   title: "Kontroller menyen",
   description:
-    "Kontrollerer et menyforslag mot brukerens krav og ønsker, og regner ut pris og varer. Det brukeren unngår i profilen, kontrolleres alltid. Lagrer ingenting. Svaret er oppfylt, brutt eller uavklart per krav. Pris og mengder gjelder det rettene bruker, ikke hele pakker.",
+    "Kontrollerer et menyforslag mot brukerens krav og ønsker, og regner ut pris og varer. Det brukeren unngår i profilen, kontrolleres alltid. Lagrer ingenting. Svaret er oppfylt, brutt eller uavklart per krav. Pris og mengder er omtrentlige og gjelder det rettene bruker, ikke hele pakker. «Minst» betyr at en rett ikke oppgir mengden.",
   input: inputWith(MenuRequirement),
   advertised: inputWith(flatRequirement()),
   run(data, { menu, requirements, shoppingDates, ignoreProfile }) {

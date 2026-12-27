@@ -5,7 +5,8 @@ Adressen brukeren legger inn i KI-tjenesten: `https://www.etiskmat.no/api/bruker
 
 ## Slå av og på
 
-Kjør i SQL Editor for Supabase-prosjektet. Det virker fra neste kall, og tilkoblingene beholdes.
+Kjør i SQL Editor for Supabase-prosjektet. Det virker fra neste kall. Tilkoblingene beholdes og virker igjen når
+den slås på.
 
 ```sql
 update user_agent_access set enabled = false, updated_at = now(); -- av
@@ -22,10 +23,9 @@ update user_agent_connections set revoked_at = now() where user_id = '<bruker-id
 
 ## Feilsøking
 
-- **KI-tjenesten ber om ny innlogging:** tilkoblingen er trukket tilbake, 90 dager gammel uten bruk, eller piloten er
-  slått av. Slå opp `revoked_at` og `last_used_at` i `user_agent_connections`.
+- **KI-tjenesten ber om ny innlogging:** tilkoblingen er trukket tilbake, eller den har ikke vært brukt på 90 dager. Slå opp `revoked_at` og `last_used_at` i `user_agent_connections`.
 - **«Denne siden åpnes fra KI-tjenesten …» på samtykkesiden:** klient-id-en eller tilbakeadressen er ukjent. Har
   tjenesten endret dem, rettes de i `apps/web/src/lib/oauth/server.ts`.
 - **Svaret er 429:** over 60 kall på ett minutt fra samme tilkobling.
-- **Svaret er 503:** databasen eller kontooppslaget svarte ikke. Loggen i Vercel sier hva, uten brukerens data.
+- **Svaret er 503:** piloten er slått av, eller databasen eller kontooppslaget svarte ikke. Loggen i Vercel sier hva, uten brukerens data.
 - **Et nytt verktøy vises ikke:** KI-tjenestene lagrer verktøylista. Oppdater tilkoblingen der.

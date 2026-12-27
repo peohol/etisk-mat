@@ -78,7 +78,8 @@ declare
     'user_agent_enabled()',
     'user_agent_exchange(text, text, text, text, text, text)',
     'user_agent_issue(user_agent_connections, text, text)',
-    'user_agent_refresh(text, text, text, text)'
+    'user_agent_refresh(text, text, text, text)',
+    'user_agent_require_enabled()'
   ];
 begin
   -- (1) + (2) tabeller finnes og har RLS aktivert.

@@ -17,12 +17,12 @@ import { resolveSiteUrl } from "@/lib/site-url";
 export const recipeUrl = (view: Pick<RecipeView, "slug">) =>
   `${resolveSiteUrl()}/oppskrifter/${view.slug}`;
 
-/** «72», «ca. 60 (foreløpig)» eller «ikke vurdert». */
+/** Båndet med avrundet tall, som på nettstedet: «god (ca. 72)», «foreløpig (ca. 60)» eller «ikke vurdert». */
 function scoreText(view: RecipeView, dimension: (typeof DETAIL_DIMENSIONS)[number]): string {
   const state = scoreState(view.scores.find((score) => score.dimension === dimension));
   const value = displayedScoreValue(state);
-  if (value === null) return "ikke vurdert";
-  return state.kind === "preliminary" ? `ca. ${value} (foreløpig)` : String(value);
+  const band = state.bandLabel.toLowerCase();
+  return value === null ? band : `${band} (ca. ${value})`;
 }
 
 /** Prisen for `servings` porsjoner. */
