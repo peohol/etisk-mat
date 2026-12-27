@@ -1,0 +1,336 @@
+{
+  "preparedBy": "Kunnskap, 2026-12-27 (#836)",
+  "isExampleData": true,
+  "tolerance": {
+    "relative": 0.01
+  },
+  "sources": {
+    "foods": "https://www.matvaretabellen.no/api/nb/foods.json (2026-12-27)",
+    "reference": "https://www.matvaretabellen.no/api/nb/rda.json (2026-12-27), Kvinne 25-50 år; fiber = nedre ende av 25–35 g"
+  },
+  "foodsPer100g": {
+    "04.342": {
+      "name": "Laks, filet, ovnsstekt",
+      "g_fiber": 0.0,
+      "mg_iron": 0.2,
+      "mg_calcium": 8.0,
+      "µg_folate": 6.0,
+      "µg_vitamin_d": 6.1,
+      "µg_iodine": 5.0
+    },
+    "04.345": {
+      "name": "Torsk, filet, ovnsstekt",
+      "g_fiber": 0.0,
+      "mg_iron": 0.1,
+      "mg_calcium": 15.0,
+      "µg_folate": 12.0,
+      "µg_vitamin_d": 1.0,
+      "µg_iodine": 288.0
+    },
+    "05.337": {
+      "name": "Ris, basmati, kokt",
+      "g_fiber": 0.2,
+      "mg_iron": 0.1,
+      "mg_calcium": 6.0,
+      "µg_folate": 2.0,
+      "µg_vitamin_d": 0.0,
+      "µg_iodine": 0.7
+    },
+    "06.105": {
+      "name": "Linser, grønne, kokt",
+      "g_fiber": 9.0,
+      "mg_iron": 2.4,
+      "mg_calcium": 19.0,
+      "µg_folate": 23.0,
+      "µg_vitamin_d": 0.0,
+      "µg_iodine": 0.0
+    },
+    "06.262": {
+      "name": "Potet, høstpotet, kokt",
+      "g_fiber": 2.0,
+      "mg_iron": 0.8,
+      "mg_calcium": 7.0,
+      "µg_folate": 12.0,
+      "µg_vitamin_d": 0.0,
+      "µg_iodine": 1.0
+    },
+    "06.685": {
+      "name": "Tempeh, soyabønneprodukt",
+      "g_fiber": 4.0,
+      "mg_iron": 2.7,
+      "mg_calcium": 111.0,
+      "µg_folate": 24.0,
+      "µg_vitamin_d": 0.0,
+      "µg_iodine": null
+    },
+    "06.725": {
+      "name": "Brokkoli, kokt",
+      "g_fiber": 2.0,
+      "mg_iron": 0.5,
+      "mg_calcium": 44.0,
+      "µg_folate": 47.0,
+      "µg_vitamin_d": 0.0,
+      "µg_iodine": 0.1
+    }
+  },
+  "referencePerDay": {
+    "g_fiber": 25,
+    "mg_iron": 15.0,
+    "mg_calcium": 950.0,
+    "µg_folate": 330.0,
+    "µg_vitamin_d": 10.0,
+    "µg_iodine": 150.0
+  },
+  "examples": {
+    "1-utvalgte-middager": {
+      "scope": "selected_meals",
+      "days": 7,
+      "meals": {
+        "laks": [
+          {
+            "foodId": "04.342",
+            "grams": 150
+          },
+          {
+            "foodId": "06.262",
+            "grams": 200
+          },
+          {
+            "foodId": "06.725",
+            "grams": 150
+          }
+        ],
+        "linser": [
+          {
+            "foodId": "06.105",
+            "grams": 200
+          },
+          {
+            "foodId": "05.337",
+            "grams": 180
+          },
+          {
+            "foodId": "06.725",
+            "grams": 100
+          }
+        ],
+        "torsk": [
+          {
+            "foodId": "04.345",
+            "grams": 150
+          },
+          {
+            "foodId": "06.262",
+            "grams": 200
+          },
+          {
+            "foodId": "06.725",
+            "grams": 100
+          }
+        ]
+      },
+      "perMeal": {
+        "laks": {
+          "g_fiber": 7.0,
+          "mg_iron": 2.65,
+          "mg_calcium": 92.0,
+          "µg_folate": 103.5,
+          "µg_vitamin_d": 9.15,
+          "µg_iodine": 9.65
+        },
+        "linser": {
+          "g_fiber": 20.36,
+          "mg_iron": 5.48,
+          "mg_calcium": 92.8,
+          "µg_folate": 96.6,
+          "µg_vitamin_d": 0.0,
+          "µg_iodine": 1.36
+        },
+        "torsk": {
+          "g_fiber": 6.0,
+          "mg_iron": 2.25,
+          "mg_calcium": 80.5,
+          "µg_folate": 89.0,
+          "µg_vitamin_d": 1.5,
+          "µg_iodine": 434.1
+        }
+      },
+      "total": {
+        "g_fiber": 33.36,
+        "mg_iron": 10.38,
+        "mg_calcium": 265.3,
+        "µg_folate": 289.1,
+        "µg_vitamin_d": 10.65,
+        "µg_iodine": 445.11
+      },
+      "percentOfWeek": {
+        "g_fiber": 19.1,
+        "mg_iron": 9.9,
+        "mg_calcium": 4.0,
+        "µg_folate": 12.5,
+        "µg_vitamin_d": 15.2,
+        "µg_iodine": 42.4
+      },
+      "conclusion": "contribution"
+    },
+    "2-manglende-tall": {
+      "meal": [
+        {
+          "foodId": "06.685",
+          "grams": 150
+        },
+        {
+          "foodId": "05.337",
+          "grams": 180
+        },
+        {
+          "foodId": "06.725",
+          "grams": 150
+        }
+      ],
+      "expected": {
+        "µg_iodine": {
+          "value": 1.41,
+          "complete": false,
+          "missingFoodIds": [
+            "06.685"
+          ]
+        },
+        "mg_iron": {
+          "value": 4.98,
+          "complete": true,
+          "missingFoodIds": []
+        },
+        "g_fiber": {
+          "value": 9.36,
+          "complete": true,
+          "missingFoodIds": []
+        }
+      }
+    },
+    "3-rester": {
+      "mg_ironPerPortion": 5.48,
+      "cookedPortions": 6,
+      "eaten": [
+        {
+          "person": "kvinne",
+          "date": "2027-01-03",
+          "portions": 1
+        },
+        {
+          "person": "mann",
+          "date": "2027-01-03",
+          "portions": 1.5
+        },
+        {
+          "person": "barn",
+          "date": "2027-01-03",
+          "portions": 0.5
+        },
+        {
+          "person": "kvinne",
+          "date": "2027-01-04",
+          "portions": 1
+        },
+        {
+          "person": "mann",
+          "date": "2027-01-04",
+          "portions": 1
+        }
+      ],
+      "expected": {
+        "mg_ironCooked": 32.88,
+        "mg_ironEaten": 27.4,
+        "portionsLeft": 1,
+        "kvinneByIsoWeek": {
+          "2026-W53": 5.48,
+          "2027-W01": 5.48
+        }
+      }
+    },
+    "4-komplett-uke": {
+      "scope": "complete_diet",
+      "µg_iodinePerDay": [
+        100,
+        100,
+        100,
+        100,
+        534.1,
+        100,
+        100
+      ],
+      "mg_ironPerDay": [
+        11,
+        14,
+        9,
+        16,
+        10,
+        12,
+        13
+      ],
+      "expected": {
+        "µg_iodine": {
+          "meanPerDay": 162.01,
+          "percent": 108.0,
+          "conclusion": "reaches"
+        },
+        "mg_iron": {
+          "meanPerDay": 12.143,
+          "percent": 80.95,
+          "conclusion": "below"
+        }
+      }
+    },
+    "5-ovre-grense": {
+      "scope": "complete_diet",
+      "limitGSaltPerDay": 6,
+      "cases": [
+        {
+          "knownPerDay": 4.6,
+          "complete": false,
+          "conclusion": "unknown"
+        },
+        {
+          "knownPerDay": 6.3,
+          "complete": false,
+          "conclusion": "above"
+        }
+      ]
+    },
+    "6-snitt-av-skarer": {
+      "dishes": [
+        {
+          "kcal": 200,
+          "g_fiber": 10
+        },
+        {
+          "kcal": 800,
+          "g_fiber": 4
+        }
+      ],
+      "wrongMeanOfScores": 58.33,
+      "expectedScoreOfTotal": 46.67
+    },
+    "7-etikk-dobbelt": {
+      "dishes": {
+        "A": {
+          "health": 60,
+          "environment": 60,
+          "welfare": 100,
+          "ethics": 71.75
+        },
+        "B": {
+          "health": 70,
+          "environment": 70,
+          "welfare": 25,
+          "ethics": 48.82
+        }
+      },
+      "priorities": [
+        "health",
+        "environment"
+      ],
+      "expectedBest": "B"
+    }
+  }
+}

@@ -41,6 +41,7 @@ ja, nei eller justerer.
 | [05](05-oppskriftsaggregering.md) | Retter | `*-recipe@1.0.0` | ✅ Implementert (ADR 0037) | Dimensjonsspesifikk aggregering, publisert per 100 g |
 | [06](06-hedonisme.md) | Hedonisme | – | ❌ Forkastet (ADR 0036) | Smak dekkes av brukervurderinger, ikke beregnet skår |
 | [07](07-velferdsrubrikk.md) | Velferdsrubrikk | `welfare-rubric@0.1.0` | ✅ Implementert (ADR 0038) | Avbildning av rådata (dødelighet/velferdshendelser) → `wq_*`-delskårer |
+| [09](09-ernaeringsdekning-over-tid.md) | Ernæring over tid | – | 🟡 Forslag (#836) | Bidrag per næringsstoff over tid, og regler mot dobbelttelling mellom skårer |
 
 ## Samlet beslutningsliste (kort)
 
