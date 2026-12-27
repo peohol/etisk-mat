@@ -1,22 +1,24 @@
 import { cloneElement, isValidElement } from "react";
 import type { ComponentProps, FunctionComponent, ReactElement, ReactNode } from "react";
-import { Chip, CompactScores, Icon, ScoreRow } from "@etisk-mat/ui";
+import { CaveatBox, Chip, CompactScores, Icon, ScoreRow } from "@etisk-mat/ui";
+import { AllergenInfo } from "@/components/AllergenInfo";
 import { EquipmentGroups } from "@/components/EquipmentGroups";
 import { RecipeCard } from "@/components/RecipeCard";
 import { SetIcon } from "./SetIcon";
-import { isMotifId, type IconSetId } from "./sets";
+import { motifFor, type IconSetId } from "./sets";
 
 /* Bytter ikonene i appens egne komponenter uten å endre dem.
  *
  * Komponentene i lista under bruker ingen hooks, så de kan kalles direkte. Da får vi elementtreet de ville
- * tegnet, og kan bytte ut `Icon` der det finnes et nytt motiv. Alt annet er uendret, også ikonene for søk, tid
- * og lukk. */
+ * tegnet, og kan bytte ut `Icon`. Alt annet er uendret. */
 const EXPANDABLE = new Map<unknown, FunctionComponent<never>>([
   [RecipeCard, RecipeCard.type as FunctionComponent<never>],
   [CompactScores, CompactScores as FunctionComponent<never>],
   [ScoreRow, ScoreRow as FunctionComponent<never>],
   [EquipmentGroups, EquipmentGroups as FunctionComponent<never>],
   [Chip, Chip as FunctionComponent<never>],
+  [CaveatBox, CaveatBox as FunctionComponent<never>],
+  [AllergenInfo, AllergenInfo as FunctionComponent<never>],
 ]);
 
 export function swapIcons(node: ReactNode, set: IconSetId, mono = false): ReactNode {
@@ -26,8 +28,9 @@ export function swapIcons(node: ReactNode, set: IconSetId, mono = false): ReactN
 
   if (node.type === Icon) {
     const { name, size = 18, style, className } = node.props as ComponentProps<typeof Icon>;
-    if (!isMotifId(name)) return node;
-    return <SetIcon key={node.key} {...{ set, size, style, className, mono }} motif={name} />;
+    const motif = motifFor(name);
+    if (!motif) return node;
+    return <SetIcon key={node.key} {...{ motif, size, style, className, mono }} />;
   }
 
   const component = EXPANDABLE.get(node.type);

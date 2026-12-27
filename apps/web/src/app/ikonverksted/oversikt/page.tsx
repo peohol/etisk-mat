@@ -1,5 +1,5 @@
 import { WorkshopHeader } from "../WorkshopHeader";
-import { Families } from "./Families";
+import { FormLanguage } from "./FormLanguage";
 import { Gallery } from "./Gallery";
 
 export default function OverviewPage() {
@@ -7,10 +7,10 @@ export default function OverviewPage() {
     <>
       <WorkshopHeader
         current="/ikonverksted/oversikt"
-        lede="Alle motivene i de tre nye settene, ved siden av dagens ikoner. Bytt størrelse, ta bort fargene eller skjul navnene for å se hva som fortsatt er lett å kjenne igjen."
+        lede="Alle ikonene appen bruker, i dag og i Naturhåndbok. Bytt størrelse, ta bort fargene eller skjul navnene for å se hva som fortsatt er lett å kjenne igjen."
       />
       <Gallery />
-      <Families />
+      <FormLanguage />
     </>
   );
 }

@@ -8,23 +8,25 @@ export function MotifIcon({
   set,
   motif,
   size,
-  strokeWidth,
+  mono,
   className,
   style,
 }: {
   set: IconSetId;
   motif: MotifId;
   size: number;
-  strokeWidth?: number;
+  mono?: boolean;
   className?: string;
   style?: CSSProperties;
 }) {
-  if (set !== "today") return <SetIcon {...{ set, motif, size, className, style }} />;
+  if (set === "nature") return <SetIcon {...{ motif, size, mono, className, style }} />;
+  const filled = motif === "favorite" ? { fill: "currentColor" } : {};
   return (
     <Icon
       name={MOTIFS[motif].today}
-      {...{ size, className, style }}
-      {...(strokeWidth === undefined ? {} : { strokeWidth })}
+      size={size}
+      className={className}
+      style={{ ...filled, ...style }}
     />
   );
 }

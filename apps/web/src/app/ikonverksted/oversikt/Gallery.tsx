@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { MotifIcon } from "../MotifIcon";
-import { ICON_SETS, MOTIF_GROUPS, setLabel } from "../sets";
+import { MOTIF_GROUPS, SET_LABELS, type IconSetId } from "../sets";
 import styles from "../workshop.module.css";
 
+const SETS: readonly IconSetId[] = ["today", "nature"];
 const SIZES = [16, 20, 24, 32, 48, 72] as const;
 
 export function Gallery() {
@@ -43,8 +44,8 @@ export function Gallery() {
 
       <div className={`${styles.row} ${styles.columns}`} aria-hidden="true">
         <span className={styles.motifName} />
-        {ICON_SETS.map((set) => (
-          <span key={set.id}>{setLabel(set)}</span>
+        {SETS.map((set) => (
+          <span key={set}>{SET_LABELS[set]}</span>
         ))}
       </div>
       <div className={greyscale ? styles.grey : undefined}>
@@ -59,23 +60,14 @@ export function Gallery() {
                     {motif.note ? <p className="em-faint">{motif.note}</p> : null}
                   </div>
                   {hideNames ? <span className={styles.motifName} aria-hidden="true" /> : null}
-                  {ICON_SETS.map((set) => (
+                  {SETS.map((set) => (
                     <span
-                      key={set.id}
+                      key={set}
                       role="img"
-                      aria-label={`${motif.name}, ${setLabel(set)}`}
+                      aria-label={`${motif.name}, ${SET_LABELS[set]}`}
                       className={styles.cell}
                     >
-                      <MotifIcon
-                        set={set.id}
-                        motif={motif.id}
-                        size={size}
-                        style={
-                          set.id === "today" && motif.id === "heart"
-                            ? { fill: "currentColor" }
-                            : undefined
-                        }
-                      />
+                      <MotifIcon set={set} motif={motif.id} size={size} />
                     </span>
                   ))}
                 </li>

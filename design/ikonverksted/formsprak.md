@@ -1,8 +1,8 @@
-# Formspråk for de tre ikonfamiliene
+# Formspråk for Etisk mats ikoner
 
-Regler for videre arbeid med familiene i ikonverkstedet, og en vurdering av hver. Målene gjelder rutenettet på
-48 × 48. Vurderingene er egne observasjoner fra skjermbilder i ekte bruksstørrelse 27. desember 2026. Ingen brukere
-har prøvd ikonene.
+**Peder valgte Naturhåndbok 27. desember 2026.** Reglene under gjelder for den. De to andre familiene fra ikonverkstedet
+står til slutt, som bakgrunn. Målene gjelder rutenettet på 48 × 48. Vurderingene er egne observasjoner fra
+skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene.
 
 ## Felles
 
@@ -14,9 +14,8 @@ har prøvd ikonene.
 - **Bare flate farger.** Ingen gradienter, skygger eller faste bakgrunnsbrikker.
 - **Ensfarget under 15 piksler og på fargede flater.** Der tegnes ikonet i tekstfargen, med svakere styrke for
   de lyse flatene.
-- **Ulike motiver for ulike ting.** I dag har etikk og favoritt samme hjerte. Etikk er nå to hender, og bare
-  favoritt er et hjerte.
-- **Vanlige handlinger beholder linjeikonene:** søk, lukk, tilbake, slett og tid.
+- **Ulike motiver for ulike ting.** I dag har etikk og favoritt samme hjerte. Nå er etikk et hjerte og favoritt en
+  stjerne.
 
 | Bruk i appen | Størrelse | Tegning |
 | --- | --- | --- |
@@ -26,7 +25,59 @@ har prøvd ikonene.
 | Skårrad, meny og forsidekort | 17–18 | farger, forenklet der den finnes |
 | Utstyr | 22 | farger |
 
-## A Nordisk kokebok
+## Naturhåndbok
+
+**Idé.** Plansjen i en flora: penn og pensel, og én detalj man bare får med seg når man har sett ordentlig etter.
+
+**Geometri.**
+
+- Lyset kommer ovenfra til venstre. Omrisset er 2,4 enheter, forskjøvet slik at det er tynt mot lyset og tykt i
+  skyggen.
+- Pennestrøk smalner av mot enden og kommer i små bunter av parallelle strøk, som linjene i logoen.
+- Fargen er flyttet 3,4 enheter til høyre og 2,6 ned inne i formen, så papiret synes på den lyse siden.
+- Hvert motiv har én karakteristisk detalj: kongler på grana, bladet i boka, riflene på mynten, åpningene i nettet.
+
+**Farger.** Blekk `#24352D` til all tegning. Rødbete `#B04C69`, ert `#91AA61`, gran `#5B7C46`, molte `#DE963B`,
+kantarell `#EBC36B` og fjord `#7FB0BE` er bare pensel, og skal alltid ligge innenfor blekk. Høyst tre per motiv.
+
+**Små størrelser.** Hvert motiv har en egen tegning til bruk under 20 piksler: 3 enheter omriss, jevnere strek og
+uten småstrøk. Dette dobler arbeidet for hvert nytt motiv.
+
+**Handlinger.** Tilbake, lukk, ferdig, legg til og liknende er bare pennestrøk, fra 3 enheter i den tynne enden til
+4,8 i den tykke. De har ingen farge og følger teksten de står ved. Det samme gjelder «ikke vurdert» og en favoritt
+som ikke er lagret.
+
+**Ensfarget.** De lyse flatene blir svake toner av tekstfargen. Det som bærer meningen, som streken over peanøtten og
+stjernen i snakkeboblen, skal ha full styrke. Styrken settes som tredje verdi i laget når den avviker.
+
+**Nye motiver.** Finn et ekte forelegg og velg én detalj som er sann for det. Tegn omrisset, legg skyggen, så
+fargen. Lag den lille tegningen til slutt, og ta bort heller enn å krympe.
+
+**Vurdering.** Rikest og lettest å bli glad i når ikonet er 32 piksler eller større. Høna, kjøleskapet, gulrota,
+hytta og peanøtten er de tydeligste. Under 20 piksler er grantrærne og myntene tettest. Alle ikonene i farger gir en mer
+livlig meny enn i dag, så det er teksten og bakgrunnen, og ikke ikonet, som må vise hvilket punkt som er valgt.
+
+### Valg av motiv
+
+| Motiv | Begrunnelse |
+| --- | --- |
+| Favoritter: stjerne | Peders ønske. Fylt når den er lagret, bare omriss når den ikke er det. |
+| Etikk: vanlig hjerte | Peders ønske. Hjertet brukes nå bare til etikk. Personen på helseikonet har et lite hjerte på brystet. |
+| Brukervurderinger: snakkeboble med stjerne | Stjernen alene betyr nå favoritt. Raden med fem stjerner for vurderinger er som før. |
+| Allergener: peanøtt med strek over | Bare i menyen og på siden. |
+| Allergen i en liste: ring med strek | Nøytralt tegn. En overstrøket peanøtt ved «Melk» kunne blitt lest som «uten nøtter». |
+| Metode: skålvekt | Vi veier hensyn mot hverandre. |
+| Kilder: dokument med segl | Haken i seglet gjør at det også virker for «dokumentert». |
+| Energi: flamme | Erstatter en gnist som ikke sa noe om energi. |
+| Porsjoner: tallerken med bestikk | Bollen er opptatt av utstyr. |
+| Annet: tre bær | Samme mening som tre prikker. |
+
+`filter`, `sort`, `flask`, `allergen`, `link` og `list` finnes i `Icon.tsx`, men brukes ikke i appen, og er ikke
+tegnet.
+
+## De to familiene som ikke ble valgt
+
+### A Nordisk kokebok
 
 **Idé.** Vignetten i en god kokebok: én mørk form, åpnet av noen få lyse snitt, og én aksent.
 
@@ -52,32 +103,7 @@ Legg aksenten på den ene delen som er mat, varme eller verdi.
 målebegeret og posen er lette å lese. Svakest er de to hendene, som må ha teksten ved siden av seg, og hjertet
 med den delte toppen, som er mer egenartet enn vakkert. Familien kan virke litt streng, siden nesten alt er mørkt.
 
-## B Naturhåndbok
-
-**Idé.** Plansjen i en flora: penn og pensel, og én detalj man bare får med seg når man har sett ordentlig etter.
-
-**Geometri.**
-
-- Lyset kommer ovenfra til venstre. Omrisset er 2,4 enheter, forskjøvet slik at det er tynt mot lyset og tykt i
-  skyggen.
-- Pennestrøk smalner av mot enden og kommer i små bunter av parallelle strøk, som linjene i logoen.
-- Fargen er flyttet 3,4 enheter til høyre og 2,6 ned inne i formen, så papiret synes på den lyse siden.
-- Hvert motiv har én karakteristisk detalj: kongler på grana, bladet i boka, riflene på mynten, åpningene i nettet.
-
-**Farger.** Blekk `#24352D` til all tegning. Rødbete `#B04C69`, ert `#91AA61`, gran `#5B7C46`, molte `#DE963B`,
-kantarell `#EBC36B` og fjord `#7FB0BE` er bare pensel, og skal alltid ligge innenfor blekk. Høyst tre per motiv.
-
-**Små størrelser.** Hvert motiv har en egen tegning til bruk under 20 piksler: 3 enheter omriss, jevnere strek og
-uten småstrøk. Dette dobler arbeidet for hvert nytt motiv.
-
-**Nye motiver.** Finn et ekte forelegg og velg én detalj som er sann for det. Tegn omrisset, legg skyggen, så
-fargen. Lag den lille tegningen til slutt, og ta bort heller enn å krympe.
-
-**Vurdering.** Rikest og lettest å bli glad i når ikonet er 32 piksler eller større. Høna, kjøleskapet og gulrota er
-de tydeligste av alle. Under 20 piksler er den travlest, og grantrærne og myntene er tettest. Tegnede omriss med
-farge er også den mest vanlige ikonstilen av de tre, så den er minst egenartet i liten størrelse.
-
-## C Skandinavisk retro
+### C Skandinavisk retro
 
 **Idé.** Mønsteret på en kjøkkenduk eller en kaffeboks fra 1960-tallet.
 
@@ -105,19 +131,10 @@ verkstedet. Mange farger tar mer oppmerksomhet fra bildene og ligger nærmere fa
 ikonene må være ensfargede, forsvinner mye av uttrykket. Flettet hjerte, votter og runde grantrær kan sammen
 minne om jul.
 
-## Anbefaling
+### Anbefalingen før valget
 
-**Velg A som grunnform, og hent varme fra C.**
+Tråden anbefalte A med varme fra C, fordi A er like god ensfarget i en liten rute som i farger på en stor flate. Peder
+valgte B.
 
-A er den eneste familien som er like god ensfarget i en liten rute som i farger på en stor flate, og appen bruker
-mest av det første. Det som mangler, er glede. Den kan komme fra C uten å gi opp roen:
-
-1. Tegn gryta, gulrota og myntene om med halvsirkler og en gjentatt form, men med snittene og de to fargene fra A.
-2. La motivene ha to aksenter når de vises på 32 piksler eller mer, for eksempel på forsiden og i tomme lister.
-3. Tegn hendene i A en gang til. To hender som møtes, er riktig motiv, men det er det svakeste i alle tre familiene.
-4. La B være med som idé til større tegninger senere, for eksempel ved tom handleliste, og ikke som ikonsett.
-
-Hypotesen i planen, en rolig A med enkelte formgrep fra C, står seg altså etter utprøvingen.
-
-**Bør prøves på noen som ikke har sett ikonene før:** om høna leses som dyrevelferd eller som ingrediensen
-kylling, og om hendene leses som etikk. Begge er vanskelige å svare på for den som har tegnet dem.
+**Bør prøves på noen som ikke har sett ikonene før:** om høna leses som dyrevelferd eller som ingrediensen kylling, og
+om skålvekten leses som metode.

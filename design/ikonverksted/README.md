@@ -1,24 +1,32 @@
 # Ikonverksted
 
-Kilden til de tre foreslåtte ikonfamiliene i [planen](../../docs/plans/ikonverksted-og-visuell-identitet.md).
-Dette er en prototype. Ingen av ikonene brukes i appen før repo-eier har valgt retning.
+Kilden til Etisk mats egne ikoner, etter [planen](../../docs/plans/ikonverksted-og-visuell-identitet.md). Repo-eier har valgt
+Naturhåndbok. Ikonene brukes foreløpig bare i verkstedet, og ikke i resten av appen, før repo-eier har godkjent helheten.
 
-- `family-a.mjs`, `family-b.mjs` og `family-c.mjs` tegner motivene på et rutenett på 48 × 48.
+- `family-b.mjs`, `family-b-app.mjs` og `family-b-glyphs.mjs` tegner Naturhåndbok på et rutenett på 48 × 48: de første
+  motivene, resten av motivene i appen, og småtegnene for handlinger. `ink.mjs` er pennen de deler.
+- `family-a.mjs` og `family-c.mjs` er de to familiene som ikke ble valgt. De har bare de første motivene.
 - `shapes.mjs` er tegneverktøyet: legge sammen, skjære ut, runde av og tegne med penn.
-- `motifs.mjs` er lista over de 13 motivene, og tilstanden «ikke lagret» for favoritt.
-- `svg/` er de ferdige ikonene, 13 per familie. Filene som slutter på `-liten`, er forenklede tegninger til bruk under
-  20 piksler, og `favoritter-ikke-lagret` er favoritt som ikke er lagret.
-- [`formsprak.md`](formsprak.md) er reglene for hver familie og for nye motiver.
+- `motifs.mjs` er navnene og filnavnene på alle motivene.
+- `svg/` er de ferdige ikonene, én mappe per familie. Filene som slutter på `-liten`, er forenklede tegninger til bruk under
+  20 piksler.
+- [`formsprak.md`](formsprak.md) er reglene for ikonene og for nye motiver.
 
 Verkstedet ligger på `/ikonverksted`, og alle ikonene samlet på `/ikonverksted/oversikt`.
 
 Forhåndsvisningen bygges fra grenen `forhandsvisning/ikonverksted`. Skyv commiten dit før arbeidsgrenen: Vercel startet ikke
 noe bygg da samme commit allerede lå på en gren som ikke bygges.
 
+## Et nytt motiv
+
+1. Tegn det i en av `family-b`-filene, og legg id, navn og filnavn i `motifs.mjs`.
+2. Kjør `build.mjs`.
+3. Legg det i `sets.ts` i verkstedet, og se på det i 16, 20 og 24 piksler, også ensfarget.
+
 ## Lage ikonene på nytt
 
 `build.mjs` skriver `svg/`, den samlede ikonfila i `apps/web/public/ikonverksted/ikoner.svg` og
-`families.generated.json` til verkstedet. Tegneverktøyet bygger på `pathkit-wasm`, som ikke er en avhengighet i
+`drawings.generated.json` til verkstedet. Tegneverktøyet bygger på `pathkit-wasm`, som ikke er en avhengighet i
 prosjektet, siden de ferdige filene ligger i repoet. Hent det til en mappe utenfor repoet og pek på den:
 
 ```sh

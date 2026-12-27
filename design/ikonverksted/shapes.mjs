@@ -73,9 +73,9 @@ const alongLine = ([x0, y0, x1, y1]) =>
 
 /** Gjør lagene adskilte, så ingen flate ligger under en annen (trengs når flatene er halvt gjennomsiktige). */
 export const flatten = (layers) =>
-  layers.map(([tone, shape], i) => {
+  layers.map(([tone, shape, ...rest], i) => {
     const above = layers.slice(i + 1).map((layer) => layer[1]);
-    return [tone, above.length ? cut(shape, join(...above)) : shape];
+    return [tone, above.length ? cut(shape, join(...above)) : shape, ...rest];
   });
 
 const combine =

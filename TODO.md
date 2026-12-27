@@ -33,9 +33,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([ADR 20261227-hk4j](docs/adr/20261227-hk4j-brukerens-egen-ki-agent-far-egen-lesende-tilgang.md),
       [runbook](docs/runbooks/brukerens-ki-agent.md)). Gjenstår: Peders prøve i ChatGPT. Etappe 2–6 venter på
       evaluering av piloten.
-- [ ] Egen ikonstil: tre familier er tegnet og kan sammenlignes i ikonverkstedet
-      ([formspråk og vurdering](design/ikonverksted/formsprak.md)). Venter på at Peder velger retning;
-      deretter fase 4 i [planen](docs/plans/ikonverksted-og-visuell-identitet.md).
+- [ ] Egen ikonstil: Peder har valgt Naturhåndbok, og alle ikonene appen bruker er tegnet
+      ([formspråk](design/ikonverksted/formsprak.md)). Venter på at Peder godkjenner helheten i
+      ikonverkstedet; deretter innføring i appen etter fase 4 i
+      [planen](docs/plans/ikonverksted-og-visuell-identitet.md).
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og

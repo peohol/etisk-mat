@@ -17,17 +17,9 @@ import {
   soften,
   turn,
 } from "./shapes.mjs";
-
-const both = (shape, cx = 24) => join(shape, flip(shape, cx));
-const pens = (rows, k = 1) => join(...rows.map(([p, a, b]) => pen(p, a * k, b * k)));
-
-/** Tyngre og jevnere pennestrek i liten utgave, så de tynne partiene ikke forsvinner. */
-const weight = (small) => (small ? { w: 3, skew: 0.3, k: 1.2 } : { w: 2.4, skew: 0.65, k: 1 });
-/** Kontur som er tynnest mot lyset (øvre venstre) og tykkest i skyggen, som i et stikk. */
-const contour = (shape, { w, skew }, scale = 1) =>
-  cut(grow(shape, (w * scale) / 2), move(shrink(shape, (w * scale) / 2), -skew, -skew));
-/** Fargen dekker ikke helt ut mot lyset: papiret skinner gjennom på øvre venstre side. */
-const wash = (shape, dx = 3.4, dy = 2.6) => clip(shape, move(shape, dx, dy));
+import { both, contour, pens, starPoints, starShape, wash, weight } from "./ink.mjs";
+import { icons as appIcons } from "./family-b-app.mjs";
+import { icons as glyphs } from "./family-b-glyphs.mjs";
 
 function health(small) {
   const p = weight(small);
@@ -172,26 +164,20 @@ function welfare(small) {
 
 function ethics(small) {
   const p = weight(small);
-  const hand = d(
-    "M2.5 31.5C7 30.6 10 29 12.6 26.4C14.6 24.4 18 24.6 18.4 27C18.7 28.8 17 30.2 15.6 31.6H37.5C41 31.6 41 36 37.6 36.2C33 41 27 43 19 42.6C13 42.3 8 41.4 2.5 41.6Z",
+  const heart = d(
+    "M24 43.6C13.6 35.4 4.2 28 4.2 17.4C4.2 10.4 9.2 5.6 15 5.6C19 5.6 22.4 7.8 24 11.6C25.6 7.8 29 5.6 33 5.6C38.8 5.6 43.8 10.4 43.8 17.4C43.8 28 34.4 35.4 24 43.6Z",
   );
-  const folds = small
+  // Skyggen er tre parallelle strøk som følger kanten, slik en kobberstikker former noe rundt.
+  const shade = small
     ? []
     : [
-        pen([38, 36.3, 32, 36.6, 28, 36.6, 23.6, 36], 1.4, 2.4),
-        pen([13, 37.6, 14.6, 36.6, 16, 35.6, 17, 34], 1.2, 1.9),
+        pen([39.6, 18.4, 38.8, 25, 34, 30.4, 28, 35.4], 1.2, 2),
+        pen([35.8, 21, 34.4, 25.4, 31.4, 28.8, 28, 31.6], 1, 1.7),
+        pen([31.8, 23, 31, 25, 29.8, 26.4, 28.2, 27.8], 0.8, 1.4),
       ];
-  // Hver hånd tegnes med lys ovenfra, så den øverste er speilet og ikke bare snudd.
-  const lower = hand;
-  const upper = turn(hand, 180);
   return [
-    ["kantarell", wash(lower)],
-    ["fjord", wash(upper)],
-    [
-      "ink",
-      join(contour(lower, p), contour(upper, p), ...folds, ...folds.map((s) => turn(s, 180))),
-    ],
-    ["rodbete", circle(26.4, 24.2, small ? 4.2 : 3.7)],
+    ["rodbete", wash(heart)],
+    ["ink", join(contour(heart, p), ...shade)],
   ];
 }
 
@@ -364,29 +350,18 @@ function cart(small) {
   ];
 }
 
-function heart(small) {
+/** Favoritt. Stjernen er foldet som en julestjerne av strå: hver takk har en lys og en mørk side. */
+function favorite(small) {
   const p = weight(small);
-  const leaf = d(
-    "M24 14C21 6.4 5 5.6 4.4 18.6C4 29 15.6 35.6 24 44.4C32.4 35.6 44 29 43.6 18.6C43 5.6 27 6.4 24 14Z",
-  );
-  const veins = small
-    ? pens([
-        [[24, 14, 24, 36], 3.2, 1.8],
-        [[24, 26, 15, 20.4], 2.6, 1.8],
-        [[24, 26, 33, 20.4], 2.6, 1.8],
-      ])
-    : pens([
-        [[24, 14, 23.6, 24, 24.2, 32, 24, 40], 2.8, 1],
-        [[24, 20.6, 20, 17, 16, 15.4, 11.4, 15.4], 2.3, 0.9],
-        [[24, 20.6, 28, 17, 32, 15.4, 36.6, 15.4], 2.3, 0.9],
-        [[24, 28.4, 20, 25, 16, 23, 10.6, 22.6], 2.2, 0.9],
-        [[24, 28.4, 28, 25, 32, 23, 37.4, 22.6], 2.2, 0.9],
-        [[24, 35, 21, 32.6, 19, 31.2, 16.4, 30.6], 1.8, 0.8],
-        [[24, 35, 27, 32.6, 29, 31.2, 31.6, 30.6], 1.8, 0.8],
-      ]);
+  const star = starShape(24, 25.4, 22.2);
+  const folds = small
+    ? []
+    : starPoints(24, 25.4, 22.2)
+        .filter((_, i) => i % 2 === 0)
+        .map(([x, y]) => pen([24, 25.4, 24 + (x - 24) * 0.74, 25.4 + (y - 25.4) * 0.74], 2.2, 0.9));
   return [
-    ["rodbete", wash(leaf)],
-    ["ink", join(contour(leaf, p), veins, pen([24, 14, 23.6, 9, 25.4, 5.4, 29, 2.8], 2.8, 2.2))],
+    ["molte", small ? star : wash(star, 2.4, 2), 0.75],
+    ["ink", join(contour(star, p), ...folds)],
   ];
 }
 
@@ -470,9 +445,9 @@ function knife(small) {
   ];
 }
 
-/** Favoritt som ikke er lagret: bare pennestreken. */
-function heartOff(small) {
-  return heart(small).filter(([tone]) => tone === "ink");
+/** Favoritt som ikke er lagret: bare omrisset. */
+function favoriteOff(small) {
+  return [["ink", contour(starShape(24, 25.4, 22.2), weight(small))]];
 }
 
 export const icons = {
@@ -485,11 +460,13 @@ export const icons = {
   ingredient,
   fridge,
   cart,
-  heart,
-  heartOff,
+  favorite,
+  favoriteOff,
   pot,
   measuringJug,
   knife,
+  ...appIcons,
+  ...glyphs,
 };
 export const palette = {
   ink: "#24352D",
