@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Score } from "@etisk-mat/domain";
-import { sortMetric, sortRecipes, type RecipeListItem } from "./RecipesList";
+import { sortMetric, sortRecipes, type RecipeListItem } from "./recipe-list";
 
 // Fasitverdiene er regnet for hånd fra de viste reglene: pris rundes til to gjeldende siffer med
 // nærmeste 5 på det andre (format-price.ts), skår vises som helt tall («~72»), og foreløpig =

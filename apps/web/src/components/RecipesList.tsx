@@ -6,66 +6,29 @@ import type { CSSProperties, ReactNode } from "react";
 import {
   NO_RECIPE_CATEGORIES,
   countRecipeCategories,
-  matchesRecipeCategories,
   savedCategoryChoices,
 } from "@etisk-mat/domain";
-import type {
-  Allergen,
-  RecipeAllergens,
-  RecipeCategories,
-  RecipeCategoryCounts,
-  RecipeSortKey,
-  RecipeSortDirection,
-  Score,
-  ScoreDimension,
-} from "@etisk-mat/domain";
-import {
-  EmptyState,
-  Icon,
-  Tooltip,
-  displayedRatingAverage,
-  displayedScoreValue,
-  scaleColor,
-  scoreState,
-} from "@etisk-mat/ui";
+import type { Allergen, RecipeCategoryCounts, RecipeSortDirection } from "@etisk-mat/domain";
+import { EmptyState, Icon, Tooltip, scaleColor } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
-import type { RecipeCardChip } from "@/components/RecipeCard";
 import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences, ServerPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
-import { partitionByExclusions, type ExclusionPrefs } from "@/lib/exclusions";
-import { priceEstimateDisplay, priceEstimateLabel } from "@/lib/format-price";
-import { roundToSignificantDigits } from "@/lib/format-quantity";
+import { partitionByExclusions } from "@/lib/exclusions";
+import { priceEstimateLabel } from "@/lib/format-price";
 import { energyScaleFactor } from "@/lib/energy-scaling";
-
-export interface RecipeListItem {
-  slug: string;
-  title: string;
-  description?: string;
-  servings: number;
-  totalTimeMinutes?: number;
-  pricePerServingNok?: number;
-  /** Typisk kr/porsjon-spenn (lav/høy) – vises som spenn på kortene når båndet finnes. */
-  priceRangeLowNok?: number;
-  priceRangeHighNok?: number;
-  /** Naturlig energi (kcal) per porsjon når fullt kildebelagt – for kcal-mål-skalering i søket. */
-  energyPerServingKcal: number | null;
-  /** Måltid, serveringsrolle og rettstype (#825). Mangler til oppskriften er kategorisert. */
-  categories?: RecipeCategories;
-  scores: Score[];
-  dietChips: RecipeCardChip[];
-  rating?: { average: number; count: number };
-  healthValue: number | null;
-  searchText: string;
-  /** Distinkte ingrediens-id-er i retten (for «unngå bestemte ingredienser»-filteret). */
-  ingredientIds: string[];
-  /** Allergenene i retten, også de som varierer mellom merker eller er ukjente. */
-  allergens: RecipeAllergens;
-  /** Miniatyrbilde (ADR 0150) – vises nederst på kortet når det finnes. */
-  imageUrl?: string;
-}
+import {
+  DEFAULT_FILTERS,
+  RATIO_CAVEAT,
+  SORT_OPTIONS,
+  filterRecipes,
+  sortRecipes,
+  type Filters,
+  type RecipeListItem,
+  type SortKey,
+} from "@/lib/recipe-list";
 
 function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
@@ -74,185 +37,6 @@ function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; la
   const price = priceEstimateLabel(item, scale);
   if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;
-}
-
-/** Filter-delmengde (kategorier/min-skårer). Sortering og kcal-mål huskes separat på recipeFilters. */
-export interface Filters {
-  categories: RecipeCategories;
-  minHealth: number;
-  minEnvironment: number;
-  minEthics: number;
-}
-
-const DEFAULT_FILTERS: Filters = {
-  categories: NO_RECIPE_CATEGORIES,
-  minHealth: 0,
-  minEnvironment: 0,
-  minEthics: 0,
-};
-
-/**
- * Sorteringsnøkler (domenet er kilde til sannhet). «ratio-*» = skår per krone («mest mulig
- * helse/miljø/etikk for pengene»). Pris og ratioene bruker det kcal-skalerte kr/porsjon-estimatet,
- * så de følger kcal-målet i søket.
- */
-export type SortKey = RecipeSortKey;
-type SortDir = RecipeSortDirection;
-
-const SORT_OPTIONS: [SortKey, string][] = [
-  ["relevance", "Relevans"],
-  ["rating", "Brukervurdering"],
-  ["price", "Pris"],
-  ["health", "Helseskår"],
-  ["environment", "Miljøskår"],
-  ["ethics", "Etikkskår"],
-  ["ratio-health", "Helse per krone"],
-  ["ratio-environment", "Miljø per krone"],
-  ["ratio-ethics", "Etikk per krone"],
-];
-
-/** Skårverdi (0–100) for en dimensjon, eller null om den mangler/ikke er vurdert. */
-function dimensionValue(item: RecipeListItem, dimension: ScoreDimension): number | null {
-  return scoreState(item.scores.find((s) => s.dimension === dimension)).value ?? null;
-}
-
-/**
- * Verdien en oppskrift sorteres på. `value` er det AVRUNDEDE tallet slik det vises (ingen falsk
- * presisjon: to oppskrifter som vises likt, rangeres likt). `preliminary` = bygger på en foreløpig
- * skår (lav sikkerhet) og sorteres etter de sikre.
- */
-export interface SortValue {
-  value: number;
-  preliminary: boolean;
-}
-
-/** Skåren slik den vises («~72»), eller null når den mangler. */
-function dimensionSortValue(item: RecipeListItem, dimension: ScoreDimension): SortValue | null {
-  const state = scoreState(item.scores.find((s) => s.dimension === dimension));
-  const value = displayedScoreValue(state);
-  return value == null ? null : { value, preliminary: state.kind === "preliminary" };
-}
-
-/**
- * Kcal-skalert kr/porsjon slik det vises (avrundet etter `format-price.ts`). Et spenn sorteres på
- * midten av de viste endene, så like etiketter («ca. 20—30 kr») gir samme verdi. Null uten pris.
- */
-function displayedPrice(item: RecipeListItem, targetKcal: number | null): number | null {
-  const shown = priceEstimateDisplay(
-    item,
-    energyScaleFactor(targetKcal, item.energyPerServingKcal),
-  );
-  return shown == null ? null : (shown.low + shown.high) / 2;
-}
-
-/** Tallet en oppskrift sorteres på for en gitt nøkkel. `null` = mangler → havner bakerst. */
-export function sortMetric(
-  item: RecipeListItem,
-  key: SortKey,
-  targetKcal: number | null,
-): SortValue | null {
-  switch (key) {
-    case "rating":
-      return item.rating && item.rating.count > 0
-        ? { value: displayedRatingAverage(item.rating.average), preliminary: false }
-        : null;
-    case "price": {
-      const price = displayedPrice(item, targetKcal);
-      return price == null ? null : { value: price, preliminary: false };
-    }
-    case "health":
-    case "environment":
-    case "ethics":
-      return dimensionSortValue(item, key);
-    case "ratio-health":
-    case "ratio-environment":
-    case "ratio-ethics": {
-      // Skår per krone deler to usikre anslag. Vi deler de viste tallene og runder kvotienten grovt
-      // (to gjeldende siffer), så bare tydelige forskjeller gir ulik rang (se RATIO_CAVEAT).
-      const score = dimensionSortValue(item, key.slice("ratio-".length) as ScoreDimension);
-      const price = displayedPrice(item, targetKcal);
-      if (score == null || price == null || price <= 0) return null;
-      return {
-        value: roundToSignificantDigits(score.value / price, 2),
-        preliminary: score.preliminary,
-      };
-    }
-    default:
-      return null;
-  }
-}
-
-/** Forbehold som vises når man sorterer på skår per krone. */
-const RATIO_CAVEAT =
-  "Grovt anslag: skåren deles på en usikker pris, så små forskjeller i rekkefølgen betyr lite.";
-
-/** Rekkefølge uavhengig av retning: sikre verdier først, så foreløpige, så manglende. */
-function sortTier(value: SortValue | null): number {
-  if (value == null) return 2;
-  return value.preliminary ? 1 : 0;
-}
-
-const titleCollator = new Intl.Collator("nb-NO");
-
-/**
- * Sorterer etter valgt nøkkel/retning på de viste (avrundede) verdiene. Sikre verdier kommer før
- * foreløpige og manglende uansett retning; like verdier ordnes etter tittel (stabil rekkefølge).
- * «relevance» beholder rekkefølgen.
- */
-export function sortRecipes(
-  list: RecipeListItem[],
-  key: SortKey,
-  dir: SortDir,
-  targetKcal: number | null,
-): RecipeListItem[] {
-  if (key === "relevance") return list;
-  return list
-    .map((item) => ({ item, metric: sortMetric(item, key, targetKcal) }))
-    .sort((a, b) => {
-      const tier = sortTier(a.metric) - sortTier(b.metric);
-      if (tier !== 0) return tier;
-      if (a.metric && b.metric && a.metric.value !== b.metric.value)
-        return dir === "asc" ? a.metric.value - b.metric.value : b.metric.value - a.metric.value;
-      return titleCollator.compare(a.item.title, b.item.title);
-    })
-    .map(({ item }) => item);
-}
-
-function matchesSearchAndScores(item: RecipeListItem, query: string, filters: Filters): boolean {
-  if (query && !item.searchText.includes(query)) return false;
-  if (filters.minHealth > 0 && (item.healthValue == null || item.healthValue < filters.minHealth))
-    return false;
-  if (filters.minEnvironment > 0) {
-    const env = dimensionValue(item, "environment");
-    if (env == null || env < filters.minEnvironment) return false;
-  }
-  if (filters.minEthics > 0) {
-    const ethics = dimensionValue(item, "ethics");
-    if (ethics == null || ethics < filters.minEthics) return false;
-  }
-  return true;
-}
-
-/**
- * Oppskriftene som passer søket og filtrene, og antall treff per kategori. Tallene regnes av de samme
- * oppskriftene leseren ser: retter som er skjult av allergenvalgene, telles bare når de vises likevel.
- */
-export function filterRecipes(
-  items: readonly RecipeListItem[],
-  {
-    query,
-    filters,
-    exclusion,
-    showExcluded,
-  }: { query: string; filters: Filters; exclusion: ExclusionPrefs; showExcluded: boolean },
-): { matching: RecipeListItem[]; counts: RecipeCategoryCounts } {
-  const q = query.trim().toLowerCase();
-  const others = items.filter((item) => matchesSearchAndScores(item, q, filters));
-  const counted = showExcluded ? others : partitionByExclusions(others, exclusion).visible;
-  return {
-    matching: others.filter((item) => matchesRecipeCategories(item.categories, filters.categories)),
-    counts: countRecipeCategories(counted, filters.categories),
-  };
 }
 
 /** Glidebryter (visuell analog skala) for en minimums-skår. Bevisst uten tallvisning. */
@@ -317,8 +101,8 @@ function FilterRail({
   setRemember: (value: boolean) => void;
   sortKey: SortKey;
   setSortKey: (key: SortKey) => void;
-  sortDir: SortDir;
-  setSortDir: (dir: SortDir) => void;
+  sortDir: RecipeSortDirection;
+  setSortDir: (dir: RecipeSortDirection) => void;
   targetKcal: number | null;
   setTargetKcal: (value: number | null) => void;
   /** Lagre kcal-målet umiddelbart (kalles på blur), så det er på plass før ev. navigering. */
@@ -528,7 +312,7 @@ export function RecipesList({
   const setSortKey = (key: SortKey) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, sort: key } });
   const sortDir = prefs.recipeFilters.sortDir;
-  const setSortDir = (dir: SortDir) =>
+  const setSortDir = (dir: RecipeSortDirection) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, sortDir: dir } });
   const targetKcal = prefs.recipeFilters.targetKcal;
   const setTargetKcal = (value: number | null) =>

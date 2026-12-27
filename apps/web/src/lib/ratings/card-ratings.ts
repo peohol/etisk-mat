@@ -7,7 +7,7 @@
 
 import { getLiveRecipeRatingsBatch, type RecipeRatingSummary } from "./live-ratings";
 import { publishedRecipeViews } from "@/lib/recipe-data";
-import type { RecipeListItem } from "@/components/RecipesList";
+import type { RecipeListItem } from "@/lib/recipe-list";
 
 /** Henter ekte vurderinger for ALLE oppskrifter i ett kall, nøklet på slug (tomt kart ved feil). */
 export async function liveRatingsBySlug(): Promise<Map<string, RecipeRatingSummary>> {

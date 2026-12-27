@@ -5,7 +5,7 @@ import Link from "next/link";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { RecipeCard } from "@/components/RecipeCard";
-import type { RecipeListItem } from "@/components/RecipesList";
+import type { RecipeListItem } from "@/lib/recipe-list";
 import type { IngredientSearchItem } from "@/lib/search-data";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { ServerPreferences } from "@/lib/preferences/types";

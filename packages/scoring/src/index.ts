@@ -109,6 +109,7 @@ export type {
 export {
   buildEffectiveRecipe,
   ingredientIdsWithSubRecipes,
+  linesWithSubRecipes,
   weightFactsUsed,
   MAX_SUBRECIPE_DEPTH,
 } from "./subRecipeFlatten";

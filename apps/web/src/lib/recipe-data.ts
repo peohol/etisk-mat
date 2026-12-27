@@ -41,6 +41,7 @@ import {
   weightFactsUsed,
   checkSubRecipeLink,
   type SubRecipeLinkProblem,
+  linesWithSubRecipes,
 } from "@etisk-mat/scoring";
 import type {
   EnergyUnit,
@@ -571,6 +572,11 @@ export interface RecipeView extends ServingsInfo {
   /** Måltid, serveringsrolle og rettstype (#825). */
   categories?: RecipeCategories;
   ingredients: RecipeIngredientView[];
+  /**
+   * Alle varene i retten, også dem i en underoppskrift og dem uten mengde. Brukes når noen vil unngå en vare,
+   * så den aldri skjules av at den ligger i en underoppskrift.
+   */
+  allIngredients: { id: string; name: string; category: IngredientCategory }[];
   equipment: string[];
   preparationSteps: string[];
   cookingSteps: string[];
@@ -579,6 +585,10 @@ export interface RecipeView extends ServingsInfo {
   /** Kildene bak prisen. Tom når retten ikke har pris. */
   priceSources: SourceLike[];
   dietChips: RecipeCardChip[];
+  /** Kostmerket når det er sikkert, ellers null. */
+  diet: RecipeDiet | null;
+  /** Er alle varene kjent, også i underoppskriftene? Hvis ikke, kan vi ikke bekrefte at noe mangler. */
+  ingredientsKnown: boolean;
   /** Forbehold for varer med usikkert innhold: «Vegansk hvis loff er uten melk og egg» (#714). */
   dietCondition: string | null;
   /** Allergenene i retten, også fra underoppskrifter: sikre, varierende og ukjente (#722). */
@@ -1181,10 +1191,24 @@ export function pipelineRecipeView(
       ...(substitutions !== undefined ? { substitutions } : {}),
     };
   });
-  // Kostmerket settes bare når ALLE ingrediensene er kjent (ellers usikkert).
-  const known = distinctIds.flatMap((id) => ingredientsById.get(id) ?? []);
-  const { diet, condition: dietCondition = null } =
-    known.length === distinctIds.length ? recipeDietOf(known) : {};
+  // Kostmerke og allergener bygger på alle varene, også i en underoppskrift som mangler vekt og derfor ikke er
+  // med i skårene. En underoppskrift som ikke finnes, har ukjent innhold uansett hva plassholderen heter.
+  const linesByContentId = new Map<string, RecipeIngredient[]>();
+  for (const line of linesWithSubRecipes(recipe, recipesById)) {
+    const lines = linesByContentId.get(line.ingredientId);
+    if (lines) lines.push(line);
+    else linesByContentId.set(line.ingredientId, [line]);
+  }
+  const contents = [...linesByContentId].map(([id, lines]) => ({
+    id,
+    lines,
+    ingredient: lines.some((line) => line.subRecipeId !== undefined)
+      ? undefined
+      : ingredientById.get(id),
+  }));
+  const known = contents.flatMap(({ ingredient }) => ingredient ?? []);
+  const ingredientsKnown = known.length === contents.length;
+  const { diet, condition: dietCondition = null } = ingredientsKnown ? recipeDietOf(known) : {};
   const dietChips: RecipeCardChip[] =
     diet !== undefined ? [{ kind: "neutral", icon: "leaf", label: DIET_LABELS_NB[diet] }] : [];
   return {
@@ -1209,6 +1233,16 @@ export function pipelineRecipeView(
     tags: recipe.tags,
     categories: recipe.categories,
     ingredients: ingredientViews,
+    allIngredients: [
+      ...new Set([
+        ...recipe.ingredients.map((line) => line.ingredientId),
+        ...linesByContentId.keys(),
+      ]),
+    ].map((id) => ({
+      id,
+      name: ingredientById.get(id)?.canonicalName ?? id,
+      category: ingredientById.get(id)?.category ?? "annet",
+    })),
     equipment: recipe.equipment,
     preparationSteps: recipe.preparationSteps,
     cookingSteps: recipe.cookingSteps,
@@ -1216,16 +1250,16 @@ export function pipelineRecipeView(
     source: toSourceLike(recipe.source),
     priceSources,
     dietChips,
+    diet: diet ?? null,
+    ingredientsKnown,
     dietCondition,
     allergens: recipeAllergensOf(
-      distinctIds.map((id) => ({
+      contents.map(({ id, lines, ingredient }) => ({
         name: ingredientNameById(id),
-        ingredient: ingredientsById.get(id),
+        ingredient,
         imported: importedIngredientById(id),
         aliases: aliasesFor(id).map((alias) => alias.alias),
-        fresh: effectiveRecipe.ingredients.every(
-          (line) => line.ingredientId !== id || isFreshNote(line.note),
-        ),
+        fresh: lines.every((line) => isFreshNote(line.note)),
       })),
     ),
     // Ingen eksempel-stemmer på ekte publiserte oppskrifter; ekte brukervurderinger legges på

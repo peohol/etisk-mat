@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
-import type { RecipeListItem } from "@/components/RecipesList";
+import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";

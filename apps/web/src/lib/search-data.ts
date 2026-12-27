@@ -1,7 +1,7 @@
 import { INGREDIENT_CATEGORY_LABELS_NB, recipeCategoryGroups } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
-import type { RecipeListItem } from "@/components/RecipesList";
+import type { RecipeListItem } from "@/lib/recipe-list";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aliasesFor } from "@/data/ingredients";
 import { loadIngredientCatalogue } from "@/data/ingredient-catalogue";
@@ -14,7 +14,6 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
 /** Gjør en oppskrifts-visningsmodell om til et flatt listeelement med ferdigbygd søketekst. */
 export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
   const health = scoreState(recipe.scores.find((s) => s.dimension === "health"));
-  const ingredientIds = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
   return {
     slug: recipe.slug,
     title: recipe.title,
@@ -43,7 +42,7 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     ]
       .join(" ")
       .toLowerCase(),
-    ingredientIds,
+    ingredientIds: recipe.allIngredients.map(({ id }) => id),
     allergens: recipe.allergens,
   };
 }
