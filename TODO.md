@@ -244,8 +244,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 - Ernæring over tid og bruk av skårene sammen: [forslag 09](docs/scoring/proposals/09-ernaeringsdekning-over-tid.md)
   og regneeksempler levert, og valgene er vedtatt ([ADR 20261227-6v9h](docs/adr/20261227-6v9h-ernaering-over-tid-og-bruk-av-skarene-sammen.md)).
   Bygges i etappe 5 og 6, etter at Peder har evaluert piloten.
-- Holdbarhet og oppbevaring: [prøvegrunnlag](docs/product/holdbarhet-og-oppbevaring.md) levert. Kilder og hvor
-  forsiktig planen skal være, gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
+- Holdbarhet og oppbevaring: [prøvegrunnlag](docs/product/holdbarhet-og-oppbevaring.md) levert. Kilder og regel
+  for rester er vedtatt. Kildene legges i registeret i etappe 4 ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
