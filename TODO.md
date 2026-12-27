@@ -232,6 +232,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 
 Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 
+- Holdbarhet og oppbevaring: [prøvegrunnlag](docs/product/holdbarhet-og-oppbevaring.md) levert. Kilder og hvor
+  forsiktig planen skal være, gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.
