@@ -8,7 +8,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { LoginForm } from "./LoginForm";
 import { SubstitutionPreferences } from "./SubstitutionPreferences";
 import { loadPreferences } from "./preferences-actions";
-import { signOut } from "./actions";
+import { signOut, signOutEverywhere } from "./actions";
 
 export const metadata: Metadata = {
   title: "Konto – Etisk mat",
@@ -81,11 +81,15 @@ export default async function KontoPage({
               style={{ display: "flex", flexDirection: "column", gap: 12 }}
             >
               <p style={{ fontSize: 14.5 }}>
-                Du er logget inn som <strong>{user.email}</strong>.
+                Du er logget inn som <strong>{user.email}</strong>. Du holder deg innlogget på denne
+                enheten til du logger ut.
               </p>
-              <form action={signOut}>
-                <button type="submit" className="em-btn em-btn--ghost em-btn--sm">
+              <form style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <button formAction={signOut} className="em-btn em-btn--ghost em-btn--sm">
                   Logg ut
+                </button>
+                <button formAction={signOutEverywhere} className="em-btn em-btn--ghost em-btn--sm">
+                  Logg ut på alle enheter
                 </button>
               </form>
             </div>

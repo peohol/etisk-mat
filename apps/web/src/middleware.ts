@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isAdminEmail, isPublicWhenSiteClosed } from "@/lib/supabase/admin-allowlist";
+import { getSessionUser } from "@/lib/supabase/session-user";
 
 /**
  * Fornyer Supabase-økten (utløpte tokens) på hver forespørsel, slik @supabase/ssr anbefaler, og
@@ -32,17 +33,20 @@ export async function middleware(request: NextRequest) {
       },
     },
   });
-  // getUser() validerer tokenet mot Supabase og utløser fornyelse ved behov.
-  const { data } = await client.auth.getUser();
+  // Validerer tokenet mot Supabase og utløser fornyelse ved behov.
+  const user = await getSessionUser(client);
 
   // Hele siden er inntil videre stengt: i et konfigurert Supabase-miljø kreves innlogget admin for
   // alt utenom innloggings-/auth-flyten. Andre sendes til innloggingssiden med `neste` satt, så de
   // kommer tilbake dit de var på vei etter innlogging.
   const { pathname } = request.nextUrl;
-  if (!isPublicWhenSiteClosed(pathname) && !isAdminEmail(data.user?.email)) {
+  if (!isPublicWhenSiteClosed(pathname) && !isAdminEmail(user?.email)) {
     const loginUrl = new URL("/konto", request.url);
     loginUrl.searchParams.set("neste", `${pathname}${request.nextUrl.search}`);
-    return NextResponse.redirect(loginUrl);
+    const redirect = NextResponse.redirect(loginUrl);
+    // Ble økten nettopp fornyet, må den nye følge med. Den gamle er brukt opp, og brukeren ville blitt logget ut.
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
   }
 
   return response;

@@ -69,3 +69,8 @@ Peder bestilte 26.12.2026 at passord avvikles. Beslutning:
 Registrering med passord, passordbytte, «Glemt passord» og rutene `/auth/callback` og `/auth/reset` er fjernet.
 Den som mister tilgangen til e-posten sin, kommer ikke inn på kontoen. Det gjaldt også før, fordi nytt passord
 ble satt via e-post.
+
+**Innloggingen varer til man logger ut** (Peder 27.12.2026). Informasjonskapselen varer i 400 dager og fornyes ved
+bruk. «Logg ut» gjelder bare enheten man er på; «Logg ut på alle enheter» er for en mistet eller delt enhet. Et
+kort avbrudd hos Supabase logger ikke brukeren ut. Dette forutsetter at tidsgrensene for økter («Time-box user
+sessions» og «Inactivity timeout») er av i Supabase.
