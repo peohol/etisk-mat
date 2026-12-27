@@ -21,7 +21,7 @@ funksjonen `isPublicWhenSiteClosed(pathname)` (`admin-allowlist.ts`, ingen `next
 den kan brukes i Edge-middleware):
 
 - `/konto` – innloggings-/kontosiden (server actions poster tilbake hit)
-- `/auth/*` – auth-flyten (bekreftelseslenke, tilbakekall, passord-reset)
+- `/auth/*` – innlogging med engangstoken (`/auth/confirm`)
 - `/robots.txt` – så søkeroboter får et rent «ikke indekser»
 
 `robots.ts` er endret til `disallow: "/"` mens siden er stengt.

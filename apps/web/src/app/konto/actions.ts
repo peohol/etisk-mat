@@ -74,23 +74,6 @@ export async function verifyLoginCode(
   return finishLogin(next);
 }
 
-/** Midlertidig reserve til kodene er bekreftet i drift (ADR 0047, tillegg 2026-12-26). */
-export async function signInWithPassword(
-  rawEmail: string,
-  password: string,
-  next?: string,
-): Promise<AuthResult> {
-  const client = await createSupabaseAuthClient();
-  if (!client) return NOT_CONFIGURED;
-  const email = normalizeEmail(rawEmail);
-  if (!email || typeof password !== "string" || !password) {
-    return { error: "Oppgi både e-post og passord." };
-  }
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) return { error: friendlyAuthError(error) };
-  return finishLogin(next);
-}
-
 export async function signOut(): Promise<void> {
   const client = await createSupabaseAuthClient();
   if (client) await client.auth.signOut();

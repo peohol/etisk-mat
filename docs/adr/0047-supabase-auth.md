@@ -63,8 +63,8 @@ Peder bestilte 26.12.2026 at passord avvikles. Beslutning:
 3. **Åtte siffer og ti minutters varighet.** Supabase begrenser antall forsøk per adresse på nettet, ikke per
    konto, så lengden er det som gjør gjetting urealistisk.
 4. **Sletting av konto bekreftes med en ny kode**, så en kapret økt alene ikke er nok.
-5. **Overgang i to steg:** passord ligger igjen som reserve til kodene er bekreftet i drift. Deretter fjernes
-   passordfeltet, og de lagrede passordene erstattes med tilfeldige verdier ingen kjenner.
+5. **Overgang i to steg:** passord lå igjen som reserve til kodene var bekreftet i drift. Deretter ble
+   passordfeltet fjernet, og de lagrede passordene erstattet med tilfeldige verdier ingen kjenner.
 
 Registrering med passord, passordbytte, «Glemt passord» og rutene `/auth/callback` og `/auth/reset` er fjernet.
 Den som mister tilgangen til e-posten sin, kommer ikke inn på kontoen. Det gjaldt også før, fordi nytt passord
