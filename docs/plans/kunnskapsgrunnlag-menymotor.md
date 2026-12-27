@@ -3,7 +3,7 @@
 27. desember 2026 · Eies av Etisk mat Kunnskap · **Status: bare kartlegging og planlegging, ingenting er bestilt**
 
 Faglig del av [produktplanen](maltidsplanlegging-og-bruker-mcp.md), som Dev eier sammen med den tekniske planen. Samordnet
-med Dev i [#835](https://github.com/peohol/etisk-mat/issues/835) og med Devs tekniske plan ([PR #854](https://github.com/peohol/etisk-mat/pull/854)). Testmenyer: [fasit for menymotoren](../scoring/fasit/menymotor/README.md).
+med Dev i [#835](https://github.com/peohol/etisk-mat/issues/835) og med Devs [tekniske plan](maltidsplanlegging-teknisk.md). Testmenyer: [fasit for menymotoren](../scoring/fasit/menymotor/README.md).
 
 ## Kort svar
 
@@ -81,7 +81,7 @@ sju og avviste resten fordi vi spurte for ofte, også med et halvt minutts pause
 
 | Lest | Porsjoner | Tid | Mengder | Vurdering |
 |---|---|---|---|---|
-| Mejadra, linser og ris | 3–4 | 30 min | Gram, men de stemmer ikke med koppemålene (1 kopp linser er nær 190 g, ikke 100) | Rask og vegansk. Gramtallene gir bare ca. 210 kcal uten olje. Må avklares |
+| Mejadra, linser og ris | 3–4 | 30 min | Gram, men de stemmer ikke med koppemålene (1 kopp linser er nær 190 g, ikke 100) | Vegansk, men neppe rask: linser 24 min, ris nær 20 og stekt løk til slutt blir godt over 30 min etter hverandre. Merket som tilbehør, ikke hovedrett. Gramtallene gir bare ca. 210 kcal uten olje |
 | Aspargesfrittata | 4 | mangler | Klare, bortsett fra «1 bunt» | Få og korte steg. Lett, trenger brød |
 | Chole, kikertgryte | mangler | mangler | Kopper | God hverdagsrett. Bløtlegges over natten |
 | Koshary, ris, linser og pasta | 7 | mangler | Kopper | Helt måltid, god som rest. Bløtlegges |
@@ -108,9 +108,9 @@ verdivalg (se del 7).
 | Kylling og annet fjørfe | 0 | 5 | Gryter med rester |
 | Storfe, svin og lam | 0 | 4 | Vanlig norsk hverdagsmat |
 
-På tvers av gruppene, minst: 24 med høyst 30 minutter aktiv tid, 16 med høyst 30 minutter totaltid (6 av dem veganske), 15
-veganske, 15 til høyst 25 kr per porsjon, 15 som egner seg som rest, 12 uten gluten, 20 uten melk og 6 matkulturer med minst 3
-retter hver.
+På tvers av gruppene, minst: 24 med høyst 30 minutter aktiv tid, 16 med høyst 30 minutter totaltid (10 av dem veganske), 17
+veganske, 15 til høyst 25 kr per porsjon, 15 som egner seg som rest, 17 uten gluten, 20 uten melk og 6 matkulturer med minst 3
+retter hver. Del 6 setter minstemålet: én uke med tre alternativer krever 10 retter som passer, og to uker krever 17.
 
 ### Anbefalt første utvidelse
 
@@ -118,12 +118,13 @@ retter hver.
 
 | Plass | Første kandidat | Prøver | Status |
 |---|---|---|---|
-| Rask vegansk med belgvekster | Mejadra | Mengder i konflikt, rask rett, ris som rest | Lest |
+| Rask vegansk med belgvekster | Mejadra | Mengder og tid som ikke stemmer, ris som rest | Lest. Merket som tilbehør, og trolig over 30 min |
 | Fet fisk | Crispy Salmon | Første fisk: pris, klima, dyrevelferd og holdbarhet | Ikke lest |
 | Kylling som gir rester | Chicken Paprikash | Første kjøttrett, rest dag 2 | Ikke lest |
 | Vegetarisk med egg | Aspargesfrittata | Rett som trenger enkelt tilbehør | Lest |
 
-Plassene ligger fast, kandidatene kan byttes. Hver side leses før den velges. Den forkastes hvis vesentlige mengder må gjettes eller retten ikke
+Plassene ligger fast, kandidatene kan byttes. **Plassen «rask» er ikke sikret:** Mejadra klarer trolig ikke 30 minutter, så vi leter først etter en
+raskere rett, for eksempel med hermetiske belgvekster. Hver side leses før den velges. Den forkastes hvis vesentlige mengder må gjettes eller retten ikke
 kan bli en vanlig norsk middag. Vi leser høyst ti sider for å finne de fire.
 
 **De neste 12**
@@ -152,7 +153,7 @@ Dagens synlige retter gir disse kandidatene. Tallene er per person og regnet med
 | Rød linsesuppe og to bruschetta | ca. 450 | 19 g | Best av dagens. Vegansk hvis brødet er det |
 | Gulrotsuppe og osteomelett | ca. 550 | 34 g | Mulig, men lite fiber og høyt klimaavtrykk fra osten |
 | Grønnsaksuppe og osteomelett | ca. 470 | 34 g | Som over |
-| Falafel med halv porsjon tzatziki og tabbouleh | ca. 760 | 27 g | Falafel er allerede et helt måltid. Gir variasjon, ikke ny middag |
+| Falafel med en halv porsjon tzatziki og en halv porsjon tabbouleh | ca. 760 | 27 g | Falafel er allerede et helt måltid. Gir variasjon, ikke ny middag |
 
 **En kombinasjon kan godkjennes når**
 
@@ -180,12 +181,12 @@ delene vesentlig, må kombinasjonen kontrolleres på nytt.
 
 - **Kilden alene holder ikke.** Ingen av kildene våre oppgir aktiv tid. Kildens totaltid kan være feil: coleslaw oppgir 10 minutter,
   men skal stå i minst 20. Bananbrød oppgir 1 time, som er steketiden alene.
-- **Anbefalt metode:** To agenter vurderer stegene hver for seg etter en felles liste med tid for vanlige håndgrep og ventetid fra
-  kilden. Er de nesten enige, lagres et intervall merket «anslått». Ellers går det til en tredje vurdering eller står tomt.
+- **Anbefalt metode:** Samme som i Devs plan. Én agent anslår tiden steg for steg etter en felles liste med tid for vanlige håndgrep og
+  ventetid fra kilden. En annen kontrollerer mot kilden og lista. Godkjent anslag lagres som intervall merket «anslått». Blir de ikke enige, står tiden tom.
 - **Krav:** «Høyst 30 minutter» prøves mot øvre grense. Kildens tid beholdes ved siden av og avviket vises for kontrolløren.
 - **Kontroll av metoden:** Lista over håndgrep er skjønn til den er målt. Senere faktiske tider er fasiten. Mål hvor ofte de havner i
   intervallet, og juster lista. Vi fant ingen god studie å bygge tallene på.
-- I dag forbyr [ADR hp95](../adr/20261226-hp95-tider-temperaturer-og-mengder-i-importerte-oppskrifter-ma-st.md) anslag på tid. Peder må si ja først.
+- I dag forbyr [ADR hp95](../adr/20261226-hp95-tider-temperaturer-og-mengder-i-importerte-oppskrifter-ma-st.md) anslag på tid. Peder må si ja først, også for vanskelighet.
 
 ### Vanskelighetsgrad
 
@@ -204,7 +205,8 @@ Wikibooks har sin egen skala fra 1 til 5 på nesten alle sidene. Den er satt av 
 Metoden finnes i [holdbarhet](../product/holdbarhet-og-oppbevaring.md) og [pakninger](../product/pakninger-spiselig-andel-og-svinn.md). Regelen for
 rester er vedtatt: innen dag 2, dag 3–4 med «sjekk maten først», aldri senere. Dette mangler:
 
-- **Rest per oppskrift:** egnet, uegnet eller ukjent, om den kan fryses, og hvorfor. Ris og pasta følger egne vilkår. Ukjent foreslås ikke
+- **Rest per oppskrift:** egnet, uegnet eller ukjent, om den kan fryses, og hvorfor. Vilkårene for kokt ris og pasta er
+  foreslått, ikke vedtatt. Ukjent foreslås ikke
   som rest.
 - **Holdbarhet per vare:** start med varene motoren faktisk får til overs, som friske urter, bladgrønt, meieri og åpnet hermetikk. Fersk
   spinat og åpnet meieri har fortsatt hull. Der sier appen «sjekk varen».
@@ -273,7 +275,7 @@ utvikling bare når begge perioder har nok registreringer. Vi følger Devs forsl
 |---|---|---|
 | Middager som oppfyller alle startkravene | minst 18 | minst 45 |
 | Prøvemenyer A–H som kan fylles uten brudd på krav | minst 3 av 8 | 8 av 8 |
-| To uker uten gjentakelse, minst fire vegetarmiddager i uka, uten fravalg (Devs krav) | ja | ja, også vegansk, uten gluten og med høyst 30 min aktiv tid |
+| To uker uten gjentakelse, minst fire vegetarmiddager i uka, uten fravalg (Devs krav) | ja | ja, også hver for seg med vegansk, uten gluten og høyst 30 min aktiv tid |
 | Alternativer til en tilfeldig dag når resten er låst | minst 2 | minst 3 |
 | Kjent tid (kilde eller kontrollert anslag) | alle nye middager | minst 95 % |
 | Vesentlige feil i uavhengig etterkontroll | ingen om allergener, høyst 1 av 10 ellers | ingen om allergener, høyst 1 av 20 ellers |
@@ -281,7 +283,7 @@ utvikling bare når begge perioder har nok registreringer. Vi følger Devs forsl
 | Spørsmål til Peder per 10 oppskrifter | høyst 2, og bare om nye regler | høyst 1 |
 | Agenttid, nye ingredienser og oppgaver per middag | måles | lavere enn i første parti |
 
-Som tommelfingerregel trengs omtrent dobbelt så mange retter som dager, altså 14 som passer for å fylle én uke med reelle valg. Grensene er forslag og justeres
+Dette er minstetall. Med flere krav samtidig trengs flere retter. Grensene er forslag og justeres
 etter prøvepartiet.
 
 ## 7. Avklaringer
@@ -290,14 +292,14 @@ etter prøvepartiet.
 
 | Valg | Når | Anbefaling |
 |---|---|---|
-| Kan appen vise kontrollerte tidsanslag når kilden ikke oppgir tid? Dev legger dette frem | Før prøvepartiet vises med tid | Ja, som merket intervall |
+| Kan appen vise kontrollerte anslag på tid og vanskelighet når kilden ikke oppgir det? Dev legger dette frem | Før prøvepartiet vises med tid | Ja, merket som anslag, og tid som intervall |
 | Hvor mye kjøtt og fisk skal samlingen ha? | Før partiet etter de 12 | Som tabellen: 30 av 48 vegetariske, 9 fisk, 9 kjøtt. Den følger retningen i kostrådene: mer belgvekster og fisk, begrenset rødt kjøtt |
 | Hvor mye skårer og variasjon skal bety som standard? Dev og Kunnskap legger det frem sammen | Før motoren vises | Velg ut fra ferdige eksempelmenyer |
 | Skal personlige tidsanslag kunne oppfylle en absolutt tidsgrense? | Fase 6 | Bare med margin, og ikke fra start |
 | Reglene for når en rett eller kombinasjon er et helt måltid (del 3) | Før motoren | Godkjenn reglene, ikke hver kombinasjon |
 | Trengs en norsk oppskriftskilde? | Etter prøvepartiet | Sannsynlig, for raske hverdagsmiddager. Vi legger da frem én konkret kilde. Egne familieoppskrifter er alt godkjent |
 
-**Faglige anbefalinger vi avgjør selv innen vedtatte rammer:** hovedråvare, matkultur, vanskelighetskriterier, den enkelte kombinasjonen, rest og beslektede varer.
+**Faglige anbefalinger vi avgjør selv innen vedtatte rammer:** hovedråvare, matkultur, kriteriene for vanskelighet (ikke om anslag kan vises), den enkelte kombinasjonen, rest og beslektede varer.
 
 **Allerede vedtatt, tas ikke opp igjen:** kilder og regel for holdbarhet, ernæring over tid, etikk utenfor når delene prioriteres.
 

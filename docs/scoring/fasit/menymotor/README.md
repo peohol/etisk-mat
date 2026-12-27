@@ -35,7 +35,7 @@ vegansk er det bare to raske retter. Legges tre veganske retter med ukjent tid t
 «umulig».
 
 **6.** Søndag er dag 0. Tirsdag er dag 2 og fritt frem. Onsdag er dag 3 og krever «sjekk maten først». Fredag er dag 5 og
-avvises. 180 kr ÷ 6 = 30 kr per porsjon. Aktiv tid er 40 minutter pluss 5 til oppvarming. Å telle 80 eller 360 kr er feil.
+avvises. 180 kr ÷ 6 = 30 kr per porsjon. Tilberedningen tar 40 aktive minutter. Oppvarming, 5 minutter, føres for seg. Å telle 80 eller 360 kr er feil.
 
 **7.** 240 + 0,8 × 250 = 440 kcal. 13 + 0,8 × 9 = 20,2 g protein. 7 + 0,8 × 5 = 11 kr. Brødet gjøres klart mens suppen koker.
 

@@ -270,7 +270,9 @@
         "ingredientCostTotal": 180,
         "costPerServing": 30,
         "costPerMeal": 90,
-        "activeMinutesTotal": 45,
+        "activeMinutesCooking": 40,
+        "reheatMinutesTotal": 5,
+        "activeMinutesPerCooking": 40,
         "afterCorrection": {
           "why": "Bare to ble spist søndag og tre tirsdag. Den siste ble kastet onsdag.",
           "servingsEaten": 5,
