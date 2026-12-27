@@ -88,7 +88,8 @@ const requirement = <K extends string, T extends z.ZodRawShape>(kind: K, shape: 
 const Minutes = z.number().int().positive().max(1440);
 const Count = z.number().int().min(0).max(100);
 
-const MenuRequirementKinds = z.discriminatedUnion("kind", [
+/** Kravtypene hver for seg, for den som skal beskrive dem i et skjema. Innhold valideres med `MenuRequirement`. */
+export const MenuRequirementKinds = z.discriminatedUnion("kind", [
   requirement("avoid_allergens", { allergens: z.array(Allergen).min(1) }),
   requirement("avoid_ingredients", { ingredientIds: z.array(Id).min(1).max(100) }),
   requirement("avoid_ingredient_categories", { categories: z.array(IngredientCategory).min(1) }),

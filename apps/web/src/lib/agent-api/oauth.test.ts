@@ -1,14 +1,16 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import {
+import type { OAuthGrantStore } from "@/lib/oauth/server";
+import { imageOAuth } from "./oauth";
+
+const {
   approvedRedirect,
   authorizationServerMetadata,
   deniedRedirect,
   handleTokenRequest,
   parseAuthorizationRequest,
   protectedResourceMetadata,
-  type OAuthGrantStore,
-} from "./oauth";
+} = imageOAuth;
 
 const CLIENT = "https://chatgpt.com/oauth/abc/client.json";
 const REDIRECT = "https://chatgpt.com/connector/oauth/abc_123";

@@ -1,11 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateAgentKey, hashAgentKey } from "@etisk-mat/agent-api";
-import {
-  CONNECTION_LABEL,
-  type AuthorizationRequest,
-  type OAuthGrantStore,
-} from "@/lib/agent-api/oauth";
+import { CONNECTION_LABEL } from "@/lib/agent-api/oauth";
+import type { AuthorizationRequest, OAuthGrantStore } from "@/lib/oauth/server";
 
 /**
  * Lagringen bak innloggingen for ChatGPT (#812): `agent_oauth_tokens` og tilkoblingene i `agent_keys`. Bare

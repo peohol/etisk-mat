@@ -2,9 +2,17 @@
 
 import { useState } from "react";
 import { useActionLoading } from "@/components/NavigationLoader";
-import { answerConnection } from "./actions";
+import type { ConsentAnswer } from "@/lib/oauth/server";
 
-export function ConsentForm({ query }: { query: string }) {
+/**
+ * Ja eller nei til at en KI-tjeneste kobles til. Klienten navigerer selv, fordi nettsidens innholdsregler
+ * (form-action) ikke lar et skjema føre til et annet nettsted.
+ */
+export function ConsentForm({
+  onAnswer,
+}: {
+  onAnswer: (approved: boolean) => Promise<ConsentAnswer>;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useActionLoading(busy);
@@ -13,7 +21,7 @@ export function ConsentForm({ query }: { query: string }) {
     setBusy(true);
     setError(null);
     try {
-      const result = await answerConnection(query, approved);
+      const result = await onAnswer(approved);
       if ("url" in result) {
         window.location.assign(result.url);
         return;

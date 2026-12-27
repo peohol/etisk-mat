@@ -27,7 +27,8 @@ declare
     'ingredient_gap_hints', 'ingredient_admin_evidence', 'entity_images',
     'recipe_submissions', 'recipe_admin_state',
     'agent_keys', 'agent_tasks', 'agent_task_events',
-    'entity_image_candidates', 'agent_oauth_tokens'
+    'entity_image_candidates', 'agent_oauth_tokens',
+    'user_agent_access', 'user_agent_connections', 'user_agent_tokens'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -72,7 +73,13 @@ declare
     'agent_oauth_issue(uuid, text, text, text)',
     'agent_oauth_exchange(text, text, text, text, text, text, text)',
     'agent_oauth_refresh(text, text, text, text)',
-    'agent_key_for_access_token(text)'
+    'agent_key_for_access_token(text)',
+    'user_agent_authenticate(text)',
+    'user_agent_enabled()',
+    'user_agent_exchange(text, text, text, text, text, text)',
+    'user_agent_issue(user_agent_connections, text, text)',
+    'user_agent_refresh(text, text, text, text)',
+    'user_agent_require_enabled()'
   ];
 begin
   -- (1) + (2) tabeller finnes og har RLS aktivert.

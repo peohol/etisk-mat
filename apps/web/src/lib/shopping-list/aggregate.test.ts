@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { IngredientCategory } from "@etisk-mat/domain";
 import {
   aggregateShoppingList,
+  shoppingAmount,
   type ShoppingContribution,
   type ShoppingIngredientMeta,
 } from "./aggregate";
@@ -116,6 +117,16 @@ describe("aggregateShoppingList", () => {
     const gulrot = view.groups.flatMap((g) => g.items).find((i) => i.ingredientId === "ing-gulrot");
     expect(gulrot?.checked).toBe(true);
     expect(view.checkedCount).toBe(1);
+  });
+
+  it("sier «minst» når en av rettene ikke oppgir mengden, og fører summen som en delsum", () => {
+    const { groups, hasUnpricedItems } = build({
+      contributions: [carrot(200), { ingredientId: "ing-gulrot" }, onion(50), onion(100)],
+    });
+    expect(groups[0]!.items.map(shoppingAmount)).toEqual(["minst 200 g", "150 g"]);
+    expect(hasUnpricedItems).toBe(true);
+    const unknown = build({ contributions: [{ ingredientId: "ing-gulrot" }] });
+    expect(shoppingAmount(unknown.groups[0]!.items[0]!)).toBeNull();
   });
 
   it("navngir varene der prisen ikke kunne rettes for skall o.l. (#645)", () => {

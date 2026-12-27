@@ -1,6 +1,6 @@
-import { authorizationServerMetadata } from "@/lib/agent-api/oauth";
+import { imageOAuth } from "@/lib/agent-api/oauth";
 
 /** Metadata for innloggingen (RFC 8414: stien til utstederen kommer etter `.well-known`). */
 export const dynamic = "force-dynamic";
 
-export const GET = () => Response.json(authorizationServerMetadata());
+export const GET = () => Response.json(imageOAuth.authorizationServerMetadata());

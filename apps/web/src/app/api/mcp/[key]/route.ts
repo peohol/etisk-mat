@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { parseBearer } from "@etisk-mat/agent-api";
-import { handleMcpPost, methodNotAllowed } from "@/lib/agent-api/mcp-route";
+import { handleMcpPost } from "@/lib/agent-api/mcp-route";
+import { methodNotAllowed } from "@/lib/mcp-http";
 
 /**
  * MCP med nøkkelen i adressen (`/api/mcp/<agentnøkkel>`, ADR 0177), for egendefinerte connectorer som

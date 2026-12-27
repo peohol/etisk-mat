@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { isAdminEmail, isPublicWhenSiteClosed } from "@/lib/supabase/admin-allowlist";
+import { isPublicWhenSiteClosed, maySeeClosedSite } from "@/lib/supabase/admin-allowlist";
 import { getSessionUser } from "@/lib/supabase/session-user";
 
 /**
@@ -40,7 +40,7 @@ export async function middleware(request: NextRequest) {
   // alt utenom innloggings-/auth-flyten. Andre sendes til innloggingssiden med `neste` satt, så de
   // kommer tilbake dit de var på vei etter innlogging.
   const { pathname } = request.nextUrl;
-  if (!isPublicWhenSiteClosed(pathname) && !isAdminEmail(user?.email)) {
+  if (!isPublicWhenSiteClosed(pathname) && !maySeeClosedSite(user?.email)) {
     const loginUrl = new URL("/konto", request.url);
     loginUrl.searchParams.set("neste", `${pathname}${request.nextUrl.search}`);
     const redirect = NextResponse.redirect(loginUrl);
