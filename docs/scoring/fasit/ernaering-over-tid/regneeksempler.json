@@ -192,9 +192,7 @@
         "µg_iodine": {
           "value": 1.41,
           "complete": false,
-          "missingFoodIds": [
-            "06.685"
-          ]
+          "missingFoodIds": ["06.685"]
         },
         "mg_iron": {
           "value": 4.98,
@@ -250,24 +248,8 @@
     },
     "4-komplett-uke": {
       "scope": "complete_diet",
-      "µg_iodinePerDay": [
-        100,
-        100,
-        100,
-        100,
-        534.1,
-        100,
-        100
-      ],
-      "mg_ironPerDay": [
-        11,
-        14,
-        9,
-        16,
-        10,
-        12,
-        13
-      ],
+      "µg_iodinePerDay": [100, 100, 100, 100, 534.1, 100, 100],
+      "mg_ironPerDay": [11, 14, 9, 16, 10, 12, 13],
       "expected": {
         "µg_iodine": {
           "meanPerDay": 162.01,
@@ -326,10 +308,7 @@
           "ethics": 48.82
         }
       },
-      "priorities": [
-        "health",
-        "environment"
-      ],
+      "priorities": ["health", "environment"],
       "expectedBest": "B"
     }
   }
