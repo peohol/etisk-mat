@@ -5,7 +5,7 @@ PR-ene og [`docs/adr/`](docs/adr/). Større oppgaver er GitHub Issues med `ansva
 `prioritet:`-merker; her står bare lenken og én linje. Oppdater fila i samme PR som endringen
 (AGENTS.md). Retning: [moderniseringsplanen](docs/plans/modernisering-2026-12.md),
 [ikonverksted og visuell identitet](docs/plans/ikonverksted-og-visuell-identitet.md),
-[personlig måltidsplanlegging og bruker-MCP](docs/plans/maltidsplanlegging-og-bruker-mcp.md) og
+[periodemenyer, matvaner og bruker-MCP](docs/plans/maltidsplanlegging-og-bruker-mcp.md) og
 [pipeline-/admin-visjonen](docs/architecture/pipeline-admin-vision.md).
 
 Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/etisk-mat/issues/605)).
@@ -32,7 +32,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#839](https://github.com/peohol/etisk-mat/issues/839)) er på plass
       ([ADR 20261227-hk4j](docs/adr/20261227-hk4j-brukerens-egen-ki-agent-far-egen-lesende-tilgang.md),
       [runbook](docs/runbooks/brukerens-ki-agent.md)). Peder prøvde det i ChatGPT 27.12.2026, og
-      det virket. Etappe 2–6 venter på at Peder velger neste steg.
+      det virket. Videre arbeid følger [samlet produktplan](docs/plans/maltidsplanlegging-og-bruker-mcp.md).
+      Bare planlegging nå. Kalender og handleliste er fortsatt på pause.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)). Ny typografi, layout og illustrasjoner (fase 4 i
       [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.
