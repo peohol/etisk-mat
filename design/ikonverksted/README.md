@@ -12,6 +12,9 @@ Dette er en prototype. Ingen av ikonene brukes i appen før repo-eier har valgt 
 
 Verkstedet ligger på `/ikonverksted`, og alle ikonene samlet på `/ikonverksted/oversikt`.
 
+Forhåndsvisningen bygges fra grenen `forhandsvisning/ikonverksted`. Skyv commiten dit før arbeidsgrenen: Vercel startet ikke
+noe bygg da samme commit allerede lå på en gren som ikke bygges.
+
 ## Lage ikonene på nytt
 
 `build.mjs` skriver `svg/`, den samlede ikonfila i `apps/web/public/ikonverksted/ikoner.svg` og
