@@ -98,6 +98,7 @@ Regel 1 går foran alle de andre.
    da retten ble laget. Dette er vår tolkning; kilden sier det ikke direkte.
 6. **Frys tidlig, og bruk maten samme dag som den tines.** Tint mat skal varmebehandles (M2). Appen foreslår ikke å
    fryse på nytt: de fleste rådene EFSA gikk gjennom, fraråder det, og noen tillater det bare etter koking (E1).
+   Dette er faglig bakgrunn. Peders godkjenning av EFSA gjelder bare mat etter åpning.
 7. **Rester av rester** får ikke nye 2–4 dager. Oppvarming er ikke en ny tilberedning. Dette er en forsiktig
    tolkning; kilden omtaler det ikke.
 
@@ -180,7 +181,7 @@ Hentet 27.12.2026.
 ## Vedtatt av Peder 27. desember 2026
 
 1. **Mattilsynet er kilde for holdbarhet.**
-2. **EFSA er kilde for tid etter åpning.** Vilkårene for bruk er vurdert.
+2. **EFSA er kilde for mat etter åpning**, ikke for annet. Vilkårene for bruk er vurdert.
 3. **Rester** planlegges innen dag 2. Dag 3–4 kan velges, med «sjekk maten først». Etter dag 4 foreslås de ikke.
 
 Vilkår og avgrensning for begge kildene står i

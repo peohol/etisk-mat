@@ -1,7 +1,7 @@
 # Kildevurdering og beslutning: Mattilsynet og EFSA – holdbarhet
 
-> **Beslutningsprotokoll.** Repo-eier har godkjent begge kildene **bare for holdbarhet**. De er ikke lagt i
-> kilderegisteret ennå, fordi registeret mangler en dimensjon for holdbarhet. Den lages i etappe 4 av
+> **Beslutningsprotokoll.** Repo-eier har godkjent Mattilsynet for holdbarhet, og EFSA **bare for mat etter
+> åpning**. De er ikke lagt i kilderegisteret ennå, fordi registeret mangler en dimensjon for holdbarhet. Den lages i etappe 4 av
 > [måltidsplanleggingen](../../plans/maltidsplanlegging-og-bruker-mcp.md). Til da kan ingen data bruke dem.
 
 ## Beslutning (protokoll)
@@ -28,7 +28,8 @@
 ## EFSA
 
 - **Hva vi bruker:** bare [Guidance on date marking, part 2](https://doi.org/10.2903/j.efsa.2021.6510) (2021), om
-  tid etter åpning og ny frysing. Andre EFSA-dokumenter vurderes for seg.
+  mat etter åpning. Det dokumentet sier om ny frysing, er bare faglig bakgrunn og ikke del av godkjenningen. Andre
+  EFSA-dokumenter vurderes for seg.
 - **Vilkår**, lest i selve dokumentet: Creative Commons Navngivelse-IngenBearbeidelse (CC BY-ND). Fri bruk og
   spredning når verket siteres riktig og ikke endres eller bearbeides.
 - **Vurdering:** Vi kan bruke faglige funn, skrevet med egne ord og med kilde. Lisensen verner teksten, ikke
@@ -50,5 +51,6 @@
 ## Til Dev i etappe 4
 
 1. Lag en egen dimensjon for holdbarhet i `SourceDimension`, slik `density` ble lagt til.
-2. Før opp **to nye kilder** bare for denne dimensjonen. Ikke utvid `src-mattilsynet-opendata`: den har andre vilkår
+2. Før opp **to nye kilder** bare for denne dimensjonen, og noter at EFSA bare gjelder mat etter
+   åpning. Ikke utvid `src-mattilsynet-opendata`: den har andre vilkår
    og et annet formål.
