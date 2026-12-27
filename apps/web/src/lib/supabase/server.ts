@@ -3,6 +3,12 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSessionUser } from "./session-user";
 
+function readAuthConfig(): { url: string; anonKey: string } | null {
+  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  return url && anonKey ? { url, anonKey } : null;
+}
+
 /**
  * Server-side Supabase-klient for AUTH (cookie-basert økt) – brukes i Server Components,
  * Server Actions og Route Handlers. All auth skjer på serveren; ingen nøkler eksponeres i
@@ -13,12 +19,13 @@ import { getSessionUser } from "./session-user";
  * degraderer pent (innlogging vises som «ikke konfigurert») i miljøer uten Supabase.
  */
 export async function createSupabaseAuthClient(): Promise<SupabaseClient | null> {
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) return null;
+  const config = readAuthConfig();
+  if (!config) return null;
 
   const cookieStore = await cookies();
-  return createServerClient(url, anonKey, {
+  return createServerClient(config.url, config.anonKey, {
+    // Supabase krever at passkeys slås på i klienten så lenge funksjonen er merket som eksperimentell.
+    auth: { experimental: { passkey: true } },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -39,10 +46,24 @@ export async function createSupabaseAuthClient(): Promise<SupabaseClient | null>
 
 /** Er Supabase Auth konfigurert i dette miljøet? */
 export function isSupabaseAuthConfigured(): boolean {
-  return Boolean(
-    (process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-    (process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
-  );
+  return readAuthConfig() !== null;
+}
+
+/** Er passkeys slått på i Supabase? Uten et sikkert ja skjules de, og koden på e-post er veien inn. */
+export async function arePasskeysEnabled(): Promise<boolean> {
+  const config = readAuthConfig();
+  if (!config) return false;
+  try {
+    const response = await fetch(`${config.url}/auth/v1/settings`, {
+      headers: { apikey: config.anonKey },
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(3000),
+    });
+    const settings = (await response.json()) as { passkeys_enabled?: unknown };
+    return settings.passkeys_enabled === true;
+  } catch {
+    return false;
+  }
 }
 
 /** Innlogget bruker (id + e-post), eller null. */

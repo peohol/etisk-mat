@@ -46,6 +46,19 @@ export function friendlyAuthError(error: AuthErrorLike): string {
   switch (error.code) {
     case "otp_expired":
       return "Koden er feil eller utløpt. Bruk koden i den nyeste e-posten, eller be om en ny.";
+    case "passkey_disabled":
+      return "Passkey er ikke slått på ennå. Bruk kode på e-post.";
+    case "webauthn_credential_not_found":
+      return "Denne passkeyen hører ikke til noen konto her. Bruk kode på e-post.";
+    case "webauthn_credential_exists":
+      return "Denne enheten har alt en passkey for kontoen din.";
+    case "too_many_passkeys":
+      return "Du har lagret så mange passkeys som er tillatt. Slett en før du legger til en ny.";
+    case "webauthn_challenge_not_found":
+    case "webauthn_challenge_expired":
+      return "Det tok for lang tid. Prøv igjen.";
+    case "webauthn_verification_failed":
+      return "Passkeyen ble ikke godtatt. Prøv igjen, eller bruk kode på e-post.";
     case "email_address_invalid":
     case "validation_failed":
       return "E-postadressen ser ikke riktig ut.";

@@ -11,20 +11,14 @@ import {
   normalizeEmail,
   normalizeLoginCode,
 } from "@/lib/auth/login-code";
-import { safeNextPath } from "@/lib/auth/safe-next";
-
-export interface AuthResult {
-  error?: string;
-}
+import { NOT_CONFIGURED, type AuthResult } from "@/lib/auth/auth-result";
+import { finishLogin } from "@/lib/auth/finish-login";
 
 export interface SendCodeResult extends AuthResult {
   /** Satt når brukeren kan gå videre og skrive inn en kode. */
   email?: string;
 }
 
-const NOT_CONFIGURED: AuthResult = {
-  error: "Innlogging er ikke konfigurert i dette miljøet ennå.",
-};
 const INVALID_CODE: AuthResult = { error: "Skriv inn alle sifrene i koden fra e-posten." };
 
 /** Ber Supabase sende en engangskode. Koden, varigheten og ventetiden mellom hver kode styres der. */
@@ -49,12 +43,6 @@ export async function sendLoginCode(rawEmail: string): Promise<SendCodeResult> {
     return { email, error: "Ingen ny kode er sendt ennå. Bruk den forrige, eller vent litt." };
   }
   return { error: friendlyAuthError(error) };
-}
-
-async function finishLogin(next: string | undefined): Promise<never> {
-  revalidatePath("/", "layout");
-  // Tilbake til siden brukeren opprinnelig forsøkte å nå (satt av LoginGate), ellers kontosiden.
-  redirect(safeNextPath(next));
 }
 
 /** Andre steg: koden byttes i en innlogget økt. En kode virker bare én gang. */
