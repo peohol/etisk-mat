@@ -4,6 +4,7 @@ Kort, sann oversikt over hva som gjenstår. Ferdig arbeid står ikke her: det fi
 PR-ene og [`docs/adr/`](docs/adr/). Større oppgaver er GitHub Issues med `ansvar:`- og
 `prioritet:`-merker; her står bare lenken og én linje. Oppdater fila i samme PR som endringen
 (AGENTS.md). Retning: [moderniseringsplanen](docs/plans/modernisering-2026-12.md),
+[ikonverksted og visuell identitet](docs/plans/ikonverksted-og-visuell-identitet.md),
 [personlig måltidsplanlegging og bruker-MCP](docs/plans/maltidsplanlegging-og-bruker-mcp.md) og
 [pipeline-/admin-visjonen](docs/architecture/pipeline-admin-vision.md).
 
