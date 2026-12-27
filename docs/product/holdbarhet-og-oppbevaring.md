@@ -7,21 +7,26 @@ herfra er lagt i databasen. **Alle dager er anslag for planlegging, aldri en gar
 
 ## Kort svar
 
-- **Rester:** Mattilsynet gir et tall, 2–4 dager i kjøleskap. Det kan brukes for hele kategorien.
-- **Tint mat:** Mattilsynet sier samme dag.
-- **Åpnet yoghurt og fersk spinat:** Vi har ikke funnet noe norsk tall fra myndighetene. Utenlandske tall
-  spriker. De står her som kandidater og skal ikke brukes ennå.
+- **Rester:** Mattilsynet gir et tall, 2–4 dager i kjøleskap. Det egner seg for hele kategorien, men kan først
+  brukes når Peder har godkjent Mattilsynet som kilde for holdbarhet (valg 1 nederst).
+- **Tint mat:** Mattilsynet sier at den brukes samme dag og varmebehandles. Samme forbehold.
+- **Åpnet yoghurt:** Ingen kilde vi har lest, oppgir dager. EFSA finner at åpning normalt ikke gjør yoghurt utrygg
+  før datoen. Smak og konsistens må brukeren vurdere.
+- **Fersk spinat:** Vi har ikke noe kontrollert tall. Appen må avstå.
 - **Tørrvarer:** Ingen dager etter åpning. Datoen på pakken og tørr, lukket oppbevaring er det vi kan bygge på.
-- **Datoen på pakken gjelder bare uåpnet vare.** Den kan aldri brukes alene etter åpning.
+- **Datoen på pakken gjelder bare uåpnet vare.** Etter åpning kan grensen bli kortere, men aldri lengre.
 
 ## Slik leses tabellen
 
-- **Dag 0** er dagen hendelsen i «teller fra» skjer. «2–4 dager» for en rett laget mandag betyr onsdag–fredag.
+- **Dag 0** er dagen hendelsen i «teller fra» skjer. «2–4 dager» for en rett laget mandag betyr at anslaget
+  går ut en gang mellom onsdag og fredag. Retten kan spises fra dag 0.
+- **Dager lav** er det forsiktige anslaget for siste dag, ikke den første dagen maten kan spises.
 - **Gjelder** skiller `trygghet` (kan gjøre deg syk) fra `kvalitet` (smak og konsistens). De skal ikke blandes.
 - **Kildestatus:** `lest` = vi har lest originalen. `gjengitt` = tallet er bare sett i søketreff eller hos andre
   som gjengir kilden, og må kontrolleres i originalen før bruk.
 - Tom celle med strek betyr at kilden mangler. Det betyr aldri 0 dager.
-- Confidence følger [rubrikken](../scoring/principles.md). Under 0,5 er for svakt til å styre en plan.
+- Confidence følger [rubrikken](../scoring/principles.md). Forslag, ikke vedtatt: anslag
+  under 0,5 styrer ikke en plan.
 
 ## De fire eksemplene
 
@@ -31,8 +36,8 @@ herfra er lagt i databasen. **Alle dager er anslag for planlegging, aldri en gar
 | Fersk spinat | åpnet | kjøleskap, under 4 °C | åpnet | – | – | – | ingen funnet | – | – |
 | Spinat | fryst hjemme | −18 °C eller lavere | fryst | 90 | 365 | kvalitet | M1 (all mat) | lest | 0,5 |
 | Spinat | tint | brukes med en gang | tint | 0 | 0 | trygghet | M2 (all mat) | lest | 0,7 |
-| Yoghurt naturell | uåpnet | kjøleskap, 0–4 °C | – | dato | dato | kvalitet | datoen på pakken | – | – |
-| Yoghurt naturell | åpnet | kjøleskap, 0–4 °C | åpnet | 5 | 7 | kvalitet | K2 | gjengitt, spriker | 0,2 |
+| Yoghurt naturell | uåpnet | 4 °C eller kaldere | – | dato | dato | kvalitet | datoen på pakken | – | – |
+| Yoghurt naturell | åpnet | 4 °C eller kaldere | åpnet | – | – | kvalitet | E1, V1: ingen dager oppgitt | lest | – |
 | Yoghurt naturell | fryst eller tint | – | – | – | – | – | ingen norsk funnet | – | – |
 | Bulgur, tørr | uåpnet | tørt, under 25 °C | – | dato | dato | kvalitet | datoen på pakken, M1 | lest | 0,7 |
 | Bulgur, tørr | åpnet | tørt, lukket, under 25 °C | åpnet | – | – | kvalitet | M1 gir vilkår, ikke dager | lest | – |
@@ -40,42 +45,56 @@ herfra er lagt i databasen. **Alle dager er anslag for planlegging, aldri en gar
 | Tilberedt rest | fryst | −18 °C eller lavere | fryst | 90 | 365 | kvalitet | M1 (all mat) | lest | 0,5 |
 | Tilberedt rest | tint | brukes med en gang | tint | 0 | 0 | trygghet | M2 (all mat) | lest | 0,7 |
 
-90 og 365 dager er Mattilsynets «3–12 månader» regnet om. Det er tiden kvaliteten avtar over, ikke en grense for
-trygghet. Kilden sier at frosset mat kan være trygg «i årevis».
+90 og 365 dager er Mattilsynets «3–12 månader» regnet om. Kvaliteten avtar **etter** så lang tid, avhengig av varen.
+Det er ikke en grense for trygghet. Kilden sier at frosset mat kan være trygg «i årevis».
 
 ### Forbehold per vare
 
-**Spinat.** Frisk frukt og grønt trenger ikke datomerking (M2), så brukeren har ofte ingen dato å oppgi. Gjengitte
-tall er 1–2, 3–5 og 3–7 dager, også mellom utgaver av samme kilde. 3–5 er valgt fordi det er oppgitt for spinat og
-ligger mellom de andre. Frossen spinat er en annen vare enn fersk: i dag dekker `ing-spinat` begge, og prisen er
-hentet fra frossen (450 g). Holdbarhet må derfor knyttes til vareform, ikke bare til ingrediensen.
+**Spinat.** Hele, ferske grønnsaker trenger ikke datomerking (M2), så brukeren har ofte ingen dato å oppgi. Matvett
+skriver at ferdig oppkuttet salat holder kortere og er merket «siste forbruksdag», mens hel salat holder et par uker
+(V2). Spinat i pose er ikke nevnt, og tallene for salat kan ikke lånes. Tallene vi har sett gjengitt for spinat,
+spriker (1–2, 3–5 og 3–7 dager) og skal ikke brukes. Frossen spinat er en annen vare enn fersk: i dag dekker
+`ing-spinat` begge, og prisen er hentet fra frossen (450 g). Holdbarhet må derfor knyttes til vareform, ikke bare til
+ingrediensen.
 
-**Yoghurt.** Er merket «best før» (M2). For TINEs yoghurt naturell 500 g er holdbarhet etter åpning oppført som
-«ikke oppgitt» i Matinfo (gjengitt). Tallene vi har sett, går fra 4–5 dager til 1–2 uker. Synlig mugg betyr at hele
-begeret skal kastes (M4). Tallet gjelder ikke melk, fløte eller myk ost.
+**Yoghurt.** Er merket «best før» (M2). I EFSAs eksempel med yoghurt (pH 4,3) kan grensen etter åpning følge datoen
+på pakken, hvis ikke kvaliteten krever kortere tid (E1). Matvett skriver at åpnet yoghurt nesten sikkert får andre
+bakterier, mugg eller gjær i seg, men at det tar tid (V1). Synlig mugg betyr at hele begeret skal kastes (M4). Dette
+gjelder ikke melk, fløte eller myk ost. For langtidsholdbar melk som er pakket
+sterilt, finner EFSA at grensen må være kortere etter åpning.
 
-**Bulgur.** Er merket «best før», som mel, ris og pasta (M2). Fukt er det som ødelegger tørrvarer (M1). Kokt bulgur
-er ikke en tørrvare, men en tilberedt rest.
+**Bulgur.** Er merket «best før», som mel, ris og pasta (M2). Fukt er det som ødelegger tørrvarer (M1). Matvett
+skriver at korn kan brukes i årevis etter datoen hvis det lukter godt (V3). Kokt bulgur er ikke en tørrvare, men en
+tilberedt rest.
 
 **Tilberedt rest.** Mattilsynet sier både at det ikke går å gi en generell holdbarhet for hjemmelaget mat, og at
 restemat holder seg to til fire dager. Vi tolker 2–4 dager som en tommelfingerregel når vilkårene er fulgt: kjølt
 fra 60 til 10 °C på høyst to timer, tett emballasje og kaldt nok kjøleskap. Appen kan ikke kontrollere dette.
-**Kokt ris og pasta** er et særtilfelle: giftstoffet kan ikke luktes, smakes eller kokes bort, og Mattilsynet råder
-til å koke bare det man trenger (M1, M3). Appen bør ikke foreslå å koke ekstra ris eller pasta for å få rester.
+Matvett er mindre streng: gryter og supper opptil en uke, kjøtt og fisk kortere (V4). Vi følger Mattilsynet.
+
+**Kokt ris og pasta (forslag).** Giftstoffet kan ikke luktes, smakes eller kokes bort, og Mattilsynet råder til å
+koke bare det man trenger (M1, M3). Appen foreslår derfor aldri å koke ekstra for å få rester. Har brukeren likevel
+en rest, gjelder 2–4 dager bare når brukeren bekrefter at den ble kjølt raskt og satt i kjøleskap. Det er vår
+tolkning av M1 og M3. Har resten stått i romtemperatur, eller er det ukjent, foreslås den ikke. Da skal appen heller
+ikke si «se, lukt og smak», fordi det ikke avslører giften.
 
 ## Regler for beregningen
 
-1. **Produsentens opplysning går foran.** Står det «holdbar 5 dager etter åpning», gjelder det, også når vårt
-   anslag er lengre. Mattilsynet sier at varen da ikke er trygg etter det antallet dager (M2).
-2. **«Siste forbruksdag» er en absolutt grense.** Varen foreslås aldri etter datoen, og åpning, tilberedning eller
-   et anslag kan ikke forlenge den for råvaren. Skal den fryses, må det skje før datoen (M1).
-3. **«Best før» er ikke en grense.** Er datoen passert, kan varen foreslås med «se, lukt og smak først».
-4. **Ved åpning** velges den tidligste av anslaget etter åpning og «siste forbruksdag». Finnes ikke noe anslag, er
-   svaret «ukjent», ikke datoen på pakken.
-5. **Ved tilberedning** får retten ny tid fra tilberedningsdagen. Råvarenes datoer følger ikke med, men råvarene må
-   ha vært innenfor «siste forbruksdag» da retten ble laget.
-6. **Frysing stopper klokken for trygghet, men nullstiller den ikke.** Frys tidlig, og bruk maten samme dag som den
-   tines. Vi har ingen kilde for å fryse på nytt, så appen skal ikke foreslå det.
+Regel 1 går foran alle de andre.
+
+1. **«Siste forbruksdag» er en absolutt grense.** Varen foreslås aldri etter datoen. Verken antall dager på pakken
+   eller et anslag kan forlenge den. Skal varen fryses, må det skje før datoen (M1).
+2. **Produsentens opplysning går foran vårt anslag.** Står det «holdbar 5 dager etter åpning», gjelder det, også når
+   vårt anslag er lengre. Mattilsynet sier at varen da ikke er trygg etter det antallet dager (M2).
+3. **«Best før» er ikke en grense for uåpnet vare.** Er datoen passert, kan varen foreslås med «se, lukt og smak
+   først».
+4. **Etter åpning** gjelder den tidligste av datoen på pakken og grensen etter åpning, aldri senere enn datoen (E1).
+   Mangler grensen etter åpning, er svaret «ukjent». Foreslått unntak hvis E1 godkjennes (valg 2): yoghurt kan
+   planlegges til og med «best før», med «se, lukt og smak først».
+5. **Ved tilberedning** får retten ny tid fra tilberedningsdagen. Råvarene må ha vært innenfor «siste forbruksdag»
+   da retten ble laget. Dette er vår tolkning; kilden sier det ikke direkte.
+6. **Frys tidlig, og bruk maten samme dag som den tines.** Tint mat skal varmebehandles (M2). Appen foreslår ikke å
+   fryse på nytt: de fleste rådene EFSA gikk gjennom, fraråder det, og noen tillater det bare etter koking (E1).
 7. **Rester av rester** får ikke nye 2–4 dager. Oppvarming er ikke en ny tilberedning. Dette er en forsiktig
    tolkning; kilden omtaler det ikke.
 
@@ -89,16 +108,17 @@ til å koke bare det man trenger (M1, M3). Appen bør ikke foreslå å koke ekst
   strengere enn datoen. Vis lenke til Mattilsynets råd i stedet for et eget anslag. Appen skal ikke be om slike
   helseopplysninger for å gjøre dette; en fast merknad er nok.
 
-Å avstå betyr «sjekk varen selv». Det betyr verken at den er trygg eller at den skal kastes.
+Å avstå betyr «sjekk varen selv». Det betyr verken at den er trygg eller at den skal kastes. Unntaket er kokt ris og
+pasta med ukjent eller for varm oppbevaring: der hjelper det ikke å sjekke, og appen viser Mattilsynets råd (M3).
 
 ### Er verdier per kategori forsvarlige?
 
 | Kategori | Svar | Hvorfor |
 |---|---|---|
-| Tilberedte rester | Ja | Mattilsynet gir selv ett felles tall |
-| Fryst og tint mat | Ja | Mattilsynet gir felles råd |
-| Tørrvarer | Ja, men bare regelen «følg datoen, hold tørt» | Ingen dager etter åpning er funnet |
-| Meierivarer | Nei | Syrnet yoghurt, melk og myk ost har ulik risiko |
+| Tilberedte rester | Ja, hvis valg 1 godkjennes | Mattilsynet gir selv ett felles tall. Kokt ris og pasta har egne vilkår |
+| Fryst og tint mat | Ja, hvis valg 1 godkjennes | Mattilsynet gir felles råd |
+| Tørrvarer | Ja, hvis valg 1 godkjennes, men bare regelen «følg datoen, hold tørt» | Ingen dager etter åpning er funnet |
+| Meierivarer | Nei | EFSA får ulike svar for yoghurt og langtidsholdbar melk |
 | Grønnsaker | Nei | Bladgrønt og rotgrønnsaker er for ulike |
 | Kjøtt, fisk, egg | Nei | Bruk datoen på pakken |
 
@@ -108,14 +128,19 @@ Regnet for hånd. 4. januar 2027 er en mandag.
 
 | # | Situasjon | Riktig svar |
 |---|---|---|
-| 1 | Gryte laget 4.1., 3 av 6 porsjoner spist samme dag, resten i kjøleskap | Anslaget er 6.1.–8.1. Lunsj 6.1. er innenfor. Middag 9.1. avvises |
-| 2 | Samme gryte, 3 porsjoner fryst 5.1. og tint 20.1. | Brukes 20.1. Middag 21.1. avvises |
-| 3 | Yoghurt åpnet 4.1., best før 20.1., pakken sier 5 dager etter åpning | 9.1., ikke 20.1. |
-| 4 | Samme yoghurt, pakken sier ingenting | Ukjent, «sjekk varen». Ikke 20.1. |
-| 5 | Kjøttdeig med siste forbruksdag 6.1., åpnet 5.1., planlagt 7.1. | Avvises. Kan brukes til og med 6.1. Skal den fryses, må det skje senest 5.1. |
-| 6 | Kjøttdeigen i 5 stekt i en gryte 6.1. | Rettens anslag er 8.1.–10.1. |
-| 7 | Bulgur best før utgangen av desember 2026, uåpnet, planlagt 5.1. | Tillatt, med «se, lukt og smak først» |
-| 8 | Rest med ukjent tilberedningsdato | Ukjent. Foreslås ikke automatisk |
+| 1 | Gryte laget 4.1., 3 av 6 porsjoner spist samme dag, resten i kjøleskap | Lunsj 5.1. og 6.1. er innenfor. 7.1. og 8.1. krever «sjekk maten først». Middag 9.1. avvises |
+| 2 | Samme gryte, 3 porsjoner fryst 5.1. og tint 20.1. | Varmes og brukes 20.1. Middag 21.1. avvises |
+| 3 | Yoghurt åpnet 4.1., best før 20.1., pakken sier 5 dager etter åpning | Til og med 9.1., ikke 20.1. |
+| 4 | Samme yoghurt, pakken sier ingenting | Ukjent. Godkjennes E1: til og med 20.1., med «se, lukt og smak først» |
+| 5 | Uåpnet kjøttdeig med siste forbruksdag 6.1., planlagt 7.1. | Avvises. Kan brukes til og med 6.1. Skal den fryses, må det skje senest 5.1. |
+| 6 | Kjøttdeigen i 5 åpnet og stekt i en gryte 6.1. | Rettens dag 2 er 8.1. og dag 4 er 10.1. |
+| 7 | Kjøttdeigen i 5 åpnet 5.1., pakken sier ingenting om tiden etter åpning | Bruk 6.1. er ukjent. Bruk 7.1. avvises |
+| 8 | Vare med siste forbruksdag 6.1., åpnet 5.1., pakken sier 3 dager etter åpning | Til og med 6.1., ikke 8.1. |
+| 9 | Bulgur best før utgangen av desember 2026, uåpnet, planlagt 5.1. | Tillatt, med «se, lukt og smak først» |
+| 10 | Rest med ukjent tilberedningsdato | Ukjent. Foreslås ikke automatisk |
+
+Eksempel 1, 2 og 6 forutsetter valg 1 nederst. Delingen mellom dag 2, dag 3–4 og dag 5 i eksempel 1 og 6 forutsetter
+valg 3.
 
 ## Forslag til felter
 
@@ -143,16 +168,20 @@ Hentet 27.12.2026.
 | M3 | Mattilsynet, [Kokt ris og pasta som står fremme](https://www.mattilsynet.no/mat-og-drikke/forbrukere/kokt-ris-og-pasta-som-star-fremme-kan-lage-giftstoffer) (14.8.2023) | ris og pasta |
 | M4 | Mattilsynet, [Muggen mat og drikke](https://www.mattilsynet.no/mat-og-drikke/forbrukere/kva-gjer-du-med-muggen-mat) (13.11.2024) | mugg |
 | M5 | Mattilsynet, [Råd til eldre og risikogrupper](https://www.mattilsynet.no/mat-og-drikke/forbrukere/rad-om-trygg-mat-for-eldre-og-personer-i-risikogrupper) (3.3.2026) | når appen må avstå |
-| K1 | [NMSU E-118](https://pubs.nmsu.edu/_e/E118/) (3–5 dager) og ulike utgaver av USDAs [FoodKeeper](https://catalog.data.gov/dataset/fsis-foodkeeper-data) (1–2 og 3–7 dager). **Ikke lest i original** | fersk spinat |
-| K2 | [hvorlenge.no](https://hvorlenge.no/mat/yoghurt-apnet) (5–7 dager), Valio Sverige (4–5 dager), FoodKeeper (7–14 dager). **Ikke lest i original** | åpnet yoghurt |
-
-EFSA har en [veiledning om tid etter åpning](https://doi.org/10.2903/j.efsa.2021.6510) (2021). Etter sammendraget
-er den en beslutningsmodell for produsenter og gir ikke dager per vare. Den er ikke lest i original.
+| E1 | EFSA, [Guidance on date marking, part 2](https://doi.org/10.2903/j.efsa.2021.6510) (2021), avsnitt 3.2.2, tabell 3 og 3.3.2.5. Lest i original | tid etter åpning, ny frysing |
+| V1 | Matvett, [Yoghurt](https://www.matvett.no/brukopp-leksikon/yoghurt) | åpnet yoghurt |
+| V2 | Matvett, [Salat](https://www.matvett.no/brukopp-leksikon/salat) | oppkuttet og hel salat |
+| V3 | Matvett, [Mel, korn og tørrgjær](https://www.matvett.no/brukopp-leksikon/mel-korn-og-torrgjaer) | tørrvarer |
+| V4 | Matvett, [Middagsrester](https://www.matvett.no/brukopp-leksikon/middagsrester) | rester |
+| K1 | [NMSU E-118](https://pubs.nmsu.edu/_e/E118/) (3–5 dager) og ulike utgaver av USDAs [FoodKeeper](https://catalog.data.gov/dataset/fsis-foodkeeper-data) (1–2 og 3–7 dager). **Ikke lest i original**, nettstedet til USDA avviser oss | fersk spinat |
 
 ## Må avgjøres av Peder
 
 1. **Mattilsynet som kilde for holdbarhet.** Kilden er i dag bare godkjent for dyrevelferd. Anbefaling: ja.
-2. **FoodKeeper som ny kilde.** Den er amerikansk, men gratis og oppført med åpen lisens (CC0). Anbefaling: vent til vi har lest
-   originalen. Uten den står fersk spinat og åpnet yoghurt som «ukjent».
-3. **Hvor forsiktig planen skal være.** Anbefaling: planlegg rester innen dag 2. Dag 3–4 kan velges, med «sjekk
+2. **EFSA som ny kilde for tid etter åpning.** Vilkårene for bruk må vurderes. Anbefaling: ja. Uten den står åpnet
+   yoghurt som «ukjent».
+3. **Hvor forsiktig planen skal være med rester.** Anbefaling: planlegg innen dag 2. Dag 3–4 kan velges, med «sjekk
    maten først». Etter dag 4 foreslås de ikke.
+
+Matvett og FoodKeeper anbefales ikke som datakilder nå. Fersk spinat står derfor som «ukjent» til vi finner en bedre
+kilde.
