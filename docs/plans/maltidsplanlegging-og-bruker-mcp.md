@@ -1,43 +1,96 @@
-# Personlig måltidsplanlegging og egne oppskrifter via MCP
+# Periodemenyer, matlaging og innsikt i egne matvaner
 
-27. desember 2026 · Produkt- og gjennomføringsplan for Dev og Kunnskap
+27. desember 2026 · Felles produktplan for Dev og Kunnskap etter menypiloten
 
-Planen beskriver ønsket funksjonalitet. Den gir ingen nye driftsfullmakter og fastsetter ingen faglige vekter, holdbarhetstider eller ernæringsmål. Følg [felles regler](../../AGENTS.md) og gjeldende prosjektinstrukser.
+**Status – kun planlegging.** Piloten med lesetilgang er prøvd. Kalender og handleliste er på pause. Denne planen erstatter tidligere etapperekkefølge. Den bestiller ingen bygging, innholdsproduksjon, publisering, nye tilganger eller driftsendringer. Følg [felles regler](../../AGENTS.md), [Dev](../prosjekter/dev.md) og [Kunnskap](../prosjekter/kunnskap.md). Tall og metodeforslag nedenfor er utgangspunkt for vurdering.
 
-## Hva brukeren skal kunne gjøre
+## Målet i hverdagen
+
+Åpne appen, se dagens middag, trykk «Lag nå» og avslutt med «Ferdig!». Dette skal fungere uten oppsett, vurderingsskjema eller vedlikehold av et varelager. En som bare ønsker en kokebok, skal finne oppskrifter like lett uten en kalender. En som vil planlegge flere uker, skal kunne gjøre det direkte i appen eller i en samtale.
 
 > Planlegg middag for to voksne og ett barn mandag til søndag. Vi handler mandag og torsdag. Bruk spinaten vi har først. Vi vil ha minst tre vegetarretter, ingen koriander og høyst 30 minutter aktiv matlaging på hverdager. Prioriter helse, dyrevelferd og lite svinn. Vi spiser gjerne rester til lunsj. Behold fredagens pizza.
 
 Brukeren får en redigerbar meny med porsjoner, handledager, innkjøp, planlagt bruk av rester og en kort forklaring av kompromisser og usikre opplysninger. Ved «vi spiser ute onsdag» skal agenten kunne vise hva som endres i resten av planen, bevare låste måltider og foreslå ny bruk av utsatte varer. Brukeren kan også gi agenten en familieoppskrift og senere velge den på lik linje med andre retter.
 
-**Arbeidsdeling.** Brukerens egen agent tolker språk og bilder, foreslår retter og forklarer alternativer. Etisk mat styrer tilgang, validerer, beregner og lagrer. Samme regler og beregninger brukes i appen og via MCP. Ingen avhengighet av en bestemt modell eller betalte modellkall fra appen.
+## Hva piloten lærte oss
 
-## Gjennomføring og akseptanse
+Tallene stemte i forsøket. Agenten utelukket korianderfrø på eget initiativ og mistet falafel. Den valgte også middager uten middagsmerking. I pilotutvalget var bare 3 av 21 oppskrifter både middag og hovedrett, og 15 manglet tid. Mål dagens dekning på nytt før prioritering.
 
-Dev eier teknikk og brukerflyt. Kunnskap eier faglig grunnlag og datakvalitet. Start med trinn 1 og fagarbeidet under. Trinn 2 og 3 kan gjennomføres uavhengig etter trinn 1. Trinn 4 bygger på 3, trinn 5 på 4. Trinn 6 krever også avklart ernæringsmetode. Del hvert trinn i små leveranser med egne tester. Hold beslutninger og status i GitHub.
+**Appen komponerer, rangerer og kontrollerer hele menyen.** Agenten formidler ønsker, drøfter kompromisser og forklarer appens svar. Samme motor, rettigheter, validering og beregninger gjelder i begge grensesnitt. Appen fungerer selvstendig uten språkmodell og uten avhengighet av en bestemt leverandør.
 
-### 1. La agenten foreslå en meny med lesetilgang
+- Appen filtrerer lagrede fravalg før forslag og ved ny kontroll. Agenten skal verken hente inn listen for ordinær planlegging eller utvide den. Koriander og korianderfrø har ulike vareidentiteter. Test ingrediensfilteret isolert fra om falafel kvalifiserer som middag.
+- «Ingen aubergine denne uka» gjelder perioden. Ved tvetydig «ingen løk» returnerer appen relevante avgrensninger. Spør bare når forskjellen har betydning. Varegrupper med unntak kan vurderes senere. Slektskap alene utvider aldri et fravalg. Manglende allergenopplysninger gir ingen garanti.
+- En selvstendig middag krever både middag og hovedrett. En kvalitetssikret kombinasjon kan kvalifisere som helhet. Tilbehør alene gjør det aldri. Bruk samlet tidsforløp for kombinasjoner og kontroller alle komponenter.
+- Skill aktiv tid fra totaltid. Ukjent tid oppfyller ingen bindende tidsgrense uten dokumentert grunnlag. Vis manglende data separat fra brudd og fra for få retter.
 
-- Kartlegg eksisterende innlogging, MCP, oppskriftssøk, filtre, preferanser, «Hva kan jeg lage?» og handleliste. Se ADR 0045, 0046, 0086 og nyere endringer. Gjenbruk domenereglene. Hold brukerens verktøy adskilt fra redaksjonelt agent-API, køer og bildeopplasting.
-- Tilby avgrenset innsyn i tilgjengelige filtre og verdier, egne relevante preferanser, egen beholdning, søk og oppskriftsdetaljer. Returner stabile ID-er, porsjonsgrunnlag, lenker, datadekning og hva som mangler. Støtt kombinasjoner av eksisterende filtre, også nye kategori- og matkulturfiltre når de finnes. Oppgi eksplisitt hvilke ønsker som ikke kan kontrolleres.
-- La agenten sette sammen et forslag i samtalen. Tilby en enkel, skrivefri sjekk av oppskrifts-ID-er og kontrollerbare krav. Skill krav fra ønsker og vis hva som er oppfylt, brutt eller uavklart. Manglende allergenopplysninger gir aldri bekreftet trygghet. Total tid er ikke det samme som aktiv tid.
-- Prøv eksemplet over med testdata. Sammenlign med samme filtre i appen. Test også for få treff, motstridende krav, ukjent mengde og utilgjengelige retter. Gi konkrete alternativer uten å endre krav i det stille. En registrert ingrediens alene dokumenterer ikke at mengden rekker.
+## Rekkefølge etter en egen bestilling
 
-**Ferdig når** en bruker kan få et etterprøvbart forslag eller en presis forklaring på hindringene, uten skriving. Verifiser med to testbrukere, utløpt eller tilbakekalt tilgang og forsøk på lesing på tvers. Dokumenter hva som er testet med en virkelig MCP-klient og hva som bare er simulert.
+| Fase | Resultat som skal kunne prøves |
+| --- | --- |
+| 1. Felles grunnlag | Dev kartlegger påbegynt arbeid og beskriver måltid, tilberedning, inntak og rester. Kunnskap kartlegger dekning og prioriterer komplette middager parallelt. |
+| 2. Hverdagsflyt | Planlegg manuelt i kalenderen, se neste måltid på forsiden, flytt, lag, registrer og angre. Historikk kan bygges før motoren er klar. |
+| 3. Periodemenyer | Prøv motoren med nok kvalifiserte middager. Lagre valgt forslag i kalenderen. Samme eksempler skal fungere i app og MCP. |
+| 4. Innkjøp og svinn | Koble planen til handleliste, pakninger, beholdning, holdbarhet og rester over periodegrenser. |
+| 5. Innsikt | Vis enkel oppsummering med datadekning og valgfri fordypning. Utvid med dokumentert ernæringsmetode. |
+| 6. Personlige estimater | Prøv modeller mot en enkel referanse når det finnes nok frivillige data. |
 
-### 2. Egne oppskrifter
+MCP vurderes i hver fase. Egne oppskrifter er et separat spor. Delene nedenfor beskriver mål og prøver på tvers av fasene.
+
+## Forside og kalender
+
+- Vis dagens rett med bilde, relevant tidsestimat og «Lag nå». Vis bare tidskritiske forberedelser når de har betydning. Uten plan, tilby å finne en rett eller foreslå en meny.
+- Vis kommende måltider kompakt, med utvidelse til eksempelvis ti og valg om bare middager. Gi lett tilgang til kalender, oppskrifter, planlegging og handleliste. Hold statistikken til en kort oppsummering.
+- La brukeren lage torsdagens rett tirsdag. Tilby å bytte dagene, flytte tirsdagsretten eller ta den ut. Vurder [Smett](https://github.com/peohol/smett) for dra-og-slipp begge steder. Tilby samme handlinger med trykk og tastatur. Vis relevante følger for varer, låser og innkjøp før større endringer. Bevar manuelle valg og tilby angre.
+- Prøv på mobil med både tom og full kalender. Sikt mot null trykk for å se dagens rett, ett for å starte og ett for å registrere. Undersøk også om brukeren forstår utfallet og kan rette feil. Ingen gjentatte påminnelser om valgfrie data.
+
+## Fra plan til historikk
+
+Skill forkastet forslag, planlagt måltid, faktisk tilberedning, spiste porsjoner og kasserte rester. Knytt dem sammen med stabil identitet og oppskriftsversjon. Registrer også spontan matlaging. Endring av fremtidig plan må bevare historikken.
+
+«Ferdig!» registrerer laget nå én gang. Vis «Vurder · Rediger · Angre» uten obligatorisk dialog. La brukeren endre tidspunkt og porsjoner, oppgi aktiv og samlet tid, vanskelighet, smak og ønske om gjentakelse. Tid i matlagingsmodus kan foreslås og korrigeres. Skill antatt inntak fra bekreftet inntak. Ingen registrering betyr ukjent.
+
+Lav smaksvurdering reduserer sannsynligheten for gjentakelse betydelig. «Ikke foreslå igjen» utelukker retten inntil valget oppheves. Den kan fortsatt finnes manuelt. Privat smak påvirker anbefalinger og holdes utenfor faglige skårer.
+
+**Kontroll.** Seks porsjoner laget søndag, tre spist søndag og tre onsdag gir én tilberedning og to måltider. Før råvarer og tilberedningstid én gang. Fordel kostnad og belastning på porsjoner uten dobbelttelling. Vis eventuell oppvarming og kassering separat. Test retting og angre etter delvis bruk.
+
+## Motor for hele perioden
+
+- Planlegg valgfritt datointervall med ulike porsjoner, måltidstyper, handledager, faste unntak og låser. Håndhev absolutte krav først. Et ønske som «helst raskt» kan vektes. «Maks 30 minutter» er bindende.
+- Bruk gode standardvalg. Lagre personlige vekter og tillat midlertidig overstyring for helse, dyrevelferd, miljø, ernæringsdekning, svinn, pris, variasjon, tidsbruk og smak. Gjør skalaene sammenlignbare og unngå å telle samme hensyn både direkte og gjennom etikkskår. Vektene endrer aldri faglige målinger.
+- Hent inspirasjon fra [Nanomols historiske utjevning](https://github.com/peohol/nanomol/blob/main/docs/personal.md). Ved hver beregning teller nylige og hyppige gjentakelser mer. Vurder rett, hovedråvare, matkultur og rettstype med justerbar horisont og avtakende betydning. Ta med kjente rester, vurderinger og ernæringsbidrag. Skill låst fremtidig plan fra faktisk historikk. Forkastede forslag teller aldri som spist.
+- Vis beste funn først. Tilby noen reelt forskjellige alternativer ved behov, med konsekvenser i kroner, minutter og andre forståelige enheter. Bytt én dag med resten låst eller optimer åpne dager på nytt. Godkjenning legger valgt plan i kalenderen én gang.
+- Ved konflikt, vis hva som hindrer løsningen. Beregn hvilke enkeltendringer som faktisk hjelper før de foreslås. Bevar kravene til brukeren velger. Skill påvist umulighet, mangelfulle data og utløpt søketid. Oppgi aldri bevist optimum uten dekning.
+- Sammenlign en enkel referansemetode med aktuelle optimeringsmetoder på små tilfeller med kjent beste løsning og realistiske perioder. Mål kravbrudd, kvalitet, variasjon, kjøretid og driftskostnad. Vis at en delt råvare kan gjøre to retter bedre samlet. Velg metode først etter vurdering.
+
+## MCP som alternativ inngang
+
+Ta utgangspunkt i [lesepiloten](../../TODO.md) og eksisterende innlogging, filtre og kontroll. Vurder alle brukerfunksjoner, også innstillinger, brukerstøtte, historikk, statistikk og retting. Hold redaksjonelt agent-API, køer og bildeopplasting adskilt. Eksponer bare relevante valg og nødvendige data innenfor brukerens tilgang.
+
+Appen skal kunne beskrive gjeldende alternativer, betydning, standarder, avhengigheter og mulighet for angre fra samme grunnlag som hjelpetekstene. Agenten kan oversette «vi spiser ensformig» til en undersøkelse av relevant historikk, simulere økt variasjon med fast fredagspizza og vise virkningen før lagring. Skill simulering, denne perioden og varige endringer. Et spørsmål gir ingen fullmakt til å endre. Utfør entydige bestillinger uten gjentatt bekreftelse innenfor fullmaktene. Vis resultat og korrigering også i appen.
+
+## Innsikt og personalisering
+
+Vis kort utvikling for eksempelvis siste 30 dager mot foregående 30, med antall registrerte måltider. La brukeren velge periode og undersøke bidrag fra konkrete retter. Skill planer, tilberedninger og registrert inntak. Bruk relevante nevnere, som kostnad per porsjon og aktiv tid per tilberedning. Sammenlign like perioder og vis hull, antakelser og endringer i beregningsgrunnlaget.
+
+Dekk helse, dyrevelferd, miljø, samlet etikk, ernæring, pris, svinn, variasjon, enkelhet, tidsbruk og smak der grunnlaget tillater det. Vis små, gjennomførbare forbedringer med beregnet effekt, gjerne blant retter brukeren liker. Unngå moralske karakteristikker, konkurranser og mas.
+
+Start med oppskriftens anslag. Vurder deretter erfaringer fra sammenlignbare tilberedninger og egne erfaringer. Sammenlign en enkel persentilmetode med modeller som deler informasjon mellom brukere og retter. Undersøk porsjoner, utstyr, teknikk, øvelse, selvseleksjon og forskjeller i vurderingsskala. Modeller aktiv tid, totaltid og ordnet vanskelighetsgrad separat. Test treffsikkerhet på senere måltider, også for nye brukere og retter. Vis avrundede intervaller når de er pålitelige. Et estimat er ingen garanti for en absolutt frist. Avklar eventuell tidsmargin før bruk i motoren.
+
+Skill valgene for historikk, personlige anbefalinger og bidrag til felles estimater. Gjør grunnfunksjonene nyttige uten deling. Planlegg dataminimering, sletting, innsyn, tilgang og vern av små grupper. Forklar faktisk bruk og hva som eventuelt sendes til en valgt agent. Verifiser dataflyten før løfter om at data blir i appen.
+
+## Egne oppskrifter
 
 Agenten henter gjeldende, versjonerte registreringsregler og strukturerer brukerens tekst eller bilde. Appen foreslår ingredienskoblinger, validerer utkastet og returnerer konkrete rettelser. Gjenbruk enheter, utstyr, kategorier, porsjoner, fremgangsmåte og kildefelt. Registrer brukerens opphav og skill original fra foreslåtte endringer. Ukjente ingredienser kan stå åpne i private utkast. Vis konsekvensene for beregninger og allergenfiltre.
 
 **Ferdig når** en privat oppskrift kan opprettes, rettes, finnes igjen og brukes i planen med tydelig datastatus. Eventuelt bilde arver samme tilgang. Test at en annen bruker heller ikke får treff, bilde eller detaljer via direkte ID. Deling er et senere, aktivt valg. Forslag til offisiell samling går gjennom ordinær kilde-, rettighets- og publiseringskontroll. Ingen automatisk opprettelse av felles ingrediensdata.
 
-### 3. Kalender og handleliste
+## Kalender og handleliste
 
 Lagre dato, måltidstype, rett og versjon, porsjoner til tilberedning og til spising, eventuelle rester, handledager og låste valg. Tillat fridager, faste måltider og flere retter per måltid. Skill forslag fra lagret plan. Utled handlebehov fra planen med eksisterende summering og dokumenterte omregninger. Bevar tidligere handlelister, manuelle tillegg og relevante avkrysninger.
 
 **Ferdig når** brukeren kan lagre en uke, flytte eller bytte én rett og se endringen i handlelisten før lagring. To retter som deler en råvare skal bare miste bidraget fra den som fjernes. En ny beregning skal ikke endre historisk forbruk.
 
-### 4. Beholdning, holdbarhet og matsvinn
+## Beholdning, holdbarhet og matsvinn
 
 Behold hurtigvalget «har hjemme». Legg frivillig til mengde, enhet, omtrentlig verdi, kjøps- og åpningsdato, oppbevaring, datomerking og brukerens «bruk først». Skill flere beholdninger av samme vare. Skill også mellom råvarer og tilberedte porsjoner. Gi brukeren mulighet til å korrigere «en halv brokkoli» uten krav om veiing.
 
@@ -51,24 +104,19 @@ Beregn i tidsrekkefølge for hvert alternativ.
 
 **Regneprøve med fiktive data.** Mandag finnes 50 g spinat. Tre retter trenger 75, 50 og 125 g. Én pakke på 200 g gir akkurat nok hvis datoene tillater det. Fjernes den midterste retten, gjenstår 50 g som trenger en ny plan. Hvis pakken ikke kan brukes frem til siste rett, skal løsningen forkastes eller endres. Test også at seks tilberedte porsjoner fordelt på to måltider à tre belaster råvarene én gang.
 
-### 5. Sammenlign hele planer
-
-La appen både vurdere agentens forslag og foreslå alternativer. Håndhev absolutte krav først. La brukeren prioritere helse, dyrevelferd, øvrig etikk, miljø, svinn, pris, variasjon, smak og tidsbruk. Unngå dobbelttelling når en samlet skår allerede inkluderer delmål. Skill personlige preferanser fra faglige skårer.
-
-Begynn med en enkel, reproduserbar sammenligning på et lite datasett. Mål kvalitet og kjøretid mot kjente løsninger før valg av mer avansert optimering. Skill «ingen løsning funnet innen tiden» fra påvist umulighet. Vis gjerne to eller tre reelt ulike alternativer i naturlige enheter og forklar hva brukeren vinner og gir avkall på.
-
-**Ferdig når** en kombinasjon som utnytter samme pakke kan foretrekkes fremfor isolert høyt rangerte retter, og ingen lav pris eller høy skår kompenserer for brudd på absolutte krav. Vis usikkerhet når et budsjett ikke kan verifiseres.
-
-### 6. Ernæringsmessig vurdering over tid
+## Ernæringsmessig vurdering over tid
 
 Skill mellom bidraget fra utvalgte måltider, en plan supplert med kjente faste måltider og et komplett planlagt kosthold. Beregn per person og spist porsjon med dokumenterte referanser og relevante tidsvinduer. Skill planlagt fra faktisk inntak. Ikke fordel husstandens total likt uten grunnlag. Hold næringsdekning, kostholdskvalitet og variasjon fra hverandre. Bruk underliggende data fremfor gjennomsnitt av rettsskårer.
 
 **Ferdig når** en middagsmeny aldri fremstilles som dokumentert heldagsdekning, manglende næringsverdier ikke regnes som null, og en restelunsj teller på dagen den spises. Verifiser mot uavhengige regneeksempler fra Kunnskap.
 
-## Fagarbeid som kan starte straks
+## Arbeidsdeling og kontrollgrunnlag
 
-Dev koordinerer én konkret overlevering til Kunnskap gjennom GitHub og prosjektmelding. Kunnskap leverer først et lite kildebelagt prøvegrunnlag, med tydelig markerte hull.
+Dev kartlegger gjenbruk, beskriver flyt og databehov og samler avhengigheter. Kunnskap vurderer kilder, innhold og metoder. Samordne gjennom prosjektmeldinger ved senere bestilling. Faglige og normative valg legges frem for Peder.
 
+- Mål hvor mange hele perioder som kan fylles med varierte retter under realistiske krav. Vurder 40–50 komplette middager som første arbeidsmål. Prioriter manglende kategorier og tider, raske vegetariske og veganske retter, ulike matkulturer og kvalitetssikrede kombinasjoner. Dokumenter kilde, metode, porsjoner og usikkerhet. Ikke fyll hull med gjetninger.
+- Prøv eksemplet øverst, bytt kun onsdag og prøv så vegansk med ti minutters totaltid på alle åpne dager. Sjekk umulige krav, manglende data og forskjellen mellom aktiv og samlet tid. Sammenlign app og MCP med samme grunnlag. Test at simulering ikke skriver, at endret vekting bevarer historiske skårer og at gjentatte forespørsler ikke flytter samme måltid to ganger.
+- Test to brukere, tilbakekalt tilgang og direkte referanser på tvers. Skill faktiske klientprøver fra simuleringer.
 - Sammenlign spinat, en åpnet meierivare, en tørrvare og en tilberedt rest. Beskriv varetilstand, lagringsvilkår, datomerking, hvilke tidsanslag som kan brukes og når appen må avstå. Angi kilder, usikkerhet og om kategoriverdier er forsvarlige.
 - Kontroller eksempler på pakningsstørrelser, løssalg, spiselig andel og pris. Skill avrenning og uspiselige deler fra spiselig svinn.
 - Foreslå metode og kontrollregnestykker for ernæring, tidsvinduer, manglende data og overlapp mellom skårer. Skill dokumenterte funn fra normative valg. Følg kildepolicyen og meld avklaringsbehov samlet.
