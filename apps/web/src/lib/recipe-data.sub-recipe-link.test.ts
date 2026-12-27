@@ -75,6 +75,43 @@ describe("previewSubRecipeLink (#758)", () => {
     expect(isRecipeExcluded(item, avoid("ing-mvt-gulrot"))).toBe(false);
   });
 
+  it("tar med allergener og varer fra en underoppskrift uten mengde", () => {
+    const creamy = recipe("saus", "Rømmesaus", [
+      milliliters("ing-mvt-lok", 100),
+      milliliters("ing-mvt-melk", 100),
+    ]);
+    const toTaste = (subRecipeId: string): Recipe => ({
+      ...dip,
+      ingredients: [
+        {
+          ingredientId: "ing-pico-de-gallo",
+          displayUnit: "g",
+          unspecifiedQuantity: true,
+          optional: false,
+          subRecipeId,
+        },
+      ],
+    });
+    const view = (subRecipeId: string) =>
+      pipelineRecipeView(
+        toTaste(subRecipeId),
+        SEED_BORROW_EXPANSION,
+        new Map([[creamy.id, creamy]]),
+      );
+
+    const found = view("saus");
+    expect(found.allergens.certain).toContain("melk");
+    expect(found.diet).toBe("vegetarisk");
+    expect(found.allIngredients.map(({ name }) => name)).toContain("Løk");
+    expect(found.ingredientsKnown).toBe(true);
+
+    // Finnes ikke underoppskriften, er innholdet ukjent.
+    const missing = view("finnes-ikke");
+    expect(missing.allergens.unknown).toHaveLength(1);
+    expect(missing.diet).toBeNull();
+    expect(missing.ingredientsKnown).toBe(false);
+  });
+
   it("sier på norsk hva som mangler", () => {
     const lacking = recipe("relish", "Løkrelish", [
       ...relish.ingredients,

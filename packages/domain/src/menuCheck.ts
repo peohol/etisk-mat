@@ -88,7 +88,7 @@ const requirement = <K extends string, T extends z.ZodRawShape>(kind: K, shape: 
 const Minutes = z.number().int().positive().max(1440);
 const Count = z.number().int().min(0).max(100);
 
-export const MenuRequirement = z.discriminatedUnion("kind", [
+const MenuRequirementKinds = z.discriminatedUnion("kind", [
   requirement("avoid_allergens", { allergens: z.array(Allergen).min(1) }),
   requirement("avoid_ingredients", { ingredientIds: z.array(Id).min(1).max(100) }),
   requirement("avoid_ingredient_categories", { categories: z.array(IngredientCategory).min(1) }),
@@ -117,6 +117,10 @@ export const MenuRequirement = z.discriminatedUnion("kind", [
     text: z.string().trim().min(1).max(300).describe("Et ønske ingen av de andre typene dekker."),
   }),
 ]);
+export const MenuRequirement = MenuRequirementKinds.refine(
+  (item) => item.kind !== "category" || (item.min ?? 0) <= (item.max ?? Infinity),
+  { message: "min kan ikke være større enn max.", path: ["min"] },
+);
 export type MenuRequirement = z.infer<typeof MenuRequirement>;
 
 /** Det kontrollen trenger å vite om en oppskrift. */
@@ -128,8 +132,8 @@ export interface MenuRecipe {
   allergens: RecipeAllergens;
   /** Kostmerket når det er sikkert, ellers null. */
   diet: "vegansk" | "vegetarisk" | null;
-  /** Er alle varene kjent? Hvis ikke, kan kostmerket ikke avgjøres. */
-  dietKnown: boolean;
+  /** Er alle varene kjent? Hvis ikke, kan vi ikke bekrefte at noe mangler i retten. */
+  ingredientsKnown: boolean;
   /** Forbeholdet når kostmerket avhenger av hvilken vare som kjøpes. */
   dietCondition: string | null;
   categories?: RecipeCategories | undefined;
@@ -183,6 +187,9 @@ const meals = (count: number) => plural(count, "måltid", "måltider");
 const lower = (text: string) => text.toLocaleLowerCase("nb");
 const unique = <T>(items: readonly T[]): T[] => [...new Set(items)];
 
+const UNKNOWN_CONTENT = "Vi kjenner ikke alle varene i retten.";
+/** Majones har egg, men er registrert som saus. Det må sies når en vare ikke er funnet. */
+const COMPOSITE_CAVEAT = "Hva sammensatte varer som sauser og brød er laget av, er ikke vurdert.";
 const NO_RECIPE = "Måltidet er ikke en av våre oppskrifter, så det kan ikke kontrolleres.";
 
 function avoidAllergens(recipe: MenuRecipe, avoided: readonly Allergen[]): Verdict {
@@ -212,14 +219,15 @@ function avoidIngredients(
   isAvoided: (ingredient: MenuRecipe["ingredients"][number]) => boolean,
 ): Verdict {
   const found = recipe.ingredients.filter(isAvoided);
-  return found.length === 0
-    ? met()
-    : broken(`Inneholder ${andList.format(unique(found.map(({ name }) => lower(name))))}.`);
+  if (found.length > 0) {
+    return broken(`Inneholder ${andList.format(unique(found.map(({ name }) => lower(name))))}.`);
+  }
+  return recipe.ingredientsKnown ? met() : unclear(UNKNOWN_CONTENT);
 }
 
 function hasDiet(recipe: MenuRecipe, wanted: "vegansk" | "vegetarisk"): Verdict {
   if (recipe.diet === "vegansk" || recipe.diet === wanted) return met();
-  if (!recipe.dietKnown) return unclear("Vi kjenner ikke alle varene i retten.");
+  if (!recipe.ingredientsKnown) return unclear(UNKNOWN_CONTENT);
   // Et forbehold om vegansk sier også at retten kan være vegetarisk; et forbehold om vegetarisk sier ingenting
   // om vegansk.
   const condition = recipe.dietCondition;
@@ -242,7 +250,9 @@ function hasScore(recipe: MenuRecipe, dimension: MenuScoreDimension, min: number
   const score = recipe.scores[dimension];
   if (score === undefined) return unclear("Skåren mangler.");
   if (score.preliminary) return unclear("Skåren er foreløpig og bygger på lite data.");
-  return score.value >= min ? met() : broken(`Skåren er ca. ${Math.round(score.value)}.`);
+  // Sammenlignes slik den vises, så «ca. 70» aldri er under 70.
+  const shown = Math.round(score.value);
+  return shown >= min ? met() : broken(`Skåren er ca. ${shown}.`);
 }
 
 const inCategory = (recipe: MenuRecipe, category: RecipeCategoryId): Verdict => {
@@ -251,7 +261,10 @@ const inCategory = (recipe: MenuRecipe, category: RecipeCategoryId): Verdict => 
   return ids.includes(category) ? met() : broken("Hører ikke til kategorien.");
 };
 
-type Outcome = Omit<RequirementResult, "requirement">;
+interface Outcome extends Omit<RequirementResult, "requirement"> {
+  /** Kravet er brutt uansett hvilke måltider som kommer i tillegg. */
+  lasting?: true;
+}
 
 const judge = (slot: Slot, check: (recipe: MenuRecipe) => Verdict): Verdict =>
   slot.recipe === null ? unclear(NO_RECIPE) : check(slot.recipe);
@@ -268,7 +281,8 @@ function every(
   });
   const count = (status: MenuStatus) => findings.filter((item) => item.status === status).length;
   if (count("brutt") > 0) {
-    return { status: "brutt", reason: `Brutt av ${meals(count("brutt"))}.`, findings };
+    const reason = `Brutt av ${meals(count("brutt"))}.`;
+    return { status: "brutt", reason, findings, lasting: true };
   }
   if (count("uavklart") > 0) {
     const reason = `Kan ikke avgjøres for ${meals(count("uavklart"))}.`;
@@ -292,9 +306,10 @@ function counted(
   ].join(" og ");
   const reason = `${meals(sure)} passer${open.length > 0 ? `, og ${meals(open.length)} kan ikke avgjøres` : ""}. Ønsket er ${wanted}.`;
   const possible = sure + open.length;
-  if ((min !== undefined && possible < min) || (max !== undefined && sure > max)) {
-    return { status: "brutt", reason, findings: [] };
+  if (max !== undefined && sure > max) {
+    return { status: "brutt", reason, findings: [], lasting: true };
   }
+  if (min !== undefined && possible < min) return { status: "brutt", reason, findings: [] };
   if ((min !== undefined && sure < min) || (max !== undefined && possible > max)) {
     const findings = open.map(({ slot, reason }): MenuFinding => ({
       entry: slot.index,
@@ -333,7 +348,8 @@ function withinPrice(slots: readonly Slot[], nok: number): Outcome {
   const { low, high, complete } = menuPrice(slots);
   const findings: MenuFinding[] = [];
   if (low > nok) {
-    return { status: "brutt", reason: "Selv det laveste prisanslaget er over beløpet.", findings };
+    const reason = "Selv det laveste prisanslaget er over beløpet.";
+    return { status: "brutt", reason, findings, lasting: true };
   }
   if (!complete) {
     const reason = "Noe i menyen mangler pris, så anslaget er et minstebeløp.";
@@ -348,6 +364,8 @@ function withinPrice(slots: readonly Slot[], nok: number): Outcome {
       }
     : { status: "uavklart", reason: "Beløpet ligger inne i det usikre prisanslaget.", findings };
 }
+
+const UNCHECKED_MEALS = "Måltidene uten oppskrift hos oss kan ikke kontrolleres.";
 
 function usesIngredients(
   slots: readonly Slot[],
@@ -364,7 +382,7 @@ function usesIngredients(
     return slots.some(({ recipe }) => recipe === null)
       ? {
           status: "uavklart",
-          reason: `${reason} Måltidene uten oppskrift hos oss kan ikke kontrolleres.`,
+          reason: `${reason} ${UNCHECKED_MEALS}`,
           findings: [],
         }
       : { status: "brutt", reason, findings: [] };
@@ -374,7 +392,13 @@ function usesIngredients(
       uses(id).every(({ entry }) => entry.date !== undefined && entry.date > by),
     );
     if (late.length > 0) {
-      return { status: "brutt", reason: `${by} er før ${names(late)} blir brukt.`, findings: [] };
+      const reason = `${by} er før ${names(late)} blir brukt.`;
+      const mayBeUsed = slots.some(
+        ({ entry, recipe }) => recipe === null && (entry.date === undefined || entry.date <= by),
+      );
+      return mayBeUsed
+        ? { status: "uavklart", reason: `${reason} ${UNCHECKED_MEALS}`, findings: [] }
+        : { status: "brutt", reason, findings: [] };
     }
     const undated = ingredientIds.filter(
       (id) => !uses(id).some(({ entry }) => entry.date !== undefined && entry.date <= by),
@@ -393,17 +417,18 @@ function usesIngredients(
 
 function noRepeats(slots: readonly Slot[]): Outcome {
   const seen = new Set<string>();
-  const findings = slots.flatMap(({ index, recipe }): MenuFinding[] => {
-    if (recipe === null) return [];
-    if (!seen.has(recipe.id)) {
-      seen.add(recipe.id);
+  const findings = slots.flatMap(({ index, entry, recipe }): MenuFinding[] => {
+    const title = recipe?.title ?? entry.title ?? "";
+    const key = recipe === null ? `tittel:${lower(title)}` : `oppskrift:${recipe.id}`;
+    if (!seen.has(key)) {
+      seen.add(key);
       return [];
     }
-    return [{ entry: index, status: "brutt", reason: `${recipe.title} er med flere ganger.` }];
+    return [{ entry: index, status: "brutt", reason: `${title} er med flere ganger.` }];
   });
   return findings.length > 0
-    ? { status: "brutt", reason: "Samme oppskrift er med flere ganger.", findings }
-    : { status: "oppfylt", reason: "Ingen oppskrift er med to ganger.", findings };
+    ? { status: "brutt", reason: "Samme rett er med flere ganger.", findings, lasting: true }
+    : { status: "oppfylt", reason: "Ingen rett er med to ganger.", findings };
 }
 
 function check(
@@ -422,14 +447,14 @@ function check(
       return every(
         slots,
         (recipe) => avoidIngredients(recipe, ({ id }) => requirement.ingredientIds.includes(id)),
-        "Ingen av rettene har disse ingrediensene.",
+        `Ingen av varene i oppskriftene er registrert som ${andList.format(requirement.ingredientIds.map((id) => lower(nameOf(id))))}. ${COMPOSITE_CAVEAT}`,
       );
     case "avoid_ingredient_categories":
       return every(
         slots,
         (recipe) =>
           avoidIngredients(recipe, ({ category }) => requirement.categories.includes(category)),
-        `Ingen av rettene har ${andList.format(requirement.categories.map((c) => lower(INGREDIENT_CATEGORY_LABELS_NB[c])))}.`,
+        `Ingen av varene i oppskriftene er registrert i gruppen ${andList.format(requirement.categories.map((c) => `«${INGREDIENT_CATEGORY_LABELS_NB[c]}»`))}. ${COMPOSITE_CAVEAT}`,
       );
     case "diet":
       return requirement.min === undefined
@@ -479,45 +504,87 @@ function check(
   }
 }
 
-/** Varer som både skal brukes og unngås. Et av valgene må endres av brukeren, aldri av oss. */
+/**
+ * Varer som skal unngås alle dagene de kan brukes. Et av valgene må endres av brukeren, aldri av oss.
+ */
 function findConflicts(
   requirements: readonly MenuRequirement[],
   nameOf: (id: string) => string,
 ): string[] {
-  const avoided = new Set(
-    requirements.flatMap((item) => (item.kind === "avoid_ingredients" ? item.ingredientIds : [])),
-  );
+  const avoidedDays = (id: string) =>
+    new Set(
+      requirements.flatMap((item) =>
+        item.kind === "avoid_ingredients" && item.ingredientIds.includes(id)
+          ? (item.weekdays ?? WEEKDAYS)
+          : [],
+      ),
+    );
   const both = requirements.flatMap((item) =>
-    item.kind === "use_ingredients" ? item.ingredientIds.filter((id) => avoided.has(id)) : [],
+    item.kind === "use_ingredients"
+      ? item.ingredientIds.filter((id) => {
+          const avoided = avoidedDays(id);
+          return (item.weekdays ?? WEEKDAYS).every((day) => avoided.has(day));
+        })
+      : [],
   );
   return unique(both).map((id) => `${nameOf(id)} skal både brukes og unngås.`);
 }
 
+/** Id-er i forslaget som ikke finnes. Å hoppe over dem ville gitt en falsk bekreftelse. */
+export class UnknownMenuReferenceError extends Error {
+  constructor(
+    readonly recipeIds: readonly string[],
+    readonly ingredientIds: readonly string[],
+  ) {
+    super(
+      [
+        ...(recipeIds.length > 0 ? [`Ukjente oppskrifter: ${recipeIds.join(", ")}.`] : []),
+        ...(ingredientIds.length > 0 ? [`Ukjente ingredienser: ${ingredientIds.join(", ")}.`] : []),
+      ].join(" "),
+    );
+    this.name = "UnknownMenuReferenceError";
+  }
+}
+
 /**
- * Kontrollerer menyen mot kravene og ønskene. Kalleren har slått opp alle oppskriftene; en ukjent id er en feil i
- * forslaget og skal meldes før kontrollen, ikke hoppes over.
+ * Kontrollerer menyen mot kravene og ønskene. Kalleren har slått opp oppskriftene og kjenner navnet på alle
+ * ingrediensene. En ukjent id gir `UnknownMenuReferenceError`.
  */
 export function checkMenu(
   entries: readonly MenuEntry[],
   requirements: readonly MenuRequirement[],
   recipesById: ReadonlyMap<string, MenuRecipe>,
-  nameOf: (ingredientId: string) => string,
+  ingredientName: (ingredientId: string) => string | undefined,
 ): MenuCheck {
-  const slots = entries.map((entry, index): Slot => {
-    const recipe = entry.recipeId === undefined ? null : recipesById.get(entry.recipeId);
-    if (recipe === undefined) throw new Error(`Ukjent oppskrift i menyen: ${entry.recipeId}`);
-    return { index, entry, recipe };
-  });
+  const unknownRecipes = entries.flatMap(({ recipeId }) =>
+    recipeId === undefined || recipesById.has(recipeId) ? [] : [recipeId],
+  );
+  const unknownIngredients = requirements.flatMap((item) =>
+    "ingredientIds" in item
+      ? item.ingredientIds.filter((id) => ingredientName(id) === undefined)
+      : [],
+  );
+  if (unknownRecipes.length + unknownIngredients.length > 0) {
+    throw new UnknownMenuReferenceError(unique(unknownRecipes), unique(unknownIngredients));
+  }
+  const nameOf = (id: string) => ingredientName(id) ?? id;
+  const slots = entries.map((entry, index): Slot => ({
+    index,
+    entry,
+    recipe: recipesById.get(entry.recipeId ?? "") ?? null,
+  }));
   const results = requirements.map((requirement): RequirementResult => {
     const { weekdays } = requirement;
-    if (weekdays === undefined) return { requirement, ...check(requirement, slots, nameOf) };
     const affected = slots.filter(
-      ({ entry }) => entry.date !== undefined && weekdays.includes(weekdayOf(entry.date)),
+      ({ entry }) =>
+        weekdays === undefined ||
+        (entry.date !== undefined && weekdays.includes(weekdayOf(entry.date))),
     );
-    const outcome = check(requirement, affected, nameOf);
-    // Uten dato vet vi ikke om et måltid er omfattet. Bare et måltid som selv bryter kravet, avgjør det likevel.
-    const undated = slots.filter(({ entry }) => entry.date === undefined);
-    if (undated.length > 0 && !outcome.findings.some(({ status }) => status === "brutt")) {
+    const { lasting, ...outcome } = check(requirement, affected, nameOf);
+    // Uten dato vet vi ikke om et måltid er omfattet. Bare et brudd som flere måltider ikke kan rette opp, står.
+    const undated =
+      weekdays === undefined ? [] : slots.filter(({ entry }) => entry.date === undefined);
+    if (undated.length > 0 && !lasting) {
       const findings = undated.map(({ index }): MenuFinding => ({
         entry: index,
         status: "uavklart",
@@ -527,7 +594,7 @@ export function checkMenu(
       return { requirement, status: "uavklart", reason, findings };
     }
     if (affected.length === 0) {
-      const reason = "Menyen har ingen måltider de dagene.";
+      const reason = "Menyen har ingen måltider dette gjelder.";
       return { requirement, status: "uavklart", reason, findings: [] };
     }
     return { requirement, ...outcome };

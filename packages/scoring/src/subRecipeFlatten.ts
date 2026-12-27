@@ -95,8 +95,11 @@ export function ingredientIdsWithSubRecipes(
   ];
 }
 
-/** Linjene skårene bygger på, slik de står i oppskriften eller underoppskriften de kommer fra. */
-function linesWithSubRecipes(
+/**
+ * Linjene i en rett, slik de står i oppskriften eller underoppskriften de kommer fra, uavhengig av mengde.
+ * En linje som fortsatt har `subRecipeId`, peker på en underoppskrift som ikke finnes, så innholdet er ukjent.
+ */
+export function linesWithSubRecipes(
   recipe: Recipe,
   recipesById: ReadonlyMap<string, Recipe>,
 ): RecipeIngredient[] {

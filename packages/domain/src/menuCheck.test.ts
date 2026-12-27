@@ -24,7 +24,7 @@ const recipe = (id: string, overrides: Partial<MenuRecipe> = {}): MenuRecipe => 
   ingredients: [],
   allergens: { certain: [], varying: [], unknown: [] },
   diet: null,
-  dietKnown: true,
+  ingredientsKnown: true,
   dietCondition: null,
   scores: {},
   servings: 4,
@@ -64,6 +64,7 @@ const RECIPES = [
     allergens: { certain: [], varying: [], unknown: ["karripasta"] },
     price: { low: 15, high: 25, complete: false },
   }),
+  recipe("gryte", { ingredientsKnown: false }),
 ];
 const byId = new Map(RECIPES.map((item) => [item.id, item]));
 
@@ -79,7 +80,7 @@ const run = (entries: MenuEntry[], ...requirements: Loose[]) =>
     entries,
     requirements.map((item) => MenuRequirement.parse({ level: "krav", ...item })),
     byId,
-    (id) => NAMES[id] ?? id,
+    (id) => NAMES[id],
   );
 const one = (entries: MenuEntry[], requirement: Loose) => run(entries, requirement).results[0]!;
 
@@ -113,6 +114,27 @@ describe("allergener og ingredienser", () => {
       one(menu("torsk"), { kind: "avoid_ingredient_categories", categories: ["fisk_skalldyr"] })
         .status,
     ).toBe("brutt");
+  });
+
+  it("bekrefter ikke at noe mangler når en vare er ukjent, og sier hva som er kontrollert", () => {
+    const requirements: Loose[] = [
+      { kind: "avoid_ingredients", ingredientIds: ["koriander"] },
+      { kind: "avoid_ingredient_categories", categories: ["kjøtt"] },
+    ];
+    for (const requirement of requirements) {
+      const ok = one(menu("spinatpai"), requirement);
+      expect(ok.status).toBe("oppfylt");
+      expect(ok.reason).toContain("sammensatte varer");
+      expect(one(menu("gryte"), requirement).status).toBe("uavklart");
+    }
+  });
+
+  it("stopper på en feilskrevet ingrediens i stedet for å bekrefte den", () => {
+    for (const kind of ["avoid_ingredients", "use_ingredients"] as const) {
+      expect(() => run(menu("spinatpai"), { kind, ingredientIds: ["koriandr"] })).toThrow(
+        "koriandr",
+      );
+    }
   });
 });
 
@@ -148,7 +170,7 @@ describe("antall vegetarretter", () => {
   });
 
   it("avgjør ikke kostmerket når en vare er ukjent", () => {
-    const unknown = new Map([["x", recipe("x", { dietKnown: false })]]);
+    const unknown = new Map([["x", recipe("x", { ingredientsKnown: false })]]);
     const requirement = MenuRequirement.parse({ kind: "diet", level: "krav", diet: "vegansk" });
     expect(checkMenu([{ recipeId: "x" }], [requirement], unknown, String).status).toBe("uavklart");
   });
@@ -189,6 +211,33 @@ describe("tid", () => {
     // Et måltid som selv bryter kravet, er brutt uansett.
     expect(one([...menu("linsegryte"), undated], requirement).status).toBe("brutt");
   });
+
+  it("lar et brudd stå når flere måltider ikke kan rette det opp", () => {
+    // Mandagens torsk koster minst 40 kr og er én vegetarrett for lite.
+    const entries: MenuEntry[] = [...menu("torsk"), { recipeId: "spinatpai" }];
+    const monday = { weekdays: ["mandag"] };
+    expect(one(entries, { kind: "max_price", nok: 39, ...monday }).status).toBe("brutt");
+    expect(one(entries, { kind: "diet", diet: "vegetarisk", min: 1, ...monday }).status).toBe(
+      "uavklart",
+    );
+    const dinner = recipe("middag", {
+      categories: { meals: ["middag"], servingRoles: [], dishTypes: [] },
+    });
+    const atMost = MenuRequirement.parse({
+      kind: "category",
+      level: "krav",
+      category: "middag",
+      max: 0,
+      ...monday,
+    });
+    const result = checkMenu(
+      [{ date: day(0), recipeId: "middag" }, { recipeId: "middag" }],
+      [atMost],
+      new Map([["middag", dinner]]),
+      () => undefined,
+    );
+    expect(result.status).toBe("brutt");
+  });
 });
 
 describe("skår og pris", () => {
@@ -227,6 +276,8 @@ describe("bruk av varer", () => {
     expect(one(entries, { ...spinach, by: day(1) }).status).toBe("oppfylt");
     expect(one(entries, { ...spinach, by: day(0) }).status).toBe("brutt");
     expect(one([{ recipeId: "spinatpai" }], { ...spinach, by: day(0) }).status).toBe("uavklart");
+    const early: MenuEntry = { date: day(0), title: "Rester" };
+    expect(one([early, ...entries], { ...spinach, by: day(0) }).status).toBe("uavklart");
   });
 
   it("holder saken åpen når et måltid ikke er en av våre oppskrifter", () => {
@@ -253,11 +304,34 @@ describe("hele menyen", () => {
     expect(result.results.map(({ status }) => status)).toEqual(["brutt", "oppfylt"]);
   });
 
+  it("melder bare konflikt når varen skal unngås alle dagene den kan brukes", () => {
+    const conflicts = (avoid: string[][], use?: string[]) =>
+      run(
+        menu("linsegryte"),
+        ...avoid.map((weekdays): Loose => ({
+          kind: "avoid_ingredients",
+          ingredientIds: ["koriander"],
+          weekdays,
+        })),
+        {
+          kind: "use_ingredients",
+          ingredientIds: ["koriander"],
+          ...(use ? { weekdays: use } : {}),
+        },
+      ).conflicts.length;
+    expect(conflicts([["tirsdag"]], ["mandag"])).toBe(0);
+    expect(conflicts([["tirsdag"]])).toBe(0);
+    expect(conflicts([["tirsdag"]], ["mandag", "tirsdag"])).toBe(0);
+    expect(conflicts([["mandag"], ["tirsdag"]], ["mandag", "tirsdag"])).toBe(1);
+  });
+
   it("finner gjentakelser og lar ukjente ønsker stå åpne", () => {
     expect(one(menu("torsk", "torsk"), { kind: "no_repeats" })).toMatchObject({
       status: "brutt",
       findings: [{ entry: 1 }],
     });
+    expect(one([PIZZA, { title: "fredagspizza" }], { kind: "no_repeats" }).status).toBe("brutt");
+    expect(one([PIZZA, { title: "Rester" }], { kind: "no_repeats" }).status).toBe("oppfylt");
     expect(one(menu("torsk"), { kind: "other", text: "Barnet liker det" }).status).toBe("uavklart");
   });
 
@@ -268,5 +342,11 @@ describe("hele menyen", () => {
   it("krever enten en oppskrift eller en tittel", () => {
     expect(MenuEntry.safeParse({}).success).toBe(false);
     expect(MenuEntry.safeParse({ recipeId: "a", title: "b" }).success).toBe(false);
+  });
+
+  it("bekrefter ikke en tom meny, og avviser et umulig antall", () => {
+    expect(run([], { kind: "no_repeats" }).status).toBe("uavklart");
+    const range = { kind: "category", level: "krav", category: "middag", min: 3, max: 2 };
+    expect(MenuRequirement.safeParse(range).success).toBe(false);
   });
 });
