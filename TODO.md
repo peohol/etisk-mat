@@ -31,6 +31,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       på plass. Gjenstår: tilgang for brukere
       ([#838](https://github.com/peohol/etisk-mat/issues/838)) og verktøyene
       ([#839](https://github.com/peohol/etisk-mat/issues/839)). Etappe 2–6 venter på evaluering av piloten.
+- [ ] Egen ikonstil: tre familier er tegnet og kan sammenlignes i ikonverkstedet
+      ([formspråk og vurdering](design/ikonverksted/formsprak.md)). Venter på at Peder velger retning;
+      deretter fase 4 i [planen](docs/plans/ikonverksted-og-visuell-identitet.md).
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og
