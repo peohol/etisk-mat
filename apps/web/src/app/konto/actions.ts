@@ -74,11 +74,21 @@ export async function verifyLoginCode(
   return finishLogin(next);
 }
 
-export async function signOut(): Promise<void> {
+async function endSession(scope: "local" | "global"): Promise<never> {
   const client = await createSupabaseAuthClient();
-  if (client) await client.auth.signOut();
+  if (client) await client.auth.signOut({ scope });
   revalidatePath("/", "layout");
   redirect("/konto");
+}
+
+/** Logger ut bare her, så man fortsatt er innlogget på de andre enhetene sine. */
+export async function signOut(): Promise<void> {
+  await endSession("local");
+}
+
+/** For en mistet eller delt enhet: avslutter alle øktene til brukeren. */
+export async function signOutEverywhere(): Promise<void> {
+  await endSession("global");
 }
 
 /** Tabeller eid av brukeren – ryddes ved kontosletting (ingen FK til auth.users, så manuelt). */

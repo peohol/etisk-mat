@@ -167,7 +167,8 @@ export function LoginForm({ next }: { next?: string }) {
       )}
 
       <p className="em-faint" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 12 }}>
-        Vi lagrer bare e-postadressen din, ikke navn, adresse eller andre personopplysninger.
+        Du holder deg innlogget på denne enheten til du logger ut. Vi lagrer bare e-postadressen
+        din, ikke navn, adresse eller andre personopplysninger.
       </p>
     </div>
   );
