@@ -10,7 +10,7 @@ name: E2E-testbatteri (Playwright)
 # PR-er.
 #
 # Siden er stengt for alle unntatt innloggede admins (ADR 0166). Innholdstestene kjører derfor som en
-# KORTLIVET testadmin som opprettes med tilfeldig passord (via service-nøkkelen) før testene og
+# KORTLIVET testadmin som opprettes (via service-nøkkelen) før testene og
 # slettes etterpå, og som bare er admin i appen på denne runneren (apps/web/e2e/support/miljo.ts).
 # Egne tester sjekker at uinnloggede faktisk stenges ute. U9/U10 med vanlig testbruker hopper over
 # seg selv uten E2E_USER_*-legitimasjon.
@@ -73,9 +73,7 @@ jobs:
           # kortlivet; E2E_USER_* gater U9/U10 for vanlig bruker.
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
-          E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
-          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: pnpm --filter @etisk-mat/web test:e2e
       # Sporingsfilene kan inneholde økter og sider bare admin skal se, og artefakter kan lastes ned av alle
       # som kan lese repoet. Derfor lagres de kryptert.

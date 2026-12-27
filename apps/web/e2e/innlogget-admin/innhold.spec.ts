@@ -11,7 +11,7 @@
  * tom (test.skip med begrunnelse), i stedet for å feile falskt.
  *
  * U9/U10 (registrering/innlogging, favoritter/handleliste) krever testbruker-legitimasjon og ligger
- * i uinnlogget/konto.spec.ts (gated på E2E_USER_EMAIL/E2E_USER_PASSWORD).
+ * i uinnlogget/konto.spec.ts (gated på E2E_USER_EMAIL).
  */
 import { expect, test, type Page } from "@playwright/test";
 

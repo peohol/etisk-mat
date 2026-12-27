@@ -1074,7 +1074,7 @@ export function RecipeDetail({
         </div>
 
         <aside className="emd-detail__rail">
-          {/* Næringsinnhold med faneknapp-veksling (samme «em-flaps»-system som Logg inn/Ny konto)
+          {/* Næringsinnhold med faneknapp-veksling («em-flaps»)
               mellom «Per porsjon» og «Per 100 g». Begge viser absolutt verdi + % av anbefalt inntak. */}
           <div>
             <div style={{ marginBottom: 12 }}>

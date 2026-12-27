@@ -2,145 +2,93 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import {
+  friendlyAuthError,
+  isSendLimit,
+  normalizeEmail,
+  normalizeLoginCode,
+} from "@/lib/auth/login-code";
 import { safeNextPath } from "@/lib/auth/safe-next";
-import { resolveSiteUrl } from "@/lib/site-url";
 
-export interface AuthFormState {
+export interface AuthResult {
   error?: string;
-  message?: string;
 }
 
-const NOT_CONFIGURED: AuthFormState = {
+export interface SendCodeResult extends AuthResult {
+  /** Satt når brukeren kan gå videre og skrive inn en kode. */
+  email?: string;
+}
+
+const NOT_CONFIGURED: AuthResult = {
   error: "Innlogging er ikke konfigurert i dette miljøet ennå.",
 };
+const INVALID_CODE: AuthResult = { error: "Skriv inn alle sifrene i koden fra e-posten." };
 
-function readCredentials(formData: FormData): { email: string; password: string } | null {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  if (!email || !password) return null;
-  return { email, password };
-}
-
-/** Oversetter kjente Supabase-feil til norsk klartekst (uten å lekke tekniske detaljer). */
-function friendlyAuthError(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "Feil e-post eller passord.";
-  if (m.includes("already registered")) return "E-postadressen er allerede registrert.";
-  if (m.includes("password should be at least")) return "Passordet er for kort (minst 6 tegn).";
-  if (m.includes("rate limit")) return "For mange forsøk – vent litt og prøv igjen.";
-  return "Noe gikk galt. Prøv igjen.";
-}
-
-export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const client = await createSupabaseAuthClient();
-  if (!client) return NOT_CONFIGURED;
-  const credentials = readCredentials(formData);
-  if (!credentials) return { error: "Oppgi både e-post og passord." };
-  // Bekreft passord: skrivefeil i et skjult felt skal ikke gi en konto man ikke kommer inn på.
-  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
-  if (credentials.password !== passwordConfirm) return { error: "Passordene er ikke like." };
-
-  const { data, error } = await client.auth.signUp(credentials);
-  if (error) return { error: friendlyAuthError(error.message) };
-  // Med e-postbekreftelse på gir signUp en bruker uten økt; ellers er man innlogget med en gang.
-  if (data.session === null) {
-    return {
-      message:
-        "Konto opprettet. Sjekk e-posten din og klikk på bekreftelseslenken før du logger inn.",
-    };
-  }
-  revalidatePath("/", "layout");
-  // Tilbake til siden brukeren opprinnelig forsøkte å nå (satt av LoginGate), ellers kontosiden.
-  redirect(safeNextPath(formData.get("neste")?.toString()));
-}
-
-export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const client = await createSupabaseAuthClient();
-  if (!client) return NOT_CONFIGURED;
-  const credentials = readCredentials(formData);
-  if (!credentials) return { error: "Oppgi både e-post og passord." };
-
-  const { error } = await client.auth.signInWithPassword(credentials);
-  if (error) return { error: friendlyAuthError(error.message) };
-  revalidatePath("/", "layout");
-  // Tilbake til siden brukeren opprinnelig forsøkte å nå (satt av LoginGate), ellers kontosiden.
-  redirect(safeNextPath(formData.get("neste")?.toString()));
+/** Ber Supabase sende en engangskode. Koden, varigheten og ventetiden mellom hver kode styres der. */
+async function requestCode(client: SupabaseClient, email: string, shouldCreateUser: boolean) {
+  const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser } });
+  return error;
 }
 
 /**
- * «Glemt passord»: sender en e-post med lenke som til slutt lander på /auth/reset (der brukeren
- * setter nytt passord). Svarer ALLTID nøytralt («hvis adressen er registrert …») – uavhengig av om
- * e-posten finnes – så skjemaet ikke kan brukes til å sjekke hvem som har konto.
- *
- * `redirectTo` bygges fra den KANONISKE side-URL-en (resolveSiteUrl → SITE_URL/VERCEL_*), ALDRI fra
- * request-headere (Origin/Host/X-Forwarded-*). Header-avledning ville latt en angriper forgifte
- * reset-lenken (peke den mot eget domene) ved å sende offerets e-post med forfalsket Host. Kanonisk
- * URL fjerner den avhengigheten helt; Supabase sin redirect-allowlist er uansett andre forsvarslinje.
- *
- * Lenkeflyt: «Reset password»-e-postmalen bør peke på token_hash-flyten
- * (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/reset`) –
- * den virker også når e-posten åpnes i en annen nettleser/enhet. `redirectTo` under er fallback
- * for standardmalen ({{ .ConfirmationURL }}): da går lenken via /auth/callback (PKCE-kodeflyt),
- * som KUN virker i nettleseren som ba om lenken, og redirect-URL-en må stå i Supabase sin
- * allowlist (Authentication → URL Configuration).
+ * Første steg i innloggingen. Finnes ikke kontoen, opprettes den når koden bekreftes. Svaret er det samme
+ * enten adressen har konto eller ikke, så skjemaet kan ikke brukes til å finne ut hvem som har det.
  */
-export async function requestPasswordReset(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
+export async function sendLoginCode(rawEmail: string): Promise<SendCodeResult> {
   const client = await createSupabaseAuthClient();
   if (!client) return NOT_CONFIGURED;
-  const email = String(formData.get("email") ?? "").trim();
-  if (!email) return { error: "Oppgi e-postadressen din." };
-
-  const { error } = await client.auth.resetPasswordForEmail(email, {
-    redirectTo: `${resolveSiteUrl()}/auth/callback?next=/auth/reset`,
-  });
-  // Rate limit er verdt å vise; alt annet får det nøytrale svaret (ingen e-post-enumerering).
-  if (error && error.message.toLowerCase().includes("rate limit")) {
-    return { error: "For mange forsøk – vent litt og prøv igjen." };
+  const email = normalizeEmail(rawEmail);
+  if (!email) return { error: "E-postadressen ser ikke riktig ut." };
+  const error = await requestCode(client, email, true);
+  if (!error) return { email };
+  // Har brukeren nettopp fått en kode, gjelder den fortsatt: gå videre, men si at ingen ny er sendt.
+  if (isSendLimit(error)) {
+    return { email, error: "Ingen ny kode er sendt ennå. Bruk den forrige, eller vent litt." };
   }
-  return {
-    message:
-      "Hvis adressen er registrert hos oss, har vi sendt en e-post med lenke for å sette nytt passord.",
-  };
+  return { error: friendlyAuthError(error) };
 }
 
-/**
- * Endrer passordet for den innloggede brukeren. Krever nåværende passord (verifiseres ved å
- * re-autentisere – `signInWithPassword` feiler ved feil passord), og at de to nye feltene er like.
- * userId/økt kommer fra cookien; ingenting tas fra klienten utover passordene selv.
- */
-export async function changePassword(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
+async function finishLogin(next: string | undefined): Promise<never> {
+  revalidatePath("/", "layout");
+  // Tilbake til siden brukeren opprinnelig forsøkte å nå (satt av LoginGate), ellers kontosiden.
+  redirect(safeNextPath(next));
+}
+
+/** Andre steg: koden byttes i en innlogget økt. En kode virker bare én gang. */
+export async function verifyLoginCode(
+  rawEmail: string,
+  rawCode: string,
+  next?: string,
+): Promise<AuthResult> {
   const client = await createSupabaseAuthClient();
   if (!client) return NOT_CONFIGURED;
-  const user = await getAuthenticatedUser();
-  if (!user) return { error: "Du er ikke logget inn." };
+  const email = normalizeEmail(rawEmail);
+  const token = normalizeLoginCode(rawCode);
+  if (!email || !token) return INVALID_CODE;
 
-  const currentPassword = String(formData.get("currentPassword") ?? "");
-  const password = String(formData.get("password") ?? "");
-  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
-  if (!currentPassword || !password) return { error: "Fyll ut både nåværende og nytt passord." };
-  if (password !== passwordConfirm) return { error: "Passordene er ikke like." };
-  if (password === currentPassword) return { error: "Det nye passordet må være ulikt det gamle." };
+  const { error } = await client.auth.verifyOtp({ email, token, type: "email" });
+  if (error) return { error: friendlyAuthError(error) };
+  return finishLogin(next);
+}
 
-  // Verifiser nåværende passord (re-autentisering). Feil passord → tydelig, avgrenset feilmelding.
-  const { error: signInError } = await client.auth.signInWithPassword({
-    email: user.email,
-    password: currentPassword,
-  });
-  if (signInError) return { error: "Feil nåværende passord." };
-
-  const { error } = await client.auth.updateUser({ password });
-  if (error) return { error: friendlyAuthError(error.message) };
-
-  revalidatePath("/konto");
-  return { message: "Passordet er endret." };
+/** Midlertidig reserve til kodene er bekreftet i drift (ADR 0047, tillegg 2026-12-26). */
+export async function signInWithPassword(
+  rawEmail: string,
+  password: string,
+  next?: string,
+): Promise<AuthResult> {
+  const client = await createSupabaseAuthClient();
+  if (!client) return NOT_CONFIGURED;
+  const email = normalizeEmail(rawEmail);
+  if (!email || typeof password !== "string" || !password) {
+    return { error: "Oppgi både e-post og passord." };
+  }
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) return { error: friendlyAuthError(error) };
+  return finishLogin(next);
 }
 
 export async function signOut(): Promise<void> {
@@ -158,29 +106,44 @@ const USER_OWNED_TABLES = [
   "shopping_lists",
 ] as const;
 
+/** Sender koden som bekrefter sletting. Adressen kommer fra økten, aldri fra klienten. */
+export async function sendDeletionCode(): Promise<AuthResult> {
+  const user = await getAuthenticatedUser();
+  if (!user) return { error: "Du er ikke logget inn." };
+  const client = await createSupabaseAuthClient();
+  if (!client) return NOT_CONFIGURED;
+  const error = await requestCode(client, user.email, false);
+  if (!error) return {};
+  // Den forrige koden kan være brukt opp av innloggingen, så her må man vente på en ny.
+  return {
+    error: isSendLimit(error)
+      ? "Vi kan ikke sende en ny kode ennå. Vent et minutt og prøv igjen."
+      : friendlyAuthError(error),
+  };
+}
+
 /**
  * Sletter brukerens konto OG alle data knyttet til den (vurderinger, favoritter, preferanser).
  * Krever service_role (auth.admin). Logger ut og sender til /konto etterpå.
  *
- * Handlingen er UGJENKALLELIG, så vi krever re-autentisering med nåværende passord (samme mønster
- * som changePassword). Da holder det ikke med en kapret økt/CSRF alene for å slette kontoen; man må
- * kjenne passordet. Passordet tas kun til verifisering og lagres/logges aldri.
+ * Handlingen er UGJENKALLELIG, så vi krever en ny engangskode på e-post. Da holder det ikke med en
+ * kapret økt alene for å slette kontoen; man må også ha tilgang til e-posten.
  */
-export async function deleteAccount(currentPassword: string): Promise<AuthFormState> {
+export async function deleteAccount(rawCode: string): Promise<AuthResult> {
   const user = await getAuthenticatedUser();
   if (!user) return { error: "Du er ikke logget inn." };
 
-  const password = typeof currentPassword === "string" ? currentPassword : "";
-  if (!password) return { error: "Skriv inn passordet ditt for å bekrefte slettingen." };
-
-  // Re-autentiser: feil passord → avbryt før noe slettes.
+  const token = normalizeLoginCode(rawCode);
+  if (!token) return INVALID_CODE;
   const authClientForCheck = await createSupabaseAuthClient();
   if (!authClientForCheck) return NOT_CONFIGURED;
-  const { error: reauthError } = await authClientForCheck.auth.signInWithPassword({
+  const { data: verified, error: codeError } = await authClientForCheck.auth.verifyOtp({
     email: user.email,
-    password,
+    token,
+    type: "email",
   });
-  if (reauthError) return { error: "Feil passord." };
+  if (codeError) return { error: friendlyAuthError(codeError) };
+  if (verified.user?.id !== user.id) return { error: "Noe gikk galt. Prøv igjen." };
 
   const admin = createSupabaseAdminClient();
   if (!admin) return NOT_CONFIGURED;

@@ -92,6 +92,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#639](https://github.com/peohol/etisk-mat/issues/639), ADR 0179).
 - [ ] Sikkerhetsherding: Supabase-dashbordet, avhengigheter, Actions og CSP
       ([#611](https://github.com/peohol/etisk-mat/issues/611), middels).
+- [ ] Innlogging med engangskode på e-post i stedet for passord (Peder 26.12.2026, ADR 0047). Gjenstår: bekrefte
+      kodene i drift, og deretter fjerne passordfeltet og de lagrede passordene.
 - [x] Sikkerhetskopier og testrapporter krypteres før de lagres i GitHub (ADR 0183, tillegg 26.12.2026).
 - [x] En ingrediens uten vekt («1 pakke spinat») stopper publisering som en egen sak, går til agentene
       og navngis i vurderingene, også i publiserte oppskrifter

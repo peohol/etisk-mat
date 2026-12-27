@@ -750,7 +750,7 @@
   border-radius: 999px;
 }
 
-/* Kort med «flapper» (faner) festet øverst — brukes på Konto (Logg inn / Ny konto). */
+/* Kort med «flapper» (faner) festet øverst — brukes på næringsinnholdet i oppskriften. */
 .em-flaps {
   display: flex;
   gap: 6px;

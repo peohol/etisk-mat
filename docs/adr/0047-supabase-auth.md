@@ -49,3 +49,23 @@ Registreringsskjemaet sier dette eksplisitt.
 - **Kontosletting** (`deleteAccount`): server-handling med service_role (`auth.admin.deleteUser`).
   Sletter først brukerens data (user_ratings/favorites/user_preferences – ingen FK til auth.users),
   deretter selve auth-brukeren. To-trinns bekreftelse i UI.
+
+## Tillegg (2026-12-26): engangskode på e-post i stedet for passord
+
+Peder bestilte 26.12.2026 at passord avvikles. Beslutning:
+
+1. **Innlogging skjer med en engangskode på e-post** (`signInWithOtp` og `verifyOtp`). Ett skjema for nye og
+   eksisterende kontoer, og samme svar enten adressen har konto eller ikke. En ny konto opprettes når koden
+   bekreftes.
+2. **E-posten har bare en kode, ingen lenke.** E-postfiltre åpner lenker på forhånd og ville brukt den opp, og
+   koden virker selv om e-posten leses på en annen enhet. Malen ligger i `supabase/templates/engangskode.html`,
+   og innstillingene i [runbooken](../runbooks/innlogging-med-engangskode.md).
+3. **Åtte siffer og ti minutters varighet.** Supabase begrenser antall forsøk per adresse på nettet, ikke per
+   konto, så lengden er det som gjør gjetting urealistisk.
+4. **Sletting av konto bekreftes med en ny kode**, så en kapret økt alene ikke er nok.
+5. **Overgang i to steg:** passord ligger igjen som reserve til kodene er bekreftet i drift. Deretter fjernes
+   passordfeltet, og de lagrede passordene erstattes med tilfeldige verdier ingen kjenner.
+
+Registrering med passord, passordbytte, «Glemt passord» og rutene `/auth/callback` og `/auth/reset` er fjernet.
+Den som mister tilgangen til e-posten sin, kommer ikke inn på kontoen. Det gjaldt også før, fordi nytt passord
+ble satt via e-post.

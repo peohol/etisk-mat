@@ -4,9 +4,8 @@ import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/s
 import { loadIngredientSearchItems } from "@/lib/search-data";
 import { toServerPreferences } from "@/lib/preferences/types";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
-import { AuthForms } from "./AuthForms";
-import { ChangePasswordForm } from "./ChangePasswordForm";
 import { DeleteAccount } from "./DeleteAccount";
+import { LoginForm } from "./LoginForm";
 import { SubstitutionPreferences } from "./SubstitutionPreferences";
 import { loadPreferences } from "./preferences-actions";
 import { signOut } from "./actions";
@@ -24,13 +23,12 @@ export default async function KontoPage({
   searchParams: Promise<{
     feil?: string;
     slettet?: string;
-    passordEndret?: string;
     neste?: string;
   }>;
 }) {
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
-  const { feil, slettet, passordEndret, neste } = await searchParams;
+  const { feil, slettet, neste } = await searchParams;
 
   // Globale bytteregler lagres i brukerpreferansene (Supabase for innloggede).
   const userPrefs = user ? await loadPreferences() : null;
@@ -62,17 +60,13 @@ export default async function KontoPage({
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         {feil === "bekreftelse" ? (
           <CaveatBox warn icon="alert">
-            Bekreftelseslenken virket ikke (utløpt eller allerede brukt). Logg inn under, eller be
-            om en ny lenke ved å registrere deg på nytt.
+            Lenken virket ikke (utløpt eller allerede brukt). Logg inn med en ny kode under.
           </CaveatBox>
         ) : null}
         {slettet === "1" ? (
           <CaveatBox icon="check">
             Kontoen din er slettet. Takk for at du prøvde Etisk mat.
           </CaveatBox>
-        ) : null}
-        {passordEndret === "1" ? (
-          <CaveatBox icon="check">Passordet er endret, og du er logget inn.</CaveatBox>
         ) : null}
 
         {!configured ? (
@@ -101,12 +95,10 @@ export default async function KontoPage({
               ingredients={searchIngredients}
             />
 
-            <ChangePasswordForm />
-
             <DeleteAccount />
           </div>
         ) : (
-          <AuthForms next={neste} />
+          <LoginForm next={neste} />
         )}
       </div>
     </div>

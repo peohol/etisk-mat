@@ -4,11 +4,11 @@
  *
  * Siden er stengt for alle unntatt innloggede admins NÅR Supabase er konfigurert (samme vilkår som
  * middleware). Da kan innholdstestene bare kjøre som innlogget admin. Admin-økten skaffes slik:
- *   1. E2E_ADMIN_EMAIL/E2E_ADMIN_PASSWORD satt → bruk den eksisterende testbrukeren.
- *   2. Ellers, med SUPABASE_SERVICE_ROLE_KEY → en KORTLIVET testadmin per kjøring: opprettes med
- *      tilfeldig passord før testene og slettes etterpå. Den er admin KUN i appen som testene selv
+ *   1. E2E_ADMIN_EMAIL satt → bruk den eksisterende testbrukeren.
+ *   2. Ellers → en KORTLIVET testadmin per kjøring: opprettes før testene og slettes etterpå. Den er admin KUN i appen som testene selv
  *      starter (e-posten legges til ADMIN_EMAILS for den prosessen), aldri i den deployerte siden.
- *   3. Ingen av delene → oppsettet feiler med en tydelig melding (aldri falskt grønt).
+ *   3. Ingen av delene, eller ingen SUPABASE_SERVICE_ROLE_KEY → oppsettet feiler med en tydelig melding (aldri falskt grønt).
+ * Innloggingen bruker et engangstoken laget med service-nøkkelen (testadmin.ts), så ingen e-post sendes.
  */
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -34,9 +34,15 @@ export function isEphemeralAdminEmail(email: string | undefined): boolean {
   return email !== undefined && EPHEMERAL_PATTERN.test(email);
 }
 
+/** Tilgangen som trengs for å lage engangstokener. Null uten service-nøkkel. */
+export function authAdminAccess(): { serviceRoleKey: string; url: string } | null {
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  return serviceRoleKey && supabaseUrl ? { serviceRoleKey, url: supabaseUrl } : null;
+}
+
 export type AdminSessionMode =
   | { kind: "not-needed" }
-  | { kind: "existing"; email: string; password: string }
+  | { kind: "existing"; email: string; serviceRoleKey: string; url: string }
   | { kind: "ephemeral"; email: string; serviceRoleKey: string; url: string }
   | { kind: "unavailable"; reason: string };
 
@@ -47,25 +53,24 @@ export type AdminSessionMode =
  */
 export function adminSessionMode(): AdminSessionMode {
   if (!siteIsClosed) return { kind: "not-needed" };
-  if (env.E2E_ADMIN_EMAIL && env.E2E_ADMIN_PASSWORD) {
-    return { kind: "existing", email: env.E2E_ADMIN_EMAIL, password: env.E2E_ADMIN_PASSWORD };
+  const access = authAdminAccess();
+  if (env.E2E_ADMIN_EMAIL && access) {
+    return { kind: "existing", email: env.E2E_ADMIN_EMAIL, ...access };
   }
   // Kortlivet admin forutsetter at testene starter appen selv (ellers blir den ikke admin der).
-  if (env.SUPABASE_SERVICE_ROLE_KEY && supabaseUrl && !env.E2E_BASE_URL) {
+  if (access && !env.E2E_BASE_URL) {
     env.E2E_EPHEMERAL_ADMIN_EMAIL ??= `e2e-admin-${randomUUID()}@${EPHEMERAL_DOMAIN}`;
     return {
       kind: "ephemeral",
       email: env.E2E_EPHEMERAL_ADMIN_EMAIL,
-      serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
-      url: supabaseUrl,
+      ...access,
     };
   }
   return {
     kind: "unavailable",
     reason:
-      "Siden er stengt for ikke-admins (ADR 0166), men verken E2E_ADMIN_EMAIL/E2E_ADMIN_PASSWORD " +
-      "eller SUPABASE_SERVICE_ROLE_KEY (uten E2E_BASE_URL) er satt – innholdstestene kan ikke " +
-      "logge inn.",
+      "Siden er stengt for ikke-admins (ADR 0166). Innholdstestene trenger SUPABASE_SERVICE_ROLE_KEY for å " +
+      "logge inn, og E2E_ADMIN_EMAIL i tillegg når E2E_BASE_URL er satt.",
   };
 }
 

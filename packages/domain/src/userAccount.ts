@@ -6,7 +6,7 @@ import { IngredientPreferences } from "./ingredientPreferences";
  * Det innloggede brukerlaget – bevisst MINIMALT med personopplysninger (ADR 0046).
  *
  * Vi lagrer kun det som trengs for funksjonene: en id (= auth-bruker-id) og e-post som brukernavn.
- * INGEN navn, adresse, telefon, profilbilde e.l. Selve e-post/passord forvaltes av auth-laget
+ * INGEN navn, adresse, telefon, profilbilde e.l. Selve e-posten forvaltes av auth-laget
  * (Supabase Auth); her speiler `UserProfile` bare id + e-post for visning/kobling.
  */
 export const UserProfile = z.object({

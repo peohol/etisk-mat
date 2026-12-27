@@ -99,7 +99,7 @@ Først åpner agenten kopien (se «Nøkkelen til kopiene»).
 3. **Agent:** Last opp filene fra `storage/` til samme bøtte og sti (service role), og sjekk antall mot
    `storage/manifest.tsv`.
 4. **Agent/Peder:** Oppdater Vercel-miljøvariablene til det nye prosjektet og deploy på nytt.
-   Innloggingsoppsett (e-postmaler, tillatte adresser) i Supabase Auth må settes på nytt; brukerne
+   Innloggingsoppsettet i Supabase Auth må settes på nytt ([runbook](innlogging-med-engangskode.md)); brukerne
    beholder kontoene sine, men må logge inn igjen.
 
 ## Kjente begrensninger
