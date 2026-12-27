@@ -1,11 +1,12 @@
 # Forslag 09: Ernæring over tid, og hvordan skårene brukes sammen
 
-> **Status: forslag, ikke vedtatt.** Faggrunnlag for etappe 5 og 6 i
+> **Status: de seks valgene nederst er vedtatt av Peder 27.12.2026** ([ADR 20261227-6v9h](../../adr/20261227-6v9h-ernaering-over-tid-og-bruk-av-skarene-sammen.md)).
+> Resten er Kunnskaps faglige anbefaling. Ikke bygget ennå. Faggrunnlag for etappe 5 og 6 i
 > [planen for måltidsplanlegging](../../plans/maltidsplanlegging-og-bruker-mcp.md), del C av
 > [#836](https://github.com/peohol/etisk-mat/issues/836). Ingen formel, vekt eller data endres. Regneeksempler:
 > [fasit for ernæring over tid](../fasit/ernaering-over-tid/README.md) («eks.» under).
 
-## Kort sagt (forslag)
+## Kort sagt
 
 1. Appen bør vise **hvor mye maten bidrar med** av hvert næringsstoff. Den bør bare si noe om hele kostholdet når brukeren har
    bekreftet at alt er med i minst sju dager.
@@ -27,7 +28,7 @@
 | Koking endrer innholdet. Brokkoli har 105 µg folat per 100 g rå og 47 µg kokt | Matvaretabellen 06.747 og 06.725 [2] | Middels. Trolig ulike prøver |
 | Uten tilskudd er snittinntaket av vitamin D, folat og selen lavere enn anbefalt hos norske kvinner og menn. Kvinner ligger også lavere for vitamin A, kalsium, kalium og jern, og så vidt under for jod. Fiber er innenfor, mens salt og mettet fett er for høyt | Norkost 4 [8] | Middels til høy. Selvrapportert, to dager per person |
 
-Resten av dokumentet er vår faglige anbefaling. Valgene Peder må ta, står samlet nederst.
+Resten av dokumentet er vår faglige anbefaling. Valgene Peder har tatt, står samlet nederst.
 
 ## Metode for dekning over tid
 
@@ -96,7 +97,7 @@ Dette er ren logikk: det som mangler, kan bare øke summen (eks. 2 og 5). For de
 ### 6. Vis dette
 
 Mengde og prosent per stoff med to gjeldende siffer. Ingen samlet prosent: et overskudd av jod gjør ikke opp for lite jern. I
-kortvisningen foreslår vi:
+kortvisningen vises (vedtatt, valg 4):
 
 - jern, kalsium, folat, vitamin D, jod og selen, fordi Norkost 4 viser lavt inntak hos kvinner eller begge kjønn
 - fiber, fordi det skiller menyer godt og har et klart mål, selv om snittet i Norkost er innenfor
@@ -132,14 +133,18 @@ Setninger appen ikke skal bruke: «dekker behovet ditt», «du mangler», «nær
 | Kostholdskvalitet | De samme matvaregruppene som de 10 prosentene i helse |
 | Matsvinn | Penger og klima, når pris og utslipp regnes av det som kjøpes og ikke av det som spises |
 
-## Foreslåtte regler mot dobbelttelling
+## Regler mot dobbelttelling
+
+Vedtatt er bare dette: i regel 2 at etikk holdes utenfor når brukeren prioriterer helse, miljø eller dyrevelferd (valg 3), og i
+regel 4 at et komplett kosthold vurderes etter dekning og kostråd (valg 6). Resten, også at bare etikk brukes når brukeren velger
+etikk, er faglige anbefalinger.
 
 1. **Krav først.** Allergener, låste måltider og andre absolutte krav avgjøres før noe sammenlignes. Ingen skår veier opp for et brudd.
 2. **Etikk eller delene, aldri begge.** Velger brukeren etikk, brukes bare den. Velger brukeren helse, miljø eller dyrevelferd, brukes de, og
    etikk vises som opplysning. Ellers kommer et mål inn uten at brukeren ba om det og kan snu svaret (eks. 7).
 3. **Klima og miljøskår er ett mål.** Kilo CO₂e forklarer miljø, men får ikke egen vekt i tillegg.
 4. **Ett helsemål om gangen i rangeringen.** For utvalgte måltider brukes helseskåren. For et komplett kosthold brukes dekning og kostholdskvalitet i
-   stedet, og helseskåren forklarer enkeltretter. Det endrer hva «prioriter helse» betyr, og er derfor et valg for Peder (valg 6).
+   stedet, og helseskåren forklarer enkeltretter. Det er dette «prioriter helse» betyr da (valg 6).
 5. **Svinn regnes på samme grunnlag som pris og miljø.** Regnes pris og utslipp av det som kjøpes, ligger svinnet alt inne. Vis svinnet
    likevel, men gi det bare egen vekt når pris og miljø regnes av det som spises.
 6. **Ingen skjult totalsum.** Vis hvert mål i sin egen enhet, og forklar hva brukeren vinner og taper mellom to eller tre menyer.
@@ -168,15 +173,17 @@ Ingen av dem hindrer etappe 1. De bør avklares før etappe 6.
 - Tap ved koking per næringsstoff mangler. Det finnes europeiske faktorer (EuroFIR), men de er ikke vurdert som kilde.
 - Opptak (for eksempel jern fra planter og kjøtt) er ikke med. Det må stå som forbehold.
 
-## Valg Peder må ta før etappe 5 og 6
+## Valg Peder har tatt
 
-| # | Spørsmål | Anbefaling |
+Vedtatt 27.12.2026, gjelder etappe 5 og 6 ([ADR 20261227-6v9h](../../adr/20261227-6v9h-ernaering-over-tid-og-bruk-av-skarene-sammen.md)).
+
+| # | Spørsmål | Avgjort |
 |---|---|---|
-| 1 | Skal appen gi en samlet ernæringsskår for en uke? | Nei. Vis hvert stoff og hvert kostråd for seg |
-| 2 | Skal appen noen gang si at noen får nok eller for lite? | Nei. Bare «planen når» eller «ligger under» anbefalt nivå, og bare for et bekreftet komplett kosthold |
-| 3 | Skal etikk holdes utenfor når brukeren prioriterer helse, miljø eller dyrevelferd? | Ja. Vis den som opplysning |
-| 4 | Hvilke stoffer vises først? | Jern, kalsium, folat, vitamin D, jod, selen og fiber, med salt og mettet fett som øvre grenser |
-| 5 | Skal brukeren kunne lagre alder og kjønn for å få riktig referanse? | Ja, frivillig. Ikke graviditet eller sykdom i første versjon |
+| 1 | Skal appen gi en samlet ernæringsskår for en uke? | Nei. Hvert stoff og hvert kostråd vises for seg |
+| 2 | Skal appen noen gang si at noen får nok eller for lite? | Nei. Bare om planen når anbefalt nivå, og bare når brukeren har bekreftet at all mat er med |
+| 3 | Skal etikk holdes utenfor når brukeren prioriterer helse, miljø eller dyrevelferd? | Ja. Den kan vises som opplysning |
+| 4 | Hvilke stoffer vises først? | Fiber, jern, kalsium, folat, vitamin D, jod og selen, med salt og mettet fett som øvre grenser |
+| 5 | Skal brukeren kunne lagre alder og kjønn for å få riktig referanse? | Ja, frivillig. Ikke graviditet eller sykdom nå |
 | 6 | Hva skal «prioriter helse» bety når hele kostholdet er med? | Næringsdekning og kostrådene over uka, i stedet for helseskåren for hver rett |
 
 ## Kilder
