@@ -33,11 +33,13 @@ skjermbilder i ekte bruksstørrelse. Ingen brukere har prøvd ikonene.
 
 - Lyset kommer ovenfra til venstre. Omrisset er 2,4 enheter, forskjøvet slik at det er tynt mot lyset og tykt i
   skyggen.
+- **Alt som er en egen del, har omriss:** trærne, bladene på gulrota, kammen på høna, seglet og streken over peanøtten.
+  Farge uten omriss er bare for små ting inne i et motiv, som hjertet på genseren og kongler på grana.
 - Pennestrøk smalner av mot enden og kommer i små bunter av parallelle strøk, som linjene i logoen.
 - Fargen er flyttet 3,4 enheter til høyre og 2,6 ned inne i formen, så papiret synes på den lyse siden.
 - Hvert motiv har én karakteristisk detalj: kongler på grana, bladet i boka, riflene på mynten, åpningene i nettet.
 
-**Farger.** Blekk `#24352D` til all tegning. Rødbete `#B04C69`, ert `#91AA61`, gran `#5B7C46`, molte `#DE963B`,
+**Farger.** Blekk `#24352D` til all tegning. Rødbete `#B04C69`, ert `#91AA61`, molte `#DE963B`,
 kantarell `#EBC36B` og fjord `#7FB0BE` er bare pensel, og skal alltid ligge innenfor blekk. Høyst tre per motiv.
 
 **Små størrelser.** Hvert motiv har en egen tegning til bruk under 20 piksler: 3 enheter omriss, jevnere strek og
@@ -54,7 +56,7 @@ stjernen i snakkeboblen, skal ha full styrke. Styrken settes som tredje verdi i 
 fargen. Lag den lille tegningen til slutt, og ta bort heller enn å krympe.
 
 **Vurdering.** Rikest og lettest å bli glad i når ikonet er 32 piksler eller større. Høna, kjøleskapet, gulrota,
-hytta og peanøtten er de tydeligste. Under 20 piksler er grantrærne og myntene tettest. Alle ikonene i farger gir en mer
+hytta og peanøtten er de tydeligste. Under 20 piksler er myntene tettest. Alle ikonene i farger gir en mer
 livlig meny enn i dag, så det er teksten og bakgrunnen, og ikke ikonet, som må vise hvilket punkt som er valgt.
 
 ### Valg av motiv

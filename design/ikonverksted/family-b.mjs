@@ -21,109 +21,90 @@ import { both, contour, pens, starPoints, starShape, wash, weight } from "./ink.
 import { icons as appIcons } from "./family-b-app.mjs";
 import { icons as glyphs } from "./family-b-glyphs.mjs";
 
+/** Et menneske med armene i været. Klærne har farge, og hele figuren har samme omriss. */
 function health(small) {
   const p = weight(small);
-  const body = d(
-    "M18.6 17.6C21.2 16.6 26.8 16.6 29.4 17.6C31 21.6 30.2 26 30.6 33.4H17.4C17.8 26 17 21.6 18.6 17.6Z",
+  const sweater = d(
+    "M17.6 17.4C13.4 17.8 10.6 15.4 8.8 10.6L3.8 12.6C5.6 19.6 10.2 23.4 16.4 24V33.4H31.6V24C37.8 23.4 42.4 19.6 44.2 12.6L39.2 10.6C37.4 15.4 34.6 17.8 30.4 17.4Z",
   );
-  const limbs = both(
-    pens([
-      [[20.4, 18.9, 14.6, 21, 8.8, 17.4, 5.4, 9], 3.4, 2.8],
-      [[5.4, 9, 3.4, 5.4], 2.2, 1.4],
-      [[5.4, 9, 6.8, 4.8], 2.2, 1.4],
-      [[20.8, 33.6, 20.6, 44.8], 4.6, 3],
-      [[20.6, 45, 17, 45.6], 2.8, 2.2],
-    ]),
+  const trousers = d("M16.4 31.6H31.6L31 45.2H25.6L24 36.6L22.4 45.2H17Z");
+  const hands = both(circle(5.6, 8.4, small ? 3.2 : 3));
+  const face = ellipse(24, 9.4, 4.9, 5.6);
+  const hair = clip(
+    ellipse(24, 8.4, 6.1, 6.4),
+    d("M16 0H32V8.6C29.6 8.4 28 7.6 27 6C25.4 8 22.6 8.8 16 9.4Z"),
   );
-  const face = ellipse(24, 9.4, 4.5, 5.2);
-  const hair = join(
-    clip(ellipse(24, 8.6, 5.7, 6), d("M16 0H32V8.6C29.6 8.4 28 7.6 27 6C25.4 8 22.6 8.8 16 9.4Z")),
-    pen([24, 15.9, 24, 17.4], 2.6, 3.4),
+  const heart = move(
+    d("M26.6 28.6L22.9 24.8A2.45 2.45 0 0 1 26.6 21.6A2.45 2.45 0 0 1 30.3 24.8Z"),
+    -2.6,
+    0.6,
   );
-  const heart = d("M26.6 28.6L22.9 24.8A2.45 2.45 0 0 1 26.6 21.6A2.45 2.45 0 0 1 30.3 24.8Z");
   return [
-    ["kantarell", join(wash(body, 2.6, 2), face)],
-    ["ink", join(contour(body, p), contour(face, p, small ? 0.8 : 0.6), hair, limbs)],
-    ["rodbete", small ? circle(24.6, 26, 3.4) : move(heart, -1.6, 1.4)],
+    ["fjord", wash(trousers, 1.8, 1)],
+    ["kantarell", join(cut(wash(sweater, 2, 1.8), trousers), face, hands)],
+    [
+      "ink",
+      join(
+        cut(contour(trousers, p, 0.9), sweater),
+        contour(sweater, p, 0.9),
+        contour(face, p, 0.7),
+        contour(hands, p, 0.7),
+        hair,
+      ),
+    ],
+    ["rodbete", small ? circle(24, 25, 3.4) : heart],
   ];
 }
 
-function spruce(x, top, levels, k) {
-  const branches = levels.map(([y, len]) =>
-    both(
-      pen(
-        [
-          x,
-          y,
-          x + len * 0.4,
-          y + len * 0.3,
-          x + len * 0.72,
-          y + len * 0.66,
-          x + len,
-          y + len * 0.4,
-        ],
-        3.3 * k,
-        1.5 * k,
-      ),
-      x,
-    ),
-  );
-  return join(pen([x, top, x, 45.5], 1.5 * k, 3.6 * k), ...branches);
-}
+/** Omrisset av en gran: greinlag som henger litt og smalner av mot toppen. */
+const spruce = (x, top, bottom, tiers) => {
+  const side = tiers.flatMap(([y, reach, notch], i) => {
+    const next = tiers[i + 1];
+    return [`Q${x + reach * 0.52} ${y - 2.6} ${x + reach} ${y}`, next ? `L${x + notch} ${y}` : ""];
+  });
+  const half = d(`M${x} ${top}${side.join("")}L${x} ${bottom}Z`);
+  return soften(both(half, x), 0.5);
+};
 function environment(small) {
-  const oldTree = small
-    ? spruce(
-        17.5,
-        2.5,
-        [
-          [9, 7],
-          [18, 11],
-          [28, 14],
-        ],
-        1.15,
-      )
-    : spruce(
-        17.5,
-        2.5,
-        [
-          [7, 4.6],
-          [13, 7.6],
-          [19.6, 10.4],
-          [26.6, 12.8],
-          [34, 14.4],
-        ],
-        0.92,
-      );
-  const youngTree = small
-    ? spruce(
-        38,
-        19,
-        [
-          [25, 6],
-          [34, 8.4],
-        ],
-        1.05,
-      )
-    : spruce(
-        38,
-        19,
-        [
-          [23, 4],
-          [28.6, 6],
-          [35, 8],
-        ],
-        0.9,
-      );
-  const mass = d("M17.5 4C20 14 25 28 31.6 39C26 41.4 9 41.4 3.4 39C10 28 15 14 17.5 4Z");
-  const mass2 = d("M38 20C40 27 42.4 34 46 40.6C43 42 33 42 30 40.6C33.6 34 36 27 38 20Z");
-  const cone = (x, y) => ellipse(x, y, 1.9, 3.5);
-  const layers = [
-    ["ert", join(mass, mass2)],
-    ["ink", join(oldTree, youngTree)],
+  const p = weight(small);
+  const old = small
+    ? spruce(17.6, 2.6, 38.6, [
+        [15.6, 9, 4.4],
+        [27.4, 12.4, 6.4],
+        [38.6, 15.2],
+      ])
+    : spruce(17.6, 2.6, 38.6, [
+        [12.4, 7, 3.2],
+        [21, 10, 4.8],
+        [29.8, 12.8, 6.6],
+        [38.6, 15.2],
+      ]);
+  const young = small
+    ? spruce(37.4, 17.4, 39.8, [
+        [28, 6.6, 3],
+        [39.8, 8.8],
+      ])
+    : spruce(37.4, 17.4, 39.8, [
+        [24.8, 5, 2.4],
+        [32.2, 7, 3.6],
+        [39.8, 8.8],
+      ]);
+  const trunks = [rect(15.2, 38.6, 4.8, 6.6, 0.6), rect(35.6, 39.8, 3.8, 5.4, 0.6)];
+  const gap = grow(old, p.w / 2 + 0.7);
+  const needles = small
+    ? []
+    : [
+        pen([19.6, 14.6, 20.6, 16.6, 22, 17.8, 23.6, 18.4], 0.9, 1.6),
+        pen([20.4, 23.6, 21.6, 25.8, 23.4, 27, 25.6, 27.4], 0.9, 1.6),
+        pen([21.6, 32, 22.8, 34.2, 24.6, 35.4, 27, 35.8], 0.9, 1.6),
+      ];
+  const cones = small ? [] : [ellipse(12.4, 26.2, 1.5, 2.7), ellipse(16.6, 34.4, 1.6, 2.9)];
+  return [
+    ["ert", wash(old, 2, 1.8)],
+    ["ert", cut(wash(young, 1.6, 1.6), gap)],
+    ["ink", join(contour(old, p, 0.92), cut(contour(young, p, 0.88), gap), ...trunks, ...needles)],
+    ...(small ? [] : [["molte", join(...cones)]]),
   ];
-  return small
-    ? layers
-    : [...layers, ["molte", join(cone(25.4, 33.4), cone(9.8, 33.6), cone(23.6, 42.6))]];
 }
 
 const HEN =
@@ -142,7 +123,8 @@ function welfare(small) {
   const comb = d(
     "M27.2 9.8C24.6 7 26 4 28.6 4.2C29 1.8 32.4 1.4 33.4 3.8C35.6 2.4 38.2 4.2 37.4 7C38.6 7.8 38.4 9.4 37.6 10.4C34.6 7.4 30.4 7.2 27.2 9.8Z",
   );
-  const wattle = ellipse(38.8, 19.6, 2, 3);
+  const wattle = ellipse(39.6, 20.4, 2.6, 3.9);
+  const red = join(comb, wattle);
   const beak = soften(d("M37.6 11.6L44.4 14.4L37.6 16.8Z"), 0.4);
   const legs = pens(
     [
@@ -157,8 +139,18 @@ function welfare(small) {
   );
   return [
     ["kantarell", wash(body)],
-    ["ink", join(contour(body, p), wing, circle(33.2, 13.4, small ? 1.8 : 1.4), beak, legs)],
-    ["rodbete", join(comb, wattle)],
+    ["rodbete", red],
+    [
+      "ink",
+      join(
+        contour(body, p),
+        cut(contour(red, p, 0.6), body),
+        wing,
+        circle(33.2, 13.4, small ? 1.8 : 1.4),
+        beak,
+        legs,
+      ),
+    ],
   ];
 }
 
@@ -242,8 +234,11 @@ function book(small) {
   return [
     ["kantarell", wash(right, 2.4, 0.4)],
     ["ert", leaf],
-    ["ink", join(contour(page, p), contour(right, p), veins)],
     ["rodbete", ribbon],
+    [
+      "ink",
+      join(cut(join(contour(page, p), contour(right, p)), ribbon), contour(ribbon, p, 0.7), veins),
+    ],
   ];
 }
 
@@ -262,20 +257,18 @@ function ingredient(small) {
     [[28.6, 36.6, 32.6, 39], 1.8, 0.9],
     [[20.2, 38.6, 16.2, 41.4], 1.8, 0.9],
   ]);
-  const stems = pens(
-    [
-      [[24, 14, 24, 9, 24, 3, 24.6, -3], 3, 1.6],
-      [[23.6, 14, 22, 8, 18, 4, 12.6, 1.6], 3, 1.6],
-      [[24.4, 14, 26, 8, 30, 4, 35.4, 1.6], 3, 1.6],
-      [[24, 4.6, 20.6, 0], 2, 1.4],
-      [[24, 4.6, 27.6, 0], 2, 1.4],
-      [[18.6, 5, 12.8, 7], 2, 1.4],
-      [[29.4, 5, 35.2, 7], 2, 1.4],
-    ],
-    p.k,
+  const blade = d("M24 15.4C19.6 10 19.6 2.6 24 -3.4C28.4 2.6 28.4 10 24 15.4Z");
+  const sides = both(turn(blade, -44, 24, 15.4));
+  const ribs = small
+    ? []
+    : [pen([24, 12, 24, 3], 1.7, 0.9), both(turn(pen([24, 11, 24, 3], 1.6, 0.9), -44, 24, 15.4))];
+  const top = cut(
+    join(contour(blade, p, 0.9), cut(contour(sides, p, 0.9), blade), ...ribs),
+    shrink(root, 0.4),
   );
   const inked = small ? contour(root, p) : join(contour(root, p), rings, hairs);
   return [
+    ["ert", t(cut(join(wash(blade, 1.2, 1), wash(sides, 1.2, 1)), root))],
     ["molte", t(wash(root, 3, 0.8))],
     [
       "ink",
@@ -291,7 +284,7 @@ function ingredient(small) {
           : inked,
       ),
     ],
-    ["gran", t(cut(stems, grow(root, 1.2)))],
+    ["ink", t(top)],
   ];
 }
 
@@ -472,7 +465,6 @@ export const palette = {
   ink: "#24352D",
   rodbete: "#B04C69",
   ert: "#91AA61",
-  gran: "#5B7C46",
   molte: "#DE963B",
   kantarell: "#EBC36B",
   fjord: "#7FB0BE",
@@ -481,7 +473,6 @@ export const monoOpacity = {
   ink: 1,
   rodbete: 0.45,
   ert: 0.4,
-  gran: 0.9,
   molte: 0.4,
   kantarell: 0.3,
   fjord: 0.35,

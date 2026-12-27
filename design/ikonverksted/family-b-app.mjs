@@ -136,8 +136,8 @@ function sources(small) {
       ].map(([y, x]) => pen([13.4, y, x, y], 1.8, 1));
   return [
     ["kantarell", behind(wash(page, 2.8, 2.2), seal)],
-    ["ink", behind(join(contour(page, p), fold, ...text), seal)],
-    ["rodbete", cut(seal, small ? grow(check, 0.2) : check), 1],
+    ["rodbete", cut(seal, check)],
+    ["ink", join(behind(join(contour(page, p), fold, ...text), seal, 0.6), contour(seal, p, 0.75))],
   ];
 }
 
@@ -209,11 +209,12 @@ function allergens(small) {
           ]),
         ),
       ];
-  const strike = pen([6.4, 7.6, 41.6, 40.4], small ? 5 : 4, small ? 5 : 4);
+  const strike = pen([6.4, 7.6, 41.6, 40.4], 5.2, 5.2);
   return [
     ["molte", behind(wash(nut, 2.8, 2.2), strike)],
     ["ink", behind(join(contour(nut, p), ...net), strike)],
     ["rodbete", strike, 1],
+    ["ink", contour(strike, p, small ? 0.5 : 0.7)],
   ];
 }
 
@@ -297,15 +298,17 @@ function guide(small) {
     : [0, 90, 180, 270].map((a) => turn(pen([24, 7.6, 24, 11], 2, 1.3), a, 24, 24));
   return [
     ["kantarell", wash(dial)],
+    ["rodbete", north],
     [
       "ink",
       join(
         contour(dial, p, 1.1),
-        ...(small ? [south] : [contour(south, p, 0.7), clip(south, t(rect(24, 20, 10, 24)))]),
+        ...(small
+          ? [south]
+          : [contour(join(north, south), p, 0.65), clip(south, t(rect(24, 20, 10, 24)))]),
         ...ticks,
       ),
     ],
-    ["rodbete", north],
   ];
 }
 
