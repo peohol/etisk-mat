@@ -35,8 +35,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       det virket. Videre arbeid følger [samlet produktplan](docs/plans/maltidsplanlegging-og-bruker-mcp.md).
       Bare planlegging nå. Kalender og handleliste er fortsatt på pause.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
-      ([formspråk](design/ikonverksted/formsprak.md)). Ny typografi, layout og illustrasjoner (fase 4 i
+      ([formspråk](design/ikonverksted/formsprak.md)). Layout og illustrasjoner (fase 4 i
       [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.
+- [ ] Ny typografi: Peder velger i [typografiverkstedet](design/typografiverksted/README.md) (bare
+      forhåndsvisning). Innføres i egen PR etter valget.
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og
