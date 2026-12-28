@@ -29,8 +29,6 @@ const KIND_LABELS_NB: Record<StepKind, string> = {
   note: "Merknad",
 };
 
-const BLESSING = "Måtte denne maten gi deg energi til å gjøre noe godt for andre og deg selv🙏";
-
 /** Visuell tone for steg-type-chip (designsystemet: data/accent/good/neutral). */
 const KIND_CHIP: Record<StepKind, "neutral" | "data" | "accent" | "good"> = {
   preheat: "accent",
@@ -424,8 +422,8 @@ export function CookingMode({
     goNext,
   ]);
 
-  // Nullstill lagret framdrift og vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene. En
-  // planlagt rett har en registrering som kan angres, så der blir siden stående.
+  // Nullstill lagret framdrift og gå tilbake til oppskriftene. En planlagt rett har en registrering som kan angres,
+  // så der blir siden stående.
   useEffect(() => {
     if (!finished) return;
     try {
@@ -433,9 +431,7 @@ export function CookingMode({
     } catch {
       // Ignorer.
     }
-    if (planned) return;
-    const id = window.setTimeout(() => router.push("/oppskrifter"), 4000);
-    return () => window.clearTimeout(id);
+    if (!planned) router.push("/oppskrifter");
   }, [finished, planned, router, storageKey]);
 
   const toggleGathered = useCallback((position: number) => {
@@ -491,12 +487,11 @@ export function CookingMode({
     return (
       <div className="em-app emd-cook-screen">
         <div className="emd-cook">
-          <div className="emd-cook__blessing">
-            <span className="emd-cook__blessingmark">
+          <div className="emd-cook__end">
+            <span className="emd-cook__endmark">
               {/* Logoen puster (rolig) – som ellers i appen. */}
               <BreathingLogo size={36} tone="clay" calm respectReducedMotion />
             </span>
-            <p className="emd-cook__blessingtext em-display">{BLESSING}</p>
             {planned ? (
               <CookedReceipt {...registration} />
             ) : (
