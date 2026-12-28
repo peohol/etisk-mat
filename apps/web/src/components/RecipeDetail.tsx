@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import {
   hasEstimatedQuantityNote,
+  instructionSteps,
   MAX_SERVINGS,
   quantityText,
   recipeCategoryGroups,
@@ -334,9 +335,7 @@ export function RecipeDetail({
   const [units, setUnits] = useState<Record<number, string>>({});
   const [why, setWhy] = useState<ExplanationSubject | null>(null);
   // Strukturerte, handlingsrettede steg (uten «finn fram»-stegene som dekkes av egne seksjoner).
-  const structuredSteps = (guidedSteps ?? []).filter(
-    (step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment",
-  );
+  const structuredSteps = instructionSteps(guidedSteps ?? []);
   const equipmentGroups = recipeEquipmentGroups(recipe.equipment, guidedSteps ?? []);
   // Næringsvisning: per porsjon (standard) eller per 100 g av retten. Faneknapp-veksling (ADR 0102).
   const [nutritionMode, setNutritionMode] = useState<"perServing" | "per100g">("perServing");

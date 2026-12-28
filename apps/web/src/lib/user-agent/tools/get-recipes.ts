@@ -9,10 +9,7 @@ import { ToolInputError, menuTool } from "../tool";
 const SECTIONS = {
   ingredients: (view: RecipeView, scale: number) =>
     view.ingredients.map((line) => ({ id: line.ingredientId, text: ingredientLine(line, scale) })),
-  steps: (view: RecipeView) => {
-    const split = [...view.preparationSteps, ...view.cookingSteps];
-    return split.length > 0 ? split : view.steps;
-  },
+  steps: (view: RecipeView) => view.instructions,
   /** Per porsjon. */
   nutrition: (view: RecipeView) =>
     view.nutritionRows === null

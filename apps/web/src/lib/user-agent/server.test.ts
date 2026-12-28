@@ -18,6 +18,7 @@ const SPINACH_PASTA = "recipe-pasta-med-spinat-og-pekannotter";
 const LENTIL_STEW = "recipe-rod-linsegryte";
 const LENTIL_SOUP = "recipe-rod-linsesuppe";
 const TOMATO_SOUP = "recipe-krydret-tomatsuppe";
+const TABBOULEH = "recipe-tabbouleh";
 const PORRIDGE = "recipe-havregrot";
 
 type Saved = Pick<UserPreferences, "ingredients" | "recipeFilters" | "pantryIngredientIds">;
@@ -250,6 +251,15 @@ describe("get_recipes", () => {
     expect(four.ingredients).toBeDefined();
     expect(four.steps).toBeUndefined();
     expect((await raw("get_recipes", { ids: ["finnes-ikke"] })).text).toContain("finnes-ikke");
+  });
+
+  it("gir de veiledede stegene, som ikke nevner en fjernet ingrediens (#773)", async () => {
+    // Oliven er tatt ut av tabboulehen, men står igjen i den eldre stegteksten.
+    const [{ steps }] = await call("get_recipes", { ids: [TABBOULEH], include: ["steps"] });
+    expect(steps).toHaveLength(7);
+    expect(steps[0]).toContain("bulguren");
+    expect(steps.join(" ")).toContain("olivenolje");
+    expect(steps.join(" ")).not.toMatch(/\boliven\b/i);
   });
 
   it("gir ikke ut en oppskrift som ikke er synlig", async () => {
