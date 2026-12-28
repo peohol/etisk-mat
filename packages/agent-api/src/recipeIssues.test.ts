@@ -2703,6 +2703,45 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
   });
 });
 
+describe("ris som kan være målt før eller etter koking (#932)", () => {
+  const RICE = issue("issue-ris", "uncertain_cooked_amount");
+  it("agenten svarer med measuredAs og linjens mengde uendret", async () => {
+    const line = {
+      ingredientId: "ing-ris",
+      name: "Ris",
+      displayQuantity: 474,
+      displayUnit: "ml",
+      optional: false,
+      unspecifiedQuantity: false,
+      sourceLines: ["2 cups day-old rice"],
+    };
+    const context = setup(line, [], [RICE]);
+    await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+    const task = context.resolveOne(RICE.issueId);
+    context.claim(task.id);
+    const propose = (fields: object) =>
+      dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_quantity", displayUnit: "ml", ...fields },
+          rationale: "Dagen gammel ris til stekt ris er kokt på forhånd.",
+        },
+      });
+    const required = { ok: false, code: "measured_form_required" };
+    expect(await propose({ displayQuantity: 474 })).toMatchObject(required);
+    expect(await propose({ displayQuantity: 500, measuredAs: "cooked" })).toMatchObject(required);
+    expect(await propose({ displayQuantity: 474, measuredAs: "cooked" })).toMatchObject({
+      ok: true,
+    });
+    const check = [...context.tasks.values()].find(({ kind }) => kind === "quality_check");
+    expect(check!.payload).toMatchObject({
+      resolution: { structuredPayload: { displayQuantity: 474, measuredAs: "cooked" } },
+    });
+  });
+});
+
 describe("vekt oppgitt med bein (#868)", () => {
   const BONE = issue("issue-bein", "uncertain_edible_weight");
   const CHICKEN = {

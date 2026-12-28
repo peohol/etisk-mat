@@ -35,9 +35,11 @@ import {
   detectRemovedIngredientInStepsReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUncertainCoatingReviewIssues,
+  detectUncertainCookedAmountReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
   undecidedCoatingPosition,
   needsEdibleWeightDecision,
+  needsMeasuredFormDecision,
   detectUncertainIngredientMatchReviewIssues,
   detectSuspectedMismatchReviewIssues,
   detectMissingFryingFatReviewIssues,
@@ -2010,6 +2012,8 @@ function missingWeightLines(
     ) {
       return [];
     }
+    // Det samme gjelder ris og pasta som kan være målt før eller etter koking (`uncertain_cooked_amount`, #932).
+    if (own !== undefined && needsMeasuredFormDecision(own, ingredient)) return [];
     // Panering uten kjent mengde (#869): saken hører til linjen som mangler vekt, eller til paneringen selv.
     if (
       line.reason === "missing_coating_amount" &&
@@ -2289,6 +2293,12 @@ export async function runReviewStep(
       detectedAt,
     ),
     ...detectUncertainEdibleWeightReviewIssues(
+      candidate.id,
+      recipe,
+      scoringBasis.ingredientsById,
+      detectedAt,
+    ),
+    ...detectUncertainCookedAmountReviewIssues(
       candidate.id,
       recipe,
       scoringBasis.ingredientsById,

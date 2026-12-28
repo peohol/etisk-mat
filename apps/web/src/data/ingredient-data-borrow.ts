@@ -26,6 +26,7 @@ import {
 } from "@etisk-mat/domain";
 import {
   applySnapshotPieceWeights,
+  hasSnapshotPieceWeights,
   corpusServingPortions,
   matvaretabellenImport,
   INGREDIENT_DATA_BORROWS,
@@ -188,7 +189,7 @@ export function expandBorrowsFor(
       servingPortionByIngredientId.set(snapshot.ingredientId, snapshot.servingPortion);
     }
     // Næringsraden kommer først, så en lånt vekt (#723) fyller bare det den ikke har.
-    if (snapshot.gramPerPiece !== undefined || snapshot.gramPerCountedUnit !== undefined) {
+    if (hasSnapshotPieceWeights(snapshot)) {
       snapshotPieceWeightsByIngredientId.set(
         snapshot.ingredientId,
         applySnapshotPieceWeights(

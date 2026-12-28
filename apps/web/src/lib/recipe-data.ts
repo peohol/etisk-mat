@@ -16,6 +16,7 @@ import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
   closedGapIngredientIds,
+  cookedFormOfLine,
   currentRecipeReviewDecisions,
   gramPerPieceFor,
   hasServingRole,
@@ -25,6 +26,7 @@ import {
   isCoatingRole,
   isFishForCoating,
   lineEdibleWeight,
+  lineFoodName,
   withoutCoating,
 } from "@etisk-mat/domain";
 import {
@@ -364,15 +366,18 @@ export interface IngredientContribution {
 }
 
 /**
- * Det som spises av linjen, når det er mindre enn oppskriften oppgir: panering som fester seg (#869) og vekt
- * med bein, skall (#868) eller væske (#910). Tom for alle andre linjer. `line` må ha andelen fra `buildEffectiveRecipe`.
+ * Det som regnes med av linjen, når det er mindre enn oppskriften oppgir: panering som fester seg (#869), vekt
+ * med bein, skall (#868) eller væske (#910), og den tørre vekten av noe målt kokt (#932). Tom for alle andre linjer. `line` må ha andelen fra `buildEffectiveRecipe`.
  */
 function edibleView(
   line: RecipeIngredient,
   ingredient: Ingredient | undefined,
   coatingIsSourced: boolean,
-): Pick<RecipeIngredientView, "edible" | "coating"> {
+): Pick<RecipeIngredientView, "edible" | "coating" | "dryGrams"> {
   if (ingredient === undefined) return {};
+  if (cookedFormOfLine(line, ingredient)) {
+    return { dryGrams: resolveIngredientMassGrams(line, ingredient).grams };
+  }
   if (line.coating !== undefined && isCoatingRole(line.coating.role)) {
     const { grams } = resolveIngredientMassGrams(line, ingredient);
     if (grams === undefined) return {};
@@ -527,6 +532,8 @@ export interface RecipeIngredientView {
   note?: string;
   optional: boolean;
   name: string;
+  /** Navnet på linjen når det ikke er ingrediensens eget: «Ris (kokt)» (#932). */
+  lineName?: string;
   slug?: string;
   gramPerPiece?: number;
   /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123) – delenhet↔g-veksling. */
@@ -551,6 +558,8 @@ export interface RecipeIngredientView {
    * og hva som er trukket fra. Næring og klima er regnet av dette.
    */
   edible?: { grams: number; without: string };
+  /** Satt når varen er målt ferdig kokt (#932): vekten tørr, i gram ved oppskriftens base. Tallene er regnet av den. */
+  dryGrams?: number;
   /**
    * Satt på mel, strø og det som er blandet i melet, når maten paneres (#869). `part`: bare `grams` (ved
    * oppskriftens base) fester seg. `all`: alt fester seg. `all_unsourced`: vi har ingen kilde for denne maten,
@@ -1242,6 +1251,9 @@ export function pipelineRecipeView(
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line, index) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     const substitutions = lineSubstitutions.get(index);
+    const cooked = cookedFormOfLine(line, ingredient);
+    const name = ingredient?.canonicalName ?? line.ingredientId;
+    const lineName = lineFoodName(line, name);
     const subRecipe =
       line.subRecipeId !== undefined
         ? {
@@ -1260,11 +1272,12 @@ export function pipelineRecipeView(
       countedUnit: line.countedUnit,
       note: line.note,
       optional: line.optional,
-      name: ingredient?.canonicalName ?? line.ingredientId,
+      name,
+      ...(lineName !== name ? { lineName } : {}),
       slug: ingredient?.slug,
       gramPerPiece: gramPerPieceFor(line, ingredient),
       gramPerCountedUnit: ingredient?.gramPerCountedUnit,
-      densityGramPerMl: ingredient?.densityGramPerMl,
+      densityGramPerMl: (cooked ?? ingredient)?.densityGramPerMl,
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",

@@ -48,6 +48,7 @@ export const ReviewIssueKind = z.enum([
   "missing_ingredient", // kilden eller et steg bruker en ingrediens som ikke står på listen (#769)
   "uncertain_edible_weight", // vekten kan være med bein, skall eller væske, som ikke spises (#868, #910)
   "uncertain_coating", // maten vendes i mel eller strø, og bare noe av det fester seg (#869)
+  "uncertain_cooked_amount", // mengden ris eller pasta kan være målt før eller etter koking (#932)
   "source_deviation", // oppskriften avviker fra kilden; registreres av Dev, ikke av kjøringen (#881)
 ]);
 export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
@@ -264,6 +265,7 @@ const DECIDABLE_AFTER_PUBLICATION: ReadonlySet<ReviewIssueKind> = new Set<Review
   "uncertain_ingredient_match",
   "uncertain_edible_weight",
   "uncertain_coating",
+  "uncertain_cooked_amount",
   "source_deviation",
 ]);
 
@@ -386,6 +388,7 @@ function refineResolutionPayload(
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
  *  - vekt som kan være med bein, skall eller væske: avgjør hvor mye av den som spises;
  *  - panering: avgjør hvilke linjer som er maten, melet og strøet;
+ *  - ris eller pasta som kan være målt før eller etter koking: samme mengde, med svaret (`measuredAs`);
  *  - avvik fra kilden: rett notat, mengde og/eller steg etter kildens ord;
  *  - manglende ingrediens: legg til linjen, rett steg, avvis, kjør på nytt;
  *  - usikker ingrediens-match: velg en annen ingrediens, eller bekreft den linjen har;
@@ -443,6 +446,9 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "uncertain_coating":
       // En blokker: er det ikke panering, sier avgjørelsen det, så neste kjøring ikke spør igjen.
       return ["set_coating"];
+    case "uncertain_cooked_amount":
+      // En blokker: svaret (`measuredAs`) følger mengden, så neste kjøring ikke spør igjen.
+      return ["set_quantity"];
     case "source_deviation":
       // En blokker: Dev har funnet avviket i kilden. Er det registrert feil, tas det ut igjen i en PR.
       return ["correct_from_source"];

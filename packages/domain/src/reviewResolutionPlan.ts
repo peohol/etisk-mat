@@ -11,6 +11,7 @@ import {
   coatingProblem,
   withCoatingRoles,
 } from "./coating";
+import { MeasuredAs } from "./cookedForm";
 import { LineEdibleWeight } from "./edibleWeight";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
@@ -222,6 +223,16 @@ function buildQuantityLine(
   }
   const displayUnit = unit.data;
 
+  // Ris og pasta (#932): bare svaret på om mengden er målt før eller etter koking er nytt.
+  if (kind === "uncertain_cooked_amount") {
+    const measuredAs = MeasuredAs.safeParse(payload?.["measuredAs"]);
+    const isUnchanged =
+      displayQuantity === existing.displayQuantity && displayUnit === existing.displayUnit;
+    return measuredAs.success && isUnchanged
+      ? { line: { ...existing, measuredAs: measuredAs.data } }
+      : { reason: "set_quantity krever measuredAs (cooked eller dry) og linjens mengde uendret." };
+  }
+
   const next: Record<string, unknown> = { ...existing };
   delete next.unspecifiedQuantity;
   delete next.unspecifiedAccepted;
@@ -229,6 +240,8 @@ function buildQuantityLine(
   next.displayQuantity = displayQuantity;
   delete next.displayQuantityMin; // settes på nytt fra kildelinjen under
   delete next.edibleWeight; // gjaldt den forrige vekten og må avgjøres på nytt
+  // Om mengden er målt før eller etter koking, gjaldt også den forrige mengden (#932).
+  delete next.measuredAs;
   // En ny mengde er bare en standardporsjon per person når koden har regnet den ut slik.
   const gramPerServing = numberFrom(payload, "gramPerServing");
   if (gramPerServing === undefined) delete next.gramPerServing;

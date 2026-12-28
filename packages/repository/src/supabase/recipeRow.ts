@@ -81,6 +81,7 @@ export interface RecipeIngredientRow {
 const LINE_DETAIL_FIELDS = [
   "condition",
   "isGarnish",
+  "measuredAs",
   "sourceLines",
   "unspecifiedAccepted",
 ] as const satisfies readonly (keyof RecipeIngredient)[];

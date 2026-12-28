@@ -39,6 +39,7 @@ import {
 import {
   INGREDIENT_DATA_BORROWS,
   applySnapshotPieceWeights,
+  hasSnapshotPieceWeights,
   nutritionSnapshotData,
   orderedBySnapshotUse,
   SnapshotUse,
@@ -172,7 +173,7 @@ export function buildPipelineDbOverlay(
     ) {
       snapshotDensity.set(snapshot.ingredientId, mapped.densityGramPerMl);
     }
-    if (mapped.gramPerPiece !== undefined || mapped.gramPerCountedUnit !== undefined) {
+    if (hasSnapshotPieceWeights(mapped)) {
       snapshotPieceWeights.set(
         snapshot.ingredientId,
         applySnapshotPieceWeights(snapshotPieceWeights.get(snapshot.ingredientId) ?? {}, mapped),

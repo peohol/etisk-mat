@@ -67,3 +67,15 @@ Vurdert og forkastet: en fast andel per matvare i koden (ville blitt en egen tab
 varierer mellom varer), og å la agenten skrive mengden (tall skal komme fra kilden, ikke fra en agent).
 
 Grense: står boksens vekt uten et ord for at væsken helles av («1 can (15 oz) chickpeas»), spør koden ikke.
+
+## Tillegg 28.12.2026: mengder målt ferdig kokt ([#932](https://github.com/peohol/etisk-mat/issues/932))
+
+«2 cups cooked rice» måler den kokte risen, mens tallene for «Ris» gjelder den tørre. Koden regner linjen om til tørr
+vekt ([recipe-mass@1.6.0](../scoring/recipe-mass-1.6.0.md)), så det trengs ingen egen ingrediens for den kokte varen.
+Leseren ser «ris (kokt)» og «ca. 110 g tørr», og handlelisten viser den tørre varen. Et alternativ var en egen ingrediens
+«Kokt ris» med egen næring. Den måtte også hatt egen pris, eget klimatall og egne regler for hver vare, og hadde talt
+den samme varen to ganger.
+
+Avgjør ikke kildens ordlyd om mengden er målt før eller etter koking («2 cups day-old rice»), spør koden med saken
+`uncertain_cooked_amount` i stedet for å velge. Svaret lagres på linjen (`measuredAs`), og løses med `set_quantity`, så
+det trengs ingen ny handling i databasen.

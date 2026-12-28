@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   INGREDIENT_CATEGORY_LABELS_NB,
   hasEstimatedQuantityNote,
+  lineFoodName,
   quantityText,
 } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe, RecipeStep } from "@etisk-mat/domain";
@@ -86,7 +87,7 @@ function buildGatherGroups(
   recipe.ingredients.forEach((line, position) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     const category: IngredientCategory = ingredient?.category ?? "annet";
-    const name = ingredient?.canonicalName ?? line.ingredientId;
+    const name = lineFoodName(line, ingredient?.canonicalName ?? line.ingredientId);
     // Uspesifisert mengde (ADR 0054): linjen vises uten mengde. Telt delenhet (ADR 0099): vis
     // «fedd»/«skive» i stedet for «stk».
     const amount = lineAmount(line, scale);

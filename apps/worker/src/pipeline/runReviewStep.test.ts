@@ -612,6 +612,52 @@ describe("runReviewStep", () => {
     });
   });
 
+  it("holder tilbake ris til det er avgjort om den er målt kokt (#932)", async () => {
+    const review = async (over: object = {}) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const rice = {
+        ...ingredient("ing-x", "Ris"),
+        densityGramPerMl: 0.8,
+        cookedForm: { dryFraction: 0.32, densityGramPerMl: 0.73 },
+      };
+      const line = {
+        ingredientId: "ing-x",
+        displayQuantity: 474,
+        displayUnit: "ml",
+        canonicalQuantity: 474,
+        canonicalUnit: "ml",
+        condition: "kokt",
+        sourceLines: ["2 cups day-old rice"],
+        ...over,
+      };
+      const result = await runReviewStep(
+        candidate(),
+        Recipe.parse({ ...recipe(), ingredients: [line] }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: () => Promise.resolve(rice),
+          },
+        }),
+      );
+      const kinds = (issues.get("cand-1") ?? []).map(({ kind }) => kind);
+      return {
+        published: result.data?.published,
+        asked: kinds.includes("uncertain_cooked_amount"),
+        missingWeight: kinds.includes("missing_weight"),
+      };
+    };
+    // Én sak, ikke også en om manglende vekt.
+    expect(await review()).toEqual({ published: false, asked: true, missingWeight: false });
+    const ready = { published: true, asked: false, missingWeight: false };
+    expect(await review({ measuredAs: "cooked" })).toEqual(ready);
+    expect(await review({ sourceLines: ["2 cups cooked, cooled rice"] })).toEqual(ready);
+  });
+
   it("holder tilbake panert mat til det er avgjort hvilke linjer som er panering (#869)", async () => {
     const byId = new Map([
       ["ing-fisk", { ...ingredient("ing-fisk", "Torsk"), category: "fisk_skalldyr" as const }],

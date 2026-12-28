@@ -828,10 +828,10 @@ export function RecipeDetail({
                           <span className="em-ingline__n">
                             {line.slug ? (
                               <Link href={`/ingredienser/${line.slug}`}>
-                                {lowerFirst(line.name)}
+                                {lowerFirst(line.lineName ?? line.name)}
                               </Link>
                             ) : (
-                              lowerFirst(line.name)
+                              lowerFirst(line.lineName ?? line.name)
                             )}
                             {line.note ? (
                               <span className="em-faint" style={{ fontSize: 12 }}>
@@ -922,9 +922,11 @@ export function RecipeDetail({
                         </button>
                         <span className="em-ingline__n">
                           {line.slug ? (
-                            <Link href={`/ingredienser/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                            <Link href={`/ingredienser/${line.slug}`}>
+                              {lowerFirst(line.lineName ?? line.name)}
+                            </Link>
                           ) : (
-                            lowerFirst(line.name)
+                            lowerFirst(line.lineName ?? line.name)
                           )}
                           {line.note ? (
                             <span className="em-faint" style={{ fontSize: 12 }}>
@@ -948,6 +950,12 @@ export function RecipeDetail({
                             <span className="em-faint" style={{ fontSize: 11 }}>
                               {" "}
                               · ca. {fmtQty(line.edible.grams * scale)} g {line.edible.without}
+                            </span>
+                          ) : null}
+                          {line.dryGrams !== undefined ? (
+                            <span className="em-faint" style={{ fontSize: 11 }}>
+                              {" "}
+                              · ca. {fmtQty(line.dryGrams * scale)} g tørr
                             </span>
                           ) : null}
                           {line.coating ? (

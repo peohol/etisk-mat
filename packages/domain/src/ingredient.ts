@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CookedForm } from "./cookedForm";
 import { GramPerPieceBySize } from "./pieceSize";
 import { Allergen } from "./allergen";
 import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
@@ -114,6 +115,11 @@ export const Ingredient = z
      * Regner butikkprisen om til pris per spiselig kilo. Utelatt = kilden har den ikke.
      */
     edibleFraction: z.number().positive().max(1).optional(),
+    /**
+     * Omregningen fra kokt til tørr vare (ris, pasta), når kilden har begge (#932). Tallene ellers på ingrediensen
+     * gjelder den tørre varen. Leses med `cookedFormOfLine`.
+     */
+    cookedForm: CookedForm.optional(),
     description: z.string().optional(),
     /**
      * Kostholdsegenskaper for ingrediensen. Brukes til å utlede oppskriftens

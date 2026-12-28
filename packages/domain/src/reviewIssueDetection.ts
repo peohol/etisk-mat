@@ -8,6 +8,7 @@ import {
   isEquipmentMentioned,
 } from "./equipment";
 import { coatingContextLines, undecidedCoatingPosition } from "./coating";
+import { needsMeasuredFormDecision } from "./cookedForm";
 import { lineWeightIncludesLiquid, needsEdibleWeightDecision } from "./edibleWeight";
 import type { Ingredient } from "./ingredient";
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
@@ -60,6 +61,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_ingredient: "Ingrediens mangler på listen",
   source_deviation: "Avviker fra kilden",
   uncertain_edible_weight: "Uklart om vekten er med bein, skall eller væske",
+  uncertain_cooked_amount: "Uklart om mengden er målt før eller etter koking",
   uncertain_coating: "Uklart hvor mye av paneringen som spises",
 };
 
@@ -276,6 +278,42 @@ export function detectUncertainEdibleWeightReviewIssues(
         context: {
           ingredientName: ingredient.canonicalName,
           statedGrams: line.canonicalQuantity,
+          ...(sourceLines ? { sourceLines } : {}),
+        },
+      }),
+    ];
+  });
+}
+
+/**
+ * Ris og pasta der kilden tyder på kokt, uten å avgjøre om mengden er målt før eller etter koking (#932). Tørr
+ * ris gir omtrent tre ganger så mye mat, så det må avgjøres før publisering. Eksempeldata publiseres aldri.
+ * Ren funksjon.
+ */
+export function detectUncertainCookedAmountReviewIssues(
+  candidateId: string,
+  recipe: Pick<Recipe, "ingredients" | "isExampleData">,
+  ingredientsById: ReadonlyMap<string, Pick<Ingredient, "canonicalName" | "cookedForm">>,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (recipe.isExampleData) return [];
+  return recipe.ingredients.flatMap((line, linePosition) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    if (ingredient === undefined || !needsMeasuredFormDecision(line, ingredient)) return [];
+    const { ingredientId, sourceLines, condition } = line;
+    return [
+      buildLineIssue({
+        candidateId,
+        ingredientId,
+        linePosition,
+        kind: "uncertain_cooked_amount",
+        explanation:
+          `Mengden «${ingredient.canonicalName}» (${line.displayQuantity} ${line.displayUnit}) kan være målt før eller etter koking. ` +
+          "Kokt vare veier omtrent tre ganger så mye som tørr, så det må avgjøres hva kilden mener.",
+        detectedAt,
+        context: {
+          ingredientName: ingredient.canonicalName,
+          ...(condition ? { condition } : {}),
           ...(sourceLines ? { sourceLines } : {}),
         },
       }),

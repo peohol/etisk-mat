@@ -172,6 +172,7 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     const details = {
       condition: "hermetisert",
       isGarnish: false,
+      measuredAs: "dry" as const,
       sourceLines: ["2 large potatoes"],
     };
     const line = { ...recipe.ingredients[0]!, ...details };
