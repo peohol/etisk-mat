@@ -26,6 +26,8 @@ tallene står bare i JSON-en.
 | Ris med tofu, mandler og cashewnøtter | [ris-med-tofu-mandler-og-cashewnotter.json](ris-med-tofu-mandler-og-cashewnotter.json) | [ris-med-tofu-mandler-og-cashewnotter.md](ris-med-tofu-mandler-og-cashewnotter.md) | alt (Kunnskap) |
 | Koshary med ris, linser, makaroni og tomatsaus | [koshary-med-ris-linser-makaroni-og-tomatsaus.json](koshary-med-ris-linser-makaroni-og-tomatsaus.json) | [koshary-med-ris-linser-makaroni-og-tomatsaus.md](koshary-med-ris-linser-makaroni-og-tomatsaus.md) | alt (Kunnskap) |
 | Spagetti med laks, fløtesaus og dill | [spagetti-med-laks-flotesaus-og-dill.json](spagetti-med-laks-flotesaus-og-dill.json) | [spagetti-med-laks-flotesaus-og-dill.md](spagetti-med-laks-flotesaus-og-dill.md) | alt (Kunnskap) |
+| Frikadeller av kalv og svin | [frikadeller-av-kalv-og-svin.json](frikadeller-av-kalv-og-svin.json) | [frikadeller-av-kalv-og-svin.md](frikadeller-av-kalv-og-svin.md) | alt (Kunnskap) |
+| Ris med svarte bønner, tomat og chili | [ris-med-svarte-bonner-tomat-og-chili.json](ris-med-svarte-bonner-tomat-og-chili.json) | [ris-med-svarte-bonner-tomat-og-chili.md](ris-med-svarte-bonner-tomat-og-chili.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
