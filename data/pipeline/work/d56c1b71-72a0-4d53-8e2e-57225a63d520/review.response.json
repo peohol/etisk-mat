@@ -1,0 +1,29 @@
+{
+  "status": "fail",
+  "criticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kokosmelk og kikerter er to av de tre hovedingrediensene i gryten, men begge mangler vekt og er ikke med i noen av skårene. Skårene bygger nesten bare på potet og løk. Kokosmelk har mye mettet fett, så helse (omtrent 86) er trolig for høy."
+    }
+  ],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Risen til servering og oljen til steking har ingen mengde i kilden og er ikke med i skårene. En vanlig porsjon ris ville gitt en stor del av kaloriene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljø har 70 % sikkerhet selv om kokosmelk og kikerter ikke er regnet med. Den er høyere enn dekningen tilsier."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden sier bare «1 can» for kokosmelk og kikerter. Vekten må derfor komme fra en vanlig norsk boks, og det bør stå på linjene."
+    }
+  ],
+  "requiredActions": [
+    "Fastsett vekten av kokosmelk og kikerter etter regelen om vanlig norsk pakke, avgjør mengden ris og olje, og regn skårene på nytt."
+  ],
+  "publishBlockers": [
+    "Kokosmelk og hermetiske kikerter mangler vekt og er ikke med i skårene."
+  ]
+}

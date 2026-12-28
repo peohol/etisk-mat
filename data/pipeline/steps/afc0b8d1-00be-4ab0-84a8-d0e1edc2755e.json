@@ -1,0 +1,399 @@
+{
+  "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
+  "result": {
+    "steps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: fersk dill, appelsin, hvitløk, cherrytomater og spinat. Ta også frem kyllingfiletene, olivenolje, salt og pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 4,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 4,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 0.75,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 948,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 224,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret: kniv, skjærefjøl, rivjern, måleskjeer, middels stor dillbolle, målebeger, liten tomatbolle, kjøkkenvekt, spinatbolle, kyllingbolle, saks, aluminiumsfolie, ovn, stort stekebrett, slikkepott og tallerkener.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Rivjern",
+          "Måleskjeer",
+          "Middels stor dillbolle",
+          "Målebeger",
+          "Liten tomatbolle",
+          "Kjøkkenvekt",
+          "Spinatbolle",
+          "Kyllingbolle",
+          "Saks",
+          "Aluminiumsfolie",
+          "Ovn",
+          "Stort stekebrett",
+          "Slikkepott",
+          "Tallerkener"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Finhakk dillen og hvitløken, og riv skallet av appelsinen. Mål opp alt sammen med saltet i en middels stor dillbolle, og bland. Smak til med pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 4,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 4,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 0.75,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Rivjern",
+          "Måleskjeer",
+          "Middels stor dillbolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "middels-stor-dillbolle",
+            "label": "middels stor dillbolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Del cherrytomatene i to, og ha dem i en liten tomatbolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 948,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Målebeger",
+          "Liten tomatbolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "liten-tomatbolle",
+            "label": "liten tomatbolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Riv spinaten i biter, og ha den i spinatbollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 224,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Spinatbolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "spinatbolle",
+            "label": "spinatbolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "prep",
+        "text": "Skjær kyllingfiletene på tvers i tynne skiver, og ha dem i kyllingbollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Kyllingbolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "kyllingbolle",
+            "label": "kyllingbolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "prep",
+        "text": "Klipp til 4 ark aluminiumsfolie på omtrent 50 cm.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Saks",
+          "Aluminiumsfolie"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "preheat",
+        "text": "Forvarm ovnen til 205 °C, og la et stort stekebrett bli varmt i ovnen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Ovn",
+          "Stort stekebrett"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "combine",
+        "text": "Tilsett olivenoljen og 1 ts av dillblandingen fra dillbollen i tomatbollen, og bland.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "Måleskjeer",
+          "Liten tomatbolle",
+          "Middels stor dillbolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "middels-stor-dillbolle",
+          "liten-tomatbolle"
+        ],
+        "dependsOn": [
+          "s-2",
+          "s-3"
+        ]
+      },
+      {
+        "id": "s-9",
+        "order": 9,
+        "kind": "combine",
+        "text": "Ha kyllingen fra kyllingbollen i dillbollen, og vend den i resten av dillblandingen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "Slikkepott",
+          "Kyllingbolle",
+          "Middels stor dillbolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "kyllingbolle",
+          "middels-stor-dillbolle"
+        ],
+        "dependsOn": [
+          "s-2",
+          "s-5",
+          "s-8"
+        ]
+      },
+      {
+        "id": "s-10",
+        "order": 10,
+        "kind": "combine",
+        "text": "Legg en firedel av spinaten fra spinatbollen på hvert folieark. Fordel kyllingen fra dillbollen over spinaten, og legg tomatblandingen fra tomatbollen på toppen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "Aluminiumsfolie",
+          "Spinatbolle",
+          "Middels stor dillbolle",
+          "Liten tomatbolle"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "spinatbolle",
+          "middels-stor-dillbolle",
+          "liten-tomatbolle"
+        ],
+        "dependsOn": [
+          "s-2",
+          "s-3",
+          "s-4",
+          "s-6",
+          "s-8",
+          "s-9"
+        ]
+      },
+      {
+        "id": "s-11",
+        "order": 11,
+        "kind": "combine",
+        "text": "Brett folien over, og klem kantene godt sammen så pakkene er tette.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Aluminiumsfolie"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-10"
+        ]
+      },
+      {
+        "id": "s-12",
+        "order": 12,
+        "kind": "bake",
+        "text": "Legg pakkene i ett lag på det varme stekebrettet, og stek i ovnen i omtrent 15 minutter, til kyllingen akkurat er gjennomstekt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "Ovn",
+          "Stort stekebrett"
+        ],
+        "timer": {
+          "durationSeconds": 900,
+          "label": "Stek pakkene",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-7",
+          "s-11"
+        ],
+        "sensoryCue": "til kyllingen akkurat er gjennomstekt"
+      },
+      {
+        "id": "s-13",
+        "order": 13,
+        "kind": "rest",
+        "text": "Legg maten på tallerkener, og la den hvile i 5 minutter før servering.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Tallerkener"
+        ],
+        "timer": {
+          "durationSeconds": 300,
+          "label": "La maten hvile",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-12"
+        ]
+      }
+    ],
+    "confidence": 0.87,
+    "status": "needs_review"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+  "issues": [
+    {
+      "id": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-missing_weight-line7",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+      "ingredientId": "ing-salsa",
+      "linePosition": 7,
+      "explanation": "«Salsa» er ikke med i skårene: mengden er «59 ml», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "¼ cup salsa"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:43.043Z"
+    },
+    {
+      "id": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-uncertain_edible_weight-line4",
+      "kind": "uncertain_edible_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+      "ingredientId": "ing-mvt-hermetisk-mais",
+      "linePosition": 4,
+      "explanation": "Vekten av «Hermetisk mais» (420 g) kan være med væsken i boksen. Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
+      "context": {
+        "ingredientName": "Hermetisk mais",
+        "statedGrams": 420,
+        "sourceLines": [
+          "1 can (15 oz) sweet corn kernels, drained"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:43.043Z"
+    },
+    {
+      "id": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-uncertain_edible_weight-line5",
+      "kind": "uncertain_edible_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+      "ingredientId": "ing-mvt-svarte-bonner",
+      "linePosition": 5,
+      "explanation": "Vekten av «Svarte bønner» (420 g) kan være med væsken i boksen. Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
+      "context": {
+        "ingredientName": "Svarte bønner",
+        "statedGrams": 420,
+        "sourceLines": [
+          "1 can (15 oz) black beans, drained"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:43.043Z"
+    },
+    {
+      "id": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-ill_defined_quantity-line10",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 10,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:43.043Z"
+    },
+    {
+      "id": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-ill_defined_quantity-line11",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 11,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:43.043Z"
+    },
+    {
+      "id": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 7,
+        "resolvedLines": 7,
+        "unresolvedMassLines": 3
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:43.043Z"
+    }
+  ]
+}

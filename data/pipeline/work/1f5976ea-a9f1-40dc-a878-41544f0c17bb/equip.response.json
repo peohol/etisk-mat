@@ -1,0 +1,453 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt: poteter, paprika, hvitløk, jalapeño, tomater og fersk koriander. Ta også frem torsken, paprikapulver, salt, grovt salt, olivenolje og vann, og challah til servering.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 5,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 681,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 79,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 12
+        }
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret: kniv, skjærefjøl, potetbolle, grønnsaksbolle, tomatbolle, målebeger, korianderskål, måleskjeer, liten krydderskål, vannglass, oljeglass, stor gryte og lokk.",
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Potetbolle",
+        "Grønnsaksbolle",
+        "Tomatbolle",
+        "Målebeger",
+        "Korianderskål",
+        "Måleskjeer",
+        "Liten krydderskål",
+        "Vannglass",
+        "Oljeglass",
+        "Stor gryte",
+        "Lokk"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Skjær potetene i skiver, og ha dem i potetbollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Potetbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "potetbolle",
+          "label": "potetbolle"
+        }
+      ]
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm. Skrell og knus hvitløksfeddene. Del jalapeñoen i fire, og fjern frøene. Ha alt i grønnsaksbollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 5,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Grønnsaksbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "gronnsaksbolle",
+          "label": "grønnsaksbolle"
+        }
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "prep",
+      "text": "Grovhakk tomatene, og ha dem i tomatbollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 3,
+          "displayUnit": "stk"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Tomatbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "tomatbolle",
+          "label": "tomatbolle"
+        }
+      ]
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "prep",
+      "text": "Hakk korianderen, og ha den i korianderskålen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Målebeger",
+        "Korianderskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "korianderskal",
+          "label": "korianderskål"
+        }
+      ]
+    },
+    {
+      "id": "s-6",
+      "order": 6,
+      "kind": "measure",
+      "text": "Mål opp paprikapulveret i en liten krydderskål.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [
+        "Måleskjeer",
+        "Liten krydderskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "liten-krydderskal",
+          "label": "liten krydderskål"
+        }
+      ]
+    },
+    {
+      "id": "s-7",
+      "order": 7,
+      "kind": "measure",
+      "text": "Mål opp vannet i vannglasset og olivenoljen i oljeglasset.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 79,
+          "displayUnit": "ml"
+        }
+      ],
+      "equipment": [
+        "Målebeger",
+        "Vannglass",
+        "Oljeglass"
+      ],
+      "introducesContainers": [
+        {
+          "id": "vannglass",
+          "label": "vannglass"
+        },
+        {
+          "id": "oljeglass",
+          "label": "oljeglass"
+        }
+      ]
+    },
+    {
+      "id": "s-8",
+      "order": 8,
+      "kind": "combine",
+      "text": "Legg potetskivene fra potetbollen i bunnen av en stor gryte som tåler høy varme. Fordel innholdet i grønnsaksbollen over, og strø på salt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Potetbolle",
+        "Grønnsaksbolle"
+      ],
+      "usesContainerIds": [
+        "potetbolle",
+        "gronnsaksbolle"
+      ],
+      "dependsOn": [
+        "s-2",
+        "s-3"
+      ]
+    },
+    {
+      "id": "s-9",
+      "order": 9,
+      "kind": "combine",
+      "text": "Legg torsken på toppen i gryten. Dryss over paprikapulveret fra krydderskålen og litt salt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 681,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Liten krydderskål"
+      ],
+      "usesContainerIds": [
+        "liten-krydderskal"
+      ],
+      "dependsOn": [
+        "s-6",
+        "s-8"
+      ]
+    },
+    {
+      "id": "s-10",
+      "order": 10,
+      "kind": "combine",
+      "text": "Tilsett tomatene fra tomatbollen og korianderen fra korianderskålen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Tomatbolle",
+        "Korianderskål"
+      ],
+      "usesContainerIds": [
+        "tomatbolle",
+        "korianderskal"
+      ],
+      "dependsOn": [
+        "s-4",
+        "s-5",
+        "s-9"
+      ]
+    },
+    {
+      "id": "s-11",
+      "order": 11,
+      "kind": "combine",
+      "text": "Hell vannet fra vannglasset i langs kanten av gryten. Hell olivenoljen fra oljeglasset over, og strø på rikelig med grovt salt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Vannglass",
+        "Oljeglass"
+      ],
+      "usesContainerIds": [
+        "vannglass",
+        "oljeglass"
+      ],
+      "dependsOn": [
+        "s-7",
+        "s-10"
+      ]
+    },
+    {
+      "id": "s-12",
+      "order": 12,
+      "kind": "cook",
+      "text": "Legg lokk på gryten, og kok opp på høy varme.",
+      "equipment": [
+        "Stor gryte",
+        "Lokk"
+      ],
+      "dependsOn": [
+        "s-11"
+      ],
+      "sensoryCue": "til det koker"
+    },
+    {
+      "id": "s-13",
+      "order": 13,
+      "kind": "cook",
+      "text": "Skru ned varmen, og la gryten småkoke med lokk. Se til den etter 20 minutter.",
+      "equipment": [
+        "Stor gryte",
+        "Lokk"
+      ],
+      "dependsOn": [
+        "s-12"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Se til gryten"
+      }
+    },
+    {
+      "id": "s-14",
+      "order": 14,
+      "kind": "cook",
+      "text": "Ta av lokket hvis det er mye væske i gryten. La det småkoke videre til det har gått 25–30 minutter i alt, og grønnsakene er møre og torsken er gjennomkokt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "Stor gryte"
+      ],
+      "dependsOn": [
+        "s-13"
+      ],
+      "sensoryCue": "til grønnsakene er møre og torsken er gjennomkokt"
+    },
+    {
+      "id": "s-15",
+      "order": 15,
+      "kind": "serve",
+      "text": "Server gryten varm eller lunken med challah.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 12
+        }
+      ],
+      "equipment": [
+        "Stor gryte"
+      ],
+      "dependsOn": [
+        "s-14"
+      ]
+    }
+  ],
+  "confidence": 0.85,
+  "status": "needs_review"
+}

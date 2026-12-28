@@ -1,6 +1,6 @@
 {
   "id": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Orange,_Spinach_and_Cherry_Tomatoes",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_with_orange,_spinach_and_cherry_tomatoes",
@@ -12,9 +12,13 @@
     "run-1798485389535-f7477310-1865-4339-a383-b3ec4e0d3438",
     "run-1798485490107-93d3d668-2d2b-450b-821c-7b826178045f",
     "run-1798485520247-d5107228-389d-4ea9-8bc9-c88133caf2a2",
-    "run-1798485692428-31a2255f-e543-43de-be34-0ee922ad2c46"
+    "run-1798485692428-31a2255f-e543-43de-be34-0ee922ad2c46",
+    "45b039f1-256f-4373-9845-c369f09b8646",
+    "5c883df7-3ba2-4458-98cc-b5dddbdf37cd",
+    "run-1798489168842-0da252f2-06f1-482d-97db-799b3f2ffea3",
+    "run-1798489289148-3b222749-c174-4eb7-b2b2-761dc9dc3a4c",
+    "run-1798489368408-8011a675-b579-4f5a-bb76-97408e1db485"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kyllingfilet mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2026-12-28T19:15:25.214Z",
-  "statusChangedAt": "2026-12-28T19:22:04.834Z"
+  "statusChangedAt": "2026-12-28T20:22:48.562Z"
 }

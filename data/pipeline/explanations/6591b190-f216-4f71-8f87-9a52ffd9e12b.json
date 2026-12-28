@@ -1,0 +1,14 @@
+{
+  "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Pastaretten er vurdert som helt plantebasert og får full skår for dyrevelferd. Den kommer også ganske godt ut på helse, miljø og etikk. Mais, svarte bønner og salsa er ikke regnet med ennå, fordi vekten mangler, så tallene er foreløpige.",
+    "technicalText": "Helse omtrent 75 av 100 (sikkerhet 50 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 72 av 100 (sikkerhet 66 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd 100 av 100 (sikkerhet 58 %, welfare-recipe@2.1.0) er en faktisk vurdert 100, fordi retten er vurdert som helt plantebasert. Etikk omtrent 82 av 100 (sikkerhet 58 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).",
+    "caveats": [
+      "Hermetisk mais, svarte bønner og salsa er ikke med i skårene fordi vekten mangler.",
+      "Salt og pepper har ingen mengde i kilden og er ikke med i skårene.",
+      "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
+      "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren."
+    ]
+  }
+}

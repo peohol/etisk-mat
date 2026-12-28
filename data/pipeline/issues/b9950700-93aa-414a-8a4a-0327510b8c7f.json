@@ -1,0 +1,201 @@
+{
+  "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+  "issues": [
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-missing_weight-line0",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-brodsmuler",
+      "linePosition": 0,
+      "explanation": "«Brødsmuler» er ikke med i skårene: mengden er «237 ml», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1 cup breadcrumbs"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-uncertain_coating-line0",
+      "kind": "uncertain_coating",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-brodsmuler",
+      "linePosition": 0,
+      "explanation": "Maten ser ut til å vendes i «Brødsmuler», og mye av paneringen blir igjen. Næring og klima regnes av det som fester seg, så det må avgjøres hvilke linjer som er maten, melet og strøet.",
+      "context": {
+        "ingredientName": "Brødsmuler",
+        "lines": [
+          {
+            "ingredientId": "ing-brodsmuler",
+            "sourceLines": [
+              "1 cup breadcrumbs"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-persille",
+            "sourceLines": [
+              "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pinjekjerner",
+            "sourceLines": [
+              "1 tablespoon pine nuts"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-olivenolje",
+            "sourceLines": [
+              "2 tablespoons avocado oil or olive oil"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "sourceLines": [
+              "Salt to taste"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "sourceLines": [
+              "Pepper to taste"
+            ]
+          },
+          {
+            "ingredientId": "ing-lysing",
+            "sourceLines": [
+              "2 ea. (200 g) hake fillets"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-egg",
+            "sourceLines": [
+              "1 egg, beaten"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-sitronsaft",
+            "sourceLines": [
+              "Lemon juice"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-olivenolje",
+            "sourceLines": [
+              "a little oil"
+            ]
+          },
+          {
+            "ingredientId": "ing-salat",
+            "sourceLines": [
+              "dressed salad"
+            ]
+          }
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line4",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 4,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line5",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 5,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line8",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-mvt-sitronsaft",
+      "linePosition": 8,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line9",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-mvt-olivenolje",
+      "linePosition": 9,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line10",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-salat",
+      "linePosition": 10,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-unused_equipment-gaffel",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "equipmentName": "Gaffel",
+      "explanation": "Utstyret «Gaffel» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-missing_welfare-line6",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "ingredientId": "ing-lysing",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    },
+    {
+      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 5,
+        "resolvedLines": 5,
+        "unresolvedMassLines": 1
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T20:22:50.928Z"
+    }
+  ]
+}
