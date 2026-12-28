@@ -20,8 +20,9 @@
         },
         {
           "recipeIngredientPosition": 2,
-          "displayQuantity": 474,
-          "displayUnit": "ml"
+          "displayQuantity": 237,
+          "displayUnit": "ml",
+          "note": "sammen med like mye kokevann fra kikertene"
         },
         {
           "recipeIngredientPosition": 3,
@@ -103,7 +104,7 @@
       "id": "s-1",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyr: en stor gryte, en kikertkjele (eller trykkoker), en riskjele, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en kikertbolle, en løkbolle, en stor grønnsaksbolle, en krydderskål og en korianderskål.",
+      "text": "Finn frem utstyr: en stor gryte, en kikertkjele (eller trykkoker), en riskjele, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en kikertbolle, en kokevannsbolle, en løkbolle, en stor grønnsaksbolle, en krydderskål og en korianderskål.",
       "equipment": [
         "Stor gryte",
         "Kikertkjele",
@@ -117,6 +118,7 @@
         "Måleskjeer",
         "Sleiv",
         "Kikertbolle",
+        "Kokevannsbolle",
         "Løkbolle",
         "Stor grønnsaksbolle",
         "Krydderskål",
@@ -296,7 +298,7 @@
       "id": "s-7",
       "order": 7,
       "kind": "cook",
-      "text": "Hell bløtleggingsvannet av kikertene fra kikertbollen, og kok dem i nytt vann i kikertkjelen i 40–50 minutter, til de er møre. I trykkoker holder det med 8–10 minutter. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Hell kikertene i dørslaget når de er ferdige.",
+      "text": "Hell bløtleggingsvannet av kikertene fra kikertbollen, og kok dem i nytt vann i kikertkjelen i 40–50 minutter, til de er møre. I trykkoker holder det med 8–10 minutter. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Når kikertene er ferdige, øser du 237 ml av kokevannet over i kokevannsbollen før du heller kikertene i dørslaget.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -305,6 +307,8 @@
       "equipment": [
         "Kikertkjele",
         "Valgfri trykkoker",
+        "Målebeger",
+        "Kokevannsbolle",
         "Dørslag"
       ],
       "usesContainerIds": [
@@ -317,17 +321,23 @@
       "sensoryCue": "til kikertene er møre",
       "dependsOn": [
         "s-2"
+      ],
+      "introducesContainers": [
+        {
+          "id": "kokevannsbolle",
+          "label": "kokevannsbolle"
+        }
       ]
     },
     {
       "id": "s-8",
       "order": 8,
       "kind": "cook",
-      "text": "Mål opp grønnsakskraften, og hell den i den store gryten. Kok løken fra løkbollen i kraften til den er myk.",
+      "text": "Mål opp 237 ml grønnsakskraft, og hell den i den store gryten sammen med kokevannet fra kokevannsbollen. Kok løken fra løkbollen i væsken til den er myk.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2,
-          "displayQuantity": 474,
+          "displayQuantity": 237,
           "displayUnit": "ml"
         },
         {
@@ -337,14 +347,17 @@
       "equipment": [
         "Stor gryte",
         "Målebeger",
+        "Kokevannsbolle",
         "Løkbolle"
       ],
       "usesContainerIds": [
+        "kokevannsbolle",
         "lokbolle"
       ],
       "sensoryCue": "til løken er myk",
       "dependsOn": [
-        "s-3"
+        "s-3",
+        "s-7"
       ]
     },
     {

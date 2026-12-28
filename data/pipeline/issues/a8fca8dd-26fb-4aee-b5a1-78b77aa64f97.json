@@ -2,28 +2,16 @@
   "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
   "issues": [
     {
-      "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-missing_environment-line9",
+      "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-missing_environment-line10",
       "kind": "missing_environment",
       "severity": "warning",
       "subjectType": "recipe_line",
       "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-      "ingredientId": "ing-mvt-oregano",
-      "linePosition": 9,
-      "explanation": "Ingrediensen på linje 10 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "ingredientId": "ing-mvt-torket-basilikum",
+      "linePosition": 10,
+      "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-28T05:52:42.969Z"
-    },
-    {
-      "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-missing_price-line4",
-      "kind": "missing_price",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-      "ingredientId": "ing-hermetisk-sopp",
-      "linePosition": 4,
-      "explanation": "Ingrediensen på linje 5 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
-      "status": "open",
-      "detectedAt": "2026-12-28T05:52:42.969Z"
+      "detectedAt": "2026-12-28T07:08:42.388Z"
     }
   ]
 }

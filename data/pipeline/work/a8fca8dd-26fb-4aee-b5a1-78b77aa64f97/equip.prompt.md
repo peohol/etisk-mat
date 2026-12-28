@@ -134,7 +134,7 @@ Ingredienser (posisjon i klammer):
   [7] 0.25 ts Pepper, kategori: krydder_urter
   [8] 0.25 ts Hvitløkspulver, kategori: krydder_urter
   [9] 1 ts Oregano, kategori: krydder_urter
-  [10] 0.5 ts Basilikum, kategori: krydder_urter
+  [10] 0.5 ts Tørket basilikum, kategori: krydder_urter
   [11] 60 ml Hvitvin (eller kyllingkraft eller alkoholfri hvitvin), kategori: annet
   [12] 0.5 ts Sukkerkulør (flytende), kategori: annet
   [13] 1 ts Sukker, kategori: tørrvarer_bakevarer

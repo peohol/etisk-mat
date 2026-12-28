@@ -14,7 +14,7 @@
       "canonicalQuantity": 672,
       "canonicalUnit": "g",
       "countedUnit": "filet",
-      "note": "villaks uten skinn og bein",
+      "note": "uten skinn og bein. Kilden bruker villaks, men næring, klima og dyrevelferd er regnet for oppdrettslaks",
       "optional": false,
       "sourceLines": [
         "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
@@ -461,5 +461,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T04:22:05.108Z",
-  "updatedAt": "2026-12-28T05:52:00.316Z"
+  "updatedAt": "2026-12-28T07:07:50.882Z"
 }
