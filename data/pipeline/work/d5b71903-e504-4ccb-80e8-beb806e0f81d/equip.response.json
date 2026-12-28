@@ -19,7 +19,9 @@
         },
         {
           "recipeIngredientPosition": 2,
-          "note": "til å dekke laksen med"
+          "note": "anslått mengde; til å dekke laksen med",
+          "displayQuantity": 23,
+          "displayUnit": "g"
         },
         {
           "recipeIngredientPosition": 3,
