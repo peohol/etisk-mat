@@ -13,7 +13,11 @@ import {
 } from "@etisk-mat/matvaretabellen";
 import { InMemoryRepository } from "../inMemory";
 import type { Repository } from "../types";
-import { MATVARETABELLEN_SOURCE_RECORD_ID, persistMatvaretabellenImport } from "./matvaretabellen";
+import {
+  MATVARETABELLEN_SOURCE_RECORD_ID,
+  persistMatvaretabellenImport,
+  persistPhase,
+} from "./matvaretabellen";
 
 const TS = "2026-06-08T00:00:00.000Z";
 
@@ -308,5 +312,61 @@ describe("persistMatvaretabellenImport med ProvenanceRun", () => {
     expect(result.wrote).toBe(false);
     expect(result.errors.some((e) => e.includes("provenanceRunId"))).toBe(true);
     expect(await repos.ingredients.list()).toHaveLength(0);
+  });
+});
+
+describe("persistPhase med flere rader samtidig (#783)", () => {
+  const rows = Array.from({ length: 10 }, (_, index) => ({ id: String(index) }));
+
+  /** Lagrer radene og måler hvor mange som skrives samtidig. `failOn` feiler, mens de andre bruker litt tid. */
+  function recordingRepository(failOn?: string) {
+    const saved = new Map<string, { id: string }>();
+    const started: string[] = [];
+    let active = 0;
+    let peak = 0;
+    const repository = {
+      findById: async (id: string) => saved.get(id) ?? null,
+      upsert: async (row: { id: string }) => {
+        started.push(row.id);
+        active += 1;
+        peak = Math.max(peak, active);
+        try {
+          if (row.id === failOn) throw new Error(`feil på ${row.id}`);
+          await new Promise((resolve) => setTimeout(resolve, 2));
+          saved.set(row.id, row);
+        } finally {
+          active -= 1;
+        }
+        return row;
+      },
+    } as unknown as Repository<{ id: string }>;
+    return { repository, saved, started, active: () => active, peak: () => peak };
+  }
+
+  it("skriver hver rad én gang, og teller nye og oppdaterte riktig", async () => {
+    const recorder = recordingRepository();
+    const write = () => persistPhase("rad", rows, recorder.repository, true, { concurrency: 4 });
+
+    expect(await write()).toMatchObject({ created: 10, updated: 0 });
+    expect([...recorder.started].sort()).toEqual(rows.map((row) => row.id));
+    expect(recorder.peak()).toBe(4);
+    expect(await write()).toMatchObject({ created: 0, updated: 10 });
+  });
+
+  it("skriver én og én i rekkefølge når ikke annet er bedt om", async () => {
+    const recorder = recordingRepository();
+    await persistPhase("rad", rows, recorder.repository, true);
+    expect(recorder.started).toEqual(rows.map((row) => row.id));
+    expect(recorder.peak()).toBe(1);
+  });
+
+  it("kaster feilen først når de påbegynte er ferdige, og begynner ikke på flere", async () => {
+    const recorder = recordingRepository("1");
+    await expect(
+      persistPhase("rad", rows, recorder.repository, true, { concurrency: 4 }),
+    ).rejects.toThrow("feil på 1");
+    expect(recorder.active()).toBe(0);
+    expect(recorder.started).toEqual(["0", "1", "2", "3"]);
+    expect([...recorder.saved.keys()]).toEqual(["0", "2", "3"]);
   });
 });

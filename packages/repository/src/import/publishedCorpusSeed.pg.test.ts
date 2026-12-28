@@ -12,6 +12,7 @@ import {
   applyMigrations,
   countRows,
   createPgPool,
+  PG_WRITE_TIMEOUT_MS,
   truncateAll,
   type PgPool,
 } from "../testing/postgres";
@@ -65,7 +66,7 @@ describe.skipIf(!DATABASE_URL)(
 
     it(
       "skriver hele korpuset med FK-grunnlag og leser det tilbake (alle published, med kilde)",
-      { timeout: 60_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         const repos = createPgRepositories(pool);
         const result = await seedPublishedCorpus(repos, { raw, mapId });
@@ -118,7 +119,7 @@ describe.skipIf(!DATABASE_URL)(
 
     it(
       "er idempotent: andre kjøring oppdaterer i stedet for å duplisere",
-      { timeout: 60_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         const repos = createPgRepositories(pool);
         await seedPublishedCorpus(repos, { raw, mapId });

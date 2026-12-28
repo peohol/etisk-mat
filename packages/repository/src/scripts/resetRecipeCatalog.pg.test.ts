@@ -10,6 +10,7 @@ import {
   applyMigrations,
   countRows,
   createPgPool,
+  PG_WRITE_TIMEOUT_MS,
   truncateAll,
   type PgPool,
 } from "../testing/postgres";
@@ -60,7 +61,7 @@ describe.skipIf(!DATABASE_URL)(
 
     it(
       "tømmer oppskrifts-tabellene og beholder ingredienser + Matvaretabellen-korpuset, idempotent",
-      { timeout: 90_000 },
+      { timeout: PG_WRITE_TIMEOUT_MS },
       async () => {
         // 1) Seed det EKTE publiserte korpuset (Matvaretabellen-import → kilder → oppskrifter).
         const repos = createPgRepositories(pool);
@@ -82,7 +83,9 @@ describe.skipIf(!DATABASE_URL)(
         );
         const recipeId = recipeRow.rows[0]!.id;
         const recipeSlug = recipeRow.rows[0]!.slug;
-        const ingredientRow = await pool.query<{ id: string }>("select id from ingredients limit 1");
+        const ingredientRow = await pool.query<{ id: string }>(
+          "select id from ingredients limit 1",
+        );
         const ingredientId = ingredientRow.rows[0]!.id;
         const userId = randomUUID();
 
@@ -119,7 +122,12 @@ describe.skipIf(!DATABASE_URL)(
         await pool.query(
           `insert into shopping_lists (user_id, planned_recipes, checked_ingredient_ids, updated_at)
            values ($1, $2::jsonb, $3::jsonb, $4)`,
-          [userId, JSON.stringify([{ recipeId: recipeSlug, servings: 2 }]), JSON.stringify(["ing-x"]), now],
+          [
+            userId,
+            JSON.stringify([{ recipeId: recipeSlug, servings: 2 }]),
+            JSON.stringify(["ing-x"]),
+            now,
+          ],
         );
         await pool.query(
           `insert into recipe_admin_state (recipe_slug, state) values ($1, 'hidden')`,
