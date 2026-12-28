@@ -108,7 +108,7 @@ export function ingredientLine(line: RecipeIngredientView, scale: number): strin
         )} ${line.countedUnit ?? line.displayUnit ?? ""}`.trim();
   return [
     ...(quantity === null ? [] : [quantity]),
-    line.name,
+    line.lineName ?? line.name,
     ...(line.note ? [`(${line.note})`] : []),
     ...(line.optional ? ["(kan sløyfes)"] : []),
   ].join(" ");

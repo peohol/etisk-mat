@@ -6,6 +6,7 @@ import {
   NutritionMatch,
   proxyNutritionConfidence,
   standInEdibleFraction,
+  type CookedForm,
   type EvidenceItem,
   type GramPerPieceBySize,
   type MassAttribute,
@@ -138,6 +139,8 @@ export interface NutritionSnapshotData {
   gramPerCountedUnit?: Record<string, number>;
   /** Spiselig andel for matvaren (issue #645). */
   edibleFraction?: number;
+  /** Omregningen fra kokt til tørr vare for matvaren næringen er fra (#932). */
+  cookedForm?: CookedForm;
   /** Navnet på matvaren når den er en stedfortreder for ingrediensen (#683). */
   standInFoodName?: string;
   /** Matvarens eget mål «porsjon». Aldri fra en stedfortreder (#900). */
@@ -241,6 +244,8 @@ export function nutritionSnapshotData(
       massSources: standInDensity,
     };
   }
+  // Følger næringen, også fra en stedfortreder: andelen er regnet av de samme kaloriene.
+  const cookedForm = mapped.ingredient.cookedForm && { cookedForm: mapped.ingredient.cookedForm };
   if (snapshot.nutritionMatch === "proxy") {
     // Stykkvekten gjelder en annen vare.
     const massSources = standInDensity;
@@ -256,6 +261,7 @@ export function nutritionSnapshotData(
       })),
       ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
       ...(edibleFraction !== undefined ? { edibleFraction } : {}),
+      ...cookedForm,
       standInFoodName,
       massSources,
     };
@@ -279,18 +285,25 @@ export function nutritionSnapshotData(
     ...(mapped.ingredient.edibleFraction !== undefined
       ? { edibleFraction: mapped.ingredient.edibleFraction }
       : {}),
+    ...cookedForm,
     massSources: [...rowSources, ...(rowDensity.length > 0 ? [] : faoSource)],
   };
 }
 
-/** Vektfaktaene fra en lagret Matvaretabellen-rad (standardvekt per stykk og per telt delenhet). */
+/** Vektfaktaene fra en lagret Matvaretabellen-rad: standardvekt per stykk og telt delenhet, og kokt til tørr. */
 export type SnapshotPieceWeights = Pick<
   NutritionSnapshotData,
-  "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit"
+  "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit" | "cookedForm"
 >;
 
+/** Har raden noe {@link applySnapshotPieceWeights} kan fylle inn? */
+export const hasSnapshotPieceWeights = (weights: SnapshotPieceWeights): boolean =>
+  weights.gramPerPiece !== undefined ||
+  weights.gramPerCountedUnit !== undefined ||
+  weights.cookedForm !== undefined;
+
 /**
- * Fyller inn standardvekt per stykk/delenhet fra en lagret rad der ingrediensen selv mangler den
+ * Fyller inn standardvekt per stykk/delenhet og kokt form fra en lagret rad der ingrediensen selv mangler den
  * (ADR 0190 pkt. 5, #582). Overskriver aldri en verdi ingrediensen har. Ren funksjon, felles for
  * nettsiden og pipelinen, så begge løser «1 stk» likt.
  */
@@ -306,7 +319,12 @@ export function applySnapshotPieceWeights<T extends SnapshotPieceWeights>(
     weights.gramPerCountedUnit === undefined
       ? ingredient.gramPerCountedUnit
       : { ...weights.gramPerCountedUnit, ...(ingredient.gramPerCountedUnit ?? {}) };
-  if (gramPerPiece === ingredient.gramPerPiece && counted === ingredient.gramPerCountedUnit) {
+  const cookedForm = ingredient.cookedForm ?? weights.cookedForm;
+  if (
+    gramPerPiece === ingredient.gramPerPiece &&
+    counted === ingredient.gramPerCountedUnit &&
+    cookedForm === ingredient.cookedForm
+  ) {
     return ingredient;
   }
   return {
@@ -314,6 +332,7 @@ export function applySnapshotPieceWeights<T extends SnapshotPieceWeights>(
     ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
     ...(gramPerPieceBySize !== undefined ? { gramPerPieceBySize } : {}),
     ...(counted !== undefined ? { gramPerCountedUnit: counted } : {}),
+    ...(cookedForm !== undefined ? { cookedForm } : {}),
   };
 }
 

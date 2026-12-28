@@ -25,6 +25,7 @@ import {
   MATVARETABELLEN_SOURCE_RECORD_ID,
   MATVARETABELLEN_TITLE,
 } from "./sourceInfo";
+import { cookedFormFor } from "./cookedForm";
 import { soldEdibleFractionByFoodId } from "./ediblePart";
 import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
@@ -888,6 +889,7 @@ export function mapRowWithSelection(
     ...portionMeasures,
     // Spiselig andel (issue #645). Sporbar til matvaren og kildekoden i den versjonerte tabellen.
     edibleFraction: soldEdibleFractionByFoodId.get(raw.foodId),
+    cookedForm: cookedFormFor(raw.foodId),
     evidenceIds,
     status: "needs_review",
     isExampleData: false,

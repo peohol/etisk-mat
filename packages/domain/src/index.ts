@@ -39,6 +39,7 @@ export * from "./welfareSourceRules";
 export * from "./ediblePrice";
 export * from "./readyStock";
 export * from "./edibleWeight";
+export * from "./cookedForm";
 export * from "./coating";
 export * from "./sourceCorrection";
 export * from "./priceAge";

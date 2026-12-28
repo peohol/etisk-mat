@@ -32,6 +32,7 @@ formen, og fuktig strø kan feste seg bedre enn tørt.
 
 ## Versjoner
 
+- **[1.6.0](recipe-mass-1.6.0.md) (28.12.2026):** ris og pasta målt ferdig kokt regnes om til tørr vekt.
 - **1.5.0 (28.12.2026):** det som er blandet i strøet, følger strøet.
 - **1.4.0 (28.12.2026):** store og små stykker får kildens vekt for størrelsen.
 - **1.3.0 (28.12.2026):** væsken i hermetikk trekkes fra.

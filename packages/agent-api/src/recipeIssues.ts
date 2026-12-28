@@ -137,6 +137,8 @@ export interface RecipeIssueRecipe extends ServingsOrigin {
      * vekten er med bein, skall eller væske, er dette det som spises.
      */
     canonicalGrams?: number;
+    /** Mengden er målt ferdig kokt («2 cups cooked rice»). Skårene regner den om til tørr vekt (#932). */
+    measuredCooked?: true;
     note: string | null;
     optional: boolean;
     unspecifiedQuantity: boolean;
@@ -269,7 +271,7 @@ export interface RecipeIssuePort {
    * Kildebelagte vekter for én enhet av linjens ingrediens (Matvaretabellens porsjonsmål), til
    * standardporsjon etter redaksjonens regel (ADR 0184 pkt. 8). `null` når ingen godkjent kilde har dem.
    */
-  portionMassFacts?(line: { ingredientId: string; name: string }): Promise<
+  portionMassFacts?(line: { ingredientId: string; name: string; measuredCooked?: true }): Promise<
     | (PortionMassFacts & {
         sourceFoodName: string;
         /** Gram av varen på én brødskive (smør), når kilden har målet. */
@@ -987,7 +989,7 @@ async function deriveCookingFat(
   if (unsettled) return fail("reference_unsettled", unsettled);
 
   const linePayload = { note: estimatedQuantityNote(line.note) };
-  const facts = (item: { ingredientId: string; name: string }) =>
+  const facts = (item: RecipeIssueRecipe["ingredients"][number]) =>
     port.portionMassFacts ? port.portionMassFacts(item) : Promise.resolve(null);
 
   if (use === "bread_spread") {

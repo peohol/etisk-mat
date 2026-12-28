@@ -1,0 +1,122 @@
+{
+  "_meta": {
+    "sourceRecordId": "src-matvaretabellen",
+    "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
+    "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
+    "retrievedAt": "2026-12-28T22:00:00.265Z"
+  },
+  "foods": {
+    "05.016": {
+      "foodName": "Pasta, naturell, tørr",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 347,
+        "unit": "kcal"
+      }
+    },
+    "05.021": {
+      "foodName": "Ris, upolert, naturris, langkornet, tørr",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 364,
+        "unit": "kcal"
+      }
+    },
+    "05.022": {
+      "foodName": "Ris, polert, parboiled, langkornet, tørr",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 347,
+        "unit": "kcal"
+      }
+    },
+    "05.125": {
+      "foodName": "Ris, polert, parboiled, langkornet, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 112,
+        "unit": "kcal"
+      }
+    },
+    "05.130": {
+      "foodName": "Pasta, naturell, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 133,
+        "unit": "kcal"
+      }
+    },
+    "05.212": {
+      "foodName": "Ris, polert, langkornet, tørr",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 343,
+        "unit": "kcal"
+      }
+    },
+    "05.255": {
+      "foodName": "Ris, upolert, naturris, langkornet, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 117,
+        "unit": "kcal"
+      }
+    },
+    "05.289": {
+      "foodName": "Ris, polert, langkornet, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 111,
+        "unit": "kcal"
+      }
+    },
+    "05.305": {
+      "foodName": "Ris, polert, basmatiris, tørr",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 354,
+        "unit": "kcal"
+      }
+    },
+    "05.306": {
+      "foodName": "Ris, polert, jasminris, tørr",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 355,
+        "unit": "kcal"
+      }
+    },
+    "05.332": {
+      "foodName": "Pasta, fullkorn, tørr",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 362,
+        "unit": "kcal"
+      }
+    },
+    "05.335": {
+      "foodName": "Pasta, fullkorn, kokt med salt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 139,
+        "unit": "kcal"
+      }
+    },
+    "05.337": {
+      "foodName": "Ris, basmati, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 115,
+        "unit": "kcal"
+      }
+    },
+    "05.338": {
+      "foodName": "Ris, jasmin, kokt",
+      "calories": {
+        "sourceId": "MI0115",
+        "quantity": 115,
+        "unit": "kcal"
+      }
+    }
+  }
+}

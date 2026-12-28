@@ -25,6 +25,7 @@ export * from "./dbSnapshot";
 export * from "./fasitIngredientBasis";
 export * from "./ediblePart";
 export * from "./animalShare";
+export * from "./cookedForm";
 export { parseIngredientName } from "./ingredientNameParser";
 export { fetchFoodsCatalogue, fetchSourceCodes, ApiFood, type FetchCatalogueOptions } from "./api";
 export {

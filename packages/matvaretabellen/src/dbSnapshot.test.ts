@@ -212,6 +212,8 @@ describe("standardvekt fra lagrede rader (ADR 0190 pkt. 5, #582)", () => {
         { gramPerCountedUnit: { fedd: 5, skive: 2 } },
       ),
     ).toEqual({ gramPerCountedUnit: { fedd: 3, skive: 2 } });
+    const cookedForm = { dryFraction: 0.32, densityGramPerMl: 0.73 };
+    expect(applySnapshotPieceWeights({}, { cookedForm })).toEqual({ cookedForm });
     const unchanged = { gramPerPiece: 1 };
     expect(applySnapshotPieceWeights(unchanged, undefined)).toBe(unchanged);
   });

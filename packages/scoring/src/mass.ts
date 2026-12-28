@@ -1,6 +1,7 @@
 import type { Ingredient, MassAttribute, Recipe, RecipeIngredient } from "@etisk-mat/domain";
 import {
   coatingFractions,
+  cookedFormOfLine,
   gramPerPieceFor,
   isCoatingRole,
   isFishForCoating,
@@ -205,13 +206,36 @@ function resolveEdibleMassGrams(
 }
 
 /**
+ * Massen linjen oppgir. Er en tørr vare målt ferdig kokt («2 cups cooked rice»), regnes den om til tørr vekt
+ * (#932), for tallene per 100 g gjelder den tørre varen.
+ */
+function resolveStatedMassGrams(
+  recipeIngredient: RecipeIngredient,
+  ingredient: Ingredient,
+): IngredientMassResult {
+  const cooked = cookedFormOfLine(recipeIngredient, ingredient);
+  if (cooked === undefined) return resolveWeighedMassGrams(recipeIngredient, ingredient);
+  const { densityGramPerMl, dryFraction } = cooked;
+  const weighed = resolveWeighedMassGrams(recipeIngredient, { ...ingredient, densityGramPerMl });
+  if (weighed.grams === undefined) return weighed;
+  return {
+    ...weighed,
+    grams: weighed.grams * dryFraction,
+    assumptions: [
+      ...weighed.assumptions,
+      `Målt kokt: ${weighed.grams} g × ${dryFraction} tørr vare per gram kokt.`,
+    ],
+  };
+}
+
+/**
  * Løser massen (gram) slik linjen oppgir den, ut fra kanonisk mengde og ingrediensens tetthet.
  *
  *  - kanonisk enhet `g`  → returnerer `canonicalQuantity` direkte.
  *  - kanonisk enhet `ml` + `densityGramPerMl` → returnerer `canonicalQuantity * densityGramPerMl`.
  *  - kanonisk enhet `ml` uten tetthet → `ok: false`, `reason: "missing_density"` (kaster ikke).
  */
-function resolveStatedMassGrams(
+function resolveWeighedMassGrams(
   recipeIngredient: RecipeIngredient,
   ingredient: Ingredient,
 ): IngredientMassResult {
@@ -324,7 +348,7 @@ function resolveStatedMassGrams(
 
 /**
  * Vektfaktaet om ingrediensen som linjens gram bygger på: tettheten for et volum, standardvekten for hele
- * stykker og skiver. `undefined` når linjen har vekten selv, teller andre deler eller ikke kan løses. En stk-linje der
+ * stykker og skiver. `undefined` når linjen har vekten selv, er målt kokt, teller andre deler eller ikke kan løses. En stk-linje der
  * antallet alt er regnet om til gram med standardvekten, bygger fortsatt på den.
  */
 export function weightFactUsed(
@@ -332,7 +356,7 @@ export function weightFactUsed(
   ingredient: Ingredient,
 ): MassAttribute | undefined {
   const mass = resolveEdibleMassGrams(line, ingredient);
-  if (!mass.ok || mass.grams === undefined) return undefined;
+  if (!mass.ok || mass.grams === undefined || cookedFormOfLine(line, ingredient)) return undefined;
   if (line.canonicalUnit === "ml") return "densityGramPerMl";
   if (line.displayUnit !== "stk") return undefined;
   const attribute =
