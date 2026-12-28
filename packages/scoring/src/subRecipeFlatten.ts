@@ -1,5 +1,5 @@
 import {
-  lineWeightIncludesInedible,
+  lineEdibleWeight,
   RecipeIngredient,
   type Ingredient,
   type Recipe,
@@ -268,7 +268,12 @@ function flattenLines(
       const subGrams = gramsBySubLine.get(subIndex);
       if (subGrams !== undefined) {
         // Løst linje: injiser én masse-skalert gram-linje.
-        const grams = subGrams * scaleFactor;
+        // En vekt med bein eller skall beholdes slik den er oppgitt, med andelen som spises, så prisen
+        // fortsatt gjelder vekten man kjøper (#868).
+        const ingredient = ctx.ingredientsById.get(subLine.ingredientId);
+        const weight = lineEdibleWeight(subLine, ingredient);
+        const fraction = weight.basis === "gross" ? weight.fraction : undefined;
+        const grams = (subGrams * scaleFactor) / (fraction ?? 1);
         ingredients.push(
           RecipeIngredient.parse({
             ingredientId: subLine.ingredientId,
@@ -276,14 +281,8 @@ function flattenLines(
             displayUnit: "g",
             canonicalQuantity: grams,
             canonicalUnit: "g",
-            // Prisen leser av linjen om vekten er med skall eller bein (issue #645).
-            ...(lineWeightIncludesInedible(subLine)
-              ? {
-                  note: subLine.note,
-                  form: subLine.form,
-                  condition: subLine.condition,
-                  sourceLines: subLine.sourceLines,
-                }
+            ...(fraction !== undefined
+              ? { edibleWeight: { ...subLine.edibleWeight, fraction } }
               : {}),
           }),
         );
@@ -306,6 +305,11 @@ function flattenLines(
             displayUnit: subLine.canonicalUnit,
             canonicalQuantity: scaledQty,
             canonicalUnit: subLine.canonicalUnit,
+            // Er vekten med bein eller skall uten kjent andel, må den fortsatt være ukjent.
+            note: subLine.note,
+            form: subLine.form,
+            condition: subLine.condition,
+            sourceLines: subLine.sourceLines,
           }),
         );
       } else {

@@ -5,6 +5,7 @@ import {
   canRefetchCandidate,
   canRescoreCandidate,
   currentRecipeReviewDecisions,
+  edibleWeightPayload,
   matchChoicePayload,
   pendingReviewIssues,
   resolutionAppliesToIssue,
@@ -19,6 +20,7 @@ import type {
   RecipeIssueRecipe,
   RecipeIssueView,
 } from "@etisk-mat/agent-api";
+import { ediblePartFor } from "@etisk-mat/matvaretabellen";
 import { crawlableRecipePage } from "@etisk-mat/recipe-crawler";
 import {
   candidateById,
@@ -198,7 +200,7 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
       displayUnit: line.displayUnit ?? null,
       countedUnit: line.countedUnit ?? null,
       ...(line.canonicalUnit === "g" && line.canonicalQuantity !== undefined
-        ? { canonicalGrams: line.canonicalQuantity }
+        ? { canonicalGrams: line.canonicalQuantity * (line.edibleWeight?.fraction ?? 1) }
         : {}),
       note: line.note ?? null,
       optional: line.optional,
@@ -235,6 +237,7 @@ async function findOpen(issueId: string) {
 /**
  * Ingrediensen i `choose_match` og `add_ingredient` løses mot korpuset, så linjen aldri får en ukjent id.
  * Linjens egen ingrediens kan alltid velges: da bekreftes koblingen (#713). Valget bindes til linjen.
+ * Andelen i `set_edible_weight` leses på nytt fra Matvaretabellen, og bindes til linjen på samme måte (#868).
  */
 function normalize(
   proposal: ProposedRecipeResolution,
@@ -248,10 +251,23 @@ function normalize(
       ? { ...proposal, structuredPayload: { ...proposal.structuredPayload, ingredientId } }
       : null;
   }
-  if (proposal.action !== "choose_match") return proposal;
-  const raw = proposal.structuredPayload?.matchedIngredientId;
   const line =
     issue.linePosition === undefined ? undefined : recipe.ingredients[issue.linePosition];
+  if (proposal.action === "set_edible_weight") {
+    const foodId = proposal.structuredPayload?.foodId;
+    const fraction = typeof foodId === "string" ? ediblePartFor(foodId)?.fraction : 1;
+    return line && fraction !== undefined
+      ? {
+          ...proposal,
+          structuredPayload: edibleWeightPayload(
+            { fraction, ...(typeof foodId === "string" ? { foodId } : {}) },
+            line,
+          ),
+        }
+      : null;
+  }
+  if (proposal.action !== "choose_match") return proposal;
+  const raw = proposal.structuredPayload?.matchedIngredientId;
   if (typeof raw !== "string" || !line) return null;
   const chosen = raw.trim();
   const matchedIngredientId =
@@ -524,7 +540,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         return {
           ok: false,
           code: "invalid",
-          message: "Fant ikke ingrediensen du valgte. Bruk id-en fra search.",
+          message: "Fant ikke ingrediensen eller matvaren du valgte. Bruk id-en fra søket.",
         };
       }
       // To fulle steglister på samme oppskrift ville overskrevet hverandre: vent til den lagrede er
@@ -590,7 +606,11 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }
       const normalized = normalize(proposal, found);
       if (!normalized)
-        return { ok: false, code: "invalid", message: "Fant ikke den valgte ingrediensen." };
+        return {
+          ok: false,
+          code: "invalid",
+          message: "Fant ikke den valgte ingrediensen eller matvaren.",
+        };
       const link = await subRecipeLink(normalized, found);
       if (link && "problem" in link) return { ok: false, code: "invalid", message: link.problem };
       let resolution;

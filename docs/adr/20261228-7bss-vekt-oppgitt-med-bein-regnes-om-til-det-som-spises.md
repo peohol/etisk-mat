@@ -1,0 +1,48 @@
+# ADR 20261228-7bss: Vekt oppgitt med bein regnes om til det som spises
+
+- Status: Akseptert
+- Dato: 2026-12-28
+- Bygger på: ADR 20261226-v3f7 (pris per spiselig kilo), ADR 20261226-csfr (saker agentene kan rette)
+- Sak: [#868](https://github.com/peohol/etisk-mat/issues/868)
+
+## Kontekst
+
+Mengdene i oppskriftene regnes som spiselig vekt. Kyllinggryten oppgir 1350 g «chicken parts», som selges med
+bein. Næring og klima ble dermed regnet av 1350 g kjøtt, selv om omtrent en firedel er bein. Prisen hadde alt en
+regel for vekt med bein, men den gjaldt ikke de andre beregningene, og den slo bare ut når oppskriften skrev
+«med bein».
+
+Tallene våre gjelder det som spises:
+
+- Matvaretabellen oppgir næring per 100 g spiselig vare, og spiselig andel i eget felt.
+- Klimatallene for kjøtt fra Poore og Nemecek er «Results – Retail Weight». Tilleggsmaterialet definerer
+  butikkvekt som vekten etter at bein og overflødig fett er fjernet
+  ([supplement](https://josephpoore.com/Science%20360%206392%20987%20-%20SUPPLEMENTARY%20MATERIALS.pdf)).
+  Definisjonen er lest i et søkeutdrag, for nettstedet kunne ikke åpnes herfra.
+
+Korreksjon for spiselig andel er en del av vedtatt metode
+([forslag 05](../scoring/proposals/05-oppskriftsaggregering.md)) og sto som gjenstående i
+`recipe-aggregation@1.0.0`.
+
+## Beslutning
+
+1. **Én regel for vekten.** `lineEdibleWeight` i `packages/domain/src/edibleWeight.ts` avgjør om vekten på linjen er med
+   bein eller skall, og `resolveIngredientMassGrams` regner den om. Næring, klima, dyrevelferd, etikk og helse
+   bruker den samme massen (`recipe-mass@1.1.0`). Prisen for en hel butikkvare følger vekten man kjøper
+   (`recipe-price@1.3.0`).
+2. **Avgjørelsen står på linjen** (`edibleWeight`: andelen, og matvaren i Matvaretabellen den kommer fra). Andelen kan
+   komme fra en rad som passer stykningsdelen bedre enn ingrediensens egen rad. Er vekten uten bein, lagres 1.
+3. **Sier oppskriften selv «med bein» eller «med skall», og ingen har avgjort noe,** brukes ingrediensens egen andel.
+   Mangler den, eller er den 100 % fordi raden gjelder en renset vare, er vekten ukjent. Den settes aldri til 100 %.
+4. **Koden stiller spørsmålet, agentene svarer.** Kjøtt, fisk og skalldyr oppgitt i vekt, der ordlyden tyder på bein
+   eller skall, får saken `uncertain_edible_weight`, og oppskriften holdes tilbake. Agenten svarer med
+   `set_edible_weight` og en matvarekode, ikke et tall. Koden slår opp andelen, og en annen agent kontrollerer.
+   Rollene og kontrollen er de samme som for de andre sakene.
+5. **Leseren ser omregningen** på linjen: «1350 g · ca. 1000 g uten bein».
+
+## Konsekvenser
+
+- Ingen publiserte oppskrifter endres. Av alle oppskriftene i filene er det bare kyllinggryten som får saken.
+- Ordlista som utløser spørsmålet, er en heuristikk. Den kan spørre for mye, og en sjelden stykningsdel kan
+  gå forbi den. Da må saken meldes til Dev.
+- Endres mengden eller ingrediensen på linjen, faller avgjørelsen bort og må tas på nytt.

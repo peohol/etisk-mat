@@ -62,6 +62,10 @@ export interface RecipeIngredientRow {
   counted_unit: string | null;
   /** Form/tilstand («finhakket»/«revet», ADR 0099). NULL = ingen form angitt. */
   form: string | null;
+  /** Hvor mye av den oppgitte vekten som spises (#868), i (0, 1]. NULL = ikke avgjort på linjen. */
+  edible_fraction: number | null;
+  /** Matvaren i Matvaretabellen andelen er hentet fra. */
+  edible_fraction_food_id: string | null;
 }
 
 /** En oppskriftsrad sammen med dens (ordnede) linjer. */
@@ -94,6 +98,8 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
     sub_recipe_id: ingredient.subRecipeId ?? null,
     counted_unit: ingredient.countedUnit ?? null,
     form: ingredient.form ?? null,
+    edible_fraction: ingredient.edibleWeight?.fraction ?? null,
+    edible_fraction_food_id: ingredient.edibleWeight?.foodId ?? null,
   };
 }
 
@@ -167,6 +173,14 @@ export function fromRecipeRow(
       subRecipeId: line.sub_recipe_id ?? undefined,
       countedUnit: line.counted_unit ?? undefined,
       form: line.form ?? undefined,
+      ...(line.edible_fraction != null
+        ? {
+            edibleWeight: {
+              fraction: line.edible_fraction,
+              foodId: line.edible_fraction_food_id ?? undefined,
+            },
+          }
+        : {}),
     })),
     source,
     scores: [],

@@ -75,9 +75,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Prøven med de fire
       pilotoppskriftene er ferdig. Gjenstår: et helt løp fra ny innsending til vurdering uten kall for hånd,
       i den store piloten. Timesvakten har Peders ja (26.12) bare for den.
-- [ ] Kikertgryten får tiden «5–10 minutter» tilbake ([#862](https://github.com/peohol/etisk-mat/issues/862)).
-      Tidskontrollen leser nå «5–10 more minutes»; gjenstår å bestille
-      ny lesing (`refetchSource` med `codeFixPullRequest`) før den kjøres videre.
+- [x] Kikertgryten har fått tiden «5–10 minutter» tilbake ([#862](https://github.com/peohol/etisk-mat/issues/862)).
+- [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
+      og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
+      [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
 - [x] Koordinatoren sender inn lenker til oppskrifter repo-eier har bestilt, bare fra godkjente kilder
       ([ADR 20261228-mpzw](docs/adr/20261228-mpzw-agenter-sender-inn-oppskriftslenker-repo-eier-har-bestilt.md)).
 - [x] Agentkøen for nye ingredienser etter pilot B

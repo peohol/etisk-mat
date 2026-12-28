@@ -366,6 +366,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    kildens ord ordrett, `displayQuantity`, `displayUnit`, `countedUnit` når kilden teller
    fedd, skiver eller pakninger, valgfri `note` og `cookingFat`;
    ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
+   `set_edible_weight` (bare for `uncertain_edible_weight`, ADR 20261228-7bss: `lookupKey` = `mvt:<kode>` for
+   matvaren med samme stykningsdel når vekten er med bein eller skall, eller `allEdible: true` når alt spises;
+   `nutrition_candidates` viser andelen i `ediblePercent`)
    eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har
