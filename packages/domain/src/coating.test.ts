@@ -26,6 +26,8 @@ import {
  *     strø: 672 × 0,18 = 120,96 g, mer enn oppskriften har, så alt teller
  *   600 g fisk, 200 g mel, 200 g strø: 600 × 0,045 = 27 g og 600 × 0,18 = 108 g
  *   600 g fisk og bare 200 g strø: 600 × 0,23 = 138 g
+ * Fra issue #919: lysingen, 200 g fisk vendt i 130 g strø med 27 g olje blandet inn
+ *     strø: 200 × 0,23 = 46 g, altså 46 ÷ 130 = 0,35385; olje: 27 × 0,35385 = 9,554 g
  */
 const TS = "2026-12-28T10:00:00.000Z";
 const line = (role: CoatingLine["role"], grams: number | undefined, isFish = false) => ({
@@ -60,6 +62,38 @@ describe("hvor mye av paneringen som fester seg (#869)", () => {
     expect(200 * both[2]!).toBeCloseTo(108, 6);
     const crumbOnly = coatingFractions([line("coated", 600, true), line("crumb", 200)]);
     expect(200 * crumbOnly[1]!).toBeCloseTo(138, 6);
+  });
+
+  it("regner olje blandet i strøet med samme andel som strøet (#919)", () => {
+    const [, bread, herbs, oil] = coatingFractions([
+      line("coated", 200, true),
+      line("crumb", 100),
+      line("crumb", 30),
+      line("crumb_mix", 27),
+    ]);
+    expect(100 * bread! + 30 * herbs!).toBeCloseTo(46, 6);
+    expect(27 * oil!).toBeCloseTo(9.554, 3);
+    // Vekten av oljen endrer ikke hvor mye strø som fester seg, og kan mangle.
+    expect(
+      coatingFractions([
+        line("coated", 200, true),
+        line("crumb", 130),
+        line("crumb_mix", undefined),
+      ])[1],
+    ).toBeCloseTo(46 / 130, 6);
+  });
+
+  it("holder det som er blandet i melet og i strøet fra hverandre", () => {
+    const [, , salt, , oil] = coatingFractions([
+      line("coated", 600, true),
+      line("flour", 200),
+      line("flour_mix", 20),
+      line("crumb", 200),
+      line("crumb_mix", 20),
+    ]);
+    // Mel: 27 ÷ 200 = 0,135. Strø over mel: 108 ÷ 200 = 0,54.
+    expect(20 * salt!).toBeCloseTo(2.7, 6);
+    expect(20 * oil!).toBeCloseTo(10.8, 6);
   });
 
   it("er ukjent når maten eller paneringen mangler vekt, aldri 0 eller alt", () => {
@@ -183,6 +217,9 @@ describe("spørsmålet om panering (#869)", () => {
     expect(coatingProblem(ROLES.slice(1))).toContain("maten");
     expect(coatingProblem([ROLES[0]])).toContain("mel eller strø");
     expect(coatingProblem([ROLES[0], ROLES[2], ROLES[3]])).toContain("melet");
+    const oil = { position: 4, role: "crumb_mix" } as const;
+    expect(coatingProblem([...ROLES, oil])).toBeNull();
+    expect(coatingProblem([ROLES[0], ROLES[1], oil])).toContain("strøet");
     expect(coatingProblem([...ROLES, { position: 0, role: "crumb" }])).toContain("én rolle");
     expect(coatingProblem([...ROLES, { position: 9, role: "none" }])).not.toBeNull();
   });

@@ -228,6 +228,8 @@ regnes med i skårene.
     - Er maten panert, må melet, det som er blandet i det, og strøet være med, og bare det som fester seg,
       teller (#869, ADR 20261228-v9z5), som i næringen. Er andelen ukjent, er fettet ukjent. Er det ikke
       avgjort hva som er panering, venter forslaget (`reference_unsettled`).
+    - Fett som er blandet i melet eller strøet, er en del av paneringen og ikke stekefett. Det teller med i vekten av
+      maten, og fettet utenpå regnes i tillegg (#919).
     - En linje som er godkjent uten mengde (sitronsaft), holdes utenfor og vises i `notCounted`. En linje
       uten mengde som ikke er godkjent, gir fortsatt ingen mengde.
 

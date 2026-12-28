@@ -18,6 +18,9 @@ import {
  *   10 g protein per 100 g av alt: (600 + 27 + 2,7 + 108) ÷ 10 = 73,77 g
  *   1 kg CO2e per kg av alt: 0,7377 kg
  *   100 kr per kg av alt man kjøper: (600 + 200 + 20 + 200) ÷ 10 = 102 kr
+ * Lysingen (#919): 200 g fisk, 130 g strø, 27 g olje i strøet, 5 g olje dryppet over
+ *     strø: 200 × 0,23 = 46 g; olje i strøet: 27 × 46 ÷ 130 = 9,554 g; oljen over: 5 g
+ *     protein: (200 + 46 + 9,554 + 5) ÷ 10 = 26,055 g; pris: (200 + 130 + 27 + 5) ÷ 10 = 36,2 kr
  */
 const TS = "2026-12-28T10:00:00.000Z";
 const SOURCE = {
@@ -34,6 +37,7 @@ const NAMES = {
   mel: ["Hvetemel", "korn"],
   salt: ["Salt", "krydder_urter"],
   panko: ["Panko", "korn"],
+  olje: ["Olivenolje", "fett_olje"],
 } as const;
 type Name = keyof typeof NAMES;
 
@@ -144,6 +148,25 @@ describe("panering i beregningene (#869)", () => {
     expect(result.co2e).toBeCloseTo(0.7377, 6);
     expect(result.nok).toBeCloseTo(102, 6);
     expect(result.priced).toEqual([600, 200, 20, 200]);
+  });
+
+  it("olje blandet i strøet følger strøet, annen olje teller fullt, og prisen gjelder alt (#919)", () => {
+    const lines = (oilInCrumb?: string) =>
+      recipeOf([
+        grams("fisk", 200, "coated"),
+        grams("panko", 130, "crumb"),
+        grams("olje", 27, oilInCrumb),
+        grams("olje", 5),
+      ]);
+    const [, crumb, mixed, drizzled] = eaten(lines("crumb_mix"));
+    expect(crumb).toBeCloseTo(46, 6);
+    expect(mixed).toBeCloseTo(9.554, 3);
+    expect(drizzled).toBe(5);
+    const result = totals(lines("crumb_mix"));
+    expect(result.protein).toBeCloseTo(26.055, 3);
+    expect(result.nok).toBeCloseTo(36.2, 6);
+    // Uten merkingen teller all oljen, som før.
+    expect(eaten(lines())[2]).toBe(27);
   });
 
   it("regner av fisken uten bein", () => {

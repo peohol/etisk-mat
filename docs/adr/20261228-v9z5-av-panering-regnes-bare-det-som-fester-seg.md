@@ -38,6 +38,20 @@ Kunnskap har regnet ut andeler for fisk fra Matvaretabellen og fått dem kontrol
 
 - Laksen er den eneste oppskriften i filene som får saken. Den må kjøres på nytt for å få den, og er fortsatt holdt
   tilbake av oljen og sitronsaften, som ikke er avgjort.
-- Egg, sitronsaft og olje i en panering er ikke med i regelen. De teller som før.
+- Egg og sitronsaft i en panering er ikke med i regelen. De teller som før. Olje: se tillegget under.
 - Vendes ulik mat i ulikt mel i samme oppskrift, kan ikke regelen skille dem. Agenten skal da melde fra.
 - Kjenner ikke koden igjen ordlyden i trinnene, stilles ikke spørsmålet, og alt teller, som før.
+
+## Tillegg 2026-12-28: olje blandet i strøet (#919)
+
+Lysing med urter og pinjekjerner vendes i strø der to spiseskjeer olje er blandet inn. Omtrent en tredel av strøet
+fester seg, men all oljen ble regnet som spist. Det følger av repo-eiers valg at også oljen regnes slik.
+
+1. **Rollen «blandet i strøet» (`crumb_mix`)** får samme andel som strøet. Den gjelder olje, smør, salt og annet som
+   ifølge stegene blandes i strøet før maten vendes i det. Agenten oppgir linjene i `mixedInCrumbs`.
+2. **Olje på fisken, i pannen eller i formen** teller som før. Uten merkingen er alt som før.
+3. **Får den samme maten også olje over seg uten mengde,** regnes den etter regelen for ovn (ADR 0184 pkt. 18), i
+   tillegg til oljen i strøet. Det er ikke dobbelttelling: oljen i strøet har kildens mengde og er en del av maten,
+   mens regelen gjelder fett som kommer utenpå. Koden teller derfor oljen i strøet med i vekten av maten, og ikke
+   som annet stekefett.
+4. **Prisen** regnes fortsatt av alt. Utregningen står i [recipe-mass@1.5.0](../scoring/recipe-mass-1.5.0.md).

@@ -12,10 +12,10 @@ import type { Recipe, RecipeIngredient } from "./recipe";
 /**
  * Linjens rolle i paneringen:
  * - `coated`: maten som paneres. `flour`: melet. `flour_mix`: salt, pepper og annet blandet i melet.
- *   `crumb`: strøet (panko, griljermel, kavring).
+ *   `crumb`: strøet (panko, griljermel, kavring). `crumb_mix`: olje og annet blandet i strøet (#919).
  * - `none`: avgjort at oppskriften ikke har panering, så spørsmålet ikke stilles på nytt.
  */
-export const CoatingRole = z.enum(["coated", "flour", "flour_mix", "crumb", "none"]);
+export const CoatingRole = z.enum(["coated", "flour", "flour_mix", "crumb", "crumb_mix", "none"]);
 export type CoatingRole = z.infer<typeof CoatingRole>;
 
 export const COATING_ROLE_LABELS_NB: Readonly<Record<CoatingRole, string>> = {
@@ -23,6 +23,7 @@ export const COATING_ROLE_LABELS_NB: Readonly<Record<CoatingRole, string>> = {
   flour: "mel til panering",
   flour_mix: "blandet i melet",
   crumb: "strø til panering",
+  crumb_mix: "blandet i strøet",
   none: "ikke panering",
 };
 
@@ -70,9 +71,22 @@ export interface CoatingLine {
   isFish: boolean;
 }
 
-/** Er linjen mel, strø eller noe blandet i melet, altså det som bare delvis fester seg? */
-export const isCoatingRole = (role: CoatingRole | undefined): boolean =>
-  role === "flour" || role === "flour_mix" || role === "crumb";
+/** Laget hver linje i paneringen hører til. Det som er blandet i melet eller strøet, følger det. */
+const COATING_LAYER = {
+  flour: "flour",
+  flour_mix: "flour",
+  crumb: "crumb",
+  crumb_mix: "crumb",
+} as const satisfies Partial<Record<CoatingRole, "flour" | "crumb">>;
+type CoatingPartRole = keyof typeof COATING_LAYER;
+
+/** Er linjen mel, strø eller noe blandet i dem, altså det som bare delvis fester seg? */
+export const isCoatingRole = (role: CoatingRole | undefined): role is CoatingPartRole =>
+  role !== undefined && role in COATING_LAYER;
+
+/** Er linjen blandet i melet eller strøet? Den veies ikke når andelen regnes ut, og kan mangle mengde. */
+export const isMixedIntoCoating = (role: CoatingRole | undefined): boolean =>
+  isCoatingRole(role) && COATING_LAYER[role] !== role;
 
 /** Linjen uten panering: alt oppskriften oppgir. Det er mengden man kjøper, og prisen regnes av den. */
 export function withoutCoating(line: RecipeIngredient): RecipeIngredient {
@@ -107,12 +121,11 @@ export function coatingFractions(lines: readonly CoatingLine[]): (number | null 
   };
   const hasFlour = lines.some(({ role }) => role === "flour");
   const { flour, crumb, crumbOverFlour } = FISH_COATING_ADHERENCE;
-  const flourShare = share("flour", flour);
-  const crumbShare = share("crumb", hasFlour ? crumbOverFlour : crumb);
-  return lines.map(({ role }) => {
-    if (!isCoatingRole(role)) return undefined;
-    return role === "crumb" ? crumbShare : flourShare;
-  });
+  const shares = {
+    flour: share("flour", flour),
+    crumb: share("crumb", hasFlour ? crumbOverFlour : crumb),
+  };
+  return lines.map(({ role }) => (isCoatingRole(role) ? shares[COATING_LAYER[role]] : undefined));
 }
 
 /** Mel og stivelse maten kan vendes i. */
@@ -197,6 +210,8 @@ export function coatingProblem(assignments: readonly AssignedRole[]): string | n
   if (!has("flour") && !has("crumb")) return "Oppgi minst én linje med mel eller strø.";
   if (has("flour_mix") && !has("flour"))
     return "Noe kan bare være blandet i melet når melet er med.";
+  if (has("crumb_mix") && !has("crumb"))
+    return "Noe kan bare være blandet i strøet når strøet er med.";
   return null;
 }
 

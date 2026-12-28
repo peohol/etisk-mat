@@ -2140,6 +2140,41 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         });
       });
 
+      it("olje blandet i strøet er en del av paneringen, ikke stekefett regnet dobbelt (#919)", async () => {
+        // 200 g fisk × 23 % = 46 g av 130 g strø. Oljen følger: 27 × 46 ÷ 130 = 9,6 g. 200 + 46 + 10 = 256 g.
+        // 256 g × 3 % = 7,68 g fett; / 0,99 = 7,8 g olje.
+        const hake = { ...salmon, displayQuantity: 200 };
+        const crumbs = line(1, "Brødsmuler", grams(130, "crumb"));
+        const mixed = (coating?: Line["coating"]) =>
+          line(2, "Olivenolje", {
+            ...grams(27, coating),
+            ingredientId: oil.ingredientId,
+            note: "i strøet som stekes i ovnen",
+          });
+        const { propose, check } = await oven({ others: [hake, crumbs, mixed("crumb_mix")] });
+        const forgotten = await propose(8, baked([0, 1]));
+        expect(forgotten).toMatchObject({ ok: false, code: "invalid" });
+        expect(await propose(8, baked([0, 1, 2]))).toMatchObject({ ok: true });
+        expect(check().payload).toMatchObject({
+          derivedQuantity: {
+            friedGrams: 256,
+            usedOn: [200, 46, 10].map((weight) => ({ grams: weight })),
+            otherFats: [],
+          },
+        });
+        // Uten merkingen er den annet stekefett på samme mat, som før.
+        const unmarked = await oven({ others: [hake, crumbs, mixed()] });
+        expect(await unmarked.propose(8, baked([0, 1]))).toMatchObject(noBasis);
+        // Er det oljen i strøet som mangler mengde, gjelder ikke regelen for stekefett.
+        const vague = await oven({
+          others: [hake, crumbs],
+          fat: { ...oil, coating: "crumb_mix" },
+        });
+        const refused = await vague.propose(7, baked([0, 1]));
+        expect(refused).toMatchObject(noBasis);
+        expect(JSON.stringify(refused)).toContain("blandet i paneringen");
+      });
+
       it("uten egen tillatelse avvises den med no_rule, og stekepannen låner den ikke", async () => {
         const onlyPan = { ...rule, scope: ovenRule.scope } as Clarification;
         for (const rules of [[], [onlyPan]]) {
@@ -2889,6 +2924,22 @@ describe("panering (#869)", () => {
       grantingRule: { id: rule.id },
       coating: { gramsPer100gFish: { flour: 4.5, crumbs: 18 } },
     });
+  });
+
+  it("olje og salt blandet i strøet får egen rolle, også uten mengde (#919)", async () => {
+    const { propose, check } = start();
+    expect(await propose({ coated: [8], crumbs: [3], mixedInCrumbs: [2] })).toMatchObject({
+      ok: true,
+    });
+    expect(check()!.payload).toMatchObject({
+      resolution: {
+        structuredPayload: {
+          assignments: [{ role: "coated" }, { role: "crumb" }, { position: 2, role: "crumb_mix" }],
+        },
+      },
+    });
+    const refused = await start().propose({ coated: [8], flour: [1], mixedInCrumbs: [2] });
+    expect(refused).toMatchObject({ ok: false, code: "invalid_input" });
   });
 
   it("strø uten mel har en egen andel", async () => {
