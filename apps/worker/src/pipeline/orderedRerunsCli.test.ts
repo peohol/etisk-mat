@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { refetchOrderId } from "@etisk-mat/domain";
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCandidate, loadWorkRecipe } from "./fileStores";
 import { handleOrderedReruns, type RerunOrder } from "./orderedRerunsCli";
@@ -107,15 +108,21 @@ describe("handleOrderedReruns", () => {
     expect((await loadWorkRecipe(baseDir, "c2"))?.ingredients[0]).toMatchObject(corrected);
   });
 
-  it("skårer ikke på nytt når bestillingen gjaldt ny henting av kilden (#786)", async () => {
-    const requestedAt = "2026-12-26T09:00:00.000Z";
-    const orders = ["c1", "refetch:c1"].map((candidateId) => ({ candidateId, requestedAt }));
-    await run(orders);
-    expect(await status("c1")).toBe("needs_review");
-    // En vanlig bestilling etterpå gjelder.
-    await run([...orders, { candidateId: "c1", requestedAt: "2026-12-26T09:30:00.000Z" }]);
-    expect(await status("c1")).toBe("evidence_gathered");
-  });
+  it.each([false, true])(
+    "skårer ikke på nytt når bestillingen gjaldt ny henting av kilden (#786, les uendret: %s)",
+    async (reread) => {
+      const requestedAt = "2026-12-26T09:00:00.000Z";
+      const orders = ["c1", refetchOrderId("c1", reread)].map((candidateId) => ({
+        candidateId,
+        requestedAt,
+      }));
+      await run(orders);
+      expect(await status("c1")).toBe("needs_review");
+      // En vanlig bestilling etterpå gjelder.
+      await run([...orders, { candidateId: "c1", requestedAt: "2026-12-26T09:30:00.000Z" }]);
+      expect(await status("c1")).toBe("evidence_gathered");
+    },
+  );
 
   it("rører ikke det som ikke er bestilt, er bestilt for lenge siden eller er holdt tilbake", async () => {
     await addCandidate("c2", "published");

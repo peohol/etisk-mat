@@ -1,7 +1,6 @@
 import {
   canRefetchCandidate,
   normalizeSourceUrlKey,
-  REFETCH_ORDER_PREFIX,
   type RecipeCandidate,
 } from "@etisk-mat/domain";
 import {
@@ -17,7 +16,11 @@ import {
   listCandidates,
 } from "./fileStores";
 import { MAX_LINKED_PAGES_PER_RUN } from "./intakeSubmissionsCli";
-import { loadLatestOrders, type OrderedRerunsOptions } from "./orderedRerunsCli";
+import {
+  latestRefetchOrder,
+  loadLatestOrders,
+  type OrderedRerunsOptions,
+} from "./orderedRerunsCli";
 import {
   INBOX_ITEM_SCHEMA,
   nextInstruction,
@@ -31,13 +34,13 @@ import { advanceCandidate, type PipelineStores } from "./steps";
 /**
  * Henter kildesiden på nytt for bestilte oppskrifter (ADR 20261226-n31x, #786). Er teksten endret, går
  * kandidaten tilbake til før ekstraksjonen og leses på nytt gjennom de samme stegene og den samme
- * publiseringsgaten. Id-ene beholdes, og oppskriftsfila står urørt til den nye versjonen er lest ferdig.
+ * publiseringsgaten. Det samme skjer med en uendret side når bestillingen sier det (`rereadUnchanged`, #862). Id-ene beholdes, og oppskriftsfila står urørt til den nye versjonen er lest ferdig.
  *
  * Bestillingene leses fra databasen, aldri fra teksten som fulgte med kjøringen. Bare sider crawleren har lov
  * til å hente, med de samme pausene og det samme taket per kjøring som lenkede innsendinger.
  */
 
-type Order = { candidate: RecipeCandidate; title: string };
+type Order = { candidate: RecipeCandidate; title: string; rereadUnchanged: boolean };
 
 export type OrderedRefetchesOptions = OrderedRerunsOptions &
   Pick<FetchOptions, "fetchImpl" | "sleepImpl">;
@@ -83,7 +86,7 @@ async function takeIntoUse(
     page !== undefined &&
     !interrupted &&
     (await readSource(baseDir, candidate.id))?.trim() === page.rawSourceContent.trim();
-  if (page === undefined || unchanged) {
+  if (page === undefined || (unchanged && !order.rereadUnchanged)) {
     // Sjekken lagres, så bestillingen er utført og kjøringen har noe å levere.
     await stores.candidates.save({ ...candidate, sourceCheckedAt: checkedAt });
     return page === undefined
@@ -104,7 +107,7 @@ async function takeIntoUse(
   await writeExtractPrompt(baseDir, candidate.id, item);
   await writeSource(baseDir, candidate.id, item);
   await stores.candidates.save({ ...moved, sourceCheckedAt: checkedAt });
-  return `ny tekst hentet (→ prefiltered).\n  ${nextInstruction(baseDir, candidate.id, "extract")}`;
+  return `${unchanged ? "siden er uendret, og leses på nytt" : "ny tekst hentet"} (→ prefiltered).\n  ${nextInstruction(baseDir, candidate.id, "extract")}`;
 }
 
 export async function handleOrderedRefetches(
@@ -118,11 +121,11 @@ export async function handleOrderedRefetches(
   const lines: string[] = [];
   const orders: Order[] = [];
   for (const candidate of await listCandidates(baseDir)) {
-    const requestedAt = orderedAt.get(`${REFETCH_ORDER_PREFIX}${candidate.id}`);
+    const order = latestRefetchOrder(orderedAt, candidate.id);
     // Er kilden sjekket etter bestillingen, er den utført: kommandoen kan gjentas uten løkke.
     if (
-      requestedAt === undefined ||
-      Date.parse(candidate.sourceCheckedAt ?? candidate.discoveredAt) >= requestedAt
+      order === undefined ||
+      Date.parse(candidate.sourceCheckedAt ?? candidate.discoveredAt) >= order.requestedAt
     ) {
       continue;
     }
@@ -132,7 +135,7 @@ export async function handleOrderedRefetches(
     } else if (!canRefetchCandidate(candidate.status)) {
       lines.push(`  - ${label(candidate)}: HOPPET OVER (status ${candidate.status}).`);
     } else {
-      orders.push({ candidate, title: page.title });
+      orders.push({ candidate, title: page.title, rereadUnchanged: order.rereadUnchanged });
     }
   }
   const requested = orders.slice(0, MAX_LINKED_PAGES_PER_RUN);

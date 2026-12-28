@@ -93,7 +93,8 @@ pnpm pipeline refetch-ordered             # hent, og sett endrede oppskrifter ti
 - Bare Wikibooks Cookbook, med crawlerens robots-regler og pauser, høyst ti sider per kjøring.
 - Er teksten endret, leses oppskriften på nytt med samme kandidat, id og adresse. Gamle svar, løsninger og
   beslutninger brukes ikke. Oppskriftsfila og resultatene står urørt til den nye versjonen er godkjent i dedup.
-- Er siden uendret, borte eller flyttet, noteres bare tidspunktet for sjekken (`sourceCheckedAt`).
+- Er siden uendret, leses den bare på nytt når bestillingen sier det (en feil i koden som leser kilden, er rettet).
+- Er siden ellers uendret, borte eller flyttet, noteres bare tidspunktet for sjekken (`sourceCheckedAt`).
 - Er den nye siden ikke en oppskrift, eller ligner den på en annen rett, stopper kandidaten med en forklaring
   i `lastError`. Den forkastes ikke. Den kan hentes på nytt når siden er rettet.
 

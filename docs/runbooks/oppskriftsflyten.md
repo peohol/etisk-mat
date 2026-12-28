@@ -82,7 +82,8 @@ Vakten løser ingen oppgaver, kontrollerer ingenting og bruker ingen andre skriv
   Det samme gjelder en ferdig oppskrift når rettelsen endrer skårene. Nettstedet regner skårene selv og viser
   ikke forklaringstekstene fra kjøringen, så en slik kjøring haster ikke og stopper ikke «Gjør synlig».
 - **Kildesiden er endret etter at vi hentet den:** bestill ny henting med `request_recipe_reruns` og
-  `refetchSource` (oppskriftene). Timesvakten gjør ikke dette.
+  `refetchSource` (oppskriftene). Timesvakten gjør ikke dette. Mistet oppskriften noe fra kilden på grunn av en
+  kodefeil som er rettet og ute, legger du ved `codeFixPullRequest`, så den leses på nytt selv om siden er uendret.
 - **En kjørings-PR er rød på grunn av en kodefeil:** utførertråden retter ikke kode. Kontrolltråden
   eller timesvakten sier fra til koordinatoren, som setter en ledig tråd til å rette feilen i en egen PR. Når
   den er merget, får utførertråden (som eier grenen) beskjed om å flette `main` inn, uten ny kjøring.

@@ -140,6 +140,14 @@ export function isBeforeRecipeImport(status: RecipeCandidateStatus): boolean {
  * og pipelinen leser det.
  */
 export const REFETCH_ORDER_PREFIX = "refetch:";
+const REREAD_ORDER_PREFIX = `${REFETCH_ORDER_PREFIX}reread:`;
+
+/**
+ * Id-en en bestilling av ny henting lagres med. `rereadUnchanged`: oppskriften skal leses på nytt også når siden
+ * er uendret, fordi koden som leser den, er rettet (#862).
+ */
+export const refetchOrderId = (candidateId: string, rereadUnchanged = false): string =>
+  `${rereadUnchanged ? REREAD_ORDER_PREFIX : REFETCH_ORDER_PREFIX}${candidateId}`;
 
 /**
  * En oppskriftskandidat i pipelinen. Bevisst slank: artefaktene (snapshot, utkast-Recipe,

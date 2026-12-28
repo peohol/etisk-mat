@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { REFETCH_ORDER_PREFIX } from "@etisk-mat/domain";
+import { REFETCH_ORDER_PREFIX, refetchOrderId } from "@etisk-mat/domain";
 import { candidateById, loadCandidateRecipe } from "@/data/recipe-review";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { getRecipeRerunRequestStore } from "@/lib/supabase/recipe-rerun-requests";
@@ -52,10 +52,16 @@ export const submissionLockRow = (submissionId: string) => ({
  * Låsraden for en oppskrift. Skal kilden hentes på nytt (`refetch`), følger bestillingen med i en egen rad som
  * `refetch-ordered` leser. Låsraden er den samme for begge, så to bestillinger av samme oppskrift aldri går.
  */
-export const recipeLockRows = (candidateId: string, refetch = false) => {
+export const recipeLockRows = (
+  candidateId: string,
+  {
+    refetch = false,
+    rereadUnchanged = false,
+  }: { refetch?: boolean; rereadUnchanged?: boolean } = {},
+) => {
   const lock = { candidateId, baseline: candidateBaseline(candidateId) };
   return refetch
-    ? [lock, { ...lock, candidateId: `${REFETCH_ORDER_PREFIX}${candidateId}` }]
+    ? [lock, { ...lock, candidateId: refetchOrderId(candidateId, rereadUnchanged) }]
     : [lock];
 };
 

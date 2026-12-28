@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  REFETCH_ORDER_PREFIX,
+  refetchOrderId,
   Recipe,
   RecipeReviewDecision,
   ReviewResolution,
@@ -111,9 +111,7 @@ function source(text: string | null) {
 const order = (text: string | null, options: Partial<OrderedRefetchesOptions> = {}) =>
   handleOrderedRefetches(baseDir, {
     orders: {
-      listSince: async () => [
-        { candidateId: `${REFETCH_ORDER_PREFIX}${ID}`, requestedAt: ORDERED },
-      ],
+      listSince: async () => [{ candidateId: refetchOrderId(ID), requestedAt: ORDERED }],
     },
     now: () => new Date(NOW),
     sleepImpl: async () => {},
@@ -316,6 +314,38 @@ describe("handleOrderedRefetches", () => {
       await order(NEW_TEXT, { fetchImpl: again.fetchImpl });
       expect(again.calls).toEqual([]);
     }
+  });
+
+  it("leser en uendret side på nytt når bestillingen sier det, én gang per bestilling (#862)", async () => {
+    const reread = {
+      orders: {
+        listSince: async () => [{ candidateId: refetchOrderId(ID, true), requestedAt: ORDERED }],
+      },
+    };
+    await addCandidate("blocked_on_ingredients");
+    expect((await order(OLD_TEXT, reread)).message).toContain("uendret, og leses på nytt");
+    expect(await loadCandidate(baseDir, ID)).toMatchObject({
+      status: "prefiltered",
+      sourceRefetchedAt: NOW,
+      sourceCheckedAt: NOW,
+    });
+    expect((await answer("extract")).message).toContain("Svar-filen mangler");
+    expect((await order(OLD_TEXT, reread)).message).toContain("Ingen bestilte oppskrifter");
+
+    // En nyere, vanlig bestilling gjelder foran, og en side som er borte, endrer fortsatt ingenting.
+    await addCandidate();
+    const later = [
+      ...(await reread.orders.listSince()),
+      {
+        candidateId: refetchOrderId(ID),
+        requestedAt: new Date(Date.parse(ORDERED) + 1000).toISOString(),
+      },
+    ];
+    const both = { orders: { listSince: async () => later } };
+    expect((await order(OLD_TEXT, both)).message).toContain("uendret siden sist");
+    await addCandidate();
+    expect((await order(null, reread)).message).toContain("siden finnes ikke");
+    expect((await loadCandidate(baseDir, ID)).status).toBe("published");
   });
 
   it("henter ingenting i tørrkjøring, uten bestilling, for en forkastet oppskrift eller fra andre kilder", async () => {
