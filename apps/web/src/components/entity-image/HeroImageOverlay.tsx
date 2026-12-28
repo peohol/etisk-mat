@@ -22,7 +22,7 @@ export function HeroImageOverlay({
   bottom?: ReactNode;
 }) {
   return (
-    <figure className="emd-photo">
+    <figure className="emd-photo lx-hero__photo">
       <Image
         src={image.url}
         alt={image.alt ?? altFallback}

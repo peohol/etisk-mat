@@ -50,22 +50,26 @@ function RecipeCardInner({
   return (
     <Link
       href={href}
-      className="em-card"
+      className="em-card lx-card"
       // Flex-kolonne (ikke block) så miniatyrbildet kan pinnes til bunnen (marginTop: auto) også
       // når grid-et strekker kortene i samme rad til lik høyde.
       style={{ textDecoration: "none", color: "inherit", display: "flex", flexDirection: "column" }}
     >
-      <div className="em-card__body">
-        <div>
-          <h3 className="em-display" style={{ fontSize: 18.5, lineHeight: 1.12 }}>
+      <div className="em-card__body lx-card__body">
+        <div className="lx-card__head">
+          <h3 className="em-display lx-card__title" style={{ fontSize: 18.5, lineHeight: 1.12 }}>
             {title}
           </h3>
           {meta.length > 0 ? (
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 7 }}>
+            <div
+              className="lx-card__meta"
+              style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 7 }}
+            >
               {meta.map((bit, index) => (
                 <span
                   key={index}
                   className="em-faint"
+                  data-meta={bit.icon}
                   style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12 }}
                 >
                   <Icon name={bit.icon} size={13} />
@@ -77,7 +81,7 @@ function RecipeCardInner({
         </div>
         {description ? (
           <p
-            className="em-muted"
+            className="em-muted lx-card__desc"
             style={{
               fontSize: 13,
               lineHeight: "var(--em-leading-tight)",
@@ -92,7 +96,7 @@ function RecipeCardInner({
         ) : null}
 
         {chips.length > 0 ? (
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div className="lx-card__chips" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {chips.map((chip, index) => (
               <Chip key={index} kind={chip.kind} icon={chip.icon}>
                 {chip.label}
@@ -102,7 +106,7 @@ function RecipeCardInner({
         ) : null}
 
         {allUnscored ? (
-          <>
+          <div className="lx-card__foot lx-contents">
             {rating && rating.count > 0 ? (
               <RatingStars average={rating.average} count={rating.count} size={14} />
             ) : null}
@@ -111,9 +115,10 @@ function RecipeCardInner({
               title="Ingen vurderinger ennå"
               text="Oppskriften er ny. Vurderingene kommer når vi har sikre nok data."
             />
-          </>
+          </div>
         ) : (
           <div
+            className="lx-card__foot"
             style={{
               marginTop: 2,
               display: "flex",
@@ -136,7 +141,10 @@ function RecipeCardInner({
           overflow:hidden + border-radius lar bildet følge de avrundede hjørnene. Dekorativt
           (alt="") – tittelen står rett over. */}
       {imageUrl ? (
-        <div style={{ position: "relative", aspectRatio: "3 / 2", marginTop: "auto" }}>
+        <div
+          className="lx-card__media"
+          style={{ position: "relative", aspectRatio: "3 / 2", marginTop: "auto" }}
+        >
           <Image
             src={imageUrl}
             alt=""
@@ -145,7 +153,11 @@ function RecipeCardInner({
             style={{ objectFit: "cover" }}
           />
         </div>
-      ) : null}
+      ) : (
+        <div className="lx-only lx-card__media lx-card__media--empty" aria-hidden="true">
+          <Icon name="book" size={40} />
+        </div>
+      )}
     </Link>
   );
 }

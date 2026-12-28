@@ -106,9 +106,14 @@ export async function loadPlannedRecipeIds(): Promise<Set<string>> {
  */
 export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
   const stored = await getMyShoppingList();
-  if (stored === null) return null;
+  return stored && buildShoppingList(stored, await loadVisibleRecipeViews());
+}
 
-  const views = await loadVisibleRecipeViews();
+/** Handlelista slik den vises, utledet av det som er lagret og oppskriftene som er synlige. */
+export function buildShoppingList(
+  stored: Pick<ShoppingList, "plannedRecipes" | "checkedIngredientIds">,
+  views: readonly RecipeView[],
+): MyShoppingListData {
   const viewById = new Map(views.map((view) => [view.id, view]));
 
   const contributions: ShoppingContribution[] = [];

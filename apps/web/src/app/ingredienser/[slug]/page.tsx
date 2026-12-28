@@ -18,7 +18,7 @@ import {
   ScoreRow,
   SourceTag,
 } from "@etisk-mat/ui";
-import type { SourceLike } from "@etisk-mat/ui";
+import type { IconName, SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { edibleFractionOf } from "@/data/ingredient-data-borrow";
 import {
@@ -137,12 +137,24 @@ function fmtQty(value: number): string {
   return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)).replace(".", ",");
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  /** Vises bare i layouter med ikon i seksjonsoverskriftene. */
+  icon: IconName;
+  children: ReactNode;
+}) {
   return (
-    <section className="em-card em-card--pad emd-section">
-      <h2 className="em-display" style={{ fontSize: 19 }}>
-        {title}
-      </h2>
+    <section className="em-card em-card--pad emd-section lx-section">
+      <div className="lx-sechead lx-contents">
+        <Icon name={icon} size={24} className="lx-only lx-sechead__icon" />
+        <h2 className="em-display" style={{ fontSize: 19 }}>
+          {title}
+        </h2>
+      </div>
       {children}
     </section>
   );
@@ -282,7 +294,7 @@ function HealthScoreSection({ score, sources }: { score: Score; sources: SourceL
   const described = score.explanation.factors.filter((factor) => factor.value != null);
   const hasMissing = described.length < score.explanation.factors.length;
   return (
-    <Section title="Helseskår (beregnet)">
+    <Section title="Helseskår (beregnet)" icon="health">
       <ScoreRow dimension="health" score={score} />
       {described.length > 0 ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -351,7 +363,7 @@ function DimensionScoreSection({
 }) {
   const described = score ? score.explanation.factors.filter((factor) => factor.value != null) : [];
   return (
-    <Section title={title}>
+    <Section title={title} icon={dimension}>
       <ScoreRow dimension={dimension} score={score ?? undefined} />
       {described.length > 0 ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -580,7 +592,10 @@ export default async function IngredientDetailPage({
 
   // Meta-raden (dekning + tetthet + favoritt) gjenbrukes i begge oppsettene (med/uten bilde).
   const metaChips = (
-    <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
+    <div
+      className="lx-hero__chips"
+      style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}
+    >
       <Chip
         kind={evidence.length > 0 ? "good" : "missing"}
         icon={evidence.length > 0 ? "check" : "missing"}
@@ -597,7 +612,7 @@ export default async function IngredientDetailPage({
   );
 
   return (
-    <div className="emd-page">
+    <div className="emd-page lx-page lx-page--ingredient">
       <Link href="/ingredienser" className="emd-back">
         <Icon name="back" size={15} /> Ingredienser
       </Link>
@@ -606,7 +621,10 @@ export default async function IngredientDetailPage({
           generering og hardkoder seed-utlåneren. Når et aktivt lån finnes (seed ELLER en DB-overstyring),
           er den dynamiske «lånt fra X»-forklaringen under fasiten – så vi skjuler den statiske teksten
           for å unngå motstridende utlåner-info etter en admin-endring (ADR 0131, Codex P2). */}
-      <header style={{ marginBottom: 26, maxWidth: 760 }}>
+      <header
+        className={`lx-hero${image ? "" : " lx-hero--plain"}`}
+        style={{ marginBottom: 26, maxWidth: 760 }}
+      >
         {image ? (
           <>
             {/* Med bilde: kategori + navn oppå bildet (øverst venstre), meta nederst venstre
@@ -627,12 +645,12 @@ export default async function IngredientDetailPage({
               bottom={metaChips}
             />
             {aliases.length > 0 ? (
-              <p className="em-faint" style={{ fontSize: 13, marginTop: 12 }}>
+              <p className="em-faint lx-hero__aliases" style={{ fontSize: 13, marginTop: 12 }}>
                 Også kjent som: {aliases.join(", ")}
               </p>
             ) : null}
             {ingredient.description && !borrow ? (
-              <p className="em-muted" style={{ fontSize: 15.5, marginTop: 10 }}>
+              <p className="em-muted lx-hero__desc" style={{ fontSize: 15.5, marginTop: 10 }}>
                 {ingredient.description}
               </p>
             ) : null}
@@ -659,7 +677,7 @@ export default async function IngredientDetailPage({
               </p>
             ) : null}
             {ingredient.description && !borrow ? (
-              <p className="em-muted" style={{ fontSize: 15.5, marginTop: 10 }}>
+              <p className="em-muted lx-hero__desc" style={{ fontSize: 15.5, marginTop: 10 }}>
                 {ingredient.description}
               </p>
             ) : null}
@@ -717,7 +735,7 @@ export default async function IngredientDetailPage({
 
       <div className="emd-detail">
         <div className="emd-detail__main">
-          <Section title="Næringsinnhold per 100 g">
+          <Section title="Næringsinnhold per 100 g" icon="energy">
             {showsNutritionPercent ? (
               <p
                 className="em-faint"
@@ -807,13 +825,13 @@ export default async function IngredientDetailPage({
           ) : null}
 
           {usedIn.length > 0 ? (
-            <Section title="Brukes i">
-              <div className="emd-cards">
+            <Section title="Brukes i" icon="book">
+              <div className="emd-cards lx-ingcards">
                 {usedIn.map((recipe) => (
                   <Link
                     key={recipe.id}
                     href={`/oppskrifter/${recipe.slug}`}
-                    className="em-card em-card--pad"
+                    className="em-card em-card--pad lx-ingcard"
                     style={{
                       textDecoration: "none",
                       color: "inherit",
@@ -829,8 +847,10 @@ export default async function IngredientDetailPage({
                       className="em-srcrow__icon"
                     />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: 14 }}>{recipe.title}</div>
-                      <div className="em-faint" style={{ fontSize: 12 }}>
+                      <div className="lx-ingcard__name" style={{ fontWeight: 600, fontSize: 14 }}>
+                        {recipe.title}
+                      </div>
+                      <div className="em-faint lx-ingcard__alias" style={{ fontSize: 12 }}>
                         {servingsLabel(recipe)}
                       </div>
                     </div>
@@ -845,7 +865,7 @@ export default async function IngredientDetailPage({
         <aside className="emd-detail__rail">
           {/* Pris-kortet vises ALLTID (Fase 5): finnes pris → tallet; ellers en ærlig «mangler pris»-
               melding for ALLE brukere (som miljø/velferd). Manglende pris fyller systemet selv (ADR 0190). */}
-          <Section title="Kilopris">
+          <Section title="Kilopris" icon="price">
             {price ? (
               <>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
@@ -913,7 +933,7 @@ export default async function IngredientDetailPage({
               kortet – da ligger lånemuligheten i næringskortet (samme modul dekker begge). */}
 
           {conversions.length > 0 ? (
-            <Section title="Volum og vekt">
+            <Section title="Volum og vekt" icon="measuringJug">
               <div className="em-nutri">
                 {conversions.map(([label, value]) => (
                   <div className="em-nutri__row" key={label}>

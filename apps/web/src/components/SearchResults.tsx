@@ -64,7 +64,7 @@ export function SearchResults({
   const nothing = allRecipeHits.length === 0 && ingredientHits.length === 0;
 
   return (
-    <div className="emd-page">
+    <div className="emd-page lx-page lx-page--search">
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
@@ -142,7 +142,7 @@ export function SearchResults({
                   </button>
                 </div>
               ) : null}
-              <div className="emd-cards">
+              <div className="emd-cards lx-cards">
                 {recipeHits.map((recipe) => (
                   <RecipeCard
                     key={recipe.slug}
@@ -165,12 +165,12 @@ export function SearchResults({
               <div className="em-eyebrow" style={{ marginBottom: 12 }}>
                 Ingredienser · {ingredientHits.length}
               </div>
-              <div className="emd-cards">
+              <div className="emd-cards lx-ingcards">
                 {ingredientHits.map((ingredient) => (
                   <Link
                     key={ingredient.slug}
                     href={`/ingredienser/${ingredient.slug}`}
-                    className="em-card em-card--pad"
+                    className="em-card em-card--pad lx-ingcard"
                     style={{
                       textDecoration: "none",
                       color: "inherit",
@@ -186,8 +186,10 @@ export function SearchResults({
                       className="em-srcrow__icon"
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, fontSize: 15 }}>{ingredient.name}</div>
-                      <div className="em-faint" style={{ fontSize: 12 }}>
+                      <div className="lx-ingcard__name" style={{ fontWeight: 600, fontSize: 15 }}>
+                        {ingredient.name}
+                      </div>
+                      <div className="em-faint lx-ingcard__alias" style={{ fontSize: 12 }}>
                         {ingredient.sub}
                       </div>
                     </div>

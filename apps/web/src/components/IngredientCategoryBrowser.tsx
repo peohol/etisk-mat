@@ -8,6 +8,7 @@ import type { IngredientCategory } from "@etisk-mat/domain";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
 import type { UseDragReorderResult } from "@/components/dnd/useDragReorder";
+import { useLayoutChoice } from "./layout-hooks";
 import { useCategoryDrag } from "@/components/dnd/useCategoryDrag";
 import { withActionLoading } from "@/components/NavigationLoader";
 import {
@@ -139,11 +140,13 @@ export function IngredientCategoryBrowser({
   });
   const dragging = ingredientDrag.isDragging;
 
+  const openByDefault = useLayoutChoice("catalog-open") === "yes";
+
   // Effektiv åpen/lukket-tilstand: kollapset under et drag; alle treff åpne under søk; ellers `open`.
   const isOpen = (categoryId: string): boolean => {
     if (dragging) return false;
     if (q) return true;
-    return open[categoryId] ?? false;
+    return open[categoryId] ?? openByDefault;
   };
 
   // ── Dra-og-slipp: kategori-rekkefølge i innholdsfortegnelsen (admin) ──────────────────────────────
@@ -202,12 +205,12 @@ export function IngredientCategoryBrowser({
   }
 
   function setAll(openState: boolean): void {
-    setOpen(openState ? Object.fromEntries(cats.map((category) => [category.id, true])) : {});
+    setOpen(Object.fromEntries(cats.map((category) => [category.id, openState])));
   }
 
   function toggle(categoryId: string): void {
     if (dragging || q) return; // ingen manuell toggling under drag/søk (tilstanden er overstyrt)
-    setOpen((prev) => ({ ...prev, [categoryId]: !(prev[categoryId] ?? false) }));
+    setOpen((prev) => ({ ...prev, [categoryId]: !(prev[categoryId] ?? openByDefault) }));
   }
 
   function changeQuery(value: string): void {
@@ -387,7 +390,7 @@ export function IngredientCategoryBrowser({
 
       {/* ── Vis alle / Skjul alle ───────────────────────────────────────────────────────────────── */}
       {anyVisibleSection && !q ? (
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="lx-catalog__toggles" style={{ display: "flex", gap: 8 }}>
           <button
             type="button"
             className="em-btn em-btn--ghost em-btn--sm"
@@ -405,6 +408,17 @@ export function IngredientCategoryBrowser({
         </div>
       ) : null}
 
+      {anyVisibleSection && !q ? (
+        <nav className="lx-only lx-catalog__index" aria-label="Kategorier">
+          {tocCategories.map((category) => (
+            <button key={category.id} type="button" onClick={() => navigateTo(category.id)}>
+              {category.name}
+              <span>{countOf(category.id)}</span>
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
       {/* ── Kategoriseksjonene ──────────────────────────────────────────────────────────────────── */}
       {!anyVisibleSection ? (
         <EmptyState
@@ -413,14 +427,14 @@ export function IngredientCategoryBrowser({
           text="Ingen ingredienser passer søket. Prøv et annet ord eller et synonym."
         />
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className="lx-catalog" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {cats.map((category) => {
             if (!showSection(category)) return null;
             const items = visibleItems(category.id);
             const opened = isOpen(category.id);
             const active = ingredientDrag.activeCategoryId === category.id;
             return (
-              <section key={category.id} id={anchorId(category.id)}>
+              <section key={category.id} id={anchorId(category.id)} className="lx-cat">
                 <div
                   ref={ingredientDrag.registerCategory(category.id)}
                   role="button"
@@ -500,7 +514,7 @@ export function IngredientCategoryBrowser({
                 >
                   <div style={{ overflow: "hidden", minHeight: 0 }}>
                     {/* Rikelig bunn-luft så kortenes boks-skygge (også ved hover) ikke klippes av overflow. */}
-                    <div style={{ padding: "6px 2px 28px" }}>
+                    <div className="lx-cat__body" style={{ padding: "6px 2px 28px" }}>
                       {editable ? (
                         <InstructionsEditor
                           key={category.id}
@@ -516,7 +530,7 @@ export function IngredientCategoryBrowser({
                             : "Ingen ingredienser i denne kategorien."}
                         </p>
                       ) : (
-                        <div className="emd-cards">
+                        <div className="emd-cards lx-ingcards">
                           {items.map((ingredient) => {
                             const showHandle = editable && !q;
                             const handle = ingredientDrag.handleProps(ingredient.id);
@@ -916,10 +930,11 @@ function InstructionsEditor({
 // ── Ingredienskort + dra-klon ──────────────────────────────────────────────────────────────────────
 
 function IngredientCard({ ingredient }: { ingredient: CategorizedIngredient }) {
+  const photos = useLayoutChoice("catalog") === "photos";
   return (
     <Link
       href={`/ingredienser/${ingredient.slug}`}
-      className="em-card em-card--pad"
+      className="em-card em-card--pad lx-ingcard"
       style={{
         textDecoration: "none",
         color: "inherit",
@@ -930,9 +945,14 @@ function IngredientCard({ ingredient }: { ingredient: CategorizedIngredient }) {
         minWidth: 0,
       }}
     >
-      <EntityThumbnail imageUrl={ingredient.imageUrl} icon="ingredient" size={56} radius={10} />
+      <EntityThumbnail
+        imageUrl={ingredient.imageUrl}
+        icon="ingredient"
+        size={photos ? 256 : 56}
+        radius={10}
+      />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 15 }}>
+        <div className="lx-ingcard__name" style={{ fontWeight: 600, fontSize: 15 }}>
           {ingredient.name}
           {ingredient.unused ? (
             <span style={{ color: "#b91c1c", fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
@@ -941,7 +961,7 @@ function IngredientCard({ ingredient }: { ingredient: CategorizedIngredient }) {
           ) : null}
         </div>
         {ingredient.alias ? (
-          <div className="em-faint" style={{ fontSize: 12 }}>
+          <div className="em-faint lx-ingcard__alias" style={{ fontSize: 12 }}>
             {ingredient.alias}
           </div>
         ) : null}

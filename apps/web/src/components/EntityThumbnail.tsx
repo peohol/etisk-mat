@@ -27,10 +27,17 @@ export function EntityThumbnail({
       <Image
         src={imageUrl}
         alt=""
+        className="lx-thumb"
         width={size}
         height={size}
         sizes={`${size}px`}
-        style={{ width: size, height: size, borderRadius: radius, objectFit: "cover", flexShrink: 0 }}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: radius,
+          objectFit: "cover",
+          flexShrink: 0,
+        }}
       />
     );
   }
@@ -47,7 +54,11 @@ export function EntityThumbnail({
         justifyContent: "center",
       };
   return (
-    <span aria-hidden="true" className={className} style={fallbackStyle}>
+    <span
+      aria-hidden="true"
+      className={`lx-thumb${className ? ` ${className}` : ""}`}
+      style={fallbackStyle}
+    >
       <Icon name={icon} size={Math.round(size * 0.5)} style={{ color: "var(--em-ink-3)" }} />
     </span>
   );

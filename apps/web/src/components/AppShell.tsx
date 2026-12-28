@@ -475,6 +475,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/" className="em-mtopbar__title">
           <Wordmark className="em-wordmark" />
         </Link>
+        <Link href="/sok" className="lx-only lx-mtop__search" aria-label="Søk">
+          <Icon name="search" size={22} />
+        </Link>
       </div>
 
       <main className="em-main">{children}</main>

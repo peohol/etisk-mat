@@ -34,7 +34,7 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
         return (
           <section
             key={section.kind}
-            className="em-card em-card--pad"
+            className="em-card em-card--pad lx-list"
             style={{ display: "flex", flexDirection: "column", gap: 6 }}
           >
             <h2
@@ -43,10 +43,11 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
             >
               <Icon name={section.icon} size={18} /> {section.title}
             </h2>
-            <div style={{ display: "flex", flexDirection: "column" }}>
+            <div className="lx-rows" style={{ display: "flex", flexDirection: "column" }}>
               {items.map((favorite, index) => (
                 <div
                   key={favorite.favoriteId}
+                  className="lx-row"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -56,7 +57,10 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
                   }}
                 >
                   <EntityThumbnail imageUrl={favorite.imageUrl} icon={section.icon} size={36} />
-                  <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
+                  <span
+                    className="lx-row__title"
+                    style={{ flex: 1, fontSize: 14, fontWeight: 600 }}
+                  >
                     {favorite.href ? (
                       <Link href={favorite.href}>{favorite.title}</Link>
                     ) : (

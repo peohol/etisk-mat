@@ -8,7 +8,14 @@ import {
   countRecipeCategories,
   savedCategoryChoices,
 } from "@etisk-mat/domain";
-import type { Allergen, RecipeCategoryCounts, RecipeSortDirection } from "@etisk-mat/domain";
+import {
+  ALLERGEN_LABELS_NB,
+  RECIPE_CATEGORY_DIMENSIONS,
+  type Allergen,
+  type RecipeCategories,
+  type RecipeCategoryCounts,
+  type RecipeSortDirection,
+} from "@etisk-mat/domain";
 import { EmptyState, Icon, Tooltip, scaleColor } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { CategoryFilterGroups } from "@/components/CategoryFilterGroups";
@@ -92,6 +99,9 @@ function FilterRail({
   availableCategories,
   categoryCounts,
   allergenControl,
+  open,
+  resultCount,
+  onClose,
 }: {
   /** Lagrede valg er lest inn, og feltene kan brukes. */
   ready: boolean;
@@ -113,10 +123,14 @@ function FilterRail({
   categoryCounts: RecipeCategoryCounts;
   /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
   allergenControl: ReactNode;
+  /** Bare i layouter der filteret ligger bak en knapp. */
+  open: boolean;
+  resultCount: number;
+  onClose: () => void;
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   return (
-    <aside className="emd-rail">
+    <aside className="emd-rail lx-filter" id="filter" data-open={open}>
       {/* Kortrammen er fast (klippes aldri); .emd-rail__scroll er child-div-en som scroller internt. */}
       <div className="em-card emd-rail__card">
         <div className="emd-rail__scroll">
@@ -264,11 +278,82 @@ function FilterRail({
 
               {allergenControl}
             </ChoiceFields>{" "}
+            <button
+              type="button"
+              className="lx-only em-btn em-btn--primary lx-filter__done"
+              onClick={onClose}
+            >
+              Vis {resultCount} {resultCount === 1 ? "oppskrift" : "oppskrifter"}
+            </button>
           </div>
         </div>
       </div>
     </aside>
   );
+}
+
+interface ActiveFilter {
+  key: string;
+  label: string;
+  remove: () => void;
+}
+
+const MINIMUM_LABELS = {
+  minHealth: "Helse",
+  minEnvironment: "Miljø",
+  minEthics: "Etikk",
+} as const satisfies Partial<Record<keyof Filters, string>>;
+
+/** Filtrene som er på, så de kan vises og fjernes uten å åpne filterpanelet. */
+function activeFilters({
+  filters,
+  setFilters,
+  targetKcal,
+  setTargetKcal,
+  excludedAllergens,
+  toggleAllergen,
+}: {
+  filters: Filters;
+  setFilters: (filters: Filters) => void;
+  targetKcal: number | null;
+  setTargetKcal: (value: number | null) => void;
+  excludedAllergens: readonly Allergen[];
+  toggleAllergen: (allergen: Allergen) => void;
+}): ActiveFilter[] {
+  const categories = RECIPE_CATEGORY_DIMENSIONS.flatMap(({ key, categories }) => {
+    const chosen: readonly string[] = filters.categories[key];
+    return categories
+      .filter(({ id }) => chosen.includes(id))
+      .map(({ id, label }) => ({
+        key: `${key}-${id}`,
+        label,
+        remove: () =>
+          setFilters({
+            ...filters,
+            categories: {
+              ...filters.categories,
+              [key]: chosen.filter((other) => other !== id),
+            } as RecipeCategories,
+          }),
+      }));
+  });
+  const minimums = Object.entries(MINIMUM_LABELS).flatMap(([field, label]) =>
+    filters[field as keyof typeof MINIMUM_LABELS] > 0
+      ? [{ key: field, label, remove: () => setFilters({ ...filters, [field]: 0 }) }]
+      : [],
+  );
+  return [
+    ...categories,
+    ...minimums,
+    ...(targetKcal === null
+      ? []
+      : [{ key: "kcal", label: `${targetKcal} kcal`, remove: () => setTargetKcal(null) }]),
+    ...excludedAllergens.map((allergen) => ({
+      key: `allergen-${allergen}`,
+      label: `Uten ${ALLERGEN_LABELS_NB[allergen].toLowerCase()}`,
+      remove: () => toggleAllergen(allergen),
+    })),
+  ];
 }
 
 export function RecipesList({
@@ -371,8 +456,18 @@ export function RecipesList({
       excludedIngredientIds: exclusion.excludedIngredientIds.filter((current) => current !== id),
     });
 
+  const [filterOpen, setFilterOpen] = useState(false);
+  const active = activeFilters({
+    filters,
+    setFilters,
+    targetKcal,
+    setTargetKcal,
+    excludedAllergens: exclusion.excludedAllergens,
+    toggleAllergen,
+  });
+
   return (
-    <div className="emd-page">
+    <div className="emd-page lx-page lx-page--recipes">
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
@@ -385,7 +480,7 @@ export function RecipesList({
         </div>
       </div>
 
-      <div style={{ marginBottom: 18 }}>
+      <div className="lx-searchrow" style={{ marginBottom: 18 }}>
         <div className="em-search">
           <Icon name="search" size={18} />
           <input
@@ -406,10 +501,45 @@ export function RecipesList({
             </button>
           ) : null}
         </div>
+        <div className="lx-only lx-toolbar">
+          <button
+            type="button"
+            className="em-btn em-btn--ghost em-btn--sm lx-toolbar__open"
+            aria-expanded={filterOpen}
+            aria-controls="filter"
+            aria-label={`Filtrer og sorter${active.length > 0 ? `, ${active.length} valgt` : ""}`}
+            onClick={() => setFilterOpen(!filterOpen)}
+          >
+            <span>
+              Filtrer<span className="lx-toolbar__more"> og sorter</span>
+              {active.length > 0 ? ` (${active.length})` : ""}
+            </span>
+            <Icon name="chevronDown" size={14} />
+          </button>
+          {active.length > 0 ? (
+            <div className="lx-toolbar__chips">
+              {active.map(({ key, label, remove }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="em-filterchip lx-toolbar__active"
+                  aria-label={`Fjern filteret ${label}`}
+                  onClick={remove}
+                >
+                  {label}
+                  <Icon name="close" size={11} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="emd-list">
         <FilterRail
+          open={filterOpen}
+          resultCount={results.length}
+          onClose={() => setFilterOpen(false)}
           ready={ready}
           filters={filters}
           setFilters={setFilters}
@@ -489,7 +619,7 @@ export function RecipesList({
               />
             )
           ) : (
-            <div className="emd-cards">
+            <div className="emd-cards lx-cards">
               {results.map((recipe) => (
                 <RecipeCard
                   key={recipe.slug}

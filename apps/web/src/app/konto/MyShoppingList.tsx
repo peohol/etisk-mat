@@ -5,6 +5,8 @@ import Link from "next/link";
 import { estimatedPriceText, priceEstimateLabel, uncorrectedPriceText } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
 import { shoppingAmount, type ShoppingItem } from "@/lib/shopping-list/aggregate";
+import { useExample } from "@/lib/example";
+import { Notes } from "@/components/layout-hooks";
 import { removePlannedRecipe, setShoppingItemChecked } from "./shopping-list-actions";
 
 /* «Min handleliste» på konto-siden (ADR 0086): planlagte retter (med fjern-knapp) + den utledede,
@@ -23,6 +25,7 @@ function itemPriceLabel(item: ShoppingItem): string | null {
 
 export function MyShoppingList({ data }: { data: MyShoppingListData }) {
   const { plannedRecipes, list } = data;
+  const example = useExample();
   const [error, setError] = useState<string | null>(null);
   // Optimistiske avkryssings-overstyringer (ingrediens-id → ny verdi), lagt over serverens tilstand.
   const [overrides, setOverrides] = useState<Map<string, boolean>>(new Map());
@@ -55,6 +58,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
     setError(null);
     const next = !isChecked(item);
     setOverrides((prev) => new Map(prev).set(item.ingredientId, next));
+    if (example) return;
     startTransition(async () => {
       const result = await setShoppingItemChecked(item.ingredientId, next);
       if (result.error) {
@@ -65,6 +69,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
   }
 
   function removeRecipe(recipeId: string) {
+    if (example) return;
     setError(null);
     startTransition(async () => {
       const result = await removePlannedRecipe(recipeId);
@@ -83,7 +88,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
 
   return (
     <div
-      className="em-card em-card--pad"
+      className="em-card em-card--pad lx-list lx-shopping"
       style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
       {error ? (
@@ -105,6 +110,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
             {plannedRecipes.map((recipe) => (
               <div
                 key={recipe.recipeId}
+                className="lx-row"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -113,7 +119,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
                   borderTop: "1px solid var(--em-line)",
                 }}
               >
-                <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
+                <span className="lx-row__title" style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
                   {recipe.href ? <Link href={recipe.href}>{recipe.title}</Link> : recipe.title}
                   <span
                     className="em-faint"
@@ -141,6 +147,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
       {list.itemCount > 0 ? (
         <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div
+            className="lx-shopping__sum"
             style={{
               display: "flex",
               alignItems: "baseline",
@@ -160,7 +167,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
           </div>
 
           {list.groups.map((group) => (
-            <div key={group.category}>
+            <div key={group.category} className="lx-shopping__group">
               <div className="em-eyebrow" style={{ marginBottom: 6 }}>
                 {group.label}
               </div>
@@ -180,7 +187,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
                   return (
                     <li key={item.ingredientId}>
                       <label
-                        className="em-checkrow"
+                        className="em-checkrow lx-checkrow"
                         style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0" }}
                       >
                         <input
@@ -215,20 +222,22 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
             </div>
           ))}
 
-          <p className="em-faint" style={{ fontSize: 11.5, margin: 0 }}>
-            Mengdene er regnet om til gram fra oppskriftene (hele oppskriftens mengde) og summert på
-            tvers av rettene. Prisanslaget er det samme som på oppskriftssidene. Grovt anslag;
-            varierer med butikk, merke og sesong.
-            {list.hasUnpricedItems
-              ? " Noen ingredienser mangler pris eller mengde og er ikke med i summen (markert med +)."
-              : ""}
-            {list.uncorrectedPriceItems.length > 0
-              ? ` ${uncorrectedPriceText(list.uncorrectedPriceItems)}`
-              : ""}
-            {list.estimatedPriceItems.length > 0
-              ? ` ${estimatedPriceText(list.estimatedPriceItems)}`
-              : ""}
-          </p>
+          <Notes label="Om mengdene og prisen">
+            <p className="em-faint" style={{ fontSize: 11.5, margin: 0 }}>
+              Mengdene er regnet om til gram fra oppskriftene (hele oppskriftens mengde) og summert
+              på tvers av rettene. Prisanslaget er det samme som på oppskriftssidene. Grovt anslag;
+              varierer med butikk, merke og sesong.
+              {list.hasUnpricedItems
+                ? " Noen ingredienser mangler pris eller mengde og er ikke med i summen (markert med +)."
+                : ""}
+              {list.uncorrectedPriceItems.length > 0
+                ? ` ${uncorrectedPriceText(list.uncorrectedPriceItems)}`
+                : ""}
+              {list.estimatedPriceItems.length > 0
+                ? ` ${estimatedPriceText(list.estimatedPriceItems)}`
+                : ""}
+            </p>
+          </Notes>
         </section>
       ) : null}
     </div>

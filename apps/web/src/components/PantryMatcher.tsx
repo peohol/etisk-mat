@@ -189,10 +189,10 @@ export function PantryMatcher({
 
   return (
     <div className="emd-list">
-      <aside className="emd-rail">
+      <aside className="emd-rail lx-pantry">
         <section
           aria-labelledby="kurv-tittel"
-          className="em-card em-card--pad"
+          className="em-card em-card--pad lx-pantry__card"
           style={{ display: "flex", flexDirection: "column", gap: 12 }}
         >
           <div>
@@ -236,6 +236,7 @@ export function PantryMatcher({
               Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
             </label>
             <div
+              className="lx-pantry__list"
               style={{
                 maxHeight: 420,
                 overflowY: "auto",
@@ -342,7 +343,7 @@ export function PantryMatcher({
                 const pct = Math.round(match.coverage * 100);
                 const complete = match.missing.length === 0;
                 return (
-                  <li key={match.recipeId} className="em-card em-card--pad">
+                  <li key={match.recipeId} className="em-card em-card--pad lx-match">
                     <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
                       <EntityThumbnail
                         imageUrl={recipe.imageUrl}
@@ -352,6 +353,7 @@ export function PantryMatcher({
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div
+                          className="lx-match__head"
                           style={{
                             display: "flex",
                             alignItems: "flex-start",

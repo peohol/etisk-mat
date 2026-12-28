@@ -92,7 +92,7 @@ export default async function IngredientsPage() {
     }));
 
   return (
-    <div className="emd-page">
+    <div className="emd-page lx-page lx-page--catalog">
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">

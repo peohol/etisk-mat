@@ -8,7 +8,7 @@ import { PlannedDishRow } from "./PlannedDishRow";
 /** Øverst på forsiden når noe er planlagt. */
 export function TodaysDishes({ todays, upcoming, today }: FrontPageDishes & { today: IsoDate }) {
   return (
-    <section className="em-card em-card--pad emd-today" aria-labelledby="dagens-middag">
+    <section className="em-card em-card--pad emd-today lx-today" aria-labelledby="dagens-middag">
       <div className="emd-listbar">
         <h2 id="dagens-middag" className="em-display" style={{ fontSize: 22 }}>
           {todays.length > 0 ? "Dagens middag" : "Dette har du planlagt"}

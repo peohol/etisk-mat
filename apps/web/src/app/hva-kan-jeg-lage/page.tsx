@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
 import { Icon } from "@etisk-mat/ui";
-import {
-  PantryMatcher,
-  type PantryIngredient,
-  type PantryRecipe,
-} from "@/components/PantryMatcher";
-import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { loadIngredientSearchItems } from "@/lib/search-data";
-import { loadPublishedIngredients } from "@/data/published-ingredients";
-import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
+import { PantryMatcher } from "@/components/PantryMatcher";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { loadPlannedRecipeIds } from "@/lib/shopping-list/shopping-list";
 import { toServerPreferences } from "@/lib/preferences/types";
+import { loadPantry } from "./pantry";
 
 export const metadata: Metadata = {
   title: "Hva kan jeg lage? – Etisk mat",
@@ -23,35 +16,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HvaKanJegLagePage() {
-  // Kurvens ingredienser = ingrediens-katalogen, dvs. ingrediensene i de publiserte oppskriftene
-  // (delt kilde med "Ingredienser"-modulen). Slik viser de to modulene alltid nøyaktig samme sett,
-  // og kurven får samme kategori som ingrediensvisningen ellers (for gruppering i UI-et).
-  const pantryIngredients: PantryIngredient[] = (await loadPublishedIngredients()).map(
-    (ingredient) => ({
-      id: ingredient.id,
-      name: ingredient.canonicalName,
-      category: ingredient.category,
-    }),
-  );
-
-  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Inkluderer admin-godkjente
-  // (ADR 0082), men ikke skjulte/slettede (ADR 0085).
-  const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));
-  const images = await loadAllEntityImages();
-  const pantryRecipes: PantryRecipe[] = (await loadVisibleRecipeViews())
-    .filter((recipe) => recipe.ingredients.every((line) => selectableIds.has(line.ingredientId)))
-    .map((recipe) => ({
-      id: recipe.id,
-      title: recipe.title,
-      slug: recipe.slug,
-      allergens: recipe.allergens,
-      ingredients: recipe.ingredients.map((line) => ({
-        ingredientId: line.ingredientId,
-        optional: line.optional,
-      })),
-      imageUrl: resolveEntityImageUrl(images, "recipe", recipe.id) ?? undefined,
-    }));
-
+  const pantry = await loadPantry();
   // Innlogget brukers serverlagrede preferanser (null hvis ikke innlogget → klienten bruker localStorage).
   const userPrefs = await loadPreferences();
   const isLoggedIn = userPrefs !== null;
@@ -60,7 +25,7 @@ export default async function HvaKanJegLagePage() {
   const plannedRecipeIds = isLoggedIn ? [...(await loadPlannedRecipeIds())] : [];
 
   return (
-    <div className="emd-page">
+    <div className="emd-page lx-page lx-page--pantry">
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
@@ -80,12 +45,10 @@ export default async function HvaKanJegLagePage() {
         </div>
       </div>
       <PantryMatcher
-        ingredients={pantryIngredients}
-        recipes={pantryRecipes}
+        {...pantry}
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
         plannedRecipeIds={plannedRecipeIds}
-        searchIngredients={await loadIngredientSearchItems("published")}
       />
     </div>
   );
