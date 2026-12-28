@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hasClimateValue, hasEnvironmentCoverage } from "@etisk-mat/scoring";
 import { ECOTOX_SELECTION } from "./environmentCompletion";
+import acquiredEnvironment from "./fixtures/acquired-environment-selection.json";
 import {
   isCompleteEnvironmentLookup,
   parseEnvironmentLookupKey,
@@ -29,9 +30,13 @@ describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
     expect(value("ing-mvt-tomat", "biodiversity_risk")).toBe(80);
   });
 
-  it("alle med klimatall i koden har økotoksisitet, så ingen blir et nytt hull", () => {
+  it("alle med klimatall valgt for hånd har økotoksisitet, så ingen blir et nytt hull", () => {
+    // Kjøringene henter klimatall automatisk, men aldri økotoksisitet. En slik ingrediens er et ærlig hull som
+    // agentkøen fyller (`hasEnvironmentCoverage`), så den skal ikke stoppe kjøringen.
+    const automatic = new Set(acquiredEnvironment.map(({ ingredientId }) => ingredientId));
     const incomplete = [...pipelineEnvironmentEvidenceByIngredientId].filter(
-      ([id, items]) => hasClimateValue(items, id) && !hasEnvironmentCoverage(items, id),
+      ([id, items]) =>
+        !automatic.has(id) && hasClimateValue(items, id) && !hasEnvironmentCoverage(items, id),
     );
     expect(incomplete.map(([id]) => id)).toEqual([]);
   });

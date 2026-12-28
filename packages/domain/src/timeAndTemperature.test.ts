@@ -24,6 +24,15 @@ describe("statedDurations (#689)", () => {
     ["a 10-minute rest", 10, 10],
     ["30 sekunder", 0.5, 0.5],
     ["2 døgn", 2880, 2880],
+    ["Keep simmering for 5–10 more minutes", 5, 10],
+    ["another 5 minutes", 5, 5],
+    ["5 additional minutes", 5, 5],
+    ["an additional 10 minutes", 10, 10],
+    ["an extra hour", 60, 60],
+    ["5 minutter til", 5, 5],
+    ["5 ekstra minutter", 5, 5],
+    ["en hel time", 60, 60],
+    ["to hele timer", 120, 120],
   ])("«%s» er %s–%s minutter", (text, low, high) => {
     const durations = statedDurations(text);
     expect(durations).toHaveLength(1);
@@ -33,6 +42,10 @@ describe("statedDurations (#689)", () => {
 
   it.each([
     "one at a time",
+    "Stir one more time",
+    "2 more times",
+    "2 more tablespoons",
+    "for a few more minutes",
     "a couple of minutes",
     "et par minutter",
     "a few minutes",
@@ -61,6 +74,7 @@ describe("timesAndTemperaturesNotIn (#689)", () => {
     ["Kok i 20–30 minutter.", "Simmer, 20–30 minutes."],
     ["La hvile i 90 minutter.", "Rest for an hour and a half"],
     ["Kok til linsene er møre.", "Simmer for 20 minutes"],
+    ["La gryten småkoke i 5–10 minutter til.", "Keep simmering for 5–10 more minutes."],
   ])("godtar «%s» når kilden sier «%s»", (text, source) => {
     expect(timesAndTemperaturesNotIn([text], [source])).toEqual([]);
   });
