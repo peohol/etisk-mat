@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB, massValueOf } from "@etisk-mat/domain";
 import type { EvidenceValueUnit, Ingredient, Score } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
@@ -157,12 +157,15 @@ function conversionsFor(ingredient: Ingredient): [string, string][] {
     rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
   }
   if (ingredient.gramPerPiece) rows.push(["1 stk", `${ingredient.gramPerPiece} g (anslått)`]);
+  const gramPerSlice = massValueOf(ingredient, "gramPerCountedUnit.skive");
+  if (gramPerSlice) rows.push(["1 skive", `${fmtQty(gramPerSlice)} g (anslått)`]);
   return rows;
 }
 
 const MASS_FACT_LABEL: Record<MassFactNote["attribute"], string> = {
   densityGramPerMl: "Vekten per volum",
   gramPerPiece: "Vekten per stykk",
+  "gramPerCountedUnit.skive": "Vekten per skive",
 };
 
 /** Kilden til hvert tall på «Volum og vekt»-kortet. En lånt vekt merkes for seg, med hvor den er lånt fra. */

@@ -1,11 +1,13 @@
-import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
+import type { Ingredient, MassAttribute, Recipe, RecipeIngredient } from "@etisk-mat/domain";
 import {
   coatingFractions,
   gramPerPieceFor,
   isCoatingRole,
   isFishForCoating,
+  isMassAttribute,
   isWholeSpiceRemovedBeforeServing,
   lineEdibleWeight,
+  massValueOf,
 } from "@etisk-mat/domain";
 
 /**
@@ -322,21 +324,26 @@ function resolveStatedMassGrams(
 
 /**
  * Vektfaktaet om ingrediensen som linjens gram bygger på: tettheten for et volum, standardvekten for hele
- * stykker. `undefined` når linjen har vekten selv, teller deler eller ikke kan løses. En stk-linje der
+ * stykker og skiver. `undefined` når linjen har vekten selv, teller andre deler eller ikke kan løses. En stk-linje der
  * antallet alt er regnet om til gram med standardvekten, bygger fortsatt på den.
  */
 export function weightFactUsed(
   line: RecipeIngredient,
   ingredient: Ingredient,
-): "densityGramPerMl" | "gramPerPiece" | undefined {
+): MassAttribute | undefined {
   const mass = resolveEdibleMassGrams(line, ingredient);
   if (!mass.ok || mass.grams === undefined) return undefined;
   if (line.canonicalUnit === "ml") return "densityGramPerMl";
-  if (line.displayUnit !== "stk" || line.countedUnit !== undefined) return undefined;
-  const byPiece = (line.displayQuantity ?? 0) * (gramPerPieceFor(line, ingredient) ?? 0);
-  return byPiece > 0 && Math.abs(mass.grams - byPiece) < 1e-6 * byPiece
-    ? "gramPerPiece"
-    : undefined;
+  if (line.displayUnit !== "stk") return undefined;
+  const attribute =
+    line.countedUnit === undefined ? "gramPerPiece" : `gramPerCountedUnit.${line.countedUnit}`;
+  if (!isMassAttribute(attribute)) return undefined;
+  const perUnit =
+    attribute === "gramPerPiece"
+      ? gramPerPieceFor(line, ingredient)
+      : massValueOf(ingredient, attribute);
+  const byCount = (line.displayQuantity ?? 0) * (perUnit ?? 0);
+  return byCount > 0 && Math.abs(mass.grams - byCount) < 1e-6 * byCount ? attribute : undefined;
 }
 
 /**

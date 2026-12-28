@@ -103,6 +103,20 @@ describe("currentMassFor (vekten i get_ingredient, #700)", () => {
     );
   });
 
+  it("en lånt skivevekt vises som lånt, og en egen skivevekt går foran (#922)", async () => {
+    // Loff 05.060: 1 skive = 40 g. Agurk 06.010: 1 skive = 6 g og 1 stk = 325 g.
+    const lent = storedRow("Testbrød", "05.060", "proxy", "slice_weight");
+    state.expansion = expandBorrowsFor([], [lent]);
+    expect(await currentMassFor(ingredient("Testbrød"))).toMatchObject({
+      gramPerSlice: { value: 40, source: "Matvaretabellen", standIn: true },
+      gramPerPiece: null,
+    });
+    state.expansion = expandBorrowsFor([], [storedRow("Testbrød", "06.010"), lent]);
+    expect(await currentMassFor(ingredient("Testbrød"))).toMatchObject({
+      gramPerSlice: { value: 6, standIn: false },
+    });
+  });
+
   it("lønnesirup viser sin egen tetthet fra FAO, ikke stedfortrederens", async () => {
     // Sukker 09.002 har 1 dl = 90 g; FAO «Syrup, maple» har 1,32 g/ml.
     state.expansion = expandBorrowsFor([], [storedRow("Lønnesirup", "09.002", "proxy")]);
@@ -144,6 +158,7 @@ describe("currentMassFor (vekten i get_ingredient, #700)", () => {
     expect(await currentMassFor(ingredient("Testost"))).toEqual({
       densityGramPerMl: null,
       gramPerPiece: null,
+      gramPerSlice: null,
     });
     state.expansion = null;
     expect(await currentMassFor(ingredient("Testost"))).toEqual(MASS_UNAVAILABLE);

@@ -26,7 +26,11 @@ import type {
   RecipeIssueRecipe,
   RecipeIssueView,
 } from "@etisk-mat/agent-api";
-import { ediblePartFor } from "@etisk-mat/matvaretabellen";
+import {
+  applySnapshotPieceWeights,
+  ediblePartFor,
+  type SnapshotPieceWeights,
+} from "@etisk-mat/matvaretabellen";
 import { crawlableRecipePage } from "@etisk-mat/recipe-crawler";
 import {
   candidateById,
@@ -694,15 +698,23 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       // Samme deterministiske oppslag som pipelinen bruker for masse (Matvaretabellen, ellers FAO).
       // Mangler ingrediensen egen tetthet, brukes et godkjent datalån (ADR 0130/0131), som i visningen.
       const facts = lookupMassFacts(line.ingredientId, line.name);
-      const { borrowedDensityByIngredientId, servingPortionByIngredientId } =
-        await loadActiveBorrowExpansion();
+      const expansion = await loadActiveBorrowExpansion();
+      const { borrowedDensityByIngredientId, servingPortionByIngredientId } = expansion;
       const borrowed =
         facts?.densityGramPerMl === undefined
           ? borrowedDensityByIngredientId.get(line.ingredientId)
           : undefined;
       const servingPortion = servingPortionByIngredientId.get(line.ingredientId);
       const gramPerPiece = facts?.gramPerPiece;
-      const gramPerCountedUnit = facts?.gramPerCountedUnit;
+      // Ingrediensens egne delvekter går foran dem fra en lagret rad, som i skåringen (#922).
+      const { gramPerCountedUnit } = applySnapshotPieceWeights<SnapshotPieceWeights>(
+        facts?.gramPerCountedUnit ? { gramPerCountedUnit: facts.gramPerCountedUnit } : {},
+        expansion.snapshotPieceWeightsByIngredientId.get(line.ingredientId),
+      );
+      const sliceStandIn = expansion.weightStandInFor(
+        { id: line.ingredientId, gramPerCountedUnit: facts?.gramPerCountedUnit },
+        "gramPerCountedUnit.skive",
+      );
       const densityGramPerMl = facts?.densityGramPerMl ?? borrowed?.value;
       const gramPerBreadSlice = lookupGramPerBreadSlice(line.name);
       if (
@@ -718,6 +730,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
         ...(facts?.gramPerPieceBySize ? { gramPerPieceBySize: facts.gramPerPieceBySize } : {}),
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
+        ...(sliceStandIn !== undefined ? { sliceStandIn } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
         ...(gramPerBreadSlice !== undefined ? { gramPerBreadSlice } : {}),
         ...(servingPortion ? { servingPortion } : {}),

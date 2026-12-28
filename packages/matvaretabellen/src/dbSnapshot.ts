@@ -1,10 +1,14 @@
 import { z } from "zod";
 import {
+  MASS_ATTRIBUTES,
+  massFieldsOf,
+  massValueOf,
   NutritionMatch,
   proxyNutritionConfidence,
   standInEdibleFraction,
   type EvidenceItem,
   type GramPerPieceBySize,
+  type MassAttribute,
   type ServingPortion,
 } from "@etisk-mat/domain";
 import { SnapshotRow } from "./rawSchema";
@@ -46,9 +50,9 @@ export function nutritionSnapshotFoodId(lookupKey: string): string | null {
 
 /**
  * Hva raden brukes til (ADR 0185, tillegg #723): næringen (og vekten som følger med), eller bare vekten per
- * volum eller per stykk, lånt fra en lignende matvare. Én gjeldende rad per ingrediens og bruk.
+ * volum, per stykk eller per skive, lånt fra en lignende matvare. Én gjeldende rad per ingrediens og bruk.
  */
-export const SnapshotUse = z.enum(["nutrition", "volume_weight", "piece_weight"]);
+export const SnapshotUse = z.enum(["nutrition", "volume_weight", "piece_weight", "slice_weight"]);
 export type SnapshotUse = z.infer<typeof SnapshotUse>;
 
 /** Næringsradene først: vekten fra ingrediensens egen rad går foran en lånt vekt. */
@@ -111,9 +115,6 @@ export const IngredientNutritionSnapshot = nutritionSnapshotFields
   .superRefine(checkNutritionSnapshot);
 export type IngredientNutritionSnapshot = z.infer<typeof IngredientNutritionSnapshot>;
 
-/** Vektene ingrediensen har et eget felt for: tetthet (g/ml) og standardvekt per stykk. */
-export type MassAttribute = "densityGramPerMl" | "gramPerPiece";
-
 /** Kilden til en vekt fra en lagret rad, så vekten kan vises med kilde (#700). */
 export interface SnapshotMassSource {
   attribute: MassAttribute;
@@ -141,14 +142,14 @@ export interface NutritionSnapshotData {
   standInFoodName?: string;
   /** Matvarens eget mål «porsjon». Aldri fra en stedfortreder (#900). */
   servingPortion?: ServingPortion;
-  /** Kilden til `densityGramPerMl` og `gramPerPiece`, for de av dem raden gir. */
+  /** Kilden til vektene i `MASS_ATTRIBUTES`, for de av dem raden gir. */
   massSources: SnapshotMassSource[];
 }
 
 /** Vektene raden selv har porsjonsmål for, med beviset de er sporet til. */
 function rowMassSources(mapped: RowImport): SnapshotMassSource[] {
-  return (["densityGramPerMl", "gramPerPiece"] as const).flatMap((attribute) => {
-    const value = mapped.ingredient[attribute];
+  return MASS_ATTRIBUTES.flatMap((attribute) => {
+    const value = massValueOf(mapped.ingredient, attribute);
     const evidenceIds = mapped.attributeProvenance.find(
       (item) => item.attribute === attribute,
     )?.evidenceIds;
@@ -167,8 +168,8 @@ function rowMassSources(mapped: RowImport): SnapshotMassSource[] {
  * (`standInEdibleFraction`).
  *
  * En rad som bare låner bort vekten (`usedFor`), gir ingen næring og ingen spiselig andel, bare vekten den
- * er valgt for, merket som stedfortreder (#723). Vekten av en del («skive», «fedd») lånes ikke: den har
- * ingen kilde i `massSources`, så leseren ville ikke sett at den var lånt.
+ * er valgt for, merket som stedfortreder (#723, #922). Bare vektene i `MASS_ATTRIBUTES` kan lånes: de vises
+ * med kilde, så leseren ser at de er lånt.
  */
 export function nutritionSnapshotData(
   snapshot: Pick<
@@ -220,13 +221,14 @@ export function nutritionSnapshotData(
       confidence: proxyNutritionConfidence(source.evidence.confidence),
     },
   });
-  if (snapshot.usedFor === "piece_weight") {
-    const pieceSources = rowSources.filter((item) => item.attribute === "gramPerPiece");
-    const gramPerPiece = pieceSources[0]?.value;
+  if (snapshot.usedFor === "piece_weight" || snapshot.usedFor === "slice_weight") {
+    const lent =
+      snapshot.usedFor === "piece_weight" ? "gramPerPiece" : ("gramPerCountedUnit.skive" as const);
+    const sources = rowSources.filter((item) => item.attribute === lent);
     return {
       evidence: [],
-      ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
-      massSources: pieceSources.map(asStandIn),
+      ...(sources[0] ? massFieldsOf(lent, sources[0].value) : {}),
+      massSources: sources.map(asStandIn),
     };
   }
   // Ingrediensens egen tetthet går foran stedfortrederens.

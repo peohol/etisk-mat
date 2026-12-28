@@ -192,8 +192,12 @@ regnes med i skårene.
     - Oppskriften sier det også: under ingredienslista står hvilke vekter som er lånt, og hvorfra. Det gjelder
       alle lånte vekter (også datalån, pkt. 7) og råvarer i underoppskrifter, men bare når mengden på linjen
       faktisk er regnet om med den lånte vekten (`weightFactsUsed`).
-    - Bare vekt per volum og per helt stykk kan lånes. Vekten av en del («skive», «fedd») vises ikke med egen
-      kilde, så et slikt lån ville vært usynlig for leseren.
+    - Vekt per volum, per helt stykk og per skive kan lånes. En skive er et stykke med samme form og oppdeling, så
+      den følger av regelen (tillegg 2026-12-28, #922). Et helt stykke gir aldri en skivevekt, eller omvendt.
+      Vekten av andre deler («fedd») vises ikke med egen kilde, så et slikt lån ville vært usynlig for leseren.
+    - Bygger en standardporsjon (pkt. 8) på en lånt skivevekt, sier notatet på linjen hvilken matvare den er lånt
+      fra, og kontrolløren ser det i `derivedQuantity.borrowedWeight`. Challah låner fra loff: 4 porsjoner × 40 g =
+      160 g.
 16. **Olje som helles over brød (tillegg 2026-12-26).** Repo-eier valgte «8 g per 100 g brød (anslag)» for olje
     som helles over brød når kilden ikke oppgir mengden (regel e0431b1b, for alle oljer). Tallet er utledet av
     Matvaretabellens bruschetta (05.504): stivelsen viser at den er 30 % brød, og fettet som ikke kommer fra

@@ -1288,20 +1288,25 @@ async function deriveQuantity(
   const portion = standardServingPortion(facts, recipe.servings);
   if (!rule || !facts || !portion) return fail("quantity_not_in_source", NOT_IN_SOURCE_MESSAGE);
   const ruleRef = { id: rule.id, title: rule.title, answer: rule.answer };
-  const { foodName, ...amounts } = portion;
+  const { foodName, borrowed, ...amounts } = portion;
   const sourceFoodName = foodName ?? facts.sourceFoodName;
   const wrong = expectGrams(
     ruleRef,
     portion.grams,
-    `${recipe.servings} porsjoner × 1 ${portion.unitLabel} à ${portion.gramPerServing} g fra Matvaretabellen, «${sourceFoodName}»`,
+    `${recipe.servings} porsjoner × 1 ${portion.unitLabel} à ${portion.gramPerServing} g fra Matvaretabellen, «${sourceFoodName}»${borrowed ? " (lånt vekt)" : ""}`,
   );
   if (wrong) return wrong;
   return {
     rule: ruleRef,
-    derived: { method: "standard_portion", ...amounts, sourceFoodName },
+    derived: {
+      method: "standard_portion",
+      ...amounts,
+      sourceFoodName,
+      ...(borrowed ? { borrowedWeight: true } : {}),
+    },
     linePayload: {
       gramPerServing: portion.gramPerServing,
-      note: standardPortionNote(proposal.note ?? line.note, sourceFoodName),
+      note: standardPortionNote(proposal.note ?? line.note, sourceFoodName, borrowed),
     },
   };
 }
