@@ -2,18 +2,6 @@
   "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
   "issues": [
     {
-      "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-ill_defined_quantity-line2",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-      "ingredientId": "ing-mvt-olivenolje",
-      "linePosition": 2,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T11:11:36.363Z"
-    },
-    {
       "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-source_deviation-line0",
       "kind": "source_deviation",
       "severity": "blocker",

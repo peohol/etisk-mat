@@ -6,29 +6,25 @@
     "noncriticalFindings": [
       {
         "category": "annet",
-        "detail": "Redaksjonens beskjeder er fulgt: Notatet på laksen sier at kilden bruker villaks, og at tallene gjelder oppdrettslaks. Skårene stemmer med at bare paneringen som fester seg, er regnet med (laks omtrent 82 % av kaloriene, dyrevelferd omtrent 48 og etikk omtrent 50). Sitronsaften står uten mengde etter vedtatt regel."
+        "detail": "Redaksjonens beskjeder er fulgt: Notatet på laksen sier at kilden bruker villaks, og at tallene gjelder oppdrettslaks. Olivenoljen er satt til 23 g og merket som anslått. Regnestykket stemmer (768,10 × 3 ÷ 100 ÷ 0,99 = 23), og laksens andel av kaloriene og dyrevelferden er som ventet, omtrent 74 % og 52."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Olivenoljen har ingen mengde, selv om laksen skal dekkes med den. Oljen kan gi en merkbar del av kaloriene, så energien per porsjon er trolig for lav, og alle skårene kan endre seg. Det står i forbeholdene."
+        "detail": "Mengden olivenolje er et anslag, ikke et tall fra kilden. Bruker man mer eller mindre olje, endrer energien per porsjon og skårene seg. Det står i forbeholdene og på ingredienslinjen."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (omtrent 48) og etikk (omtrent 50) har lav til middels sikkerhet, 29 % og 47 %."
+        "detail": "Dyrevelferd (omtrent 52) og etikk (omtrent 51) har lav til middels sikkerhet, 34 % og 54 %."
       }
     ],
-    "requiredActions": [
-      "Fastsett hvor mye olivenolje som regnes med, og regn skårene på nytt."
-    ],
+    "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 3)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.28571428571428575 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.34285714285714286 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
