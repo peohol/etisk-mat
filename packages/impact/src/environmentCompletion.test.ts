@@ -76,6 +76,18 @@ describe("miljøtallene Poore & Nemecek ikke har (#801)", () => {
     }
   });
 
+  it("cashew er tropisk og høyere enn mandler, og rosiner følger druer (#935)", () => {
+    // Forhøyet 40, lav 80 (ADR 0044). DeDuCE 2019–2023: cashew 24 363 av 5 484 679 ha per år, druer 2 153.
+    const risk = (id: string) =>
+      pipelineEnvironmentEvidenceByIngredientId
+        .get(id)
+        ?.find((candidate) => candidate.valueUnit === "biodiversity_risk");
+    expect(risk("ing-mvt-cashewnotter")?.value).toBe(40);
+    expect(risk("ing-mvt-cashewnotter")?.claim).toContain("tropisk");
+    expect(risk("ing-mvt-cashewnotter")?.claim).not.toContain("temperert");
+    expect(risk("ing-mvt-rosiner")?.value).toBe(80);
+  });
+
   it("stedfortredere har lavere sikkerhet og sier hvorfor", () => {
     for (const { ingredientId, standIn, rationale } of ECOTOX_SELECTION) {
       const item = pipelineEnvironmentEvidenceByIngredientId

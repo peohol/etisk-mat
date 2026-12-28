@@ -71,6 +71,13 @@ sto mozzarella, tomat og basilikum utenfor to av delskårene.
 11. **Beviset peker på kilden trinnet bygger på.** For brunt sukker er det arealbruksendringen i Poore &
     Nemecek, og for honning og lønnesirup AGRIBALYSE, fordi DeDuCE ikke gir grunnlag alene.
 
+### Tillegg 28.12.2026 (#935)
+
+12. **Cashewnøtter er forhøyet og rosiner lav**, vurdert av Kunnskap. Cashew er en regel på navnet, som avokado, fordi
+    P&N-kategorien «Nuts» gjelder tempererte nøtter. Andre nøtter er som før.
+13. **Trinnet i koden går foran det som ble lagret ved fyllingen** (`preferDbEvidence`). Fyllingen lagrer trinnet
+    rubrikken ga den dagen, og en rettet regel ville ellers ikke virket. Uten et trinn i koden gjelder det lagrede.
+
 Vurdert og valgt bort: å koble de fire AGRIBALYSE-radene i kode. Det ville løst denne piloten, men ikke
 neste, og agentene ville fortsatt ventet på en utrulling for hver nye ingrediens.
 

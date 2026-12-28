@@ -44,6 +44,8 @@ function measureKey(item: EvidenceItem): string {
  * Én ingrediens' bevis med DB-bevisene foran filbevisene, per MÅLTALL: har databasen klimagassutslipp
  * for smør, erstatter det filenes klimagassutslipp (databasen er sannheten, ADR 0177), så samme måltall
  * aldri telles to ganger. Filbevis for andre måltall, som avskogingsrisikoen, beholdes (#764).
+ * Unntak: avskogingsrisikoen følger av rubrikken i koden, ikke av fyllingen (ADR 20261226-r8cf pkt. 8). Har koden
+ * et trinn, gjelder det foran det som ble lagret da ingrediensen ble fylt, så en rettet regel virker overalt (#935).
  * Felles for pipelinen, oppskriftssidene, ingredienssidene og agent-API-et.
  */
 export function preferDbEvidence(
@@ -51,6 +53,9 @@ export function preferDbEvidence(
   dbItems: readonly EvidenceItem[],
 ): EvidenceItem[] {
   if (dbItems.length === 0) return [...fileItems];
-  const dbMeasures = new Set(dbItems.map(measureKey));
-  return [...fileItems.filter((item) => !dbMeasures.has(measureKey(item))), ...dbItems];
+  const isRisk = (item: EvidenceItem) => item.valueUnit === "biodiversity_risk";
+  const codeHasRisk = fileItems.some(isRisk);
+  const fromDb = dbItems.filter((item) => !(codeHasRisk && isRisk(item)));
+  const dbMeasures = new Set(fromDb.map(measureKey));
+  return [...fileItems.filter((item) => !dbMeasures.has(measureKey(item))), ...fromDb];
 }

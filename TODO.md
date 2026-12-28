@@ -125,6 +125,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] En avgjørelse gjelder bare ingrediensen den ble tatt for, også når linjer er fjernet eller lagt til
       ([#943](https://github.com/peohol/etisk-mat/issues/943), ADR 0117). Frikadellene må kjøres på nytt, og smøret
       må avgjøres for seg.
+- [x] Cashewnøtter har forhøyet avskogingsrisiko, og rosiner lav
+      ([#935](https://github.com/peohol/etisk-mat/issues/935)).
 - [x] Hermetisk mais er en egen ingrediens fra Matvaretabellen 06.736, og en hermetisk linje får den hermetiske varen
       når begge finnes ([#913](https://github.com/peohol/etisk-mat/issues/913)).
 - [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med

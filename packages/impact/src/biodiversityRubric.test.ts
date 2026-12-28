@@ -35,6 +35,16 @@ describe("suggestBiodiversityRisk (ADR 0076)", () => {
     }
   });
 
+  it("cashew er tropisk med forhøyet risiko, mens andre nøtter er som før (#935)", () => {
+    for (const name of ["Cashewnøtter", "cashewnott"]) {
+      const suggestion = suggestBiodiversityRisk(name, "nøtter_frø", "Nuts");
+      expect(suggestion).toMatchObject({ risk: "high", commodity: "cashewnøtter (tropisk)" });
+    }
+    for (const name of ["Mandler", "Pekannøtter", "Pinjekjerner"]) {
+      expect(suggestBiodiversityRisk(name, "nøtter_frø", "Nuts")?.risk).toBe("low");
+    }
+  });
+
   it("banan, rørsukker og avokado følger Kunnskaps vurdering (#805)", () => {
     expect(suggestBiodiversityRisk("banan", "frukt", "Bananas")?.risk).toBe("low");
     expect(suggestBiodiversityRisk("x", "annet", "Cane Sugar")).toMatchObject({
