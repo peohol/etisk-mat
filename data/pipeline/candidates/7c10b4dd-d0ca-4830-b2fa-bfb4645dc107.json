@@ -1,6 +1,6 @@
 {
   "id": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Southwestern_Black_Beans_and_Rice",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:southwestern_black_beans_and_rice",
@@ -17,8 +17,12 @@
     "ea3867a9-5444-42a2-a054-63085864d01d",
     "run-1798497832478-0463c26b-12c8-4452-b7c0-fdb32ccae4d3",
     "run-1798497875003-6fb31764-613c-417f-a660-11653921ab1e",
-    "run-1798497888686-b54564d6-65fa-4535-99e7-368a03999b87"
+    "run-1798497888686-b54564d6-65fa-4535-99e7-368a03999b87",
+    "d4209b1b-b723-4c87-9f75-97b4cc9aeb4e",
+    "run-1798498732225-6435e56e-bd34-42b0-a22d-db088708386d",
+    "run-1798498744587-5ac494d8-1ee0-4ffc-91ff-e4fde208e6a2",
+    "run-1798498766482-e2dc59f7-4397-4cfe-9b47-3137fe046ddf"
   ],
   "discoveredAt": "2026-12-28T21:26:57.535Z",
-  "statusChangedAt": "2026-12-28T22:44:48.803Z"
+  "statusChangedAt": "2026-12-28T22:59:26.628Z"
 }

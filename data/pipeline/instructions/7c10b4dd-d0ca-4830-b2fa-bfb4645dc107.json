@@ -1,0 +1,12 @@
+{
+  "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
+  "instructions": [
+    {
+      "issueId": "issue-7c10b4dd-d0ca-4830-b2fa-bfb4645dc107-uncertain_edible_weight-line1",
+      "action": "set_edible_weight",
+      "instruction": "Kilden: «15 ounce can black beans, drained», og første steg er å helle av væsken. 15 oz (420 g) er vekten på boksen med væske, så bare bønnene skal regnes med. Samme vare (7035620045745) og samme andel som er godkjent for pastaen med svarte bønner og mais, som har samme kildelinje: ca. 61 % uten væske, altså ca. 256 g eller 64 g per porsjon. Tre norske varer lå på 60–61 % (#910), så andelen varierer lite. Tomatene på linje 2 brukes med væsken og skal ikke endres. Kontroll: Kilden: «15 ounce can black beans, drained», altså boksens vekt med væske, og steg 1 heller av væsken. Hermetiske svarte bønner i lake er samme slags vare som oppskriften bruker, og andelen 61 % er den samme som er godkjent for pastaen med samme kildelinje. 420 × 0,61 = 256 g, 64 g per porsjon. Tomatlinjen brukes med væsken og er riktig latt i fred.",
+      "context": "Uklart om vekten er med bein, skall eller væske (linje 2)",
+      "recordedAt": "2026-12-28T22:56:35.468+00:00"
+    }
+  ]
+}

@@ -1,17 +1,4 @@
 {
   "candidateId": "4f7cd673-43d4-4b04-b7d7-f771fa93be70",
-  "issues": [
-    {
-      "id": "issue-4f7cd673-43d4-4b04-b7d7-f771fa93be70-missing_environment-line9",
-      "kind": "missing_environment",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "4f7cd673-43d4-4b04-b7d7-f771fa93be70",
-      "ingredientId": "ing-mvt-nellik",
-      "linePosition": 9,
-      "explanation": "Ingrediensen på linje 10 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
-      "detectedAt": "2026-12-28T22:03:57.369Z"
-    }
-  ]
+  "issues": []
 }

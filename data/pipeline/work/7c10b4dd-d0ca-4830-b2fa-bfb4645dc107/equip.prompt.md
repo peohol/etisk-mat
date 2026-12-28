@@ -116,6 +116,11 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklart om vekten er med bein, skall eller væske (linje 2): Kilden: «15 ounce can black beans, drained», og første steg er å helle av væsken. 15 oz (420 g) er vekten på boksen med væske, så bare bønnene skal regnes med. Samme vare (7035620045745) og samme andel som er godkjent for pastaen med svarte bønner og mais, som har samme kildelinje: ca. 61 % uten væske, altså ca. 256 g eller 64 g per porsjon. Tre norske varer lå på 60–61 % (#910), så andelen varierer lite. Tomatene på linje 2 brukes med væsken og skal ikke endres. Kontroll: Kilden: «15 ounce can black beans, drained», altså boksens vekt med væske, og steg 1 heller av væsken. Hermetiske svarte bønner i lake er samme slags vare som oppskriften bruker, og andelen 61 % er den samme som er godkjent for pastaen med samme kildelinje. 420 × 0,61 = 256 g, 64 g per porsjon. Tomatlinjen brukes med væsken og er riktig latt i fred.
+
 ## Oppskrift: Ris med svarte bønner, tomat og chili
 Ingredienser (posisjon i klammer):
   [0] 474 ml Ris, kategori: korn

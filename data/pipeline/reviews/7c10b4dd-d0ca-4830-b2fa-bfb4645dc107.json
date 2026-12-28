@@ -5,8 +5,8 @@
     "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Svarte bønner er en av hovedingrediensene, men er ikke med i skårene, fordi vekten uten væske mangler. Energi, protein, fiber og miljøbelastning er derfor for lave, og skårene for helse, miljø og etikk er foreløpige."
+        "category": "enhetskonvertering",
+        "detail": "Oppskriften viser 420 g svarte bønner med merknaden «1 boks, uten væsken», men 420 g er vekten med væske. Skårene regner med omtrent 256 g bønner (61 %). Skårene er riktige, men merknaden kan misforstås. Kjent fra sak #910."
       },
       {
         "category": "enhetskonvertering",
@@ -21,10 +21,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklart om vekten er med bein, skall eller væske (linje 2)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]

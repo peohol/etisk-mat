@@ -119,11 +119,7 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 8): Kilden sier «Minced garlic (optional)» uten mengde. Hvitløken er valgfri, og ingen avgjort regel gir en mengde for den, så linjen fjernes slik andre valgfrie ingredienser uten mengde er behandlet (ADR 0171). Hvitløk må også ut av de to stegene som nevner den ved neste kjøring. Forslaget bør godkjennes sist, siden fjerning gjør andre forslag på retten utdaterte. Kontroll: Kilden sier «Minced garlic (optional)» uten mengde. Retten er hel uten, og ingen regel gir en mengde, så linjen fjernes. Hvitløken må også ut av to steg ved kjøringen: «Finhakk løken, og eventuelt hvitløken» og blandingen av farsen. Sjekkes etter kjøring.
-- Uklar/uspesifisert mengde (linje 6): Kilden sier «Pepper to taste». Regel 6b54d4c1 lar pepper «etter smak» stå uten mengde. Kontroll: Kilden sier «Pepper to taste» uten tall. Regel 6b54d4c1/1170f1de lar pepper etter smak stå uten mengde.
-- Uklar/uspesifisert mengde (linje 7): Kilden sier «Salt to taste». Regel 6b54d4c1 lar salt «etter smak» stå uten mengde. Kontroll: Kilden sier «Salt to taste» uten tall. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Næringen blir dermed en delsum for salt.
-- Uklar/uspesifisert mengde (linje 9): Kilden sier «Ground parsley to taste» uten tall. Regel 1170f1de lar krydder og urter stå uten mengde når kilden sier «etter smak». Persillen er smakstilsetning, ikke hovedingrediens, og linjen er ikke valgfri i kilden. Kontroll: Kilden sier «Ground parsley to taste» uten tall. Persillen er en smakstilsetning i farsen, ikke en hovedingrediens, så regel 1170f1de dekker den.
-- Kilden oppgir ikke antall porsjoner: Kilden (lest i sin helhet) oppgir verken porsjoner, antall kaker eller næringsboks. Hele retten veier ca. 786 g rått og gir ca. 1296 kcal før stekefett, ca. 1470 kcal med ca. 24 g smør. Delt på 4: ca. 125 g kjøtt, 200 g rå farse og ca. 370 kcal per person. Det er en vanlig middagsmengde til kjøttkaker som etter kilden serveres med poteter, saus og rødkål. 3 porsjoner ville gitt 167 g kjøtt og 5 porsjoner 100 g. Kontroll: Lest i kilden: ingen porsjoner, antall kaker eller næringstabell. Eget anslag: 500 g kjøtt til en rett som serveres med poteter, saus og rødkål gir 4 porsjoner à 125 g kjøtt. Ca. 197 g rå farse og 324 kcal per porsjon før stekefett er rimelig for kjøttkaker. Tallet er et anslag og må vises slik.
+- Uklar/uspesifisert mengde (linje 9): Kilden skriver bare «Butter», og steget sier at kakene stekes i rikelig med smør i stekepanne. Ingen mengde er oppgitt. Regel ede46865 gjelder: 3 g fett per 100 g mat som stekes i panne. Hele farsen ligger i kontakt med smøret: kalv 250 g, svin 250 g, egg, løk og brødsmuler (linje 0–4), 786 g. 786 × 3 ÷ 100 = 23,6 g fett, delt på 82 % fett i smør = 28,8 g, rundet til 29 g. Salt, pepper og persille har ikke mengde og teller ikke. Det er ikke annet fett i pannen, og det er ikke frityr. «Rikelig» gjelder det som er i pannen; regelen anslår det som blir med i maten. Kontroll: Kilden sier bare «Butter» og «Fry in hot skillet with lots of butter», uten mengde. Alt i farsen (linje 0–4) blandes og ligger i kontakt med smøret, og det er ikke annet fett i pannen. Ikke frityr. Regnet etter: 250 + 250 + 55 + 160 + 71 = 786 g; 786 × 3 ÷ 100 ÷ 0,82 = 28,8 g, rundet til 29 g, etter regel ede46865.
 
 ## Oppskrift: Frikadeller av kalv og svin
 Ingredienser (posisjon i klammer):
@@ -135,7 +131,7 @@ Ingredienser (posisjon i klammer):
   [5] Pepper (etter smak), kategori: krydder_urter
   [6] Salt (etter smak), kategori: krydder_urter
   [7] Persille (etter smak), kategori: krydder_urter
-  [8] Smør (rikelig, til steking), kategori: meieri
+  [8] 29 g Smør (anslått mengde; rikelig, til steking), kategori: meieri
 
 Tatt ut av oppskriften: Hvitløk. Fremgangsmåten under kan fortsatt
 nevne dem. Utelat dem fra alle steg, og la resten av steget stå.

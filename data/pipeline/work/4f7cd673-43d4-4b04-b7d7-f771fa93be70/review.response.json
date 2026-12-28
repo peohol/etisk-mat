@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (omtrent 53) har bare 32 % sikkerhet. Cashewnøtter er en tropisk vekst, men regnes foreløpig med lav avskogingsrisiko, som andre nøtter. Miljøskåren kan derfor være litt for høy."
+      "detail": "Miljøskåren (omtrent 53) har bare 32 % sikkerhet. Cashewnøtter er nå regnet med høy avskogingsrisiko og rosiner med lav (sak #935)."
     },
     {
       "category": "skjult_usikkerhet",
@@ -21,6 +21,10 @@
     {
       "category": "skjult_usikkerhet",
       "detail": "Kilden sier at retten er nok til én som hovedrett eller to som tilbehør. Tallene per porsjon gjelder hovedretten, og er omtrent halvparten så høye når retten deles på to som tilbehør."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Tofu regnes som belgvekst her, men som «annet» på nettstedet. Helseskåren kan derfor være omtrent ett poeng høyere her enn det leseren ser. Kjent fra sak #942."
     }
   ],
   "requiredActions": [],
