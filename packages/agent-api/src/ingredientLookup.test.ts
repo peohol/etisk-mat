@@ -121,6 +121,7 @@ describe("vekt i get_ingredient (#700)", () => {
         confidence: 0.85,
       },
       gramPerPiece: null,
+      gramPerSlice: null,
     };
     expect(await read(async () => mass)).toMatchObject({ data: { mass } });
     expect(

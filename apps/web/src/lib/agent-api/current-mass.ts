@@ -5,8 +5,12 @@ import {
   type IngredientCurrentMass,
   type IngredientMassFact,
 } from "@etisk-mat/agent-api";
-import { proxyNutritionConfidence, type Ingredient } from "@etisk-mat/domain";
-import type { MassAttribute } from "@etisk-mat/matvaretabellen";
+import {
+  massValueOf,
+  proxyNutritionConfidence,
+  type Ingredient,
+  type MassAttribute,
+} from "@etisk-mat/domain";
 import { knownIngredient } from "@/data/ingredient-catalogue";
 import type { BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { ingredientIdentity } from "@/data/ingredient-id-bridge";
@@ -70,7 +74,7 @@ export async function currentMassFor(
     expansion.snapshotMassSourcesByIngredientId.get(own.id),
   );
   const factFor = (attribute: MassAttribute) => {
-    const value = effective[attribute];
+    const value = massValueOf(effective, attribute);
     if (value === undefined) return null;
     return toFact(
       value,
@@ -80,5 +84,6 @@ export async function currentMassFor(
   return {
     densityGramPerMl: borrowedDensityFact(own, expansion) ?? factFor("densityGramPerMl"),
     gramPerPiece: factFor("gramPerPiece"),
+    gramPerSlice: factFor("gramPerCountedUnit.skive"),
   };
 }

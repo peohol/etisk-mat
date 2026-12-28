@@ -120,6 +120,13 @@ describe("stekefett fra Matvaretabellen (ADR 0184 pkt. 13, #728)", () => {
     for (const other of ["Loff, kjøpt", "Tørrfisk", "Aprikos, tørket"]) {
       expect(standardPortionNote(null, other)).toBe(portion);
     }
+    // En lånt skivevekt står i notatet, også når agenten har skrevet et eget (#922).
+    const lent = standardPortionNote("til servering", "Loff, kjøpt", true);
+    expect(lent).toBe(`${portion}, vekten er lånt fra «Loff, kjøpt»; til servering`);
+    expect(standardPortionNote(lent, "Loff, kjøpt", true)).toBe(lent);
+    expect(standardPortionNote("anslått mengde", "Loff, kjøpt", true)).toBe(
+      "anslått mengde; vekten er lånt fra «Loff, kjøpt»",
+    );
     // Regnes linjen på nytt, blir ikke forklaringen gjentatt.
     expect(standardPortionNote(withNote)).toBe(withNote);
     expect(standardPortionNote("anslått mengde; til dryssing")).toBe(

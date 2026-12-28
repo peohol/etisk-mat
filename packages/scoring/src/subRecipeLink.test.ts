@@ -171,6 +171,22 @@ describe("weightFactsUsed: hvilke vekter om ingrediensene oppskriften bygger på
         ingredientsById: facts,
       }).length;
     expect([grams(16.5), grams(20)]).toEqual([1, 0]);
+    // Skiver bygger på skivevekten, som også kan være lånt (#922). Andre deler vises ikke med egen kilde.
+    const bread = new Map([
+      [
+        "brød",
+        ingredient("brød", { gramPerCountedUnit: { skive: 40, båt: 10 }, gramPerPiece: 500 }),
+      ],
+    ]);
+    const counted = (countedUnit: string) =>
+      weightFactsUsed(
+        recipe("b", [
+          { ingredientId: "brød", displayQuantity: 2, displayUnit: "stk", countedUnit },
+        ]),
+        { recipesById: new Map(), ingredientsById: bread },
+      ).map(({ fact }) => fact);
+    expect(counted("skive")).toEqual(["gramPerCountedUnit.skive"]);
+    expect(counted("båt")).toEqual([]);
   });
 });
 

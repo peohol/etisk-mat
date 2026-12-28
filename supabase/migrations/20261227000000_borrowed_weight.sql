@@ -11,7 +11,7 @@ alter table ingredient_nutrition_snapshots
   drop constraint if exists ingredient_nutrition_snapshots_used_for_vocab;
 alter table ingredient_nutrition_snapshots
   add constraint ingredient_nutrition_snapshots_used_for_vocab
-  check (used_for in ('nutrition', 'volume_weight', 'piece_weight'));
+  check (used_for in ('nutrition', 'volume_weight', 'piece_weight')) not valid;
 alter table ingredient_nutrition_snapshots
   drop constraint if exists ingredient_nutrition_snapshots_weight_is_stand_in;
 alter table ingredient_nutrition_snapshots

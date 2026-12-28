@@ -17,7 +17,8 @@ import {
   type RecipeReviewDecision,
   type ReviewResolution,
 } from "@etisk-mat/domain";
-import { expandBorrowsFor } from "@/data/ingredient-data-borrow";
+import { matvaretabellenTestSnapshot, nutritionSnapshotData } from "@etisk-mat/matvaretabellen";
+import { expandBorrowsFor, type NutritionSnapshotEntry } from "@/data/ingredient-data-borrow";
 
 vi.mock("server-only", () => ({}));
 
@@ -92,13 +93,15 @@ vi.mock("@/lib/supabase/recipe-submission", () => ({
 }));
 /** Datalån en agent har lagret i databasen (tom = bare grunnlaget i filene). */
 const databaseBorrows: IngredientDataBorrow[] = [];
+/** Matvaretabellen-rader en agent har lagret, som en lånt vekt. */
+const databaseRows: NutritionSnapshotEntry[] = [];
 vi.mock("@/lib/supabase/ingredient-data-borrow", async (importOriginal) => {
   const original = await importOriginal<{ loadActiveBorrowExpansion: () => Promise<unknown> }>();
   return {
     ...original,
     loadActiveBorrowExpansion: async () =>
-      databaseBorrows.length > 0
-        ? expandBorrowsFor(databaseBorrows)
+      databaseBorrows.length + databaseRows.length > 0
+        ? expandBorrowsFor(databaseBorrows, databaseRows)
         : original.loadActiveBorrowExpansion(),
   };
 });
@@ -958,6 +961,37 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       name: "smør",
     });
     expect(facts?.gramPerBreadSlice).toBe(5);
+  });
+
+  it("oppgir en lånt skivevekt med matvaren den kommer fra, men lar en egen gå foran (#922)", async () => {
+    const facts = async (ingredientId: string, name: string) => {
+      const row = matvaretabellenTestSnapshot.rows.find((item) => item.raw.foodId === "06.010")!;
+      const lent = {
+        id: "00000000-0000-4000-8000-000000000922",
+        ingredientId,
+        ingredientName: name,
+        foodId: "06.010",
+        row,
+        lookupKey: "mvt:06.010",
+        rationale: "Test.",
+        nutritionMatch: "proxy",
+        usedFor: "slice_weight",
+      } as const;
+      databaseRows.push({ id: lent.id, ingredientId, ...nutritionSnapshotData(lent) });
+      try {
+        return await createWebRecipeIssuePort().portionMassFacts!({ ingredientId, name });
+      } finally {
+        databaseRows.length = 0;
+      }
+    };
+    // Agurk 06.010: 1 skive = 6 g. Loff har 40 g selv.
+    const challah = await facts("ing-challah", "Challah");
+    expect(challah?.gramPerCountedUnit).toEqual({ skive: 6 });
+    expect(challah?.sliceStandIn).toMatch(/^Agurk/);
+    expect(challah).not.toHaveProperty("gramPerPiece");
+    const loaf = await facts("ing-mvt-loff", "Loff");
+    expect(loaf?.gramPerCountedUnit?.skive).toBe(40);
+    expect(loaf).not.toHaveProperty("sliceStandIn");
   });
 
   it("oppgir matvarens egen porsjon når den verken har del eller stykke (#900)", async () => {
