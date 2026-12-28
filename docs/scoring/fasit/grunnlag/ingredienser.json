@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-28T06:11:35.076Z",
+  "exportedAt": "2026-12-28T07:26:04.732Z",
   "source": "Datalån, gjeldende Matvaretabellen-rader, godkjente «ikke aktuelt» og slettede ingredienser (DEV-databasen), eksportert med pnpm fasit:ingrediensgrunnlag",
   "dataBorrows": [
     {
@@ -3972,6 +3972,10 @@
     },
     {
       "ingredientId": "ing-mvt-spisskummen",
+      "dimension": "environment"
+    },
+    {
+      "ingredientId": "ing-mvt-torket-basilikum",
       "dimension": "environment"
     },
     {
