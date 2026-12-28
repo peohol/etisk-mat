@@ -10,17 +10,18 @@ export function useCalendarAction() {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function run(
-    action: () => Promise<CalendarResult>,
-    { before, onSuccess }: { before?: () => void; onSuccess?: () => void } = {},
+  function run<Result extends CalendarResult>(
+    action: () => Promise<Result>,
+    { before, onSuccess }: { before?: () => void; onSuccess?: (result: Result) => void } = {},
   ) {
     if (pending) return;
     setError(null);
     startTransition(async () => {
       before?.();
-      const result = await action().catch((): CalendarResult => ({ error: OFFLINE }));
-      if (result.error) setError(result.error);
-      else onSuccess?.();
+      const result = await action().catch(() => null);
+      if (!result) setError(OFFLINE);
+      else if (result.error) setError(result.error);
+      else onSuccess?.(result);
     });
   }
 

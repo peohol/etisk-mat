@@ -4,7 +4,7 @@ import type { IconName } from "@etisk-mat/ui";
 import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
+import { frontPageDishes, loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
@@ -66,6 +66,7 @@ export default async function HomePage() {
     loadPreferences(),
     loadPlannedDishes(today, DAYS_SHOWN),
   ]);
+  const calendar = planned && frontPageDishes(toCalendarDishes(planned, items), today);
   // Alle synlige som listeelementer (med ekte vurderinger + allergener + miniatyrbilde), sortert
   // etter etikk per krone. FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser
   // og viser de tre øverste.
@@ -75,7 +76,7 @@ export default async function HomePage() {
   const serverInitial = toServerPreferences(userPrefs);
   return (
     <div className="emd-page">
-      {planned ? <TodaysDishes dishes={toCalendarDishes(planned, items)} today={today} /> : null}
+      {calendar ? <TodaysDishes {...calendar} today={today} /> : null}
       <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
         <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>
         <p className="emd-hero__lede" style={{ maxWidth: 640 }}>
@@ -83,7 +84,7 @@ export default async function HomePage() {
           mat. Vi hjelper deg med å oppdage, planlegge og tilberede mat som er bra for deg og
           planeten — og som du har råd til.
         </p>
-        {planned?.length === 0 ? (
+        {planned && !calendar ? (
           <p style={{ marginTop: 18 }}>
             <Link href="/kalender" className="em-btn em-btn--ghost em-btn--sm">
               <Icon name="calendar" size={15} /> Planlegg en middag

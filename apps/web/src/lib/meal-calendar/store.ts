@@ -13,19 +13,25 @@ export interface MealCalendarStore {
   add(dish: Pick<PlannedDish, "date" | "meal" | "recipeId">): Promise<void>;
   /** «cooked» når retten alt er laget. Da må registreringen angres først. */
   remove(id: string): Promise<"removed" | "cooked">;
-  /** «missing» når retten er tatt bort fra kalenderen i mellomtiden. */
-  markCooked(id: string, cookedOn: IsoDate, fingerprint: string): Promise<"saved" | "missing">;
-  undoCooked(id: string): Promise<void>;
+  /** False når retten er tatt bort fra kalenderen i mellomtiden. */
+  markCooked(id: string, cookedOn: IsoDate, fingerprint: string): Promise<boolean>;
+  /** Tar bort akkurat denne registreringen, aldri en nyere en for samme rett. */
+  undoCooked(cookedId: string): Promise<void>;
 }
 
 const DISHES = "planned_dishes";
 const PREPARATIONS = "preparations";
-const COLUMNS = "id, planned_on, meal, recipe_id, preparations (cooked_on)";
+const COLUMNS = "id, planned_on, meal, recipe_id, preparations (id, cooked_on)";
 const UNIQUE_VIOLATION = "23505";
 const FOREIGN_KEY_VIOLATION = "23503";
 
 function check(what: string, error: { message: string } | null): void {
   if (error) throw new Error(`${what} feilet: ${error.message}`);
+}
+
+interface CookedRow {
+  id: string;
+  cooked_on: string;
 }
 
 interface DishRow {
@@ -34,17 +40,19 @@ interface DishRow {
   meal: string;
   recipe_id: string;
   /** Høyst én, og derfor ikke en liste når databasen kjenner den unike nøkkelen. */
-  preparations: { cooked_on: string } | { cooked_on: string }[] | null;
+  preparations: CookedRow | CookedRow[] | null;
 }
 
-const toDish = (row: DishRow): PlannedDish =>
-  PlannedDish.parse({
+function toDish(row: DishRow): PlannedDish {
+  const cooked = [row.preparations].flat()[0];
+  return PlannedDish.parse({
     id: row.id,
     date: row.planned_on,
     meal: row.meal,
     recipeId: row.recipe_id,
-    cookedOn: [row.preparations].flat()[0]?.cooked_on ?? null,
+    cooked: cooked ? { id: cooked.id, on: cooked.cooked_on } : null,
   });
+}
 
 export function createMealCalendarStore(client: SupabaseClient, userId: string): MealCalendarStore {
   const dishes = () => client.from(DISHES).select(COLUMNS).eq("user_id", userId);
@@ -86,17 +94,17 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
         cooked_on: cookedOn,
         recipe_fingerprint: fingerprint,
       });
-      if (error?.code === FOREIGN_KEY_VIOLATION) return "missing";
+      if (error?.code === FOREIGN_KEY_VIOLATION) return false;
       if (error?.code !== UNIQUE_VIOLATION) check("Registrering av en laget rett", error);
-      return "saved";
+      return true;
     },
 
-    async undoCooked(id) {
+    async undoCooked(cookedId) {
       const { error } = await client
         .from(PREPARATIONS)
         .delete()
         .eq("user_id", userId)
-        .eq("planned_dish_id", id);
+        .eq("id", cookedId);
       check("Angring av en laget rett", error);
     },
   };

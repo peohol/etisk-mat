@@ -49,7 +49,7 @@ export const plannedDishFor = (
   });
 
 /** En planlagt rett slik den vises. */
-export interface CalendarDish extends Pick<PlannedDish, "id" | "date" | "cookedOn"> {
+export interface CalendarDish extends Pick<PlannedDish, "id" | "date" | "cooked"> {
   /** Null når oppskriften ikke lenger er synlig. */
   recipe: Pick<RecipeListItem, "slug" | "title" | "imageUrl" | "totalTimeMinutes"> | null;
 }
@@ -59,12 +59,12 @@ export function toCalendarDishes(
   recipes: readonly RecipeListItem[],
 ): CalendarDish[] {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-  return dishes.map(({ id, date, cookedOn, recipeId }) => {
+  return dishes.map(({ id, date, cooked, recipeId }) => {
     const recipe = byId.get(recipeId);
     return {
       id,
       date,
-      cookedOn,
+      cooked,
       recipe: recipe
         ? {
             slug: recipe.slug,
@@ -75,4 +75,27 @@ export function toCalendarDishes(
         : null,
     };
   });
+}
+
+/** Hvor mange av de neste rettene forsiden viser. Resten står i kalenderen. */
+const MAX_UPCOMING = 3;
+
+export interface FrontPageDishes {
+  todays: CalendarDish[];
+  /** Rettene som gjenstår de neste dagene. */
+  upcoming: (CalendarDish & { recipe: NonNullable<CalendarDish["recipe"]> })[];
+}
+
+/** Det forsiden har å vise fra kalenderen, eller null når det ikke er noe. */
+export function frontPageDishes(
+  dishes: readonly CalendarDish[],
+  today: IsoDate,
+): FrontPageDishes | null {
+  const todays = dishes.filter((dish) => dish.date === today);
+  const upcoming = dishes
+    .flatMap(({ recipe, ...dish }) =>
+      recipe && dish.date > today && !dish.cooked ? [{ ...dish, recipe }] : [],
+    )
+    .slice(0, MAX_UPCOMING);
+  return todays.length + upcoming.length > 0 ? { todays, upcoming } : null;
 }

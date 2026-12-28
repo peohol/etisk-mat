@@ -3,6 +3,10 @@
  * `user-owned-tables.test.ts` krever at alle tabeller med `user_id` står her.
  */
 export const USER_OWNED_TABLES = [
+  // Nyest først: mangler en tabell fordi migreringen ikke er kjørt ennå, stopper slettingen før noe er borte.
+  // `preparations` peker på `planned_dishes`.
+  "preparations",
+  "planned_dishes",
   "user_ratings",
   "favorites",
   "user_preferences",
@@ -10,7 +14,4 @@ export const USER_OWNED_TABLES = [
   "user_agent_tokens",
   "user_agent_connections",
   "qr_login_requests",
-  // Det som er laget, peker på det som er planlagt.
-  "preparations",
-  "planned_dishes",
 ] as const;

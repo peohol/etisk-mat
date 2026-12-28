@@ -25,7 +25,7 @@ export function PlannedDishRow({
   removable?: boolean;
 }) {
   const { pending, error, run } = useCalendarAction();
-  const [cookedOn, setCookedOn] = useOptimistic(dish.cookedOn);
+  const [cookedOn, setCookedOn] = useOptimistic(dish.cooked?.on ?? null);
   const { recipe } = dish;
   const cookedDate = assumedCookingDate(dish.date, today);
 
@@ -48,7 +48,10 @@ export function PlannedDishRow({
               type="button"
               className="em-linkbtn emd-dish__small"
               disabled={pending}
-              onClick={() => run(() => undoCooked(dish.id), { before: () => setCookedOn(null) })}
+              onClick={() => {
+                const cookedId = dish.cooked?.id;
+                if (cookedId) run(() => undoCooked(cookedId), { before: () => setCookedOn(null) });
+              }}
             >
               Angre
             </button>

@@ -18,8 +18,8 @@ export const PlannedDish = z.object({
   date: IsoDate,
   meal: MealId,
   recipeId: Id,
-  /** Dagen retten ble laget. Null når den bare er planlagt. */
-  cookedOn: IsoDate.nullable(),
+  /** Registreringen av at retten er laget, og dagen det skjedde. Null når den bare er planlagt. */
+  cooked: z.object({ id: Uuid, on: IsoDate }).nullable(),
 });
 export type PlannedDish = z.infer<typeof PlannedDish>;
 

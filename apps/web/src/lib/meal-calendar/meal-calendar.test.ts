@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import type { RecipeView } from "@/lib/recipe-data";
 import { formatDay, relativeDay, todayInNorway } from "./dates";
-import { toCalendarDishes } from "./server";
+import { frontPageDishes, toCalendarDishes, type CalendarDish } from "./server";
 import { recipeSnapshot } from "./snapshot";
 
 vi.mock("server-only", () => ({}));
@@ -29,12 +29,12 @@ describe("rettene i kalenderen", () => {
     date: "2026-12-28",
     meal: "middag" as const,
     recipeId: "rec-falafel",
-    cookedOn: null,
+    cooked: null,
   };
 
   it("sier fra når oppskriften ikke lenger er synlig, i stedet for å skjule retten", () => {
     expect(toCalendarDishes([dish], [])).toEqual([
-      { id: dish.id, date: dish.date, cookedOn: null, recipe: null },
+      { id: dish.id, date: dish.date, cooked: null, recipe: null },
     ]);
   });
 
@@ -44,6 +44,36 @@ describe("rettene i kalenderen", () => {
       slug: "falafel",
       title: "Falafel",
     });
+  });
+});
+
+describe("kalenderen på forsiden", () => {
+  const TODAY = "2026-12-28";
+  const dish = (date: string, change: Partial<CalendarDish> = {}): CalendarDish => ({
+    id: date,
+    date,
+    cooked: null,
+    recipe: { slug: "falafel", title: "Falafel" },
+    ...change,
+  });
+  const cooked = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY };
+
+  it("har ingenting å vise uten en rett i dag eller en som gjenstår", () => {
+    expect(frontPageDishes([], TODAY)).toBeNull();
+    // Morgendagens rett er laget i dag.
+    expect(frontPageDishes([dish("2026-12-29", { cooked })], TODAY)).toBeNull();
+    // Oppskriften er skjult.
+    expect(frontPageDishes([dish("2026-12-29", { recipe: null })], TODAY)).toBeNull();
+  });
+
+  it("viser dagens rett også når den er laget, og de tre neste", () => {
+    const dates = ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"];
+    const shown = frontPageDishes(
+      [dish(TODAY, { cooked }), ...dates.map((date) => dish(date))],
+      TODAY,
+    );
+    expect(shown?.todays.map(({ date }) => date)).toEqual([TODAY]);
+    expect(shown?.upcoming.map(({ date }) => date)).toEqual(dates.slice(0, 3));
   });
 });
 

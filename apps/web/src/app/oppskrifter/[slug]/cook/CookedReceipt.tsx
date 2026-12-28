@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import type { IsoDate } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
-import { markCooked, undoCooked, type CalendarResult } from "@/app/kalender/actions";
+import { markCooked, undoCooked } from "@/app/kalender/actions";
 import { useCalendarAction } from "@/components/calendar/useCalendarAction";
 
 /* Registreringen når en planlagt rett er ferdig: skjer av seg selv på «Ferdig!», og kan angres. */
@@ -16,9 +16,11 @@ export interface PlannedCooking {
   cookedOn: IsoDate;
 }
 
+type Outcome = "registered" | "undone";
+
 interface CookedRegistration {
-  /** Er retten registrert som laget akkurat nå? */
-  registered: boolean;
+  /** Null til noe er lagret. */
+  outcome: Outcome | null;
   pending: boolean;
   error: string | null;
   register(): void;
@@ -27,29 +29,33 @@ interface CookedRegistration {
 
 /** Uten en planlagt rett gjør `register` ingenting. */
 export function useCookedRegistration(planned: PlannedCooking | null): CookedRegistration {
-  const [registered, setRegistered] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [cookedId, setCookedId] = useState<string | null>(null);
   const { pending, error, run } = useCalendarAction();
+
+  const registerNow = () => {
+    if (!planned) return;
+    run(() => markCooked(planned.dishId, planned.cookedOn), {
+      onSuccess: (result) => {
+        setCookedId(result.cookedId ?? null);
+        setOutcome("registered");
+      },
+    });
+  };
+  const undo = () => {
+    if (cookedId) run(() => undoCooked(cookedId), { onSuccess: () => setOutcome("undone") });
+  };
+
   // Endres ikke underveis, så matlagingsmodusen kan bruke `register` uten å starte effektene sine på nytt.
-  const latest = useRef({ planned, run });
-  latest.current = { planned, run };
+  const latest = useRef(registerNow);
+  latest.current = registerNow;
+  const register = useCallback(() => latest.current(), []);
 
-  const change = useCallback(
-    (action: (planned: PlannedCooking) => Promise<CalendarResult>, result: boolean) => {
-      const { planned: cooking, run: runAction } = latest.current;
-      if (cooking) runAction(() => action(cooking), { onSuccess: () => setRegistered(result) });
-    },
-    [],
-  );
-  const register = useCallback(
-    () => change(({ dishId, cookedOn }) => markCooked(dishId, cookedOn), true),
-    [change],
-  );
-  const undo = useCallback(() => change(({ dishId }) => undoCooked(dishId), false), [change]);
-
-  return { registered, pending, error, register, undo };
+  return { outcome, pending, error, register, undo };
 }
 
-export function CookedReceipt({ registered, pending, error, register, undo }: CookedRegistration) {
+export function CookedReceipt({ outcome, pending, error, register, undo }: CookedRegistration) {
+  const registered = outcome === "registered";
   return (
     <div className="emd-receipt">
       <p role="status">
@@ -59,9 +65,9 @@ export function CookedReceipt({ registered, pending, error, register, undo }: Co
           <>
             <Icon name="check" size={16} /> Registrert som laget
           </>
-        ) : error ? null : (
-          "Retten er ikke registrert som laget"
-        )}
+        ) : outcome === "undone" ? (
+          "Registreringen er angret"
+        ) : null}
       </p>
       {error ? (
         <p className="em-formerror" role="alert">
