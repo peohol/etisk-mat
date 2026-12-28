@@ -1,6 +1,6 @@
 {
   "id": "c86d972d-99db-40b7-ac27-abd03a4ee952",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Frittata",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:asparagus_frittata",
@@ -17,8 +17,12 @@
     "c6025c18-4511-42c4-9417-a63d3091c45f",
     "run-1798431907015-66dcd529-fbbc-4f75-8887-8def4bc1ca25",
     "run-1798431930127-625dca82-b07b-4ec5-bdb6-4c2d8a731246",
-    "run-1798431952415-7b57169c-8836-42ba-89eb-729141b05ce0"
+    "run-1798431952415-7b57169c-8836-42ba-89eb-729141b05ce0",
+    "6a93ae65-1e2b-4877-a8c3-1e2a1b8158a0",
+    "run-1798434647646-e42ea3f6-54a6-48c9-9943-2cfb18e87f5b",
+    "run-1798434685153-22a8ecae-9fc4-43b1-8816-396fd4e2dc2c",
+    "run-1798434744633-28fae5f2-95cb-4b1f-ad97-9d263aa5ffcb"
   ],
   "discoveredAt": "2026-12-28T04:20:01.471Z",
-  "statusChangedAt": "2026-12-28T04:25:52.558Z"
+  "statusChangedAt": "2026-12-28T05:12:24.726Z"
 }

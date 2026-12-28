@@ -1,0 +1,54 @@
+{
+  "candidateId": "c86d972d-99db-40b7-ac27-abd03a4ee952",
+  "instructions": [
+    {
+      "issueId": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-ill_defined_quantity-line6",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «1 pinch of salt», altså en klype uten tall. Den avgjorte regelen om salt og pepper (6b54d4c1) tillater linjen uten mengde. Notatet «en klype» beholdes, så leseren ser kildens ord. Kontroll: Kilden sier «pinch of salt», uten tall. Reglene om salt og krydder uten mengde dekker det, og «en klype» beholdes.",
+      "context": "Uklar/uspesifisert mengde (linje 7)",
+      "recordedAt": "2026-12-28T05:02:09.141+00:00"
+    },
+    {
+      "issueId": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-ill_defined_quantity-line7",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «1 pinch of ground black pepper», altså en klype uten tall. Den avgjorte regelen om salt og pepper (6b54d4c1) tillater linjen uten mengde. Notatet «en klype» beholdes. Kontroll: Kilden sier «pinch» av malt svart pepper, uten tall. Reglene om krydder uten mengde dekker det, og «en klype» beholdes.",
+      "context": "Uklar/uspesifisert mengde (linje 8)",
+      "recordedAt": "2026-12-28T05:02:10.361+00:00"
+    },
+    {
+      "issueId": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-uncertain_ingredient_match-line9",
+      "action": "choose_match",
+      "instruction": "Kildelinjen er «crusty bread»: lyst brød med sprø skorpe. Loff er det lyse brødet i korpuset og brukes for samme slags brød i bruschettaen. Pitabrød er flatt og mykt, og tortilla og grovbrød er andre varer. Koblingen bekreftes derfor. Kontroll: «Crusty bread» er vanligvis lyst brød med sprø skorpe. Loff er nærmeste ingrediens vi har, og samme valg er brukt i bruschettaen.",
+      "context": "Usikker ingrediens-match (linje 10)",
+      "recordedAt": "2026-12-28T05:02:11.482+00:00"
+    },
+    {
+      "issueId": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-missing_weight-line2",
+      "action": "set_quantity",
+      "instruction": "Kilden sier «1 bunch of fresh asparagus» uten vekt. Den avgjorte regelen om hele salgsenheter (4e665527) gir vekten av den vanlige norske bunten prisen bygger på, med den spiselige delen. Varen er fersk grønn asparges i bunt på 250 g, altså typen kilden beskriver. Koden henter vekten. Kontroll: Kilden sier «1 bunch», uten vekt. Regelen 4e665527 gir vekten av den norske bunten: 250 g × 53 % spiselig = 132,5 g. Prisvaren er kontrollert først og er samme type (fersk, grønn, i bunt). Forbehold: amerikanske bunter er ofte større, så mengden er trolig i underkant.",
+      "context": "Mangler vekt (linje 3)",
+      "recordedAt": "2026-12-28T05:02:13.916+00:00"
+    },
+    {
+      "issueId": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-prep_cook_inconsistency-step6",
+      "action": "edit_steps",
+      "instruction": "Forvarmingen av ovnen flyttes først, fordi frittataen bare stekes i omtrent 10 minutter før den skal i varm ovn. Temperaturer, tider og de andre stegene er uendret. «Og frukt» tas ut av siste steg fordi fruktlinjen foreslås fjernet i en egen oppgave: kilden sier bare «fresh fruit», uten slag eller mengde. Utstyrslista er ikke endret. Kontroll: Kilden setter på ovnen før oljen varmes, så forvarmingen hører hjemme først. Tider, temperaturer og de andre stegene er uendret. «Og frukt» tas ut sammen med fruktlinjen, som kontrolleres i egen oppgave.",
+      "context": "Feil i forberedelser/tilbereding",
+      "recordedAt": "2026-12-28T05:02:14.839+00:00"
+    },
+    {
+      "issueId": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-ill_defined_quantity-line10",
+      "action": "remove",
+      "instruction": "Kilden sier bare «fresh fruit» til servering, uten slag eller mengde. «Frukt» er ikke én matvare, så næring, klima og pris kan ikke hentes fra noen kilde uten å gjette hvilken frukt det er. Frukten er ikke del av selve retten, og ingen avgjort regel gir den en standardporsjon. Linjen foreslås fjernet, og siste steg rettes i forslaget om fremgangsmåten. Til kontrolløren: godkjenn helst denne sist, fordi fjerningen kan gjøre de andre forslagene på oppskriften utdaterte. Kontroll: «Fresh fruit» er et serveringsforslag uten slag eller mengde, og ikke del av selve frittataen. Ingen kilde kan gi tall uten at vi gjetter frukten. Siste steg er allerede godkjent uten «og frukt».",
+      "context": "Uklar/uspesifisert mengde (linje 11)",
+      "recordedAt": "2026-12-28T05:02:19.578+00:00"
+    },
+    {
+      "issueId": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-ill_defined_quantity-line9",
+      "action": "set_quantity",
+      "instruction": "Samme forslag som før, levert på nytt fordi koblingen til loff på samme linje er godkjent i mellomtiden. Kilden serverer med «crusty bread» uten mengde. Den avgjorte regelen om tilbehør til servering (de91d7cf) gir loff én standardporsjon per person: 4 porsjoner × 1 skive à 40 g fra Matvaretabellen = 160 g, regnet av koden. Kontroll: Samme innhold som jeg har kontrollert før: 4 porsjoner i kilden × én skive loff på 40 g (Matvaretabellen 05.060) = 160 g, etter regel de91d7cf.",
+      "context": "Uklar/uspesifisert mengde (linje 10)",
+      "recordedAt": "2026-12-28T05:03:13.763+00:00"
+    }
+  ]
+}

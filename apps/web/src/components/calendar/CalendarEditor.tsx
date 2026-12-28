@@ -16,6 +16,8 @@ interface EditorData {
   ahead: readonly CalendarDish[];
   /** Porsjonene som ble spist samme dag sist brukeren sa det. */
   usualEating: number | null;
+  /** Brukeren har valgt å notere tid, vanskelighet og smak. */
+  tracksCooking: boolean;
 }
 
 const EditorContext = createContext<EditorData | null>(null);

@@ -62,7 +62,7 @@ describe("kalenderen på forsiden", () => {
     recipe: { slug: "falafel", title: "Falafel", servings: 4 },
     ...change,
   });
-  const cooked = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0 };
+  const cooked = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0, feedback: null };
 
   it("har ingenting å vise uten en rett i dag eller en som gjenstår", () => {
     expect(frontPageDishes([], TODAY)).toBeNull();

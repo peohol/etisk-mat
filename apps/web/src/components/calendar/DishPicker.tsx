@@ -15,6 +15,8 @@ export interface DishChoice {
   totalTimeMinutes?: number;
   /** Laget for å være middag. De andre vises under. */
   isDinner: boolean;
+  /** «Ikke foreslå igjen». Retten vises bare når brukeren søker. */
+  blocked: boolean;
 }
 
 /** Søk eller velg en rett. Innholdet i et ark. */
@@ -33,7 +35,10 @@ export function DishPicker({
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = choices.filter(
-    ({ id, searchText }) => id !== without && words.every((word) => searchText.includes(word)),
+    ({ id, searchText, blocked }) =>
+      id !== without &&
+      (words.length > 0 || !blocked) &&
+      words.every((word) => searchText.includes(word)),
   );
   const groups = [
     { label: "Middager", dishes: hits.filter((dish) => dish.isDinner) },
@@ -68,7 +73,10 @@ export function DishPicker({
                     onClick={() => onPick(dish)}
                   >
                     <EntityThumbnail imageUrl={dish.imageUrl} icon="book" size={40} />
-                    <span className="emd-choice__name">{dish.title}</span>
+                    <span className="emd-choice__name">
+                      {dish.title}
+                      {dish.blocked ? <small>Du har valgt «Ikke foreslå igjen»</small> : null}
+                    </span>
                     {dish.totalTimeMinutes ? (
                       <span className="em-faint">{dish.totalTimeMinutes} min</span>
                     ) : null}

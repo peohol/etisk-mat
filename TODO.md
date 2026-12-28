@@ -36,11 +36,12 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og [teknisk plan](docs/plans/maltidsplanlegging-teknisk.md). Leveranse 1,
       «Dagens middag», ble bestilt 28.12.2026 og er bygget
       ([ADR 20261228-fsa4](docs/adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md)). Leveranse 2,
-      «Hverdagen endrer seg», ble bestilt samme dag: flytt, bytt og lås
-      ([ADR 20261228-estf](docs/adr/20261228-estf-retter-i-maltidskalenderen-kan-flyttes-byttes-og-lases.md)) og
+      «Hverdagen endrer seg», ble bestilt samme dag og er bygget: flytt, bytt og lås
+      ([ADR 20261228-estf](docs/adr/20261228-estf-retter-i-maltidskalenderen-kan-flyttes-byttes-og-lases.md)),
       porsjoner og rester
-      ([ADR 20261228-bhmh](docs/adr/20261228-bhmh-rester-i-kalenderen-regnes-ut-fra-det-som-er-laget-og-spist.md))
-      er bygget, valgfri statistikk og «Ikke foreslå igjen» gjenstår. De andre leveransene,
+      ([ADR 20261228-bhmh](docs/adr/20261228-bhmh-rester-i-kalenderen-regnes-ut-fra-det-som-er-laget-og-spist.md)),
+      og valgfri statistikk og «Ikke foreslå igjen»
+      ([ADR 20261228-v524](docs/adr/20261228-v524-egne-notater-etter-matlagingen-er-private-og-valgfrie.md)). De andre leveransene,
       også handlelista, er ikke bestilt.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
       ([formspråk](design/ikonverksted/formsprak.md)). Illustrasjoner (fase 4 i

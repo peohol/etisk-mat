@@ -54,7 +54,7 @@ describe("rester", () => {
   it("foreslås bare når retten er laget, og til og med dag fire", () => {
     const dish = {
       portions: { ...SIX, leftovers: [] },
-      cooked: { id: "c", on: SUNDAY, used: 1 },
+      cooked: { id: "c", on: SUNDAY, used: 1, feedback: null },
     };
     expect(usableLeftovers(dish, "2026-12-31")).toBe(2);
     expect(usableLeftovers(dish, "2027-01-01")).toBe(0);

@@ -35,6 +35,36 @@ export const Portions = z.object({
 });
 export type Portions = z.infer<typeof Portions>;
 
+/** Hvor krevende brukeren syntes retten var. */
+export const Difficulty = z.enum(["easy", "medium", "hard"]);
+export type Difficulty = z.infer<typeof Difficulty>;
+
+/**
+ * Det brukeren selv noterer etter matlagingen, hvis de har valgt å føre statistikk. Privat, og påvirker aldri skårene
+ * eller stjernene på oppskriftssiden. Null er ikke notert.
+ */
+export const DishFeedback = z.object({
+  /** Tiden det tok, i minutter. */
+  minutes: z.number().int().min(1).max(1440).nullable(),
+  difficulty: Difficulty.nullable(),
+  /** Hvor god maten ble, 1–5. */
+  taste: z.number().int().min(1).max(5).nullable(),
+});
+export type DishFeedback = z.infer<typeof DishFeedback>;
+
+export const NO_FEEDBACK: DishFeedback = { minutes: null, difficulty: null, taste: null };
+
+export const hasFeedback = ({ minutes, difficulty, taste }: DishFeedback): boolean =>
+  minutes !== null || difficulty !== null || taste !== null;
+
+/** `version` er ny for hver lagring, så et gammelt skjermbilde ikke overskriver et nyere notat. */
+export const SavedFeedback = DishFeedback.extend({ version: Uuid });
+export type SavedFeedback = z.infer<typeof SavedFeedback>;
+
+/** Skiller notatene fra hverandre: nytt for hver matlaging og hver lagring, og når notatet er tømt. */
+export const feedbackKey = (cookedId: string, saved: SavedFeedback | null): string =>
+  `${cookedId}:${saved?.version ?? ""}`;
+
 const Registration = z.object({ id: Uuid, on: IsoDate });
 
 export const PlannedDish = z.object({
@@ -48,6 +78,7 @@ export const PlannedDish = z.object({
   cooked: Registration.extend({
     /** Porsjonene som er spist eller kastet en senere dag. */
     used: z.number().int().min(0),
+    feedback: SavedFeedback.nullable(),
   }).nullable(),
   portions: Portions,
   /** Satt når måltidet er rester av en annen planlagt rett. Da er `portions.eating` det som skal spises. */

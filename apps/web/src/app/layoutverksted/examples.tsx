@@ -172,10 +172,19 @@ async function plannedWeek() {
 }
 
 async function Calendar() {
-  const { today, planned } = await plannedWeek();
+  const { today, planned, recipes } = await plannedWeek();
   return (
     <Page icon="calendar" title="Kalender" kind="calendar">
-      <Days first={today} today={today} planned={planned} near={planned} />
+      <Days
+        first={today}
+        today={today}
+        planned={planned}
+        near={planned}
+        settings={{
+          tracksCooking: false,
+          blockedRecipeIds: recipes.slice(-1).map(({ id }) => id),
+        }}
+      />
     </Page>
   );
 }

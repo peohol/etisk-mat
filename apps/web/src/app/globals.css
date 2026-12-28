@@ -2970,8 +2970,10 @@ html.em-gate-locked body {
   min-height: 44px;
   padding: 0 6px;
 }
-.emd-dish__portions {
-  align-self: flex-start;
+.emd-dish__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
   margin-left: -6px;
 }
 .emd-dish__error {
@@ -3247,6 +3249,94 @@ html.em-gate-locked body {
   flex: 0 1 auto;
   padding-left: 0;
 }
+/* Notatet etter matlagingen. */
+.emd-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 0;
+  font-size: 14.5px;
+  text-align: left;
+}
+.emd-feedback__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+/* Spørsmålet står over svaret. */
+.emd-feedback__row > :first-child:not(button) {
+  flex-basis: 100%;
+}
+.emd-feedback__row .em-linkbtn,
+.emd-feedback .em-seg button {
+  min-height: 44px;
+}
+.emd-feedback__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.emd-feedback__time .em-input {
+  width: 5.5em;
+}
+.emd-feedback__stars {
+  display: inline-flex;
+  margin-left: -10px;
+}
+.emd-feedback__stars button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+}
+
+.emd-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--em-line);
+  font-size: 14.5px;
+}
+.emd-options__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.emd-options__choice input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--em-accent);
+}
+.emd-options small {
+  display: block;
+  font-size: 13px;
+  color: var(--em-ink-2);
+}
+.emd-options h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.emd-options ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.emd-options li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.emd-options li .em-linkbtn {
+  min-height: 44px;
+}
+
 .emd-cook__portions {
   margin-top: 6px;
   font-size: 14px;

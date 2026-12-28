@@ -1,6 +1,6 @@
 {
   "id": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_cacciatore",
@@ -12,9 +12,13 @@
     "run-1798431646256-95ad7e1e-3b42-4d1e-bd43-7e96160f3863",
     "run-1798431718542-5593d328-bbf3-4e80-9ce0-df1196934da8",
     "run-1798431739529-3301952e-4e0f-477a-b3d3-e0ca010ef98d",
-    "run-1798431862222-9d6bee8c-0ca2-45c8-a4de-207b2fe60ce6"
+    "run-1798431862222-9d6bee8c-0ca2-45c8-a4de-207b2fe60ce6",
+    "d036ccf7-5609-4fe9-9372-31ad7b9b551d",
+    "7bef06b5-9748-4f2b-abfa-cf11ab6c7804",
+    "run-1798434816866-1a1431f4-1555-4b84-8c8d-a99c9b26fd4e",
+    "run-1798434818125-27fc73f5-1be5-437d-aa80-ffb17ce31bc7",
+    "run-1798434819827-3a2220d7-44d2-4b51-86f2-e7071bff1d86"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kylling, Hermetisk sopp, Hvitvin, Sukkerkulør mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2026-12-28T04:20:00.052Z",
-  "statusChangedAt": "2026-12-28T04:24:24.234Z"
+  "statusChangedAt": "2026-12-28T05:13:39.948Z"
 }

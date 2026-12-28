@@ -1,0 +1,12 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Retten kommer ganske godt ut på helse og middels på miljø, dyrevelferd og etikk. Kyllingen betyr klart mest for dyrevelferden. Skårene er foreløpige, og særlig dyrevelferden er usikker.",
+  "technicalText": "Helse omtrent 69 av 100 (sikkerhet 73 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 53 av 100 (sikkerhet 66 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 56 av 100 (sikkerhet 26 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5) der kylling står for omtrent 78 % av kaloriene. Etikk omtrent 59 av 100 (sikkerhet 49 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).",
+  "caveats": [
+    "Sukkerkulør er ikke med i skårene fordi vekten mangler.",
+    "Laurbærbladet tas ut før servering og er ikke med i skårene.",
+    "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
+    "Dyrevelferdsskåren har lav sikkerhet.",
+    "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren."
+  ]
+}

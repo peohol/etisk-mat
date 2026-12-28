@@ -10,7 +10,7 @@ import type { RecipeListItem } from "@/lib/recipe-list";
 import { isFeatureEnabled } from "@/lib/supabase/feature-switch";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { todayInNorway } from "./dates";
-import { createMealCalendarStore, type MealCalendarStore } from "./store";
+import { createMealCalendarStore, type CalendarSettings, type MealCalendarStore } from "./store";
 
 /* Henter kalenderen til den som er innlogget. Brukeren kommer alltid fra økten, aldri fra klienten. */
 
@@ -36,6 +36,10 @@ async function optional<T>(read: (calendar: MealCalendarStore) => Promise<T>): P
 /** Det som er planlagt i en periode, eller null når kalenderen ikke kan vises. */
 export const loadPlannedDishes = (from: IsoDate, days: number): Promise<PlannedDish[] | null> =>
   optional((calendar) => calendar.between(from, addDays(from, days - 1)));
+
+/** Brukerens valg for kalenderen, eller null når den ikke kan vises. */
+export const loadCalendarSettings = (): Promise<CalendarSettings | null> =>
+  optional((calendar) => calendar.settings());
 
 /**
  * Den planlagte retten matlagingen gjelder: den som er valgt i kalenderen, ellers dagens. Null når oppskriften lages

@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { leftoverServings, type IsoDate, type SeenPortions } from "@etisk-mat/domain";
+import {
+  feedbackKey,
+  leftoverServings,
+  type IsoDate,
+  type SavedFeedback,
+  type SeenPortions,
+} from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { markCooked, undoCooked, type MovedWhenCooked } from "@/app/kalender/actions";
+import { FeedbackForm, feedbackText } from "@/components/calendar/FeedbackForm";
 import { PortionsSheet } from "@/components/calendar/PortionsSheet";
 import { useCalendarAction } from "@/components/calendar/useCalendarAction";
 import { portionCount } from "@/lib/format-servings";
@@ -21,6 +28,8 @@ export interface PlannedCooking {
   cookedOn: IsoDate;
   recipeTitle: string;
   recipeServings: number;
+  /** Brukeren har valgt å notere tid, vanskelighet og smak. */
+  tracksCooking: boolean;
 }
 
 type Outcome = "registered" | "undone";
@@ -35,6 +44,9 @@ interface CookedRegistration {
   /** Porsjonene som er registrert, og som kan rettes. */
   portions: SeenPortions | null;
   setPortions(portions: SeenPortions): void;
+  /** Notatet som er lagret for akkurat denne registreringen. */
+  feedback: SavedFeedback | null;
+  setFeedback(feedback: SavedFeedback | null): void;
   register(): void;
   undo(): void;
 }
@@ -45,6 +57,7 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
   const [cookedId, setCookedId] = useState<string | null>(null);
   const [moved, setMoved] = useState<MovedWhenCooked | null>(null);
   const [portions, setPortions] = useState<SeenPortions | null>(null);
+  const [feedback, setFeedback] = useState<SavedFeedback | null>(null);
   const { pending, error, run } = useCalendarAction();
 
   const registerNow = () => {
@@ -54,6 +67,7 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
         setCookedId(result.cookedId ?? null);
         setMoved(result.moved ?? null);
         setPortions(result.portions ?? null);
+        setFeedback(result.feedback ?? null);
         setOutcome("registered");
       },
     });
@@ -68,20 +82,68 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
   latest.current = registerNow;
   const register = useCallback(() => latest.current(), []);
 
-  return { outcome, pending, error, moved, portions, setPortions, register, undo };
+  return {
+    outcome,
+    pending,
+    error,
+    moved,
+    portions,
+    setPortions,
+    feedback,
+    setFeedback,
+    register,
+    undo,
+  };
+}
+
+/** Skjemaet til noe er notert, og så notatet. Med `feedbackKey` som nøkkel starter det på nytt når notatet er et annet. */
+function ReceiptFeedback({
+  cookedId,
+  saved,
+  measuredMinutes,
+  onSaved,
+}: {
+  cookedId: string;
+  saved: SavedFeedback | null;
+  measuredMinutes: number | null;
+  onSaved: (saved: SavedFeedback | null) => void;
+}) {
+  const [editing, setEditing] = useState(saved === null);
+  return editing || !saved ? (
+    <FeedbackForm
+      cookedId={cookedId}
+      saved={saved}
+      measuredMinutes={measuredMinutes}
+      onSaved={onSaved}
+    />
+  ) : (
+    <p className="emd-receipt__portions" role="status">
+      <span className="em-muted">Notert: {feedbackText(saved)}</span>
+      <button type="button" className="em-linkbtn" onClick={() => setEditing(true)}>
+        Endre notatet
+      </button>
+    </p>
+  );
 }
 
 export function CookedReceipt({
   planned,
+  measuredMinutes,
   outcome,
   pending,
   error,
   moved,
   portions,
   setPortions,
+  feedback,
+  setFeedback,
   register,
   undo,
-}: CookedRegistration & { planned: PlannedCooking }) {
+}: CookedRegistration & {
+  planned: PlannedCooking;
+  /** Tiden siden matlagingen startet. */
+  measuredMinutes: number | null;
+}) {
   const registered = outcome === "registered";
   const [editing, setEditing] = useState(false);
   const left = portions && leftoverServings(portions);
@@ -120,6 +182,15 @@ export function CookedReceipt({
             Porsjoner og rester
           </button>
         </p>
+      ) : null}
+      {registered && planned.tracksCooking && portions?.cookedId ? (
+        <ReceiptFeedback
+          key={feedbackKey(portions.cookedId, feedback)}
+          cookedId={portions.cookedId}
+          saved={feedback}
+          measuredMinutes={measuredMinutes}
+          onSaved={setFeedback}
+        />
       ) : null}
       {editing && portions ? (
         <PortionsSheet

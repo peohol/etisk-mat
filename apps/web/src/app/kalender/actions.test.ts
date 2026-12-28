@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import type { MealCalendarStore } from "@/lib/meal-calendar/store";
 import {
+  blockDish,
   eatPlannedLeftovers,
   handleLeftovers,
   markCooked,
   moveDishes,
+  saveFeedback,
   setPortions,
 } from "./actions";
 
@@ -17,6 +19,8 @@ const calendar = vi.hoisted(() => ({
   rearrange: vi.fn(),
   setPortions: vi.fn(),
   useLeftovers: vi.fn(),
+  saveFeedback: vi.fn(),
+  setBlocked: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -43,7 +47,7 @@ const DISH: PlannedDish = {
   portions: { servings: null, eating: null, leftovers: [] },
   leftoversOf: null,
 };
-const COOKED = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0 };
+const COOKED = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0, feedback: null };
 
 describe("«Ferdig!» gjelder retten brukeren lagde", () => {
   const {
@@ -162,5 +166,54 @@ describe("porsjoner og rester", () => {
     expect(await handleLeftovers(DISH.id, 4, "discarded", 4)).toHaveProperty("error");
     expect(use).not.toHaveBeenCalled();
     expect(await handleLeftovers(DISH.id, 2, "discarded", 2)).toEqual({ useId: COOKED.id });
+  });
+});
+
+describe("statistikk og forslag", () => {
+  const { saveFeedback: save, setBlocked } = vi.mocked(calendar as unknown as MealCalendarStore);
+  const VERSION = "00000000-0000-4000-8000-0000000000f1";
+  const feedback = { minutes: 45, difficulty: "easy", taste: 4 } as const;
+
+  beforeEach(() => vi.resetAllMocks());
+
+  it("gir notatet tilbake når retten alt er registrert, og ingenting for en ny registrering", async () => {
+    const { find, markCooked: register } = vi.mocked(calendar as unknown as MealCalendarStore);
+    const saved = { ...feedback, version: VERSION };
+    find.mockResolvedValueOnce({ ...DISH, cooked: { ...COOKED, feedback: saved } });
+    expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toMatchObject({ feedback: saved });
+    expect(register).not.toHaveBeenCalled();
+
+    // Angret og registrert på nytt: notatet ble slettet med den forrige matlagingen.
+    register.mockResolvedValue(true);
+    find.mockResolvedValueOnce(DISH).mockResolvedValueOnce({ ...DISH, cooked: COOKED });
+    expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toMatchObject({ feedback: null });
+  });
+
+  it("overskriver ikke et nyere notat", async () => {
+    save.mockResolvedValue({ outcome: "changed", version: null });
+    expect(await saveFeedback(COOKED.id, VERSION, feedback)).toEqual({
+      error: expect.stringContaining("annen enhet"),
+    });
+  });
+
+  it.each([{ taste: 6 }, { taste: 0 }, { minutes: 0 }, { minutes: 1.5 }])(
+    "avviser %o",
+    async (change) => {
+      expect(await saveFeedback(COOKED.id, null, { ...feedback, ...change })).toHaveProperty(
+        "error",
+      );
+      expect(save).not.toHaveBeenCalled();
+    },
+  );
+
+  it("lar «Ikke foreslå igjen» oppheves også når oppskriften er borte", async () => {
+    expect(await blockDish("rec-borte", true)).toHaveProperty("error");
+    expect(setBlocked).not.toHaveBeenCalled();
+    expect(await blockDish("rec-borte", false)).toEqual({});
+    expect(await blockDish("rec-falafel", true)).toEqual({});
+    expect(setBlocked.mock.calls).toEqual([
+      ["rec-borte", false],
+      ["rec-falafel", true],
+    ]);
   });
 });

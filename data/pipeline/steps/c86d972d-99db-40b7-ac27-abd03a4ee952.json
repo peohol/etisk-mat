@@ -6,7 +6,7 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: olivenolje, hvitløk, fersk asparges, egg, melk, basilikum, salt, pepper og parmesan. Ha også frem brød og frukt til servering.",
+        "text": "Finn frem alt: olivenolje, hvitløk, fersk asparges, egg, melk, basilikum, salt, pepper og parmesan. Ha også frem brød til servering.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -56,10 +56,8 @@
           },
           {
             "recipeIngredientPosition": 9,
-            "note": "til servering"
-          },
-          {
-            "recipeIngredientPosition": 10,
+            "displayQuantity": 160,
+            "displayUnit": "g",
             "note": "til servering"
           }
         ],
@@ -96,6 +94,19 @@
       {
         "id": "s-2",
         "order": 2,
+        "kind": "preheat",
+        "text": "Sett ovnen på 175 °C, med grillelementet på.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Ovn"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
         "kind": "prep",
         "text": "Finhakk hvitløken, og ha den i hvitløksskålen.",
         "ingredientRefs": [
@@ -121,8 +132,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-3",
-        "order": 3,
+        "id": "s-4",
+        "order": 4,
         "kind": "prep",
         "text": "Skjær bort de harde endene på aspargesen, hakk resten, og ha den i aspargesbollen.",
         "ingredientRefs": [
@@ -148,8 +159,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-4",
-        "order": 4,
+        "id": "s-5",
+        "order": 5,
         "kind": "prep",
         "text": "Riv parmesanen, og ha den i osteskålen.",
         "ingredientRefs": [
@@ -174,8 +185,8 @@
         "dependsOn": []
       },
       {
-        "id": "s-5",
-        "order": 5,
+        "id": "s-6",
+        "order": 6,
         "kind": "combine",
         "text": "Hakk basilikumen, og ha den i eggebollen. Tilsett egg, melk, en klype salt og en klype pepper, og visp alt sammen.",
         "ingredientRefs": [
@@ -216,19 +227,6 @@
             "label": "eggebolle"
           }
         ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-6",
-        "order": 6,
-        "kind": "preheat",
-        "text": "Sett ovnen på 175 °C, med grillelementet på.",
-        "ingredientRefs": [],
-        "equipment": [
-          "Ovn"
-        ],
-        "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
@@ -277,7 +275,7 @@
           "hvitloksskal"
         ],
         "dependsOn": [
-          "s-2",
+          "s-3",
           "s-7"
         ],
         "sensoryCue": "til hvitløken dufter"
@@ -306,7 +304,7 @@
           "aspargesbolle"
         ],
         "dependsOn": [
-          "s-3",
+          "s-4",
           "s-8"
         ],
         "sensoryCue": "til aspargesen begynner å bli mør"
@@ -346,7 +344,7 @@
           "eggebolle"
         ],
         "dependsOn": [
-          "s-5",
+          "s-6",
           "s-9"
         ],
         "sensoryCue": "til det bobler i midten"
@@ -375,8 +373,8 @@
           "osteskal"
         ],
         "dependsOn": [
-          "s-4",
-          "s-6",
+          "s-2",
+          "s-5",
           "s-10"
         ],
         "sensoryCue": "til frittataen har hevet seg og er brun på toppen"
@@ -385,14 +383,12 @@
         "id": "s-12",
         "order": 12,
         "kind": "serve",
-        "text": "Ta stekepannen forsiktig ut av ovnen med grytekluter. Håndtaket er svært varmt. Skjær frittataen i trekanter, og server med en gang, med brød og frukt.",
+        "text": "Ta stekepannen forsiktig ut av ovnen med grytekluter. Skjær frittataen i trekanter, og server med en gang, med brød.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 9,
-            "note": "til servering"
-          },
-          {
-            "recipeIngredientPosition": 10,
+            "displayQuantity": 160,
+            "displayUnit": "g",
             "note": "til servering"
           }
         ],
