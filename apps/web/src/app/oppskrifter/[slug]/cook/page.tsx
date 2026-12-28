@@ -147,7 +147,13 @@ export default async function CookPage({
       gatherGroups={gatherGroups}
       equipmentGroups={recipeEquipmentGroups(recipe.equipment, steps)}
       containerLabelsById={containerLabelsById(steps)}
-      planned={plannedDish && { dishId: plannedDish.id, cookedOn: todayInNorway() }}
+      planned={
+        plannedDish && {
+          dishId: plannedDish.id,
+          recipeId: recipe.id,
+          cookedOn: todayInNorway(),
+        }
+      }
     />
   );
 }

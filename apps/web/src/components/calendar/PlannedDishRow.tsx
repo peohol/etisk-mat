@@ -4,25 +4,27 @@ import Link from "next/link";
 import { useOptimistic } from "react";
 import { assumedCookingDate, canHaveCookedOn, type IsoDate } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
-import { markCooked, removeDish, undoCooked } from "@/app/kalender/actions";
+import { markCooked, undoCooked } from "@/app/kalender/actions";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
+import { EditDish } from "./EditDish";
 import { useCalendarAction } from "./useCalendarAction";
 
-/* En planlagt rett, på forsiden og i kalenderen: lag den, merk den som laget, angre eller fjern. */
+/* En planlagt rett, på forsiden og i kalenderen: lag den, merk den som laget, angre eller endre. */
 
 export function PlannedDishRow({
   dish,
   today,
   large = false,
-  removable = false,
+  editable = false,
 }: {
   dish: CalendarDish;
   today: IsoDate;
   /** Dagens rett på forsiden har et større bilde. */
   large?: boolean;
-  removable?: boolean;
+  /** Krever at raden står i en `CalendarEditor`. */
+  editable?: boolean;
 }) {
   const { pending, error, run } = useCalendarAction();
   const [cookedOn, setCookedOn] = useOptimistic(dish.cooked?.on ?? null);
@@ -56,9 +58,16 @@ export function PlannedDishRow({
               Angre
             </button>
           </span>
-        ) : recipe?.totalTimeMinutes ? (
+        ) : recipe?.totalTimeMinutes || (editable && dish.locked) ? (
           <span className="emd-dish__meta">
-            <Icon name="clock" size={14} /> {recipe.totalTimeMinutes} min
+            {recipe?.totalTimeMinutes ? (
+              <>
+                <Icon name="clock" size={14} /> {recipe.totalTimeMinutes} min
+              </>
+            ) : null}
+            {editable && dish.locked ? (
+              <span className="em-chip em-chip--neutral">Låst</span>
+            ) : null}
           </span>
         ) : null}
       </div>
@@ -78,7 +87,7 @@ export function PlannedDishRow({
               className="em-btn em-btn--ghost em-btn--sm"
               disabled={pending}
               onClick={() =>
-                run(() => markCooked(dish.id, cookedDate), {
+                run(() => markCooked(dish.id, dish.recipeId, cookedDate), {
                   before: () => setCookedOn(cookedDate),
                 })
               }
@@ -86,16 +95,7 @@ export function PlannedDishRow({
               Merk som laget
             </button>
           ) : null}
-          {removable ? (
-            <button
-              type="button"
-              className="em-linkbtn emd-dish__small"
-              disabled={pending}
-              onClick={() => run(() => removeDish(dish.id))}
-            >
-              Fjern
-            </button>
-          ) : null}
+          {editable ? <EditDish dish={dish} today={today} /> : null}
         </div>
       )}
       {error ? (
