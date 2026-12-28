@@ -395,6 +395,14 @@ const BIO_ROWS: BioRow[] = [
   // Vurdert av Kunnskap og kontrollert uavhengig (#805). Banan følger av P&N-produktet i rubrikken.
   { ingredientId: "ing-mvt-avokado", ...ruleFor("avokado") },
   { ingredientId: "ing-brunt-sukker", ...ruleFor("brunt sukker", "Cane Sugar") },
+  // Vurdert av Kunnskap (#935).
+  { ingredientId: "ing-mvt-cashewnotter", ...ruleFor("cashewnøtter") },
+  {
+    ingredientId: "ing-mvt-rosiner",
+    risk: "low",
+    commodity: "druer (temperert)",
+    rationale: "Bare 0,04 % av avskogingen i DeDuCE er knyttet til druer",
+  },
   {
     ingredientId: "ing-mvt-majones",
     risk: "low",

@@ -116,7 +116,11 @@ import {
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { INGREDIENT_WELFARE_SOURCES, welfareEvidenceForSource } from "@etisk-mat/impact";
-import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
+import {
+  assessIngredientReadiness,
+  closedGapsInRecipe,
+  describeHeldBack,
+} from "./ingredientReadiness";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
@@ -1225,7 +1229,7 @@ export async function recipeBorrowedNutrition(
  */
 export async function runGatherEvidenceStep(
   candidate: RecipeCandidate,
-  recipe: Pick<Recipe, "id" | "ingredients" | "servings" | "servingsNotInSource">,
+  recipe: Recipe,
   stores: PipelineStores,
 ): Promise<StepResult<RecipeEvidenceGatheringResult>> {
   const startedAt = nowOf(stores)().toISOString();
@@ -1237,6 +1241,7 @@ export async function runGatherEvidenceStep(
   // fortsetter retten til skåring; manglende dimensjoner vises senere som «Ikke vurdert».
   const borrowedNutrition = await recipeBorrowedNutrition(recipe, stores);
   const nutritionFromBorrow = new Set(borrowedNutrition.keys());
+  const closedGaps = await closedGapsInRecipe(recipe, stores);
   const readiness = await assessIngredientReadiness(recipe, stores, { nutritionFromBorrow });
 
   // MAL-UTEN-MENGDER-RUTEN (ADR 0163/0164, Fase A-funn #3): en rendyrket «komponer selv»-/teknikk-mal
@@ -1350,7 +1355,7 @@ export async function runGatherEvidenceStep(
         dimension: "health",
         covered: false,
         evidenceIds: [],
-        note: stores.closedGaps?.has(gapDimensionKey(ingredientId, "nutrition"))
+        note: closedGaps.has(gapDimensionKey(ingredientId, "nutrition"))
           ? "Næring er avklart som ikke aktuelt for ingrediensen (ADR 0178)."
           : "Ingen godkjent ernæringskilde dekker ingrediensen ennå.",
       });
@@ -2132,6 +2137,7 @@ export async function runReviewStep(
   // databasen en falsk «mangler velferd» her mens skåren har velferd.
   const resolveWelfare = await activeWelfareResolver(stores);
   const subRecipesById = await resolveSubRecipes(recipe, stores);
+  const closedGaps = await closedGapsInRecipe(recipe, stores);
 
   for (const [linePosition, line] of recipe.ingredients.entries()) {
     // Koblet til en underoppskrift (ADR 0120): skårene bruker råvarene der, ikke plassholderens data.
@@ -2147,7 +2153,7 @@ export async function runReviewStep(
       priceLookupAvailable ? await stores.evidence.priceFor!(line.ingredientId) : [],
     ];
     const isOpenGap = (dimension: IngredientGapDimension) =>
-      !stores.closedGaps?.has(gapDimensionKey(line.ingredientId, dimension));
+      !closedGaps.has(gapDimensionKey(line.ingredientId, dimension));
 
     // Velferd: KUN animalske linjer, og «dekket» = har SKÅRBART velferdsbevis (samme krav som
     // welfareScoreV1) – ellers kunne et ikke-skårbart bevis skjult et hull skåren fortsatt mangler.

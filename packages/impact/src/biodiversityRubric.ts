@@ -105,6 +105,19 @@ const AVOCADO: BiodiversitySuggestion = {
   rationale: "0,4 % av avskogingen i DeDuCE, mest i eksportland. Per tonn ca. ti ganger banan",
 };
 
+/** Cashew er tropisk, mens P&N-produktet «Nuts» og nøttekategorien gjelder tempererte nøtter (#935). */
+const CASHEW: BiodiversitySuggestion = {
+  risk: "high",
+  commodity: "cashewnøtter (tropisk)",
+  rationale: "0,4 % av avskogingen i DeDuCE, mest i Vest-Afrika. Per tonn omtrent som kaffe",
+};
+
+/** Varer med egen regel på navnet. De går foran P&N-produktet, som er en samlekategori. */
+const NAME_RULES: ReadonlyArray<readonly [RegExp, BiodiversitySuggestion]> = [
+  [/\bavokado/, AVOCADO],
+  [/\bcashew/, CASHEW],
+];
+
 // Nøkkelord (norsk) → (risiko, vare), brukt KUN når P&N-produkt ikke er kjent. Avskogings-stammene
 // matches som PREFIKS for å fange sammensatte ord («soyabønner», «palmeolje», «sjokoladekake»); korte
 // kjøtt-ord må være avgrensede ord, ellers ville «saus»/«lampe» bommet. Kjøtt-ordene er bøynings-
@@ -158,8 +171,9 @@ export function suggestBiodiversityRisk(
 ): BiodiversitySuggestion | undefined {
   // Diakritikk-folde søkenavn + mønstre (ADR 0086-oppfølging) så ASCII-slugger treffer aksentregler.
   const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
-  // P&N legger avokado i en samlekategori («Other Fruit») med lav risiko, så navnet går foran (#805).
-  if (/\bavokado/.test(normalized)) return AVOCADO;
+  // P&N legger avokado og cashew i samlekategorier med lav risiko, så navnet går foran (#805, #935).
+  const named = NAME_RULES.find(([pattern]) => pattern.test(normalized));
+  if (named) return named[1];
   // Ellers sterkest: kjent P&N-produkt. Eksplisitt klassifisert (drivere/animalske), ellers low-listen,
   // ellers `undefined` (usikkert produkt → review – «low» gjettes aldri).
   if (pooreNemecekProduct !== undefined) {

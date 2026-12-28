@@ -7,7 +7,7 @@ import {
   pendingReviewCandidateIds,
 } from "@etisk-mat/domain";
 import { loadCatalogReadiness } from "@etisk-mat/repository";
-import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
+import { loadIngredientGapState } from "@/data/ingredient-gaps";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
@@ -41,9 +41,9 @@ export const dynamic = "force-dynamic";
  * katalogen først når alle ingrediensene har data på plass (eller hullet er avklart som «ikke aktuelt»).
  */
 export default async function AdminGapsPage() {
-  const [openGaps, recipeDecisions, publishedIngredients, liveIngredients, views, agentFillTasks] =
+  const [gapState, recipeDecisions, publishedIngredients, liveIngredients, views, agentFillTasks] =
     await Promise.all([
-      computeOpenIngredientGaps(),
+      loadIngredientGapState(),
       loadRecipeReviewDecisions(),
       loadPublishedIngredients(),
       getLiveIngredients(),
@@ -77,7 +77,7 @@ export default async function AdminGapsPage() {
   );
   const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
     publishedNotLive.map((recipe) => recipe.candidateId),
-    openGaps,
+    gapState,
   );
   const waitingForSubRecipe = publishedNotLive.filter((recipe) => recipe.waitingFor.length > 0);
   const readyForCatalog = publishedNotLive.filter(
@@ -109,7 +109,7 @@ export default async function AdminGapsPage() {
     }
   }
   const openGapKeys = new Set(
-    openGaps.flatMap((gap) =>
+    gapState.open.flatMap((gap) =>
       gap.missing.map((dimension) => gapDimensionKey(gap.ingredientId, dimension)),
     ),
   );

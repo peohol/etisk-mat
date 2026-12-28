@@ -291,7 +291,9 @@ Hull der bidraget er null eller ubetydelig (klima for salt i spormengder, dyreve
 merkes «ikke aktuelt» i stedet for å stå åpne (ADR 0178). Når merkingen er godkjent, teller ingrediensen som
 dekket med bidrag 0 i summene for energi, næring, klima og pris, og summen vises som fullstendig (#884).
 For sauser og smakstilsetninger gjelder det næring bare opptil 1 ss (15 ml eller 15 g) per oppskrift; over
-det vises næringen som ufullstendig (#890).
+det vises næringen som ufullstendig (#890), og hullet står åpent i den oppskriften (#938): oppskriften er ikke
+publiseringsklar, og `list_gaps` viser hullet som `fillable` med oppskriftene i `openInRecipes`, også når merkingen
+er godkjent. Da må næringen fylles med `fill_gap`.
 Skårene endres ikke. Merkingen kan derfor bare brukes når dette gjelder i alle oppskriftene ingrediensen
 brukes i. At data mangler eller ikke finnes i kildene, er ikke grunn nok: da skal hullet stå åpent.
 

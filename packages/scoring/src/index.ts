@@ -147,6 +147,7 @@ export {
 
 // Faktabaserte per-porsjon-næringsmengder (ingen Score, ingen normalisering). Se ADR 0021.
 export {
+  closedGapsForRecipe,
   estimateRecipeNutrientsPerServing,
   findNutrientValue,
   NUTRIENT_UNITS,
