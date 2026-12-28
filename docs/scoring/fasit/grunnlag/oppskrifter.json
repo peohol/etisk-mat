@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-28T06:11:50.313Z",
+  "exportedAt": "2026-12-28T11:40:27.855Z",
   "source": "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
   "recipes": [
     {
@@ -97,7 +97,7 @@
           "displayUnit": "g",
           "canonicalQuantity": 450,
           "canonicalUnit": "g",
-          "note": "til servering",
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering",
           "optional": false
         }
       ]
