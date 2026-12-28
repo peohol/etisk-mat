@@ -355,8 +355,8 @@ Fire middager, 28.12.2026 ([#857](https://github.com/peohol/etisk-mat/issues/857
 olje i ovnen, ris til servering og hermetikk. Frittataen, som ikke trengte ny kode, var ferdig på 1,3 timer. De to siste rettene ventet
 også på svar fra Peder.
 
-**Hva det betyr for resten.** Vi har 7 middager og mangler omtrent 35–45 for å nå 40–50. Med samme oppgavemengde som nå ville
-det tatt 26–34 timer aktiv tid i køen. Vi venter mindre, siden reglene er på plass og flere ingredienser går igjen, men det er ikke
+**Hva det betyr for resten.** Vi har 7 middager og mangler 33–43 for å nå 40–50. Med samme oppgavemengde som nå ville
+det tatt 25–32 timer aktiv tid i køen. Vi venter mindre, siden reglene er på plass og flere ingredienser går igjen, men det er ikke
 målt. Fire retter er for få til å love en dato. Mål på nytt etter de 12 neste.
 
 **Anbefalte endringer før de 12 neste**
