@@ -44,6 +44,25 @@ export function isNegligibleMassLine(
   return line.reason === "unspecified_quantity" || line.negligible === true;
 }
 
+/**
+ * Grunnlaget uten linjene som mangler masse, men der området er avgjort «ikke aktuelt» (ADR 0178): de
+ * bidrar 0 uansett vekt, og trekker derfor ikke ned dekningen.
+ */
+export function withoutNotApplicableLines<T extends MassCoverageBasis>(
+  basis: T,
+  notApplicableIngredientIds: ReadonlySet<string>,
+): Pick<T, keyof MassCoverageBasis> {
+  const unresolvedMassLines = basis.unresolvedMassLines.filter(
+    (line) => !notApplicableIngredientIds.has(line.ingredientId),
+  );
+  return {
+    unresolvedMassLines,
+    totalLines: basis.totalLines - (basis.unresolvedMassLines.length - unresolvedMassLines.length),
+    resolvedLines: basis.resolvedLines,
+    totalResolvedMassGrams: basis.totalResolvedMassGrams,
+  };
+}
+
 /** Er rettens masse tilstrekkelig løst (etter vekt der det går, ellers linjebasert)? */
 export function meetsMassResolutionCoverage(
   basis: MassCoverageBasis,

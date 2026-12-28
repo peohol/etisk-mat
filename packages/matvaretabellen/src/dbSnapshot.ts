@@ -54,8 +54,7 @@ export const orderedBySnapshotUse = <T extends { usedFor?: SnapshotUse }>(
       Number((b.usedFor ?? "nutrition") !== "nutrition"),
   );
 
-/** En ny rad, slik den legges inn (camelCase; databasen setter id og tidspunkt). */
-export const NewIngredientNutritionSnapshot = z
+const nutritionSnapshotFields = z
   .object({
     ingredientId: z.string().trim().min(1).max(200),
     /** Navnet ingrediensen hadde da raden ble laget (for lesbare bevis). */
@@ -75,27 +74,35 @@ export const NewIngredientNutritionSnapshot = z
     rationale: z.string().trim().min(1).max(2000),
     createdBy: z.string().trim().min(1).max(200),
   })
-  .strict()
-  .superRefine((snapshot, ctx) => {
-    if (snapshot.row.raw.foodId !== snapshot.foodId) {
-      ctx.addIssue({ code: "custom", message: "Matvarekoden stemmer ikke med rådataen." });
-    }
-    if (snapshot.usedFor !== "nutrition" && snapshot.nutritionMatch !== "proxy") {
-      ctx.addIssue({ code: "custom", message: "En lånt vekt er alltid fra en stedfortreder." });
-    }
-    try {
-      mergeSourceCodes(snapshot.sourceCodes, snapshot.row, new Map());
-    } catch {
-      ctx.addIssue({ code: "custom", message: "En kildekode i rådataen mangler beskrivelse." });
-    }
-  });
+  .strict();
+
+function checkNutritionSnapshot(
+  snapshot: z.infer<typeof nutritionSnapshotFields>,
+  ctx: z.RefinementCtx,
+): void {
+  if (snapshot.row.raw.foodId !== snapshot.foodId) {
+    ctx.addIssue({ code: "custom", message: "Matvarekoden stemmer ikke med rådataen." });
+  }
+  if (snapshot.usedFor !== "nutrition" && snapshot.nutritionMatch !== "proxy") {
+    ctx.addIssue({ code: "custom", message: "En lånt vekt er alltid fra en stedfortreder." });
+  }
+  try {
+    mergeSourceCodes(snapshot.sourceCodes, snapshot.row, new Map());
+  } catch {
+    ctx.addIssue({ code: "custom", message: "En kildekode i rådataen mangler beskrivelse." });
+  }
+}
+
+/** En ny rad, slik den legges inn (camelCase; databasen setter id og tidspunkt). */
+export const NewIngredientNutritionSnapshot =
+  nutritionSnapshotFields.superRefine(checkNutritionSnapshot);
 export type NewIngredientNutritionSnapshot = z.infer<typeof NewIngredientNutritionSnapshot>;
 
 /** En lagret, gjeldende rad. */
-export interface IngredientNutritionSnapshot extends NewIngredientNutritionSnapshot {
-  id: string;
-  createdAt: string;
-}
+export const IngredientNutritionSnapshot = nutritionSnapshotFields
+  .extend({ id: z.string().min(1), createdAt: z.string().min(1) })
+  .superRefine(checkNutritionSnapshot);
+export type IngredientNutritionSnapshot = z.infer<typeof IngredientNutritionSnapshot>;
 
 /** Vektene ingrediensen har et eget felt for: tetthet (g/ml) og standardvekt per stykk. */
 export type MassAttribute = "densityGramPerMl" | "gramPerPiece";

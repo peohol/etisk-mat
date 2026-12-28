@@ -1,7 +1,107 @@
 {
-  "exportedAt": "2026-12-26T06:00:23.598Z",
+  "exportedAt": "2026-12-28T06:11:50.313Z",
   "source": "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
   "recipes": [
+    {
+      "slug": "falafel",
+      "servings": 6,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "0a114c6f-373b-5526-a646-e5ee8678784a",
+          "displayQuantity": 480,
+          "displayUnit": "g",
+          "canonicalQuantity": 480,
+          "canonicalUnit": "g",
+          "note": "tørre, bløtlagt over natten",
+          "optional": false
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 4,
+          "displayUnit": "stk",
+          "countedUnit": "fedd",
+          "optional": false,
+          "form": "i skiver"
+        },
+        {
+          "ingredientId": "68c19ff5-474f-57b7-82df-8aea21447849",
+          "displayQuantity": 4,
+          "displayUnit": "ss",
+          "canonicalQuantity": 60,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "optional": false,
+          "form": "i biter"
+        },
+        {
+          "ingredientId": "bec89123-8854-57b1-8c43-7e77933e33f3",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "malt"
+        },
+        {
+          "ingredientId": "464477d1-2551-5e7b-a86b-074da48abe02",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "malt"
+        },
+        {
+          "ingredientId": "edc2b489-6c4d-5090-b441-923d4efa8179",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "82f196f3-a6d4-585b-9c8f-95dd38198c61",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "bbda7188-d6c0-5150-9f05-64dea896bc6d",
+          "displayQuantity": 6,
+          "displayUnit": "ss",
+          "canonicalQuantity": 90,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "8471cc96-1112-51ee-99ae-65e768c3d1b7",
+          "displayQuantity": 118,
+          "displayUnit": "ml",
+          "canonicalQuantity": 118,
+          "canonicalUnit": "ml",
+          "note": "til steking (solsikke- eller maisolje)",
+          "optional": false
+        },
+        {
+          "ingredientId": "6828aa71-57b3-5e14-8da7-47ee7132b8de",
+          "displayQuantity": 450,
+          "displayUnit": "g",
+          "canonicalQuantity": 450,
+          "canonicalUnit": "g",
+          "note": "til servering",
+          "optional": false
+        }
+      ]
+    },
     {
       "slug": "gresk-salat-med-vannmelon-og-feta",
       "servings": 2,
@@ -61,6 +161,67 @@
           "displayUnit": "ts",
           "canonicalQuantity": 2.5,
           "canonicalUnit": "ml",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "slug": "rod-linsesuppe",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 2,
+          "displayQuantityMin": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 30,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "optional": false,
+          "form": "i terninger"
+        },
+        {
+          "ingredientId": "900668b4-4a7e-595e-91d6-5fa954403fb5",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "optional": false,
+          "form": "i terninger"
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "countedUnit": "fedd",
+          "optional": false,
+          "form": "finhakket"
+        },
+        {
+          "ingredientId": "8e6a733b-b62f-5b66-9e38-eab822a32136",
+          "displayQuantity": 225,
+          "displayUnit": "g",
+          "canonicalQuantity": 225,
+          "canonicalUnit": "g",
+          "optional": false
+        },
+        {
+          "ingredientId": "b1abe277-cc3f-5d47-b233-7aad2fc99aa5",
+          "displayQuantity": 1440,
+          "displayUnit": "ml",
+          "canonicalQuantity": 1440,
+          "canonicalUnit": "ml",
+          "note": "vann eller kraft",
+          "optional": false
+        },
+        {
+          "ingredientId": "57d8d0cd-a6a4-59cb-8ec0-a59168f966d7",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
           "optional": false
         }
       ]

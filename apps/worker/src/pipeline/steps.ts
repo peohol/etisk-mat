@@ -41,6 +41,7 @@ import {
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
   formatAgentInstructionLines,
+  closedGapIngredientIds,
   gapDimensionKey,
   isWelfareRelevant,
   type CompositeIngredientLine,
@@ -282,7 +283,8 @@ export interface PipelineStores {
   welfareSources?: WelfareSourceStorePort;
   /**
    * Datahull som er godkjent som «ikke aktuelt» (ADR 0178), som `gapDimensionKey(ingrediens, område)`.
-   * De holder ikke oppskriften tilbake og meldes ikke som mangel. Endrer aldri tall eller dekning.
+   * De holder ikke oppskriften tilbake, meldes ikke som mangel og teller som dekket i energigrunnlaget
+   * (#884). Endrer aldri skårene.
    */
   closedGaps?: ReadonlySet<string>;
   /** Lesing av admin-beskjeder til neste kjøring (ADR 0160; valgfri – settes av fil-storen). */
@@ -2179,7 +2181,11 @@ export async function runReviewStep(
   // Grunnlaget er det samme som skåringens, med datalån og underoppskrifter. Ellers sier advarselen at
   // en ingrediens mangler kalorier, mens helseskåren har den med (#750).
   const scoringBasis = await loadScoringBasis(recipe, stores, detectedAt);
-  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ...scoringBasis });
+  const nutrients = estimateRecipeNutrientsPerServing({
+    recipe,
+    ...scoringBasis,
+    notApplicableIngredientIds: closedGapIngredientIds(stores.closedGaps ?? new Set(), "nutrition"),
+  });
   const kcalEntry = nutrients.energyPerServing.kcal;
   const hasAnyKcalEvidence =
     !recipeIsExample &&
@@ -2192,9 +2198,10 @@ export async function runReviewStep(
     hasAnyKcalEvidence,
     scalable: energyBaseForScaling(nutrients) !== null,
     contributingLines: kcalEntry?.contributingLines ?? 0,
-    resolvedLines: nutrients.resolvedLines,
-    unresolvedMassLines: nutrients.unresolvedMassLines.filter((line) => !isNegligibleMassLine(line))
-      .length,
+    resolvedLines: nutrients.resolvedLines - (kcalEntry?.notApplicableLines ?? 0),
+    unresolvedMassLines: nutrients.coverageBasis.unresolvedMassLines.filter(
+      (line) => !isNegligibleMassLine(line),
+    ).length,
   };
 
   // Utstyrsdeteksjonen (ADR 0154) skal se TILBEREDINGS-/forberedelsestrinnene: «finn frem»-stegene

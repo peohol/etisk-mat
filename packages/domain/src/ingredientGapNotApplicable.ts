@@ -6,8 +6,8 @@ import { IngredientGapDimension } from "./ingredientGap";
  * «Ikke aktuelt» for et datahull (ADR 0178). Et hull kan stå åpent fordi dataen aldri kommer til å
  * finnes eller ikke betyr noe (vann har ingen dyrevelferd, salt brukes i spormengder). Da merker en
  * agent hullet som «ikke aktuelt» med en begrunnelse, og en uavhengig kontrollør godkjenner eller
- * forkaster merkingen. Merkingen er arbeidsflyt-metadata: den endrer ALDRI skårer, tall eller dekning
- * (ingen normativ antakelse om at bidraget er null), bare om hullet regnes som arbeid som venter.
+ * forkaster merkingen. En godkjent merking lukker hullet i arbeidslista og teller som dekket med
+ * bidrag 0 i summene for energi, næring, klima og pris (ADR 20261214-0rc7, #884). Den endrer ALDRI skårene.
  */
 
 /** Hvorfor hullet ikke er aktuelt. Lukket liste, så kontrolløren vet hva som påstås. */

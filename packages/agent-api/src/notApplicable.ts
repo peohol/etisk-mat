@@ -14,7 +14,8 @@ import { listAllTasks } from "./taskHold";
  * «Ikke aktuelt» for datahull (ADR 0178). Et hull agenter ikke kan fylle (ærlig hull, ikke-kvalifisert
  * ingrediens eller en dimensjon agenter ikke fyller ennå) kan merkes som «ikke aktuelt» med begrunnelse.
  * Merkingen venter på uavhengig kontroll (`review_not_applicable`), og `list_gaps` skiller den fra hull
- * som fortsatt venter. Den endrer aldri tall eller skårer.
+ * som fortsatt venter. Godkjent teller den som dekket med bidrag 0 i summene for energi, næring, klima og pris
+ * (ADR 20261214-0rc7, #884). Den endrer aldri skårene.
  */
 
 export type NotApplicableChangeOutcome =

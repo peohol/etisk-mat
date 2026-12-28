@@ -15,6 +15,7 @@ import type {
 import {
   applyIngredientDisplayOverride,
   applyRecipeOverrideIfAny,
+  closedGapIngredientIds,
   currentRecipeReviewDecisions,
   hasServingRole,
   recipeAllergensOf,
@@ -72,6 +73,7 @@ import {
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { servingsInfo, type ServingsInfo } from "@/lib/format-servings";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { loadClosedGapKeys } from "@/lib/supabase/gap-not-applicable";
 import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import {
@@ -277,7 +279,7 @@ export function buildNutritionRows(
     });
   }
   if (rows.length === 0) return null;
-  return { rows, complete: nutrients.unresolvedMassLines.length === 0 && displayedComplete };
+  return { rows, complete: nutrients.massComplete && displayedComplete };
 }
 
 /** Rekkefølge + norske etiketter for miljøindikatorene per porsjon. */
@@ -288,13 +290,15 @@ const ENVIRONMENT_ROW_ORDER: { unit: EnvironmentUnit; label: string }[] = [
 ];
 
 /**
- * Ingrediensene der miljø er «ikke aktuelt» (salt, vann og tørket krydder, regel a76136bb; ADR
- * 20261214-0rc7). De bidrar 0 og gjør ikke klimasummen til et minstemål.
+ * Ingrediensene der miljø er «ikke aktuelt»: de godkjente merkene i databasen (ADR 0178, #884) og
+ * navneregelen for salt, vann og tørket krydder (regel a76136bb; ADR 20261214-0rc7). De bidrar 0 og gjør
+ * ikke klimasummen til et minstemål.
  */
 function environmentNotApplicableIds(
   ingredientsById: ReadonlyMap<string, Ingredient>,
+  closedGaps: ReadonlySet<string>,
 ): Set<string> {
-  const ids = new Set<string>();
+  const ids = closedGapIngredientIds(closedGaps, "environment");
   for (const [id, ingredient] of ingredientsById) {
     if (isEnvironmentNotApplicable(ingredient.canonicalName)) ids.add(id);
   }
@@ -759,6 +763,9 @@ function ingredientsWithBorrowedMass(expansion: BorrowExpansion): ReadonlyMap<st
 export type DisplayOverrides = ReadonlyMap<string, IngredientDisplayOverride>;
 const NO_DISPLAY_OVERRIDES: DisplayOverrides = new Map();
 
+/** Ingen datahull er avklart som «ikke aktuelt». */
+const NO_CLOSED_GAPS: ReadonlySet<string> = new Set();
+
 /**
  * Ingrediensene oppskriftene skåres og vises med: korpuset og utkastene med lånt masse, og redaktørens
  * navn og kategori oppå (samme kategori som hullene, agent-API-et og ingredienssiden bruker).
@@ -973,6 +980,9 @@ export function pipelineRecipeView(
   // Redaktørens navn og kategori (#608). Default = ingen; `publishedRecipeViews()` sender dem inn per
   // forespørsel.
   displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
+  // Datahullene som er godkjent som «ikke aktuelt» i databasen (ADR 0178), som `gapDimensionKey`. Linjene
+  // bidrar 0 og teller som dekket i energi, klima og pris (#884). Skårene påvirkes ikke.
+  closedGaps: ReadonlySet<string> = NO_CLOSED_GAPS,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion, displayOverrides);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
@@ -1034,13 +1044,14 @@ export function pipelineRecipeView(
     },
   );
   // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
-  // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
+  // all masse løst OG kcal-bevis (eller «ikke aktuelt») for alle linjer – så den trygt kan brukes til kcal-skalering av
   // ingredienslisten. Ufullstendig grunnlag ville gitt en delsum som ville overdrevet skaleringen.
   const nutrients = estimateRecipeNutrientsPerServing({
     recipe,
     ingredientsById,
     evidenceByIngredientId,
     recipesById,
+    notApplicableIngredientIds: closedGapIngredientIds(closedGaps, "nutrition"),
   });
   // Energigrunnlag for kcal-skalering (Fase 8): tillat skalering ved tilstrekkelig (≥ 90 %) dekning,
   // ikke bare 100 %. Ved delsum justeres basen opp for å unngå å overdrive skaleringen, og tallet
@@ -1076,7 +1087,7 @@ export function pipelineRecipeView(
     ingredientsById,
     evidenceByIngredientId,
     recipesById,
-    notApplicableIngredientIds: environmentNotApplicableIds(ingredientsById),
+    notApplicableIngredientIds: environmentNotApplicableIds(ingredientsById, closedGaps),
   });
   const environmentResult = buildEnvironmentRows(environment);
   const environmentRows = environmentResult?.rows ?? null;
@@ -1088,7 +1099,10 @@ export function pipelineRecipeView(
     evidenceByIngredientId,
     recipesById,
     priceByIngredientId: prices.observationByIngredientId,
-    notApplicableIngredientIds: KASSALAPP_PRICE_DENYLIST,
+    notApplicableIngredientIds: new Set([
+      ...KASSALAPP_PRICE_DENYLIST,
+      ...closedGapIngredientIds(closedGaps, "price"),
+    ]),
   });
   // Under dekningsgaten (ADR 20261214-0rc7) gir scoring ingen kr/porsjon; da sier vi hva som mangler.
   const hasPrice = priceResult.price !== undefined;
@@ -1456,17 +1470,21 @@ interface LiveRecipeData {
   prices: PriceExpansion;
   adminEvidence: AdminEvidenceExpansion;
   displayOverrides: DisplayOverrides;
+  closedGaps: ReadonlySet<string>;
 }
 
 async function loadLiveRecipeData(): Promise<LiveRecipeData> {
-  const [borrows, welfare, prices, adminEvidence, displayOverrides] = await Promise.all([
-    loadActiveBorrowExpansion(),
-    loadActiveWelfareExpansion(),
-    loadActivePriceExpansion(),
-    loadActiveAdminEvidenceExpansion(),
-    loadActiveDisplayOverrides(),
-  ]);
-  return { borrows, welfare, prices, adminEvidence, displayOverrides };
+  const [borrows, welfare, prices, adminEvidence, displayOverrides, closedGaps] = await Promise.all(
+    [
+      loadActiveBorrowExpansion(),
+      loadActiveWelfareExpansion(),
+      loadActivePriceExpansion(),
+      loadActiveAdminEvidenceExpansion(),
+      loadActiveDisplayOverrides(),
+      loadClosedGapKeys(),
+    ],
+  );
+  return { borrows, welfare, prices, adminEvidence, displayOverrides, closedGaps };
 }
 
 /** Regner ut visningen av én oppskrift. `extraEvidence` er bevis som bare gjelder denne utregningen. */
@@ -1489,6 +1507,7 @@ function recipeViewerWith(
       live.prices,
       live.adminEvidence,
       live.displayOverrides,
+      live.closedGaps,
     );
 }
 
@@ -1508,7 +1527,7 @@ function activeBorrowViews(
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const key = `${live.borrows.signature}#${live.welfare.signature}#${live.prices.signature}#${live.adminEvidence.signature}#${displayOverridesSignature(live.displayOverrides)}#${recipesContentSignature(
+  const key = `${live.borrows.signature}#${live.welfare.signature}#${live.prices.signature}#${live.adminEvidence.signature}#${displayOverridesSignature(live.displayOverrides)}#${[...live.closedGaps].sort().join()}#${recipesContentSignature(
     data.recipes,
   )}#${recipesContentSignature(data.reviewable.map((entry) => entry.recipe))}`;
   const cached = activeBorrowViewsCache.get(key);

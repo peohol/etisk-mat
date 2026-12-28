@@ -9,7 +9,12 @@ import {
   type RecipeIngredient,
 } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
-import { dataMassCoverage, meetsMassDataCoverage, normalizeMinCoverage } from "./massCoverage";
+import {
+  dataMassCoverage,
+  meetsMassDataCoverage,
+  normalizeMinCoverage,
+  withoutNotApplicableLines,
+} from "./massCoverage";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
 /**
@@ -254,14 +259,9 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       ...(linePrice.gap ? { gap: linePrice.gap } : {}),
     });
   }
-  const blockingUnresolved = unresolvedMassLines.filter((u) => !notApplicable.has(u.ingredientId));
+  const coverageBasis = withoutNotApplicableLines(massLines, notApplicable);
+  const blockingUnresolved = coverageBasis.unresolvedMassLines;
   for (const u of blockingUnresolved) missing.add(u.ingredientId);
-  // Linjer uten masse der pris er «ikke aktuelt», trekker ikke ned massedekningen.
-  const coverageBasis = {
-    ...massLines,
-    unresolvedMassLines: blockingUnresolved,
-    totalLines: totalLines - (unresolvedMassLines.length - blockingUnresolved.length),
-  };
   const priceMassCoverage = dataMassCoverage(coverageBasis, pricedMassGrams);
   const sufficientCoverage =
     contributingLines > 0 && meetsMassDataCoverage(coverageBasis, pricedMassGrams, minCoverage);

@@ -288,7 +288,9 @@ se «Mandat og godkjenning» i AGENTS.md).
 ## «Ikke aktuelt» for hull
 
 Hull som aldri vil bli fylt (klima for salt i spormengder, dyrevelferd eller pris for vann) merkes «ikke
-aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall eller skårer.
+aktuelt» i stedet for å stå åpne (ADR 0178). Når merkingen er godkjent,
+teller ingrediensen som dekket med bidrag 0 i summene for energi, næring, klima og pris (#884). Skårene endres
+ikke. Bruk derfor `negligible` bare når mengden er ubetydelig i alle oppskriftene ingrediensen brukes i.
 
 1. `list_gaps` gir hvert hull en `state`: `fillable` (fyll med `fill_gap`), `needs_human` (agenter kan
    ikke fylle; `whyNot` forklarer), `awaiting_review` (merket, venter på kontroll) og `not_applicable`

@@ -7,6 +7,7 @@ import {
   Score,
   EvidenceItem,
   type ReviewIssue,
+  gapDimensionKey,
 } from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
 import { recipeOverallConfidence, runReviewStep, runScoreStep } from "./steps";
@@ -895,6 +896,48 @@ describe("runReviewStep", () => {
     const client: ModelClient = createStubModelClient(() => PASS);
     await runReviewStep(candidate(), pasta, [score(0.9)], explanation, client, s);
     expect((issues.get("cand-1") ?? []).map((i) => i.kind)).not.toContain("missing_kcal_scaling");
+  });
+
+  it("ingen kcal-advarsel for det som mangler næring når den er «ikke aktuelt» (#884)", async () => {
+    // 80 g av 100 g har kalorier. Under dekningskravet på 90 % til de siste 20 er avklart.
+    const ingredients = new Map([
+      ["ing-mat", ingredient("ing-mat", "Pasta")],
+      ["ing-kulor", ingredient("ing-kulor", "Sukkerkulør")],
+    ]);
+    const grams = (ingredientId: string, quantity: number) => ({
+      ingredientId,
+      displayQuantity: quantity,
+      displayUnit: "g",
+      canonicalQuantity: quantity,
+      canonicalUnit: "g",
+    });
+    const kinds = async (closedGaps?: ReadonlySet<string>) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const s = storesWithIngredients({ candidates: [] }, issues, {
+        closedGaps,
+        ingredients: {
+          listCanonical: () => Promise.resolve([]),
+          saveDraft: () => Promise.resolve(),
+          getById: (id) => Promise.resolve(ingredients.get(id)),
+        },
+        evidence: {
+          nutritionFor: (id) => Promise.resolve(id === "ing-mat" ? [kcalEvidence("ing-mat")] : []),
+          environmentFor: () => Promise.resolve([]),
+          welfareFor: () => Promise.resolve([]),
+        },
+      });
+      const dish = Recipe.parse({
+        ...recipe(),
+        ingredients: [grams("ing-mat", 80), grams("ing-kulor", 20)],
+      });
+      const client: ModelClient = createStubModelClient(() => PASS);
+      await runReviewStep(candidate(), dish, [score(0.9)], explanation, client, s);
+      return (issues.get("cand-1") ?? []).map((issue) => issue.kind);
+    };
+    expect(await kinds()).toContain("missing_kcal_scaling");
+    expect(await kinds(new Set([gapDimensionKey("ing-kulor", "nutrition")]))).not.toContain(
+      "missing_kcal_scaling",
+    );
   });
 
   it("flagger missing_kcal_scaling når kcal-bevis KUN finnes på en masse-uløst linje (Codex P2)", async () => {

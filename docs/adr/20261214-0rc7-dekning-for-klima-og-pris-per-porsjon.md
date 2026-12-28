@@ -58,6 +58,18 @@ for Kunnskap. Kunnskap ba om endringen i #620.
 9. **Kaloriadvarselen i vurderingen (`missing_kcal_scaling`)** bruker samme grunnlag og dekningsregel som
    skåringen og oppskriftssiden (`energyBaseForScaling`), med datalån og uten «etter smak»-linjer.
 
+### Tillegg 28.12.2026 (#884)
+
+10. **De godkjente «ikke aktuelt»-merkingene i databasen teller som dekket med bidrag 0** i summene for energi,
+    næring, klima og pris, på nettstedet og i pipelinens kaloriadvarsel. Kunnskap ba om det etter å ha regnet
+    kyllinggryten for hånd: sukkerkuløren (næring «ikke aktuelt») blåste opp energien i de andre linjene, og
+    oregano (klima «ikke aktuelt») gjorde klimasummen til et minstemål. Navneregelen i punkt 3 gjelder fortsatt,
+    så salt, vann og tørket krydder er dekket også uten databasen. Kan ikke merkingene leses, vises summene som
+    delsummer. Skårene endres ikke. En merking som venter på kontroll, teller ikke.
+    En `negligible`-merking gjelder alle oppskrifter uansett mengde, så kontrolløren må se på alle bruk av varen.
+11. **Fasittesten regner med det samme ingrediensgrunnlaget som live-appen** (datalån, Matvaretabellen-rader,
+    «ikke aktuelt» og slettede utlånere), eksportert til `docs/scoring/fasit/grunnlag/ingredienser.json`.
+
 ## Konsekvenser
 
 - Oppskrifter der en stor del av massen mangler pris, viser «Mangler pris for …» til prisene er
@@ -65,5 +77,5 @@ for Kunnskap. Kunnskap ba om endringen i #620.
   databasen.
 - kcal-skalering for retter med laurbærblad blir ikke lenger blokkert av bladet.
 - Fasitfilene har ikke lenger `knownDeviation` for #620, #621 og #622.
-- Regel a76136bb står nå både i databasen (merkingene) og i koden. En ny «ikke aktuelt»-merking for
-  klima utenfor salt, vann og tørket krydder må også legges inn i koden for å påvirke dekningen.
+- Regel a76136bb står både i databasen (merkingene) og i koden. En ny godkjent merking virker uten kodeendring
+  (punkt 10).

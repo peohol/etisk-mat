@@ -1,11 +1,10 @@
 import { cache } from "react";
 import type { IngredientDataBorrow } from "@etisk-mat/domain";
-import { canonicalizeDataBorrows, dropBorrowsFromDeletedLenders } from "@etisk-mat/domain";
+import { canonicalizeDataBorrows } from "@etisk-mat/domain";
 import { SupabaseIngredientDataBorrowRepository } from "@etisk-mat/repository";
-import { INGREDIENT_DATA_BORROWS, SnapshotUse } from "@etisk-mat/matvaretabellen";
+import { SnapshotUse } from "@etisk-mat/matvaretabellen";
 import {
-  expandBorrowsFor,
-  unionBorrows,
+  expandStoredBorrows,
   SEED_BORROW_EXPANSION,
   type BorrowExpansion,
 } from "@/data/ingredient-data-borrow";
@@ -64,19 +63,15 @@ export async function loadIngredientDataBorrows(): Promise<IngredientDataBorrow[
  * (referanse-likhet → rask sti).
  */
 export const loadActiveBorrowExpansion = cache(async (): Promise<BorrowExpansion> => {
-  const [fromDb, deletedLenderIds, nutritionSnapshots] = await Promise.all([
+  const [borrows, deletedIngredientIds, nutritionSnapshots] = await Promise.all([
     loadIngredientDataBorrows(),
     loadDeletedIngredientKeys(),
     loadActiveNutritionSnapshots(),
   ]);
-  if (fromDb.length === 0 && deletedLenderIds.size === 0 && nutritionSnapshots.length === 0) {
+  if (borrows.length === 0 && deletedIngredientIds.size === 0 && nutritionSnapshots.length === 0) {
     return SEED_BORROW_EXPANSION;
   }
-  const union = unionBorrows(INGREDIENT_DATA_BORROWS, fromDb);
-  return expandBorrowsFor(
-    dropBorrowsFromDeletedLenders(union, deletedLenderIds),
-    nutritionSnapshots,
-  );
+  return expandStoredBorrows({ borrows, deletedIngredientIds, nutritionSnapshots });
 });
 
 /** En lånt vekt (#723) som skal holdes utenfor, så vi ser hvilke vekter ingrediensen har uten den. */
@@ -95,19 +90,20 @@ export async function loadBorrowExpansionStrict(
 ): Promise<BorrowExpansion | null> {
   const repo = getIngredientDataBorrowRepository();
   if (!repo) return null;
-  const [fromDb, snapshots, deletedLenderIds] = await Promise.all([
+  const [borrows, snapshots, deletedIngredientIds] = await Promise.all([
     repo.list().then(toCanonicalBorrows, () => null),
     loadCurrentNutritionSnapshotsStrict(SnapshotUse.options),
     loadDeletedIngredientKeys(),
   ]);
-  if (fromDb === null || snapshots === null) return null;
-  return expandBorrowsFor(
-    dropBorrowsFromDeletedLenders(unionBorrows(INGREDIENT_DATA_BORROWS, fromDb), deletedLenderIds),
-    toNutritionSnapshotEntries(
+  if (borrows === null || snapshots === null) return null;
+  return expandStoredBorrows({
+    borrows,
+    deletedIngredientIds,
+    nutritionSnapshots: toNutritionSnapshotEntries(
       snapshots.filter(
         ({ ingredientId, usedFor }) =>
           ingredientId !== without?.ingredientId || usedFor !== without.usedFor,
       ),
     ),
-  );
+  });
 }
