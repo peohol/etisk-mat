@@ -116,6 +116,11 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Mangler vekt (linje 4): Squash har fått lånt vekt etter uavhengig kontroll (55 g per dl fra 06.010), så 711 ml blir ca. 391 g. Linjen kan regnes om. Selve kjøringen bestilles først når #870 og #871 er ute og risen er avklart. Kontroll: Vekten for squash er godkjent (0,55 g/ml). Kilden sier 2–3 cups, og høyeste verdi brukes: 3 × 237 = 711 ml, 711 × 0,55 = 391 g. Ny kjøring er riktig løsning.
+
 ## Oppskrift: Kikertgryte med squash og peanøttsmør
 Ingredienser (posisjon i klammer):
   [0] 150 g Kikerter (eller 500 g kokte kikerter), kategori: belgfrukt

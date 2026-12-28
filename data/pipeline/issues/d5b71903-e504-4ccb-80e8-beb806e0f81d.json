@@ -2,34 +2,6 @@
   "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
   "issues": [
     {
-      "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 4
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T05:12:12.606Z"
-    },
-    {
-      "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-missing_weight-line1",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-      "ingredientId": "ing-panko",
-      "linePosition": 1,
-      "explanation": "«Panko» er ikke med i skårene: mengden er «237 ml», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "1 cup panko breadcrumbs"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T05:12:12.606Z"
-    },
-    {
       "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-ill_defined_quantity-line2",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -39,7 +11,7 @@
       "linePosition": 2,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T05:12:12.606Z"
+      "detectedAt": "2026-12-28T05:52:48.387Z"
     },
     {
       "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-ill_defined_quantity-line6",
@@ -51,22 +23,7 @@
       "linePosition": 6,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T05:12:12.606Z"
-    },
-    {
-      "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 4,
-        "resolvedLines": 4,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T05:12:12.606Z"
+      "detectedAt": "2026-12-28T05:52:48.387Z"
     }
   ]
 }

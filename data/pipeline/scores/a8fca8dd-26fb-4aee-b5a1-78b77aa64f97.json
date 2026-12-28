@@ -6,18 +6,18 @@
       "subjectId": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 68.73503207306254,
-      "confidence": 0.727893598231213,
+      "value": 70.30472397701186,
+      "confidence": 0.7876799603364187,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-28T05:40:18.893Z",
+      "computedAt": "2026-12-28T05:51:08.100Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 20.175311325050473,
-            "value": 57.64374664300135,
+            "contribution": 21.330500636854286,
+            "value": 60.94428753386939,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-042-g-fiber",
@@ -212,12 +212,12 @@
               "ev-mvt-db-df4b3f0fbdd7-µg-selenium",
               "ev-mvt-09-002-µg-selenium"
             ],
-            "note": "Delskår 57.6/100 (rettens profil per 100 g: fiber 0.8661896571027268 g/100 g → 14.4/100; fiber 1.15 g/100 kcal → 38.4/100; protein 15.83 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 77.8/100); renormalisert andel 35 %"
+            "note": "Delskår 60.9/100 (rettens profil per 100 g: fiber 1.0106043153507263 g/100 g → 16.8/100; fiber 1.45 g/100 kcal → 48.2/100; protein 15.09 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 78.8/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 30.095967283579274,
-            "value": 85.98847795308365,
+            "contribution": 30.205035377623265,
+            "value": 86.30010107892362,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-042-g-salt",
@@ -269,12 +269,12 @@
               "ev-mvt-db-df4b3f0fbdd7-kcal",
               "ev-mvt-09-002-kcal"
             ],
-            "note": "Delskår 86.0/100 (rettens profil per 100 g: salt 0.4495445338978738 g/100 g → −13.5, salt 2.76 g/porsjon → −80.0; mettet fett 0.5621235407273207 g/100 g → −5.6; tilsatt sukker 0.18320424219600817 g/100 g → −0.7; energitetthet 75.22977883176762 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 86.3/100 (rettens profil per 100 g: salt 0.4911496122834309 g/100 g → −14.7, salt 2.59 g/porsjon → −77.6; mettet fett 0.48911899870563225 g/100 g → −4.9; tilsatt sukker 0.21374879766301313 g/100 g → −0.9; energitetthet 69.93291850233344 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 11.865642503730118,
-            "value": 59.32821251865059,
+            "contribution": 11.907176246100466,
+            "value": 59.535881230502326,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-06-042-g-carbohydrate",
@@ -338,15 +338,15 @@
               "ev-mvt-db-df4b3f0fbdd7-g-saturated-fat",
               "ev-mvt-09-002-g-saturated-fat"
             ],
-            "note": "Delskår 59.3/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 42.5 % → 100.0; sukker/karbo 98.6 % → 1.4); fettkvalitet (mettet/totalt fett 32.0 % → 68.0/100)); renormalisert andel 20 %"
+            "note": "Delskår 59.5/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 42.5 % → 100.0; sukker/karbo 98.6 % → 1.4); fettkvalitet (mettet/totalt fett 31.6 % → 68.4/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 6.59811096070269,
-            "value": 65.9811096070269,
+            "contribution": 6.86201171643384,
+            "value": 68.6201171643384,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 66.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 66.0/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 68.6/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 68.6/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -653,7 +653,6 @@
         "caveats": [
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Sukkerkulør.",
           "Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad.",
           "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
           "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
@@ -667,18 +666,18 @@
       "subjectId": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 52.95830836870325,
-      "confidence": 0.6639841946759941,
+      "value": 55.2335413151305,
+      "confidence": 0.6656147965435726,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-28T05:40:18.893Z",
+      "computedAt": "2026-12-28T05:51:08.100Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 12.109083081627864,
-            "value": 43.592699093860304,
+            "contribution": 12.872953760918678,
+            "value": 46.342633539307236,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-lok",
@@ -689,14 +688,15 @@
               "ev-agb-fb-co2e-ing-mvt-hvitlokspulver",
               "ev-pn-co2e-ing-mvt-basilikum",
               "ev-pn-co2e-ing-hvitvin",
+              "ev-pn-co2e-ing-sukkerkulor",
               "ev-agb-fb-co2e-ing-mvt-sukker"
             ],
-            "note": "Delskår 43.6/100 (rettens massevektede intensitet: 6.063411 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 46.3/100 (rettens massevektede intensitet: 5.421313 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 8.641242090737048,
-            "value": 51.84745254442229,
+            "contribution": 9.082605265745663,
+            "value": 54.495631594473984,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-lok",
@@ -705,14 +705,15 @@
               "ev-pn-land-ing-mvt-tomatpure",
               "ev-pn-land-ing-hermetisk-sopp",
               "ev-pn-land-ing-mvt-basilikum",
-              "ev-pn-land-ing-hvitvin"
+              "ev-pn-land-ing-hvitvin",
+              "ev-pn-land-ing-sukkerkulor"
             ],
-            "note": "Delskår 51.8/100 (rettens massevektede intensitet: 7.053044 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 54.5/100 (rettens massevektede intensitet: 6.180195 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 5.364922694168312,
-            "value": 48.28430424751481,
+            "contribution": 5.601944748927274,
+            "value": 50.41750274034546,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-lok",
@@ -723,14 +724,15 @@
               "ev-agb-fb-ecotox-ing-mvt-hvitlokspulver",
               "ev-agb-ecotox-ing-mvt-basilikum",
               "ev-agb-fb-ecotox-ing-hvitvin",
+              "ev-agb-fb-ecotox-ing-sukkerkulor",
               "ev-agb-fb-ecotox-ing-mvt-sukker"
             ],
-            "note": "Delskår 48.3/100 (rettens massevektede intensitet: 83.972002 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 50.4/100 (rettens massevektede intensitet: 75.676888 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 5.032580326028167,
-            "value": 45.29322293425351,
+            "contribution": 5.2188137759819995,
+            "value": 46.969323983837995,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-lok",
@@ -741,14 +743,15 @@
               "ev-agb-fb-watersc-ing-mvt-hvitlokspulver",
               "ev-pn-watersc-ing-mvt-basilikum",
               "ev-pn-watersc-ing-hvitvin",
+              "ev-pn-watersc-ing-sukkerkulor",
               "ev-agb-fb-watersc-ing-mvt-sukker"
             ],
-            "note": "Delskår 45.3/100 (rettens massevektede intensitet: 9697.290847 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 47.0/100 (rettens massevektede intensitet: 8948.074081 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 14.714083575308443,
-            "value": 66.213376088888,
+            "contribution": 15.134794778587342,
+            "value": 68.10657650364304,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-lok",
@@ -759,14 +762,15 @@
               "ev-deduce-bio-ing-mvt-hvitlokspulver",
               "ev-deduce-bio-ing-mvt-basilikum",
               "ev-deduce-bio-ing-hvitvin",
+              "ev-deduce-bio-ing-sukkerkulor",
               "ev-deduce-bio-ing-mvt-sukker"
             ],
-            "note": "Delskår 66.2/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 66.2/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 68.1/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 68.1/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 7.096396600833417,
-            "value": 63.86756940750076,
+            "contribution": 7.322428984969549,
+            "value": 65.90186086472595,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-lok",
@@ -776,15 +780,17 @@
               "ev-pn-so2e-ing-hermetisk-sopp",
               "ev-pn-so2e-ing-mvt-basilikum",
               "ev-pn-so2e-ing-hvitvin",
+              "ev-pn-so2e-ing-sukkerkulor",
               "ev-pn-po4e-ing-mvt-lok",
               "ev-pn-po4e-ing-kylling",
               "ev-pn-po4e-ing-mvt-hermetiske-tomater",
               "ev-pn-po4e-ing-mvt-tomatpure",
               "ev-pn-po4e-ing-hermetisk-sopp",
               "ev-pn-po4e-ing-mvt-basilikum",
-              "ev-pn-po4e-ing-hvitvin"
+              "ev-pn-po4e-ing-hvitvin",
+              "ev-pn-po4e-ing-sukkerkulor"
             ],
-            "note": "Delskår 63.9/100 (rettens massevektede intensitet: snitt av 61.846402 g SO2e/kg → 100 − 15·log2(1 + v/10) og 29.251329 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 65.9/100 (rettens massevektede intensitet: snitt av 54.981076 g SO2e/kg → 100 − 15·log2(1 + v/10) og 25.960147 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -796,6 +802,7 @@
           "ev-agb-fb-co2e-ing-mvt-hvitlokspulver",
           "ev-pn-co2e-ing-mvt-basilikum",
           "ev-pn-co2e-ing-hvitvin",
+          "ev-pn-co2e-ing-sukkerkulor",
           "ev-agb-fb-co2e-ing-mvt-sukker",
           "ev-pn-land-ing-mvt-lok",
           "ev-pn-land-ing-kylling",
@@ -804,6 +811,7 @@
           "ev-pn-land-ing-hermetisk-sopp",
           "ev-pn-land-ing-mvt-basilikum",
           "ev-pn-land-ing-hvitvin",
+          "ev-pn-land-ing-sukkerkulor",
           "ev-agb-ecotox-ing-mvt-lok",
           "ev-agb-fb-ecotox-ing-kylling",
           "ev-agb-ecotox-ing-mvt-hermetiske-tomater",
@@ -812,6 +820,7 @@
           "ev-agb-fb-ecotox-ing-mvt-hvitlokspulver",
           "ev-agb-ecotox-ing-mvt-basilikum",
           "ev-agb-fb-ecotox-ing-hvitvin",
+          "ev-agb-fb-ecotox-ing-sukkerkulor",
           "ev-agb-fb-ecotox-ing-mvt-sukker",
           "ev-pn-watersc-ing-mvt-lok",
           "ev-pn-watersc-ing-kylling",
@@ -821,6 +830,7 @@
           "ev-agb-fb-watersc-ing-mvt-hvitlokspulver",
           "ev-pn-watersc-ing-mvt-basilikum",
           "ev-pn-watersc-ing-hvitvin",
+          "ev-pn-watersc-ing-sukkerkulor",
           "ev-agb-fb-watersc-ing-mvt-sukker",
           "ev-deduce-bio-ing-mvt-lok",
           "ev-deduce-bio-ing-kylling",
@@ -830,6 +840,7 @@
           "ev-deduce-bio-ing-mvt-hvitlokspulver",
           "ev-deduce-bio-ing-mvt-basilikum",
           "ev-deduce-bio-ing-hvitvin",
+          "ev-deduce-bio-ing-sukkerkulor",
           "ev-deduce-bio-ing-mvt-sukker",
           "ev-pn-so2e-ing-mvt-lok",
           "ev-pn-so2e-ing-kylling",
@@ -838,17 +849,18 @@
           "ev-pn-so2e-ing-hermetisk-sopp",
           "ev-pn-so2e-ing-mvt-basilikum",
           "ev-pn-so2e-ing-hvitvin",
+          "ev-pn-so2e-ing-sukkerkulor",
           "ev-pn-po4e-ing-mvt-lok",
           "ev-pn-po4e-ing-kylling",
           "ev-pn-po4e-ing-mvt-hermetiske-tomater",
           "ev-pn-po4e-ing-mvt-tomatpure",
           "ev-pn-po4e-ing-hermetisk-sopp",
           "ev-pn-po4e-ing-mvt-basilikum",
-          "ev-pn-po4e-ing-hvitvin"
+          "ev-pn-po4e-ing-hvitvin",
+          "ev-pn-po4e-ing-sukkerkulor"
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Sukkerkulør.",
           "Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad.",
           "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
         ]
@@ -860,29 +872,29 @@
       "subjectId": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 56.451514294125246,
-      "confidence": 0.2571428571428571,
+      "value": 59.14443815810677,
+      "confidence": 0.27819152540650066,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-28T05:40:18.893Z",
+      "computedAt": "2026-12-28T05:51:08.100Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 78.2 % av kaloriene og trekker skåren til 56.5/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 72.6 % av kaloriene og trekker skåren til 59.1/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.2182808103632856,
+            "contribution": 0.27396295644120733,
             "value": 100,
-            "weight": 0.218281,
+            "weight": 0.273963,
             "evidenceIds": [],
-            "note": "kaloriandel 21.8 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 27.4 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Kylling",
-            "contribution": 0.5330614172143026,
+            "contribution": 0.49509125593986225,
             "value": 46.5,
-            "weight": 0.781719,
+            "weight": 0.726037,
             "evidenceIds": [],
-            "note": "kaloriandel 78.2 % × √(velferd 46.5/100) = 0.5331 (welfare@1.0.0, confidence 0.30)"
+            "note": "kaloriandel 72.6 % × √(velferd 46.5/100) = 0.4951 (welfare@1.0.0, confidence 0.30)"
           }
         ],
         "evidenceIds": [
@@ -895,8 +907,9 @@
         "caveats": [
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Sukkerkulør.",
-          "Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad."
+          "Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad.",
+          "Noen plantebaserte ingredienser mangler kaloridata og er konservativt holdt utenfor nevneren (de kan ikke heve skåren); det senker sikkerheten. Gjelder: Sukkerkulør.",
+          "Kalori-dekning: 100 % av den løste massen har kcal-data."
         ]
       },
       "isExampleData": false
@@ -906,44 +919,43 @@
       "subjectId": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 58.56212631636675,
-      "confidence": 0.489707372465283,
+      "value": 60.81857385924938,
+      "confidence": 0.5158855236354684,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-28T05:40:18.893Z",
+      "computedAt": "2026-12-28T05:51:08.100Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 68.73503207306254,
-            "value": 68.73503207306254,
+            "contribution": 70.30472397701186,
+            "value": 70.30472397701186,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "68.7/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "70.3/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 52.95830836870325,
-            "value": 52.95830836870325,
+            "contribution": 55.2335413151305,
+            "value": 55.2335413151305,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "53.0/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "55.2/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 56.451514294125246,
-            "value": 56.451514294125246,
+            "contribution": 59.14443815810677,
+            "value": 59.14443815810677,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "56.5/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "59.1/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
         "caveats": [
           "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Ikke med i skåren fordi vekten mangler: Sukkerkulør.",
           "Hele krydder som tas ut før servering, er ikke med i skåren: Laurbærblad."
         ]
       },

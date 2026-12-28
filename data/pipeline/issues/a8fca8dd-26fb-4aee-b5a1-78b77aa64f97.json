@@ -2,40 +2,6 @@
   "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
   "issues": [
     {
-      "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-missing_weight-line12",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-      "ingredientId": "ing-sukkerkulor",
-      "linePosition": 12,
-      "explanation": "«Sukkerkulør» er ikke med i skårene: mengden er «0,5 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "½ tsp liquid gravy browner"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T05:40:50.956Z"
-    },
-    {
-      "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-uncertain_edible_weight-line1",
-      "kind": "uncertain_edible_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-      "ingredientId": "ing-kylling",
-      "linePosition": 1,
-      "explanation": "Vekten av «Kylling» (1350 g) kan være med bein eller skall. Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
-      "context": {
-        "ingredientName": "Kylling",
-        "statedGrams": 1350,
-        "sourceLines": [
-          "3 lbs (1350 g), chicken parts with skin removed"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T05:40:50.956Z"
-    },
-    {
       "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-missing_environment-line9",
       "kind": "missing_environment",
       "severity": "warning",
@@ -45,7 +11,7 @@
       "linePosition": 9,
       "explanation": "Ingrediensen på linje 10 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-12-28T05:40:50.956Z"
+      "detectedAt": "2026-12-28T05:52:42.969Z"
     },
     {
       "id": "issue-a8fca8dd-26fb-4aee-b5a1-78b77aa64f97-missing_price-line4",
@@ -57,7 +23,7 @@
       "linePosition": 4,
       "explanation": "Ingrediensen på linje 5 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
       "status": "open",
-      "detectedAt": "2026-12-28T05:40:50.956Z"
+      "detectedAt": "2026-12-28T05:52:42.969Z"
     }
   ]
 }
