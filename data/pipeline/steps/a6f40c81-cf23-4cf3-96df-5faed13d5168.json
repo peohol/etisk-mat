@@ -1,0 +1,510 @@
+{
+  "candidateId": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
+  "result": {
+    "steps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: ris, brune linser, makaroni, kikerter, løk og tomatpuré. Ta også frem olivenolje, vann, spisskummen, svart pepper og hvitvinseddik.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 118.5,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 168,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret: målebeger, kikertbolle, linsebolle, kniv, skjærefjøl, løkbolle, måleskjeer, liten krydderskål, 3 kjeler, dørslag, boks med lokk, sleiv, stekepanne, stekespade, skål til stekt løk, sauskjele, kjøkkenvekt, stavmikser og 7 serveringsskåler.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Målebeger",
+          "Kikertbolle",
+          "Linsebolle",
+          "Kniv",
+          "Skjærefjøl",
+          "Løkbolle",
+          "Måleskjeer",
+          "Liten krydderskål",
+          "3 kjeler",
+          "Dørslag",
+          "Boks med lokk",
+          "Sleiv",
+          "Stekepanne",
+          "Stekespade",
+          "Skål til stekt løk",
+          "Sauskjele",
+          "Kjøkkenvekt",
+          "Stavmikser",
+          "7 serveringsskåler"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Mål opp de tørkede kikertene og linsene i målebegeret. Ha kikertene i kikertbollen og linsene i linsebollen, og la dem ligge i vann over natten.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 118.5,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger",
+          "Kikertbolle",
+          "Linsebolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "kikertbolle",
+            "label": "kikertbolle"
+          },
+          {
+            "id": "linsebolle",
+            "label": "linsebolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skjær løken i små terninger, og ha dem i løkbollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Løkbolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "lokbolle",
+            "label": "løkbolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "measure",
+        "text": "Mål opp spisskummen og svart pepper i en liten krydderskål.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "Måleskjeer",
+          "Liten krydderskål"
+        ],
+        "introducesContainers": [
+          {
+            "id": "liten-krydderskal",
+            "label": "liten krydderskål"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "cook",
+        "text": "Mål opp risen i målebegeret. Kok risen, kikertene fra kikertbollen og linsene fra linsebollen i hver sin kjele til de er møre, og hell av vannet i dørslaget.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "3 kjeler",
+          "Målebeger",
+          "Kikertbolle",
+          "Linsebolle",
+          "Dørslag"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "kikertbolle",
+          "linsebolle"
+        ],
+        "dependsOn": [
+          "s-2"
+        ],
+        "sensoryCue": "til risen, kikertene og linsene er møre"
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "cook",
+        "text": "Mål opp makaronien i målebegeret. Kok den al dente i en av kjelene, og hell av vannet i dørslaget.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "3 kjeler",
+          "Målebeger",
+          "Dørslag"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "sensoryCue": "til makaronien er al dente"
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "combine",
+        "text": "Legg ris, linser og makaroni lagvis i en boks med lokk, og ha kikertene øverst.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "Boks med lokk",
+          "Sleiv"
+        ],
+        "introducesContainers": [
+          {
+            "id": "boks-med-lokk",
+            "label": "boks med lokk"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-5",
+          "s-6"
+        ]
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "cook",
+        "text": "Stek løken fra løkbollen i olivenoljen i en stekepanne til den er sprø. Hell av overflødig olje om du vil, og ha løken i skålen til stekt løk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade",
+          "Måleskjeer",
+          "Løkbolle",
+          "Skål til stekt løk"
+        ],
+        "introducesContainers": [
+          {
+            "id": "skal-til-stekt-lok",
+            "label": "skål til stekt løk"
+          }
+        ],
+        "usesContainerIds": [
+          "lokbolle"
+        ],
+        "dependsOn": [
+          "s-3"
+        ],
+        "sensoryCue": "til løken er sprø"
+      },
+      {
+        "id": "s-9",
+        "order": 9,
+        "kind": "combine",
+        "text": "Mål opp vannet i målebegeret, og rør det sammen med tomatpureen i en sauskjele.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 168,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 237,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Sauskjele",
+          "Kjøkkenvekt",
+          "Målebeger",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-10",
+        "order": 10,
+        "kind": "cook",
+        "text": "Varm sausen i sauskjelen på middels høy varme. Rør inn krydderet fra krydderskålen og hvitvinseddiken.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "Sauskjele",
+          "Måleskjeer",
+          "Sleiv",
+          "Liten krydderskål"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "liten-krydderskal"
+        ],
+        "dependsOn": [
+          "s-4",
+          "s-9"
+        ]
+      },
+      {
+        "id": "s-11",
+        "order": 11,
+        "kind": "cook",
+        "text": "La sausen koke i sauskjelen til det meste av væsken er borte.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "Sauskjele"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-10"
+        ],
+        "sensoryCue": "til det meste av væsken er borte"
+      },
+      {
+        "id": "s-12",
+        "order": 12,
+        "kind": "cook",
+        "text": "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med stavmikser om du vil.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "Sauskjele",
+          "Stavmikser"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-11"
+        ]
+      },
+      {
+        "id": "s-13",
+        "order": 13,
+        "kind": "serve",
+        "text": "Mål opp omtrent 355 ml av blandingen fra boksen med lokk til hver serveringsskål, og hell saus fra sauskjelen over.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "7 serveringsskåler",
+          "Målebeger",
+          "Boks med lokk",
+          "Sauskjele"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "boks-med-lokk"
+        ],
+        "dependsOn": [
+          "s-7",
+          "s-12"
+        ]
+      },
+      {
+        "id": "s-14",
+        "order": 14,
+        "kind": "serve",
+        "text": "Topp hver porsjon med 1 ss av løken fra skålen til stekt løk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "7 serveringsskåler",
+          "Måleskjeer",
+          "Skål til stekt løk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "skal-til-stekt-lok"
+        ],
+        "dependsOn": [
+          "s-8",
+          "s-13"
+        ]
+      },
+      {
+        "id": "s-15",
+        "order": 15,
+        "kind": "serve",
+        "text": "Smak til med hvitvinseddik og svart pepper, og server.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-14"
+        ]
+      }
+    ],
+    "confidence": 0.84,
+    "status": "needs_review"
+  }
+}

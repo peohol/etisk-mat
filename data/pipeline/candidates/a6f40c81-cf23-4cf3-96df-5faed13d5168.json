@@ -1,6 +1,6 @@
 {
   "id": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
-  "status": "blocked_on_ingredients",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Koshary_(Egyptian_Pasta_Salad_with_Rice_and_Lentils)",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:koshary_(egyptian_pasta_salad_with_rice_and_lentils)",
@@ -12,9 +12,13 @@
     "run-1798492560563-b5558744-4e63-4d38-bdd2-6115b1009576",
     "run-1798492658290-d56c0a98-0604-467e-bd55-608a73ddc410",
     "run-1798492702559-3dc7ee37-01bf-4ce3-aa70-daf932b1be87",
-    "run-1798492819435-85af4c06-3431-4416-ad51-ed5adde042f2"
+    "run-1798492819435-85af4c06-3431-4416-ad51-ed5adde042f2",
+    "24e7bc83-2f0b-449b-8e83-2985031d7611",
+    "ca3d7dc0-ace3-4f29-8ab8-cfaf2a565d84",
+    "run-1798495168113-253d85ed-f882-4831-901c-3ea15f02c7fa",
+    "run-1798495269827-1245f770-d7bb-413a-966e-969cba7b3166",
+    "run-1798495298899-afca2b19-0673-43f1-a633-8754a792510f"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Brune linser mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2026-12-28T21:15:13.867Z",
-  "statusChangedAt": "2026-12-28T21:20:33.986Z"
+  "statusChangedAt": "2026-12-28T22:01:39.081Z"
 }

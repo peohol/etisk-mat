@@ -1,0 +1,31 @@
+{
+  "candidateId": "0db662c0-01bc-418d-8916-6e3c229e7e0d",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Sterk chilisaus mangler næringstall, men retten har 50 ml. Saltet i sausen er derfor ikke med i helseskåren, og saltinnholdet er trolig for lavt."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren har bare 39 % sikkerhet og dyrevelferdsskåren 35 %. Det står i forbeholdene, og skårene bør leses som grove anslag."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Ris, crème fraîche og chilisaus er oppgitt i ml, så vekten bygger på omregning fra volum."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Lav samlet confidence (0.34965703595926 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

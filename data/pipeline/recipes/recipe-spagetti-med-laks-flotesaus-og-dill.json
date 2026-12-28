@@ -154,7 +154,26 @@
         ]
       }
     ],
-    "equipment": [],
+    "equipment": [
+      "Kniv",
+      "Skjærefjøl",
+      "Løkbolle",
+      "Kjøkkenvekt",
+      "Laksebolle",
+      "Måleskjeer",
+      "Dillskål",
+      "Rivjern",
+      "Pepperrotskål",
+      "Pyntetallerken",
+      "Målebeger",
+      "Hvitvinsglass",
+      "Fløteglass",
+      "Stor kjele",
+      "Dørslag",
+      "Stor stekepanne",
+      "Stekespade",
+      "2 tallerkener"
+    ],
     "preparationSteps": [
       "Hakk løken.",
       "Skjær laksen i biter.",
@@ -189,6 +208,560 @@
       "Pynt med sitron og noen dillblader.",
       "Server med en gang."
     ],
+    "structuredSteps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: spagetti, laks, løk, pepperrot, fersk dill og sitron. Ta også frem kremfløte, crème fraîche, hvitvin, olivenolje, pepper og salt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 125,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          },
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 11,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret: kniv, skjærefjøl, løkbolle, kjøkkenvekt, laksebolle, måleskjeer, dillskål, rivjern, pepperrotskål, pyntetallerken, målebeger, hvitvinsglass, fløteglass, stor kjele, dørslag, stor stekepanne, stekespade og 2 tallerkener.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Løkbolle",
+          "Kjøkkenvekt",
+          "Laksebolle",
+          "Måleskjeer",
+          "Dillskål",
+          "Rivjern",
+          "Pepperrotskål",
+          "Pyntetallerken",
+          "Målebeger",
+          "Hvitvinsglass",
+          "Fløteglass",
+          "Stor kjele",
+          "Dørslag",
+          "Stor stekepanne",
+          "Stekespade",
+          "2 tallerkener"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Hakk løken, og ha den i løkbollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Løkbolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "lokbolle",
+            "label": "løkbolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skjær laksen i biter, og ha dem i laksebollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Kniv",
+          "Skjærefjøl",
+          "Laksebolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "laksebolle",
+            "label": "laksebolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Hakk dillen, og ha den i dillskålen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Måleskjeer",
+          "Dillskål"
+        ],
+        "introducesContainers": [
+          {
+            "id": "dillskal",
+            "label": "dillskål"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "prep",
+        "text": "Riv pepperroten, og ha den i pepperrotskålen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "Rivjern",
+          "Måleskjeer",
+          "Pepperrotskål"
+        ],
+        "introducesContainers": [
+          {
+            "id": "pepperrotskal",
+            "label": "pepperrotskål"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "prep",
+        "text": "Skjær en skive sitron, og legg den på pyntetallerkenen sammen med noen dillblader.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 11,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Pyntetallerken"
+        ],
+        "introducesContainers": [
+          {
+            "id": "pyntetallerken",
+            "label": "pyntetallerken"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "measure",
+        "text": "Mål opp hvitvinen i hvitvinsglasset og kremfløten i fløteglasset.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 125,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger",
+          "Hvitvinsglass",
+          "Fløteglass"
+        ],
+        "introducesContainers": [
+          {
+            "id": "hvitvinsglass",
+            "label": "hvitvinsglass"
+          },
+          {
+            "id": "floteglass",
+            "label": "fløteglass"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "cook",
+        "text": "Kok spagettien i en stor kjele, og hell av vannet i dørslaget. Lag sausen mens spagettien koker.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 10,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Stor kjele",
+          "Kjøkkenvekt",
+          "Dørslag"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-9",
+        "order": 9,
+        "kind": "cook",
+        "text": "Varm olivenoljen i en stor stekepanne.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "Stor stekepanne",
+          "Måleskjeer"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-10",
+        "order": 10,
+        "kind": "cook",
+        "text": "Fres løken fra løkbollen forsiktig i omtrent 2 minutter, til den er blank.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "Stor stekepanne",
+          "Stekespade",
+          "Løkbolle"
+        ],
+        "timer": {
+          "durationSeconds": 120,
+          "label": "Fres løken",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "lokbolle"
+        ],
+        "dependsOn": [
+          "s-2",
+          "s-9"
+        ],
+        "sensoryCue": "til løken er blank"
+      },
+      {
+        "id": "s-11",
+        "order": 11,
+        "kind": "cook",
+        "text": "Ha laksen fra laksebollen i pannen, og stek i 3 minutter til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "Stor stekepanne",
+          "Stekespade",
+          "Laksebolle"
+        ],
+        "timer": {
+          "durationSeconds": 180,
+          "label": "Stek laksen",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "laksebolle"
+        ],
+        "dependsOn": [
+          "s-3",
+          "s-10"
+        ]
+      },
+      {
+        "id": "s-12",
+        "order": 12,
+        "kind": "cook",
+        "text": "Hell i hvitvinen fra hvitvinsglasset, og vent i omtrent 1 minutt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "Stor stekepanne",
+          "Hvitvinsglass"
+        ],
+        "timer": {
+          "durationSeconds": 60,
+          "label": "Vent etter at hvitvinen er i",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "hvitvinsglass"
+        ],
+        "dependsOn": [
+          "s-7",
+          "s-11"
+        ]
+      },
+      {
+        "id": "s-13",
+        "order": 13,
+        "kind": "cook",
+        "text": "Tilsett kremfløten fra fløteglasset, og rør inn crème fraîche og pepperroten fra pepperrotskålen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "Stor stekepanne",
+          "Stekespade",
+          "Måleskjeer",
+          "Fløteglass",
+          "Pepperrotskål"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "floteglass",
+          "pepperrotskal"
+        ],
+        "dependsOn": [
+          "s-5",
+          "s-12"
+        ]
+      },
+      {
+        "id": "s-14",
+        "order": 14,
+        "kind": "cook",
+        "text": "La sausen småkoke i pannen til den tykner.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [
+          "Stor stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-13"
+        ],
+        "sensoryCue": "til sausen tykner"
+      },
+      {
+        "id": "s-15",
+        "order": 15,
+        "kind": "cook",
+        "text": "Rør inn dillen fra dillskålen til slutt, og smak til med svart pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
+          }
+        ],
+        "equipment": [
+          "Stor stekepanne",
+          "Stekespade",
+          "Dillskål"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "dillskal"
+        ],
+        "dependsOn": [
+          "s-4",
+          "s-14"
+        ]
+      },
+      {
+        "id": "s-16",
+        "order": 16,
+        "kind": "serve",
+        "text": "Fordel spagettien på to tallerkener, og hell sausen fra pannen over.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 10
+          }
+        ],
+        "equipment": [
+          "2 tallerkener",
+          "Stor stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [
+          "s-8",
+          "s-15"
+        ]
+      },
+      {
+        "id": "s-17",
+        "order": 17,
+        "kind": "serve",
+        "text": "Pynt med sitronen og dillbladene fra pyntetallerkenen, og server med en gang.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 11
+          },
+          {
+            "recipeIngredientPosition": 12
+          }
+        ],
+        "equipment": [
+          "Pyntetallerken",
+          "2 tallerkener"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "pyntetallerken"
+        ],
+        "dependsOn": [
+          "s-6",
+          "s-16"
+        ]
+      }
+    ],
     "source": {
       "id": "srcmeta-spagetti-med-laks-flotesaus-og-dill",
       "sourceRecordId": "src-wikibooks-cookbook",
@@ -217,7 +790,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:17:38.222Z",
-    "updatedAt": "2026-12-28T21:20:03.761Z"
+    "updatedAt": "2026-12-28T22:01:09.805Z"
   },
   "sourceIngredientLines": [
     "1 tbsp olive oil",
