@@ -6,7 +6,7 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: kalvekjøtt og svinekjøtt, begge kvernet, egg, løk, brødsmuler og smør. Ta også frem pepper, salt og persille, og hvitløk hvis du vil ha det i.",
+        "text": "Finn frem alt: kalvekjøtt og svinekjøtt, begge kvernet, egg, løk, brødsmuler og smør. Ta også frem pepper, salt og persille.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -44,9 +44,6 @@
           },
           {
             "recipeIngredientPosition": 8
-          },
-          {
-            "recipeIngredientPosition": 9
           }
         ],
         "equipment": [],
@@ -81,15 +78,12 @@
         "id": "s-2",
         "order": 2,
         "kind": "prep",
-        "text": "Finhakk løken, og eventuelt hvitløken, og ha dem i løkbollen.",
+        "text": "Finhakk løken, og ha den i løkbollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 1,
             "displayUnit": "stk"
-          },
-          {
-            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [
@@ -166,9 +160,6 @@
           },
           {
             "recipeIngredientPosition": 7
-          },
-          {
-            "recipeIngredientPosition": 8
           }
         ],
         "equipment": [
@@ -236,7 +227,7 @@
             "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 9
+            "recipeIngredientPosition": 8
           }
         ],
         "equipment": [

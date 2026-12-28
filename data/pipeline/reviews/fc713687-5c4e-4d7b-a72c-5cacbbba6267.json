@@ -14,7 +14,7 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferdsskåren har bare 15 % sikkerhet, selv om kjøttet står for det meste av kaloriene. Det står i forbeholdene."
+        "detail": "Dyrevelferdsskåren har bare 17 % sikkerhet, selv om kjøttet står for det meste av kaloriene. Det står i forbeholdene."
       },
       {
         "category": "enhetskonvertering",
@@ -27,15 +27,10 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Kilden oppgir ikke antall porsjoner",
-      "Uklar/uspesifisert mengde (linje 6)",
-      "Uklar/uspesifisert mengde (linje 7)",
-      "Uklar/uspesifisert mengde (linje 8)",
-      "Uklar/uspesifisert mengde (linje 9)",
-      "Uklar/uspesifisert mengde (linje 10)"
+      "Uklar/uspesifisert mengde (linje 9)"
     ],
     "notes": [
-      "Lav samlet confidence (0.15209173515748634 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.1689908168416515 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

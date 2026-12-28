@@ -1,0 +1,32 @@
+{
+  "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Svarte bønner er en av hovedingrediensene, men er ikke med i skårene, fordi vekten uten væske mangler. Energi, protein, fiber og miljøbelastning er derfor for lave, og skårene for helse, miljø og etikk er foreløpige."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Risen er oppgitt som 2 kopper ferdigkokt og er regnet om til tørr vekt. Boksene er oppgitt i unse og avrundet. Vektene er omtrentlige."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden bruker en ferdig blanding av tomater og grønn chili på boks. Skårene bygger på vanlige hermetiske tomater. Chilien er ikke regnet for seg, og saltinnholdet i blandingen kan være et annet."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Uklart om vekten er med bein, skall eller væske (linje 2)"
+    ],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

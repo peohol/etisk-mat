@@ -6,6 +6,7 @@
     "description": "Danske kjøttkaker av kalvekjøtt og svinekjøtt, stekt i smør.",
     "servings": 4,
     "servingsNotInSource": true,
+    "servingsEstimateApproved": true,
     "ingredients": [
       {
         "ingredientId": "ing-kalvekjott",
@@ -66,6 +67,7 @@
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -75,6 +77,7 @@
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -82,18 +85,9 @@
         ]
       },
       {
-        "ingredientId": "ing-mvt-hvitlok",
-        "unspecifiedQuantity": true,
-        "note": "etter ønske",
-        "optional": true,
-        "form": "finhakket",
-        "sourceLines": [
-          "Minced garlic (optional)"
-        ]
-      },
-      {
         "ingredientId": "ing-mvt-persille",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "form": "malt",
@@ -110,6 +104,9 @@
           "Butter"
         ]
       }
+    ],
+    "removedIngredientIds": [
+      "ing-mvt-hvitlok"
     ],
     "equipment": [
       "Kniv",
@@ -143,7 +140,7 @@
         "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: kalvekjøtt og svinekjøtt, begge kvernet, egg, løk, brødsmuler og smør. Ta også frem pepper, salt og persille, og hvitløk hvis du vil ha det i.",
+        "text": "Finn frem alt: kalvekjøtt og svinekjøtt, begge kvernet, egg, løk, brødsmuler og smør. Ta også frem pepper, salt og persille.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -181,9 +178,6 @@
           },
           {
             "recipeIngredientPosition": 8
-          },
-          {
-            "recipeIngredientPosition": 9
           }
         ],
         "equipment": [],
@@ -218,15 +212,12 @@
         "id": "s-2",
         "order": 2,
         "kind": "prep",
-        "text": "Finhakk løken, og eventuelt hvitløken, og ha dem i løkbollen.",
+        "text": "Finhakk løken, og ha den i løkbollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 1,
             "displayUnit": "stk"
-          },
-          {
-            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [
@@ -303,9 +294,6 @@
           },
           {
             "recipeIngredientPosition": 7
-          },
-          {
-            "recipeIngredientPosition": 8
           }
         ],
         "equipment": [
@@ -373,7 +361,7 @@
             "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 9
+            "recipeIngredientPosition": 8
           }
         ],
         "equipment": [
@@ -419,7 +407,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-12-28T21:17:38.312Z",
-    "updatedAt": "2026-12-28T22:02:34.422Z"
+    "updatedAt": "2026-12-28T22:44:36.200Z"
   },
   "sourceIngredientLines": [
     "250 grams (about 0.5 lb) ground veal",
