@@ -301,6 +301,7 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   kikertgryte er regnet for hånd ([frittata](docs/scoring/fasit/frittata-med-asparges.md),
   [kyllinggryte](docs/scoring/fasit/italiensk-kyllinggryte-med-tomat-og-sopp.md),
   [kikertgryte](docs/scoring/fasit/kikertgryte-med-squash-og-peanottsmor.md)). Laksen gjenstår.
+  [Menyopplysninger](docs/product/menyopplysninger-provepartiet.json) for alle fire er kontrollert, men ikke tatt i bruk.
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.
