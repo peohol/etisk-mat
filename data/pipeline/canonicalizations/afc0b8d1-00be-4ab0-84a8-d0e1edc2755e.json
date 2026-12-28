@@ -56,7 +56,7 @@
       "mergeConfidence": 0.9,
       "mergeReason": "Brystfilet uten skinn og bein. «Kylling» som er i bruk i korpuset, er hel kylling med annen pris, vekt per stykk og næring.",
       "reviewFlags": [
-        "Korpuset har to rader med navnet «Kylling»: hel kylling (ing-kylling) og den nyhentede fileten (ing-mvt-kylling). Næringen for filet er matvare 03.205"
+        "«Kylling» i korpuset (ing-kylling) er hel kylling. Næringen for filet er matvare 03.205"
       ]
     },
     {
@@ -64,7 +64,7 @@
       "ingredientId": "ing-spinat",
       "decision": "match_existing",
       "mergeConfidence": 0.97,
-      "mergeReason": "Fersk spinat treffer «Spinat», som alt er i bruk og har pris, næring og miljøtall. Den nyhentede raden er samme matvare.",
+      "mergeReason": "Fersk spinat treffer «Spinat», som alt er i bruk og har pris, næring og miljøtall.",
       "reviewFlags": []
     },
     {

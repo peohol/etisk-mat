@@ -55,7 +55,7 @@
         "chicken breast"
       ],
       "reviewFlags": [
-        "Korpuset har to rader med navnet «Kylling»: hel kylling (ing-kylling) og den nyhentede fileten (ing-mvt-kylling). Næringen for filet er matvare 03.205"
+        "«Kylling» i korpuset (ing-kylling) er hel kylling. Næringen for filet er matvare 03.205"
       ]
     },
     {
@@ -63,7 +63,7 @@
       "decision": "match_existing",
       "canonicalIngredientId": "ing-spinat",
       "mergeConfidence": 0.97,
-      "mergeReason": "Fersk spinat treffer «Spinat», som alt er i bruk og har pris, næring og miljøtall. Den nyhentede raden er samme matvare."
+      "mergeReason": "Fersk spinat treffer «Spinat», som alt er i bruk og har pris, næring og miljøtall."
     },
     {
       "recipeIngredientId": "ing-pepper",

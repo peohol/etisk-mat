@@ -512,22 +512,6 @@
     "rationale": "Auto-hentet fra Matvaretabellen («Cherrytomat, importert, rå», matvarekode 06.752). Kategori utledet av matvaregruppe – mapping bør reviewes."
   },
   {
-    "foodId": "03.205",
-    "ingredientId": "ing-mvt-kylling",
-    "slug": "kylling",
-    "canonicalName": "Kylling",
-    "category": "kjøtt",
-    "rationale": "Auto-hentet fra Matvaretabellen («Kylling, filet, uten skinn, rå», matvarekode 03.205). Kategori utledet av matvaregruppe – mapping bør reviewes."
-  },
-  {
-    "foodId": "06.064",
-    "ingredientId": "ing-mvt-spinat",
-    "slug": "spinat",
-    "canonicalName": "Spinat",
-    "category": "grønnsak",
-    "rationale": "Auto-hentet fra Matvaretabellen («Spinat, rå», matvarekode 06.064). Kategori utledet av matvaregruppe – mapping bør reviewes."
-  },
-  {
     "foodId": "06.132",
     "ingredientId": "ing-mvt-svarte-bonner",
     "slug": "svarte-bonner",

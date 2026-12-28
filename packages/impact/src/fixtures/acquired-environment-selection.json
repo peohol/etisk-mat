@@ -240,18 +240,6 @@
     "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
   },
   {
-    "ingredientId": "ing-mvt-cherrytomat",
-    "product": "Other Vegetables",
-    "label": "cherrytomat (Other Vegetables)",
-    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
-  },
-  {
-    "ingredientId": "ing-mvt-spinat",
-    "product": "Other Vegetables",
-    "label": "spinat (Other Vegetables)",
-    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
-  },
-  {
     "ingredientId": "ing-mvt-svarte-bonner",
     "product": "Other Pulses",
     "label": "svarte bonner (Other Pulses)",
@@ -274,5 +262,11 @@
     "product": "Brassicas",
     "label": "brokkoli (Brassicas)",
     "rationale": "Auto-mappet til P&N-kategori «Brassicas» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-cherrytomat",
+    "product": "Tomatoes",
+    "label": "Cherrytomat (Tomatoes)",
+    "rationale": "Auto-mappet til P&N-kategori «Tomatoes» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

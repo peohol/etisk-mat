@@ -3,7 +3,7 @@
   "canonicalName": "Kyllingfilet",
   "slug": "kyllingfilet",
   "category": "kjøtt",
-  "description": "Kanoniseringsforbehold: Korpuset har to rader med navnet «Kylling»: hel kylling (ing-kylling) og den nyhentede fileten (ing-mvt-kylling). Næringen for filet er matvare 03.205.",
+  "description": "Kanoniseringsforbehold: «Kylling» i korpuset (ing-kylling) er hel kylling. Næringen for filet er matvare 03.205.",
   "evidenceIds": [],
   "status": "draft",
   "isExampleData": false,
