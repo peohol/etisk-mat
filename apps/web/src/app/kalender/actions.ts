@@ -12,6 +12,7 @@ import {
   isUuid,
   movesWhenCooked,
   reversedMoves,
+  SeenDish,
   type DishMove,
   type PlannedDish,
 } from "@etisk-mat/domain";
@@ -55,6 +56,7 @@ const OUTCOME_ERRORS: Readonly<Record<ChangeOutcome, string | null>> = {
   taken: "Den samme retten ligger der alt.",
   fixed: "Retten er låst eller alt laget, så den kan ikke endres.",
 };
+const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
 
 function toResult(outcome: ChangeOutcome): CalendarResult {
@@ -95,15 +97,14 @@ export async function planDish(slug: string, date: string): Promise<CalendarResu
   });
 }
 
-export async function removeDish(dishId: string): Promise<CalendarResult> {
-  if (!isUuid(dishId)) return { error: INVALID };
+export async function removeDish(input: SeenDish): Promise<CalendarResult> {
+  const seen = SeenDish.safeParse(input);
+  if (!seen.success) return { error: INVALID };
   return change(async (calendar) => {
-    if ((await calendar.find(dishId))?.locked) {
-      return { error: "Retten er låst. Lås den opp først hvis du vil fjerne den." };
-    }
-    return (await calendar.remove(dishId)) === "cooked"
+    const outcome = await calendar.remove(seen.data);
+    return outcome === "cooked"
       ? { error: "Retten er registrert som laget. Angre det først hvis du vil fjerne den." }
-      : {};
+      : toResult(outcome);
   });
 }
 
@@ -117,23 +118,21 @@ export async function moveDishes(input: DishMove[]): Promise<CalendarResult> {
   return change(async (calendar) => toResult(await calendar.rearrange(moves.data)));
 }
 
-/** Bytter ut retten `fromRecipeId` med en annen oppskrift samme dag. */
-export async function replaceDish(
-  dishId: string,
-  fromRecipeId: string,
-  toRecipeId: string,
-): Promise<CalendarResult> {
-  if (!isUuid(dishId)) return { error: INVALID };
+/** Bytter ut retten med en annen oppskrift samme dag. */
+export async function replaceDish(input: SeenDish, toRecipeId: string): Promise<CalendarResult> {
+  const seen = SeenDish.safeParse(input);
+  if (!seen.success || !canPlanOn(seen.data.date, todayInNorway())) return { error: INVALID };
   return change(async (calendar) => {
     const recipe = (await loadVisibleRecipeViews()).find((view) => view.id === toRecipeId);
     if (!recipe) return { error: RECIPE_GONE };
-    return toResult(await calendar.replace(dishId, fromRecipeId, recipe.id));
+    return toResult(await calendar.replace(seen.data, recipe.id));
   });
 }
 
-export async function lockDish(dishId: string, locked: boolean): Promise<CalendarResult> {
-  if (!isUuid(dishId) || typeof locked !== "boolean") return { error: INVALID };
-  return change(async (calendar) => toResult(await calendar.setLocked(dishId, locked)));
+export async function lockDish(input: SeenDish, locked: boolean): Promise<CalendarResult> {
+  const seen = SeenDish.safeParse(input);
+  if (!seen.success || typeof locked !== "boolean") return { error: INVALID };
+  return change(async (calendar) => toResult(await calendar.setLocked(seen.data, locked)));
 }
 
 /** Flytter en rett som lages før den var planlagt. Går det ikke, blir den liggende, og registreres likevel. */
@@ -152,7 +151,12 @@ async function moveToCookingDay(
   return { moves, ...(title ? { swappedWith: { title, date: dish.date } } : {}) };
 }
 
-export async function markCooked(dishId: string, cookedOn: string): Promise<CookedResult> {
+/** `recipeId` er oppskriften brukeren lagde. Er retten byttet ut imens, registreres den ikke. */
+export async function markCooked(
+  dishId: string,
+  recipeId: string,
+  cookedOn: string,
+): Promise<CookedResult> {
   const day = IsoDate.safeParse(cookedOn);
   if (!isUuid(dishId) || !day.success || !canHaveCookedOn(day.data, todayInNorway())) {
     return { error: INVALID };
@@ -160,6 +164,7 @@ export async function markCooked(dishId: string, cookedOn: string): Promise<Cook
   return change<CookedResult>(async (calendar) => {
     const dish = await calendar.find(dishId);
     if (!dish) return { error: DISH_GONE };
+    if (dish.recipeId !== recipeId) return { error: DISH_REPLACED };
     // Alt registrert, for eksempel fra en annen enhet: samme svar, og ingenting nytt lagres.
     if (dish.cooked) return { cookedId: dish.cooked.id };
     const recipe = (await publishedRecipeViews()).find((view) => view.id === dish.recipeId);
@@ -172,8 +177,14 @@ export async function markCooked(dishId: string, cookedOn: string): Promise<Cook
       return { error: DISH_GONE };
     }
     // Leses på nytt, for ved samtidige trykk kan det være den andre registreringen som står.
-    const cooked = (await calendar.find(dishId))?.cooked;
-    return cooked ? { cookedId: cooked.id, moved } : { error: FAILED };
+    const saved = await calendar.find(dishId);
+    if (!saved?.cooked) return { error: FAILED };
+    if (saved.recipeId !== recipeId) {
+      // Byttet ut akkurat mens den ble registrert.
+      await calendar.undoCooked(saved.cooked.id);
+      return { error: DISH_REPLACED };
+    }
+    return { cookedId: saved.cooked.id, moved };
   });
 }
 

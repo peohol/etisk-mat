@@ -22,9 +22,9 @@ interface Notice {
   undo: () => Promise<CalendarResult>;
 }
 
-const EditorContext = createContext<
-  (EditorData & { announce: (notice: Notice | null) => void }) | null
->(null);
+const EditorContext = createContext<(EditorData & { announce: (notice: Notice) => void }) | null>(
+  null,
+);
 
 export function useCalendarEditor() {
   const editor = useContext(EditorContext);
@@ -33,27 +33,36 @@ export function useCalendarEditor() {
 }
 
 export function CalendarEditor({ children, ...data }: EditorData & { children: ReactNode }) {
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const { pending, error, run } = useCalendarAction();
+  const [current, setCurrent] = useState<{ id: number; notice: Notice } | null>(null);
+  const announce = (notice: Notice) =>
+    setCurrent((previous) => ({ id: (previous?.id ?? 0) + 1, notice }));
 
   return (
-    <EditorContext value={{ ...data, announce: setNotice }}>
+    <EditorContext value={{ ...data, announce }}>
       {children}
       <div className="emd-notice" role="status">
-        {notice ? (
-          <p>
-            <span>{error ?? notice.text}</span>
-            <button
-              type="button"
-              className="em-linkbtn"
-              disabled={pending}
-              onClick={() => run(notice.undo, { onSuccess: () => setNotice(null) })}
-            >
-              Angre
-            </button>
-          </p>
+        {current ? (
+          // Ny nøkkel per beskjed, så en feil fra forrige angring ikke blir stående.
+          <NoticeText key={current.id} notice={current.notice} onDone={() => setCurrent(null)} />
         ) : null}
       </div>
     </EditorContext>
+  );
+}
+
+function NoticeText({ notice, onDone }: { notice: Notice; onDone: () => void }) {
+  const { pending, error, run } = useCalendarAction();
+  return (
+    <p>
+      <span>{error ?? notice.text}</span>
+      <button
+        type="button"
+        className="em-linkbtn"
+        disabled={pending}
+        onClick={() => run(notice.undo, { onSuccess: onDone })}
+      >
+        Angre
+      </button>
+    </p>
   );
 }

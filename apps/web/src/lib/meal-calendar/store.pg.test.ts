@@ -137,7 +137,12 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
 
   describe("flytting", () => {
     const SOUP = "00000000-0000-4000-8000-0000000000d2";
-    const move = (id: string, from: string, to: string) => ({ id, from, to });
+    const move = (id: string, from: string, to: string) => ({
+      id,
+      recipeId: id === DISH ? "rec-falafel" : "rec-suppe",
+      from,
+      to,
+    });
     const SWAP = [move(DISH, "2026-12-28", "2026-12-30"), move(SOUP, "2026-12-30", "2026-12-28")];
     const REARRANGE = "select rearrange_planned_dishes($1::jsonb)";
     const plan = async () =>
@@ -167,6 +172,12 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
       expect(await plan()).toEqual(["rec-falafel 2026-12-28", "rec-suppe 2026-12-30"]);
     });
 
+    it("endrer ingen av dem når en av dem er byttet ut i mellomtiden", async () => {
+      await client.query("update planned_dishes set recipe_id = 'rec-pizza' where id = $1", [SOUP]);
+      expect(await rejection(REARRANGE, [JSON.stringify(SWAP)])).toBe("P0002");
+      expect(await plan()).toEqual(["rec-falafel 2026-12-28", "rec-pizza 2026-12-30"]);
+    });
+
     it("flytter, bytter ut og fjerner aldri en annens rett", async () => {
       await as(BO);
       expect(await rejection(REARRANGE, [JSON.stringify(SWAP)])).toBe("P0002");
@@ -194,7 +205,7 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
       await client.query("update planned_dishes set recipe_id = 'rec-falafel' where id = $1", [
         SOUP,
       ]);
-      const onto = [move(SOUP, "2026-12-30", "2026-12-28")];
+      const onto = [{ ...move(SOUP, "2026-12-30", "2026-12-28"), recipeId: "rec-falafel" }];
       expect(await rejection(REARRANGE, [JSON.stringify(onto)])).toBe("23505");
     });
 

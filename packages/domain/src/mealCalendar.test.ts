@@ -68,12 +68,12 @@ describe("å flytte og bytte dag", () => {
   it("bytter torsdagens rett med tirsdagens når den lages på tirsdag, og kan angre", () => {
     const moves = movesWhenCooked(pizza, TUESDAY, [soup]);
     expect(moves).toEqual([
-      { id: "pizza", from: THURSDAY, to: TUESDAY },
-      { id: "suppe", from: TUESDAY, to: THURSDAY },
+      { id: "pizza", recipeId: "rec-pizza", from: THURSDAY, to: TUESDAY },
+      { id: "suppe", recipeId: "rec-suppe", from: TUESDAY, to: THURSDAY },
     ]);
     expect(reversedMoves(moves)).toEqual([
-      { id: "pizza", from: TUESDAY, to: THURSDAY },
-      { id: "suppe", from: THURSDAY, to: TUESDAY },
+      { id: "pizza", recipeId: "rec-pizza", from: TUESDAY, to: THURSDAY },
+      { id: "suppe", recipeId: "rec-suppe", from: THURSDAY, to: TUESDAY },
     ]);
   });
 
@@ -85,7 +85,7 @@ describe("å flytte og bytte dag", () => {
     ["det bare ligger en frokost der", [dish("graut", TUESDAY, { meal: "frokost" })]],
   ])("flytter bare retten selv når %s", (_, ofTheDay) => {
     expect(movesWhenCooked(pizza, TUESDAY, ofTheDay)).toEqual([
-      { id: "pizza", from: THURSDAY, to: TUESDAY },
+      { id: "pizza", recipeId: "rec-pizza", from: THURSDAY, to: TUESDAY },
     ]);
   });
 

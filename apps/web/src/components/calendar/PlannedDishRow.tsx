@@ -87,7 +87,7 @@ export function PlannedDishRow({
               className="em-btn em-btn--ghost em-btn--sm"
               disabled={pending}
               onClick={() =>
-                run(() => markCooked(dish.id, cookedDate), {
+                run(() => markCooked(dish.id, dish.recipeId, cookedDate), {
                   before: () => setCookedOn(cookedDate),
                 })
               }

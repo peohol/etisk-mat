@@ -25,8 +25,15 @@ export const PlannedDish = z.object({
 });
 export type PlannedDish = z.infer<typeof PlannedDish>;
 
-/** Én rett som skifter dag. `from` er dagen brukeren så, så et gammelt skjermbilde ikke flytter noe som alt er flyttet. */
-export const DishMove = z.object({ id: Uuid, from: IsoDate, to: IsoDate });
+/**
+ * Retten slik brukeren så den. Alle endringer sier dette, så et gammelt skjermbilde aldri endrer en rett som er flyttet
+ * eller byttet ut i mellomtiden.
+ */
+export const SeenDish = PlannedDish.pick({ id: true, date: true, recipeId: true });
+export type SeenDish = z.infer<typeof SeenDish>;
+
+/** Én rett som skifter dag. `from` og `recipeId` er det brukeren så. */
+export const DishMove = z.object({ id: Uuid, recipeId: Id, from: IsoDate, to: IsoDate });
 export type DishMove = z.infer<typeof DishMove>;
 
 /** Det som flyttes samlet: én rett, eller to som bytter dag. */
@@ -37,18 +44,25 @@ export const MovedDishes = z.array(DishMove).max(2);
 
 /** Flyttingen som angrer denne. */
 export const reversedMoves = (moves: readonly DishMove[]): DishMove[] =>
-  moves.map(({ id, from, to }) => ({ id, from: to, to: from }));
+  moves.map(({ from, to, ...dish }) => ({ ...dish, from: to, to: from }));
+
+export const moveTo = ({ id, recipeId, date }: SeenDish, to: IsoDate): DishMove => ({
+  id,
+  recipeId,
+  from: date,
+  to,
+});
+
+export const swapDays = (a: SeenDish, b: SeenDish): DishMove[] => [
+  moveTo(a, b.date),
+  moveTo(b, a.date),
+];
 
 /** En laget rett er historikk, og en låst rett skal ligge. */
 export const canRearrange = (dish: Pick<PlannedDish, "locked" | "cooked">): boolean =>
   !dish.locked && !dish.cooked;
 
 type DayDish = Pick<PlannedDish, "id" | "date" | "meal" | "recipeId" | "locked" | "cooked">;
-
-export const swapDays = (a: Pick<DayDish, "id" | "date">, b: Pick<DayDish, "id" | "date">) => [
-  { id: a.id, from: a.date, to: b.date },
-  { id: b.id, from: b.date, to: a.date },
-];
 
 /**
  * Retten brukeren kan bytte dag med: den eneste til samme måltid den dagen. Er det flere, vet vi ikke hvilken som
@@ -77,7 +91,7 @@ export function movesWhenCooked(
     return [];
   }
   const other = swapPartner(dish, ofTheDay);
-  return other ? swapDays(dish, other) : [{ id: dish.id, from: dish.date, to: cookedOn }];
+  return other ? swapDays(dish, other) : [moveTo(dish, cookedOn)];
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

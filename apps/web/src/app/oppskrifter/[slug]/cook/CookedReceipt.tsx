@@ -13,6 +13,8 @@ import { formatDay } from "@/lib/meal-calendar/dates";
 export interface PlannedCooking {
   /** Retten i kalenderen. */
   dishId: string;
+  /** Oppskriften som lages. Er retten byttet ut i kalenderen imens, registreres den ikke. */
+  recipeId: string;
   /** Dagen matlagingen startet. */
   cookedOn: IsoDate;
 }
@@ -39,7 +41,7 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
 
   const registerNow = () => {
     if (!planned) return;
-    run(() => markCooked(planned.dishId, planned.cookedOn), {
+    run(() => markCooked(planned.dishId, planned.recipeId, planned.cookedOn), {
       onSuccess: (result) => {
         setCookedId(result.cookedId ?? null);
         setMoved(result.moved ?? null);

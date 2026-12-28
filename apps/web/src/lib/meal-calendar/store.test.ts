@@ -65,13 +65,47 @@ describe("lagringen av måltidskalenderen", () => {
     await expect(calendar.rearrange([])).rejects.toThrow("nektet");
   });
 
-  it("sier fra når retten ikke lenger er den brukeren ville bytte ut", async () => {
+  const seen = { id: DISH, recipeId: "rec-falafel", date: "2026-12-28" };
+  const asSeen = {
+    user_id: `eq.${ANNE}`,
+    id: `eq.${DISH}`,
+    recipe_id: "eq.rec-falafel",
+    planned_on: "eq.2026-12-28",
+  };
+
+  it("bytter ut og låser bare retten brukeren så", async () => {
     const { calendar, requests } = calendarWith([]);
-    expect(await calendar.replace(DISH, "rec-falafel", "rec-suppe")).toBe("changed");
-    expect(Object.fromEntries(requests[0]!.url.searchParams)).toMatchObject({
-      user_id: `eq.${ANNE}`,
-      id: `eq.${DISH}`,
-      recipe_id: "eq.rec-falafel",
+    expect(await calendar.replace(seen, "rec-suppe")).toBe("changed");
+    expect(await calendar.setLocked(seen, true)).toBe("changed");
+    for (const { method, url } of requests) {
+      expect(method).toBe("PATCH");
+      expect(Object.fromEntries(url.searchParams)).toMatchObject(asSeen);
+    }
+  });
+
+  it.each([
+    ["er byttet ut", { recipe_id: "rec-suppe", locked: false }, "changed"],
+    ["er låst", { recipe_id: "rec-falafel", locked: true }, "fixed"],
+    ["alt er borte", null, "done"],
+  ])("fjerner ikke en annen rett når den brukeren så, %s", async (_, change, outcome) => {
+    const row = { id: DISH, planned_on: "2026-12-28", meal: "middag", preparations: [] };
+    const requests: { method: string; url: URL }[] = [];
+    const client = createClient("http://database.test", "nokkel", {
+      global: {
+        fetch: async (url, init) => {
+          const method = init?.method ?? "GET";
+          requests.push({ method, url: new URL(String(url)) });
+          const found = method === "GET" && change ? [{ ...row, ...change }] : [];
+          return new Response(JSON.stringify(found), { status: 200 });
+        },
+      },
+    });
+    expect(await createMealCalendarStore(client, ANNE).remove(seen)).toBe(outcome);
+    const [removal] = requests;
+    expect(removal?.method).toBe("DELETE");
+    expect(Object.fromEntries(removal!.url.searchParams)).toMatchObject({
+      ...asSeen,
+      locked: "eq.false",
     });
   });
 });

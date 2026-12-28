@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { PlannedDish, type DishMove, type IsoDate } from "@etisk-mat/domain";
+import { PlannedDish, type DishMove, type IsoDate, type SeenDish } from "@etisk-mat/domain";
 import type { RecipeSnapshot } from "./snapshot";
 
 /**
@@ -18,12 +18,12 @@ export interface MealCalendarStore {
   find(id: string): Promise<PlannedDish | null>;
   add(dish: Pick<PlannedDish, "date" | "meal" | "recipeId">): Promise<void>;
   /** «cooked» når retten alt er laget. Da må registreringen angres først. */
-  remove(id: string): Promise<"removed" | "cooked">;
+  remove(seen: SeenDish): Promise<ChangeOutcome | "cooked">;
   /** Flytter alle rettene eller ingen. */
   rearrange(moves: readonly DishMove[]): Promise<ChangeOutcome>;
-  /** Bytter ut oppskriften når retten fortsatt er `from`. */
-  replace(id: string, from: string, to: string): Promise<ChangeOutcome>;
-  setLocked(id: string, locked: boolean): Promise<ChangeOutcome>;
+  /** Bytter ut oppskriften. */
+  replace(seen: SeenDish, recipeId: string): Promise<ChangeOutcome>;
+  setLocked(seen: SeenDish, locked: boolean): Promise<ChangeOutcome>;
   /** False når retten er tatt bort fra kalenderen i mellomtiden. */
   markCooked(id: string, cookedOn: IsoDate, fingerprint: string): Promise<boolean>;
   /** Tar bort akkurat denne registreringen, aldri en nyere en for samme rett. */
@@ -87,17 +87,30 @@ function toDish(row: DishRow): PlannedDish {
 
 export function createMealCalendarStore(client: SupabaseClient, userId: string): MealCalendarStore {
   const dishes = () => client.from(DISHES).select(COLUMNS).eq("user_id", userId);
+  /** Raden, bare hvis den fortsatt er slik brukeren så den. */
+  const asSeen = ({ id, recipeId, date }: SeenDish) => ({
+    user_id: userId,
+    id,
+    recipe_id: recipeId,
+    planned_on: date,
+  });
+
+  async function find(id: string): Promise<PlannedDish | null> {
+    const { data, error } = await dishes().eq("id", id).maybeSingle();
+    check("Henting av en planlagt rett", error);
+    return data ? toDish(data as DishRow) : null;
+  }
 
   /** Endrer én rett. Finnes den ikke slik brukeren så den, er kalenderen endret. */
   async function update(
     what: string,
-    seen: { id: string; recipe_id?: string },
+    seen: SeenDish,
     values: { recipe_id: string } | { locked: boolean },
   ): Promise<ChangeOutcome> {
     const { data, error } = await client
       .from(DISHES)
       .update(values)
-      .match({ user_id: userId, ...seen })
+      .match(asSeen(seen))
       .select("id");
     const result = outcome(what, error);
     return result === "done" && data?.length === 0 ? "changed" : result;
@@ -114,11 +127,7 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
       return ((data ?? []) as DishRow[]).map(toDish);
     },
 
-    async find(id) {
-      const { data, error } = await dishes().eq("id", id).maybeSingle();
-      check("Henting av en planlagt rett", error);
-      return data ? toDish(data as DishRow) : null;
-    },
+    find,
 
     async add({ date, meal, recipeId }) {
       const { error } = await client
@@ -127,11 +136,19 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
       if (error?.code !== UNIQUE_VIOLATION) check("Lagring av en planlagt rett", error);
     },
 
-    async remove(id) {
-      const { error } = await client.from(DISHES).delete().eq("user_id", userId).eq("id", id);
+    async remove(seen) {
+      const { data, error } = await client
+        .from(DISHES)
+        .delete()
+        .match({ ...asSeen(seen), locked: false })
+        .select("id");
       if (error?.code === FOREIGN_KEY_VIOLATION) return "cooked";
       check("Fjerning av en planlagt rett", error);
-      return "removed";
+      if (data?.length !== 0) return "done";
+      // Ingenting ble fjernet: retten er alt borte, låst eller endret.
+      const current = await find(seen.id);
+      if (!current) return "done";
+      return current.locked ? "fixed" : "changed";
     },
 
     async rearrange(moves) {
@@ -139,10 +156,9 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
       return outcome("Flytting i kalenderen", error);
     },
 
-    replace: (id, from, to) =>
-      update("Bytte av en planlagt rett", { id, recipe_id: from }, { recipe_id: to }),
+    replace: (seen, recipeId) => update("Bytte av en planlagt rett", seen, { recipe_id: recipeId }),
 
-    setLocked: (id, locked) => update("Låsing av en planlagt rett", { id }, { locked }),
+    setLocked: (seen, locked) => update("Låsing av en planlagt rett", seen, { locked }),
 
     async markCooked(id, cookedOn, fingerprint) {
       const { error } = await client.from(PREPARATIONS).insert({

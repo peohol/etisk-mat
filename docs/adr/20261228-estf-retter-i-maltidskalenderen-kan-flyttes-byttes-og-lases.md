@@ -12,8 +12,9 @@ Til nå ble radene i `planned_dishes` aldri endret, og det var det som hindret t
 
 ## Beslutning
 
-- **Raden endres, men bare fra det brukeren så.** En flytting sier hvilken dag retten lå på, og et bytte hvilken
-  oppskrift det var. Stemmer det ikke lenger, endres ingenting, og siden sier fra.
+- **Raden endres, men bare fra det brukeren så.** Å flytte, bytte, låse og fjerne sier hvilken dag og oppskrift det
+  gjaldt, i samme spørring som endringen. «Ferdig!» sier hvilken oppskrift som ble laget. Stemmer det ikke lenger,
+  endres ingenting, og siden sier fra.
 - **To retter bytter dag samlet eller ikke i det hele tatt** (`rearrange_planned_dishes`). Å angre er samme flytting
   baklengs.
 - **Databasen håndhever reglene:** en laget rett endres ikke før registreringen er angret, og en låst rett verken flyttes

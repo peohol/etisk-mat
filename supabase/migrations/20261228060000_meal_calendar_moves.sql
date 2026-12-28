@@ -20,15 +20,17 @@ drop trigger if exists planned_dishes_guard on planned_dishes;
 create trigger planned_dishes_guard before update on planned_dishes
   for each row execute function planned_dishes_guard();
 
--- Flytter én rett, eller lar to bytte dag. Alt eller ingenting: stemmer ikke dagen brukeren så, endres ingen av dem.
+-- Flytter én rett, eller lar to bytte dag. Alt eller ingenting: stemmer ikke dagen og oppskriften
+-- brukeren så, endres ingen av dem.
 create or replace function rearrange_planned_dishes(moves jsonb) returns void
 language plpgsql security invoker set search_path = '' as $$
 declare
   moved integer;
 begin
   update public.planned_dishes d set planned_on = m."to"
-    from jsonb_to_recordset(moves) as m(id uuid, "from" date, "to" date)
-    where d.id = m.id and d.planned_on = m."from" and d.user_id = (select auth.uid());
+    from jsonb_to_recordset(moves) as m(id uuid, "recipeId" text, "from" date, "to" date)
+    where d.id = m.id and d.recipe_id = m."recipeId" and d.planned_on = m."from"
+      and d.user_id = (select auth.uid());
   get diagnostics moved = row_count;
   if moved <> jsonb_array_length(moves) then
     raise exception 'Kalenderen er endret' using errcode = 'no_data_found';

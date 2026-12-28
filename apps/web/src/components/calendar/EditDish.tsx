@@ -4,11 +4,13 @@ import { useState } from "react";
 import {
   canPlanOn,
   datesFrom,
+  moveTo,
   reversedMoves,
   swapDays,
   swapPartner,
   type DishMove,
   type IsoDate,
+  type SeenDish,
 } from "@etisk-mat/domain";
 import { Icon, Sheet, type IconName } from "@etisk-mat/ui";
 import { lockDish, moveDishes, removeDish, replaceDish } from "@/app/kalender/actions";
@@ -34,6 +36,7 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
   const { announce } = useCalendarEditor();
   const { pending, error, run } = useCalendarAction();
   const close = () => setView(null);
+  const seen: SeenDish = { id: dish.id, recipeId: dish.recipeId, date: dish.date };
 
   const move = (moves: DishMove[], text: string) =>
     run(() => moveDishes(moves), {
@@ -43,12 +46,12 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
       },
     });
   const replace = (choice: DishChoice) =>
-    run(() => replaceDish(dish.id, dish.recipeId, choice.id), {
+    run(() => replaceDish(seen, choice.id), {
       onSuccess: () => {
         close();
         announce({
           text: `${titleOf(dish)} er byttet ut med ${choice.title}.`,
-          undo: () => replaceDish(dish.id, choice.id, dish.recipeId),
+          undo: () => replaceDish({ ...seen, recipeId: choice.id }, dish.recipeId),
         });
       },
     });
@@ -104,14 +107,14 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
                     : "Retten blir liggende, også når du lager noe annet denne dagen."
                 }
                 disabled={pending}
-                onClick={() => run(() => lockDish(dish.id, !dish.locked), { onSuccess: close })}
+                onClick={() => run(() => lockDish(seen, !dish.locked), { onSuccess: close })}
               />
               {dish.locked ? null : (
                 <MenuItem
                   icon="close"
                   label="Fjern fra kalenderen"
                   disabled={pending}
-                  onClick={() => run(() => removeDish(dish.id), { onSuccess: close })}
+                  onClick={() => run(() => removeDish(seen), { onSuccess: close })}
                 />
               )}
             </ul>
@@ -183,10 +186,7 @@ function DayChoices({
           const partner = canSwap ? swapPartner(dish, ofTheDay) : null;
           const day = relativeDay(date, today);
           const moveHere = () =>
-            onMove(
-              [{ id: dish.id, from: dish.date, to: date }],
-              `${titleOf(dish)} er flyttet til ${day}.`,
-            );
+            onMove([moveTo(dish, date)], `${titleOf(dish)} er flyttet til ${day}.`);
           return (
             <li key={date}>
               <button
