@@ -74,6 +74,7 @@ export function gapKey(ingredientId: string, dimension: string): string {
 
 export async function loadMarksByGap(
   ports: AgentApiPorts,
+  gaps: readonly OpenGap[],
 ): Promise<Map<string, GapNotApplicableMark>> {
   let marks: GapNotApplicableMark[] = [];
   try {
@@ -82,7 +83,17 @@ export async function loadMarksByGap(
     // Merkingene er tilleggsinformasjon: kan de ikke leses (f.eks. før migrasjonen er kjørt), vises
     // hullene som før i stedet for at hele oversikten feiler. Merkede hull er aldri fyllbare uansett.
   }
-  return new Map(marks.map((mark) => [gapKey(mark.ingredientId, mark.dimension), mark]));
+  // En godkjent merking lukker ikke hullet når en oppskrift bruker mer enn den dekker (#938).
+  const reopened = new Set(
+    gaps
+      .filter((gap) => gap.openInRecipes !== undefined)
+      .map((gap) => gapKey(gap.ingredientId, gap.dimension)),
+  );
+  return new Map(
+    marks
+      .map((mark) => [gapKey(mark.ingredientId, mark.dimension), mark] as const)
+      .filter(([key, mark]) => mark.status !== "approved" || !reopened.has(key)),
+  );
 }
 
 /**
@@ -244,6 +255,12 @@ export function notApplicableActions(kit: Kit): ActionDefinition[] {
         return fail(
           "fillable",
           "Dette hullet kan fylles av agenter. Fyll det med fill_gap i stedet for å merke det som ikke aktuelt.",
+        );
+      }
+      if (gap.openInRecipes !== undefined) {
+        return fail(
+          "above_taste_amount",
+          `Merkingen er alt godkjent, men dekker bare opptil 1 ss per oppskrift, og ${gap.openInRecipes.map((title) => `«${title}»`).join(", ")} bruker mer. Der må næringen fylles med fill_gap.`,
         );
       }
       const { created, mark: stored } = await ports.notApplicable.mark({

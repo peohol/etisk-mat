@@ -1146,6 +1146,45 @@ describe("runReviewStep", () => {
     );
   });
 
+  it("en saus over 1 ss mangler næring selv om den er «ikke aktuelt» (#938)", async () => {
+    const sauce = {
+      ...ingredient("ing-x", "Chilisaus"),
+      category: "sauser_smakstilsetninger" as const,
+    };
+    const kinds = async (ml: number) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const s = storesWithIngredients({ candidates: [] }, issues, {
+        closedGaps: new Set([gapDimensionKey("ing-x", "nutrition")]),
+        ingredients: {
+          listCanonical: () => Promise.resolve([]),
+          saveDraft: () => Promise.resolve(),
+          getById: (id) => Promise.resolve(id === "ing-x" ? sauce : ingredient("ing-mat", "Pasta")),
+        },
+        evidence: {
+          nutritionFor: (id) => Promise.resolve(id === "ing-mat" ? [kcalEvidence("ing-mat")] : []),
+          environmentFor: () => Promise.resolve([]),
+          welfareFor: () => Promise.resolve([]),
+        },
+      });
+      const line = (ingredientId: string, quantity: number, unit: string) => ({
+        ingredientId,
+        displayQuantity: quantity,
+        displayUnit: unit,
+        canonicalQuantity: quantity,
+        canonicalUnit: unit,
+      });
+      const dish = Recipe.parse({
+        ...recipe(),
+        ingredients: [line("ing-mat", 300, "g"), line("ing-x", ml, "ml")],
+      });
+      const client: ModelClient = createStubModelClient(() => PASS);
+      await runReviewStep(candidate(), dish, [score(0.9)], explanation, client, s);
+      return (issues.get("cand-1") ?? []).map((issue) => issue.kind);
+    };
+    expect(await kinds(5)).not.toContain("missing_nutrition");
+    expect(await kinds(50)).toContain("missing_nutrition");
+  });
+
   it("flagger missing_kcal_scaling når kcal-bevis KUN finnes på en masse-uløst linje (Codex P2)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const issues = new Map<string, ReviewIssue[]>();

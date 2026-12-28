@@ -70,7 +70,8 @@ for Kunnskap. Kunnskap ba om endringen i #620.
     **Unntak (#890):** for næring i kategorien `sauser_smakstilsetninger` gjelder merkingen bare til og med 1 ss
     (15 ml eller 15 g) av varen per oppskrift, for regel efd46982 gjelder «teskjemengder». Er mengden større,
     eller kan den ikke måles, er næringen ufullstendig. Linjer uten mengde er uendret. Klima og pris har ingen
-    mengdegrense.
+    mengdegrense. Samme grense gjelder når det avgjøres om oppskriften er publiseringsklar, i pipelinen og i
+    agentkøen (#938, `closedGapsForRecipe`): over 1 ss står næringshullet åpent i den oppskriften.
 11. **Fasittesten regner med det samme ingrediensgrunnlaget som live-appen** (datalån, Matvaretabellen-rader,
     «ikke aktuelt» og slettede utlånere), eksportert til `docs/scoring/fasit/grunnlag/ingredienser.json`.
 

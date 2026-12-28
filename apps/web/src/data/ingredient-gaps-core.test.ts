@@ -4,6 +4,7 @@ import {
   groupRecipeDataGaps,
   hasServingsGap,
   missingGapDimensions,
+  recipeDataGapsWithClosed,
   recipeOpenDataGaps,
   servingsDataGap,
   withoutClosedGaps,
@@ -45,6 +46,22 @@ describe("withoutClosedGaps (ADR 0190)", () => {
 
   it("endrer ingenting uten lukkede hull", () => {
     expect(withoutClosedGaps(gaps, new Set())).toEqual(gaps);
+  });
+});
+
+describe("recipeDataGapsWithClosed (#938)", () => {
+  it("et avklart hull som er åpent i oppskriften, sier hvorfor", () => {
+    const closed = new Set(["ing-vann::environment", "ing-vann::price"]);
+    const gapsOf = (closedHere: Set<string>) =>
+      recipeDataGapsWithClosed(["ing-vann"], gaps, closed, closedHere, []);
+    expect(gapsOf(closed)).toEqual([]);
+    expect(gapsOf(new Set(["ing-vann::price"]))).toEqual([
+      {
+        ingredientId: "ing-vann",
+        name: "Vann (mer enn 1 ss i oppskriften)",
+        dimension: "environment",
+      },
+    ]);
   });
 });
 

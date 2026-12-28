@@ -1,6 +1,10 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import type { Clarification, IngredientGapDimension } from "@etisk-mat/domain";
+import {
+  gapDimensionKey,
+  type Clarification,
+  type IngredientGapDimension,
+} from "@etisk-mat/domain";
 import { ruleAllowsEnvironmentHole, ruleAllowsNotApplicable } from "./gap-rules";
 import {
   ACQUIRED_SELECTION,
@@ -20,6 +24,7 @@ import {
 import type { GapFillOutcome, GapPort, OpenGap } from "@etisk-mat/agent-api";
 import { computeIngredientGaps, type IngredientGap } from "@/data/ingredient-gaps";
 import { loadCatalogueBasisStrict } from "@/data/published-ingredients";
+import { loadReopenedGaps } from "@/data/recipe-readiness";
 import { currentImpactFor } from "./current-impact";
 import { currentMassFor } from "./current-mass";
 import { currentNutritionFor } from "./current-nutrition";
@@ -79,9 +84,11 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
     loadNutritionFillBlocker(),
     loadDecidedClarificationRules(),
   ]);
+  const reopened = await loadReopenedGaps(gaps);
   const open: OpenGap[] = [];
   for (const gap of gaps) {
     for (const dimension of gap.missing) {
+      const openInRecipes = reopened.get(gapDimensionKey(gap.ingredientId, dimension));
       open.push({
         ingredientId: gap.ingredientId,
         slug: gap.slug,
@@ -92,6 +99,7 @@ async function loadOpenGaps(): Promise<OpenGap[]> {
         ...(ruleAllowsNotApplicable(holeRules, { ...gap, dimension })
           ? { notApplicableAllowed: true }
           : {}),
+        ...(openInRecipes ? { openInRecipes } : {}),
       });
     }
   }

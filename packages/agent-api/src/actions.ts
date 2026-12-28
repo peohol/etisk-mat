@@ -634,7 +634,7 @@ export const ACTIONS = [
   defineAction({
     name: "list_gaps",
     description:
-      "Åpne hull: ingredienser som mangler klima-/miljøtall, dyrevelferd, pris eller næring, målt likt med ingredienssiden. state skiller hullene: fillable (du kan fylle det selv), needs_human (agenter kan ikke fylle det; whyNot forklarer), awaiting_review (merket «ikke aktuelt», venter på kontroll) og not_applicable (godkjent som ikke aktuelt, vises bare når du ber om det med states). counts teller alle tilstandene.",
+      "Åpne hull: ingredienser som mangler klima-/miljøtall, dyrevelferd, pris eller næring, målt likt med ingredienssiden. state skiller hullene: fillable (du kan fylle det selv), needs_human (agenter kan ikke fylle det; whyNot forklarer), awaiting_review (merket «ikke aktuelt», venter på kontroll) og not_applicable (godkjent som ikke aktuelt, vises bare når du ber om det med states). openInRecipes: hullet er godkjent som ikke aktuelt i små mengder, men disse oppskriftene bruker mer enn 1 ss, så næringen må fylles. counts teller alle tilstandene.",
     roles: ALL_ROLES,
     input: z
       .object({
@@ -649,7 +649,8 @@ export const ACTIONS = [
     handler: async (ports, _caller, input) => {
       const gaps = gapPortOrFail(ports);
       if (isActionResult(gaps)) return gaps;
-      const [all, marks] = await Promise.all([gaps.listOpenGaps(), loadMarksByGap(ports)]);
+      const all = await gaps.listOpenGaps();
+      const marks = await loadMarksByGap(ports, all);
       const presented = all
         .filter((gap) => !input.dimension || gap.dimension === input.dimension)
         .map((gap) => presentGap(gap, marks.get(gapKey(gap.ingredientId, gap.dimension))));
@@ -749,7 +750,8 @@ export const ACTIONS = [
       if (isActionResult(gaps)) return gaps;
       const wanted = new Set<string>(input.dimensions);
       // Bare hull agenten faktisk kan fylle; ærlige hull og ikke-kvalifiserte ingredienser blir hos mennesker.
-      const [all, marks] = await Promise.all([gaps.listOpenGaps(), loadMarksByGap(ports)]);
+      const all = await gaps.listOpenGaps();
+      const marks = await loadMarksByGap(ports, all);
       const open = all.filter(
         (gap) =>
           wanted.has(gap.dimension) &&
@@ -768,7 +770,12 @@ export const ACTIONS = [
           subjectType: "ingredient",
           subjectId: gap.ingredientId,
           subjectDetail: gap.dimension,
-          payload: { name: gap.name, slug: gap.slug, category: gap.category },
+          payload: {
+            name: gap.name,
+            slug: gap.slug,
+            category: gap.category,
+            ...(gap.openInRecipes ? { openInRecipes: gap.openInRecipes } : {}),
+          },
           priority: 0,
           createdBy: caller.label,
         });

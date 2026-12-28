@@ -168,6 +168,11 @@ export interface OpenGap {
    * prinsippet kan fylles. Kontrolløren vurderer om regelens vilkår er oppfylt.
    */
   notApplicableAllowed?: boolean;
+  /**
+   * Oppskriftene som bruker mer av sausen eller smakstilsetningen enn en godkjent «ikke aktuelt» for næring dekker
+   * (1 ss, #938). Hullet må da fylles, selv om merkingen er godkjent.
+   */
+  openInRecipes?: string[];
 }
 
 export type GapFillRejection =

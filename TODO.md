@@ -100,7 +100,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Kylling uten skinn prises etter varen man kjøper, med skinn
       ([#886](https://github.com/peohol/etisk-mat/issues/886), `recipe-price@1.4.0`).
 - [x] Næring «ikke aktuelt» for sauser og smakstilsetninger gjelder bare opptil 1 ss per oppskrift
-      ([#890](https://github.com/peohol/etisk-mat/issues/890)).
+      ([#890](https://github.com/peohol/etisk-mat/issues/890)). Sjekken for publiseringsklar bruker samme grense
+      ([#938](https://github.com/peohol/etisk-mat/issues/938)). Laks med chilisaus holdes tilbake til sausen har
+      næring ([#941](https://github.com/peohol/etisk-mat/issues/941)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes
       ([#887](https://github.com/peohol/etisk-mat/issues/887)).
 - [x] Databasetestene går ikke lenger ut på tid når GitHub-maskinen er treg: importen skriver uavhengige rader

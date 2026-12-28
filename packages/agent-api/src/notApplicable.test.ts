@@ -383,6 +383,52 @@ describe("«ikke aktuelt» for hull (ADR 0178)", () => {
     expect(enqueued).toEqual([]);
   });
 
+  it("en godkjent merking åpnes igjen når en oppskrift bruker mer enn den dekker (#938)", async () => {
+    const approved = mark({
+      ingredientId: "ing-chilisaus",
+      dimension: "nutrition",
+      status: "approved",
+      reviewedBy: "k",
+      reviewedAt: "2026-12-09T05:00:00.000Z",
+      reviewNote: "ok",
+    });
+    const { ports, enqueued } = setup([approved]);
+    const sauce = gap({
+      ingredientId: "ing-chilisaus",
+      slug: "chilisaus",
+      name: "Chilisaus",
+      dimension: "nutrition",
+    });
+    const show = (item: OpenGap) => {
+      ports.gaps = { ...ports.gaps!, listOpenGaps: async () => [item] };
+    };
+    show(sauce);
+    expect((await listGaps(ports)).counts).toMatchObject({ fillable: 0, not_applicable: 1 });
+    show({ ...sauce, openInRecipes: ["Laks med chilisaus"] });
+    expect((await listGaps(ports)).gaps).toMatchObject([
+      { state: "fillable", openInRecipes: ["Laks med chilisaus"] },
+    ]);
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_gap_tasks" });
+    expect(enqueued).toMatchObject([
+      { subjectId: "ing-chilisaus", payload: { openInRecipes: ["Laks med chilisaus"] } },
+    ]);
+    const again = {
+      ingredient: "chilisaus",
+      dimension: "nutrition",
+      reason: "negligible",
+      rationale: RATIONALE,
+    };
+    ports.gaps = {
+      ...ports.gaps!,
+      listOpenGaps: async () => [
+        { ...sauce, openInRecipes: ["Laks med chilisaus"], agentBlockedReason: "Ingen kilde." },
+      ],
+    };
+    expect(
+      await dispatch(ports, KEY_FOR.kunnskap, { action: "mark_not_applicable", input: again }),
+    ).toMatchObject({ ok: false, code: "above_taste_amount" });
+  });
+
   it("list_gaps virker når merkingene ikke kan leses (f.eks. før migrasjonen)", async () => {
     const { ports } = setup();
     ports.notApplicable = {

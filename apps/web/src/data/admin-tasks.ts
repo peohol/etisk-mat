@@ -1,6 +1,6 @@
 import "server-only";
 import { loadCatalogReadiness } from "@etisk-mat/repository";
-import { computeOpenIngredientGaps } from "@/data/ingredient-gaps";
+import { loadIngredientGapState } from "@/data/ingredient-gaps";
 import { selectPublishedNotLive } from "@/data/live-catalog-status";
 import { findPipelineDir, loadPipelineAdminData } from "@/data/pipeline-admin";
 import { loadRecipeDataGapsByCandidate } from "@/data/recipe-readiness";
@@ -30,8 +30,8 @@ export interface AdminTaskCounts {
 }
 
 export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
-  const [openGaps, views, questions, images] = await Promise.all([
-    computeOpenIngredientGaps(),
+  const [gapState, views, questions, images] = await Promise.all([
+    loadIngredientGapState(),
     publishedRecipeViews(),
     countOpenClarifications(),
     countPendingImageCandidates(),
@@ -47,7 +47,7 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   );
   const dataGapsByCandidate = await loadRecipeDataGapsByCandidate(
     publishedNotLive.map((recipe) => recipe.candidateId),
-    openGaps,
+    gapState,
   );
   const gaps = publishedNotLive.filter(
     (recipe) =>

@@ -46,6 +46,7 @@ import {
   resolveIngredientMassGrams,
   withCoatingShares,
   buildEffectiveRecipe,
+  closedGapsForRecipe,
   unresolvedWeightLines,
   weightFactsUsed,
   checkSubRecipeLink,
@@ -909,6 +910,21 @@ export function recipeUnresolvedWeightLines(
       };
     },
   );
+}
+
+/**
+ * De avklarte datahullene som gjelder i oppskriften (`closedGapsForRecipe`, #938), målt med samme ingrediensdata
+ * og kategorier som skåringen.
+ */
+export function recipeClosedGaps(
+  recipe: Recipe,
+  closedGaps: ReadonlySet<string>,
+  borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+  recipesById: ReadonlyMap<string, Recipe> = NO_RECIPES,
+  displayOverrides: DisplayOverrides = NO_DISPLAY_OVERRIDES,
+): ReadonlySet<string> {
+  const ingredientsById = ingredientByIdFor(borrowExpansion, displayOverrides);
+  return closedGapsForRecipe(recipe, closedGaps, { recipesById, ingredientsById });
 }
 
 /** Det koblingen til en underoppskrift gir: linjens vekt og råvarene den byttes ut med i skårene. */

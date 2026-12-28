@@ -61,6 +61,29 @@ export function withoutClosedGaps<T extends GapLike>(
 }
 
 /**
+ * Datahullene som gjelder i én oppskrift, når den kan bruke mer av en avklart ingrediens enn avklaringen dekker
+ * (#938). `closedHere` er avklaringene som gjelder i oppskriften. Navnet sier hvorfor et slikt hull er åpent. Ren
+ * funksjon.
+ */
+export function recipeDataGapsWithClosed(
+  ingredientIds: readonly string[],
+  gaps: readonly GapLike[],
+  closedKeys: ReadonlySet<string>,
+  closedHere: ReadonlySet<string>,
+  unresolvedWeight: Parameters<typeof recipeOpenDataGaps>[2],
+): RecipeDataGap[] {
+  return recipeOpenDataGaps(
+    ingredientIds,
+    withoutClosedGaps(gaps, closedHere),
+    unresolvedWeight,
+  ).map((gap) =>
+    closedKeys.has(gapDimensionKey(gap.ingredientId ?? "", gap.dimension))
+      ? { ...gap, name: `${gap.name} (mer enn 1 ss i oppskriften)` }
+      : gap,
+  );
+}
+
+/**
  * Hva som mangler for at en oppskrift er publiseringsklar: et ingredienshull (næring, klima, dyrevelferd,
  * pris) eller `weight` – en linje der mengden ikke kan regnes om til gram (ukjent vekt per stykk eller
  * tetthet). Bevisst mengdeløse linjer («etter smak», ADR 0184) teller ikke. `servings` er et antall

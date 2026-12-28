@@ -1,4 +1,11 @@
-import type { EvidenceItem, EvidenceValueUnit, Ingredient, Recipe } from "@etisk-mat/domain";
+import {
+  closedGapIngredientIds,
+  gapDimensionKey,
+  type EvidenceItem,
+  type EvidenceValueUnit,
+  type Ingredient,
+  type Recipe,
+} from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
 import { withoutNotApplicableLines, type MassCoverageBasis } from "./massCoverage";
 import { MICRONUTRIENT_UNITS } from "./healthV2";
@@ -192,6 +199,47 @@ function isTasteAmount(
   return total <= MAX_TASTE_AMOUNT;
 }
 
+/** Godkjenningen «ikke aktuelt» for næring som gjelder i oppskriften: alt unntatt sauser over smaksmengde. */
+function notApplicableIn(
+  recipe: Recipe,
+  { resolvedMassLines }: ReturnType<typeof resolveRecipeMassLines>,
+  ids: ReadonlySet<string>,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+): Set<string> {
+  const gramsByLineIndex = new Map(resolvedMassLines.map((l) => [l.lineIndex, l.grams]));
+  return new Set(
+    [...ids].filter(
+      (id) =>
+        ingredientsById.get(id)?.category !== "sauser_smakstilsetninger" ||
+        isTasteAmount(recipe.ingredients, gramsByLineIndex, id),
+    ),
+  );
+}
+
+/**
+ * De avklarte datahullene (`gapDimensionKey`) som gjelder i denne oppskriften (#938). Næring for en saus eller
+ * smakstilsetning er bare avklart i smaksmengder; brukes det mer, står hullet åpent her, som i næringssummen.
+ * Alle veier som spør om et hull er avklart for en oppskrift, bruker denne.
+ */
+export function closedGapsForRecipe(
+  recipe: Recipe,
+  closedGaps: ReadonlySet<string>,
+  context: {
+    recipesById: ReadonlyMap<string, Recipe>;
+    ingredientsById: ReadonlyMap<string, Ingredient>;
+  },
+): ReadonlySet<string> {
+  const ids = closedGapIngredientIds(closedGaps, "nutrition");
+  if (ids.size === 0) return closedGaps;
+  const { effectiveRecipe } = buildEffectiveRecipe(recipe, context);
+  const massLines = resolveRecipeMassLines(effectiveRecipe, context.ingredientsById);
+  const valid = notApplicableIn(effectiveRecipe, massLines, ids, context.ingredientsById);
+  const reopened = new Set(
+    [...ids].filter((id) => !valid.has(id)).map((id) => gapDimensionKey(id, "nutrition")),
+  );
+  return new Set([...closedGaps].filter((key) => !reopened.has(key)));
+}
+
 /**
  * Estimerer næringsmengder per porsjon for en oppskrift. Kaster aldri – manglende masse/bevis gir
  * delsummer og forklarende `caveats`, og senker dekningen.
@@ -216,13 +264,11 @@ export function estimateRecipeNutrientsPerServing(
     resolvedLines,
     totalResolvedMassGrams,
   } = massLines;
-  const gramsByLineIndex = new Map(resolvedMassLines.map((l) => [l.lineIndex, l.grams]));
-  const notApplicable = new Set(
-    [...(input.notApplicableIngredientIds ?? [])].filter(
-      (id) =>
-        ingredientsById.get(id)?.category !== "sauser_smakstilsetninger" ||
-        isTasteAmount(recipe.ingredients, gramsByLineIndex, id),
-    ),
+  const notApplicable = notApplicableIn(
+    recipe,
+    massLines,
+    input.notApplicableIngredientIds ?? new Set(),
+    ingredientsById,
   );
   const coverageBasis = withoutNotApplicableLines(massLines, notApplicable);
   const massComplete = coverageBasis.unresolvedMassLines.length === 0;

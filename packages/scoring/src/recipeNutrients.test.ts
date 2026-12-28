@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { energyBaseForScaling, estimateRecipeNutrientsPerServing } from "./index";
+import {
+  closedGapsForRecipe,
+  energyBaseForScaling,
+  estimateRecipeNutrientsPerServing,
+} from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -425,6 +429,30 @@ describe("«ikke aktuelt» for sauser og smakstilsetninger gjelder bare smaksmen
     const toTaste = { ingredientId: "sennep", unspecifiedQuantity: true, optional: false };
     expect(isComplete(dish([toTaste]))).toBe(true);
     expect(isComplete(dish([toTaste, line("sennep", "ml", 30)]))).toBe(false);
+  });
+
+  it("hullet er avklart i oppskriften etter samme grense, også gjennom en underoppskrift (#938)", () => {
+    const keys = new Set(["sennep::nutrition", "sennep::price", "mat::environment"]);
+    const sauce = ing("sennep", { density: 1.05, category: "sauser_smakstilsetninger" });
+    const ingredientsById = new Map([sauce, ing("mat", { density: 1 })].map((i) => [i.id, i]));
+    const closed = (lines: Record<string, unknown>[], sub?: Recipe) =>
+      closedGapsForRecipe(recipeOf(lines, 1), keys, {
+        recipesById: new Map(sub ? [[sub.id, sub]] : []),
+        ingredientsById,
+      });
+    const toTaste = { ingredientId: "sennep", unspecifiedQuantity: true, optional: false };
+    expect(closed([line("sennep", "ml", 5)])).toEqual(keys);
+    expect(closed([toTaste])).toEqual(keys);
+    // 50 ml er mer enn 1 ss: næringen er åpen, men klima og pris er uendret.
+    const open = new Set(["sennep::price", "mat::environment"]);
+    expect(closed([line("sennep", "ml", 50)])).toEqual(open);
+    // 200 g av en underoppskrift som er 40 g sennep av 200 g.
+    const dressing = {
+      ...recipeOf([line("sennep", "g", 40), line("mat", "g", 160)], 1),
+      id: "dressing",
+    };
+    const linked = { ...line("mat", "g", 200), subRecipeId: "dressing" };
+    expect(closed([linked], dressing)).toEqual(open);
   });
 
   it("andre kategorier er uendret", () => {
