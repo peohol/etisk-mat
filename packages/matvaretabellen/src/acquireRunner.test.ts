@@ -130,4 +130,34 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
     });
     expect(result.status).toBe("collision");
   });
+
+  it("gir en tørket urt eget navn når den ferske finnes, men ikke andre tørkede varer (#887)", async () => {
+    const existing = [
+      ["06.111", "basilikum", "Basilikum", "krydder_urter"],
+      ["13.001", "aprikos", "Aprikos", "frukt"],
+    ].map(([foodId, slug, canonicalName, category]) => ({
+      foodId,
+      ingredientId: `ing-mvt-${slug}`,
+      slug,
+      canonicalName,
+      category,
+      rationale: "test",
+    }));
+    await writeFile(
+      path.join(fixturesDir, "acquired-selection.json"),
+      `${JSON.stringify(existing)}\n`,
+    );
+    const foods = [
+      food("06.151", "16", "Basilikum, tørket"),
+      food("06.523", "13.2", "Aprikos, tørket"),
+    ];
+    const acquire = (foodId: string) =>
+      runNutritionAcquire({ foods, foodId, dryRun: true, fixturesDir });
+    expect(await acquire("06.151")).toMatchObject({
+      status: "acquired",
+      ingredientId: "ing-mvt-torket-basilikum",
+      category: "krydder_urter",
+    });
+    expect((await acquire("06.523")).status).toBe("collision");
+  });
 });

@@ -1,4 +1,4 @@
-import type { IngredientCategory } from "@etisk-mat/domain";
+import { driedIngredientName, type IngredientCategory } from "@etisk-mat/domain";
 import { computeSnapshotHash } from "./snapshotHash";
 import { OPTIONAL_CONSTITUENT_IDS, REQUIRED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { RawFood, SnapshotRow, type RawConstituent, type RawPortion } from "./rawSchema";
@@ -219,6 +219,22 @@ export interface ProposeSelectionOptions {
    * hentes som egen ingrediens i stedet for å avvises.
    */
   disambiguate?: boolean;
+  /** Bruk dette navnet i stedet for basisnavnet, f.eks. «Tørket basilikum» (`driedHerbName`). */
+  canonicalName?: string;
+}
+
+/**
+ * Navnet på en tørket urt når den ferske alt er en egen ingrediens: «Basilikum, tørket» → «Tørket
+ * basilikum». Tørket og fersk urt har ulik vekt per teskje, næring og pris (#887). Bare urter og krydder:
+ * for andre varer er «tørket» en tilstand som skal vurderes.
+ */
+export function driedHerbName(
+  food: Pick<ApiFood, "foodName">,
+  category: IngredientCategory,
+): string | undefined {
+  const [base, state] = food.foodName.split(",").map((segment) => segment.trim());
+  if (category !== "krydder_urter" || !base || state?.toLowerCase() !== "tørket") return undefined;
+  return driedIngredientName(base);
 }
 
 /**
@@ -253,9 +269,11 @@ export function proposeSelection(
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  const baseName = options.disambiguate
-    ? segments.slice(0, 2).join(", ")
-    : (segments[0] ?? food.foodName.trim());
+  const baseName =
+    options.canonicalName ??
+    (options.disambiguate
+      ? segments.slice(0, 2).join(", ")
+      : (segments[0] ?? food.foodName.trim()));
   const slug = slugify(baseName);
   if (slug.length === 0) {
     throw new Error(`Kan ikke utlede slug fra matvarenavn «${food.foodName}».`);

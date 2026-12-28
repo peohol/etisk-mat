@@ -15,6 +15,7 @@ export * from "./ingredientCanonicalization";
 export * from "./ingredientReviewDecision";
 export * from "./recipeAdminState";
 export * from "./ingredientAdminState";
+export * from "./ingredientForm";
 export * from "./ingredientIdentity";
 export * from "./recipeReviewDecision";
 export * from "./recipeAgentDecision";

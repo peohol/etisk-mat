@@ -83,6 +83,7 @@ import {
   unionIngredientDataBorrows,
   unconfirmedLineMatches,
   unionIngredientWelfareSources,
+  ingredientIdForCondition,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type {
@@ -1068,13 +1069,21 @@ export async function runCanonicalizeStep(
       });
     }
   }
+  // Avgjørelsen gjelder navnet, ikke linjen: «basilikum» er samme urt i en tørket og en fersk linje, men
+  // to ingredienser når begge finnes (#887). Tilstanden på linjen avgjør derfor hvilken av dem den får.
   const updatedRecipe = validateOrThrow(
     Recipe,
     {
       ...artifacts.recipe,
       ingredients: artifacts.recipe.ingredients.map((line) => ({
         ...line,
-        ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+        ingredientId: ingredientIdForCondition(
+          {
+            condition: line.condition,
+            ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+          },
+          candidates,
+        ),
       })),
       updatedAt: timestamp,
     },
@@ -1084,7 +1093,7 @@ export async function runCanonicalizeStep(
   // PER-LINJE match-resultat (ADR 0118), nøklet på POSISJON (ikke kanonisk id) – to kildeingredienser
   // kan matche samme kanoniske ingrediens med ulik confidence, så en id-nøkkel ville skjult den ene
   // (Codex P1). Bygges fra ORIGINALlinjene (før re-nøkling) joinet mot avgjørelsene per kilde-id, i
-  // oppskriftens rekkefølge (re-nøklingen bevarer rekkefølgen). Persisteres av CLI-et for review-steget.
+  // oppskriftens rekkefølge (re-nøklingen bevarer rekkefølgen, så posisjonen er den samme). Persisteres av CLI-et for review-steget.
   const decisionByOriginalId = new Map(
     decisions.map((decision) => [decision.recipeIngredientId, decision]),
   );
@@ -1093,7 +1102,7 @@ export async function runCanonicalizeStep(
       const decision = decisionByOriginalId.get(line.ingredientId);
       return {
         linePosition,
-        ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+        ingredientId: updatedRecipe.ingredients[linePosition]!.ingredientId,
         decision: decision?.decision === "match_existing" ? "match_existing" : "create_new",
         mergeConfidence: decision?.mergeConfidence ?? 1,
         mergeReason: decision?.mergeReason ?? "Ingen begrunnelse registrert.",

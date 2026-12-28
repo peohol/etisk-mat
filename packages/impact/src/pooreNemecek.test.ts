@@ -264,6 +264,17 @@ describe("isEnvironmentNotApplicable (regel a76136bb, ADR 20261214-0rc7)", () =>
     }
   });
 
+  it("er sant for tørkede urter, som er en annen vare enn de ferske (#887)", () => {
+    for (const name of ["Tørket basilikum", "torket basilikum", "Tørket rosmarin"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(true);
+      expect(isEnvironmentDocumentedHole(name), name).toBe(true);
+      expect(suggestPooreNemecekProduct(name, "grønnsak"), name).toBeUndefined();
+    }
+    for (const name of ["Tørket aprikos", "Tørket tomat", "Tørket sopp og basilikum"]) {
+      expect(isEnvironmentNotApplicable(name), name).toBe(false);
+    }
+  });
+
   it("smør og margarin er vanlige hull: AGRIBALYSE har egne rader (#750)", () => {
     for (const name of ["Smør", "smor", "Margarin", "Usaltet smør"]) {
       expect(isEnvironmentNotApplicable(name), name).toBe(false);

@@ -486,5 +486,13 @@
     "canonicalName": "Asparges",
     "category": "grønnsak",
     "rationale": "Auto-hentet fra Matvaretabellen («Asparges, rå», matvarekode 06.012). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.151",
+    "ingredientId": "ing-mvt-torket-basilikum",
+    "slug": "torket-basilikum",
+    "canonicalName": "Tørket basilikum",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Basilikum, tørket», matvarekode 06.151). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]
