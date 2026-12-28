@@ -30,12 +30,12 @@ Fiskegryte med potet, paprika og tomat (4 porsjoner, 12 ulike ingredienser).
   Delskårer: Klimagassutslipp (bidrag 12.6, vekt 28 %); Arealbeslag (bidrag 10.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 7.2, vekt 11 %); Vannbruk (bidrag 4.6, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 9.3, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 62.8/100 (confidence 7 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 49.8 % av kaloriene og trekker skåren til 62.8/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.5, vekt 50 %); Torsk (bidrag 0.1, vekt 28 %); Challah (bidrag 0.2, vekt 21 %)
-  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt. | Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 34,0 %, etikk 13,6 % (grense 5,0 %). | Lånt skår for challah: 58.2/100, medianen av verpehøne, melkeku, sau og geit.
+### welfare = 69.8/100 (confidence 11 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 32.0 % av kaloriene og trekker skåren til 69.8/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.5, vekt 50 %); Torsk (bidrag 0.1, vekt 28 %); Challah (bare den animalske delen) (bidrag 0.2, vekt 21 %)
+  Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.
 
-### ethics = 66.9/100 (confidence 25 %, ethics-recipe@2.0.0)
+### ethics = 69.4/100 (confidence 30 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 78.8, vekt 30 %); Miljø (rett) (bidrag 61.9, vekt 35 %); Dyrevelferd (rett) (bidrag 62.8, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 78.8, vekt 30 %); Miljø (rett) (bidrag 61.9, vekt 35 %); Dyrevelferd (rett) (bidrag 69.8, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.

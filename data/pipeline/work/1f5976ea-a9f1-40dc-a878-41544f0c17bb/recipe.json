@@ -721,7 +721,7 @@
       "confidence": 0.6845202160373567,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-28T21:39:40.374Z",
+      "computedAt": "2026-12-28T21:44:45.708Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -1329,7 +1329,7 @@
       "confidence": 0.411810667274585,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-28T21:39:40.374Z",
+      "computedAt": "2026-12-28T21:44:45.708Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
@@ -1503,13 +1503,13 @@
       "subjectId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 62.83333354908911,
-      "confidence": 0.0656894242661534,
+      "value": 69.8435089993009,
+      "confidence": 0.10948237377692234,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-28T21:39:40.374Z",
+      "computedAt": "2026-12-28T21:44:45.708Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 49.8 % av kaloriene og trekker skåren til 62.8/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 32.0 % av kaloriene og trekker skåren til 69.8/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
@@ -1528,23 +1528,29 @@
             "note": "kaloriandel 28.3 % × √(velferd 20.0/100) = 0.1266 (welfare@1.0.0, confidence 0.00)"
           },
           {
-            "label": "Challah",
-            "contribution": 0.1637302894950747,
+            "label": "Challah (bare den animalske delen)",
+            "contribution": 0.20677978208418513,
+            "value": 62,
             "weight": 0.214619,
             "evidenceIds": [],
-            "note": "kaloriandel 21.5 % × √(velferd 58.2/100) = 0.1637 (lånt skår, confidence 0.18)"
+            "note": "kaloriandel 21.5 % × √(velferd 92.8/100) = 0.2068 (welfare-composite@1.0.0, confidence 0.30)"
           }
         ],
-        "evidenceIds": [],
+        "evidenceIds": [
+          "ev-animalia-egg-ing-challah-wq_feeding",
+          "ev-animalia-egg-ing-challah-wq_environment",
+          "ev-animalia-egg-ing-challah-wq_health",
+          "ev-animalia-egg-ing-challah-wq_behaviour",
+          "ev-animalia-egg-ing-challah-wq_slaughter",
+          "ev-animal-share-ing-challah"
+        ],
         "caveats": [
           "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt.",
-          "Med lavest mulig velferd for ingrediensene som mangler data, faller skåren slik: dyrevelferd 34,0 %, etikk 13,6 % (grense 5,0 %).",
-          "Lånt skår for challah: 58.2/100, medianen av verpehøne, melkeku, sau og geit."
+          "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
         ],
         "notices": [
-          "Vi mangler data om dyrevelferd for challah. Skåren er lånt fra egg og melk."
+          "Bare egget i challah teller som animalsk. Andelen er anslått fra brioche."
         ]
       },
       "isExampleData": false
@@ -1554,11 +1560,11 @@
       "subjectId": "recipe-fiskegryte-med-potet-paprika-og-tomat",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 66.90643437130153,
-      "confidence": 0.252280364786069,
+      "value": 69.4297286607279,
+      "confidence": 0.301668881221208,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-28T21:39:40.374Z",
+      "computedAt": "2026-12-28T21:44:45.708Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
@@ -1580,11 +1586,11 @@
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 62.83333354908911,
-            "value": 62.83333354908911,
+            "contribution": 69.8435089993009,
+            "value": 69.8435089993009,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "62.8/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "69.8/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],
@@ -1594,7 +1600,7 @@
           "Uten mengde i oppskriften, og derfor ikke med i skåren: Salt."
         ],
         "notices": [
-          "Vi mangler data om dyrevelferd for challah. Skåren er lånt fra egg og melk."
+          "Bare egget i challah teller som animalsk. Andelen er anslått fra brioche."
         ]
       },
       "isExampleData": false
@@ -1618,5 +1624,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:12.470Z",
-  "updatedAt": "2026-12-28T21:40:36.732Z"
+  "updatedAt": "2026-12-28T21:45:21.091Z"
 }

@@ -11,19 +11,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-28T21:40:36.459Z"
-    },
-    {
-      "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-missing_welfare-line12",
-      "kind": "missing_welfare",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
-      "ingredientId": "ing-challah",
-      "linePosition": 12,
-      "explanation": "Ingrediensen på linje 13 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
-      "status": "open",
-      "detectedAt": "2026-12-28T21:40:36.459Z"
+      "detectedAt": "2026-12-28T21:45:20.864Z"
     }
   ]
 }

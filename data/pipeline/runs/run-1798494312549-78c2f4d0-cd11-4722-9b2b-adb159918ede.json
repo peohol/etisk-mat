@@ -1,10 +1,10 @@
 {
-  "id": "run-1798494004588-209e30dc-2b52-4530-9d76-eeba7d553a86",
+  "id": "run-1798494312549-78c2f4d0-cd11-4722-9b2b-adb159918ede",
   "runType": "guided_step_generation",
   "status": "succeeded",
   "createdBy": "agent",
-  "startedAt": "2026-12-28T21:40:04.565Z",
-  "completedAt": "2026-12-28T21:40:04.588Z",
+  "startedAt": "2026-12-28T21:45:12.528Z",
+  "completedAt": "2026-12-28T21:45:12.549Z",
   "promptVersion": {
     "promptKey": "guided-step-generation",
     "version": "0.10.0"
@@ -17,11 +17,11 @@
   "outputHash": "fnv1a-8da0347a",
   "steps": [
     {
-      "id": "run-1798494004588-5184866a-4b63-4287-8bbb-ac772614bf42",
+      "id": "run-1798494312549-635cd2c5-c52f-419c-88b0-d2e452a5508f",
       "stepType": "extraction",
       "status": "succeeded",
-      "startedAt": "2026-12-28T21:40:04.565Z",
-      "completedAt": "2026-12-28T21:40:04.588Z",
+      "startedAt": "2026-12-28T21:45:12.528Z",
+      "completedAt": "2026-12-28T21:45:12.549Z",
       "output": {
         "schemaName": "RecipeStepGenerationResult",
         "schemaVersion": "0.10.0",
