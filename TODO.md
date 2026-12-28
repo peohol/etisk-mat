@@ -271,7 +271,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
   [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager er bestilt
-  ([#857](https://github.com/peohol/etisk-mat/issues/857)).
+  ([#857](https://github.com/peohol/etisk-mat/issues/857)); frittataen er ferdig og regnet for hånd
+  ([fasit](docs/scoring/fasit/frittata-med-asparges.md)), tre gjenstår.
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.
