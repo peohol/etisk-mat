@@ -17,6 +17,7 @@ import {
   agentPriceSnapshot,
   createCallLimiter,
   describePriceObservation,
+  DRAINED_SHARE_NOTE,
   ingredientIdsForBarcode,
   isSameAgentPriceFill,
   kassalappErrorMessage,
@@ -28,6 +29,7 @@ import {
   priceAssumptionNotes,
   rankCompletedCandidates,
   rankPriceCandidates,
+  READY_STOCK_NOTE,
   searchPriceProducts,
   searchPriceTerms,
   storedPriceRationale,
@@ -788,6 +790,80 @@ describe("tetthet og visning av gjeldende pris", () => {
     };
     expect(isSameAgentPriceFill(snapshot, "7038010000737", "Vanlig vaniljeekstrakt.")).toBe(true);
     expect(isSameAgentPriceFill(snapshot, "7038010000737", "Annen begrunnelse.")).toBe(false);
+  });
+
+  it("vekt uten væske fra ingredienslisten merkes og kjennes igjen ved underkjenning (#870)", async () => {
+    const ean = "7311041084380";
+    const mushrooms = {
+      ...product(ean, 9.9, 184),
+      name: "Champignon skivet 184g",
+      category: [{ name: "Hermetisk sopp" }],
+      ingredients: "Champignon 62 %, vann, salt, surhetsregulerende middel e330.",
+    } as KassalappProduct;
+    // 9,90 / (0,184 × 0,62) = 86,78
+    expect(toPriceCandidate([mushrooms], {})).toMatchObject({
+      nokPerKg: 86.78,
+      drainedWeight: true,
+      packageWeightNote: DRAINED_SHARE_NOTE,
+      flags: [],
+    });
+    const result = await observePrice({
+      ingredientId: "ing-hermetisk-sopp",
+      items: marked([ean]),
+      ctx: {},
+      retrievedAt: "2026-12-28T06:00:00.000Z",
+      fetchById: noStoreProduct,
+      fetchByEan: async () => [mushrooms],
+    });
+    if (!result.ok) throw new Error("forventet pris");
+    expect(result.observation).toMatchObject({ nokPerKg: 86.78, weightSource: "drained_share" });
+    const notes = priceAssumptionNotes(result.counted, {});
+    expect(notes).toEqual([DRAINED_SHARE_NOTE]);
+    const snapshot = {
+      ...agentPriceSnapshot(
+        result.observation,
+        ean,
+        storedPriceRationale("Vanlig hermetisk sopp.", notes),
+        "arbeid",
+      ),
+      id: "6f1c1e4a-1d2b-4c3d-8e9f-0a1b2c3d4e61",
+      createdAt: "2026-12-28T06:00:00.000Z",
+      retractedAt: null,
+      retractedReason: null,
+    };
+    expect(isSameAgentPriceFill(snapshot, ean, "Vanlig hermetisk sopp.")).toBe(true);
+  });
+
+  it("ferdig kraft prises etter hvor mye kraft terningene gir (#871)", async () => {
+    const ean = "8585002445650";
+    const cubes = { ...product(ean, 21.9, 80), name: "Grønnsaksbuljong Klar 4l Maggi" };
+    const ctx = priceMassContext(
+      { id: "ing-gronnsakskraft", canonicalName: "Grønnsakskraft" },
+      { assumeWaterDensity: true },
+    );
+    // 21,90 / 4 = 5,475
+    expect(toPriceCandidate([cubes], ctx)).toMatchObject({
+      nokPerKg: 5.48,
+      packageWeight: 4,
+      packageUnit: "l",
+      packageWeightNote: READY_STOCK_NOTE,
+    });
+    const observe = (item: KassalappProduct) =>
+      observePrice({
+        ingredientId: "ing-gronnsakskraft",
+        items: marked([ean]),
+        ctx,
+        retrievedAt: "2026-12-28T06:00:00.000Z",
+        fetchById: noStoreProduct,
+        fetchByEan: async () => [item],
+      });
+    expect(await observe(cubes)).toMatchObject({
+      ok: true,
+      observation: { nokPerKg: 5.48 },
+      notes: [READY_STOCK_NOTE],
+    });
+    // Bare tørrvekten er kjent: ingen pris, aldri prisen per kilo terning.
+    expect((await observe({ ...cubes, name: "Grønnsaksbuljong 80g" })).ok).toBe(false);
   });
 
   it("anslått avrent vekt merkes med kilden og kjennes igjen ved underkjenning", async () => {

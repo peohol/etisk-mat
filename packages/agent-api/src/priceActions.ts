@@ -85,6 +85,8 @@ export interface PriceCandidate {
   packageSizeFromOtherStore: boolean;
   /** Pakningen er avrent vekt (varen ligger i lake/olje), ikke nettovekt med væske. */
   drainedWeight: boolean;
+  /** Hva pakningsvekten bygger på når den ikke er pakningens egen vekt eller volum; ellers null. */
+  packageWeightNote: string | null;
   packagePriceNok: number | null;
   /** Utregnet av koden; null når varen ikke kan regnes om til kr/kg (se `notConvertibleReason`). */
   nokPerKg: number | null;

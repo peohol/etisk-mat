@@ -108,7 +108,7 @@ export function lineEdibleFraction(
 
 /** Dyr som selges hele, på norsk og engelsk. */
 const ANIMALS =
-  "kylling(?:er)?|høne|høns|and|gås|kalkun|kanin|ørret(?:er)?|makrell(?:er)?|sild|rødspetter?|" +
+  "kylling(?:er)?|høne|høns|gås|kalkun|kanin|ørret(?:er)?|makrell(?:er)?|sild|rødspetter?|" +
   "chickens?|hens?|ducks?|goose|turkeys?|rabbits?|trouts?|mackerels?|herrings?";
 
 /** Stykningsdeler og hele dyr som vanligvis selges med bein eller skall, på norsk og engelsk. */

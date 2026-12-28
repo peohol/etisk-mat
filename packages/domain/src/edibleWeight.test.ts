@@ -159,6 +159,7 @@ describe("needsEdibleWeightDecision (#868)", () => {
     "500 g chicken breast",
     "2 chicken breasts (500 g)",
     "400 g kylling",
+    "1 and 1/2 lb beef stew meat",
     "500 g beef, cut into cubes",
     "500 g chopped bacon",
   ])("er uten bein, eller sier ingenting om det: %s", (source) => {
