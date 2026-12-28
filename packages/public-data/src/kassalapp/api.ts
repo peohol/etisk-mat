@@ -37,6 +37,8 @@ export const KassalappProduct = z
     ean: z.string().nullable().optional(),
     /** Varebeskrivelsen; kan oppgi avrent vekt for varer i lake/olje. */
     description: z.string().nullable().optional(),
+    /** Ingredienslisten slik produsenten oppgir den. Mangler for mange varer. */
+    ingredients: z.string().nullable().optional().catch(null),
     url: z.string().optional(),
     /** Kassalapps varekategorier fra bred til smal. Mangler for mange varer, og er iblant feil. */
     category: z

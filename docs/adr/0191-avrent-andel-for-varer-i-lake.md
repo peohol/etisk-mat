@@ -53,6 +53,12 @@ og 130 g hos Oda. Prisen per kilo ble da opptil 45 % for lav.
 Oppgir alle butikkene samme vekt med lake, og ingen rad sier hva varen veier uten, kan ikke koden se det.
 Agenten må da velge en vare med kjent avrent vekt.
 
+## Tillegg 28.12.2026: andelen produsenten oppgir
+
+Oppgir ingredienslisten hvor stor del av pakningen som er selve varen, går den andelen foran standardens. Hermetikk
+der navnet ikke nevner laken, kjennes igjen på ingredienslisten. Se
+[ADR 20261228-zez8](20261228-zez8-pakningsvekten-er-den-maten-oppskriften-bruker.md).
+
 ## Konsekvenser
 
 - Oliven kan prises uten at noen gjetter vekten, og prisen er heller for høy enn for lav.

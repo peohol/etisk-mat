@@ -7,8 +7,9 @@
  *   - vektvarer (g/hg/kg)  → direkte
  *   - volumvarer (ml/dl/l) → via tetthet (densityGramPerMl = kg/l)
  *   - stykkvarer (stk)     → via gram-per-stykk (aldri en bunt, potte eller pakke med ukjent innhold)
- *   - varer i lake/olje    → avrent vekt når den er oppgitt; ellers en kildebelagt andel når en regel
- *                            gir lov (ADR 0191); ellers ingen pris
+ *   - varer i lake/olje    → avrent vekt når den er oppgitt; ellers produsentens andel i ingredienslisten;
+ *                            ellers en kildebelagt andel når en regel gir lov (ADR 0191); ellers ingen pris
+ *   - ferdig kraft         → hvor mye kraft pakningen gir, aldri vekten på terninger eller pulver (#871)
  * Åpenbare feil i kildedataene (pakningsvekt som strider mot varenavnet, plassholderpris, pris nær null)
  * gir en grunn i stedet for et tall.
  * Mangler tettheten/gram-per-stykk for en volum-/stykkvare, returneres en forklarende `reason` i
@@ -18,6 +19,11 @@
 import type { PriceObservation } from "@etisk-mat/domain";
 import { currentPriceDate, currentPriceNok, type KassalappProduct } from "./api";
 import { drainedFractionFor } from "./drainedFraction";
+import {
+  isCannedCategory,
+  liquidPackingFromIngredients,
+  type LiquidPacking,
+} from "./liquidPacking";
 import { splitByFreshness } from "./priceFreshness";
 
 /** Hvorfor en pris ikke kunne regnes om til NOK/kg. */
@@ -37,6 +43,8 @@ export type PricePerKgReason =
   | "missing_gram_per_piece"
   /** Varen ligger i lake/olje/vann, og verken Kassalapp eller varenavnet oppgir avrent vekt. */
   | "drained_weight_unknown"
+  /** Ingrediensen er ferdig kraft, og ingen butikk oppgir hvor mye kraft pakningen gir. */
+  | "stock_yield_unknown"
   /** Pakningen er en bunt/potte/pakke o.l. med ukjent innhold – ikke ett stykk. */
   | "bundle_not_piece"
   /** Potteplante: vekten gjelder planten med jord og potte, ikke det som spises. */
@@ -57,6 +65,8 @@ export const PRICE_PER_KG_REASON_TEXT: Readonly<Record<PricePerKgReason, string>
   missing_gram_per_piece: "stykkvare, men ingrediensen mangler vekt per stykk",
   drained_weight_unknown:
     "varen ligger i lake, olje eller vann, og avrent vekt er ikke oppgitt (prisen ville gjelde væsken også)",
+  stock_yield_unknown:
+    "ingrediensen er ferdig kraft, men ingen butikk oppgir hvor mange liter kraft pakningen gir (vekten på terninger, pulver eller konsentrat kan ikke brukes)",
   bundle_not_piece:
     "selges som bunt, potte, pakke e.l. med ukjent innhold, så den kan ikke regnes som ett stykk",
   potted_plant:
@@ -88,6 +98,11 @@ export interface PricePerKgContext {
    * regnes om med standardens kildebelagte andel (ADR 0191, `drainedFractionFor`).
    */
   allowDrainedFraction?: boolean;
+  /**
+   * Ingrediensen er ferdig kraft eller buljong (`isReadyStock`). Da regnes prisen av hvor mye ferdig kraft
+   * pakningen gir, ikke av vekten på terningene.
+   */
+  readyStock?: boolean;
 }
 
 export interface KassalappPriceInput {
@@ -241,6 +256,8 @@ function baseSize(
   return PIECE_UNITS.has(unit) ? { kind: "piece", amount: size.weight } : undefined;
 }
 
+const isVolume = (size: ParsedWeight): boolean => baseSize(size)?.kind === "volume";
+
 /**
  * Så mange ganger må oppgitt pakningsvekt avvike fra varenavnet før den regnes som feil. Avrent mot
  * nettovekt og brutto mot netto gir ekte avvik på inntil det dobbelte.
@@ -255,6 +272,16 @@ const NAME_PACKAGE_SIZE = new RegExp(
   `(?<!(?<![\\p{L}])(?:${NUTRIENTS})\\s*)${NAME_SIZE}(?!\\s*(?:${NUTRIENTS})(?![\\p{L}]))`,
   "gu",
 );
+
+/** Volumet i varenavnet («Klar 4l», «6x200ml»), når navnet oppgir nøyaktig ett. */
+function volumeInName(name: string): ParsedWeight | undefined {
+  const first = parseWeightFromName(name);
+  if (first && isVolume(first)) return first;
+  const volumes = [...name.toLowerCase().matchAll(NAME_PACKAGE_SIZE)]
+    .map((match) => ({ weight: Number(match[1]!.replace(",", ".")), unit: match[2]! }))
+    .filter(isVolume);
+  return volumes.length === 1 && volumes[0]!.weight > 0 ? volumes[0] : undefined;
+}
 
 /**
  * Strider oppgitt pakningsvekt klart mot varenavnet («3pk 450g» oppgitt som 450 000 g)? Feltet godtas når
@@ -480,7 +507,7 @@ export function productToPricePerKg(
 
 /** Det en Kassalapp-vare trenger for å regnes om (felt fra `KassalappProduct`). */
 export interface PricedProductInput extends Partial<
-  Pick<KassalappProduct, "current_price" | "price_history">
+  Pick<KassalappProduct, "current_price" | "price_history" | "ingredients" | "category">
 > {
   name: string;
   description?: string | null;
@@ -496,12 +523,30 @@ export interface PricedProductInput extends Partial<
   disputedSizes?: readonly [ParsedWeight, ParsedWeight];
   /** Andre rader for strekkoden oppgir avrent vekt, men ikke helt den samme (`withSharedPackageSize`). */
   drainedWeightUnclear?: true;
+  /** Varen ligger i væske ifølge en rad for strekkoden, med andelen når den er oppgitt. */
+  sharedPacking?: LiquidPacking;
+  /** Hvor mye ferdig kraft pakningen gir ifølge alle radene for strekkoden. Brukes bare med `readyStock`. */
+  sharedYield?: SharedYield;
+}
+
+interface SharedYield {
+  /** Volumet radene er enige om. */
+  volume?: ParsedWeight;
+  /** To volum butikkene er klart uenige om. */
+  disputed?: readonly [ParsedWeight, ParsedWeight];
+  /** En av radene sier at volumet ikke er ferdig kraft fra hele pakningen. Da gjelder ingen av volumene. */
+  unusable?: true;
 }
 
 /** Det `withSharedPackageSize` legger til på hver rad. */
 type SharedPackage = Pick<
   PricedProductInput,
-  "sharedSize" | "sharedDrained" | "disputedSizes" | "drainedWeightUnclear"
+  | "sharedSize"
+  | "sharedDrained"
+  | "disputedSizes"
+  | "drainedWeightUnclear"
+  | "sharedPacking"
+  | "sharedYield"
 >;
 
 /** Pakkestørrelsen prisen ble delt på, og hvor den kom fra. */
@@ -516,12 +561,14 @@ export type ProductPricePerKgResult =
   | (PricePerKgFailure & { package?: ResolvedPackageWeight });
 
 /**
- * Avrent vekt anslått fra pakningens vekt og standardens kildebelagte andel. Bare vektenheter: en vare i
- * lake oppgitt i liter kan ikke deles opp i fast stoff og væske.
+ * Vekten uten væske, regnet fra pakningens vekt og en andel. Bare vektenheter: en vare i lake oppgitt i liter
+ * kan ikke deles opp i fast stoff og væske.
  */
-function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWeight | undefined {
-  const fraction = drainedFractionFor(product.name);
-  if (!fraction) return undefined;
+function weightWithoutLiquid(
+  product: PricedProductInput,
+  fraction: number,
+  source: "drained_estimated" | "drained_share",
+): ResolvedPackageWeight | undefined {
   // Andelen skal bare brukes på vekten MED lake. Vekten i varenavnet er etikettens nettovekt (med lake);
   // feltet kan avvike fordi enkelte butikker (Oda) legger inn den avrente vekten der, og da ville andelen
   // blitt brukt to ganger (340 g → 170 g → 67 g). Navnet går derfor foran feltet.
@@ -532,42 +579,110 @@ function estimatedDrainedWeight(product: PricedProductInput): ResolvedPackageWei
       : resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit });
   if (!net || MASS_UNIT_TO_KG[net.unit.trim().toLowerCase()] === undefined) return undefined;
   return {
-    weight: net.weight * fraction.fraction,
+    weight: net.weight * fraction,
     unit: net.unit,
-    source: "drained_estimated",
+    source,
   };
+}
+
+/** Hva navnet, kategorien og ingredienslisten sier om væsken, eller undefined når varen ikke ligger i væske. */
+function liquidPacking(product: PricedProductInput): LiquidPacking | undefined {
+  const fromList = liquidPackingFromIngredients(product.ingredients);
+  if (isLiquidPacked(product.name)) return fromList ?? {};
+  return isCannedCategory(product.category) ? fromList : undefined;
+}
+
+/** Avrent vekt for en vare i væske: produsentens andel, ellers standardens når en regel gir lov. */
+function drainedWeightOf(
+  product: PricedProductInput,
+  packing: LiquidPacking,
+  ctx: PricePerKgContext,
+): ResolvedPackageWeight | undefined {
+  if (packing.fraction !== undefined) {
+    return weightWithoutLiquid(product, packing.fraction, "drained_share");
+  }
+  const standard = ctx.allowDrainedFraction ? drainedFractionFor(product.name) : undefined;
+  return standard && weightWithoutLiquid(product, standard.fraction, "drained_estimated");
+}
+
+/** Konsentrat i flaske: volumet er konsentratet, ikke kraften det gir. */
+const CONCENTRATE = /konsentr/iu;
+/** «10 terninger à 5 dl», «5 dl per terning»: volumet gjelder ikke hele pakningen. */
+const VOLUME_PER_PART = /(?<![\p{L}])(?:à|per|pr\.?)\s*(?:\d|terning|pose|beger)/iu;
+
+/** Hvor mye ferdig kraft raden selv sier at pakningen gir, i feltet eller navnet. */
+function statedYield(product: PricedProductInput): ResolvedPackageWeight | undefined {
+  if (CONCENTRATE.test(product.name) || VOLUME_PER_PART.test(product.name)) return undefined;
+  const field = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit });
+  if (field && baseSize(field)?.kind === "volume" && !conflictsWithName(field, product.name)) {
+    return field;
+  }
+  const inName = volumeInName(product.name);
+  return inName && { ...inName, source: "name" };
+}
+
+/** Hvor mye ferdig kraft pakningen gir: volumet raden selv oppgir, ellers det de andre butikkene er enige om. */
+function stockYield(product: PricedProductInput): ResolvedPackageWeight | undefined {
+  const { volume, unusable } = product.sharedYield ?? {};
+  if (unusable) return undefined;
+  return statedYield(product) ?? (volume && { ...volume, source: "other_store" });
+}
+
+/** Prisen per kilo ferdig kraft (#871). */
+function readyStockPricePerKg(
+  product: PricedProductInput,
+  ctx: PricePerKgContext,
+): ProductPricePerKgResult {
+  const pkg = stockYield(product);
+  if (!pkg) return { ok: false, reason: "stock_yield_unknown" };
+  const price = productToPricePerKg(
+    { currentPrice: product.currentPrice, weight: pkg.weight, weightUnit: pkg.unit },
+    ctx,
+  );
+  return { ...price, package: pkg };
+}
+
+/** De to størrelsene butikkene er klart uenige om. For ferdig kraft teller bare hvor mye kraft pakningen gir. */
+export function disputedPackageSizes(
+  product: PricedProductInput,
+  ctx: PricePerKgContext,
+): readonly [ParsedWeight, ParsedWeight] | undefined {
+  return ctx.readyStock ? product.sharedYield?.disputed : product.disputedSizes;
 }
 
 /**
  * Én felles vei fra en Kassalapp-vare til kr/kg, brukt av agentflyten, innhentingen og skriptene:
  *  1. Avrent vekt (navn, ellers Kassalapps beskrivelse, ellers en annen rad for samme strekkode) går foran
  *     nettovekten, fordi lake/olje ikke spises.
- *  2. Ligger varen i væske uten oppgitt avrent vekt, avvises den (`drained_weight_unknown`), med mindre en
- *     regel gir lov til standardens kildebelagte andel (ADR 0191).
+ *  2. Ligger varen i væske uten oppgitt avrent vekt, brukes andelen produsenten oppgir i ingredienslisten
+ *     (#870), ellers standardens kildebelagte andel når en regel gir lov (ADR 0191). Uten andel avvises varen
+ *     (`drained_weight_unknown`).
  *  3. Ellers pakkestørrelse fra felt eller navn; en bunt/potte/pakke regnes aldri som ett stykk, og en
  *     potteplantes vekt (med jord og potte) brukes aldri (`potted_plant`). Strider feltet klart mot navnet,
  *     brukes det ikke (`package_size_conflict`). Er butikkene klart uenige om
  *     størrelsen, brukes ingen av dem (`package_size_disputed`). Mangler størrelsen, eller står det
  *     bare «1 stk», gjelder den andre butikker er enige om
  *     for samme strekkode (`withSharedPackageSize`).
- * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet.
+ * Avrent vekt leses også fra beskrivelsen, men om varen ligger i væske avgjøres bare av navnet, eller av
+ * ingredienslisten når varen er hermetikk. Er ingrediensen ferdig kraft, gjelder bare volumet (`readyStock`).
  */
 export function productPricePerKg(
   product: PricedProductInput,
   ctx: PricePerKgContext = {},
 ): ProductPricePerKgResult {
   // Før alt annet: er pakningen omstridt, er også en anslått avrent vekt av den det.
-  if (product.disputedSizes) return { ok: false, reason: "package_size_disputed" };
+  if (disputedPackageSizes(product, ctx)) return { ok: false, reason: "package_size_disputed" };
+  if (ctx.readyStock) return readyStockPricePerKg(product, ctx);
   const drained = statedDrainedWeight(product) ?? product.sharedDrained;
+  const packing = product.sharedPacking ?? liquidPacking(product);
   let pkg: ResolvedPackageWeight | undefined;
   if (drained) {
     pkg = { ...drained, source: "drained" };
   } else if (product.drainedWeightUnclear) {
     return { ok: false, reason: "drained_weight_unknown" };
-  } else if (isLiquidPacked(product.name)) {
-    const estimated = ctx.allowDrainedFraction ? estimatedDrainedWeight(product) : undefined;
-    if (!estimated) return { ok: false, reason: "drained_weight_unknown" };
-    pkg = estimated;
+  } else if (packing) {
+    pkg = drainedWeightOf(product, packing, ctx);
+    if (!pkg) return { ok: false, reason: "drained_weight_unknown" };
   } else {
     pkg = resolveProductWeight({
       weight: product.weight,
@@ -689,19 +804,84 @@ function sharedDrainedWeight(offers: readonly PricedProductInput[]): SharedPacka
 const hasPrice = (offer: PricedProductInput): boolean =>
   (offer.currentPrice ?? currentPriceNok(offer) ?? null) !== null;
 
-/**
- * Minste og største størrelse når butikkene med ferske priser er klart uenige, ellers undefined. Rader uten
- * pris og gamle rader kan gjelde en annen pakning.
- */
+/** Radene med fersk pris. Rader uten pris og gamle rader kan gjelde en annen pakning. */
+const freshOffers = (offers: readonly PricedProductInput[]): PricedProductInput[] =>
+  splitByFreshness(offers.filter(hasPrice), currentPriceDate).fresh;
+
+/** Minste og største størrelse når butikkene med ferske priser er klart uenige, ellers undefined. */
 function disputedSizesOf(offers: readonly PricedProductInput[]): SharedPackage["disputedSizes"] {
-  const { fresh } = splitByFreshness(offers.filter(hasPrice), currentPriceDate);
-  return clearlyDifferent(fresh.flatMap((offer) => usableSize(offer) ?? []));
+  const sizes = freshOffers(offers).flatMap((offer) => usableSize(offer) ?? []);
+  return clearlyDifferent(sizes) ?? differentThings(sizes);
+}
+
+/**
+ * Så mange ganger kan kilo og liter for samme vare avvike. Matvarer veier fra omtrent 0,4 kg (gryn, iskrem) til
+ * 1,4 kg (honning) per liter. Er forskjellen større, gjelder tallene ulike ting, som 80 g terninger som gir
+ * 4 l buljong.
+ */
+const MASS_VOLUME_FACTOR = 4;
+
+/** Vekten og volumet når de ikke kan gjelde det samme, ellers undefined. */
+function differentThings(sizes: readonly ComparableSize[]): SharedPackage["disputedSizes"] {
+  const mass = sizes.find(({ base }) => base.kind === "mass");
+  const volume = sizes.find(({ base }) => base.kind === "volume");
+  if (!mass || !volume) return undefined;
+  const ratio = volume.base.amount / mass.base.amount;
+  return ratio > MASS_VOLUME_FACTOR || ratio < 1 / MASS_VOLUME_FACTOR
+    ? [mass.size, volume.size]
+    : undefined;
+}
+
+const comparableYield = (offer: PricedProductInput): ComparableSize[] => {
+  const size = statedYield(offer);
+  const base = size && baseSize(size);
+  return size && base ? [{ size: { weight: size.weight, unit: size.unit }, base }] : [];
+};
+
+/**
+ * Hvor mye ferdig kraft radene til sammen sier at pakningen gir:
+ *  - Kaller én butikk varen konsentrat, er utbyttet ukjent i alle.
+ *  - Oppgir én butikk volumet per terning, er det samme tallet hos en annen butikk heller ikke hele pakningen.
+ *  - Er butikkene klart uenige om volumet, er det omstridt, uansett hva de sier om vekten.
+ */
+function sharedYieldOf(offers: readonly PricedProductInput[]): SharedYield {
+  if (offers.some(({ name }) => CONCENTRATE.test(name))) return { unusable: true };
+  const volumes = offers.flatMap(comparableYield);
+  const parts = offers.flatMap(({ name }) => {
+    const part = VOLUME_PER_PART.test(name) ? volumeInName(name) : undefined;
+    return (part && baseSize(part)) ?? [];
+  });
+  if (volumes.some(({ base }) => parts.some((part) => isSameSize(base, part)))) {
+    return { unusable: true };
+  }
+  const disputed = clearlyDifferent(freshOffers(offers).flatMap(comparableYield));
+  if (disputed) return { disputed };
+  const volume = agreedSize(volumes);
+  return volume ? { volume } : {};
+}
+
+/** Hvor mye to oppgitte andeler kan avvike og fortsatt være den samme (avrunding). */
+const SAME_FRACTION_TOLERANCE = 0.02;
+
+/**
+ * Det radene sier om væsken, så samme strekkode regnes likt i alle butikkene, også der listen eller kategorien
+ * mangler. Er de uenige om andelen, er den ukjent.
+ */
+function sharedPackingOf(offers: readonly PricedProductInput[]): LiquidPacking | undefined {
+  const packings = offers.flatMap((offer) => liquidPacking(offer) ?? []);
+  if (packings.length === 0) return undefined;
+  const fractions = packings.flatMap(({ fraction }) => fraction ?? []);
+  if (fractions.length === 0) return {};
+  return Math.max(...fractions) - Math.min(...fractions) <= SAME_FRACTION_TOLERANCE
+    ? { fraction: Math.min(...fractions) }
+    : {};
 }
 
 /**
  * Det radene for samme strekkode sier om pakningen til sammen:
  *  - Oppgir noen av dem avrent vekt, avgjør den for alle butikkene (#807, `sharedDrainedWeight`).
- *  - Er butikkene klart uenige om størrelsen, merkes alle, så ingen av vektene brukes i det stille.
+ *  - Er butikkene klart uenige om størrelsen, eller kan ikke vekt og volum gjelde det samme (#871), merkes alle,
+ *    så ingen av tallene brukes i det stille.
  *  - Er alle som oppgir en størrelse, enige, får butikkene som mangler den, samme størrelse. Ikke for varer i
  *    lake, der nettovekt og avrent vekt blandes.
  * Gjelder ikke butikkenes egne koder. `offers` er samme strekkode i ulike butikker.
@@ -711,12 +891,15 @@ export function withSharedPackageSize<T extends PricedProductInput>(
   offers: readonly T[],
 ): Array<T & SharedPackage> {
   if (!isGlobalBarcode(ean?.trim() ?? "")) return [...offers];
-  const forAll = (shared: SharedPackage) => offers.map((offer) => ({ ...offer, ...shared }));
+  const sharedYield = sharedYieldOf(offers);
+  const forAll = (shared: SharedPackage) =>
+    offers.map((offer) => ({ ...offer, sharedYield, ...shared }));
   const drained = sharedDrainedWeight(offers);
   if (drained) return forAll(drained);
   const disputedSizes = disputedSizesOf(offers);
   if (disputedSizes) return forAll({ disputedSizes });
-  if (offers.some((offer) => isLiquidPacked(offer.name))) return [...offers];
+  const sharedPacking = sharedPackingOf(offers);
+  if (sharedPacking) return forAll({ sharedPacking });
   const sharedSize = agreedSize(offers.flatMap((offer) => usableSize(offer) ?? []));
-  return sharedSize ? forAll({ sharedSize }) : [...offers];
+  return forAll(sharedSize ? { sharedSize } : {});
 }

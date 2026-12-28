@@ -218,6 +218,10 @@ Pris fylles på samme måte, men valget er varer i Kassalapp i stedet for en fas
    (`weightSource: other_store`). Oppgir én rad avrent vekt, gjelder den for alle butikkene. Er butikkene klart
    uenige om vekten, ofte med og uten lake, avvises varen, og kandidaten viser begge vektene (ADR 0191). Velg da
    en annen vare. Svaret nevner butikker som ikke teller med, og hvorfor.
+   Hermetikk i væske regnes uten væsken, med andelen i ingredienslisten når avrent vekt ikke er oppgitt. Mangler
+   begge, avvises varen. Er ingrediensen ferdig kraft, regnes prisen av hvor mye kraft pakningen gir («Klar 4l»),
+   aldri av vekten på terningene. `packageWeightNote` på kandidaten sier når dette gjelder
+   ([ADR 20261228-zez8](../adr/20261228-zez8-pakningsvekten-er-den-maten-oppskriften-bruker.md)).
    `update_price` virker bare på ingredienser som har Kassalapp-pris (aldri over en redaktørs pris), og
    avvises med `review_pending` mens forrige prisendring for ingrediensen venter på kontroll.
    `price_candidates` er begrenset til 40 kall mot Kassalapp i minuttet (hvert søkeord bruker ett eller to, og

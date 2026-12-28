@@ -680,8 +680,9 @@ describe("pakningsstørrelse fra andre butikker (withSharedPackageSize)", () => 
       productPricePerKg(withSharedPackageSize("3083681127621", [drained, missing])[1]!),
     ).toMatchObject({ ok: true, package: { weight: 285, unit: "g", source: "drained" } });
     const brine = { name: "Fetaost i lake 400g", weight: 400, weight_unit: "g", currentPrice: 50 };
+    // Samme strekkode ligger i lake også der navnet ikke sier det.
     expect(productPricePerKg(withSharedPackageSize("7038010000737", [brine, missing])[1]!)).toEqual(
-      { ok: false, reason: "missing_weight" },
+      { ok: false, reason: "drained_weight_unknown" },
     );
   });
 });

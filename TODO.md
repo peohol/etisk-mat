@@ -183,6 +183,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       uenige om vekten, avvises ([#807](https://github.com/peohol/etisk-mat/issues/807),
       [#810](https://github.com/peohol/etisk-mat/issues/810), ADR 0191 pkt. 6–8). Prissøket viser samme kilopris
       som lagringen.
+- [x] Hermetikk i væske prises uten væsken, og ferdig kraft etter hvor mye kraft pakningen gir
+      ([#870](https://github.com/peohol/etisk-mat/issues/870),
+      [#871](https://github.com/peohol/etisk-mat/issues/871), ADR 20261228-zez8).
 - [x] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
       ([#786](https://github.com/peohol/etisk-mat/issues/786), ADR 20261226-n31x). Potetmos er hentet på nytt og
       kontrollert. Oppgaver om problemer som er borte, avbrytes av seg selv.

@@ -36,9 +36,17 @@ export const PriceObservation = z.object({
   packageWeight: z.number().positive(),
   packageUnit: z.string().min(1),
   /** Hvor pakkestørrelsen kom fra: strukturerte felt, varenavnet, oppgitt avrent vekt, avrent vekt
-   *  anslått med en kildebelagt andel etter regel (varer i lake, ADR 0191), eller størrelsen andre
-   *  butikker oppgir for samme strekkode. */
-  weightSource: z.enum(["field", "name", "drained", "drained_estimated", "other_store"]),
+   *  anslått med en kildebelagt andel etter regel (varer i lake, ADR 0191), avrent vekt regnet fra
+   *  andelen produsenten oppgir i ingredienslisten (#870), eller størrelsen andre butikker oppgir for
+   *  samme strekkode. */
+  weightSource: z.enum([
+    "field",
+    "name",
+    "drained",
+    "drained_estimated",
+    "drained_share",
+    "other_store",
+  ]),
   /** Hva kr/kg-omregningen bygde på. */
   basis: z.enum(["weight", "volume", "piece"]),
   /**
@@ -117,4 +125,9 @@ function isNewer(a: IngredientPriceSnapshot, b: IngredientPriceSnapshot): boolea
   const bt = Date.parse(b.createdAt);
   if (at !== bt) return at > bt;
   return a.id > b.id;
+}
+
+/** Gjelder pakningsvekten varen uten væsken den ligger i? */
+export function isDrainedWeight(source: PriceObservation["weightSource"]): boolean {
+  return source === "drained" || source === "drained_estimated" || source === "drained_share";
 }
