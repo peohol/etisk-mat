@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { z } from "zod";
 import { READER_VIEW_COOKIE } from "./frame-boot";
 import { isChanged, presetSetup, type Setup } from "./presets";
@@ -80,11 +80,37 @@ function takeSharedSetup(): Setup | null {
   return { ...shared, name: "Delt oppsett" };
 }
 
+const READER_VIEW_SECONDS = 120;
+const setReaderView = (seconds: number) => {
+  document.cookie = `${READER_VIEW_COOKIE}=1; path=/; SameSite=Lax; max-age=${seconds}`;
+};
+
+/** Leservisningen gjelder bare mens verkstedet er åpent, så en administrator har tilgangen sin ellers. */
+function useReaderView() {
+  // Må være satt før den første rammen lastes.
+  useLayoutEffect(() => {
+    const start = () => setReaderView(READER_VIEW_SECONDS);
+    const stop = () => setReaderView(0);
+    start();
+    const timer = window.setInterval(start, (READER_VIEW_SECONDS / 2) * 1000);
+    window.addEventListener("pageshow", start);
+    window.addEventListener("pagehide", stop);
+    window.addEventListener("focus", start);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pageshow", start);
+      window.removeEventListener("pagehide", stop);
+      window.removeEventListener("focus", start);
+      stop();
+    };
+  }, []);
+}
+
 /** `null` til nettleserens lagring er lest. */
 export function useSession() {
+  useReaderView();
   const [session, setSession] = useState<Session | null>(null);
   useEffect(() => {
-    document.cookie = `${READER_VIEW_COOKIE}=1; path=/; SameSite=Lax`;
     const saved = read(SESSION_KEY, sessionSchema) ?? FIRST_VISIT;
     const shared = takeSharedSetup();
     const first: Session = shared

@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Icon } from "@etisk-mat/ui";
 import { addPlannedRecipe, removePlannedRecipe } from "@/app/konto/shopping-list-actions";
+import { useExample } from "@/lib/example";
 
 /* «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (ADR 0086). Vises kun for
    innloggede brukere. Sender de manglende ingrediensene (det kortet viser under «x % dekket») som
@@ -17,6 +18,7 @@ export function AddToShoppingListButton({
   missingIngredientIds: string[];
   initialPlanned: boolean;
 }) {
+  const example = useExample();
   const [planned, setPlanned] = useState(initialPlanned);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -32,6 +34,7 @@ export function AddToShoppingListButton({
     setError(null);
     const next = !planned;
     setPlanned(next);
+    if (example) return;
     startTransition(async () => {
       const result = next
         ? await addPlannedRecipe(recipeId, missingIngredientIds)
