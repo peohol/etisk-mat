@@ -130,11 +130,10 @@ Steg-tekst og titler bruker **serif-display**. UI-tekst (etiketter, knapper) bru
   - Kjører: kantlinje `--em-data`, bakgrunn `--em-data-soft`, tekst `--em-data-ink`.
   - Ferdig: kantlinje `--em-warn-ink`, bakgrunn `--em-warn-soft`, tekst `--em-warn-ink`, viser «Ferdig!».
 
-**8. Avslutnings-hilsen** (når fullført)
-- Sentrert, fyller skjermen. Brandmerke (leire) øverst.
-- Serif-tekst (30px / 23px, `line-height 1.4`, `text-wrap: balance`):
-  «Måtte denne maten gi deg energi til å gjøre noe godt for andre og deg selv🙏»
-- Under: svak «Tar deg tilbake til oppskriftene …». Fade-in-animasjon (0.6s).
+**8. Avslutning** (når fullført)
+- Sentrert, fyller skjermen. Brandmerke (leire) øverst. Ingen hilsen; den i prototypen er tatt ut (Peder 28.12.2026).
+- Planlagt rett: kvitteringen «Registrert som laget» med «Til forsiden» og «Angre».
+- Ellers: rett tilbake til oppskriftene. Fade-in-animasjon (0.6s).
 
 ### Type-etiketter og chip-farge (StepKind → norsk + tone)
 | Kind | Etikett | Chip-tone |

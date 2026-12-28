@@ -167,6 +167,8 @@ Forsøket ble kjørt utenfor appen 27.12.2026. Hver rett hadde oppdiktet skår, 
 
 **Vurdering** er frivillig og kommer etter maten: smak, om man vil ha retten igjen, og eventuelt tid og vanskelighet. Appen maser ikke.
 
+På skjermen etter «Ferdig!» kan man raskt oppgi tidsbruk, opplevd vanskelighetsgrad og hvor god maten ble, men bare hvis man har valgt å føre slik statistikk (Peder 28.12.2026). Valget er av til man slår det på, og kan slås av igjen. Uten det viser skjermen bare kvitteringen.
+
 **Innsikt** er én kort oppsummering med antall registrerte måltider. Resten åpnes ved behov. Med færre enn ti registrerte måltider i en periode vises ingen utvikling.
 
 ### Dra-og-slipp
@@ -229,7 +231,7 @@ Hver leveranse kan brukes alene, slås av og kontrolleres for seg.
 | # | Leveranse | Brukeren får | Avhenger av |
 | --- | --- | --- | --- |
 | **1** | **Dagens middag** | Legg en rett på en dag, se den på forsiden, «Lag nå», «Ferdig!», angre | Ingenting |
-| 2 | Hverdagen endrer seg | Flytt, bytt, lås, rester, porsjoner, frivillig vurdering og «Ikke foreslå igjen» | 1 |
+| 2 | Hverdagen endrer seg | Flytt, bytt, lås, rester, porsjoner, valgfri statistikk etter matlagingen (tid, vanskelighet, smak) og «Ikke foreslå igjen» | 1 |
 | 3 | Handleliste fra planen | Varer per handledag, med forskjellen vist før lagring | 1, bruker #852 |
 | 4 | Opplysninger om retter | Feltene i del 2, verktøy for Kunnskap og samlet «Gjør synlig» | Kan gå parallelt med 1 |
 | 5 | Hele måltider | Kombinasjoner og enkle komponenter | 4, regler fra Kunnskap |
