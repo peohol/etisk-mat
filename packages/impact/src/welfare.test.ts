@@ -82,10 +82,9 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
     expect(byId.has("ing-mvt-parmesan")).toBe(false);
   });
 
-  it("pipeline-velferdskartet er nøyaktig kildedyr-seedets ing-mvt-oppføringer (ADR 0136)", () => {
-    const expected = INGREDIENT_WELFARE_SOURCES.filter((s) =>
-      s.ingredientId.startsWith("ing-mvt-"),
-    ).map((s) => s.ingredientId);
+  it("pipeline-velferdskartet er nøyaktig kildedyr-seedets oppføringer (ADR 0136)", () => {
+    const expected = INGREDIENT_WELFARE_SOURCES.map((s) => s.ingredientId);
+    expect(expected).toContain("ing-challah");
     expect([...pipelineWelfareEvidenceByIngredientId.keys()].sort()).toEqual(expected.sort());
   });
 

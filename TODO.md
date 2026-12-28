@@ -113,6 +113,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#922](https://github.com/peohol/etisk-mat/issues/922)).
 - [x] Databasen har de samme linjefeltene som oppskriftsfilene, og et spørsmål som er åpnet på nytt, forsvinner ikke i
       neste kjøring ([#924](https://github.com/peohol/etisk-mat/issues/924)).
+- [x] Bare egget i challah teller i dyrevelferden, og leseren får vite det når en sammensatt vare teller som helt
+      animalsk ([#928](https://github.com/peohol/etisk-mat/issues/928)).
 - [x] Hermetisk mais er en egen ingrediens fra Matvaretabellen 06.736, og en hermetisk linje får den hermetiske varen
       når begge finnes ([#913](https://github.com/peohol/etisk-mat/issues/913)).
 - [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med

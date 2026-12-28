@@ -349,3 +349,27 @@ describe("panert laks: bare det som fester seg, regnes som spist (#869)", () => 
     expect(coated.ingredientContributions[1]!.grams).toBeCloseTo(130.35, 1);
   });
 });
+
+describe("en vare som bare finnes i databasen, får dyrevelferd som andre varer", () => {
+  // For hånd (#928): 17,18 % av kaloriene er egg med 62, så brødet får 100·(0,8282 + 0,1718·√0,62)² = 92,83.
+  it("bare egget i challah teller", () => {
+    const view = viewOf({
+      ...corpus[0]!,
+      ingredients: [
+        {
+          ingredientId: "ing-challah",
+          displayQuantity: 160,
+          displayUnit: "g",
+          canonicalQuantity: 160,
+          canonicalUnit: "g",
+        },
+      ],
+    } as Recipe);
+    const welfare = view.scores.find(({ dimension }) => dimension === "welfare");
+    expect(welfare?.value).toBeCloseTo(92.83, 1);
+    expect(welfare?.explanation.notices).toEqual([
+      "Bare egget i challah teller som animalsk. Andelen er anslått fra brioche.",
+    ]);
+    expect(view.welfareGapIngredientIds).toEqual([]);
+  });
+});
