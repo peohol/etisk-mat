@@ -46,7 +46,7 @@ export const ReviewIssueKind = z.enum([
   "missing_weight", // linjen har mengde, men den kan ikke regnes om til gram («1 pakke spinat»)
   "missing_servings", // kilden oppgir ikke antall porsjoner, så tallet er et anslag
   "missing_ingredient", // kilden eller et steg bruker en ingrediens som ikke står på listen (#769)
-  "uncertain_edible_weight", // vekten kan være med bein eller skall, som ikke spises (#868)
+  "uncertain_edible_weight", // vekten kan være med bein, skall eller væske, som ikke spises (#868, #910)
   "uncertain_coating", // maten vendes i mel eller strø, og bare noe av det fester seg (#869)
   "source_deviation", // oppskriften avviker fra kilden; registreres av Dev, ikke av kjøringen (#881)
 ]);
@@ -384,7 +384,7 @@ function refineResolutionPayload(
  *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
  *  - porsjoner som ikke står i kilden: sett et anslag, kjør på nytt;
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
- *  - vekt som kan være med bein eller skall: avgjør hvor mye av den som spises;
+ *  - vekt som kan være med bein, skall eller væske: avgjør hvor mye av den som spises;
  *  - panering: avgjør hvilke linjer som er maten, melet og strøet;
  *  - avvik fra kilden: rett notat, mengde og/eller steg etter kildens ord;
  *  - manglende ingrediens: legg til linjen, rett steg, avvis, kjør på nytt;
@@ -577,12 +577,13 @@ export function matchChoicePayload(
 
 /** `structuredPayload` for `set_edible_weight`: avgjørelsen, bundet til linjen den ble tatt for. */
 export function edibleWeightPayload(
-  { fraction, foodId }: LineEdibleWeight,
+  { fraction, foodId, productEan }: LineEdibleWeight,
   { ingredientId, sourceLines }: MatchChoiceLine,
 ): Record<string, unknown> {
   return {
     fraction,
     ...(foodId !== undefined ? { foodId } : {}),
+    ...(productEan !== undefined ? { productEan } : {}),
     line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) },
   };
 }

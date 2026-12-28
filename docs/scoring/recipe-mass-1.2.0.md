@@ -63,6 +63,7 @@ Tallet er et anslag, og leseren ser det merket slik.
 
 ## Versjoner
 
+- **[1.3.0](recipe-mass-1.3.0.md) (28.12.2026):** væsken i hermetikk trekkes fra.
 - **1.2.0 (28.12.2026):** bare panering som fester seg, regnes med
   ([ADR 20261228-v9z5](../adr/20261228-v9z5-av-panering-regnes-bare-det-som-fester-seg.md)).
 - **1.1.0 (28.12.2026):** vekt oppgitt med bein eller skall regnes om.

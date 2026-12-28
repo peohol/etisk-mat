@@ -172,7 +172,9 @@ describe("oppskriftene i køen (#674)", () => {
     const wrong = committed.flatMap(({ recipe }) =>
       recipe.ingredients.flatMap(({ ingredientId, edibleWeight }) => {
         if (edibleWeight === undefined) return [];
-        const { foodId, fraction } = edibleWeight;
+        const { foodId, fraction, productEan } = edibleWeight;
+        // Andelen fra en butikkvare (#910) står ikke i en fil, men må være under 1.
+        if (productEan !== undefined) return fraction < 1 ? [] : [`${recipe.id}: ${ingredientId}`];
         const expected = foodId === undefined ? 1 : ediblePartFor(foodId)?.fraction;
         return expected === fraction ? [] : [`${recipe.id}: ${ingredientId}`];
       }),

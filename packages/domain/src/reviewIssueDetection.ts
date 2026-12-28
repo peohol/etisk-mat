@@ -8,7 +8,7 @@ import {
   isEquipmentMentioned,
 } from "./equipment";
 import { coatingContextLines, undecidedCoatingPosition } from "./coating";
-import { needsEdibleWeightDecision } from "./edibleWeight";
+import { lineWeightIncludesLiquid, needsEdibleWeightDecision } from "./edibleWeight";
 import type { Ingredient } from "./ingredient";
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
@@ -59,7 +59,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_servings: "Kilden oppgir ikke antall porsjoner",
   missing_ingredient: "Ingrediens mangler på listen",
   source_deviation: "Avviker fra kilden",
-  uncertain_edible_weight: "Uklart om vekten er med bein eller skall",
+  uncertain_edible_weight: "Uklart om vekten er med bein, skall eller væske",
   uncertain_coating: "Uklart hvor mye av paneringen som spises",
 };
 
@@ -248,7 +248,7 @@ export function detectMissingWeightReviewIssues(
 }
 
 /**
- * Vekter som kan være med bein eller skall (#868). Næring og klima gjelder det som spises, så en slik vekt
+ * Vekter som kan være med bein, skall (#868) eller væske (#910). Næring og klima gjelder det som spises, så en slik vekt
  * må avgjøres før publisering: enten hvor mye av den som spises, eller at alt spises. En linje som alt er
  * avgjort (`edibleWeight`), meldes ikke igjen. Eksempeldata publiseres aldri. Ren funksjon.
  */
@@ -270,7 +270,7 @@ export function detectUncertainEdibleWeightReviewIssues(
         linePosition,
         kind: "uncertain_edible_weight",
         explanation:
-          `Vekten av «${ingredient.canonicalName}» (${line.canonicalQuantity} g) kan være med bein eller skall. ` +
+          `Vekten av «${ingredient.canonicalName}» (${line.canonicalQuantity} g) kan være med ${lineWeightIncludesLiquid(line) ? "væsken i boksen" : "bein eller skall"}. ` +
           "Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
         detectedAt,
         context: {

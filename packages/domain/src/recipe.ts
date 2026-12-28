@@ -148,7 +148,7 @@ export const RecipeIngredient = z
      */
     confirmedIngredientId: Id.optional(),
     /**
-     * Hvor mye av den oppgitte vekten som spises, når vekten kan være med bein eller skall (#868). Uten
+     * Hvor mye av den oppgitte vekten som spises, når vekten kan være med bein, skall (#868) eller væske (#910). Uten
      * feltet gjelder regelen i `lineEdibleWeight`. Settes av beslutningen `set_edible_weight`, aldri av
      * en modell.
      */

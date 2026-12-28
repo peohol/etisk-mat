@@ -364,7 +364,7 @@ export interface IngredientContribution {
 
 /**
  * Det som spises av linjen, når det er mindre enn oppskriften oppgir: panering som fester seg (#869) og vekt
- * med bein eller skall (#868). Tom for alle andre linjer. `line` må ha andelen fra `buildEffectiveRecipe`.
+ * med bein, skall (#868) eller væske (#910). Tom for alle andre linjer. `line` må ha andelen fra `buildEffectiveRecipe`.
  */
 function edibleView(
   line: RecipeIngredient,
@@ -383,8 +383,9 @@ function edibleView(
   if (lineEdibleWeight(line, ingredient).basis === "edible") return {};
   const { grams } = resolveIngredientMassGrams(line, ingredient);
   if (grams === undefined) return {};
-  const without =
-    ingredient.category === "kjøtt"
+  const without = line.edibleWeight?.productEan
+    ? "uten væske"
+    : ingredient.category === "kjøtt"
       ? "uten bein"
       : ingredient.category === "fisk_skalldyr"
         ? "uten bein og skall"
@@ -545,7 +546,7 @@ export interface RecipeIngredientView {
   canonicalMl?: number;
   category: IngredientCategory;
   /**
-   * Satt når vekten på linjen er med bein eller skall (#868): det som spises, i gram ved oppskriftens base,
+   * Satt når vekten på linjen er med bein, skall (#868) eller væske (#910): det som spises, i gram ved oppskriftens base,
    * og hva som er trukket fra. Næring og klima er regnet av dette.
    */
   edible?: { grams: number; without: string };

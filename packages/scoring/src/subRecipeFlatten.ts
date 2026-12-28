@@ -314,7 +314,7 @@ function flattenLines(
             displayUnit: subLine.canonicalUnit,
             canonicalQuantity: scaledQty,
             canonicalUnit: subLine.canonicalUnit,
-            // Er vekten med bein eller skall uten kjent andel, må den fortsatt være ukjent.
+            // Er vekten med bein, skall eller væske uten kjent andel, må den fortsatt være ukjent.
             note: subLine.note,
             form: subLine.form,
             condition: subLine.condition,

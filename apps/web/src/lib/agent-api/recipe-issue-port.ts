@@ -6,6 +6,7 @@ import {
   canRescoreCandidate,
   currentRecipeReviewDecisions,
   edibleWeightPayload,
+  LineEdibleWeight,
   matchChoicePayload,
   pendingReviewIssues,
   resolutionAppliesToIssue,
@@ -56,7 +57,7 @@ import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
 import { loadRecipeViewer } from "@/lib/recipe-data";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
-import { loadPackageWeight } from "./gap-fill-price";
+import { loadDrainedShare, loadPackageWeight } from "./gap-fill-price";
 import { lookupGramPerBreadSlice, lookupMassFacts } from "./mass-facts";
 import { recipeRunHistory, requestPipelineRun, rerunsInProgress } from "./pipeline-run";
 
@@ -249,6 +250,7 @@ async function findOpen(issueId: string) {
  * Ingrediensen i `choose_match` og `add_ingredient` løses mot korpuset, så linjen aldri får en ukjent id.
  * Linjens egen ingrediens kan alltid velges: da bekreftes koblingen (#713). Valget bindes til linjen.
  * Andelen i `set_edible_weight` leses på nytt fra Matvaretabellen, og bindes til linjen på samme måte (#868).
+ * Er den hentet fra en butikkvare (#910), gjelder andelen koden leste da løsningen ble foreslått.
  */
 function normalize(
   proposal: ProposedRecipeResolution,
@@ -265,16 +267,16 @@ function normalize(
   const line =
     issue.linePosition === undefined ? undefined : recipe.ingredients[issue.linePosition];
   if (proposal.action === "set_edible_weight") {
-    const foodId = proposal.structuredPayload?.foodId;
-    const fraction = typeof foodId === "string" ? ediblePartFor(foodId)?.fraction : 1;
-    return line && fraction !== undefined
-      ? {
-          ...proposal,
-          structuredPayload: edibleWeightPayload(
-            { fraction, ...(typeof foodId === "string" ? { foodId } : {}) },
-            line,
-          ),
-        }
+    const { foodId, productEan, fraction } = proposal.structuredPayload ?? {};
+    const weight = LineEdibleWeight.safeParse(
+      typeof productEan === "string"
+        ? { fraction, productEan }
+        : typeof foodId === "string"
+          ? { fraction: ediblePartFor(foodId)?.fraction, foodId }
+          : { fraction: 1 },
+    );
+    return line && weight.success
+      ? { ...proposal, structuredPayload: edibleWeightPayload(weight.data, line) }
       : null;
   }
   if (proposal.action === "set_coating") {
@@ -728,6 +730,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
     },
 
     packageWeight: loadPackageWeight,
+
+    drainedShare: loadDrainedShare,
 
     async openLineIssues(candidateId) {
       // Åpne linjeproblemer for oppskriften, med en eventuell lagret (ikke innført) beslutning.

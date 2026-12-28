@@ -66,6 +66,8 @@ export interface RecipeIngredientRow {
   edible_fraction: number | null;
   /** Matvaren i Matvaretabellen andelen er hentet fra. */
   edible_fraction_food_id: string | null;
+  /** Strekkoden til butikkvaren andelen uten væske er hentet fra (#910). */
+  edible_fraction_ean: string | null;
   /** Linjens rolle i en panering (#869). NULL = ikke panering, eller ikke avgjort. */
   coating_role: string | null;
 }
@@ -102,6 +104,7 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
     form: ingredient.form ?? null,
     edible_fraction: ingredient.edibleWeight?.fraction ?? null,
     edible_fraction_food_id: ingredient.edibleWeight?.foodId ?? null,
+    edible_fraction_ean: ingredient.edibleWeight?.productEan ?? null,
     coating_role: ingredient.coating?.role ?? null,
   };
 }
@@ -182,6 +185,7 @@ export function fromRecipeRow(
             edibleWeight: {
               fraction: line.edible_fraction,
               foodId: line.edible_fraction_food_id ?? undefined,
+              productEan: line.edible_fraction_ean ?? undefined,
             },
           }
         : {}),

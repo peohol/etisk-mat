@@ -72,7 +72,10 @@
         "condition": "hermetisert",
         "sourceLines": [
           "10 oz (280 g) can of mushroom pieces, drained"
-        ]
+        ],
+        "edibleWeight": {
+          "fraction": 1
+        }
       },
       {
         "ingredientId": "ing-mvt-laurbaerblad",
