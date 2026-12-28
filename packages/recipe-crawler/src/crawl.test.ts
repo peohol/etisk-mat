@@ -289,7 +289,7 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
         headers: retryAfter === undefined ? {} : { "Retry-After": retryAfter },
       });
 
-    it("venter så lenge kilden ber om, og prøver én gang til", async () => {
+    it("venter så lenge kilden ber om, og prøver igjen", async () => {
       const sleep = vi.fn(async () => {});
       const result = await crawl([refusal("7")], sleep);
       expect(result.items).toHaveLength(1);
@@ -308,8 +308,22 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
       expect(sleep.mock.calls).toEqual([[60]]);
     });
 
-    it("gir seg etter ett nytt forsøk", async () => {
-      await expect(crawl([refusal("1"), refusal("1")], async () => {})).rejects.toThrow("429");
+    it("venter lenger for hver avvisning, og får siden til slutt", async () => {
+      const sleep = vi.fn(async () => {});
+      const result = await crawl([refusal(), refusal(), refusal()], sleep);
+      expect(result.items).toHaveLength(1);
+      expect(sleep.mock.calls).toEqual([[60], [120], [120]]);
+    });
+
+    it("gir seg etter tre nye forsøk", async () => {
+      const sleep = vi.fn(async () => {});
+      await expect(
+        crawl(
+          Array.from({ length: 4 }, () => refusal("10")),
+          sleep,
+        ),
+      ).rejects.toThrow("429");
+      expect(sleep.mock.calls).toEqual([[10], [20], [40]]);
     });
 
     it("venter ikke når kilden vil ha en lang pause", async () => {

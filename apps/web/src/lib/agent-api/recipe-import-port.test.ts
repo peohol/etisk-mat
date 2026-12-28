@@ -7,7 +7,23 @@ vi.mock("server-only", () => ({}));
 
 const submissions: RecipeSubmission[] = [];
 vi.mock("@/lib/supabase/recipe-submission", () => ({
-  getRecipeSubmissionRepository: () => ({ list: async () => submissions }),
+  getRecipeSubmissionRepository: () => ({
+    list: async () => submissions,
+    create: async (submission: RecipeSubmission) => {
+      if (submission.sourceUrl === failingUrl) throw new Error("databasen svarte ikke");
+      submissions.push(submission);
+      return submission;
+    },
+  }),
+}));
+let failingUrl: string | undefined;
+const queued: Array<{ kind: string; subjectId: string }> = [];
+vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({}) }));
+vi.mock("@etisk-mat/agent-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@etisk-mat/agent-api")>()),
+  createSupabaseAgentApiPorts: () => ({
+    queue: { enqueue: async (task: (typeof queued)[number]) => void queued.push(task) },
+  }),
 }));
 const locks: Array<{ id: string; candidateId: string; baseline: string; requestedAt: string }> = [];
 vi.mock("@/lib/supabase/recipe-rerun-requests", () => ({
@@ -65,6 +81,8 @@ beforeEach(() => {
   submissions.length = 0;
   locks.length = 0;
   triggers.length = 0;
+  queued.length = 0;
+  failingUrl = undefined;
   triggerOutcome = "sent";
 });
 
@@ -125,5 +143,94 @@ describe("nye oppskrifter fra admin (ADR 0188)", () => {
       outcome: "already_running",
     });
     expect((await port.get("sub-venter"))?.runRequestedAt).toBe("2026-12-10T11:00:00Z");
+  });
+});
+
+describe("bestilte oppskriftslenker (ADR 20261228-mpzw)", () => {
+  const page = (title: string) => `https://en.wikibooks.org/wiki/Cookbook:${title}`;
+  const order = "cmsg_012YDkr8PxKh53tRsbUd";
+  const submit = (...urls: string[]) =>
+    createWebRecipeImportPort().submitLinks({ urls, orderMessageId: order, submittedBy: "Dev" });
+
+  it("lagrer hver side én gang, sporbart til bestillingen, og ber om én kjøring for alle", async () => {
+    const result = await submit(page("Ny_Rett"), page("Ny%20Rett"), page("Annen_Rett"));
+    expect(result).toMatchObject({
+      ok: true,
+      submitted: [{ url: page("Ny_Rett") }, { url: page("Annen_Rett") }],
+      alreadyKnown: [],
+      failed: [],
+      run: "sent",
+    });
+    expect(submissions).toHaveLength(2);
+    expect(submissions[0]).toMatchObject({
+      rawText: page("Ny_Rett"),
+      sourceUrl: page("Ny_Rett"),
+      submittedBy: "Dev",
+      note: expect.stringContaining(order),
+      status: "inbox",
+    });
+    expect(triggers).toHaveLength(1);
+    for (const { id } of submissions) expect(triggers[0]).toContain(id);
+    expect(queued.map(({ kind, subjectId }) => [kind, subjectId])).toEqual(
+      submissions.map(({ id }) => ["import_recipe", id]),
+    );
+  });
+
+  it("sender ingen inn når én lenke er til noe annet enn en godkjent oppskriftskilde", async () => {
+    const others = [
+      "https://www.allrecipes.com/recipe/1",
+      "https://www.etiskmat.no/oppskrifter/x",
+      "https://en.wikibooks.org/wiki/Chess",
+      "https://en.wikibooks.org.example.com/wiki/Cookbook:Falafel",
+    ];
+    expect(await submit(page("Ny_Rett"), ...others)).toEqual({
+      ok: false,
+      code: "source_not_approved",
+      notApproved: others,
+    });
+    expect(submissions).toEqual([]);
+    expect(triggers).toEqual([]);
+  });
+
+  it("kan gjentas: kjente sider sendes ikke inn igjen, men en forkastet kan", async () => {
+    submissions.push(
+      submission("sub-venter", { sourceUrl: page("Venter") }),
+      submission("sub-forkastet", { sourceUrl: page("Forkastet"), status: "discarded" }),
+    );
+    expect(await submit(page("Venter"), page("Lenket_Suppe"))).toMatchObject({
+      ok: true,
+      submitted: [],
+      alreadyKnown: [
+        { url: page("Venter"), submissionId: "sub-venter", state: "waiting_for_intake" },
+        { url: page("Lenket_Suppe"), submissionId: null, state: "in_pipeline" },
+      ],
+      run: null,
+    });
+    expect(submissions).toHaveLength(2);
+    expect(triggers).toEqual([]);
+    expect(await submit(page("Forkastet"))).toMatchObject({ submitted: [{}], run: "sent" });
+  });
+
+  it("lar høyst ti innsendinger vente samtidig", async () => {
+    for (let index = 0; index < 9; index++) {
+      submissions.push(submission(`sub-${index}`, { sourceUrl: page(`Side_${index}`) }));
+    }
+    expect(await submit(page("Ny_A"), page("Ny_B"))).toEqual({
+      ok: false,
+      code: "too_many_waiting",
+      waiting: 9,
+    });
+    expect(submissions).toHaveLength(9);
+    expect(await submit(page("Side_1"), page("Ny_A"))).toMatchObject({ submitted: [{}] });
+  });
+
+  it("melder fra om lenker som ikke ble lagret, og kjører de andre", async () => {
+    failingUrl = page("Feiler");
+    expect(await submit(page("Feiler"), page("Ny_Rett"))).toMatchObject({
+      ok: true,
+      submitted: [{ url: page("Ny_Rett") }],
+      failed: [page("Feiler")],
+      run: "sent",
+    });
   });
 });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dispatch } from "./dispatch";
-import type { RecipeImportPort, RecipeImportView } from "./recipeImports";
+import type { RecipeImportPort, RecipeImportView, SubmitLinksOutcome } from "./recipeImports";
 import { fakePorts, KEY_FOR, memoryQueue } from "./testPorts";
 
 const TOKEN = "5d2f0c1a-7b3e-4f6a-9c8d-1e2f3a4b5c6d";
@@ -24,6 +24,10 @@ function setup(views: RecipeImportView[]) {
   const { queue, tasks, claim } = memoryQueue(base.ports.queue);
   const imports = new Map(views.map((item) => [item.submissionId, item]));
   const runs: string[][] = [];
+  const submitCalls: Array<Parameters<RecipeImportPort["submitLinks"]>[0]> = [];
+  const submitOutcome: { current: SubmitLinksOutcome } = {
+    current: { ok: true, submitted: [], alreadyKnown: [], failed: [], run: null },
+  };
   const released: Array<{ taskId: string; reason: string; note: string | null }> = [];
   const port: RecipeImportPort = {
     list: async () => [...imports.values()],
@@ -34,6 +38,10 @@ function setup(views: RecipeImportView[]) {
         imports.set(id, { ...imports.get(id)!, runRequestedAt: NOW.toISOString() });
       }
       return { outcome: "sent" };
+    },
+    submitLinks: async (input) => {
+      submitCalls.push(input);
+      return submitOutcome.current;
     },
   };
   const ports = {
@@ -66,7 +74,7 @@ function setup(views: RecipeImportView[]) {
   };
   const enqueue = () =>
     dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_import_tasks" });
-  return { ports, tasks, runs, released, imports, follow, enqueue };
+  return { ports, tasks, runs, released, imports, follow, enqueue, submitCalls, submitOutcome };
 }
 
 beforeEach(() => {
@@ -144,6 +152,60 @@ describe("nye oppskrifter fra admin i agentkøen (ADR 0188)", () => {
     expect(await follow("a")).toMatchObject({
       ok: true,
       data: { state: "in_pipeline", candidate: { candidateId: "cand-1" }, completed: true },
+    });
+  });
+});
+
+describe("bestilte oppskriftslenker (ADR 20261228-mpzw)", () => {
+  const url = "https://en.wikibooks.org/wiki/Cookbook:Falafel";
+  const order = { urls: [url], orderMessageId: "cmsg_012YDkr8PxKh53tRsbUd" };
+  const submit = (ports: ReturnType<typeof setup>["ports"], key: string, input: unknown) =>
+    dispatch(ports, key, { action: "submit_recipe_links", input });
+
+  it("er bare for koordinatoren", async () => {
+    const { ports, submitCalls } = setup([]);
+    for (const key of [KEY_FOR.les, KEY_FOR.kunnskap, KEY_FOR.kontroll]) {
+      expect(await submit(ports, key, order)).toMatchObject({ code: "forbidden" });
+    }
+    expect(submitCalls).toEqual([]);
+  });
+
+  it("krever bestillingen, og tar ikke imot oppskriftstekst eller mer enn ti lenker", async () => {
+    const { ports, submitCalls } = setup([]);
+    for (const input of [
+      { urls: [url] },
+      { ...order, orderMessageId: "https://github.com/peohol/etisk-mat/issues/1" },
+      { ...order, rawText: "2 egg" },
+      { ...order, urls: [] },
+      { ...order, urls: Array.from({ length: 11 }, (_, index) => `${url}_${index}`) },
+    ]) {
+      expect(await submit(ports, KEY_FOR.koordinator, input)).toMatchObject({
+        code: "invalid_input",
+      });
+    }
+    expect(submitCalls).toEqual([]);
+  });
+
+  it("sender lenkene videre med hvem som sendte dem, og sier hva som skjedde", async () => {
+    const { ports, submitCalls, submitOutcome } = setup([]);
+    submitOutcome.current = {
+      ok: true,
+      submitted: [{ url, submissionId: "sub-1" }],
+      alreadyKnown: [],
+      failed: [],
+      run: "sent",
+    };
+    expect(await submit(ports, KEY_FOR.koordinator, order)).toMatchObject({
+      ok: true,
+      data: { submitted: [{ submissionId: "sub-1" }], run: "sent" },
+    });
+    expect(submitCalls).toEqual([{ ...order, submittedBy: expect.any(String) }]);
+
+    submitOutcome.current = { ok: false, code: "source_not_approved", notApproved: [url] };
+    expect(await submit(ports, KEY_FOR.koordinator, order)).toMatchObject({
+      ok: false,
+      code: "source_not_approved",
+      details: { notApproved: [url] },
     });
   });
 });

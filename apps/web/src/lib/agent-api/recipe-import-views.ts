@@ -39,6 +39,12 @@ async function loadSubmissions(): Promise<RecipeSubmission[]> {
   return repo ? repo.list() : [];
 }
 
+const describeCandidate = (candidate: PipelineCandidateView): RecipeImportView["candidate"] => ({
+  candidateId: candidate.id,
+  status: candidate.status,
+  recipeTitle: loadCandidateRecipe(candidate.id)?.title ?? candidate.sourceTitle ?? null,
+});
+
 function describe(
   submission: RecipeSubmission,
   candidates: CandidateIndex,
@@ -65,19 +71,13 @@ function describe(
     sourceTitle: submission.sourceTitle ?? null,
     submittedAt: submission.createdAt,
     state,
-    candidate: candidate
-      ? {
-          candidateId: candidate.id,
-          status: candidate.status,
-          recipeTitle: loadCandidateRecipe(candidate.id)?.title ?? candidate.sourceTitle ?? null,
-        }
-      : null,
+    candidate: candidate ? describeCandidate(candidate) : null,
     runRequestedAt: requested.get(submission.id) ?? null,
   };
 }
 
-/** Alle innsendinger med hvor de er nå. Kaster ved lagringsfeil. */
-export async function loadRecipeImportViews(): Promise<RecipeImportView[]> {
+/** Alle innsendinger med hvor de er nå, og kandidatene de er slått opp mot. Kaster ved lagringsfeil. */
+async function loadImports() {
   const [submissions, requests] = await Promise.all([
     loadSubmissions(),
     listRunRequests(intakeDeadline()),
@@ -90,5 +90,48 @@ export async function loadRecipeImportViews(): Promise<RecipeImportView[]> {
       .map((request) => [request.id, request.requestedAt] as const),
   );
   const candidates = indexCandidates(loadPipelineAdminData().candidates);
-  return submissions.map((submission) => describe(submission, candidates, requested));
+  const imports = submissions.map((submission) => ({
+    submission,
+    view: describe(submission, candidates, requested),
+  }));
+  return { imports, candidates };
+}
+
+/** Alle innsendinger med hvor de er nå. Kaster ved lagringsfeil. */
+export async function loadRecipeImportViews(): Promise<RecipeImportView[]> {
+  return (await loadImports()).imports.map(({ view }) => view);
+}
+
+/** Hvor en kildeside alt er. `submissionId` er `null` når den er hentet uten en innsending. */
+export type KnownPage = Pick<RecipeImportView, "state" | "candidate"> & {
+  submissionId: string | null;
+};
+
+/**
+ * Oppslag på kildesidens adresse, og hvor mange innsendinger som venter på inntak. En forkastet innsending uten
+ * kandidat regnes ikke som kjent, så siden kan sendes inn på nytt. Kaster ved lagringsfeil.
+ */
+export async function loadKnownPages(): Promise<{
+  find: (url: string) => KnownPage | undefined;
+  waiting: number;
+}> {
+  const { imports, candidates } = await loadImports();
+  const pages = new Map<string, KnownPage>();
+  for (const [key, candidate] of candidates.bySourceUrl) {
+    pages.set(key, {
+      submissionId: null,
+      state: "in_pipeline",
+      candidate: describeCandidate(candidate),
+    });
+  }
+  for (const { submission, view } of imports) {
+    const route = submissionRoute(submission);
+    if (route.kind !== "approved_link" || view.state === "discarded") continue;
+    const { submissionId, state, candidate } = view;
+    pages.set(normalizeSourceUrlKey(route.page.url), { submissionId, state, candidate });
+  }
+  return {
+    find: (url) => pages.get(normalizeSourceUrlKey(url)),
+    waiting: imports.filter(({ view }) => view.state === "waiting_for_intake").length,
+  };
 }

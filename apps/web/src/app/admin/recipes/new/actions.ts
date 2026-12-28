@@ -5,13 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buildRecipeSubmission, type RecipeSubmission } from "@etisk-mat/domain";
 import { submissionRoute } from "@etisk-mat/recipe-crawler";
-import { createSupabaseAgentApiPorts, importFollowUpTask } from "@etisk-mat/agent-api";
 import { DRAFT_SUBMISSION_FIELD } from "@/lib/form-draft/field";
 import { parseSubmissionId } from "@/lib/form-draft/draft";
-import { requestPipelineRun } from "@/lib/agent-api/pipeline-run";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { submitRecipes } from "@/lib/agent-api/submit-recipes";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
-import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
 
 /**
  * Felles avslutning: revalidér «Ny oppskrift»-siden og hopp tilbake med status-flagg. Ved lagret
@@ -42,9 +39,6 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
 
   if (!rawText && !sourceUrl.trim()) finish("empty");
 
-  const repo = getRecipeSubmissionRepository();
-  if (!repo) finish("nostore");
-
   let submission: RecipeSubmission | undefined;
   try {
     submission = buildRecipeSubmission(
@@ -62,54 +56,20 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
   if (route.kind === "external") finish("external");
   if (route.kind === "own" && submission.rawText === submission.sourceUrl) finish("empty");
 
-  try {
-    await repo.create(submission);
-  } catch {
-    finish("error");
-  }
-  // Hendelse-trigging (ADR 0155/0158): varsle utførerens «kjør nå»-API så kjøringen starter uten
-  // manuell hånd. Best-effort ETTER at innsendingen er trygt lagret. Vi AVVENTER varselet (bundet av
-  // en 5 s timeout, kaster aldri) i stedet for å legge det i `after()`: på Vercel kan post-respons-
-  // arbeid («after») fryses/forkastes når funksjonen avsluttes, så varselet ble aldri sendt. Ved å
-  // avvente det her får vi også vite UTFALLET og kan vise admin i klartekst om varslingen virket –
-  // uten at admin må lese serverlogger. Tidsplan-triggeren er uansett fallback (ingenting går tapt).
-  // Er en kjøring alt i gang, bestilles ingen ny: innsendingen tas med i den neste.
-  const trigger = await requestPipelineRun(
-    { submissionIds: [submission.id] },
-    "Ny oppskrift i innboksen.",
-    "Admin (ny oppskrift)",
-  ).catch(() => ({ outcome: "failed" as const }));
-  await enqueueImportFollowUp(submission);
+  const result = await submitRecipes([submission], {
+    reason: "Ny oppskrift i innboksen.",
+    requestedBy: "Administrator i appen (ny oppskrift)",
+  });
+  if (!result) finish("nostore");
+  if (result.failed.length > 0) finish("error");
   finish(
-    trigger.outcome === "sent"
+    result.run === "sent"
       ? "ok_sent"
-      : trigger.outcome === "already_running"
+      : result.run === "already_running"
         ? "ok_waiting"
-        : trigger.outcome === "failed"
+        : result.run === "failed"
           ? "ok_failed"
           : "ok_unconfigured",
     draftId,
   );
-}
-
-/**
- * Oppfølging i agentkøen (ADR 0188, trinn E): en `import_recipe`-oppgave følger med på at innsendingen
- * kommer inn i pipelinen, og ber om en ny kjøring hvis varselet til utføreren ikke virket. Utføreren er
- * fortsatt den som importerer. Best-effort: innsendingen er lagret, så en feil her stopper ikke admin.
- */
-async function enqueueImportFollowUp(submission: RecipeSubmission): Promise<void> {
-  const client = createSupabaseAdminClient();
-  if (!client) return;
-  try {
-    await createSupabaseAgentApiPorts(client).queue.enqueue(
-      importFollowUpTask(
-        { submissionId: submission.id, sourceTitle: submission.sourceTitle ?? null },
-        "Administrator i appen (ny oppskrift)",
-      ),
-    );
-  } catch (error) {
-    console.warn(
-      `[recipe-imports] oppfølgingsoppgaven ble ikke opprettet: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
 }
