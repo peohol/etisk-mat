@@ -1,6 +1,5 @@
 import "server-only";
-import type {
-  Recipe} from "@etisk-mat/domain";
+import type { Recipe } from "@etisk-mat/domain";
 import {
   gapDimensionKey,
   isRecipeHeldBack,
@@ -64,7 +63,7 @@ export async function loadRecipeDataGapsByCandidate(
   ]);
   // Et helt krydder i stykk (laurbærblad) trenger ikke vekt når en avgjort regel sier det (ADR 0190 pkt. 8).
   const needsWeight = (line: UnresolvedWeightLine) =>
-    !(line.reason === "missing_canonical_mass" && ruleAllowsCountedSpiceWithoutWeight(rules, line));
+    !ruleAllowsCountedSpiceWithoutWeight(rules, line);
   const recipesById = pipelineRecipesById();
   const gapByIngredientId = new Map(gaps.map((gap) => [gap.ingredientId, gap] as const));
   const isLasting = (ingredientId: string) => {

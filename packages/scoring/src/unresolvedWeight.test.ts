@@ -106,6 +106,44 @@ describe("unresolvedWeightLines (#582)", () => {
     expect(lines.map((line) => [line.linePosition, line.ingredientId])).toEqual([[1, "spinat"]]);
   });
 
+  it("ris med tofu: pepperkorn og kanelstang er hele krydder, malt pepper har vekt som før (#933)", () => {
+    const spices = new Map(
+      [
+        ingredient("pepper", "Pepper", { category: "krydder_urter", densityGramPerMl: 0.6 }),
+        ingredient("kanel", "Kanel", { category: "krydder_urter" }),
+        ingredient("basilikum", "Basilikum", { category: "krydder_urter" }),
+      ].map((item) => [item.id, item] as const),
+    );
+    const line = (ingredientId: string, countedUnit: string, source: string) => ({
+      ingredientId,
+      displayQuantity: 1,
+      displayUnit: "stk",
+      countedUnit,
+      sourceLines: [source],
+    });
+    const lines = [
+      line("pepper", "pepperkorn", "4 peppercorns"),
+      line("kanel", "bit", "1-inch piece cinnamon stick"),
+      line("basilikum", "blad", "8–12 fresh basil leaves"),
+      { ...ONE_TEASPOON, ingredientId: "pepper", displayQuantity: 0.5, canonicalQuantity: 2.5 },
+    ];
+    const context = { recipesById: new Map(), ingredientsById: spices };
+    expect(
+      unresolvedWeightLines(recipe("r", lines), context).map(({ ingredientId, negligible }) => [
+        ingredientId,
+        negligible,
+      ]),
+    ).toEqual([
+      ["pepper", true],
+      ["kanel", true],
+      ["basilikum", undefined],
+    ]);
+    // ½ ts = 2,5 ml · 0,6 g/ml
+    expect(resolveRecipeMassLines(recipe("r", lines), spices).totalResolvedMassGrams).toBeCloseTo(
+      1.5,
+    );
+  });
+
   it("er tom når alle linjer har vekt", () => {
     expect(
       unresolvedWeightLines(recipe("r", [grams("pasta", 300)]), {

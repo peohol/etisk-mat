@@ -1,10 +1,5 @@
 // Ren sjekk av redaksjonens regler for hull (ADR 0184). Ingen database her, så den kan enhetstestes.
-import {
-  isWholeSpiceRemovedBeforeServing,
-  rulesGranting,
-  type Clarification,
-  type IngredientGapDimension,
-} from "@etisk-mat/domain";
+import { rulesGranting, type Clarification, type IngredientGapDimension } from "@etisk-mat/domain";
 
 /** Ingrediensen en regel vurderes mot: id og slug gjelder begge, kategorien kan avgrense. */
 interface RuleSubject {
@@ -34,15 +29,16 @@ export function ruleAllowsWaterDensity(
 /**
  * Gir en avgjort regel eksplisitt lov (`grants: ["counted_spice_without_weight"]` på valgt svar) til at
  * et helt krydder oppgitt i stykk (laurbærblad, kanelstang) ikke trenger gramvekt for å være
- * publiseringsklar? Gjelder bare telte linjer uten kjent vekt per stykk (ADR 0190 pkt. 8).
+ * publiseringsklar? `wholeSpice` avgjøres av skåringen (`resolveRecipeMassLines`), så alle bruker samme
+ * regel. Gjelder bare telte linjer uten kjent vekt per stykk (ADR 0190 pkt. 8).
  */
 export function ruleAllowsCountedSpiceWithoutWeight(
   rules: readonly Clarification[],
-  subject: RuleSubject & { name?: string },
+  subject: RuleSubject & { wholeSpice: boolean },
 ): boolean {
   // Regelen gjelder hele krydder som tas ut før servering (det repo-eier svarte på), ikke alt i
   // kategorien: telte ferske urter spises og skal fortsatt ha vekt.
-  if (!isWholeSpiceRemovedBeforeServing(subject.name, subject.slug)) return false;
+  if (!subject.wholeSpice) return false;
   return (
     rulesGranting(rules, "counted_spice_without_weight", {
       ingredientKeys: [subject.ingredientId, subject.slug],
