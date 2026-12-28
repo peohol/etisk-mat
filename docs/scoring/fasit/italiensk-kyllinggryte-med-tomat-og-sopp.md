@@ -26,12 +26,12 @@ Prisspenn per porsjon: 50,49–76,14 kr.
 ## Merknader
 
 - Masse per porsjon: 527 g, uten laurbærbladet.
-- Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av hele kjøpet (1350 g), fordi beina også betales. Prisraden gjelder hel kylling; deler koster ofte noe mer eller mindre per kilo.
+- Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av hele kjøpet (1350 g), fordi beina også betales. Prisen er trolig for lav: den gjelder hel kylling med skinn, mens vekten er uten skinn. Med skinn tilsvarer kjøpet ca. 1,70 kg og 186 kr, rundt 10 kr mer per porsjon, som er innenfor prisspennet (#886).
 - Klima for kylling: Poore & Nemecek gjelder kjøtt uten bein, så tallet ganges med spiselig del.
 - Salt, pepper, oregano og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).
 - Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.
 - Hermetisk sopp: klimatallet er for grønnsaker generelt og er trolig for lavt for sopp. Prisen er per kilo sopp uten væske.
-- Basilikum: oppskriften bruker tørket, men ingrediensen er frisk. Mengden er så liten at det ikke påvirker tallene.
+- Basilikum: oppskriften bruker tørket, men ingrediensen er frisk. Mengden er så liten at det nesten ikke påvirker tallene (#887).
 - Hvitvin: næringen gjelder vanlig vin med alkohol. Alkoholen koker delvis bort, så energien er litt for høy. Prisen gjelder alkoholfri vin og er justert fra mai til november 2026 med SSBs prisindeks.
 - Hvitløkspulver: fasiten brukte først skjemålet i Matvaretabellen (1 ts = 4 g). Etter reglene i README går FAO-tettheten foran, så linjen ble rettet fra 1 g til 0,4 g etter sammenligningen med appen.
 - Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig. Appen viser 368,6 kcal og merker klima som minstemål; begge er feil i appen (#884).
