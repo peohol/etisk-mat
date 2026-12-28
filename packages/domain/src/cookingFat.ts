@@ -120,13 +120,18 @@ export function estimatedQuantityNote(
   return existingNote ? `${estimate}; ${existingNote}` : estimate;
 }
 
+/** Matvarens navn sier at den er tørr («Ris, polert, langkornet, tørr»), så vekten gjelder før koking. */
+const DRY_FOOD_NAME = /(?<!\p{L})tørre?(?!\p{L})/iu;
+
 /**
  * Notatet på en linje med én standardporsjon per person (#770). Kilden oppgir ikke mengden, så leseren skal se
- * at den er et anslag. Et notat som alt sier det, står urørt.
+ * at den er et anslag. `foodName` er matvaren porsjonen er hentet fra: er den tørr, sier notatet det, for kokt
+ * ris veier omtrent tre ganger så mye (#900). Et notat som alt sier at mengden er anslått, står urørt.
  */
-export function standardPortionNote(existingNote: string | undefined): string {
-  if (hasEstimatedQuantityNote({ note: existingNote })) return existingNote!;
-  const portion = `${ESTIMATED_NOTE} (kilden oppgir ingen), én vanlig porsjon per person`;
+export function standardPortionNote(existingNote?: string | null, foodName = ""): string {
+  if (existingNote && hasEstimatedQuantityNote({ note: existingNote })) return existingNote;
+  const dry = DRY_FOOD_NAME.test(foodName) ? ", veid tørr" : "";
+  const portion = `${ESTIMATED_NOTE}${dry} (kilden oppgir ingen), én vanlig porsjon per person`;
   return existingNote ? `${portion}; ${existingNote}` : portion;
 }
 

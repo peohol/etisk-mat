@@ -110,6 +110,16 @@ describe("stekefett fra Matvaretabellen (ADR 0184 pkt. 13, #728)", () => {
     const withNote = standardPortionNote("til servering");
     expect(withNote).toBe(`${portion}; til servering`);
     expect(hasEstimatedQuantityNote({ note: withNote })).toBe(true);
+    // Kokt ris veier omtrent tre ganger så mye som tørr, så leseren må vite hva som er veid (#900).
+    const rice = standardPortionNote("til servering", "Ris, polert, langkornet, tørr");
+    expect(rice).toBe(
+      "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+    );
+    expect(hasEstimatedQuantityNote({ note: rice })).toBe(true);
+    expect(standardPortionNote(null, "Linser, røde, tørre")).toContain("veid tørr");
+    for (const other of ["Loff, kjøpt", "Tørrfisk", "Aprikos, tørket"]) {
+      expect(standardPortionNote(null, other)).toBe(portion);
+    }
     // Regnes linjen på nytt, blir ikke forklaringen gjentatt.
     expect(standardPortionNote(withNote)).toBe(withNote);
     expect(standardPortionNote("anslått mengde; til dryssing")).toBe(
