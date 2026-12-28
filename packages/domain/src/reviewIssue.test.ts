@@ -712,6 +712,9 @@ describe("carryOverReopenedIssues (#919, #924)", () => {
     expect(found({ reopenedAt: EARLIER }).context?.["reopenedAt"]).toBe(REOPENED);
     const other = { ...issue("open", {}), id: "issue-2" };
     expect(inheritReopenedAt([other], [reopened])).toEqual([other]);
+    // Samme id, men en annen ingrediens har overtatt linjen (#943).
+    const moved = { ...issue("open", {}), ingredientId: oil.ingredientId };
+    expect(inheritReopenedAt([moved], [reopened])).toEqual([moved]);
   });
 
   it("følger linjen når den er flyttet, og blir stående når den er borte", () => {

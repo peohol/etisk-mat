@@ -60,6 +60,7 @@ import {
   reviewIssueGateLabel,
   carryOverDismissedWarnings,
   inheritReopenedAt,
+  trackIssueLines,
   carryOverRegisteredIssues,
   carryOverReopenedIssues,
   openBlockerIssues,
@@ -511,8 +512,9 @@ async function withRegisteredIssues(
 ): Promise<ReviewIssue[]> {
   const previous = await reviewIssues.listFor(candidate.id);
   const { sourceRefetchedAt } = candidate;
+  const tracked = trackIssueLines(detected, previous, recipe.ingredients);
   return [
-    ...inheritReopenedAt(carryOverDismissedWarnings(detected, previous), previous),
+    ...inheritReopenedAt(carryOverDismissedWarnings(tracked, previous), previous),
     ...carryOverRegisteredIssues(previous, recipe.ingredients, sourceRefetchedAt),
     ...carryOverReopenedIssues(previous, detected, recipe.ingredients, sourceRefetchedAt),
   ];

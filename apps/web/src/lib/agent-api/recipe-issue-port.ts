@@ -5,6 +5,7 @@ import {
   canRefetchCandidate,
   canRescoreCandidate,
   currentRecipeReviewDecisions,
+  bindPayloadToLine,
   edibleWeightPayload,
   LineEdibleWeight,
   matchChoicePayload,
@@ -303,7 +304,11 @@ function normalize(
         }
       : null;
   }
-  if (proposal.action !== "choose_match") return proposal;
+  if (proposal.action !== "choose_match") {
+    return line
+      ? { ...proposal, structuredPayload: bindPayloadToLine(proposal.structuredPayload, line) }
+      : proposal;
+  }
   const raw = proposal.structuredPayload?.matchedIngredientId;
   if (typeof raw !== "string" || !line) return null;
   const chosen = raw.trim();
