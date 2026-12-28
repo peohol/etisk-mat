@@ -28,6 +28,8 @@ oppskriftsfeil (26.12.2026), så den delen er ikke bygget.
    kildens ord eller følge av mengdene i oppskriften, avrundet til minst to gjeldende siffer. Regelen er
    `checkSourceCorrection` i `packages/domain/src/sourceCorrection.ts`, og brukes både når forslaget legges
    frem og når det tas i bruk.
+   Senere kontroller godtar det utregnede tallet bare på linjer med et løst avvik (`isResolvedSourceShare`).
+   En ny oppskrift der modellen selv har delt en mengde, stoppes fortsatt.
 4. **Kontrolløren ser kildens ord ordrett** og regnestykket. Ordene hentes fra saken, aldri fra forslaget.
 5. **Registreringen overlever nye kjøringer.** Kjøringen finner ikke avviket selv, så saken bæres videre og følger
    linjen sin. Er linjen borte, eller kan den ikke skilles fra en annen, står saken, og ingen rettelse godtas.
