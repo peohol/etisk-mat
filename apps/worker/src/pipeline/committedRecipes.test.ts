@@ -5,6 +5,8 @@ import type { RecipeStep } from "@etisk-mat/domain";
 import {
   detectMissingServingsReviewIssues,
   detectRecipeShapeReviewIssues,
+  coatingProblem,
+  detectUncertainCoatingReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
   ExtractedRecipe,
   Ingredient,
@@ -140,6 +142,7 @@ describe("oppskriftene i køen (#674)", () => {
             ingredientsById,
             detectedAt,
           ),
+          ...detectUncertainCoatingReviewIssues(candidateId, recipe, ingredientsById, detectedAt),
         ]
           .filter(({ id }) => !open.has(id))
           .map(({ kind, linePosition }) => `${recipe.id}: ${kind} ${linePosition ?? ""}`.trim());
@@ -157,6 +160,19 @@ describe("oppskriftene i køen (#674)", () => {
       }),
     );
     expect(wrong).toEqual([]);
+  });
+
+  it("har bare hele avgjørelser om panering, og aldri en lagret andel (#869)", () => {
+    const wrong = committed.filter(({ recipe }) => {
+      const roles = recipe.ingredients.flatMap(({ coating }, position) =>
+        coating ? [{ position, ...coating }] : [],
+      );
+      return (
+        roles.some(({ fraction }) => fraction !== undefined) ||
+        (roles.length > 0 && coatingProblem(roles) !== null)
+      );
+    });
+    expect(wrong.map(({ recipe }) => recipe.id)).toEqual([]);
   });
 
   it("viser linjer med mengde som valgfrie når kilden sier det (#769)", () => {

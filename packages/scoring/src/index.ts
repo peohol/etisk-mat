@@ -84,6 +84,7 @@ export type { EthicsScoreV1Input, EthicsScoreV1Options, EthicsScoreV1Result } fr
 // Tetthetsbasert masseberegning (volum → masse). Forklarbart hjelpelag, ingen skåring.
 export {
   resolveIngredientMassGrams,
+  withCoatingShares,
   resolveRecipeIngredientMasses,
   resolveRecipeMassLines,
   estimateRecipeTotalMassGrams,

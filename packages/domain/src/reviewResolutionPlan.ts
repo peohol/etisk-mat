@@ -5,6 +5,12 @@ import {
   displayToCanonical,
   hasDeterministicConversion,
 } from "./units";
+import {
+  CoatingAssignment,
+  coatingLinesUnchanged,
+  coatingProblem,
+  withCoatingRoles,
+} from "./coating";
 import { LineEdibleWeight } from "./edibleWeight";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
@@ -97,6 +103,7 @@ export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new S
   "requeue",
   "set_quantity",
   "set_edible_weight",
+  "set_coating",
   "correct_from_source",
   "accept_unspecified",
   "add_ingredient",
@@ -532,6 +539,39 @@ export function planReviewResolutions(
           break;
         }
         nextIngredients[linePosition] = { ...existing, edibleWeight: weight.data };
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "set_coating": {
+        // Hvilke linjer som er maten, melet og strøet i en panering (#869). Bare rollene lagres; hvor mye som
+        // fester seg, regnes ut ved hver skåring.
+        const roles = CoatingAssignment.array()
+          .min(1)
+          .safeParse(resolution.structuredPayload?.["assignments"]);
+        const problem = roles.success
+          ? coatingProblem(roles.data)
+          : "set_coating krever rollene i assignments.";
+        if (!roles.success || problem !== null) {
+          skip(issueId, action, problem ?? "set_coating er ugyldig.");
+          break;
+        }
+        // Hver rolle gjelder linjen den ble valgt for. Er en linje endret imens, avgjøres alt på nytt.
+        if (!coatingLinesUnchanged(roles.data, nextIngredients)) {
+          skip(
+            issueId,
+            action,
+            "set_coating: linjene er endret siden avgjørelsen, så paneringen må vurderes på nytt.",
+          );
+          break;
+        }
+        nextIngredients.splice(
+          0,
+          nextIngredients.length,
+          ...withCoatingRoles(nextIngredients, roles.data),
+        );
         recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);

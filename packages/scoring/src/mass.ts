@@ -1,5 +1,11 @@
 import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
-import { isWholeSpiceRemovedBeforeServing, lineEdibleWeight } from "@etisk-mat/domain";
+import {
+  coatingFractions,
+  isCoatingRole,
+  isFishForCoating,
+  isWholeSpiceRemovedBeforeServing,
+  lineEdibleWeight,
+} from "@etisk-mat/domain";
 
 /**
  * Tetthetsbasert masseberegning for oppskriftsingredienser (volum → masse).
@@ -43,7 +49,9 @@ export type MassResolutionReason =
   | "missing_canonical_mass"
   | "unspecified_quantity"
   /** Vekten er med bein eller skall, og ingen kilde sier hvor mye av den som spises (#868). */
-  | "missing_edible_fraction";
+  | "missing_edible_fraction"
+  /** Linjen er mel eller strø til panering, og det kan ikke regnes ut hvor mye som fester seg (#869). */
+  | "missing_coating_amount";
 
 /**
  * Konservativ ØVRE tetthet (g/ml) for å begrense massen til en uløst VOLUM-linje ovenfra. De aller
@@ -99,10 +107,72 @@ export interface RecipeMassEstimate {
 
 /**
  * Spiselig masse (gram) for én oppskriftslinje. Alle beregninger per 100 g gjelder det som spises, så en
- * vekt oppgitt med bein eller skall regnes om med den spiselige andelen (`lineEdibleWeight`, #868).
- * Mangler andelen, er massen ukjent.
+ * vekt oppgitt med bein eller skall regnes om med den spiselige andelen (`lineEdibleWeight`, #868), og av
+ * mel og strø til panering teller bare det som fester seg (#869). Mangler andelen, er massen ukjent.
+ *
+ * Hvor mye som fester seg, avhenger av de andre linjene, så linjen må komme fra `withCoatingShares`.
  */
 export function resolveIngredientMassGrams(
+  recipeIngredient: RecipeIngredient,
+  ingredient: Ingredient,
+): IngredientMassResult {
+  const whole = resolveEdibleMassGrams(recipeIngredient, ingredient);
+  const { coating } = recipeIngredient;
+  if (!whole.ok || whole.grams === undefined || !isCoatingRole(coating?.role)) return whole;
+  const fraction = coating?.fraction;
+  if (fraction === undefined || fraction === null) {
+    return {
+      ingredientId: whole.ingredientId,
+      ok: false,
+      reason: "missing_coating_amount",
+      assumptions: [
+        ...whole.assumptions,
+        "Linjen er panering, og det kan ikke regnes ut hvor mye som fester seg.",
+      ],
+    };
+  }
+  return {
+    ...whole,
+    grams: whole.grams * fraction,
+    assumptions: [...whole.assumptions, `Panering: ${whole.grams} g × ${fraction} som fester seg.`],
+  };
+}
+
+/**
+ * Oppskriften med andelen som fester seg på hver linje med mel eller strø (#869). Linjer som alt har den
+ * (utflatet fra en underoppskrift), står urørt og regnes ikke med i denne oppskriftens panering. Uten
+ * panering returneres samme objekt.
+ */
+export function withCoatingShares(
+  recipe: Recipe,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+): Recipe {
+  const undecided = (line: RecipeIngredient) =>
+    line.coating !== undefined && line.coating.fraction === undefined;
+  if (!recipe.ingredients.some((line) => undecided(line) && isCoatingRole(line.coating?.role))) {
+    return recipe;
+  }
+  const fractions = coatingFractions(
+    recipe.ingredients.map((line) => {
+      const ingredient = ingredientsById.get(line.ingredientId);
+      return {
+        role: undecided(line) ? line.coating!.role : "none",
+        grams: ingredient && resolveEdibleMassGrams(line, ingredient).grams,
+        isFish: ingredient !== undefined && isFishForCoating(ingredient),
+      };
+    }),
+  );
+  return {
+    ...recipe,
+    ingredients: recipe.ingredients.map((line, index) => {
+      const fraction = fractions[index];
+      return fraction === undefined ? line : { ...line, coating: { ...line.coating!, fraction } };
+    }),
+  };
+}
+
+/** Spiselig masse av alt linjen oppgir, også panering som blir igjen i formen. */
+function resolveEdibleMassGrams(
   recipeIngredient: RecipeIngredient,
   ingredient: Ingredient,
 ): IngredientMassResult {
@@ -256,7 +326,7 @@ export function weightFactUsed(
   line: RecipeIngredient,
   ingredient: Ingredient,
 ): "densityGramPerMl" | "gramPerPiece" | undefined {
-  const mass = resolveIngredientMassGrams(line, ingredient);
+  const mass = resolveEdibleMassGrams(line, ingredient);
   if (!mass.ok || mass.grams === undefined) return undefined;
   if (line.canonicalUnit === "ml") return "densityGramPerMl";
   if (line.displayUnit !== "stk" || line.countedUnit !== undefined) return undefined;
@@ -275,7 +345,7 @@ export function resolveRecipeIngredientMasses(
   recipe: Recipe,
   ingredientsById: ReadonlyMap<string, Ingredient>,
 ): IngredientMassResult[] {
-  return recipe.ingredients.map((line) => {
+  return withCoatingShares(recipe, ingredientsById).ingredients.map((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     if (ingredient === undefined) {
       return {

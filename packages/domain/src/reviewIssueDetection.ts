@@ -7,7 +7,9 @@ import {
   equipmentMentionedInText,
   isEquipmentMentioned,
 } from "./equipment";
+import { coatingContextLines, undecidedCoatingPosition } from "./coating";
 import { needsEdibleWeightDecision } from "./edibleWeight";
+import type { Ingredient } from "./ingredient";
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
@@ -58,6 +60,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_ingredient: "Ingrediens mangler på listen",
   source_deviation: "Avviker fra kilden",
   uncertain_edible_weight: "Uklart om vekten er med bein eller skall",
+  uncertain_coating: "Uklart hvor mye av paneringen som spises",
 };
 
 /** Kort, ferdig formulert grunn for publiseringsgatens blocker-liste (med linjenr. der relevant). */
@@ -278,6 +281,40 @@ export function detectUncertainEdibleWeightReviewIssues(
       }),
     ];
   });
+}
+
+/**
+ * Oppskrifter der maten vendes i mel eller strø (#869). Mye blir igjen i formen, så det må avgjøres hvilke
+ * linjer som er maten, melet og strøet før publisering. Koden regner så ut hvor mye som fester seg. En
+ * oppskrift som alt er avgjort, meldes ikke igjen. Eksempeldata publiseres aldri. Ren funksjon.
+ */
+export function detectUncertainCoatingReviewIssues(
+  candidateId: string,
+  recipe: Pick<Recipe, "ingredients" | "steps" | "isExampleData">,
+  ingredientsById: ReadonlyMap<string, Pick<Ingredient, "canonicalName">>,
+  detectedAt: string,
+): ReviewIssue[] {
+  const linePosition = recipe.isExampleData
+    ? undefined
+    : undecidedCoatingPosition(recipe, ingredientsById);
+  const line = linePosition === undefined ? undefined : recipe.ingredients[linePosition];
+  if (linePosition === undefined || line === undefined) return [];
+  const { ingredientId } = line;
+  const ingredientName = ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId;
+  return [
+    buildLineIssue({
+      candidateId,
+      ingredientId,
+      linePosition,
+      kind: "uncertain_coating",
+      explanation:
+        `Maten ser ut til å vendes i «${ingredientName}», og mye av paneringen blir igjen. Næring og klima ` +
+        "regnes av det som fester seg, så det må avgjøres hvilke linjer som er maten, melet og strøet.",
+      detectedAt,
+      // Alle linjene er med, så en avgjørelse kan bindes til dem den har roller for.
+      context: { ingredientName, lines: coatingContextLines(recipe.ingredients) },
+    }),
+  ];
 }
 
 /**

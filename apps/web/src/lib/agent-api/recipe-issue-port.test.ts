@@ -6,11 +6,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   detectMissingFryingFatReviewIssues,
   detectMissingServingsReviewIssues,
+  detectUncertainCoatingReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   matchChoicePayload,
   Recipe,
   RecipeStep,
+  resolutionAppliesToIssue,
   type IngredientDataBorrow,
   type RecipeReviewDecision,
   type ReviewResolution,
@@ -723,6 +725,66 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       });
       const isOpen = (await port.listOpenIssues()).some((item) => item.issueId === uncertain!.id);
       expect(isOpen).toBe(false);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("binder rollene i en panering til ingrediensene på linjene (#869)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const recipeFile = path.join(copy, "data", "pipeline", "recipes", "recipe-gazpacho.json");
+      const file = JSON.parse(readFileSync(recipeFile, "utf8")) as { recipe: unknown };
+      const recipe = Recipe.parse(file.recipe);
+      const [food, flour] = recipe.ingredients;
+      const changed = Recipe.parse({ ...recipe, steps: ["Vend fisken i melet.", ...recipe.steps] });
+      writeFileSync(recipeFile, JSON.stringify({ ...file, recipe: changed }));
+      const [uncertain] = detectUncertainCoatingReviewIssues(
+        CANDIDATE,
+        changed,
+        new Map([[flour!.ingredientId, { canonicalName: "Hvetemel" }]]),
+        "2026-12-28T10:00:00.000Z",
+      );
+      const issuesFile = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(issuesFile, "utf8")) as { issues: unknown[] };
+      writeFileSync(
+        issuesFile,
+        JSON.stringify({ ...artifact, issues: [uncertain, ...artifact.issues] }),
+      );
+      const port = createWebRecipeIssuePort();
+      const propose = (assignments: unknown) => ({
+        issueId: uncertain!.id,
+        action: "set_coating" as const,
+        structuredPayload: { assignments },
+      });
+      const outside = [{ position: 99, ingredientId: "ing-x", role: "coated" }];
+      expect(await port.preview(propose(outside))).toMatchObject({ ok: false });
+      const proposal = propose([
+        { position: 0, ingredientId: "ing-oppdiktet", role: "coated" },
+        { position: 1, ingredientId: flour!.ingredientId, role: "flour" },
+      ]);
+      const preview = await port.preview(proposal);
+      if (!preview.ok) throw new Error(preview.message);
+      expect(JSON.stringify(preview.preview)).toContain("mel til panering");
+      expect(
+        await port.record({
+          ...proposal,
+          fingerprint: preview.fingerprint,
+          notes: "Fisken vendes i melet.",
+          reviewedBy: "Kontroll",
+        }),
+      ).toMatchObject({ ok: true });
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        assignments: [
+          { position: 0, ingredientId: food!.ingredientId, role: "coated" },
+          { position: 1, ingredientId: flour!.ingredientId, role: "flour" },
+        ],
+      });
+      // Avgjørelsen gjelder problemet, så det kommer ikke tilbake i køen.
+      expect(resolutionAppliesToIssue(stored[0]!, uncertain!)).toBe(true);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });

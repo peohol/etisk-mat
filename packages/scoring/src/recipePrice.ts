@@ -7,6 +7,7 @@ import {
   type Ingredient,
   type Recipe,
   type RecipeIngredient,
+  withoutCoating,
 } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
 import {
@@ -36,7 +37,8 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * rettes fordi andelen eller merket på varen mangler, brukes den som den er, og ingrediensen står i
  * `uncorrectedPriceIngredientIds`. Er vekten i oppskriften oppgitt med bein eller skall, prises vekten man
  * kjøper (issue #868, `recipe-price@1.3.0`), med skinnet når oppskriften bruker kjøttet uten (issue #886,
- * `recipe-price@1.4.0`).
+ * `recipe-price@1.4.0`). Panering prises i sin helhet, også det som ikke fester seg (issue #869,
+ * `recipe-price@1.5.0`).
  *
  * Dekningsgate (ADR 20261214-0rc7): kr/porsjon gis bare når minst 90 % av rettens masse er løst og
  * minst 90 % av den løste massen har pris (samme gate som energigrunnlaget). Under terskelen er
@@ -81,7 +83,7 @@ export interface PricePerServing {
 /** Per-ingrediens-bidrag til kr/porsjon-estimatet, for en forklarbar oppdeling i visningen. */
 export interface RecipePriceLineItem {
   ingredientId: string;
-  /** Løst masse for linjen (gram) brukt i beregningen. */
+  /** Løst masse for linjen (gram) brukt i beregningen. For panering: alt, også det som ikke spises. */
   grams: number;
   /** Ingrediensens pris per spiselig kilo (NOK/kg). */
   nokPerKg: number;
@@ -162,7 +164,8 @@ export interface LinePrice {
 
 /**
  * Prisen for én oppskriftslinje med løst masse, eller undefined uten prisbevis. Den eneste veien fra
- * kilopris til kroner for en linje; oppskriftssummen og nettsidens oppdeling bruker den samme.
+ * kilopris til kroner for en linje; oppskriftssummen og nettsidens oppdeling bruker den samme. `grams` er
+ * massen av `withoutCoating(line)`, så prisen gjelder all paneringen man kjøper (#869).
  */
 export function estimateLinePrice(input: {
   line: RecipeIngredient;
@@ -206,7 +209,9 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
   const flattened = input.recipesById
     ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
     : null;
-  const recipe = flattened?.effectiveRecipe ?? input.recipe;
+  const eaten = flattened?.effectiveRecipe ?? input.recipe;
+  // Man kjøper også panering som blir igjen i formen, så prisen regnes av alt oppskriften oppgir (#869).
+  const recipe = { ...eaten, ingredients: eaten.ingredients.map(withoutCoating) };
   const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 

@@ -8,6 +8,7 @@ import {
 } from "./units";
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
+import { LineCoating } from "./coating";
 import { LineEdibleWeight } from "./edibleWeight";
 import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
 import { RecipeStep } from "./recipeStep";
@@ -152,6 +153,11 @@ export const RecipeIngredient = z
      * en modell.
      */
     edibleWeight: LineEdibleWeight.optional(),
+    /**
+     * Linjens rolle i en panering (#869): bare det som fester seg, regnes som spist. Settes av beslutningen
+     * `set_coating`, aldri av en modell.
+     */
+    coating: LineCoating.optional(),
   })
   .superRefine((ingredient, ctx) => {
     // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
@@ -386,7 +392,7 @@ export type Recipe = z.infer<typeof Recipe>;
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
  *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
  *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
- *  - `edibleWeight` settes bare av `planReviewResolutions` etter uavhengig kontroll (#868);
+ *  - `edibleWeight` og `coating` settes bare av `planReviewResolutions` etter uavhengig kontroll (#868, #869);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`;
@@ -414,6 +420,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
         gramPerServing: _portion,
         confirmedIngredientId: _confirmed,
         edibleWeight: _edibleWeight,
+        coating: _coating,
         ...kept
       } = line;
       return kept;

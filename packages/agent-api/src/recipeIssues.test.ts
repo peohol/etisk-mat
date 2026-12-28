@@ -2512,6 +2512,153 @@ describe("vekt oppgitt med bein (#868)", () => {
   });
 });
 
+describe("panering (#869)", () => {
+  const COATING = {
+    ...issue("issue-panering", "uncertain_coating"),
+    subject: { linePosition: 1, ingredientName: "Hvetemel", stepOrder: null, equipmentName: null },
+  };
+  const lineAt = (position: number, ingredientId: string, name: string, extra: object = {}) => ({
+    position,
+    ingredientId,
+    name,
+    displayQuantity: 100,
+    displayUnit: "g",
+    countedUnit: null,
+    canonicalGrams: 100,
+    note: null,
+    optional: false,
+    unspecifiedQuantity: false,
+    section: null,
+    ...extra,
+  });
+  const INGREDIENTS = [
+    { id: "ing-laks", slug: "laks", canonicalName: "Laks", category: "fisk_skalldyr" },
+    { id: "ing-svin", slug: "svin", canonicalName: "Svinekjøtt", category: "kjøtt" },
+  ];
+  const rule = {
+    id: "de91d7cf-0b93-4d6b-8b90-d6e2e870ae69",
+    status: "decided",
+    title: "Panering av fisk",
+    answer: "Bare det som fester seg.",
+    options: [
+      { label: "Bare det som fester seg", consequence: "Regnes.", grants: ["coating_adherence"] },
+      { label: "Alt", consequence: "Alt teller." },
+    ],
+    chosenOption: 0,
+    scope: { categories: ["fisk_skalldyr"], taskKinds: ["resolve_recipe_issue"] },
+  } as unknown as Clarification;
+  const ROLES = { coated: [8], flour: [1], mixedInFlour: [2], crumbs: [3] };
+  const start = (
+    rules: Clarification[] = [rule],
+    food: object = { ingredientId: "ing-laks", name: "Laks" },
+    flour: object = {},
+  ) => {
+    const context = setup(
+      { ...lineAt(8, "ing-laks", "Laks"), ...food } as never,
+      [
+        lineAt(1, "ing-mel", "Hvetemel", flour),
+        lineAt(2, "ing-salt", "Salt"),
+        lineAt(3, "ing-panko", "Panko"),
+      ] as never,
+      [COATING],
+    );
+    const ports = {
+      ...context.ports,
+      content: { ...context.ports.content, listIngredients: async () => INGREDIENTS as never },
+      clarifications: {
+        list: async ({ statuses }: { statuses: string[] }) =>
+          rules.filter((item) => statuses.includes(item.status)),
+      } as unknown as ClarificationPort,
+    };
+    const propose = async (fields: object) => {
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(COATING.issueId);
+      context.claim(task.id);
+      return dispatch(ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_coating", ...fields },
+          rationale: "Laksen vendes i melblandingen og til slutt i pankoen.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { propose, check };
+  };
+
+  it("agenten oppgir bare linjene, og kontrolløren ser andelene og regelen", async () => {
+    expect(agentActionsForIssue(COATING)).toEqual(["set_coating"]);
+    const { propose, check } = start();
+    expect(await propose(ROLES)).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: {
+        structuredPayload: {
+          assignments: [
+            { position: 8, ingredientId: "ing-laks", role: "coated" },
+            { position: 1, ingredientId: "ing-mel", role: "flour" },
+            { position: 2, ingredientId: "ing-salt", role: "flour_mix" },
+            { position: 3, ingredientId: "ing-panko", role: "crumb" },
+          ],
+        },
+      },
+      grantingRule: { id: rule.id },
+      coating: { gramsPer100gFish: { flour: 4.5, crumbs: 18 } },
+    });
+  });
+
+  it("strø uten mel har en egen andel", async () => {
+    const { propose, check } = start();
+    expect(await propose({ coated: [8], crumbs: [3] })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({ coating: { gramsPer100gFish: { crumbs: 23 } } });
+  });
+
+  it("fisk krever en avgjort regel som gir lov, og annen mat teller i sin helhet", async () => {
+    expect(await start([]).propose(ROLES)).toMatchObject({ code: "no_rule" });
+    expect(await start([{ ...rule, chosenOption: 1 }]).propose(ROLES)).toMatchObject({
+      code: "no_rule",
+    });
+    const meat = start([], { ingredientId: "ing-svin", name: "Svinekjøtt" });
+    expect(await meat.propose(ROLES)).toMatchObject({ ok: true });
+    expect(meat.check()!.payload).not.toHaveProperty("grantingRule");
+    expect(JSON.stringify(meat.check()!.payload.coating)).toContain("Alt oppskriften oppgir");
+  });
+
+  it("avviser ufullstendige roller, tall fra agenten og linjer uten mengde", async () => {
+    const { propose, check } = start();
+    const refused: Array<[object, string]> = [
+      [{}, "invalid_input"],
+      [{ coated: [8] }, "invalid_input"],
+      [{ flour: [1] }, "invalid_input"],
+      [{ ...ROLES, notCoating: true }, "invalid_input"],
+      [{ ...ROLES, crumbs: [1] }, "invalid_input"],
+      [{ ...ROLES, crumbs: [42] }, "invalid_input"],
+      [{ ...ROLES, fraction: 0.2 }, "invalid_input"],
+    ];
+    for (const [fields, code] of refused) {
+      expect(await propose(fields)).toMatchObject({ ok: false, code });
+    }
+    expect(check()).toBeUndefined();
+    const vague = start([rule], undefined, { unspecifiedQuantity: true });
+    expect(await vague.propose(ROLES)).toMatchObject({ code: "no_weight" });
+    const unknown = start([rule], { ingredientId: "ing-ukjent" });
+    expect(await unknown.propose(ROLES)).toMatchObject({ code: "unknown_ingredient" });
+  });
+
+  it("det kan også avgjøres at oppskriften ikke har panering", async () => {
+    const { propose, check } = start([]);
+    expect(await propose({ notCoating: true })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: {
+        structuredPayload: {
+          assignments: [{ position: 1, ingredientId: "ing-mel", role: "none" }],
+        },
+      },
+    });
+  });
+});
+
 describe("avvik fra kilden (#881)", () => {
   const WORDS = "use the cooking water and broth half and half, instead of pure broth.";
   const DEVIATION: RecipeIssueView = {

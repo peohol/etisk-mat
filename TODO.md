@@ -83,6 +83,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
+- [x] Av panering på fisk regnes bare det som fester seg, og prisen av alt
+      ([#869](https://github.com/peohol/etisk-mat/issues/869),
+      [ADR 20261228-v9z5](docs/adr/20261228-v9z5-av-panering-regnes-bare-det-som-fester-seg.md)). For kjøtt og
+      annen mat mangler en kilde, så der teller alt.
 - [x] Avvik fra kilden registreres av Dev og rettes av agentene med uavhengig kontroll
       ([#881](https://github.com/peohol/etisk-mat/issues/881),
       [ADR 20261228-8nc8](docs/adr/20261228-8nc8-avvik-fra-kilden-registreres-av-dev-og-rettes-gjennom-agentk.md)).

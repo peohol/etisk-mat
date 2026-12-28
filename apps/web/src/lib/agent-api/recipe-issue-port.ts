@@ -16,6 +16,8 @@ import {
   type RecipeReviewDecision,
   type ReviewIssue,
   type ReviewResolution,
+  bindCoatingRoles,
+  CoatingAssignment,
 } from "@etisk-mat/domain";
 import type {
   ProposedRecipeResolution,
@@ -272,6 +274,12 @@ function normalize(
           ),
         }
       : null;
+  }
+  if (proposal.action === "set_coating") {
+    // Rollene bindes til linjene slik de er nå (#869).
+    const roles = CoatingAssignment.array().safeParse(proposal.structuredPayload?.assignments);
+    const assignments = roles.success ? bindCoatingRoles(recipe.ingredients, roles.data) : null;
+    return assignments ? { ...proposal, structuredPayload: { assignments } } : null;
   }
   if (proposal.action === "correct_from_source") {
     // Kildens ord kommer alltid fra det registrerte problemet, aldri fra forslaget.

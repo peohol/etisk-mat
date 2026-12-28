@@ -1,4 +1,9 @@
-import type { ReviewIssue, ReviewResolutionAction } from "@etisk-mat/domain";
+import {
+  COATING_ROLE_LABELS_NB,
+  CoatingAssignment,
+  type ReviewIssue,
+  type ReviewResolutionAction,
+} from "@etisk-mat/domain";
 import { servingsLabel } from "@/lib/format-servings";
 
 /**
@@ -31,6 +36,7 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   add_ingredient: "Ingrediens lagt til",
   correct_from_source: "Rettet etter kilden",
   set_edible_weight: "Vekt uten bein og skall avgjort",
+  set_coating: "Panering avgjort",
 };
 
 function payloadString(
@@ -97,6 +103,17 @@ export function describeDecisionInput(
       if (fraction === 1) lines.push("Hele vekten spises");
       else if (fraction !== undefined)
         lines.push(`${Math.round(fraction * 100)} % av vekten spises (Matvaretabellen)`);
+      break;
+    }
+    case "set_coating": {
+      const roles = CoatingAssignment.array().safeParse(payload?.assignments);
+      for (const { ingredientId, role } of roles.success ? roles.data : []) {
+        lines.push(
+          role === "none"
+            ? COATING_ROLE_LABELS_NB.none
+            : `${nameOf(ingredientId)}: ${COATING_ROLE_LABELS_NB[role]}`,
+        );
+      }
       break;
     }
     case "set_servings": {

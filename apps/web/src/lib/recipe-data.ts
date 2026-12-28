@@ -21,7 +21,10 @@ import {
   recipeAllergensOf,
   isFreshNote,
   recipeDietOf,
+  isCoatingRole,
+  isFishForCoating,
   lineEdibleWeight,
+  withoutCoating,
 } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
@@ -38,6 +41,7 @@ import {
   type RecipePriceLineItem,
   recipeScoresV2,
   resolveIngredientMassGrams,
+  withCoatingShares,
   buildEffectiveRecipe,
   unresolvedWeightLines,
   weightFactsUsed,
@@ -342,7 +346,7 @@ function buildEnvironmentRows(
 export interface IngredientContribution {
   ingredientId: string;
   name: string;
-  /** Linjens kanoniske masse (gram) ved oppskriftens base (for visning i prisoppdelingen). */
+  /** Vekten man kjøper (gram) ved oppskriftens base (for visning i prisoppdelingen). */
   grams?: number;
   /** Base-bidrag per nærings-/energi-/mikronæringsenhet (gram el. mg/µg, hele oppskriften). */
   nutrients: Partial<Record<NutrientUnit | EnergyUnit | MicronutrientUnit, number>>;
@@ -358,12 +362,25 @@ export interface IngredientContribution {
   priceEstimatedFrom?: string;
 }
 
-/** Det som spises av en linje med vekt oppgitt med bein eller skall (#868). Tom for alle andre linjer. */
+/**
+ * Det som spises av linjen, når det er mindre enn oppskriften oppgir: panering som fester seg (#869) og vekt
+ * med bein eller skall (#868). Tom for alle andre linjer. `line` må ha andelen fra `buildEffectiveRecipe`.
+ */
 function edibleView(
   line: RecipeIngredient,
   ingredient: Ingredient | undefined,
-): Pick<RecipeIngredientView, "edible"> {
-  if (ingredient === undefined || lineEdibleWeight(line, ingredient).basis === "edible") return {};
+  coatingIsSourced: boolean,
+): Pick<RecipeIngredientView, "edible" | "coating"> {
+  if (ingredient === undefined) return {};
+  if (line.coating !== undefined && isCoatingRole(line.coating.role)) {
+    const { grams } = resolveIngredientMassGrams(line, ingredient);
+    if (grams === undefined) return {};
+    if (!coatingIsSourced) return { coating: { counted: "all_unsourced" } };
+    return {
+      coating: line.coating.fraction === 1 ? { counted: "all" } : { counted: "part", grams },
+    };
+  }
+  if (lineEdibleWeight(line, ingredient).basis === "edible") return {};
   const { grams } = resolveIngredientMassGrams(line, ingredient);
   if (grams === undefined) return {};
   const without =
@@ -395,24 +412,27 @@ function contributionForLine(
     environment: {},
   };
   if (!ingredient) return contribution;
-  const mass = resolveIngredientMassGrams(line, ingredient);
-  if (!mass.ok || mass.grams === undefined) return contribution;
-  const grams = mass.grams;
-  contribution.grams = grams;
+  // Vekten i prisoppdelingen er det man kjøper. Av panering spises bare det som fester seg (#869).
+  const bought = resolveIngredientMassGrams(withoutCoating(line), ingredient).grams;
+  if (bought === undefined) return contribution;
+  contribution.grams = bought;
+  const eaten = resolveIngredientMassGrams(line, ingredient).grams;
   for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...MICRONUTRIENT_UNITS]) {
     const value = findNutrientValue(evidence, line.ingredientId, unit);
-    if (value === undefined) continue;
-    const contrib = (grams / 100) * value;
+    if (value === undefined || eaten === undefined) continue;
+    const contrib = (eaten / 100) * value;
     // Bare kcal oppjusteres (samme faktor som energiraden/skaleringsgrunnlaget); øvrige stoff er rå.
     contribution.nutrients[unit] = unit === "kcal" ? contrib * energyKcalFactor : contrib;
   }
   for (const unit of ENVIRONMENT_UNITS) {
     const perGram = findEnvironmentPerGram(evidence, line.ingredientId, unit);
-    if (perGram !== undefined) contribution.environment[unit] = grams * perGram;
+    if (perGram !== undefined && eaten !== undefined) {
+      contribution.environment[unit] = eaten * perGram;
+    }
   }
   const price = estimateLinePrice({
     line,
-    grams,
+    grams: bought,
     ingredient,
     evidence,
     price: prices.observationByIngredientId.get(line.ingredientId),
@@ -529,6 +549,12 @@ export interface RecipeIngredientView {
    * og hva som er trukket fra. Næring og klima er regnet av dette.
    */
   edible?: { grams: number; without: string };
+  /**
+   * Satt på mel, strø og det som er blandet i melet, når maten paneres (#869). `part`: bare `grams` (ved
+   * oppskriftens base) fester seg. `all`: alt fester seg. `all_unsourced`: vi har ingen kilde for denne maten,
+   * så alt er regnet med, også det som blir igjen. Prisen gjelder alltid alt.
+   */
+  coating?: { counted: "part"; grams: number } | { counted: "all" | "all_unsourced" };
   /**
    * Underoppskrift-sammensetning (ADR 0120): satt når linjen egentlig er en sammensatt rett
    * (`subRecipeId`). Viser at retten «inneholder underoppskrift X» og hvilke råvarer den flater ut til
@@ -1203,6 +1229,11 @@ export function pipelineRecipeView(
     (ingredientId) => mvtIngredientById.get(ingredientId)?.canonicalName ?? ingredientId,
   );
 
+  const { ingredients: linesWithCoating } = withCoatingShares(recipe, ingredientsById);
+  const coatingIsSourced = recipe.ingredients.every((line) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    return line.coating?.role !== "coated" || (ingredient && isFishForCoating(ingredient));
+  });
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line, index) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     const substitutions = lineSubstitutions.get(index);
@@ -1232,7 +1263,7 @@ export function pipelineRecipeView(
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
-      ...edibleView(line, ingredient),
+      ...edibleView(linesWithCoating[index] ?? line, ingredient, coatingIsSourced),
       ...(subRecipe !== undefined ? { subRecipe } : {}),
       ...(substitutions !== undefined ? { substitutions } : {}),
     };

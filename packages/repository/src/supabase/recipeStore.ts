@@ -28,6 +28,7 @@ function toLine(row: RecipeIngredientDbRow): RecipeIngredientRow {
     form: row.form,
     edible_fraction: row.edible_fraction,
     edible_fraction_food_id: row.edible_fraction_food_id,
+    coating_role: row.coating_role,
   };
 }
 
