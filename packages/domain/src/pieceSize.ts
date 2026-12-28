@@ -46,6 +46,7 @@ const OTHER_THING = `(?:${UNIT}|${PACKAGE_UNIT}|${VAGUE_UNIT}|(?:${alternatives(
   ...["piece", "pieces", "chunk", "chunks", "cube", "cubes", "dice", "diced", "wedge", "wedges"],
   ...["half", "halves", "quarters", "round", "rounds", "bag", "bags", "strip", "strips"],
   ...["bit", "biter", "stykke", "stykker", "terning", "terninger", "båt", "båter", "strimler"],
+  ...["tern", "stav", "staver", "kube", "kuber", "ring", "ringer"],
   ...["skål", "bolle", "gryte", "panne", "bowl", "pot", "pan"],
 ])})(?!\\p{L}))`;
 const SIZE_FIRST = new RegExp(

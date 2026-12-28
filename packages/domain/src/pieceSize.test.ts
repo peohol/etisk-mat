@@ -51,6 +51,8 @@ describe("gramPerPieceFor (#918)", () => {
     ["middels store, uten frø", 55],
     ["små til middels", 55],
     ["i store terninger", 55],
+    ["små tern", 55],
+    ["i små staver", 55],
     ["store biter", 55],
     ["til en stor gryte", 55],
     ["lite modne", 55],
