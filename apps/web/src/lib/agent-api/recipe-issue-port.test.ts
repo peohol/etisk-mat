@@ -807,7 +807,7 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
         detectedAt: "2026-12-28T06:00:00.000Z",
         context: { sourceText: words },
       });
-      const issues = [deviation(0), deviation(1)];
+      const issues = [deviation(4), deviation(5)];
       writeFileSync(
         path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`),
         JSON.stringify({ candidateId: CANDIDATE, issues }),

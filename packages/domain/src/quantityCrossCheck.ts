@@ -247,8 +247,21 @@ function statedAmounts(text: string, unit: CanonicalUnit): StatedAmount[][] {
 
 /** Et tall eller en brøk i løpende tekst, også midt i en setning («ta vare på 2,4 dl»). */
 const NUMBER_IN_TEXT = new RegExp(`\\d+(?:[.,/]\\d+)?|[${FRACTION_CHARS}]`, "gu");
-/** Tekst til leseren rundes av («237 ml» → «2,4 dl»), så to gjeldende siffer skal passe. */
-const ROUNDED_TEXT_TOLERANCE = 0.02;
+/**
+ * Er `stated` mengden `value`, eller `value` avrundet til to eller flere gjeldende siffer? Tekst til leseren
+ * rundes av («237 ml» → «2,4 dl»), men et annet tall i nærheten («235 ml») er ikke samme mengde.
+ */
+function isRoundingOf(stated: number, value: number): boolean {
+  const same = (other: number) => Math.abs(stated - other) < 1e-6 * value;
+  const magnitude = Math.floor(Math.log10(value));
+  return (
+    same(value) ||
+    [1, 2, 3].some((digits) => {
+      const step = 10 ** (magnitude - digits);
+      return same(Math.round(value / step + 1e-9) * step);
+    })
+  );
+}
 
 /**
  * Tallene i en ny tekst som ikke følger av grunnlaget: tekstene den bygger på, eller mengdene på
@@ -278,9 +291,7 @@ export function numbersWithoutBasis(
     const supported =
       quantityFoundInText(basis.texts, { displayQuantity, displayUnit }) ||
       amounts.some(
-        ({ value, unit }) =>
-          unit === displayUnit &&
-          Math.abs(value - displayQuantity) <= value * ROUNDED_TEXT_TOLERANCE,
+        ({ value, unit }) => unit === displayUnit && isRoundingOf(displayQuantity, value),
       );
     return supported ? [] : [text.slice(index, index + length)];
   });

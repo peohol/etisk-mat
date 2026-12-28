@@ -25,12 +25,13 @@ oppskriftsfeil (26.12.2026), så den delen er ikke bygget.
    samlet, så oppskriften aldri er halvt rettet. Det som ikke er med i forslaget, endres ikke.
 3. **Tall må følge av kildens ord.** Mengden må stå der, eller følge av én andel («half and half», «halvparten»).
    Da regner koden den ut av linjens mengde, og bare det tallet godtas. Andre tall i notatet og stegene må stå i
-   kildens ord eller følge av mengdene i oppskriften, avrundet til to gjeldende siffer. Regelen er
+   kildens ord eller følge av mengdene i oppskriften, avrundet til minst to gjeldende siffer. Regelen er
    `checkSourceCorrection` i `packages/domain/src/sourceCorrection.ts`, og brukes både når forslaget legges
    frem og når det tas i bruk.
 4. **Kontrolløren ser kildens ord ordrett** og regnestykket. Ordene hentes fra saken, aldri fra forslaget.
 5. **Registreringen overlever nye kjøringer.** Kjøringen finner ikke avviket selv, så saken bæres videre og følger
-   linjen sin. Leses kilden på nytt, er rettelsen borte, og saken åpnes igjen.
+   linjen sin. Er linjen borte, eller kan den ikke skilles fra en annen, står saken, og ingen rettelse godtas.
+   Leses kilden på nytt, er rettelsen borte, og saken åpnes igjen.
 
 ## Konsekvenser
 
@@ -38,3 +39,5 @@ oppskriftsfeil (26.12.2026), så den delen er ikke bygget.
 - Tall skrevet med bokstaver («to timer») blir ikke kontrollert av koden, så de er kontrollørens ansvar.
 - To forslag som begge skriver om stegene i samme oppskrift, må tas etter hverandre, med en kjøring imellom.
 - Er et avvik registrert feil, tas det ut igjen i en PR. Agenten gir fra seg oppgaven med en forklaring.
+- Har en eldre oppskrift samme ingrediens på flere linjer uten kildelinjer, kan avviket ikke registreres før
+  oppskriften er lest på nytt.

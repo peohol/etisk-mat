@@ -6,6 +6,7 @@ import {
   acceptsReviewDecision,
   deriveReviewIssueId,
   ExtractedRecipe,
+  registeredIssuePosition,
   ReviewIssue,
   type RecipeCandidate,
 } from "@etisk-mat/domain";
@@ -82,6 +83,13 @@ async function toIssue(
   if (linePosition !== undefined && !line) {
     return { problem: `oppskriften har ingen linje ${linePosition} (første linje er 0)` };
   }
+  const subject = line && {
+    ingredientId: line.ingredientId,
+    context: line.sourceLines ? { sourceLines: line.sourceLines } : {},
+  };
+  if (subject && registeredIssuePosition(subject, recipe.ingredients) !== linePosition) {
+    return { problem: `linje ${linePosition} kan ikke skilles fra en annen linje i oppskriften` };
+  }
   const quote = singleSpaced(sourceText);
   if (!(await sourcePassages(baseDir, candidateId)).some((text) => text.includes(quote))) {
     return { problem: `«${quote}» står ikke ordrett i kilden` };
@@ -100,13 +108,13 @@ async function toIssue(
       severity: "blocker",
       subjectType: line ? "recipe_line" : "recipe_candidate",
       candidateId,
-      ...(line ? { linePosition, ingredientId: line.ingredientId } : {}),
+      ...(subject ? { linePosition, ingredientId: subject.ingredientId } : {}),
       explanation,
       status: "open",
       detectedAt: now,
       context: {
         sourceText: quote,
-        ...(line?.sourceLines ? { sourceLines: line.sourceLines } : {}),
+        ...subject?.context,
         // Et eldre, løst avvik på samme linje har samme id: den gamle beslutningen gjelder ikke dette.
         ...(previous ? { reopenedAt: now } : {}),
       },

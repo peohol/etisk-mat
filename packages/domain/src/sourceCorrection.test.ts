@@ -6,6 +6,7 @@ import {
   sourceCorrectionPayload,
 } from "./reviewIssue";
 import { planReviewResolutions } from "./reviewResolutionPlan";
+import { numbersWithoutBasis } from "./quantityCrossCheck";
 import { Recipe } from "./recipe";
 import { checkSourceCorrection, sourceShare, type SourceCorrection } from "./sourceCorrection";
 
@@ -133,6 +134,22 @@ describe("checkSourceCorrection", () => {
   });
 });
 
+describe("numbersWithoutBasis", () => {
+  it.each([
+    ["1,1 dl", 114, true],
+    ["1,4 dl", 135, true],
+    ["2,4 dl", 237, true],
+    ["237 ml", 237, true],
+    ["2,3 dl", 237, false],
+    ["235 ml", 237, false],
+    ["1 dl", 114, false],
+  ])("«%s» for %d ml: %s", (text, displayQuantity, supported) => {
+    const lines = [{ displayQuantity, displayUnit: "ml" as const }];
+    const missing = numbersWithoutBasis(`Ta vare på ${text} av vannet`, { texts: [], lines });
+    expect(missing).toEqual(supported ? [] : [text]);
+  });
+});
+
 const deviation = (linePosition: number, sourceText: string, extra: object = {}): ReviewIssue =>
   ReviewIssue.parse({
     id: `issue-c-source_deviation-line${linePosition}`,
@@ -149,21 +166,22 @@ const deviation = (linePosition: number, sourceText: string, extra: object = {})
   });
 
 describe("correct_from_source i planen", () => {
-  const plan = (position: number, sourceText: string, correction: SourceCorrection) => {
+  const plan = (
+    position: number,
+    sourceText: string,
+    correction: SourceCorrection,
+    ingredients = recipe.ingredients,
+  ) => {
     const issue = deviation(position, sourceText);
     return planReviewResolutions(
-      recipe,
+      { ...recipe, ingredients },
       [issue],
       [
         ReviewResolution.parse({
           id: "res-1",
           issueId: issue.id,
           action: "correct_from_source",
-          structuredPayload: sourceCorrectionPayload(
-            correction,
-            sourceText,
-            recipe.ingredients[position],
-          ),
+          structuredPayload: sourceCorrectionPayload(correction, sourceText, ingredients[position]),
           createdAt: TS,
           updatedAt: TS,
         }),
@@ -203,6 +221,16 @@ describe("correct_from_source i planen", () => {
       canonicalQuantity: 336,
       canonicalUnit: "g",
     });
+  });
+
+  it.each([
+    ["en annen linje har overtatt plassen", [salmon!]],
+    ["linjen er flyttet", [salmon!, broth!]],
+    ["to linjer er like", [broth!, broth!]],
+  ])("retter ingenting når %s", (_name, ingredients) => {
+    const result = plan(0, HALF_BROTH, { note: "og kokevann" }, ingredients);
+    expect(result.outcomes).toMatchObject([{ applied: false }]);
+    expect(result.recipe.ingredients).toEqual(ingredients);
   });
 
   it("en mengde som ikke følger av kildens ord, tas ikke i bruk", () => {

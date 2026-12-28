@@ -768,16 +768,46 @@ const REGISTERED_ISSUE_KINDS: ReadonlySet<ReviewIssueKind> = new Set<ReviewIssue
 
 const sameLines = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+interface SourcedLine {
+  ingredientId: string;
+  sourceLines?: readonly string[] | undefined;
+}
+
+/**
+ * Linjen et registrert problem gjelder: den med samme ingrediens og kildelinjer, ellers den med samme
+ * kildelinjer, ellers den med samme ingrediens. `undefined` når ingen linje passer, eller når flere passer like
+ * godt. Linjenummeret alene er ikke nok: en annen linje kan ha overtatt plassen. Ren funksjon.
+ */
+export function registeredIssuePosition(
+  issue: Pick<ReviewIssue, "ingredientId" | "context">,
+  ingredients: readonly SourcedLine[],
+): number | undefined {
+  const sourceLines = issue.context?.["sourceLines"];
+  const byIngredient = (line: SourcedLine) => line.ingredientId === issue.ingredientId;
+  const bySource = (line: SourcedLine) =>
+    sourceLines !== undefined && sameLines(line.sourceLines, sourceLines);
+  for (const matches of [
+    (line: SourcedLine) => byIngredient(line) && bySource(line),
+    bySource,
+    byIngredient,
+  ]) {
+    const found = ingredients.flatMap((line, position) => (matches(line) ? [position] : []));
+    if (found.length === 1) return found[0];
+  }
+  return undefined;
+}
+
 /**
  * Registrerte problemer fra forrige kjøring, som den nye problemlista må ha med (#881). Et løst problem
  * beholdes også: da følger begrunnelsen med til kontrollene i senere kjøringer. Er kilden lest på nytt siden
  * (`sourceRefetchedAt`), er rettelsen borte, så problemet åpnes igjen. Et åpent problem følger linjen sin
- * hvis linjenummeret er endret. Finnes ikke linjen, blir problemet stående og holder oppskriften igjen.
+ * hvis linjenummeret er endret. Finnes ikke linjen, eller er det tvetydig hvilken det er, blir problemet
+ * stående og holder oppskriften igjen, men ingen rettelse godtas for linjen som står der nå.
  * Ren funksjon.
  */
 export function carryOverRegisteredIssues(
   previous: readonly ReviewIssue[],
-  ingredients: readonly { ingredientId: string; sourceLines?: readonly string[] | undefined }[],
+  ingredients: readonly SourcedLine[],
   sourceRefetchedAt: string | undefined,
 ): ReviewIssue[] {
   return previous
@@ -796,30 +826,17 @@ export function carryOverRegisteredIssues(
         ...(reread ? { context: { ...issue.context, reopenedAt: sourceRefetchedAt } } : {}),
       };
       if (current.linePosition === undefined) return current;
-      const sourceLines = current.context?.["sourceLines"];
-      const byIngredient = (line: (typeof ingredients)[number]) =>
-        line.ingredientId === current.ingredientId;
-      const bySource = (line: (typeof ingredients)[number]) =>
-        sourceLines !== undefined && sameLines(line.sourceLines, sourceLines);
-      for (const matches of [
-        (line: (typeof ingredients)[number]) => byIngredient(line) && bySource(line),
-        bySource,
-        byIngredient,
-      ]) {
-        const found = ingredients.flatMap((line, position) => (matches(line) ? [position] : []));
-        const [linePosition] = found;
-        if (found.length !== 1 || linePosition === undefined) continue;
-        const line = ingredients[linePosition]!;
-        return {
-          ...current,
-          linePosition,
-          ingredientId: line.ingredientId,
-          context: {
-            ...current.context,
-            ...(line.sourceLines ? { sourceLines: [...line.sourceLines] } : {}),
-          },
-        };
-      }
-      return current;
+      const linePosition = registeredIssuePosition(current, ingredients);
+      const line = linePosition === undefined ? undefined : ingredients[linePosition];
+      if (line === undefined) return current;
+      return {
+        ...current,
+        linePosition,
+        ingredientId: line.ingredientId,
+        context: {
+          ...current.context,
+          ...(line.sourceLines ? { sourceLines: [...line.sourceLines] } : {}),
+        },
+      };
     });
 }

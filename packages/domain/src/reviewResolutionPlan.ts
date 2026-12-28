@@ -23,6 +23,7 @@ import type { NewRecipeSubmissionInput } from "./recipeSubmission";
 import {
   decidedBeforeReopening,
   matchChoiceAppliesTo,
+  registeredIssuePosition,
   type ReviewIssue,
   type ReviewIssueKind,
   type ReviewResolution,
@@ -552,14 +553,18 @@ export function planReviewResolutions(
         }
         const linePosition = requireLine(issue);
         const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        // Linjenummeret kan være overtatt av en annen linje. Da rettes ingenting.
         if (
-          (linePosition !== undefined && existing === undefined) ||
-          (existing !== undefined && !matchChoiceAppliesTo(resolution.structuredPayload, existing))
+          linePosition !== undefined &&
+          (existing === undefined ||
+            existing.ingredientId !== issue.ingredientId ||
+            registeredIssuePosition(issue, recipe.ingredients) !== linePosition ||
+            !matchChoiceAppliesTo(resolution.structuredPayload, existing))
         ) {
           skip(
             issueId,
             action,
-            "correct_from_source: linjen er endret siden rettelsen, så den må vurderes på nytt.",
+            "correct_from_source: linjen avviket ble registrert på, er endret, borte eller ikke til å skille fra en annen. Avviket må registreres på nytt.",
           );
           break;
         }
