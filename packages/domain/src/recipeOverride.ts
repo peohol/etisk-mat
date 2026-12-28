@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Id } from "./common";
 import { Recipe, RecipeIngredient } from "./recipe";
 import { RecipeStep } from "./recipeStep";
-import { isGatherStep } from "./recipeStepEditing";
+import { instructionSteps } from "./recipeStepEditing";
 
 /**
  * Admin-overlegg for en oppskrift (ADR 0132, utvidet i ADR 0152).
@@ -122,11 +122,7 @@ export function applyRecipeOverride(recipe: Recipe, override: RecipeOverride): R
   const overriddenSteps = presentation?.structuredSteps;
   const details = presentation?.details;
 
-  const flatSteps = overriddenSteps
-    ?.filter((step) => !isGatherStep(step))
-    .slice()
-    .sort((a, b) => a.order - b.order)
-    .map((step) => step.text);
+  const flatSteps = instructionSteps(overriddenSteps ?? []).map((step) => step.text);
 
   return Recipe.parse({
     ...recipe,
@@ -135,7 +131,7 @@ export function applyRecipeOverride(recipe: Recipe, override: RecipeOverride): R
     ...(overriddenSteps
       ? {
           structuredSteps: overriddenSteps,
-          steps: flatSteps && flatSteps.length > 0 ? flatSteps : recipe.steps,
+          steps: flatSteps.length > 0 ? flatSteps : recipe.steps,
           preparationSteps: [],
           cookingSteps: [],
         }

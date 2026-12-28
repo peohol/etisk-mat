@@ -8,10 +8,13 @@ import {
   isGatherStep,
   PHASE_DEFAULT_KIND,
   PHASE_TITLES,
+  recipeInstructionTexts,
 } from "./recipeStepEditing";
 
 /** Et komplett steg med defaults (som etter Zod-parse) for testene. */
-function step(partial: Partial<RecipeStep> & Pick<RecipeStep, "id" | "order" | "kind">): RecipeStep {
+function step(
+  partial: Partial<RecipeStep> & Pick<RecipeStep, "id" | "order" | "kind">,
+): RecipeStep {
   return {
     text: `Tekst for ${partial.id}`,
     ingredientRefs: [],
@@ -99,6 +102,33 @@ describe("groupStepsByPhase", () => {
     expect(groups[0]?.steps.map((s) => s.id)).toEqual(["prep1"]);
     expect(groups[1]?.steps.map((s) => s.id)).toEqual(["cook1", "cook2"]);
     expect(groups[2]?.steps.map((s) => s.id)).toEqual(["serve"]);
+  });
+});
+
+describe("recipeInstructionTexts", () => {
+  const old = { preparationSteps: ["Hakk oliven."], cookingSteps: ["Bland."], steps: ["Alt."] };
+  const guided = [
+    step({ id: "b", order: 2, kind: "combine", text: "Bland salaten." }),
+    step({ id: "a", order: 1, kind: "prep", text: "Hakk persillen." }),
+    step({ id: "g", order: 0, kind: "gather_ingredients" }),
+  ];
+
+  it("bruker de veiledede stegene i rekkefølge, uten «finn fram»", () => {
+    expect(recipeInstructionTexts({ ...old, structuredSteps: guided })).toEqual([
+      "Hakk persillen.",
+      "Bland salaten.",
+    ]);
+  });
+
+  it("bruker den eldre teksten når ingen veiledede steg sier hva man gjør", () => {
+    expect(recipeInstructionTexts(old)).toEqual(["Hakk oliven.", "Bland."]);
+    expect(recipeInstructionTexts({ ...old, structuredSteps: guided.slice(2) })).toEqual([
+      "Hakk oliven.",
+      "Bland.",
+    ]);
+    expect(recipeInstructionTexts({ ...old, preparationSteps: [], cookingSteps: [] })).toEqual([
+      "Alt.",
+    ]);
   });
 });
 

@@ -1,3 +1,4 @@
+import type { Recipe } from "./recipe";
 import { STEP_PHASES, stepKindPhaseTitle, type RecipeStep, type StepKind } from "./recipeStep";
 
 /**
@@ -33,6 +34,26 @@ export function coerceKindForPhase(kind: StepKind, phaseTitle: string): StepKind
 /** Er dette et «finn fram»-steg (egne seksjoner, redigeres ikke i steg-editoren)? */
 export function isGatherStep(step: Pick<RecipeStep, "kind">): boolean {
   return step.kind === "gather_ingredients" || step.kind === "gather_equipment";
+}
+
+/** Stegene som sier hva man gjør, i rekkefølge og uten «finn fram»-stegene. */
+export function instructionSteps(steps: readonly RecipeStep[]): RecipeStep[] {
+  return steps.filter((step) => !isGatherStep(step)).sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Fremgangsmåten som ren tekst, for alle som ikke viser de veiledede stegene selv (#773). De veiledede stegene er
+ * fasiten. Den eldre teksten rettes ikke når en ingrediens tas ut, og brukes bare når veiledede steg mangler.
+ */
+export function recipeInstructionTexts({
+  structuredSteps = [],
+  preparationSteps,
+  cookingSteps,
+  steps,
+}: Pick<Recipe, "structuredSteps" | "preparationSteps" | "cookingSteps" | "steps">): string[] {
+  const guided = instructionSteps(structuredSteps).map(({ text }) => text);
+  const split = [...preparationSteps, ...cookingSteps];
+  return [guided, split].find((texts) => texts.length > 0) ?? steps;
 }
 
 /**
@@ -72,10 +93,7 @@ export function assembleEditedSteps(
 export function groupStepsByPhase(
   steps: readonly RecipeStep[],
 ): { title: string; steps: RecipeStep[] }[] {
-  const ordered = steps
-    .filter((step) => !isGatherStep(step))
-    .slice()
-    .sort((a, b) => a.order - b.order);
+  const ordered = instructionSteps(steps);
   return STEP_PHASES.map((phase) => ({
     title: phase.title,
     steps: ordered.filter(

@@ -23,6 +23,7 @@ import {
   recipeAllergensOf,
   isFreshNote,
   recipeDietOf,
+  recipeInstructionTexts,
   isCoatingRole,
   isFishForCoating,
   lineEdibleWeight,
@@ -651,6 +652,8 @@ export interface RecipeView extends ServingsInfo {
   preparationSteps: string[];
   cookingSteps: string[];
   steps: string[];
+  /** Fremgangsmåten som ren tekst, fra de veiledede stegene når de finnes (`recipeInstructionTexts`). */
+  instructions: string[];
   source: SourceLike;
   /** Kildene bak prisen. Tom når retten ikke har pris. */
   priceSources: SourceLike[];
@@ -1358,6 +1361,7 @@ export function pipelineRecipeView(
     preparationSteps: recipe.preparationSteps,
     cookingSteps: recipe.cookingSteps,
     steps: recipe.steps,
+    instructions: recipeInstructionTexts(recipe),
     source: toSourceLike(recipe.source),
     priceSources,
     dietChips,
