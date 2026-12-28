@@ -1,5 +1,11 @@
 import "server-only";
-import { addDays, isUuid, type IsoDate, type PlannedDish } from "@etisk-mat/domain";
+import {
+  addDays,
+  isUuid,
+  usableLeftovers,
+  type IsoDate,
+  type PlannedDish,
+} from "@etisk-mat/domain";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { isFeatureEnabled } from "@/lib/supabase/feature-switch";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
@@ -41,17 +47,20 @@ export const plannedDishFor = (
 ): Promise<PlannedDish | null> =>
   optional(async (calendar) => {
     const today = todayInNorway();
+    // Rester lages ikke på nytt, så de er aldri retten som lages.
+    const isTheDish = (dish: PlannedDish) => dish.recipeId === recipeId && !dish.leftoversOf;
     const chosen = chosenId && isUuid(chosenId) ? await calendar.find(chosenId) : null;
-    if (chosen?.recipeId === recipeId) return chosen;
-    return (
-      (await calendar.between(today, today)).find((dish) => dish.recipeId === recipeId) ?? null
-    );
+    if (chosen && isTheDish(chosen)) return chosen;
+    return (await calendar.between(today, today)).find(isTheDish) ?? null;
   });
 
 /** En planlagt rett slik den vises. */
 export interface CalendarDish extends PlannedDish {
   /** Null når oppskriften ikke lenger er synlig. */
-  recipe: Pick<RecipeListItem, "slug" | "title" | "imageUrl" | "totalTimeMinutes"> | null;
+  recipe: Pick<
+    RecipeListItem,
+    "slug" | "title" | "imageUrl" | "totalTimeMinutes" | "servings"
+  > | null;
 }
 
 export function toCalendarDishes(
@@ -69,6 +78,7 @@ export function toCalendarDishes(
             title: recipe.title,
             imageUrl: recipe.imageUrl,
             totalTimeMinutes: recipe.totalTimeMinutes,
+            servings: recipe.servings,
           }
         : null,
     };
@@ -81,19 +91,35 @@ const MAX_UPCOMING = 3;
 export interface FrontPageDishes {
   todays: CalendarDish[];
   /** Rettene som gjenstår de neste dagene. */
-  upcoming: (CalendarDish & { recipe: NonNullable<CalendarDish["recipe"]> })[];
+  upcoming: KnownDish[];
+  leftovers: KnownDish[];
 }
 
-/** Det forsiden har å vise fra kalenderen, eller null når det ikke er noe. */
+/** En rett med en oppskrift som fortsatt er synlig. */
+export type KnownDish = CalendarDish & { recipe: NonNullable<CalendarDish["recipe"]> };
+
+const knownDish = ({ recipe, ...dish }: CalendarDish): KnownDish[] =>
+  recipe ? [{ ...dish, recipe }] : [];
+
+/** Rettene det er rester av i dag, som ikke er lagt på noen dag. De som ble laget først, står først. */
+export const dishesWithLeftovers = (dishes: readonly CalendarDish[], today: IsoDate): KnownDish[] =>
+  dishes
+    .filter((dish) => usableLeftovers(dish, today) > 0)
+    .flatMap(knownDish)
+    .sort((a, b) => a.cooked!.on.localeCompare(b.cooked!.on));
+
+/** Det forsiden har å vise fra kalenderen, eller null når det ikke er noe. `dishes` går også bakover, for restene. */
 export function frontPageDishes(
   dishes: readonly CalendarDish[],
   today: IsoDate,
 ): FrontPageDishes | null {
   const todays = dishes.filter((dish) => dish.date === today);
   const upcoming = dishes
-    .flatMap(({ recipe, ...dish }) =>
-      recipe && dish.date > today && !dish.cooked ? [{ ...dish, recipe }] : [],
-    )
+    .filter((dish) => dish.date > today && !dish.cooked)
+    .flatMap(knownDish)
     .slice(0, MAX_UPCOMING);
-  return todays.length + upcoming.length > 0 ? { todays, upcoming } : null;
+  const leftovers = dishesWithLeftovers(dishes, today);
+  return todays.length + upcoming.length + leftovers.length > 0
+    ? { todays, upcoming, leftovers }
+    : null;
 }

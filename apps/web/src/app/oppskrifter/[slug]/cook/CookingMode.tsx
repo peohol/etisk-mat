@@ -172,6 +172,7 @@ export function CookingMode({
   gatherGroups,
   equipmentGroups = NO_EQUIPMENT,
   containerLabelsById = {},
+  portionsNote,
   planned: plannedAtStart = null,
 }: {
   recipeSlug: string;
@@ -182,6 +183,8 @@ export function CookingMode({
   equipmentGroups?: readonly EquipmentGroup[];
   /** id→etikett for navngitte mellomlagringsbeholdere (ADR 0145), til «hent fra …»-oppslag per steg. */
   containerLabelsById?: Readonly<Record<string, string>>;
+  /** Satt når retten lages i et annet antall porsjoner enn oppskriften oppgir. */
+  portionsNote?: string;
   /** Satt når retten er planlagt i kalenderen. Da registreres den som laget når den er ferdig. */
   planned?: PlannedCooking | null;
 }) {
@@ -493,7 +496,7 @@ export function CookingMode({
               <BreathingLogo size={36} tone="clay" calm respectReducedMotion />
             </span>
             {planned ? (
-              <CookedReceipt {...registration} />
+              <CookedReceipt planned={planned} {...registration} />
             ) : (
               <p className="em-faint" style={{ fontSize: 13 }}>
                 Tar deg tilbake til oppskriftene …
@@ -558,6 +561,7 @@ export function CookingMode({
               </div>
             </div>
             <h1 className="emd-cook__title em-display">{recipeTitle}</h1>
+            {portionsNote ? <p className="em-muted emd-cook__portions">{portionsNote}</p> : null}
             <div className="emd-cook__progresshead">
               <span className="em-eyebrow">
                 Steg {current + 1} av {steps.length}

@@ -12,11 +12,22 @@ import { Icon } from "@etisk-mat/ui";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { CalendarEditor } from "@/components/calendar/CalendarEditor";
 import type { DishChoice } from "@/components/calendar/DishPicker";
+import { LeftoversToUse } from "@/components/calendar/LeftoversToUse";
 import { PlannedDishRow } from "@/components/calendar/PlannedDishRow";
 import { LoginGate } from "@/components/LoginGate";
 import { partitionByExclusions } from "@/lib/exclusions";
-import { formatDay, PLANNING_DAYS, relativeDay, todayInNorway } from "@/lib/meal-calendar/dates";
-import { loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
+import {
+  formatDay,
+  LEFTOVER_LOOKBACK_DAYS,
+  PLANNING_DAYS,
+  relativeDay,
+  todayInNorway,
+} from "@/lib/meal-calendar/dates";
+import {
+  dishesWithLeftovers,
+  loadPlannedDishes,
+  toCalendarDishes,
+} from "@/lib/meal-calendar/server";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -43,17 +54,23 @@ const toChoice = (recipe: RecipeListItem): DishChoice => ({
   isDinner: isDinner(recipe),
 });
 
+/** Porsjonene som ble spist samme dag sist brukeren sa det. Forslaget neste gang. */
+const lastEating = (dishes: readonly PlannedDish[]): number | null =>
+  dishes
+    .flatMap(({ portions, leftoversOf }) => (leftoversOf ? [] : (portions.eating ?? [])))
+    .at(-1) ?? null;
+
 async function Days({
   first,
   today,
   planned,
-  ahead,
+  near,
 }: {
   first: IsoDate;
   today: IsoDate;
   planned: readonly PlannedDish[];
-  /** Det som ligger på dagene man kan flytte til. */
-  ahead: readonly PlannedDish[];
+  /** Det som ligger på dagene man kan flytte til, og de siste dagene, for restene. */
+  near: readonly PlannedDish[];
 }) {
   const [recipes, preferences] = await Promise.all([
     loadVisibleRecipeListItems(),
@@ -65,13 +82,16 @@ async function Days({
   });
   const choices = visible.map(toChoice).sort((a, b) => a.title.localeCompare(b.title, "nb"));
   const dishes = toCalendarDishes(planned, recipes);
+  const nearDishes = toCalendarDishes(near, recipes);
 
   return (
     <CalendarEditor
       choices={choices}
       hiddenCount={hidden.length}
-      ahead={toCalendarDishes(ahead, recipes)}
+      ahead={nearDishes.filter(({ date }) => date >= today)}
+      usualEating={lastEating(near)}
     >
+      <LeftoversToUse dishes={dishesWithLeftovers(nearDishes, today)} today={today} />
       <ol className="emd-week">
         {datesFrom(first, DAYS_SHOWN).map((date) => {
           const ofTheDay = dishes.filter((dish) => dish.date === date);
@@ -119,10 +139,13 @@ export default async function CalendarPage({
   const today = todayInNorway();
   const [{ fra }, user] = await Promise.all([searchParams, getAuthenticatedUser()]);
   const first = IsoDate.catch(today).parse(fra);
-  const [planned, ahead] = user
+  const [planned, near] = user
     ? await Promise.all([
         loadPlannedDishes(first, DAYS_SHOWN),
-        loadPlannedDishes(today, PLANNING_DAYS),
+        loadPlannedDishes(
+          addDays(today, -LEFTOVER_LOOKBACK_DAYS),
+          LEFTOVER_LOOKBACK_DAYS + PLANNING_DAYS,
+        ),
       ])
     : [null, null];
 
@@ -155,8 +178,8 @@ export default async function CalendarPage({
           body="Legg en rett på en dag, og finn den igjen på forsiden når du skal lage mat."
           next="/kalender"
         />
-      ) : planned && ahead ? (
-        <Days first={first} today={today} planned={planned} ahead={ahead} />
+      ) : planned && near ? (
+        <Days first={first} today={today} planned={planned} near={near} />
       ) : (
         <p className="em-muted" style={{ fontSize: 14 }}>
           Kalenderen er ikke tilgjengelig akkurat nå. Det du har planlagt, er ikke borte. Prøv igjen
