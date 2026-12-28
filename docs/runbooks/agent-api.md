@@ -381,7 +381,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    samme slag når vekten er med væsken i boksen (#910), eller `allEdible: true` når alt spises;
    `nutrition_candidates` viser andelen i `ediblePercent`),
    `set_coating` (bare for `uncertain_coating`, ADR 20261228-v9z5: linjenumrene for maten som paneres
-   (`coated`), melet (`flour`), det som er blandet i melet (`mixedInFlour`) og strøet (`crumbs`), eller
+   (`coated`), melet (`flour`), det som er blandet i melet (`mixedInFlour`), strøet (`crumbs`) og det som er blandet
+   i strøet, også olje (`mixedInCrumbs`, #919), eller
    `notCoating: true`. Koden regner ut hvor mye som fester seg. For fisk kreves en avgjort regel med
    `grants: ["coating_adherence"]`, ellers `no_rule`; for annen mat teller alt),
    `correct_from_source` (bare for `source_deviation`, et avvik Dev har registrert, ADR 20261228-8nc8: `note`,
@@ -413,8 +414,9 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    brødet i `positions` (pkt. 16). Olje som dryppes over en salat eller en annen ferdig rett, er 5 g per
    porsjon: `use: "dish_drizzle"` uten `positions` (pkt. 17). Slik olje godtas ikke uten mengde. Olje eller
    smør som smøres på eller blandes med mat som stekes i ovnen, regnes som i panne med `use: "oven_baking"`,
-   men krever en regel med `oven_fat_estimate` (pkt. 18). Er maten panert, tas også melet, det som er blandet i
-   det, og strøet med i `positions`; koden regner bare det som fester seg. Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
+   men krever en regel med `oven_fat_estimate` (pkt. 18). Er maten panert, tas også melet, strøet og
+   det som er blandet i dem, med i `positions`; koden regner bare det som fester seg. Olje blandet i strøet er
+   ikke stekefett, så olje dryppet over regnes i tillegg. Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
    (`FRYING_OIL_UPTAKE_STUDIES`); mangler tallet for retten, gis oppgaven fra seg som `blocked` med et Issue
    til Dev med kilde og regnestykke per 100 g rå vekt (ADR 0184 pkt. 11). Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner

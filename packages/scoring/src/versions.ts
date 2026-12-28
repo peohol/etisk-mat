@@ -227,9 +227,10 @@ export const FORMULA_VERSIONS = {
    * (#868) regner en vekt oppgitt med bein eller skall om til spiselig vekt. Før det var regelen uversjonert
    * (1.0.0). 1.2.0 (#869) regner bare med panering som fester seg. 1.3.0 (#910) trekker fra væsken i
    * hermetikk oppgitt med boksens vekt. 1.4.0 (#918) bruker kildens vekt for store og små stykker når
-   * oppskriften oppgir størrelsen. Se docs/scoring/recipe-mass-1.4.0.md.
+   * oppskriften oppgir størrelsen. 1.5.0 (#919) regner det som er blandet i strøet, med samme andel som
+   * strøet. Se docs/scoring/recipe-mass-1.5.0.md.
    */
-  recipeMass: "recipe-mass@1.4.0",
+  recipeMass: "recipe-mass@1.5.0",
 } as const;
 
 export type FormulaKey = keyof typeof FORMULA_VERSIONS;

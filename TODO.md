@@ -107,6 +107,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       samtidig ([#783](https://github.com/peohol/etisk-mat/issues/783)).
 - [x] Store og små stykker får kildens vekt for størrelsen når oppskriften oppgir den
       ([#918](https://github.com/peohol/etisk-mat/issues/918), `recipe-mass@1.4.0`). Fiskegryten må kjøres på nytt.
+- [x] Olje og annet som er blandet i strøet, teller med samme andel som strøet
+      ([#919](https://github.com/peohol/etisk-mat/issues/919), `recipe-mass@1.5.0`).
 - [x] Hermetisk mais er en egen ingrediens fra Matvaretabellen 06.736, og en hermetisk linje får den hermetiske varen
       når begge finnes ([#913](https://github.com/peohol/etisk-mat/issues/913)).
 - [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med

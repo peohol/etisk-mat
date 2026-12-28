@@ -10,7 +10,7 @@ alter table recipe_ingredients add column if not exists coating_role text;
 alter table recipe_ingredients drop constraint if exists recipe_ingredients_coating_role_check;
 alter table recipe_ingredients
   add constraint recipe_ingredients_coating_role_check
-  check (coating_role in ('coated', 'flour', 'flour_mix', 'crumb', 'none'));
+  check (coating_role in ('coated', 'flour', 'flour_mix', 'crumb', 'none')) not valid;
 
 alter table review_resolutions drop constraint if exists review_resolutions_action_check;
 alter table review_resolutions
