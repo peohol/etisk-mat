@@ -1,6 +1,6 @@
 {
   "id": "0db662c0-01bc-418d-8916-6e3c229e7e0d",
-  "status": "blocked_on_ingredients",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salmon_with_Rice_and_Sauce",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:salmon_with_rice_and_sauce",
@@ -12,9 +12,13 @@
     "run-1798493234919-b90afd08-3554-4e5f-b17e-e8173ef52714",
     "run-1798493238412-2d9d79a8-e45d-4097-a6b8-234f3fc4fa75",
     "run-1798493242617-9ef098b6-1af2-4d2c-a3b0-db3b2dfe3209",
-    "run-1798493316033-5e1c958a-510b-4e70-ae2c-3177a8802c65"
+    "run-1798493316033-5e1c958a-510b-4e70-ae2c-3177a8802c65",
+    "5efc7aa9-ceda-408d-b2be-bc659cb331e1",
+    "5831cb43-211d-438e-ade8-6a3234da873f",
+    "run-1798495352578-3d0a3d3e-25b5-4290-85d3-1212e3ebfb6d",
+    "run-1798495354353-d8a0fea1-669c-4829-b9df-45ae4ccb9a04",
+    "run-1798495356832-4a755125-005c-48db-b415-331a418ef116"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Crème fraîche, Frosne erter mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2026-12-28T21:26:57.513Z",
-  "statusChangedAt": "2026-12-28T21:28:49.042Z"
+  "statusChangedAt": "2026-12-28T22:02:37.027Z"
 }

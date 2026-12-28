@@ -2,18 +2,11 @@
   "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
   "instructions": [
     {
-      "issueId": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-unused_equipment-gaffel",
-      "action": "dismiss",
-      "instruction": "Falsk alarm. Gaffelen brukes i steget «Pisk egget lett i en dyp tallerken», men sjekken leter etter ordet «gaffel». Utstyrslisten og stegene er riktige. Kontroll: Steget «Pisk egget lett i en dyp tallerken» krever gaffel eller lignende, så utstyret brukes. Falsk alarm, og ingenting i oppskriften skal endres.",
-      "context": "Ubrukt utstyr/beholder: Gaffel",
-      "recordedAt": "2026-12-28T20:49:41.083+00:00"
-    },
-    {
-      "issueId": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-uncertain_coating-line0",
-      "action": "set_coating",
-      "instruction": "Trinn 4–6: brødsmuler, persille og pinjekjerner kjøres i foodprosessor, olivenoljen tilsettes til slutt så blandingen blir litt fuktig, og lysingen vendes i egg og så i blandingen. Lysing (linje 6) er maten. Brødsmuler, persille og pinjekjerner (0, 1, 2) er strøet, som i forrige godkjente avgjørelse. Ny: de 2 ss olivenolje (linje 3, «2 tablespoons avocado oil or olive oil») er blandet i strøet, så bare den delen som følger strøet, spises. Salt og pepper (4, 5) er også blandet i, men har ingen mengde og er godtatt uten, så rollen ville ikke endret noe. Oljen på linje 9 dryppes over i formen og er ikke blandet i strøet. Egg og sitronsaft er ikke med. Kontroll: Vurdert ut fra kilden: brødsmuler, urter og pinjekjerner kjøres sammen, «adding the oil last», og hver filet dyppes i egg og så i blandingen. Lysing er derfor det som paneres, de tre tørre varene er strø, og de 2 ss olje er blandet i strøet og fester seg i samme andel. Strøet som fester seg er 200 g × 0,23 = 46 g, ca. en tredel, så ca. 10 g av ca. 27 g olje teller. Prisen gjelder fortsatt alt. Linje 9 er en egen olje som dryppes over i formen, og er riktig holdt utenfor. Salt og pepper har ingen mengde, så rollen deres endrer ingenting.",
-      "context": "Uklart hvor mye av paneringen som spises (linje 1)",
-      "recordedAt": "2026-12-28T21:21:51.466+00:00"
+      "issueId": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line9",
+      "action": "set_quantity",
+      "instruction": "Trinn 7–8: den panerte fisken legges i formen, litt olivenolje dryppes over, og fisken stekes i ovnen. Kilden sier bare «a little oil». Regel ff216e70: 3 g fett per 100 g mat, der bare paneringen som fester seg, regnes med. Maten er lysing (6), strøet (0, 1, 2) og oljen som er blandet i strøet (3). Regnet for hånd: 200 g fisk + 46 g strø + ca. 10 g olje i strøet = 256 g, × 3 % ≈ 7,7 g fett, ≈ 8 g olje. Oljen i strøet har mengde i kilden og er en del av maten, så dette kommer i tillegg (avklart av Dev i PR 923). Ikke fett til å smøre formen. Kontroll: Lest kilden: «Place each fillet in a gratin dish, drizzling a little oil on top», så stekes fisken 20 minutter i ovnen. Ingen mengde er oppgitt, og oljen er ikke til å smøre formen. Regel ff216e70 gjelder. Maten i kontakt med oljen er fisken og strøet som fester seg, medregnet oljen som er blandet i strøet. Regnet selv: 200 + 37 + 6 + 4 + 11 = 258 g, × 3 % = 7,7 g fett, delt på 0,99 = 7,8 g olje, avrundet 8 g. De 2 spiseskjeene i strøet har mengde i kilden og er en egen bruk, så dette er ikke dobbel telling (PR 923). Egg er ikke regnet med og ville gitt lite utslag.",
+      "context": "Uklar/uspesifisert mengde (linje 10)",
+      "recordedAt": "2026-12-28T21:42:46.976+00:00"
     }
   ]
 }

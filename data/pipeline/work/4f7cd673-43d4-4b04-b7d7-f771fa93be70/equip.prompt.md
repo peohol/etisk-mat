@@ -116,6 +116,11 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Salt to taste», uten mengde i ingredienslisten eller trinnene. Regel 6b54d4c1 lar salt «etter smak» stå uten mengde. Kontroll: Lest kilden: «Salt to taste», og trinn 2 sier bare at saltet has i kokevannet. Ingen mengde er oppgitt noe sted. Etter reglene om salt og krydder kan det stå uten mengde og vises som «etter smak». Saltet regnes da ikke med i tallene.
+
 ## Oppskrift: Ris med tofu, mandler og cashewnøtter
 Ingredienser (posisjon i klammer):
   [0] 120 g Ris, kategori: korn

@@ -131,8 +131,11 @@
     },
     {
       "ingredientId": "ing-mvt-olivenolje",
-      "unspecifiedQuantity": true,
-      "note": "litt, til å dryppe over fisken før steking",
+      "displayQuantity": 8,
+      "displayUnit": "g",
+      "canonicalQuantity": 8,
+      "canonicalUnit": "g",
+      "note": "anslått mengde; litt, til å dryppe over fisken før steking",
       "section": "Fisk",
       "optional": false,
       "sourceLines": [
@@ -240,7 +243,9 @@
           "recipeIngredientPosition": 8
         },
         {
-          "recipeIngredientPosition": 9
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 8,
+          "displayUnit": "g"
         },
         {
           "recipeIngredientPosition": 10
@@ -506,7 +511,9 @@
           "recipeIngredientPosition": 6
         },
         {
-          "recipeIngredientPosition": 9
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 8,
+          "displayUnit": "g"
         }
       ],
       "equipment": [
@@ -596,5 +603,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:20.357Z",
-  "updatedAt": "2026-12-28T21:22:32.678Z"
+  "updatedAt": "2026-12-28T22:03:02.474Z"
 }

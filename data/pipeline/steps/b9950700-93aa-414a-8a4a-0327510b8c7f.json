@@ -48,7 +48,9 @@
             "recipeIngredientPosition": 8
           },
           {
-            "recipeIngredientPosition": 9
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 8,
+            "displayUnit": "g"
           },
           {
             "recipeIngredientPosition": 10
@@ -314,7 +316,9 @@
             "recipeIngredientPosition": 6
           },
           {
-            "recipeIngredientPosition": 9
+            "recipeIngredientPosition": 9,
+            "displayQuantity": 8,
+            "displayUnit": "g"
           }
         ],
         "equipment": [

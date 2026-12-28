@@ -1,6 +1,6 @@
 {
   "id": "4f7cd673-43d4-4b04-b7d7-f771fa93be70",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Rice_with_Tofu_and_Nuts",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:rice_with_tofu_and_nuts",
@@ -17,8 +17,12 @@
     "5e476c08-0c3b-42c6-b7cc-77629df9decb",
     "run-1798493397061-96c29f43-8648-4346-b2f0-09d7901059fd",
     "run-1798493398880-a750b7a1-e9d0-4f04-83eb-b1acee20d525",
-    "run-1798493401185-b9fe0200-b444-4243-b231-308d77315100"
+    "run-1798493401185-b9fe0200-b444-4243-b231-308d77315100",
+    "46e7aea3-8b31-4790-b6d6-b33512c6e324",
+    "run-1798495433608-cab2ca58-6b57-4476-9d81-7b198cb8a481",
+    "run-1798495435130-21aac120-2c59-4e90-8309-73935bf00d3e",
+    "run-1798495437368-0cf0f99a-10e7-4207-bd39-ddd0547067a9"
   ],
   "discoveredAt": "2026-12-28T21:29:30.437Z",
-  "statusChangedAt": "2026-12-28T21:30:01.378Z"
+  "statusChangedAt": "2026-12-28T22:03:57.514Z"
 }

@@ -1,0 +1,78 @@
+{
+  "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+  "issues": [
+    {
+      "id": "issue-fc713687-5c4e-4d7b-a72c-5cacbbba6267-missing_servings",
+      "kind": "missing_servings",
+      "severity": "blocker",
+      "subjectType": "recipe_candidate",
+      "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
+      "context": {
+        "estimatedServings": 4
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T22:02:37.170Z"
+    },
+    {
+      "id": "issue-fc713687-5c4e-4d7b-a72c-5cacbbba6267-ill_defined_quantity-line5",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 5,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T22:02:37.170Z"
+    },
+    {
+      "id": "issue-fc713687-5c4e-4d7b-a72c-5cacbbba6267-ill_defined_quantity-line6",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 6,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T22:02:37.170Z"
+    },
+    {
+      "id": "issue-fc713687-5c4e-4d7b-a72c-5cacbbba6267-ill_defined_quantity-line7",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+      "ingredientId": "ing-mvt-hvitlok",
+      "linePosition": 7,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T22:02:37.170Z"
+    },
+    {
+      "id": "issue-fc713687-5c4e-4d7b-a72c-5cacbbba6267-ill_defined_quantity-line8",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+      "ingredientId": "ing-mvt-persille",
+      "linePosition": 8,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T22:02:37.170Z"
+    },
+    {
+      "id": "issue-fc713687-5c4e-4d7b-a72c-5cacbbba6267-ill_defined_quantity-line9",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+      "ingredientId": "ing-mvt-smor",
+      "linePosition": 9,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T22:02:37.170Z"
+    }
+  ]
+}
