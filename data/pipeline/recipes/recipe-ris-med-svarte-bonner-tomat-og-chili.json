@@ -8,7 +8,7 @@
     "totalTimeMinutes": 20,
     "ingredients": [
       {
-        "ingredientId": "ing-ris",
+        "ingredientId": "ing-ferdigkokt-ris",
         "displayQuantity": 474,
         "displayUnit": "ml",
         "canonicalQuantity": 474,
@@ -79,7 +79,7 @@
       "title": "Cookbook:Southwestern Black Beans and Rice",
       "url": "https://en.wikibooks.org/wiki/Cookbook:Southwestern_Black_Beans_and_Rice",
       "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-      "retrievedAt": "2026-12-28T21:15:13.890Z",
+      "retrievedAt": "2026-12-28T21:26:57.535Z",
       "retrievalMethod": "manual",
       "reliabilityTier": "medium",
       "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
@@ -100,8 +100,8 @@
     },
     "status": "draft",
     "isExampleData": false,
-    "createdAt": "2026-12-28T21:17:38.538Z",
-    "updatedAt": "2026-12-28T21:20:14.130Z"
+    "createdAt": "2026-12-28T21:27:18.224Z",
+    "updatedAt": "2026-12-28T21:28:41.485Z"
   },
   "sourceIngredientLines": [
     "2 cups cooked rice",
@@ -109,5 +109,5 @@
     "10 ounce can tomatoes and green chiles",
     "½ tsp cumin"
   ],
-  "candidateId": "a2a909a0-a4af-4f96-9000-e3920def09e6"
+  "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107"
 }

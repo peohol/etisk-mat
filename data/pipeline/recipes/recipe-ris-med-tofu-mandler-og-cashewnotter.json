@@ -4,11 +4,7 @@
     "title": "Ris med tofu, mandler og cashewnøtter",
     "slug": "ris-med-tofu-mandler-og-cashewnotter",
     "description": "Basmatiris kokt med hele krydder og blandet med stekt tofu, nøtter og rosiner.",
-    "servings": 2,
-    "servingsRange": {
-      "min": 1,
-      "max": 2
-    },
+    "servings": 1,
     "ingredients": [
       {
         "ingredientId": "ing-kokt-ris",
@@ -173,8 +169,8 @@
       "Kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.",
       "Varm olivenoljen i en stekepanne.",
       "Stek tofuen noen minutter på hver side.",
-      "Løft tofuen ut av oljen, og legg den til side.",
-      "Stek mandler, cashewnøtter og rosiner i den samme oljen, til nøttene er gylne og rosinene har svellet.",
+      "Løft tofuen ut av olivenoljen, og legg den til side.",
+      "Stek mandler, cashewnøtter og rosiner i den samme olivenoljen, til nøttene er gylne og rosinene har svellet.",
       "Ta pannen av varmen.",
       "Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises.",
       "Ha risen over i en serveringsbolle, og løsne den forsiktig med en gaffel.",
@@ -190,8 +186,8 @@
       "Kok i omtrent 12 minutter, til vannet er borte og riskornene er møre, men ikke klistrer.",
       "Varm olivenoljen i en stekepanne.",
       "Stek tofuen noen minutter på hver side.",
-      "Løft tofuen ut av oljen, og legg den til side.",
-      "Stek mandler, cashewnøtter og rosiner i den samme oljen, til nøttene er gylne og rosinene har svellet.",
+      "Løft tofuen ut av olivenoljen, og legg den til side.",
+      "Stek mandler, cashewnøtter og rosiner i den samme olivenoljen, til nøttene er gylne og rosinene har svellet.",
       "Ta pannen av varmen.",
       "Ta laurbærbladet, pepperkornene, kanelstangen og nellikene ut av risen. De skal ikke spises.",
       "Ha risen over i en serveringsbolle, og løsne den forsiktig med en gaffel.",
@@ -431,7 +427,7 @@
         "id": "s-6",
         "order": 6,
         "kind": "cook",
-        "text": "Ha vannet, risen fra risbollen og innholdet i krydderskålen i kjelen. Tilsett salt, og kok opp.",
+        "text": "Mål opp vannet i målebegeret. Ha vannet, risen fra risbollen og innholdet i krydderskålen i kjelen. Tilsett salt, og kok opp.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -526,7 +522,7 @@
         "id": "s-9",
         "order": 9,
         "kind": "cook",
-        "text": "Stek tofuen fra tofubollen noen minutter på hver side. Løft den ut av oljen, og legg den på en tallerken.",
+        "text": "Stek tofuen fra tofubollen noen minutter på hver side. Løft den ut av olivenoljen, og legg den på en tallerken.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
@@ -556,8 +552,11 @@
         "id": "s-10",
         "order": 10,
         "kind": "cook",
-        "text": "Ha innholdet i nøttebollen i den samme oljen i stekepannen. Stek til nøttene er gylne og rosinene har svellet, og ta pannen av varmen.",
+        "text": "Ha innholdet i nøttebollen i den samme olivenoljen i stekepannen. Stek til nøttene er gylne og rosinene har svellet, og ta pannen av varmen.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
           {
             "recipeIngredientPosition": 3
           },
@@ -696,7 +695,7 @@
       "title": "Cookbook:Rice with Tofu and Nuts",
       "url": "https://en.wikibooks.org/wiki/Cookbook:Rice_with_Tofu_and_Nuts",
       "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-      "retrievedAt": "2026-12-28T21:15:13.756Z",
+      "retrievedAt": "2026-12-28T21:29:30.437Z",
       "retrievalMethod": "manual",
       "reliabilityTier": "medium",
       "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
@@ -718,8 +717,8 @@
     },
     "status": "draft",
     "isExampleData": false,
-    "createdAt": "2026-12-28T21:17:38.441Z",
-    "updatedAt": "2026-12-28T21:21:38.807Z"
+    "createdAt": "2026-12-28T21:29:42.677Z",
+    "updatedAt": "2026-12-28T21:29:58.881Z"
   },
   "sourceIngredientLines": [
     "½ cup (120 g) Basmati rice",
@@ -735,5 +734,5 @@
     "2 cups (480 ml) water",
     "Salt to taste"
   ],
-  "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d"
+  "candidateId": "4f7cd673-43d4-4b04-b7d7-f771fa93be70"
 }

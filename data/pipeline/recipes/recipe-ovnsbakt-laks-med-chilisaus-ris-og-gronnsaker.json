@@ -77,7 +77,7 @@
         ]
       },
       {
-        "ingredientId": "ing-mvt-erter",
+        "ingredientId": "ing-frosne-erter",
         "displayQuantity": 100,
         "displayUnit": "g",
         "canonicalQuantity": 100,
@@ -105,7 +105,7 @@
       "Hell væsken av laksen, og legg laksen i en ildfast form.",
       "Rør crème fraîche og sterk chilisaus sammen til en jevn saus.",
       "Hell sausen over laksen, så den er helt dekket.",
-      "Stek laksen midt i ovnen i 15 minutter.",
+      "Stek laksen i ovnen i 15 minutter.",
       "Server laksen med ris, gulrøtter og erter."
     ],
     "steps": [
@@ -121,7 +121,7 @@
       "Hell væsken av laksen, og legg laksen i en ildfast form.",
       "Rør crème fraîche og sterk chilisaus sammen til en jevn saus.",
       "Hell sausen over laksen, så den er helt dekket.",
-      "Stek laksen midt i ovnen i 15 minutter.",
+      "Stek laksen i ovnen i 15 minutter.",
       "Server laksen med ris, gulrøtter og erter."
     ],
     "source": {
@@ -131,7 +131,7 @@
       "title": "Cookbook:Salmon with Rice and Sauce",
       "url": "https://en.wikibooks.org/wiki/Cookbook:Salmon_with_Rice_and_Sauce",
       "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-      "retrievedAt": "2026-12-28T21:15:13.937Z",
+      "retrievedAt": "2026-12-28T21:26:57.513Z",
       "retrievalMethod": "manual",
       "reliabilityTier": "medium",
       "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
@@ -151,8 +151,8 @@
     },
     "status": "draft",
     "isExampleData": false,
-    "createdAt": "2026-12-28T21:17:38.473Z",
-    "updatedAt": "2026-12-28T21:20:08.643Z"
+    "createdAt": "2026-12-28T21:27:18.411Z",
+    "updatedAt": "2026-12-28T21:28:36.033Z"
   },
   "sourceIngredientLines": [
     "250 g Atlantic salmon fillet (fresh or thawed)",
@@ -163,5 +163,5 @@
     "100 g carrots",
     "100 g frozen peas"
   ],
-  "candidateId": "a10a4ea1-5c6a-4d6f-ab82-40cb63258973"
+  "candidateId": "0db662c0-01bc-418d-8916-6e3c229e7e0d"
 }

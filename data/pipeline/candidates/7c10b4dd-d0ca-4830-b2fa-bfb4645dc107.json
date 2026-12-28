@@ -1,0 +1,20 @@
+{
+  "id": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Southwestern_Black_Beans_and_Rice",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:southwestern_black_beans_and_rice",
+  "recipeId": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+  "submissionId": "a87be612-c90d-55d0-bcc8-1862457ca757",
+  "sourceTitle": "Cookbook:Southwestern Black Beans and Rice",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798493234990-c6efccf0-e34b-4734-869a-2733dfe2f729",
+    "run-1798493238225-dca594b9-2c20-43fc-8861-69e002ea69b6",
+    "run-1798493244561-aea4e53e-3bce-43e9-aef9-2dc05f9a5fdc",
+    "run-1798493321484-65436104-f04d-40ff-a98c-d104be6e79a2"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kokt ris mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T21:26:57.535Z",
+  "statusChangedAt": "2026-12-28T21:28:48.603Z"
+}
