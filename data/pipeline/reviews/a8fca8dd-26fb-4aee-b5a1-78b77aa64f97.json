@@ -27,7 +27,8 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Mangler vekt (linje 13)"
+      "Mangler vekt (linje 13)",
+      "Uklart om vekten er med bein eller skall (linje 2)"
     ],
     "notes": [
       "Lav samlet confidence (0.2571428571428571 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
