@@ -839,7 +839,13 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         unitLabel: "porsjon",
         sourceFoodName: "Ris, polert, langkornet, tørr",
       },
-      resolution: { structuredPayload: { displayQuantity: 330, gramPerServing: 55 } },
+      resolution: {
+        structuredPayload: {
+          displayQuantity: 330,
+          gramPerServing: 55,
+          note: "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+        },
+      },
     });
     const missing = { ok: false, code: "quantity_not_in_source" };
     expect(await (await start(RICE, [])).propose(330)).toMatchObject(missing);
