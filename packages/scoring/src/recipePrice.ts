@@ -7,6 +7,7 @@ import {
   type Ingredient,
   type Recipe,
   type RecipeIngredient,
+  type WeightFacts,
   withoutCoating,
 } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
@@ -170,8 +171,7 @@ export interface LinePrice {
 export function estimateLinePrice(input: {
   line: RecipeIngredient;
   grams: number;
-  ingredient:
-    Pick<Ingredient, "edibleFraction" | "gramPerPiece" | "gramPerCountedUnit"> | undefined;
+  ingredient: WeightFacts | undefined;
   evidence: EvidenceItem[];
   price?: EdiblePriceInput;
   soldFractionByFoodId: ReadonlyMap<string, number>;

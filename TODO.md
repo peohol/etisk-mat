@@ -105,6 +105,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#887](https://github.com/peohol/etisk-mat/issues/887)).
 - [x] Databasetestene går ikke lenger ut på tid når GitHub-maskinen er treg: importen skriver uavhengige rader
       samtidig ([#783](https://github.com/peohol/etisk-mat/issues/783)).
+- [x] Store og små stykker får kildens vekt for størrelsen når oppskriften oppgir den
+      ([#918](https://github.com/peohol/etisk-mat/issues/918), `recipe-mass@1.4.0`). Fiskegryten må kjøres på nytt.
 - [x] Hermetisk mais er en egen ingrediens fra Matvaretabellen 06.736, og en hermetisk linje får den hermetiske varen
       når begge finnes ([#913](https://github.com/peohol/etisk-mat/issues/913)).
 - [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med

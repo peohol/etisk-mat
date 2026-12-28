@@ -139,6 +139,32 @@ describe("resolveIngredientMassGrams", () => {
     expect(result.grams).toBe(320);
   });
 
+  it("store og små stykker får kildens vekt for størrelsen, ellers standardvekten (#918)", () => {
+    // Matvaretabellen 06.004: stor 100 g, liten 30 g, middels 55 g.
+    const potato: Ingredient = {
+      ...makeIngredient("ing-potet", undefined, 55),
+      gramPerPieceBySize: { liten: 30, stor: 100 },
+    };
+    const line = (overrides: Partial<RecipeIngredient>): RecipeIngredient => ({
+      ingredientId: "ing-potet",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      optional: false,
+      ...overrides,
+    });
+    const grams = (overrides: Partial<RecipeIngredient>) =>
+      resolveIngredientMassGrams(line(overrides), potato).grams;
+
+    expect(grams({ note: "store bakepoteter", sourceLines: ["2 large baking potatoes"] })).toBe(
+      200,
+    );
+    expect(grams({ sourceLines: ["2 small potatoes"] })).toBe(60);
+    expect(grams({ displayQuantity: 3, sourceLines: ["3 potatoes"] })).toBe(165);
+    expect(grams({ note: "middels store" })).toBe(110);
+    // Vekten oppskriften selv oppgir, gjelder alltid.
+    expect(grams({ note: "store", canonicalQuantity: 500, canonicalUnit: "g" })).toBe(500);
+  });
+
   it("telt delenhet (countedUnit) uten eksplisitt masse → missing_canonical_mass, IKKE gramPerPiece (ADR 0099)", () => {
     // «2 fedd» hvitløk: gramPerPiece er den hele løken (45 g) og må ikke brukes for fedd.
     const cloveLine: RecipeIngredient = {

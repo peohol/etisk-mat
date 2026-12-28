@@ -18,7 +18,7 @@ export const WeightMeasure = z.enum(["volume", "piece"]);
 export type WeightMeasure = z.infer<typeof WeightMeasure>;
 
 /** Vektene som kan lånes: de som vises med kilde på ingrediensen. */
-export type BorrowableWeights = Omit<PortionMassFacts, "gramPerCountedUnit">;
+export type BorrowableWeights = Omit<PortionMassFacts, "gramPerPieceBySize" | "gramPerCountedUnit">;
 
 /** Lånet slik det blir: matvaren, og bare vektene ingrediensen ikke har fra før. */
 export interface BorrowedWeightProposal {

@@ -6,6 +6,7 @@ import {
   IngredientCategory,
   ML_PER_SS,
   ML_PER_TS,
+  type PieceSize,
   type ServingPortion,
 } from "@etisk-mat/domain";
 import { resolveSourcedDensity, type SourcedDensity } from "@etisk-mat/density";
@@ -415,10 +416,12 @@ export interface RowImport {
 
 /** Ett utledet masse-faktatall fra en porsjon, med nok kontekst til å bygge AttributeProvenance. */
 export interface DerivedMassFact {
-  field: "densityGramPerMl" | "gramPerPiece" | "gramPerCountedUnit";
+  field: "densityGramPerMl" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit";
   value: number;
   /** Delenhet-etiketten for `gramPerCountedUnit` (fedd/skive/båt). Uutfylt for de andre feltene. */
   countedUnit?: string;
+  /** Størrelsen for `gramPerPieceBySize`. Uutfylt for de andre feltene. */
+  size?: PieceSize;
   /** Fritekst-enhet for AttributeProvenance (g/ml, g/stk, g). */
   attributeUnit: string;
   /** Kildemål porsjonen ga (for sporbar notes-tekst). */
@@ -449,6 +452,27 @@ export function countedUnitKey(label: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Vektene en ingrediens kan få fra porsjonsmålene. */
+export type PortionWeights = Pick<
+  Ingredient,
+  "densityGramPerMl" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit"
+>;
+
+/** Faktatallene samlet i feltene ingrediensen har for dem. */
+export function portionWeightsOf(facts: readonly DerivedMassFact[]): PortionWeights {
+  const weights: PortionWeights = {};
+  for (const { field, value, countedUnit, size } of facts) {
+    if (field === "gramPerCountedUnit") {
+      if (countedUnit !== undefined) (weights.gramPerCountedUnit ??= {})[countedUnit] = value;
+    } else if (field === "gramPerPieceBySize") {
+      if (size !== undefined) (weights.gramPerPieceBySize ??= {})[size] = value;
+    } else {
+      weights[field] = value;
+    }
+  }
+  return weights;
+}
+
 /** Felt-deskriptor for et masse-faktatall: id-bit, visningsetikett og provenans-attributt. */
 export function massFactDescriptor(fact: DerivedMassFact): {
   key: string;
@@ -460,6 +484,13 @@ export function massFactDescriptor(fact: DerivedMassFact): {
   }
   if (fact.field === "gramPerPiece") {
     return { key: "grampiece", label: "Standardvekt per stykk", attribute: "gramPerPiece" };
+  }
+  if (fact.field === "gramPerPieceBySize") {
+    return {
+      key: `grampiece-${fact.size}`,
+      label: `Vekt per stykk (${fact.size})`,
+      attribute: `gramPerPieceBySize.${fact.size}`,
+    };
   }
   const cu = fact.countedUnit ?? "delenhet";
   return {
@@ -508,6 +539,18 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
       value: gramPerPiece,
       attributeUnit: "g/stk",
       sourceMeasure: `1 stk = ${gramPerPiece} g`,
+    });
+  }
+  // Små og store stykker, til linjer som sier at stykket er det (#918).
+  for (const size of PIECE_SIZES) {
+    const value = pieceWeightOfSize(wholePieces, size);
+    if (value === undefined) continue;
+    facts.push({
+      field: "gramPerPieceBySize",
+      size,
+      value,
+      attributeUnit: "g/stk",
+      sourceMeasure: `1 stk (${size}) = ${value} g`,
     });
   }
 
@@ -615,6 +658,17 @@ export function resolveSpoonDensityFact(
   return undefined;
 }
 
+const PIECE_SIZES: readonly PieceSize[] = ["liten", "stor"];
+
+/** Kildens vekt for hele stykker av størrelsen («stk (stor)»). */
+function pieceWeightOfSize(
+  wholePieces: readonly RawPortion[],
+  size: PieceSize | "middels",
+): number | undefined {
+  return wholePieces.find(({ portionName }) => new RegExp(`\\b${size}\\b`, "i").test(portionName))
+    ?.quantity;
+}
+
 /**
  * Velger ÉN representativ standardvekt for «1 stk» fra Matvaretabellens hele-stykk-porsjoner, som
  * ofte kommer i flere størrelser («stk (liten)», «stk (middels)», «stk (stor)») eller med et ekstra
@@ -627,10 +681,10 @@ export function resolveSpoonDensityFact(
  */
 function representativePieceWeight(wholePieces: readonly RawPortion[]): number | undefined {
   if (wholePieces.length === 0) return undefined;
-  const middels = wholePieces.find((p) => /\bmiddels\b/i.test(p.portionName))?.quantity;
+  const middels = pieceWeightOfSize(wholePieces, "middels");
   if (middels !== undefined) return middels;
-  const liten = wholePieces.find((p) => /\bliten\b/i.test(p.portionName))?.quantity;
-  const stor = wholePieces.find((p) => /\bstor\b/i.test(p.portionName))?.quantity;
+  const liten = pieceWeightOfSize(wholePieces, "liten");
+  const stor = pieceWeightOfSize(wholePieces, "stor");
   if (liten !== undefined && stor !== undefined) {
     return Number(((liten + stor) / 2).toFixed(4));
   }
@@ -773,17 +827,8 @@ export function mapRowWithSelection(
     const spoon = resolveSpoonDensityFact(row.portions);
     if (spoon) massFacts.push(spoon);
   }
-  const portionMeasures: {
-    densityGramPerMl?: number;
-    gramPerPiece?: number;
-    gramPerCountedUnit?: Record<string, number>;
-  } = {};
+  const portionMeasures = portionWeightsOf(massFacts);
   for (const fact of massFacts) {
-    if (fact.field === "gramPerCountedUnit" && fact.countedUnit !== undefined) {
-      (portionMeasures.gramPerCountedUnit ??= {})[fact.countedUnit] = fact.value;
-    } else if (fact.field !== "gramPerCountedUnit") {
-      portionMeasures[fact.field] = fact.value;
-    }
     const desc = massFactDescriptor(fact);
     const massEvidenceId = `ev-mvt-${key}-${desc.key}`;
     evidence.push(

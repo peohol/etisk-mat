@@ -6,6 +6,7 @@ import {
   fetchFoodsCatalogue,
   findPipelineIngredient,
   parseIngredientName,
+  portionWeightsOf,
   resolvePortionMassFacts,
   runNutritionAcquire,
   slugify,
@@ -146,13 +147,14 @@ function priceMassContext(
   if (foodId === undefined) return {};
   const food = foods.find((f) => f.foodId === foodId);
   if (!food) return {};
-  const ctx: { densityGramPerMl?: number; gramPerPiece?: number } = {};
-  for (const fact of resolvePortionMassFacts(food.portions)) {
-    // Prismassekonteksten trenger bare tetthet/hel-vare-vekt; delenhets-vekter (ADR 0123) er ikke relevante her.
-    if (fact.field === "gramPerCountedUnit") continue;
-    ctx[fact.field] = fact.value;
-  }
-  return ctx;
+  // Prisen trenger bare tetthet og standardvekt per hele stykk, ikke vekten av deler eller størrelser.
+  const { densityGramPerMl, gramPerPiece } = portionWeightsOf(
+    resolvePortionMassFacts(food.portions),
+  );
+  return {
+    ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+    ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+  };
 }
 
 export async function handleAcquireGaps(

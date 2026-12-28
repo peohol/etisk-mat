@@ -4,6 +4,7 @@ import {
   proxyNutritionConfidence,
   standInEdibleFraction,
   type EvidenceItem,
+  type GramPerPieceBySize,
   type ServingPortion,
 } from "@etisk-mat/domain";
 import { SnapshotRow } from "./rawSchema";
@@ -130,6 +131,8 @@ export interface NutritionSnapshotData {
   densityGramPerMl?: number;
   /** Standardvekt per hele stykk fra matvarens porsjonsmål (ADR 0190 pkt. 5, #582). */
   gramPerPiece?: number;
+  /** Vekten av små og store stykker, når matvaren har målene (#918). */
+  gramPerPieceBySize?: GramPerPieceBySize;
   /** Standardvekt per telt delenhet («fedd») fra porsjonsmålene (ADR 0123). */
   gramPerCountedUnit?: Record<string, number>;
   /** Spiselig andel for matvaren (issue #645). */
@@ -265,6 +268,9 @@ export function nutritionSnapshotData(
     ...(mapped.ingredient.gramPerPiece !== undefined
       ? { gramPerPiece: mapped.ingredient.gramPerPiece }
       : {}),
+    ...(mapped.ingredient.gramPerPieceBySize !== undefined
+      ? { gramPerPieceBySize: mapped.ingredient.gramPerPieceBySize }
+      : {}),
     ...(mapped.ingredient.gramPerCountedUnit !== undefined
       ? { gramPerCountedUnit: mapped.ingredient.gramPerCountedUnit }
       : {}),
@@ -278,7 +284,7 @@ export function nutritionSnapshotData(
 /** Vektfaktaene fra en lagret Matvaretabellen-rad (standardvekt per stykk og per telt delenhet). */
 export type SnapshotPieceWeights = Pick<
   NutritionSnapshotData,
-  "gramPerPiece" | "gramPerCountedUnit"
+  "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit"
 >;
 
 /**
@@ -286,11 +292,14 @@ export type SnapshotPieceWeights = Pick<
  * (ADR 0190 pkt. 5, #582). Overskriver aldri en verdi ingrediensen har. Ren funksjon, felles for
  * nettsiden og pipelinen, så begge løser «1 stk» likt.
  */
-export function applySnapshotPieceWeights<
-  T extends { gramPerPiece?: number; gramPerCountedUnit?: Record<string, number> },
->(ingredient: T, weights: SnapshotPieceWeights | undefined): T {
+export function applySnapshotPieceWeights<T extends SnapshotPieceWeights>(
+  ingredient: T,
+  weights: SnapshotPieceWeights | undefined,
+): T {
   if (weights === undefined) return ingredient;
-  const gramPerPiece = ingredient.gramPerPiece ?? weights.gramPerPiece;
+  // Målene for små og store stykker hører til samme rad som standardvekten, så de følger den.
+  const pieceSource = ingredient.gramPerPiece !== undefined ? ingredient : weights;
+  const { gramPerPiece, gramPerPieceBySize } = pieceSource;
   const counted =
     weights.gramPerCountedUnit === undefined
       ? ingredient.gramPerCountedUnit
@@ -301,6 +310,7 @@ export function applySnapshotPieceWeights<
   return {
     ...ingredient,
     ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+    ...(gramPerPieceBySize !== undefined ? { gramPerPieceBySize } : {}),
     ...(counted !== undefined ? { gramPerCountedUnit: counted } : {}),
   };
 }
