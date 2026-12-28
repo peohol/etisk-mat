@@ -47,3 +47,14 @@ melon for å få 200 g å spise, så riktig pris er 10,83 kr.
   brukes bare som reserve når databasen ikke har pris.
 - `lineWeightIncludesInedible` leser bestemte uttrykk («med skall», «shell-on»). Andre formuleringer
   fanges ikke, og prisen blir da for høy.
+
+## Tillegg 28.12.2026: kjøtt uten skinn fra en vare med skinn
+
+Matvaretabellens andel for kylling uten skinn gjelder kylling uten skinn, men butikken selger den med skinn. 1350 g
+kyllingdeler ble derfor priset som 1350 g kjøpt ([#886](https://github.com/peohol/etisk-mat/issues/886)).
+
+8. **Andelen gjelder varen slik den selges.** Har Matvaretabellen samme vare med og uten skinn, og begge har bein,
+   regnes andelen av varen med skinn. Beinet er det samme, så de to andelene er nok. Regelen står i `ediblePart.ts`
+   (`soldEdibleFractionByFoodId`) og brukes av oppskriften, handlelista, ingredienssiden og agentenes prisoppslag
+   (`recipe-price@1.4.0`, [beskrivelse](../scoring/recipe-price-1.4.0.md)). Filet og annet uten bein er uendret.
+   Næring og klima bruker fortsatt andelen fra Matvaretabellen for vekten i oppskriften.

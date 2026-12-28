@@ -97,13 +97,20 @@ export function lineEdibleWeight(
   return { basis: "gross", ...(fraction !== undefined ? { fraction } : {}) };
 }
 
-/** Andelen prisen per kilo skal rettes med for linjen (se `ediblePrice`). */
+/**
+ * Andelen prisen per kilo skal rettes med for linjen (se `ediblePrice`): hvor mye av varen, slik den selges,
+ * som spises. Er vekten avgjort med en matvare uten skinn, må man kjøpe mer enn oppskriften oppgir (#886).
+ * `soldFractionByFoodId` er andelene fra Matvaretabellen.
+ */
 export function lineEdibleFraction(
   line: RecipeIngredient,
   facts: WeightFacts | undefined,
+  soldFractionByFoodId: ReadonlyMap<string, number>,
 ): number | undefined {
   const weight = lineEdibleWeight(line, facts);
-  return weight.basis === "gross" ? weight.fraction : facts?.edibleFraction;
+  if (weight.basis === "edible") return facts?.edibleFraction;
+  const foodId = line.edibleWeight?.foodId;
+  return (foodId && soldFractionByFoodId.get(foodId)) || weight.fraction;
 }
 
 /** Dyr som selges hele, på norsk og engelsk. */

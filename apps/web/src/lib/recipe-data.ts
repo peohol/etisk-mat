@@ -54,7 +54,11 @@ import type {
   RecipeNutrientsPerServing,
   RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
-import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
+import {
+  matvaretabellenImport,
+  MATVARETABELLEN_TITLE,
+  soldEdibleFractionByFoodId,
+} from "@etisk-mat/matvaretabellen";
 import { isEnvironmentNotApplicable } from "@etisk-mat/impact";
 import {
   KASSALAPP_LICENSE,
@@ -412,6 +416,7 @@ function contributionForLine(
     ingredient,
     evidence,
     price: prices.observationByIngredientId.get(line.ingredientId),
+    soldFractionByFoodId: soldEdibleFractionByFoodId,
   });
   if (price !== undefined) {
     contribution.priceCentralNok = price.centralNok;
@@ -1099,6 +1104,7 @@ export function pipelineRecipeView(
     evidenceByIngredientId,
     recipesById,
     priceByIngredientId: prices.observationByIngredientId,
+    soldFractionByFoodId: soldEdibleFractionByFoodId,
     notApplicableIngredientIds: new Set([
       ...KASSALAPP_PRICE_DENYLIST,
       ...closedGapIngredientIds(closedGaps, "price"),

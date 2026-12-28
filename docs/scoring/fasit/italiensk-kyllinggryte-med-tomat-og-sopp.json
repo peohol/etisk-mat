@@ -160,19 +160,19 @@
           "calculation": "999 g × 9,87 ÷ 1000 = 9,86013 kg CO2e"
         },
         "nok": {
-          "value": 147.15,
+          "value": 173.90454545,
           "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): «Kylling hel Ca1,5-2kg Prior», SPAR, 190,75 kr (109 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.3.0)",
-          "calculation": "1350 g × 109 kr/kg ÷ 1000 = 147,15 kr"
+          "calculation": "1350 g × 0,26 ÷ 0,22 = 1595,454545 g kjøpt med skinn; × 109 kr/kg ÷ 1000 = 173,904545 kr"
         },
         "nok_low": {
-          "value": 147.15,
+          "value": 173.90454545,
           "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): «Kylling hel Ca1,5-2kg Prior», SPAR, 190,75 kr (109 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.3.0)",
-          "calculation": "1350 g × 109 kr/kg ÷ 1000 = 147,15 kr"
+          "calculation": "1350 g × 0,26 ÷ 0,22 = 1595,454545 g kjøpt med skinn; × 109 kr/kg ÷ 1000 = 173,904545 kr"
         },
         "nok_high": {
-          "value": 205.119,
+          "value": 242.41336364,
           "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): øvre spenn i prisraden (151,94 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.3.0)",
-          "calculation": "1350 g × 151,94 kr/kg ÷ 1000 = 205,119 kr"
+          "calculation": "1350 g × 0,26 ÷ 0,22 = 1595,454545 g kjøpt med skinn; × 151,94 kr/kg ÷ 1000 = 242,413364 kr"
         }
       }
     },
@@ -1050,19 +1050,19 @@
       "calculation": "(0,099 + 9,86013 + 0,836 + 0,32395 + 0,1484 + 0,000708 + 0,000066 + 0,1074 + 0,005204 + 0,003357) ÷ 4 porsjoner = 2,846054 kg CO2e"
     },
     "nok": {
-      "value": 55.32604801,
+      "value": 62.01468437,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 147,15 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 0,243164 + 11,4 + 1,019028 + 0,17055) ÷ 4 porsjoner = 55,326048 kr"
+      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 0,243164 + 11,4 + 1,019028 + 0,17055) ÷ 4 porsjoner = 62,014684 kr"
     },
     "nok_low": {
-      "value": 50.48791042,
+      "value": 57.17654678,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 147,15 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,243164 + 6,3198 + 1,019028 + 0,15075) ÷ 4 porsjoner = 50,48791 kr"
+      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,243164 + 6,3198 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,176547 kr"
     },
     "nok_high": {
-      "value": 76.14161989,
+      "value": 85.4652108,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,362 + 205,119 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 0,243164 + 11,4 + 1,019028 + 0,18855) ÷ 4 porsjoner = 76,14162 kr"
+      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 0,243164 + 11,4 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,465211 kr"
     }
   },
   "completeness": {
@@ -1072,7 +1072,7 @@
   },
   "notes": [
     "Masse per porsjon: 527 g, uten laurbærbladet.",
-    "Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av hele kjøpet (1350 g), fordi beina også betales. Prisen er trolig for lav: den gjelder hel kylling med skinn, mens vekten er uten skinn. Med skinn tilsvarer kjøpet ca. 1,70 kg og 186 kr, rundt 10 kr mer per porsjon, som er innenfor prisspennet (#886).",
+    "Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av det man kjøper. Kyllingen selges med skinn, og beinet er det samme med og uten: 1350 g × 26 % bein ÷ 22 % bein = ca. 1,60 kg (Matvaretabellen 03.332 og 03.225, #886). Andelene er avrundet til hele prosent, så kjøpt vekt er omtrentlig.",
     "Klima for kylling: Poore & Nemecek gjelder kjøtt uten bein, så tallet ganges med spiselig del.",
     "Salt, pepper, oregano og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).",
     "Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.",

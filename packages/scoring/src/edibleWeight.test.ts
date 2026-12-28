@@ -11,7 +11,9 @@ import {
 /*
  * Uavhengig fasit for vekt oppgitt med bein (#868), regnet for hånd fra kildetallene:
  *   1350 g kyllingdeler uten skinn, 74 % spiselig (Matvaretabellen 03.332): 1350 × 0,74 = 999 g
- *   Butikkpris 109 kr/kg for vekten man kjøper: 1,350 × 109 = 147,15 kr
+ *   Butikkpris 109 kr/kg. Varen selges med skinn (03.225, 78 % spiselig), og beinet er det samme (#886):
+ *     bein 1350 × 0,26 = 351 g, kjøpt 351 ÷ 0,22 = 1595,4545 g, og 1,5954545 × 109 = 173,904545 kr
+ *     andel av varen som spises: 999 ÷ 1595,4545 = 0,6261538
  *   20 g protein per 100 g: 999 × 0,20 = 199,8 g
  *   10 kg CO2e per kg: 0,999 × 10 = 9,99 kg
  */
@@ -82,6 +84,12 @@ const PARTS = grams(1350, {
   edibleWeight: { fraction: 0.74, foodId: "03.332" },
 });
 
+/** Andelen av varen slik den selges: uten skinn (03.332) er mindre enn 74 %, med skinn (03.225) er 78 %. */
+const SOLD_FRACTIONS = new Map([
+  ["03.332", 0.62615385],
+  ["03.225", 0.78],
+]);
+
 const WHOLE_ITEM: EdiblePriceInput = { nokPerKg: 109, basis: "weight", itemForm: "whole" };
 
 function calculate(
@@ -109,6 +117,7 @@ function calculate(
     price: estimateRecipePricePerServing({
       ...input,
       priceByIngredientId: new Map([["ing-kylling", price]]),
+      soldFractionByFoodId: SOLD_FRACTIONS,
     }),
   };
 }
@@ -116,14 +125,20 @@ function calculate(
 describe("vekt oppgitt med bein (#868)", () => {
   const protein = (result: ReturnType<typeof calculate>) => JSON.stringify(result.nutrients);
 
-  it("1350 g kyllingdeler er 999 g spiselig, og koster det 1350 g koster i butikken", () => {
+  it("1350 g kyllingdeler er 999 g spiselig, og koster det 1595 g med skinn koster i butikken (#886)", () => {
     const { nutrients, environment, price } = calculate(recipeOf([PARTS]));
     expect(nutrients.totalResolvedMassGrams).toBeCloseTo(999, 6);
     expect(environment.totalResolvedMassGrams).toBeCloseTo(999, 6);
-    expect(price.price?.nokPerServing).toBeCloseTo(147.15, 6);
+    expect(price.price?.nokPerServing).toBeCloseTo(173.904545, 4);
     expect(price.uncorrectedPriceIngredientIds).toEqual([]);
     expect(protein({ nutrients, environment, price })).toContain("199.8");
     expect(JSON.stringify(environment)).toContain("9.99");
+  });
+
+  it("kylling med skinn prises etter vekten i oppskriften, som før", () => {
+    const line = grams(1350, { edibleWeight: { fraction: 0.78, foodId: "03.225" } });
+    // 1,350 × 109 = 147,15 kr
+    expect(calculate(recipeOf([line])).price.price?.nokPerServing).toBeCloseTo(147.15, 6);
   });
 
   it("er butikkvaren alt uten bein, prises det som spises", () => {
@@ -165,10 +180,10 @@ describe("vekt oppgitt med bein (#868)", () => {
     const sub = recipeOf([PARTS], "recipe-sub");
     const parent = recipeOf([grams(499.5, { subRecipeId: "recipe-sub" })]);
     const recipesById = new Map([["recipe-sub", sub]]);
-    // Halvparten av underoppskriften: 499,5 g spiselig, 675 g kjøpt: 0,675 × 109 = 73,575 kr
+    // Halvparten av underoppskriften: 499,5 g spiselig, 797,727 g kjøpt: 0,797727 × 109 = 86,952 kr
     const { nutrients, price } = calculate(parent, { recipesById });
     expect(nutrients.totalResolvedMassGrams).toBeCloseTo(499.5, 6);
-    expect(price.price?.nokPerServing).toBeCloseTo(73.575, 6);
+    expect(price.price?.nokPerServing).toBeCloseTo(86.952273, 4);
   });
 
   it("en ukjent andel i en underoppskrift blir ikke til spiselig vekt", () => {

@@ -23,7 +23,7 @@ import {
   MATVARETABELLEN_SOURCE_RECORD_ID,
   MATVARETABELLEN_TITLE,
 } from "./sourceInfo";
-import { ediblePartFor } from "./ediblePart";
+import { soldEdibleFractionByFoodId } from "./ediblePart";
 import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
 /**
@@ -825,7 +825,7 @@ export function mapRowWithSelection(
       `«${raw.foodName}»), oppgitt per 100 g.`,
     ...portionMeasures,
     // Spiselig andel (issue #645). Sporbar til matvaren og kildekoden i den versjonerte tabellen.
-    edibleFraction: ediblePartFor(raw.foodId)?.fraction,
+    edibleFraction: soldEdibleFractionByFoodId.get(raw.foodId),
     evidenceIds,
     status: "needs_review",
     isExampleData: false,
