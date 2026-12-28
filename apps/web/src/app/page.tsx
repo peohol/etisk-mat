@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { addDays } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
-import { todayInNorway } from "@/lib/meal-calendar/dates";
+import { LEFTOVER_LOOKBACK_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
 import { frontPageDishes, loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
@@ -64,7 +65,7 @@ export default async function HomePage() {
     loadVisibleRecipeListItems(),
     isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
     loadPreferences(),
-    loadPlannedDishes(today, DAYS_SHOWN),
+    loadPlannedDishes(addDays(today, -LEFTOVER_LOOKBACK_DAYS), LEFTOVER_LOOKBACK_DAYS + DAYS_SHOWN),
   ]);
   const calendar = planned && frontPageDishes(toCalendarDishes(planned, items), today);
   // Alle synlige som listeelementer (med ekte vurderinger + allergener + miniatyrbilde), sortert

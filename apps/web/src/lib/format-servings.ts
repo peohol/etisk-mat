@@ -27,6 +27,9 @@ export function portionWord(servings: number): string {
   return servings === 1 ? "porsjon" : "porsjoner";
 }
 
+/** «4 porsjoner» */
+export const portionCount = (servings: number): string => `${servings} ${portionWord(servings)}`;
+
 /** «4 porsjoner», «6–8 porsjoner», eller «ca. 4 porsjoner (anslått)» når kilden ikke oppgir antallet. */
 export function servingsLabel({
   servings,
@@ -34,7 +37,7 @@ export function servingsLabel({
   servingsRange,
 }: ServingsInfo): string {
   if (servingsRange) return `${servingsRange.min}–${servingsRange.max} porsjoner`;
-  const count = `${servings} ${portionWord(servings)}`;
+  const count = portionCount(servings);
   return servingsEstimated ? `ca. ${count} (anslått)` : count;
 }
 

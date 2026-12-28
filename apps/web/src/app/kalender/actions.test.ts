@@ -1,10 +1,23 @@
-import type { PlannedDish } from "@etisk-mat/domain";
+import { addDays, moveTo, seenPortions, type PlannedDish } from "@etisk-mat/domain";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import type { MealCalendarStore } from "@/lib/meal-calendar/store";
-import { markCooked } from "./actions";
+import {
+  eatPlannedLeftovers,
+  handleLeftovers,
+  markCooked,
+  moveDishes,
+  setPortions,
+} from "./actions";
 
-const calendar = vi.hoisted(() => ({ find: vi.fn(), markCooked: vi.fn(), undoCooked: vi.fn() }));
+const calendar = vi.hoisted(() => ({
+  find: vi.fn(),
+  markCooked: vi.fn(),
+  undoCooked: vi.fn(),
+  rearrange: vi.fn(),
+  setPortions: vi.fn(),
+  useLeftovers: vi.fn(),
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -27,8 +40,10 @@ const DISH: PlannedDish = {
   recipeId: "rec-falafel",
   locked: false,
   cooked: null,
+  portions: { servings: null, eating: null, leftovers: [] },
+  leftoversOf: null,
 };
-const COOKED = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY };
+const COOKED = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0 };
 
 describe("«Ferdig!» gjelder retten brukeren lagde", () => {
   const {
@@ -45,7 +60,7 @@ describe("«Ferdig!» gjelder retten brukeren lagde", () => {
   it("registrerer den", async () => {
     find.mockResolvedValueOnce(DISH).mockResolvedValueOnce({ ...DISH, cooked: COOKED });
     expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toMatchObject({ cookedId: COOKED.id });
-    expect(save).toHaveBeenCalledWith(DISH.id, TODAY, "avtrykk-rec-falafel");
+    expect(save).toHaveBeenCalledWith(DISH, TODAY, "avtrykk-rec-falafel");
   });
 
   it("registrerer ingenting når retten er byttet ut på en annen enhet", async () => {
@@ -64,5 +79,88 @@ describe("«Ferdig!» gjelder retten brukeren lagde", () => {
       error: expect.stringContaining("byttet ut"),
     });
     expect(undoCooked).toHaveBeenCalledWith(COOKED.id);
+  });
+});
+
+describe("porsjoner og rester", () => {
+  const {
+    find,
+    rearrange,
+    setPortions: save,
+    useLeftovers: use,
+  } = vi.mocked(calendar as unknown as MealCalendarStore);
+  const YESTERDAY = addDays(TODAY, -1);
+  /** Laget i går: seks porsjoner, to spist, to lagt på i dag og to som ikke er lagt på noen dag. */
+  const source: PlannedDish = {
+    ...DISH,
+    date: YESTERDAY,
+    cooked: { ...COOKED, on: YESTERDAY },
+    portions: { servings: 6, eating: 2, leftovers: [{ date: TODAY, servings: 2 }] },
+  };
+  const leftovers: PlannedDish = {
+    ...DISH,
+    id: "00000000-0000-4000-8000-0000000000d2",
+    portions: { servings: null, eating: 2, leftovers: [] },
+    leftoversOf: { dishId: DISH.id, date: YESTERDAY, cooked: source.cooked, eaten: null },
+  };
+  const seen = { id: leftovers.id, recipeId: leftovers.recipeId, date: leftovers.date };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    save.mockResolvedValue("done");
+    rearrange.mockResolvedValue("done");
+    use.mockResolvedValue({ outcome: "done", useId: COOKED.id });
+  });
+
+  it("lar restene legges på dag fire, men ikke senere", async () => {
+    find.mockResolvedValue(source);
+    const on = (days: number) =>
+      setPortions(seenPortions(source), {
+        ...source.portions,
+        leftovers: [{ date: addDays(YESTERDAY, days), servings: 2 }],
+      });
+    expect(await on(4)).toEqual({});
+    expect(await on(5)).toEqual({ error: expect.stringContaining("fire dagene") });
+    expect(save).toHaveBeenCalledTimes(1);
+
+    find.mockResolvedValue(leftovers);
+    const move = (days: number) => moveDishes([moveTo(seen, addDays(YESTERDAY, days))]);
+    expect(await move(4)).toEqual({});
+    expect(await move(5)).toEqual({ error: expect.stringContaining("fire dagene") });
+    expect(rearrange).toHaveBeenCalledTimes(1);
+  });
+
+  it("lagrer aldri at det er spist mer enn det er laget", async () => {
+    find.mockResolvedValue({ ...source, cooked: { ...source.cooked!, used: 3 } });
+    expect(await setPortions(seenPortions(source), source.portions)).toHaveProperty("error");
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("registrerer restene som lå på en dag, med antallet derfra", async () => {
+    find.mockResolvedValue(leftovers);
+    expect(await eatPlannedLeftovers(seen)).toEqual({ useId: COOKED.id });
+    expect(use).toHaveBeenCalledWith({
+      cookedId: COOKED.id,
+      dishId: leftovers.id,
+      kind: "eaten",
+      on: TODAY,
+      servings: 2,
+    });
+  });
+
+  it("registrerer ikke rester av en rett som ikke er laget", async () => {
+    find.mockResolvedValue({
+      ...leftovers,
+      leftoversOf: { ...leftovers.leftoversOf!, cooked: null },
+    });
+    expect(await eatPlannedLeftovers(seen)).toEqual({ error: expect.stringContaining("laget") });
+    expect(use).not.toHaveBeenCalled();
+  });
+
+  it("bruker bare restene brukeren så, og ikke dem som er lagt på en dag", async () => {
+    find.mockResolvedValue(source);
+    expect(await handleLeftovers(DISH.id, 4, "discarded", 4)).toHaveProperty("error");
+    expect(use).not.toHaveBeenCalled();
+    expect(await handleLeftovers(DISH.id, 2, "discarded", 2)).toEqual({ useId: COOKED.id });
   });
 });

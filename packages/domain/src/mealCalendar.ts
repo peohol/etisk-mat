@@ -13,6 +13,30 @@ export type MealId = z.infer<typeof MealId>;
 /** Måltidet en rett planlegges til når brukeren ikke har valgt noe annet. */
 export const DEFAULT_MEAL: MealId = "middag";
 
+/** Så mange porsjoner kan lages om gangen. */
+export const MAX_SERVINGS = 50;
+const Made = z.number().int().min(1).max(MAX_SERVINGS);
+const Eaten = z.number().int().min(0).max(MAX_SERVINGS);
+
+/** Noen av restene, lagt på en senere dag. */
+export const LeftoverMeal = z.object({ date: IsoDate, servings: Made });
+export type LeftoverMeal = z.infer<typeof LeftoverMeal>;
+
+/**
+ * Porsjonene til én rett. Før den er laget, er det planen, og etterpå det som faktisk ble laget og spist. Null er
+ * ukjent, aldri 0. Antall rester regnes ut (`mealPortions.ts`) og lagres ikke.
+ */
+export const Portions = z.object({
+  servings: Made.nullable(),
+  /** Porsjonene som spises den dagen retten lages. */
+  eating: Eaten.nullable(),
+  /** Restene som er lagt på en dag og ikke er spist, tidligste først. */
+  leftovers: z.array(LeftoverMeal),
+});
+export type Portions = z.infer<typeof Portions>;
+
+const Registration = z.object({ id: Uuid, on: IsoDate });
+
 export const PlannedDish = z.object({
   id: Uuid,
   date: IsoDate,
@@ -21,7 +45,22 @@ export const PlannedDish = z.object({
   /** En låst rett blir liggende til den låses opp, også når en annen rett bytter dag. */
   locked: z.boolean(),
   /** Registreringen av at retten er laget, og dagen det skjedde. Null når den bare er planlagt. */
-  cooked: z.object({ id: Uuid, on: IsoDate }).nullable(),
+  cooked: Registration.extend({
+    /** Porsjonene som er spist eller kastet en senere dag. */
+    used: z.number().int().min(0),
+  }).nullable(),
+  portions: Portions,
+  /** Satt når måltidet er rester av en annen planlagt rett. Da er `portions.eating` det som skal spises. */
+  leftoversOf: z
+    .object({
+      dishId: Uuid,
+      /** Dagen retten er planlagt, og registreringen når den er laget. */
+      date: IsoDate,
+      cooked: Registration.nullable(),
+      /** Registreringen av at restene er spist. */
+      eaten: Registration.nullable(),
+    })
+    .nullable(),
 });
 export type PlannedDish = z.infer<typeof PlannedDish>;
 
@@ -58,11 +97,11 @@ export const swapDays = (a: SeenDish, b: SeenDish): DishMove[] => [
   moveTo(b, a.date),
 ];
 
-/** En laget rett er historikk, og en låst rett skal ligge. */
-export const canRearrange = (dish: Pick<PlannedDish, "locked" | "cooked">): boolean =>
-  !dish.locked && !dish.cooked;
+type DayDish = Omit<PlannedDish, "portions">;
 
-type DayDish = Pick<PlannedDish, "id" | "date" | "meal" | "recipeId" | "locked" | "cooked">;
+/** En laget rett er historikk, en låst rett skal ligge, og rester følger retten de kommer fra. */
+export const canRearrange = (dish: DayDish): boolean =>
+  !dish.locked && !dish.cooked && !dish.leftoversOf;
 
 /**
  * Retten brukeren kan bytte dag med: den eneste til samme måltid den dagen. Er det flere, vet vi ikke hvilken som
@@ -72,6 +111,7 @@ export function swapPartner<Dish extends DayDish>(
   dish: DayDish,
   ofTheDay: readonly Dish[],
 ): Dish | null {
+  if (dish.leftoversOf) return null;
   const [other, ...more] = ofTheDay.filter(({ id, meal }) => id !== dish.id && meal === dish.meal);
   if (!other || more.length > 0 || !canRearrange(other)) return null;
   return other.recipeId === dish.recipeId ? null : other;

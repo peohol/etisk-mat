@@ -12,12 +12,13 @@ const DATABASE_URL = process.env.DATABASE_URL;
 const MIGRATIONS = [
   "20261228040000_meal_calendar.sql",
   "20261228060000_meal_calendar_moves.sql",
+  "20261228080000_meal_calendar_portions.sql",
 ].map((name) => new URL(`../../../../../supabase/migrations/${name}`, import.meta.url));
 const ANNE = "00000000-0000-4000-8000-00000000000a";
 const BO = "00000000-0000-4000-8000-00000000000b";
 const DISH = "00000000-0000-4000-8000-0000000000d1";
 const FINGERPRINT = "a".repeat(64);
-const PRIVATE_TABLES = ["planned_dishes", "preparations"];
+const PRIVATE_TABLES = ["planned_dishes", "preparations", "leftover_uses"];
 const SERVER_TABLES = ["feature_switches", "recipe_snapshots"];
 
 const FAKE_AUTH = `
@@ -83,12 +84,29 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     await pool.end();
   });
 
+  /** To av tre rester fra den lagede retten er kastet, så alle de private tabellene har en rad. */
+  const useLeftovers = async () => {
+    await client.query("update preparations set made_servings = 5, eaten_servings = 2");
+    await client.query(
+      `insert into leftover_uses (user_id, preparation_id, kind, used_on, servings)
+       select $1, id, 'discarded', '2026-12-29', 2 from preparations`,
+      [ANNE],
+    );
+  };
+
   it("viser brukeren sine egne rader", async () => {
+    await useLeftovers();
     for (const table of PRIVATE_TABLES) expect(await count(table)).toBe(1);
   });
 
   it("lar ingen annen lese, slette eller skrive i en annens navn", async () => {
+    await useLeftovers();
+    const { rows } = await client.query("select id from preparations");
     await as(BO);
+    const use = `insert into leftover_uses (user_id, preparation_id, kind, used_on, servings)
+                 values ($1, $2, 'eaten', '2026-12-29', 1)`;
+    expect(await rejection(use, [BO, rows[0].id])).toBe("23503");
+    expect(await rejection(use, [ANNE, rows[0].id])).toBe("42501");
     for (const table of PRIVATE_TABLES) {
       expect(await count(table)).toBe(0);
       expect((await client.query(`delete from ${table}`)).rowCount).toBe(0);
@@ -212,6 +230,164 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     it("er stengt for den som ikke er innlogget", async () => {
       await as("", "anon");
       expect(await rejection(REARRANGE, [JSON.stringify(SWAP)])).toBe("42501");
+    });
+  });
+
+  describe("porsjoner og rester", () => {
+    const SET = "select set_dish_portions($1::jsonb, $2::jsonb)";
+    const SUNDAY = "2026-12-28";
+    const WEDNESDAY = "2026-12-31";
+    type Portions = {
+      servings: number | null;
+      eating: number | null;
+      leftovers: { date: string; servings: number }[];
+    };
+    const NOTHING: Portions = { servings: null, eating: null, leftovers: [] };
+    /** Eksempelet fra planen: seks porsjoner, tre samme dag og tre på onsdag. */
+    const SIX: Portions = {
+      servings: 6,
+      eating: 3,
+      leftovers: [{ date: WEDNESDAY, servings: 3 }],
+    };
+    const set = (seen: Portions & { cookedId?: string; date?: string }, portions: Portions) => [
+      JSON.stringify({ id: DISH, recipeId: "rec-falafel", date: SUNDAY, cookedId: null, ...seen }),
+      JSON.stringify(portions),
+    ];
+    const meals = async () =>
+      (
+        await client.query(
+          `select planned_on::text || ' ' || coalesce(eating_servings::text, '?') as meal
+             from planned_dishes order by planned_on`,
+        )
+      ).rows.map(({ meal }) => meal);
+    const cook = async () => {
+      const { rows } = await client.query(
+        `insert into preparations
+           (user_id, planned_dish_id, cooked_on, recipe_fingerprint, made_servings, eaten_servings)
+         select user_id, id, planned_on, $1, servings, eating_servings from planned_dishes where id = $2
+         returning id`,
+        [FINGERPRINT, DISH],
+      );
+      return rows[0].id as string;
+    };
+    const EAT_PLANNED = `
+      insert into leftover_uses (user_id, preparation_id, planned_dish_id, kind, used_on, servings)
+      select d.user_id, p.id, d.id, 'eaten', d.planned_on, d.eating_servings
+        from planned_dishes d join preparations p on p.planned_dish_id = d.leftovers_of`;
+    const USE = `
+      insert into leftover_uses (user_id, preparation_id, kind, used_on, servings)
+      values ($1, $2, 'eaten', '2026-12-29', $3)`;
+
+    beforeEach(async () => {
+      await client.query("delete from preparations");
+      await client.query(SET, set(NOTHING, SIX));
+    });
+
+    it("gir to måltider av én matlaging", async () => {
+      expect(await meals()).toEqual([`${SUNDAY} 3`, `${WEDNESDAY} 3`]);
+      const cookedId = await cook();
+      await client.query(EAT_PLANNED);
+      expect(await count("preparations")).toBe(1);
+      expect(await rejection(USE, [ANNE, cookedId, 1])).toBe("23514");
+      // Restene er spist én gang, og er historikk til registreringen angres.
+      expect(await rejection(EAT_PLANNED)).toBe("23514");
+      expect(await rejection("delete from planned_dishes where leftovers_of is not null")).toBe(
+        "23503",
+      );
+      await client.query("delete from leftover_uses");
+      expect(await meals()).toEqual([`${SUNDAY} 3`, `${WEDNESDAY} 3`]);
+    });
+
+    it("går opp etter en retting, og blir aldri negativt", async () => {
+      const cookedId = await cook();
+      const FEWER = { servings: 6, eating: 4, leftovers: [{ date: WEDNESDAY, servings: 2 }] };
+      await client.query(SET, set({ ...SIX, cookedId }, FEWER));
+      expect(await meals()).toEqual([`${SUNDAY} 3`, `${WEDNESDAY} 2`]);
+      await client.query(EAT_PLANNED);
+      const seen = { ...FEWER, cookedId, leftovers: [] };
+      expect(await rejection(SET, set(seen, { servings: 5, eating: 4, leftovers: [] }))).toBe(
+        "23514",
+      );
+      expect(await rejection("update preparations set made_servings = 5")).toBe("23514");
+      expect(await rejection("update preparations set eaten_servings = null")).toBe("23514");
+    });
+
+    it("lar ikke rester som er lagt på en dag, bli brukt til noe annet", async () => {
+      const cookedId = await cook();
+      expect(await rejection(USE, [ANNE, cookedId, 1])).toBe("23514");
+      await client.query("delete from planned_dishes where leftovers_of is not null");
+      await client.query(USE, [ANNE, cookedId, 3]);
+    });
+
+    it("gjelder planen igjen når registreringen angres", async () => {
+      await cook();
+      await client.query(EAT_PLANNED);
+      await client.query("delete from preparations");
+      expect(await count("leftover_uses")).toBe(0);
+      expect(await meals()).toEqual([`${SUNDAY} 3`, `${WEDNESDAY} 3`]);
+    });
+
+    it("tar med seg flere rester til planen når registreringen angres", async () => {
+      const cookedId = await cook();
+      const more = { servings: 8, eating: 2, leftovers: [{ date: WEDNESDAY, servings: 6 }] };
+      await client.query(SET, set({ ...SIX, cookedId }, more));
+      await client.query("delete from preparations");
+      const { rows } = await client.query(
+        "select servings, eating_servings from planned_dishes where leftovers_of is null",
+      );
+      expect(rows).toEqual([{ servings: 8, eating_servings: 2 }]);
+    });
+
+    it("endrer ingenting når noe er endret siden brukeren så det", async () => {
+      for (const outdated of [
+        NOTHING,
+        { ...SIX, eating: 2 },
+        { ...SIX, leftovers: [] },
+        { ...SIX, date: "2026-12-29" },
+        { ...SIX, cookedId: DISH },
+      ]) {
+        expect(await rejection(SET, set(outdated, { ...SIX, servings: 9 }))).toBe("P0002");
+      }
+      await cook();
+      expect(await rejection(SET, set(SIX, { ...SIX, servings: 9 }))).toBe("P0002");
+    });
+
+    it("kan angres til det som var ukjent", async () => {
+      await client.query(SET, set(SIX, NOTHING));
+      expect(await meals()).toEqual([`${SUNDAY} ?`]);
+    });
+
+    it("beholder måltidet når bare antallet endres", async () => {
+      const id = "select id from planned_dishes where leftovers_of is not null";
+      const before = (await client.query(id)).rows;
+      const two = { ...SIX, leftovers: [{ date: WEDNESDAY, servings: 2 }] };
+      await client.query(SET, set(SIX, two));
+      expect((await client.query(id)).rows).toEqual(before);
+    });
+
+    it("følger retten når den byttes ut eller tas bort", async () => {
+      await client.query("update planned_dishes set recipe_id = 'rec-suppe' where id = $1", [DISH]);
+      const { rows } = await client.query("select distinct recipe_id from planned_dishes");
+      expect(rows).toEqual([{ recipe_id: "rec-suppe" }]);
+      await client.query("delete from planned_dishes where id = $1", [DISH]);
+      expect(await count("planned_dishes")).toBe(0);
+    });
+
+    it("lages ikke på nytt", async () => {
+      expect(
+        await rejection(
+          `insert into preparations (user_id, planned_dish_id, cooked_on, recipe_fingerprint)
+           select user_id, id, planned_on, $1 from planned_dishes where leftovers_of is not null`,
+          [FINGERPRINT],
+        ),
+      ).toBe("23514");
+    });
+
+    it("er en annens rett uvedkommende", async () => {
+      await as(BO);
+      expect(await rejection(SET, set(SIX, NOTHING))).toBe("P0002");
+      await as("", "anon");
+      expect(await rejection(SET, set(SIX, NOTHING))).toBe("42501");
     });
   });
 });

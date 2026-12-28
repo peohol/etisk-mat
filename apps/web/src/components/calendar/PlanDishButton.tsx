@@ -5,6 +5,7 @@ import { useState } from "react";
 import { datesFrom, type IsoDate } from "@etisk-mat/domain";
 import { Icon, Sheet } from "@etisk-mat/ui";
 import { planDish } from "@/app/kalender/actions";
+import { portionCount } from "@/lib/format-servings";
 import { formatDay, PLANNING_DAYS, relativeDay } from "@/lib/meal-calendar/dates";
 import { useCalendarAction } from "./useCalendarAction";
 
@@ -18,9 +19,15 @@ export interface PlannedDays {
 export function PlanDishButton({
   slug,
   title,
+  servings,
   today,
   planned,
-}: { slug: string; title: string } & PlannedDays) {
+}: {
+  slug: string;
+  title: string;
+  /** Satt når brukeren har valgt et annet antall porsjoner enn oppskriften oppgir. */
+  servings?: number;
+} & PlannedDays) {
   const [open, setOpen] = useState(false);
   const [added, setAdded] = useState<IsoDate | null>(null);
   const { pending, error, run } = useCalendarAction();
@@ -45,7 +52,7 @@ export function PlanDishButton({
       {open ? (
         <Sheet
           title="Når vil du lage retten?"
-          subtitle={title}
+          subtitle={servings ? `${title}, ${portionCount(servings)}` : title}
           onClose={() => setOpen(false)}
           centered
         >
@@ -65,7 +72,7 @@ export function PlanDishButton({
                     className="emd-choice"
                     disabled={pending || already}
                     onClick={() =>
-                      run(() => planDish(slug, date), {
+                      run(() => planDish(slug, date, servings), {
                         onSuccess: () => {
                           setAdded(date);
                           setOpen(false);

@@ -1,6 +1,14 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { PlannedDish, type DishMove, type IsoDate, type SeenDish } from "@etisk-mat/domain";
+import {
+  PlannedDish,
+  type DishMove,
+  type IsoDate,
+  type LeftoverMeal,
+  type Portions,
+  type SeenDish,
+  type SeenPortions,
+} from "@etisk-mat/domain";
 import type { RecipeSnapshot } from "./snapshot";
 
 /**
@@ -16,7 +24,8 @@ export type ChangeOutcome = "done" | "changed" | "taken" | "fixed";
 export interface MealCalendarStore {
   between(from: IsoDate, to: IsoDate): Promise<PlannedDish[]>;
   find(id: string): Promise<PlannedDish | null>;
-  add(dish: Pick<PlannedDish, "date" | "meal" | "recipeId">): Promise<void>;
+  /** `servings` er antall porsjoner som skal lages, når brukeren har valgt det. */
+  add(dish: Pick<PlannedDish, "date" | "meal" | "recipeId"> & { servings?: number }): Promise<void>;
   /** «cooked» når retten alt er laget. Da må registreringen angres først. */
   remove(seen: SeenDish): Promise<ChangeOutcome | "cooked">;
   /** Flytter alle rettene eller ingen. */
@@ -24,22 +33,41 @@ export interface MealCalendarStore {
   /** Bytter ut oppskriften. */
   replace(seen: SeenDish, recipeId: string): Promise<ChangeOutcome>;
   setLocked(seen: SeenDish, locked: boolean): Promise<ChangeOutcome>;
-  /** False når retten er tatt bort fra kalenderen i mellomtiden. */
-  markCooked(id: string, cookedOn: IsoDate, fingerprint: string): Promise<boolean>;
+  /** Porsjonene som lages og spises, og dagene restene skal spises. Alt eller ingenting. */
+  setPortions(seen: SeenPortions, portions: Portions): Promise<ChangeOutcome>;
+  /** Porsjonene følger planen til brukeren retter dem. False når retten er tatt bort i mellomtiden. */
+  markCooked(dish: PlannedDish, cookedOn: IsoDate, fingerprint: string): Promise<boolean>;
   /** Tar bort akkurat denne registreringen, aldri en nyere en for samme rett. */
   undoCooked(cookedId: string): Promise<void>;
+  /** Registrerer rester som spist eller kastet. */
+  useLeftovers(use: LeftoverUse): Promise<{ outcome: ChangeOutcome; useId?: string }>;
+  undoLeftoverUse(useId: string): Promise<void>;
+}
+
+export interface LeftoverUse {
+  cookedId: string;
+  /** Måltidet i kalenderen, når restene var lagt på en dag. */
+  dishId?: string;
+  kind: "eaten" | "discarded";
+  on: IsoDate;
+  servings: number;
 }
 
 const DISHES = "planned_dishes";
 const PREPARATIONS = "preparations";
-const COLUMNS = "id, planned_on, meal, recipe_id, locked, preparations (id, cooked_on)";
+const LEFTOVER_USES = "leftover_uses";
+const COLUMNS = `id, planned_on, meal, recipe_id, locked, servings, eating_servings, leftovers_of,
+  preparations (id, cooked_on, made_servings, eaten_servings, leftover_uses (servings)),
+  leftover_uses (id, used_on)`;
 const UNIQUE_VIOLATION = "23505";
 const FOREIGN_KEY_VIOLATION = "23503";
-/** Feilkodene fra reglene i databasen (`meal_calendar_moves.sql`). */
+/** Feilkodene fra reglene i databasen (`meal_calendar_moves.sql` og `meal_calendar_portions.sql`). */
 const OUTCOMES: Readonly<Record<string, ChangeOutcome>> = {
   P0002: "changed",
   [UNIQUE_VIOLATION]: "taken",
   "55000": "fixed",
+  // Porsjonene går ikke opp lenger. Det skjer når noe er spist eller lagt på en dag i mellomtiden.
+  "23514": "changed",
 };
 
 function check(what: string, error: { message: string } | null): void {
@@ -61,7 +89,20 @@ function outcome(what: string, error: DatabaseError | null): ChangeOutcome {
 interface CookedRow {
   id: string;
   cooked_on: string;
+  made_servings: number | null;
+  eaten_servings: number | null;
+  leftover_uses: { servings: number }[];
 }
+
+interface EatenRow {
+  id: string;
+  used_on: string;
+}
+
+/** Høyst én, og derfor ikke en liste når databasen kjenner den unike nøkkelen. */
+type AtMostOne<Row> = Row | Row[] | null;
+const first = <Row>(rows: AtMostOne<Row>): Row | undefined =>
+  (Array.isArray(rows) ? rows[0] : rows) ?? undefined;
 
 interface DishRow {
   id: string;
@@ -69,21 +110,58 @@ interface DishRow {
   meal: string;
   recipe_id: string;
   locked: boolean;
-  /** Høyst én, og derfor ikke en liste når databasen kjenner den unike nøkkelen. */
-  preparations: CookedRow | CookedRow[] | null;
+  servings: number | null;
+  eating_servings: number | null;
+  leftovers_of: string | null;
+  preparations: AtMostOne<CookedRow>;
+  leftover_uses: AtMostOne<EatenRow>;
 }
 
-function toDish(row: DishRow): PlannedDish {
-  const cooked = [row.preparations].flat()[0];
+/** Restene av en rett som er lagt på en dag og ikke er spist. */
+const plannedLeftovers = (sourceId: string, rows: readonly DishRow[]): LeftoverMeal[] =>
+  rows
+    .filter((row) => row.leftovers_of === sourceId && !first(row.leftover_uses))
+    .map((row) => ({ date: row.planned_on, servings: row.eating_servings ?? 0 }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+/** `related` er rettene restene kommer fra, og måltidene med rester av retten. */
+function toDish(row: DishRow, related: readonly DishRow[]): PlannedDish {
+  const cooked = first(row.preparations);
+  const source = related.find(({ id }) => id === row.leftovers_of);
+  const sourceCooked = source && first(source.preparations);
+  const eaten = first(row.leftover_uses);
   return PlannedDish.parse({
     id: row.id,
     date: row.planned_on,
     meal: row.meal,
     recipeId: row.recipe_id,
     locked: row.locked,
-    cooked: cooked ? { id: cooked.id, on: cooked.cooked_on } : null,
+    cooked: cooked
+      ? {
+          id: cooked.id,
+          on: cooked.cooked_on,
+          used: cooked.leftover_uses.reduce((sum, { servings }) => sum + servings, 0),
+        }
+      : null,
+    portions: {
+      servings: cooked ? cooked.made_servings : row.servings,
+      eating: cooked ? cooked.eaten_servings : row.eating_servings,
+      leftovers: plannedLeftovers(row.id, related),
+    },
+    leftoversOf: source
+      ? {
+          dishId: source.id,
+          date: source.planned_on,
+          cooked: sourceCooked ? { id: sourceCooked.id, on: sourceCooked.cooked_on } : null,
+          eaten: eaten ? { id: eaten.id, on: eaten.used_on } : null,
+        }
+      : null,
   });
 }
+
+/** Bare en rett med kjente porsjoner kan ha rester. */
+const mayHaveLeftovers = (row: DishRow): boolean =>
+  (first(row.preparations)?.made_servings ?? row.servings) !== null;
 
 export function createMealCalendarStore(client: SupabaseClient, userId: string): MealCalendarStore {
   const dishes = () => client.from(DISHES).select(COLUMNS).eq("user_id", userId);
@@ -95,10 +173,22 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
     planned_on: date,
   });
 
+  /** Henter det som hører til radene, også når det ligger utenfor perioden som vises. */
+  async function toDishes(rows: readonly DishRow[]): Promise<PlannedDish[]> {
+    const sources = [...new Set(rows.flatMap((row) => row.leftovers_of ?? []))];
+    const cooked = rows.filter(mayHaveLeftovers).map(({ id }) => id);
+    if (sources.length + cooked.length === 0) return rows.map((row) => toDish(row, []));
+    const { data, error } = await dishes().or(
+      `id.in.(${sources.join()}),leftovers_of.in.(${cooked.join()})`,
+    );
+    check("Henting av rester", error);
+    return rows.map((row) => toDish(row, (data ?? []) as unknown as DishRow[]));
+  }
+
   async function find(id: string): Promise<PlannedDish | null> {
-    const { data, error } = await dishes().eq("id", id).maybeSingle();
+    const { data, error } = await dishes().eq("id", id);
     check("Henting av en planlagt rett", error);
-    return data ? toDish(data as DishRow) : null;
+    return (await toDishes((data ?? []) as unknown as DishRow[]))[0] ?? null;
   }
 
   /** Endrer én rett. Finnes den ikke slik brukeren så den, er kalenderen endret. */
@@ -124,15 +214,15 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
         .order("planned_on")
         .order("created_at");
       check("Henting av kalenderen", error);
-      return ((data ?? []) as DishRow[]).map(toDish);
+      return toDishes((data ?? []) as unknown as DishRow[]);
     },
 
     find,
 
-    async add({ date, meal, recipeId }) {
+    async add({ date, meal, recipeId, servings }) {
       const { error } = await client
         .from(DISHES)
-        .insert({ user_id: userId, planned_on: date, meal, recipe_id: recipeId });
+        .insert({ user_id: userId, planned_on: date, meal, recipe_id: recipeId, servings });
       if (error?.code !== UNIQUE_VIOLATION) check("Lagring av en planlagt rett", error);
     },
 
@@ -160,12 +250,19 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
 
     setLocked: (seen, locked) => update("Låsing av en planlagt rett", seen, { locked }),
 
-    async markCooked(id, cookedOn, fingerprint) {
+    async setPortions(seen, portions) {
+      const { error } = await client.rpc("set_dish_portions", { seen, portions });
+      return outcome("Lagring av porsjoner", error);
+    },
+
+    async markCooked({ id, portions }, cookedOn, fingerprint) {
       const { error } = await client.from(PREPARATIONS).insert({
         user_id: userId,
         planned_dish_id: id,
         cooked_on: cookedOn,
         recipe_fingerprint: fingerprint,
+        made_servings: portions.servings,
+        eaten_servings: portions.eating,
       });
       if (error?.code === FOREIGN_KEY_VIOLATION) return false;
       if (error?.code !== UNIQUE_VIOLATION) check("Registrering av en laget rett", error);
@@ -179,6 +276,30 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
         .eq("user_id", userId)
         .eq("id", cookedId);
       check("Angring av en laget rett", error);
+    },
+
+    async useLeftovers({ cookedId, dishId, kind, on, servings }) {
+      const { data, error } = await client
+        .from(LEFTOVER_USES)
+        .insert({
+          user_id: userId,
+          preparation_id: cookedId,
+          planned_dish_id: dishId,
+          kind,
+          used_on: on,
+          servings,
+        })
+        .select("id");
+      return { outcome: outcome("Registrering av rester", error), useId: data?.[0]?.id };
+    },
+
+    async undoLeftoverUse(useId) {
+      const { error } = await client
+        .from(LEFTOVER_USES)
+        .delete()
+        .eq("user_id", userId)
+        .eq("id", useId);
+      check("Angring av brukte rester", error);
     },
   };
 }

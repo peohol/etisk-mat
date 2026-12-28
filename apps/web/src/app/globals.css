@@ -2942,8 +2942,9 @@ html.em-gate-locked body {
 .emd-dish__meta,
 .emd-dish__cooked {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 2px 8px;
   font-size: 13px;
   color: var(--em-ink-2);
 }
@@ -2962,6 +2963,10 @@ html.em-gate-locked body {
 .emd-day__add {
   min-height: 44px;
   padding: 0 6px;
+}
+.emd-dish__portions {
+  align-self: flex-start;
+  margin-left: -6px;
 }
 .emd-dish__error {
   grid-column: 1 / -1;
@@ -3148,6 +3153,106 @@ html.em-gate-locked body {
   flex-shrink: 0;
 }
 
+/* Antall med minus og pluss. */
+.emd-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.emd-stepper__btn {
+  background: var(--em-surface);
+  border: 1px solid var(--em-line-strong);
+}
+.emd-stepper__btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+.emd-stepper__value {
+  min-width: 28px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.emd-portions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14.5px;
+}
+.emd-portions__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.emd-portions .emd-choice__name {
+  padding-left: 0;
+}
+.emd-portions section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--em-line);
+}
+.emd-portions__days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.emd-portions__advice {
+  font-size: 13px;
+}
+.emd-portions__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emd-leftovers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14.5px;
+}
+.emd-leftovers:has(+ .emd-week) {
+  margin-bottom: 18px;
+}
+.emd-leftovers ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.emd-leftovers li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.emd-leftovers .emd-choice__name {
+  flex: 0 1 auto;
+  padding-left: 0;
+}
+.emd-cook__portions {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.emd-receipt__portions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  font-size: 14px;
+}
+.emd-receipt__portions .em-linkbtn {
+  min-height: 44px;
+}
 .emd-receipt {
   display: flex;
   flex-direction: column;

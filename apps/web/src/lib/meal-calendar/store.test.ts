@@ -8,6 +8,26 @@ const ANNE = "00000000-0000-4000-8000-00000000000a";
 const DISH = "00000000-0000-4000-8000-0000000000d1";
 const COOKED = "00000000-0000-4000-8000-0000000000c1";
 
+const ROW = {
+  id: DISH,
+  planned_on: "2026-12-28",
+  meal: "middag",
+  recipe_id: "rec-falafel",
+  locked: false,
+  servings: null,
+  eating_servings: null,
+  leftovers_of: null,
+  preparations: null,
+  leftover_uses: null,
+};
+const COOKED_ROW = {
+  id: COOKED,
+  cooked_on: "2026-12-28",
+  made_servings: null,
+  eaten_servings: null,
+  leftover_uses: [],
+};
+
 /** Kalenderen mot en database som svarer med `body`, og forespørslene den fikk. */
 function calendarWith(body: unknown = [], status = 200) {
   const requests: { method: string; url: URL }[] = [];
@@ -35,24 +55,54 @@ describe("lagringen av måltidskalenderen", () => {
   });
 
   it.each([
-    ["ett objekt", { id: COOKED, cooked_on: "2026-12-28" }],
-    ["en liste", [{ id: COOKED, cooked_on: "2026-12-28" }]],
+    ["ett objekt", COOKED_ROW],
+    ["en liste", [COOKED_ROW]],
   ])("leser registreringen når databasen gir %s", async (_, preparations) => {
-    const row = {
-      id: DISH,
-      planned_on: "2026-12-29",
-      meal: "middag",
-      recipe_id: "recipe-falafel",
-      locked: false,
-    };
-    const { calendar } = calendarWith([{ ...row, preparations }]);
+    const { calendar } = calendarWith([{ ...ROW, planned_on: "2026-12-29", preparations }]);
     expect(await calendar.between("2026-12-28", "2026-12-30")).toMatchObject([
       { id: DISH, cooked: { id: COOKED, on: "2026-12-28" } },
     ]);
   });
 
+  it("kobler restene til retten de kommer fra, også når den ligger utenfor perioden", async () => {
+    const source = {
+      ...ROW,
+      servings: 6,
+      eating_servings: 3,
+      preparations: {
+        ...COOKED_ROW,
+        made_servings: 7,
+        eaten_servings: 2,
+        leftover_uses: [{ servings: 1 }, { servings: 1 }],
+      },
+    };
+    const meal = (id: string, planned_on: string, leftover_uses: unknown) => ({
+      ...ROW,
+      id: `00000000-0000-4000-8000-0000000000${id}`,
+      planned_on,
+      eating_servings: 2,
+      leftovers_of: DISH,
+      leftover_uses,
+    });
+    const eaten = meal("a1", "2026-12-29", { id: COOKED, used_on: "2026-12-29" });
+    const waiting = meal("a2", "2026-12-30", null);
+    const { calendar } = calendarWith([source, eaten, waiting]);
+    const cooked = { id: COOKED, on: "2026-12-28" };
+    // Tallene er det som ble laget og spist, ikke det som var planlagt.
+    expect(await calendar.between("2026-12-28", "2026-12-30")).toMatchObject([
+      {
+        cooked: { ...cooked, used: 2 },
+        portions: { servings: 7, eating: 2, leftovers: [{ date: "2026-12-30", servings: 2 }] },
+        leftoversOf: null,
+      },
+      { portions: { eating: 2 }, leftoversOf: { dishId: DISH, cooked, eaten: { id: COOKED } } },
+      { portions: { eating: 2 }, leftoversOf: { dishId: DISH, cooked, eaten: null } },
+    ]);
+  });
+
   it.each([
     ["P0002", "changed"],
+    ["23514", "changed"],
     ["23505", "taken"],
     ["55000", "fixed"],
   ])("forklarer feilkoden %s fra en flytting", async (code, outcome) => {
@@ -88,14 +138,13 @@ describe("lagringen av måltidskalenderen", () => {
     ["er låst", { recipe_id: "rec-falafel", locked: true }, "fixed"],
     ["alt er borte", null, "done"],
   ])("fjerner ikke en annen rett når den brukeren så, %s", async (_, change, outcome) => {
-    const row = { id: DISH, planned_on: "2026-12-28", meal: "middag", preparations: [] };
     const requests: { method: string; url: URL }[] = [];
     const client = createClient("http://database.test", "nokkel", {
       global: {
         fetch: async (url, init) => {
           const method = init?.method ?? "GET";
           requests.push({ method, url: new URL(String(url)) });
-          const found = method === "GET" && change ? [{ ...row, ...change }] : [];
+          const found = method === "GET" && change ? [{ ...ROW, ...change }] : [];
           return new Response(JSON.stringify(found), { status: 200 });
         },
       },

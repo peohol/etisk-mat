@@ -1,17 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic } from "react";
-import { assumedCookingDate, canHaveCookedOn, type IsoDate } from "@etisk-mat/domain";
+import { useOptimistic, useState } from "react";
+import {
+  assumedCookingDate,
+  canHaveCookedOn,
+  cookingDay,
+  leftoverServings,
+  leftoverTiming,
+  type IsoDate,
+} from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
-import { markCooked, undoCooked } from "@/app/kalender/actions";
+import {
+  eatPlannedLeftovers,
+  markCooked,
+  undoCooked,
+  undoLeftoverUse,
+  type CalendarResult,
+} from "@/app/kalender/actions";
 import { EntityThumbnail } from "@/components/EntityThumbnail";
+import { portionCount } from "@/lib/format-servings";
 import { relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
+import { dishTitle } from "./dish-title";
 import { EditDish } from "./EditDish";
+import { EditPortions } from "./EditPortions";
+import { CHECK_FIRST } from "./StorageAdvice";
 import { useCalendarAction } from "./useCalendarAction";
 
-/* En planlagt rett, på forsiden og i kalenderen: lag den, merk den som laget, angre eller endre. */
+/* En planlagt rett eller rester på en dag, på forsiden og i kalenderen: lag eller spis, angre og endre. */
+
+/** Porsjonene på raden, og hvor mange av dem som blir til overs. */
+function portionsText({ portions, cooked, leftoversOf }: CalendarDish): string | null {
+  if (leftoversOf) return portionCount(portions.eating ?? 0);
+  if (portions.servings === null) return null;
+  const left = leftoverServings(portions, cooked?.used);
+  return `${portionCount(portions.servings)}${left ? `, ${left} til overs` : ""}`;
+}
+
+/** Det som må sies om restene på denne dagen. */
+function leftoversNote({ date, leftoversOf }: CalendarDish, today: IsoDate): string | null {
+  if (!leftoversOf || leftoversOf.eaten) return null;
+  const from = cookingDay(leftoversOf);
+  const timing = leftoverTiming(from, date);
+  if (timing === "before") return "Retten lages ikke før denne dagen. Flytt restene.";
+  if (timing === "late")
+    return "Mer enn fire dager etter at retten lages. Flytt eller fjern restene.";
+  if (!leftoversOf.cooked && date <= today) return "Merk først retten som laget.";
+  return timing === "check" ? CHECK_FIRST : null;
+}
 
 export function PlannedDishRow({
   dish,
@@ -23,13 +60,24 @@ export function PlannedDishRow({
   today: IsoDate;
   /** Dagens rett på forsiden har et større bilde. */
   large?: boolean;
-  /** Krever at raden står i en `CalendarEditor`. */
+  /** I kalenderen. Krever at raden står i en `CalendarEditor`. */
   editable?: boolean;
 }) {
   const { pending, error, run } = useCalendarAction();
-  const [cookedOn, setCookedOn] = useOptimistic(dish.cooked?.on ?? null);
-  const { recipe } = dish;
-  const cookedDate = assumedCookingDate(dish.date, today);
+  const { recipe, leftoversOf } = dish;
+  const registered = leftoversOf ? leftoversOf.eaten : dish.cooked;
+  const [doneOn, setDoneOn] = useOptimistic(registered?.on ?? null);
+  const [editingPortions, setEditingPortions] = useState(false);
+  const assumedDate = assumedCookingDate(dish.date, today);
+  const done = leftoversOf ? "Spist" : "Laget";
+  const canRegister =
+    recipe !== null &&
+    canHaveCookedOn(dish.date, today) &&
+    (!leftoversOf ||
+      (leftoversOf.cooked !== null && leftoverTiming(leftoversOf.cooked.on, dish.date) !== "late"));
+  const portions = portionsText(dish);
+  const note = leftoversNote(dish, today);
+  const locked = editable && dish.locked;
 
   return (
     <div className={`emd-dish${large ? " emd-dish--large" : ""}`} aria-busy={pending}>
@@ -37,43 +85,54 @@ export function PlannedDishRow({
       <div className="emd-dish__text">
         {recipe ? (
           <Link href={`/oppskrifter/${recipe.slug}`} className="emd-dish__title">
-            {recipe.title}
+            {dishTitle(dish)}
           </Link>
         ) : (
           <span className="em-muted">Oppskriften er ikke tilgjengelig lenger</span>
         )}
-        {cookedOn ? (
+        {doneOn ? (
           <span className="emd-dish__cooked">
             <Icon name="check" size={14} />{" "}
-            {cookedOn === dish.date ? "Laget" : `Laget ${relativeDay(cookedOn, today)}`}
+            {doneOn === dish.date ? done : `${done} ${relativeDay(doneOn, today)}`}
             <button
               type="button"
               className="em-linkbtn emd-dish__small"
               disabled={pending}
               onClick={() => {
-                const cookedId = dish.cooked?.id;
-                if (cookedId) run(() => undoCooked(cookedId), { before: () => setCookedOn(null) });
+                if (!registered) return;
+                const undo = leftoversOf ? undoLeftoverUse : undoCooked;
+                run(() => undo(registered.id), { before: () => setDoneOn(null) });
               }}
             >
               Angre
             </button>
           </span>
-        ) : recipe?.totalTimeMinutes || (editable && dish.locked) ? (
+        ) : null}
+        {portions || locked || (!doneOn && !leftoversOf && recipe?.totalTimeMinutes) ? (
           <span className="emd-dish__meta">
-            {recipe?.totalTimeMinutes ? (
-              <>
+            {!doneOn && !leftoversOf && recipe?.totalTimeMinutes ? (
+              <span>
                 <Icon name="clock" size={14} /> {recipe.totalTimeMinutes} min
-              </>
+              </span>
             ) : null}
-            {editable && dish.locked ? (
-              <span className="em-chip em-chip--neutral">Låst</span>
-            ) : null}
+            {portions ? <span>{portions}</span> : null}
+            {locked ? <span className="em-chip em-chip--neutral">Låst</span> : null}
           </span>
         ) : null}
+        {note ? <span className="emd-dish__meta">{note}</span> : null}
+        {dish.cooked && doneOn && recipe ? (
+          <button
+            type="button"
+            className="em-linkbtn emd-dish__small emd-dish__portions"
+            onClick={() => setEditingPortions(true)}
+          >
+            Porsjoner og rester
+          </button>
+        ) : null}
       </div>
-      {cookedOn ? null : (
+      {doneOn ? null : (
         <div className="emd-dish__actions">
-          {recipe ? (
+          {recipe && !leftoversOf ? (
             <Link
               href={`/oppskrifter/${recipe.slug}/cook?rett=${dish.id}`}
               className="em-btn em-btn--primary em-btn--sm"
@@ -81,23 +140,38 @@ export function PlannedDishRow({
               <Icon name="play" size={14} mono /> Lag nå
             </Link>
           ) : null}
-          {recipe && canHaveCookedOn(dish.date, today) ? (
+          {canRegister ? (
             <button
               type="button"
               className="em-btn em-btn--ghost em-btn--sm"
               disabled={pending}
               onClick={() =>
-                run(() => markCooked(dish.id, dish.recipeId, cookedDate), {
-                  before: () => setCookedOn(cookedDate),
-                })
+                run<CalendarResult>(
+                  () =>
+                    leftoversOf
+                      ? eatPlannedLeftovers({
+                          id: dish.id,
+                          recipeId: dish.recipeId,
+                          date: dish.date,
+                        })
+                      : markCooked(dish.id, dish.recipeId, assumedDate),
+                  { before: () => setDoneOn(assumedDate) },
+                )
               }
             >
-              Merk som laget
+              {leftoversOf ? "Merk som spist" : "Merk som laget"}
             </button>
           ) : null}
           {editable ? <EditDish dish={dish} today={today} /> : null}
         </div>
       )}
+      {editingPortions && recipe ? (
+        <EditPortions
+          dish={{ ...dish, recipe }}
+          today={today}
+          onClose={() => setEditingPortions(false)}
+        />
+      ) : null}
       {error ? (
         <p className="em-formerror emd-dish__error" role="alert">
           {error}
