@@ -55,6 +55,10 @@
     "simplified": true,
     "inkOnly": false
   },
+  "calendar": {
+    "simplified": true,
+    "inkOnly": false
+  },
   "home": {
     "simplified": true,
     "inkOnly": false

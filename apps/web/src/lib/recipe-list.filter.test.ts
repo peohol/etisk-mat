@@ -9,6 +9,7 @@ const item = (
   categories: Partial<RecipeCategories>,
   rest: Partial<RecipeListItem> = {},
 ): RecipeListItem => ({
+  id: title,
   slug: title,
   title,
   servings: 4,

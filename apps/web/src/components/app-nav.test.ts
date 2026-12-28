@@ -42,6 +42,7 @@ describe("buildNav", () => {
     const myPages = group(buildNav(true), MY_PAGES_LABEL);
     expect(myPages.items.map((leaf) => leaf.href)).toEqual([
       "/konto",
+      "/kalender",
       "/favoritter",
       "/brukervurderinger",
       "/allergener",

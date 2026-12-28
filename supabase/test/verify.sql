@@ -28,7 +28,8 @@ declare
     'recipe_submissions', 'recipe_admin_state',
     'agent_keys', 'agent_tasks', 'agent_task_events',
     'entity_image_candidates', 'agent_oauth_tokens',
-    'user_agent_access', 'user_agent_connections', 'user_agent_tokens'
+    'user_agent_access', 'user_agent_connections', 'user_agent_tokens',
+    'feature_switches', 'planned_dishes', 'preparations', 'recipe_snapshots'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.

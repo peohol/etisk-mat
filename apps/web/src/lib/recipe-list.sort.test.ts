@@ -12,6 +12,7 @@ function score(dimension: string, value: number, confidence = 0.5): Score {
 
 function item(partial: Partial<RecipeListItem>): RecipeListItem {
   return {
+    id: "r",
     slug: partial.title ?? "r",
     title: "R",
     servings: 4,

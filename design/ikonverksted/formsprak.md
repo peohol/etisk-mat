@@ -75,6 +75,7 @@ livlig meny enn i dag, så det er teksten og bakgrunnen, og ikke ikonet, som må
 | Energi: flamme | Erstatter en gnist som ikke sa noe om energi. |
 | Porsjoner: tallerken med bestikk | Bollen er opptatt av utstyr. Kniven har eggen inn mot tallerkenen. |
 | Annet: tre bær | Samme mening som tre prikker. |
+| Kalender: veggkalender med blad | Bladet er valgt fremfor et tall, som ville blitt lest som en bestemt dato. |
 
 ## Familiene som ikke ble valgt
 
