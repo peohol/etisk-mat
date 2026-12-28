@@ -204,6 +204,27 @@ describe("recipeDietOf og isWelfareRelevant", () => {
     expect(isWelfareRelevant(ingredient("Pesto"))).toBe(true);
   });
 
+  it("ost som alltid lages med animalsk løpe, gir forbehold, men samme opphav som annen ost (#880)", () => {
+    const parmesan = ingredient("Parmesan", "meieri");
+    const gulost = ingredient("Gulost", "meieri");
+    expect(recipeDietOf([tomato, ingredient("Egg", "egg"), parmesan, gulost])).toEqual({
+      condition: "Vegetarisk hvis parmesan er uten animalsk løpe",
+    });
+    expect(recipeDietOf([tomato, gulost])).toEqual({ diet: "vegetarisk" });
+    // Dyrevelferden og skårene bygger på opphavet, som er uendret.
+    expect(animalOriginOf(parmesan)).toBe(animalOriginOf(gulost));
+    expect(recipeDietOf([parmesan, ingredient("Pesto")])).toEqual({
+      condition: "Vegetarisk hvis pesto er uten kjøtt og fisk, og parmesan er uten animalsk løpe",
+    });
+    expect(recipeDietOf([parmesan, ingredient("Bacon", "kjøtt")])).toEqual({});
+    expect(recipeDietOf([tomato, ingredient("Vegansk parmesan")])).toEqual({ diet: "vegansk" });
+  });
+
+  it.each(["Parmigiano Reggiano", "Grana Padano", "Pecorino Romano", "Gorgonzola"])(
+    "%s har animalsk løpe etter produktforskriften",
+    (name) => expect(recipeDietOf([ingredient(name, "meieri")]).diet).toBeUndefined(),
+  );
+
   it("ingen ingredienser gir ikke noe kostmerke", () => {
     expect(recipeDietOf([])).toEqual({});
   });

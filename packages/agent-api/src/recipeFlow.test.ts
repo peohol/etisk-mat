@@ -52,6 +52,7 @@ function setup(
         ok: true as const,
         added: [],
         conflicts: [],
+        unusedDraftIds: [],
         remaining: state.syncRemaining ?? 0,
       }),
       listDecisions: async () => [],

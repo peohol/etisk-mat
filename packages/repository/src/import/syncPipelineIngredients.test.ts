@@ -89,7 +89,7 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
     expect(await repos.evidence.findById(carrot!.evidenceIds[0]!)).not.toBeNull();
 
     const again = await syncPipelineIngredients(repos, { raw, corpus });
-    expect(again).toEqual({ added: [], conflicts: [], remaining: 0 });
+    expect(again).toMatchObject({ added: [], conflicts: [], remaining: 0 });
   });
 
   it("får med hvert utkast oppskriftene i den committede fil-køen bruker, uten navnekollisjoner (#607)", async () => {
@@ -132,11 +132,12 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
     expect(await repos.ingredients.findById(mapId("ing-publisert"))).toBeNull();
   });
 
-  it("utelater et utkast ingen oppskrift bruker lenger", async () => {
+  it("utelater et utkast ingen oppskrift bruker lenger, og sier hvilket det er", async () => {
     const repos = makeRepos();
     const raw = queue([draft("ing-brukt"), draft("ing-rettet-bort")], ["ing-brukt"]);
-    const { added } = await syncPipelineIngredients(repos, { raw, corpus: [] });
+    const { added, unusedDraftIds } = await syncPipelineIngredients(repos, { raw, corpus: [] });
     expect(added).toEqual(["brukt"]);
+    expect(unusedDraftIds).toEqual([mapId("ing-rettet-bort")]);
   });
 
   it("et avbrudd midt i en ingrediens fullføres av neste kall, også kildesporingen", async () => {
@@ -162,7 +163,7 @@ describe("syncPipelineIngredients (ADR 0180)", () => {
       corpus,
       hasTimeLeft: () => calls++ < 1,
     });
-    expect(first).toEqual({ added: ["a"], conflicts: [], remaining: corpus.length + 1 });
+    expect(first).toMatchObject({ added: ["a"], conflicts: [], remaining: corpus.length + 1 });
     expect((await syncPipelineIngredients(repos, { raw, corpus })).remaining).toBe(0);
   });
 });
