@@ -15,13 +15,13 @@ før appens resultat ble sammenlignet (#857). Tallene gjelder 4 porsjoner; hver 
 | pepper | 0,8 | 2,1 | 0,08 | 0,001 | ikke aktuelt | 0,46 |
 | hvitlokspulver | 0,4 | 1,4 | 0,07 | 0,001 | 0,0007 | 0,26 |
 | oregano | 1,0 | 2,5 | 0,09 | 0,001 | ikke aktuelt | 1,58 |
-| basilikum | 0,1 | 0,0 | 0,00 | 0,000 | 0,0001 | 0,24 |
+| torket-basilikum | 0,5 | 1,2 | 0,12 | 0,001 | ikke aktuelt | mangler |
 | hvitvin | 60,0 | 41,4 | 0,06 | 0,000 | 0,1074 | 11,40 |
 | sukkerkulor | 2,9 | ikke aktuelt | ikke aktuelt | ikke aktuelt | 0,0052 | 1,02 |
 | sukker | 4,5 | 18,0 | 0,00 | 0,000 | 0,0034 | 0,17 |
-| **Per porsjon** | 527,0 | 368,1 | 55,56 | 2,585 | 2,8461 | 62,01 |
+| **Per porsjon** | 527,1 | 368,4 | 55,59 | 2,585 | 2,8460 | 61,95 |
 
-Prisspenn per porsjon: 57,18–85,47 kr.
+Prisspenn per porsjon: 57,12–85,40 kr.
 
 ## Merknader
 
@@ -29,10 +29,10 @@ Prisspenn per porsjon: 57,18–85,47 kr.
 - Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av det man kjøper. Kyllingen selges med skinn, og beinet er det samme med og uten: 1350 g × 26 % bein ÷ 22 % bein = ca. 1,60 kg (Matvaretabellen 03.332 og 03.225, #886). Andelene er avrundet til hele prosent, så kjøpt vekt er omtrentlig.
 - Prisen på kyllingen ble rettet fra 147,15 til 173,90 kr da regelen for skinn kom (#886). Regnestykket er kontrollert av Kunnskap i saken.
 - Klima for kylling: Poore & Nemecek gjelder kjøtt uten bein, så tallet ganges med spiselig del.
-- Salt, pepper, oregano og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).
+- Salt, pepper, oregano, tørket basilikum og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).
 - Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.
 - Hermetisk sopp: klimatallet er for grønnsaker generelt og er trolig for lavt for sopp. Prisen er per kilo sopp uten væske.
-- Basilikum: oppskriften bruker tørket, men ingrediensen er frisk. Mengden er så liten at det nesten ikke påvirker tallene (#887).
+- Tørket basilikum: egen ingrediens siden 28.12.2026 (#887). Før ble linjen regnet som fersk basilikum (0,125 g). Klima er «ikke aktuelt», og prisen mangler til den er valgt.
 - Hvitvin: næringen gjelder vanlig vin med alkohol. Alkoholen koker delvis bort, så energien er litt for høy. Prisen gjelder alkoholfri vin og er justert fra mai til november 2026 med SSBs prisindeks.
 - Hvitløkspulver: fasiten brukte først skjemålet i Matvaretabellen (1 ts = 4 g). Etter reglene i README går FAO-tettheten foran, så linjen ble rettet fra 1 g til 0,4 g etter sammenligningen med appen.
-- Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig.
+- Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt og tørket basilikum mangler pris. Klima er fullstendig.

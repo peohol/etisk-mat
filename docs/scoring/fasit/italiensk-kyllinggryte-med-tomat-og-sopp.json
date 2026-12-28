@@ -161,17 +161,17 @@
         },
         "nok": {
           "value": 173.90454545,
-          "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): «Kylling hel Ca1,5-2kg Prior», SPAR, 190,75 kr (109 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.3.0)",
+          "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): «Kylling hel Ca1,5-2kg Prior», SPAR, 190,75 kr (109 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.4.0)",
           "calculation": "1350 g × 0,26 ÷ 0,22 = 1595,454545 g kjøpt med skinn; × 109 kr/kg ÷ 1000 = 173,904545 kr"
         },
         "nok_low": {
           "value": 173.90454545,
-          "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): «Kylling hel Ca1,5-2kg Prior», SPAR, 190,75 kr (109 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.3.0)",
+          "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): «Kylling hel Ca1,5-2kg Prior», SPAR, 190,75 kr (109 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.4.0)",
           "calculation": "1350 g × 0,26 ÷ 0,22 = 1595,454545 g kjøpt med skinn; × 109 kr/kg ÷ 1000 = 173,904545 kr"
         },
         "nok_high": {
           "value": 242.41336364,
-          "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): øvre spenn i prisraden (151,94 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.3.0)",
+          "source": "DB-prisrad (ingredient_price_snapshots 76747fe9, Kassalapp 28.12.2026): øvre spenn i prisraden (151,94 kr/kg); prisen følger kjøpt vekt med bein (recipe-price@1.4.0)",
           "calculation": "1350 g × 0,26 ÷ 0,22 = 1595,454545 g kjøpt med skinn; × 151,94 kr/kg ÷ 1000 = 242,413364 kr"
         }
       }
@@ -729,7 +729,7 @@
     },
     {
       "line": {
-        "ingredientId": "ing-mvt-basilikum",
+        "ingredientId": "ing-mvt-torket-basilikum",
         "displayQuantity": 0.5,
         "displayUnit": "ts",
         "canonicalQuantity": 2.5,
@@ -739,70 +739,62 @@
         "sourceLines": ["½ tsp dried sweet basil"]
       },
       "grams": {
-        "value": 0.125,
-        "source": "Matvaretabellen 06.111 «Basilikum, rå»: 1 dl = 5 g",
-        "calculation": "2,5 ml × 5 g ÷ 100 ml = 0,125 g"
+        "value": 0.5,
+        "source": "Matvaretabellen 06.151 «Basilikum, tørket»: 1 ts = 1 g",
+        "calculation": "0,5 ts × 1 g = 0,5 g"
       },
       "values": {
         "kcal": {
-          "value": 0.02875,
-          "source": "Matvaretabellen 06.111: 23 kcal per 100 g",
-          "calculation": "0,125 g × 23 ÷ 100 = 0,02875 kcal"
+          "value": 1.22,
+          "source": "Matvaretabellen 06.151: 244 kcal per 100 g",
+          "calculation": "0,5 g × 244 ÷ 100 = 1,22 kcal"
         },
         "g_protein": {
-          "value": 0.004,
-          "source": "Matvaretabellen 06.111: 3,2 g per 100 g",
-          "calculation": "0,125 g × 3,2 ÷ 100 = 0,004 g"
+          "value": 0.115,
+          "source": "Matvaretabellen 06.151: 23 g per 100 g",
+          "calculation": "0,5 g × 23 ÷ 100 = 0,115 g"
         },
         "g_fat": {
-          "value": 0.00075,
-          "source": "Matvaretabellen 06.111: 0,6 g per 100 g",
-          "calculation": "0,125 g × 0,6 ÷ 100 = 0,00075 g"
+          "value": 0.0205,
+          "source": "Matvaretabellen 06.151: 4,1 g per 100 g",
+          "calculation": "0,5 g × 4,1 ÷ 100 = 0,0205 g"
         },
         "g_saturated_fat": {
-          "value": 0.0,
-          "source": "Matvaretabellen 06.111: 0 g per 100 g",
-          "calculation": "0,125 g × 0 ÷ 100 = 0 g"
+          "value": 0.011,
+          "source": "Matvaretabellen 06.151: 2,2 g per 100 g",
+          "calculation": "0,5 g × 2,2 ÷ 100 = 0,011 g"
         },
         "g_carbohydrate": {
-          "value": 0.0005,
-          "source": "Matvaretabellen 06.111: 0,4 g per 100 g",
-          "calculation": "0,125 g × 0,4 ÷ 100 = 0,0005 g"
+          "value": 0.05,
+          "source": "Matvaretabellen 06.151: 10 g per 100 g",
+          "calculation": "0,5 g × 10 ÷ 100 = 0,05 g"
         },
         "g_sugar": {
-          "value": 0.0005,
-          "source": "Matvaretabellen 06.111: 0,4 g per 100 g",
-          "calculation": "0,125 g × 0,4 ÷ 100 = 0,0005 g"
+          "value": 0.0085,
+          "source": "Matvaretabellen 06.151: 1,7 g per 100 g",
+          "calculation": "0,5 g × 1,7 ÷ 100 = 0,0085 g"
         },
         "g_fiber": {
-          "value": 0.0025,
-          "source": "Matvaretabellen 06.111: 2 g per 100 g",
-          "calculation": "0,125 g × 2 ÷ 100 = 0,0025 g"
+          "value": 0.19,
+          "source": "Matvaretabellen 06.151: 38 g per 100 g",
+          "calculation": "0,5 g × 38 ÷ 100 = 0,19 g"
         },
         "g_salt": {
-          "value": 0.0,
-          "source": "Matvaretabellen 06.111: 0 g per 100 g",
-          "calculation": "0,125 g × 0 ÷ 100 = 0 g"
-        },
-        "kg_co2e": {
-          "value": 6.625e-5,
-          "source": "P&N Other Vegetables: 0,53 kg CO2e per kg",
-          "calculation": "0,125 g × 0,53 ÷ 1000 = 0,000066 kg CO2e"
+          "value": 0.001,
+          "source": "Matvaretabellen 06.151: 0,2 g per 100 g",
+          "calculation": "0,5 g × 0,2 ÷ 100 = 0,001 g"
         },
         "nok": {
-          "value": 0.24316406,
-          "source": "DB-prisrad (ingredient_price_snapshots baf71912, Kassalapp 26.12.2026): «Fersk basilikum i Pose, Etiopia/ Kenya, 20 g», Oda, 24,9 kr (1245 kr/kg); hel vare, spiselig andel 64 % (Matvaretabellen 06.111)",
-          "calculation": "0,125 g ÷ 0,64 × 1245 kr/kg ÷ 1000 = 0,243164 kr"
+          "missing": true,
+          "reason": "prisen på tørket basilikum er ikke valgt ennå (#887)"
         },
         "nok_low": {
-          "value": 0.24316406,
-          "source": "DB-prisrad (ingredient_price_snapshots baf71912, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots baf71912, Kassalapp 26.12.2026): «Fersk basilikum i Pose, Etiopia/ Kenya, 20 g», Oda, 24,9 kr (1245 kr/kg); hel vare, spiselig andel 64 % (Matvaretabellen 06.111)",
-          "calculation": "0,125 g ÷ 0,64 × 1245 kr/kg ÷ 1000 = 0,243164 kr"
+          "missing": true,
+          "reason": "prisen på tørket basilikum er ikke valgt ennå (#887)"
         },
         "nok_high": {
-          "value": 0.24316406,
-          "source": "DB-prisrad (ingredient_price_snapshots baf71912, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots baf71912, Kassalapp 26.12.2026): «Fersk basilikum i Pose, Etiopia/ Kenya, 20 g», Oda, 24,9 kr (1245 kr/kg); hel vare, spiselig andel 64 % (Matvaretabellen 06.111)",
-          "calculation": "0,125 g ÷ 0,64 × 1245 kr/kg ÷ 1000 = 0,243164 kr"
+          "missing": true,
+          "reason": "prisen på tørket basilikum er ikke valgt ennå (#887)"
         }
       }
     },
@@ -1005,64 +997,64 @@
   ],
   "perServing": {
     "kcal": {
-      "value": 368.0700625,
+      "value": 368.367875,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(59,4 + 1068,93 + 84 + 130,2 + 64,4 + 0 + 2,0775 + 1,384 + 2,46 + 0,02875 + 41,4 + 18) ÷ 4 porsjoner = 368,070062 kcal"
+      "calculation": "(59,4 + 1068,93 + 84 + 130,2 + 64,4 + 0 + 2,0775 + 1,384 + 2,46 + 1,22 + 41,4 + 18) ÷ 4 porsjoner = 368,367875 kcal"
     },
     "g_protein": {
-      "value": 55.5596,
+      "value": 55.58735,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(1,98 + 199,8 + 3,2 + 7,44 + 9,52 + 0 + 0,078 + 0,0664 + 0,09 + 0,004 + 0,06 + 0) ÷ 4 porsjoner = 55,5596 g"
+      "calculation": "(1,98 + 199,8 + 3,2 + 7,44 + 9,52 + 0 + 0,078 + 0,0664 + 0,09 + 0,115 + 0,06 + 0) ÷ 4 porsjoner = 55,58735 g"
     },
     "g_fat": {
-      "value": 8.137825,
+      "value": 8.1427625,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 29,97 + 0,8 + 0,31 + 1,4 + 0 + 0,02475 + 0,0028 + 0,043 + 0,00075 + 0 + 0) ÷ 4 porsjoner = 8,137825 g"
+      "calculation": "(0 + 29,97 + 0,8 + 0,31 + 1,4 + 0 + 0,02475 + 0,0028 + 0,043 + 0,0205 + 0 + 0) ÷ 4 porsjoner = 8,142762 g"
     },
     "g_saturated_fat": {
-      "value": 2.574325,
+      "value": 2.577075,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 9,99 + 0 + 0 + 0,28 + 0 + 0,0105 + 0,0008 + 0,016 + 0 + 0 + 0) ÷ 4 porsjoner = 2,574325 g"
+      "calculation": "(0 + 9,99 + 0 + 0 + 0,28 + 0 + 0,0105 + 0,0008 + 0,016 + 0,011 + 0 + 0) ÷ 4 porsjoner = 2,577075 g"
     },
     "g_carbohydrate": {
-      "value": 12.5021375,
+      "value": 12.5145125,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,29025 + 0,2548 + 0,216 + 0,0005 + 0,36 + 4,5) ÷ 4 porsjoner = 12,502138 g"
+      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,29025 + 0,2548 + 0,216 + 0,05 + 0,36 + 4,5) ÷ 4 porsjoner = 12,514512 g"
     },
     "g_sugar": {
-      "value": 12.32565,
+      "value": 12.32765,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,0045 + 0,0096 + 0,041 + 0,0005 + 0,36 + 4,5) ÷ 4 porsjoner = 12,32565 g"
+      "calculation": "(8,712 + 0 + 13,2 + 22,475 + 0 + 0 + 0,0045 + 0,0096 + 0,041 + 0,0085 + 0,36 + 4,5) ÷ 4 porsjoner = 12,32765 g"
     },
     "g_fiber": {
-      "value": 5.319,
+      "value": 5.365875,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,92 + 0 + 4 + 3,1 + 5,6 + 0 + 0,1875 + 0,036 + 0,43 + 0,0025 + 0 + 0) ÷ 4 porsjoner = 5,319 g"
+      "calculation": "(7,92 + 0 + 4 + 3,1 + 5,6 + 0 + 0,1875 + 0,036 + 0,43 + 0,19 + 0 + 0) ÷ 4 porsjoner = 5,365875 g"
     },
     "g_salt": {
-      "value": 2.5850125,
+      "value": 2.5852625,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0 + 1,998 + 0,4 + 1,55 + 0 + 6,3895 + 0,00075 + 0,0008 + 0,001 + 0 + 0 + 0) ÷ 4 porsjoner = 2,585012 g"
+      "calculation": "(0 + 1,998 + 0,4 + 1,55 + 0 + 6,3895 + 0,00075 + 0,0008 + 0,001 + 0,001 + 0 + 0) ÷ 4 porsjoner = 2,585262 g"
     },
     "kg_co2e": {
-      "value": 2.84605375,
+      "value": 2.84603719,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(0,099 + 9,86013 + 0,836 + 0,32395 + 0,1484 + 0,000708 + 0,000066 + 0,1074 + 0,005204 + 0,003357) ÷ 4 porsjoner = 2,846054 kg CO2e"
+      "calculation": "(0,099 + 9,86013 + 0,836 + 0,32395 + 0,1484 + 0,000708 + 0,1074 + 0,005204 + 0,003357) ÷ 4 porsjoner = 2,846037 kg CO2e"
     },
     "nok": {
-      "value": 62.01468437,
+      "value": 61.95389336,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 0,243164 + 11,4 + 1,019028 + 0,17055) ÷ 4 porsjoner = 62,014684 kr"
+      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 11,4 + 1,019028 + 0,17055) ÷ 4 porsjoner = 61,953893 kr"
     },
     "nok_low": {
-      "value": 57.17654678,
+      "value": 57.11575576,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,243164 + 6,3198 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,176547 kr"
+      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 6,3198 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,115756 kr"
     },
     "nok_high": {
-      "value": 85.4652108,
+      "value": 85.40441978,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 0,243164 + 11,4 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,465211 kr"
+      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 11,4 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,40442 kr"
     }
   },
   "completeness": {
@@ -1074,12 +1066,12 @@
     "Masse per porsjon: 527 g, uten laurbærbladet.",
     "Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av det man kjøper. Kyllingen selges med skinn, og beinet er det samme med og uten: 1350 g × 26 % bein ÷ 22 % bein = ca. 1,60 kg (Matvaretabellen 03.332 og 03.225, #886). Andelene er avrundet til hele prosent, så kjøpt vekt er omtrentlig.",
     "Klima for kylling: Poore & Nemecek gjelder kjøtt uten bein, så tallet ganges med spiselig del.",
-    "Salt, pepper, oregano og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).",
+    "Salt, pepper, oregano, tørket basilikum og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).",
     "Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.",
     "Hermetisk sopp: klimatallet er for grønnsaker generelt og er trolig for lavt for sopp. Prisen er per kilo sopp uten væske.",
-    "Basilikum: oppskriften bruker tørket, men ingrediensen er frisk. Mengden er så liten at det nesten ikke påvirker tallene (#887).",
+    "Tørket basilikum: egen ingrediens siden 28.12.2026 (#887). Før ble linjen regnet som fersk basilikum (0,125 g). Klima er «ikke aktuelt», og prisen mangler til den er valgt.",
     "Hvitvin: næringen gjelder vanlig vin med alkohol. Alkoholen koker delvis bort, så energien er litt for høy. Prisen gjelder alkoholfri vin og er justert fra mai til november 2026 med SSBs prisindeks.",
     "Hvitløkspulver: fasiten brukte først skjemålet i Matvaretabellen (1 ts = 4 g). Etter reglene i README går FAO-tettheten foran, så linjen ble rettet fra 1 g til 0,4 g etter sammenligningen med appen.",
-    "Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig."
+    "Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt og tørket basilikum mangler pris. Klima er fullstendig."
   ]
 }

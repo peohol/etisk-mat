@@ -294,6 +294,19 @@ const FOLDED_FRESH_HOLE = foldedInflectedPattern(`${HERB_STEMS}|laurbær|laurbæ
 const NOT_APPLICABLE_WORDS: ReadonlySet<string> = new Set(
   foldDiacritics(ENVIRONMENT_NOT_APPLICABLE_STEMS).split("|"),
 );
+const DRIED_HERB_WORDS: ReadonlySet<string> = new Set(
+  foldDiacritics(`${HERB_STEMS}|estragon|koriander|merian|mynte|rosmarin`).split("|"),
+);
+/** «Tørket basilikum» er tørket krydder, mens «Basilikum» alene er en fersk urt (#887). Tar foldet navn. */
+function isDriedHerb(foldedName: string): boolean {
+  const [dried, herb, ...rest] = foldedName.split(",")[0]!.trim().split(/\s+/);
+  return (
+    dried === foldDiacritics("tørket") &&
+    herb !== undefined &&
+    DRIED_HERB_WORDS.has(herb) &&
+    rest.length === 0
+  );
+}
 
 // Generell «-ost»-sammensetning → «Cheese» (ADR 0159). Den eksplisitte navnelista over dekker de
 // vanlige ostene, men ikke ETHVERT sammensatt ostenavn: en låneost som «brieost»/«camembertost», eller
@@ -316,6 +329,7 @@ const CHEESE_OST_SUFFIX = new RegExp(`[a-ln-z]ost${NORWEGIAN_INFLECTION_SUFFIX}`
  */
 export function isEnvironmentDocumentedHole(ingredientName: string): boolean {
   const name = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
+  if (isDriedHerb(name)) return true;
   return (FOLDED_FRESH.test(name) ? FOLDED_FRESH_HOLE : FOLDED_DOCUMENTED_HOLE).test(name);
 }
 
@@ -334,7 +348,7 @@ export function isEnvironmentNotApplicable(ingredientName: string): boolean {
   if (FOLDED_FRESH.test(name)) return false;
   const head = name.split(",")[0]!.trim();
   const lastWord = head.split(/\s+/).at(-1) ?? "";
-  return NOT_APPLICABLE_WORDS.has(head) || NOT_APPLICABLE_WORDS.has(lastWord);
+  return isDriedHerb(name) || NOT_APPLICABLE_WORDS.has(head) || NOT_APPLICABLE_WORDS.has(lastWord);
 }
 
 export function suggestPooreNemecekProduct(
@@ -342,7 +356,7 @@ export function suggestPooreNemecekProduct(
   category?: IngredientCategory,
 ): string | undefined {
   const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
-  if (FOLDED_NO_MATCH.test(normalized)) return undefined;
+  if (FOLDED_NO_MATCH.test(normalized) || isDriedHerb(normalized)) return undefined;
   for (const [pattern, product] of FOLDED_KEYWORD_PRODUCT) {
     if (pattern.test(normalized) && PRODUCT_BY_NAME.has(product)) return product;
   }
