@@ -2,7 +2,7 @@
 
 27. desember 2026 · Felles produktplan for Dev og Kunnskap etter menypiloten
 
-**Status – kun planlegging.** Piloten med lesetilgang er prøvd. Kalender og handleliste er på pause. Denne planen erstatter tidligere etapperekkefølge. Den bestiller ingen bygging, innholdsproduksjon, publisering, nye tilganger eller driftsendringer. Følg [felles regler](../../AGENTS.md), [Dev](../prosjekter/dev.md) og [Kunnskap](../prosjekter/kunnskap.md). Tall og metodeforslag nedenfor er utgangspunkt for vurdering.
+**Status – kun planlegging.** Piloten med lesetilgang er prøvd. Kalender og handleliste er på pause. Denne planen erstatter tidligere etapperekkefølge. Den bestiller ingen bygging, innholdsproduksjon, publisering, nye tilganger eller driftsendringer. Følg [felles regler](../../AGENTS.md), [Dev](../prosjekter/dev.md) og [Kunnskap](../prosjekter/kunnskap.md). Tall og metodeforslag nedenfor er utgangspunkt for vurdering. Datamodell, metodevalg, leveranser og beslutninger står i den [tekniske planen](maltidsplanlegging-teknisk.md).
 
 ## Målet i hverdagen
 
@@ -30,7 +30,7 @@ Tallene stemte i forsøket. Agenten utelukket korianderfrø på eget initiativ o
 | 1. Felles grunnlag | Dev kartlegger påbegynt arbeid og beskriver måltid, tilberedning, inntak og rester. Kunnskap kartlegger dekning og prioriterer komplette middager parallelt. |
 | 2. Hverdagsflyt | Planlegg manuelt i kalenderen, se neste måltid på forsiden, flytt, lag, registrer og angre. Historikk kan bygges før motoren er klar. |
 | 3. Periodemenyer | Prøv motoren med nok kvalifiserte middager. Lagre valgt forslag i kalenderen. Samme eksempler skal fungere i app og MCP. |
-| 4. Innkjøp og svinn | Koble planen til handleliste, pakninger, beholdning, holdbarhet og rester over periodegrenser. |
+| 4. Innkjøp og svinn | Koble planen til handleliste (foreslått tidligere, etter fase 2), pakninger, beholdning, holdbarhet og rester over periodegrenser. |
 | 5. Innsikt | Vis enkel oppsummering med datadekning og valgfri fordypning. Utvid med dokumentert ernæringsmetode. |
 | 6. Personlige estimater | Prøv modeller mot en enkel referanse når det finnes nok frivillige data. |
 
