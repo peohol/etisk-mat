@@ -314,7 +314,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
   ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
   ([fasit](docs/scoring/fasit/README.md)) og [målt](docs/plans/kunnskapsgrunnlag-menymotor.md#10-målt-i-prøvepartiet).
   [Menyopplysninger](docs/product/menyopplysninger-provepartiet.json) er kontrollert, men ikke tatt i bruk.
-  De 12 neste middagene er ikke bestilt.
+  De 12 neste middagene er bestilt og i arbeid ([#908](https://github.com/peohol/etisk-mat/issues/908)); fasit er
+  regnet for karrigryten og pastaen.
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.
