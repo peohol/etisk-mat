@@ -908,6 +908,47 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     }
   });
 
+  it("en id en annen ingrediens hadde før, kan avgjøres på nytt, og avgjørelsen bindes til linjen (#943)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const file = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(file, "utf8")) as {
+        issues: Array<{ id: string; ingredientId?: string }>;
+      };
+      const issues = artifact.issues.map((item) =>
+        item.id === CHILI ? { ...item, firstFoundAt: "2026-12-26T10:30:00.000Z" } : item,
+      );
+      writeFileSync(file, JSON.stringify({ ...artifact, issues }));
+      // Fra før avgjørelsene sa hvilken linje de gjaldt.
+      storeResolution("00000000-0000-4000-8000-0000000000b2", CHILI, "accept_unspecified");
+
+      const port = createWebRecipeIssuePort();
+      const isOpen = async () =>
+        (await port.listOpenIssues()).some((item) => item.issueId === CHILI);
+      expect(await isOpen()).toBe(true);
+      expect(await port.listAwaitingRerun()).toEqual([]);
+      expect(
+        await port.record({
+          ...CHILI_QUANTITY,
+          fingerprint: await fingerprint(),
+          notes: "Kilden: ¼ chili.",
+          reviewedBy: "Kontroll",
+        }),
+      ).toEqual({ ok: true });
+      expect(stored).toHaveLength(1);
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        displayQuantity: 0.25,
+        line: { ingredientId: issues.find((item) => item.id === CHILI)!.ingredientId },
+      });
+      expect(await isOpen()).toBe(false);
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
   it("en gjenåpnet linje i en publisert oppskrift må avgjøres igjen, og den gamle løsningen kjøres ikke (#728)", async () => {
     const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
     cpSync(FIXTURE_ROOT, copy, { recursive: true });

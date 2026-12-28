@@ -31,6 +31,7 @@ import type { NewRecipeSubmissionInput } from "./recipeSubmission";
 import {
   decidedBeforeReopening,
   matchChoiceAppliesTo,
+  resolutionAppliesToIssue,
   registeredIssuePosition,
   type ReviewIssue,
   type ReviewIssueKind,
@@ -463,6 +464,22 @@ export function planReviewResolutions(
       );
       continue;
     }
+    // Problemets id er et linjenummer, og en annen ingrediens kan ha overtatt linjen (#943).
+    const line =
+      issue.linePosition === undefined ? undefined : recipe.ingredients[issue.linePosition];
+    if (
+      !resolutionAppliesToIssue(resolution, issue) ||
+      (line !== undefined &&
+        (line.ingredientId !== issue.ingredientId ||
+          !matchChoiceAppliesTo(resolution.structuredPayload, line)))
+    ) {
+      skip(
+        issueId,
+        action,
+        `${action}: beslutningen gjelder en annen linje eller et eldre problem, så dette må vurderes på nytt.`,
+      );
+      continue;
+    }
     // Fail-closed (ADR 0170): en requeue-drevet beslutning kan bare markeres resolved dersom retten
     // faktisk kan kjøres gjennom pipelinen på nytt. Er kandidaten ikke re-inntakbar (f.eks. publisert),
     // holdes beslutningen igjen – ellers ville issuet forsvunnet fra admin-køen uten at re-inntaket
@@ -550,14 +567,6 @@ export function planReviewResolutions(
           );
           break;
         }
-        if (!matchChoiceAppliesTo(resolution.structuredPayload, existing)) {
-          skip(
-            issueId,
-            action,
-            "set_edible_weight: linjen er endret siden avgjørelsen, så den må vurderes på nytt.",
-          );
-          break;
-        }
         nextIngredients[linePosition] = { ...existing, edibleWeight: weight.data };
         recipeChanged = true;
         requeue = true;
@@ -618,8 +627,7 @@ export function planReviewResolutions(
           linePosition !== undefined &&
           (existing === undefined ||
             existing.ingredientId !== issue.ingredientId ||
-            registeredIssuePosition(issue, recipe.ingredients) !== linePosition ||
-            !matchChoiceAppliesTo(resolution.structuredPayload, existing))
+            registeredIssuePosition(issue, recipe.ingredients) !== linePosition)
         ) {
           skip(
             issueId,
@@ -810,14 +818,6 @@ export function planReviewResolutions(
             issueId,
             action,
             "choose_match krever matchedIngredientId (ikke-tom streng) i structuredPayload.",
-          );
-          break;
-        }
-        if (!matchChoiceAppliesTo(resolution.structuredPayload, existing)) {
-          skip(
-            issueId,
-            action,
-            "choose_match: linjen eller koblingen er endret siden valget, så den må vurderes på nytt.",
           );
           break;
         }

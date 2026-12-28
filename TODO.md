@@ -120,6 +120,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Kokt ris: «2 cups cooked rice» regnes om til tørr vekt i koden, så retten får 384 kcal fra risen og ikke 1 300
       ([#932](https://github.com/peohol/etisk-mat/issues/932), `recipe-mass@1.6.0`). «Kokt ris» slås sammen med «Ris»,
       og ris med svarte bønner kjøres på nytt. Andre kokte kornvarer og belgvekster legges til når en rett trenger dem.
+- [x] En avgjørelse gjelder bare ingrediensen den ble tatt for, også når linjer er fjernet eller lagt til
+      ([#943](https://github.com/peohol/etisk-mat/issues/943), ADR 0117). Frikadellene må kjøres på nytt, og smøret
+      må avgjøres for seg.
 - [x] Hermetisk mais er en egen ingrediens fra Matvaretabellen 06.736, og en hermetisk linje får den hermetiske varen
       når begge finnes ([#913](https://github.com/peohol/etisk-mat/issues/913)).
 - [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med

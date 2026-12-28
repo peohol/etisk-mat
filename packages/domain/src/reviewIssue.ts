@@ -131,6 +131,8 @@ export const ReviewIssue = z
     context: z.record(z.unknown()).optional(),
     status: ReviewIssueStatus.default("open"),
     detectedAt: IsoDateTime,
+    /** Når problemet først ble funnet på denne linjen. Eldre avgjørelser med samme id gjaldt en annen (#943). */
+    firstFoundAt: IsoDateTime.optional(),
   })
   .superRefine((issue, ctx) => {
     const requireField = (present: boolean, path: string, message: string) => {
@@ -614,12 +616,35 @@ export function sourceCorrectionPayload(
   };
 }
 
-/** Beslutninger som bare gjelder linjen de ble tatt for. */
-const LINE_BOUND_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
-  "choose_match",
-  "set_edible_weight",
-  "correct_from_source",
-]);
+/**
+ * Binder en avgjørelse til linjen den ble tatt for (#943). Alle handlinger på en ingredienslinje bindes, også
+ * de uten egne verdier (`remove`, `dismiss`), for id-en til problemet er bare et linjenummer.
+ */
+export function bindPayloadToLine(
+  payload: Record<string, unknown> | undefined,
+  { ingredientId, sourceLines }: MatchChoiceLine,
+): Record<string, unknown> {
+  return { ...payload, line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) } };
+}
+
+/** Linjen problemet gjelder, slik det ble funnet. */
+function issueLine(issue: Pick<ReviewIssue, "ingredientId" | "context">): MatchChoiceLine {
+  const context = MatchChoiceLine.safeParse(issue.context);
+  return {
+    ingredientId: issue.ingredientId,
+    sourceLines: context.success ? context.data.sourceLines : undefined,
+  };
+}
+
+/** Samme ingrediens, og samme kildelinjer når begge har dem. */
+function isSameLine(a: MatchChoiceLine, b: MatchChoiceLine): boolean {
+  return (
+    a.ingredientId === b.ingredientId &&
+    (a.sourceLines === undefined ||
+      b.sourceLines === undefined ||
+      sameLines(a.sourceLines, b.sourceLines))
+  );
+}
 
 /** Skriver beslutningen hele fremgangsmåten på nytt? To slike på samme oppskrift overskriver hverandre. */
 export function rewritesSteps(
@@ -643,13 +668,7 @@ export function matchChoiceAppliesTo(
 ): boolean {
   if (payload?.["line"] === undefined) return true;
   const chosenFor = MatchChoiceLine.safeParse(payload["line"]);
-  if (!chosenFor.success || chosenFor.data.ingredientId !== line.ingredientId) return false;
-  const before = chosenFor.data.sourceLines;
-  return (
-    before === undefined ||
-    line.sourceLines === undefined ||
-    JSON.stringify(before) === JSON.stringify(line.sourceLines)
-  );
+  return chosenFor.success && isSameLine(chosenFor.data, line);
 }
 
 /**
@@ -666,12 +685,13 @@ export function decidedBeforeReopening(
 
 /**
  * Gjelder den lagrede beslutningen fortsatt problemet, eller ble den tatt for en annen linje eller vraket?
+ * Id-en til et problem på en ingredienslinje er et linjenummer, som en annen ingrediens kan ha overtatt (#943).
  * Et manglende fett har samme id i hver kjøring. Finnes det på nytt etter at en beslutning er tatt i bruk,
  * mangler det noe annet, så en eldre beslutning gjelder ikke (#769).
  */
 export function resolutionAppliesToIssue(
   resolution: Pick<ReviewResolution, "action" | "structuredPayload" | "updatedAt">,
-  issue: Pick<ReviewIssue, "kind" | "ingredientId" | "context" | "detectedAt">,
+  issue: Pick<ReviewIssue, "kind" | "ingredientId" | "context" | "detectedAt" | "firstFoundAt">,
 ): boolean {
   if (decidedBeforeReopening(resolution, issue)) return false;
   if (
@@ -684,12 +704,14 @@ export function resolutionAppliesToIssue(
   if (resolution.action === "set_coating") {
     return coatingDecisionApplies(resolution.structuredPayload, issue.context);
   }
-  if (!LINE_BOUND_ACTIONS.has(resolution.action)) return true;
-  const context = MatchChoiceLine.safeParse(issue.context);
-  return matchChoiceAppliesTo(resolution.structuredPayload, {
-    ingredientId: issue.ingredientId,
-    sourceLines: context.success ? context.data.sourceLines : undefined,
-  });
+  // Avgjørelser fra før #943 sier ikke hvilken linje de gjelder. De er da for problemet som hadde id-en før.
+  if (resolution.structuredPayload?.["line"] === undefined) {
+    return (
+      issue.firstFoundAt === undefined ||
+      Date.parse(resolution.updatedAt) >= Date.parse(issue.firstFoundAt)
+    );
+  }
+  return matchChoiceAppliesTo(resolution.structuredPayload, issueLine(issue));
 }
 
 /**
@@ -767,33 +789,63 @@ export function carryOverDismissedWarnings(
   detected: readonly ReviewIssue[],
   previous: readonly ReviewIssue[],
 ): ReviewIssue[] {
-  const dismissed = new Set(
+  const dismissed = new Map(
     previous
       .filter((issue) => issue.status === "dismissed" && issue.severity === "warning")
-      .map(reviewIssueSubjectKey),
+      .map((issue) => [reviewIssueSubjectKey(issue), issue]),
   );
-  return detected.map((issue) =>
-    issue.severity === "warning" &&
-    issue.status === "open" &&
-    dismissed.has(reviewIssueSubjectKey(issue))
+  return detected.map((issue) => {
+    if (issue.severity !== "warning" || issue.status !== "open") return issue;
+    const before = dismissed.get(reviewIssueSubjectKey(issue));
+    return before && isSameLine(issueLine(before), issueLine(issue))
       ? { ...issue, status: "dismissed" }
-      : issue,
-  );
+      : issue;
+  });
+}
+
+/**
+ * Gir problemene på ingredienslinjer det som trengs for å kjenne dem igjen i neste kjøring (#943): kildelinjene
+ * bak linjen, og når problemet først ble funnet på den. Sto samme problem på samme linje i forrige kjøring,
+ * følger tidspunktet med. Sto det en annen ingrediens der, eller ingenting, er problemet nytt, og en eldre
+ * avgjørelse med samme id gjelder ikke (`resolutionAppliesToIssue`). Ren funksjon.
+ */
+export function trackIssueLines(
+  detected: readonly ReviewIssue[],
+  previous: readonly ReviewIssue[],
+  ingredients: readonly SourcedLine[],
+): ReviewIssue[] {
+  const previousById = new Map(previous.map((issue) => [issue.id, issue]));
+  return detected.map((found) => {
+    if (found.linePosition === undefined) return found;
+    const sourceLines = ingredients[found.linePosition]?.sourceLines;
+    const issue: ReviewIssue = sourceLines
+      ? { ...found, context: { ...found.context, sourceLines: [...sourceLines] } }
+      : found;
+    const before = previousById.get(issue.id);
+    const firstFoundAt =
+      before && isSameLine(issueLine(before), issueLine(issue))
+        ? before.firstFoundAt
+        : issue.detectedAt;
+    return firstFoundAt === undefined ? issue : { ...issue, firstFoundAt };
+  });
 }
 
 /**
  * Finner kjøringen selv et spørsmål som er åpnet på nytt, arver funnet tidspunktet. Ellers ville den gamle,
- * vrakede avgjørelsen blitt gyldig igjen (`decidedBeforeReopening`). Det seneste tidspunktet gjelder.
+ * vrakede avgjørelsen blitt gyldig igjen (`decidedBeforeReopening`). Det seneste tidspunktet gjelder. Har en
+ * annen linje overtatt id-en, er det ikke det samme spørsmålet, og ingenting arves.
  */
 export function inheritReopenedAt(
   detected: readonly ReviewIssue[],
   previous: readonly ReviewIssue[],
 ): ReviewIssue[] {
-  const reopenedAtOf = (issue: ReviewIssue | undefined) =>
-    IsoDateTime.safeParse(issue?.context?.["reopenedAt"]).data;
+  const reopenedAtOf = (issue: ReviewIssue) =>
+    IsoDateTime.safeParse(issue.context?.["reopenedAt"]).data;
   const previousById = new Map(previous.map((issue) => [issue.id, issue]));
   return detected.map((issue) => {
-    const before = reopenedAtOf(previousById.get(issue.id));
+    const earlier = previousById.get(issue.id);
+    if (!earlier || !isSameLine(issueLine(earlier), issueLine(issue))) return issue;
+    const before = reopenedAtOf(earlier);
     const own = reopenedAtOf(issue);
     if (before === undefined || (own && Date.parse(own) >= Date.parse(before))) return issue;
     return { ...issue, context: { ...issue.context, reopenedAt: before } };

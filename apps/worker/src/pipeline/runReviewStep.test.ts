@@ -257,6 +257,46 @@ describe("runReviewStep", () => {
     expect(await review("resolved")).toEqual({ published: true, kept: "resolved" });
   });
 
+  it("merker et problem som nytt når en annen ingrediens hadde id-en i forrige kjøring (#943)", async () => {
+    const unspecified: Recipe = {
+      ...recipe(),
+      ingredients: [
+        ...recipe().ingredients,
+        { ingredientId: "ing-smor", unspecifiedQuantity: true, optional: false },
+      ],
+    };
+    const id = "issue-cand-1-ill_defined_quantity-line1";
+    const before = ReviewIssue.parse({
+      id,
+      kind: "ill_defined_quantity",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 1,
+      ingredientId: "ing-persille",
+      explanation: "Mengden er uspesifisert.",
+      status: "resolved",
+      detectedAt: TS,
+    });
+    const issues = new Map<string, ReviewIssue[]>([["cand-1", [before]]]);
+    const run = async () => {
+      await runReviewStep(
+        candidate(),
+        unspecified,
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {}),
+      );
+      return issues.get("cand-1")!.find((issue) => issue.id === id)!;
+    };
+    const found = await run();
+    expect(found).toMatchObject({ ingredientId: "ing-smor", status: "open" });
+    expect(found.firstFoundAt).toBe(found.detectedAt);
+    // Neste kjøring finner det samme problemet, og tidspunktet følger med.
+    expect((await run()).firstFoundAt).toBe(found.firstFoundAt);
+  });
+
   it("et spørsmål som er åpnet på nytt, forsvinner ikke selv om kjøringen ikke finner det (#924)", async () => {
     const reopened = ReviewIssue.parse({
       id: "issue-cand-1-uncertain_coating-line0",

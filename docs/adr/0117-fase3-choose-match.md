@@ -78,3 +78,17 @@ En usikker kobling som er riktig, kunne ikke lukkes: `choose_match` med samme in
 `choose_match` kan ta med `variety`, sorten kilden navngir. Saken oppstår nå også når skeptikeren melder feil
 kobling på en linje kanoniseringen var sikker på
 ([ADR 20261226-csfr](20261226-csfr-feil-ingrediens-og-manglende-linje-blir-saker-som-kan-rettes.md)).
+
+## Tillegg 2026-12-28: alle avgjørelser er bundet til linjen (#943)
+
+Problem-id-en er et linjenummer. Da hvitløken ble fjernet fra frikadellene, rykket smøret opp på persillens
+plass, fikk den samme id-en og ble godtatt «etter smak» med persillens avgjørelse.
+
+- **Alle handlinger på en ingredienslinje** lagres nå med `structuredPayload.line` (ingrediens og kildelinjer),
+  ikke bare `choose_match`, `set_edible_weight` og `correct_from_source`.
+- **Kjøringen lagrer `firstFoundAt` på problemet** når det er nytt på linjen, og kildelinjene i konteksten
+  (`trackIssueLines`). Fant forrige kjøring samme problem på samme linje, følger tidspunktet med. Eldre
+  avgjørelser uten `line` gjelder ikke når de er tatt før `firstFoundAt`.
+- **Samme regel overalt:** `resolutionAppliesToIssue` avgjør både hva som ligger i køen, hva som kan avgjøres på
+  nytt, og hva `apply-review-issues` tar i bruk. Planen sjekker i tillegg at linjen i oppskriften er den samme.
+- En id som er brukt før, kan derfor avgjøres på nytt. Den gamle avgjørelsen står i revisjonsloggen.
