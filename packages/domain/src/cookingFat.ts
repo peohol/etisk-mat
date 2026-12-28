@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { ClarificationGrant } from "./agentClarification";
 
 /**
- * Smør og olje til steking i panne, på brød eller over en ferdig rett når kilden ikke oppgir mengden (ADR 0184
- * pkt. 13, 16 og 17).
+ * Smør og olje til steking i panne eller ovn, på brød eller over en ferdig rett når kilden ikke oppgir mengden
+ * (ADR 0184 pkt. 13, 16, 17 og 18).
  * Når en avgjort regel gir lov (`cookingFatGrant`), sier agenten hva fettet brukes til og hvilke
  * linjer det brukes på, og koden regner ut mengden. Aldri fra en LLM (prinsipp 9). Rene funksjoner.
  */
@@ -11,17 +11,19 @@ import type { ClarificationGrant } from "./agentClarification";
 /** Hva fettet på linjen brukes til. Frityr er ikke med: det har egen regel (`fryingOilUptake`). */
 export const CookingFatUse = z.enum([
   "pan_frying",
+  "oven_baking",
   "scrambled_eggs",
   "bread_spread",
   "bread_drizzle",
   "dish_drizzle",
 ]);
 export type CookingFatUse = z.infer<typeof CookingFatUse>;
-export type FryingFatUse = Extract<CookingFatUse, "pan_frying" | "scrambled_eggs">;
+export type FryingFatUse = Extract<CookingFatUse, "pan_frying" | "oven_baking" | "scrambled_eggs">;
 
-/** Tillatelsen en avgjort regel må gi for hver bruk. Olje over brød og over ferdige retter har egne regler. */
+/** Tillatelsen en avgjort regel må gi for hver bruk. Steking i ovn, brød og ferdige retter har egne regler. */
 const COOKING_FAT_GRANTS = {
   pan_frying: "cooking_fat_estimate",
+  oven_baking: "oven_fat_estimate",
   scrambled_eggs: "cooking_fat_estimate",
   bread_spread: "cooking_fat_estimate",
   bread_drizzle: "bread_oil_estimate",
@@ -33,16 +35,23 @@ export function cookingFatGrant(use: CookingFatUse): CookingFatGrant {
   return COOKING_FAT_GRANTS[use];
 }
 
-/** Gram fett maten tar opp per 100 g mat som stekes, slik repo-eier avgjorde 26.12.2026. */
+/** Fettet mat stekt i panne tar opp. Repo-eier valgte samme tall for ovn 28.12.2026. */
+const PAN_FAT_PER_100_G = 3;
+
+/** Gram fett maten tar opp per 100 g mat som stekes, slik repo-eier avgjorde 26. og 28.12.2026. */
 export const FAT_UPTAKE_PER_100_G: Readonly<Record<FryingFatUse, number>> = {
-  pan_frying: 3,
+  pan_frying: PAN_FAT_PER_100_G,
+  oven_baking: PAN_FAT_PER_100_G,
   scrambled_eggs: 10,
 };
 
+const PAN_FAT_CITATION =
+  "Matvaretabellen, «stekt i fett» mot «stekt uten fett», justert for vanntap med proteininnholdet: omelett (02.006/02.007) 3,3 g, pannekaker (05.514/05.515) 2,9 g og kyllingfilet (03.242/03.481) 2,9 g fett per 100 g";
+
 /** Kilden bak tallene, ordrett i forslaget, så kontrolløren kan etterprøve dem. */
 export const FAT_UPTAKE_CITATION: Readonly<Record<FryingFatUse, string>> = {
-  pan_frying:
-    "Matvaretabellen, «stekt i fett» mot «stekt uten fett», justert for vanntap med proteininnholdet: omelett (02.006/02.007) 3,3 g, pannekaker (05.514/05.515) 2,9 g og kyllingfilet (03.242/03.481) 2,9 g fett per 100 g",
+  pan_frying: PAN_FAT_CITATION,
+  oven_baking: `Samme tall som for stekepanne, avgjort av repo-eier. Det er målt i panne og mer usikkert for ovn. ${PAN_FAT_CITATION}`,
   scrambled_eggs:
     "Matvaretabellen, eggerøre stekt i fett mot stekt uten fett (02.008/02.009), justert for vanntap med proteininnholdet: 10 g fett per 100 g",
 };
@@ -109,6 +118,16 @@ export function estimatedQuantityNote(
 ): string {
   const estimate = standIn ? `${ESTIMATED_NOTE} ut fra ${standIn}` : ESTIMATED_NOTE;
   return existingNote ? `${estimate}; ${existingNote}` : estimate;
+}
+
+/**
+ * Notatet på en linje med én standardporsjon per person (#770). Kilden oppgir ikke mengden, så leseren skal se
+ * at den er et anslag. Et notat som alt sier det, står urørt.
+ */
+export function standardPortionNote(existingNote: string | undefined): string {
+  if (hasEstimatedQuantityNote({ note: existingNote })) return existingNote!;
+  const portion = `${ESTIMATED_NOTE} (kilden oppgir ingen), én vanlig porsjon per person`;
+  return existingNote ? `${portion}; ${existingNote}` : portion;
 }
 
 /** Er mengden på linjen et anslag? Da sier notatet det, og mengden vises med «ca.». */

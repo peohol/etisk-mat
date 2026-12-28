@@ -26,6 +26,23 @@ describe("standardporsjon for tilbehør til servering", () => {
     ).toBe("skive");
   });
 
+  it("kildens mål «porsjon» brukes bare når varen verken har del eller stykke (#900)", () => {
+    const servingPortion = { grams: 55, foodName: "Ris, polert, langkornet, tørr" };
+    // 6 personer × 55 g = 330 g.
+    expect(standardServingPortion({ servingPortion, densityGramPerMl: 0.8 }, 6)).toEqual({
+      grams: 330,
+      gramPerServing: 55,
+      unitLabel: "porsjon",
+      foodName: "Ris, polert, langkornet, tørr",
+    });
+    expect(standardServingPortion({ servingPortion, gramPerPiece: 75 }, 6)?.unitLabel).toBe("stk");
+    expect(
+      standardServingPortion({ servingPortion, gramPerCountedUnit: { skive: 40 } }, 6)?.unitLabel,
+    ).toBe("skive");
+    const ambiguous = { servingPortion, gramPerCountedUnit: { skive: 40, båt: 30 } };
+    expect(standardServingPortion(ambiguous, 6)).toBeNull();
+  });
+
   it("gir null når vekten mangler eller er tvetydig", () => {
     expect(standardServingPortion(null, 4)).toBeNull();
     expect(standardServingPortion({}, 4)).toBeNull();

@@ -17,6 +17,7 @@ import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
 import { hasUndecidedServings, withApprovedServingsEstimate } from "./recipeServings";
 import { checkSourceCorrection, SourceCorrection, withSourceText } from "./sourceCorrection";
+import { standardPortionNote } from "./cookingFat";
 import { gramsForServings } from "./standardPortion";
 import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossCheck";
 import {
@@ -268,6 +269,8 @@ function buildQuantityLine(
   } else if (kind === "quantity_in_note") {
     delete next.note;
   }
+  // En standardporsjon er et anslag, og leseren skal se det (#770).
+  if (next.gramPerServing !== undefined) next.note = standardPortionNote(stringFrom(next, "note"));
 
   const parsed = RecipeIngredient.safeParse(next);
   if (!parsed.success) {

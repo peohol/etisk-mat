@@ -118,7 +118,7 @@
         "displayUnit": "g",
         "canonicalQuantity": 160,
         "canonicalUnit": "g",
-        "note": "til servering",
+        "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering",
         "optional": false,
         "isGarnish": true,
         "sourceLines": [

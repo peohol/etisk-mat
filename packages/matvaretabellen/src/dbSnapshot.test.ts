@@ -7,7 +7,12 @@ import {
   nutritionSnapshotData,
   nutritionSnapshotFoodId,
 } from "./dbSnapshot";
-import { matvaretabellenImport, matvaretabellenTestSnapshot } from "./snapshot";
+import { servingPortionOf } from "./mapFood";
+import {
+  corpusServingPortions,
+  matvaretabellenImport,
+  matvaretabellenTestSnapshot,
+} from "./snapshot";
 
 const sample = matvaretabellenTestSnapshot.rows[0]!;
 const apiFood = { ...sample.raw, ...(sample.portions ? { portions: sample.portions } : {}) };
@@ -209,6 +214,40 @@ describe("standardvekt fra lagrede rader (ADR 0190 pkt. 5, #582)", () => {
     ).toEqual({ gramPerCountedUnit: { fedd: 3, skive: 2 } });
     const unchanged = { gramPerPiece: 1 };
     expect(applySnapshotPieceWeights(unchanged, undefined)).toBe(unchanged);
+  });
+});
+
+// Tallene er lest i Matvaretabellen: bulgur og pasta 1 porsjon = 75 g, potet 1 porsjon = 170 g og 1 stk.
+describe("matvarens eget mål «porsjon» (#900)", () => {
+  const rowOf = (foodName: RegExp) =>
+    matvaretabellenTestSnapshot.rows.find((row) => foodName.test(row.raw.foodName))!;
+  const bulgur = rowOf(/^Bulgur/);
+  const snapshot = (fields: object = {}) =>
+    nutritionSnapshotData({
+      id: "00000000-0000-4000-8000-000000000900",
+      ingredientId: "ing-test",
+      ingredientName: "Test",
+      foodId: bulgur.raw.foodId,
+      row: bulgur,
+      lookupKey: `mvt:${bulgur.raw.foodId}`,
+      rationale: "Test.",
+      ...fields,
+    });
+
+  it("leses med navnet på matvaren, men viker for vekt per stykk", () => {
+    expect(servingPortionOf(bulgur)).toEqual({ grams: 75, foodName: bulgur.raw.foodName });
+    expect(servingPortionOf(rowOf(/^Potet, .*rå/))).toBeUndefined();
+    expect(servingPortionOf({ ...bulgur, portions: [] })).toBeUndefined();
+    expect([...corpusServingPortions.values()]).toContainEqual(servingPortionOf(bulgur));
+  });
+
+  it("kommer bare fra raden ingrediensen selv bruker, aldri fra en stedfortreder", () => {
+    expect(snapshot({ nutritionMatch: "same_food" }).servingPortion?.grams).toBe(75);
+    expect(snapshot({ nutritionMatch: "proxy" }).servingPortion).toBeUndefined();
+    for (const usedFor of ["volume_weight", "piece_weight"]) {
+      const lent = snapshot({ nutritionMatch: "proxy", usedFor });
+      expect(lent.servingPortion).toBeUndefined();
+    }
   });
 });
 
