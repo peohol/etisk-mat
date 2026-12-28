@@ -25,11 +25,11 @@ export { adminEmailAllowlist };
 
 /** Er den nåværende forespørselen fra en autorisert admin? Kaster aldri. */
 export async function isCurrentUserAdmin(): Promise<boolean> {
+  if (!isSupabaseDeployment()) return true;
   // Layoutverkstedet viser siden slik leserne ser den. Dette kan bare ta bort tilgang, aldri gi den.
   if (process.env.VERCEL_ENV !== "production" && (await cookies()).has(READER_VIEW_COOKIE)) {
     return false;
   }
-  if (!isSupabaseDeployment()) return true;
   const user = await getAuthenticatedUser();
   return isAdminEmail(user?.email);
 }
