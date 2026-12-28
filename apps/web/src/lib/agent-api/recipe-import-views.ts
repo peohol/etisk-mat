@@ -5,6 +5,7 @@ import {
   type RecipeSubmission,
 } from "@etisk-mat/domain";
 import { submissionRoute } from "@etisk-mat/recipe-crawler";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { RecipeImportView } from "@etisk-mat/agent-api";
 import { loadPipelineAdminData, type PipelineCandidateView } from "@/data/pipeline-admin";
 import { loadCandidateRecipe } from "@/data/recipe-review";
@@ -102,6 +103,8 @@ export async function loadRecipeImportViews(): Promise<RecipeImportView[]> {
   return (await loadImports()).imports.map(({ view }) => view);
 }
 
+const toUuid = createFixtureIdToUuidMapper();
+
 /** Hvor en kildeside alt er. `submissionId` er `null` når den er hentet uten en innsending. */
 export type KnownPage = Pick<RecipeImportView, "state" | "candidate"> & {
   submissionId: string | null;
@@ -110,9 +113,11 @@ export type KnownPage = Pick<RecipeImportView, "state" | "candidate"> & {
 /**
  * Oppslag på kildesidens adresse, og hvor mange innsendinger som venter på inntak. En forkastet innsending uten
  * kandidat regnes ikke som kjent, så siden kan sendes inn på nytt. Kaster ved lagringsfeil.
+ * `newSubmissionId` er den samme for to samtidige innsendinger av siden, så databasen bare tar imot én.
  */
 export async function loadKnownPages(): Promise<{
   find: (url: string) => KnownPage | undefined;
+  newSubmissionId: (url: string) => string;
   waiting: number;
 }> {
   const { imports, candidates } = await loadImports();
@@ -124,14 +129,24 @@ export async function loadKnownPages(): Promise<{
       candidate: describeCandidate(candidate),
     });
   }
+  const discarded = new Map<string, number>();
   for (const { submission, view } of imports) {
     const route = submissionRoute(submission);
-    if (route.kind !== "approved_link" || view.state === "discarded") continue;
+    if (route.kind !== "approved_link") continue;
+    const key = normalizeSourceUrlKey(route.page.url);
+    if (view.state === "discarded") {
+      discarded.set(key, (discarded.get(key) ?? 0) + 1);
+      continue;
+    }
     const { submissionId, state, candidate } = view;
-    pages.set(normalizeSourceUrlKey(route.page.url), { submissionId, state, candidate });
+    pages.set(key, { submissionId, state, candidate });
   }
   return {
     find: (url) => pages.get(normalizeSourceUrlKey(url)),
+    newSubmissionId: (url) => {
+      const key = normalizeSourceUrlKey(url);
+      return toUuid(`recipe-submission:${key}:${discarded.get(key) ?? 0}`);
+    },
     waiting: imports.filter(({ view }) => view.state === "waiting_for_intake").length,
   };
 }

@@ -7,6 +7,8 @@ import { requestPipelineRun, type PipelineRunOutcome } from "./pipeline-run";
 
 export interface SubmitRecipesResult {
   saved: RecipeSubmission[];
+  /** Innsendinger som alt lå der med samme id: et samtidig eller tidligere kall kom først. */
+  existing: RecipeSubmission[];
   /** Innsendinger databasen ikke tok imot. De andre er lagret. */
   failed: RecipeSubmission[];
   /** Utfallet av bestillingen av en kjøring, eller `null` når ingenting ble lagret. */
@@ -29,23 +31,29 @@ export async function submitRecipes(
   const repo = getRecipeSubmissionRepository();
   if (!repo) return null;
   const saved: RecipeSubmission[] = [];
+  const existing: RecipeSubmission[] = [];
   const failed: RecipeSubmission[] = [];
   for (const submission of submissions) {
     try {
       saved.push(await repo.create(submission));
     } catch (error) {
+      const stored = await repo.findById(submission.id).catch(() => null);
+      if (stored) {
+        existing.push(stored);
+        continue;
+      }
       console.warn(`[recipe-submissions] ikke lagret: ${errorText(error)}`);
       failed.push(submission);
     }
   }
-  if (saved.length === 0) return { saved, failed, run: null };
+  if (saved.length === 0) return { saved, existing, failed, run: null };
   const { outcome } = await requestPipelineRun(
     { submissionIds: saved.map(({ id }) => id) },
     reason,
     requestedBy,
   ).catch(() => ({ outcome: "failed" as const }));
   await enqueueFollowUps(saved, requestedBy);
-  return { saved, failed, run: outcome };
+  return { saved, existing, failed, run: outcome };
 }
 
 /**

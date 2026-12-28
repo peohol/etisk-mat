@@ -1,5 +1,4 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { MAX_WAITING_IMPORTS, type RecipeImportPort } from "@etisk-mat/agent-api";
 import { buildRecipeSubmission, normalizeSourceUrlKey } from "@etisk-mat/domain";
 import { submissionRoute, type CrawlableRecipePage } from "@etisk-mat/recipe-crawler";
@@ -32,7 +31,7 @@ export function createWebRecipeImportPort(): RecipeImportPort {
       }
       if (notApproved.length > 0) return { ok: false, code: "source_not_approved", notApproved };
 
-      const { find, waiting } = await loadKnownPages();
+      const { find, newSubmissionId, waiting } = await loadKnownPages();
       const alreadyKnown = [...pages.values()].flatMap(({ url }) => {
         const known = find(url);
         return known ? [{ url, ...known }] : [];
@@ -51,7 +50,7 @@ export function createWebRecipeImportPort(): RecipeImportPort {
             submittedBy,
             note: `Bestilt av repo-eier (melding ${orderMessageId}).`,
           },
-          { id: randomUUID(), now },
+          { id: newSubmissionId(url), now },
         ),
       );
       const result = await submitRecipes(submissions, {
@@ -66,7 +65,15 @@ export function createWebRecipeImportPort(): RecipeImportPort {
       return {
         ok: true,
         submitted: result.saved.map(describe),
-        alreadyKnown,
+        alreadyKnown: [
+          ...alreadyKnown,
+          // Et samtidig kall for den samme siden kom først.
+          ...result.existing.map((submission) => ({
+            ...describe(submission),
+            state: "waiting_for_intake" as const,
+            candidate: null,
+          })),
+        ],
         failed: result.failed.map(({ sourceUrl }) => sourceUrl ?? ""),
         run: result.run,
       };

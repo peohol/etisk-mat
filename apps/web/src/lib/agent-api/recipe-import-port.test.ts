@@ -9,9 +9,11 @@ vi.mock("server-only", () => ({}));
 const submissions: RecipeSubmission[] = [];
 vi.mock("@/lib/supabase/recipe-submission", () => ({
   getRecipeSubmissionRepository: () => ({
-    list: async () => submissions,
+    list: async () => [...submissions],
+    findById: async (id: string) => submissions.find((item) => item.id === id) ?? null,
     create: async (submission: RecipeSubmission) => {
       if (submission.sourceUrl === failingUrl) throw new Error("databasen svarte ikke");
+      if (submissions.some((item) => item.id === submission.id)) throw new Error("duplicate key");
       submissions.push(submission);
       return submission;
     },
@@ -210,6 +212,17 @@ describe("bestilte oppskriftslenker (ADR 20261228-mpzw)", () => {
     expect(submissions).toHaveLength(2);
     expect(triggers).toEqual([]);
     expect(await submit(page("Forkastet"))).toMatchObject({ submitted: [{}], run: "sent" });
+  });
+
+  it("lagrer siden én gang når to kall går samtidig", async () => {
+    const results = await Promise.all([submit(page("Ny_Rett")), submit(page("Ny_Rett"))]);
+    expect(submissions).toHaveLength(1);
+    const id = submissions[0]!.id;
+    expect(results).toMatchObject([
+      { submitted: [{ submissionId: id }], alreadyKnown: [], failed: [] },
+      { submitted: [], alreadyKnown: [{ submissionId: id }], failed: [], run: null },
+    ]);
+    expect(triggers).toHaveLength(1);
   });
 
   it("lar høyst ti innsendinger vente samtidig", async () => {
