@@ -1,0 +1,153 @@
+{
+  "preparedBy": "Kunnskap (prøvepartiet, #857), 28.12.2026. Kontrollert av en uavhengig agent.",
+  "isExampleData": false,
+  "use": "Leses ikke av appen ennå. Tid og vanskelighet er anslag og skal ikke vises før repo-eier har sagt ja til merkede anslag.",
+  "timeMethod": {
+    "method": "estimated",
+    "confidence": 0.5,
+    "rule": "Skjønn steg for steg fra to uavhengige agenter, ikke målt. Ventetid kommer fra kilden. Å stå ved komfyren er aktiv tid. Å finne frem varer og utstyr er ikke med. Krav prøves mot øvre grense."
+  },
+  "leftoverSource": "docs/product/holdbarhet-og-oppbevaring.md",
+  "recipes": [
+    {
+      "candidateId": "c86d972d-99db-40b7-ac27-abd03a4ee952",
+      "slug": "frittata-med-asparges",
+      "meals": ["lunsj", "middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Bare ca. 33 g asparges og 325 kcal per porsjon. Holder til lunsj, men ikke til middag.",
+      "mainIngredientIds": ["ing-mvt-egg", "ing-mvt-asparges"],
+      "activeMinutes": {
+        "low": 23,
+        "high": 31
+      },
+      "totalMinutes": {
+        "low": 24,
+        "high": 31
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Kutting 6–9, visping og riving 3–5, oppvarming av panne og olje 1–2, panne 10 (kilden: 1 + 5 + 4), grill 3 (kilden), servering 1–2. Grillen varmes opp samtidig. Oppvarmingen er ikke regnet med i nedre grense for aktiv tid.",
+      "difficulty": {
+        "level": "middels",
+        "reason": "Må flyttes fra panne til grill i rett øyeblikk og kan bli brent.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": null,
+        "basis": "Kilden sier at rester kjøles og passer på brødskive. Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks."
+      },
+      "sideDish": "Brød er med i oppskriften. Til middag trengs salat eller grønnsaker, og gjerne mer brød.",
+      "note": "Vegetarmerket regnes ut av appen (#880) og settes ikke her."
+    },
+    {
+      "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
+      "slug": "italiensk-kyllinggryte-med-tomat-og-sopp",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Har protein og grønnsaker, men ingen poteter, ris, pasta eller brød.",
+      "mainIngredientIds": ["ing-kylling"],
+      "activeMinutes": {
+        "low": 10,
+        "high": 24
+      },
+      "totalMinutes": {
+        "low": 190,
+        "high": 265
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Hakke løk 3–5, åpne bokser og blande 5–8, legge i 2–3, fjerne skinn 0–8. Høy varme: 3–4 timer i saktekokeren (kilden).",
+      "difficulty": {
+        "level": "enkel",
+        "reason": "Én ting om gangen, og retten tåler små feil. Kildens nivå 3 av 5 er uten begrunnelse og brukes bare til å oppdage avvik.",
+        "sourceLevel": 3
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": true,
+        "basis": "Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Tas ut av saktekokeren for å kjøles. Kan fryses. Rådet gjelder all mat og sier ikke noe om kvaliteten på denne retten."
+      },
+      "sideDish": "Trenger tilbehør: kokt pasta, ris, poteter eller brød. Finnes ikke som egen komponent i appen ennå.",
+      "note": "Krever saktekoker på 3,5 liter.",
+      "variant": {
+        "description": "Lav varme, 6–8 timer i saktekokeren (kilden)",
+        "totalMinutes": {
+          "low": 370,
+          "high": 505
+        },
+        "unattendedAdvanceMinutes": 0
+      }
+    },
+    {
+      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
+      "slug": "spro-ovnsbakt-laks-med-panko",
+      "meals": ["middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": false,
+      "completeMealReason": "Ingen grønnsaker, og for lite karbohydrater til å gi metthet når bare paneringen som fester seg, regnes med.",
+      "mainIngredientIds": ["ing-laks"],
+      "activeMinutes": {
+        "low": 14,
+        "high": 26
+      },
+      "totalMinutes": {
+        "low": 42,
+        "high": 60
+      },
+      "unattendedAdvanceMinutes": 0,
+      "timeBasis": "Gjøre klart tre skåler 3–5, panere 6–10, presse sitron 1–3, smøre med olje 1–2, grill 3–6 med tilsyn. Steking 27 (kilden) og oppvarming av grillen 2–5. Ovnen settes på med en gang.",
+      "difficulty": {
+        "level": "middels",
+        "reason": "Panering kan mislykkes, og fisken skal brunes under grillen uten å bli tørr.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": null,
+        "freezable": null,
+        "basis": "Ukjent kvalitet: den sprø skorpen blir myk, og kilden sier server med en gang. Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks."
+      },
+      "sideDish": "Trenger grønnsaker og poteter, ris eller brød.",
+      "note": "Porsjoner (4) er anslått fra fire fileter."
+    },
+    {
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "slug": "kikertgryte-med-squash-og-peanottsmor",
+      "meals": ["lunsj", "middag"],
+      "servingRoles": ["hovedrett"],
+      "completeMeal": true,
+      "completeMealReason": "Belgvekster, mye grønnsaker og ris. Kilden kaller den et helt måltid med ris.",
+      "mainIngredientIds": ["ing-mvt-kikerter", "ing-mvt-squash"],
+      "activeMinutes": {
+        "low": 24,
+        "high": 38
+      },
+      "totalMinutes": {
+        "low": 80,
+        "high": 115
+      },
+      "unattendedAdvanceMinutes": 720,
+      "timeBasis": "I rekkefølge: koke kikerter med oppkok 45–60, tømme av 1–2, løk i kraft og kokevann 5–10, grønnsaker 10–15, ris med oppkok 18–25, servering 1–3. Kuttingen (18–27) gjøres mens kikertene koker. Bløtlegging 12 timer (kilden) kommer i tillegg.",
+      "variant": {
+        "description": "Med 500 g ferdig kokte kikerter og 474 ml kraft uten kokevann, som kilden også tillater. Næring, salt og pris i appen gjelder tørre kikerter og må ikke vises for varianten.",
+        "totalMinutes": {
+          "low": 47,
+          "high": 70
+        },
+        "unattendedAdvanceMinutes": 0
+      },
+      "difficulty": {
+        "level": "middels",
+        "reason": "Ris og gryte skal bli ferdige samtidig.",
+        "sourceLevel": 2
+      },
+      "leftover": {
+        "suitable": true,
+        "freezable": true,
+        "basis": "Gjelder gryten, ikke risen, som kokes ny. Vedtatt regel for rester: planlegg innen dag 2, dag 3–4 med «sjekk maten først», aldri etter dag 4. Kjøles fra 60 til 10 °C på høyst to timer, i tett boks. Kan fryses. Rådet gjelder all mat og sier ikke noe om kvaliteten på denne retten."
+      },
+      "sideDish": "Ris er med. Kilden oppgir ingen mengde, så 55 g tørr ris per porsjon er en standardporsjon (regel 797a9a19).",
+      "note": "Regnes ikke som rask: øvre grense er over 30 minutter både for aktiv og samlet tid."
+    }
+  ]
+}

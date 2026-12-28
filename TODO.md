@@ -296,11 +296,11 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
-  [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager er bestilt
-  ([#857](https://github.com/peohol/etisk-mat/issues/857)); frittata, kyllinggryte og
-  kikertgryte er regnet for hånd ([frittata](docs/scoring/fasit/frittata-med-asparges.md),
-  [kyllinggryte](docs/scoring/fasit/italiensk-kyllinggryte-med-tomat-og-sopp.md),
-  [kikertgryte](docs/scoring/fasit/kikertgryte-med-squash-og-peanottsmor.md)). Laksen gjenstår.
+  [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager
+  ([#857](https://github.com/peohol/etisk-mat/issues/857)) er ferdig, regnet for hånd
+  ([fasit](docs/scoring/fasit/README.md)) og [målt](docs/plans/kunnskapsgrunnlag-menymotor.md#10-målt-i-prøvepartiet).
+  [Menyopplysninger](docs/product/menyopplysninger-provepartiet.json) er kontrollert, men ikke tatt i bruk.
+  De 12 neste middagene er ikke bestilt.
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.

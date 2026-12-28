@@ -1,6 +1,6 @@
 # Kunnskapsgrunnlag for menymotoren
 
-27. desember 2026 · Eies av Etisk mat Kunnskap · **Status: bare kartlegging og planlegging, ingenting er bestilt**
+27. desember 2026 · Eies av Etisk mat Kunnskap · **Status 28.12.2026: prøvepartiet på fire middager er ferdig og målt (del 10). Resten er ikke bestilt**
 
 Faglig del av [produktplanen](maltidsplanlegging-og-bruker-mcp.md), som Dev eier sammen med den tekniske planen. Samordnet
 med Dev i [#835](https://github.com/peohol/etisk-mat/issues/835) og med Devs [tekniske plan](maltidsplanlegging-teknisk.md). Testmenyer: [fasit for menymotoren](../scoring/fasit/menymotor/README.md).
@@ -317,7 +317,7 @@ etter prøvepartiet.
 | Flere pakninger per vare og holdbarhetsfelt | Krever kode | Fase 4 |
 
 **Mellomløsning:** I prøvepartiet skriver vi menyopplysningene i én JSON-fil i formatet avtalt i #835. Dev kan da lese dem inn når feltene er klare. Ingen
-oppskrifter må kjøres på nytt.
+oppskrifter må kjøres på nytt. Fila er kontrollert og ligger i [menyopplysninger-provepartiet.json](../product/menyopplysninger-provepartiet.json).
 
 **Ansvar:** Kunnskap eier innhold, kriterier, anslagsmetoder, kombinasjoner og fasit. Dev eier felt, motor, app og MCP.
 
@@ -332,3 +332,40 @@ oppskrifter må kjøres på nytt.
 | 5 | Pakninger og holdbarhet for de mest brukte varene | Svinnprøvene går opp med ekte varer. Sammen med fase 4 |
 
 Steg 1 og 2 kan gå mens Dev lager kalender og matlagingsflyt. Vi oppgir ingen dato for 40–50 før steg 1 er målt.
+
+## 10. Målt i prøvepartiet
+
+Fire middager, 28.12.2026 ([#857](https://github.com/peohol/etisk-mat/issues/857)). Tall fra agentkøen, GitHub og kjøringene.
+
+| Mål | Resultat |
+|---|---|
+| Fra bestilling til alle fire var ferdige i filene | ca. 8 timer (03:37–11:45 UTC) |
+| Fra innsending til ferdig, per rett | frittata 1,3 t, kyllinggryte 3,1 t, kikertgryte 7,3 t, laks 7,4 t |
+| Aktiv tid i agentkøen, arbeid og kontroll samlet | ca. 3 timer, altså ca. 45 minutter per rett. Håndregning, koding og kjøring av oppskrifter kommer i tillegg og er ikke målt |
+| Oppgaver i køen | 65 arbeidsoppgaver og 67 kontroller, ca. 33 per rett |
+| Ingredienser | 7 nye, medregnet tørket basilikum, som ble skilt fra fersk. «Frukt» falt bort og er ikke med. 8 andre manglet ett eller flere tall |
+| Kjøringer per rett | 2, 5, 6 og 7 |
+| Forslag avvist i kontroll | 3 av 67 (to priser og ett foreldet forslag) |
+| Saker til Dev | 12, i hovedsak regler koden manglet |
+| Nye regler Peder måtte avgjøre | 4, på to kort. Målet er høyst 2 per 10 retter |
+| Plasser som ikke ble fylt | 1 av 4: den veganske retten er ikke rask |
+| Meldt klare med kjente feil | 2 av 4. Frittataen hadde feil vegetarmerke (#880). Kyllinggryten hadde for lav kyllingpris (#886) og regnet tørket basilikum som fersk (#887); prisen gikk fra 55,33 til 62,29 kr per porsjon. Alt er rettet, og ingen kjente feil gjenstår |
+
+**Det som tok tid**, var ikke å finne tall, men mengder kilden ikke oppgir og regler koden manglet: vekt med bein, panering,
+olje i ovnen, ris til servering og hermetikk. Frittataen, som ikke trengte ny kode, var ferdig på 1,3 timer. De to siste rettene ventet
+også på svar fra Peder.
+
+**Hva det betyr for resten.** Vi har 7 middager og mangler 33–43 for å nå 40–50. Av de fire nye er bare kikertgryten et helt
+måltid til middag alene; de andre trenger tilbehør. Med samme oppgavemengde som nå ville
+det tatt 25–32 timer aktiv tid i køen. Vi venter mindre, siden reglene er på plass og flere ingredienser går igjen, men det er ikke
+målt. Fire retter er for få til å love en dato. Mål på nytt etter de 12 neste.
+
+**Anbefalte endringer før de 12 neste**
+
+1. Les kilden etter mengder, porsjoner og tid **før** retten velges. Høyst én linje uten mengde per rett, utenom salt, krydder og olje.
+2. Fyll plassen for en rask vegansk middag først, og ta med minst fire retter på høyst 30 minutter. Finnes de ikke i Wikibooks,
+   legges spørsmålet om en norsk kilde (del 7) frem da.
+3. Samle alle regelspørsmål fra første gjennomlesning av hele partiet på ett kort.
+4. Kjør en rett på nytt først når alle dens saker er avgjort, så antallet kjøringer går ned mot to.
+5. Regn én av fem retter for hånd, som planlagt i del 5. Laks, kylling, kikerter og egg er nå dekket.
+6. Meld en rett klar først når kjente feil i merker, pris og næring er rettet.
