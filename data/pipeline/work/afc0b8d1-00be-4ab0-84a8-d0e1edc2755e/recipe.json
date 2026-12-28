@@ -104,6 +104,7 @@
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "optional": false,
       "sourceLines": [
@@ -585,5 +586,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:10.106Z",
-  "updatedAt": "2026-12-28T20:21:29.149Z"
+  "updatedAt": "2026-12-28T20:55:04.339Z"
 }

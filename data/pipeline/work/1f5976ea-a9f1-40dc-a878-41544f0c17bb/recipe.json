@@ -5,6 +5,7 @@
   "description": "Hvit fisk kokt i lag med potet, paprika, tomat og fersk koriander.",
   "servings": 4,
   "servingsNotInSource": true,
+  "servingsEstimateApproved": true,
   "ingredients": [
     {
       "ingredientId": "ing-mvt-potet",
@@ -53,6 +54,7 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "optional": false,
       "sourceLines": [
@@ -135,6 +137,7 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak, til å strø over",
       "optional": false,
       "form": "grovt",
@@ -719,5 +722,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:12.470Z",
-  "updatedAt": "2026-12-28T20:21:23.910Z"
+  "updatedAt": "2026-12-28T20:54:58.631Z"
 }

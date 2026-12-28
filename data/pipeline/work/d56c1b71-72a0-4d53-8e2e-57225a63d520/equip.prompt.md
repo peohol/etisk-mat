@@ -116,16 +116,24 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Mangler vekt (linje 5): Kilden sier bare én boks kokosmelk, uten størrelse. Regelen 553684c7 sier at «1 boks» da regnes med vekten av butikkvaren prisen bygger på. Mengden er uendret, og koden henter vekten. Originalen kan ha ment en annen størrelse. Kontroll: Kilden sier «1 can coconut milk» uten størrelse, så regelen om vanlig norsk pakke gjelder. Kokosmelk på boks, 400 ml (380 g), er samme slags vare, vanlig og ikke lett. Alt innholdet går i gryten.
+- Mangler vekt (linje 7): Kilden sier bare én boks kikerter, uten størrelse. Regelen 553684c7 sier at «1 boks» da regnes med vekten av butikkvaren prisen bygger på. Mengden er uendret, og koden henter vekten. Væsken helles av i fremgangsmåten, så det er vekten uten lake som skal telle. Originalen kan ha ment en annen størrelse. Kontroll: Kilden sier «1 can chickpeas» uten størrelse, og steget sier «Drain the chickpeas». Regelen om vanlig norsk pakke gjelder, og vekten er riktig regnet uten væske: 380 g × 0,60 = 228 g. Varen er kikerter i lake, som i kilden. «Helst usaltede» er bevart.
+- Uklar/uspesifisert mengde (linje 8): Ris til servering uten mengde. Regelen 797a9a19 gir én standardporsjon per person, 55 g tørr ris. Kilden oppgir 5 porsjoner: 5 × 55 g = 275 g tørr ris. Kilden nevner også annet tilbehør, men ris er det som står på listen. Kontroll: Kilden sier «Serve with basmati rice or whatever you prefer», uten mengde, og oppgir 5 porsjoner. Peders regel om standardporsjon gir 5 × 55 g = 275 g tørr ris. Notatet sier at det er et anslag og at risen er veid tørr.
+- Uklar/uspesifisert mengde (linje 3): Olivenolje til steking uten mengde. Løk og hvitløk freses i oljen (regel ede46865, 3 g fett per 100 g stekt mat). Koden: 166 g × 3 % ÷ 0,99 = 5 g. Karri tilsettes etterpå (1 ss ville gitt ca. 0,2 g mer), og kokosmelk, poteter og kikerter kokes, så de er ikke med. Ikke noe annet stekefett i oppskriften. Merk: løken er «liten» i kilden, men regnes med vanlig løkvekt; med en mindre løk blir det et par gram mindre olje. Kontroll: Kilden sier «Olive oil» uten mengde, og «Sauté them in olive oil» gjelder løk og hvitløk. Egen utregning: 166 g × 0,03 ÷ 0,99 = 5,03 g. Resten kokes i kokosmelk. Karri frese et par minutter i samme olje, men ville gitt ca. 0,2 g mer. Ikke noe annet fett i kjelen. 1 g olje per person er lavt, men følger regelen.
+
 ## Oppskrift: Karrigryte med potet og kikerter
 Ingredienser (posisjon i klammer):
   [0] 1 stk Løk (liten), kategori: grønnsak
   [1] 2 stk Hvitløk, kategori: grønnsak
-  [2] Olivenolje (til steking), kategori: fett_olje
+  [2] 5 g Olivenolje (anslått mengde; til steking), kategori: fett_olje
   [3] 1 ss Karri, kategori: krydder_urter
-  [4] 1 stk Kokosmelk, kategori: annet
+  [4] 1 stk Kokosmelk (vanlig norsk boks, 380 g), kategori: annet
   [5] 3 stk Potet, kategori: grønnsak
-  [6] 1 stk Hermetiske kikerter (helst usaltede), kategori: belgfrukt
-  [7] Ris (til servering, eller annet tilbehør), kategori: korn
+  [6] 1 stk Hermetiske kikerter (vanlig norsk boks, 228 g avrent; helst usaltede), kategori: belgfrukt
+  [7] 275 g Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller annet tilbehør), kategori: korn
 
 Fremgangsmåte (fritekst):
   1. Hakk løken, og finhakk hvitløken.

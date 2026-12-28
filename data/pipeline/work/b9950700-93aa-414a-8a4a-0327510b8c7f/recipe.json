@@ -16,7 +16,10 @@
       "optional": false,
       "sourceLines": [
         "1 cup breadcrumbs"
-      ]
+      ],
+      "coating": {
+        "role": "crumb"
+      }
     },
     {
       "ingredientId": "ing-mvt-persille",
@@ -30,7 +33,10 @@
       "form": "hakket",
       "sourceLines": [
         "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
-      ]
+      ],
+      "coating": {
+        "role": "crumb"
+      }
     },
     {
       "ingredientId": "ing-mvt-pinjekjerner",
@@ -42,7 +48,10 @@
       "optional": false,
       "sourceLines": [
         "1 tablespoon pine nuts"
-      ]
+      ],
+      "coating": {
+        "role": "crumb"
+      }
     },
     {
       "ingredientId": "ing-mvt-olivenolje",
@@ -60,6 +69,7 @@
     {
       "ingredientId": "ing-mvt-salt",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "section": "Urtepanering",
       "optional": false,
@@ -70,6 +80,7 @@
     {
       "ingredientId": "ing-mvt-pepper",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "etter smak",
       "section": "Urtepanering",
       "optional": false,
@@ -88,7 +99,10 @@
       "optional": false,
       "sourceLines": [
         "2 ea. (200 g) hake fillets"
-      ]
+      ],
+      "coating": {
+        "role": "coated"
+      }
     },
     {
       "ingredientId": "ing-mvt-egg",
@@ -104,6 +118,7 @@
     {
       "ingredientId": "ing-mvt-sitronsaft",
       "unspecifiedQuantity": true,
+      "unspecifiedAccepted": true,
       "note": "litt, til å dryppe over",
       "section": "Fisk",
       "optional": false,
@@ -578,5 +593,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:20.357Z",
-  "updatedAt": "2026-12-28T20:21:30.955Z"
+  "updatedAt": "2026-12-28T20:55:06.119Z"
 }

@@ -641,7 +641,11 @@
             "condition": "hermetisert",
             "sourceLines": [
               "1 can (15 oz / 400 g) chickpeas, drained"
-            ]
+            ],
+            "edibleWeight": {
+              "fraction": 0.6,
+              "productEan": "7035620024795"
+            }
           },
           {
             "ingredientId": "ing-mvt-estragon",
@@ -683,6 +687,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -692,6 +697,7 @@
           {
             "ingredientId": "ing-mvt-pepper",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "form": "nykvernet",
@@ -701,13 +707,17 @@
           },
           {
             "ingredientId": "ing-kokt-ris",
-            "unspecifiedQuantity": true,
-            "note": "til servering, eller couscous",
+            "displayQuantity": 220,
+            "displayUnit": "g",
+            "canonicalQuantity": 220,
+            "canonicalUnit": "g",
+            "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller couscous",
             "optional": false,
             "isGarnish": true,
             "sourceLines": [
               "rice or couscous"
-            ]
+            ],
+            "gramPerServing": 55
           }
         ],
         "equipment": [
@@ -823,7 +833,9 @@
                 "recipeIngredientPosition": 11
               },
               {
-                "recipeIngredientPosition": 12
+                "recipeIngredientPosition": 12,
+                "displayQuantity": 220,
+                "displayUnit": "g"
               }
             ],
             "equipment": [],
@@ -1153,10 +1165,13 @@
             "text": "Kok risen i riskjelen, så den er klar til servering.",
             "ingredientRefs": [
               {
-                "recipeIngredientPosition": 12
+                "recipeIngredientPosition": 12,
+                "displayQuantity": 220,
+                "displayUnit": "g"
               }
             ],
             "equipment": [
+              "Kjøkkenvekt",
               "Riskjele"
             ],
             "introducesContainers": [],
@@ -1272,7 +1287,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-28T19:18:17.795Z",
-        "updatedAt": "2026-12-28T20:21:27.336Z"
+        "updatedAt": "2026-12-28T20:55:02.410Z"
       }
     },
     {
@@ -1284,6 +1299,7 @@
         "description": "Hvit fisk kokt i lag med potet, paprika, tomat og fersk koriander.",
         "servings": 4,
         "servingsNotInSource": true,
+        "servingsEstimateApproved": true,
         "ingredients": [
           {
             "ingredientId": "ing-mvt-potet",
@@ -1332,6 +1348,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -1414,6 +1431,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak, til å strø over",
             "optional": false,
             "form": "grovt",
@@ -1998,531 +2016,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-28T19:18:12.470Z",
-        "updatedAt": "2026-12-28T20:21:23.910Z"
-      }
-    },
-    {
-      "candidateId": "d56c1b71-72a0-4d53-8e2e-57225a63d520",
-      "recipe": {
-        "id": "recipe-karrigryte-med-potet-og-kikerter",
-        "title": "Karrigryte med potet og kikerter",
-        "slug": "karrigryte-med-potet-og-kikerter",
-        "description": "Potet og kikerter småkokt i kokosmelk med karri, løk og hvitløk.",
-        "servings": 5,
-        "totalTimeMinutes": 55,
-        "ingredients": [
-          {
-            "ingredientId": "ing-mvt-lok",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "note": "liten",
-            "optional": false,
-            "form": "hakket",
-            "sourceLines": [
-              "1 small onion"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-hvitlok",
-            "displayQuantity": 2,
-            "displayUnit": "stk",
-            "countedUnit": "fedd",
-            "optional": false,
-            "form": "finhakket",
-            "sourceLines": [
-              "2 cloves of garlic"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "unspecifiedQuantity": true,
-            "note": "til steking",
-            "optional": false,
-            "sourceLines": [
-              "Olive oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-karri",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "form": "malt",
-            "sourceLines": [
-              "1 tbsp curry powder"
-            ]
-          },
-          {
-            "ingredientId": "ing-kokosmelk",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "countedUnit": "boks",
-            "optional": false,
-            "condition": "hermetisert",
-            "sourceLines": [
-              "1 can coconut milk"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-potet",
-            "displayQuantity": 3,
-            "displayUnit": "stk",
-            "optional": false,
-            "form": "i biter",
-            "sourceLines": [
-              "3 potatoes, chopped (Yukon gold are good, but use whatever you like)"
-            ]
-          },
-          {
-            "ingredientId": "ing-hermetiske-kikerter",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "countedUnit": "boks",
-            "note": "helst usaltede",
-            "optional": false,
-            "condition": "hermetisert",
-            "sourceLines": [
-              "1 can chickpeas (unsalted, if available)"
-            ]
-          },
-          {
-            "ingredientId": "ing-kokt-ris",
-            "unspecifiedQuantity": true,
-            "note": "til servering, eller annet tilbehør",
-            "optional": false,
-            "isGarnish": true,
-            "sourceLines": [
-              "basmati rice"
-            ]
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Løkbolle",
-          "Potetbolle",
-          "Dørslag",
-          "Kikertbolle",
-          "Måleskjeer",
-          "Liten krydderskål",
-          "Kjele",
-          "Sleiv",
-          "Lokk",
-          "Riskjele"
-        ],
-        "preparationSteps": [
-          "Hakk løken, og finhakk hvitløken.",
-          "Skjær potetene i biter.",
-          "Hell væsken av kikertene."
-        ],
-        "cookingSteps": [
-          "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
-          "Tilsett karri, og stek i et par minutter til.",
-          "Tilsett kokosmelk og poteter.",
-          "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
-          "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
-          "Server med basmatiris."
-        ],
-        "steps": [
-          "Hakk løken, og finhakk hvitløken.",
-          "Skjær potetene i biter.",
-          "Hell væsken av kikertene.",
-          "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
-          "Tilsett karri, og stek i et par minutter til.",
-          "Tilsett kokosmelk og poteter.",
-          "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
-          "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
-          "Server med basmatiris."
-        ],
-        "structuredSteps": [
-          {
-            "id": "s-0",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem alt: løk, hvitløk, poteter, hermetiske kikerter og kokosmelk. Ta også frem karri og olivenolje, og basmatiris til servering.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 2,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 3,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 7
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-1",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret: kniv, skjærefjøl, løkbolle, potetbolle, dørslag, kikertbolle, måleskjeer, liten krydderskål, kjele, sleiv, lokk og riskjele.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Løkbolle",
-              "Potetbolle",
-              "Dørslag",
-              "Kikertbolle",
-              "Måleskjeer",
-              "Liten krydderskål",
-              "Kjele",
-              "Sleiv",
-              "Lokk",
-              "Riskjele"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-2",
-            "order": 2,
-            "kind": "prep",
-            "text": "Hakk løken, og finhakk hvitløken. Ha begge deler i løkbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 2,
-                "displayUnit": "stk"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Løkbolle"
-            ],
-            "introducesContainers": [
-              {
-                "id": "lokbolle",
-                "label": "løkbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-3",
-            "order": 3,
-            "kind": "prep",
-            "text": "Skjær potetene i biter, og ha dem i potetbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 3,
-                "displayUnit": "stk"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Potetbolle"
-            ],
-            "introducesContainers": [
-              {
-                "id": "potetbolle",
-                "label": "potetbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-4",
-            "order": 4,
-            "kind": "prep",
-            "text": "Hell kikertene i dørslaget, så væsken renner av, og ha dem i kikertbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              }
-            ],
-            "equipment": [
-              "Dørslag",
-              "Kikertbolle"
-            ],
-            "introducesContainers": [
-              {
-                "id": "kikertbolle",
-                "label": "kikertbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-5",
-            "order": 5,
-            "kind": "measure",
-            "text": "Mål opp karrien i en liten krydderskål.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
-              }
-            ],
-            "equipment": [
-              "Måleskjeer",
-              "Liten krydderskål"
-            ],
-            "introducesContainers": [
-              {
-                "id": "liten-krydderskal",
-                "label": "liten krydderskål"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-6",
-            "order": 6,
-            "kind": "cook",
-            "text": "Fres løken og hvitløken fra løkbollen i olivenolje i en kjele i omtrent 5 minutter.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 2
-              }
-            ],
-            "equipment": [
-              "Kjele",
-              "Sleiv",
-              "Løkbolle"
-            ],
-            "timer": {
-              "durationSeconds": 300,
-              "label": "Fres løk og hvitløk",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "lokbolle"
-            ],
-            "dependsOn": [
-              "s-2"
-            ]
-          },
-          {
-            "id": "s-7",
-            "order": 7,
-            "kind": "cook",
-            "text": "Tilsett karrien fra krydderskålen, og stek i et par minutter til.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 3
-              }
-            ],
-            "equipment": [
-              "Kjele",
-              "Sleiv",
-              "Liten krydderskål"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "liten-krydderskal"
-            ],
-            "dependsOn": [
-              "s-5",
-              "s-6"
-            ]
-          },
-          {
-            "id": "s-8",
-            "order": 8,
-            "kind": "combine",
-            "text": "Tilsett kokosmelken og potetene fra potetbollen i kjelen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 5
-              }
-            ],
-            "equipment": [
-              "Kjele",
-              "Potetbolle"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "potetbolle"
-            ],
-            "dependsOn": [
-              "s-3",
-              "s-7"
-            ]
-          },
-          {
-            "id": "s-9",
-            "order": 9,
-            "kind": "cook",
-            "text": "Legg lokk på kjelen, og la det småkoke i omtrent 20 minutter.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Kjele",
-              "Lokk"
-            ],
-            "timer": {
-              "durationSeconds": 1200,
-              "label": "Småkok med lokk",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "s-8"
-            ]
-          },
-          {
-            "id": "s-10",
-            "order": 10,
-            "kind": "cook",
-            "text": "Tilsett kikertene fra kikertbollen, og la det småkoke i omtrent 20 minutter til, eller til potetene er møre.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 6
-              },
-              {
-                "recipeIngredientPosition": 5
-              }
-            ],
-            "equipment": [
-              "Kjele",
-              "Kikertbolle"
-            ],
-            "timer": {
-              "durationSeconds": 1200,
-              "label": "Småkok med kikerter",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "kikertbolle"
-            ],
-            "dependsOn": [
-              "s-4",
-              "s-9"
-            ],
-            "sensoryCue": "til potetene er møre"
-          },
-          {
-            "id": "s-11",
-            "order": 11,
-            "kind": "cook",
-            "text": "Kok basmatirisen i riskjelen, så den er klar til servering.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 7
-              }
-            ],
-            "equipment": [
-              "Riskjele"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-12",
-            "order": 12,
-            "kind": "serve",
-            "text": "Server med risen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 7
-              }
-            ],
-            "equipment": [
-              "Kjele",
-              "Riskjele"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "s-10",
-              "s-11"
-            ]
-          }
-        ],
-        "source": {
-          "id": "srcmeta-karrigryte-med-potet-og-kikerter",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Potato-Chickpea Curry",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Potato-Chickpea_Curry",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2026-12-28T19:15:31.725Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "categories": {
-          "meals": [
-            "middag"
-          ],
-          "servingRoles": [
-            "hovedrett"
-          ],
-          "dishTypes": [
-            "gryterett"
-          ]
-        },
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2026-12-28T19:18:22.897Z",
-        "updatedAt": "2026-12-28T20:21:32.750Z"
+        "updatedAt": "2026-12-28T20:54:58.631Z"
       }
     },
     {
@@ -2633,6 +2127,7 @@
           {
             "ingredientId": "ing-mvt-pepper",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -3114,7 +2609,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-28T19:18:10.106Z",
-        "updatedAt": "2026-12-28T20:21:29.149Z"
+        "updatedAt": "2026-12-28T20:55:04.339Z"
       }
     },
     {
@@ -3137,7 +2632,10 @@
             "optional": false,
             "sourceLines": [
               "1 cup breadcrumbs"
-            ]
+            ],
+            "coating": {
+              "role": "crumb"
+            }
           },
           {
             "ingredientId": "ing-mvt-persille",
@@ -3151,7 +2649,10 @@
             "form": "hakket",
             "sourceLines": [
               "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
-            ]
+            ],
+            "coating": {
+              "role": "crumb"
+            }
           },
           {
             "ingredientId": "ing-mvt-pinjekjerner",
@@ -3163,7 +2664,10 @@
             "optional": false,
             "sourceLines": [
               "1 tablespoon pine nuts"
-            ]
+            ],
+            "coating": {
+              "role": "crumb"
+            }
           },
           {
             "ingredientId": "ing-mvt-olivenolje",
@@ -3181,6 +2685,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "section": "Urtepanering",
             "optional": false,
@@ -3191,6 +2696,7 @@
           {
             "ingredientId": "ing-mvt-pepper",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "section": "Urtepanering",
             "optional": false,
@@ -3209,7 +2715,10 @@
             "optional": false,
             "sourceLines": [
               "2 ea. (200 g) hake fillets"
-            ]
+            ],
+            "coating": {
+              "role": "coated"
+            }
           },
           {
             "ingredientId": "ing-mvt-egg",
@@ -3225,6 +2734,7 @@
           {
             "ingredientId": "ing-mvt-sitronsaft",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "litt, til å dryppe over",
             "section": "Fisk",
             "optional": false,
@@ -3699,660 +3209,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-28T19:18:20.357Z",
-        "updatedAt": "2026-12-28T20:21:30.955Z"
-      }
-    },
-    {
-      "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
-      "recipe": {
-        "id": "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder",
-        "title": "Pasta med svarte bønner, mais og tacokrydder",
-        "slug": "pasta-med-svarte-bonner-mais-og-tacokrydder",
-        "description": "Pasta vendt i en krydret grønnsaksblanding med svarte bønner, mais, tomat og oliven.",
-        "servings": 4,
-        "totalTimeMinutes": 15,
-        "ingredients": [
-          {
-            "ingredientId": "ing-pasta",
-            "displayQuantity": 336,
-            "displayUnit": "g",
-            "canonicalQuantity": 336,
-            "canonicalUnit": "g",
-            "note": "skjellpasta eller annen pasta",
-            "optional": false,
-            "sourceLines": [
-              "12 oz seashell (or other) pasta"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "displayQuantity": 2,
-            "displayUnit": "ss",
-            "canonicalQuantity": 30,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "2 tbsp olive oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-lok",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "optional": false,
-            "form": "hakket",
-            "sourceLines": [
-              "1 onion, chopped"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-paprika-gronn",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "optional": false,
-            "form": "hakket",
-            "sourceLines": [
-              "1 green bell pepper, chopped"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-hermetisk-mais",
-            "displayQuantity": 420,
-            "displayUnit": "g",
-            "canonicalQuantity": 420,
-            "canonicalUnit": "g",
-            "note": "1 boks, uten væsken",
-            "optional": false,
-            "condition": "hermetisert",
-            "sourceLines": [
-              "1 can (15 oz) sweet corn kernels, drained"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-svarte-bonner",
-            "displayQuantity": 420,
-            "displayUnit": "g",
-            "canonicalQuantity": 420,
-            "canonicalUnit": "g",
-            "note": "1 boks, uten væsken",
-            "optional": false,
-            "condition": "hermetisert",
-            "sourceLines": [
-              "1 can (15 oz) black beans, drained"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-hermetiske-tomater",
-            "displayQuantity": 406,
-            "displayUnit": "g",
-            "canonicalQuantity": 406,
-            "canonicalUnit": "g",
-            "note": "1 boks, med væsken",
-            "optional": false,
-            "form": "i terninger",
-            "condition": "hermetisert",
-            "sourceLines": [
-              "1 can (14.5 oz) peeled and diced tomatoes with juice"
-            ]
-          },
-          {
-            "ingredientId": "ing-salsa",
-            "displayQuantity": 59,
-            "displayUnit": "ml",
-            "canonicalQuantity": 59,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "¼ cup salsa"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-oliven",
-            "displayQuantity": 59,
-            "displayUnit": "ml",
-            "canonicalQuantity": 59,
-            "canonicalUnit": "ml",
-            "note": "svarte, uten væsken",
-            "optional": false,
-            "form": "i skiver",
-            "sourceLines": [
-              "¼ cup sliced black olives, drained"
-            ]
-          },
-          {
-            "ingredientId": "ing-tacokrydder",
-            "displayQuantity": 1.5,
-            "displayUnit": "ss",
-            "canonicalQuantity": 22.5,
-            "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 ½ tbsp taco seasoning mix"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-salt",
-            "unspecifiedQuantity": true,
-            "note": "etter smak",
-            "optional": false,
-            "sourceLines": [
-              "Salt, to taste"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-pepper",
-            "unspecifiedQuantity": true,
-            "note": "etter smak",
-            "optional": false,
-            "sourceLines": [
-              "Pepper, to taste"
-            ]
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Grønnsaksbolle",
-          "Dørslag",
-          "Målebeger",
-          "Bønnebolle",
-          "Tomatbolle",
-          "Måleskjeer",
-          "Liten krydderskål",
-          "Stor kjele",
-          "Kjøkkenvekt",
-          "Stor stekepanne",
-          "Stekespade",
-          "Sleiv"
-        ],
-        "preparationSteps": [
-          "Hakk løken og paprikaen.",
-          "Hell væsken av maisen, de svarte bønnene og olivenene."
-        ],
-        "cookingSteps": [
-          "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
-          "Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.",
-          "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker.",
-          "Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
-          "Rør inn mais, svarte bønner, hermetiske tomater, salsa, oliven, tacokrydder, salt og pepper.",
-          "Varm blandingen i omtrent 5 minutter, til den er gjennomvarm.",
-          "Vend grønnsakene godt inn i pastaen.",
-          "Server retten varm eller kald."
-        ],
-        "steps": [
-          "Hakk løken og paprikaen.",
-          "Hell væsken av maisen, de svarte bønnene og olivenene.",
-          "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
-          "Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.",
-          "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker.",
-          "Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
-          "Rør inn mais, svarte bønner, hermetiske tomater, salsa, oliven, tacokrydder, salt og pepper.",
-          "Varm blandingen i omtrent 5 minutter, til den er gjennomvarm.",
-          "Vend grønnsakene godt inn i pastaen.",
-          "Server retten varm eller kald."
-        ],
-        "structuredSteps": [
-          {
-            "id": "s-0",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem alt: løk, grønn paprika, hermetisk mais, svarte bønner, hermetiske tomater, salsa og svarte oliven. Ta også frem pasta, olivenolje, tacokrydder, salt og pepper.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 336,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 2,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 420,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 420,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 406,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 7,
-                "displayQuantity": 59,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 8,
-                "displayQuantity": 59,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 9,
-                "displayQuantity": 1.5,
-                "displayUnit": "ss"
-              },
-              {
-                "recipeIngredientPosition": 10
-              },
-              {
-                "recipeIngredientPosition": 11
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-1",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret: kniv, skjærefjøl, grønnsaksbolle, dørslag, målebeger, bønnebolle, tomatbolle, måleskjeer, liten krydderskål, stor kjele, kjøkkenvekt, stor stekepanne, stekespade og sleiv.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Grønnsaksbolle",
-              "Dørslag",
-              "Målebeger",
-              "Bønnebolle",
-              "Tomatbolle",
-              "Måleskjeer",
-              "Liten krydderskål",
-              "Stor kjele",
-              "Kjøkkenvekt",
-              "Stor stekepanne",
-              "Stekespade",
-              "Sleiv"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-2",
-            "order": 2,
-            "kind": "prep",
-            "text": "Hakk løken og paprikaen, og ha dem i grønnsaksbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 1,
-                "displayUnit": "stk"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Grønnsaksbolle"
-            ],
-            "introducesContainers": [
-              {
-                "id": "gronnsaksbolle",
-                "label": "grønnsaksbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-3",
-            "order": 3,
-            "kind": "prep",
-            "text": "Hell maisen, de svarte bønnene og olivenene i dørslaget, så væsken renner av. Ha dem i bønnebollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 420,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 420,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 8,
-                "displayQuantity": 59,
-                "displayUnit": "ml"
-              }
-            ],
-            "equipment": [
-              "Dørslag",
-              "Målebeger",
-              "Bønnebolle"
-            ],
-            "introducesContainers": [
-              {
-                "id": "bonnebolle",
-                "label": "bønnebolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-4",
-            "order": 4,
-            "kind": "measure",
-            "text": "Mål opp salsaen, og ha den i tomatbollen sammen med de hermetiske tomatene og væsken deres.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 406,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 7,
-                "displayQuantity": 59,
-                "displayUnit": "ml"
-              }
-            ],
-            "equipment": [
-              "Målebeger",
-              "Tomatbolle"
-            ],
-            "introducesContainers": [
-              {
-                "id": "tomatbolle",
-                "label": "tomatbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-5",
-            "order": 5,
-            "kind": "measure",
-            "text": "Mål opp tacokrydderet i en liten krydderskål.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 9,
-                "displayQuantity": 1.5,
-                "displayUnit": "ss"
-              }
-            ],
-            "equipment": [
-              "Måleskjeer",
-              "Liten krydderskål"
-            ],
-            "introducesContainers": [
-              {
-                "id": "liten-krydderskal",
-                "label": "liten krydderskål"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-6",
-            "order": 6,
-            "kind": "cook",
-            "text": "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 10
-              }
-            ],
-            "equipment": [
-              "Stor kjele",
-              "Målebeger"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "sensoryCue": "til vannet koker"
-          },
-          {
-            "id": "s-7",
-            "order": 7,
-            "kind": "cook",
-            "text": "Kok pastaen i kjelen i 8–10 minutter, til den er al dente.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 336,
-                "displayUnit": "g"
-              }
-            ],
-            "equipment": [
-              "Stor kjele",
-              "Kjøkkenvekt"
-            ],
-            "timer": {
-              "durationSeconds": 480,
-              "label": "Kok pastaen (8–10 minutter)",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "s-6"
-            ],
-            "sensoryCue": "til pastaen er al dente"
-          },
-          {
-            "id": "s-8",
-            "order": 8,
-            "kind": "cook",
-            "text": "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 2,
-                "displayUnit": "ss"
-              }
-            ],
-            "equipment": [
-              "Stor stekepanne",
-              "Måleskjeer"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "s-6"
-            ]
-          },
-          {
-            "id": "s-9",
-            "order": 9,
-            "kind": "cook",
-            "text": "Stek løken og paprikaen fra grønnsaksbollen i omtrent 10 minutter, til de er lett brunet.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 3
-              }
-            ],
-            "equipment": [
-              "Stor stekepanne",
-              "Stekespade",
-              "Grønnsaksbolle"
-            ],
-            "timer": {
-              "durationSeconds": 600,
-              "label": "Stek løk og paprika",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "gronnsaksbolle"
-            ],
-            "dependsOn": [
-              "s-2",
-              "s-8"
-            ],
-            "sensoryCue": "til løken og paprikaen er lett brunet"
-          },
-          {
-            "id": "s-10",
-            "order": 10,
-            "kind": "cook",
-            "text": "Hell pastaen i dørslaget når den er ferdig, så vannet renner av. Ha den tilbake i kjelen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "Stor kjele",
-              "Dørslag"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "s-7"
-            ]
-          },
-          {
-            "id": "s-11",
-            "order": 11,
-            "kind": "cook",
-            "text": "Rør innholdet i bønnebollen, tomatbollen og krydderskålen inn i pannen. Smak til med salt og pepper, og varm i omtrent 5 minutter, til blandingen er gjennomvarm.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 5
-              },
-              {
-                "recipeIngredientPosition": 6
-              },
-              {
-                "recipeIngredientPosition": 7
-              },
-              {
-                "recipeIngredientPosition": 8
-              },
-              {
-                "recipeIngredientPosition": 9
-              },
-              {
-                "recipeIngredientPosition": 10
-              },
-              {
-                "recipeIngredientPosition": 11
-              }
-            ],
-            "equipment": [
-              "Stor stekepanne",
-              "Stekespade",
-              "Bønnebolle",
-              "Tomatbolle",
-              "Liten krydderskål"
-            ],
-            "timer": {
-              "durationSeconds": 300,
-              "label": "Varm blandingen",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "bonnebolle",
-              "tomatbolle",
-              "liten-krydderskal"
-            ],
-            "dependsOn": [
-              "s-3",
-              "s-4",
-              "s-5",
-              "s-9"
-            ],
-            "sensoryCue": "til blandingen er gjennomvarm"
-          },
-          {
-            "id": "s-12",
-            "order": 12,
-            "kind": "combine",
-            "text": "Vend grønnsakene godt inn i pastaen i kjelen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [
-              "Stor kjele",
-              "Stor stekepanne",
-              "Sleiv"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "s-10",
-              "s-11"
-            ]
-          },
-          {
-            "id": "s-13",
-            "order": 13,
-            "kind": "serve",
-            "text": "Server retten varm eller kald.",
-            "ingredientRefs": [],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [
-              "s-12"
-            ]
-          }
-        ],
-        "source": {
-          "id": "srcmeta-pasta-med-svarte-bonner-mais-og-tacokrydder",
-          "sourceRecordId": "src-wikibooks-cookbook",
-          "sourceType": "other",
-          "title": "Cookbook:Southwest Pasta",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Southwest_Pasta",
-          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2026-12-28T19:15:33.351Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "medium",
-          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
-        },
-        "scores": [],
-        "tags": [],
-        "categories": {
-          "meals": [
-            "lunsj",
-            "middag"
-          ],
-          "servingRoles": [
-            "hovedrett"
-          ],
-          "dishTypes": [
-            "pastarett"
-          ]
-        },
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2026-12-28T19:18:15.221Z",
-        "updatedAt": "2026-12-28T20:21:25.611Z"
+        "updatedAt": "2026-12-28T20:55:06.119Z"
       }
     }
   ],
@@ -4364,10 +3221,12 @@
     "ing-fersk-mozzarella",
     "ing-gronnsakskraft",
     "ing-hermetisk-sopp",
+    "ing-hermetiske-kikerter",
     "ing-hvitvin",
     "ing-italiensk-krydder",
     "ing-kajennepepper",
     "ing-kjernemelk",
+    "ing-kokosmelk",
     "ing-kokt-ris",
     "ing-kylling",
     "ing-laks",
@@ -4391,6 +3250,7 @@
     "ing-mvt-gurkemeie",
     "ing-mvt-havregryn",
     "ing-mvt-havsalt",
+    "ing-mvt-hermetisk-mais",
     "ing-mvt-hermetiske-tomater",
     "ing-mvt-hodekal",
     "ing-mvt-honning",
@@ -4400,6 +3260,7 @@
     "ing-mvt-jalape-o",
     "ing-mvt-kalrot",
     "ing-mvt-kanel",
+    "ing-mvt-karri",
     "ing-mvt-kikerter",
     "ing-mvt-koriander",
     "ing-mvt-korianderfro",
@@ -4415,6 +3276,7 @@
     "ing-mvt-muskatnott",
     "ing-mvt-natron",
     "ing-mvt-nepe",
+    "ing-mvt-oliven",
     "ing-mvt-olivenolje",
     "ing-mvt-oregano",
     "ing-mvt-paprika",
@@ -4440,6 +3302,7 @@
     "ing-mvt-squash",
     "ing-mvt-stangselleri",
     "ing-mvt-sukker",
+    "ing-mvt-svarte-bonner",
     "ing-mvt-tomat",
     "ing-mvt-tomatpure",
     "ing-mvt-torket-basilikum",
@@ -4449,9 +3312,11 @@
     "ing-pasta",
     "ing-pico-de-gallo",
     "ing-rodlok",
+    "ing-salsa",
     "ing-spinat",
     "ing-sterk-chilisaus",
     "ing-sukkerkulor",
+    "ing-tacokrydder",
     "ing-vaniljeekstrakt",
     "ing-vineddik",
     "ing-yoghurt"
@@ -4460,7 +3325,6 @@
     "ing-brodsmuler",
     "ing-challah",
     "ing-hermetiske-kikerter",
-    "ing-kokosmelk",
     "ing-kokt-ris",
     "ing-kyllingfilet",
     "ing-lysing",
@@ -4472,14 +3336,10 @@
     "ing-mvt-dill",
     "ing-mvt-egg",
     "ing-mvt-estragon",
-    "ing-mvt-hermetisk-mais",
     "ing-mvt-hermetiske-tomater",
     "ing-mvt-hvitlok",
     "ing-mvt-jalape-o",
-    "ing-mvt-karri",
     "ing-mvt-koriander",
-    "ing-mvt-lok",
-    "ing-mvt-oliven",
     "ing-mvt-olivenolje",
     "ing-mvt-paprika",
     "ing-mvt-paprika-gronn",
@@ -4491,14 +3351,10 @@
     "ing-mvt-salt",
     "ing-mvt-sitronsaft",
     "ing-mvt-sjampinjong",
-    "ing-mvt-svarte-bonner",
     "ing-mvt-tomat",
     "ing-mvt-vann",
-    "ing-pasta",
     "ing-salat",
-    "ing-salsa",
     "ing-spinat",
-    "ing-tacokrydder",
     "ing-torsk"
   ],
   "recipeCategories": {

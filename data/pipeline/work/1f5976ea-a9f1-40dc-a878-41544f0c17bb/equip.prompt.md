@@ -116,6 +116,13 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 5): Kilden sier «Salt, to taste». Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier salt «to taste» uten mengde. Peders regel lar salt etter smak stå uten mengde, og linjen viser det.
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Coarse salt, to taste», og stegene sier at det strøs rikelig over. Det finnes ikke noe tall. Regelen 6b54d4c1 lar salt etter smak eller til dryssing stå uten mengde. Saltet regnes derfor ikke med i skårene, så saltinnholdet blir for lavt. Kontroll: Kilden sier «Coarse salt, to taste» uten mengde. Regelen lar det stå uten mengde. Saltet i retten blir derfor vist for lavt, som begrunnelsen også sier.
+- Kilden oppgir ikke antall porsjoner: Kilden (lest på nytt) oppgir ikke porsjoner. Den sier at gryten ofte er forrett, men også kan være hovedrett, og at den serveres med challah. Vi bruker den som middag. servingsBasis: 1724 g og 1420 kcal uten brødet. Delt på 4 blir det ca. 430 g og 355 kcal per person, med 170 g rå torsk (681 / 4), pluss brød til. Det er en vanlig middagsporsjon med fisk. Med 3 porsjoner blir det 227 g fisk og ca. 473 kcal, mye for en gryte med brød ved siden av. Med 6 blir det 114 g fisk og ca. 237 kcal, nærmere en forrett. Usikkert: potetene regnes med 55 g per stykk, mens kilden sier «large baking potatoes», så den virkelige gryten er noe større. Med 300 g mer potet blir det ca. 415 kcal per person ved 4, som fortsatt passer. Kontroll: Kilden oppgir ikke antall porsjoner. Mitt eget anslag før jeg så forslaget var også 4: 681 g fisk gir 170 g rå fisk per person. 431 g og 355 kcal per porsjon før brødet er rimelig for en middagsgryte. Når potetvekten blir rettet (to store bakepoteter er regnet som 110 g), øker energien noe, men 4 passer fortsatt.
+
 ## Oppskrift: Fiskegryte med potet, paprika og tomat
 Ingredienser (posisjon i klammer):
   [0] 2 stk Potet (store bakepoteter), kategori: grønnsak

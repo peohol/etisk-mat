@@ -86,7 +86,11 @@
         "condition": "hermetisert",
         "sourceLines": [
           "1 can (15 oz / 400 g) chickpeas, drained"
-        ]
+        ],
+        "edibleWeight": {
+          "fraction": 0.6,
+          "productEan": "7035620024795"
+        }
       },
       {
         "ingredientId": "ing-mvt-estragon",
@@ -128,6 +132,7 @@
       {
         "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "sourceLines": [
@@ -137,6 +142,7 @@
       {
         "ingredientId": "ing-mvt-pepper",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "etter smak",
         "optional": false,
         "form": "nykvernet",
@@ -146,13 +152,17 @@
       },
       {
         "ingredientId": "ing-kokt-ris",
-        "unspecifiedQuantity": true,
-        "note": "til servering, eller couscous",
+        "displayQuantity": 220,
+        "displayUnit": "g",
+        "canonicalQuantity": 220,
+        "canonicalUnit": "g",
+        "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller couscous",
         "optional": false,
         "isGarnish": true,
         "sourceLines": [
           "rice or couscous"
-        ]
+        ],
+        "gramPerServing": 55
       }
     ],
     "equipment": [
@@ -268,7 +278,9 @@
             "recipeIngredientPosition": 11
           },
           {
-            "recipeIngredientPosition": 12
+            "recipeIngredientPosition": 12,
+            "displayQuantity": 220,
+            "displayUnit": "g"
           }
         ],
         "equipment": [],
@@ -598,10 +610,13 @@
         "text": "Kok risen i riskjelen, så den er klar til servering.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 12
+            "recipeIngredientPosition": 12,
+            "displayQuantity": 220,
+            "displayUnit": "g"
           }
         ],
         "equipment": [
+          "Kjøkkenvekt",
           "Riskjele"
         ],
         "introducesContainers": [],
@@ -717,7 +732,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-12-28T19:18:17.795Z",
-    "updatedAt": "2026-12-28T20:21:27.336Z"
+    "updatedAt": "2026-12-28T20:55:02.410Z"
   },
   "sourceIngredientLines": [
     "1 tbsp olive oil",

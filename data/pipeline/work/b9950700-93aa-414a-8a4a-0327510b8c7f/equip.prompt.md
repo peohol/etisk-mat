@@ -116,6 +116,16 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 6): Kilden sier «Pepper to taste» i urtepaneringen. Regelen 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper to taste» uten mengde. Peders regel lar det stå uten mengde.
+- Uklar/uspesifisert mengde (linje 5): Kilden sier «Salt to taste» i urtepaneringen. Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt to taste» uten mengde. Peders regel lar det stå uten mengde.
+- Uklar/uspesifisert mengde (linje 9): Kilden sier «Lemon juice» og «Sprinkle some lemon juice on top», uten mengde. Regelen 879c61d9 lar sitronsaft uten mengde i kilden stå uten mengde. Kontroll: Kilden sier «Lemon juice» og «Sprinkle some lemon juice on top» uten mengde. Peders regel om sitronsaft dekker dette direkte.
+- Uklart hvor mye av paneringen som spises (linje 1): Lysingfiletene vendes i egg og så i urtepaneringen, og resten av paneringen blir igjen. Steget kjører brødsmuler, persille og pinjekjerner sammen i en foodprosessor, så de er ett strø og fester seg i samme forhold. Derfor er 0, 1 og 2 strø. Alternativet var bare brødsmulene; da ville all persille og alle pinjekjernene telle som spist, selv om det meste av blandingen blir igjen. Ikke noe mel. Oljen (3) er også blandet i strøet, men regelen holder olje utenfor, så alle 2 ss teller. Det gir trolig for mye olje. Salt og pepper har ingen mengde. Kontroll: Vurdert ut fra kildens steg før begrunnelsen: lysingen er det som paneres, og brødsmuler, persille og pinjekjerner kjøres sammen til ett strø. Ikke noe mel. Alle tre fester seg derfor i samme forhold, 46 g til sammen på 200 g fisk. Egget er bindemiddel, og salt og pepper har ingen mengde. Merknad: regelen holder oljen utenfor, så alle 2 ss teller som spist. Bare omtrent en tredel av blandingen fester seg, så retten får anslagsvis 17 g olje for mye, rundt 75 kcal per person. Det følger regelen slik den er, men bør tas opp før retten meldes klar.
+- Ubrukt utstyr/beholder: Gaffel: Falsk alarm. Gaffelen brukes i steget «Pisk egget lett i en dyp tallerken», men sjekken leter etter ordet «gaffel». Utstyrslisten og stegene er riktige. Kontroll: Steget «Pisk egget lett i en dyp tallerken» krever gaffel eller lignende, så utstyret brukes. Falsk alarm, og ingenting i oppskriften skal endres.
+- Mangler vekt (linje 1): Brødsmuler har nå en godkjent vekt per volum, lånt fra kavring (0,4 g/ml, regel 64783367). 237 ml blir ca. 95 g, før koden regner ut hvor mye som fester seg. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 0,4 g/ml er godkjent i egen kontroll. Kilden sier 1 cup breadcrumbs = 237 ml, som gir ca. 95 g før koden regner ut hva som fester seg. Ny kjøring er riktig steg.
+
 ## Oppskrift: Ovnsbakt lysing med urter og pinjekjerner
 Ingredienser (posisjon i klammer):
   [0] 237 ml Brødsmuler, kategori: korn

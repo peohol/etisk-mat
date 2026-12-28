@@ -2,36 +2,6 @@
   "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
   "issues": [
     {
-      "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_weight-line1",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-      "ingredientId": "ing-mvt-appelsinskall",
-      "linePosition": 1,
-      "explanation": "«Appelsinskall» er ikke med i skårene: mengden er «4 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "4 tsp grated orange peel"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:48.409Z"
-    },
-    {
-      "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_weight-line4",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-      "ingredientId": "ing-mvt-cherrytomat",
-      "linePosition": 4,
-      "explanation": "«Cherrytomat» er ikke med i skårene: mengden er «948 ml», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "4 cup cherry tomatoes, halved"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:48.409Z"
-    },
-    {
       "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_weight-line6",
       "kind": "missing_weight",
       "severity": "blocker",
@@ -44,19 +14,7 @@
         "sourceLine": "4 skinless boneless chicken breast halves, thinly sliced crosswise"
       },
       "status": "open",
-      "detectedAt": "2026-12-28T20:22:48.409Z"
-    },
-    {
-      "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-ill_defined_quantity-line8",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-      "ingredientId": "ing-mvt-pepper",
-      "linePosition": 8,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:48.409Z"
+      "detectedAt": "2026-12-28T20:56:00.643Z"
     },
     {
       "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-unused_equipment-saks",
@@ -66,8 +24,8 @@
       "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
       "equipmentName": "Saks",
       "explanation": "Utstyret «Saks» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:48.409Z"
+      "status": "dismissed",
+      "detectedAt": "2026-12-28T20:56:00.643Z"
     },
     {
       "id": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_kcal_scaling",
@@ -75,14 +33,14 @@
       "severity": "warning",
       "subjectType": "recipe_candidate",
       "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
       "context": {
-        "contributingLines": 5,
-        "resolvedLines": 5,
-        "unresolvedMassLines": 3
+        "contributingLines": 7,
+        "resolvedLines": 7,
+        "unresolvedMassLines": 1
       },
       "status": "open",
-      "detectedAt": "2026-12-28T20:22:48.409Z"
+      "detectedAt": "2026-12-28T20:56:00.643Z"
     }
   ]
 }

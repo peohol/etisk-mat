@@ -1,0 +1,40 @@
+{
+  "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
+  "instructions": [
+    {
+      "issueId": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-ill_defined_quantity-line10",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Salt, to taste». Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt, to taste» uten mengde. Peders regel lar det stå uten mengde.",
+      "context": "Uklar/uspesifisert mengde (linje 11)",
+      "recordedAt": "2026-12-28T20:48:49.905+00:00"
+    },
+    {
+      "issueId": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-uncertain_edible_weight-line5",
+      "action": "set_edible_weight",
+      "instruction": "Kilden sier «1 can (15 oz) black beans, drained». 15 oz (420 g) er vekten på boksen, og væsken helles av. Andelen leses av en vanlig norsk boks med svarte bønner (61 %), som gir 256 g. De tre norske varene som er sjekket, ligger på 60–61 % (#910), så valget av vare betyr lite. Kontroll: Kilden oppgir boksens vekt (15 oz) og «drained». Varen er svarte bønner i lake, samme type og nesten samme størrelse. 420 g × 0,61 = 256 g. Andre norske bokser ligger på 60–61 %, så valget av vare betyr lite.",
+      "context": "Uklart om vekten er med bein, skall eller væske (linje 6)",
+      "recordedAt": "2026-12-28T20:48:26.105+00:00"
+    },
+    {
+      "issueId": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-ill_defined_quantity-line11",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Pepper, to taste». Regelen 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper, to taste» uten mengde. Peders regel lar det stå uten mengde.",
+      "context": "Uklar/uspesifisert mengde (linje 12)",
+      "recordedAt": "2026-12-28T20:48:54.324+00:00"
+    },
+    {
+      "issueId": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-uncertain_edible_weight-line4",
+      "action": "set_edible_weight",
+      "instruction": "Rettet etter kontroll. Kilden sier «1 can (15 oz) sweet corn kernels, drained»: en vanlig boks der væsken helles av. Norske bokser med 82–85 % mais ligner vakuumpakket mais med lite væske, og er derfor ikke samme type. Eldorado 380 g er pakket i væske og har nesten samme størrelse. Andelen er 63 %, som gir ca. 265 g, nær andelen for bønner og kikerter i lake (60–61 %). Vurderte 7311041013601 (84 %, underkjent) og 7035620005923 (82 %). Kontroll: Rettet som bedt om. Kilden har en vanlig boks på 15 oz der væsken helles av. Eldorado 380 g er mais i væske i nesten samme størrelse, og 239,4 av 380 g er 63 %. 420 g × 0,63 = 265 g.",
+      "context": "Uklart om vekten er med bein, skall eller væske (linje 5)",
+      "recordedAt": "2026-12-28T20:51:46.766+00:00"
+    },
+    {
+      "issueId": "issue-6591b190-f216-4f71-8f87-9a52ffd9e12b-missing_weight-line7",
+      "action": "requeue",
+      "instruction": "Salsa har nå en godkjent vekt per volum, lånt fra tacosaus (1,05 g/ml, regel 64783367). 59 ml blir ca. 62 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 1,05 g/ml er godkjent i egen kontroll. Kilden sier ¼ cup salsa = 59 ml, som gir ca. 62 g. Ny kjøring er riktig steg.",
+      "context": "Mangler vekt (linje 8)",
+      "recordedAt": "2026-12-28T20:51:51.683+00:00"
+    }
+  ]
+}

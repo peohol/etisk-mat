@@ -116,6 +116,15 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 11): Kilden sier «Salt, to taste». Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt, to taste» uten mengde. Peders regel lar det stå uten mengde.
+- Uklart om vekten er med bein, skall eller væske (linje 6): Kilden sier «1 can (15 oz) black beans, drained». 15 oz (420 g) er vekten på boksen, og væsken helles av. Andelen leses av en vanlig norsk boks med svarte bønner (61 %), som gir 256 g. De tre norske varene som er sjekket, ligger på 60–61 % (#910), så valget av vare betyr lite. Kontroll: Kilden oppgir boksens vekt (15 oz) og «drained». Varen er svarte bønner i lake, samme type og nesten samme størrelse. 420 g × 0,61 = 256 g. Andre norske bokser ligger på 60–61 %, så valget av vare betyr lite.
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Pepper, to taste». Regelen 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Pepper, to taste» uten mengde. Peders regel lar det stå uten mengde.
+- Uklart om vekten er med bein, skall eller væske (linje 5): Rettet etter kontroll. Kilden sier «1 can (15 oz) sweet corn kernels, drained»: en vanlig boks der væsken helles av. Norske bokser med 82–85 % mais ligner vakuumpakket mais med lite væske, og er derfor ikke samme type. Eldorado 380 g er pakket i væske og har nesten samme størrelse. Andelen er 63 %, som gir ca. 265 g, nær andelen for bønner og kikerter i lake (60–61 %). Vurderte 7311041013601 (84 %, underkjent) og 7035620005923 (82 %). Kontroll: Rettet som bedt om. Kilden har en vanlig boks på 15 oz der væsken helles av. Eldorado 380 g er mais i væske i nesten samme størrelse, og 239,4 av 380 g er 63 %. 420 g × 0,63 = 265 g.
+- Mangler vekt (linje 8): Salsa har nå en godkjent vekt per volum, lånt fra tacosaus (1,05 g/ml, regel 64783367). 59 ml blir ca. 62 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 1,05 g/ml er godkjent i egen kontroll. Kilden sier ¼ cup salsa = 59 ml, som gir ca. 62 g. Ny kjøring er riktig steg.
+
 ## Oppskrift: Pasta med svarte bønner, mais og tacokrydder
 Ingredienser (posisjon i klammer):
   [0] 336 g Pasta (skjellpasta eller annen pasta), kategori: korn

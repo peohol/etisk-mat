@@ -1,21 +1,20 @@
 {
   "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
   "skepticReview": {
-    "status": "fail",
-    "criticalFindings": [
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Kikertene er en hovedingrediens og den viktigste proteinkilden i retten, men de er ikke med i noen av skårene. Det er ikke avgjort hvor mye av boksens vekt som er væske."
-      }
-    ],
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Risen til servering har ingen mengde i kilden og er ikke med i skårene. En vanlig porsjon ville gitt en stor del av kaloriene."
+        "detail": "Basilikum mangler vekt og er ikke med i skårene. Mengden er 12 blader, så det betyr lite for tallene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Estragon og basilikum mangler vekt. Mengdene er små, så det betyr lite. Kilden sier ikke om estragonen er tørket eller fersk."
+        "detail": "Risen til servering er et anslag på 55 g tørr ris per person. Kilden oppgir ingen mengde og nevner couscous som alternativ."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Vekten av kikertene uten væske er lest av en norsk boks (60 % av boksens vekt), ikke av kilden."
       },
       {
         "category": "skjult_usikkerhet",
@@ -23,28 +22,19 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Sikkerheten for helse er bare 46 %, og for dyrevelferd og etikk 54 % og 56 %."
+        "detail": "Kilden sier ikke om estragonen er tørket eller fersk. Vekten er regnet som tørket. Mengden er liten."
       }
     ],
-    "requiredActions": [
-      "Avgjør hvor mye av boksen med kikerter som spises, fastsett mengden ris og vekten av estragon og basilikum etter vedtatte regler, og regn skårene på nytt."
-    ],
-    "publishBlockers": [
-      "Hermetiske kikerter mangler vekt og er ikke med i skårene."
-    ]
+    "requiredActions": [],
+    "publishBlockers": []
   },
   "decision": {
     "status": "hold",
     "blockers": [
-      "Skeptiker-agenten ga status 'fail'.",
-      "Skeptiker-agenten har åpne publiseringsblokkere.",
-      "Mangler vekt (linje 8)",
-      "Mangler vekt (linje 10)",
-      "Uklart om vekten er med bein, skall eller væske (linje 7)",
-      "Uklar/uspesifisert mengde (linje 11)",
-      "Uklar/uspesifisert mengde (linje 12)",
-      "Uklar/uspesifisert mengde (linje 13)"
+      "Mangler vekt (linje 10)"
     ],
-    "notes": []
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
   }
 }

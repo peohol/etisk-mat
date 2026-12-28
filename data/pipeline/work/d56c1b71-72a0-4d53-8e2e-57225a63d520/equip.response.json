@@ -17,7 +17,9 @@
           "displayUnit": "stk"
         },
         {
-          "recipeIngredientPosition": 2
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 5,
+          "displayUnit": "g"
         },
         {
           "recipeIngredientPosition": 3,
@@ -40,7 +42,9 @@
           "displayUnit": "stk"
         },
         {
-          "recipeIngredientPosition": 7
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 275,
+          "displayUnit": "g"
         }
       ]
     },
@@ -48,7 +52,7 @@
       "id": "s-1",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyret: kniv, skjærefjøl, løkbolle, potetbolle, dørslag, kikertbolle, måleskjeer, liten krydderskål, kjele, sleiv, lokk og riskjele.",
+      "text": "Finn frem utstyret: kniv, skjærefjøl, løkbolle, potetbolle, dørslag, kikertbolle, måleskjeer, liten krydderskål, kjøkkenvekt, kjele, sleiv, lokk og riskjele.",
       "equipment": [
         "Kniv",
         "Skjærefjøl",
@@ -58,6 +62,7 @@
         "Kikertbolle",
         "Måleskjeer",
         "Liten krydderskål",
+        "Kjøkkenvekt",
         "Kjele",
         "Sleiv",
         "Lokk",
@@ -176,10 +181,13 @@
           "recipeIngredientPosition": 1
         },
         {
-          "recipeIngredientPosition": 2
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 5,
+          "displayUnit": "g"
         }
       ],
       "equipment": [
+        "Kjøkkenvekt",
         "Kjele",
         "Sleiv",
         "Løkbolle"
@@ -299,10 +307,13 @@
       "text": "Kok basmatirisen i riskjelen, så den er klar til servering.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 7
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 275,
+          "displayUnit": "g"
         }
       ],
       "equipment": [
+        "Kjøkkenvekt",
         "Riskjele"
       ]
     },

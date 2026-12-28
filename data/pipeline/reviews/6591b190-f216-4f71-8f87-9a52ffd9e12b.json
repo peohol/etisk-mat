@@ -1,45 +1,34 @@
 {
   "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
   "skepticReview": {
-    "status": "fail",
-    "criticalFindings": [
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Svarte bønner og hermetisk mais er to av hovedingrediensene i retten, men de er ikke med i noen av skårene. Det er ikke avgjort hvor mye av boksens vekt som er væske. Salsa mangler også vekt. Skårene bygger nesten bare på pasta, tomat, løk, paprika og olje."
-      }
-    ],
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Sikkerheten for helse er 50 %, og for dyrevelferd og etikk 58 %. Når bønner og mais kommer med, kan særlig helse og miljø flytte seg."
+        "detail": "Vekten av mais og svarte bønner uten væske er lest av norske bokser (63 % og 61 % av boksens vekt), ikke av kilden. Andelen kan være litt annerledes i originalen."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Olivenene er oppgitt i volum og i skiver, så vekten er usikker. Mengden er liten."
+        "detail": "Vekten av salsa er lånt fra tacosaus, og olivenene er oppgitt i volum og i skiver. Begge mengdene er små."
       },
       {
         "category": "skjult_usikkerhet",
         "detail": "Salt og pepper har ingen mengde i kilden og er ikke med. Tacokrydder og salsa kan inneholde salt, så saltinnholdet er usikkert."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd er 100 med 83 % sikkerhet fordi noen linjer ikke er løst fullt ut. Det står i forbeholdene."
       }
     ],
-    "requiredActions": [
-      "Avgjør hvor mye av boksene med svarte bønner og mais som spises, fastsett vekten av salsa fra en godkjent kilde, og regn skårene på nytt."
-    ],
-    "publishBlockers": [
-      "Svarte bønner, hermetisk mais og salsa mangler vekt og er ikke med i skårene."
-    ]
+    "requiredActions": [],
+    "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Skeptiker-agenten ga status 'fail'.",
-      "Skeptiker-agenten har åpne publiseringsblokkere.",
-      "Mangler vekt (linje 8)",
-      "Uklart om vekten er med bein, skall eller væske (linje 5)",
-      "Uklart om vekten er med bein, skall eller væske (linje 6)",
-      "Uklar/uspesifisert mengde (linje 11)",
-      "Uklar/uspesifisert mengde (linje 12)"
-    ],
-    "notes": []
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
   }
 }

@@ -10,11 +10,11 @@
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Challah serveres til retten, men kilden oppgir ingen mengde, og brødet er ikke med i skårene. Brødet er behandlet som pynt, men en vanlig porsjon ville gitt en merkbar del av kaloriene."
+        "detail": "Challah serveres til retten, men kilden oppgir ingen mengde, og brødet er ikke med i skårene. En vanlig porsjon ville gitt en merkbar del av kaloriene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et anslag."
+        "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et kontrollert anslag."
       },
       {
         "category": "skjult_usikkerhet",
@@ -22,7 +22,15 @@
       },
       {
         "category": "enhetskonvertering",
-        "detail": "Koriander er oppgitt i volum, så vekten avhenger av hvor fint den er hakket. Potetene er store bakepoteter, og vekten kan være for lav hvis en vanlig potet er brukt."
+        "detail": "Potetene regnes med 55 g per stykk, 110 g til sammen. Kilden sier store bakepoteter, så den virkelige vekten er trolig flere ganger høyere."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Koriander er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Saltet har ingen mengde, selv om stegene sier at det strøs rikelig over. Saltinnholdet vises derfor for lavt."
       }
     ],
     "requiredActions": [],
@@ -31,9 +39,6 @@
   "decision": {
     "status": "hold",
     "blockers": [
-      "Kilden oppgir ikke antall porsjoner",
-      "Uklar/uspesifisert mengde (linje 5)",
-      "Uklar/uspesifisert mengde (linje 12)",
       "Uklar/uspesifisert mengde (linje 13)"
     ],
     "notes": [

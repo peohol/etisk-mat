@@ -2,21 +2,6 @@
   "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
   "issues": [
     {
-      "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-missing_weight-line7",
-      "kind": "missing_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-      "ingredientId": "ing-mvt-estragon",
-      "linePosition": 7,
-      "explanation": "«Estragon» er ikke med i skårene: mengden er «0,5 ts», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
-      "context": {
-        "sourceLine": "½ tsp tarragon"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:45.886Z"
-    },
-    {
       "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-missing_weight-line9",
       "kind": "missing_weight",
       "severity": "blocker",
@@ -29,77 +14,7 @@
         "sourceLine": "8–12 fresh basil leaves (preferably Thai basil)"
       },
       "status": "open",
-      "detectedAt": "2026-12-28T20:22:45.886Z"
-    },
-    {
-      "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-uncertain_edible_weight-line6",
-      "kind": "uncertain_edible_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-      "ingredientId": "ing-hermetiske-kikerter",
-      "linePosition": 6,
-      "explanation": "Vekten av «Hermetiske kikerter» (400 g) kan være med væsken i boksen. Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
-      "context": {
-        "ingredientName": "Hermetiske kikerter",
-        "statedGrams": 400,
-        "sourceLines": [
-          "1 can (15 oz / 400 g) chickpeas, drained"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:45.886Z"
-    },
-    {
-      "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-ill_defined_quantity-line10",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 10,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:45.886Z"
-    },
-    {
-      "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-ill_defined_quantity-line11",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-      "ingredientId": "ing-mvt-pepper",
-      "linePosition": 11,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:45.886Z"
-    },
-    {
-      "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-ill_defined_quantity-line12",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-      "ingredientId": "ing-kokt-ris",
-      "linePosition": 12,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:45.886Z"
-    },
-    {
-      "id": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 7,
-        "resolvedLines": 7,
-        "unresolvedMassLines": 3
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:45.886Z"
+      "detectedAt": "2026-12-28T20:55:57.610Z"
     }
   ]
 }

@@ -1,15 +1,14 @@
 {
-  "status": "fail",
-  "criticalFindings": [
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Brødsmulene er en av hovedingrediensene i retten (237 ml til to porsjoner), men de mangler vekt og er ikke med i noen av skårene."
-    }
-  ],
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "All paneringen og hele egget kan bli regnet som spist, selv om noe blir igjen i tallerkenene etter vendingen. Det må avgjøres hvilke linjer som er panering."
+      "detail": "All oljen i paneringen (2 ss) regnes som spist, selv om bare omtrent en tredel av blandingen fester seg til fisken. Det gir anslagsvis 17 g olje for mye, rundt 75 kcal per person, og trekker trolig helseskåren litt ned."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Oljen som dryppes over og salaten med dressing har ingen mengde og er ikke med. De kan gi en merkbar del av kaloriene."
     },
     {
       "category": "skjult_usikkerhet",
@@ -17,21 +16,13 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Oljen som dryppes over, sitronsaften og salaten med dressing har ingen mengde og er ikke med. Dressingen og oljen kan gi en merkbar del av kaloriene."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (omtrent 64) har 5 % sikkerhet, og etikk (omtrent 61) har 20 %. Det står i forklaringen for dyrevelferd."
+      "detail": "Dyrevelferd (omtrent 69) har 6 % sikkerhet, og etikk (omtrent 63) har 22 %. Det står i forbeholdene."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Persillen er oppgitt i volum, så vekten avhenger av hvor fint den er hakket. Med 118 ml til to porsjoner betyr det litt for tallene."
+      "detail": "Vekten av brødsmulene er lånt fra kavring, og hvor mye av paneringen som fester seg, er et anslag. Persillen er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
     }
   ],
-  "requiredActions": [
-    "Fastsett vekten av brødsmulene fra en godkjent kilde, avgjør hvor mye av paneringen som fester seg, og regn skårene på nytt."
-  ],
-  "publishBlockers": [
-    "Brødsmulene mangler vekt og er ikke med i skårene."
-  ]
+  "requiredActions": [],
+  "publishBlockers": []
 }

@@ -1,44 +1,38 @@
 {
   "candidateId": "d56c1b71-72a0-4d53-8e2e-57225a63d520",
   "skepticReview": {
-    "status": "fail",
-    "criticalFindings": [
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Kokosmelk og kikerter er to av de tre hovedingrediensene i gryten, men begge mangler vekt og er ikke med i noen av skårene. Skårene bygger nesten bare på potet og løk. Kokosmelk har mye mettet fett, så helse (omtrent 86) er trolig for høy."
-      }
-    ],
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
     "noncriticalFindings": [
       {
-        "category": "skjult_usikkerhet",
-        "detail": "Risen til servering og oljen til steking har ingen mengde i kilden og er ikke med i skårene. En vanlig porsjon ris ville gitt en stor del av kaloriene."
+        "category": "enhetskonvertering",
+        "detail": "Potetene regnes med 55 g per stykk, 165 g til sammen. Det er lite til fem porsjoner. Er potetene større, er andelen potet i retten for lav i skårene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljø har 70 % sikkerhet selv om kokosmelk og kikerter ikke er regnet med. Den er høyere enn dekningen tilsier."
+        "detail": "Kilden sier bare «1 can» for kokosmelk og kikerter. Vektene kommer fra vanlige norske bokser og står på linjene. Kokosmelken betyr mye for det mettede fettet, så helseskåren avhenger av boksens størrelse."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Kilden sier bare «1 can» for kokosmelk og kikerter. Vekten må derfor komme fra en vanlig norsk boks, og det bør stå på linjene."
+        "detail": "Risen er et anslag på 55 g tørr ris per person, fordi kilden ikke oppgir mengde."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Oljen til steking er et anslag på 5 g etter vedtatt regel. Kilden oppgir ingen mengde, så den virkelige mengden kan være større."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljø har 51 % sikkerhet, lavere enn de andre skårene. Det står i forklaringen."
       }
     ],
-    "requiredActions": [
-      "Fastsett vekten av kokosmelk og kikerter etter regelen om vanlig norsk pakke, avgjør mengden ris og olje, og regn skårene på nytt."
-    ],
-    "publishBlockers": [
-      "Kokosmelk og hermetiske kikerter mangler vekt og er ikke med i skårene."
-    ]
+    "requiredActions": [],
+    "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Skeptiker-agenten ga status 'fail'.",
-      "Skeptiker-agenten har åpne publiseringsblokkere.",
-      "Mangler vekt (linje 5)",
-      "Mangler vekt (linje 7)",
-      "Uklar/uspesifisert mengde (linje 3)",
-      "Uklar/uspesifisert mengde (linje 8)"
-    ],
-    "notes": []
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
   }
 }
