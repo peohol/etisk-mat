@@ -268,5 +268,17 @@
     "product": "Tomatoes",
     "label": "Cherrytomat (Tomatoes)",
     "rationale": "Auto-mappet til P&N-kategori «Tomatoes» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-pepperrot",
+    "product": "Other Vegetables",
+    "label": "pepperrot (Other Vegetables)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-sitron",
+    "product": "Citrus Fruit",
+    "label": "sitron (Citrus Fruit)",
+    "rationale": "Auto-mappet til P&N-kategori «Citrus Fruit» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

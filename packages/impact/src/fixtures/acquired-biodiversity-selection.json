@@ -108,5 +108,25 @@
     "ingredientId": "ing-mvt-brokkoli",
     "risk": "low",
     "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-mandler",
+    "risk": "low",
+    "commodity": "nøtter/frø (temperert)"
+  },
+  {
+    "ingredientId": "ing-mvt-cashewnotter",
+    "risk": "low",
+    "commodity": "nøtter/frø (temperert)"
+  },
+  {
+    "ingredientId": "ing-mvt-pepperrot",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-sitron",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
   }
 ]

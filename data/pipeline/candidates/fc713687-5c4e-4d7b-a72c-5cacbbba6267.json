@@ -1,0 +1,20 @@
+{
+  "id": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:frikadeller_(danish_meatballs)",
+  "recipeId": "recipe-frikadeller-av-kalv-og-svin",
+  "submissionId": "f3d54d09-d010-58ab-9d90-97ab798ef0af",
+  "sourceTitle": "Cookbook:Frikadeller (Danish Meatballs)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798492560768-787a1363-5a15-47a1-bd70-e9331ab1ad28",
+    "run-1798492658313-7209d546-d654-43ca-9f1f-a78089314ce9",
+    "run-1798492672147-f05c9b5b-bdce-4c9a-88f7-cb1e786a7f98",
+    "run-1798492824695-632c7a9f-2656-487b-8dfe-d84a0641ddc1"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kalvekjøtt, Svinekjøtt mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T21:15:13.750Z",
+  "statusChangedAt": "2026-12-28T21:20:33.559Z"
+}

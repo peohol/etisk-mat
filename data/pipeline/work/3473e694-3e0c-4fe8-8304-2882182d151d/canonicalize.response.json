@@ -1,0 +1,90 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-basmatiris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Basmati er en rissort. Kandidaten «Ris» gjelder tørr, hvit ris, og linjen er også veid tørr."
+    },
+    {
+      "recipeIngredientId": "ing-tofu",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tofu",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Fast tofu treffer «Tofu»."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-mandler",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-mandler",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Skåldede mandler i staver er samme nøtt."
+    },
+    {
+      "recipeIngredientId": "ing-cashewnotter",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-cashewnotter",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-rosiner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rosiner",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-laurbaerblad",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-laurbaerblad",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Pepper treffer «Pepper», hel eller malt."
+    },
+    {
+      "recipeIngredientId": "ing-kanelstang",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kanel",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Kanelstang er hel kanel. Den kokes med for smakens skyld og tas ut før servering.",
+      "stateNormalization": "hel"
+    },
+    {
+      "recipeIngredientId": "ing-nellik",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-nellik",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Hel nellik er samme krydder som «Nellik».",
+      "stateNormalization": "hel"
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-ris",
+      "decision": "create_new",
+      "proposedNameNb": "Kokt ris",
+      "categories": [
+        "korn"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kilden måler risen ferdig kokt. Kandidaten «Ris» gjelder tørr ris, som har omtrent tre ganger så mye energi per gram, så de to skal ikke slås sammen.",
+      "stateNormalization": "kokt",
+      "reviewFlags": [
+        "«Ris» (ing-kokt-ris) har tall for tørr ris; kan slås sammen bare hvis mengden regnes om til tørr vekt"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-svarte-bonner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-svarte-bonner",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Hermetiske svarte bønner; raden er hentet fra den hermetiske matvaren."
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-tomater",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hermetiske-tomater",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Hermetiske tomater med litt grønn chili. Tomat er nesten hele innholdet.",
+      "reviewFlags": [
+        "Boksen inneholder også grønn chili"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-spisskummen",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-spisskummen",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

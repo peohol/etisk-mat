@@ -1,0 +1,28 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren (omtrent 55) har bare 29 % sikkerhet. Mandler, cashewnøtter og rosiner har ikke egne klimatall ennå, og nøtter kan ha høyt vannforbruk. Skåren kan endre seg når tallene kommer."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Pepperkornene og kanelstangen mangler vekt og er ikke med i skårene. De kokes med for smakens skyld og tas ut før servering, så det betyr lite for tallene."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Mandler, cashewnøtter og rosiner er oppgitt i spiseskjeer, så vekten avhenger av hvor fint de er hakket."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "All oljen er regnet med, også det som blir igjen i pannen når tofuen og nøttene løftes ut. Saltet har ingen mengde i kilden, så saltinnholdet er for lavt."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir 1–2 porsjoner. Tallene per porsjon gjelder to porsjoner, og er omtrent dobbelt så høye hvis retten spises av én."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

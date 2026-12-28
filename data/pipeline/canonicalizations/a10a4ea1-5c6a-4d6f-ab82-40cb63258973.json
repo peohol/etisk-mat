@@ -1,0 +1,61 @@
+{
+  "candidateId": "a10a4ea1-5c6a-4d6f-ab82-40cb63258973",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-laks",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Oppdrettslaks eller annen fersk laks treffer «Laks».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-kokt-ris",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Jasminris er en rissort. Kandidaten «Ris» gjelder tørr, hvit ris, og linjen er også målt tørr.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-creme-fraiche",
+      "decision": "create_new",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Syrnet fløte. Finnes ikke blant kandidatene, og er en annen vare enn «Kremfløte» og «Yoghurt naturell».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-sterk-chilisaus",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«Hot sauce» er sterk chilisaus, ikke «Søt chilisaus».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-gulrot",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-erter",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Frosne grønne erter treffer «Erter».",
+      "reviewFlags": []
+    }
+  ]
+}

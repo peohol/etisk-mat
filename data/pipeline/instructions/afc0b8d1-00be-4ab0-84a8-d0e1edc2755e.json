@@ -2,32 +2,11 @@
   "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e",
   "instructions": [
     {
-      "issueId": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-ill_defined_quantity-line8",
-      "action": "accept_unspecified",
-      "instruction": "Pepper står ikke i ingredienslisten, men steget i kilden sier «Season with pepper», uten mengde. Det brukes bare til å smake til. Regelen 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Steget i kilden sier «Season with pepper» uten mengde, og pepperen brukes bare til å smake til. Peders regel lar det stå uten mengde.",
-      "context": "Uklar/uspesifisert mengde (linje 9)",
-      "recordedAt": "2026-12-28T20:48:59.07+00:00"
-    },
-    {
       "issueId": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-unused_equipment-saks",
       "action": "dismiss",
       "instruction": "Falsk alarm. Saksen brukes i steget «Klipp til 4 ark aluminiumsfolie på omtrent 50 cm», men sjekken leter etter ordet «saks». Utstyrslisten og stegene er riktige. Kontroll: Steget «Klipp til 4 ark aluminiumsfolie» krever saks, så utstyret brukes. Falsk alarm, og ingenting i oppskriften skal endres.",
       "context": "Ubrukt utstyr/beholder: Saks",
       "recordedAt": "2026-12-28T20:49:29.39+00:00"
-    },
-    {
-      "issueId": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_weight-line1",
-      "action": "requeue",
-      "instruction": "Appelsinskall har nå en godkjent vekt per volum, lånt fra revet pepperrot (0,2667 g/ml, regel 64783367). 4 ts (20 ml) blir ca. 5,3 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 0,267 g/ml er godkjent i egen kontroll. Kilden sier 4 tsp revet appelsinskall = 20 ml, som gir ca. 5,3 g. Ny kjøring er riktig steg.",
-      "context": "Mangler vekt (linje 2)",
-      "recordedAt": "2026-12-28T20:52:01.093+00:00"
-    },
-    {
-      "issueId": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_weight-line4",
-      "action": "requeue",
-      "instruction": "Cherrytomat har nå en godkjent vekt per volum, lånt fra moreller (0,6 g/ml, regel 64783367). 948 ml blir ca. 569 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 0,6 g/ml er godkjent i egen kontroll. Kilden sier 4 cups cherrytomater, delt i to = 948 ml, som gir ca. 569 g, 142 g per person. Ny kjøring er riktig steg.",
-      "context": "Mangler vekt (linje 5)",
-      "recordedAt": "2026-12-28T20:52:05.773+00:00"
     }
   ]
 }

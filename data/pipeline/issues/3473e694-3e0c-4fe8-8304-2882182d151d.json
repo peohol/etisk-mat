@@ -1,0 +1,196 @@
+{
+  "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+  "issues": [
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_weight-line7",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 7,
+      "explanation": "«Pepper» er ikke med i skårene: mengden er «4 pepperkorn», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "4 peppercorns"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_weight-line8",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-kanel",
+      "linePosition": 8,
+      "explanation": "«Kanel» er ikke med i skårene: mengden er «1 bit», og vi vet ikke hva det veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "1-inch piece cinnamon stick"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-ill_defined_quantity-line11",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 11,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-unused_equipment-malebeger",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "equipmentName": "Målebeger",
+      "explanation": "Utstyret «Målebeger» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_environment-line3",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-mandler",
+      "linePosition": 3,
+      "explanation": "Ingrediensen på linje 4 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_environment-line4",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-cashewnotter",
+      "linePosition": 4,
+      "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_environment-line5",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-rosiner",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_environment-line9",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-nellik",
+      "linePosition": 9,
+      "explanation": "Ingrediensen på linje 10 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_price-line1",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-tofu",
+      "linePosition": 1,
+      "explanation": "Ingrediensen på linje 2 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_price-line3",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-mandler",
+      "linePosition": 3,
+      "explanation": "Ingrediensen på linje 4 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_price-line4",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-cashewnotter",
+      "linePosition": 4,
+      "explanation": "Ingrediensen på linje 5 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_price-line5",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-rosiner",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_price-line9",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "ingredientId": "ing-mvt-nellik",
+      "linePosition": 9,
+      "explanation": "Ingrediensen på linje 10 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_ingredient-stekefett",
+      "kind": "missing_ingredient",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "explanation": "Oppskriften steker i fett som ikke står på ingredienslisten. Legg til linjen fra kilden, eller avvis hvis fettet alt er med.",
+      "context": {
+        "steps": [
+          "Ha innholdet i nøttebollen i den samme oljen i stekepannen. Stek til nøttene er gylne og rosinene har svellet, og ta pannen av varmen."
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    },
+    {
+      "id": "issue-3473e694-3e0c-4fe8-8304-2882182d151d-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 2 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 7,
+        "resolvedLines": 7,
+        "unresolvedMassLines": 2
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T21:21:51.054Z"
+    }
+  ]
+}

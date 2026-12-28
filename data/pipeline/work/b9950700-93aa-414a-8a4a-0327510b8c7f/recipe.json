@@ -64,7 +64,10 @@
       "optional": false,
       "sourceLines": [
         "2 tablespoons avocado oil or olive oil"
-      ]
+      ],
+      "coating": {
+        "role": "crumb_mix"
+      }
     },
     {
       "ingredientId": "ing-mvt-salt",
@@ -361,7 +364,7 @@
       "id": "s-5",
       "order": 5,
       "kind": "prep",
-      "text": "Pisk egget lett i en dyp tallerken til egg.",
+      "text": "Pisk egget lett med en gaffel i en dyp tallerken til egg.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 7,
@@ -593,5 +596,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:20.357Z",
-  "updatedAt": "2026-12-28T20:55:06.119Z"
+  "updatedAt": "2026-12-28T21:22:32.678Z"
 }

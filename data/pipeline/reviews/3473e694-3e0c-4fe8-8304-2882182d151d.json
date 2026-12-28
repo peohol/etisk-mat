@@ -1,0 +1,45 @@
+{
+  "candidateId": "3473e694-3e0c-4fe8-8304-2882182d151d",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren (omtrent 55) har bare 29 % sikkerhet. Mandler, cashewnøtter og rosiner har ikke egne klimatall ennå, og nøtter kan ha høyt vannforbruk. Skåren kan endre seg når tallene kommer."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Pepperkornene og kanelstangen mangler vekt og er ikke med i skårene. De kokes med for smakens skyld og tas ut før servering, så det betyr lite for tallene."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Mandler, cashewnøtter og rosiner er oppgitt i spiseskjeer, så vekten avhenger av hvor fint de er hakket."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "All oljen er regnet med, også det som blir igjen i pannen når tofuen og nøttene løftes ut. Saltet har ingen mengde i kilden, så saltinnholdet er for lavt."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir 1–2 porsjoner. Tallene per porsjon gjelder to porsjoner, og er omtrent dobbelt så høye hvis retten spises av én."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Mangler vekt (linje 8)",
+      "Mangler vekt (linje 9)",
+      "Uklar/uspesifisert mengde (linje 12)",
+      "Ubrukt utstyr/beholder: Målebeger",
+      "Ingrediens mangler på listen"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.28852974828375305 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

@@ -582,5 +582,53 @@
     "canonicalName": "Hermetisk mais",
     "category": "grønnsak",
     "rationale": "Auto-hentet fra Matvaretabellen («Mais, hermetisk», matvarekode 06.736). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.107",
+    "ingredientId": "ing-mvt-mandler",
+    "slug": "mandler",
+    "canonicalName": "Mandler",
+    "category": "nøtter_frø",
+    "rationale": "Auto-hentet fra Matvaretabellen («Mandler», matvarekode 06.107). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.582",
+    "ingredientId": "ing-mvt-cashewnotter",
+    "slug": "cashewnotter",
+    "canonicalName": "Cashewnøtter",
+    "category": "nøtter_frø",
+    "rationale": "Auto-hentet fra Matvaretabellen («Cashewnøtter», matvarekode 06.582). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.549",
+    "ingredientId": "ing-mvt-rosiner",
+    "slug": "rosiner",
+    "canonicalName": "Rosiner",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Rosiner», matvarekode 06.549). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.162",
+    "ingredientId": "ing-mvt-nellik",
+    "slug": "nellik",
+    "canonicalName": "Nellik",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Nellik, malt», matvarekode 06.162). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.117",
+    "ingredientId": "ing-mvt-pepperrot",
+    "slug": "pepperrot",
+    "canonicalName": "Pepperrot",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Pepperrot, rå», matvarekode 06.117). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.550",
+    "ingredientId": "ing-mvt-sitron",
+    "slug": "sitron",
+    "canonicalName": "Sitron",
+    "category": "frukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Sitron, rå», matvarekode 06.550). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

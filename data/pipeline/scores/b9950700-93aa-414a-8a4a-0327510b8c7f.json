@@ -6,18 +6,18 @@
       "subjectId": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 71.94922463141503,
-      "confidence": 0.38269829849844644,
+      "value": 74.05219306265897,
+      "confidence": 0.38268753555972707,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-28T20:53:49.717Z",
+      "computedAt": "2026-12-28T21:22:15.062Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 17.393187343019694,
-            "value": 49.69482098005627,
+            "contribution": 18.59801850155865,
+            "value": 53.137195718739,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-40e3b6647103-g-fiber",
@@ -117,12 +117,12 @@
               "ev-mvt-db-c7df7321c5aa-µg-selenium",
               "ev-mvt-02-001-µg-selenium"
             ],
-            "note": "Delskår 49.7/100 (rettens profil per 100 g: fiber 0.711919708210307 g/100 g → 11.9/100; fiber 0.36 g/100 kcal → 11.9/100; protein 7.66 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 75.0/100); renormalisert andel 35 %"
+            "note": "Delskår 53.1/100 (rettens profil per 100 g: fiber 0.7495599755741543 g/100 g → 12.5/100; fiber 0.46 g/100 kcal → 15.3/100; protein 9.86 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 84.8/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 31.535426477900295,
-            "value": 90.10121850828656,
+            "contribution": 32.406519853315096,
+            "value": 92.59005672375741,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-40e3b6647103-g-salt",
@@ -150,12 +150,12 @@
               "ev-mvt-db-c7df7321c5aa-kcal",
               "ev-mvt-02-001-kcal"
             ],
-            "note": "Delskår 90.1/100 (rettens profil per 100 g: salt 0.30341661911024 g/100 g → −9.1, salt 0.50 g/porsjon → −14.9; mettet fett 1.8751829888593905 g/100 g → −18.8; tilsatt sukker 0.022541746271989682 g/100 g → −0.1; energitetthet 199.88934756717865 kcal/100 g → 88.8/100); renormalisert andel 35 %"
+            "note": "Delskår 92.6/100 (rettens profil per 100 g: salt 0.3194587128101805 g/100 g → −9.6, salt 0.50 g/porsjon → −14.9; mettet fett 1.234125649423805 g/100 g → −12.3; tilsatt sukker 0.02373356235284898 g/100 g → −0.1; energitetthet 163.2964148213942 kcal/100 g → 94.3/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 15.886464469031617,
-            "value": 79.43232234515808,
+            "contribution": 15.800672834505736,
+            "value": 79.00336417252868,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-db-40e3b6647103-g-carbohydrate",
@@ -189,15 +189,15 @@
               "ev-mvt-db-c7df7321c5aa-g-saturated-fat",
               "ev-mvt-02-001-g-saturated-fat"
             ],
-            "note": "Delskår 79.4/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 10.3 % → 51.3; sukker/karbo 2.8 % → 97.2); fettkvalitet (mettet/totalt fett 15.4 % → 84.6/100)); renormalisert andel 20 %"
+            "note": "Delskår 79.0/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 10.3 % → 51.3; sukker/karbo 2.8 % → 97.2); fettkvalitet (mettet/totalt fett 16.2 % → 83.8/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 7.134146341463415,
-            "value": 71.34146341463415,
+            "contribution": 7.246981873279497,
+            "value": 72.46981873279496,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 71.3/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 71.3/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 72.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 72.5/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -368,18 +368,18 @@
       "subjectId": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 52.347347787419544,
-      "confidence": 0.4774390243902442,
+      "value": 54.118736509478666,
+      "confidence": 0.466367568072952,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-28T20:53:49.717Z",
+      "computedAt": "2026-12-28T21:22:15.062Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 11.94856270691119,
-            "value": 43.014825744880284,
+            "contribution": 11.902458460549687,
+            "value": 42.84885045797887,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-brodsmuler",
@@ -389,12 +389,12 @@
               "ev-agb-fb-co2e-ing-lysing",
               "ev-pn-co2e-ing-mvt-egg"
             ],
-            "note": "Delskår 43.0/100 (rettens massevektede intensitet: 6.2063 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 42.8/100 (rettens massevektede intensitet: 6.247872 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 7.537987274517649,
-            "value": 45.2279236471059,
+            "contribution": 8.53494758614857,
+            "value": 51.209685516891426,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-brodsmuler",
@@ -403,12 +403,12 @@
               "ev-pn-land-ing-mvt-olivenolje",
               "ev-pn-land-ing-mvt-egg"
             ],
-            "note": "Delskår 45.2/100 (rettens massevektede intensitet: 9.727595 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 51.2/100 (rettens massevektede intensitet: 7.278645 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 6.682168737522827,
-            "value": 60.13951863770544,
+            "contribution": 6.74607830099927,
+            "value": 60.71470470899343,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-fb-ecotox-ing-brodsmuler",
@@ -418,12 +418,12 @@
               "ev-agb-fb-ecotox-ing-lysing",
               "ev-agb-ecotox-ing-mvt-egg"
             ],
-            "note": "Delskår 60.1/100 (rettens massevektede intensitet: 46.227663 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 60.7/100 (rettens massevektede intensitet: 44.843892 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 2.837729125826505,
-            "value": 25.539562132438547,
+            "contribution": 3.834436343544542,
+            "value": 34.50992709190088,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-brodsmuler",
@@ -433,12 +433,12 @@
               "ev-agb-fb-watersc-ing-lysing",
               "ev-pn-watersc-ing-mvt-egg"
             ],
-            "note": "Delskår 25.5/100 (rettens massevektede intensitet: 24172.513389 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 34.5/100 (rettens massevektede intensitet: 16066.905065 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 15.390625,
-            "value": 69.2578125,
+            "contribution": 15.038081599518392,
+            "value": 67.67136719783277,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-brodsmuler",
@@ -447,12 +447,12 @@
               "ev-deduce-bio-ing-mvt-olivenolje",
               "ev-deduce-bio-ing-mvt-egg"
             ],
-            "note": "Delskår 69.3/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 69.3/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 67.7/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 67.7/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 7.950274942641376,
-            "value": 71.55247448377239,
+            "contribution": 8.062734218718205,
+            "value": 72.56460796846385,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-brodsmuler",
@@ -466,7 +466,7 @@
               "ev-pn-po4e-ing-mvt-olivenolje",
               "ev-pn-po4e-ing-mvt-egg"
             ],
-            "note": "Delskår 71.6/100 (rettens massevektede intensitet: snitt av 36.358559 g SO2e/kg → 100 − 15·log2(1 + v/10) og 19.90046 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 72.6/100 (rettens massevektede intensitet: snitt av 36.178172 g SO2e/kg → 100 − 15·log2(1 + v/10) og 17.33674 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -522,37 +522,37 @@
       "subjectId": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 69.18596044845545,
+      "value": 61.339896762195856,
       "confidence": 0.06259251850370073,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-28T20:53:49.717Z",
+      "computedAt": "2026-12-28T21:22:15.062Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 38.1 % av kaloriene og trekker skåren til 69.2/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 49.1 % av kaloriene og trekker skåren til 61.3/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.6187677371498135,
+            "contribution": 0.5086646401002937,
             "value": 100,
-            "weight": 0.618768,
+            "weight": 0.508665,
             "evidenceIds": [],
-            "note": "kaloriandel 61.9 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 50.9 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Lysing",
-            "contribution": 0.11459371140743846,
+            "contribution": 0.14768934301539616,
             "value": 20,
-            "weight": 0.256239,
+            "weight": 0.330243,
             "evidenceIds": [],
-            "note": "kaloriandel 25.6 % × √(velferd 20.0/100) = 0.1146 (welfare@1.0.0, confidence 0.00)"
+            "note": "kaloriandel 33.0 % × √(velferd 20.0/100) = 0.1477 (welfare@1.0.0, confidence 0.00)"
           },
           {
             "label": "Egg",
-            "contribution": 0.09841953492611347,
+            "contribution": 0.12684392777398965,
             "value": 62,
-            "weight": 0.124993,
+            "weight": 0.161092,
             "evidenceIds": [],
-            "note": "kaloriandel 12.5 % × √(velferd 62.0/100) = 0.0984 (welfare@1.0.0, confidence 0.35)"
+            "note": "kaloriandel 16.1 % × √(velferd 62.0/100) = 0.1268 (welfare@1.0.0, confidence 0.35)"
           }
         ],
         "evidenceIds": [
@@ -575,37 +575,37 @@
       "subjectId": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 63.49320726600682,
-      "confidence": 0.21941235485205282,
+      "value": 62.12166949721591,
+      "confidence": 0.2176161205389293,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-28T20:53:49.717Z",
+      "computedAt": "2026-12-28T21:22:15.062Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 71.94922463141503,
-            "value": 71.94922463141503,
+            "contribution": 74.05219306265897,
+            "value": 74.05219306265897,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "71.9/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "74.1/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 52.347347787419544,
-            "value": 52.347347787419544,
+            "contribution": 54.118736509478666,
+            "value": 54.118736509478666,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "52.3/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "54.1/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 69.18596044845545,
-            "value": 69.18596044845545,
+            "contribution": 61.339896762195856,
+            "value": 61.339896762195856,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "69.2/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "61.3/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],

@@ -1,0 +1,129 @@
+{
+  "id": "recipe-frikadeller-av-kalv-og-svin",
+  "title": "Frikadeller av kalv og svin",
+  "slug": "frikadeller-av-kalv-og-svin",
+  "description": "Danske kjøttkaker av kalvekjøtt og svinekjøtt, stekt i smør.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kalvekjott",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "form": "kvernet",
+      "sourceLines": [
+        "250 grams (about 0.5 lb) ground veal"
+      ]
+    },
+    {
+      "ingredientId": "ing-svinekjott",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "form": "kvernet",
+      "sourceLines": [
+        "250 grams ground pork"
+      ]
+    },
+    {
+      "ingredientId": "ing-egg",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "stort",
+      "sourceLines": [
+        "1 large egg"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "sourceLines": [
+        "1 onion, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-brodsmuler",
+      "displayQuantity": 178,
+      "displayUnit": "ml",
+      "canonicalQuantity": 178,
+      "canonicalUnit": "ml",
+      "note": "omtrent 20 % av volumet",
+      "sourceLines": [
+        "20% by volume (about ¾ cup) of bread crumbs"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "unspecifiedQuantity": true,
+      "form": "finhakket",
+      "optional": true,
+      "note": "etter ønske",
+      "sourceLines": [
+        "Minced garlic (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-persille",
+      "unspecifiedQuantity": true,
+      "form": "malt",
+      "note": "etter smak",
+      "sourceLines": [
+        "Ground parsley to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-smor",
+      "unspecifiedQuantity": true,
+      "note": "rikelig, til steking",
+      "sourceLines": [
+        "Butter"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Finhakk løken, og eventuelt hvitløken."
+  ],
+  "cookingSteps": [
+    "Bland kalvekjøtt, svinekjøtt, egg, løk, brødsmuler, pepper, salt, hvitløk og persille i en bolle.",
+    "Form blandingen til små, flate kaker.",
+    "Stek kakene i rikelig med smør i en varm stekepanne, til de er gjennomstekt."
+  ],
+  "steps": [
+    "Finhakk løken, og eventuelt hvitløken.",
+    "Bland kalvekjøtt, svinekjøtt, egg, løk, brødsmuler, pepper, salt, hvitløk og persille i en bolle.",
+    "Form blandingen til små, flate kaker.",
+    "Stek kakene i rikelig med smør i en varm stekepanne, til de er gjennomstekt."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "tags": [
+    "dansk"
+  ]
+}
