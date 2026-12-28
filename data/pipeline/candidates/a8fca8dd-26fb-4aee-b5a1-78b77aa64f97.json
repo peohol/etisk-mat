@@ -1,6 +1,6 @@
 {
   "id": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_cacciatore",
@@ -21,8 +21,12 @@
     "5b46d0fb-bd86-43ed-80a0-f7b73261dced",
     "run-1798436433511-fdd97bbe-49ac-4e86-8b7b-b9051d3f4402",
     "run-1798436438612-148656d5-817d-4e6e-9dff-eaec42a73904",
-    "run-1798436450956-9b358ce7-3ae5-40db-bada-3ba4b804b806"
+    "run-1798436450956-9b358ce7-3ae5-40db-bada-3ba4b804b806",
+    "3e57c964-8530-4a48-a4cc-e435f1997dfb",
+    "run-1798437095454-ae461196-eac5-4db5-864d-6fbfd1761fb1",
+    "run-1798437116325-1e28c76b-800d-40a1-a551-2ddca318a9c2",
+    "run-1798437162969-72c3e681-ad7a-4070-a619-7c431ea9d581"
   ],
   "discoveredAt": "2026-12-28T04:20:00.052Z",
-  "statusChangedAt": "2026-12-28T05:40:51.130Z"
+  "statusChangedAt": "2026-12-28T05:52:43.167Z"
 }

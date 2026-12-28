@@ -116,6 +116,12 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall porsjoner, men «4 ea. (24 ounces) skinless wild salmon fillets», altså fire like porsjonsstykker. 672 g ÷ 4 = 168 g rå laks per person, en vanlig middagsporsjon av fisk (150–200 g). Tre porsjoner ville gitt 224 g og fem 134 g, og ingen av dem går opp med fire fileter. Leseren ser tallet som et anslag. Kontroll: Eget anslag først: kilden har fire fileter på til sammen 24 oz (ca. 680 g) og oppgir ikke antall porsjoner. Én filet per person gir ca. 170 g rå laks, en vanlig middagsporsjon. Forhåndsvisningen mangler kcal fordi flere linjer ikke har vekt ennå; mitt grove anslag er 450–550 kcal per porsjon med panering og olje, som er rimelig for en hovedrett. Kontrolleres på nytt når alle mengder er inne.
+- Mangler vekt (linje 2): Panko har fått lånt vekt etter uavhengig kontroll (25 g per dl fra 05.548), så 237 ml blir ca. 59 g. Linjen kan regnes om, og oppskriften må kjøres på nytt. Kontroll: Vekten for panko er godkjent (0,25 g/ml). 237 ml × 0,25 = 59 g. Ny kjøring er riktig løsning, og mengden i kilden («1 cup») er uendret.
+
 ## Oppskrift: Sprø ovnsbakt laks med panko
 Ingredienser (posisjon i klammer):
   [0] 4 stk Laks (villaks uten skinn og bein), kategori: fisk_skalldyr

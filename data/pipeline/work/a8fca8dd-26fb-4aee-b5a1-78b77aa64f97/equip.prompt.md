@@ -116,6 +116,12 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklart om vekten er med bein eller skall (linje 2): Kilden sier «3 lbs (1350 g), chicken parts with skin removed». «Chicken parts» er vanligvis oppdelt kylling med bein, og kilden sier uttrykkelig bare at skinnet er fjernet, ikke beina («boneless» står ikke). Stegene sier heller ikke at kjøttet skal tas av beina før koking. Vekten er derfor med bein og uten skinn. Valgt matvare: 03.332, kylling, lår uten skinn, rå, 74 % spiselig, som gir 999 g kjøtt, ca. 250 g per porsjon. Vurderte 03.292, hel uten skinn (66 %, 891 g): den regner med ryggskroget, som vanligvis ikke er med i stykker. Vurderte også 03.334, underlår (66 %), 03.333, overlår (82 %), og 03.205, filet (100 %, uten bein). Lår passer best til stykker som koker lenge i saktekoker, og andelen ligger midt mellom overlår og underlår. Usikkert: kilden sier ikke hvilke stykker det er. Kontroll: Kilden lest: «chicken parts with skin removed», ingen omtale av beinfritt, og stegene har kyllingen rett i saktekokeren. Vekten er derfor med bein, uten skinn. Eget anslag før begrunnelsen ble lest: blandede stykker uten skinn ca. 70–80 % kjøtt (Matvaretabellen: overlår 82, underlår 66, lår 74, hel med skrog 66). Andelene for rader uten skinn gjelder vekt uten skinn (hel: 785 g uten skinn mot 990 g med), så skinnet trekkes ikke fra to ganger. 74 % gir 999 g kjøtt, ca. 250 g per porsjon. 66 % ville regnet med ryggskrog og gitt 891 g, 11 % lavere. Usikkert hvilke stykker kilden mener.
+- Mangler vekt (linje 13): Sukkerkulør har fått lånt vekt etter uavhengig kontroll (115 g per dl fra soyasaus, 10.126), så ½ ts blir ca. 3 g. Linjen kan regnes om, og oppskriften må kjøres på nytt. Kontroll: Vekten for sukkerkulør er godkjent (1,15 g/ml), og avgjørelsen om kylling med bein er godkjent før denne. ½ ts = 2,5 ml gir 2,9 g. Ny kjøring er riktig løsning, og mengden i kilden er uendret.
+
 ## Oppskrift: Italiensk kyllinggryte med tomat og sopp
 Ingredienser (posisjon i klammer):
   [0] 360 ml Løk, kategori: grønnsak
