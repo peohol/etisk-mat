@@ -896,6 +896,7 @@ export function recipeUnresolvedWeightLines(
         slug: ingredient?.slug ?? line.ingredientId,
         category: ingredient?.category ?? "annet",
         reason: line.reason,
+        wholeSpice: line.negligible === true,
       };
     },
   );
@@ -975,6 +976,8 @@ export interface UnresolvedWeightLine {
   category: string;
   /** `missing_canonical_mass` = telt vare uten kjent vekt per stykk; `missing_density` = volum uten tetthet. */
   reason: string;
+  /** Telt helt krydder som tas ut før servering, uten kjent vekt per stykk. */
+  wholeSpice: boolean;
 }
 
 /**

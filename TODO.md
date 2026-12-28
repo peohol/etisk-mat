@@ -115,6 +115,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       neste kjøring ([#924](https://github.com/peohol/etisk-mat/issues/924)).
 - [x] Bare egget i challah teller i dyrevelferden, og leseren får vite det når en sammensatt vare teller som helt
       animalsk ([#928](https://github.com/peohol/etisk-mat/issues/928)).
+- [x] Pepperkorn, kanelstang og kardemommekapsler i stykk kjennes igjen på linjen og trenger ikke vekt
+      ([#933](https://github.com/peohol/etisk-mat/issues/933)). Risen med tofu må kjøres på nytt.
 - [x] Hermetisk mais er en egen ingrediens fra Matvaretabellen 06.736, og en hermetisk linje får den hermetiske varen
       når begge finnes ([#913](https://github.com/peohol/etisk-mat/issues/913)).
 - [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med

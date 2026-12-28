@@ -428,7 +428,8 @@ export function resolveRecipeMassLines(
       const negligible =
         reason === "missing_canonical_mass" &&
         ingredient !== undefined &&
-        isWholeSpiceRemovedBeforeServing(ingredient.canonicalName, ingredient.slug);
+        line !== undefined &&
+        isWholeSpiceRemovedBeforeServing(ingredient, line);
       unresolvedMassLines.push({
         ingredientId: result.ingredientId,
         lineIndex: i,

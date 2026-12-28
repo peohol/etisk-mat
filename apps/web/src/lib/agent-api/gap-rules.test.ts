@@ -147,33 +147,26 @@ describe("regler om hele krydder og «ikke aktuelt» (ADR 0190 pkt. 8–9)", () 
 
   it("helt krydder i stykk slipper vekt bare i kategorien regelen gjelder", () => {
     const rule = herbRule({ categories: ["krydder_urter"] }, ["counted_spice_without_weight"]);
-    expect(ruleAllowsCountedSpiceWithoutWeight([rule], BAY)).toBe(true);
-    expect(ruleAllowsCountedSpiceWithoutWeight([rule], DILL)).toBe(false);
+    const spice = { ...BAY, wholeSpice: true };
+    expect(ruleAllowsCountedSpiceWithoutWeight([rule], spice)).toBe(true);
+    expect(ruleAllowsCountedSpiceWithoutWeight([rule], { ...DILL, wholeSpice: true })).toBe(false);
     // Telte ferske urter i samme kategori spises og skal fortsatt ha vekt.
     const basil = {
       ingredientId: "ing-mvt-basilikum",
       slug: "basilikum",
       category: "krydder_urter",
     };
-    expect(ruleAllowsCountedSpiceWithoutWeight([rule], { ...basil, name: "Basilikum" })).toBe(
+    expect(ruleAllowsCountedSpiceWithoutWeight([rule], { ...basil, wholeSpice: false })).toBe(
       false,
     );
     expect(
-      ruleAllowsCountedSpiceWithoutWeight([rule], {
-        ingredientId: "x",
-        slug: "kanelstang",
-        category: "krydder_urter",
-        name: "Kanelstenger",
-      }),
-    ).toBe(true);
-    expect(
-      ruleAllowsCountedSpiceWithoutWeight([herbRule({ categories: ["krydder_urter"] })], BAY),
+      ruleAllowsCountedSpiceWithoutWeight([herbRule({ categories: ["krydder_urter"] })], spice),
     ).toBe(false);
   });
 
   it("«1 stk dill» trenger fortsatt vekt når dill er krydder og urter (#608, regel 4ea97974)", () => {
     const rule = herbRule({ categories: ["krydder_urter"] }, ["counted_spice_without_weight"]);
-    const dill = { ...DILL, category: "krydder_urter", name: "Dill" };
+    const dill = { ...DILL, category: "krydder_urter", wholeSpice: false };
     expect(ruleAllowsCountedSpiceWithoutWeight([rule], dill)).toBe(false);
   });
 
