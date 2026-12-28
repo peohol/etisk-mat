@@ -13,12 +13,15 @@ const SOURCE = {
   reliabilityTier: "unknown",
 };
 
-function ing(id: string, opts: { density?: number } = {}): Ingredient {
+function ing(
+  id: string,
+  opts: { density?: number; category?: Ingredient["category"] } = {},
+): Ingredient {
   return Ingredient.parse({
     id,
     canonicalName: id,
     slug: id,
-    category: "annet",
+    category: opts.category ?? "annet",
     ...(opts.density !== undefined ? { densityGramPerMl: opts.density } : {}),
     evidenceIds: [],
     isExampleData: true,
@@ -377,5 +380,54 @@ describe("næring «ikke aktuelt» (#884)", () => {
     const r = run(unweighed, ingredients, evidence, 1, notApplicable);
     expect(r.massComplete).toBe(true);
     expect(energyBaseForScaling(r)).toEqual({ baseKcalPerServing: 200, isEstimate: false });
+  });
+});
+
+describe("«ikke aktuelt» for sauser og smakstilsetninger gjelder bare smaksmengder (#890)", () => {
+  const evidence = [nut("mat", "kcal", 200), nut("mat", "g_salt", 1)];
+  const notApplicable = new Set(["sennep"]);
+  /** 100 g mat og sennep: 1 ts = 5 ml, 1 ss = 15 ml. */
+  const dish = (
+    sennep: Record<string, unknown>[],
+    opts: Parameters<typeof ing>[1] = { density: 1.05, category: "sauser_smakstilsetninger" },
+  ) =>
+    run(
+      [line("mat", "g", 100), ...sennep],
+      [ing("mat"), ing("sennep", opts)],
+      evidence,
+      1,
+      notApplicable,
+    );
+  const isComplete = (r: ReturnType<typeof run>) =>
+    r.massComplete &&
+    r.energyPerServing.kcal?.complete === true &&
+    r.nutrientsPerServing.g_salt?.complete === true;
+
+  it("teller som 0 til og med 1 ss, og som manglende over", () => {
+    expect(isComplete(dish([line("sennep", "ml", 5)]))).toBe(true);
+    expect(isComplete(dish([line("sennep", "ml", 15)]))).toBe(true);
+    expect(isComplete(dish([line("sennep", "g", 15)]))).toBe(true);
+    expect(isComplete(dish([line("sennep", "ml", 30)]))).toBe(false);
+    expect(isComplete(dish([line("sennep", "g", 16)]))).toBe(false);
+  });
+
+  it("summerer linjene med samme ingrediens", () => {
+    expect(isComplete(dish([line("sennep", "ml", 10), line("sennep", "ml", 10)]))).toBe(false);
+  });
+
+  it("uten tetthet gjelder samme grense, så 2 ss uten vekt blir ikke skjult", () => {
+    const noDensity = { category: "sauser_smakstilsetninger" } as const;
+    expect(isComplete(dish([line("sennep", "ml", 5)], noDensity))).toBe(true);
+    expect(isComplete(dish([line("sennep", "ml", 30)], noDensity))).toBe(false);
+  });
+
+  it("en linje uten mengde er uendret", () => {
+    const toTaste = { ingredientId: "sennep", unspecifiedQuantity: true, optional: false };
+    expect(isComplete(dish([toTaste]))).toBe(true);
+    expect(isComplete(dish([toTaste, line("sennep", "ml", 30)]))).toBe(false);
+  });
+
+  it("andre kategorier er uendret", () => {
+    expect(isComplete(dish([line("sennep", "ml", 30)], { density: 1.05 }))).toBe(true);
   });
 });

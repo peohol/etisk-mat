@@ -20,7 +20,7 @@ import { listAllTasks } from "./taskHold";
 
 /** Hva merkingen betyr og når den kan brukes: samme ord til den som merker og den som kontrollerer. */
 const NOT_APPLICABLE_RULE =
-  "Når merkingen er godkjent, teller ingrediensen som bidrag 0 i energi, næring, klima og pris, og summen vises som fullstendig. Merkingen kan derfor bare brukes når bidraget er null eller ubetydelig i ALLE oppskrifter ingrediensen brukes i. At data mangler eller ikke finnes i kildene, er ikke grunn nok: da skal hullet stå åpent.";
+  "Når merkingen er godkjent, teller ingrediensen som bidrag 0 i energi, næring, klima og pris, og summen vises som fullstendig. Næring for sauser og smakstilsetninger teller bare slik opptil 1 ss per oppskrift; over det vises næringen som ufullstendig. Merkingen kan derfor bare brukes når bidraget er null eller ubetydelig i ALLE oppskrifter ingrediensen brukes i. At data mangler eller ikke finnes i kildene, er ikke grunn nok: da skal hullet stå åpent.";
 
 export type NotApplicableChangeOutcome =
   | { ok: true; mark: GapNotApplicableMark | null }

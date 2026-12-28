@@ -67,6 +67,10 @@ for Kunnskap. Kunnskap ba om endringen i #620.
     så salt, vann og tørket krydder er dekket også uten databasen. Kan ikke merkingene leses, vises summene som
     delsummer. Skårene endres ikke. En merking som venter på kontroll, teller ikke.
     En `negligible`-merking gjelder alle oppskrifter uansett mengde, så kontrolløren må se på alle bruk av varen.
+    **Unntak (#890):** for næring i kategorien `sauser_smakstilsetninger` gjelder merkingen bare til og med 1 ss
+    (15 ml eller 15 g) av varen per oppskrift, for regel efd46982 gjelder «teskjemengder». Er mengden større,
+    eller kan den ikke måles, er næringen ufullstendig. Linjer uten mengde er uendret. Klima og pris har ingen
+    mengdegrense.
 11. **Fasittesten regner med det samme ingrediensgrunnlaget som live-appen** (datalån, Matvaretabellen-rader,
     «ikke aktuelt» og slettede utlånere), eksportert til `docs/scoring/fasit/grunnlag/ingredienser.json`.
 
