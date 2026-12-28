@@ -16,13 +16,10 @@
     },
     {
       "recipeIngredientId": "ing-gronnsakskraft",
-      "decision": "create_new",
-      "proposedNameNb": "Grønnsakskraft",
-      "categories": [
-        "annet"
-      ],
-      "mergeConfidence": 0.92,
-      "mergeReason": "Grønnsakskraft finnes ikke blant kandidatene.",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-gronnsakskraft",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Vegetable broth er grønnsakskraft, som alt finnes i korpuset.",
       "aliasesToAdd": [
         "vegetable broth",
         "grønnsaksbuljong"

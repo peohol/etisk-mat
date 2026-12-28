@@ -4,14 +4,17 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import type { IsoDate } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
-import { markCooked, undoCooked } from "@/app/kalender/actions";
+import { markCooked, undoCooked, type MovedWhenCooked } from "@/app/kalender/actions";
 import { useCalendarAction } from "@/components/calendar/useCalendarAction";
+import { formatDay } from "@/lib/meal-calendar/dates";
 
 /* Registreringen når en planlagt rett er ferdig: skjer av seg selv på «Ferdig!», og kan angres. */
 
 export interface PlannedCooking {
   /** Retten i kalenderen. */
   dishId: string;
+  /** Oppskriften som lages. Er retten byttet ut i kalenderen imens, registreres den ikke. */
+  recipeId: string;
   /** Dagen matlagingen startet. */
   cookedOn: IsoDate;
 }
@@ -23,6 +26,8 @@ interface CookedRegistration {
   outcome: Outcome | null;
   pending: boolean;
   error: string | null;
+  /** Satt når retten var planlagt til en senere dag. */
+  moved: MovedWhenCooked | null;
   register(): void;
   undo(): void;
 }
@@ -31,19 +36,22 @@ interface CookedRegistration {
 export function useCookedRegistration(planned: PlannedCooking | null): CookedRegistration {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [cookedId, setCookedId] = useState<string | null>(null);
+  const [moved, setMoved] = useState<MovedWhenCooked | null>(null);
   const { pending, error, run } = useCalendarAction();
 
   const registerNow = () => {
     if (!planned) return;
-    run(() => markCooked(planned.dishId, planned.cookedOn), {
+    run(() => markCooked(planned.dishId, planned.recipeId, planned.cookedOn), {
       onSuccess: (result) => {
         setCookedId(result.cookedId ?? null);
+        setMoved(result.moved ?? null);
         setOutcome("registered");
       },
     });
   };
   const undo = () => {
-    if (cookedId) run(() => undoCooked(cookedId), { onSuccess: () => setOutcome("undone") });
+    if (!cookedId) return;
+    run(() => undoCooked(cookedId, moved?.moves), { onSuccess: () => setOutcome("undone") });
   };
 
   // Endres ikke underveis, så matlagingsmodusen kan bruke `register` uten å starte effektene sine på nytt.
@@ -51,10 +59,17 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
   latest.current = registerNow;
   const register = useCallback(() => latest.current(), []);
 
-  return { outcome, pending, error, register, undo };
+  return { outcome, pending, error, moved, register, undo };
 }
 
-export function CookedReceipt({ outcome, pending, error, register, undo }: CookedRegistration) {
+export function CookedReceipt({
+  outcome,
+  pending,
+  error,
+  moved,
+  register,
+  undo,
+}: CookedRegistration) {
   const registered = outcome === "registered";
   return (
     <div className="emd-receipt">
@@ -69,6 +84,16 @@ export function CookedReceipt({ outcome, pending, error, register, undo }: Cooke
           "Registreringen er angret"
         ) : null}
       </p>
+      {registered && moved ? (
+        <p className="em-muted emd-receipt__moved">
+          {moved.swappedWith
+            ? `Rettene har byttet dag. ${moved.swappedWith.title} ligger nå på ${formatDay(moved.swappedWith.date)}.`
+            : "Retten er flyttet til dagen du laget den."}{" "}
+          <Link href="/kalender" className="em-link">
+            Se kalenderen
+          </Link>
+        </p>
+      ) : null}
       {error ? (
         <p className="em-formerror" role="alert">
           {error}

@@ -29,13 +29,12 @@ describe("rettene i kalenderen", () => {
     date: "2026-12-28",
     meal: "middag" as const,
     recipeId: "rec-falafel",
+    locked: false,
     cooked: null,
   };
 
   it("sier fra når oppskriften ikke lenger er synlig, i stedet for å skjule retten", () => {
-    expect(toCalendarDishes([dish], [])).toEqual([
-      { id: dish.id, date: dish.date, cooked: null, recipe: null },
-    ]);
+    expect(toCalendarDishes([dish], [])).toEqual([{ ...dish, recipe: null }]);
   });
 
   it("henter tittel og bilde fra oppskriften", () => {
@@ -52,6 +51,9 @@ describe("kalenderen på forsiden", () => {
   const dish = (date: string, change: Partial<CalendarDish> = {}): CalendarDish => ({
     id: date,
     date,
+    meal: "middag",
+    recipeId: "rec-falafel",
+    locked: false,
     cooked: null,
     recipe: { slug: "falafel", title: "Falafel" },
     ...change,

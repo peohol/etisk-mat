@@ -20,9 +20,9 @@
     {
       "linePosition": 2,
       "ingredientId": "ing-gronnsakskraft",
-      "decision": "create_new",
-      "mergeConfidence": 0.92,
-      "mergeReason": "Grønnsakskraft finnes ikke blant kandidatene.",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Vegetable broth er grønnsakskraft, som alt finnes i korpuset.",
       "reviewFlags": []
     },
     {

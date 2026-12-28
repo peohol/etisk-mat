@@ -3,7 +3,7 @@ import Link from "next/link";
 import { addDays, IsoDate } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { LoginGate } from "@/components/LoginGate";
-import { todayInNorway } from "@/lib/meal-calendar/dates";
+import { PLANNING_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
 import { loadPlannedDishes } from "@/lib/meal-calendar/server";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { Days, DAYS_SHOWN } from "./Days";
@@ -21,7 +21,12 @@ export default async function CalendarPage({
   const today = todayInNorway();
   const [{ fra }, user] = await Promise.all([searchParams, getAuthenticatedUser()]);
   const first = IsoDate.catch(today).parse(fra);
-  const planned = user ? await loadPlannedDishes(first, DAYS_SHOWN) : null;
+  const [planned, ahead] = user
+    ? await Promise.all([
+        loadPlannedDishes(first, DAYS_SHOWN),
+        loadPlannedDishes(today, PLANNING_DAYS),
+      ])
+    : [null, null];
 
   return (
     <div className="emd-page lx-page lx-page--calendar">
@@ -52,8 +57,8 @@ export default async function CalendarPage({
           body="Legg en rett på en dag, og finn den igjen på forsiden når du skal lage mat."
           next="/kalender"
         />
-      ) : planned ? (
-        <Days first={first} today={today} planned={planned} />
+      ) : planned && ahead ? (
+        <Days first={first} today={today} planned={planned} ahead={ahead} />
       ) : (
         <p className="em-muted" style={{ fontSize: 14 }}>
           Kalenderen er ikke tilgjengelig akkurat nå. Det du har planlagt, er ikke borte. Prøv igjen

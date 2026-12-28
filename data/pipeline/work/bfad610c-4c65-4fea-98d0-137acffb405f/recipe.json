@@ -218,7 +218,7 @@
     "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
     "Sett risen til koking.",
     "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
-    "La gryten småkoke noen minutter til.",
+    "La gryten småkoke i 5–10 minutter til.",
     "Dryss over fersk koriander om du vil, og server gryten med risen."
   ],
   "steps": [
@@ -230,7 +230,7 @@
     "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
     "Sett risen til koking.",
     "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
-    "La gryten småkoke noen minutter til.",
+    "La gryten småkoke i 5–10 minutter til.",
     "Dryss over fersk koriander om du vil, og server gryten med risen."
   ],
   "source": {
@@ -240,7 +240,7 @@
     "title": "Cookbook:Chickpea Stew",
     "url": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew",
     "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-    "retrievedAt": "2026-12-28T04:19:58.612Z",
+    "retrievedAt": "2026-12-28T04:51:46.030Z",
     "retrievalMethod": "manual",
     "reliabilityTier": "medium",
     "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
@@ -262,5 +262,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T04:22:11.896Z",
-  "updatedAt": "2026-12-28T04:24:28.372Z"
+  "updatedAt": "2026-12-28T04:52:46.001Z"
 }

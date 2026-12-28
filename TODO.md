@@ -35,13 +35,17 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       det virket. Videre arbeid følger [samlet produktplan](docs/plans/maltidsplanlegging-og-bruker-mcp.md)
       og [teknisk plan](docs/plans/maltidsplanlegging-teknisk.md). Leveranse 1,
       «Dagens middag», ble bestilt 28.12.2026 og er bygget
-      ([ADR 20261228-fsa4](docs/adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md)). De andre
-      leveransene, også handlelista, er ikke bestilt.
+      ([ADR 20261228-fsa4](docs/adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md)). Leveranse 2,
+      «Hverdagen endrer seg», ble bestilt samme dag: flytt, bytt og lås er bygget
+      ([ADR 20261228-estf](docs/adr/20261228-estf-retter-i-maltidskalenderen-kan-flyttes-byttes-og-lases.md)),
+      porsjoner og rester, valgfri statistikk og «Ikke foreslå igjen» gjenstår. De andre leveransene,
+      også handlelista, er ikke bestilt.
 - [x] Egen ikonstil: Naturhåndbok, valgt av Peder, er innført i hele appen
-      ([formspråk](design/ikonverksted/formsprak.md)). Layout og illustrasjoner (fase 4 i
+      ([formspråk](design/ikonverksted/formsprak.md)). Illustrasjoner (fase 4 i
       [planen](docs/plans/ikonverksted-og-visuell-identitet.md)) er ikke bestilt.
 - [x] Ny typografi: Naturhåndbok (Literata og Source Sans 3), valgt av Peder, er innført i hele appen
       ([regler](design/typografi.md)).
+- [ ] Ny layout: verkstedet er klart ([prototype](design/layoutverksted/README.md)). Venter på Peders valg før noe innføres.
 - [x] Uavhengig fasit for beregninger på hele oppskrifter
       ([#603](https://github.com/peohol/etisk-mat/issues/603), høy): fasit for tzatziki, gresk salat og
       speilegg (Kunnskap, [#602](https://github.com/peohol/etisk-mat/issues/602)) og gram for falafel og
