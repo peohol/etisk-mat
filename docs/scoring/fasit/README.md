@@ -23,6 +23,8 @@ tallene står bare i JSON-en.
 | Karrigryte med potet og kikerter | [karrigryte-med-potet-og-kikerter.json](karrigryte-med-potet-og-kikerter.json) | [karrigryte-med-potet-og-kikerter.md](karrigryte-med-potet-og-kikerter.md) | alt (Kunnskap) |
 | Pasta med svarte bønner, mais og tacokrydder | [pasta-med-svarte-bonner-mais-og-tacokrydder.json](pasta-med-svarte-bonner-mais-og-tacokrydder.json) | [pasta-med-svarte-bonner-mais-og-tacokrydder.md](pasta-med-svarte-bonner-mais-og-tacokrydder.md) | alt (Kunnskap) |
 | Fiskegryte med potet, paprika og tomat | [fiskegryte-med-potet-paprika-og-tomat.json](fiskegryte-med-potet-paprika-og-tomat.json) | [fiskegryte-med-potet-paprika-og-tomat.md](fiskegryte-med-potet-paprika-og-tomat.md) | alt (Kunnskap) |
+| Ris med tofu, mandler og cashewnøtter | [ris-med-tofu-mandler-og-cashewnotter.json](ris-med-tofu-mandler-og-cashewnotter.json) | [ris-med-tofu-mandler-og-cashewnotter.md](ris-med-tofu-mandler-og-cashewnotter.md) | alt (Kunnskap) |
+| Koshary med ris, linser, makaroni og tomatsaus | [koshary-med-ris-linser-makaroni-og-tomatsaus.json](koshary-med-ris-linser-makaroni-og-tomatsaus.json) | [koshary-med-ris-linser-makaroni-og-tomatsaus.md](koshary-med-ris-linser-makaroni-og-tomatsaus.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
