@@ -1,0 +1,1418 @@
+{
+  "recipeSlug": "kikertgryte-med-squash-og-peanottsmor",
+  "preparedBy": "Kunnskap (prøvepartiet, #857), 28.12.2026",
+  "sources": [
+    "Næring, tetthet, standardvekt og spiselig del: Matvaretabellen-snapshot packages/matvaretabellen/src/fixtures/matvaretabellen-test-snapshot.json, kontrollert mot matvaretabellen.no/api/nb/foods.json 28.12.2026. Ikke i snapshotet, lest fra API-et og kontrollert mot docs/scoring/fasit/grunnlag/ingredienser.json når raden finnes der: 05.212, 06.115, 12.004",
+    "Klima: Poore & Nemecek (2018), sources/poore-nemecek-2018-dataset-s2-results.xls, ark «Results - Retail Weight», kolonne «Mean» (GHG, kg CO2eq/FU)",
+    "Klima for soyasaus og fersk koriander: AGRIBALYSE 3.2, ark «Synthese», kolonne «Changement climatique»",
+    "Pris: gjeldende prisrader i databasen (ingredient_price_snapshots), docs/scoring/fasit/grunnlag/prisrader.json; kr/kg = hyllepris ÷ pakningsvekt. Soyasaus 1,15 g/ml, kraft 1 g/ml. Ingen priser er eldre enn 90 dager",
+    "Oppskriftslinjene: oppskriftsfila etter kjøringen 28.12.2026 (PR 902 og 904)"
+  ],
+  "servings": 6,
+  "tolerance": {
+    "relative": 0.001
+  },
+  "lines": [
+    {
+      "line": {
+        "ingredientId": "ing-mvt-kikerter",
+        "displayQuantity": 150,
+        "displayUnit": "g",
+        "canonicalQuantity": 150,
+        "canonicalUnit": "g",
+        "note": "eller 500 g kokte kikerter",
+        "optional": false,
+        "condition": "tørket",
+        "sourceLines": ["150 g of dry or 500 g of cooked chickpeas"]
+      },
+      "grams": {
+        "value": 150.0,
+        "source": "Oppskriftslinjen: 150 g tørre kikerter",
+        "calculation": "150 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 403.5,
+          "source": "Matvaretabellen 06.091: 269 kcal per 100 g",
+          "calculation": "150 g × 269 ÷ 100 = 403,5 kcal"
+        },
+        "g_protein": {
+          "value": 28.2,
+          "source": "Matvaretabellen 06.091: 18,8 g per 100 g",
+          "calculation": "150 g × 18,8 ÷ 100 = 28,2 g"
+        },
+        "g_fat": {
+          "value": 8.1,
+          "source": "Matvaretabellen 06.091: 5,4 g per 100 g",
+          "calculation": "150 g × 5,4 ÷ 100 = 8,1 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.75,
+          "source": "Matvaretabellen 06.091: 0,5 g per 100 g",
+          "calculation": "150 g × 0,5 ÷ 100 = 0,75 g"
+        },
+        "g_carbohydrate": {
+          "value": 38.85,
+          "source": "Matvaretabellen 06.091: 25,9 g per 100 g",
+          "calculation": "150 g × 25,9 ÷ 100 = 38,85 g"
+        },
+        "g_sugar": {
+          "value": 4.65,
+          "source": "Matvaretabellen 06.091: 3,1 g per 100 g",
+          "calculation": "150 g × 3,1 ÷ 100 = 4,65 g"
+        },
+        "g_fiber": {
+          "value": 31.5,
+          "source": "Matvaretabellen 06.091: 21 g per 100 g",
+          "calculation": "150 g × 21 ÷ 100 = 31,5 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.091: 0 g per 100 g",
+          "calculation": "150 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.2685,
+          "source": "Poore & Nemecek (2018) Other Pulses: 1,79 kg CO2e per kg",
+          "calculation": "150 g × 1,79 ÷ 1000 = 0,2685 kg CO2e"
+        },
+        "nok": {
+          "value": 10.17,
+          "source": "DB-prisrad (ingredient_price_snapshots e25d00c3, Kassalapp 26.12.2026): «Kikerter 500g Jasmin», SPAR, 33,9 kr (67,8 kr/kg)",
+          "calculation": "150 g × 67,8 kr/kg ÷ 1000 = 10,17 kr"
+        },
+        "nok_low": {
+          "value": 7.035,
+          "source": "DB-prisrad (ingredient_price_snapshots e25d00c3, Kassalapp 26.12.2026): nedre spenn i prisraden (46,9 kr/kg)",
+          "calculation": "150 g × 46,9 kr/kg ÷ 1000 = 7,035 kr"
+        },
+        "nok_high": {
+          "value": 10.17,
+          "source": "DB-prisrad (ingredient_price_snapshots e25d00c3, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots e25d00c3, Kassalapp 26.12.2026): «Kikerter 500g Jasmin», SPAR, 33,9 kr (67,8 kr/kg)",
+          "calculation": "150 g × 67,8 kr/kg ÷ 1000 = 10,17 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 3,
+        "displayQuantityMin": 2,
+        "displayUnit": "stk",
+        "note": "middels store",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": ["2–3 ea. (2–3 cups) chopped medium onions"]
+      },
+      "grams": {
+        "value": 480.0,
+        "source": "Matvaretabellen 06.042 «Løk, gul, norsk, rå»: 1 stk = 160 g",
+        "calculation": "3 stk × 160 g = 480 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 144.0,
+          "source": "Matvaretabellen 06.042: 30 kcal per 100 g",
+          "calculation": "480 g × 30 ÷ 100 = 144 kcal"
+        },
+        "g_protein": {
+          "value": 4.8,
+          "source": "Matvaretabellen 06.042: 1 g per 100 g",
+          "calculation": "480 g × 1 ÷ 100 = 4,8 g"
+        },
+        "g_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "480 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "480 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 21.12,
+          "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
+          "calculation": "480 g × 4,4 ÷ 100 = 21,12 g"
+        },
+        "g_sugar": {
+          "value": 21.12,
+          "source": "Matvaretabellen 06.042: 4,4 g per 100 g",
+          "calculation": "480 g × 4,4 ÷ 100 = 21,12 g"
+        },
+        "g_fiber": {
+          "value": 19.2,
+          "source": "Matvaretabellen 06.042: 4 g per 100 g",
+          "calculation": "480 g × 4 ÷ 100 = 19,2 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.042: 0 g per 100 g",
+          "calculation": "480 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.24,
+          "source": "Poore & Nemecek (2018) Onions & Leeks: 0,5 kg CO2e per kg",
+          "calculation": "480 g × 0,5 ÷ 1000 = 0,24 kg CO2e"
+        },
+        "nok": {
+          "value": 17.82365591,
+          "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): «Løk Gul 4stk 700g Strømpe», Meny, 25,9 kr (34,5333 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
+          "calculation": "480 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 17,823656 kr"
+        },
+        "nok_low": {
+          "value": 17.82365591,
+          "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): «Løk Gul 4stk 700g Strømpe», Meny, 25,9 kr (34,5333 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
+          "calculation": "480 g ÷ 0,93 × 34,5333 kr/kg ÷ 1000 = 17,823656 kr"
+        },
+        "nok_high": {
+          "value": 25.12,
+          "source": "DB-prisrad (ingredient_price_snapshots d3be5a86, Kassalapp 26.12.2026): øvre spenn i prisraden (48,67 kr/kg); hel vare, spiselig andel 93 % (Matvaretabellen 06.042)",
+          "calculation": "480 g ÷ 0,93 × 48,67 kr/kg ÷ 1000 = 25,12 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-gronnsakskraft",
+        "displayQuantity": 237,
+        "displayUnit": "ml",
+        "canonicalQuantity": 237,
+        "canonicalUnit": "ml",
+        "note": "sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du 474 ml kraft og ikke kokevann",
+        "optional": false,
+        "sourceLines": [
+          "2 cups of vegetable broth",
+          "If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth."
+        ]
+      },
+      "grams": {
+        "value": 237.0,
+        "source": "Matvaretabellen 12.004 «Kjøttbuljong, tilberedt»: 1 dl = 100 g",
+        "calculation": "237 ml × 100 g ÷ 100 ml = 237 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 7.11,
+          "source": "Matvaretabellen 12.004: 3 kcal per 100 g",
+          "calculation": "237 g × 3 ÷ 100 = 7,11 kcal"
+        },
+        "g_protein": {
+          "value": 0.711,
+          "source": "Matvaretabellen 12.004: 0,3 g per 100 g",
+          "calculation": "237 g × 0,3 ÷ 100 = 0,711 g"
+        },
+        "g_fat": {
+          "value": 0.237,
+          "source": "Matvaretabellen 12.004: 0,1 g per 100 g",
+          "calculation": "237 g × 0,1 ÷ 100 = 0,237 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.004: 0 g per 100 g",
+          "calculation": "237 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.474,
+          "source": "Matvaretabellen 12.004: 0,2 g per 100 g",
+          "calculation": "237 g × 0,2 ÷ 100 = 0,474 g"
+        },
+        "g_sugar": {
+          "value": 0.474,
+          "source": "Matvaretabellen 12.004: 0,2 g per 100 g",
+          "calculation": "237 g × 0,2 ÷ 100 = 0,474 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.004: 0 g per 100 g",
+          "calculation": "237 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 2.607,
+          "source": "Matvaretabellen 12.004: 1,1 g per 100 g",
+          "calculation": "237 g × 1,1 ÷ 100 = 2,607 g"
+        },
+        "kg_co2e": {
+          "value": 0.12561,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "237 g × 0,53 ÷ 1000 = 0,12561 kg CO2e"
+        },
+        "nok": {
+          "value": 1.297575,
+          "source": "DB-prisrad (ingredient_price_snapshots 8ebe14c2, Kassalapp 28.12.2026): «Grønnsaksbuljong Klar 4l Maggi», Meny, 21,9 kr (5,475 kr/kg)",
+          "calculation": "237 g × 5,475 kr/kg ÷ 1000 = 1,297575 kr"
+        },
+        "nok_low": {
+          "value": 1.297575,
+          "source": "DB-prisrad (ingredient_price_snapshots 8ebe14c2, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 8ebe14c2, Kassalapp 28.12.2026): «Grønnsaksbuljong Klar 4l Maggi», Meny, 21,9 kr (5,475 kr/kg)",
+          "calculation": "237 g × 5,475 kr/kg ÷ 1000 = 1,297575 kr"
+        },
+        "nok_high": {
+          "value": 1.297575,
+          "source": "DB-prisrad (ingredient_price_snapshots 8ebe14c2, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 8ebe14c2, Kassalapp 28.12.2026): «Grønnsaksbuljong Klar 4l Maggi», Meny, 21,9 kr (5,475 kr/kg)",
+          "calculation": "237 g × 5,475 kr/kg ÷ 1000 = 1,297575 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-squash",
+        "displayQuantity": 711,
+        "displayQuantityMin": 474,
+        "displayUnit": "ml",
+        "canonicalQuantity": 711,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": ["2–3 cups chopped zucchini"]
+      },
+      "grams": {
+        "value": 391.05,
+        "source": "Matvaretabellen 06.010 «Agurk, norsk, rå»: 1 dl = 55 g (lånt vekt)",
+        "calculation": "711 ml × 55 g ÷ 100 ml = 391,05 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 66.4785,
+          "source": "Matvaretabellen 06.085: 17 kcal per 100 g",
+          "calculation": "391,05 g × 17 ÷ 100 = 66,4785 kcal"
+        },
+        "g_protein": {
+          "value": 5.08365,
+          "source": "Matvaretabellen 06.085: 1,3 g per 100 g",
+          "calculation": "391,05 g × 1,3 ÷ 100 = 5,08365 g"
+        },
+        "g_fat": {
+          "value": 0.39105,
+          "source": "Matvaretabellen 06.085: 0,1 g per 100 g",
+          "calculation": "391,05 g × 0,1 ÷ 100 = 0,39105 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.085: 0 g per 100 g",
+          "calculation": "391,05 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 8.6031,
+          "source": "Matvaretabellen 06.085: 2,2 g per 100 g",
+          "calculation": "391,05 g × 2,2 ÷ 100 = 8,6031 g"
+        },
+        "g_sugar": {
+          "value": 8.6031,
+          "source": "Matvaretabellen 06.085: 2,2 g per 100 g",
+          "calculation": "391,05 g × 2,2 ÷ 100 = 8,6031 g"
+        },
+        "g_fiber": {
+          "value": 3.9105,
+          "source": "Matvaretabellen 06.085: 1 g per 100 g",
+          "calculation": "391,05 g × 1 ÷ 100 = 3,9105 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.085: 0 g per 100 g",
+          "calculation": "391,05 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.2072565,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "391,05 g × 0,53 ÷ 1000 = 0,207256 kg CO2e"
+        },
+        "nok": {
+          "value": 32.1489176,
+          "source": "DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): «Squash Grønn stykk», SPAR, 25,9 kr (72,3464 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 06.085)",
+          "calculation": "391,05 g ÷ 0,88 × 72,3464 kr/kg ÷ 1000 = 32,148918 kr"
+        },
+        "nok_low": {
+          "value": 32.1489176,
+          "source": "DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): «Squash Grønn stykk», SPAR, 25,9 kr (72,3464 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 06.085)",
+          "calculation": "391,05 g ÷ 0,88 × 72,3464 kr/kg ÷ 1000 = 32,148918 kr"
+        },
+        "nok_high": {
+          "value": 40.8380625,
+          "source": "DB-prisrad (ingredient_price_snapshots 17fe2c08, Kassalapp 28.12.2026): øvre spenn i prisraden (91,9 kr/kg); hel vare, spiselig andel 88 % (Matvaretabellen 06.085)",
+          "calculation": "391,05 g ÷ 0,88 × 91,9 kr/kg ÷ 1000 = 40,838062 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-tomat",
+        "displayQuantity": 8,
+        "displayQuantityMin": 6,
+        "displayUnit": "stk",
+        "note": "middels store, eller hermetiserte tomater",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": ["6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes"]
+      },
+      "grams": {
+        "value": 760.0,
+        "source": "Matvaretabellen 06.754 «Tomat, uspesifisert, rå»: 1 stk = 95 g",
+        "calculation": "8 stk × 95 g = 760 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 91.2,
+          "source": "Matvaretabellen 06.754: 12 kcal per 100 g",
+          "calculation": "760 g × 12 ÷ 100 = 91,2 kcal"
+        },
+        "g_protein": {
+          "value": 3.04,
+          "source": "Matvaretabellen 06.754: 0,4 g per 100 g",
+          "calculation": "760 g × 0,4 ÷ 100 = 3,04 g"
+        },
+        "g_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.754: 0 g per 100 g",
+          "calculation": "760 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.754: 0 g per 100 g",
+          "calculation": "760 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 15.96,
+          "source": "Matvaretabellen 06.754: 2,1 g per 100 g",
+          "calculation": "760 g × 2,1 ÷ 100 = 15,96 g"
+        },
+        "g_sugar": {
+          "value": 15.96,
+          "source": "Matvaretabellen 06.754: 2,1 g per 100 g",
+          "calculation": "760 g × 2,1 ÷ 100 = 15,96 g"
+        },
+        "g_fiber": {
+          "value": 7.6,
+          "source": "Matvaretabellen 06.754: 1 g per 100 g",
+          "calculation": "760 g × 1 ÷ 100 = 7,6 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.754: 0 g per 100 g",
+          "calculation": "760 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 1.5884,
+          "source": "Poore & Nemecek (2018) Tomatoes: 2,09 kg CO2e per kg",
+          "calculation": "760 g × 2,09 ÷ 1000 = 1,5884 kg CO2e"
+        },
+        "nok": {
+          "value": 45.524,
+          "source": "DB-prisrad (ingredient_price_snapshots 1a78c8a6, Kassalapp 26.12.2026): «Tomat pr stk», Joker, 5,99 kr (59,9 kr/kg); hel vare, spiselig andel 100 % (Matvaretabellen 06.754)",
+          "calculation": "760 g ÷ 1 × 59,9 kr/kg ÷ 1000 = 45,524 kr"
+        },
+        "nok_low": {
+          "value": 42.028,
+          "source": "DB-prisrad (ingredient_price_snapshots 1a78c8a6, Kassalapp 26.12.2026): nedre spenn i prisraden (55,3 kr/kg); hel vare, spiselig andel 100 % (Matvaretabellen 06.754)",
+          "calculation": "760 g ÷ 1 × 55,3 kr/kg ÷ 1000 = 42,028 kr"
+        },
+        "nok_high": {
+          "value": 56.392,
+          "source": "DB-prisrad (ingredient_price_snapshots 1a78c8a6, Kassalapp 26.12.2026): øvre spenn i prisraden (74,2 kr/kg); hel vare, spiselig andel 100 % (Matvaretabellen 06.754)",
+          "calculation": "760 g ÷ 1 × 74,2 kr/kg ÷ 1000 = 56,392 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-paprika-gronn",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": ["1 green bell pepper, chopped"]
+      },
+      "grams": {
+        "value": 145.0,
+        "source": "Matvaretabellen 06.047 «Paprika, grønn, rå»: 1 stk = 145 g",
+        "calculation": "1 stk × 145 g = 145 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 30.45,
+          "source": "Matvaretabellen 06.047: 21 kcal per 100 g",
+          "calculation": "145 g × 21 ÷ 100 = 30,45 kcal"
+        },
+        "g_protein": {
+          "value": 1.16,
+          "source": "Matvaretabellen 06.047: 0,8 g per 100 g",
+          "calculation": "145 g × 0,8 ÷ 100 = 1,16 g"
+        },
+        "g_fat": {
+          "value": 0.435,
+          "source": "Matvaretabellen 06.047: 0,3 g per 100 g",
+          "calculation": "145 g × 0,3 ÷ 100 = 0,435 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.145,
+          "source": "Matvaretabellen 06.047: 0,1 g per 100 g",
+          "calculation": "145 g × 0,1 ÷ 100 = 0,145 g"
+        },
+        "g_carbohydrate": {
+          "value": 4.06,
+          "source": "Matvaretabellen 06.047: 2,8 g per 100 g",
+          "calculation": "145 g × 2,8 ÷ 100 = 4,06 g"
+        },
+        "g_sugar": {
+          "value": 3.915,
+          "source": "Matvaretabellen 06.047: 2,7 g per 100 g",
+          "calculation": "145 g × 2,7 ÷ 100 = 3,915 g"
+        },
+        "g_fiber": {
+          "value": 2.9,
+          "source": "Matvaretabellen 06.047: 2 g per 100 g",
+          "calculation": "145 g × 2 ÷ 100 = 2,9 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.047: 0 g per 100 g",
+          "calculation": "145 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.07685,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "145 g × 0,53 ÷ 1000 = 0,07685 kg CO2e"
+        },
+        "nok": {
+          "value": 20.3,
+          "source": "DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): «Paprika Grønn», Meny, 23,8 kr (119 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.047)",
+          "calculation": "145 g ÷ 0,85 × 119 kr/kg ÷ 1000 = 20,3 kr"
+        },
+        "nok_low": {
+          "value": 19.49652941,
+          "source": "DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): nedre spenn i prisraden (114,29 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.047)",
+          "calculation": "145 g ÷ 0,85 × 114,29 kr/kg ÷ 1000 = 19,496529 kr"
+        },
+        "nok_high": {
+          "value": 20.3,
+          "source": "DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots be192d4e, Kassalapp 26.12.2026): «Paprika Grønn», Meny, 23,8 kr (119 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.047)",
+          "calculation": "145 g ÷ 0,85 × 119 kr/kg ÷ 1000 = 20,3 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-chili",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": ["1 chile pepper, finely chopped"]
+      },
+      "grams": {
+        "value": 7.0,
+        "source": "Matvaretabellen 06.115 «Chili, rød, rå»: 1 stk = 7 g",
+        "calculation": "1 stk × 7 g = 7 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 2.45,
+          "source": "Matvaretabellen 06.115: 35 kcal per 100 g",
+          "calculation": "7 g × 35 ÷ 100 = 2,45 kcal"
+        },
+        "g_protein": {
+          "value": 0.133,
+          "source": "Matvaretabellen 06.115: 1,9 g per 100 g",
+          "calculation": "7 g × 1,9 ÷ 100 = 0,133 g"
+        },
+        "g_fat": {
+          "value": 0.028,
+          "source": "Matvaretabellen 06.115: 0,4 g per 100 g",
+          "calculation": "7 g × 0,4 ÷ 100 = 0,028 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.115: 0 g per 100 g",
+          "calculation": "7 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.371,
+          "source": "Matvaretabellen 06.115: 5,3 g per 100 g",
+          "calculation": "7 g × 5,3 ÷ 100 = 0,371 g"
+        },
+        "g_sugar": {
+          "value": 0.371,
+          "source": "Matvaretabellen 06.115: 5,3 g per 100 g",
+          "calculation": "7 g × 5,3 ÷ 100 = 0,371 g"
+        },
+        "g_fiber": {
+          "value": 0.14,
+          "source": "Matvaretabellen 06.115: 2 g per 100 g",
+          "calculation": "7 g × 2 ÷ 100 = 0,14 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.115: 0 g per 100 g",
+          "calculation": "7 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.00371,
+          "source": "Poore & Nemecek (2018) Other Vegetables: 0,53 kg CO2e per kg",
+          "calculation": "7 g × 0,53 ÷ 1000 = 0,00371 kg CO2e"
+        },
+        "nok": {
+          "value": 2.8,
+          "source": "DB-prisrad (ingredient_price_snapshots afd281a7, Kassalapp 26.12.2026): «Chilipepper Rød pakke», Joker, 21,9 kr (292 kr/kg); hel vare, spiselig andel 73 % (Matvaretabellen 06.115)",
+          "calculation": "7 g ÷ 0,73 × 292 kr/kg ÷ 1000 = 2,8 kr"
+        },
+        "nok_low": {
+          "value": 2.8,
+          "source": "DB-prisrad (ingredient_price_snapshots afd281a7, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots afd281a7, Kassalapp 26.12.2026): «Chilipepper Rød pakke», Joker, 21,9 kr (292 kr/kg); hel vare, spiselig andel 73 % (Matvaretabellen 06.115)",
+          "calculation": "7 g ÷ 0,73 × 292 kr/kg ÷ 1000 = 2,8 kr"
+        },
+        "nok_high": {
+          "value": 4.39178082,
+          "source": "DB-prisrad (ingredient_price_snapshots afd281a7, Kassalapp 26.12.2026): øvre spenn i prisraden (458 kr/kg); hel vare, spiselig andel 73 % (Matvaretabellen 06.115)",
+          "calculation": "7 g ÷ 0,73 × 458 kr/kg ÷ 1000 = 4,391781 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 6,
+        "displayQuantityMin": 4,
+        "displayUnit": "stk",
+        "countedUnit": "fedd",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": ["4–6 cloves garlic, minced"]
+      },
+      "grams": {
+        "value": 18.0,
+        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g",
+        "calculation": "6 fedd × 3 g = 18 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 19.08,
+          "source": "Matvaretabellen 06.038: 106 kcal per 100 g",
+          "calculation": "18 g × 106 ÷ 100 = 19,08 kcal"
+        },
+        "g_protein": {
+          "value": 1.422,
+          "source": "Matvaretabellen 06.038: 7,9 g per 100 g",
+          "calculation": "18 g × 7,9 ÷ 100 = 1,422 g"
+        },
+        "g_fat": {
+          "value": 0.108,
+          "source": "Matvaretabellen 06.038: 0,6 g per 100 g",
+          "calculation": "18 g × 0,6 ÷ 100 = 0,108 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.018,
+          "source": "Matvaretabellen 06.038: 0,1 g per 100 g",
+          "calculation": "18 g × 0,1 ÷ 100 = 0,018 g"
+        },
+        "g_carbohydrate": {
+          "value": 2.934,
+          "source": "Matvaretabellen 06.038: 16,3 g per 100 g",
+          "calculation": "18 g × 16,3 ÷ 100 = 2,934 g"
+        },
+        "g_sugar": {
+          "value": 0.288,
+          "source": "Matvaretabellen 06.038: 1,6 g per 100 g",
+          "calculation": "18 g × 1,6 ÷ 100 = 0,288 g"
+        },
+        "g_fiber": {
+          "value": 0.36,
+          "source": "Matvaretabellen 06.038: 2 g per 100 g",
+          "calculation": "18 g × 2 ÷ 100 = 0,36 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.038: 0 g per 100 g",
+          "calculation": "18 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 0.009,
+          "source": "Poore & Nemecek (2018) Onions & Leeks: 0,5 kg CO2e per kg",
+          "calculation": "18 g × 0,5 ÷ 1000 = 0,009 kg CO2e"
+        },
+        "nok": {
+          "value": 3.39493671,
+          "source": "DB-prisrad (ingredient_price_snapshots ff2e1d31, Kassalapp 26.12.2026): «Hvitløk 100g pakke», SPAR, 14,9 kr (149 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "18 g ÷ 0,79 × 149 kr/kg ÷ 1000 = 3,394937 kr"
+        },
+        "nok_low": {
+          "value": 3.39493671,
+          "source": "DB-prisrad (ingredient_price_snapshots ff2e1d31, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots ff2e1d31, Kassalapp 26.12.2026): «Hvitløk 100g pakke», SPAR, 14,9 kr (149 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "18 g ÷ 0,79 × 149 kr/kg ÷ 1000 = 3,394937 kr"
+        },
+        "nok_high": {
+          "value": 6.04549367,
+          "source": "DB-prisrad (ingredient_price_snapshots ff2e1d31, Kassalapp 26.12.2026): øvre spenn i prisraden (265,33 kr/kg); hel vare, spiselig andel 79 % (Matvaretabellen 06.038)",
+          "calculation": "18 g ÷ 0,79 × 265,33 kr/kg ÷ 1000 = 6,045494 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-peanottsmor",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
+        "note": "usøtet, med biter",
+        "optional": false,
+        "sourceLines": ["4 Tbsp crunchy, unsweetened peanut butter"]
+      },
+      "grams": {
+        "value": 68.0,
+        "source": "Matvaretabellen 06.559 «Peanøttsmør»: 1 ss = 17 g",
+        "calculation": "4 ss × 17 g = 68 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 422.28,
+          "source": "Matvaretabellen 06.559: 621 kcal per 100 g",
+          "calculation": "68 g × 621 ÷ 100 = 422,28 kcal"
+        },
+        "g_protein": {
+          "value": 15.504,
+          "source": "Matvaretabellen 06.559: 22,8 g per 100 g",
+          "calculation": "68 g × 22,8 ÷ 100 = 15,504 g"
+        },
+        "g_fat": {
+          "value": 35.224,
+          "source": "Matvaretabellen 06.559: 51,8 g per 100 g",
+          "calculation": "68 g × 51,8 ÷ 100 = 35,224 g"
+        },
+        "g_saturated_fat": {
+          "value": 8.704,
+          "source": "Matvaretabellen 06.559: 12,8 g per 100 g",
+          "calculation": "68 g × 12,8 ÷ 100 = 8,704 g"
+        },
+        "g_carbohydrate": {
+          "value": 8.908,
+          "source": "Matvaretabellen 06.559: 13,1 g per 100 g",
+          "calculation": "68 g × 13,1 ÷ 100 = 8,908 g"
+        },
+        "g_sugar": {
+          "value": 4.556,
+          "source": "Matvaretabellen 06.559: 6,7 g per 100 g",
+          "calculation": "68 g × 6,7 ÷ 100 = 4,556 g"
+        },
+        "g_fiber": {
+          "value": 3.4,
+          "source": "Matvaretabellen 06.559: 5 g per 100 g",
+          "calculation": "68 g × 5 ÷ 100 = 3,4 g"
+        },
+        "g_salt": {
+          "value": 0.612,
+          "source": "Matvaretabellen 06.559: 0,9 g per 100 g",
+          "calculation": "68 g × 0,9 ÷ 100 = 0,612 g"
+        },
+        "kg_co2e": {
+          "value": 0.21964,
+          "source": "Poore & Nemecek (2018) Groundnuts: 3,23 kg CO2e per kg",
+          "calculation": "68 g × 3,23 ÷ 1000 = 0,21964 kg CO2e"
+        },
+        "nok": {
+          "value": 9.112,
+          "source": "DB-prisrad (ingredient_price_snapshots c3184a45, Kassalapp 28.12.2026): «Peanut Butter Creamy, 350 g», Oda, 46,9 kr (134 kr/kg)",
+          "calculation": "68 g × 134 kr/kg ÷ 1000 = 9,112 kr"
+        },
+        "nok_low": {
+          "value": 6.392,
+          "source": "DB-prisrad (ingredient_price_snapshots c3184a45, Kassalapp 28.12.2026): nedre spenn i prisraden (94 kr/kg)",
+          "calculation": "68 g × 94 kr/kg ÷ 1000 = 6,392 kr"
+        },
+        "nok_high": {
+          "value": 11.78032,
+          "source": "DB-prisrad (ingredient_price_snapshots c3184a45, Kassalapp 28.12.2026): øvre spenn i prisraden (173,24 kr/kg)",
+          "calculation": "68 g × 173,24 kr/kg ÷ 1000 = 11,78032 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-korianderfro",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": ["1 tsp coriander"]
+      },
+      "grams": {
+        "value": 2.0,
+        "source": "Matvaretabellen 06.194 «Korianderfrø»: 1 ts = 2 g",
+        "calculation": "1 ts × 2 g = 2 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 6.92,
+          "source": "Matvaretabellen 06.194: 346 kcal per 100 g",
+          "calculation": "2 g × 346 ÷ 100 = 6,92 kcal"
+        },
+        "g_protein": {
+          "value": 0.248,
+          "source": "Matvaretabellen 06.194: 12,4 g per 100 g",
+          "calculation": "2 g × 12,4 ÷ 100 = 0,248 g"
+        },
+        "g_fat": {
+          "value": 0.356,
+          "source": "Matvaretabellen 06.194: 17,8 g per 100 g",
+          "calculation": "2 g × 17,8 ÷ 100 = 0,356 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.02,
+          "source": "Matvaretabellen 06.194: 1 g per 100 g",
+          "calculation": "2 g × 1 ÷ 100 = 0,02 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.262,
+          "source": "Matvaretabellen 06.194: 13,1 g per 100 g",
+          "calculation": "2 g × 13,1 ÷ 100 = 0,262 g"
+        },
+        "g_sugar": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.194: 0 g per 100 g",
+          "calculation": "2 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0.84,
+          "source": "Matvaretabellen 06.194: 42 g per 100 g",
+          "calculation": "2 g × 42 ÷ 100 = 0,84 g"
+        },
+        "g_salt": {
+          "value": 0.002,
+          "source": "Matvaretabellen 06.194: 0,1 g per 100 g",
+          "calculation": "2 g × 0,1 ÷ 100 = 0,002 g"
+        },
+        "nok": {
+          "value": 2.2,
+          "source": "DB-prisrad (ingredient_price_snapshots 90a82c33, Kassalapp 26.12.2026): «Koriander 29g glass Hindu», SPAR, 31,9 kr (1100 kr/kg)",
+          "calculation": "2 g × 1100 kr/kg ÷ 1000 = 2,2 kr"
+        },
+        "nok_low": {
+          "value": 2.2,
+          "source": "DB-prisrad (ingredient_price_snapshots 90a82c33, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 90a82c33, Kassalapp 26.12.2026): «Koriander 29g glass Hindu», SPAR, 31,9 kr (1100 kr/kg)",
+          "calculation": "2 g × 1100 kr/kg ÷ 1000 = 2,2 kr"
+        },
+        "nok_high": {
+          "value": 2.392,
+          "source": "DB-prisrad (ingredient_price_snapshots 90a82c33, Kassalapp 26.12.2026): øvre spenn i prisraden (1196 kr/kg)",
+          "calculation": "2 g × 1196 kr/kg ÷ 1000 = 2,392 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-gurkemeie",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": ["1 tsp turmeric"]
+      },
+      "grams": {
+        "value": 3.0,
+        "source": "Matvaretabellen 06.153 «Gurkemeie, malt»: 1 ts = 3 g",
+        "calculation": "1 ts × 3 g = 3 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 8.73,
+          "source": "Matvaretabellen 06.153: 291 kcal per 100 g",
+          "calculation": "3 g × 291 ÷ 100 = 8,73 kcal"
+        },
+        "g_protein": {
+          "value": 0.291,
+          "source": "Matvaretabellen 06.153: 9,7 g per 100 g",
+          "calculation": "3 g × 9,7 ÷ 100 = 0,291 g"
+        },
+        "g_fat": {
+          "value": 0.099,
+          "source": "Matvaretabellen 06.153: 3,3 g per 100 g",
+          "calculation": "3 g × 3,3 ÷ 100 = 0,099 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.054,
+          "source": "Matvaretabellen 06.153: 1,8 g per 100 g",
+          "calculation": "3 g × 1,8 ÷ 100 = 0,054 g"
+        },
+        "g_carbohydrate": {
+          "value": 1.332,
+          "source": "Matvaretabellen 06.153: 44,4 g per 100 g",
+          "calculation": "3 g × 44,4 ÷ 100 = 1,332 g"
+        },
+        "g_sugar": {
+          "value": 0.096,
+          "source": "Matvaretabellen 06.153: 3,2 g per 100 g",
+          "calculation": "3 g × 3,2 ÷ 100 = 0,096 g"
+        },
+        "g_fiber": {
+          "value": 0.69,
+          "source": "Matvaretabellen 06.153: 23 g per 100 g",
+          "calculation": "3 g × 23 ÷ 100 = 0,69 g"
+        },
+        "g_salt": {
+          "value": 0.003,
+          "source": "Matvaretabellen 06.153: 0,1 g per 100 g",
+          "calculation": "3 g × 0,1 ÷ 100 = 0,003 g"
+        },
+        "nok": {
+          "value": 2.22307692,
+          "source": "DB-prisrad (ingredient_price_snapshots 7ca444bf, Kassalapp 28.12.2026): «Gurkemeie 39g glass Hindu», Joker, 28,9 kr (741,0256 kr/kg)",
+          "calculation": "3 g × 741,0256 kr/kg ÷ 1000 = 2,223077 kr"
+        },
+        "nok_low": {
+          "value": 0.9576,
+          "source": "DB-prisrad (ingredient_price_snapshots 7ca444bf, Kassalapp 28.12.2026): nedre spenn i prisraden (319,2 kr/kg)",
+          "calculation": "3 g × 319,2 kr/kg ÷ 1000 = 0,9576 kr"
+        },
+        "nok_high": {
+          "value": 2.22307692,
+          "source": "DB-prisrad (ingredient_price_snapshots 7ca444bf, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 7ca444bf, Kassalapp 28.12.2026): «Gurkemeie 39g glass Hindu», Joker, 28,9 kr (741,0256 kr/kg)",
+          "calculation": "3 g × 741,0256 kr/kg ÷ 1000 = 2,223077 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-spisskummen",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": ["1 tsp cumin"]
+      },
+      "grams": {
+        "value": 3.0,
+        "source": "Matvaretabellen 06.266 «Spisskummen, malt»: 1 ts = 3 g",
+        "calculation": "1 ts × 3 g = 3 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 12.84,
+          "source": "Matvaretabellen 06.266: 428 kcal per 100 g",
+          "calculation": "3 g × 428 ÷ 100 = 12,84 kcal"
+        },
+        "g_protein": {
+          "value": 0.534,
+          "source": "Matvaretabellen 06.266: 17,8 g per 100 g",
+          "calculation": "3 g × 17,8 ÷ 100 = 0,534 g"
+        },
+        "g_fat": {
+          "value": 0.669,
+          "source": "Matvaretabellen 06.266: 22,3 g per 100 g",
+          "calculation": "3 g × 22,3 ÷ 100 = 0,669 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.045,
+          "source": "Matvaretabellen 06.266: 1,5 g per 100 g",
+          "calculation": "3 g × 1,5 ÷ 100 = 0,045 g"
+        },
+        "g_carbohydrate": {
+          "value": 1.011,
+          "source": "Matvaretabellen 06.266: 33,7 g per 100 g",
+          "calculation": "3 g × 33,7 ÷ 100 = 1,011 g"
+        },
+        "g_sugar": {
+          "value": 0.069,
+          "source": "Matvaretabellen 06.266: 2,3 g per 100 g",
+          "calculation": "3 g × 2,3 ÷ 100 = 0,069 g"
+        },
+        "g_fiber": {
+          "value": 0.33,
+          "source": "Matvaretabellen 06.266: 11 g per 100 g",
+          "calculation": "3 g × 11 ÷ 100 = 0,33 g"
+        },
+        "g_salt": {
+          "value": 0.012,
+          "source": "Matvaretabellen 06.266: 0,4 g per 100 g",
+          "calculation": "3 g × 0,4 ÷ 100 = 0,012 g"
+        },
+        "nok": {
+          "value": 3.44545455,
+          "source": "DB-prisrad (ingredient_price_snapshots b9700c66, Kassalapp 26.12.2026): «Spisskummen 33g Santa-maria», SPAR, 37,9 kr (1148,4848 kr/kg)",
+          "calculation": "3 g × 1148,4848 kr/kg ÷ 1000 = 3,445455 kr"
+        },
+        "nok_low": {
+          "value": 3.44545455,
+          "source": "DB-prisrad (ingredient_price_snapshots b9700c66, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots b9700c66, Kassalapp 26.12.2026): «Spisskummen 33g Santa-maria», SPAR, 37,9 kr (1148,4848 kr/kg)",
+          "calculation": "3 g × 1148,4848 kr/kg ÷ 1000 = 3,445455 kr"
+        },
+        "nok_high": {
+          "value": 3.83334,
+          "source": "DB-prisrad (ingredient_price_snapshots b9700c66, Kassalapp 26.12.2026): øvre spenn i prisraden (1277,78 kr/kg)",
+          "calculation": "3 g × 1277,78 kr/kg ÷ 1000 = 3,83334 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": ["½ tsp salt"]
+      },
+      "grams": {
+        "value": 3.25,
+        "source": "Matvaretabellen 12.022 «Salt, bordsalt»: 1 dl = 130 g",
+        "calculation": "2,5 ml × 130 g ÷ 100 ml = 3,25 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.022: 0 kcal per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 kcal"
+        },
+        "g_protein": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_sugar": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 12.022: 0 g per 100 g",
+          "calculation": "3,25 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 3.19475,
+          "source": "Matvaretabellen 12.022: 98,3 g per 100 g",
+          "calculation": "3,25 g × 98,3 ÷ 100 = 3,19475 g"
+        },
+        "nok": {
+          "value": 0.054925,
+          "source": "DB-prisrad (ingredient_price_snapshots ec6f8b0e, Kassalapp 26.12.2026): «HUSHOLDNINGSSALT M/jod 1 kg», Bunnpris, 16,9 kr (16,9 kr/kg)",
+          "calculation": "3,25 g × 16,9 kr/kg ÷ 1000 = 0,054925 kr"
+        },
+        "nok_low": {
+          "value": 0.054925,
+          "source": "DB-prisrad (ingredient_price_snapshots ec6f8b0e, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots ec6f8b0e, Kassalapp 26.12.2026): «HUSHOLDNINGSSALT M/jod 1 kg», Bunnpris, 16,9 kr (16,9 kr/kg)",
+          "calculation": "3,25 g × 16,9 kr/kg ÷ 1000 = 0,054925 kr"
+        },
+        "nok_high": {
+          "value": 0.1078025,
+          "source": "DB-prisrad (ingredient_price_snapshots ec6f8b0e, Kassalapp 26.12.2026): øvre spenn i prisraden (33,17 kr/kg)",
+          "calculation": "3,25 g × 33,17 kr/kg ÷ 1000 = 0,107802 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": ["½ tsp black pepper"]
+      },
+      "grams": {
+        "value": 1.5,
+        "source": "Matvaretabellen 12.111 «Pepper, sort»: 1 ts = 3 g",
+        "calculation": "0,5 ts × 3 g = 1,5 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 4.155,
+          "source": "Matvaretabellen 12.111: 277 kcal per 100 g",
+          "calculation": "1,5 g × 277 ÷ 100 = 4,155 kcal"
+        },
+        "g_protein": {
+          "value": 0.156,
+          "source": "Matvaretabellen 12.111: 10,4 g per 100 g",
+          "calculation": "1,5 g × 10,4 ÷ 100 = 0,156 g"
+        },
+        "g_fat": {
+          "value": 0.0495,
+          "source": "Matvaretabellen 12.111: 3,3 g per 100 g",
+          "calculation": "1,5 g × 3,3 ÷ 100 = 0,0495 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.021,
+          "source": "Matvaretabellen 12.111: 1,4 g per 100 g",
+          "calculation": "1,5 g × 1,4 ÷ 100 = 0,021 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.5805,
+          "source": "Matvaretabellen 12.111: 38,7 g per 100 g",
+          "calculation": "1,5 g × 38,7 ÷ 100 = 0,5805 g"
+        },
+        "g_sugar": {
+          "value": 0.009,
+          "source": "Matvaretabellen 12.111: 0,6 g per 100 g",
+          "calculation": "1,5 g × 0,6 ÷ 100 = 0,009 g"
+        },
+        "g_fiber": {
+          "value": 0.375,
+          "source": "Matvaretabellen 12.111: 25 g per 100 g",
+          "calculation": "1,5 g × 25 ÷ 100 = 0,375 g"
+        },
+        "g_salt": {
+          "value": 0.0015,
+          "source": "Matvaretabellen 12.111: 0,1 g per 100 g",
+          "calculation": "1,5 g × 0,1 ÷ 100 = 0,0015 g"
+        },
+        "nok": {
+          "value": 0.91153846,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): «Pepper Sort Malt 13g Pos Hindu», Meny, 7,9 kr (607,6923 kr/kg)",
+          "calculation": "1,5 g × 607,6923 kr/kg ÷ 1000 = 0,911538 kr"
+        },
+        "nok_low": {
+          "value": 0.426435,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): nedre spenn i prisraden (284,29 kr/kg)",
+          "calculation": "1,5 g × 284,29 kr/kg ÷ 1000 = 0,426435 kr"
+        },
+        "nok_high": {
+          "value": 1.07283,
+          "source": "DB-prisrad (ingredient_price_snapshots 04899c42, Kassalapp 26.12.2026): øvre spenn i prisraden (715,22 kr/kg)",
+          "calculation": "1,5 g × 715,22 kr/kg ÷ 1000 = 1,07283 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-soyasaus",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "note": "eller salt",
+        "optional": true,
+        "sourceLines": ["1 tsp soy sauce (optional, can use salt)"]
+      },
+      "grams": {
+        "value": 5.75,
+        "source": "Matvaretabellen 10.126 «Soyasaus»: 1 dl = 115 g",
+        "calculation": "5 ml × 115 g ÷ 100 ml = 5,75 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 4.83,
+          "source": "Matvaretabellen 10.126: 84 kcal per 100 g",
+          "calculation": "5,75 g × 84 ÷ 100 = 4,83 kcal"
+        },
+        "g_protein": {
+          "value": 0.1725,
+          "source": "Matvaretabellen 10.126: 3 g per 100 g",
+          "calculation": "5,75 g × 3 ÷ 100 = 0,1725 g"
+        },
+        "g_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 10.126: 0 g per 100 g",
+          "calculation": "5,75 g × 0 ÷ 100 = 0 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 10.126: 0 g per 100 g",
+          "calculation": "5,75 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 1.02925,
+          "source": "Matvaretabellen 10.126: 17,9 g per 100 g",
+          "calculation": "5,75 g × 17,9 ÷ 100 = 1,02925 g"
+        },
+        "g_sugar": {
+          "value": 0.943,
+          "source": "Matvaretabellen 10.126: 16,4 g per 100 g",
+          "calculation": "5,75 g × 16,4 ÷ 100 = 0,943 g"
+        },
+        "g_fiber": {
+          "value": 0.0,
+          "source": "Matvaretabellen 10.126: 0 g per 100 g",
+          "calculation": "5,75 g × 0 ÷ 100 = 0 g"
+        },
+        "g_salt": {
+          "value": 0.97175,
+          "source": "Matvaretabellen 10.126: 16,9 g per 100 g",
+          "calculation": "5,75 g × 16,9 ÷ 100 = 0,97175 g"
+        },
+        "kg_co2e": {
+          "value": 0.00572125,
+          "source": "AGRIBALYSE 3.2 «Sauce soja, préemballée»: 0,995 kg CO2e per kg",
+          "calculation": "5,75 g × 0,995 ÷ 1000 = 0,005721 kg CO2e"
+        },
+        "nok": {
+          "value": 0.999,
+          "source": "DB-prisrad (ingredient_price_snapshots de55ba4b, Kassalapp 26.12.2026): «Soyasaus 500ml Kikkoman», SPAR, 99,9 kr (173,7391 kr/kg)",
+          "calculation": "5,75 g × 173,7391 kr/kg ÷ 1000 = 0,999 kr"
+        },
+        "nok_low": {
+          "value": 0.58949,
+          "source": "DB-prisrad (ingredient_price_snapshots de55ba4b, Kassalapp 26.12.2026): nedre spenn i prisraden (102,52 kr/kg)",
+          "calculation": "5,75 g × 102,52 kr/kg ÷ 1000 = 0,58949 kr"
+        },
+        "nok_high": {
+          "value": 0.999,
+          "source": "DB-prisrad (ingredient_price_snapshots de55ba4b, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots de55ba4b, Kassalapp 26.12.2026): «Soyasaus 500ml Kikkoman», SPAR, 99,9 kr (173,7391 kr/kg)",
+          "calculation": "5,75 g × 173,7391 kr/kg ÷ 1000 = 0,999 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-mvt-koriander",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "note": "til pynt",
+        "optional": true,
+        "form": "finhakket",
+        "condition": "fersk",
+        "isGarnish": true,
+        "sourceLines": ["2 Tbsp cilantro sprig, finely chopped (optional, for garnish)"]
+      },
+      "grams": {
+        "value": 1.5,
+        "source": "Matvaretabellen 06.121 «Koriander, rå»: 1 dl = 5 g",
+        "calculation": "30 ml × 5 g ÷ 100 ml = 1,5 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 0.36,
+          "source": "Matvaretabellen 06.121: 24 kcal per 100 g",
+          "calculation": "1,5 g × 24 ÷ 100 = 0,36 kcal"
+        },
+        "g_protein": {
+          "value": 0.0315,
+          "source": "Matvaretabellen 06.121: 2,1 g per 100 g",
+          "calculation": "1,5 g × 2,1 ÷ 100 = 0,0315 g"
+        },
+        "g_fat": {
+          "value": 0.0075,
+          "source": "Matvaretabellen 06.121: 0,5 g per 100 g",
+          "calculation": "1,5 g × 0,5 ÷ 100 = 0,0075 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.0,
+          "source": "Matvaretabellen 06.121: 0 g per 100 g",
+          "calculation": "1,5 g × 0 ÷ 100 = 0 g"
+        },
+        "g_carbohydrate": {
+          "value": 0.018,
+          "source": "Matvaretabellen 06.121: 1,2 g per 100 g",
+          "calculation": "1,5 g × 1,2 ÷ 100 = 0,018 g"
+        },
+        "g_sugar": {
+          "value": 0.0135,
+          "source": "Matvaretabellen 06.121: 0,9 g per 100 g",
+          "calculation": "1,5 g × 0,9 ÷ 100 = 0,0135 g"
+        },
+        "g_fiber": {
+          "value": 0.045,
+          "source": "Matvaretabellen 06.121: 3 g per 100 g",
+          "calculation": "1,5 g × 3 ÷ 100 = 0,045 g"
+        },
+        "g_salt": {
+          "value": 0.0015,
+          "source": "Matvaretabellen 06.121: 0,1 g per 100 g",
+          "calculation": "1,5 g × 0,1 ÷ 100 = 0,0015 g"
+        },
+        "kg_co2e": {
+          "value": 0.001545,
+          "source": "AGRIBALYSE 3.2 «Coriandre, fraiche»: 1,03 kg CO2e per kg",
+          "calculation": "1,5 g × 1,03 ÷ 1000 = 0,001545 kg CO2e"
+        },
+        "nok": {
+          "value": 1.53970588,
+          "source": "DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
+          "calculation": "1,5 g ÷ 0,85 × 872,5 kr/kg ÷ 1000 = 1,539706 kr"
+        },
+        "nok_low": {
+          "value": 1.53970588,
+          "source": "DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
+          "calculation": "1,5 g ÷ 0,85 × 872,5 kr/kg ÷ 1000 = 1,539706 kr"
+        },
+        "nok_high": {
+          "value": 1.53970588,
+          "source": "DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots b71682d8, Kassalapp 26.12.2026): «Koriander 40g pakke», Meny, 34,9 kr (872,5 kr/kg); hel vare, spiselig andel 85 % (Matvaretabellen 06.121)",
+          "calculation": "1,5 g ÷ 0,85 × 872,5 kr/kg ÷ 1000 = 1,539706 kr"
+        }
+      }
+    },
+    {
+      "line": {
+        "ingredientId": "ing-kokt-ris",
+        "displayQuantity": 330,
+        "displayUnit": "g",
+        "canonicalQuantity": 330,
+        "canonicalUnit": "g",
+        "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+        "optional": false,
+        "isGarnish": true,
+        "sourceLines": ["rice"],
+        "gramPerServing": 55
+      },
+      "grams": {
+        "value": 330.0,
+        "source": "Matvaretabellen 05.212 «Ris, polert, langkornet, tørr»: 1 porsjon = 55 g tørr ris (regel 797a9a19)",
+        "calculation": "6 porsjon × 55 g = 330 g"
+      },
+      "values": {
+        "kcal": {
+          "value": 1131.9,
+          "source": "Matvaretabellen 05.212: 343 kcal per 100 g",
+          "calculation": "330 g × 343 ÷ 100 = 1131,9 kcal"
+        },
+        "g_protein": {
+          "value": 25.74,
+          "source": "Matvaretabellen 05.212: 7,8 g per 100 g",
+          "calculation": "330 g × 7,8 ÷ 100 = 25,74 g"
+        },
+        "g_fat": {
+          "value": 2.31,
+          "source": "Matvaretabellen 05.212: 0,7 g per 100 g",
+          "calculation": "330 g × 0,7 ÷ 100 = 2,31 g"
+        },
+        "g_saturated_fat": {
+          "value": 0.33,
+          "source": "Matvaretabellen 05.212: 0,1 g per 100 g",
+          "calculation": "330 g × 0,1 ÷ 100 = 0,33 g"
+        },
+        "g_carbohydrate": {
+          "value": 250.47,
+          "source": "Matvaretabellen 05.212: 75,9 g per 100 g",
+          "calculation": "330 g × 75,9 ÷ 100 = 250,47 g"
+        },
+        "g_sugar": {
+          "value": 0.33,
+          "source": "Matvaretabellen 05.212: 0,1 g per 100 g",
+          "calculation": "330 g × 0,1 ÷ 100 = 0,33 g"
+        },
+        "g_fiber": {
+          "value": 3.3,
+          "source": "Matvaretabellen 05.212: 1 g per 100 g",
+          "calculation": "330 g × 1 ÷ 100 = 3,3 g"
+        },
+        "g_salt": {
+          "value": 0.0,
+          "source": "Matvaretabellen 05.212: 0 g per 100 g",
+          "calculation": "330 g × 0 ÷ 100 = 0 g"
+        },
+        "kg_co2e": {
+          "value": 1.4685,
+          "source": "Poore & Nemecek (2018) Rice: 4,45 kg CO2e per kg",
+          "calculation": "330 g × 4,45 ÷ 1000 = 1,4685 kg CO2e"
+        },
+        "nok": {
+          "value": 5.9235,
+          "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): «Middagsris 2kg First Price», Meny, 35,9 kr (17,95 kr/kg)",
+          "calculation": "330 g × 17,95 kr/kg ÷ 1000 = 5,9235 kr"
+        },
+        "nok_low": {
+          "value": 5.9235,
+          "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): «Middagsris 2kg First Price», Meny, 35,9 kr (17,95 kr/kg)",
+          "calculation": "330 g × 17,95 kr/kg ÷ 1000 = 5,9235 kr"
+        },
+        "nok_high": {
+          "value": 13.827,
+          "source": "DB-prisrad (ingredient_price_snapshots 76cf1fb1, Kassalapp 28.12.2026): øvre spenn i prisraden (41,9 kr/kg)",
+          "calculation": "330 g × 41,9 kr/kg ÷ 1000 = 13,827 kr"
+        }
+      }
+    }
+  ],
+  "perServing": {
+    "kcal": {
+      "value": 392.71391667,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(403,5 + 144 + 7,11 + 66,4785 + 91,2 + 30,45 + 2,45 + 19,08 + 422,28 + 6,92 + 8,73 + 12,84 + 0 + 4,155 + 4,83 + 0,36 + 1131,9) ÷ 6 porsjoner = 392,713917 kcal"
+    },
+    "g_protein": {
+      "value": 14.537775,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(28,2 + 4,8 + 0,711 + 5,08365 + 3,04 + 1,16 + 0,133 + 1,422 + 15,504 + 0,248 + 0,291 + 0,534 + 0 + 0,156 + 0,1725 + 0,0315 + 25,74) ÷ 6 porsjoner = 14,537775 g"
+    },
+    "g_fat": {
+      "value": 8.00234167,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(8,1 + 0 + 0,237 + 0,39105 + 0 + 0,435 + 0,028 + 0,108 + 35,224 + 0,356 + 0,099 + 0,669 + 0 + 0,0495 + 0 + 0,0075 + 2,31) ÷ 6 porsjoner = 8,002342 g"
+    },
+    "g_saturated_fat": {
+      "value": 1.68116667,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,75 + 0 + 0 + 0 + 0 + 0,145 + 0 + 0,018 + 8,704 + 0,02 + 0,054 + 0,045 + 0 + 0,021 + 0 + 0 + 0,33) ÷ 6 porsjoner = 1,681167 g"
+    },
+    "g_carbohydrate": {
+      "value": 59.330475,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(38,85 + 21,12 + 0,474 + 8,6031 + 15,96 + 4,06 + 0,371 + 2,934 + 8,908 + 0,262 + 1,332 + 1,011 + 0 + 0,5805 + 1,02925 + 0,018 + 250,47) ÷ 6 porsjoner = 59,330475 g"
+    },
+    "g_sugar": {
+      "value": 10.23293333,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(4,65 + 21,12 + 0,474 + 8,6031 + 15,96 + 3,915 + 0,371 + 0,288 + 4,556 + 0 + 0,096 + 0,069 + 0 + 0,009 + 0,943 + 0,0135 + 0,33) ÷ 6 porsjoner = 10,232933 g"
+    },
+    "g_fiber": {
+      "value": 12.43175,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(31,5 + 19,2 + 0 + 3,9105 + 7,6 + 2,9 + 0,14 + 0,36 + 3,4 + 0,84 + 0,69 + 0,33 + 0 + 0,375 + 0 + 0,045 + 3,3) ÷ 6 porsjoner = 12,43175 g"
+    },
+    "g_salt": {
+      "value": 1.23425,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0 + 0 + 2,607 + 0 + 0 + 0 + 0 + 0 + 0,612 + 0,002 + 0,003 + 0,012 + 3,19475 + 0,0015 + 0,97175 + 0,0015 + 0) ÷ 6 porsjoner = 1,23425 g"
+    },
+    "kg_co2e": {
+      "value": 0.70245546,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(0,2685 + 0,24 + 0,12561 + 0,207256 + 1,5884 + 0,07685 + 0,00371 + 0,009 + 0,21964 + 0,005721 + 0,001545 + 1,4685) ÷ 6 porsjoner = 0,702455 kg CO2e"
+    },
+    "nok": {
+      "value": 26.64471434,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(10,17 + 17,823656 + 1,297575 + 32,148918 + 45,524 + 20,3 + 2,8 + 3,394937 + 9,112 + 2,2 + 2,223077 + 3,445455 + 0,054925 + 0,911538 + 0,999 + 1,539706 + 5,9235) ÷ 6 porsjoner = 26,644714 kr"
+    },
+    "nok_low": {
+      "value": 24.59228751,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(7,035 + 17,823656 + 1,297575 + 32,148918 + 42,028 + 19,496529 + 2,8 + 3,394937 + 6,392 + 2,2 + 0,9576 + 3,445455 + 0,054925 + 0,426435 + 0,58949 + 1,539706 + 5,9235) ÷ 6 porsjoner = 24,592288 kr"
+    },
+    "nok_high": {
+      "value": 33.72166455,
+      "source": "Sum av linjebidragene (se linjene)",
+      "calculation": "(10,17 + 25,12 + 1,297575 + 40,838062 + 56,392 + 20,3 + 4,391781 + 6,045494 + 11,78032 + 2,392 + 2,223077 + 3,83334 + 0,107802 + 1,07283 + 0,999 + 1,539706 + 13,827) ÷ 6 porsjoner = 33,721665 kr"
+    }
+  },
+  "completeness": {
+    "nutrition": true,
+    "environment": true,
+    "price": true
+  },
+  "notes": [
+    "Masse per porsjon: 434,3 g råvarer, med tørr ris og tørre kikerter. Kokevannet er ikke med.",
+    "Ris: kilden oppgir ingen mengde. Regnet med én standardporsjon tørr ris per person, 55 g (regel 797a9a19, #900). Tallet er et anslag og gir 188,65 kcal per porsjon.",
+    "Kraft: kilden råder til halvt kraft og halvt kokevann når kikertene er tørre, så bare 237 ml er kraft (#881). Næringen er lånt fra tilberedt kjøttbuljong. Klimatallet gjelder grønnsaker generelt og er trolig for høyt for kraft, som mest er vann.",
+    "Squash: Matvaretabellen har ingen volumvekt for squash, så den er lånt fra agurk (0,55 g/ml). Næringen er for squash.",
+    "Mengdeintervaller regnes med høyeste verdi (regel cf5bb804): 3 løk, 711 ml squash, 8 tomater og 6 fedd.",
+    "Peanøttsmør og tørket krydder har ikke dl-mål i Matvaretabellen og heller ikke FAO-tetthet, så skjemålet er brukt.",
+    "Valgfri soyasaus og koriander har mengde og telles (ADR 0171).",
+    "Salt, pepper og tørket krydder har ikke klimatall; det er «ikke aktuelt» (regel a76136bb).",
+    "Klima for fersk koriander: fasiten brukte først stedfortrederen for ferske urter (Other Vegetables, 0,53). AGRIBALYSE har et eget tall for fersk koriander (1,03), som går foran, så linjen ble rettet fra kilden etter sammenligningen med appen. Det endrer summen med 0,0001 kg CO2e per porsjon.",
+    "Ferdigkokte kikerter og hermetiske tomater er alternativer i oppskriften og er ikke regnet."
+  ]
+}
