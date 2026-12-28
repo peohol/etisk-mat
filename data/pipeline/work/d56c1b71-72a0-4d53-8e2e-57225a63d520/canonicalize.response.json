@@ -1,0 +1,72 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk»."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-karri",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-karri",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-kokosmelk",
+      "decision": "create_new",
+      "proposedNameNb": "Kokosmelk",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.93,
+      "mergeReason": "Hermetisk kokosmelk finnes ikke blant kandidatene og er ikke et melkeprodukt.",
+      "aliasesToAdd": [
+        "coconut milk"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-potet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-potet",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-kikerter",
+      "decision": "create_new",
+      "proposedNameNb": "Hermetiske kikerter",
+      "categories": [
+        "belgfrukt"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Hermetiske kikerter er ferdigkokte. «Kikerter» i korpuset er tørre og har omtrent tre ganger så mye næring per 100 g.",
+      "aliasesToAdd": [
+        "canned chickpeas"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-basmatiris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Basmatiris er en type ris og treffer korpusets «Ris»."
+    }
+  ]
+}

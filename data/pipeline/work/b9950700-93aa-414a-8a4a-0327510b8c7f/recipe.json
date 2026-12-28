@@ -1,0 +1,192 @@
+{
+  "id": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
+  "title": "Ovnsbakt lysing med urter og pinjekjerner",
+  "slug": "ovnsbakt-lysing-med-urter-og-pinjekjerner",
+  "description": "Lysingfilet vendt i egg og en panering av brødsmuler, urter og pinjekjerner, bakt i ovnen.",
+  "servings": 2,
+  "totalTimeMinutes": 25,
+  "ingredients": [
+    {
+      "ingredientId": "ing-brodsmuler",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "section": "Urtepanering",
+      "optional": false,
+      "sourceLines": [
+        "1 cup breadcrumbs"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-persille",
+      "displayQuantity": 118,
+      "displayUnit": "ml",
+      "canonicalQuantity": 118,
+      "canonicalUnit": "ml",
+      "note": "eller andre urter, for eksempel estragon",
+      "section": "Urtepanering",
+      "optional": false,
+      "form": "hakket",
+      "sourceLines": [
+        "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pinjekjerner",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "section": "Urtepanering",
+      "optional": false,
+      "sourceLines": [
+        "1 tablespoon pine nuts"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "note": "eller avokadoolje",
+      "section": "Urtepanering",
+      "optional": false,
+      "sourceLines": [
+        "2 tablespoons avocado oil or olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "section": "Urtepanering",
+      "optional": false,
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "section": "Urtepanering",
+      "optional": false,
+      "sourceLines": [
+        "Pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-lysing",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "canonicalQuantity": 200,
+      "canonicalUnit": "g",
+      "countedUnit": "filet",
+      "section": "Fisk",
+      "optional": false,
+      "sourceLines": [
+        "2 ea. (200 g) hake fillets"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-egg",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "section": "Fisk",
+      "optional": false,
+      "form": "pisket",
+      "sourceLines": [
+        "1 egg, beaten"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-sitronsaft",
+      "unspecifiedQuantity": true,
+      "note": "litt, til å dryppe over",
+      "section": "Fisk",
+      "optional": false,
+      "sourceLines": [
+        "Lemon juice"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "unspecifiedQuantity": true,
+      "note": "litt, til å dryppe over fisken før steking",
+      "section": "Fisk",
+      "optional": false,
+      "sourceLines": [
+        "a little oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-salat",
+      "unspecifiedQuantity": true,
+      "note": "med dressing, til servering",
+      "section": "Fisk",
+      "optional": false,
+      "isGarnish": true,
+      "sourceLines": [
+        "dressed salad"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Hakk persillen.",
+    "Pisk egget lett i en dyp tallerken."
+  ],
+  "cookingSteps": [
+    "Forvarm ovnen til 180 °C.",
+    "Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor.",
+    "Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig.",
+    "Vend hver lysingfilet i egget og så i urtepaneringen, til den er jevnt dekket.",
+    "Legg filetene i en ildfast form, og drypp litt olivenolje over.",
+    "Stek i ovnen i 20 minutter, til paneringen er brun.",
+    "Drypp litt sitronsaft over fisken.",
+    "Server med salat med dressing."
+  ],
+  "steps": [
+    "Hakk persillen.",
+    "Pisk egget lett i en dyp tallerken.",
+    "Forvarm ovnen til 180 °C.",
+    "Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor.",
+    "Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig.",
+    "Vend hver lysingfilet i egget og så i urtepaneringen, til den er jevnt dekket.",
+    "Legg filetene i en ildfast form, og drypp litt olivenolje over.",
+    "Stek i ovnen i 20 minutter, til paneringen er brun.",
+    "Drypp litt sitronsaft over fisken.",
+    "Server med salat med dressing."
+  ],
+  "source": {
+    "id": "srcmeta-ovnsbakt-lysing-med-urter-og-pinjekjerner",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Hake in Herby Breadcrumbs",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Hake_in_Herby_Breadcrumbs",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-28T19:15:28.476Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T19:18:20.357Z",
+  "updatedAt": "2026-12-28T19:21:53.553Z"
+}

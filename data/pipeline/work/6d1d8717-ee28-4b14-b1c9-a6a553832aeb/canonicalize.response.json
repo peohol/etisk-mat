@@ -1,0 +1,105 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-gronn-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika-gronn",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-aubergine",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-aubergine",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-sjampinjong",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sjampinjong",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Kilden sier bare «mushrooms», som i vanlig bruk er sjampinjong.",
+      "reviewFlags": [
+        "Kilden oppgir ikke soppsort"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-tomater",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hermetiske-tomater",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Hermetiske tomater i terninger treffer «Hermetiske tomater»."
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-kikerter",
+      "decision": "create_new",
+      "proposedNameNb": "Hermetiske kikerter",
+      "categories": [
+        "belgfrukt"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Hermetiske kikerter er ferdigkokte. «Kikerter» i korpuset er tørre og har omtrent tre ganger så mye næring per 100 g.",
+      "aliasesToAdd": [
+        "canned chickpeas"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-estragon",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-estragon",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Estragon målt i teskje treffer «Estragon», som er tørket. Kilden sier ikke om den er fersk."
+    },
+    {
+      "recipeIngredientId": "ing-brokkoli",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-brokkoli",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-basilikum",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-basilikum",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Ferske basilikumblader treffer «Basilikum».",
+      "stateNormalization": "fersk"
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-ris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Ris til servering treffer korpusets «Ris»."
+    }
+  ]
+}

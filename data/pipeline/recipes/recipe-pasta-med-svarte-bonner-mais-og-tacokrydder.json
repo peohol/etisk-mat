@@ -1,0 +1,220 @@
+{
+  "recipe": {
+    "id": "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder",
+    "title": "Pasta med svarte bønner, mais og tacokrydder",
+    "slug": "pasta-med-svarte-bonner-mais-og-tacokrydder",
+    "description": "Pasta vendt i en krydret grønnsaksblanding med svarte bønner, mais, tomat og oliven.",
+    "servings": 4,
+    "totalTimeMinutes": 15,
+    "ingredients": [
+      {
+        "ingredientId": "ing-pasta",
+        "displayQuantity": 336,
+        "displayUnit": "g",
+        "canonicalQuantity": 336,
+        "canonicalUnit": "g",
+        "note": "skjellpasta eller annen pasta",
+        "optional": false,
+        "sourceLines": [
+          "12 oz seashell (or other) pasta"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "2 tbsp olive oil"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 onion, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprika-gronn",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 green bell pepper, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-mais",
+        "displayQuantity": 420,
+        "displayUnit": "g",
+        "canonicalQuantity": 420,
+        "canonicalUnit": "g",
+        "note": "1 boks, uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "1 can (15 oz) sweet corn kernels, drained"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-svarte-bonner",
+        "displayQuantity": 420,
+        "displayUnit": "g",
+        "canonicalQuantity": 420,
+        "canonicalUnit": "g",
+        "note": "1 boks, uten væsken",
+        "optional": false,
+        "condition": "hermetisert",
+        "sourceLines": [
+          "1 can (15 oz) black beans, drained"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hermetiske-tomater",
+        "displayQuantity": 406,
+        "displayUnit": "g",
+        "canonicalQuantity": 406,
+        "canonicalUnit": "g",
+        "note": "1 boks, med væsken",
+        "optional": false,
+        "form": "i terninger",
+        "condition": "hermetisert",
+        "sourceLines": [
+          "1 can (14.5 oz) peeled and diced tomatoes with juice"
+        ]
+      },
+      {
+        "ingredientId": "ing-salsa",
+        "displayQuantity": 59,
+        "displayUnit": "ml",
+        "canonicalQuantity": 59,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "¼ cup salsa"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-oliven",
+        "displayQuantity": 59,
+        "displayUnit": "ml",
+        "canonicalQuantity": 59,
+        "canonicalUnit": "ml",
+        "note": "svarte, uten væsken",
+        "optional": false,
+        "form": "i skiver",
+        "sourceLines": [
+          "¼ cup sliced black olives, drained"
+        ]
+      },
+      {
+        "ingredientId": "ing-tacokrydder",
+        "displayQuantity": 1.5,
+        "displayUnit": "ss",
+        "canonicalQuantity": 22.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 ½ tbsp taco seasoning mix"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Salt, to taste"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "Pepper, to taste"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Hakk løken og paprikaen.",
+      "Hell væsken av maisen, de svarte bønnene og olivenene."
+    ],
+    "cookingSteps": [
+      "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
+      "Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.",
+      "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker.",
+      "Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+      "Rør inn mais, svarte bønner, hermetiske tomater, salsa, oliven, tacokrydder, salt og pepper.",
+      "Varm blandingen i omtrent 5 minutter, til den er gjennomvarm.",
+      "Vend grønnsakene godt inn i pastaen.",
+      "Server retten varm eller kald."
+    ],
+    "steps": [
+      "Hakk løken og paprikaen.",
+      "Hell væsken av maisen, de svarte bønnene og olivenene.",
+      "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
+      "Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.",
+      "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker.",
+      "Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.",
+      "Rør inn mais, svarte bønner, hermetiske tomater, salsa, oliven, tacokrydder, salt og pepper.",
+      "Varm blandingen i omtrent 5 minutter, til den er gjennomvarm.",
+      "Vend grønnsakene godt inn i pastaen.",
+      "Server retten varm eller kald."
+    ],
+    "source": {
+      "id": "srcmeta-pasta-med-svarte-bonner-mais-og-tacokrydder",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Southwest Pasta",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Southwest_Pasta",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-12-28T19:15:33.351Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "pastarett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-12-28T19:18:15.221Z",
+    "updatedAt": "2026-12-28T19:21:43.034Z"
+  },
+  "sourceIngredientLines": [
+    "12 oz seashell (or other) pasta",
+    "2 tbsp olive oil",
+    "1 onion, chopped",
+    "1 green bell pepper, chopped",
+    "1 can (15 oz) sweet corn kernels, drained",
+    "1 can (15 oz) black beans, drained",
+    "1 can (14.5 oz) peeled and diced tomatoes with juice",
+    "¼ cup salsa",
+    "¼ cup sliced black olives, drained",
+    "1 ½ tbsp taco seasoning mix",
+    "Salt, to taste",
+    "Pepper, to taste"
+  ],
+  "candidateId": "6591b190-f216-4f71-8f87-9a52ffd9e12b"
+}

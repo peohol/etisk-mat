@@ -1,0 +1,194 @@
+{
+  "recipe": {
+    "id": "recipe-kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+    "title": "Kylling i folie med appelsin, spinat og cherrytomater",
+    "slug": "kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+    "description": "Kyllingfilet med dill og appelsinskall, bakt i foliepakker med spinat og cherrytomater.",
+    "servings": 4,
+    "totalTimeMinutes": 25,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-dill",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "finhakket",
+        "condition": "fersk",
+        "sourceLines": [
+          "4 tbsp minced fresh dill"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-appelsinskall",
+        "displayQuantity": 4,
+        "displayUnit": "ts",
+        "canonicalQuantity": 20,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "revet",
+        "sourceLines": [
+          "4 tsp grated orange peel"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 3,
+        "displayUnit": "ts",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "3 tsp minced garlic"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 0.75,
+        "displayUnit": "ts",
+        "canonicalQuantity": 3.75,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "¾ tsp salt"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-cherrytomat",
+        "displayQuantity": 948,
+        "displayUnit": "ml",
+        "canonicalQuantity": 948,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "delt i to",
+        "sourceLines": [
+          "4 cup cherry tomatoes, halved"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 tbsp olive oil"
+        ]
+      },
+      {
+        "ingredientId": "ing-kyllingfilet",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "note": "brystfileter uten skinn og bein",
+        "optional": false,
+        "form": "i tynne skiver",
+        "sourceLines": [
+          "4 skinless boneless chicken breast halves, thinly sliced crosswise"
+        ]
+      },
+      {
+        "ingredientId": "ing-spinat",
+        "displayQuantity": 224,
+        "displayUnit": "g",
+        "canonicalQuantity": 224,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "revet i biter",
+        "condition": "fersk",
+        "sourceLines": [
+          "4 cups firmly packed torn fresh spinach leaves (about 8 ounces)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter smak",
+        "optional": false,
+        "sourceLines": [
+          "pepper"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Finhakk dillen og hvitløken.",
+      "Riv skallet av appelsinen.",
+      "Del cherrytomatene i to, og skjær kyllingfiletene på tvers i tynne skiver.",
+      "Riv spinaten i biter.",
+      "Klipp til 4 ark aluminiumsfolie på omtrent 50 cm."
+    ],
+    "cookingSteps": [
+      "Forvarm ovnen til 205 °C, og la et stort stekebrett bli varmt i ovnen.",
+      "Bland dill, appelsinskall, hvitløk og salt i en middels stor bolle. Smak til med pepper.",
+      "Bland cherrytomater, olivenolje og 1 ts av dillblandingen i en liten bolle.",
+      "Vend kyllingfileten i resten av dillblandingen.",
+      "Legg en firedel av spinaten på hvert folieark.",
+      "Fordel kyllingfileten over spinaten, og legg tomatblandingen på toppen.",
+      "Brett folien over, og klem kantene godt sammen så pakkene er tette.",
+      "Legg pakkene i ett lag på det varme stekebrettet.",
+      "Stek i omtrent 15 minutter, til kyllingfileten akkurat er gjennomstekt.",
+      "Legg maten på tallerkener, og la den hvile i 5 minutter."
+    ],
+    "steps": [
+      "Finhakk dillen og hvitløken.",
+      "Riv skallet av appelsinen.",
+      "Del cherrytomatene i to, og skjær kyllingfiletene på tvers i tynne skiver.",
+      "Riv spinaten i biter.",
+      "Klipp til 4 ark aluminiumsfolie på omtrent 50 cm.",
+      "Forvarm ovnen til 205 °C, og la et stort stekebrett bli varmt i ovnen.",
+      "Bland dill, appelsinskall, hvitløk og salt i en middels stor bolle. Smak til med pepper.",
+      "Bland cherrytomater, olivenolje og 1 ts av dillblandingen i en liten bolle.",
+      "Vend kyllingfileten i resten av dillblandingen.",
+      "Legg en firedel av spinaten på hvert folieark.",
+      "Fordel kyllingfileten over spinaten, og legg tomatblandingen på toppen.",
+      "Brett folien over, og klem kantene godt sammen så pakkene er tette.",
+      "Legg pakkene i ett lag på det varme stekebrettet.",
+      "Stek i omtrent 15 minutter, til kyllingfileten akkurat er gjennomstekt.",
+      "Legg maten på tallerkener, og la den hvile i 5 minutter."
+    ],
+    "source": {
+      "id": "srcmeta-kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Chicken with Orange, Spinach and Cherry Tomatoes",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Chicken_with_Orange,_Spinach_and_Cherry_Tomatoes",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-12-28T19:15:25.214Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "ovnsrett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-12-28T19:18:10.106Z",
+    "updatedAt": "2026-12-28T19:21:32.428Z"
+  },
+  "sourceIngredientLines": [
+    "4 tbsp minced fresh dill",
+    "4 tsp grated orange peel",
+    "3 tsp minced garlic",
+    "¾ tsp salt",
+    "4 cup cherry tomatoes, halved",
+    "1 tbsp olive oil",
+    "4 skinless boneless chicken breast halves, thinly sliced crosswise",
+    "4 cups firmly packed torn fresh spinach leaves (about 8 ounces)",
+    "pepper"
+  ],
+  "candidateId": "afc0b8d1-00be-4ab0-84a8-d0e1edc2755e"
+}

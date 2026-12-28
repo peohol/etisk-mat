@@ -23,6 +23,17 @@
       "updatedAt": "2026-07-02T12:47:01.030Z"
     },
     {
+      "id": "ing-brodsmuler",
+      "canonicalName": "Brødsmuler",
+      "slug": "brodsmuler",
+      "category": "korn",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:53.553Z",
+      "updatedAt": "2026-12-28T19:21:53.553Z"
+    },
+    {
       "id": "ing-brunt-sukker",
       "canonicalName": "Brunt sukker",
       "slug": "brunt-sukker",
@@ -32,6 +43,18 @@
       "isExampleData": false,
       "createdAt": "2026-12-26T06:33:56.818Z",
       "updatedAt": "2026-12-26T06:33:56.818Z"
+    },
+    {
+      "id": "ing-challah",
+      "canonicalName": "Challah",
+      "slug": "challah",
+      "category": "korn",
+      "description": "Kanoniseringsforbehold: Inneholder vanligvis egg og hvete; Brukes bare til servering.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:37.526Z",
+      "updatedAt": "2026-12-28T19:21:37.526Z"
     },
     {
       "id": "ing-chili",
@@ -114,6 +137,17 @@
       "updatedAt": "2026-12-28T04:24:22.222Z"
     },
     {
+      "id": "ing-hermetiske-kikerter",
+      "canonicalName": "Hermetiske kikerter",
+      "slug": "hermetiske-kikerter",
+      "category": "belgfrukt",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:58.590Z",
+      "updatedAt": "2026-12-28T19:21:58.590Z"
+    },
+    {
       "id": "ing-hvitvin",
       "canonicalName": "Hvitvin",
       "slug": "hvitvin",
@@ -159,6 +193,17 @@
       "updatedAt": "2026-06-17T08:39:59.304Z"
     },
     {
+      "id": "ing-kokosmelk",
+      "canonicalName": "Kokosmelk",
+      "slug": "kokosmelk",
+      "category": "annet",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:58.590Z",
+      "updatedAt": "2026-12-28T19:21:58.590Z"
+    },
+    {
       "id": "ing-kokt-ris",
       "canonicalName": "Ris",
       "slug": "kokt-ris",
@@ -190,6 +235,18 @@
       "isExampleData": false,
       "createdAt": "2026-07-02T12:47:01.030Z",
       "updatedAt": "2026-07-02T12:47:01.030Z"
+    },
+    {
+      "id": "ing-kyllingfilet",
+      "canonicalName": "Kyllingfilet",
+      "slug": "kyllingfilet",
+      "category": "kjøtt",
+      "description": "Kanoniseringsforbehold: «Kylling» i korpuset (ing-kylling) er hel kylling. Næringen for filet er matvare 03.205.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:32.428Z",
+      "updatedAt": "2026-12-28T19:21:32.428Z"
     },
     {
       "id": "ing-laks",
@@ -225,6 +282,17 @@
       "isExampleData": false,
       "createdAt": "2026-12-26T06:33:49.245Z",
       "updatedAt": "2026-12-26T06:33:49.245Z"
+    },
+    {
+      "id": "ing-lysing",
+      "canonicalName": "Lysing",
+      "slug": "lysing",
+      "category": "fisk_skalldyr",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:53.553Z",
+      "updatedAt": "2026-12-28T19:21:53.553Z"
     },
     {
       "id": "ing-mozzarella",
@@ -319,6 +387,30 @@
       "updatedAt": "2026-07-06T00:00:00.000Z"
     },
     {
+      "id": "ing-salat",
+      "canonicalName": "Salat",
+      "slug": "salat",
+      "category": "grønnsak",
+      "description": "Kanoniseringsforbehold: Kilden sier ikke hva salaten består av; Brukes bare til servering.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:53.553Z",
+      "updatedAt": "2026-12-28T19:21:53.553Z"
+    },
+    {
+      "id": "ing-salsa",
+      "canonicalName": "Salsa",
+      "slug": "salsa",
+      "category": "annet",
+      "description": "Kanoniseringsforbehold: Appen har en egen oppskrift på salsa som kan brukes som deloppskrift.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:43.034Z",
+      "updatedAt": "2026-12-28T19:21:43.034Z"
+    },
+    {
       "id": "ing-sjomat",
       "canonicalName": "Sjømat (blandet)",
       "slug": "sjomat",
@@ -409,6 +501,30 @@
       "isExampleData": false,
       "createdAt": "2026-12-26T06:33:49.245Z",
       "updatedAt": "2026-12-26T06:33:49.245Z"
+    },
+    {
+      "id": "ing-tacokrydder",
+      "canonicalName": "Tacokrydder",
+      "slug": "tacokrydder",
+      "category": "krydder_urter",
+      "description": "Kanoniseringsforbehold: Sammensetning og saltinnhold varierer mellom merker.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:43.034Z",
+      "updatedAt": "2026-12-28T19:21:43.034Z"
+    },
+    {
+      "id": "ing-torsk",
+      "canonicalName": "Torsk",
+      "slug": "torsk",
+      "category": "fisk_skalldyr",
+      "description": "Kanoniseringsforbehold: Kilden sier hvit fisk og nevner tunge, kveite og torsk.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-12-28T19:21:37.526Z",
+      "updatedAt": "2026-12-28T19:21:37.526Z"
     },
     {
       "id": "ing-vaniljeekstrakt",
@@ -536,7 +652,51 @@
     "ing-vineddik",
     "ing-yoghurt"
   ],
-  "pendingIngredientIds": [],
+  "pendingIngredientIds": [
+    "ing-brodsmuler",
+    "ing-challah",
+    "ing-hermetiske-kikerter",
+    "ing-kokosmelk",
+    "ing-kokt-ris",
+    "ing-kyllingfilet",
+    "ing-lysing",
+    "ing-mvt-appelsinskall",
+    "ing-mvt-aubergine",
+    "ing-mvt-basilikum",
+    "ing-mvt-brokkoli",
+    "ing-mvt-cherrytomat",
+    "ing-mvt-dill",
+    "ing-mvt-egg",
+    "ing-mvt-estragon",
+    "ing-mvt-hermetiske-tomater",
+    "ing-mvt-hvitlok",
+    "ing-mvt-jalape-o",
+    "ing-mvt-karri",
+    "ing-mvt-koriander",
+    "ing-mvt-lok",
+    "ing-mvt-mais",
+    "ing-mvt-oliven",
+    "ing-mvt-olivenolje",
+    "ing-mvt-paprika",
+    "ing-mvt-paprika-gronn",
+    "ing-mvt-paprikapulver",
+    "ing-mvt-pepper",
+    "ing-mvt-persille",
+    "ing-mvt-pinjekjerner",
+    "ing-mvt-potet",
+    "ing-mvt-salt",
+    "ing-mvt-sitronsaft",
+    "ing-mvt-sjampinjong",
+    "ing-mvt-svarte-bonner",
+    "ing-mvt-tomat",
+    "ing-mvt-vann",
+    "ing-pasta",
+    "ing-salat",
+    "ing-salsa",
+    "ing-spinat",
+    "ing-tacokrydder",
+    "ing-torsk"
+  ],
   "recipeCategories": {
     "recipe-amerikanske-pannekaker": {
       "meals": [
@@ -561,6 +721,17 @@
         "dessert"
       ],
       "dishTypes": []
+    },
+    "recipe-auberginepanne-med-kikerter-og-brokkoli": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
     },
     "recipe-bananbrod": {
       "meals": [
@@ -630,6 +801,18 @@
         "smarett"
       ],
       "dishTypes": []
+    },
+    "recipe-fiskegryte-med-potet-paprika-og-tomat": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "forrett",
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
     },
     "recipe-frittata-med-asparges": {
       "meals": [
@@ -729,6 +912,17 @@
         "gryterett"
       ]
     },
+    "recipe-karrigryte-med-potet-og-kikerter": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
     "recipe-kikertgryte-med-squash-og-peanottsmor": {
       "meals": [
         "lunsj",
@@ -751,6 +945,17 @@
       ],
       "dishTypes": [
         "suppe"
+      ]
+    },
+    "recipe-kylling-i-folie-med-appelsin-spinat-og-cherrytomater": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "ovnsrett"
       ]
     },
     "recipe-lasagne-etisk-mat": {
@@ -776,6 +981,17 @@
       ],
       "dishTypes": []
     },
+    "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "ovnsrett"
+      ]
+    },
     "recipe-ovnsbakte-poteter": {
       "meals": [
         "middag"
@@ -800,6 +1016,18 @@
     },
     "recipe-pasta-med-spinat-og-pekannotter": {
       "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "pastarett"
+      ]
+    },
+    "recipe-pasta-med-svarte-bonner-mais-og-tacokrydder": {
+      "meals": [
+        "lunsj",
         "middag"
       ],
       "servingRoles": [

@@ -1,0 +1,34 @@
+{{recipesummary|category=Curry recipes|servings=5|time=55 minutes|difficulty=2}}
+{{recipe}} | [[Cookbook:Curry|Curry]] | [[Cookbook:Vegan cuisine|Vegan cuisine]]
+
+==Ingredients==
+* 1 small [[Cookbook:Onion|onion]]
+* 2 cloves of [[Cookbook:Garlic|garlic]]
+* [[Cookbook:Olive Oil|Olive oil]]
+* 1 [[Cookbook:Tablespoon|tbsp]] [[Cookbook:Curry Powder|curry powder]]
+* 1 can [[Cookbook:Coconut Milk|coconut milk]]
+* 3 [[Cookbook:Potato|potatoes]], [[Cookbook:Chopping|chopped]] (Yukon gold are good, but use whatever you like)
+* 1 can [[Cookbook:Chickpea|chickpeas]] (unsalted, if available)
+
+==Procedure==
+# [[Cookbook:Chopping|Chop]] the onion and [[Cookbook:Mince|mince]] the garlic. [[Cookbook:Sautéing|Sauté]] them in olive oil in a [[Cookbook:Saucepan|saucepan]] for approximately 5 minutes. 
+# Add the curry powder and [[Cookbook:Frying|fry]] for a couple minutes more.
+# Add the coconut milk and the potatoes. [[Cookbook:Simmering|Simmer]], covered, for about 20 minutes. 
+# Drain the chickpeas, add them to the pot, and simmer for about 20 minutes more, or until the potatoes are cooked.
+# Serve with [[Cookbook:Basmati rice|basmati rice]] or whatever you prefer.
+
+== Notes, tips, and variations ==
+
+* If the curry powder you use isn't spicy enough for your taste, try adding a half-teaspoon of [[Cookbook:Cayenne Pepper|cayenne pepper]].
+* If doubling the recipe, do not double the chickpeas.
+
+[[Category:Vegan recipes]]
+[[Category:Recipes using chickpea]]
+[[Category:Recipes using curry powder]]
+[[Category:Recipes using potato]]
+[[Category:Recipes for stew]]
+[[Category:Naturally gluten-free recipes]]
+[[Category:Indian recipes]]
+[[Category:Side dish recipes]]
+[[Category:Recipes using coconut milk]]
+[[Category:Recipes using garlic]]

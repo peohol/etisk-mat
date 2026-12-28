@@ -1,0 +1,104 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-pasta",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-pasta",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Skjellpasta treffer «Pasta»; «Lasagneplater» er en egen form."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk»."
+    },
+    {
+      "recipeIngredientId": "ing-gronn-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika-gronn",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-mais",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-mais",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Mais uten væske treffer «Mais».",
+      "stateNormalization": "hermetisert"
+    },
+    {
+      "recipeIngredientId": "ing-svarte-bonner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-svarte-bonner",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Hermetiske svarte bønner; raden er hentet fra den hermetiske matvaren."
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-tomater",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hermetiske-tomater",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Hermetiske tomater i terninger treffer «Hermetiske tomater»."
+    },
+    {
+      "recipeIngredientId": "ing-salsa",
+      "decision": "create_new",
+      "proposedNameNb": "Salsa",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.8,
+      "mergeReason": "Ferdig tomatsalsa er en sammensatt vare og finnes ikke blant ingrediensene.",
+      "reviewFlags": [
+        "Appen har en egen oppskrift på salsa som kan brukes som deloppskrift"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-oliven",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-oliven",
+      "mergeConfidence": 0.92,
+      "mergeReason": "Svarte oliven i skiver treffer «Oliven»."
+    },
+    {
+      "recipeIngredientId": "ing-tacokrydder",
+      "decision": "create_new",
+      "proposedNameNb": "Tacokrydder",
+      "categories": [
+        "krydder_urter"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Ferdig krydderblanding til taco. Finnes ikke blant kandidatene og skiller seg fra «Chilipulver».",
+      "aliasesToAdd": [
+        "taco seasoning"
+      ],
+      "reviewFlags": [
+        "Sammensetning og saltinnhold varierer mellom merker"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

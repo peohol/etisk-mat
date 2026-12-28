@@ -1,0 +1,12 @@
+{
+  "id": "ing-torsk",
+  "canonicalName": "Torsk",
+  "slug": "torsk",
+  "category": "fisk_skalldyr",
+  "description": "Kanoniseringsforbehold: Kilden sier hvit fisk og nevner tunge, kveite og torsk.",
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T19:21:37.526Z",
+  "updatedAt": "2026-12-28T19:21:37.526Z"
+}

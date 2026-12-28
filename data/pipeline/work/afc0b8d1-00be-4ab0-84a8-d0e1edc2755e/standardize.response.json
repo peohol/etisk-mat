@@ -1,0 +1,152 @@
+{
+  "id": "recipe-kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+  "title": "Kylling i folie med appelsin, spinat og cherrytomater",
+  "slug": "kylling-i-folie-med-appelsin-spinat-og-cherrytomater",
+  "description": "Kyllingfilet med dill og appelsinskall, bakt i foliepakker med spinat og cherrytomater.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-dill",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "condition": "fersk",
+      "sourceLines": [
+        "4 tbsp minced fresh dill"
+      ]
+    },
+    {
+      "ingredientId": "ing-appelsinskall",
+      "displayQuantity": 4,
+      "displayUnit": "ts",
+      "canonicalQuantity": 20,
+      "canonicalUnit": "ml",
+      "form": "revet",
+      "sourceLines": [
+        "4 tsp grated orange peel"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 3,
+      "displayUnit": "ts",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "sourceLines": [
+        "3 tsp minced garlic"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 0.75,
+      "displayUnit": "ts",
+      "canonicalQuantity": 3.75,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "¾ tsp salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-cherrytomat",
+      "displayQuantity": 948,
+      "displayUnit": "ml",
+      "canonicalQuantity": 948,
+      "canonicalUnit": "ml",
+      "form": "delt i to",
+      "sourceLines": [
+        "4 cup cherry tomatoes, halved"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-kyllingfilet",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "form": "i tynne skiver",
+      "note": "brystfileter uten skinn og bein",
+      "sourceLines": [
+        "4 skinless boneless chicken breast halves, thinly sliced crosswise"
+      ]
+    },
+    {
+      "ingredientId": "ing-spinat",
+      "displayQuantity": 224,
+      "displayUnit": "g",
+      "canonicalQuantity": 224,
+      "canonicalUnit": "g",
+      "form": "revet i biter",
+      "condition": "fersk",
+      "sourceLines": [
+        "4 cups firmly packed torn fresh spinach leaves (about 8 ounces)"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "sourceLines": [
+        "pepper"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Finhakk dillen og hvitløken.",
+    "Riv skallet av appelsinen.",
+    "Del cherrytomatene i to, og skjær kyllingfiletene på tvers i tynne skiver.",
+    "Riv spinaten i biter.",
+    "Klipp til 4 ark aluminiumsfolie på omtrent 50 cm."
+  ],
+  "cookingSteps": [
+    "Forvarm ovnen til 205 °C, og la et stort stekebrett bli varmt i ovnen.",
+    "Bland dill, appelsinskall, hvitløk og salt i en middels stor bolle. Smak til med pepper.",
+    "Bland cherrytomater, olivenolje og 1 ts av dillblandingen i en liten bolle.",
+    "Vend kyllingfileten i resten av dillblandingen.",
+    "Legg en firedel av spinaten på hvert folieark.",
+    "Fordel kyllingfileten over spinaten, og legg tomatblandingen på toppen.",
+    "Brett folien over, og klem kantene godt sammen så pakkene er tette.",
+    "Legg pakkene i ett lag på det varme stekebrettet.",
+    "Stek i omtrent 15 minutter, til kyllingfileten akkurat er gjennomstekt.",
+    "Legg maten på tallerkener, og la den hvile i 5 minutter."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Finhakk dillen og hvitløken.",
+    "Riv skallet av appelsinen.",
+    "Del cherrytomatene i to, og skjær kyllingfiletene på tvers i tynne skiver.",
+    "Riv spinaten i biter.",
+    "Klipp til 4 ark aluminiumsfolie på omtrent 50 cm.",
+    "Forvarm ovnen til 205 °C, og la et stort stekebrett bli varmt i ovnen.",
+    "Bland dill, appelsinskall, hvitløk og salt i en middels stor bolle. Smak til med pepper.",
+    "Bland cherrytomater, olivenolje og 1 ts av dillblandingen i en liten bolle.",
+    "Vend kyllingfileten i resten av dillblandingen.",
+    "Legg en firedel av spinaten på hvert folieark.",
+    "Fordel kyllingfileten over spinaten, og legg tomatblandingen på toppen.",
+    "Brett folien over, og klem kantene godt sammen så pakkene er tette.",
+    "Legg pakkene i ett lag på det varme stekebrettet.",
+    "Stek i omtrent 15 minutter, til kyllingfileten akkurat er gjennomstekt.",
+    "Legg maten på tallerkener, og la den hvile i 5 minutter."
+  ]
+}

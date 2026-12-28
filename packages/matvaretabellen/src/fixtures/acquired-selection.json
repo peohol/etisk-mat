@@ -494,5 +494,85 @@
     "canonicalName": "Tørket basilikum",
     "category": "krydder_urter",
     "rationale": "Auto-hentet fra Matvaretabellen («Basilikum, tørket», matvarekode 06.151). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.628",
+    "ingredientId": "ing-mvt-appelsinskall",
+    "slug": "appelsinskall",
+    "canonicalName": "Appelsinskall",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Appelsinskall, rå», matvarekode 06.628). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.752",
+    "ingredientId": "ing-mvt-cherrytomat",
+    "slug": "cherrytomat",
+    "canonicalName": "Cherrytomat",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Cherrytomat, importert, rå», matvarekode 06.752). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.132",
+    "ingredientId": "ing-mvt-svarte-bonner",
+    "slug": "svarte-bonner",
+    "canonicalName": "Svarte bønner",
+    "category": "belgfrukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Svarte bønner, hermetisk», matvarekode 06.132). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.164",
+    "ingredientId": "ing-mvt-paprikapulver",
+    "slug": "paprikapulver",
+    "canonicalName": "Paprikapulver",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Paprikapulver», matvarekode 06.164). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.015",
+    "ingredientId": "ing-mvt-aubergine",
+    "slug": "aubergine",
+    "canonicalName": "Aubergine",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Aubergine, rå», matvarekode 06.015). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.062",
+    "ingredientId": "ing-mvt-sjampinjong",
+    "slug": "sjampinjong",
+    "canonicalName": "Sjampinjong",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Sjampinjong, champignon, rå», matvarekode 06.062). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.183",
+    "ingredientId": "ing-mvt-estragon",
+    "slug": "estragon",
+    "canonicalName": "Estragon",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Estragon, tørket», matvarekode 06.183). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.748",
+    "ingredientId": "ing-mvt-brokkoli",
+    "slug": "brokkoli",
+    "canonicalName": "Brokkoli",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Brokkoli, uspesifisert, rå», matvarekode 06.748). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.614",
+    "ingredientId": "ing-mvt-pinjekjerner",
+    "slug": "pinjekjerner",
+    "canonicalName": "Pinjekjerner",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Pinjekjerner», matvarekode 06.614). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.158",
+    "ingredientId": "ing-mvt-karri",
+    "slug": "karri",
+    "canonicalName": "Karri",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Karri, malt», matvarekode 06.158). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

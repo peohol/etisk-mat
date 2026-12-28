@@ -1,0 +1,150 @@
+{
+  "id": "recipe-karrigryte-med-potet-og-kikerter",
+  "title": "Karrigryte med potet og kikerter",
+  "slug": "karrigryte-med-potet-og-kikerter",
+  "description": "Potet og kikerter småkokt i kokosmelk med karri, løk og hvitløk.",
+  "servings": 5,
+  "totalTimeMinutes": 55,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "liten",
+      "optional": false,
+      "form": "hakket",
+      "sourceLines": [
+        "1 small onion"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "optional": false,
+      "form": "finhakket",
+      "sourceLines": [
+        "2 cloves of garlic"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "unspecifiedQuantity": true,
+      "note": "til steking",
+      "optional": false,
+      "sourceLines": [
+        "Olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-karri",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "malt",
+      "sourceLines": [
+        "1 tbsp curry powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokosmelk",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "boks",
+      "optional": false,
+      "condition": "hermetisert",
+      "sourceLines": [
+        "1 can coconut milk"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-potet",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "i biter",
+      "sourceLines": [
+        "3 potatoes, chopped (Yukon gold are good, but use whatever you like)"
+      ]
+    },
+    {
+      "ingredientId": "ing-hermetiske-kikerter",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "boks",
+      "note": "helst usaltede",
+      "optional": false,
+      "condition": "hermetisert",
+      "sourceLines": [
+        "1 can chickpeas (unsalted, if available)"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokt-ris",
+      "unspecifiedQuantity": true,
+      "note": "til servering, eller annet tilbehør",
+      "optional": false,
+      "isGarnish": true,
+      "sourceLines": [
+        "basmati rice"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Hakk løken, og finhakk hvitløken.",
+    "Skjær potetene i biter.",
+    "Hell væsken av kikertene."
+  ],
+  "cookingSteps": [
+    "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
+    "Tilsett karri, og stek i et par minutter til.",
+    "Tilsett kokosmelk og poteter.",
+    "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
+    "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
+    "Server med basmatiris."
+  ],
+  "steps": [
+    "Hakk løken, og finhakk hvitløken.",
+    "Skjær potetene i biter.",
+    "Hell væsken av kikertene.",
+    "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
+    "Tilsett karri, og stek i et par minutter til.",
+    "Tilsett kokosmelk og poteter.",
+    "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
+    "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
+    "Server med basmatiris."
+  ],
+  "source": {
+    "id": "srcmeta-karrigryte-med-potet-og-kikerter",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Potato-Chickpea Curry",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Potato-Chickpea_Curry",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-28T19:15:31.725Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T19:18:22.897Z",
+  "updatedAt": "2026-12-28T19:21:58.590Z"
+}
