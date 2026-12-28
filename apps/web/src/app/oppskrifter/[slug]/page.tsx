@@ -18,6 +18,8 @@ import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
 import { loadEntityImageView } from "@/lib/supabase/entity-image";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import { PLANNING_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
+import { loadPlannedDishes } from "@/lib/meal-calendar/server";
 import { toServerPreferences } from "@/lib/preferences/types";
 
 // Siden viser ekte brukervurderinger (per request) og innlogget brukers egen stemme (cookies),
@@ -115,12 +117,24 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
   // Admin-verktøyene (ADR 0152): redigering av alt innhold + skjul/vis/slett, direkte på siden.
   const admin = isAdmin && rawRecipe ? await buildRecipeAdminData(rawRecipe) : null;
 
+  // Bare for innloggede, og bare når kalenderen er på.
+  const today = todayInNorway();
+  const plannedDishes = await loadPlannedDishes(today, PLANNING_DAYS);
+  const calendar = plannedDishes && {
+    today,
+    planned: plannedDishes.map(({ date, recipeId }) => ({
+      date,
+      sameRecipe: recipeId === recipe.id,
+    })),
+  };
+
   return (
     <RecipeDetail
       recipe={viewWithGlobal}
       chips={deriveLabels(view)}
       userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
       favorite={favorite ? { active: favorite.active } : null}
+      calendar={calendar}
       guidedSteps={guidedSteps}
       serverInitial={serverInitial}
       image={image}

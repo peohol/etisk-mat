@@ -24,6 +24,8 @@ import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { containerLabelsById, recipeEquipmentGroups } from "@/lib/step-containers";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
+import { todayInNorway } from "@/lib/meal-calendar/dates";
+import { plannedDishFor } from "@/lib/meal-calendar/server";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
 
@@ -85,8 +87,14 @@ function buildGatherGroups(
     .sort((a, b) => a.categoryLabel.localeCompare(b.categoryLabel, "nb"));
 }
 
-export default async function CookPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export default async function CookPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ rett?: string | string[] }>;
+}) {
+  const [{ slug }, { rett }] = await Promise.all([params, searchParams]);
   // Inkluderer oppskrifter admin har godkjent i appen (ADR 0082), så veiledet matlaging finner dem.
   const recipe = (await publishedRecipes()).find((candidate) => candidate.slug === slug);
   if (recipe === undefined) {
@@ -128,6 +136,9 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
   );
   const gatherGroups = buildGatherGroups(recipe, lineSubstitutions, globalSubstitutions);
 
+  // Dagen låses når matlagingen starter, så en middag som blir ferdig etter midnatt, hører til riktig dag.
+  const plannedDish = await plannedDishFor(recipe.id, [rett].flat()[0]);
+
   return (
     <CookingMode
       recipeSlug={recipe.slug}
@@ -136,6 +147,7 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
       gatherGroups={gatherGroups}
       equipmentGroups={recipeEquipmentGroups(recipe.equipment, steps)}
       containerLabelsById={containerLabelsById(steps)}
+      planned={plannedDish && { dishId: plannedDish.id, cookedOn: todayInNorway() }}
     />
   );
 }

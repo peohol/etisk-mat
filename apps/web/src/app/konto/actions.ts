@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { USER_OWNED_TABLES } from "@/lib/supabase/user-owned-tables";
 import {
   friendlyAuthError,
   isSendLimit,
@@ -78,16 +79,6 @@ export async function signOut(): Promise<void> {
 export async function signOutEverywhere(): Promise<void> {
   await endSession("global");
 }
-
-/** Tabeller eid av brukeren – ryddes ved kontosletting (ingen FK til auth.users, så manuelt). */
-const USER_OWNED_TABLES = [
-  "user_ratings",
-  "favorites",
-  "user_preferences",
-  "shopping_lists",
-  "user_agent_tokens",
-  "user_agent_connections",
-] as const;
 
 /** Sender koden som bekrefter sletting. Adressen kommer fra økten, aldri fra klienten. */
 export async function sendDeletionCode(): Promise<AuthResult> {

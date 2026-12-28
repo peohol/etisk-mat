@@ -11,6 +11,7 @@ import { stepEquipmentWithoutContainers } from "@/lib/step-containers";
 import { commaList, lowerFirst } from "@/lib/text";
 import type { LineSubstitutionView } from "@/data/recipe-substitutions";
 import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
+import { CookedReceipt, useCookedRegistration, type PlannedCooking } from "./CookedReceipt";
 
 /** Norske etiketter for steg-typene. */
 const KIND_LABELS_NB: Record<StepKind, string> = {
@@ -173,6 +174,7 @@ export function CookingMode({
   gatherGroups,
   equipmentGroups = NO_EQUIPMENT,
   containerLabelsById = {},
+  planned: plannedAtStart = null,
 }: {
   recipeSlug: string;
   recipeTitle: string;
@@ -182,6 +184,8 @@ export function CookingMode({
   equipmentGroups?: readonly EquipmentGroup[];
   /** id→etikett for navngitte mellomlagringsbeholdere (ADR 0145), til «hent fra …»-oppslag per steg. */
   containerLabelsById?: Readonly<Record<string, string>>;
+  /** Satt når retten er planlagt i kalenderen. Da registreres den som laget når den er ferdig. */
+  planned?: PlannedCooking | null;
 }) {
   const router = useRouter();
   const storageKey = `etisk-mat:cook:${recipeSlug}`;
@@ -192,6 +196,10 @@ export function CookingMode({
   const [equipmentHidden, setEquipmentHidden] = useState(false);
   const [completed, setCompleted] = useState<ReadonlySet<number>>(new Set());
   const [finished, setFinished] = useState(false);
+  // Holdes fast fra start. Siden hentes på nytt når noe lagres, og da kan retten være fjernet på en annen enhet.
+  const [planned] = useState(plannedAtStart);
+  const registration = useCookedRegistration(planned);
+  const { register } = registration;
   const [readAloud, setReadAloud] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const counter = useRef(0);
@@ -265,15 +273,20 @@ export function CookingMode({
   const step = steps[current];
 
   const goPrev = useCallback(() => setCurrent((index) => Math.max(0, index - 1)), []);
+  const finish = useCallback(() => {
+    setFinished(true);
+    register();
+  }, [register]);
+
   const goNext = useCallback(() => {
     setCompleted((prev) => {
       const next = new Set(prev);
       next.add(current);
       return next;
     });
-    if (current >= steps.length - 1) setFinished(true);
+    if (current >= steps.length - 1) finish();
     else setCurrent(current + 1);
-  }, [current, steps.length]);
+  }, [current, finish, steps.length]);
 
   const resetProgress = useCallback(() => {
     setCurrent(0);
@@ -411,7 +424,8 @@ export function CookingMode({
     goNext,
   ]);
 
-  // Vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene. Nullstill lagret framdrift.
+  // Nullstill lagret framdrift og vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene. En
+  // planlagt rett har en registrering som kan angres, så der blir siden stående.
   useEffect(() => {
     if (!finished) return;
     try {
@@ -419,9 +433,10 @@ export function CookingMode({
     } catch {
       // Ignorer.
     }
+    if (planned) return;
     const id = window.setTimeout(() => router.push("/oppskrifter"), 4000);
     return () => window.clearTimeout(id);
-  }, [finished, router, storageKey]);
+  }, [finished, planned, router, storageKey]);
 
   const toggleGathered = useCallback((position: number) => {
     setGathered((prev) => {
@@ -482,9 +497,13 @@ export function CookingMode({
               <BreathingLogo size={36} tone="clay" calm respectReducedMotion />
             </span>
             <p className="emd-cook__blessingtext em-display">{BLESSING}</p>
-            <p className="em-faint" style={{ fontSize: 13 }}>
-              Tar deg tilbake til oppskriftene …
-            </p>
+            {planned ? (
+              <CookedReceipt {...registration} />
+            ) : (
+              <p className="em-faint" style={{ fontSize: 13 }}>
+                Tar deg tilbake til oppskriftene …
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -520,6 +539,11 @@ export function CookingMode({
                 <Icon name="close" size={14} /> Avslutt veiledning
               </Link>
               <div className="emd-cook__controls">
+                {planned && !isLast ? (
+                  <button type="button" className="emd-cook__ctrl" onClick={finish}>
+                    <Icon name="check" size={13} /> Ferdig!
+                  </button>
+                ) : null}
                 {current > 0 ||
                 completed.size > 0 ||
                 gathered.size > 0 ||
@@ -735,8 +759,8 @@ export function CookingMode({
           </section>
 
           {isLast ? (
-            <button type="button" className="emd-cook__finish" onClick={() => setFinished(true)}>
-              <Icon name="check" size={17} /> Ferdig
+            <button type="button" className="emd-cook__finish" onClick={finish}>
+              <Icon name="check" size={17} /> Ferdig!
             </button>
           ) : (
             <button type="button" className="emd-cook__next" onClick={goNext}>

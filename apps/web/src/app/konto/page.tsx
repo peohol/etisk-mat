@@ -101,8 +101,8 @@ export default async function KontoPage({
             Konto
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
-            Favoritter, handleliste og preferanser lagres på kontoen din og følger deg på alle
-            enheter.
+            Favoritter, kalender, handleliste og preferanser lagres på kontoen din og følger deg på
+            alle enheter.
           </p>
         </div>
       </div>

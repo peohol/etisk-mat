@@ -2920,3 +2920,225 @@ html.em-gate-locked body {
     bottom: calc(env(safe-area-inset-bottom) + 84px);
   }
 }
+
+/* ── Måltidskalenderen ─────────────────────────────────────────────────────── */
+.emd-today {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+.emd-dish {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 14px;
+}
+.emd-dish__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.emd-dish__title {
+  font-family: var(--em-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--em-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.emd-dish__title:hover {
+  color: var(--em-accent-ink);
+}
+.emd-dish--large .emd-dish__title {
+  font-size: 22px;
+}
+.emd-dish__meta,
+.emd-dish__cooked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--em-ink-2);
+}
+.emd-dish__cooked {
+  font-weight: 600;
+}
+.emd-dish__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+/* Tekstknapper med stor nok trykkflate. */
+.emd-dish__small,
+.emd-day__add {
+  min-height: 44px;
+  padding: 0 6px;
+}
+.emd-dish__error {
+  grid-column: 1 / -1;
+}
+.emd-upcoming {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--em-line);
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.emd-upcoming li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.emd-weeknav {
+  display: flex;
+  gap: 18px;
+}
+.emd-weeknav .em-linkbtn {
+  min-height: 44px;
+}
+.emd-week {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.emd-day {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--em-line);
+}
+.emd-day__name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--em-ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.emd-day__name strong {
+  color: var(--em-ink);
+}
+.emd-day__name strong::first-letter,
+.emd-day__name span::first-letter {
+  text-transform: uppercase;
+}
+.emd-day.is-today .emd-day__name strong {
+  color: var(--em-accent-ink);
+}
+.emd-day__add {
+  align-self: flex-start;
+  margin-left: -6px;
+}
+.emd-day__empty {
+  font-size: 13px;
+}
+/* En tom dag tar én linje på mobil, så hele uka får plass på skjermen. */
+@media (max-width: 1080px) {
+  .emd-day.is-empty {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+  }
+  .emd-day.is-empty .emd-day__add {
+    margin: 0 -6px 0 0;
+  }
+}
+/* Hele uka i bredden når det er plass. */
+@media (min-width: 1081px) {
+  .emd-week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .emd-week .emd-day {
+    padding: 14px 10px;
+    border-top: none;
+    border-left: 1px solid var(--em-line);
+  }
+  .emd-week .emd-day:first-child {
+    border-left: none;
+  }
+  .emd-week .emd-day__name {
+    flex-direction: column;
+    min-height: 42px;
+    justify-content: flex-end;
+  }
+  .emd-week .emd-dish {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .emd-week .emd-dish .em-btn {
+    width: 100%;
+    padding: 0 8px;
+  }
+}
+
+/* Valgene i et ark: dager eller retter. */
+.emd-choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.emd-choice {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px 4px 6px;
+  text-align: left;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--em-ink);
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-md);
+}
+.emd-choice:hover:not(:disabled) {
+  border-color: var(--em-accent);
+}
+.emd-choice:disabled {
+  color: var(--em-ink-3);
+}
+.emd-choice__name {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px;
+}
+.emd-choice__name::first-letter {
+  text-transform: uppercase;
+}
+.emd-choice .em-faint {
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+
+.emd-receipt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+}
+.emd-receipt p[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.emd-receipt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

@@ -1,0 +1,117 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { PlannedDish, type IsoDate } from "@etisk-mat/domain";
+import type { RecipeSnapshot } from "./snapshot";
+
+/**
+ * Kalenderen til den som er innlogget. `client` er brukerens egen økt, så databasen slipper bare til egne rader.
+ * Spørringene filtrerer i tillegg på bruker-id-en fra økten. Alle endringer kan gjentas uten å virke to ganger.
+ */
+export interface MealCalendarStore {
+  between(from: IsoDate, to: IsoDate): Promise<PlannedDish[]>;
+  find(id: string): Promise<PlannedDish | null>;
+  add(dish: Pick<PlannedDish, "date" | "meal" | "recipeId">): Promise<void>;
+  /** «cooked» når retten alt er laget. Da må registreringen angres først. */
+  remove(id: string): Promise<"removed" | "cooked">;
+  /** «missing» når retten er tatt bort fra kalenderen i mellomtiden. */
+  markCooked(id: string, cookedOn: IsoDate, fingerprint: string): Promise<"saved" | "missing">;
+  undoCooked(id: string): Promise<void>;
+}
+
+const DISHES = "planned_dishes";
+const PREPARATIONS = "preparations";
+const COLUMNS = "id, planned_on, meal, recipe_id, preparations (cooked_on)";
+const UNIQUE_VIOLATION = "23505";
+const FOREIGN_KEY_VIOLATION = "23503";
+
+function check(what: string, error: { message: string } | null): void {
+  if (error) throw new Error(`${what} feilet: ${error.message}`);
+}
+
+interface DishRow {
+  id: string;
+  planned_on: string;
+  meal: string;
+  recipe_id: string;
+  /** Høyst én, og derfor ikke en liste når databasen kjenner den unike nøkkelen. */
+  preparations: { cooked_on: string } | { cooked_on: string }[] | null;
+}
+
+const toDish = (row: DishRow): PlannedDish =>
+  PlannedDish.parse({
+    id: row.id,
+    date: row.planned_on,
+    meal: row.meal,
+    recipeId: row.recipe_id,
+    cookedOn: [row.preparations].flat()[0]?.cooked_on ?? null,
+  });
+
+export function createMealCalendarStore(client: SupabaseClient, userId: string): MealCalendarStore {
+  const dishes = () => client.from(DISHES).select(COLUMNS).eq("user_id", userId);
+  return {
+    async between(from, to) {
+      const { data, error } = await dishes()
+        .gte("planned_on", from)
+        .lte("planned_on", to)
+        .order("planned_on")
+        .order("created_at");
+      check("Henting av kalenderen", error);
+      return ((data ?? []) as DishRow[]).map(toDish);
+    },
+
+    async find(id) {
+      const { data, error } = await dishes().eq("id", id).maybeSingle();
+      check("Henting av en planlagt rett", error);
+      return data ? toDish(data as DishRow) : null;
+    },
+
+    async add({ date, meal, recipeId }) {
+      const { error } = await client
+        .from(DISHES)
+        .insert({ user_id: userId, planned_on: date, meal, recipe_id: recipeId });
+      if (error?.code !== UNIQUE_VIOLATION) check("Lagring av en planlagt rett", error);
+    },
+
+    async remove(id) {
+      const { error } = await client.from(DISHES).delete().eq("user_id", userId).eq("id", id);
+      if (error?.code === FOREIGN_KEY_VIOLATION) return "cooked";
+      check("Fjerning av en planlagt rett", error);
+      return "removed";
+    },
+
+    async markCooked(id, cookedOn, fingerprint) {
+      const { error } = await client.from(PREPARATIONS).insert({
+        user_id: userId,
+        planned_dish_id: id,
+        cooked_on: cookedOn,
+        recipe_fingerprint: fingerprint,
+      });
+      if (error?.code === FOREIGN_KEY_VIOLATION) return "missing";
+      if (error?.code !== UNIQUE_VIOLATION) check("Registrering av en laget rett", error);
+      return "saved";
+    },
+
+    async undoCooked(id) {
+      const { error } = await client
+        .from(PREPARATIONS)
+        .delete()
+        .eq("user_id", userId)
+        .eq("planned_dish_id", id);
+      check("Angring av en laget rett", error);
+    },
+  };
+}
+
+/** Lagres av serveren, ikke av brukeren: raden deles av alle. */
+export async function saveRecipeSnapshot(
+  admin: SupabaseClient,
+  { fingerprint, recipeId, content }: RecipeSnapshot,
+): Promise<void> {
+  const { error } = await admin
+    .from("recipe_snapshots")
+    .upsert(
+      { fingerprint, recipe_id: recipeId, content },
+      { onConflict: "fingerprint", ignoreDuplicates: true },
+    );
+  check("Lagring av oppskriftsversjonen", error);
+}

@@ -104,12 +104,14 @@ export const BASE_NAV: NavItem[] = [
     icon: "user",
     match: (p) =>
       p.startsWith("/konto") ||
+      p.startsWith("/kalender") ||
       p.startsWith("/favoritter") ||
       p.startsWith("/brukervurderinger") ||
       p.startsWith("/allergener") ||
       p.startsWith("/handleliste"),
     items: [
       { href: "/konto", label: "Konto", icon: "user" },
+      { href: "/kalender", label: "Kalender", icon: "calendar" },
       { href: "/favoritter", label: "Favoritter", icon: "favorite" },
       { href: "/brukervurderinger", label: "Brukervurderinger", icon: "ratings" },
       { href: "/allergener", label: "Allergener", icon: "allergens" },

@@ -15,6 +15,7 @@ import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entit
 export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
   const health = scoreState(recipe.scores.find((s) => s.dimension === "health"));
   return {
+    id: recipe.id,
     slug: recipe.slug,
     title: recipe.title,
     description: recipe.description,

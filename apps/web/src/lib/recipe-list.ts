@@ -23,6 +23,7 @@ import { roundToSignificantDigits } from "@/lib/format-quantity";
    (#835). Ren logikk uten React, så begge får de samme treffene. */
 
 export interface RecipeListItem {
+  id: string;
   slug: string;
   title: string;
   description?: string;

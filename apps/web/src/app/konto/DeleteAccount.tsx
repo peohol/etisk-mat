@@ -55,8 +55,8 @@ export function DeleteAccount() {
         className="em-muted"
         style={{ fontSize: 13, marginTop: 4, maxWidth: 560, lineHeight: 1.5 }}
       >
-        Dette sletter kontoen din og alle data knyttet til den (vurderinger, favoritter, lagrede
-        preferanser og handlelista). Handlingen kan ikke angres.
+        Dette sletter kontoen din og alle data knyttet til den (vurderinger, favoritter, kalender,
+        lagrede preferanser og handlelista). Handlingen kan ikke angres.
       </p>
       {error ? (
         <p className="em-formerror" style={{ marginTop: 8 }}>

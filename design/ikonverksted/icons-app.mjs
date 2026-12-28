@@ -636,7 +636,36 @@ function play(small) {
   ];
 }
 
+/** Veggkalender med et blad på dagens side. */
+function calendar(small) {
+  const p = weight(small);
+  const sheet = rect(6.4, 9.6, 35.2, 33.6, 3.4);
+  const head = clip(sheet, rect(0, 0, 48, 19.4));
+  const hooks = [15.4, 32.6].map((x) =>
+    pen([x, 4.6, x, 13.6], small ? 3.4 : 2.6, small ? 3.8 : 3.2),
+  );
+  const tilt = (shape) => turn(shape, 34, 24, 31);
+  const leaf = tilt(d("M24 22.2C29.4 26.4 29.4 33.6 24 38.6C18.6 33.6 18.6 26.4 24 22.2Z"));
+  const vein = tilt(pen([24, 26, 24, 42], small ? 1.8 : 1.1, small ? 2.6 : 2.2));
+  return [
+    ["kantarell", cut(wash(sheet, 2.6, 1.4), head)],
+    ["rodbete", behind(wash(head, 1.8, 1.2), join(...hooks), 1)],
+    ["ert", leaf],
+    [
+      "ink",
+      join(
+        cut(contour(sheet, p), grow(join(...hooks), 1)),
+        ...hooks,
+        pen([7, 19.4, 41, 19.4], small ? 2.6 : 1.6, small ? 3 : 2.2),
+        ...(small ? [] : [contour(leaf, p, 0.6)]),
+        vein,
+      ),
+    ],
+  ];
+}
+
 export const icons = {
+  calendar,
   home,
   search,
   scoring,

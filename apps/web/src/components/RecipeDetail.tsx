@@ -33,6 +33,7 @@ import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui
 import { AllergenInfo } from "@/components/AllergenInfo";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { EquipmentGroups } from "@/components/EquipmentGroups";
+import { PlanDishButton, type PlannedDays } from "@/components/calendar/PlanDishButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
@@ -286,6 +287,7 @@ export function RecipeDetail({
   chips,
   userRatings,
   favorite,
+  calendar = null,
   guidedSteps,
   serverInitial = null,
   image = null,
@@ -299,6 +301,8 @@ export function RecipeDetail({
   userRatings?: RecipeUserRatingsProps | null;
   /** Favorittknapp for innlogget bruker. Null/utelatt → knappen vises ikke. */
   favorite?: { active: boolean } | null;
+  /** Hva som alt er planlagt de neste dagene. Null/utelatt → «Legg i kalenderen» vises ikke. */
+  calendar?: PlannedDays | null;
   /**
    * Strukturerte steg (ADR 0026/0104): autoritativ steg-visning gruppert i Forberedelser/Tilbereding
    * med utstyr per steg. Utelatt → fall tilbake til de tekstbaserte stegene.
@@ -585,6 +589,7 @@ export function RecipeDetail({
       {favorite ? (
         <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
       ) : null}
+      {calendar ? <PlanDishButton slug={recipe.slug} title={recipe.title} {...calendar} /> : null}
       <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
         Steg for steg, håndfri — med avkryssing, timere og opplesing.
       </span>

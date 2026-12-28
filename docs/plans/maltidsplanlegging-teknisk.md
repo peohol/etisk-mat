@@ -2,7 +2,7 @@
 
 27. desember 2026 · Eier: Dev · Bestilt av Peder 27.12.2026 ([#835](https://github.com/peohol/etisk-mat/issues/835))
 
-**Status: bare planlegging.** Ingenting her er bygget eller bestilt. Hver leveranse krever en uttrykkelig bestilling fra Peder.
+**Status:** Leveranse 1, «Dagens middag», ble bestilt 28.12.2026 og er bygget. [ADR 20261228-fsa4](../adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md) sier hva som lagres, og hvor det avviker fra del 3. Resten er bare planlagt. Hver leveranse krever en uttrykkelig bestilling fra Peder.
 
 | Dokument | Eier | Svarer på |
 | --- | --- | --- |

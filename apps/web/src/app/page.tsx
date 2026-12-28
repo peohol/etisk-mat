@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
+import { todayInNorway } from "@/lib/meal-calendar/dates";
+import { loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
@@ -48,15 +51,20 @@ const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
+/** Forsiden viser dagens rett og det som er planlagt den neste uka. */
+const DAYS_SHOWN = 7;
+
 // Auth leser cookies, så siden kan ikke prerendres statisk.
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
-  const [items, user, userPrefs] = await Promise.all([
+  const today = todayInNorway();
+  const [items, user, userPrefs, planned] = await Promise.all([
     loadVisibleRecipeListItems(),
     isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
     loadPreferences(),
+    loadPlannedDishes(today, DAYS_SHOWN),
   ]);
   // Alle synlige som listeelementer (med ekte vurderinger + allergener + miniatyrbilde), sortert
   // etter etikk per krone. FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser
@@ -67,6 +75,7 @@ export default async function HomePage() {
   const serverInitial = toServerPreferences(userPrefs);
   return (
     <div className="emd-page">
+      {planned ? <TodaysDishes dishes={toCalendarDishes(planned, items)} today={today} /> : null}
       <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
         <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>
         <p className="emd-hero__lede" style={{ maxWidth: 640 }}>
@@ -74,6 +83,13 @@ export default async function HomePage() {
           mat. Vi hjelper deg med å oppdage, planlegge og tilberede mat som er bra for deg og
           planeten — og som du har råd til.
         </p>
+        {planned?.length === 0 ? (
+          <p style={{ marginTop: 18 }}>
+            <Link href="/kalender" className="em-btn em-btn--ghost em-btn--sm">
+              <Icon name="calendar" size={15} /> Planlegg en middag
+            </Link>
+          </p>
+        ) : null}
         <h2 className="em-display" style={{ fontSize: 20, marginTop: 36, marginBottom: 18 }}>
           Hva gjør Etisk mat spesiell?
         </h2>
