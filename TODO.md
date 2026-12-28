@@ -86,7 +86,7 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Avvik fra kilden registreres av Dev og rettes av agentene med uavhengig kontroll
       ([#881](https://github.com/peohol/etisk-mat/issues/881),
       [ADR 20261228-8nc8](docs/adr/20261228-8nc8-avvik-fra-kilden-registreres-av-dev-og-rettes-gjennom-agentk.md)).
-      Laksen og kikertgryten er registrert.
+      Laksen og kikertgryten er registrert. Kontrollen av ferdige oppskrifter godtar andelen koden har regnet ut.
 - [x] Kylling uten skinn prises etter varen man kjøper, med skinn
       ([#886](https://github.com/peohol/etisk-mat/issues/886), `recipe-price@1.4.0`).
 - [x] Næring «ikke aktuelt» for sauser og smakstilsetninger gjelder bare opptil 1 ss per oppskrift

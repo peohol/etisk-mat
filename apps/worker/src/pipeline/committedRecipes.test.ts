@@ -12,6 +12,7 @@ import {
   hasPackageWeightNote,
   inventedStepNumbers,
   isBeforeRecipeImport,
+  isResolvedSourceShare,
   quantitiesNotInSource,
   Recipe,
   RecipeCandidate,
@@ -191,8 +192,8 @@ describe("oppskriftene i køen (#674)", () => {
 });
 
 describe("tall i alle importerte oppskrifter (#689)", () => {
-  const imported = committed.flatMap(({ recipe, extract, source }) =>
-    extract === undefined ? [] : [{ recipe, extract, source }],
+  const imported = committed.flatMap(({ recipe, extract, source, issues }) =>
+    extract === undefined ? [] : [{ recipe, extract, source, issues }],
   );
 
   it("har samlet tid bare når kilden oppgir den", () => {
@@ -223,13 +224,15 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
   });
 
   it("har bare mengder kilden oppgir, utenom dem som er avgjort", () => {
-    const wrong = imported.flatMap(({ recipe, extract }) =>
+    const wrong = imported.flatMap(({ recipe, extract, issues }) =>
       [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()]
         .map((position) => recipe.ingredients[position]!)
         // Anslått stekefett er regnet ut av koden etter en regel, og notatet sier det (ADR 0184 pkt. 13).
         .filter((line) => !hasEstimatedQuantityNote(line))
         // Bare en godkjent løsning gir en standardporsjon, og skjemaet krever at mengden er porsjonen × antallet.
         .filter((line) => line.gramPerServing === undefined)
+        // «2 cups» og «half and half» gir halvparten, når avviket fra kilden er registrert og løst (#881).
+        .filter((line) => !isResolvedSourceShare(line, issues))
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());
