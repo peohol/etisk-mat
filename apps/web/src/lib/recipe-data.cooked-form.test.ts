@@ -45,7 +45,7 @@ describe("pasta målt ferdig kokt", () => {
     expect(line?.dryGrams).toBeCloseTo(113.07, 2);
     // Bytter leseren til gram, er det vekten av den kokte pastaen.
     expect(line?.densityGramPerMl).toBe(0.59);
-    expect(ingredientLine(line!, 1)).toBe("500 ml Lasagneplater (kokt)");
+    expect(ingredientLine(line!, 1)).toBe("500 ml Lasagneplater (kokt) (ca. 110 g tørr)");
     // I handlelisten er det den tørre varen som kjøpes.
     expect(ingredientMeta([view]).get(PASTA)?.name).toBe("Lasagneplater");
   });

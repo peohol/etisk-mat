@@ -3,6 +3,7 @@
    et fast antall gjeldende siffer (significant figures), så det blir pent og håndterbart. */
 
 import type { EnvironmentUnit } from "@etisk-mat/scoring";
+import type { RecipeIngredientView } from "@/lib/recipe-data";
 
 /**
  * Runder `value` til `digits` gjeldende siffer. Eksempler (2 siffer): 166,6 → 170, 12,4 → 12,
@@ -26,6 +27,18 @@ export function roundToSignificantDigits(value: number, digits = 2): number {
  */
 export function fmtQty(value: number): string {
   return String(roundToSignificantDigits(value)).replace(".", ",");
+}
+
+/**
+ * Vekten tallene er regnet av, når den er en annen enn mengden på linjen: «ca. 260 g uten væske» (#910),
+ * «ca. 1 000 g uten bein» (#868) eller «ca. 110 g tørr» (#932). Null når mengden gjelder som den står.
+ */
+export function countedWeightText(
+  { edible, dryGrams }: Pick<RecipeIngredientView, "edible" | "dryGrams">,
+  scale: number,
+): string | null {
+  if (edible) return `ca. ${fmtQty(edible.grams * scale)} g ${edible.without}`;
+  return dryGrams === undefined ? null : `ca. ${fmtQty(dryGrams * scale)} g tørr`;
 }
 
 const ENVIRONMENT_UNIT_LABEL: Record<EnvironmentUnit, string> = {

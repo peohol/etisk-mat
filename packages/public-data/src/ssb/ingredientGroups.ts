@@ -4,7 +4,7 @@ import type { IngredientCategory } from "@etisk-mat/domain";
  * Versjonen av koblingen under. Økes når en kobling endres, for da endres anslåtte priser. Testen låser
  * innholdet til versjonen, og endringene føres i `docs/scoring/recipe-price-1.2.0.md`.
  */
-export const SSB_GROUP_MAPPING_VERSION = "1.1.0";
+export const SSB_GROUP_MAPPING_VERSION = "1.2.0";
 
 /**
  * Hvilken varegruppe i SSBs konsumprisindeks (tabell 14700) en gammel butikkpris justeres med. Koblingen er
@@ -26,6 +26,7 @@ export const SSB_GROUP_BY_INGREDIENT: Readonly<Record<string, string>> = {
   "ing-pasta": "01.1.1.5_1",
   // Kjøtt, fisk og skalldyr
   "ing-oksekjott": "01.1.2.2_1", // Storfe- og kalvekjøtt
+  "ing-kalvekjott": "01.1.2.2_1",
   "ing-svinekjott": "01.1.2.2_2", // Svinekjøtt
   "ing-svin-char-siu": "01.1.2.2_2",
   "ing-kylling": "01.1.2.2_4", // Fjørfe

@@ -4,6 +4,7 @@ import {
   INGREDIENT_CATEGORY_LABELS_NB,
   hasEstimatedQuantityNote,
   lineFoodName,
+  lineNoteText,
   quantityText,
 } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe, RecipeStep } from "@etisk-mat/domain";
@@ -99,7 +100,7 @@ function buildGatherGroups(
       position,
       name,
       quantity,
-      note: line.note,
+      note: lineNoteText(line),
       ...(substitutions !== undefined ? { substitutions } : {}),
       ...(globalSubstitution !== undefined ? { globalSubstitution } : {}),
     });

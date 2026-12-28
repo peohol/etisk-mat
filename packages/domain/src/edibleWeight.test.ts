@@ -3,6 +3,7 @@ import {
   lineEdibleFraction,
   LineEdibleWeight,
   lineEdibleWeight,
+  lineNoteText,
   lineWeightIncludesInedible,
   lineWeightIncludesLiquid,
   needsEdibleWeightDecision,
@@ -378,5 +379,26 @@ describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
     // En andel uten kilde godtas ikke.
     const { productEan: _ean, ...unsourced } = payload;
     expect(plan(unsourced).recipe.ingredients[0]!.edibleWeight).toBeUndefined();
+  });
+});
+
+describe("lineNoteText (#910)", () => {
+  const beans = { fraction: 0.61, productEan: "7035620045745" };
+
+  it("ber leseren helle av væsken når vekten på linjen er med den", () => {
+    const text = (note?: string) => lineNoteText(line({ note, edibleWeight: beans }));
+    expect(text("1 boks, uten væsken")).toBe("1 boks, hell av væsken");
+    expect(text("uten væske, skylt")).toBe("hell av væsken, skylt");
+    expect(text("1 boks")).toBe("1 boks");
+    expect(text()).toBeUndefined();
+  });
+
+  it("endrer ikke notatet når vekten alt er uten væske eller gjelder bein", () => {
+    const note = "1 boks, uten væsken";
+    expect(lineNoteText(line({ note }))).toBe(note);
+    expect(lineNoteText(line({ note, edibleWeight: { fraction: 1 } }))).toBe(note);
+    expect(lineNoteText(line({ note, edibleWeight: { fraction: 0.74, foodId: "03.332" } }))).toBe(
+      note,
+    );
   });
 });

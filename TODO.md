@@ -84,8 +84,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
 - [x] Hermetikk oppgitt med boksens vekt regnes uten væsken, med andelen fra en butikkvare
-      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`). Pastaen med
-      svarte bønner og auberginepannen må kjøres på nytt etterpå.
+      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`).
+      Nettsiden og brukernes KI-agenter sier det samme om vekten.
+- [x] Gammel pris på kalvekjøtt justeres med «Storfe- og kalvekjøtt»
+      ([#951](https://github.com/peohol/etisk-mat/issues/951)).
 - [x] Av panering på fisk regnes bare det som fester seg, og prisen av alt
       ([#869](https://github.com/peohol/etisk-mat/issues/869),
       [ADR 20261228-v9z5](docs/adr/20261228-v9z5-av-panering-regnes-bare-det-som-fester-seg.md)). For kjøtt og
@@ -121,11 +123,10 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#933](https://github.com/peohol/etisk-mat/issues/933)). Risen med tofu må kjøres på nytt.
 - [x] Kokt ris: «2 cups cooked rice» regnes om til tørr vekt i koden, så retten får 384 kcal fra risen og ikke 1 300
       ([#932](https://github.com/peohol/etisk-mat/issues/932), `recipe-mass@1.6.0`). «Kokt ris» slås sammen med «Ris»,
-      og ris med svarte bønner er kjørt på nytt (#948). Der gjenstår vekten av bønnene uten væske. Andre kokte
-      kornvarer og belgvekster legges til når en rett trenger dem.
+      og ris med svarte bønner er kjørt på nytt. Andre kokte kornvarer og belgvekster legges til når en rett
+      trenger dem.
 - [x] En avgjørelse gjelder bare ingrediensen den ble tatt for, også når linjer er fjernet eller lagt til
-      ([#943](https://github.com/peohol/etisk-mat/issues/943), ADR 0117). Frikadellene er kjørt på nytt (#948).
-      Der gjenstår mengden smør.
+      ([#943](https://github.com/peohol/etisk-mat/issues/943), ADR 0117). Frikadellene er kjørt på nytt.
 - [x] Brukernes egne KI-agenter får de veiledede stegene, så de ikke nevner en ingrediens som er tatt ut
       ([#773](https://github.com/peohol/etisk-mat/issues/773)). Den eldre stegteksten i admin rettes for seg.
 - [x] Cashewnøtter har forhøyet avskogingsrisiko, og rosiner lav

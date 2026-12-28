@@ -51,7 +51,7 @@ import {
   uncorrectedPriceText,
 } from "@/lib/format-price";
 import { fmtDate } from "@/lib/format-date";
-import { fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
+import { countedWeightText, fmtQty, formatEnvironmentValue } from "@/lib/format-quantity";
 import { portionWord, servingsLabel, servingsNote } from "@/lib/format-servings";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
@@ -891,6 +891,7 @@ export function RecipeDetail({
                       asideMeasure != null
                         ? `~${quantityText(asideMeasure.value, asideMeasure.minimum, fmtQty)} ${asideMeasure.unit}`
                         : null;
+                    const countedWeight = countedWeightText(line, scale);
                     return (
                       <div className="em-ingline" key={index}>
                         <span className="em-ingline__q em-mono">{qtyText}</span>
@@ -945,16 +946,10 @@ export function RecipeDetail({
                               · {aside}
                             </span>
                           ) : null}
-                          {line.edible ? (
+                          {countedWeight ? (
                             <span className="em-faint" style={{ fontSize: 11 }}>
                               {" "}
-                              · ca. {fmtQty(line.edible.grams * scale)} g {line.edible.without}
-                            </span>
-                          ) : null}
-                          {line.dryGrams !== undefined ? (
-                            <span className="em-faint" style={{ fontSize: 11 }}>
-                              {" "}
-                              · ca. {fmtQty(line.dryGrams * scale)} g tørr
+                              · {countedWeight}
                             </span>
                           ) : null}
                           {line.coating ? (

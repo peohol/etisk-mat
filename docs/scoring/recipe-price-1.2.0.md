@@ -63,6 +63,8 @@ kobling følger gruppen for kategorien sin.
   bredere gruppe da ble vurdert, men ga ikke bedre treff mot ferske priser.
 - **1.1.0 (26.12.2026):** fersk mozzarella har fått egen kobling, «Ost og osteprodukter», som mozzarella (#802). Ingen
   andre koblinger er endret.
+- **1.2.0 (28.12.2026):** kalvekjøtt har fått egen kobling, «Storfe- og kalvekjøtt», som oksekjøtt (#951). 414 kr/kg fra
+  september 2025 blir 419,63 kr/kg, ikke 445,97. Ingen andre koblinger er endret.
 
 ## Versjoner
 

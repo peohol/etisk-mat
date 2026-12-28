@@ -78,29 +78,17 @@
         "nok": {
           "value": 104.9075,
           "source": "DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): «Fersk kalvesnitzel til panering 2 stk, ca. 500 g», Oda, 207 kr (414 kr/kg); prisen er fra 13.09.2025 og justeres med SSBs prisindeks for «Storfe- og kalvekjøtt» (tabell 14700): 414 × 104,3 ÷ 102,9 = 419,63 kr/kg",
-          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr",
-          "knownDeviation": {
-            "issue": "#951",
-            "description": "Appen justerer den gamle kalveprisen med gruppen «Kjøtt» (108,8 ÷ 101,0) i stedet for «Storfe- og kalvekjøtt» (104,3 ÷ 102,9), som er den nærmeste gruppen."
-          }
+          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr"
         },
         "nok_low": {
           "value": 104.9075,
           "source": "DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): ingen lavere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): «Fersk kalvesnitzel til panering 2 stk, ca. 500 g», Oda, 207 kr (414 kr/kg); prisen er fra 13.09.2025 og justeres med SSBs prisindeks for «Storfe- og kalvekjøtt» (tabell 14700): 414 × 104,3 ÷ 102,9 = 419,63 kr/kg",
-          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr",
-          "knownDeviation": {
-            "issue": "#951",
-            "description": "Appen justerer den gamle kalveprisen med gruppen «Kjøtt» (108,8 ÷ 101,0) i stedet for «Storfe- og kalvekjøtt» (104,3 ÷ 102,9), som er den nærmeste gruppen."
-          }
+          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr"
         },
         "nok_high": {
           "value": 104.9075,
           "source": "DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): ingen høyere spennvare, så hovedvaren gjelder. DB-prisrad (ingredient_price_snapshots 3581cae7, Kassalapp 28.12.2026): «Fersk kalvesnitzel til panering 2 stk, ca. 500 g», Oda, 207 kr (414 kr/kg); prisen er fra 13.09.2025 og justeres med SSBs prisindeks for «Storfe- og kalvekjøtt» (tabell 14700): 414 × 104,3 ÷ 102,9 = 419,63 kr/kg",
-          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr",
-          "knownDeviation": {
-            "issue": "#951",
-            "description": "Appen justerer den gamle kalveprisen med gruppen «Kjøtt» (108,8 ÷ 101,0) i stedet for «Storfe- og kalvekjøtt» (104,3 ÷ 102,9), som er den nærmeste gruppen."
-          }
+          "calculation": "250 g × 419,63 kr/kg ÷ 1000 = 104,9075 kr"
         }
       }
     },
@@ -588,29 +576,17 @@
     "nok": {
       "value": 41.8647991,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(104,9075 + 41,1875 + 3,327778 + 5,941219 + 8,099 + 3,9962) ÷ 4 porsjoner = 41,864799 kr",
-      "knownDeviation": {
-        "issue": "#951",
-        "description": "Appen justerer den gamle kalveprisen med gruppen «Kjøtt» (108,8 ÷ 101,0) i stedet for «Storfe- og kalvekjøtt» (104,3 ÷ 102,9), som er den nærmeste gruppen."
-      }
+      "calculation": "(104,9075 + 41,1875 + 3,327778 + 5,941219 + 8,099 + 3,9962) ÷ 4 porsjoner = 41,864799 kr"
     },
     "nok_low": {
       "value": 37.00607841,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(104,9075 + 25 + 2,511875 + 5,941219 + 5,66752 + 3,9962) ÷ 4 porsjoner = 37,006078 kr",
-      "knownDeviation": {
-        "issue": "#951",
-        "description": "Appen justerer den gamle kalveprisen med gruppen «Kjøtt» (108,8 ÷ 101,0) i stedet for «Storfe- og kalvekjøtt» (104,3 ÷ 102,9), som er den nærmeste gruppen."
-      }
+      "calculation": "(104,9075 + 25 + 2,511875 + 5,941219 + 5,66752 + 3,9962) ÷ 4 porsjoner = 37,006078 kr"
     },
     "nok_high": {
       "value": 45.21002083,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(104,9075 + 46,8125 + 5,65015 + 8,373333 + 9,7722 + 5,3244) ÷ 4 porsjoner = 45,210021 kr",
-      "knownDeviation": {
-        "issue": "#951",
-        "description": "Appen justerer den gamle kalveprisen med gruppen «Kjøtt» (108,8 ÷ 101,0) i stedet for «Storfe- og kalvekjøtt» (104,3 ÷ 102,9), som er den nærmeste gruppen."
-      }
+      "calculation": "(104,9075 + 46,8125 + 5,65015 + 8,373333 + 9,7722 + 5,3244) ÷ 4 porsjoner = 45,210021 kr"
     }
   },
   "completeness": {
