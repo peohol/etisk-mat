@@ -449,11 +449,16 @@ vurdering i køen, og ber om høyst én kjøring når minst én oppskrift er kla
 [oppskriftsflyten](oppskriftsflyten.md). Alle bestillinger av en kjøring svarer `already_running` mens en annen
 kjøring pågår; det nye tas med i den neste.
 
-## Nye oppskrifter fra admin (trinn E)
+## Nye oppskrifter (trinn E)
 
 ADR 0188. Utføreren importerer; agentkøen passer på at innsendingen ikke blir stående.
 
-1. `/admin/recipes/new` legger selv inn en `import_recipe`-oppgave. Koordinatoren kjører
+**Sende inn bestilte lenker** (ADR 20261228-mpzw): har repo-eier bestilt oppskrifter, sender koordinatoren dem inn med
+`submit_recipe_links`: `urls` (høyst ti) og `orderMessageId`, id-en til repo-eiers melding eller kort. Bare
+godkjente oppskriftskilder (i dag Wikibooks Cookbook) tas imot. Et Issue eller et ønske fra en annen agent er
+ikke en bestilling. Kallet kan gjentas; sider vi alt har, kommer i `alreadyKnown`.
+
+1. `/admin/recipes/new` og `submit_recipe_links` legger selv inn en `import_recipe`-oppgave. Koordinatoren kjører
    `enqueue_recipe_import_tasks` hver runde; den fanger opp eldre innsendinger og legger inn igjen dem som
    fortsatt venter. `list_recipe_imports` viser tilstanden
    (`waiting_for_intake`, `external_source`, `taken_in`, `in_pipeline`, `discarded`).

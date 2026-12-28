@@ -68,6 +68,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       og en oppskrift kan kjøres på nytt når bare koden er rettet (#726). Prøven med de fire
       pilotoppskriftene er ferdig. Gjenstår: et helt løp fra ny innsending til vurdering uten kall for hånd,
       i den store piloten. Timesvakten har Peders ja (26.12) bare for den.
+- [x] Koordinatoren sender inn lenker til oppskrifter repo-eier har bestilt, bare fra godkjente kilder
+      ([ADR 20261228-mpzw](docs/adr/20261228-mpzw-agenter-sender-inn-oppskriftslenker-repo-eier-har-bestilt.md)).
 - [x] Agentkøen for nye ingredienser etter pilot B
       ([#684](https://github.com/peohol/etisk-mat/issues/684), høy): nære slektninger foreslås, kontrolløren
       ser klima og dyrevelferd, type hull kan velges, og en oppgave som ikke er prøvd, beholder forsøkene.
@@ -256,8 +258,8 @@ Avgjøres av repo-eier med Kunnskap før Dev bygger noe.
 - Pakninger, spiselig andel og svinn: [prøvegrunnlag](docs/product/pakninger-spiselig-andel-og-svinn.md) levert.
   Spiselig andel for fersk spinat i pose gjenstår ([#836](https://github.com/peohol/etisk-mat/issues/836)).
 - Kunnskapsgrunnlag for menymotoren: [plan](docs/plans/kunnskapsgrunnlag-menymotor.md) og
-  [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager er ikke bestilt; Peder
-  avgjør ([#835](https://github.com/peohol/etisk-mat/issues/835)).
+  [testmenyer](docs/scoring/fasit/menymotor/README.md) levert. Prøvepartiet på fire middager er bestilt
+  ([#857](https://github.com/peohol/etisk-mat/issues/857)).
 - Egen normalisert helseskår per porsjon (bevisst utsatt i ADR 0021; krever terskler og
   valideringsgrunnlag).
 - Kalibrering av helseformelen mot kildebelagte næringsdata, og flere variabler som energitetthet.

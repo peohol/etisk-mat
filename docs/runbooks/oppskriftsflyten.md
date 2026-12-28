@@ -4,6 +4,7 @@ Hvem som gjør hva mellom kjøringene (ADR 20261226-d56f). Repo-eier trenger ikk
 
 | Ledd | Hvem | Hva starter det |
 |---|---|---|
+| Sende inn oppskrifter | Repo-eier i «Ny oppskrift», eller koordinatoren med `submit_recipe_links` | Repo-eiers bestilling (ADR 20261228-mpzw) |
 | Importere og kjøre oppskrifter, lage kjørings-PR | Utføreren | Innsending eller `advance_recipe_flow` |
 | Kontrollere og merge kjørings-PR-en | Kontrolltråden i Dev | Melding fra utføreren; timesvakten purrer |
 | Få i gang en kjørings-PR som har stoppet | Timesvakten finner den, koordinatoren i Dev peker ut hvem som retter | Rød CI, konflikt eller funn uten svar |

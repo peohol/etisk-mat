@@ -37,6 +37,8 @@ export const DEFAULT_MIN_DELAY_SECONDS = 15;
 const TEMPORARY_REFUSALS: ReadonlySet<number> = new Set([429, 503]);
 /** Pause når kilden ikke oppgir `Retry-After`. */
 const DEFAULT_RETRY_AFTER_SECONDS = 60;
+/** Nye forsøk per side før den får vente til neste henting. Wikibooks avviste 4 av 14 kall 28.12.2026. */
+const MAX_RETRIES = 3;
 /** Ber kilden om lengre pause enn dette, venter siden til neste kjøring i stedet. */
 const MAX_RETRY_AFTER_SECONDS = 120;
 
@@ -53,9 +55,10 @@ function retryAfterSeconds(response: Response): number {
 }
 
 /**
- * Ett kall mot kilden, med ETT nytt forsøk når kilden midlertidig avviser oss (429/503). Pausen er den
- * lengste av det kilden ber om i svaret og `minDelaySeconds`. Avvises vi igjen, eller vil kilden ha en
- * lang pause, returneres avvisningen.
+ * Ett kall mot kilden, med inntil {@link MAX_RETRIES} nye forsøk når kilden midlertidig avviser oss (429/503).
+ * Pausen er den lengste av det kilden ber om i svaret og `minDelaySeconds`, og dobles for hver avvisning opp
+ * til {@link MAX_RETRY_AFTER_SECONDS}. Avvises vi hver gang, eller vil kilden ha en lengre pause enn det,
+ * returneres avvisningen.
  */
 async function requestSource(
   url: string,
@@ -63,17 +66,21 @@ async function requestSource(
   options: FetchOptions,
 ): Promise<Response> {
   const doFetch = options.fetchImpl ?? fetch;
+  const sleep = options.sleepImpl ?? defaultSleep;
   const request = () =>
     doFetch(url, { headers: { "User-Agent": CRAWLER_USER_AGENT, Accept: accept } });
-  const response = await request();
-  if (!TEMPORARY_REFUSALS.has(response.status)) return response;
-  const pause = Math.max(
-    retryAfterSeconds(response),
-    options.minDelaySeconds ?? DEFAULT_MIN_DELAY_SECONDS,
-  );
-  if (pause > MAX_RETRY_AFTER_SECONDS) return response;
-  await (options.sleepImpl ?? defaultSleep)(pause);
-  return request();
+  let response = await request();
+  for (let retry = 0; retry < MAX_RETRIES; retry++) {
+    if (!TEMPORARY_REFUSALS.has(response.status)) break;
+    const pause = Math.max(
+      retryAfterSeconds(response),
+      options.minDelaySeconds ?? DEFAULT_MIN_DELAY_SECONDS,
+    );
+    if (pause > MAX_RETRY_AFTER_SECONDS) break;
+    await sleep(Math.min(pause * 2 ** retry, MAX_RETRY_AFTER_SECONDS));
+    response = await request();
+  }
+  return response;
 }
 
 /** Henter robots.txt for origin som rå tekst. Kaster med forklarende melding ved ikke-OK svar. */

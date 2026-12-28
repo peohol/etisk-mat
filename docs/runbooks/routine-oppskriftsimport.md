@@ -76,6 +76,10 @@ Lenker innsendingen til en kilde som er godkjent for oppskrifter (i dag Wikibook
 intaket siden med crawleren og tar den inn under kildens egen id; innlimt tekst brukes ikke (ADR 20261226-0mm0).
 Høyst ti lenkede sider per kjøring. Lenker til andre nettsteder tas aldri inn.
 
+Ber kilden oss vente (429), prøver crawleren igjen inntil tre ganger med økende pause. Inntaket kan derfor ta noen
+minutter per side: kjør det i bakgrunnen eller med lang tidsgrense. Blir det avbrutt, eller står en side igjen,
+kjør kommandoen på nytt; det som alt er tatt inn, hentes ikke igjen.
+
 ## Hente kilden på nytt (ADR 20261226-n31x)
 
 Er kildesiden endret etter at vi hentet den, bestiller koordinatoren en ny henting (`refetchSource` i

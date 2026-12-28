@@ -28,4 +28,5 @@ oppskrifter. Eneste vei for en ny Wikibooks-side var å endre frølista i koden.
 
 - En person kan velge en oppskrift uten kodeendring. Utvalget er fortsatt håndplukket, side for side, og
   kildepolicyen og kilderegisteret er uendret.
-- Agenter har ingen handling for å sende inn oppskrifter; det ville vært en ny fullmakt.
+- Agenter hadde ingen handling for å sende inn oppskrifter. Repo-eier ga fullmakten 28.12.2026, for bestilte
+  oppskrifter ([ADR 20261228-mpzw](20261228-mpzw-agenter-sender-inn-oppskriftslenker-repo-eier-har-bestilt.md)).
