@@ -36,7 +36,7 @@ const VALUE = `(?:${SINGLE}|${COUNT_WORD})`;
 const QUALIFIER =
   "(?:(?:more|additional|extra|further|full|whole)(?!\\s+time(?!\\p{L}))|ekstra|hel[et]?)";
 /** «en time» og «an hour» er 1, men «one at a time» er ingen tid. */
-const ONE = `(?:(?:en|et)(?=\\s+(?:${QUALIFIER}\\s+)?(?:minutt|time|døgn|dag|uke))|an?(?=\\s+(?:${QUALIFIER}\\s+)?(?:minute|hour|day|week)))`;
+const ONE = `(?:(?:en|et)(?=\\s+(?:${QUALIFIER}\\s+)?(?:minutt|time|døgn|dag|uke))|a(?:n(?:other)?)?(?=\\s+(?:${QUALIFIER}\\s+)?(?:minute|hour|day|week)))`;
 const DURATION = new RegExp(
   `(?<![\\p{L}\\d.,/])(?:(?<low>${VALUE})\\s*${RANGE_LINK}\\s*)?(?<high>${VALUE}|${ONE})(?:[\\s-]+${QUALIFIER}(?=[\\s-]))?[\\s-]*(?<unit>${TIME_UNIT})(?!\\p{L})`,
   "giu",

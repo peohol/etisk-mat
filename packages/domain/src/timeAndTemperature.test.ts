@@ -29,6 +29,7 @@ describe("statedDurations (#689)", () => {
     ["5 additional minutes", 5, 5],
     ["an additional 10 minutes", 10, 10],
     ["an extra hour", 60, 60],
+    ["Simmer for another hour", 60, 60],
     ["5 minutter til", 5, 5],
     ["5 ekstra minutter", 5, 5],
     ["en hel time", 60, 60],
