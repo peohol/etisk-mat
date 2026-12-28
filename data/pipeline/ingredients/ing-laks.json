@@ -1,0 +1,12 @@
+{
+  "id": "ing-laks",
+  "canonicalName": "Laks",
+  "slug": "laks",
+  "category": "fisk_skalldyr",
+  "description": "Kanoniseringsforbehold: Kilden oppgir villaks; vanlig laks i norske butikker er oppdrettet.",
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T04:24:40.739Z",
+  "updatedAt": "2026-12-28T04:24:40.739Z"
+}

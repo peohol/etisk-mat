@@ -1,0 +1,20 @@
+{
+  "id": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chicken_cacciatore",
+  "recipeId": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
+  "submissionId": "3713fafd-78af-59dc-bb27-73a9e26c436d",
+  "sourceTitle": "Cookbook:Chicken Cacciatore",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798431646256-95ad7e1e-3b42-4d1e-bd43-7e96160f3863",
+    "run-1798431718542-5593d328-bbf3-4e80-9ce0-df1196934da8",
+    "run-1798431739529-3301952e-4e0f-477a-b3d3-e0ca010ef98d",
+    "run-1798431862222-9d6bee8c-0ca2-45c8-a4de-207b2fe60ce6"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kylling, Hermetisk sopp, Hvitvin, Sukkerkulør mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T04:20:00.052Z",
+  "statusChangedAt": "2026-12-28T04:24:24.234Z"
+}

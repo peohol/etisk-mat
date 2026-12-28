@@ -1,0 +1,288 @@
+{
+  "recipe": {
+    "id": "recipe-kikertgryte-med-squash-og-peanottsmor",
+    "title": "Kikertgryte med squash og peanøttsmør",
+    "slug": "kikertgryte-med-squash-og-peanottsmor",
+    "description": "Krydret gryte med kikerter, tomat, squash og peanøttsmør, servert med ris.",
+    "servings": 6,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-kikerter",
+        "displayQuantity": 150,
+        "displayUnit": "g",
+        "canonicalQuantity": 150,
+        "canonicalUnit": "g",
+        "note": "eller 500 g kokte kikerter",
+        "optional": false,
+        "condition": "tørket",
+        "sourceLines": [
+          "150 g of dry or 500 g of cooked chickpeas"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 3,
+        "displayQuantityMin": 2,
+        "displayUnit": "stk",
+        "note": "middels store",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "2–3 ea. (2–3 cups) chopped medium onions"
+        ]
+      },
+      {
+        "ingredientId": "ing-gronnsakskraft",
+        "displayQuantity": 474,
+        "displayUnit": "ml",
+        "canonicalQuantity": 474,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "2 cups of vegetable broth"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-squash",
+        "displayQuantity": 711,
+        "displayQuantityMin": 474,
+        "displayUnit": "ml",
+        "canonicalQuantity": 711,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "2–3 cups chopped zucchini"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-tomat",
+        "displayQuantity": 8,
+        "displayQuantityMin": 6,
+        "displayUnit": "stk",
+        "note": "middels store, eller hermetiserte tomater",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-paprika-gronn",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "hakket",
+        "sourceLines": [
+          "1 green bell pepper, chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-chili",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "1 chile pepper, finely chopped"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 6,
+        "displayQuantityMin": 4,
+        "displayUnit": "stk",
+        "countedUnit": "fedd",
+        "optional": false,
+        "form": "finhakket",
+        "sourceLines": [
+          "4–6 cloves garlic, minced"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-peanottsmor",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
+        "note": "usøtet, med biter",
+        "optional": false,
+        "sourceLines": [
+          "4 Tbsp crunchy, unsweetened peanut butter"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-korianderfro",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": [
+          "1 tsp coriander"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-gurkemeie",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": [
+          "1 tsp turmeric"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-spisskummen",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt",
+        "sourceLines": [
+          "1 tsp cumin"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "½ tsp salt"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "½ tsp black pepper"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-soyasaus",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "note": "eller salt",
+        "optional": true,
+        "sourceLines": [
+          "1 tsp soy sauce (optional, can use salt)"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-koriander",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "note": "til pynt",
+        "optional": true,
+        "form": "finhakket",
+        "condition": "fersk",
+        "isGarnish": true,
+        "sourceLines": [
+          "2 Tbsp cilantro sprig, finely chopped (optional, for garnish)"
+        ]
+      },
+      {
+        "ingredientId": "ing-kokt-ris",
+        "unspecifiedQuantity": true,
+        "note": "til servering",
+        "optional": false,
+        "isGarnish": true,
+        "sourceLines": [
+          "rice"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
+      "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+      "Hakk løken, squashen, tomatene og paprikaen.",
+      "Finhakk chilien, hvitløken og korianderen."
+    ],
+    "cookingSteps": [
+      "Kok løken i grønnsakskraften til den er myk.",
+      "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
+      "Sett risen til koking.",
+      "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
+      "La gryten småkoke noen minutter til.",
+      "Dryss over fersk koriander om du vil, og server gryten med risen."
+    ],
+    "steps": [
+      "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
+      "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+      "Hakk løken, squashen, tomatene og paprikaen.",
+      "Finhakk chilien, hvitløken og korianderen.",
+      "Kok løken i grønnsakskraften til den er myk.",
+      "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
+      "Sett risen til koking.",
+      "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
+      "La gryten småkoke noen minutter til.",
+      "Dryss over fersk koriander om du vil, og server gryten med risen."
+    ],
+    "source": {
+      "id": "srcmeta-kikertgryte-med-squash-og-peanottsmor",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Chickpea Stew",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-12-28T04:19:58.612Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "lunsj",
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "gryterett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-12-28T04:22:11.896Z",
+    "updatedAt": "2026-12-28T04:24:28.372Z"
+  },
+  "sourceIngredientLines": [
+    "150 g of dry or 500 g of cooked chickpeas",
+    "2–3 ea. (2–3 cups) chopped medium onions",
+    "2 cups of vegetable broth",
+    "2–3 cups chopped zucchini",
+    "6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes",
+    "1 green bell pepper, chopped",
+    "1 chile pepper, finely chopped",
+    "4–6 cloves garlic, minced",
+    "4 Tbsp crunchy, unsweetened peanut butter",
+    "1 tsp coriander",
+    "1 tsp turmeric",
+    "1 tsp cumin",
+    "½ tsp salt",
+    "½ tsp black pepper",
+    "1 tsp soy sauce (optional, can use salt)",
+    "2 Tbsp cilantro sprig, finely chopped (optional, for garnish)",
+    "rice"
+  ],
+  "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f"
+}

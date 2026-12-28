@@ -1,0 +1,128 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk»."
+    },
+    {
+      "recipeIngredientId": "ing-kylling",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kylling",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kyllingdeler uten skinn er kylling. Korpuset har bare den generelle «Kylling».",
+      "stateNormalization": "rå, i deler, uten skinn"
+    },
+    {
+      "recipeIngredientId": "ing-hermetiske-tomater",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hermetiske-tomater",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Hermetiske tomater med væske treffer «Hermetiske tomater»."
+    },
+    {
+      "recipeIngredientId": "ing-tomatpure",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomatpure",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Tomato paste er tomatpuré."
+    },
+    {
+      "recipeIngredientId": "ing-hermetisk-sopp",
+      "decision": "create_new",
+      "proposedNameNb": "Hermetisk sopp",
+      "categories": [
+        "grønnsak"
+      ],
+      "mergeConfidence": 0.85,
+      "mergeReason": "Hermetisk sopp uten væske er en annen produktform enn fersk sopp, og finnes ikke blant kandidatene. «Sopp» er en vag samlebetegnelse.",
+      "aliasesToAdd": [
+        "canned mushrooms"
+      ],
+      "reviewFlags": [
+        "Kilden oppgir ikke soppsort, vanligvis sjampinjong"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-laurbarblad",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-laurbaerblad",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Bay leaf er laurbærblad."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Salt treffer korpusets «Salt»."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlokspulver",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlokspulver",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-oregano",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-oregano",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Tørket oregano treffer korpusets «Oregano», som er tørket."
+    },
+    {
+      "recipeIngredientId": "ing-basilikum",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-basilikum",
+      "mergeConfidence": 0.8,
+      "mergeReason": "Tørket basilikum er samme urt som korpusets «Basilikum». Mengden er en halv teskje.",
+      "stateNormalization": "tørket"
+    },
+    {
+      "recipeIngredientId": "ing-hvitvin",
+      "decision": "create_new",
+      "proposedNameNb": "Hvitvin",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Hvitvin finnes ikke blant kandidatene og skiller seg fra vineddik.",
+      "aliasesToAdd": [
+        "white wine"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-sukkerkulor",
+      "decision": "create_new",
+      "proposedNameNb": "Sukkerkulør",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.8,
+      "mergeReason": "Flytende brunfarge til saus (gravy browner) heter sukkerkulør på norsk og finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "gravy browner"
+      ],
+      "reviewFlags": [
+        "Noen merker av gravy browner inneholder også salt og grønnsaksekstrakt"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-sukker",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sukker",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Granulated sugar er vanlig sukker."
+    }
+  ]
+}

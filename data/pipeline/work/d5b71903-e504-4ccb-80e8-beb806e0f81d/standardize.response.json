@@ -1,0 +1,113 @@
+{
+  "id": "recipe-spro-ovnsbakt-laks-med-panko",
+  "title": "Sprø ovnsbakt laks med panko",
+  "slug": "spro-ovnsbakt-laks-med-panko",
+  "description": "Laksefilet vendt i mel, sitronsaft og panko, bakt i ovnen og brunet under grillen.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-laks",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "canonicalQuantity": 672,
+      "canonicalUnit": "g",
+      "countedUnit": "filet",
+      "note": "villaks uten skinn og bein",
+      "sourceLines": [
+        "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
+      ]
+    },
+    {
+      "ingredientId": "ing-panko",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 cup panko breadcrumbs"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "unspecifiedQuantity": true,
+      "note": "til å dekke laksen med",
+      "sourceLines": [
+        "Olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvetemel",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 cup all-purpose flour"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "nykvernet",
+      "sourceLines": [
+        "1 tbsp freshly-ground black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-sitronsaft",
+      "unspecifiedQuantity": true,
+      "form": "nypresset",
+      "note": "til å vende laksen i",
+      "sourceLines": [
+        "Freshly-squeezed lemon juice"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Bland hvetemel, salt og svart pepper i en vid form.",
+    "Ha pankoen i en annen form, og sitronsaften i en stor bolle."
+  ],
+  "cookingSteps": [
+    "Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til det våte.",
+    "Dekk laksen med olivenolje, og legg den på et stekebrett.",
+    "Stek laksen midt i ovnen på 190 °C i 27 minutter, eller til den er nesten gjennomstekt.",
+    "Ta laksen ut, og slå på grillelementet i ovnen.",
+    "Sett laksen under grillen til den er godt brunet.",
+    "Server med en gang."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Bland hvetemel, salt og svart pepper i en vid form.",
+    "Ha pankoen i en annen form, og sitronsaften i en stor bolle.",
+    "Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til det våte.",
+    "Dekk laksen med olivenolje, og legg den på et stekebrett.",
+    "Stek laksen midt i ovnen på 190 °C i 27 minutter, eller til den er nesten gjennomstekt.",
+    "Ta laksen ut, og slå på grillelementet i ovnen.",
+    "Sett laksen under grillen til den er godt brunet.",
+    "Server med en gang."
+  ]
+}

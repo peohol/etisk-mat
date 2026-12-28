@@ -454,5 +454,37 @@
     "canonicalName": "Sennep",
     "category": "sauser_smakstilsetninger",
     "rationale": "Hentet fra Matvaretabellen («Sennep», matvarekode 12.008) som vektkilde for dijonsennep (#718). Søtet sennep: næringen gjelder bare vanlig sennep."
+  },
+  {
+    "foodId": "06.163",
+    "ingredientId": "ing-mvt-oregano",
+    "slug": "oregano",
+    "canonicalName": "Oregano",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Oregano, tørket», matvarekode 06.163). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.559",
+    "ingredientId": "ing-mvt-peanottsmor",
+    "slug": "peanottsmor",
+    "canonicalName": "Peanøttsmør",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Peanøttsmør», matvarekode 06.559). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.153",
+    "ingredientId": "ing-mvt-gurkemeie",
+    "slug": "gurkemeie",
+    "canonicalName": "Gurkemeie",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Gurkemeie, malt», matvarekode 06.153). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.012",
+    "ingredientId": "ing-mvt-asparges",
+    "slug": "asparges",
+    "canonicalName": "Asparges",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Asparges, rå», matvarekode 06.012). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

@@ -1,0 +1,141 @@
+{
+  "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-kikerter",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Tørkede kikerter treffer «Kikerter», som er tørre.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-gronnsakskraft",
+      "decision": "create_new",
+      "mergeConfidence": 0.92,
+      "mergeReason": "Grønnsakskraft finnes ikke blant kandidatene.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-squash",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Zucchini er squash.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-tomat",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Ferske tomater treffer «Tomat».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-paprika-gronn",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Green bell pepper er grønn paprika.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-chili",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Én hel chilipepper treffer «Chilipepper».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-hvitlok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Ferske hvitløksfedd treffer «Hvitløk».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 8,
+      "ingredientId": "ing-mvt-peanottsmor",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Peanøttsmør treffer korpusets «Peanøttsmør». Kilden vil ha usøtet, med biter.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-mvt-korianderfro",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Teskjemål av tørt krydder er malte korianderfrø. Fersk koriander står på en egen linje.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 10,
+      "ingredientId": "ing-mvt-gurkemeie",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Malt gurkemeie treffer «Gurkemeie».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 11,
+      "ingredientId": "ing-mvt-spisskummen",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Cumin er spisskummen.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 12,
+      "ingredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Salt treffer korpusets «Salt».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 13,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Malt svart pepper er korpusets «Pepper».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 14,
+      "ingredientId": "ing-mvt-soyasaus",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 15,
+      "ingredientId": "ing-mvt-koriander",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Cilantro er fersk koriander.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 16,
+      "ingredientId": "ing-kokt-ris",
+      "decision": "match_existing",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kokt ris til servering treffer korpusets «Ris».",
+      "reviewFlags": []
+    }
+  ]
+}

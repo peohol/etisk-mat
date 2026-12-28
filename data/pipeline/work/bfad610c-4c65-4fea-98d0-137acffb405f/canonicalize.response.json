@@ -1,0 +1,131 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kikerter",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kikerter",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Tørkede kikerter treffer «Kikerter», som er tørre."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk»."
+    },
+    {
+      "recipeIngredientId": "ing-gronnsakskraft",
+      "decision": "create_new",
+      "proposedNameNb": "Grønnsakskraft",
+      "categories": [
+        "annet"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Grønnsakskraft finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "vegetable broth",
+        "grønnsaksbuljong"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-squash",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-squash",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Zucchini er squash."
+    },
+    {
+      "recipeIngredientId": "ing-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Ferske tomater treffer «Tomat»."
+    },
+    {
+      "recipeIngredientId": "ing-gronn-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika-gronn",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Green bell pepper er grønn paprika."
+    },
+    {
+      "recipeIngredientId": "ing-chili",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-chili",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Én hel chilipepper treffer «Chilipepper»."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Ferske hvitløksfedd treffer «Hvitløk»."
+    },
+    {
+      "recipeIngredientId": "ing-peanottsmor",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-peanottsmor",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Peanøttsmør treffer korpusets «Peanøttsmør». Kilden vil ha usøtet, med biter."
+    },
+    {
+      "recipeIngredientId": "ing-malt-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-korianderfro",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Teskjemål av tørt krydder er malte korianderfrø. Fersk koriander står på en egen linje.",
+      "stateNormalization": "malt"
+    },
+    {
+      "recipeIngredientId": "ing-gurkemeie",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gurkemeie",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Malt gurkemeie treffer «Gurkemeie»."
+    },
+    {
+      "recipeIngredientId": "ing-spisskummen",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-spisskummen",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Cumin er spisskummen."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Salt treffer korpusets «Salt»."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Malt svart pepper er korpusets «Pepper»."
+    },
+    {
+      "recipeIngredientId": "ing-soyasaus",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-soyasaus",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-koriander",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Cilantro er fersk koriander."
+    },
+    {
+      "recipeIngredientId": "ing-ris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Kokt ris til servering treffer korpusets «Ris»."
+    }
+  ]
+}

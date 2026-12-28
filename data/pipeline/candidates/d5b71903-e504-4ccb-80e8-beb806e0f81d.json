@@ -1,0 +1,20 @@
+{
+  "id": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Salmon",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:crispy_salmon",
+  "recipeId": "recipe-spro-ovnsbakt-laks-med-panko",
+  "submissionId": "d766dad8-5f3f-593d-87f9-0531004ec84d",
+  "sourceTitle": "Cookbook:Crispy Salmon",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798431650668-11aa1b7e-72d1-40ce-bf03-3715b6c85598",
+    "run-1798431725109-2591353c-b3c6-498b-86f5-26647067d11f",
+    "run-1798431786077-41a9b964-1d93-43e7-a553-ddf5fa7eaef3",
+    "run-1798431880739-1f42072a-96dc-492d-b6a3-08f484710d0c"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Laks, Panko mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T04:20:02.918Z",
+  "statusChangedAt": "2026-12-28T04:24:42.576Z"
+}
