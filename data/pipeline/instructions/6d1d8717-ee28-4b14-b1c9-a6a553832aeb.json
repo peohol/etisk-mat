@@ -1,0 +1,40 @@
+{
+  "candidateId": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
+  "instructions": [
+    {
+      "issueId": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-uncertain_edible_weight-line6",
+      "action": "set_edible_weight",
+      "instruction": "Kilden sier «1 can (15 oz / 400 g) chickpeas, drained». 400 g er vekten på boksen, og væsken helles av. Andelen leses av en vanlig norsk boks med kikerter (60 %), som gir 240 g. Fire norske varer ligger på 60–61 % (#910), så valget av vare betyr lite. Vurderte også 7311041085028. Kontroll: Kilden oppgir boksens vekt (15 oz / 400 g) og at kikertene er avrent. Varen er kikerter i lake i nesten samme størrelse. 400 g × 0,60 = 240 g, som er vanlig for en boks på 400 g.",
+      "context": "Uklart om vekten er med bein, skall eller væske (linje 7)",
+      "recordedAt": "2026-12-28T20:48:31.03+00:00"
+    },
+    {
+      "issueId": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-ill_defined_quantity-line10",
+      "action": "accept_unspecified",
+      "instruction": "Kilden oppgir salt uten mengde, og det brukes bare til å smake til. Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden oppgir salt uten mengde, og det brukes bare til å smake til. Peders regel lar det stå uten mengde.",
+      "context": "Uklar/uspesifisert mengde (linje 11)",
+      "recordedAt": "2026-12-28T20:48:40.696+00:00"
+    },
+    {
+      "issueId": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-ill_defined_quantity-line12",
+      "action": "set_quantity",
+      "instruction": "Ris til servering uten mengde. Regelen 797a9a19 gir én standardporsjon per person, 55 g tørr ris. Kilden oppgir 4 porsjoner: 4 × 55 g = 220 g tørr ris. Kilden nevner couscous som alternativ, men ris er det som står på listen. Kontroll: Kilden nevner ris (eller couscous) til servering uten mengde og oppgir 4 porsjoner. Peders regel om standardporsjon gir 4 × 55 g = 220 g tørr ris. Notatet sier at det er et anslag og at risen er veid tørr.",
+      "context": "Uklar/uspesifisert mengde (linje 13)",
+      "recordedAt": "2026-12-28T20:48:36.045+00:00"
+    },
+    {
+      "issueId": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-ill_defined_quantity-line11",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «Season to taste with salt and freshly ground black pepper», uten mengde. Regelen 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Season to taste with salt and freshly ground black pepper» uten mengde. Peders regel lar pepper etter smak stå uten mengde.",
+      "context": "Uklar/uspesifisert mengde (linje 12)",
+      "recordedAt": "2026-12-28T20:48:45.342+00:00"
+    },
+    {
+      "issueId": "issue-6d1d8717-ee28-4b14-b1c9-a6a553832aeb-missing_weight-line7",
+      "action": "requeue",
+      "instruction": "Tørket estragon har nå en godkjent vekt per volum, lånt fra tørket basilikum (0,2 g/ml, regel 64783367). 0,5 ts blir 0,5 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 0,2 g/ml er godkjent i egen kontroll. Kilden sier ½ tsp tarragon = 2,5 ml, som gir 0,5 g. Ny kjøring er riktig steg.",
+      "context": "Mangler vekt (linje 8)",
+      "recordedAt": "2026-12-28T20:51:56.449+00:00"
+    }
+  ]
+}

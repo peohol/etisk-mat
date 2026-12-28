@@ -1,6 +1,6 @@
 {
   "id": "6591b190-f216-4f71-8f87-9a52ffd9e12b",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Southwest_Pasta",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:southwest_pasta",
@@ -17,8 +17,12 @@
     "254ecdfc-d3fd-4bfd-9644-8f54e4797675",
     "run-1798489165372-5c7905f4-d2be-45f7-acd5-542f8d88e43a",
     "run-1798489285611-4359694a-c270-47e9-ad57-f9121501332b",
-    "run-1798489363042-1441e5e9-723f-49af-a9ea-0dbba9fca647"
+    "run-1798489363042-1441e5e9-723f-49af-a9ea-0dbba9fca647",
+    "c700c75c-ae5e-4872-8fda-1ffa3510a82a",
+    "run-1798491261658-436ba916-0f46-43a5-91d3-7be680d10e80",
+    "run-1798491300505-c6ec0efa-f86e-428b-9c9c-48dd70c77cc6",
+    "run-1798491354619-a499e225-b5d0-4b42-a1fa-ffae81a5175a"
   ],
   "discoveredAt": "2026-12-28T19:15:33.351Z",
-  "statusChangedAt": "2026-12-28T20:22:43.237Z"
+  "statusChangedAt": "2026-12-28T20:55:54.823Z"
 }

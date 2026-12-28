@@ -2,43 +2,6 @@
   "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
   "issues": [
     {
-      "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-missing_servings",
-      "kind": "missing_servings",
-      "severity": "blocker",
-      "subjectType": "recipe_candidate",
-      "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
-      "explanation": "Kilden oppgir ikke ett bestemt antall porsjoner. Tallet 4 er et anslag, og næring, klima og pris per porsjon bygger på det. Anslaget må kontrolleres før publisering.",
-      "context": {
-        "estimatedServings": 4
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:40.437Z"
-    },
-    {
-      "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-ill_defined_quantity-line4",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 4,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:40.437Z"
-    },
-    {
-      "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-ill_defined_quantity-line11",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 11,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:40.437Z"
-    },
-    {
       "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-ill_defined_quantity-line12",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -48,7 +11,7 @@
       "linePosition": 12,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T20:22:40.437Z"
+      "detectedAt": "2026-12-28T20:55:51.844Z"
     },
     {
       "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-missing_welfare-line5",
@@ -60,7 +23,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-28T20:22:40.437Z"
+      "detectedAt": "2026-12-28T20:55:51.844Z"
     },
     {
       "id": "issue-1f5976ea-a9f1-40dc-a878-41544f0c17bb-missing_welfare-line12",
@@ -72,7 +35,7 @@
       "linePosition": 12,
       "explanation": "Ingrediensen på linje 13 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-28T20:22:40.437Z"
+      "detectedAt": "2026-12-28T20:55:51.844Z"
     }
   ]
 }

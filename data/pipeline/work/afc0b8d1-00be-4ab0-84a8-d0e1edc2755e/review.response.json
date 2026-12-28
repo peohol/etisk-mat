@@ -3,7 +3,7 @@
   "criticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Kyllingfileten er hovedingrediensen, men de fire filetene mangler vekt og er ikke med i noen av skårene. Cherrytomatene, som er den største grønnsaksmengden, mangler også vekt. Helse (omtrent 82) og miljø (omtrent 76) gjelder i praksis bare spinat, hvitløk, dill og olje."
+      "detail": "Kyllingfileten er hovedingrediensen, men de fire filetene mangler vekt og er ikke med i noen av skårene. Helse (omtrent 80) og miljø (omtrent 76) gjelder i praksis bare grønnsakene, urtene og oljen."
     },
     {
       "category": "skjult_usikkerhet",
@@ -16,8 +16,8 @@
       "detail": "Dyrevelferd og etikk er ikke skåret. Det står i forklaringen."
     },
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Appelsinskall mangler vekt. Mengden er fire teskjeer, så det betyr lite for tallene."
+      "category": "enhetskonvertering",
+      "detail": "Vekten av cherrytomatene er lånt fra moreller, og vekten av appelsinskallet er lånt fra revet pepperrot. Tomatene er den største grønnsaksmengden, så usikkerheten der betyr litt for tallene."
     },
     {
       "category": "enhetskonvertering",
@@ -25,9 +25,9 @@
     }
   ],
   "requiredActions": [
-    "Fastsett vekten av kyllingfilet, cherrytomat og appelsinskall fra en godkjent kilde, og regn alle fire skårene på nytt."
+    "Fastsett vekten av kyllingfiletene fra en godkjent kilde, og regn alle fire skårene på nytt."
   ],
   "publishBlockers": [
-    "Kyllingfilet og cherrytomat mangler vekt og er ikke med i skårene."
+    "Kyllingfilet mangler vekt og er ikke med i skårene."
   ]
 }

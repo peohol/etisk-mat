@@ -1,6 +1,6 @@
 {
   "id": "d56c1b71-72a0-4d53-8e2e-57225a63d520",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato-Chickpea_Curry",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:potato-chickpea_curry",
@@ -17,8 +17,12 @@
     "f5000523-3995-4466-bc43-fae8f11f2cb2",
     "run-1798489172377-739b1887-4c27-42cc-96d7-da343d7b1588",
     "run-1798489292750-f0d13fd8-d93d-4838-ae99-6dc650a3378a",
-    "run-1798489373479-d93a93e9-045f-410f-aab6-1f91aba122fb"
+    "run-1798489373479-d93a93e9-045f-410f-aab6-1f91aba122fb",
+    "a9d5e0b2-84fa-40a9-bcf1-43dc857e82ba",
+    "run-1798491268975-4ca3a87f-61b4-4250-b827-c8956c39d1f8",
+    "run-1798491307839-2a1bf7a0-b979-4500-84d6-75937941873d",
+    "run-1798491366647-c12203b7-4148-4845-aff3-ba1df2007f87"
   ],
   "discoveredAt": "2026-12-28T19:15:31.725Z",
-  "statusChangedAt": "2026-12-28T20:22:53.624Z"
+  "statusChangedAt": "2026-12-28T20:56:06.801Z"
 }

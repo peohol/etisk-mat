@@ -116,6 +116,15 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklart om vekten er med bein, skall eller væske (linje 7): Kilden sier «1 can (15 oz / 400 g) chickpeas, drained». 400 g er vekten på boksen, og væsken helles av. Andelen leses av en vanlig norsk boks med kikerter (60 %), som gir 240 g. Fire norske varer ligger på 60–61 % (#910), så valget av vare betyr lite. Vurderte også 7311041085028. Kontroll: Kilden oppgir boksens vekt (15 oz / 400 g) og at kikertene er avrent. Varen er kikerter i lake i nesten samme størrelse. 400 g × 0,60 = 240 g, som er vanlig for en boks på 400 g.
+- Uklar/uspesifisert mengde (linje 11): Kilden oppgir salt uten mengde, og det brukes bare til å smake til. Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden oppgir salt uten mengde, og det brukes bare til å smake til. Peders regel lar det stå uten mengde.
+- Uklar/uspesifisert mengde (linje 13): Ris til servering uten mengde. Regelen 797a9a19 gir én standardporsjon per person, 55 g tørr ris. Kilden oppgir 4 porsjoner: 4 × 55 g = 220 g tørr ris. Kilden nevner couscous som alternativ, men ris er det som står på listen. Kontroll: Kilden nevner ris (eller couscous) til servering uten mengde og oppgir 4 porsjoner. Peders regel om standardporsjon gir 4 × 55 g = 220 g tørr ris. Notatet sier at det er et anslag og at risen er veid tørr.
+- Uklar/uspesifisert mengde (linje 12): Kilden sier «Season to taste with salt and freshly ground black pepper», uten mengde. Regelen 6b54d4c1 lar pepper etter smak stå uten mengde. Kontroll: Kilden sier «Season to taste with salt and freshly ground black pepper» uten mengde. Peders regel lar pepper etter smak stå uten mengde.
+- Mangler vekt (linje 8): Tørket estragon har nå en godkjent vekt per volum, lånt fra tørket basilikum (0,2 g/ml, regel 64783367). 0,5 ts blir 0,5 g. Retten må bare kjøres på nytt. Kontroll: Den lånte vekten 0,2 g/ml er godkjent i egen kontroll. Kilden sier ½ tsp tarragon = 2,5 ml, som gir 0,5 g. Ny kjøring er riktig steg.
+
 ## Oppskrift: Auberginepanne med kikerter og brokkoli
 Ingredienser (posisjon i klammer):
   [0] 1 ss Olivenolje, kategori: fett_olje
@@ -130,7 +139,7 @@ Ingredienser (posisjon i klammer):
   [9] 12 stk Basilikum (gjerne thaibasilikum), kategori: krydder_urter
   [10] Salt (etter smak), kategori: krydder_urter
   [11] Pepper (etter smak), kategori: krydder_urter
-  [12] Ris (til servering, eller couscous), kategori: korn
+  [12] 220 g Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller couscous), kategori: korn
 
 Fremgangsmåte (fritekst):
   1. Skjær paprikaen i terninger, og hakk hvitløken.

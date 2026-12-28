@@ -63,7 +63,9 @@
           "recipeIngredientPosition": 11
         },
         {
-          "recipeIngredientPosition": 12
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 220,
+          "displayUnit": "g"
         }
       ]
     },
@@ -366,10 +368,13 @@
       "text": "Kok risen i riskjelen, så den er klar til servering.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 12
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 220,
+          "displayUnit": "g"
         }
       ],
       "equipment": [
+        "Kjøkkenvekt",
         "Riskjele"
       ]
     },
