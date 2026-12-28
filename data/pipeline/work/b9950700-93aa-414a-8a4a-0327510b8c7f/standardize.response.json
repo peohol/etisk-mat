@@ -1,0 +1,162 @@
+{
+  "id": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
+  "title": "Ovnsbakt lysing med urter og pinjekjerner",
+  "slug": "ovnsbakt-lysing-med-urter-og-pinjekjerner",
+  "description": "Lysingfilet vendt i egg og en panering av brødsmuler, urter og pinjekjerner, bakt i ovnen.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-brodsmuler",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "section": "Urtepanering",
+      "sourceLines": [
+        "1 cup breadcrumbs"
+      ]
+    },
+    {
+      "ingredientId": "ing-persille",
+      "displayQuantity": 118,
+      "displayUnit": "ml",
+      "canonicalQuantity": 118,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "note": "eller andre urter, for eksempel estragon",
+      "section": "Urtepanering",
+      "sourceLines": [
+        "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
+      ]
+    },
+    {
+      "ingredientId": "ing-pinjekjerner",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "section": "Urtepanering",
+      "sourceLines": [
+        "1 tablespoon pine nuts"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "note": "eller avokadoolje",
+      "section": "Urtepanering",
+      "sourceLines": [
+        "2 tablespoons avocado oil or olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "section": "Urtepanering",
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "section": "Urtepanering",
+      "sourceLines": [
+        "Pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-lysing",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "countedUnit": "filet",
+      "section": "Fisk",
+      "sourceLines": [
+        "2 ea. (200 g) hake fillets"
+      ],
+      "canonicalQuantity": 200,
+      "canonicalUnit": "g"
+    },
+    {
+      "ingredientId": "ing-egg",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "pisket",
+      "section": "Fisk",
+      "sourceLines": [
+        "1 egg, beaten"
+      ]
+    },
+    {
+      "ingredientId": "ing-sitronsaft",
+      "unspecifiedQuantity": true,
+      "note": "litt, til å dryppe over",
+      "section": "Fisk",
+      "sourceLines": [
+        "Lemon juice"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "unspecifiedQuantity": true,
+      "note": "litt, til å dryppe over fisken før steking",
+      "section": "Fisk",
+      "sourceLines": [
+        "a little oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-salat",
+      "unspecifiedQuantity": true,
+      "isGarnish": true,
+      "note": "med dressing, til servering",
+      "section": "Fisk",
+      "sourceLines": [
+        "dressed salad"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Hakk persillen.",
+    "Pisk egget lett i en dyp tallerken."
+  ],
+  "cookingSteps": [
+    "Forvarm ovnen til middels varme (gassmerke 4).",
+    "Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor.",
+    "Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig.",
+    "Vend hver lysingfilet i egget og så i urtepaneringen, til den er jevnt dekket.",
+    "Legg filetene i en ildfast form, og drypp litt olivenolje over.",
+    "Stek i ovnen i 20 minutter, til paneringen er brun.",
+    "Drypp litt sitronsaft over fisken.",
+    "Server med salat med dressing."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "ovnsrett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Hakk persillen.",
+    "Pisk egget lett i en dyp tallerken.",
+    "Forvarm ovnen til middels varme (gassmerke 4).",
+    "Kjør brødsmuler, persille, pinjekjerner, salt og pepper i en foodprosessor.",
+    "Tilsett olivenoljen til slutt. Blandingen skal være litt fuktig.",
+    "Vend hver lysingfilet i egget og så i urtepaneringen, til den er jevnt dekket.",
+    "Legg filetene i en ildfast form, og drypp litt olivenolje over.",
+    "Stek i ovnen i 20 minutter, til paneringen er brun.",
+    "Drypp litt sitronsaft over fisken.",
+    "Server med salat med dressing."
+  ]
+}

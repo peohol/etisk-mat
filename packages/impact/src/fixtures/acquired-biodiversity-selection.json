@@ -83,5 +83,40 @@
     "ingredientId": "ing-mvt-asparges",
     "risk": "low",
     "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-cherrytomat",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-kylling",
+    "risk": "moderate",
+    "commodity": "kjøtt (soyafôr, indirekte)"
+  },
+  {
+    "ingredientId": "ing-mvt-spinat",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-svarte-bonner",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-aubergine",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-sjampinjong",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-brokkoli",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
   }
 ]

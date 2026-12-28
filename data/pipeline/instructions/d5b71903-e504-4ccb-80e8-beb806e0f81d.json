@@ -7,13 +7,6 @@
       "instruction": "Kilden sier «skinless wild salmon fillets, pin bones removed». Notatet sa bare «villaks», mens ingrediensen er vanlig laks og alle tallene gjelder oppdrettslaks, som er det vanlige i norske butikker. Det nye notatet beholder kildens opplysninger og sier hva tallene gjelder. Mengde og steg er uendret. Kontroll: Lest mot kildelinjen: «4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed». Notatet beholder uten skinn og bein, sier at kilden bruker villaks, og sier riktig at næring, klima og dyrevelferd gjelder oppdrettslaks. Mengde, steg og skårer er uendret i forhåndsvisningen.",
       "context": "Avviker fra kilden (linje 1)",
       "recordedAt": "2026-12-28T06:46:52.066+00:00"
-    },
-    {
-      "issueId": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-ill_defined_quantity-line2",
-      "action": "set_quantity",
-      "instruction": "Kilden sier «Coat with olive oil and place on a sheet pan», uten mengde, og laksen stekes i ovnen. Peder har avgjort at slik olje regnes som 3 g fett per 100 g mat (regel ff216e70). Oljen smøres utenpå paneringen, så laksen, pankoen, melet, saltet og pepperen teller, med bare det som fester seg: 672 + 59,25 + 30,24 + 4,52 + 2,09 = 768,10 g. 768,10 × 3 ÷ 100 ÷ 0,99 = 23 g. Sitronsaften er væske uten mengde og er holdt utenfor. Stegene oppgir ikke noe annet fett. Kontrollert uavhengig i #900. Kontroll: Kilden sier «Coat with olive oil and place on a sheet pan» uten mengde, og laksen stekes i ovn. Regel ff216e70 dekker linjen. Oljen smøres utenpå paneringen, så laksen og paneringen som fester seg teller: 672 + 59,25 + 30,24 + 4,52 + 2,09 = 768,10 g. 768,10 × 3 ÷ 100 ÷ 0,99 = 23,3, altså 23 g. Kilden nevner ikke annet fett, og sitronsaft uten mengde er riktig holdt utenfor. Oljen gir 51,3 kcal per porsjon. Laksens andel av kaloriene går da fra 81,8 til 73,6 %, som gir dyrevelferd 51,93, likt forhåndsvisningen. Etikken følger av de tre andre skårene. Mengden er merket som anslag.",
-      "context": "Uklar/uspesifisert mengde (linje 3)",
-      "recordedAt": "2026-12-28T11:40:04.086+00:00"
     }
   ]
 }

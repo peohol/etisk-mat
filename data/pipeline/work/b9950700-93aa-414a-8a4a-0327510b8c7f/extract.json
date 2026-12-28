@@ -1,0 +1,55 @@
+{
+  "title": "Cookbook:Hake in Herby Breadcrumbs",
+  "language": "en",
+  "ingredientLines": [
+    "1 cup breadcrumbs",
+    "½ cup chopped herbs (e.g. parsley, tarragon, etc.)",
+    "1 tablespoon pine nuts",
+    "2 tablespoons avocado oil or olive oil",
+    "Salt to taste",
+    "Pepper to taste",
+    "2 ea. (200 g) hake fillets",
+    "1 egg, beaten",
+    "Lemon juice",
+    "a little oil",
+    "dressed salad"
+  ],
+  "ingredientSections": [
+    {
+      "name": "Breadcrumb mix",
+      "lines": [
+        "1 cup breadcrumbs",
+        "½ cup chopped herbs (e.g. parsley, tarragon, etc.)",
+        "1 tablespoon pine nuts",
+        "2 tablespoons avocado oil or olive oil",
+        "Salt to taste",
+        "Pepper to taste"
+      ]
+    },
+    {
+      "name": "Fish",
+      "lines": [
+        "2 ea. (200 g) hake fillets",
+        "1 egg, beaten",
+        "Lemon juice",
+        "a little oil",
+        "dressed salad"
+      ]
+    }
+  ],
+  "steps": [
+    "Preheat the oven to gas mark 4.",
+    "Mix together the breadcrumb ingredients in a food processor, adding the oil last. It should be a slightly moist mixture.",
+    "Dip each hake fillet in beaten egg, then in the breadcrumb mix. Try to get the fillet evenly coated.",
+    "Place each fillet in a gratin dish, drizzling a little oil on top.",
+    "Bake in the oven for 20 minutes until the breadcrumbs are browned.",
+    "Sprinkle some lemon juice on top.",
+    "Serve with a dressed salad."
+  ],
+  "servings": 2,
+  "servingsText": "servings = 2 persons",
+  "totalTimeMinutes": 25,
+  "totalTimeText": "time = 25 minutes",
+  "category": "Fish recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Hake_in_Herby_Breadcrumbs"
+}

@@ -1,0 +1,105 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-potet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-potet",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-rod-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Rød paprika treffer «Paprika»; grønn er en egen vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-jalapeno",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-jalape-o",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-torsk",
+      "decision": "create_new",
+      "proposedNameNb": "Torsk",
+      "categories": [
+        "fisk_skalldyr"
+      ],
+      "mergeConfidence": 0.88,
+      "mergeReason": "Torskefilet er en av fiskene kilden foreslår, og finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "cod"
+      ],
+      "reviewFlags": [
+        "Kilden sier hvit fisk og nevner tunge, kveite og torsk"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-paprikapulver",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprikapulver",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-koriander",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Fersk koriander treffer «Koriander».",
+      "stateNormalization": "fersk"
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-challah",
+      "decision": "create_new",
+      "proposedNameNb": "Challah",
+      "categories": [
+        "korn"
+      ],
+      "mergeConfidence": 0.85,
+      "mergeReason": "Flettet, lett søtet hvetebrød med egg. Skiller seg fra «Loff», blant annet fordi det inneholder egg.",
+      "reviewFlags": [
+        "Inneholder vanligvis egg og hvete",
+        "Brukes bare til servering"
+      ]
+    }
+  ]
+}

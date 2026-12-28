@@ -1,0 +1,51 @@
+{
+  "id": "run-1798485398708-dc642e84-8cc3-406b-a8a7-d7194fb1e3b2",
+  "runType": "recipe_import",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2026-12-28T19:16:38.693Z",
+  "completedAt": "2026-12-28T19:16:38.708Z",
+  "promptVersion": {
+    "promptKey": "recipe-extraction",
+    "version": "0.5.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-560dd22b",
+  "outputHash": "fnv1a-738e1a88",
+  "steps": [
+    {
+      "id": "run-1798485398708-dadeceba-b5cf-43ab-848e-9c1c60635e1e",
+      "stepType": "extraction",
+      "status": "succeeded",
+      "startedAt": "2026-12-28T19:16:38.693Z",
+      "completedAt": "2026-12-28T19:16:38.708Z",
+      "output": {
+        "schemaName": "ExtractedRecipe",
+        "schemaVersion": "0.5.0",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-738e1a88",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "ExtractedRecipe",
+      "schemaVersion": "0.5.0",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-738e1a88",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

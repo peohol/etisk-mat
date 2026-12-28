@@ -1,0 +1,42 @@
+{{Recipe summary
+| Category = Casserole recipes
+| Difficulty = 2
+}}
+
+{{recipe}}
+
+'''Chraime''' is a popular Sephardic Jewish fish and vegetable [[cookbook:casserole|casserole]] often eaten as the first course at Rosh Hashanah. It can also be eaten as an entrée, and is normally served with [[cookbook:challah|challah]].
+
+==Ingredients==
+*2 large baking [[cookbook:potato|potato]]es
+*2 medium red [[Cookbook:Bell Pepper|bell pepper]]s, cored, seeded, and cut into ½-[[Cookbook:Inch|inch]] thick wedges
+*5 [[cookbook:garlic|garlic]] cloves, peeled and smashed
+*1 small [[Cookbook:Jalapeño|jalapeño]] or other hot [[Cookbook:Chili Pepper|chili pepper]], quartered and seeded
+*[[cookbook:salt|Salt]], to taste
+*1¼–1½ [[Cookbook:Pound|pounds]] of [[cookbook:Fish|white fish]] fillets (e.g. sole, [[Cookbook:Halibut|halibut]], or [[cookbook:cod|cod]])
+*1 [[Cookbook:Tablespoon|tablespoon]] sweet [[cookbook:paprika|paprika]]
+*3 ripe [[cookbook:tomato|tomato]]es, coarsely [[Cookbook:Chopping|chopped]]
+*1 [[Cookbook:Cup|cup]] chopped fresh [[Cookbook:Cilantro|cilantro]] or [[cookbook:parsley|parsley]]
+*1 cup [[cookbook:water|water]]
+*⅓ cup [[Cookbook:Olive Oil|olive oil]]
+*Coarse salt, to taste
+
+==Procedure==
+# In a large flame-proof casserole or [[Cookbook:Dutch Oven|Dutch oven]], set the potato slices on the bottom. Scatter the bell peppers, garlic, and jalapeño pepper on the potatoes. Sprinkle with salt.  Place the fish on top and sprinkle it with paprika and salt. Add the tomatoes and cilantro or parsley.
+# Pour the water in at the edges. Sprinkle the top with oil and sprinkle generously with salt.
+# Set the pan over high heat, cover, and bring the mixture to a [[Cookbook:Boiling|boil]]. Reduce the heat slightly and [[Cookbook:Simmering|simmer]] for 25–30 minutes or until the vegetables are tender and the fish is cooked through. Check the pan after 20 minutes; if there seems to be too much liquid, uncover the pan for the remaining cooking time.
+# Serve hot or warm with [[Cookbook:Challah|challah]].
+
+[[Category:Recipes using fish]]
+[[Category:Jewish recipes]]
+[[Category:Holiday recipes]]
+[[Category:Boiled recipes]]
+[[Category:Recipes for casserole]]
+[[Category:Main course recipes]]
+[[Category:Kosher recipes]]
+[[Category:Recipes using red bell pepper]]
+[[Category:Recipes using chile]]
+[[Category:Recipes using cilantro]]
+[[Category:Recipes using cod]]
+[[Category:Recipes using garlic]]
+[[Category:Recipes using jalapeño chile]]

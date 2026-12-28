@@ -1,0 +1,41 @@
+{{Recipe summary
+| Category = Eggplant recipes
+| Servings = 4
+| Difficulty = 3
+}}{{recipe}} | [[Cookbook:Vegan cuisine|Vegan cuisine]]
+
+'''Eggplant and chickpea skillet''' is a colorful and tasty dish suitable for vegans. It is important to use fresh basil in this recipe.
+
+==Ingredients==
+*1 [[Cookbook:Tablespoon|tbsp]] [[Cookbook:Olive oil|olive oil]]
+*1 green [[Cookbook:Capsicum|bell pepper]], [[Cookbook:Dice|diced]]
+*2 cloves [[Cookbook:Garlic|garlic]], [[Cookbook:Chop|chopped]]
+*1 small [[Cookbook:Eggplant|eggplant]] (aubergine) or 2 Italian eggplants, quartered and [[Cookbook:Slicing|sliced]]
+*6–8 [[Cookbook:Mushroom|mushrooms]], sliced
+*1 can (15 oz / 400 [[Cookbook:Gram|g]]) diced [[Cookbook:Tomato|tomatoes]]
+*1 can (15 oz / 400 g) [[Cookbook:Chickpea|chickpeas]], drained
+*½ tsp [[Cookbook:Tarragon|tarragon]]
+*2–3 [[Cookbook:Cup|cups]] (200–250 g) [[Cookbook:Broccoli|broccoli]], cut into small florets
+*8–12 fresh [[Cookbook:Basil|basil]] leaves (preferably Thai basil)
+
+==Procedure==
+#[[Cookbook:Sautéing|Sauté]] the green bell pepper and garlic in the oil over medium heat for several minutes. Add mushrooms and eggplant and continue cooking, stirring often, for 5 minutes.
+#Add the tomatoes with their juice, chickpeas and tarragon. Stir well, cover, and [[Cookbook:Simmering|simmer]] for 10–12 minutes until eggplant has softened somewhat.                                                                 
+#Stir in the basil leaves and broccoli and simmer, partially covered, for 8–10 minutes or until broccoli is bright green.
+#Season to taste with salt and freshly ground black pepper.
+#Serve over [[Cookbook:Rice|rice]] or [[Cookbook:Couscous|couscous]].                                                                 
+
+[[Category:Vegan recipes]]
+[[Category:Recipes using eggplant]]
+[[Category:Recipes using chickpea]]
+[[Category:Pan fried recipes]]
+[[Category:Main course recipes]]
+[[Category:Side dish recipes]]
+[[Category:Naturally gluten-free recipes]]
+[[Category:Low-GI recipes]]
+[[Category:Recipes with metric units]]
+[[Category:Recipes using basil]]
+[[Category:Recipes using green bell pepper]]
+[[Category:Recipes using broccoli]]
+[[Category:Recipes using garlic]]
+[[Category:Recipes using mushroom]]

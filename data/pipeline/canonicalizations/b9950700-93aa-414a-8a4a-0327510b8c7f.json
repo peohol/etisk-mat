@@ -1,0 +1,96 @@
+{
+  "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-brodsmuler",
+      "decision": "create_new",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Vanlige brødsmuler (strøbrød) finnes ikke blant kandidatene. «Panko» er en egen, luftigere type.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-persille",
+      "decision": "match_existing",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kilden nevner persille først blant urtene.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-pinjekjerner",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-lysing",
+      "decision": "create_new",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Hake er lysing på norsk og finnes ikke blant kandidatene.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-egg",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 8,
+      "ingredientId": "ing-mvt-sitronsaft",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 10,
+      "ingredientId": "ing-salat",
+      "decision": "create_new",
+      "mergeConfidence": 0.7,
+      "mergeReason": "Salat med dressing til servering. Ingen av kandidatene er salat.",
+      "reviewFlags": [
+        "Kilden sier ikke hva salaten består av",
+        "Brukes bare til servering"
+      ]
+    }
+  ]
+}

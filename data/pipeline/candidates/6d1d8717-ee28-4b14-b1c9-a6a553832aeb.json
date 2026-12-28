@@ -1,0 +1,20 @@
+{
+  "id": "6d1d8717-ee28-4b14-b1c9-a6a553832aeb",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Eggplant_and_Chickpea_Skillet",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:eggplant_and_chickpea_skillet",
+  "recipeId": "recipe-auberginepanne-med-kikerter-og-brokkoli",
+  "submissionId": "65186bf4-5888-5f8b-a0a0-7b64dcff77e3",
+  "sourceTitle": "Cookbook:Eggplant and Chickpea Skillet",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798485394994-4bdd753d-a8ef-4adb-ab6b-cf3c9903afc0",
+    "run-1798485497796-1c476a82-439c-4dbc-8a39-491c6e406409",
+    "run-1798485572950-e9256382-13a1-4091-ae3c-9b214c5cfb03",
+    "run-1798485708346-e33b67ca-06e6-4ec3-b82f-4791693c0c21"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Hermetiske kikerter mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T19:15:26.886Z",
+  "statusChangedAt": "2026-12-28T19:22:07.932Z"
+}

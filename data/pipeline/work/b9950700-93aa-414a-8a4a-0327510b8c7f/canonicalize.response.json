@@ -1,0 +1,94 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-brodsmuler",
+      "decision": "create_new",
+      "proposedNameNb": "Brødsmuler",
+      "categories": [
+        "korn"
+      ],
+      "mergeConfidence": 0.88,
+      "mergeReason": "Vanlige brødsmuler (strøbrød) finnes ikke blant kandidatene. «Panko» er en egen, luftigere type.",
+      "aliasesToAdd": [
+        "strøbrød",
+        "breadcrumbs"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-persille",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-persille",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kilden nevner persille først blant urtene."
+    },
+    {
+      "recipeIngredientId": "ing-pinjekjerner",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pinjekjerner",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lysing",
+      "decision": "create_new",
+      "proposedNameNb": "Lysing",
+      "categories": [
+        "fisk_skalldyr"
+      ],
+      "mergeConfidence": 0.95,
+      "mergeReason": "Hake er lysing på norsk og finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "hake"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-egg",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-egg",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-sitronsaft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sitronsaft",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-salat",
+      "decision": "create_new",
+      "proposedNameNb": "Salat",
+      "categories": [
+        "grønnsak"
+      ],
+      "mergeConfidence": 0.7,
+      "mergeReason": "Salat med dressing til servering. Ingen av kandidatene er salat.",
+      "reviewFlags": [
+        "Kilden sier ikke hva salaten består av",
+        "Brukes bare til servering"
+      ]
+    }
+  ]
+}

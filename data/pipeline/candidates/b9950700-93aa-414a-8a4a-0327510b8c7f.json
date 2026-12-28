@@ -1,0 +1,20 @@
+{
+  "id": "b9950700-93aa-414a-8a4a-0327510b8c7f",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Hake_in_Herby_Breadcrumbs",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:hake_in_herby_breadcrumbs",
+  "recipeId": "recipe-ovnsbakt-lysing-med-urter-og-pinjekjerner",
+  "submissionId": "9f8e58c8-cad3-5e8c-a96f-9b423a6de52a",
+  "sourceTitle": "Cookbook:Hake in Herby Breadcrumbs",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798485396752-c2dc1b58-2b7f-4eeb-b6af-40f3fbf96386",
+    "run-1798485500358-8f1064c0-2895-467e-bcaf-2a39fbbded34",
+    "run-1798485600033-095d6d8c-2c17-4792-a781-64e197a99a4f",
+    "run-1798485713552-8b8e10f8-ee7b-4676-b4e8-97bffeae6b65"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Brødsmuler, Lysing mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T19:15:28.476Z",
+  "statusChangedAt": "2026-12-28T19:22:08.190Z"
+}

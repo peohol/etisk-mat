@@ -1,0 +1,123 @@
+{
+  "id": "recipe-karrigryte-med-potet-og-kikerter",
+  "title": "Karrigryte med potet og kikerter",
+  "slug": "karrigryte-med-potet-og-kikerter",
+  "description": "Potet og kikerter småkokt i kokosmelk med karri, løk og hvitløk.",
+  "servings": 5,
+  "ingredients": [
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "note": "liten",
+      "sourceLines": [
+        "1 small onion"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "form": "finhakket",
+      "sourceLines": [
+        "2 cloves of garlic"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "unspecifiedQuantity": true,
+      "note": "til steking",
+      "sourceLines": [
+        "Olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-karri",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "1 tbsp curry powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-kokosmelk",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "boks",
+      "condition": "hermetisert",
+      "sourceLines": [
+        "1 can coconut milk"
+      ]
+    },
+    {
+      "ingredientId": "ing-potet",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "form": "i biter",
+      "sourceLines": [
+        "3 potatoes, chopped (Yukon gold are good, but use whatever you like)"
+      ]
+    },
+    {
+      "ingredientId": "ing-hermetiske-kikerter",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "boks",
+      "condition": "hermetisert",
+      "note": "helst usaltede",
+      "sourceLines": [
+        "1 can chickpeas (unsalted, if available)"
+      ]
+    },
+    {
+      "ingredientId": "ing-basmatiris",
+      "unspecifiedQuantity": true,
+      "isGarnish": true,
+      "note": "til servering, eller annet tilbehør",
+      "sourceLines": [
+        "basmati rice"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Hakk løken, og finhakk hvitløken.",
+    "Skjær potetene i biter.",
+    "Hell væsken av kikertene."
+  ],
+  "cookingSteps": [
+    "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
+    "Tilsett karri, og stek i et par minutter til.",
+    "Tilsett kokosmelk og poteter.",
+    "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
+    "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
+    "Server med basmatiris."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Hakk løken, og finhakk hvitløken.",
+    "Skjær potetene i biter.",
+    "Hell væsken av kikertene.",
+    "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
+    "Tilsett karri, og stek i et par minutter til.",
+    "Tilsett kokosmelk og poteter.",
+    "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
+    "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
+    "Server med basmatiris."
+  ]
+}

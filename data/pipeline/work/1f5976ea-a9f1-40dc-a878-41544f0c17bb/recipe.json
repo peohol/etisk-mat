@@ -1,0 +1,225 @@
+{
+  "id": "recipe-fiskegryte-med-potet-paprika-og-tomat",
+  "title": "Fiskegryte med potet, paprika og tomat",
+  "slug": "fiskegryte-med-potet-paprika-og-tomat",
+  "description": "Hvit fisk kokt i lag med potet, paprika, tomat og fersk koriander.",
+  "servings": 4,
+  "servingsNotInSource": true,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-potet",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "note": "store bakepoteter",
+      "optional": false,
+      "form": "i skiver",
+      "sourceLines": [
+        "2 large baking potatoes"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-paprika",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "note": "middels store, uten frø",
+      "optional": false,
+      "form": "i båter",
+      "sourceLines": [
+        "2 medium red bell peppers, cored, seeded, and cut into ½-inch thick wedges"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 5,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "optional": false,
+      "form": "knust",
+      "sourceLines": [
+        "5 garlic cloves, peeled and smashed"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-jalape-o",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "liten, uten frø, eller en annen sterk chili",
+      "optional": false,
+      "form": "delt i fire",
+      "sourceLines": [
+        "1 small jalapeño or other hot chili pepper, quartered and seeded"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Salt, to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-torsk",
+      "displayQuantity": 681,
+      "displayQuantityMin": 568,
+      "displayUnit": "g",
+      "canonicalQuantity": 681,
+      "canonicalUnit": "g",
+      "note": "eller annen hvit fisk, for eksempel kveite eller tunge",
+      "optional": false,
+      "form": "filet",
+      "sourceLines": [
+        "1¼–1½ pounds of white fish fillets (e.g. sole, halibut, or cod)"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-paprikapulver",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "mildt",
+      "optional": false,
+      "sourceLines": [
+        "1 tablespoon sweet paprika"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-tomat",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "note": "modne",
+      "optional": false,
+      "form": "grovhakket",
+      "sourceLines": [
+        "3 ripe tomatoes, coarsely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-koriander",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "note": "eller fersk persille",
+      "optional": false,
+      "form": "hakket",
+      "condition": "fersk",
+      "sourceLines": [
+        "1 cup chopped fresh cilantro or parsley"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-vann",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 cup water"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 79,
+      "displayUnit": "ml",
+      "canonicalQuantity": 79,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "⅓ cup olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak, til å strø over",
+      "optional": false,
+      "form": "grovt",
+      "sourceLines": [
+        "Coarse salt, to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-challah",
+      "unspecifiedQuantity": true,
+      "note": "flettet hvetebrød, til servering",
+      "optional": false,
+      "isGarnish": true,
+      "sourceLines": [
+        "challah"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Skjær potetene i skiver.",
+    "Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm.",
+    "Skrell og knus hvitløksfeddene.",
+    "Del jalapeñoen i fire, og fjern frøene.",
+    "Grovhakk tomatene, og hakk korianderen."
+  ],
+  "cookingSteps": [
+    "Legg potetskivene i bunnen av en stor gryte som tåler høy varme.",
+    "Fordel paprika, hvitløk og jalapeño over potetene, og strø på salt.",
+    "Legg torsken på toppen, og dryss over paprikapulver og salt.",
+    "Tilsett tomater og koriander.",
+    "Hell vannet i langs kanten av gryten.",
+    "Hell olivenoljen over, og strø på rikelig med grovt salt.",
+    "Legg på lokk, og kok opp på høy varme.",
+    "Skru ned varmen, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt.",
+    "Se til gryten etter 20 minutter. Ta av lokket resten av tiden hvis det er mye væske.",
+    "Server gryten varm eller lunken med challah."
+  ],
+  "steps": [
+    "Skjær potetene i skiver.",
+    "Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm.",
+    "Skrell og knus hvitløksfeddene.",
+    "Del jalapeñoen i fire, og fjern frøene.",
+    "Grovhakk tomatene, og hakk korianderen.",
+    "Legg potetskivene i bunnen av en stor gryte som tåler høy varme.",
+    "Fordel paprika, hvitløk og jalapeño over potetene, og strø på salt.",
+    "Legg torsken på toppen, og dryss over paprikapulver og salt.",
+    "Tilsett tomater og koriander.",
+    "Hell vannet i langs kanten av gryten.",
+    "Hell olivenoljen over, og strø på rikelig med grovt salt.",
+    "Legg på lokk, og kok opp på høy varme.",
+    "Skru ned varmen, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt.",
+    "Se til gryten etter 20 minutter. Ta av lokket resten av tiden hvis det er mye væske.",
+    "Server gryten varm eller lunken med challah."
+  ],
+  "source": {
+    "id": "srcmeta-fiskegryte-med-potet-paprika-og-tomat",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Chraime (Sephardic Fish and Vegetable Casserole)",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Chraime_(Sephardic_Fish_and_Vegetable_Casserole)",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-28T19:15:30.095Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [
+    "sefardisk"
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "forrett",
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T19:18:12.470Z",
+  "updatedAt": "2026-12-28T19:21:37.526Z"
+}

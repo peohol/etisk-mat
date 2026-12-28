@@ -1,0 +1,20 @@
+{
+  "id": "d56c1b71-72a0-4d53-8e2e-57225a63d520",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Potato-Chickpea_Curry",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:potato-chickpea_curry",
+  "recipeId": "recipe-karrigryte-med-potet-og-kikerter",
+  "submissionId": "f45da6bb-edc2-5e74-bc1f-db15726a4e24",
+  "sourceTitle": "Cookbook:Potato-Chickpea Curry",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798485398708-dc642e84-8cc3-406b-a8a7-d7194fb1e3b2",
+    "run-1798485502898-63fbe0a5-b631-43dd-984a-81f2fabe2685",
+    "run-1798485607198-1076f9ef-c6c1-4323-baaa-29b4ffe04345",
+    "run-1798485718589-5a01b7e2-dbdd-4deb-ba91-4b66a58dcd1e"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Kokosmelk, Hermetiske kikerter mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T19:15:31.725Z",
+  "statusChangedAt": "2026-12-28T19:22:08.358Z"
+}

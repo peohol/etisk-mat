@@ -1,0 +1,12 @@
+{
+  "id": "ing-salat",
+  "canonicalName": "Salat",
+  "slug": "salat",
+  "category": "grønnsak",
+  "description": "Kanoniseringsforbehold: Kilden sier ikke hva salaten består av; Brukes bare til servering.",
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T19:21:53.553Z",
+  "updatedAt": "2026-12-28T19:21:53.553Z"
+}
