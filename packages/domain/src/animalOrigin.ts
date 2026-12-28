@@ -88,6 +88,15 @@ const MEAT_AND_FISH: NameRule = {
   ],
 };
 
+/**
+ * Oster der produktforskriften krever løpe fra dyremage (#880): kalv i Parmigiano Reggiano, Grana Padano og
+ * Gorgonzola, lam i Pecorino Romano. Løpen endrer bare kostmerket: osten er fortsatt
+ * melk når dyrevelferden regnes. Andre oster varierer mellom produsentene og står ikke her.
+ */
+const ANIMAL_RENNET: NameRule = {
+  keywords: ["parmesan", "parmigiano", "grana padano", "pecorino romano", "gorgonzola"],
+};
+
 const HONEY: NameRule = { keywords: ["honning"], excludePrefixes: ["honningmelon"] };
 
 type AnimalOriginInput = Pick<
@@ -158,11 +167,25 @@ export interface RecipeDietResult {
 
 const listNb = new Intl.ListFormat("nb", { type: "conjunction" });
 
-function dietCondition(diet: RecipeDiet, items: readonly AnimalOriginInput[], without: string) {
-  const names = [...new Set(items.map((item) => item.canonicalName.toLocaleLowerCase("nb")))];
-  const label = diet === "vegansk" ? "Vegansk" : "Vegetarisk";
-  return `${label} hvis ${listNb.format(names)} er uten ${without}`;
+/** Varer som må være uten noe bestemt for at merket skal stemme. */
+interface DietReservation {
+  items: readonly AnimalOriginInput[];
+  without: string;
 }
+
+function dietCondition(diet: RecipeDiet, ...reservations: readonly DietReservation[]): string {
+  const label = diet === "vegansk" ? "Vegansk" : "Vegetarisk";
+  const clauses = reservations
+    .filter(({ items }) => items.length > 0)
+    .map(({ items, without }) => {
+      const names = [...new Set(items.map((item) => item.canonicalName.toLocaleLowerCase("nb")))];
+      return `${listNb.format(names)} er uten ${without}`;
+    });
+  return `${label} hvis ${clauses.join(", og ")}`;
+}
+
+const hasAnimalRennet = ({ canonicalName }: AnimalOriginInput): boolean =>
+  matchesNameRule(ANIMAL_RENNET, contentTokens(canonicalName));
 
 /**
  * Kostmerket for en rett med disse ingrediensene. «Vegansk» krever at alle ingrediensene, også valgfrie,
@@ -175,17 +198,31 @@ export function recipeDietOf(ingredients: readonly AnimalOriginInput[]): RecipeD
   if (withOrigin("non_vegetarian").length > 0) return {};
   const varies = withOrigin("varies");
   const uncertain = withOrigin("uncertain");
-  if (withOrigin("vegetarian").length > 0) {
-    if (uncertain.length === 0) return { diet: "vegetarisk" };
-    return { condition: dietCondition("vegetarisk", uncertain, "kjøtt og fisk") };
+  const vegetarian = withOrigin("vegetarian");
+  if (vegetarian.length > 0) {
+    const rennet = vegetarian.filter(hasAnimalRennet);
+    if (uncertain.length === 0 && rennet.length === 0) return { diet: "vegetarisk" };
+    return {
+      condition: dietCondition(
+        "vegetarisk",
+        { items: uncertain, without: "kjøtt og fisk" },
+        { items: rennet, without: "animalsk løpe" },
+      ),
+    };
   }
   if (uncertain.length > 0) {
     return {
-      condition: dietCondition("vegansk", [...varies, ...uncertain], "animalske ingredienser"),
+      condition: dietCondition("vegansk", {
+        items: [...varies, ...uncertain],
+        without: "animalske ingredienser",
+      }),
     };
   }
   if (varies.length > 0) {
-    return { diet: "vegetarisk", condition: dietCondition("vegansk", varies, "melk og egg") };
+    return {
+      diet: "vegetarisk",
+      condition: dietCondition("vegansk", { items: varies, without: "melk og egg" }),
+    };
   }
   return { diet: "vegansk" };
 }

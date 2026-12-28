@@ -15,7 +15,11 @@ import type {
   IngredientDataBorrow,
   NutritionMatch,
 } from "@etisk-mat/domain";
-import { expandIngredientDataBorrows, unionIngredientDataBorrows } from "@etisk-mat/domain";
+import {
+  dropBorrowsFromDeletedLenders,
+  expandIngredientDataBorrows,
+  unionIngredientDataBorrows,
+} from "@etisk-mat/domain";
 import {
   applySnapshotPieceWeights,
   matvaretabellenImport,
@@ -310,6 +314,25 @@ export function edibleFractionOf(
  * domene-kjernen {@link unionIngredientDataBorrows}, så web og worker bruker samme logikk.
  */
 export const unionBorrows = unionIngredientDataBorrows;
+
+/**
+ * Utvidelsen live-appen regner med: databasens lån foran kode-seedet, uten lån fra slettede ingredienser
+ * (ADR 0174), og med de versjonerte Matvaretabellen-radene (ADR 0185). Fasittesten bygger den samme fra
+ * det eksporterte grunnlaget (#884).
+ */
+export function expandStoredBorrows(stored: {
+  borrows: readonly IngredientDataBorrow[];
+  deletedIngredientIds: ReadonlySet<string>;
+  nutritionSnapshots: readonly NutritionSnapshotEntry[];
+}): BorrowExpansion {
+  return expandBorrowsFor(
+    dropBorrowsFromDeletedLenders(
+      unionBorrows(INGREDIENT_DATA_BORROWS, stored.borrows),
+      stored.deletedIngredientIds,
+    ),
+    stored.nutritionSnapshots,
+  );
+}
 
 /**
  * Seed-/fallback-utvidelsen fra det kuraterte kode-registeret. Brukes som standard der ingen

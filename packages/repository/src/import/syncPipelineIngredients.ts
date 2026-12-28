@@ -22,6 +22,8 @@ export interface SyncPipelineIngredientsResult {
   conflicts: string[];
   /** Antall som gjenstår når tiden var ute; neste kall tar resten. */
   remaining: number;
+  /** Databasens id-er for utkastene ingen oppskrift i fil-køen bruker lenger. */
+  unusedDraftIds: string[];
 }
 
 export interface SyncPipelineIngredientsOptions {
@@ -63,19 +65,24 @@ export async function syncPipelineIngredients(
     if (persist.errors.length > 0) throw new Error(persist.errors.join("; "));
   };
 
+  // Bare utkast: en publisert ingrediens skal aldri komme inn denne veien.
+  const drafts = options.raw.ingredientDrafts
+    .map((raw) => Ingredient.parse(raw))
+    .filter((draft) => draft.status === "draft");
   const candidates = [
-    // Bare utkast: en publisert ingrediens skal aldri komme inn denne veien.
-    ...options.raw.ingredientDrafts
-      .map((raw) => Ingredient.parse(raw))
-      .filter((draft) => draft.status === "draft")
-      .map((draft) => ({ ingredient: draft, add: addDraft(draft) })),
+    ...drafts.map((draft) => ({ ingredient: draft, add: addDraft(draft) })),
     ...(options.corpus ?? matvaretabellenImport.ingredients).map((ingredient) => ({
       ingredient,
       add: addFromCorpus(ingredient),
     })),
   ].filter(({ ingredient }) => used.has(ingredient.id) && !knownIds.has(mapId(ingredient.id)));
 
-  const result: SyncPipelineIngredientsResult = { added: [], conflicts: [], remaining: 0 };
+  const result: SyncPipelineIngredientsResult = {
+    added: [],
+    conflicts: [],
+    remaining: 0,
+    unusedDraftIds: drafts.filter(({ id }) => !used.has(id)).map(({ id }) => mapId(id)),
+  };
   for (const { ingredient, add } of candidates) {
     if (knownSlugs.has(ingredient.slug)) {
       result.conflicts.push(ingredient.canonicalName);

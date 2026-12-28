@@ -61,6 +61,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       havsalt, som på nettstedet. `get_recipe` viser oppskriften med redaktørendringer, og fasittesten
       krever at linjene er de leseren får (`pnpm fasit:sjekk`,
       [#649](https://github.com/peohol/etisk-mat/issues/649)). Kunnskap har prøvd testen og lukket saken.
+      Testen bruker også næring, vekt og «ikke aktuelt» fra databasen (`pnpm fasit:ingrediensgrunnlag`), og
+      «ikke aktuelt» teller som dekket med bidrag 0 i energi, næring, klima og pris
+      ([#884](https://github.com/peohol/etisk-mat/issues/884)).
 - [x] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook
@@ -186,6 +189,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Hermetikk i væske prises uten væsken, og ferdig kraft etter hvor mye kraft pakningen gir
       ([#870](https://github.com/peohol/etisk-mat/issues/870),
       [#871](https://github.com/peohol/etisk-mat/issues/871), ADR 20261228-zez8).
+- [x] Retter med parmesan og andre oster med animalsk løpe får forbehold i stedet for «Vegetarisk»
+      ([#880](https://github.com/peohol/etisk-mat/issues/880), ADR 20261226-s80c pkt. 8).
+- [x] Flyten avbryter oppgaver om nye ingredienser som ingen oppskrift bruker lenger (ADR 20261226-d56f pkt. 10).
 - [x] Kilden kan hentes på nytt for en oppskrift vi alt har, når siden er endret
       ([#786](https://github.com/peohol/etisk-mat/issues/786), ADR 20261226-n31x). Potetmos er hentet på nytt og
       kontrollert. Oppgaver om problemer som er borte, avbrytes av seg selv.

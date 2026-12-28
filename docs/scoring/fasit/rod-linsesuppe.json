@@ -15,6 +15,7 @@
       "line": {
         "ingredientId": "ing-mvt-olivenolje",
         "displayQuantity": 2,
+        "displayQuantityMin": 1,
         "displayUnit": "ss",
         "canonicalQuantity": 30,
         "canonicalUnit": "ml",
@@ -23,7 +24,7 @@
       "grams": {
         "value": 27,
         "source": "Matvaretabellen 08.019 «Olivenolje»: 1 dl = 90 g",
-        "calculation": "2 ss = 30 ml; 30 ml × 90 g ÷ 100 ml = 27 g"
+        "calculation": "Høyeste mengde i spennet 1–2 ss: 2 ss = 30 ml; 30 ml × 90 g ÷ 100 ml = 27 g"
       }
     },
     {
@@ -59,15 +60,13 @@
         "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 2,
         "displayUnit": "stk",
-        "canonicalQuantity": 6,
-        "canonicalUnit": "g",
         "countedUnit": "fedd",
         "optional": false,
         "form": "finhakket"
       },
       "grams": {
         "value": 6,
-        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g (linjen oppgir også 6 g eksplisitt)",
+        "source": "Matvaretabellen 06.038 «Hvitløk, rå»: 1 fedd = 3 g",
         "calculation": "2 fedd × 3 g = 6 g"
       }
     },

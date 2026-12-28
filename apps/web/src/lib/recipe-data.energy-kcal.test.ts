@@ -17,11 +17,24 @@ function nutrients(): RecipeNutrientsPerServing {
     resolvedLines: 2,
     totalLines: 2,
     unresolvedMassLines: [],
+    coverageBasis: {
+      unresolvedMassLines: [],
+      totalLines: 2,
+      resolvedLines: 2,
+      totalResolvedMassGrams: 1000,
+    },
+    massComplete: true,
     nutrientsPerServing: {
       g_protein: { gramsPerServing: 20, contributingLines: 2, complete: true },
     },
     energyPerServing: {
-      kcal: { amountPerServing: 380, contributingLines: 1, complete: false, coveredMassGrams: 950 },
+      kcal: {
+        amountPerServing: 380,
+        contributingLines: 1,
+        complete: false,
+        notApplicableLines: 0,
+        coveredMassGrams: 950,
+      },
     },
     micronutrientsPerServing: {},
     complete: false,

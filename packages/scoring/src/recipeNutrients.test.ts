@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { estimateRecipeNutrientsPerServing } from "./index";
+import { energyBaseForScaling, estimateRecipeNutrientsPerServing } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -78,6 +78,7 @@ function run(
   ingredients: Ingredient[],
   evidence: EvidenceItem[],
   servings = 2,
+  notApplicableIngredientIds?: ReadonlySet<string>,
 ) {
   const ingredientsById = new Map(ingredients.map((i) => [i.id, i] as const));
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -91,6 +92,7 @@ function run(
     recipe: recipeOf(lines, servings),
     ingredientsById,
     evidenceByIngredientId,
+    notApplicableIngredientIds,
   });
 }
 
@@ -322,5 +324,58 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.nutrientsPerServing.g_salt).toBeUndefined();
     expect(r.complete).toBe(false);
     expect(r.caveats.some((c) => c.toLowerCase().includes("ingen linjer fikk masse"))).toBe(true);
+  });
+});
+
+describe("næring «ikke aktuelt» (#884)", () => {
+  // 100 g × 200 kcal/100 g = 200 kcal. Sukkerkuløren (2,875 g) har ingen næringstall.
+  const lines = [line("mat", "g", 100), line("sukkerkulor", "g", 2.875)];
+  const ingredients = [ing("mat"), ing("sukkerkulor")];
+  const evidence = [nut("mat", "kcal", 200), nut("mat", "g_salt", 1)];
+  const notApplicable = new Set(["sukkerkulor"]);
+
+  it("teller som dekket med bidrag 0, så energien i de andre linjene ikke skaleres opp", () => {
+    const r = run(lines, ingredients, evidence, 1, notApplicable);
+    expect(r.energyPerServing.kcal).toMatchObject({
+      amountPerServing: 200,
+      contributingLines: 1,
+      notApplicableLines: 1,
+      complete: true,
+    });
+    expect(r.nutrientsPerServing.g_salt).toMatchObject({ gramsPerServing: 1, complete: true });
+    expect(energyBaseForScaling(r)).toEqual({ baseKcalPerServing: 200, isEstimate: false });
+  });
+
+  it("uten avgjørelsen er linjen fortsatt «mangler», og grunnlaget er et anslag", () => {
+    const r = run(lines, ingredients, evidence, 1);
+    expect(r.energyPerServing.kcal?.complete).toBe(false);
+    // 200 ÷ (100 ÷ 102,875) = 205,75.
+    const base = energyBaseForScaling(r);
+    expect(base?.baseKcalPerServing).toBeCloseTo(205.75, 6);
+    expect(base?.isEstimate).toBe(true);
+  });
+
+  it("skjuler ikke at en annen linje mangler næringstall", () => {
+    const r = run(
+      [...lines, line("ukjent", "g", 5)],
+      [...ingredients, ing("ukjent")],
+      evidence,
+      1,
+      notApplicable,
+    );
+    expect(r.energyPerServing.kcal?.complete).toBe(false);
+    // Bare de 5 grammene mangler: 200 ÷ (102,875 ÷ 107,875) = 209,7205…
+    expect(energyBaseForScaling(r)?.baseKcalPerServing).toBeCloseTo(209.720535, 5);
+    expect(energyBaseForScaling(r)?.isEstimate).toBe(true);
+  });
+
+  it("en linje uten masse hindrer ikke et fullt grunnlag når næring er «ikke aktuelt»", () => {
+    const unweighed = [line("mat", "g", 100), line("sukkerkulor", "ml", 500)];
+    const without = run(unweighed, ingredients, evidence, 1);
+    expect(without.massComplete).toBe(false);
+    expect(energyBaseForScaling(without)).toBeNull();
+    const r = run(unweighed, ingredients, evidence, 1, notApplicable);
+    expect(r.massComplete).toBe(true);
+    expect(energyBaseForScaling(r)).toEqual({ baseKcalPerServing: 200, isEstimate: false });
   });
 });

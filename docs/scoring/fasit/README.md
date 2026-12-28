@@ -116,6 +116,7 @@ og alle linjer har pris (#623), sist fornyet 26.12.2026 (#702). Ingen
 | Manglende og lite representative priser | Alle | Vanlig balsamico, feta og egen rødløkpris lagt inn 14.12.2026; yoghurt, agurk og egg lagt inn 26.12.2026. Alle linjenes priser er fornyet med prisdato og merket hel eller renset samme dag ([#702](https://github.com/peohol/etisk-mat/issues/702)) | [#623](https://github.com/peohol/etisk-mat/issues/623) |
 | Eldre redaktørpriser skjuler prishull; testen ser ikke DB-prisene | Alle | Hull-oversikt, ingredientside og agent-API teller bare DB-bevis skåringen bruker; testen regner med eksporterte prisrader | [#628](https://github.com/peohol/etisk-mat/issues/628) |
 | Testen så ikke klimabevisene i databasen; dill sto som «mangler» | Tzatziki | Testen regner med eksporterte klimabevis; klima er fullstendig | [#635](https://github.com/peohol/etisk-mat/issues/635) |
+| Testen så ikke næring, vekt og «ikke aktuelt» fra databasen, og «ikke aktuelt» blåste opp energien | Kyllinggryten | Testen regner med eksportert ingrediensgrunnlag, og «ikke aktuelt» teller som dekket med bidrag 0 | [#884](https://github.com/peohol/etisk-mat/issues/884) |
 | Fasit og test så ikke redaktørendringer (`recipe_overrides`) | Speilegg, gresk salat | Speilegg er regnet på nytt med ¼ ts pepper og ¼ ts havsalt. Salaten står med rødløk, som i kilden; den utdaterte endringen til løk er rettet i databasen. `get_recipe` viser redaktørendringene, og testen feiler når linjene avviker | [#649](https://github.com/peohol/etisk-mat/issues/649) |
 
 `completeness.environment` gjelder klimatallet (kg CO2e), som er miljøtallet fasiten regner ut.
@@ -124,29 +125,31 @@ da raden med †, ikke klimatallet.
 
 ## Grunnlag fra databasen
 
-Live-appen legger to slags data fra databasen foran de committede filene (ADR 0177). Testen gjør det
-samme med committede eksporter, så den ser samme pris og klima som live-appen (#628, #635):
+Live-appen legger data fra databasen foran de committede filene (ADR 0177/0185). Testen gjør det
+samme med committede eksporter, så den regner som live-appen (#628, #635, #884):
 
 | Fil | Innhold | Oppdater |
 |---|---|---|
 | [`grunnlag/prisrader.json`](grunnlag/prisrader.json) | gjeldende prisrader (`ingredient_price_snapshots`) | `pnpm fasit:prisgrunnlag` |
 | [`grunnlag/klimabevis.json`](grunnlag/klimabevis.json) | klimabevisene skåringen bruker (`ingredient_admin_evidence`) | `pnpm fasit:klimagrunnlag` |
+| [`grunnlag/ingredienser.json`](grunnlag/ingredienser.json) | datalån, Matvaretabellen-rader (næring og vekt), godkjente «ikke aktuelt» og slettede ingredienser (`ingredient_data_borrows`, `ingredient_nutrition_snapshots`, `ingredient_gap_not_applicable`, `ingredient_admin_state`) | `pnpm fasit:ingrediensgrunnlag` |
 | [`grunnlag/oppskrifter.json`](grunnlag/oppskrifter.json) | de publiserte oppskriftene med fasit, med redaktørendringer lagt på | `pnpm fasit:oppskriftsgrunnlag` |
 
 - Gamle butikkpriser justeres til dagen prisgrunnlaget ble eksportert (`exportedAt`), så en ny måned i SSBs
   prisindeks ikke endrer fasiten ([ADR 20261226-8ene](../../adr/20261226-8ene-gamle-butikkpriser-justeres-med-ssbs-prisindeks.md)).
 - Kommandoene leser databasen (krever `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` i miljøet) og
   skriver fila bare når innholdet er endret.
-- `pnpm fasit:sjekk` sier om alle tre fortsatt er gjeldende. Testen i CI ser bare de committede filene, så
-  kjør sjekken før du leverer en fasit, og når en oppskrift, en pris eller et klimatall er endret.
+- `pnpm fasit:sjekk` sier om alle fire fortsatt er gjeldende. Testen i CI ser bare de committede filene, så
+  kjør sjekken før du leverer en fasit, og når en oppskrift, en pris, et klimatall eller et
+  datahull er endret.
 - Er en oppskrift endret på nettstedet: kjør `pnpm fasit:oppskriftsgrunnlag`. Testen feiler da og viser
-  hvilke linjer som avviker. Regn dem ut på nytt for hånd i samme PR. Notat, form, tilstand og seksjon
-  sammenlignes ikke, fordi de ikke inngår i beregningen.
+  hvilke linjer som avviker. Regn dem ut på nytt for hånd i samme PR. Notat, form, tilstand,
+  seksjon, pynt og standardporsjon sammenlignes ikke, fordi de ikke inngår i beregningen.
 - Med `-- --sjekk` (f.eks. `pnpm fasit:klimagrunnlag -- --sjekk`) sier de bare om eksporten fortsatt er
   gjeldende, og hvilke ingredienser som er nye, endret eller fjernet.
 - Når en pris eller et klimatall en fasit bruker er byttet i databasen: kjør eksporten, regn linjen ut på
   nytt for hånd fra kilden og oppdater fasiten i samme PR. Prisradene er uforanderlige, så rad-id-en i
   verdiens `source` viser hvilken versjon fasiten bygger på. Klimabevis kan få nytt tall under samme id;
   sjekken sammenligner derfor innholdet.
-- Datalån og næringsrader i databasen (ADR 0130/0185) eksporteres ikke. Per 26.12.2026 gjelder de ingen
-  ingredienser i fasitoppskriftene. Brukes en slik ingrediens i en ny fasit, må testen få dem også.
+- En linje med godkjent «ikke aktuelt» bidrar 0 og gjør ikke summen til en delsum. Den skaleres heller ikke
+  opp i energien (ADR 20261214-0rc7, punkt 10).

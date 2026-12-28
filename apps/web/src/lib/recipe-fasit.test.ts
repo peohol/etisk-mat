@@ -6,13 +6,22 @@ import {
   FasitPriceBasis,
   FasitRecipeBasis,
   RecipeFasit,
+  canonicalizeDataBorrows,
   type Recipe,
 } from "@etisk-mat/domain";
+import { FasitIngredientBasis } from "@etisk-mat/matvaretabellen";
 import { activePrices } from "@/data/active-prices";
 import { appAdminEvidenceExpansion } from "@/data/admin-evidence-expansion";
-import { canonicalIngredientId } from "@/data/ingredient-id-bridge";
+import { expandStoredBorrows } from "@/data/ingredient-data-borrow";
+import {
+  canonicalIngredientId,
+  ingredientIdentity,
+  onCanonicalIngredientId,
+} from "@/data/ingredient-id-bridge";
 import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "@/lib/recipe-data";
+import { closedGapKeys } from "@/lib/supabase/gap-not-applicable";
+import { toNutritionSnapshotEntries } from "@/lib/supabase/ingredient-nutrition-snapshots";
 import {
   compareWithFasit,
   compareWithSiteRecipe,
@@ -27,10 +36,10 @@ import {
  * apps/web leser docs/scoring/fasit/ (`kontrollomfang.leser`), så CI kjører testen når fasiten,
  * beregningen (scoring/domain), mengdedata eller priser endres.
  *
- * Grunnlaget i databasen: live-appen legger de versjonerte prisradene og klimabevisene i databasen foran
- * de committede filene (ADR 0177). Testen gjør det samme med committede eksporter av dem
- * (`grunnlag/prisrader.json` og `grunnlag/klimabevis.json`), så den ser samme pris og klima som
- * live-appen (#628, #635).
+ * Grunnlaget i databasen: live-appen legger prisrader, klimabevis, datalån og Matvaretabellen-rader i
+ * databasen foran de committede filene (ADR 0177/0185) og leser hvilke datahull som er «ikke aktuelt»
+ * (ADR 0178). Testen gjør det samme med committede eksporter (`grunnlag/`), så den regner som live-appen
+ * (#628, #635, #884).
  *
  * Fasitens linjer er låst. For oppskrifter som er publisert på nettstedet, krever testen at de er de samme
  * linjene leseren får, med redaktørendringer (`grunnlag/oppskrifter.json`, #649).
@@ -55,6 +64,15 @@ const prices = activePrices(priceBasis.snapshots, { now: new Date(priceBasis.exp
 const adminEvidence = appAdminEvidenceExpansion(
   FasitClimateBasis.parse(readBasis("klimabevis.json")).evidence,
 );
+const ingredientBasis = FasitIngredientBasis.parse(readBasis("ingredienser.json"));
+const borrowExpansion = expandStoredBorrows({
+  borrows: canonicalizeDataBorrows(ingredientBasis.dataBorrows, ingredientIdentity),
+  deletedIngredientIds: new Set(ingredientBasis.deletedIngredientIds.map(canonicalIngredientId)),
+  nutritionSnapshots: toNutritionSnapshotEntries(
+    onCanonicalIngredientId(ingredientBasis.nutritionSnapshots, (row) => row.usedFor),
+  ),
+});
+const closedGaps = closedGapKeys(ingredientBasis.notApplicableGaps);
 const siteRecipes = FasitRecipeBasis.parse(readBasis("oppskrifter.json")).recipes;
 
 const corpus = loadFallbackRecipes();
@@ -69,12 +87,14 @@ function viewFor(fasit: RecipeFasit) {
   }
   return pipelineRecipeView(
     fasitRecipe(base, fasit),
-    undefined,
+    borrowExpansion,
     recipesById,
     undefined,
     undefined,
     prices,
     adminEvidence,
+    undefined,
+    closedGaps,
   );
 }
 
@@ -134,10 +154,11 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
     expect(where({ ...fasit, servings: 2 })).toEqual(["Porsjoner"]);
   });
 
-  it("bryr seg ikke om notater, som ikke inngår i beregningen", () => {
+  it("bryr seg ikke om notater og pynt, som ikke inngår i beregningen", () => {
     const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
     const changed = structuredClone(fasitFor("speilegg")!);
     changed.lines[1]!.line.note = "et annet notat";
+    changed.lines[1]!.line.isGarnish = true;
     expect(compareWithSiteRecipe(changed, site, canonicalIngredientId)).toEqual([]);
   });
 });

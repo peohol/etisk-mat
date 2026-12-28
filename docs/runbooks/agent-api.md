@@ -287,8 +287,11 @@ se «Mandat og godkjenning» i AGENTS.md).
 
 ## «Ikke aktuelt» for hull
 
-Hull som aldri vil bli fylt (klima for salt i spormengder, dyrevelferd eller pris for vann) merkes «ikke
-aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall eller skårer.
+Hull der bidraget er null eller ubetydelig (klima for salt i spormengder, dyrevelferd eller pris for vann)
+merkes «ikke aktuelt» i stedet for å stå åpne (ADR 0178). Når merkingen er godkjent, teller ingrediensen som
+dekket med bidrag 0 i summene for energi, næring, klima og pris, og summen vises som fullstendig (#884).
+Skårene endres ikke. Merkingen kan derfor bare brukes når dette gjelder i alle oppskriftene ingrediensen
+brukes i. At data mangler eller ikke finnes i kildene, er ikke grunn nok: da skal hullet stå åpent.
 
 1. `list_gaps` gir hvert hull en `state`: `fillable` (fyll med `fill_gap`), `needs_human` (agenter kan
    ikke fylle; `whyNot` forklarer), `awaiting_review` (merket, venter på kontroll) og `not_applicable`
@@ -298,8 +301,9 @@ aktuelt» i stedet for å stå åpne (ADR 0178). Merkingen endrer ingen tall ell
    avvises med `fillable`. Gjentatt merking er idempotent og beholder den første begrunnelsen.
 3. Merkingen bestiller en `quality_check` med `payload.reviewWith = "review_not_applicable"`. En
    kontrollør avgjør den med `review_not_applicable` (`approve` eller `reject` og en begrunnelse).
-   `reject` fjerner merkingen. Er merkingen endret siden kontrollen ble bestilt, svarer den
-   `changed_since_mark` og endrer ingenting; gi da fra deg oppgaven med `blocked`.
+   Forkast når vilkåret over ikke er oppfylt; `reject` fjerner merkingen. Er merkingen endret siden
+   kontrollen ble bestilt, svarer den `changed_since_mark` og endrer ingenting; gi da fra deg oppgaven med
+   `blocked`.
 
 
 ## Nye ingredienser (trinn B)

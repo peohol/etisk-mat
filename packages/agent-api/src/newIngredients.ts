@@ -21,8 +21,15 @@ import {
   isEarlier,
   type PendingProposal,
 } from "./ingredientDedup";
+import { databaseIngredientIdFor } from "./ingredientLookup";
 import type { AgentApiPorts } from "./ports";
-import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers } from "./taskHold";
+import {
+  createTaskHolder,
+  isActionResult,
+  listActiveReviews,
+  listAllTasks,
+  type TaskHelpers,
+} from "./taskHold";
 
 /**
  * Nye ingredienser som agentoppgave (ADR 0180, adminavvikling trinn B).
@@ -42,7 +49,14 @@ import { createTaskHolder, isActionResult, listActiveReviews, type TaskHelpers }
 
 /** Utfallet av overføringen fra fil-pipelinen (`syncFromPipeline`). */
 export type PipelineIngredientSync =
-  | { ok: true; added: string[]; conflicts: string[]; remaining: number }
+  | {
+      ok: true;
+      added: string[];
+      conflicts: string[];
+      remaining: number;
+      /** Databasens id-er for utkastene ingen oppskrift i fil-køen bruker lenger. */
+      unusedDraftIds: string[];
+    }
   | { ok: false; message: string };
 
 export interface NewIngredientPort {
@@ -128,6 +142,58 @@ function toProposal(task: AgentTask): PendingProposal | null {
   };
 }
 
+const DRAFT_UNUSED = "Ingen oppskrift bruker ingrediensen lenger, så det er ingenting å vurdere.";
+
+/**
+ * Utkastene verken fil-køen, oppskriftene i databasen eller redaktørendringene bruker. Kan ikke
+ * redaktørendringene leses, regnes ingen som ubrukt.
+ */
+async function unusedDrafts(
+  ports: AgentApiPorts,
+  synced: PipelineIngredientSync | undefined,
+): Promise<ReadonlySet<string>> {
+  if (!synced?.ok || synced.unusedDraftIds.length === 0) return new Set();
+  const [recipes, overrides] = await Promise.all([
+    ports.content.listRecipes(),
+    ports.content.listRecipeOverrides().catch(() => null),
+  ]);
+  if (overrides === null) return new Set();
+  const used = new Set(
+    [...recipes, ...overrides].flatMap(({ ingredients }) =>
+      ingredients.map(({ ingredientId }) => databaseIngredientIdFor(ports, ingredientId)),
+    ),
+  );
+  return new Set(synced.unusedDraftIds.filter((id) => !used.has(id)));
+}
+
+/**
+ * Avbryter oppgavene om utkast som er rettet bort fra oppskriftene, også de blokkerte: svaret de venter på,
+ * trengs ikke lenger. Reserverte leses ikke her og leverer agenten selv; bare en oppgave som reserveres mellom
+ * lesingen og avbruddet, blir avbrutt likevel. Brukes utkastet igjen, lages en ny oppgave.
+ */
+async function cancelUnusedDraftTasks(
+  ports: AgentApiPorts,
+  unused: ReadonlySet<string>,
+): Promise<number> {
+  if (unused.size === 0) return 0;
+  const waiting = await listAllTasks(ports, {
+    statuses: ["pending", "blocked"],
+    kinds: ["review_ingredient"],
+  });
+  let cancelled = 0;
+  for (const { kind, subjectType, subjectId, subjectDetail } of waiting) {
+    if (!unused.has(subjectId)) continue;
+    cancelled += await ports.queue.cancelSubject({
+      kind,
+      subjectType,
+      subjectId,
+      subjectDetail,
+      reason: DRAFT_UNUSED,
+    });
+  }
+  return cancelled;
+}
+
 function describeDraft(entry: IndexedIngredient) {
   return {
     id: entry.id,
@@ -160,7 +226,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
   const enqueue: ActionDefinition<typeof enqueueInput> = {
     name: "enqueue_new_ingredient_tasks",
     description:
-      "Legg nye ingrediensutkast fra pipelinen (uten beslutning) inn i køen som review_ingredient-oppgaver (kun koordinator). Nye ingredienser fra siste kjøring overføres først fra pipelinen til databasen (fromPipeline). Er fromPipeline.remaining over 0, kall handlingen igjen. Idempotent: utkast som alt har en aktiv oppgave eller venter på kontroll, hoppes over.",
+      "Legg nye ingrediensutkast fra pipelinen (uten beslutning) inn i køen som review_ingredient-oppgaver (kun koordinator). Nye ingredienser fra siste kjøring overføres først fra pipelinen til databasen (fromPipeline). Er fromPipeline.remaining over 0, kall handlingen igjen. Idempotent: utkast som alt har en aktiv oppgave eller venter på kontroll, hoppes over. Oppgaver om utkast ingen oppskrift bruker lenger, avbrytes (cancelled), også blokkerte.",
     roles: ["koordinator"],
     input: enqueueInput,
     handler: async (ports, caller, input) => {
@@ -169,10 +235,18 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
       // Pipelinen skriver utkastene til filer; de må inn i databasen før de kan bli oppgaver.
       const synced = await port.syncFromPipeline?.();
       if (synced && !synced.ok) return fail("unavailable", synced.message);
-      const [index, reviews] = await Promise.all([loadIndex(ports, port), activeReviews(ports)]);
+      const [index, reviews, unused] = await Promise.all([
+        loadIndex(ports, port),
+        activeReviews(ports),
+        unusedDrafts(ports, synced),
+      ]);
+      const cancelled = await cancelUnusedDraftTasks(ports, unused);
       const underReview = new Set(reviews.map((task) => task.subjectId));
       const drafts = index.entries
-        .filter((entry) => entry.role === "pending_draft" && !underReview.has(entry.id))
+        .filter(
+          (entry) =>
+            entry.role === "pending_draft" && !underReview.has(entry.id) && !unused.has(entry.id),
+        )
         .sort((a, b) => a.name.localeCompare(b.name, "nb"));
       let created = 0;
       let considered = 0;
@@ -197,6 +271,7 @@ export function newIngredientActions(helpers: TaskHelpers): ActionDefinition[] {
         created,
         alreadyQueued: considered - created,
         remaining: drafts.length - considered,
+        cancelled,
         ...(synced
           ? {
               fromPipeline: {
