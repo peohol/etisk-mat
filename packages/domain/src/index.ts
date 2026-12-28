@@ -96,6 +96,7 @@ export * from "./agentTask";
 export * from "./agentClarification";
 export * from "./wholeSpice";
 export * from "./pieceSize";
+export * from "./massAttribute";
 export * from "./standardPortion";
 export * from "./fryingOilUptake";
 export * from "./cookingFat";

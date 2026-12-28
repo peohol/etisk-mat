@@ -848,6 +848,25 @@ describe("spørsmål på oppskrifter gjennom agentkøen", () => {
         },
       },
     });
+    // Brød med lånt skivevekt (#922): 6 personer × 40 g = 240 g, og både kontrolløren og leseren ser lånet.
+    const LOAF = "Loff, fint brød (0-25 %), kjøpt";
+    const lent = await start({
+      sourceFoodName: "Challah",
+      gramPerCountedUnit: { skive: 40 },
+      sliceStandIn: LOAF,
+    });
+    expect(JSON.stringify(await lent.propose(200))).toContain("(lånt vekt)");
+    expect(await lent.propose(240)).toMatchObject({ ok: true });
+    const lentReview = [...lent.tasks.values()].find((item) => item.kind === "quality_check");
+    expect(lentReview?.payload).toMatchObject({
+      derivedQuantity: { unitLabel: "skive", sourceFoodName: LOAF, borrowedWeight: true },
+      resolution: {
+        structuredPayload: {
+          gramPerServing: 40,
+          note: expect.stringContaining(`vekten er lånt fra «${LOAF}»`),
+        },
+      },
+    });
     const missing = { ok: false, code: "quantity_not_in_source" };
     expect(await (await start(RICE, [])).propose(330)).toMatchObject(missing);
     expect(await (await start({ ...RICE, servingPortion: undefined })).propose(330)).toMatchObject(

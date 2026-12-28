@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AgentTask, Ingredient, PortionMassFacts } from "@etisk-mat/domain";
+import type { AgentTask, Ingredient, MassFields } from "@etisk-mat/domain";
 import { nutritionSnapshotFoodId } from "@etisk-mat/matvaretabellen";
 import type { ActionDefinition, ActionResult } from "./actions";
 import { decidedRulesGranting } from "./clarification";
@@ -7,18 +7,18 @@ import type { AgentApiPorts } from "./ports";
 import { createTaskHolder, isActionResult, type TaskHelpers } from "./taskHold";
 
 /**
- * Lånt vekt fra en lignende matvare (ADR 0184 pkt. 15, #723). Mangler en ingrediens vekt per volum eller
- * stykk i en godkjent kilde, foreslår en agent en matvare i Matvaretabellen med samme form og oppdeling.
+ * Lånt vekt fra en lignende matvare (ADR 0184 pkt. 15, #723). Mangler en ingrediens vekt per volum, stykk
+ * eller skive (#922) i en godkjent kilde, foreslår en agent en matvare i Matvaretabellen med samme form og oppdeling.
  * Koden leser vekten av matvarens porsjonsmål; agenten oppgir aldri tall. Ingenting lagres før en uavhengig
  * kontroll har godkjent valget. Bare vekten lånes, og ingrediensens egen vekt går alltid foran.
  */
 
-/** Vekt per volum (dl, ss, ts) eller per helt stykk. Vekten av en del («skive», «fedd») kan ikke lånes. */
-export const WeightMeasure = z.enum(["volume", "piece"]);
+/** Vekt per volum (dl, ss, ts), per helt stykk eller per skive. Vekten av andre deler («fedd») kan ikke lånes. */
+export const WeightMeasure = z.enum(["volume", "piece", "slice"]);
 export type WeightMeasure = z.infer<typeof WeightMeasure>;
 
 /** Vektene som kan lånes: de som vises med kilde på ingrediensen. */
-export type BorrowableWeights = Omit<PortionMassFacts, "gramPerPieceBySize" | "gramPerCountedUnit">;
+export type BorrowableWeights = MassFields;
 
 /** Lånet slik det blir: matvaren, og bare vektene ingrediensen ikke har fra før. */
 export interface BorrowedWeightProposal {
@@ -72,6 +72,7 @@ const ReviewPayload = z.object({
     .object({
       densityGramPerMl: z.number().positive(),
       gramPerPiece: z.number().positive(),
+      gramPerCountedUnit: z.record(z.string(), z.number().positive()),
     })
     .partial()
     .strict(),
@@ -100,7 +101,7 @@ export function borrowedWeightActions(helpers: TaskHelpers): ActionDefinition[] 
   const propose: ActionDefinition<typeof proposeInput> = {
     name: "propose_borrowed_weight",
     description:
-      "Foreslå at en ingrediens uten vekt per volum (measure: volume, for ts/ss/dl/ml) eller per helt stykk (measure: piece) låner vekten fra en lignende matvare i Matvaretabellen. Vekten av en del, som en skive eller et fedd, kan ikke lånes. Krever en avgjort regel med grants borrow_weight. Velg en matvare med samme form og oppdeling (hakket hvitløk fra hakket løk), og finn den med nutrition_candidates: portions viser hvilke mål den har vekt for. lookupKey er «mvt:<matvarekode>». Koden leser tallet; du oppgir aldri tall. Bare vekten lånes, ikke næring, klima eller pris, og har ingrediensen en egen vekt, gjelder den. Vekten gjelder ingrediensen i alle oppskrifter, så skriv i rationale hvorfor formen passer også der, og hvilke andre matvarer du vurderte. Ingenting lagres før uavhengig kontroll. Venter en resolve_recipe_issue-oppgave på vekten, gi den fra deg med release_task (blocked); den åpnes igjen når linjen har fått vekt.",
+      "Foreslå at en ingrediens uten vekt per volum (measure: volume, for ts/ss/dl/ml), per helt stykk (measure: piece) eller per skive (measure: slice) låner vekten fra en lignende matvare i Matvaretabellen. En skive lånes bare fra en vare som deles i like store skiver, som et brød fra et lignende brød, og et helt stykke er aldri det samme som en skive. Vekten av andre deler, som et fedd, kan ikke lånes. Krever en avgjort regel med grants borrow_weight. Velg en matvare med samme form og oppdeling (hakket hvitløk fra hakket løk), og finn den med nutrition_candidates: portions viser hvilke mål den har vekt for. lookupKey er «mvt:<matvarekode>». Koden leser tallet; du oppgir aldri tall. Bare vekten lånes, ikke næring, klima eller pris, og har ingrediensen en egen vekt, gjelder den. Vekten gjelder ingrediensen i alle oppskrifter, så skriv i rationale hvorfor formen passer også der, og hvilke andre matvarer du vurderte. Ingenting lagres før uavhengig kontroll. Venter en resolve_recipe_issue-oppgave på vekten, gi den fra deg med release_task (blocked); den åpnes igjen når linjen har fått vekt.",
     roles: ["kunnskap", "koordinator"],
     input: proposeInput,
     handler: async (ports, caller, input) => {

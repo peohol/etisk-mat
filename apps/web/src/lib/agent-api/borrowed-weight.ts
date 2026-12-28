@@ -7,14 +7,13 @@ import type {
   BorrowedWeightProposal,
   WeightMeasure,
 } from "@etisk-mat/agent-api";
-import type { Ingredient } from "@etisk-mat/domain";
+import { MASS_ATTRIBUTES, massFieldsOf, massValueOf, type MassFields } from "@etisk-mat/domain";
 import {
   acquireNutritionSnapshot,
   NewIngredientNutritionSnapshot,
   NUTRITION_SNAPSHOT_LOOKUP_PREFIX,
   nutritionSnapshotData,
   portionTexts,
-  type NutritionSnapshotData,
   type SnapshotUse,
 } from "@etisk-mat/matvaretabellen";
 import { loadBorrowExpansionStrict } from "@/lib/supabase/ingredient-data-borrow";
@@ -28,8 +27,16 @@ import { findIngredient } from "./gap-fill-price";
  * likt, og næring, klima og pris er urørt.
  */
 
-const USE: Record<WeightMeasure, SnapshotUse> = { volume: "volume_weight", piece: "piece_weight" };
-const MEASURE_TEXT: Record<WeightMeasure, string> = { volume: "volum", piece: "helt stykk" };
+const USE: Record<WeightMeasure, SnapshotUse> = {
+  volume: "volume_weight",
+  piece: "piece_weight",
+  slice: "slice_weight",
+};
+const MEASURE_TEXT: Record<WeightMeasure, string> = {
+  volume: "volum",
+  piece: "helt stykk",
+  slice: "skive",
+};
 
 type Prepared =
   | { ok: true; proposal: BorrowedWeightProposal; snapshot: NewIngredientNutritionSnapshot }
@@ -42,18 +49,15 @@ const UNAVAILABLE = {
 } as const;
 
 /** Bare vektene raden gir som ingrediensen ikke har selv: egen vekt går alltid foran. */
-export function missingWeights(
-  current: Pick<Ingredient, "densityGramPerMl" | "gramPerPiece">,
-  lent: Pick<NutritionSnapshotData, "densityGramPerMl" | "gramPerPiece">,
-): BorrowableWeights {
-  return {
-    ...(lent.densityGramPerMl !== undefined && current.densityGramPerMl === undefined
-      ? { densityGramPerMl: lent.densityGramPerMl }
-      : {}),
-    ...(lent.gramPerPiece !== undefined && current.gramPerPiece === undefined
-      ? { gramPerPiece: lent.gramPerPiece }
-      : {}),
-  };
+export function missingWeights(current: MassFields, lent: MassFields): BorrowableWeights {
+  return Object.assign(
+    {},
+    ...MASS_ATTRIBUTES.map((attribute) => {
+      const value = massValueOf(lent, attribute);
+      const missing = massValueOf(current, attribute) === undefined;
+      return value !== undefined && missing ? massFieldsOf(attribute, value) : {};
+    }),
+  );
 }
 
 async function prepare(
@@ -90,7 +94,7 @@ async function prepare(
     ...meta,
   });
   const lent = nutritionSnapshotData({ ...snapshot, id: "forslag" });
-  if (!lent.densityGramPerMl && !lent.gramPerPiece) {
+  if (MASS_ATTRIBUTES.every((attribute) => massValueOf(lent, attribute) === undefined)) {
     return {
       ok: false,
       code: "invalid_lookup",

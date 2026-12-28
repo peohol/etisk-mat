@@ -250,6 +250,8 @@ export interface IngredientMassFact {
 export interface IngredientCurrentMass {
   densityGramPerMl: IngredientMassFact | null;
   gramPerPiece: IngredientMassFact | null;
+  /** Vekten av én skive (#922). */
+  gramPerSlice: IngredientMassFact | null;
 }
 
 export interface GapPort {

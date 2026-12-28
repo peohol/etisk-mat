@@ -13,12 +13,15 @@ import type {
   EvidenceItem,
   Ingredient,
   IngredientDataBorrow,
+  MassAttribute,
+  MassFields,
   NutritionMatch,
   ServingPortion,
 } from "@etisk-mat/domain";
 import {
   dropBorrowsFromDeletedLenders,
   expandIngredientDataBorrows,
+  massValueOf,
   unionIngredientDataBorrows,
 } from "@etisk-mat/domain";
 import {
@@ -27,7 +30,6 @@ import {
   matvaretabellenImport,
   INGREDIENT_DATA_BORROWS,
   type NutritionSnapshotData,
-  type MassAttribute,
   type SnapshotMassSource,
   type SnapshotPieceWeights,
 } from "@etisk-mat/matvaretabellen";
@@ -129,7 +131,10 @@ export interface BorrowExpansion {
    * Navnet på matvaren en vekt er lånt fra når den er en stedfortreder, ellers `undefined`. `own` er
    * ingrediensen med bare sine egne tall: en egen vekt går alltid foran.
    */
-  weightStandInFor(own: Ingredient, attribute: MassAttribute): string | undefined;
+  weightStandInFor(
+    own: Pick<Ingredient, "id"> & MassFields,
+    attribute: MassAttribute,
+  ): string | undefined;
   /** «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. */
   borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null;
 }
@@ -255,8 +260,8 @@ export function expandBorrowsFor(
       const borrowed = borrowedDensityByIngredientId.get(ingredient.id);
       return borrowed ? { ...withWeights, densityGramPerMl: borrowed.value } : withWeights;
     },
-    weightStandInFor(own: Ingredient, attribute: MassAttribute): string | undefined {
-      if (own[attribute] !== undefined) return undefined;
+    weightStandInFor(own, attribute) {
+      if (massValueOf(own, attribute) !== undefined) return undefined;
       const declaration = borrowByIngredientId.get(own.id);
       const densityFrom =
         attribute === "densityGramPerMl"

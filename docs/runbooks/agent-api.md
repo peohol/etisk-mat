@@ -399,7 +399,7 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `countedUnit` når linjen mangler enheten. Mangler ingrediensen vekt per volum eller stykk (`mass` i
    `get_ingredient`), kan den lånes fra en matvare i Matvaretabellen med samme form og oppdeling (pkt. 15):
    finn den med `nutrition_candidates` (`portions` viser målene), kall `propose_borrowed_weight` med
-   `ingredient`, `measure` (`volume` eller `piece`, et helt stykk; ikke en del som skive eller fedd), `lookupKey` (`mvt:<kode>`) og `rationale`, og gi
+   `ingredient`, `measure` (`volume`, `piece` for et helt stykk eller `slice` for en skive; ikke andre deler som fedd), `lookupKey` (`mvt:<kode>`) og `rationale`, og gi
    oppgaven for linjen fra deg som `blocked`. Kontrolløren tar `quality_check`-oppgaven og svarer med
    `review_borrowed_weight` (`approve`/`reject`). Etter godkjenning åpner `enqueue_recipe_issue_tasks`
    oppgaven for linjen igjen. Er «ingrediensen» en egen rett vi har en publisert oppskrift på
