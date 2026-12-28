@@ -1080,6 +1080,6 @@
     "Basilikum: oppskriften bruker tørket, men ingrediensen er frisk. Mengden er så liten at det nesten ikke påvirker tallene (#887).",
     "Hvitvin: næringen gjelder vanlig vin med alkohol. Alkoholen koker delvis bort, så energien er litt for høy. Prisen gjelder alkoholfri vin og er justert fra mai til november 2026 med SSBs prisindeks.",
     "Hvitløkspulver: fasiten brukte først skjemålet i Matvaretabellen (1 ts = 4 g). Etter reglene i README går FAO-tettheten foran, så linjen ble rettet fra 1 g til 0,4 g etter sammenligningen med appen.",
-    "Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig. Appen viser 368,6 kcal og merker klima som minstemål; begge er feil i appen (#884)."
+    "Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig."
   ]
 }
