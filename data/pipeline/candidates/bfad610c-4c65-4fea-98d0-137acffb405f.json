@@ -12,9 +12,15 @@
     "run-1798431647704-369cfeb5-79fc-4991-abf1-66f34c482fb3",
     "run-1798431731897-d910497c-4102-453d-9dc7-8f3709cb9320",
     "run-1798431760950-b678b021-7502-461c-8a84-f3ff1590fb9a",
-    "run-1798431868372-51fb24dd-45a2-4ae0-8a89-c5a1620d25ad"
+    "run-1798431868372-51fb24dd-45a2-4ae0-8a89-c5a1620d25ad",
+    "run-1798433522742-c33aa0e3-a389-44d8-92fb-f0b26932a765",
+    "run-1798433529249-d83cac9b-97fa-425c-ac54-3c5dde53405d",
+    "run-1798433534801-8e050366-7c81-4fb4-8206-b51f2b9bcba6",
+    "run-1798433566001-f15855d7-6909-48fc-bbde-7df75146100b"
   ],
   "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Grønnsakskraft mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2026-12-28T04:19:58.612Z",
-  "statusChangedAt": "2026-12-28T04:24:30.544Z"
+  "sourceRefetchedAt": "2026-12-28T04:51:46.030Z",
+  "sourceCheckedAt": "2026-12-28T04:51:46.030Z",
+  "statusChangedAt": "2026-12-28T04:52:53.418Z"
 }
