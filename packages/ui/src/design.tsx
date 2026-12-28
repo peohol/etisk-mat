@@ -139,7 +139,7 @@ export function ScoreRow({
           <p
             key={notice}
             className="em-faint"
-            style={{ fontSize: 11.5, lineHeight: 1.45, marginTop: 4 }}
+            style={{ fontSize: 11.5, lineHeight: "var(--em-leading-tight)", marginTop: 4 }}
           >
             {notice}
           </p>
@@ -401,7 +401,7 @@ export function EmptyState({
         {title}
       </h3>
       {text ? (
-        <p className="em-muted" style={{ fontSize: 13.5, maxWidth: 280, lineHeight: 1.5 }}>
+        <p className="em-muted" style={{ fontSize: 13.5, maxWidth: 280 }}>
           {text}
         </p>
       ) : null}

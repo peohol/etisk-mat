@@ -70,7 +70,6 @@ export function QrLogin({ next, onCancel }: { next?: string; onCancel: () => voi
               margin: 0,
               paddingLeft: 20,
               listStyle: "decimal",
-              lineHeight: 1.6,
             }}
           >
             <li>Åpne kameraet på en mobil der du er innlogget på Etisk mat.</li>

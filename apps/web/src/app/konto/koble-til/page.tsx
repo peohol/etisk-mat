@@ -61,7 +61,6 @@ export default async function ConnectAgentPage({
           flexDirection: "column",
           gap: 16,
           fontSize: 14.5,
-          lineHeight: 1.5,
         }}
       >
         <h1 className="em-display" style={{ fontSize: 21 }}>
@@ -103,7 +102,7 @@ export default async function ConnectAgentPage({
 function PermissionList({ title, items }: { title: string; items: readonly string[] }) {
   return (
     <div>
-      <h2 style={{ fontSize: 14.5, fontWeight: 600, margin: 0 }}>{title}</h2>
+      <h2 style={{ fontSize: 14.5, margin: 0 }}>{title}</h2>
       <ul style={{ margin: "4px 0 0", paddingLeft: 20, listStyle: "disc" }}>
         {items.map((item) => (
           <li key={item}>{item}</li>

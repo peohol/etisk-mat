@@ -388,7 +388,11 @@ export function IngredientCategoryBrowser({
       {/* ── Vis alle / Skjul alle ───────────────────────────────────────────────────────────────── */}
       {anyVisibleSection && !q ? (
         <div style={{ display: "flex", gap: 8 }}>
-          <button type="button" className="em-btn em-btn--ghost em-btn--sm" onClick={() => setAll(true)}>
+          <button
+            type="button"
+            className="em-btn em-btn--ghost em-btn--sm"
+            onClick={() => setAll(true)}
+          >
             Vis alle
           </button>
           <button
@@ -439,7 +443,9 @@ export function IngredientCategoryBrowser({
                     cursor: dragging || q ? "default" : "pointer",
                     borderRadius: 10,
                     // Fremhev mottakerkategorien under et drag.
-                    background: active ? "var(--em-accent-soft, rgba(194,107,77,0.16))" : "transparent",
+                    background: active
+                      ? "var(--em-accent-soft, rgba(194,107,77,0.16))"
+                      : "transparent",
                     outline: active ? "2px solid var(--em-accent, #c26b4d)" : "none",
                     transition: "background 0.12s ease",
                   }}
@@ -457,10 +463,7 @@ export function IngredientCategoryBrowser({
                   />
                   <h2
                     style={{
-                      fontFamily: "var(--em-font-display)",
                       fontSize: 22,
-                      fontWeight: 500,
-                      letterSpacing: "-0.01em",
                       color: "var(--em-title)",
                       margin: 0,
                     }}
@@ -655,8 +658,8 @@ function CategoryToc({
                     {countOf(category.id) > 0 ? (
                       <>
                         «{category.name}» har {countOf(category.id)}{" "}
-                        {countOf(category.id) === 1 ? "ingrediens" : "ingredienser"} som blir flyttet
-                        til «Annet». Slette likevel?
+                        {countOf(category.id) === 1 ? "ingrediens" : "ingredienser"} som blir
+                        flyttet til «Annet». Slette likevel?
                       </>
                     ) : (
                       <>Slette «{category.name}»?</>
@@ -864,7 +867,13 @@ function AddCategory({ onAdd }: { onAdd: (name: string) => void }) {
   );
 }
 
-function InstructionsEditor({ initial, onSave }: { initial: string; onSave: (text: string) => void }) {
+function InstructionsEditor({
+  initial,
+  onSave,
+}: {
+  initial: string;
+  onSave: (text: string) => void;
+}) {
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(false);
   const fieldId = useId();
@@ -894,7 +903,11 @@ function InstructionsEditor({ initial, onSave }: { initial: string; onSave: (tex
         maxLength={2000}
       />
       <div className="em-faint" style={{ fontSize: 12, marginTop: 2, minHeight: 16 }}>
-        {saved && !dirty ? "Lagret." : dirty ? "Endringer lagres når du klikker utenfor feltet." : ""}
+        {saved && !dirty
+          ? "Lagret."
+          : dirty
+            ? "Endringer lagres når du klikker utenfor feltet."
+            : ""}
       </div>
     </div>
   );

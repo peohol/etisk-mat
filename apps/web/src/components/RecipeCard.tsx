@@ -80,7 +80,7 @@ function RecipeCardInner({
             className="em-muted"
             style={{
               fontSize: 13,
-              lineHeight: 1.45,
+              lineHeight: "var(--em-leading-tight)",
               display: "-webkit-box",
               WebkitLineClamp: 2,
               WebkitBoxOrient: "vertical",

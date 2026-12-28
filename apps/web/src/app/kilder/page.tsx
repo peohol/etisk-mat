@@ -106,7 +106,7 @@ export default function KilderPage() {
             <Icon name="sources" size={26} />
             Kilder
           </h1>
-          <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
+          <p className="em-muted" style={{ fontSize: 16, marginTop: 10 }}>
             Alt vi viser om en oppskrift bygger på kilder vi kan stå for. Her er hver enkelt kilde
             vi bruker, hva slags kilde det er, og hva vi bruker den til. Vil du sjekke selv, kan du
             klikke deg videre til kilden.
@@ -127,7 +127,7 @@ export default function KilderPage() {
                 <h2 className="em-display" style={{ fontSize: 22 }}>
                   {group.title}
                 </h2>
-                <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.5, marginTop: 2 }}>
+                <p className="em-muted" style={{ fontSize: 14, marginTop: 2 }}>
                   {group.blurb}
                 </p>
               </div>
@@ -150,7 +150,7 @@ export default function KilderPage() {
                       <Icon name="sources" size={22} />
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{record.title}</h3>
+                      <h3 style={{ fontSize: 16, margin: 0 }}>{record.title}</h3>
                       {record.publisher ? (
                         <p className="em-faint" style={{ fontSize: 12.5, margin: "2px 0 0" }}>
                           {record.publisher}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { AppShell } from "@/components/AppShell";
 import { NavigationLoader } from "@/components/NavigationLoader";
 import { resolveSiteUrl } from "@/lib/site-url";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="nb">
+    <html lang="nb" className={fontVariables}>
       <body className="em-app">
         {/* Suspense kreves rundt useSearchParams; indikatoren rendres uansett kun på klienten. */}
         <Suspense fallback={null}>

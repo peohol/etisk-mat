@@ -364,7 +364,7 @@ export function RecipeDetail({
   // Tallene per porsjon er omtrentlige når kilden ikke oppgir ett bestemt antall porsjoner (#674).
   const servingsNoteText = servingsNote(recipe);
   const servingsCaveat = servingsNoteText ? (
-    <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+    <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
       {servingsNoteText}
     </p>
   ) : null;
@@ -555,7 +555,7 @@ export function RecipeDetail({
     ) : null;
   // Forbeholdet er en hel setning og får derfor en egen linje, ikke en merkelapp (#714).
   const dietConditionNote = recipe.dietCondition ? (
-    <p className="em-muted" style={{ fontSize: 13, lineHeight: 1.5, marginTop: 12 }}>
+    <p className="em-muted" style={{ fontSize: 13, marginTop: 12 }}>
       {recipe.dietCondition}.
     </p>
   ) : null;
@@ -585,7 +585,10 @@ export function RecipeDetail({
       {favorite ? (
         <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
       ) : null}
-      <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
+      <span
+        className="em-faint"
+        style={{ fontSize: 12.5, maxWidth: 320, lineHeight: "var(--em-leading-tight)" }}
+      >
         Steg for steg, håndfri — med avkryssing, timere og opplesing.
       </span>
     </div>
@@ -635,7 +638,7 @@ export function RecipeDetail({
               }
             />
             {recipe.description ? (
-              <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 16 }}>
+              <p className="em-muted" style={{ fontSize: 16, marginTop: 16 }}>
                 {recipe.description}
               </p>
             ) : null}
@@ -651,7 +654,7 @@ export function RecipeDetail({
               {recipe.title}
             </h1>
             {recipe.description ? (
-              <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 10 }}>
+              <p className="em-muted" style={{ fontSize: 16, marginTop: 10 }}>
                 {recipe.description}
               </p>
             ) : null}
@@ -1051,7 +1054,7 @@ export function RecipeDetail({
               </div>
             )}
             {!allUnscored && recipe.weightMissingIngredients.length > 0 ? (
-              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                 Vurderingene er uten {ingredientNameList(recipe.weightMissingIngredients)}, fordi
                 vekten mangler.
               </p>
@@ -1082,7 +1085,10 @@ export function RecipeDetail({
                 Næringsinnhold
               </h2>
               {recipe.nutritionRows && showsNutritionPercent ? (
-                <p className="em-faint" style={{ fontSize: 12.5, marginTop: 2, lineHeight: 1.4 }}>
+                <p
+                  className="em-faint"
+                  style={{ fontSize: 12.5, marginTop: 2, lineHeight: "var(--em-leading-tight)" }}
+                >
                   (absolutt mengde og % av anbefalt daglig inntak)
                 </p>
               ) : null}
@@ -1128,21 +1134,21 @@ export function RecipeDetail({
                   />
                   {nutritionMode === "perServing" ? servingsCaveat : null}
                   {baseKcalIsEstimate ? (
-                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8 }}>
                       ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er
                       et anslag (justert opp for den manglende dekningen). Bruk det som en pekepinn,
                       ikke et eksakt tall.
                     </p>
                   ) : null}
                   {nutritionMode === "perServing" && showKcalRoundingNote ? (
-                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8 }}>
                       * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små
                       avvik mellom hvor mange kcal du ba om og hvor mange kcal du faktisk får av en
                       porsjon.
                     </p>
                   ) : null}
                   {hasPartialNutritionRow ? (
-                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8 }}>
                       † Delsum: bare noen av ingrediensene har data for dette næringsstoffet, så det
                       reelle tallet er trolig høyere.
                     </p>
@@ -1179,14 +1185,14 @@ export function RecipeDetail({
                 ) : null}
                 {servingsCaveat}
                 {!recipe.environmentComplete ? (
-                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {recipe.climateMissingIngredients.length > 0
                       ? `Klimatallet er uten ${ingredientNameList(recipe.climateMissingIngredients)}, så det er et minstemål.`
                       : "Noen ingredienser mangler klimatall ennå, så klimatallet er et minstemål."}
                   </p>
                 ) : null}
                 {hasPartialEnvironmentRow ? (
-                  <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11, marginTop: 8 }}>
                     † Delsum: bare noen av ingrediensene har tall for dette, så det reelle tallet er
                     trolig høyere.
                   </p>
@@ -1234,7 +1240,10 @@ export function RecipeDetail({
                   >
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {priceBreakdownLines.map((line, lineIndex) => (
-                        <div key={lineIndex} style={{ fontSize: 12.5, lineHeight: 1.4 }}>
+                        <div
+                          key={lineIndex}
+                          style={{ fontSize: 12.5, lineHeight: "var(--em-leading-tight)" }}
+                        >
                           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                             <span>{line.name}</span>
                             <span className="em-display" style={{ whiteSpace: "nowrap" }}>
@@ -1301,24 +1310,24 @@ export function RecipeDetail({
                   </span>
                 </div>
                 {recipe.priceComplete === false ? (
-                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {recipe.priceMissingIngredients.length > 0
                       ? `Mangler pris for ${ingredientNameList(recipe.priceMissingIngredients)}, så tallet er et minstemål.`
                       : "Bare noen av ingrediensene har pris ennå, så tallet er et minstemål."}
                   </p>
                 ) : null}
                 {recipe.priceUncorrectedIngredients.length > 0 ? (
-                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {uncorrectedPriceText(recipe.priceUncorrectedIngredients)}
                   </p>
                 ) : null}
                 {recipe.priceEstimatedIngredients.length > 0 ? (
-                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {estimatedPriceText(recipe.priceEstimatedIngredients)}
                   </p>
                 ) : null}
                 {recipe.priceUnadjustedIngredients.length > 0 ? (
-                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {unadjustedPriceText(recipe.priceUnadjustedIngredients)}
                   </p>
                 ) : null}

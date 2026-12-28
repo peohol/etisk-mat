@@ -35,7 +35,7 @@ export function LoginGate({ title, body, next }: { title: string; body: string; 
       <h2 className="em-display" style={{ fontSize: 20 }}>
         {title}
       </h2>
-      <p className="em-muted" style={{ fontSize: 14.5, lineHeight: 1.55, margin: 0 }}>
+      <p className="em-muted" style={{ fontSize: 14.5, margin: 0 }}>
         {body}
       </p>
       <Link href={href} className="em-btn em-btn--primary">

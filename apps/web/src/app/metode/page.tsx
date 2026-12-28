@@ -167,7 +167,7 @@ function ScoreExplainerCard({ explainer }: { explainer: ScoreExplainer }) {
         {explainer.title}
       </h2>
       {explainer.intro.map((paragraph, index) => (
-        <p key={index} className="em-muted" style={{ fontSize: 14.5, lineHeight: 1.55 }}>
+        <p key={index} className="em-muted" style={{ fontSize: 14.5 }}>
           {paragraph}
         </p>
       ))}
@@ -178,11 +178,7 @@ function ScoreExplainerCard({ explainer }: { explainer: ScoreExplainer }) {
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {explainer.technical.map((paragraph, index) => (
-            <p
-              key={index}
-              className="em-muted"
-              style={{ fontSize: 13.5, lineHeight: 1.55, margin: 0 }}
-            >
+            <p key={index} className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
               {paragraph}
             </p>
           ))}
@@ -201,14 +197,14 @@ export default function MetodePage() {
             <Icon name="scoring" size={26} />
             Slik blir en oppskrift til
           </h1>
-          <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
+          <p className="em-muted" style={{ fontSize: 16, marginTop: 10 }}>
             Vi vil at du skal kunne stole på det du ser. Her forklarer vi enkelt hvordan en
             oppskrift – og tallene rundt den – blir til hos oss, og hva vurderingene egentlig betyr.
           </p>
         </header>
 
         <Card title="Veien fra oppskrift til ferdig side">
-          <p className="em-muted" style={{ fontSize: 14.5, lineHeight: 1.55 }}>
+          <p className="em-muted" style={{ fontSize: 14.5 }}>
             En oppskrift går gjennom noen enkle steg før den havner på siden du leser:
           </p>
           <ol
@@ -242,21 +238,21 @@ export default function MetodePage() {
                 </span>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: 15 }}>{step.title}</div>
-                  <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.55, marginTop: 3 }}>
+                  <p className="em-muted" style={{ fontSize: 14, marginTop: 3 }}>
                     {step.body}
                   </p>
                 </div>
               </li>
             ))}
           </ol>
-          <p style={{ fontSize: 14.5, lineHeight: 1.55, marginTop: 4 }}>
+          <p style={{ fontSize: 14.5, marginTop: 4 }}>
             Hele veien tar vi vare på hvor hvert tall kommer fra, så du alltid kan klikke deg videre
             til kilden og se det selv.
           </p>
         </Card>
 
         <Card title="Hva vurderingene betyr">
-          <p className="em-muted" style={{ fontSize: 14.5, lineHeight: 1.55 }}>
+          <p className="em-muted" style={{ fontSize: 14.5 }}>
             For hver rett gir vi noen vurderinger. Hver av dem gjelder hele retten, og hver råvare
             teller etter hvor mye av den retten inneholder.
           </p>
@@ -282,17 +278,17 @@ export default function MetodePage() {
               </span>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 15 }}>{dimension.title}</div>
-                <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.55, marginTop: 3 }}>
+                <p className="em-muted" style={{ fontSize: 14, marginTop: 3 }}>
                   {dimension.body}
                 </p>
               </div>
             </div>
           ))}
-          <p className="em-muted" style={{ fontSize: 13.5, lineHeight: 1.55 }}>
+          <p className="em-muted" style={{ fontSize: 13.5 }}>
             Pris, næringsinnhold og miljøtall viser vi i tillegg som konkrete tall (for eksempel
             kroner per porsjon), ikke som en karakter.
           </p>
-          <p className="em-muted" style={{ fontSize: 13.5, lineHeight: 1.55 }}>
+          <p className="em-muted" style={{ fontSize: 13.5 }}>
             Under forklarer vi hver vurdering litt nærmere – først med vanlige ord, og så med litt
             mer detalj for deg som vil grave dypere.
           </p>
@@ -303,7 +299,7 @@ export default function MetodePage() {
         ))}
 
         <Card title="Når noe er usikkert eller mangler">
-          <p style={{ fontSize: 14.5, lineHeight: 1.55 }}>
+          <p style={{ fontSize: 14.5 }}>
             Noen ganger har vi ikke gode nok tall til å vurdere alt. Da later vi ikke som. Vi viser
             heller at noe mangler, og en vurdering kan derfor være ufullstendig eller ikke gitt i
             det hele tatt. Etter hvert som vi får inn flere kilder, blir vurderingene sikrere. Vi
