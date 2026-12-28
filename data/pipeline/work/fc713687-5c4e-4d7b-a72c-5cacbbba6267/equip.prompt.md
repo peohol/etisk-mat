@@ -116,6 +116,15 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 8): Kilden sier «Minced garlic (optional)» uten mengde. Hvitløken er valgfri, og ingen avgjort regel gir en mengde for den, så linjen fjernes slik andre valgfrie ingredienser uten mengde er behandlet (ADR 0171). Hvitløk må også ut av de to stegene som nevner den ved neste kjøring. Forslaget bør godkjennes sist, siden fjerning gjør andre forslag på retten utdaterte. Kontroll: Kilden sier «Minced garlic (optional)» uten mengde. Retten er hel uten, og ingen regel gir en mengde, så linjen fjernes. Hvitløken må også ut av to steg ved kjøringen: «Finhakk løken, og eventuelt hvitløken» og blandingen av farsen. Sjekkes etter kjøring.
+- Uklar/uspesifisert mengde (linje 6): Kilden sier «Pepper to taste». Regel 6b54d4c1 lar pepper «etter smak» stå uten mengde. Kontroll: Kilden sier «Pepper to taste» uten tall. Regel 6b54d4c1/1170f1de lar pepper etter smak stå uten mengde.
+- Uklar/uspesifisert mengde (linje 7): Kilden sier «Salt to taste». Regel 6b54d4c1 lar salt «etter smak» stå uten mengde. Kontroll: Kilden sier «Salt to taste» uten tall. Regel 6b54d4c1 lar salt etter smak stå uten mengde. Næringen blir dermed en delsum for salt.
+- Uklar/uspesifisert mengde (linje 9): Kilden sier «Ground parsley to taste» uten tall. Regel 1170f1de lar krydder og urter stå uten mengde når kilden sier «etter smak». Persillen er smakstilsetning, ikke hovedingrediens, og linjen er ikke valgfri i kilden. Kontroll: Kilden sier «Ground parsley to taste» uten tall. Persillen er en smakstilsetning i farsen, ikke en hovedingrediens, så regel 1170f1de dekker den.
+- Kilden oppgir ikke antall porsjoner: Kilden (lest i sin helhet) oppgir verken porsjoner, antall kaker eller næringsboks. Hele retten veier ca. 786 g rått og gir ca. 1296 kcal før stekefett, ca. 1470 kcal med ca. 24 g smør. Delt på 4: ca. 125 g kjøtt, 200 g rå farse og ca. 370 kcal per person. Det er en vanlig middagsmengde til kjøttkaker som etter kilden serveres med poteter, saus og rødkål. 3 porsjoner ville gitt 167 g kjøtt og 5 porsjoner 100 g. Kontroll: Lest i kilden: ingen porsjoner, antall kaker eller næringstabell. Eget anslag: 500 g kjøtt til en rett som serveres med poteter, saus og rødkål gir 4 porsjoner à 125 g kjøtt. Ca. 197 g rå farse og 324 kcal per porsjon før stekefett er rimelig for kjøttkaker. Tallet er et anslag og må vises slik.
+
 ## Oppskrift: Frikadeller av kalv og svin
 Ingredienser (posisjon i klammer):
   [0] 250 g Kalvekjøtt, kategori: kjøtt
@@ -125,9 +134,11 @@ Ingredienser (posisjon i klammer):
   [4] 178 ml Brødsmuler (omtrent 20 % av volumet), kategori: korn
   [5] Pepper (etter smak), kategori: krydder_urter
   [6] Salt (etter smak), kategori: krydder_urter
-  [7] Hvitløk (etter ønske), kategori: grønnsak
-  [8] Persille (etter smak), kategori: krydder_urter
-  [9] Smør (rikelig, til steking), kategori: meieri
+  [7] Persille (etter smak), kategori: krydder_urter
+  [8] Smør (rikelig, til steking), kategori: meieri
+
+Tatt ut av oppskriften: Hvitløk. Fremgangsmåten under kan fortsatt
+nevne dem. Utelat dem fra alle steg, og la resten av steget stå.
 
 Fremgangsmåte (fritekst):
   1. Finhakk løken, og eventuelt hvitløken.

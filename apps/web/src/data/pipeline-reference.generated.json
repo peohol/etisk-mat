@@ -112,18 +112,6 @@
       "updatedAt": "2026-12-26T06:33:53.123Z"
     },
     {
-      "id": "ing-ferdigkokt-ris",
-      "canonicalName": "Kokt ris",
-      "slug": "ferdigkokt-ris",
-      "category": "korn",
-      "description": "Kanoniseringsforbehold: «Ris» (ing-kokt-ris) har tall for tørr ris; kan slås sammen bare hvis mengden regnes om til tørr vekt.",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-12-28T21:28:41.485Z",
-      "updatedAt": "2026-12-28T21:28:41.485Z"
-    },
-    {
       "id": "ing-fersk-mozzarella",
       "canonicalName": "Fersk mozzarella",
       "slug": "fersk-mozzarella",
@@ -1357,6 +1345,7 @@
         "description": "Danske kjøttkaker av kalvekjøtt og svinekjøtt, stekt i smør.",
         "servings": 4,
         "servingsNotInSource": true,
+        "servingsEstimateApproved": true,
         "ingredients": [
           {
             "ingredientId": "ing-kalvekjott",
@@ -1417,6 +1406,7 @@
           {
             "ingredientId": "ing-mvt-pepper",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -1426,6 +1416,7 @@
           {
             "ingredientId": "ing-mvt-salt",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "sourceLines": [
@@ -1433,18 +1424,9 @@
             ]
           },
           {
-            "ingredientId": "ing-mvt-hvitlok",
-            "unspecifiedQuantity": true,
-            "note": "etter ønske",
-            "optional": true,
-            "form": "finhakket",
-            "sourceLines": [
-              "Minced garlic (optional)"
-            ]
-          },
-          {
             "ingredientId": "ing-mvt-persille",
             "unspecifiedQuantity": true,
+            "unspecifiedAccepted": true,
             "note": "etter smak",
             "optional": false,
             "form": "malt",
@@ -1461,6 +1443,9 @@
               "Butter"
             ]
           }
+        ],
+        "removedIngredientIds": [
+          "ing-mvt-hvitlok"
         ],
         "equipment": [
           "Kniv",
@@ -1494,7 +1479,7 @@
             "id": "s-0",
             "order": 0,
             "kind": "gather_ingredients",
-            "text": "Finn frem alt: kalvekjøtt og svinekjøtt, begge kvernet, egg, løk, brødsmuler og smør. Ta også frem pepper, salt og persille, og hvitløk hvis du vil ha det i.",
+            "text": "Finn frem alt: kalvekjøtt og svinekjøtt, begge kvernet, egg, løk, brødsmuler og smør. Ta også frem pepper, salt og persille.",
             "ingredientRefs": [
               {
                 "recipeIngredientPosition": 0,
@@ -1532,9 +1517,6 @@
               },
               {
                 "recipeIngredientPosition": 8
-              },
-              {
-                "recipeIngredientPosition": 9
               }
             ],
             "equipment": [],
@@ -1569,15 +1551,12 @@
             "id": "s-2",
             "order": 2,
             "kind": "prep",
-            "text": "Finhakk løken, og eventuelt hvitløken, og ha dem i løkbollen.",
+            "text": "Finhakk løken, og ha den i løkbollen.",
             "ingredientRefs": [
               {
                 "recipeIngredientPosition": 3,
                 "displayQuantity": 1,
                 "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 7
               }
             ],
             "equipment": [
@@ -1654,9 +1633,6 @@
               },
               {
                 "recipeIngredientPosition": 7
-              },
-              {
-                "recipeIngredientPosition": 8
               }
             ],
             "equipment": [
@@ -1724,7 +1700,7 @@
                 "recipeIngredientPosition": 1
               },
               {
-                "recipeIngredientPosition": 9
+                "recipeIngredientPosition": 8
               }
             ],
             "equipment": [
@@ -1770,7 +1746,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-28T21:17:38.312Z",
-        "updatedAt": "2026-12-28T22:02:34.422Z"
+        "updatedAt": "2026-12-28T22:44:36.200Z"
       }
     },
     {
@@ -2975,6 +2951,341 @@
         "createdAt": "2026-12-28T19:18:20.357Z",
         "updatedAt": "2026-12-28T22:03:02.474Z"
       }
+    },
+    {
+      "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
+      "recipe": {
+        "id": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+        "title": "Ris med svarte bønner, tomat og chili",
+        "slug": "ris-med-svarte-bonner-tomat-og-chili",
+        "description": "Varme svarte bønner med hermetiske tomater, grønn chili og spisskummen, servert over ris.",
+        "servings": 4,
+        "totalTimeMinutes": 20,
+        "ingredients": [
+          {
+            "ingredientId": "ing-kokt-ris",
+            "displayQuantity": 474,
+            "displayUnit": "ml",
+            "canonicalQuantity": 474,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "condition": "kokt",
+            "sourceLines": [
+              "2 cups cooked rice"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-svarte-bonner",
+            "displayQuantity": 420,
+            "displayUnit": "g",
+            "canonicalQuantity": 420,
+            "canonicalUnit": "g",
+            "note": "1 boks, uten væsken",
+            "optional": false,
+            "condition": "hermetisert",
+            "sourceLines": [
+              "15 ounce can black beans, drained"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hermetiske-tomater",
+            "displayQuantity": 280,
+            "displayUnit": "g",
+            "canonicalQuantity": 280,
+            "canonicalUnit": "g",
+            "note": "1 boks, med grønn chili",
+            "optional": false,
+            "condition": "hermetisert",
+            "sourceLines": [
+              "10 ounce can tomatoes and green chiles"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-spisskummen",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "½ tsp cumin"
+            ]
+          }
+        ],
+        "equipment": [
+          "Dørslag",
+          "Bønnebolle",
+          "Målebeger",
+          "Risbolle",
+          "Måleskjeer",
+          "Liten krydderskål",
+          "Middels stor kjele",
+          "Sleiv"
+        ],
+        "preparationSteps": [
+          "Hell væsken av de svarte bønnene."
+        ],
+        "cookingSteps": [
+          "Bland svarte bønner, hermetiske tomater med chili og spisskummen i en middels stor kjele.",
+          "Varm blandingen til den er gjennomvarm.",
+          "Server blandingen over den varme risen."
+        ],
+        "steps": [
+          "Hell væsken av de svarte bønnene.",
+          "Bland svarte bønner, hermetiske tomater med chili og spisskummen i en middels stor kjele.",
+          "Varm blandingen til den er gjennomvarm.",
+          "Server blandingen over den varme risen."
+        ],
+        "structuredSteps": [
+          {
+            "id": "s-0",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem alt: ferdigkokt, varm ris, svarte bønner på boks, hermetiske tomater med grønn chili og spisskummen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 474,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 420,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 280,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-1",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyret: dørslag, bønnebolle, målebeger, risbolle, måleskjeer, liten krydderskål, middels stor kjele og sleiv.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Dørslag",
+              "Bønnebolle",
+              "Målebeger",
+              "Risbolle",
+              "Måleskjeer",
+              "Liten krydderskål",
+              "Middels stor kjele",
+              "Sleiv"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-2",
+            "order": 2,
+            "kind": "prep",
+            "text": "Hell de svarte bønnene i dørslaget, så væsken renner av. Ha dem i bønnebollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 420,
+                "displayUnit": "g"
+              }
+            ],
+            "equipment": [
+              "Dørslag",
+              "Bønnebolle"
+            ],
+            "introducesContainers": [
+              {
+                "id": "bonnebolle",
+                "label": "bønnebolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-3",
+            "order": 3,
+            "kind": "measure",
+            "text": "Mål opp spisskummenen i en liten krydderskål.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              }
+            ],
+            "equipment": [
+              "Måleskjeer",
+              "Liten krydderskål"
+            ],
+            "introducesContainers": [
+              {
+                "id": "liten-krydderskal",
+                "label": "liten krydderskål"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-4",
+            "order": 4,
+            "kind": "measure",
+            "text": "Mål opp den ferdigkokte risen i målebegeret, og ha den i risbollen. Hold den varm.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 474,
+                "displayUnit": "ml"
+              }
+            ],
+            "equipment": [
+              "Målebeger",
+              "Risbolle"
+            ],
+            "introducesContainers": [
+              {
+                "id": "risbolle",
+                "label": "risbolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-5",
+            "order": 5,
+            "kind": "combine",
+            "text": "Bland bønnene fra bønnebollen, de hermetiske tomatene med chili og spisskummenen fra krydderskålen i en middels stor kjele.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 280,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 3
+              }
+            ],
+            "equipment": [
+              "Middels stor kjele",
+              "Sleiv",
+              "Bønnebolle",
+              "Liten krydderskål"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "bonnebolle",
+              "liten-krydderskal"
+            ],
+            "dependsOn": [
+              "s-2",
+              "s-3"
+            ]
+          },
+          {
+            "id": "s-6",
+            "order": 6,
+            "kind": "cook",
+            "text": "Varm blandingen i kjelen til den er gjennomvarm.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 3
+              }
+            ],
+            "equipment": [
+              "Middels stor kjele",
+              "Sleiv"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-5"
+            ],
+            "sensoryCue": "til blandingen er gjennomvarm"
+          },
+          {
+            "id": "s-7",
+            "order": 7,
+            "kind": "serve",
+            "text": "Server blandingen fra kjelen over den varme risen fra risbollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2
+              }
+            ],
+            "equipment": [
+              "Middels stor kjele",
+              "Risbolle"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "risbolle"
+            ],
+            "dependsOn": [
+              "s-4",
+              "s-6"
+            ]
+          }
+        ],
+        "source": {
+          "id": "srcmeta-ris-med-svarte-bonner-tomat-og-chili",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Southwestern Black Beans and Rice",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Southwestern_Black_Beans_and_Rice",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-12-28T21:26:57.535Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [],
+        "categories": {
+          "meals": [
+            "lunsj",
+            "middag"
+          ],
+          "servingRoles": [
+            "hovedrett"
+          ],
+          "dishTypes": [
+            "risrett"
+          ]
+        },
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-12-28T21:27:18.224Z",
+        "updatedAt": "2026-12-28T22:44:35.004Z"
+      }
     }
   ],
   "recipeIngredientIds": [
@@ -3100,7 +3411,6 @@
   ],
   "pendingIngredientIds": [
     "ing-brodsmuler",
-    "ing-ferdigkokt-ris",
     "ing-hermetiske-kikerter",
     "ing-kalvekjott",
     "ing-kokt-ris",
