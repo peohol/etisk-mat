@@ -162,6 +162,8 @@ async function plannedWeek() {
             recipeId: recipe.id,
             locked: index === 1,
             cooked: null,
+            portions: { servings: null, eating: null, leftovers: [] },
+            leftoversOf: null,
           },
         ]
       : [];
@@ -173,7 +175,7 @@ async function Calendar() {
   const { today, planned } = await plannedWeek();
   return (
     <Page icon="calendar" title="Kalender" kind="calendar">
-      <Days first={today} today={today} planned={planned} ahead={planned} />
+      <Days first={today} today={today} planned={planned} near={planned} />
     </Page>
   );
 }

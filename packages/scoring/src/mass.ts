@@ -1,5 +1,5 @@
 import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
-import { isWholeSpiceRemovedBeforeServing } from "@etisk-mat/domain";
+import { isWholeSpiceRemovedBeforeServing, lineEdibleWeight } from "@etisk-mat/domain";
 
 /**
  * Tetthetsbasert masseberegning for oppskriftsingredienser (volum → masse).
@@ -38,7 +38,12 @@ import { isWholeSpiceRemovedBeforeServing } from "@etisk-mat/domain";
  * mens en TELT vare uten kjent standardvekt (`missing_canonical_mass`) kan være en reell mengde.
  */
 export type MassResolutionReason =
-  "missing_density" | "missing_ingredient" | "missing_canonical_mass" | "unspecified_quantity";
+  | "missing_density"
+  | "missing_ingredient"
+  | "missing_canonical_mass"
+  | "unspecified_quantity"
+  /** Vekten er med bein eller skall, og ingen kilde sier hvor mye av den som spises (#868). */
+  | "missing_edible_fraction";
 
 /**
  * Konservativ ØVRE tetthet (g/ml) for å begrense massen til en uløst VOLUM-linje ovenfra. De aller
@@ -93,13 +98,47 @@ export interface RecipeMassEstimate {
 }
 
 /**
- * Løser massen (gram) for én oppskriftslinje ut fra dens kanoniske mengde og ingrediensens tetthet.
+ * Spiselig masse (gram) for én oppskriftslinje. Alle beregninger per 100 g gjelder det som spises, så en
+ * vekt oppgitt med bein eller skall regnes om med den spiselige andelen (`lineEdibleWeight`, #868).
+ * Mangler andelen, er massen ukjent.
+ */
+export function resolveIngredientMassGrams(
+  recipeIngredient: RecipeIngredient,
+  ingredient: Ingredient,
+): IngredientMassResult {
+  const stated = resolveStatedMassGrams(recipeIngredient, ingredient);
+  if (!stated.ok || stated.grams === undefined) return stated;
+  const weight = lineEdibleWeight(recipeIngredient, ingredient);
+  if (weight.basis === "edible") return stated;
+  if (weight.fraction === undefined) {
+    return {
+      ingredientId: stated.ingredientId,
+      ok: false,
+      reason: "missing_edible_fraction",
+      assumptions: [
+        ...stated.assumptions,
+        "Vekten er med bein eller skall, og spiselig andel mangler; kan ikke regnes om til spiselig vekt.",
+      ],
+    };
+  }
+  return {
+    ...stated,
+    grams: stated.grams * weight.fraction,
+    assumptions: [
+      ...stated.assumptions,
+      `Vekten er med bein eller skall: ${stated.grams} g × ${weight.fraction} spiselig andel.`,
+    ],
+  };
+}
+
+/**
+ * Løser massen (gram) slik linjen oppgir den, ut fra kanonisk mengde og ingrediensens tetthet.
  *
  *  - kanonisk enhet `g`  → returnerer `canonicalQuantity` direkte.
  *  - kanonisk enhet `ml` + `densityGramPerMl` → returnerer `canonicalQuantity * densityGramPerMl`.
  *  - kanonisk enhet `ml` uten tetthet → `ok: false`, `reason: "missing_density"` (kaster ikke).
  */
-export function resolveIngredientMassGrams(
+function resolveStatedMassGrams(
   recipeIngredient: RecipeIngredient,
   ingredient: Ingredient,
 ): IngredientMassResult {

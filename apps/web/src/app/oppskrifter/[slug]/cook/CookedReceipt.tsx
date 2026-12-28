@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import type { IsoDate } from "@etisk-mat/domain";
+import { leftoverServings, type IsoDate, type SeenPortions } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { markCooked, undoCooked, type MovedWhenCooked } from "@/app/kalender/actions";
+import { PortionsSheet } from "@/components/calendar/PortionsSheet";
 import { useCalendarAction } from "@/components/calendar/useCalendarAction";
+import { portionCount } from "@/lib/format-servings";
 import { formatDay } from "@/lib/meal-calendar/dates";
 
 /* Registreringen når en planlagt rett er ferdig: skjer av seg selv på «Ferdig!», og kan angres. */
@@ -17,6 +19,8 @@ export interface PlannedCooking {
   recipeId: string;
   /** Dagen matlagingen startet. */
   cookedOn: IsoDate;
+  recipeTitle: string;
+  recipeServings: number;
 }
 
 type Outcome = "registered" | "undone";
@@ -28,6 +32,9 @@ interface CookedRegistration {
   error: string | null;
   /** Satt når retten var planlagt til en senere dag. */
   moved: MovedWhenCooked | null;
+  /** Porsjonene som er registrert, og som kan rettes. */
+  portions: SeenPortions | null;
+  setPortions(portions: SeenPortions): void;
   register(): void;
   undo(): void;
 }
@@ -37,6 +44,7 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [cookedId, setCookedId] = useState<string | null>(null);
   const [moved, setMoved] = useState<MovedWhenCooked | null>(null);
+  const [portions, setPortions] = useState<SeenPortions | null>(null);
   const { pending, error, run } = useCalendarAction();
 
   const registerNow = () => {
@@ -45,6 +53,7 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
       onSuccess: (result) => {
         setCookedId(result.cookedId ?? null);
         setMoved(result.moved ?? null);
+        setPortions(result.portions ?? null);
         setOutcome("registered");
       },
     });
@@ -59,18 +68,23 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
   latest.current = registerNow;
   const register = useCallback(() => latest.current(), []);
 
-  return { outcome, pending, error, moved, register, undo };
+  return { outcome, pending, error, moved, portions, setPortions, register, undo };
 }
 
 export function CookedReceipt({
+  planned,
   outcome,
   pending,
   error,
   moved,
+  portions,
+  setPortions,
   register,
   undo,
-}: CookedRegistration) {
+}: CookedRegistration & { planned: PlannedCooking }) {
   const registered = outcome === "registered";
+  const [editing, setEditing] = useState(false);
+  const left = portions && leftoverServings(portions);
   return (
     <div className="emd-receipt">
       <p role="status">
@@ -93,6 +107,33 @@ export function CookedReceipt({
             Se kalenderen
           </Link>
         </p>
+      ) : null}
+      {registered && portions ? (
+        <p className="emd-receipt__portions">
+          {portions.servings === null ? null : (
+            <span className="em-muted">
+              {portionCount(portions.servings)}
+              {left ? `, ${left} til overs` : ""}
+            </span>
+          )}
+          <button type="button" className="em-linkbtn" onClick={() => setEditing(true)}>
+            Porsjoner og rester
+          </button>
+        </p>
+      ) : null}
+      {editing && portions ? (
+        <PortionsSheet
+          title={planned.recipeTitle}
+          seen={portions}
+          cookingDay={planned.cookedOn}
+          recipeServings={planned.recipeServings}
+          today={planned.cookedOn}
+          onSaved={(saved) => {
+            setPortions({ ...portions, ...saved });
+            setEditing(false);
+          }}
+          onClose={() => setEditing(false)}
+        />
       ) : null}
       {error ? (
         <p className="em-formerror" role="alert">

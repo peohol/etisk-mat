@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { IsoDate } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { CalendarNotices } from "@/components/calendar/CalendarNotices";
 import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
 import { HomeCover, HomeSearch } from "@/components/HomeLayoutParts";
@@ -62,7 +63,12 @@ export function HomeView({
   const cover = ranked.slice(3).find((recipe) => recipe.imageUrl) ?? null;
   return (
     <div className="emd-page lx-page lx-page--home">
-      {calendar ? <TodaysDishes {...calendar} today={today} /> : null}
+      {canPlan ? (
+        // Beskjeden må overleve at det siste i kalenderen er registrert og kortet forsvinner.
+        <CalendarNotices>
+          {calendar ? <TodaysDishes {...calendar} today={today} /> : null}
+        </CalendarNotices>
+      ) : null}
       <section className="emd-hero emd-hero--single lx-intro" style={{ display: "block" }}>
         <div className="lx-lead">
           <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>

@@ -64,6 +64,29 @@ describe("previewSubRecipeLink (#758)", () => {
     ]);
   });
 
+  it("viser det som spises av råvarene når vekten er med bein eller skall (#868)", () => {
+    const withShell = recipe("med-skall", "Med skall", [
+      {
+        ingredientId: "ing-mvt-lok",
+        displayQuantity: 1350,
+        displayUnit: "g",
+        canonicalQuantity: 1350,
+        canonicalUnit: "g",
+        optional: false,
+        edibleWeight: { fraction: 0.74, foodId: "03.332" },
+      },
+    ]);
+    const parent = recipe("hovedrett", "Hovedrett", [
+      { ...withShell.ingredients[0]!, displayQuantity: 499.5, canonicalQuantity: 499.5 },
+    ]);
+    delete parent.ingredients[0]!.edibleWeight;
+    parent.ingredients[0]!.subRecipeId = "med-skall";
+    const recipes = new Map([withShell, parent].map((item) => [item.id, item]));
+    // Hele underoppskriften er 1350 × 0,74 = 999 g, så linjen er halvparten: 499,5 g løk.
+    const view = pipelineRecipeView(parent, SEED_BORROW_EXPANSION, recipes);
+    expect(view.ingredients[0]?.subRecipe?.components[0]?.grams).toBeCloseTo(499.5, 6);
+  });
+
   it("skjuler en rett for den som unngår en vare i underoppskriften", () => {
     const linked: Recipe = {
       ...dip,

@@ -112,6 +112,29 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     expect(line.form).toBe("finhakket");
   });
 
+  it("bevarer hvor mye av vekten som spises (#868)", () => {
+    const recipe = buildRecipe();
+    const edibleWeight = { fraction: 0.74, foodId: "03.332" };
+    const [line] = recipe.ingredients;
+    const weighed = {
+      ...line!,
+      displayUnit: "g" as const,
+      displayQuantity: 1350,
+      canonicalQuantity: 1350,
+      canonicalUnit: "g" as const,
+      countedUnit: undefined,
+      edibleWeight,
+    };
+    const row = toRecipeIngredientRow(weighed);
+    expect(fromRecipeRow(toRecipeRow(recipe), [row], SOURCE).ingredients[0]).toMatchObject({
+      edibleWeight,
+    });
+    // En rad fra før kolonnene fantes, er ikke avgjort.
+    const { edible_fraction: _fraction, edible_fraction_food_id: _food, ...older } = row;
+    const restored = fromRecipeRow(toRecipeRow(recipe), [older as typeof row], SOURCE);
+    expect(restored.ingredients[0]!.edibleWeight).toBeUndefined();
+  });
+
   it("round-trip bevarer alle visningsfelter", () => {
     const recipe = buildRecipe();
     const row = toRecipeRow(recipe);

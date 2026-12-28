@@ -59,9 +59,12 @@ describe("å flytte og bytte dag", () => {
     recipeId: `rec-${id}`,
     locked: false,
     cooked: null,
+    portions: { servings: null, eating: null, leftovers: [] },
+    leftoversOf: null,
     ...change,
   });
-  const cooked = { id: "c", on: TUESDAY };
+  const cooked = { id: "c", on: TUESDAY, used: 0 };
+  const leftoversOf = { dishId: "gryte", date: TODAY, cooked: null, eaten: null };
   const pizza = dish("pizza", THURSDAY);
   const soup = dish("suppe", TUESDAY);
 
@@ -82,6 +85,7 @@ describe("å flytte og bytte dag", () => {
     ["retten der er låst", [dish("suppe", TUESDAY, { locked: true })]],
     ["retten der er laget", [dish("suppe", TUESDAY, { cooked })]],
     ["det ligger to retter der", [soup, dish("salat", TUESDAY)]],
+    ["det ligger rester der", [dish("rester", TUESDAY, { leftoversOf })]],
     ["det bare ligger en frokost der", [dish("graut", TUESDAY, { meal: "frokost" })]],
   ])("flytter bare retten selv når %s", (_, ofTheDay) => {
     expect(movesWhenCooked(pizza, TUESDAY, ofTheDay)).toEqual([
@@ -93,6 +97,10 @@ describe("å flytte og bytte dag", () => {
     expect(movesWhenCooked({ ...pizza, locked: true }, TUESDAY, [soup])).toEqual([]);
     expect(movesWhenCooked(pizza, THURSDAY, [])).toEqual([]);
     expect(movesWhenCooked(pizza, "2027-01-01", [])).toEqual([]);
+  });
+
+  it("bytter aldri bort dagen til restene", () => {
+    expect(swapPartner(dish("rester", THURSDAY, { leftoversOf }), [soup])).toBeNull();
   });
 
   it("flytter ikke til en dag som alt har samme rett", () => {

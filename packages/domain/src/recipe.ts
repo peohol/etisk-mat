@@ -8,6 +8,7 @@ import {
 } from "./units";
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
+import { LineEdibleWeight } from "./edibleWeight";
 import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
 import { RecipeStep } from "./recipeStep";
 import { ServingsRange } from "./recipeServings";
@@ -144,6 +145,12 @@ export const RecipeIngredient = z
      * aldri av en modell. Intern sporbarhet: vises ikke og lagres ikke i databasen.
      */
     confirmedIngredientId: Id.optional(),
+    /**
+     * Hvor mye av den oppgitte vekten som spises, når vekten kan være med bein eller skall (#868). Uten
+     * feltet gjelder regelen i `lineEdibleWeight`. Settes av beslutningen `set_edible_weight`, aldri av
+     * en modell.
+     */
+    edibleWeight: LineEdibleWeight.optional(),
   })
   .superRefine((ingredient, ctx) => {
     // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
@@ -153,6 +160,14 @@ export const RecipeIngredient = z
         code: z.ZodIssueCode.custom,
         path: ["countedUnit"],
         message: 'countedUnit kan bare brukes når visningsenheten er "stk".',
+      });
+    }
+
+    if (ingredient.edibleWeight !== undefined && ingredient.canonicalUnit !== "g") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["edibleWeight"],
+        message: "edibleWeight gjelder bare en linje med vekt i gram.",
       });
     }
 
@@ -370,6 +385,7 @@ export type Recipe = z.infer<typeof Recipe>;
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
  *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
  *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
+ *  - `edibleWeight` settes bare av `planReviewResolutions` etter uavhengig kontroll (#868);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`;
@@ -396,6 +412,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
         unspecifiedAccepted: _accepted,
         gramPerServing: _portion,
         confirmedIngredientId: _confirmed,
+        edibleWeight: _edibleWeight,
         ...kept
       } = line;
       return kept;

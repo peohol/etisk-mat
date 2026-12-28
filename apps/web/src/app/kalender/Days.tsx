@@ -8,10 +8,11 @@ import {
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { CalendarEditor } from "@/components/calendar/CalendarEditor";
 import type { DishChoice } from "@/components/calendar/DishPicker";
+import { LeftoversToUse } from "@/components/calendar/LeftoversToUse";
 import { PlannedDishRow } from "@/components/calendar/PlannedDishRow";
 import { partitionByExclusions } from "@/lib/exclusions";
 import { formatDay, relativeDay } from "@/lib/meal-calendar/dates";
-import { toCalendarDishes } from "@/lib/meal-calendar/server";
+import { dishesWithLeftovers, toCalendarDishes } from "@/lib/meal-calendar/server";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { AddDish } from "./AddDish";
@@ -32,17 +33,23 @@ const toChoice = (recipe: RecipeListItem): DishChoice => ({
   isDinner: isDinner(recipe),
 });
 
+/** Porsjonene som ble spist samme dag sist brukeren sa det. Forslaget neste gang. */
+const lastEating = (dishes: readonly PlannedDish[]): number | null =>
+  dishes
+    .flatMap(({ portions, leftoversOf }) => (leftoversOf ? [] : (portions.eating ?? [])))
+    .at(-1) ?? null;
+
 export async function Days({
   first,
   today,
   planned,
-  ahead,
+  near,
 }: {
   first: IsoDate;
   today: IsoDate;
   planned: readonly PlannedDish[];
-  /** Det som ligger på dagene man kan flytte til. */
-  ahead: readonly PlannedDish[];
+  /** Det som ligger på dagene man kan flytte til, og de siste dagene, for restene. */
+  near: readonly PlannedDish[];
 }) {
   const [recipes, preferences] = await Promise.all([
     loadVisibleRecipeListItems(),
@@ -54,13 +61,16 @@ export async function Days({
   });
   const choices = visible.map(toChoice).sort((a, b) => a.title.localeCompare(b.title, "nb"));
   const dishes = toCalendarDishes(planned, recipes);
+  const nearDishes = toCalendarDishes(near, recipes);
 
   return (
     <CalendarEditor
       choices={choices}
       hiddenCount={hidden.length}
-      ahead={toCalendarDishes(ahead, recipes)}
+      ahead={nearDishes.filter(({ date }) => date >= today)}
+      usualEating={lastEating(near)}
     >
+      <LeftoversToUse dishes={dishesWithLeftovers(nearDishes, today)} today={today} />
       <ol className="emd-week">
         {datesFrom(first, DAYS_SHOWN).map((date) => {
           const ofTheDay = dishes.filter((dish) => dish.date === date);

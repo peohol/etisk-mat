@@ -6,8 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   detectMissingFryingFatReviewIssues,
   detectMissingServingsReviewIssues,
+  detectUncertainEdibleWeightReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   matchChoicePayload,
+  Recipe,
   RecipeStep,
   type IngredientDataBorrow,
   type RecipeReviewDecision,
@@ -652,6 +654,75 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
       expect(await port.listAwaitingRerun()).toMatchObject([{ candidateId: CANDIDATE }]);
       // En gjeldende beslutning kan fortsatt ikke skrives over.
       expect(await port.record(decision)).toMatchObject({ ok: false });
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
+  it("leser andelen som spises på nytt fra Matvaretabellen, og binder den til linjen (#868)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const recipeFile = path.join(copy, "data", "pipeline", "recipes", "recipe-gazpacho.json");
+      const file = JSON.parse(readFileSync(recipeFile, "utf8")) as { recipe: unknown };
+      const recipe = Recipe.parse(file.recipe);
+      const line = {
+        ...recipe.ingredients[0]!,
+        displayQuantity: 1350,
+        displayUnit: "g",
+        countedUnit: undefined,
+        canonicalQuantity: 1350,
+        canonicalUnit: "g",
+        note: "med bein",
+      };
+      const changed = Recipe.parse({
+        ...recipe,
+        ingredients: [line, ...recipe.ingredients.slice(1)],
+      });
+      writeFileSync(recipeFile, JSON.stringify({ ...file, recipe: changed }));
+      const [uncertain] = detectUncertainEdibleWeightReviewIssues(
+        CANDIDATE,
+        changed,
+        new Map([[line.ingredientId, { canonicalName: "Kylling", category: "kjøtt" }]]),
+        "2026-12-28T08:00:00.000Z",
+      );
+      const issuesFile = path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`);
+      const artifact = JSON.parse(readFileSync(issuesFile, "utf8")) as { issues: unknown[] };
+      writeFileSync(
+        issuesFile,
+        JSON.stringify({ ...artifact, issues: [uncertain, ...artifact.issues] }),
+      );
+
+      const port = createWebRecipeIssuePort();
+      const propose = (structuredPayload: Record<string, unknown>) =>
+        port.preview({ issueId: uncertain!.id, action: "set_edible_weight", structuredPayload });
+      expect(await propose({ fraction: 0.74, foodId: "99.999" })).toMatchObject({ ok: false });
+      // Et oppdiktet tall blir ikke med: koden henter 74 % fra raden.
+      const proposal = {
+        issueId: uncertain!.id,
+        action: "set_edible_weight" as const,
+        structuredPayload: { fraction: 0.99, foodId: "03.332" },
+      };
+      const preview = await port.preview(proposal);
+      if (!preview.ok) throw new Error(preview.message);
+      expect(JSON.stringify(preview.preview)).toContain("74 %");
+      expect(
+        await port.record({
+          ...proposal,
+          fingerprint: preview.fingerprint,
+          notes: "Kilden sier «chicken parts».",
+          reviewedBy: "Kontroll",
+        }),
+      ).toMatchObject({ ok: true });
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        fraction: 0.74,
+        foodId: "03.332",
+        line: { ingredientId: line.ingredientId },
+      });
+      const isOpen = (await port.listOpenIssues()).some((item) => item.issueId === uncertain!.id);
+      expect(isOpen).toBe(false);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });

@@ -5,6 +5,9 @@ import { addDays, type IsoDate } from "@etisk-mat/domain";
 /** Så mange dager man kan velge mellom på oppskriftssiden. */
 export const PLANNING_DAYS = 14;
 
+/** Så langt tilbake vi leter etter retter det kan være rester av. En rett kan være laget senere enn den var planlagt. */
+export const LEFTOVER_LOOKBACK_DAYS = 14;
+
 const DAY = new Intl.DateTimeFormat("nb-NO", {
   weekday: "long",
   day: "numeric",

@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import {
   hasEstimatedQuantityNote,
+  MAX_SERVINGS,
   quantityText,
   recipeCategoryGroups,
   STEP_PHASES,
@@ -34,6 +35,7 @@ import type { ExplanationSubject, IconName, NutritionRow, SourceLike } from "@et
 import { AllergenInfo } from "@/components/AllergenInfo";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { EquipmentGroups } from "@/components/EquipmentGroups";
+import { Stepper } from "@/components/Stepper";
 import { PlanDishButton, type PlannedDays } from "@/components/calendar/PlanDishButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { measureHeight, Notes } from "@/components/layout-hooks";
@@ -604,7 +606,14 @@ export function RecipeDetail({
       {favorite ? (
         <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
       ) : null}
-      {calendar ? <PlanDishButton slug={recipe.slug} title={recipe.title} {...calendar} /> : null}
+      {calendar ? (
+        <PlanDishButton
+          slug={recipe.slug}
+          title={recipe.title}
+          servings={servings === recipe.servings ? undefined : servings}
+          {...calendar}
+        />
+      ) : null}
       <span
         className="em-faint lx-actions__hint"
         style={{ fontSize: 12.5, maxWidth: 320, lineHeight: "var(--em-leading-tight)" }}
@@ -733,41 +742,15 @@ export function RecipeDetail({
               icon="ingredient"
               id="ingredienser"
               right={
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <button
-                    type="button"
-                    className="em-sheet__close"
-                    style={{
-                      width: 30,
-                      height: 30,
-                      background: "var(--em-surface)",
-                      border: "1px solid var(--em-line-strong)",
-                    }}
-                    onClick={() => setServings((value) => Math.max(1, value - 1))}
-                    aria-label="Færre porsjoner"
-                  >
-                    <Icon name="minus" size={14} />
-                  </button>
-                  <span
-                    style={{ fontWeight: 700, fontSize: 14, minWidth: 70, textAlign: "center" }}
-                  >
-                    {servings} porsj.
-                  </span>
-                  <button
-                    type="button"
-                    className="em-sheet__close"
-                    style={{
-                      width: 30,
-                      height: 30,
-                      background: "var(--em-surface)",
-                      border: "1px solid var(--em-line-strong)",
-                    }}
-                    onClick={() => setServings((value) => value + 1)}
-                    aria-label="Flere porsjoner"
-                  >
-                    <Icon name="plus" size={14} />
-                  </button>
-                </div>
+                <Stepper
+                  text={`${servings} porsj.`}
+                  value={servings}
+                  min={1}
+                  max={Math.max(MAX_SERVINGS, recipe.servings)}
+                  size={30}
+                  labels={{ fewer: "Færre porsjoner", more: "Flere porsjoner" }}
+                  onChange={setServings}
+                />
               }
             >
               <Notes label="Tilpass til et kaloriantall">
@@ -1000,6 +983,12 @@ export function RecipeDetail({
                               <span className="em-faint" style={{ fontSize: 11 }}>
                                 {" "}
                                 · {aside}
+                              </span>
+                            ) : null}
+                            {line.edible ? (
+                              <span className="em-faint" style={{ fontSize: 11 }}>
+                                {" "}
+                                · ca. {fmtQty(line.edible.grams * scale)} g {line.edible.without}
                               </span>
                             ) : null}
                             {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}

@@ -715,7 +715,7 @@ export const ACTIONS = [
   defineAction({
     name: "nutrition_candidates",
     description:
-      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode, navn og hovedtallene per 100 g (nutrientsPer100g; null = ikke oppgitt i kilden) og målene kilden har vekt for (portions, «1 dl = 55 g»), rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen, og oppgi i match om den er samme matvare eller en stedfortreder.",
+      "Søk i Matvaretabellens katalog etter matvarer som passer en ingrediens (prøv flere søkeord: «mozzarella», «ost, mozzarella»). Du får matvarekode, navn og hovedtallene per 100 g (nutrientsPer100g; null = ikke oppgitt i kilden) målene kilden har vekt for (portions, «1 dl = 55 g») og hvor mye av varen som spises (ediblePercent, uten bein, skall og skrell; null = ikke oppgitt), rangert. Har en matvare lenderId, finnes den alt i korpuset: lån næringen med lookupKey = lenderId. Ellers fyller du næringshullet med fill_gap og lookupKey «mvt:<matvarekode>»; koden henter matvaren fra Matvaretabellen og lagrer tallene. Velg den mest generiske, rå basisvaren som tilsvarer ingrediensen, og oppgi i match om den er samme matvare eller en stedfortreder.",
     roles: ["kunnskap", "kontroll", "koordinator"],
     input: z.object({ query: z.string().trim().min(2).max(100) }).strict(),
     handler: async (ports, _caller, input) => {

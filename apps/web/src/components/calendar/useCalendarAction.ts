@@ -14,15 +14,24 @@ export function useCalendarAction() {
 
   function run<Result extends CalendarResult>(
     action: () => Promise<Result>,
-    { before, onSuccess }: { before?: () => void; onSuccess?: (result: Result) => void } = {},
+    {
+      before,
+      onSuccess,
+      onError = setError,
+    }: {
+      before?: () => void;
+      onSuccess?: (result: Result) => void;
+      /** Når feilen må vises et annet sted, fordi det som ble trykket på, kan forsvinne fra siden. */
+      onError?: (error: string) => void;
+    } = {},
   ) {
     if (pending || example) return;
     setError(null);
     startTransition(async () => {
       before?.();
       const result = await action().catch(() => null);
-      if (!result) setError(OFFLINE);
-      else if (result.error) setError(result.error);
+      if (!result) onError(OFFLINE);
+      else if (result.error) onError(result.error);
       else onSuccess?.(result);
     });
   }

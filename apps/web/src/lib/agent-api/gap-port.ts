@@ -5,6 +5,7 @@ import { ruleAllowsEnvironmentHole, ruleAllowsNotApplicable } from "./gap-rules"
 import {
   ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
+  ediblePartFor,
   isNutritionLender,
   nutritionCandidates,
 } from "@etisk-mat/matvaretabellen";
@@ -104,6 +105,11 @@ const lenderIdByFoodId = new Map(
     .map((selection) => [selection.foodId, selection.ingredientId] as const),
 );
 
+function ediblePercentOf(foodId: string): number | null {
+  const part = ediblePartFor(foodId);
+  return part ? Math.round(part.fraction * 100) : null;
+}
+
 export function createWebGapPort(): GapPort {
   return {
     listOpenGaps: loadOpenGaps,
@@ -125,6 +131,7 @@ export function createWebGapPort(): GapPort {
           lenderId: lenderIdByFoodId.get(candidate.foodId) ?? null,
           nutrientsPer100g: candidate.nutrientsPer100g,
           portions: candidate.portions,
+          ediblePercent: ediblePercentOf(candidate.foodId),
         })),
       };
     },
