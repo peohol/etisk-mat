@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-28T21:49:46.173Z",
+  "exportedAt": "2026-12-28T22:16:28.502Z",
   "source": "Datalån, gjeldende Matvaretabellen-rader, godkjente «ikke aktuelt» og slettede ingredienser (DEV-databasen), eksportert med pnpm fasit:ingrediensgrunnlag",
   "dataBorrows": [
     {
@@ -7655,6 +7655,10 @@
     },
     {
       "ingredientId": "ing-mvt-muskatnott",
+      "dimension": "environment"
+    },
+    {
+      "ingredientId": "ing-mvt-nellik",
       "dimension": "environment"
     },
     {
