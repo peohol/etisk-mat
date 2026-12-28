@@ -6,7 +6,7 @@ før appens resultat ble sammenlignet (#857). Tallene gjelder 4 porsjoner; hver 
 | Linje | Gram | kcal | Protein (g) | Salt (g) | kg CO2e | Pris (kr) |
 |---|---|---|---|---|---|---|
 | lok | 198,0 | 59,4 | 1,98 | 0,000 | 0,0990 | 7,35 |
-| kylling | 999,0 | 1068,9 | 199,80 | 1,998 | 9,8601 | 147,15 |
+| kylling | 999,0 | 1068,9 | 199,80 | 1,998 | 9,8601 | 173,90 |
 | hermetiske-tomater | 400,0 | 84,0 | 3,20 | 0,400 | 0,8360 | 16,31 |
 | tomatpure | 155,0 | 130,2 | 7,44 | 1,550 | 0,3240 | 10,96 |
 | hermetisk-sopp | 280,0 | 64,4 | 9,52 | 0,000 | 0,1484 | 24,30 |
@@ -19,14 +19,15 @@ før appens resultat ble sammenlignet (#857). Tallene gjelder 4 porsjoner; hver 
 | hvitvin | 60,0 | 41,4 | 0,06 | 0,000 | 0,1074 | 11,40 |
 | sukkerkulor | 2,9 | ikke aktuelt | ikke aktuelt | ikke aktuelt | 0,0052 | 1,02 |
 | sukker | 4,5 | 18,0 | 0,00 | 0,000 | 0,0034 | 0,17 |
-| **Per porsjon** | 527,0 | 368,1 | 55,56 | 2,585 | 2,8461 | 55,33 |
+| **Per porsjon** | 527,0 | 368,1 | 55,56 | 2,585 | 2,8461 | 62,01 |
 
-Prisspenn per porsjon: 50,49–76,14 kr.
+Prisspenn per porsjon: 57,18–85,47 kr.
 
 ## Merknader
 
 - Masse per porsjon: 527 g, uten laurbærbladet.
-- Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av hele kjøpet (1350 g), fordi beina også betales. Prisen er trolig for lav: den gjelder hel kylling med skinn, mens vekten er uten skinn. Med skinn tilsvarer kjøpet ca. 1,70 kg og 186 kr, rundt 10 kr mer per porsjon, som er innenfor prisspennet (#886).
+- Kylling: oppskriften oppgir vekt med bein. Næring og klima regnes av spiselig del (999 g), prisen av det man kjøper. Kyllingen selges med skinn, og beinet er det samme med og uten: 1350 g × 26 % bein ÷ 22 % bein = ca. 1,60 kg (Matvaretabellen 03.332 og 03.225, #886). Andelene er avrundet til hele prosent, så kjøpt vekt er omtrentlig.
+- Prisen på kyllingen ble rettet fra 147,15 til 173,90 kr da regelen for skinn kom (#886). Regnestykket er kontrollert av Kunnskap i saken.
 - Klima for kylling: Poore & Nemecek gjelder kjøtt uten bein, så tallet ganges med spiselig del.
 - Salt, pepper, oregano og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).
 - Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.

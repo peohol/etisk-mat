@@ -101,6 +101,7 @@ describe("kassalapp prisliste-snapshot", () => {
       [b.ingredientId, { id: b.ingredientId } as Ingredient],
     ]);
     const result = estimateRecipePricePerServing({
+      soldFractionByFoodId: new Map(),
       recipe,
       ingredientsById,
       evidenceByIngredientId: kassalappPriceEvidenceByIngredientId,

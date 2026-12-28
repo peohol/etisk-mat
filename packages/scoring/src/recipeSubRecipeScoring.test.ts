@@ -221,12 +221,14 @@ describe("recipeHealthScoreV2 – underoppskrift-wiring", () => {
 describe("estimateRecipePricePerServing – underoppskrift-wiring", () => {
   it("gir samme kostnad som inlinet når recipesById oppgis (skala 1)", () => {
     const withSub = estimateRecipePricePerServing({
+      soldFractionByFoodId: new Map(),
       recipe: parentWithSub,
       ingredientsById,
       evidenceByIngredientId,
       recipesById,
     });
     const inlined = estimateRecipePricePerServing({
+      soldFractionByFoodId: new Map(),
       recipe: parentInlined,
       ingredientsById,
       evidenceByIngredientId,
@@ -238,6 +240,7 @@ describe("estimateRecipePricePerServing – underoppskrift-wiring", () => {
   it("masse-skalerer kostnaden når foreldreretten bruker en halv batch", () => {
     const half = recipe("recipe-guac", [gramLine("ing-pico", 100, { subRecipeId: "recipe-pico" })]);
     const halfPrice = estimateRecipePricePerServing({
+      soldFractionByFoodId: new Map(),
       recipe: half,
       ingredientsById,
       evidenceByIngredientId,

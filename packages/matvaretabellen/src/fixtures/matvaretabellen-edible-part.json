@@ -3,7 +3,7 @@
     "sourceRecordId": "src-matvaretabellen",
     "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
     "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
-    "retrievedAt": "2026-12-26T06:33:41.802Z",
+    "retrievedAt": "2026-12-28T06:32:01.513Z",
     "foodsWithoutValue": [
       "03.003",
       "03.237",
@@ -1359,7 +1359,8 @@
     },
     "03.246": {
       "percent": 70,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.007"
     },
     "03.249": {
       "percent": 100,
@@ -1443,7 +1444,8 @@
     },
     "03.292": {
       "percent": 66,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.006"
     },
     "03.302": {
       "percent": 100,
@@ -1527,15 +1529,18 @@
     },
     "03.332": {
       "percent": 74,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.225"
     },
     "03.333": {
       "percent": 82,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.330"
     },
     "03.334": {
       "percent": 66,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.331"
     },
     "03.345": {
       "percent": 100,
@@ -1607,7 +1612,8 @@
     },
     "03.392": {
       "percent": 74,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.244"
     },
     "03.393": {
       "percent": 85,
@@ -1615,7 +1621,8 @@
     },
     "03.394": {
       "percent": 82,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.393"
     },
     "03.395": {
       "percent": 68,
@@ -1623,7 +1630,8 @@
     },
     "03.396": {
       "percent": 65,
-      "sourceId": "219"
+      "sourceId": "219",
+      "withSkinFoodId": "03.395"
     },
     "03.397": {
       "percent": 100,

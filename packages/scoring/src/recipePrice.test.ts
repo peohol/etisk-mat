@@ -97,6 +97,7 @@ function run(
     recipe: recipeOf(lines, servings),
     ingredientsById,
     evidenceByIngredientId,
+    soldFractionByFoodId: new Map(),
     ...options,
   });
 }

@@ -35,7 +35,8 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * for en hel butikkvare deles på matvarens spiselige andel (`ediblePrice` i domenet). Kan prisen ikke
  * rettes fordi andelen eller merket på varen mangler, brukes den som den er, og ingrediensen står i
  * `uncorrectedPriceIngredientIds`. Er vekten i oppskriften oppgitt med bein eller skall, prises vekten man
- * kjøper (issue #868, `recipe-price@1.3.0`).
+ * kjøper (issue #868, `recipe-price@1.3.0`), med skinnet når oppskriften bruker kjøttet uten (issue #886,
+ * `recipe-price@1.4.0`).
  *
  * Dekningsgate (ADR 20261214-0rc7): kr/porsjon gis bare når minst 90 % av rettens masse er løst og
  * minst 90 % av den løste massen har pris (samme gate som energigrunnlaget). Under terskelen er
@@ -57,6 +58,8 @@ export interface RecipePriceInput {
    * uten observasjon prises fra prisbeviset alene, og da er det ukjent om varen er hel.
    */
   priceByIngredientId?: ReadonlyMap<string, EdiblePriceInput>;
+  /** Spiselig andel av varen slik den selges, per matvarekode (`soldEdibleFractionByFoodId`). */
+  soldFractionByFoodId: ReadonlyMap<string, number>;
   /** Laveste dekning (masse og pris etter masse) for å gi kr/porsjon. Standard 0,9. */
   minCoverage?: number;
   /**
@@ -168,16 +171,17 @@ export function estimateLinePrice(input: {
     Pick<Ingredient, "edibleFraction" | "gramPerPiece" | "gramPerCountedUnit"> | undefined;
   evidence: EvidenceItem[];
   price?: EdiblePriceInput;
+  soldFractionByFoodId: ReadonlyMap<string, number>;
 }): LinePrice | undefined {
   const { line, grams } = input;
   const perGram = findPricePerGram(input.evidence, line.ingredientId);
   if (perGram === undefined) return undefined;
   const price: EdiblePriceInput = input.price ?? { nokPerKg: perGram * 1000, basis: "weight" };
-  // `grams` er spiselig vekt. Oppgir linjen vekten med bein, er den regnet om med linjens andel, og med
-  // samme andel i kiloprisen blir en hel vare priset etter vekten man kjøper (#868).
+  // `grams` er spiselig vekt. Delt på andelen av varen som spises, blir en hel vare priset etter vekten man
+  // kjøper, også når oppskriften oppgir vekten med bein (#868, #886).
   const { nokPerKg, nokPerKgLow, nokPerKgHigh, gap } = ediblePrice(
     price,
-    lineEdibleFraction(line, input.ingredient),
+    lineEdibleFraction(line, input.ingredient, input.soldFractionByFoodId),
   );
   const kg = grams / 1000;
   return {
@@ -231,6 +235,7 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
       ingredient: ingredientsById.get(l.ingredientId),
       evidence: evidenceByIngredientId.get(l.ingredientId) ?? [],
       price: input.priceByIngredientId?.get(l.ingredientId),
+      soldFractionByFoodId: input.soldFractionByFoodId,
     });
     if (linePrice === undefined) {
       if (notApplicable.has(l.ingredientId)) {

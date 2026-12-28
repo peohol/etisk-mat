@@ -866,7 +866,7 @@ export default async function IngredientDetailPage({
                 {ediblePrice ? (
                   <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {ediblePrice.kind === "corrected"
-                      ? `Prisen gjelder hel vare. Omtrent ${ediblePrice.ediblePercent} % er spiselig (Matvaretabellen), så oppskriftene regner med ca. ${formatNok(ediblePrice.nokPerKg)} kr per kilo spiselig vare.`
+                      ? `Prisen gjelder hel vare. Omtrent ${ediblePrice.ediblePercent} % er spiselig (regnet fra Matvaretabellen), så oppskriftene regner med ca. ${formatNok(ediblePrice.nokPerKg)} kr per kilo spiselig vare.`
                       : "Vi vet ikke hvor mye av varen som er skall, stein eller lignende. Oppskriftene bruker derfor kiloprisen som den er."}
                   </p>
                 ) : null}
