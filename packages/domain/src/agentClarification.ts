@@ -74,6 +74,8 @@ export type ClarificationScope = z.infer<typeof ClarificationScope>;
  * - `bread_oil_estimate`: det samme for olje som helles over brød (ADR 0184 pkt. 16).
  * - `dish_oil_estimate`: olje som dryppes over en salat eller en annen ferdig rett uten oppgitt mengde,
  *   regnes av koden som en fast mengde per porsjon, og merkes som anslag (ADR 0184 pkt. 17).
+ * - `oven_fat_estimate`: smør og olje som smøres på eller blandes med mat som stekes i ovnen, regnes ut av
+ *   koden med samme tall som for stekepanne, og merkes som anslag (ADR 0184 pkt. 18).
  * - `coating_adherence`: av mel og strø maten vendes i, regnes bare det som fester seg, med andeler fra
  *   Matvaretabellen (#869).
  */
@@ -94,6 +96,7 @@ export const ClarificationGrant = z.enum([
   "cooking_fat_estimate",
   "bread_oil_estimate",
   "dish_oil_estimate",
+  "oven_fat_estimate",
   "coating_adherence",
 ]);
 export type ClarificationGrant = z.infer<typeof ClarificationGrant>;

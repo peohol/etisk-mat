@@ -87,6 +87,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#869](https://github.com/peohol/etisk-mat/issues/869),
       [ADR 20261228-v9z5](docs/adr/20261228-v9z5-av-panering-regnes-bare-det-som-fester-seg.md)). For kjøtt og
       annen mat mangler en kilde, så der teller alt.
+- [x] Ris og annet tilbehør «til servering» får kildens porsjon per person, og olje på mat i ovnen regnes ut etter
+      egen tillatelse ([#900](https://github.com/peohol/etisk-mat/issues/900), ADR 0184 pkt. 8 og 18). Leseren ser
+      at en standardporsjon er et anslag ([#770](https://github.com/peohol/etisk-mat/issues/770)).
 - [x] Avvik fra kilden registreres av Dev og rettes av agentene med uavhengig kontroll
       ([#881](https://github.com/peohol/etisk-mat/issues/881),
       [ADR 20261228-8nc8](docs/adr/20261228-8nc8-avvik-fra-kilden-registreres-av-dev-og-rettes-gjennom-agentk.md)).

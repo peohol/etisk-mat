@@ -14,6 +14,7 @@ import type {
   Ingredient,
   IngredientDataBorrow,
   NutritionMatch,
+  ServingPortion,
 } from "@etisk-mat/domain";
 import {
   dropBorrowsFromDeletedLenders,
@@ -22,6 +23,7 @@ import {
 } from "@etisk-mat/domain";
 import {
   applySnapshotPieceWeights,
+  corpusServingPortions,
   matvaretabellenImport,
   INGREDIENT_DATA_BORROWS,
   type NutritionSnapshotData,
@@ -110,6 +112,8 @@ export interface BorrowExpansion {
    * for ingredienser som selv mangler den.
    */
   snapshotPieceWeightsByIngredientId: ReadonlyMap<string, SnapshotPieceWeights>;
+  /** Kildens eget mål «porsjon» for ingrediensen, fra raden den selv bruker (#900). */
+  servingPortionByIngredientId: ReadonlyMap<string, ServingPortion>;
   /**
    * Spiselig andel (issue #645) fra ingrediensen næringen er lånt fra, ellers fra den lagrede raden.
    */
@@ -173,7 +177,11 @@ export function expandBorrowsFor(
   const snapshotPieceWeightsByIngredientId = new Map<string, SnapshotPieceWeights>();
   const standInFoodNameByIngredientId = new Map<string, string>();
   const snapshotMassSourcesByIngredientId = new Map<string, SnapshotMassSource[]>();
+  const servingPortionByIngredientId = new Map(corpusServingPortions);
   for (const snapshot of nutritionSnapshots) {
+    if (snapshot.servingPortion && !servingPortionByIngredientId.has(snapshot.ingredientId)) {
+      servingPortionByIngredientId.set(snapshot.ingredientId, snapshot.servingPortion);
+    }
     // Næringsraden kommer først, så en lånt vekt (#723) fyller bare det den ikke har.
     if (snapshot.gramPerPiece !== undefined || snapshot.gramPerCountedUnit !== undefined) {
       snapshotPieceWeightsByIngredientId.set(
@@ -231,6 +239,7 @@ export function expandBorrowsFor(
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,
     snapshotPieceWeightsByIngredientId,
+    servingPortionByIngredientId,
     edibleFractionByIngredientId,
     snapshotMassSourcesByIngredientId,
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {

@@ -410,7 +410,10 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    på, brettes inn eller tilsettes etterpå); `not_derived_quantity` oppgir tallet
    (ADR 0184 pkt. 13). Olje som helles over brød, regnes ut på samme måte med `use: "bread_drizzle"` og
    brødet i `positions` (pkt. 16). Olje som dryppes over en salat eller en annen ferdig rett, er 5 g per
-   porsjon: `use: "dish_drizzle"` uten `positions` (pkt. 17). Slik olje godtas ikke uten mengde. Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
+   porsjon: `use: "dish_drizzle"` uten `positions` (pkt. 17). Slik olje godtas ikke uten mengde. Olje eller
+   smør som smøres på eller blandes med mat som stekes i ovnen, regnes som i panne med `use: "oven_baking"`,
+   men krever en regel med `oven_fat_estimate` (pkt. 18). Er maten panert, tas også melet, det som er blandet i
+   det, og strøet med i `positions`; koden regner bare det som fester seg. Olje til frityr regner koden ut fra opptaket i retten eller nærmeste lignende rett
    (`FRYING_OIL_UPTAKE_STUDIES`); mangler tallet for retten, gis oppgaven fra seg som `blocked` med et Issue
    til Dev med kilde og regnestykke per 100 g rå vekt (ADR 0184 pkt. 11). Blokkerende
    problemer kan ikke avvises. `set_servings` brukes når kilden ikke oppgir antall porsjoner

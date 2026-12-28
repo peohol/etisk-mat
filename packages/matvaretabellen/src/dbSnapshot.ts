@@ -4,10 +4,16 @@ import {
   proxyNutritionConfidence,
   standInEdibleFraction,
   type EvidenceItem,
+  type ServingPortion,
 } from "@etisk-mat/domain";
 import { SnapshotRow } from "./rawSchema";
 import { MATVARETABELLEN_SOURCE_RECORD_ID } from "./sourceInfo";
-import { faoSourcedDensityFor, mapRowWithSelection, type RowImport } from "./mapFood";
+import {
+  faoSourcedDensityFor,
+  mapRowWithSelection,
+  servingPortionOf,
+  type RowImport,
+} from "./mapFood";
 import { buildAcquiredRow, inferCategory, mergeSourceCodes, slugify } from "./acquireFood";
 import { fetchFoodsCatalogue, fetchSourceCodes, type FetchCatalogueOptions } from "./api";
 import { headlineNutrients } from "./foodNutrients";
@@ -130,6 +136,8 @@ export interface NutritionSnapshotData {
   edibleFraction?: number;
   /** Navnet på matvaren når den er en stedfortreder for ingrediensen (#683). */
   standInFoodName?: string;
+  /** Matvarens eget mål «porsjon». Aldri fra en stedfortreder (#900). */
+  servingPortion?: ServingPortion;
   /** Kilden til `densityGramPerMl` og `gramPerPiece`, for de av dem raden gir. */
   massSources: SnapshotMassSource[];
 }
@@ -247,8 +255,10 @@ export function nutritionSnapshotData(
       massSources,
     };
   }
+  const servingPortion = servingPortionOf(snapshot.row);
   return {
     evidence,
+    ...(servingPortion ? { servingPortion } : {}),
     ...(mapped.ingredient.densityGramPerMl !== undefined
       ? { densityGramPerMl: mapped.ingredient.densityGramPerMl }
       : {}),

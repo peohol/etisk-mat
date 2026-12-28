@@ -196,6 +196,7 @@
         "displayUnit": "g",
         "canonicalQuantity": 160,
         "canonicalUnit": "g",
+        "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person",
         "section": "Garnityr",
         "optional": false,
         "form": "i terninger, stekt sprø",

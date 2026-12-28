@@ -214,6 +214,8 @@ export function describeRecipe(recipe: Recipe, names: CandidateIngredientNames):
       note: line.note ?? null,
       optional: line.optional,
       unspecifiedQuantity: line.unspecifiedQuantity === true,
+      ...(line.unspecifiedAccepted ? { unspecifiedAccepted: true as const } : {}),
+      ...(line.coating ? { coating: line.coating.role } : {}),
       section: line.section ?? null,
       ...(line.gramPerServing ? { gramPerServing: line.gramPerServing } : {}),
       ...(line.sourceLines ? { sourceLines: line.sourceLines } : {}),
@@ -690,10 +692,13 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       // Samme deterministiske oppslag som pipelinen bruker for masse (Matvaretabellen, ellers FAO).
       // Mangler ingrediensen egen tetthet, brukes et godkjent datalån (ADR 0130/0131), som i visningen.
       const facts = lookupMassFacts(line.ingredientId, line.name);
+      const { borrowedDensityByIngredientId, servingPortionByIngredientId } =
+        await loadActiveBorrowExpansion();
       const borrowed =
         facts?.densityGramPerMl === undefined
-          ? (await loadActiveBorrowExpansion()).borrowedDensityByIngredientId.get(line.ingredientId)
+          ? borrowedDensityByIngredientId.get(line.ingredientId)
           : undefined;
+      const servingPortion = servingPortionByIngredientId.get(line.ingredientId);
       const gramPerPiece = facts?.gramPerPiece;
       const gramPerCountedUnit = facts?.gramPerCountedUnit;
       const densityGramPerMl = facts?.densityGramPerMl ?? borrowed?.value;
@@ -702,7 +707,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         gramPerPiece === undefined &&
         !gramPerCountedUnit &&
         densityGramPerMl === undefined &&
-        gramPerBreadSlice === undefined
+        gramPerBreadSlice === undefined &&
+        servingPortion === undefined
       ) {
         return null;
       }
@@ -711,6 +717,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
         ...(gramPerBreadSlice !== undefined ? { gramPerBreadSlice } : {}),
+        ...(servingPortion ? { servingPortion } : {}),
         sourceFoodName:
           facts?.matchedFoodName ?? (borrowed ? `tetthet lånt fra ${borrowed.fromId}` : line.name),
       };

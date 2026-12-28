@@ -239,6 +239,15 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     expect(wrong).toEqual([]);
   });
 
+  it("viser en mengde per person som et anslag (#770)", () => {
+    const wrong = committed.flatMap(({ recipe }) =>
+      recipe.ingredients
+        .filter((line) => line.gramPerServing !== undefined && !hasEstimatedQuantityNote(line))
+        .map((line) => `${recipe.id}: ${line.ingredientId}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
   it("har bare mengder kilden oppgir, utenom dem som er avgjort", () => {
     const wrong = imported.flatMap(({ recipe, extract, issues }) =>
       [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()]

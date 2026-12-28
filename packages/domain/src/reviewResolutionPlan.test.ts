@@ -128,6 +128,32 @@ describe("planReviewResolutions", () => {
     expect(detectRecipeShapeReviewIssues("cand-1", set.recipe.ingredients, TS)).toEqual([]);
   });
 
+  it("en standardporsjon får notatet som viser leseren at den er et anslag (#770)", () => {
+    const recipe = makeRecipe([
+      line({
+        ingredientId: "ing-pitabrod",
+        unspecifiedQuantity: true,
+        note: "til servering",
+        sourceLines: ["Pita bread"],
+      }),
+    ]);
+    const issue = shapeIssue("ill_defined_quantity", 0, "ing-pitabrod");
+    const quantity = { displayQuantity: 75 * recipe.servings, displayUnit: "g" };
+    const plan = (structuredPayload: Record<string, unknown>) =>
+      planReviewResolutions(
+        recipe,
+        [issue],
+        [resolution(issue.id, "set_quantity", { structuredPayload })],
+        NOW,
+      ).recipe.ingredients[0];
+    expect(plan({ ...quantity, gramPerServing: 75 })).toMatchObject({
+      ...quantity,
+      gramPerServing: 75,
+      note: "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+    });
+    expect(plan(quantity)).toMatchObject({ note: "til servering" });
+  });
+
   it("set_quantity setter enheten på en stk-linje som mangler den, men bytter den aldri (ADR 0184)", () => {
     const loaf = line({
       ingredientId: "ing-mvt-loff",

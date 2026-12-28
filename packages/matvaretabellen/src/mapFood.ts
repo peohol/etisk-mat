@@ -6,6 +6,7 @@ import {
   IngredientCategory,
   ML_PER_SS,
   ML_PER_TS,
+  type ServingPortion,
 } from "@etisk-mat/domain";
 import { resolveSourcedDensity, type SourcedDensity } from "@etisk-mat/density";
 import {
@@ -535,6 +536,22 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
     }
   }
   return facts;
+}
+
+/**
+ * Matvarens eget mål «porsjon» (ris: 55 g tørr), til standardporsjonen (ADR 0184 pkt. 8, #900). `undefined` når
+ * raden også har vekt per stykk eller del («skive»): da er det den som er porsjonen.
+ */
+export function servingPortionOf(row: SnapshotRow): ServingPortion | undefined {
+  const weights = resolvePortionMassFacts(row.portions);
+  if (weights.some(({ field }) => field !== "densityGramPerMl")) return undefined;
+  const portions = (row.portions ?? []).filter(
+    ({ portionName, unit, quantity }) =>
+      portionName.trim().toLowerCase() === "porsjon" && unit === "g" && quantity > 0,
+  );
+  return portions.length === 1
+    ? { grams: portions[0]!.quantity, foodName: row.raw.foodName }
+    : undefined;
 }
 
 /**

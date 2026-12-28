@@ -4,7 +4,7 @@ import { displayToCanonical } from "./units";
  * Standardporsjon for tilbehør «til servering» (ADR 0184 pkt. 8). Når redaksjonen har bestemt at
  * tilbehør uten mengde skal få én kildebelagt standardporsjon per person, regner koden ut mengden i gram
  * fra ingrediensens masse-faktatall (Matvaretabellens porsjonsmål): én telt del («skive») eller ett
- * stykke per porsjon. Aldri fra en LLM (prinsipp 9). Ren funksjon.
+ * stykke per porsjon, ellers kildens eget mål «porsjon» (ris: 55 g tørr). Aldri fra en LLM (prinsipp 9). Ren funksjon.
  */
 
 /** Kildebelagte vekter for én enhet av ingrediensen (samme form som masse-faktaoppslaget gir). */
@@ -12,6 +12,14 @@ export interface PortionMassFacts {
   gramPerPiece?: number;
   gramPerCountedUnit?: Record<string, number>;
   densityGramPerMl?: number;
+  /** Kildens eget mål «porsjon», bare fra matvareraden ingrediensen selv bruker (#900). */
+  servingPortion?: ServingPortion;
+}
+
+/** Kildens mål «porsjon» for en matvare, med navnet på matvaren målet er hentet fra. */
+export interface ServingPortion {
+  grams: number;
+  foodName: string;
 }
 
 export interface StandardServingPortion {
@@ -19,8 +27,10 @@ export interface StandardServingPortion {
   grams: number;
   /** Vekten av én porsjonsenhet, i gram. */
   gramPerServing: number;
-  /** Porsjonsenheten («skive», «stk»), for forklaring og kontroll. */
+  /** Porsjonsenheten («skive», «stk», «porsjon»), for forklaring og kontroll. */
   unitLabel: string;
+  /** Matvaren målet «porsjon» er hentet fra. Mangler når porsjonen er en del eller et stykke. */
+  foodName?: string;
 }
 
 /** Mengden i hele gram når hver porsjon får `gramPerServing`. */
@@ -30,8 +40,9 @@ export function gramsForServings(gramPerServing: number, servings: number): numb
 
 /**
  * Én porsjonsenhet per person. En telt del (f.eks. «skive») går foran et helt stykke, fordi den er den
- * minste naturlige porsjonen. Flere mulige delenheter er tvetydig, og da gir funksjonen `null` (et
- * menneske avgjør), som også når ingen vekt finnes.
+ * minste naturlige porsjonen. Kildens mål «porsjon» brukes bare når varen verken har del eller stykke. Flere
+ * mulige delenheter er tvetydig, og da gir funksjonen `null` (et menneske avgjør), som også når ingen vekt
+ * finnes.
  */
 export function standardServingPortion(
   facts: PortionMassFacts | null | undefined,
@@ -45,10 +56,17 @@ export function standardServingPortion(
   if (counted.length === 1) unit = counted[0];
   else if (counted.length === 0 && facts.gramPerPiece !== undefined && facts.gramPerPiece > 0) {
     unit = ["stk", facts.gramPerPiece];
+  } else if (counted.length === 0 && facts.servingPortion && facts.servingPortion.grams > 0) {
+    unit = ["porsjon", facts.servingPortion.grams];
   }
   if (!unit) return null;
   const [unitLabel, gramPerServing] = unit;
-  return { grams: gramsForServings(gramPerServing, servings), gramPerServing, unitLabel };
+  return {
+    grams: gramsForServings(gramPerServing, servings),
+    gramPerServing,
+    unitLabel,
+    ...(unitLabel === "porsjon" ? { foodName: facts.servingPortion!.foodName } : {}),
+  };
 }
 
 /**

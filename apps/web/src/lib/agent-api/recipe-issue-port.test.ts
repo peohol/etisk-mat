@@ -960,6 +960,20 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     expect(facts?.gramPerBreadSlice).toBe(5);
   });
 
+  it("oppgir matvarens egen porsjon når den verken har del eller stykke (#900)", async () => {
+    const { servingPortion } = (await createWebRecipeIssuePort().portionMassFacts!({
+      ingredientId: "ing-mvt-bulgurgryn",
+      name: "Bulgur",
+    }))!;
+    expect(servingPortion?.grams).toBe(75);
+    const loaf = await createWebRecipeIssuePort().portionMassFacts!({
+      ingredientId: "ing-mvt-loff",
+      name: "Loff",
+    });
+    expect(loaf).not.toHaveProperty("servingPortion");
+    expect(loaf?.gramPerCountedUnit?.skive).toBe(40);
+  });
+
   it("tar med vekten linjen har i gram, men ikke et volum (ADR 0184 pkt. 14 og 16)", () => {
     const line = { ingredientId: "ing-mvt-loff", displayQuantity: 1, optional: false };
     const recipe = {

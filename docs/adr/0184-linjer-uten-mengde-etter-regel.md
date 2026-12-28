@@ -60,6 +60,16 @@ regnes med i skårene.
    Kontrolløren får regelen og utregningen (`derivedQuantity`) i kontrolloppgaven. Regel de91d7cf, som
    var avgjort med fritekst uten valgt svar, fikk valgt svar 1 og tillatelsen med migrasjon
    20261209985000.
+
+   **Ris og annet uten del eller stykke (tillegg 2026-12-28, #900).** Repo-eier valgte det samme for ris og
+   annet tilbehør «til servering». Har varen verken del eller stykke, bruker koden matvarens eget mål
+   «porsjon» (ris 55 g tørr). Målet leses bare fra raden ingrediensen selv bruker, aldri fra en
+   stedfortreder eller en rad som er lånt for vekten. Har varen del eller stykke, er valget som før.
+
+   **Leseren ser at det er et anslag (tillegg 2026-12-28, #770).** Linjen får notatet «anslått mengde (kilden
+   oppgir ingen), én vanlig porsjon per person» (`standardPortionNote`), så mengden vises med «ca.» på
+   oppskriftssiden, i matlagingsmodus og til brukerens egen KI-agent. Linjene som fantes, er rettet i filene
+   og med migrasjon 20261228140000.
 9. **Relative mengder (tillegg 2026-12-10).** Svaret «La systemet regne ut» på regel 52df4004 gir
    `grants: ["relative_quantity"]` (migrasjon 20261210010000). Agenten foreslår `set_quantity` i gram med
    `relativeToPosition` (linjen mengden er regnet fra; lagres ikke på linjen). Koden leser selv både
@@ -144,8 +154,8 @@ regnes med i skårene.
     eller er valgfritt, eller når en annen linje også er fett til steking (tallet gjelder alt fettet
     samlet). Annet fett regelen gjelder for, men der linjen ikke sier hva det brukes til, navngis i
     forslaget (`otherFats`): agenten og kontrolløren leser stegene og stopper hvis det går i samme panne.
-    Steking i ovn og fett til å smøre en form er ikke med i regelen; det må agenten og kontrolløren lese av
-    stegene. Endres mengden av det som stekes etterpå, regnes ikke stekefettet om av seg selv. En linje
+    Steking i ovn har egen regel (pkt. 18), og fett til å smøre en form er ikke med; det må agenten og
+    kontrolløren lese av stegene. Endres mengden av det som stekes etterpå, regnes ikke stekefettet om av seg selv. En linje
     med åpent spørsmål om ingredienskoblingen kan brukes når det lagrede svaret bare bekrefter den
     ingrediensen linjen har (ADR 0117), fordi linjen da ikke endres.
 
@@ -207,6 +217,21 @@ regnes med i skårene.
       uten mengde, og det samme kan olje «etter smak».
     - Caprese var publisert med oljen uten mengde. Problemet er åpnet på nytt (`context.reopenedAt`), så linjen
       får vanlig oppgave, kontroll og ny kjøring.
+
+18. **Olje og smør på mat som stekes i ovnen (tillegg 2026-12-28, #900).** Repo-eier valgte 3 g per 100 g mat,
+    det samme som for stekepanne (pkt. 13). Tallet er målt i panne og er mer usikkert for ovn, og det står i
+    forslaget. Regelen får en egen tillatelse, `grants: ["oven_fat_estimate"]`, og agenten bruker
+    `use: "oven_baking"` med maten i `positions`. Uten tillatelsen avvises forslaget med `no_rule`; regelen for
+    stekepanne gir ikke lov. Den gjelder fett som smøres på eller blandes med maten, ikke fett til å smøre en
+    form, og ikke olje over en ferdig rett (pkt. 17). Resten er som i pkt. 13. Nytt for begge:
+    - Er maten panert, må melet, det som er blandet i det, og strøet være med, og bare det som fester seg,
+      teller (#869, ADR 20261228-v9z5), som i næringen. Er andelen ukjent, er fettet ukjent. Er det ikke
+      avgjort hva som er panering, venter forslaget (`reference_unsettled`).
+    - En linje som er godkjent uten mengde (sitronsaft), holdes utenfor og vises i `notCounted`. En linje
+      uten mengde som ikke er godkjent, gir fortsatt ingen mengde.
+
+    Eksempel: 672 g laks med 96 g mel, salt, pepper og panko som fester seg, er 768 g. 768 × 3 % / 0,99 = 23 g
+    olivenolje.
 
 ## Konsekvenser
 
