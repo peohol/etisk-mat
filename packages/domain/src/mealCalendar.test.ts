@@ -63,7 +63,7 @@ describe("å flytte og bytte dag", () => {
     leftoversOf: null,
     ...change,
   });
-  const cooked = { id: "c", on: TUESDAY, used: 0 };
+  const cooked = { id: "c", on: TUESDAY, used: 0, feedback: null };
   const leftoversOf = { dishId: "gryte", date: TODAY, cooked: null, eaten: null };
   const pizza = dish("pizza", THURSDAY);
   const soup = dish("suppe", TUESDAY);

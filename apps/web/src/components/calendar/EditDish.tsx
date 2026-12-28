@@ -16,7 +16,7 @@ import {
   type SeenDish,
 } from "@etisk-mat/domain";
 import { Icon, Sheet, type IconName } from "@etisk-mat/ui";
-import { lockDish, moveDishes, removeDish, replaceDish } from "@/app/kalender/actions";
+import { blockDish, lockDish, moveDishes, removeDish, replaceDish } from "@/app/kalender/actions";
 import { formatDay, PLANNING_DAYS, relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
 import { useCalendarEditor } from "./CalendarEditor";
@@ -73,6 +73,18 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
         announce({
           text: `${title} er byttet ut med ${choice.title}.`,
           undo: () => replaceDish({ ...seen, recipeId: choice.id }, dish.recipeId),
+        });
+      },
+      onError,
+    });
+
+  const block = () =>
+    run(() => blockDish(dish.recipeId, true), {
+      onSuccess: () => {
+        close();
+        announce({
+          text: `${title} blir ikke foreslått igjen.`,
+          undo: () => blockDish(dish.recipeId, false),
         });
       },
       onError,
@@ -145,6 +157,15 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
                   }
                 />
               )}
+              {recipe && !leftoversOf ? (
+                <MenuItem
+                  icon="ban"
+                  label="Ikke foreslå igjen"
+                  hint="Retten blir liggende her, men vises ikke lenger når du velger rett. Du finner den med søk."
+                  disabled={pending}
+                  onClick={block}
+                />
+              ) : null}
               {dish.locked ? null : (
                 <MenuItem
                   icon="close"

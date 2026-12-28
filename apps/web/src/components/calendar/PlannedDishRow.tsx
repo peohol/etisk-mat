@@ -22,6 +22,7 @@ import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { portionCount } from "@/lib/format-servings";
 import { relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
+import { EditFeedback, FeedbackSummary } from "./CookedFeedback";
 import { dishTitle } from "./dish-title";
 import { EditDish } from "./EditDish";
 import { EditPortions } from "./EditPortions";
@@ -120,14 +121,26 @@ export function PlannedDishRow({
           </span>
         ) : null}
         {note ? <span className="emd-dish__meta">{note}</span> : null}
+        {editable && dish.cooked?.feedback && doneOn ? (
+          <FeedbackSummary feedback={dish.cooked.feedback} />
+        ) : null}
         {dish.cooked && doneOn && recipe ? (
-          <button
-            type="button"
-            className="em-linkbtn emd-dish__small emd-dish__portions"
-            onClick={() => setEditingPortions(true)}
-          >
-            Porsjoner og rester
-          </button>
+          <div className="emd-dish__links">
+            <button
+              type="button"
+              className="em-linkbtn emd-dish__small"
+              onClick={() => setEditingPortions(true)}
+            >
+              Porsjoner og rester
+            </button>
+            {editable ? (
+              <EditFeedback
+                title={recipe.title}
+                cookedId={dish.cooked.id}
+                saved={dish.cooked.feedback}
+              />
+            ) : null}
+          </div>
         ) : null}
       </div>
       {doneOn ? null : (

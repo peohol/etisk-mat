@@ -1,11 +1,15 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  hasFeedback,
   PlannedDish,
+  type DishFeedback,
   type DishMove,
   type IsoDate,
   type LeftoverMeal,
   type Portions,
+  type SavedFeedback,
   type SeenDish,
   type SeenPortions,
 } from "@etisk-mat/domain";
@@ -42,6 +46,26 @@ export interface MealCalendarStore {
   /** Registrerer rester som spist eller kastet. */
   useLeftovers(use: LeftoverUse): Promise<{ outcome: ChangeOutcome; useId?: string }>;
   undoLeftoverUse(useId: string): Promise<void>;
+  settings(): Promise<CalendarSettings>;
+  setTracking(on: boolean): Promise<void>;
+  /**
+   * Lagrer notatet om en matlaging. `seenVersion` er notatet brukeren så, eller null når det ikke fantes noe. Et tomt
+   * notat slettes. Svarer med den nye versjonen.
+   */
+  saveFeedback(
+    cookedId: string,
+    seenVersion: string | null,
+    feedback: DishFeedback,
+  ): Promise<{ outcome: ChangeOutcome; version: string | null }>;
+  /** «Ikke foreslå igjen», og tilbake. */
+  setBlocked(recipeId: string, blocked: boolean): Promise<void>;
+}
+
+export interface CalendarSettings {
+  /** Brukeren har valgt å føre statistikk etter matlagingen. Av til de slår det på. */
+  tracksCooking: boolean;
+  /** Oppskriftene som ikke skal foreslås, sist valgte først. */
+  blockedRecipeIds: string[];
 }
 
 export interface LeftoverUse {
@@ -56,8 +80,12 @@ export interface LeftoverUse {
 const DISHES = "planned_dishes";
 const PREPARATIONS = "preparations";
 const LEFTOVER_USES = "leftover_uses";
+const SETTINGS = "meal_calendar_settings";
+const FEEDBACK = "dish_feedback";
+const BLOCKS = "dish_blocks";
 const COLUMNS = `id, planned_on, meal, recipe_id, locked, servings, eating_servings, leftovers_of,
-  preparations (id, cooked_on, made_servings, eaten_servings, leftover_uses (servings)),
+  preparations (id, cooked_on, made_servings, eaten_servings, leftover_uses (servings),
+    dish_feedback (minutes, difficulty, taste, version)),
   leftover_uses (id, used_on)`;
 const UNIQUE_VIOLATION = "23505";
 const FOREIGN_KEY_VIOLATION = "23503";
@@ -92,6 +120,7 @@ interface CookedRow {
   made_servings: number | null;
   eaten_servings: number | null;
   leftover_uses: { servings: number }[];
+  dish_feedback: AtMostOne<Record<keyof SavedFeedback, unknown>>;
 }
 
 interface EatenRow {
@@ -141,6 +170,7 @@ function toDish(row: DishRow, related: readonly DishRow[]): PlannedDish {
           id: cooked.id,
           on: cooked.cooked_on,
           used: cooked.leftover_uses.reduce((sum, { servings }) => sum + servings, 0),
+          feedback: first(cooked.dish_feedback) ?? null,
         }
       : null,
     portions: {
@@ -298,6 +328,59 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
         .eq("user_id", userId)
         .eq("id", useId);
       check("Angring av brukte rester", error);
+    },
+
+    async settings() {
+      const [settings, blocks] = await Promise.all([
+        client.from(SETTINGS).select("tracks_cooking").eq("user_id", userId).maybeSingle(),
+        client
+          .from(BLOCKS)
+          .select("recipe_id")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
+      ]);
+      check("Henting av valgene for kalenderen", settings.error ?? blocks.error);
+      return {
+        tracksCooking: settings.data?.tracks_cooking === true,
+        blockedRecipeIds: (blocks.data ?? []).map(({ recipe_id }) => String(recipe_id)),
+      };
+    },
+
+    async setTracking(on) {
+      const { error } = on
+        ? await client
+            .from(SETTINGS)
+            .upsert({ user_id: userId, tracks_cooking: true }, { ignoreDuplicates: true })
+        : await client.from(SETTINGS).delete().eq("user_id", userId);
+      check("Lagring av valget om statistikk", error);
+    },
+
+    async saveFeedback(cookedId, seenVersion, feedback) {
+      const key = { user_id: userId, preparation_id: cookedId };
+      const version = hasFeedback(feedback) ? randomUUID() : null;
+      if (seenVersion === null) {
+        if (!version) return { outcome: "done", version };
+        const { error } = await client.from(FEEDBACK).insert({ ...key, ...feedback, version });
+        // Notert på en annen enhet, eller matlagingen er angret, i mellomtiden.
+        const changed = error?.code === UNIQUE_VIOLATION || error?.code === FOREIGN_KEY_VIOLATION;
+        return { outcome: changed ? "changed" : outcome("Lagring av notatet", error), version };
+      }
+      const table = client.from(FEEDBACK);
+      const { data, error } = await (
+        version ? table.update({ ...feedback, version }) : table.delete()
+      )
+        .match({ ...key, version: seenVersion })
+        .select("version");
+      const result = outcome("Lagring av notatet", error);
+      return { outcome: result === "done" && data?.length === 0 ? "changed" : result, version };
+    },
+
+    async setBlocked(recipeId, blocked) {
+      const row = { user_id: userId, recipe_id: recipeId };
+      const { error } = blocked
+        ? await client.from(BLOCKS).upsert(row, { ignoreDuplicates: true })
+        : await client.from(BLOCKS).delete().match(row);
+      check("Lagring av «Ikke foreslå igjen»", error);
     },
   };
 }

@@ -8,6 +8,7 @@ import {
   canPlanOn,
   cookingDay,
   DEFAULT_MEAL,
+  DishFeedback,
   DishMoves,
   MovedDishes,
   IsoDate,
@@ -21,6 +22,7 @@ import {
   SeenPortions,
   seenPortions,
   usableLeftovers,
+  Uuid,
   type DishMove,
   type PlannedDish,
 } from "@etisk-mat/domain";
@@ -56,6 +58,11 @@ export interface LeftoverResult extends CalendarResult {
   useId?: string;
 }
 
+export interface FeedbackResult extends CalendarResult {
+  /** Notatet som er lagret nå. Null når det er tømt. */
+  version?: string | null;
+}
+
 export interface MovedWhenCooked {
   moves: DishMove[];
   /** Retten som lå der, og dagen den ligger på nå. */
@@ -76,6 +83,8 @@ const LEFTOVERS_TOO_FAR = "Restene kan bare legges på de fire dagene etter at r
 const LEFTOVERS_TAKEN =
   "Retten ligger alt på en av dagene, eller du har spist rester av den da. Velg en annen dag.";
 const NOT_COOKED = "Merk først retten som laget. Da kan restene registreres.";
+const FEEDBACK_CHANGED =
+  "Notatet er endret på en annen enhet, eller matlagingen er angret. Lukk og prøv igjen.";
 const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
 
@@ -323,6 +332,42 @@ export async function undoLeftoverUse(useId: string): Promise<CalendarResult> {
   if (!isUuid(useId)) return { error: INVALID };
   return change(async (calendar) => {
     await calendar.undoLeftoverUse(useId);
+    return {};
+  });
+}
+
+/** Slår statistikken etter matlagingen på eller av. Det som alt er notert, blir liggende. */
+export async function setCookingTracking(on: boolean): Promise<CalendarResult> {
+  if (typeof on !== "boolean") return { error: INVALID };
+  return change(async (calendar) => {
+    await calendar.setTracking(on);
+    return {};
+  });
+}
+
+/** Lagrer tid, vanskelighet og smak for én matlaging. `seenVersion` er notatet brukeren så. */
+export async function saveFeedback(
+  cookedId: string,
+  seenVersion: string | null,
+  input: DishFeedback,
+): Promise<FeedbackResult> {
+  const feedback = DishFeedback.safeParse(input);
+  const seen = Uuid.nullable().safeParse(seenVersion);
+  if (!isUuid(cookedId) || !seen.success || !feedback.success) return { error: INVALID };
+  return change<FeedbackResult>(async (calendar) => {
+    const { outcome, version } = await calendar.saveFeedback(cookedId, seen.data, feedback.data);
+    return outcome === "changed" ? { error: FEEDBACK_CHANGED } : { ...toResult(outcome), version };
+  });
+}
+
+/** «Ikke foreslå igjen»: retten er ute av forslagene til valget oppheves, men finnes fortsatt i søk. */
+export async function blockDish(recipeId: string, blocked: boolean): Promise<CalendarResult> {
+  if (typeof blocked !== "boolean") return { error: INVALID };
+  return change(async (calendar) => {
+    const known = (await publishedRecipeViews()).some((view) => view.id === recipeId);
+    // Valget kan alltid oppheves, også når oppskriften er borte.
+    if (blocked && !known) return { error: RECIPE_GONE };
+    await calendar.setBlocked(recipeId, blocked);
     return {};
   });
 }

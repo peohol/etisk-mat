@@ -2,7 +2,7 @@
 
 27. desember 2026 · Eier: Dev · Bestilt av Peder 27.12.2026 ([#835](https://github.com/peohol/etisk-mat/issues/835))
 
-**Status:** Leveranse 1, «Dagens middag», ble bestilt 28.12.2026 og er bygget. [ADR 20261228-fsa4](../adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md) sier hva som lagres, og hvor det avviker fra del 3. Leveranse 2, «Hverdagen endrer seg», ble bestilt samme dag og bygges i tre deler. Flytt, bytt og lås er den første ([ADR 20261228-estf](../adr/20261228-estf-retter-i-maltidskalenderen-kan-flyttes-byttes-og-lases.md)), og porsjoner og rester den andre ([ADR 20261228-bhmh](../adr/20261228-bhmh-rester-i-kalenderen-regnes-ut-fra-det-som-er-laget-og-spist.md)). Resten er bare planlagt. Hver leveranse krever en uttrykkelig bestilling fra Peder.
+**Status:** Leveranse 1, «Dagens middag», ble bestilt 28.12.2026 og er bygget. [ADR 20261228-fsa4](../adr/20261228-fsa4-maltidskalenderen-skiller-planlagt-fra-laget.md) sier hva som lagres, og hvor det avviker fra del 3. Leveranse 2, «Hverdagen endrer seg», ble bestilt samme dag og er bygget i tre deler: flytt, bytt og lås ([ADR 20261228-estf](../adr/20261228-estf-retter-i-maltidskalenderen-kan-flyttes-byttes-og-lases.md)), porsjoner og rester ([ADR 20261228-bhmh](../adr/20261228-bhmh-rester-i-kalenderen-regnes-ut-fra-det-som-er-laget-og-spist.md)), og valgfri statistikk og «Ikke foreslå igjen» ([ADR 20261228-v524](../adr/20261228-v524-egne-notater-etter-matlagingen-er-private-og-valgfrie.md)). Resten er bare planlagt. Hver leveranse krever en uttrykkelig bestilling fra Peder.
 
 | Dokument | Eier | Svarer på |
 | --- | --- | --- |

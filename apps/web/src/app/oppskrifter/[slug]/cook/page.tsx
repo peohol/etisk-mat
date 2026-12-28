@@ -29,7 +29,7 @@ import { containerLabelsById, recipeEquipmentGroups } from "@/lib/step-container
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
-import { plannedDishFor } from "@/lib/meal-calendar/server";
+import { loadCalendarSettings, plannedDishFor } from "@/lib/meal-calendar/server";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
 
@@ -163,6 +163,7 @@ export default async function CookPage({
 
   // Dagen låses når matlagingen starter, så en middag som blir ferdig etter midnatt, hører til riktig dag.
   const plannedDish = await plannedDishFor(recipe.id, [rett].flat()[0]);
+  const settings = plannedDish && (await loadCalendarSettings());
   const servings = plannedDish?.portions.servings ?? recipe.servings;
   const gatherGroups = buildGatherGroups(
     recipe,
@@ -191,6 +192,7 @@ export default async function CookPage({
           cookedOn: todayInNorway(),
           recipeTitle: recipe.title,
           recipeServings: recipe.servings,
+          tracksCooking: settings?.tracksCooking === true,
         }
       }
     />

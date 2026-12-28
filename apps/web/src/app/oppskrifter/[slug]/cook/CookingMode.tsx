@@ -154,10 +154,19 @@ function beep(): void {
 }
 
 interface SavedProgress {
+  /** Når matlagingen startet (millisekunder), så tiden kan foreslås når retten er ferdig. */
+  startedAt?: number;
   current: number;
   gathered: number[];
   gatheredEquipment: number[];
   completed: number[];
+}
+
+/** Tiden siden start, når den er rimelig. En veiledning som sto åpen fra i går, sier ikke hvor lang tid maten tok. */
+function cookingMinutes(startedAt: number | null): number | null {
+  if (startedAt === null) return null;
+  const minutes = Math.round((Date.now() - startedAt) / 60_000);
+  return minutes >= 5 && minutes <= 300 ? minutes : null;
 }
 
 /** Om utstyrsoversikten er skjult. Gjelder alle oppskrifter, så valget gjøres bare én gang. */
@@ -204,6 +213,8 @@ export function CookingMode({
   const [readAloud, setReadAloud] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const counter = useRef(0);
+  const startedAt = useRef<number | null>(null);
+  const [measuredMinutes, setMeasuredMinutes] = useState<number | null>(null);
   // Hvilke steg-indekser som allerede har gått automatisk videre (så man fritt kan navigere tilbake).
   const didAutoAdvance = useRef<Set<number>>(new Set());
   // Steg der noe manglet mens man så på: bare det SISTE krysset går videre, ikke en ferdig liste man
@@ -225,6 +236,7 @@ export function CookingMode({
       if (raw) {
         const saved = JSON.parse(raw) as Partial<SavedProgress>;
         const maxIndex = steps.length - 1;
+        if (typeof saved.startedAt === "number") startedAt.current = saved.startedAt;
         if (typeof saved.current === "number") {
           const restored = Math.min(Math.max(0, saved.current), maxIndex);
           setCurrent(restored);
@@ -237,6 +249,7 @@ export function CookingMode({
     } catch {
       // Ignorer ugyldig/utilgjengelig lagring.
     }
+    startedAt.current ??= Date.now();
     setHydrated(true);
     // Kjøres ved oppstart per oppskrift (storageKey er stabil for en gitt slug).
   }, [storageKey, steps.length]);
@@ -246,6 +259,7 @@ export function CookingMode({
     if (!hydrated || finished) return;
     try {
       const payload: SavedProgress = {
+        startedAt: startedAt.current ?? undefined,
         current,
         gathered: [...gathered],
         gatheredEquipment: [...gatheredEquipment],
@@ -276,6 +290,7 @@ export function CookingMode({
   const goPrev = useCallback(() => setCurrent((index) => Math.max(0, index - 1)), []);
   const finish = useCallback(() => {
     setFinished(true);
+    setMeasuredMinutes(cookingMinutes(startedAt.current));
     register();
   }, [register]);
 
@@ -294,6 +309,7 @@ export function CookingMode({
     setGathered(new Set());
     setGatheredEquipment(new Set());
     setCompleted(new Set());
+    startedAt.current = Date.now();
     didAutoAdvance.current = new Set();
     seenIncomplete.current = new Set();
     try {
@@ -496,7 +512,11 @@ export function CookingMode({
               <BreathingLogo size={36} tone="clay" calm respectReducedMotion />
             </span>
             {planned ? (
-              <CookedReceipt planned={planned} {...registration} />
+              <CookedReceipt
+                planned={planned}
+                measuredMinutes={measuredMinutes}
+                {...registration}
+              />
             ) : (
               <p className="em-faint" style={{ fontSize: 13 }}>
                 Tar deg tilbake til oppskriftene …

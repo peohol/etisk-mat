@@ -2,9 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { leftoverServings, type IsoDate, type SeenPortions } from "@etisk-mat/domain";
+import {
+  leftoverServings,
+  type IsoDate,
+  type SavedFeedback,
+  type SeenPortions,
+} from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { markCooked, undoCooked, type MovedWhenCooked } from "@/app/kalender/actions";
+import { FeedbackForm, feedbackText } from "@/components/calendar/FeedbackForm";
 import { PortionsSheet } from "@/components/calendar/PortionsSheet";
 import { useCalendarAction } from "@/components/calendar/useCalendarAction";
 import { portionCount } from "@/lib/format-servings";
@@ -21,6 +27,8 @@ export interface PlannedCooking {
   cookedOn: IsoDate;
   recipeTitle: string;
   recipeServings: number;
+  /** Brukeren har valgt å notere tid, vanskelighet og smak. */
+  tracksCooking: boolean;
 }
 
 type Outcome = "registered" | "undone";
@@ -73,6 +81,7 @@ export function useCookedRegistration(planned: PlannedCooking | null): CookedReg
 
 export function CookedReceipt({
   planned,
+  measuredMinutes,
   outcome,
   pending,
   error,
@@ -81,9 +90,15 @@ export function CookedReceipt({
   setPortions,
   register,
   undo,
-}: CookedRegistration & { planned: PlannedCooking }) {
+}: CookedRegistration & {
+  planned: PlannedCooking;
+  /** Tiden siden matlagingen startet. */
+  measuredMinutes: number | null;
+}) {
   const registered = outcome === "registered";
   const [editing, setEditing] = useState(false);
+  const [noted, setNoted] = useState<SavedFeedback | null>(null);
+  const [noting, setNoting] = useState(true);
   const left = portions && leftoverServings(portions);
   return (
     <div className="emd-receipt">
@@ -120,6 +135,26 @@ export function CookedReceipt({
             Porsjoner og rester
           </button>
         </p>
+      ) : null}
+      {registered && planned.tracksCooking && portions?.cookedId ? (
+        noting ? (
+          <FeedbackForm
+            cookedId={portions.cookedId}
+            saved={noted}
+            measuredMinutes={measuredMinutes}
+            onSaved={(saved) => {
+              setNoted(saved);
+              setNoting(saved === null);
+            }}
+          />
+        ) : noted ? (
+          <p className="emd-receipt__portions" role="status">
+            <span className="em-muted">Notert: {feedbackText(noted)}</span>
+            <button type="button" className="em-linkbtn" onClick={() => setNoting(true)}>
+              Endre notatet
+            </button>
+          </p>
+        ) : null
       ) : null}
       {editing && portions ? (
         <PortionsSheet
