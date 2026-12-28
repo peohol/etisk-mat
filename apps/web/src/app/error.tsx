@@ -20,7 +20,7 @@ export default function PageError({ error }: { error: Error & { digest?: string 
         <h1 className="em-display" style={{ fontSize: 22 }}>
           {title}
         </h1>
-        <p className="em-muted" style={{ fontSize: 15, maxWidth: 360, lineHeight: 1.5 }}>
+        <p className="em-muted" style={{ fontSize: 15, maxWidth: 360 }}>
           {text}
         </p>
         <button

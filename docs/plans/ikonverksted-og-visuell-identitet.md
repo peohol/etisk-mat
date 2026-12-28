@@ -3,8 +3,10 @@
 27. desember 2026 · Designplan for Etisk mat Dev
 
 **Status 27. desember 2026:** Fase 1–3 er gjort. Peder valgte B Naturhåndbok, og ikonene er innført i hele appen (fase 4,
-punkt 4). Kilden og reglene ligger i [`design/ikonverksted/`](../../design/ikonverksted/README.md). Typografi, layout og
-illustrasjoner (fase 4, punkt 1–3) er ikke bestilt.
+punkt 4). Kilden og reglene ligger i [`design/ikonverksted/`](../../design/ikonverksted/README.md). Typografien
+(fase 4, punkt 1) er også valgt og innført: Naturhåndbok med Literata og Source Sans 3
+([regler](../../design/typografi.md)).
+Layout og illustrasjoner (fase 4, punkt 2–3) er ikke bestilt.
 
 **Første leveranse er et interaktivt ikonverksted.** Peder skal kunne velge en retning på mobilen ved å sammenligne samme oppskrift med dagens ikoner og tre nye familier. Valg av uttrykk og innføring i appen kommer senere. Behold logoen, fotografiene og dagens funksjonalitet.
 

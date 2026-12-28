@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,7 +5,8 @@
 /* ════════════════════════════════════════════════════════════════════════════
    Etisk mat – designsystem (tokens + komponentstiler).
    Palett «Norsk kyst»: havregrunn + fjord-grønt + dyp sjø-blå, inspirert av tang,
-   lav/skog og bær. Quicksand til all tekst, IBM Plex Mono til tekniske/kildeelementer.
+   lav/skog og bær. Literata til overskrifter, Source Sans 3 til resten og IBM Plex Mono til
+   mengder og tekniske tall (se design/typografi.md).
    Tokens ligger på .em-app (på <body>).
    ════════════════════════════════════════════════════════════════════════════ */
 .em-app {
@@ -36,9 +35,20 @@
   --em-danger: #8b343a;
   --em-danger-soft: #f0dfe1;
 
-  --em-font-display: "Quicksand", system-ui, sans-serif;
-  --em-font-ui: "Quicksand", system-ui, sans-serif;
-  --em-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Skriftene lastes i fonts.ts. */
+  --em-font-display: var(--font-literata), Georgia, serif;
+  --em-font-ui: var(--font-source-sans), system-ui, sans-serif;
+  --em-font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Tykkelser. Knapper, etiketter og uthevet tekst bruker 600. */
+  --em-weight-title: 480;
+  --em-weight-heading: 580;
+  --em-weight-text: 420;
+  --em-weight-meta: 460; /* små, svake opplysninger trenger litt mer tyngde */
+
+  /* Linjeavstand: vanlig tekst, og korte tekster som står tett. */
+  --em-leading: 1.6;
+  --em-leading-tight: 1.5;
 
   /* Myk, grønnsvart skygge-tone (organisk) til frittflytende flater. */
   --em-shadow: 22, 35, 30;
@@ -70,6 +80,8 @@
   --em-text-2xl: 2rem; /* 32px */
 
   font-family: var(--em-font-ui);
+  font-weight: var(--em-weight-text);
+  line-height: var(--em-leading);
   color: var(--em-ink);
   /* Kystlys: svakt grønnblått felt øverst over havregrunnen (svært subtilt). */
   background-color: var(--em-bg);
@@ -92,11 +104,11 @@
 }
 
 /* Grunnleggende. (Tailwind-preflight nullstiller marginer; designkomponentene setter sine egne.) */
-.em-app h1,
-.em-app h2,
-.em-app h3,
-.em-app h4 {
-  font-weight: 600;
+:where(.em-app) :is(h1, h2, h3, h4) {
+  font-family: var(--em-font-display);
+  font-weight: var(--em-weight-heading);
+  line-height: 1.5;
+  letter-spacing: -0.008em;
 }
 .em-app button {
   font-family: inherit;
@@ -104,20 +116,19 @@
 }
 .em-display {
   font-family: var(--em-font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.008em;
+  font-weight: var(--em-weight-heading);
 }
 .em-mono {
   font-family: var(--em-font-mono);
 }
-/* Dempet/svak brødtekst: vekt 500 (ikke 400) – Quicksand er luftig, så småtekst trenger litt
-   ekstra tyngde for å være lett å lese. De største overskriftene styres separat (vekt 300). */
 .em-muted {
   color: var(--em-ink-2);
-  font-weight: 500;
+  font-weight: var(--em-weight-text);
 }
 .em-faint {
   color: var(--em-ink-3);
-  font-weight: 500;
+  font-weight: var(--em-weight-meta);
 }
 
 /* ── Fokus (tastatur) ──────────────────────────────────────────────────────────
@@ -344,7 +355,7 @@
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--em-weight-meta);
   color: var(--em-ink-2);
 }
 .em-conf__bars {
@@ -380,8 +391,8 @@
   background: var(--em-data-soft);
   color: var(--em-data-ink);
   font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.45;
+  font-weight: var(--em-weight-text);
+  line-height: var(--em-leading-tight);
 }
 .em-caveat--warn {
   background: var(--em-warn-soft);
@@ -452,8 +463,8 @@
 .em-cardtitle {
   font-family: var(--em-font-display);
   font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: var(--em-weight-heading);
+  letter-spacing: -0.008em;
   line-height: 1.2;
 }
 
@@ -644,7 +655,7 @@
   border-radius: var(--em-r-md);
   font: inherit;
   /* Feltet ligger gjerne i en .em-field-etikett (fet); selve inntastingen skal være normal. */
-  font-weight: 400;
+  font-weight: var(--em-weight-text);
   font-size: 14.5px;
   color: var(--em-ink);
 }
@@ -690,7 +701,7 @@
   padding: 6px 9px;
   border-radius: 9px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: var(--em-weight-text);
 }
 .em-checkrow:hover {
   background: var(--em-surface-sunken);
@@ -908,8 +919,8 @@
   color: #fffdf7;
   font-family: var(--em-font-ui);
   font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-weight: var(--em-weight-text);
+  line-height: var(--em-leading-tight);
   text-align: left;
   white-space: normal;
   box-shadow: 0 8px 24px rgba(var(--em-shadow), 0.28);
@@ -1024,7 +1035,7 @@
   align-items: flex-start;
   gap: 9px;
   font-size: 13px;
-  line-height: 1.4;
+  line-height: var(--em-leading-tight);
 }
 .em-factor__sign {
   width: 18px;
@@ -1063,7 +1074,7 @@
   padding: 9px 0;
   border-bottom: 1px solid var(--em-line);
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: var(--em-weight-text);
 }
 .em-nutri__row:last-child {
   border-bottom: none;
@@ -1092,7 +1103,7 @@
   padding: 9px 0;
   border-bottom: 1px solid var(--em-line);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: var(--em-weight-text);
 }
 .em-ingline:last-child {
   border-bottom: none;
@@ -1129,10 +1140,11 @@
 .em-ingsection {
   margin: 16px 0 2px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--em-ink-3);
+  font-family: var(--em-font-ui);
 }
 
 /* Utstyr i kategorier: ikon + overskrift, med innholdet under (oppskrift og matlagingsmodus). */
@@ -1155,16 +1167,18 @@
   margin-top: 1px;
   color: var(--em-ink-3);
 }
-.em-app .em-equip__title {
+.em-equip__title {
   font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--em-leading-tight);
   color: var(--em-ink-2);
+  font-family: var(--em-font-ui);
+  letter-spacing: 0;
 }
 .em-equip__items {
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
+  font-weight: var(--em-weight-text);
+  line-height: var(--em-leading-tight);
 }
 
 /* Kategoriene på oppskriftssiden: «Suppe · Forrett, smårett · Lunsj, middag». */
@@ -1175,7 +1189,6 @@
   display: flex;
   flex-wrap: wrap;
   font-size: 13px;
-  line-height: 1.5;
   color: var(--em-ink-3);
 }
 .em-categoryline li:not(:last-child)::after {
@@ -1208,9 +1221,8 @@
 }
 .em-step__t {
   font-size: 14px;
-  line-height: 1.5;
   padding-top: 2px;
-  font-weight: 500;
+  font-weight: var(--em-weight-text);
 }
 
 /* seksjonsoverskrift */
@@ -1222,10 +1234,7 @@
 }
 .em-sechead h2,
 .em-sechead h3 {
-  font-family: var(--em-font-display);
   font-size: 17px;
-  letter-spacing: -0.01em;
-  font-weight: 500;
 }
 .em-eyebrow {
   font-size: 11px;
@@ -1233,6 +1242,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--em-ink-3);
+  font-family: var(--em-font-ui);
 }
 
 /* tomtilstand / skeleton */
@@ -1302,7 +1312,7 @@
 }
 .em-srcrow__meta {
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: var(--em-weight-meta);
   color: var(--em-ink-3);
   margin-top: 1px;
 }
@@ -1328,8 +1338,7 @@ a.em-srctag:hover {
    så den brødteksten er lett å lese. */
 .em-srccard__desc {
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.55;
+  font-weight: var(--em-weight-text);
   color: var(--em-ink-2);
   margin: 8px 0 0;
 }
@@ -1504,21 +1513,17 @@ a.em-srctag:hover {
   flex-direction: column;
   gap: 14px;
 }
-/* `.em-app`-prefiks løfter spesifisiteten over reset-regelen «.em-app h1..h4 { font-weight: 600 }»
-   (klasse+element). Største titler bæres lett (vekt 300) – store nok bokstaver til å være lesbare. */
-.em-app .em-hero__title {
-  font-family: var(--em-font-display);
+.em-hero__title {
   font-size: 30px;
-  font-weight: 300;
+  font-weight: var(--em-weight-title);
   line-height: 1.08;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.016em;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
 }
 .em-hero__lede {
   font-size: 15px;
-  line-height: 1.5;
   color: var(--em-ink-2);
-  font-weight: 500;
+  font-weight: var(--em-weight-text);
 }
 
 .em-legenddot {
@@ -1570,12 +1575,11 @@ a.em-srctag:hover {
   align-items: center;
   justify-content: center;
 }
-.emd-brand__name {
-  font-family: var(--em-font-display);
+.em-wordmark {
+  /* Høyden er 1,25 ganger skriftstørrelsen, så navnet følger teksten rundt når den forstørres. */
+  display: block;
+  height: 1.25em;
   font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
   /* Terrakotta-aksent (#c26b4d) – app-tittelen, jf. side-titlene (.emd-h1 / hero). */
   color: var(--em-title);
 }
@@ -1709,11 +1713,10 @@ a.em-srctag:hover {
   margin-bottom: 24px;
   flex-wrap: wrap;
 }
-.em-app .emd-h1 {
-  font-family: var(--em-font-display);
+.emd-h1 {
   font-size: 30px;
-  font-weight: 400; /* sidetitler litt tyngre enn hero-tittelen (300); `.em-app` slår reset-regelen */
-  letter-spacing: -0.01em;
+  font-weight: var(--em-weight-title);
+  letter-spacing: -0.016em;
   line-height: 1.1;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
   /* Plass til et valgfritt ikon ved siden av tittelen (arver tittelfargen via currentColor). */
@@ -1809,21 +1812,19 @@ a.em-srctag:hover {
   align-items: center;
   padding: 28px 0 44px;
 }
-.em-app .emd-hero__title {
-  font-family: var(--em-font-display);
+.emd-hero__title {
   font-size: 50px;
-  font-weight: 300; /* `.em-app`-prefiks slår reset-regelen for h1 (se .em-hero__title) */
+  font-weight: var(--em-weight-title);
   line-height: 1.05;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.016em;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
 }
 .emd-hero__lede {
   font-size: 17px;
-  line-height: 1.55;
   color: var(--em-ink-2);
   margin-top: 26px;
   max-width: 30em;
-  font-weight: 500;
+  font-weight: var(--em-weight-text);
 }
 .emd-hero__cta {
   display: flex;
@@ -1949,9 +1950,7 @@ a.em-srctag:hover {
   gap: 14px;
 }
 .emd-section > h2 {
-  font-family: var(--em-font-display);
   font-size: 21px;
-  letter-spacing: -0.01em;
 }
 
 /* ── Artikkel (metode/om) ──────────────────────────────────────────────────── */
@@ -2006,15 +2005,11 @@ a.em-card:hover {
     flex-shrink: 0;
   }
   .em-mtopbar__title {
-    font-family: var(--em-font-display);
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
     flex: 1;
     min-width: 0;
-    text-decoration: none;
-    /* Terrakotta-aksent (#c26b4d), jf. side-titlene. */
-    color: var(--em-title);
+  }
+  .em-mtopbar__title .em-wordmark {
+    font-size: 18px;
   }
   .em-tabbar {
     display: flex;
@@ -2064,7 +2059,7 @@ a.em-card:hover {
   .emd-pagehead {
     margin-bottom: 18px;
   }
-  .em-app .emd-h1 {
+  .emd-h1 {
     font-size: 25px;
   }
   .emd-hero {
@@ -2072,7 +2067,7 @@ a.em-card:hover {
     gap: 22px;
     padding: 8px 0 26px;
   }
-  .em-app .emd-hero__title {
+  .emd-hero__title {
     font-size: 34px;
   }
   .emd-hero__lede {
@@ -2190,10 +2185,9 @@ a.em-card:hover {
   color: var(--em-accent-ink);
 }
 .emd-cook__title {
-  font-family: var(--em-font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.016em;
   font-size: 30px;
-  font-weight: 500;
+  font-weight: var(--em-weight-title);
   line-height: 1.1;
   margin-top: 2px;
 }
@@ -2276,6 +2270,7 @@ a.em-card:hover {
   line-height: 1.32;
   color: var(--em-ink);
   text-wrap: pretty;
+  font-weight: 450; /* lange steg leses på avstand, litt lettere enn en tittel */
 }
 .emd-cook__meta,
 .emd-cook__cue {
@@ -2348,7 +2343,7 @@ a.em-card:hover {
   gap: 9px;
   padding: 6px 13px 6px 10px;
   font-size: 14px;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 .emd-gather__toolbar {
   display: flex;
@@ -2855,7 +2850,6 @@ html.em-gate-locked body {
 }
 .em-imagecard h3 {
   font-size: var(--em-text-md);
-  font-weight: 600;
 }
 .em-imagecard h3 small {
   margin-left: var(--em-space-2);
@@ -2866,7 +2860,7 @@ html.em-gate-locked body {
 .em-imagecard textarea.em-input {
   height: auto;
   padding-block: 9px;
-  line-height: 1.4;
+  line-height: var(--em-leading-tight);
 }
 .em-imagecard__current {
   display: flex;
@@ -2943,7 +2937,7 @@ html.em-gate-locked body {
 .emd-dish__title {
   font-family: var(--em-font-display);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: var(--em-weight-heading);
   line-height: 1.25;
   color: var(--em-ink);
   text-decoration: none;
@@ -3019,7 +3013,8 @@ html.em-gate-locked body {
 }
 .emd-day__name {
   font-size: 14px;
-  font-weight: 500;
+  font-family: var(--em-font-ui);
+  font-weight: var(--em-weight-meta);
   color: var(--em-ink-2);
   display: flex;
   flex-wrap: wrap;

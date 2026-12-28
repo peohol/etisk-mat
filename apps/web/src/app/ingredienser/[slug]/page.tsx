@@ -291,7 +291,7 @@ function HealthScoreSection({ score, sources }: { score: Score; sources: SourceL
               <span className="em-factor__sign">
                 <Icon name="check" size={11} />
               </span>
-              <div style={{ fontSize: 13.5, fontWeight: 500, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 500 }}>
                 {describeScoreFactor("health", factor, "ingredient")}
               </div>
             </div>
@@ -360,7 +360,7 @@ function DimensionScoreSection({
               <span className="em-factor__sign">
                 <Icon name="check" size={11} />
               </span>
-              <div style={{ fontSize: 13.5, fontWeight: 500, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 500 }}>
                 {describeScoreFactor(dimension, factor, "ingredient")}
               </div>
             </div>
@@ -632,7 +632,7 @@ export default async function IngredientDetailPage({
               </p>
             ) : null}
             {ingredient.description && !borrow ? (
-              <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
+              <p className="em-muted" style={{ fontSize: 15.5, marginTop: 10 }}>
                 {ingredient.description}
               </p>
             ) : null}
@@ -659,7 +659,7 @@ export default async function IngredientDetailPage({
               </p>
             ) : null}
             {ingredient.description && !borrow ? (
-              <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
+              <p className="em-muted" style={{ fontSize: 15.5, marginTop: 10 }}>
                 {ingredient.description}
               </p>
             ) : null}
@@ -694,14 +694,14 @@ export default async function IngredientDetailPage({
           style={{ marginBottom: 22, maxWidth: 760, borderLeft: "3px solid var(--em-clay)" }}
         >
           {borrow?.standInFoodName ? (
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 14 }}>
               Matvaretabellen har ikke {ingredient.canonicalName.toLowerCase()}, så vi bruker
               næringsinnholdet i «{borrow.standInFoodName}», som er det nærmeste vi har funnet.
               Tallene er derfor mer usikre.
             </p>
           ) : null}
           {borrowSentences.map((sentence) => (
-            <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+            <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14 }}>
               {sentence.text}{" "}
               <Link
                 href={`/ingredienser/${sentence.lender.slug}`}
@@ -721,7 +721,11 @@ export default async function IngredientDetailPage({
             {showsNutritionPercent ? (
               <p
                 className="em-faint"
-                style={{ fontSize: 12.5, margin: "2px 0 12px", lineHeight: 1.4 }}
+                style={{
+                  fontSize: 12.5,
+                  margin: "2px 0 12px",
+                  lineHeight: "var(--em-leading-tight)",
+                }}
               >
                 (absolutt mengde og % av anbefalt daglig inntak)
               </p>
@@ -860,7 +864,7 @@ export default async function IngredientDetailPage({
                   </p>
                 ) : null}
                 {ediblePrice ? (
-                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {ediblePrice.kind === "corrected"
                       ? `Prisen gjelder hel vare. Omtrent ${ediblePrice.ediblePercent} % er spiselig (Matvaretabellen), så oppskriftene regner med ca. ${formatNok(ediblePrice.nokPerKg)} kr per kilo spiselig vare.`
                       : "Vi vet ikke hvor mye av varen som er skall, stein eller lignende. Oppskriftene bruker derfor kiloprisen som den er."}
@@ -878,7 +882,7 @@ export default async function IngredientDetailPage({
                   · varierer med butikk og sesong
                 </p>
                 {price.adjustment?.kind === "unadjusted" ? (
-                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                     {unadjustedPriceText([ingredient.canonicalName])}
                   </p>
                 ) : null}
