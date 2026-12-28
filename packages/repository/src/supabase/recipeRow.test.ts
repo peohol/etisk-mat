@@ -167,6 +167,33 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     expect(before!.coating).toBeUndefined();
   });
 
+  it("lagrer kildens ordlyd og de andre feltene beregningen leser (#924)", () => {
+    const recipe = buildRecipe();
+    const details = {
+      condition: "hermetisert",
+      isGarnish: false,
+      sourceLines: ["2 large potatoes"],
+    };
+    const line = { ...recipe.ingredients[0]!, ...details };
+    // Koblingen og standardporsjonen er bare for pipelinen.
+    const row = toRecipeIngredientRow({ ...line, confirmedIngredientId: "x", gramPerServing: 55 });
+    expect(row.line_details).toEqual(details);
+    const restore = (stored: typeof row) =>
+      fromRecipeRow(toRecipeRow(recipe), [stored], SOURCE).ingredients[0]!;
+    expect(restore(row)).toEqual(line);
+    const accepted = {
+      ingredientId: line.ingredientId,
+      optional: false,
+      unspecifiedQuantity: true as const,
+      unspecifiedAccepted: true as const,
+    };
+    expect(restore(toRecipeIngredientRow(accepted))).toEqual(accepted);
+    // Eldre rader, og rader fra en database uten kolonnen, har ingen av feltene.
+    const { line_details: _details, ...older } = row;
+    expect(restore(older as typeof row)).not.toHaveProperty("sourceLines");
+    expect(toRecipeIngredientRow(recipe.ingredients[0]!).line_details).toBeNull();
+  });
+
   it("round-trip bevarer alle visningsfelter", () => {
     const recipe = buildRecipe();
     const row = toRecipeRow(recipe);

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDateTime, foldDiacritics } from "./common";
-import { coatingDecisionApplies } from "./coating";
+import { coatingContextLines, coatingDecisionApplies } from "./coating";
 import type { LineEdibleWeight } from "./edibleWeight";
 import type { SourceCorrection } from "./sourceCorrection";
 
@@ -853,4 +853,53 @@ export function carryOverRegisteredIssues(
         },
       };
     });
+}
+
+/**
+ * Spørsmål som er åpnet på nytt for hånd og fortsatt venter på svar. Kjøringen finner dem ikke selv, fordi den
+ * gamle avgjørelsen alt står på linjene (en panering der alle har en rolle, #919). De bæres derfor videre til
+ * de er besvart. Er kilden lest på nytt etterpå, er avgjørelsen borte fra linjene, og kjøringen finner det
+ * som fortsatt er uavklart. Finnes ikke linjen, blir spørsmålet stående og holder oppskriften igjen.
+ * Ren funksjon.
+ */
+export function carryOverReopenedIssues(
+  previous: readonly ReviewIssue[],
+  detected: readonly ReviewIssue[],
+  ingredients: readonly SourcedLine[],
+  sourceRefetchedAt: string | undefined,
+): ReviewIssue[] {
+  const alreadyFound = (issue: ReviewIssue) =>
+    detected.some(
+      ({ id, kind, linePosition }) =>
+        id === issue.id ||
+        (kind === issue.kind && linePosition !== undefined && linePosition === issue.linePosition),
+    );
+  return previous
+    .filter((issue) => {
+      const reopenedAt = IsoDateTime.safeParse(issue.context?.["reopenedAt"]);
+      return (
+        issue.status === "open" &&
+        !REGISTERED_ISSUE_KINDS.has(issue.kind) &&
+        reopenedAt.success &&
+        (sourceRefetchedAt === undefined ||
+          Date.parse(reopenedAt.data) > Date.parse(sourceRefetchedAt))
+      );
+    })
+    .map((issue) => {
+      // Et svar bindes til linjene slik de er nå, så de følger med på nytt (`coatingDecisionApplies`).
+      const lines =
+        issue.context?.["lines"] === undefined ? undefined : coatingContextLines(ingredients);
+      const own = issue.linePosition === undefined ? undefined : ingredients[issue.linePosition];
+      if (issue.linePosition === undefined || own?.ingredientId === issue.ingredientId) {
+        return lines ? { ...issue, context: { ...issue.context, lines } } : issue;
+      }
+      const linePosition = registeredIssuePosition(issue, ingredients);
+      if (linePosition === undefined) return issue;
+      return {
+        ...issue,
+        linePosition,
+        ...(lines ? { context: { ...issue.context, lines } } : {}),
+      };
+    })
+    .filter((issue) => !alreadyFound(issue));
 }

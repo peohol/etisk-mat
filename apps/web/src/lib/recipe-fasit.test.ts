@@ -140,6 +140,21 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
     },
   );
 
+  it.each(siteRecipes.map((site) => [site.slug, site] as const))(
+    "%s gir fasitens tall med linjene slik de er lagret på nettstedet (#924)",
+    (slug, site) => {
+      const fasit = fasitFor(slug)!;
+      const lines = site.ingredients.map((line, i) => ({
+        ...fasit.lines[i]!,
+        line: { ...line, ingredientId: canonicalIngredientId(line.ingredientId) },
+      }));
+      const { deviations } = compareWithFasit(viewFor({ ...fasit, lines }), fasit);
+      if (deviations.length > 0) {
+        throw new Error(formatDeviations(slug, deviations, "Nettstedets linjer gir andre tall"));
+      }
+    },
+  );
+
   it("melder fra om en linje redaktøren har lagt til, fjernet eller byttet, og om porsjonene", () => {
     const site = siteRecipes.find((recipe) => recipe.slug === "speilegg")!;
     const fasit = fasitFor("speilegg")!;
@@ -165,7 +180,11 @@ describe("fasiten kontrollerer oppskriften leseren får (#649)", () => {
     const changed = structuredClone(fasitFor("speilegg")!);
     changed.lines[1]!.line.note = "et annet notat";
     changed.lines[1]!.line.isGarnish = true;
+    changed.lines[1]!.line.sourceLines = ["¼ teaspoon pepper"];
     expect(compareWithSiteRecipe(changed, site, canonicalIngredientId)).toEqual([]);
+    // Mengde og enhet avgjør fortsatt.
+    changed.lines[1]!.line.displayUnit = "ss";
+    expect(compareWithSiteRecipe(changed, site, canonicalIngredientId)).toHaveLength(1);
   });
 });
 

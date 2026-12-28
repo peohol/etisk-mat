@@ -58,6 +58,7 @@ import {
   reviewIssueGateLabel,
   carryOverDismissedWarnings,
   carryOverRegisteredIssues,
+  carryOverReopenedIssues,
   openBlockerIssues,
   shouldRejectForEthics,
   type AttributeProvenance,
@@ -498,7 +499,7 @@ function openedAfterRefetch(
   }));
 }
 
-/** Problemene kjøringen fant, og de registrerte (#881) fra forrige problemliste. */
+/** Problemene kjøringen fant, og fra forrige liste de registrerte (#881) og de som er åpnet på nytt (#924). */
 async function withRegisteredIssues(
   candidate: Pick<RecipeCandidate, "id" | "sourceRefetchedAt">,
   recipe: Pick<Recipe, "ingredients">,
@@ -506,9 +507,11 @@ async function withRegisteredIssues(
   reviewIssues: ReviewIssueStorePort,
 ): Promise<ReviewIssue[]> {
   const previous = await reviewIssues.listFor(candidate.id);
+  const { sourceRefetchedAt } = candidate;
   return [
     ...carryOverDismissedWarnings(detected, previous),
-    ...carryOverRegisteredIssues(previous, recipe.ingredients, candidate.sourceRefetchedAt),
+    ...carryOverRegisteredIssues(previous, recipe.ingredients, sourceRefetchedAt),
+    ...carryOverReopenedIssues(previous, detected, recipe.ingredients, sourceRefetchedAt),
   ];
 }
 

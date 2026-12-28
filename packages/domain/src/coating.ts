@@ -180,9 +180,15 @@ const CoatedLine = z.object({
 });
 type CoatedLine = z.infer<typeof CoatedLine>;
 
-const lineIdentity = ({ ingredientId, sourceLines }: CoatedLine): CoatedLine => ({
+/** En linje slik den leses her: kildelinjene endres aldri. */
+interface SourcedLine {
+  ingredientId: string;
+  sourceLines?: readonly string[] | undefined;
+}
+
+const lineIdentity = ({ ingredientId, sourceLines }: SourcedLine): CoatedLine => ({
   ingredientId,
-  ...(sourceLines ? { sourceLines } : {}),
+  ...(sourceLines ? { sourceLines: [...sourceLines] } : {}),
 });
 
 /** En linje og rollen den får i forslaget, bundet til linjen den ble valgt for. */
@@ -216,7 +222,7 @@ export function coatingProblem(assignments: readonly AssignedRole[]): string | n
 }
 
 /** Alle linjene i oppskriften, slik problemet bærer dem med seg (`context.lines`). */
-export const coatingContextLines = (ingredients: readonly CoatedLine[]): CoatedLine[] =>
+export const coatingContextLines = (ingredients: readonly SourcedLine[]): CoatedLine[] =>
   ingredients.map(lineIdentity);
 
 /** Rollene bundet til linjene slik de er nå, eller `null` når en av linjene ikke finnes. */

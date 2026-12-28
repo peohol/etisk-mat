@@ -55,3 +55,5 @@ fester seg, men all oljen ble regnet som spist. Det følger av repo-eiers valg a
    mens regelen gjelder fett som kommer utenpå. Koden teller derfor oljen i strøet med i vekten av maten, og ikke
    som annet stekefett.
 4. **Prisen** regnes fortsatt av alt. Utregningen står i [recipe-mass@1.5.0](../scoring/recipe-mass-1.5.0.md).
+5. **Et spørsmål som er åpnet på nytt (`context.reopenedAt`), følger med til neste kjøring** til det er besvart
+   (`carryOverReopenedIssues`, #924). Kjøringen finner det ikke selv, fordi linjene alt har roller.

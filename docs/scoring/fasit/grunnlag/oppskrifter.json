@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-28T11:40:27.855Z",
+  "exportedAt": "2026-12-28T21:23:50.540Z",
   "source": "Publiserte oppskrifter i recipes med redaktørendringene i recipe_overrides lagt på (DEV-databasen), eksportert med pnpm fasit:oppskriftsgrunnlag",
   "recipes": [
     {
@@ -103,6 +103,97 @@
       ]
     },
     {
+      "slug": "frittata-med-asparges",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "countedUnit": "fedd",
+          "optional": false,
+          "form": "finhakket"
+        },
+        {
+          "ingredientId": "9b65f058-9e75-546b-8cb9-6bcaeb5947ac",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "canonicalQuantity": 133,
+          "canonicalUnit": "g",
+          "countedUnit": "bunt",
+          "note": "vanlig norsk bunt, 133 g spiselig vekt",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "38fd52ea-ad19-5aa5-bf4e-837188c8c055",
+          "displayQuantity": 8,
+          "displayUnit": "stk",
+          "note": "store",
+          "optional": false
+        },
+        {
+          "ingredientId": "aa147b2f-6c10-55d9-aea6-16f954dfa686",
+          "displayQuantity": 3,
+          "displayUnit": "ts",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "note": "helst helmelk",
+          "optional": false
+        },
+        {
+          "ingredientId": "39f9ef91-1d0a-519d-983c-2292fc64065a",
+          "displayQuantity": 2,
+          "displayUnit": "ts",
+          "canonicalQuantity": 10,
+          "canonicalUnit": "ml",
+          "note": "eller 1 ts tørket basilikum",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "unspecifiedQuantity": true,
+          "note": "en klype",
+          "optional": false
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "unspecifiedQuantity": true,
+          "note": "en klype",
+          "optional": false,
+          "form": "malt"
+        },
+        {
+          "ingredientId": "6328e840-2be9-57f3-99b4-2686f26b3c21",
+          "displayQuantity": 3,
+          "displayUnit": "ss",
+          "canonicalQuantity": 45,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "revet"
+        },
+        {
+          "ingredientId": "3190548b-67b7-5b32-a1d1-574a1ea39690",
+          "displayQuantity": 160,
+          "displayUnit": "g",
+          "canonicalQuantity": 160,
+          "canonicalUnit": "g",
+          "note": "anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering",
+          "optional": false
+        }
+      ]
+    },
+    {
       "slug": "gresk-salat-med-vannmelon-og-feta",
       "servings": 2,
       "editorOverride": true,
@@ -161,6 +252,295 @@
           "displayUnit": "ts",
           "canonicalQuantity": 2.5,
           "canonicalUnit": "ml",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "slug": "italiensk-kyllinggryte-med-tomat-og-sopp",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
+          "displayQuantity": 360,
+          "displayUnit": "ml",
+          "canonicalQuantity": 360,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "ccd7aea8-ee97-59bc-88a6-237b8533a7da",
+          "displayQuantity": 1350,
+          "displayUnit": "g",
+          "canonicalQuantity": 1350,
+          "canonicalUnit": "g",
+          "note": "uten skinn",
+          "optional": false,
+          "form": "i deler",
+          "edibleWeight": {
+            "fraction": 0.74,
+            "foodId": "03.332"
+          }
+        },
+        {
+          "ingredientId": "5c126782-2051-5c5a-b321-afda5c1cf533",
+          "displayQuantity": 400,
+          "displayUnit": "g",
+          "canonicalQuantity": 400,
+          "canonicalUnit": "g",
+          "note": "1 boks, med væsken",
+          "optional": false
+        },
+        {
+          "ingredientId": "96f107a7-80f7-56f2-bba2-d2e5048748eb",
+          "displayQuantity": 155,
+          "displayUnit": "g",
+          "canonicalQuantity": 155,
+          "canonicalUnit": "g",
+          "note": "1 boks",
+          "optional": false
+        },
+        {
+          "ingredientId": "d42323b0-0af5-57aa-b87d-9e112794f71d",
+          "displayQuantity": 280,
+          "displayUnit": "g",
+          "canonicalQuantity": 280,
+          "canonicalUnit": "g",
+          "note": "1 boks, uten væsken",
+          "optional": false,
+          "form": "i biter",
+          "edibleWeight": {
+            "fraction": 1
+          }
+        },
+        {
+          "ingredientId": "57d8d0cd-a6a4-59cb-8ec0-a59168f966d7",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "optional": false
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "displayQuantity": 0.25,
+          "displayUnit": "ts",
+          "canonicalQuantity": 1.25,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "1d7d0d0c-9904-56fb-949d-140db8d86696",
+          "displayQuantity": 0.25,
+          "displayUnit": "ts",
+          "canonicalQuantity": 1.25,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "d0446f1a-8f6a-5b2a-95e1-cabf4a122b84",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "251ef173-0880-5b0e-a363-58678f2348ab",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "b659dc57-5da7-58c7-8ffa-3bfa92baea44",
+          "displayQuantity": 60,
+          "displayUnit": "ml",
+          "canonicalQuantity": 60,
+          "canonicalUnit": "ml",
+          "note": "eller kyllingkraft eller alkoholfri hvitvin",
+          "optional": false
+        },
+        {
+          "ingredientId": "ea4d6449-3450-500a-bea1-c84e8491c31a",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "note": "flytende",
+          "optional": false
+        },
+        {
+          "ingredientId": "107cfa8c-2a71-56f5-ab21-427995589d3e",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "slug": "kikertgryte-med-squash-og-peanottsmor",
+      "servings": 6,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "0a114c6f-373b-5526-a646-e5ee8678784a",
+          "displayQuantity": 150,
+          "displayUnit": "g",
+          "canonicalQuantity": 150,
+          "canonicalUnit": "g",
+          "note": "eller 500 g kokte kikerter",
+          "optional": false
+        },
+        {
+          "ingredientId": "7bf7c4d2-3a76-5bc2-8507-9f40958846e4",
+          "displayQuantity": 3,
+          "displayQuantityMin": 2,
+          "displayUnit": "stk",
+          "note": "middels store",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "2a4cde75-a550-5004-8616-1624a484dccf",
+          "displayQuantity": 237,
+          "displayUnit": "ml",
+          "canonicalQuantity": 237,
+          "canonicalUnit": "ml",
+          "note": "sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du 474 ml kraft og ikke kokevann",
+          "optional": false
+        },
+        {
+          "ingredientId": "adfa3b4c-4451-5cbf-a5e2-84fd5e4fd3b5",
+          "displayQuantity": 711,
+          "displayQuantityMin": 474,
+          "displayUnit": "ml",
+          "canonicalQuantity": 711,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "026e6f38-64ac-5edf-9b6d-6d227fae43e0",
+          "displayQuantity": 8,
+          "displayQuantityMin": 6,
+          "displayUnit": "stk",
+          "note": "middels store, eller hermetiserte tomater",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "b4e2d551-c972-5ea3-afbc-57b65303cc9d",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "optional": false,
+          "form": "hakket"
+        },
+        {
+          "ingredientId": "c6bfd293-c45f-515e-b60b-b5c8fb47657c",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "optional": false,
+          "form": "finhakket"
+        },
+        {
+          "ingredientId": "10c1d796-9ef6-5626-822e-8d68d4cf51bb",
+          "displayQuantity": 6,
+          "displayQuantityMin": 4,
+          "displayUnit": "stk",
+          "countedUnit": "fedd",
+          "optional": false,
+          "form": "finhakket"
+        },
+        {
+          "ingredientId": "03854780-2a68-54f8-94a6-6806a28ba8c0",
+          "displayQuantity": 4,
+          "displayUnit": "ss",
+          "canonicalQuantity": 60,
+          "canonicalUnit": "ml",
+          "note": "usøtet, med biter",
+          "optional": false
+        },
+        {
+          "ingredientId": "bec89123-8854-57b1-8c43-7e77933e33f3",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "malt"
+        },
+        {
+          "ingredientId": "a7b82f4c-7915-596f-8564-a48e4f69dcdd",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "malt"
+        },
+        {
+          "ingredientId": "464477d1-2551-5e7b-a86b-074da48abe02",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "malt"
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "d76ab366-6477-56fb-a377-42d78ce7a69b",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "note": "eller salt",
+          "optional": true
+        },
+        {
+          "ingredientId": "33bc4c6a-4c8a-522e-87fe-b064e0025dea",
+          "displayQuantity": 2,
+          "displayUnit": "ss",
+          "canonicalQuantity": 30,
+          "canonicalUnit": "ml",
+          "note": "til pynt",
+          "optional": true,
+          "form": "finhakket"
+        },
+        {
+          "ingredientId": "2359f676-2a5b-5685-b7f8-c17530f497bb",
+          "displayQuantity": 330,
+          "displayUnit": "g",
+          "canonicalQuantity": 330,
+          "canonicalUnit": "g",
+          "note": "anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering",
           "optional": false
         }
       ]
@@ -253,6 +633,87 @@
           "canonicalQuantity": 1.25,
           "canonicalUnit": "ml",
           "optional": false
+        }
+      ]
+    },
+    {
+      "slug": "spro-ovnsbakt-laks-med-panko",
+      "servings": 4,
+      "editorOverride": false,
+      "ingredients": [
+        {
+          "ingredientId": "796a7983-9fda-526e-983c-a57a34dd5812",
+          "displayQuantity": 4,
+          "displayUnit": "stk",
+          "canonicalQuantity": 672,
+          "canonicalUnit": "g",
+          "countedUnit": "filet",
+          "note": "uten skinn og bein. Kilden bruker villaks, men næring, klima og dyrevelferd er regnet for oppdrettslaks",
+          "optional": false,
+          "coating": {
+            "role": "coated"
+          }
+        },
+        {
+          "ingredientId": "5d8d7e75-024d-5ba6-ad8b-a4663aeb5526",
+          "displayQuantity": 237,
+          "displayUnit": "ml",
+          "canonicalQuantity": 237,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "coating": {
+            "role": "crumb"
+          }
+        },
+        {
+          "ingredientId": "e028431b-37e6-580b-b5c7-7b8b8df92109",
+          "displayQuantity": 23,
+          "displayUnit": "g",
+          "canonicalQuantity": 23,
+          "canonicalUnit": "g",
+          "note": "anslått mengde; til å dekke laksen med",
+          "optional": false
+        },
+        {
+          "ingredientId": "bbda7188-d6c0-5150-9f05-64dea896bc6d",
+          "displayQuantity": 237,
+          "displayUnit": "ml",
+          "canonicalQuantity": 237,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "coating": {
+            "role": "flour"
+          }
+        },
+        {
+          "ingredientId": "28cc4589-53bf-521c-9d93-d31bdcddad20",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "coating": {
+            "role": "flour_mix"
+          }
+        },
+        {
+          "ingredientId": "37665c8c-5982-54b2-a681-3533dc47d895",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "optional": false,
+          "form": "nykvernet",
+          "coating": {
+            "role": "flour_mix"
+          }
+        },
+        {
+          "ingredientId": "7c09a72f-9a32-5968-a6dd-82853e7c95a0",
+          "unspecifiedQuantity": true,
+          "note": "til å vende laksen i",
+          "optional": false,
+          "form": "nypresset"
         }
       ]
     },

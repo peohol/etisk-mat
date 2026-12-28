@@ -148,7 +148,8 @@ samme med committede eksporter, så den regner som live-appen (#628, #635, #884)
   datahull er endret.
 - Er en oppskrift endret på nettstedet: kjør `pnpm fasit:oppskriftsgrunnlag`. Testen feiler da og viser
   hvilke linjer som avviker. Regn dem ut på nytt for hånd i samme PR. Notat, form, tilstand,
-  seksjon, pynt og standardporsjon sammenlignes ikke, fordi de ikke inngår i beregningen.
+  seksjon, pynt, standardporsjon, kildens ordlyd og merker fra kontrollen sammenlignes ikke. Kildens ordlyd kan likevel
+  avgjøre vekten, så testen krever også at nettstedets egne linjer gir fasitens tall (#924).
 - Med `-- --sjekk` (f.eks. `pnpm fasit:klimagrunnlag -- --sjekk`) sier de bare om eksporten fortsatt er
   gjeldende, og hvilke ingredienser som er nye, endret eller fjernet.
 - Når en pris eller et klimatall en fasit bruker er byttet i databasen: kjør eksporten, regn linjen ut på

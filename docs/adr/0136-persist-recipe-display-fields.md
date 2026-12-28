@@ -50,3 +50,18 @@ Skår lagres fortsatt ikke (re-beregnes deterministisk, jf. ADR 0133).
   pensjonering av det innebakte bundlet kommer som egen PR.
 - Verifisert med mapper-round-trip-test (`recipeRow.test.ts`) + utvidet pg-integrasjonstest
   (`publishedCorpusSeed.pg.test.ts`: tilberedningstid/utstyr overlever DB-tegningen).
+
+## Tillegg 2026-12-28: linjefeltene beregningen leser (#924)
+
+`sourceLines`, `unspecifiedAccepted`, `condition` og `isGarnish` ble ikke lagret i databasen, mens beregningen leser
+dem: kildens ordlyd avgjør om vekten er med væske (#910) og om et stykke er stort eller lite (#918), og en godtatt
+linje uten mengde stopper ikke dyrevelferden. Ingen av de 36 publiserte oppskriftene i filene fikk andre tall av det
+(alle ble sammenlignet 28.12.2026), men en senere oppskrift kunne fått det uten at noen så det.
+
+- De fire feltene lagres samlet i `recipe_ingredients.line_details` (`jsonb`, migrasjon `20261228180000`), og
+  valideres av `RecipeIngredient` når de leses. Et nytt felt av samme slag legges i `LINE_DETAIL_FIELDS`, uten ny
+  kolonne.
+- `confirmedIngredientId` og `gramPerServing` lagres fortsatt ikke. Bare pipelinen bruker dem.
+- Databasetesten krever at linjene som leses, er de samme som i filene.
+- Oppskrifter som alt er synlige, får feltene neste gang de lagres. Fasittesten regner derfor også på linjene slik de
+  er lagret på nettstedet.
