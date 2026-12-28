@@ -21,12 +21,17 @@ import {
   ReviewIssue,
   sourceServings,
   textsWithNumbersNotInSource,
+  temperaturesNotInCelsius,
   timesAndTemperaturesNotIn,
   unsupportedTotalTimeReason,
   withoutEstimatedPieceMass,
   withSourceOptional,
 } from "@etisk-mat/domain";
-import { ediblePartFor, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import {
+  ediblePartFor,
+  findPipelineIngredient,
+  matvaretabellenImport,
+} from "@etisk-mat/matvaretabellen";
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
 
@@ -98,6 +103,19 @@ const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
       extract: existsSync(extractPath) ? ExtractedRecipe.parse(readJson(extractPath)) : undefined,
     };
   });
+
+describe("ingrediensene i filene", () => {
+  // Slugen er unik i databasen, og to rader med samme navn kobles tilfeldig i neste kjøring (PR 909).
+  it("har ingen utkast med samme navn som en ingrediens i Matvaretabellen-korpuset", () => {
+    const corpusIds = new Set(matvaretabellenImport.ingredients.map(({ id }) => id));
+    const drafts = [...ingredientsById.values()].filter(({ id }) => !corpusIds.has(id));
+    const duplicates = matvaretabellenImport.ingredients.flatMap(({ id, slug }) => {
+      const draft = findPipelineIngredient(slug, drafts);
+      return draft ? [`${id} = ${draft.id}`] : [];
+    });
+    expect(duplicates).toEqual([]);
+  });
+});
 
 describe("oppskriftene i køen (#674)", () => {
   it("er merket når kilden ikke oppgir antall porsjoner, og bare da", () => {
@@ -236,6 +254,17 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
         ...inventedStepNumbers(recipe.structuredSteps ?? [], written),
       ].map((problem) => `${recipe.id}: ${problem}`);
     });
+    expect(wrong).toEqual([]);
+  });
+
+  it("oppgir alle temperaturer i celsius", () => {
+    const wrong = committed.flatMap(({ recipe }) =>
+      temperaturesNotInCelsius([
+        ...recipe.steps,
+        ...recipe.preparationSteps,
+        ...recipe.cookingSteps,
+      ]).map((text) => `${recipe.id}: ${text}`),
+    );
     expect(wrong).toEqual([]);
   });
 

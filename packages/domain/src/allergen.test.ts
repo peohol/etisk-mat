@@ -47,6 +47,22 @@ describe("detectAllergens – treff via navn", () => {
   });
 });
 
+describe("fiskeslag", () => {
+  // Sjekkliste: første navneledd i Matvaretabellens grupper for fisk (4.1.1 og 4.1.2), avlest 28.12.2026.
+  it.each(
+    `Alaska pollock, Blåkveite, Blålange, Breiflabb, Brisling, Brosme, Gjedde, Havål, Horngjel, Hvitting,
+    Hyse, Håbrann, Klippfisk, Kveite, Laks, Lange, Lomre, Lutefisk, Lyr, Makrell, Pangasius, Pigghå,
+    Piggvar, Rødspette, Røye, Sei, Seibiff, Sik, Sild, Sjøtunge, Skate, Spekesild, Steinbit, Torsk,
+    Tunfisk, Tørrfisk, Uer, Ål, Åbor, Ørret, Lysing, Tilapia`.split(/,\s+/),
+  )("%s er fisk", (canonicalName) => {
+    expect(detectAllergens({ canonicalName })).toEqual(["fisk"]);
+  });
+
+  it.each(["Kål", "Druer", "Musikk", "Slangeagurk"])("%s er ikke fisk", (canonicalName) => {
+    expect(detectAllergens({ canonicalName })).not.toContain("fisk");
+  });
+});
+
 describe("detectAllergens – treff via kategori", () => {
   it("meieri impliserer melk (også uten tydelig navn)", () => {
     expect(detectAllergens({ canonicalName: "Parmesan", category: "meieri" })).toContain("melk");

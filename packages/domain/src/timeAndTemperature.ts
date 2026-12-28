@@ -102,6 +102,11 @@ const TEMPERATURE = new RegExp(
   `(?<![\\p{L}\\d.,/])(?:(?<low>\\d+)\\s*(?:[°º]\\s*[CF]?\\s*)?${RANGE_LINK}\\s*)?(?<high>\\d+)\\s*(?:(?:[°º˚]|deg(?:rees?)?\\.?|grader)\\s*(?<scale>celsius|fahrenheit|[CF](?!\\p{L}))?|(?<bareScale>celsius|fahrenheit|[CF](?!\\p{L})))`,
   "giu",
 );
+/** Britisk gassmerke («gas mark 4», «gas mark ½», «regulo 6», «gassmerke 4»). «gas» alene leses ikke. */
+const GAS_MARK = new RegExp(
+  `(?<!\\p{L})(?:gas\\s*(?:mark|mk)|regulo|gassmerke)\\.?\\s*(?:(?<low>${SINGLE})\\s*${RANGE_LINK}\\s*)?(?<high>${SINGLE})`,
+  "giu",
+);
 /** Omregning fra Fahrenheit rundes til hele fem eller ti grader («375 °F» → 190 °C). */
 const CELSIUS_ROUNDING = 5;
 
@@ -110,8 +115,24 @@ interface StatedTemperature extends StatedRange {
   scale: "C" | "F" | undefined;
 }
 
+/**
+ * Gassmerket i Fahrenheit: merke 1 er 275 °F, og hvert trinn er 25 °F. Under 1 er ¼ 225 °F og ½ 250 °F
+ * (https://en.wikipedia.org/wiki/Gas_mark).
+ */
+const gasMarkToFahrenheit = (mark: number): number =>
+  mark < 1 ? 200 + 100 * mark : 250 + 25 * mark;
+
 function statedTemperatures(text: string): StatedTemperature[] {
-  return [...text.matchAll(TEMPERATURE)].map((match) => {
+  const gasMarks = [...text.matchAll(GAS_MARK)].map((match): StatedTemperature => {
+    const { low, high } = match.groups as { low?: string; high: string };
+    return {
+      low: gasMarkToFahrenheit(numberValue(low ?? high)),
+      high: gasMarkToFahrenheit(numberValue(high)),
+      scale: "F",
+      text: match[0].trim(),
+    };
+  });
+  const degrees = [...text.matchAll(TEMPERATURE)].map((match): StatedTemperature => {
     const { low, high, scale, bareScale } = match.groups as Record<string, string | undefined>;
     const letter = (scale ?? bareScale)?.[0]?.toUpperCase();
     return {
@@ -121,6 +142,16 @@ function statedTemperatures(text: string): StatedTemperature[] {
       text: match[0].trim(),
     };
   });
+  return [...degrees, ...gasMarks];
+}
+
+/** Temperaturene i `texts` som ikke er i celsius (Fahrenheit eller gassmerke), slik de står i teksten. */
+export function temperaturesNotInCelsius(texts: readonly string[]): string[] {
+  return texts.flatMap((text) =>
+    statedTemperatures(text)
+      .filter(({ scale }) => scale === "F")
+      .map((stated) => stated.text),
+  );
 }
 
 const toCelsius = (fahrenheit: number): number => ((fahrenheit - 32) * 5) / 9;
@@ -141,8 +172,8 @@ const sameMinutes = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
 
 /**
  * Tidene og temperaturene i `texts` som ikke finnes i `sourceTexts`, slik de står i teksten. Tider
- * sammenlignes på tvers av enheter («90 min» er «1½ time»), og grader regnes om fra Fahrenheit. Et
- * intervall må gjengis helt. Ren funksjon.
+ * sammenlignes på tvers av enheter («90 min» er «1½ time»), og grader regnes om fra Fahrenheit og
+ * gassmerke. Et intervall må gjengis helt. Ren funksjon.
  */
 export function timesAndTemperaturesNotIn(
   texts: readonly string[],

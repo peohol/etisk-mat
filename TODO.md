@@ -100,6 +100,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       ([#890](https://github.com/peohol/etisk-mat/issues/890)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes
       ([#887](https://github.com/peohol/etisk-mat/issues/887)).
+- [x] Funn fra kjøringen av de neste middagene (PR 909): innhentingen lager ikke lenger en ny ingrediens med
+      samme navn som et utkast, britisk gassmerke regnes om til celsius, cherrytomat får klimatallet for tomat,
+      og fiskeslag som lysing gir allergenet fisk (ukjente fiskeslag får «ukjent innhold»).
 - [x] Koordinatoren sender inn lenker til oppskrifter repo-eier har bestilt, bare fra godkjente kilder
       ([ADR 20261228-mpzw](docs/adr/20261228-mpzw-agenter-sender-inn-oppskriftslenker-repo-eier-har-bestilt.md)).
 - [x] Agentkøen for nye ingredienser etter pilot B

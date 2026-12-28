@@ -92,6 +92,9 @@ const ANIMAL_ALLERGENS: ReadonlySet<Allergen> = new Set([
   "bløtdyr",
 ]);
 
+/** Allergenene en vare i kategorien fisk og skalldyr alltid har minst ett av. */
+const SEAFOOD_ALLERGENS: ReadonlySet<Allergen> = new Set(["fisk", "skalldyr", "bløtdyr"]);
+
 /**
  * Sikkert plantebasert, men ukjent hva: grønnsaksbuljong har ofte selleri, og plantebasert kjøtterstatning
  * ofte soya eller hvete.
@@ -200,26 +203,20 @@ function hasUnknownAllergens(tokens: readonly string[]): boolean {
   );
 }
 
+/** Allergenene varen sikkert inneholder, også etter navnet og kategorien den ble importert med. */
+function certainIn({ ingredient, imported, aliases }: RecipeAllergenItem): Allergen[] {
+  if (ingredient === undefined) return [];
+  const { canonicalName, category, allergens } = ingredient;
+  return detectAllergensKeepingImported({ canonicalName, category, allergens, aliases }, imported);
+}
+
 /** Allergenene i en rett med disse ingrediensene. Ren og deterministisk. */
 export function recipeAllergensOf(items: readonly RecipeAllergenItem[]): RecipeAllergens {
-  const certain = mergeAllergens(
-    items.map(({ ingredient, imported, aliases }) =>
-      ingredient === undefined
-        ? []
-        : detectAllergensKeepingImported(
-            {
-              canonicalName: ingredient.canonicalName,
-              category: ingredient.category,
-              allergens: ingredient.allergens,
-              aliases,
-            },
-            imported,
-          ),
-    ),
-  );
+  const certain = mergeAllergens(items.map(certainIn));
   const varying = new Map<string, VaryingAllergens>();
   const unknown: string[] = [];
-  for (const { name, ingredient, imported, fresh = false } of items) {
+  for (const item of items) {
+    const { name, ingredient, imported, fresh = false } = item;
     const shownName = (ingredient?.canonicalName ?? name).toLocaleLowerCase("nb");
     if (ingredient === undefined) {
       unknown.push(shownName);
@@ -229,7 +226,15 @@ export function recipeAllergensOf(items: readonly RecipeAllergenItem[]): RecipeA
     if (ingredient.allergens !== undefined) continue;
     const names = [ingredient.canonicalName, ...(imported ? [imported.canonicalName] : [])];
     const tokenLists = names.map(contentTokens);
+    // Et fiskeslag vi ikke kjenner på navnet, skal ikke slippe stille gjennom et allergenfilter.
+    const isUnrecognizedSeafood =
+      [ingredient, imported].some((source) => source?.category === "fisk_skalldyr") &&
+      ![
+        ...certainIn(item),
+        ...varyingIn(shownName, tokenLists, fresh, []).flatMap(({ allergens }) => allergens),
+      ].some((allergen) => SEAFOOD_ALLERGENS.has(allergen));
     if (
+      isUnrecognizedSeafood ||
       tokenLists.some(hasUnknownAllergens) ||
       names.some((n) => tokenizeIngredientName(n).some((token) => SPICE_MIX.test(token))) ||
       animalOriginOf(ingredient) === "uncertain"

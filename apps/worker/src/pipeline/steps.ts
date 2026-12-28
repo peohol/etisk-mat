@@ -13,6 +13,7 @@ import {
   withSourceOptional,
   withSourceRange,
   quantitiesNotInSource,
+  temperaturesNotInCelsius,
   timesAndTemperaturesNotIn,
   withServingsOrigin,
   withSourceTotalTime,
@@ -665,17 +666,19 @@ function describeSourceLineAccounting(accounting: SourceLineAccounting): string 
     : null;
 }
 
-/** Feilmelding når oppskriften har mengder, tider eller grader kilden ikke oppgir (#689), ellers `null`. */
+/**
+ * Feilmelding når oppskriften har mengder, tider eller grader kilden ikke oppgir (#689), eller grader som
+ * ikke er i celsius, ellers `null`.
+ */
 function describeInventedNumbers(
   recipe: Recipe,
   ingredients: Recipe["ingredients"],
   extract: ExtractedRecipe,
 ): string | null {
   const quantities = [...quantitiesNotInSource(ingredients, extract.steps).values()];
-  const times = timesAndTemperaturesNotIn(
-    [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps],
-    [...extract.steps, ...extract.ingredientLines],
-  );
+  const steps = [...recipe.steps, ...recipe.preparationSteps, ...recipe.cookingSteps];
+  const times = timesAndTemperaturesNotIn(steps, [...extract.steps, ...extract.ingredientLines]);
+  const foreignScales = temperaturesNotInCelsius(steps);
   const problems = [
     quantities.length > 0
       ? `${quantities.join(" ")} Bruk kildens mengde og mål (antall som "stk"), eller "unspecifiedQuantity" når kilden ikke oppgir noen.`
@@ -683,8 +686,13 @@ function describeInventedNumbers(
     times.length > 0
       ? `Trinnene oppgir ${[...new Set(times)].map((time) => `«${time}»`).join(", ")}, men det står ikke i kildens trinn. Bruk kildens tid og temperatur, eller skriv trinnet uten tall.`
       : null,
+    foreignScales.length > 0
+      ? `Trinnene oppgir ${[...new Set(foreignScales)].map((text) => `«${text}»`).join(", ")}. Regn om til celsius (gas mark 4 = 350 °F = 180 °C).`
+      : null,
   ].filter((problem) => problem !== null);
-  return problems.length > 0 ? `Tall som ikke står i kilden (#689). ${problems.join(" ")}` : null;
+  return problems.length > 0
+    ? `Tall som ikke stemmer med kilden (#689). ${problems.join(" ")}`
+    : null;
 }
 
 const MISSING_SERVING_ROLE =

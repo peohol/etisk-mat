@@ -318,6 +318,13 @@ function isDriedHerb(foldedName: string): boolean {
 // eksplisitt i navnelista over (fanges før denne regelen). Bare-ordet «ost» og navn UTEN «ost»-suffiks
 // (feta/mozzarella/brie …) dekkes også av navnelista. Foldes → ASCII.
 const CHEESE_OST_SUFFIX = new RegExp(`[a-ln-z]ost${NORWEGIAN_INFLECTION_SUFFIX}`);
+// Tomatsorter skrevet i ett ord («cherrytomat», «plommetomater») er tomat, ikke «Other Vegetables».
+const TOMATO_SUFFIX = new RegExp(`[a-z]tomat${NORWEGIAN_INFLECTION_SUFFIX}`);
+/** Sammensatte navn der siste ledd er varen. Prøves når ingen nøkkelord treffer. */
+const COMPOUND_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = [
+  [CHEESE_OST_SUFFIX, "Cheese"],
+  [TOMATO_SUFFIX, "Tomatoes"],
+];
 
 /**
  * Er ingrediensnavnet et DOKUMENTERT miljø-hull (ADR 0074/0091)? Sant for
@@ -357,12 +364,11 @@ export function suggestPooreNemecekProduct(
 ): string | undefined {
   const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
   if (FOLDED_NO_MATCH.test(normalized) || isDriedHerb(normalized)) return undefined;
-  for (const [pattern, product] of FOLDED_KEYWORD_PRODUCT) {
+  // Nøkkelordene først: en «-ost»-sammensetning som ikke alt traff et navn der (og ikke er en
+  // «-most»-juice), er en ost (ADR 0159).
+  for (const [pattern, product] of [...FOLDED_KEYWORD_PRODUCT, ...COMPOUND_PRODUCT]) {
     if (pattern.test(normalized) && PRODUCT_BY_NAME.has(product)) return product;
   }
-  // Enhver «-ost»-sammensetning som ikke alt traff et navn over (og ikke er en «-most»-juice, som
-  // fanges av frukt-nøkkelordene før dette punktet) er en ost (ADR 0159).
-  if (CHEESE_OST_SUFFIX.test(normalized) && PRODUCT_BY_NAME.has("Cheese")) return "Cheese";
   if (category) {
     const fallback = CATEGORY_FALLBACK[category];
     if (fallback && PRODUCT_BY_NAME.has(fallback)) return fallback;
