@@ -76,3 +76,6 @@ innholdet varierer: 34 av 123 loffvarer med ingrediensliste har melk eller egg.
   innebygde katalogen som ikke er rene planteråvarer.
 - Et velferdshull for honning eller majones kan ikke fylles med dagens kilder. Etter ADR 0190 kan slike retter
   ikke gjøres synlige før repo-eier har avgjort om «Ikke vurdert» er godt nok da.
+- Tillegg 28.12.2026: vanlige fiskeslag uten «fisk» i navnet (lysing, kveite, uer) gir allergenet fisk, og en
+  vare i kategorien fisk og skalldyr som navnet ikke kjennes igjen på, får «ukjent innhold». Sjekkliste er
+  Matvaretabellens fiskegrupper. Challah gir egg og er dermed vegetarisk, ikke vegansk.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { recipeDietOf } from "./animalOrigin";
 import type { Ingredient, IngredientCategory } from "./ingredient";
 import {
   allergenNotesNb,
@@ -161,6 +162,43 @@ describe("recipeAllergensOf (#722)", () => {
     };
     expect(recipeAllergensOf([renamed]).varying[0]?.name).toBe("skiver");
     expect(recipeAllergensOf([{ name: "ing-borte" }]).unknown).toEqual(["ing-borte"]);
+  });
+});
+
+describe("fisk og skalldyr", () => {
+  it("lysing gir fisk, og retten skjules for den som unngår fisk", () => {
+    const allergens = recipeAllergensOf([item("Lysing", "fisk_skalldyr")]);
+    expect(allergens).toEqual({ certain: ["fisk"], varying: [], unknown: [] });
+    expect(mayContainAnyAllergen(allergens, ["fisk"])).toBe(true);
+  });
+
+  it("et navn vi ikke kjenner, gir ukjent innhold, også når redaktøren har flyttet varen", () => {
+    const moved: RecipeAllergenItem = {
+      ...item("Vågeblom", "annet"),
+      imported: { canonicalName: "Vågeblom", category: "fisk_skalldyr" },
+    };
+    for (const fish of [item("Vågeblom", "fisk_skalldyr"), moved]) {
+      const allergens = recipeAllergensOf([fish]);
+      expect(allergens.unknown).toEqual(["vågeblom"]);
+      expect(mayContainAnyAllergen(allergens, ["fisk"])).toBe(true);
+    }
+  });
+
+  it("kjente navn og varer med eget forbehold eller egen vurdering er ikke ukjente", () => {
+    for (const known of [
+      item("Torsk", "fisk_skalldyr"),
+      item("Reker", "fisk_skalldyr"),
+      item("Blåskjell", "fisk_skalldyr"),
+      item("Sjømat (blandet)", "fisk_skalldyr"),
+      item("Vågeblom", "fisk_skalldyr", { allergens: ["fisk"] }),
+    ])
+      expect(recipeAllergensOf([known]).unknown).toEqual([]);
+  });
+
+  it("challah gir gluten og egg, og en rett med den er ikke vegansk", () => {
+    const challah = { canonicalName: "Challah", category: "korn" as const };
+    expect(recipeAllergensOf([item("Challah", "korn")]).certain).toEqual(["gluten", "egg"]);
+    expect(recipeDietOf([challah])).toEqual({ diet: "vegetarisk" });
   });
 });
 

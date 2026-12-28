@@ -1,4 +1,4 @@
-import { driedIngredientName, type IngredientCategory } from "@etisk-mat/domain";
+import { driedIngredientName, type Ingredient, type IngredientCategory } from "@etisk-mat/domain";
 import { computeSnapshotHash } from "./snapshotHash";
 import { OPTIONAL_CONSTITUENT_IDS, REQUIRED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { RawFood, SnapshotRow, type RawConstituent, type RawPortion } from "./rawSchema";
@@ -254,6 +254,20 @@ export function findSelectionCollision(
       s.foodId !== proposed.foodId &&
       (s.ingredientId === proposed.ingredientId || s.slug === proposed.slug),
   );
+}
+
+/** En ingrediens som finnes utenfor Matvaretabellen-korpuset: et utkast i fil-pipelinen. */
+export type PipelineIngredient = Pick<Ingredient, "id" | "slug">;
+
+/** Slugen uten skille mellom ordene, så «kylling-filet» og «kyllingfilet» er samme navn. */
+const compactSlug = (slug: string): string => slug.replaceAll("-", "");
+
+/** Pipeline-utkastet som alt har dette navnet, eller `undefined`. Slugen er unik i databasen. */
+export function findPipelineIngredient<T extends PipelineIngredient>(
+  slug: string,
+  ingredients: readonly T[],
+): T | undefined {
+  return ingredients.find((ingredient) => compactSlug(ingredient.slug) === compactSlug(slug));
 }
 
 /**

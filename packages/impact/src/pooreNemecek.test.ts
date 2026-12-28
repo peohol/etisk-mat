@@ -174,6 +174,13 @@ describe("suggestPooreNemecekProduct", () => {
     }
   });
 
+  it("tomatsorter skrevet i ett ord er tomat, ikke «Other Vegetables»", () => {
+    for (const tomato of ["cherrytomat", "Cherrytomater", "plommetomat", "bifftomat"]) {
+      expect(suggestPooreNemecekProduct(tomato, "grønnsak"), tomato).toBe("Tomatoes");
+    }
+    expect(suggestPooreNemecekProduct("aubergine", "grønnsak")).toBe("Other Vegetables");
+  });
+
   it("«-most»-juice (eplemost/druemost) klassifiseres ALDRI som ost (ADR 0159)", () => {
     // Kritisk vakt mot den generelle «-ost»-regelen: fruktjuice ender også på «ost». «m»-unntaket i
     // CHEESE_OST_SUFFIX sørger for at «-most» aldri blir «Cheese» – det ville gitt juice ostens

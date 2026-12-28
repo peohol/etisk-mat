@@ -31,8 +31,10 @@ tid modellen selv hadde funnet på. Det er samme feiltype som porsjonene og skiv
    holdes ikke tilbake.
 3. **En mengde må kunne leses ut av kildelinjen**, eller av trinnene når ingrediensen bare står der. Et
    antall eller volum gjort om til en gjettet vekt avvises også. Vekten regnes ut fra kildebelagte fakta.
-4. **Tider og grader i trinnene må stå i kildens trinn.** Fahrenheit regnes om (innenfor 5 °C). Nedtellinger
-   må stå i fremgangsmåten eller ligge i et intervall den oppgir.
+4. **Tider og grader i trinnene må stå i kildens trinn.** Fahrenheit og britisk
+   gassmerke (gas mark 4 = 350 °F, 25 °F per merke) regnes om (innenfor 5 °C). Trinnene oppgir alltid
+   celsius (gassmerke fra 28.12.2026, PR 909). Nedtellinger må stå i fremgangsmåten eller ligge i et
+   intervall den oppgir.
 5. **Skår, pris, strukturerte steg og status fra modellen forkastes** i standardiseringen.
 
 Et avvik stopper steget med en melding om hvilket tall som er feil, så agenten kan svare på nytt.

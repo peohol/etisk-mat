@@ -12,9 +12,21 @@
  *
  * Kun strukturerte fakta fra én godkjent kilde; ingen fri crawling (ADR 0051).
  */
-import { IngredientCategory } from "@etisk-mat/domain";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { fetchFoodsCatalogue } from "../api";
 import { runNutritionAcquire } from "../acquireRunner";
+
+const DRAFTS_DIR = fileURLToPath(
+  new URL("../../../../data/pipeline/ingredients/", import.meta.url),
+);
+
+/** Utkastene i fil-pipelinen, så en ingrediens som alt finnes der, ikke hentes en gang til. */
+const readPipelineIngredients = (): Ingredient[] =>
+  readdirSync(DRAFTS_DIR)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => Ingredient.parse(JSON.parse(readFileSync(`${DRAFTS_DIR}${file}`, "utf8"))));
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -50,6 +62,7 @@ async function main(): Promise<number> {
 
   const result = await runNutritionAcquire({
     foods,
+    pipelineIngredients: readPipelineIngredients(),
     ...(name !== undefined ? { name } : {}),
     ...(foodId !== undefined ? { foodId } : {}),
     ...(category !== undefined ? { category } : {}),
