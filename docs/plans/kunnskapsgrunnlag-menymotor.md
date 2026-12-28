@@ -343,19 +343,20 @@ Fire middager, 28.12.2026 ([#857](https://github.com/peohol/etisk-mat/issues/857
 | Fra innsending til ferdig, per rett | frittata 1,3 t, kyllinggryte 3,1 t, kikertgryte 7,3 t, laks 7,4 t |
 | Aktiv tid i agentkøen, arbeid og kontroll samlet | ca. 3 timer, altså ca. 45 minutter per rett. Håndregning, koding og kjøring av oppskrifter kommer i tillegg og er ikke målt |
 | Oppgaver i køen | 65 arbeidsoppgaver og 67 kontroller, ca. 33 per rett |
-| Ingredienser | 7 nye. 8 andre manglet ett eller flere tall |
+| Ingredienser | 7 nye, medregnet tørket basilikum, som ble skilt fra fersk. «Frukt» falt bort og er ikke med. 8 andre manglet ett eller flere tall |
 | Kjøringer per rett | 2, 5, 6 og 7 |
 | Forslag avvist i kontroll | 3 av 67 (to priser og ett foreldet forslag) |
 | Saker til Dev | 12, i hovedsak regler koden manglet |
 | Nye regler Peder måtte avgjøre | 4, på to kort. Målet er høyst 2 per 10 retter |
 | Plasser som ikke ble fylt | 1 av 4: den veganske retten er ikke rask |
-| Kjente vesentlige feil da rettene ble meldt klare | ingen. Feil kostholdsmerke for parmesan (#880) ble funnet og rettet før det |
+| Meldt klare med kjente feil | 2 av 4. Frittataen hadde feil vegetarmerke (#880). Kyllinggryten hadde for lav kyllingpris (#886) og regnet tørket basilikum som fersk (#887); prisen gikk fra 55,33 til 62,29 kr per porsjon. Alt er rettet, og ingen kjente feil gjenstår |
 
 **Det som tok tid**, var ikke å finne tall, men mengder kilden ikke oppgir og regler koden manglet: vekt med bein, panering,
 olje i ovnen, ris til servering og hermetikk. Frittataen, som ikke trengte ny kode, var ferdig på 1,3 timer. De to siste rettene ventet
 også på svar fra Peder.
 
-**Hva det betyr for resten.** Vi har 7 middager og mangler 33–43 for å nå 40–50. Med samme oppgavemengde som nå ville
+**Hva det betyr for resten.** Vi har 7 middager og mangler 33–43 for å nå 40–50. Av de fire nye er bare kikertgryten et helt
+måltid til middag alene; de andre trenger tilbehør. Med samme oppgavemengde som nå ville
 det tatt 25–32 timer aktiv tid i køen. Vi venter mindre, siden reglene er på plass og flere ingredienser går igjen, men det er ikke
 målt. Fire retter er for få til å love en dato. Mål på nytt etter de 12 neste.
 
@@ -367,3 +368,4 @@ målt. Fire retter er for få til å love en dato. Mål på nytt etter de 12 nes
 3. Samle alle regelspørsmål fra første gjennomlesning av hele partiet på ett kort.
 4. Kjør en rett på nytt først når alle dens saker er avgjort, så antallet kjøringer går ned mot to.
 5. Regn én av fem retter for hånd, som planlagt i del 5. Laks, kylling, kikerter og egg er nå dekket.
+6. Meld en rett klar først når kjente feil i merker, pris og næring er rettet.
