@@ -133,7 +133,22 @@
       ]
     }
   ],
-  "equipment": [],
+  "equipment": [
+    "Kniv",
+    "Skjærefjøl",
+    "Målebeger",
+    "Persilleskål",
+    "Måleskjeer",
+    "Brødsmulebolle",
+    "Oljeglass",
+    "Gaffel",
+    "Dyp tallerken til egg",
+    "Ovn",
+    "Foodprosessor",
+    "Slikkepott",
+    "Dyp tallerken til panering",
+    "Ildfast form"
+  ],
   "preparationSteps": [
     "Hakk persillen.",
     "Pisk egget lett i en dyp tallerken."
@@ -159,6 +174,381 @@
     "Stek i ovnen i 20 minutter, til paneringen er brun.",
     "Drypp litt sitronsaft over fisken.",
     "Server med salat med dressing."
+  ],
+  "structuredSteps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt: lysingfiletene, egg, brødsmuler, persille og pinjekjerner. Ta også frem olivenolje, salt, pepper og sitronsaft, og salat med dressing til servering.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 118,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret: kniv, skjærefjøl, målebeger, persilleskål, måleskjeer, brødsmulebolle, oljeglass, gaffel, dyp tallerken til egg, ovn, foodprosessor, slikkepott, dyp tallerken til panering og ildfast form.",
+      "ingredientRefs": [],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Målebeger",
+        "Persilleskål",
+        "Måleskjeer",
+        "Brødsmulebolle",
+        "Oljeglass",
+        "Gaffel",
+        "Dyp tallerken til egg",
+        "Ovn",
+        "Foodprosessor",
+        "Slikkepott",
+        "Dyp tallerken til panering",
+        "Ildfast form"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Hakk persillen, og ha den i persilleskålen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 118,
+          "displayUnit": "ml"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Målebeger",
+        "Persilleskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "persilleskal",
+          "label": "persilleskål"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "measure",
+      "text": "Mål opp brødsmulene og pinjekjernene, og ha dem i brødsmulebollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 237,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [
+        "Målebeger",
+        "Måleskjeer",
+        "Brødsmulebolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "brodsmulebolle",
+          "label": "brødsmulebolle"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "measure",
+      "text": "Mål opp olivenoljen til paneringen i oljeglasset.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [
+        "Måleskjeer",
+        "Oljeglass"
+      ],
+      "introducesContainers": [
+        {
+          "id": "oljeglass",
+          "label": "oljeglass"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "prep",
+      "text": "Pisk egget lett i en dyp tallerken til egg.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        }
+      ],
+      "equipment": [
+        "Gaffel",
+        "Dyp tallerken til egg"
+      ],
+      "introducesContainers": [
+        {
+          "id": "dyp-tallerken-til-egg",
+          "label": "dyp tallerken til egg"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-6",
+      "order": 6,
+      "kind": "preheat",
+      "text": "Forvarm ovnen til 180 °C.",
+      "ingredientRefs": [],
+      "equipment": [
+        "Ovn"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-7",
+      "order": 7,
+      "kind": "combine",
+      "text": "Kjør innholdet i brødsmulebollen og persilleskålen sammen med salt og pepper i foodprosessoren.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "Foodprosessor",
+        "Brødsmulebolle",
+        "Persilleskål"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "brodsmulebolle",
+        "persilleskal"
+      ],
+      "dependsOn": [
+        "s-2",
+        "s-3"
+      ]
+    },
+    {
+      "id": "s-8",
+      "order": 8,
+      "kind": "combine",
+      "text": "Tilsett olivenoljen fra oljeglasset til slutt. Blandingen skal være litt fuktig. Ha den over i en dyp tallerken til panering.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "Foodprosessor",
+        "Slikkepott",
+        "Oljeglass",
+        "Dyp tallerken til panering"
+      ],
+      "introducesContainers": [
+        {
+          "id": "dyp-tallerken-til-panering",
+          "label": "dyp tallerken til panering"
+        }
+      ],
+      "usesContainerIds": [
+        "oljeglass"
+      ],
+      "dependsOn": [
+        "s-4",
+        "s-7"
+      ],
+      "sensoryCue": "til blandingen er litt fuktig"
+    },
+    {
+      "id": "s-9",
+      "order": 9,
+      "kind": "combine",
+      "text": "Vend hver lysingfilet i egget og så i urtepaneringen, til den er jevnt dekket. Bruk de to dype tallerkenene med egg og panering.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 2,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "Dyp tallerken til egg",
+        "Dyp tallerken til panering"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "dyp-tallerken-til-egg",
+        "dyp-tallerken-til-panering"
+      ],
+      "dependsOn": [
+        "s-5",
+        "s-8"
+      ],
+      "sensoryCue": "til fisken er jevnt dekket"
+    },
+    {
+      "id": "s-10",
+      "order": 10,
+      "kind": "combine",
+      "text": "Legg filetene i en ildfast form, og drypp litt olivenolje over.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 9
+        }
+      ],
+      "equipment": [
+        "Ildfast form"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-9"
+      ]
+    },
+    {
+      "id": "s-11",
+      "order": 11,
+      "kind": "bake",
+      "text": "Stek fisken i ovnen i 20 minutter, til paneringen er brun.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "Ovn",
+        "Ildfast form"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Stek fisken",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-6",
+        "s-10"
+      ],
+      "sensoryCue": "til paneringen er brun"
+    },
+    {
+      "id": "s-12",
+      "order": 12,
+      "kind": "serve",
+      "text": "Drypp litt sitronsaft over fisken, og server med salat med dressing.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [
+        "Ildfast form"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-11"
+      ]
+    }
   ],
   "source": {
     "id": "srcmeta-ovnsbakt-lysing-med-urter-og-pinjekjerner",
@@ -188,5 +578,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:20.357Z",
-  "updatedAt": "2026-12-28T19:21:53.553Z"
+  "updatedAt": "2026-12-28T20:21:30.955Z"
 }

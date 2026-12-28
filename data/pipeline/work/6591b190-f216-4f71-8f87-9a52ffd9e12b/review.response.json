@@ -1,0 +1,29 @@
+{
+  "status": "fail",
+  "criticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Svarte bønner og hermetisk mais er to av hovedingrediensene i retten, men de er ikke med i noen av skårene. Det er ikke avgjort hvor mye av boksens vekt som er væske. Salsa mangler også vekt. Skårene bygger nesten bare på pasta, tomat, løk, paprika og olje."
+    }
+  ],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Sikkerheten for helse er 50 %, og for dyrevelferd og etikk 58 %. Når bønner og mais kommer med, kan særlig helse og miljø flytte seg."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Olivenene er oppgitt i volum og i skiver, så vekten er usikker. Mengden er liten."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Salt og pepper har ingen mengde i kilden og er ikke med. Tacokrydder og salsa kan inneholde salt, så saltinnholdet er usikkert."
+    }
+  ],
+  "requiredActions": [
+    "Avgjør hvor mye av boksene med svarte bønner og mais som spises, fastsett vekten av salsa fra en godkjent kilde, og regn skårene på nytt."
+  ],
+  "publishBlockers": [
+    "Svarte bønner, hermetisk mais og salsa mangler vekt og er ikke med i skårene."
+  ]
+}

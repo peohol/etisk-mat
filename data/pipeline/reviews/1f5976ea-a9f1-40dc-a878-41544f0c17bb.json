@@ -1,0 +1,44 @@
+{
+  "candidateId": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (omtrent 63) og etikk (omtrent 66) har 0 % sikkerhet. Tallene bygger på at torsken står for omtrent 38 % av kaloriene, og sier lite om hvordan fisken faktisk har hatt det. Det står i forklaringen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Challah serveres til retten, men kilden oppgir ingen mengde, og brødet er ikke med i skårene. Brødet er behandlet som pynt, men en vanlig porsjon ville gitt en merkbar del av kaloriene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er et anslag."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Fisken er oppgitt som et intervall (1¼–1½ pund). Skårene bygger på den høyeste mengden etter vedtatt regel. Kilden nevner flere hvite fiskeslag, og tallene gjelder torsk."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Koriander er oppgitt i volum, så vekten avhenger av hvor fint den er hakket. Potetene er store bakepoteter, og vekten kan være for lav hvis en vanlig potet er brukt."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Kilden oppgir ikke antall porsjoner",
+      "Uklar/uspesifisert mengde (linje 5)",
+      "Uklar/uspesifisert mengde (linje 12)",
+      "Uklar/uspesifisert mengde (linje 13)"
+    ],
+    "notes": [
+      "Lav samlet confidence (0 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

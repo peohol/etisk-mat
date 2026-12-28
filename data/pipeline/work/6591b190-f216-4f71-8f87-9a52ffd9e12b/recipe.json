@@ -143,7 +143,22 @@
       ]
     }
   ],
-  "equipment": [],
+  "equipment": [
+    "Kniv",
+    "Skjærefjøl",
+    "Grønnsaksbolle",
+    "Dørslag",
+    "Målebeger",
+    "Bønnebolle",
+    "Tomatbolle",
+    "Måleskjeer",
+    "Liten krydderskål",
+    "Stor kjele",
+    "Kjøkkenvekt",
+    "Stor stekepanne",
+    "Stekespade",
+    "Sleiv"
+  ],
   "preparationSteps": [
     "Hakk løken og paprikaen.",
     "Hell væsken av maisen, de svarte bønnene og olivenene."
@@ -169,6 +184,438 @@
     "Varm blandingen i omtrent 5 minutter, til den er gjennomvarm.",
     "Vend grønnsakene godt inn i pastaen.",
     "Server retten varm eller kald."
+  ],
+  "structuredSteps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt: løk, grønn paprika, hermetisk mais, svarte bønner, hermetiske tomater, salsa og svarte oliven. Ta også frem pasta, olivenolje, tacokrydder, salt og pepper.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 336,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 420,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 420,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 406,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 59,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 59,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 1.5,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret: kniv, skjærefjøl, grønnsaksbolle, dørslag, målebeger, bønnebolle, tomatbolle, måleskjeer, liten krydderskål, stor kjele, kjøkkenvekt, stor stekepanne, stekespade og sleiv.",
+      "ingredientRefs": [],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Grønnsaksbolle",
+        "Dørslag",
+        "Målebeger",
+        "Bønnebolle",
+        "Tomatbolle",
+        "Måleskjeer",
+        "Liten krydderskål",
+        "Stor kjele",
+        "Kjøkkenvekt",
+        "Stor stekepanne",
+        "Stekespade",
+        "Sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Hakk løken og paprikaen, og ha dem i grønnsaksbollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Grønnsaksbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "gronnsaksbolle",
+          "label": "grønnsaksbolle"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Hell maisen, de svarte bønnene og olivenene i dørslaget, så væsken renner av. Ha dem i bønnebollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 420,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 420,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 59,
+          "displayUnit": "ml"
+        }
+      ],
+      "equipment": [
+        "Dørslag",
+        "Målebeger",
+        "Bønnebolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "bonnebolle",
+          "label": "bønnebolle"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "measure",
+      "text": "Mål opp salsaen, og ha den i tomatbollen sammen med de hermetiske tomatene og væsken deres.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 406,
+          "displayUnit": "g"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 59,
+          "displayUnit": "ml"
+        }
+      ],
+      "equipment": [
+        "Målebeger",
+        "Tomatbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "tomatbolle",
+          "label": "tomatbolle"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "measure",
+      "text": "Mål opp tacokrydderet i en liten krydderskål.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 1.5,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [
+        "Måleskjeer",
+        "Liten krydderskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "liten-krydderskal",
+          "label": "liten krydderskål"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-6",
+      "order": 6,
+      "kind": "cook",
+      "text": "Kok opp omtrent 1 liter lettsaltet vann i en stor kjele.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 10
+        }
+      ],
+      "equipment": [
+        "Stor kjele",
+        "Målebeger"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [],
+      "sensoryCue": "til vannet koker"
+    },
+    {
+      "id": "s-7",
+      "order": 7,
+      "kind": "cook",
+      "text": "Kok pastaen i kjelen i 8–10 minutter, til den er al dente.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 336,
+          "displayUnit": "g"
+        }
+      ],
+      "equipment": [
+        "Stor kjele",
+        "Kjøkkenvekt"
+      ],
+      "timer": {
+        "durationSeconds": 480,
+        "label": "Kok pastaen (8–10 minutter)",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-6"
+      ],
+      "sensoryCue": "til pastaen er al dente"
+    },
+    {
+      "id": "s-8",
+      "order": 8,
+      "kind": "cook",
+      "text": "Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 2,
+          "displayUnit": "ss"
+        }
+      ],
+      "equipment": [
+        "Stor stekepanne",
+        "Måleskjeer"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-6"
+      ]
+    },
+    {
+      "id": "s-9",
+      "order": 9,
+      "kind": "cook",
+      "text": "Stek løken og paprikaen fra grønnsaksbollen i omtrent 10 minutter, til de er lett brunet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "Stor stekepanne",
+        "Stekespade",
+        "Grønnsaksbolle"
+      ],
+      "timer": {
+        "durationSeconds": 600,
+        "label": "Stek løk og paprika",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "gronnsaksbolle"
+      ],
+      "dependsOn": [
+        "s-2",
+        "s-8"
+      ],
+      "sensoryCue": "til løken og paprikaen er lett brunet"
+    },
+    {
+      "id": "s-10",
+      "order": 10,
+      "kind": "cook",
+      "text": "Hell pastaen i dørslaget når den er ferdig, så vannet renner av. Ha den tilbake i kjelen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Stor kjele",
+        "Dørslag"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-7"
+      ]
+    },
+    {
+      "id": "s-11",
+      "order": 11,
+      "kind": "cook",
+      "text": "Rør innholdet i bønnebollen, tomatbollen og krydderskålen inn i pannen. Smak til med salt og pepper, og varm i omtrent 5 minutter, til blandingen er gjennomvarm.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        },
+        {
+          "recipeIngredientPosition": 8
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        }
+      ],
+      "equipment": [
+        "Stor stekepanne",
+        "Stekespade",
+        "Bønnebolle",
+        "Tomatbolle",
+        "Liten krydderskål"
+      ],
+      "timer": {
+        "durationSeconds": 300,
+        "label": "Varm blandingen",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "bonnebolle",
+        "tomatbolle",
+        "liten-krydderskal"
+      ],
+      "dependsOn": [
+        "s-3",
+        "s-4",
+        "s-5",
+        "s-9"
+      ],
+      "sensoryCue": "til blandingen er gjennomvarm"
+    },
+    {
+      "id": "s-12",
+      "order": 12,
+      "kind": "combine",
+      "text": "Vend grønnsakene godt inn i pastaen i kjelen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Stor kjele",
+        "Stor stekepanne",
+        "Sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-10",
+        "s-11"
+      ]
+    },
+    {
+      "id": "s-13",
+      "order": 13,
+      "kind": "serve",
+      "text": "Server retten varm eller kald.",
+      "ingredientRefs": [],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-12"
+      ]
+    }
   ],
   "source": {
     "id": "srcmeta-pasta-med-svarte-bonner-mais-og-tacokrydder",
@@ -199,5 +646,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-12-28T19:18:15.221Z",
-  "updatedAt": "2026-12-28T19:21:43.034Z"
+  "updatedAt": "2026-12-28T20:21:25.611Z"
 }

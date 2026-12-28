@@ -1,0 +1,37 @@
+{
+  "status": "fail",
+  "criticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Brødsmulene er en av hovedingrediensene i retten (237 ml til to porsjoner), men de mangler vekt og er ikke med i noen av skårene."
+    }
+  ],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "All paneringen og hele egget kan bli regnet som spist, selv om noe blir igjen i tallerkenene etter vendingen. Det må avgjøres hvilke linjer som er panering."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden skriver «2 ea. (200 g) hake fillets». Vekten er tolket som 200 g til sammen, men kan også leses som 200 g per filet. Da ville fiskemengden vært dobbelt så stor."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Oljen som dryppes over, sitronsaften og salaten med dressing har ingen mengde og er ikke med. Dressingen og oljen kan gi en merkbar del av kaloriene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (omtrent 64) har 5 % sikkerhet, og etikk (omtrent 61) har 20 %. Det står i forklaringen for dyrevelferd."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "Persillen er oppgitt i volum, så vekten avhenger av hvor fint den er hakket. Med 118 ml til to porsjoner betyr det litt for tallene."
+    }
+  ],
+  "requiredActions": [
+    "Fastsett vekten av brødsmulene fra en godkjent kilde, avgjør hvor mye av paneringen som fester seg, og regn skårene på nytt."
+  ],
+  "publishBlockers": [
+    "Brødsmulene mangler vekt og er ikke med i skårene."
+  ]
+}
