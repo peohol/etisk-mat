@@ -19,6 +19,7 @@ export interface EcotoxSelection {
 
 export const ECOTOX_SELECTION: readonly EcotoxSelection[] = [
   { ingredientId: "ing-mvt-agurk", code: "20019" },
+  { ingredientId: "ing-mvt-asparges", code: "20279" },
   { ingredientId: "ing-mvt-banan", code: "13005" },
   { ingredientId: "ing-mvt-bringebaer", code: "13015" },
   {
