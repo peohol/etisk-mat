@@ -17,6 +17,7 @@ tallene står bare i JSON-en.
 | Gresk salat med vannmelon og feta | [gresk-salat-med-vannmelon-og-feta.json](gresk-salat-med-vannmelon-og-feta.json) | [gresk-salat.md](gresk-salat.md) | alt (Kunnskap) |
 | Speilegg | [speilegg.json](speilegg.json) | [speilegg.md](speilegg.md) | alt (Kunnskap) |
 | Frittata med asparges | [frittata-med-asparges.json](frittata-med-asparges.json) | [frittata-med-asparges.md](frittata-med-asparges.md) | alt (Kunnskap) |
+| Italiensk kyllinggryte med tomat og sopp | [italiensk-kyllinggryte-med-tomat-og-sopp.json](italiensk-kyllinggryte-med-tomat-og-sopp.json) | [italiensk-kyllinggryte-med-tomat-og-sopp.md](italiensk-kyllinggryte-med-tomat-og-sopp.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
