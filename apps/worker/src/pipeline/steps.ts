@@ -54,6 +54,7 @@ import {
   normalizeTitleKey,
   reviewIssueGateLabel,
   carryOverDismissedWarnings,
+  carryOverRegisteredIssues,
   openBlockerIssues,
   shouldRejectForEthics,
   type AttributeProvenance,
@@ -491,6 +492,20 @@ function openedAfterRefetch(
     ...issue,
     context: { ...issue.context, reopenedAt: sourceRefetchedAt },
   }));
+}
+
+/** Problemene kjøringen fant, og de registrerte (#881) fra forrige problemliste. */
+async function withRegisteredIssues(
+  candidate: Pick<RecipeCandidate, "id" | "sourceRefetchedAt">,
+  recipe: Pick<Recipe, "ingredients">,
+  detected: readonly ReviewIssue[],
+  reviewIssues: ReviewIssueStorePort,
+): Promise<ReviewIssue[]> {
+  const previous = await reviewIssues.listFor(candidate.id);
+  return [
+    ...carryOverDismissedWarnings(detected, previous),
+    ...carryOverRegisteredIssues(previous, recipe.ingredients, candidate.sourceRefetchedAt),
+  ];
 }
 
 /** Den faste kildebeskrivelsen standardiseringssteget bruker (provenance i utdata). */
@@ -1213,7 +1228,10 @@ export async function runGatherEvidenceStep(
       ...detectMissingServingsReviewIssues(candidate.id, recipe, detectedAt),
       ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ]);
-    await stores.reviewIssues.save(candidate.id, shapeIssues);
+    await stores.reviewIssues.save(
+      candidate.id,
+      await withRegisteredIssues(candidate, recipe, shapeIssues, stores.reviewIssues),
+    );
     // Ingen `lastError`: dette er en normal ruting til vurdering, ikke et stoppet forsøk – forklaringen
     // ligger i review-issuene admin faktisk løser, ikke i en feiltekst.
     const routed = await advanceCandidate(
@@ -2282,12 +2300,9 @@ export async function runReviewStep(
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
   ]);
   // En avvist advarsel som finnes på nytt, forblir avvist (ADR 0193) – ellers ville den holdt
-  // oppskriften igjen ved hver kjøring.
+  // oppskriften igjen ved hver kjøring. Avvik Dev har registrert, finner ikke kjøringen selv (#881).
   const reviewIssues = stores.reviewIssues
-    ? carryOverDismissedWarnings(
-        detectedReviewIssues,
-        await stores.reviewIssues.listFor(candidate.id),
-      )
+    ? await withRegisteredIssues(candidate, recipe, detectedReviewIssues, stores.reviewIssues)
     : detectedReviewIssues;
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);

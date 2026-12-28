@@ -20,6 +20,7 @@ import { handleIntakeSubmissions } from "../pipeline/intakeSubmissionsCli";
 import { handleReassess } from "../pipeline/reassessCli";
 import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 import { handleFillIn } from "../pipeline/fillInCli";
+import { handleRegisterDeviations } from "../pipeline/registerDeviationsCli";
 import { handleSetCategories } from "../pipeline/setCategoriesCli";
 
 /**
@@ -43,10 +44,24 @@ import { handleSetCategories } from "../pipeline/setCategoriesCli";
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
  *   pnpm pipeline set-categories <fil.json> [--dry-run]   (sett måltid, serveringsrolle og rettstype på oppskriftene i fila, #825)
+ *   pnpm pipeline register-deviations <fil.json> [--dry-run]   (registrer avvik fra kilden, som agentkøen så retter, #881)
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
  */
+
+/** Kommandoer som leser én JSON-fil, og som kan prøves med `--dry-run`. */
+const JSON_FILE_COMMANDS: Record<
+  string,
+  (
+    baseDir: string,
+    input: unknown,
+    options: { dryRun: boolean },
+  ) => Promise<{ ok: boolean; message: string }>
+> = {
+  "set-categories": handleSetCategories,
+  "register-deviations": handleRegisterDeviations,
+};
 
 function findRepoRoot(startDir: string): string {
   let dir = startDir;
@@ -290,15 +305,16 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
-  if (command === "set-categories") {
+  const jsonFileCommand = JSON_FILE_COMMANDS[command ?? ""];
+  if (jsonFileCommand) {
     const file = process.argv.slice(3).find((value) => !value.startsWith("--"));
     if (!file) {
-      console.error("Bruk: pnpm pipeline set-categories <fil.json> [--dry-run]");
+      console.error(`Bruk: pnpm pipeline ${command} <fil.json> [--dry-run]`);
       return 1;
     }
     // pnpm bytter mappe til apps/worker; INIT_CWD er mappa kommandoen ble skrevet i.
     const text = await readFile(path.resolve(process.env.INIT_CWD ?? "", file), "utf8");
-    const result = await handleSetCategories(baseDir, JSON.parse(text), {
+    const result = await jsonFileCommand(baseDir, JSON.parse(text), {
       dryRun: process.argv.includes("--dry-run"),
     });
     console.log(result.message);
@@ -312,7 +328,7 @@ async function main(): Promise<number> {
   }
 
   console.error(
-    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|intake-submissions|reassess|fill-in|set-categories|status (se docs/runbooks/routine-oppskriftsimport.md).",
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|resume-held-back|apply-recipe-reviews|apply-review-issues|refetch-ordered|rerun-ordered|intake-submissions|reassess|fill-in|set-categories|register-deviations|status (se docs/runbooks/routine-oppskriftsimport.md).",
   );
   return 1;
 }

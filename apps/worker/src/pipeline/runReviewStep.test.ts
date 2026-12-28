@@ -6,7 +6,7 @@ import {
   RecipeCandidate,
   Score,
   EvidenceItem,
-  type ReviewIssue,
+  ReviewIssue,
   gapDimensionKey,
 } from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
@@ -225,6 +225,36 @@ describe("runReviewStep", () => {
     expect(result.data?.decision.blockers.join(" ")).toContain(
       "Kilden oppgir ikke antall porsjoner",
     );
+  });
+
+  it("et registrert avvik fra kilden overlever kjøringen og holder retten tilbake til det er rettet (#881)", async () => {
+    const deviation = ReviewIssue.parse({
+      id: "issue-cand-1-source_deviation-line0",
+      kind: "source_deviation",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 0,
+      ingredientId: "ing-x",
+      explanation: "Mengden avviker fra kilden.",
+      detectedAt: TS,
+      context: { sourceText: "use half of it" },
+    });
+    const review = async (status: ReviewIssue["status"]) => {
+      const issues = new Map<string, ReviewIssue[]>([["cand-1", [{ ...deviation, status }]]]);
+      const result = await runReviewStep(
+        candidate(),
+        recipe(),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {}),
+      );
+      const kept = issues.get("cand-1")?.find(({ id }) => id === deviation.id)?.status;
+      return { published: result.data?.published, kept };
+    };
+    expect(await review("open")).toEqual({ published: false, kept: "open" });
+    expect(await review("resolved")).toEqual({ published: true, kept: "resolved" });
   });
 
   it("lav confidence ⇒ PUBLISERES med notat (ADR 0093/0094: «Ikke vurdert» + rangeres sist bærer ærligheten)", async () => {

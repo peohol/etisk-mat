@@ -373,10 +373,13 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `serrano`), `add_ingredient` (bare for `missing_ingredient`: `ingredientId`, `section`, `sourceText` =
    kildens ord ordrett, `displayQuantity`, `displayUnit`, `countedUnit` når kilden teller
    fedd, skiver eller pakninger, valgfri `note` og `cookingFat`;
-   ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`
+   ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`,
    `set_edible_weight` (bare for `uncertain_edible_weight`, ADR 20261228-7bss: `lookupKey` = `mvt:<kode>` for
    matvaren med samme stykningsdel når vekten er med bein eller skall, eller `allEdible: true` når alt spises;
-   `nutrition_candidates` viser andelen i `ediblePercent`)
+   `nutrition_candidates` viser andelen i `ediblePercent`),
+   `correct_from_source` (bare for `source_deviation`, et avvik Dev har registrert, ADR 20261228-8nc8: `note`,
+   `displayQuantity` med `displayUnit`, og/eller `steps`, samlet i ett forslag. Tallene må følge av kildens ord i
+   problemets `context.sourceText`, ellers `not_in_source`)
    eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har

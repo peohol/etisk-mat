@@ -56,6 +56,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_weight: "Mangler vekt",
   missing_servings: "Kilden oppgir ikke antall porsjoner",
   missing_ingredient: "Ingrediens mangler på listen",
+  source_deviation: "Avviker fra kilden",
   uncertain_edible_weight: "Uklart om vekten er med bein eller skall",
 };
 

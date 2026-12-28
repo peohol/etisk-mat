@@ -2511,3 +2511,77 @@ describe("vekt oppgitt med bein (#868)", () => {
     expect(await withoutWeight.propose({ allEdible: true })).toMatchObject({ code: "no_weight" });
   });
 });
+
+describe("avvik fra kilden (#881)", () => {
+  const WORDS = "use the cooking water and broth half and half, instead of pure broth.";
+  const DEVIATION: RecipeIssueView = {
+    ...issue("issue-avvik", "source_deviation"),
+    context: { sourceText: WORDS },
+  };
+  const BROTH = {
+    ingredientId: "ing-gronnsakskraft",
+    name: "Grønnsakskraft",
+    displayQuantity: 474,
+    displayUnit: "ml",
+    note: null,
+    optional: false,
+    unspecifiedQuantity: false,
+    sourceLines: ["2 cups of vegetable broth"],
+  };
+  const start = (deviation = DEVIATION) => {
+    const context = setup(BROTH, [], [deviation]);
+    const propose = async (fields: object) => {
+      await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(deviation.issueId);
+      context.claim(task.id);
+      return dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "correct_from_source", ...fields },
+          rationale: "Kilden sier at halvparten av væsken skal være kokevann.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { ...context, propose, check };
+  };
+
+  it("kontrolløren ser kildens ord og hvordan mengden følger av dem", async () => {
+    const { propose, check, recorded } = start();
+    expect(agentActionsForIssue(DEVIATION)).toEqual(["correct_from_source"]);
+    // 474 ÷ 2 = 237
+    const correction = {
+      displayQuantity: 237,
+      displayUnit: "ml",
+      steps: ["Spar 2,4 dl kokevann."],
+    };
+    expect(await propose(correction)).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      sourcePassage: WORDS,
+      sourceQuantity: { method: "source_share", words: "half and half", fromQuantity: 474 },
+    });
+    expect(recorded).toEqual([]);
+  });
+
+  it("et tall som ikke følger av kildens ord, avvises", async () => {
+    const { propose, check } = start();
+    const refused: Array<[object, string]> = [
+      [{ displayQuantity: 300, displayUnit: "ml" }, "not_in_source"],
+      [{ note: "og 300 ml kokevann" }, "not_in_source"],
+      [{}, "not_in_source"],
+      // Kildens ord er de som er registrert; agenten kan ikke legge ved sine egne.
+      [{ displayQuantity: 300, displayUnit: "ml", sourceText: "300 ml broth" }, "invalid_input"],
+    ];
+    for (const [fields, code] of refused) {
+      expect(await propose(fields)).toMatchObject({ ok: false, code });
+    }
+    expect(check()).toBeUndefined();
+  });
+
+  it("uten registrerte kildeord kan ingenting foreslås", async () => {
+    const { propose } = start({ ...DEVIATION, context: null });
+    expect(await propose({ note: "og kokevann" })).toMatchObject({ code: "not_in_source" });
+  });
+});

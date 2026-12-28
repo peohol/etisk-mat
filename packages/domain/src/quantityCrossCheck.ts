@@ -245,6 +245,60 @@ function statedAmounts(text: string, unit: CanonicalUnit): StatedAmount[][] {
   });
 }
 
+/** Et tall eller en brøk i løpende tekst, også midt i en setning («ta vare på 2,4 dl»). */
+const NUMBER_IN_TEXT = new RegExp(`\\d+(?:[.,/]\\d+)?|[${FRACTION_CHARS}]`, "gu");
+/**
+ * Er `stated` mengden `value`, eller `value` avrundet til to eller flere gjeldende siffer? Tekst til leseren
+ * rundes av («237 ml» → «2,4 dl»), men et annet tall i nærheten («235 ml») er ikke samme mengde.
+ */
+function isRoundingOf(stated: number, value: number): boolean {
+  const same = (other: number) => Math.abs(stated - other) < 1e-6 * value;
+  const magnitude = Math.floor(Math.log10(value));
+  return (
+    same(value) ||
+    [1, 2, 3].some((digits) => {
+      const step = 10 ** (magnitude - digits);
+      return same(Math.round(value / step + 1e-9) * step);
+    })
+  );
+}
+
+/**
+ * Tallene i en ny tekst som ikke følger av grunnlaget: tekstene den bygger på, eller mengdene på
+ * oppskriftslinjene («2,4 dl» følger av 237 ml). Tid, temperatur og antall må stå i en av tekstene. Tall
+ * skrevet med bokstaver leses ikke. Ren funksjon.
+ */
+export function numbersWithoutBasis(
+  text: string,
+  basis: { texts: readonly string[]; lines: readonly QuantifiedLine[] },
+): string[] {
+  const stated = new Set(
+    basis.texts.flatMap((item) => (item.match(NUMBER_IN_TEXT) ?? []).map(readNumber)),
+  );
+  const amounts = basis.lines.flatMap(({ displayQuantity, displayUnit }) => {
+    const unit = displayUnit ? DISPLAY_UNIT_TO_CANONICAL[displayUnit] : undefined;
+    return displayQuantity && unit
+      ? [{ value: displayQuantity * unit.factor, unit: unit.unit }]
+      : [];
+  });
+  let measuredTo = 0;
+  return [...text.matchAll(NUMBER_IN_TEXT)].flatMap(({ 0: number, index }) => {
+    if (index < measuredTo) return []; // «½» i «1 ½ dl»
+    const measure = readMeasure(text.slice(index));
+    if (measure === null) return stated.has(readNumber(number)) ? [] : [number];
+    const { quantity: displayQuantity, unit: displayUnit, length } = measure;
+    measuredTo = index + length;
+    const supported =
+      quantityFoundInText(basis.texts, { displayQuantity, displayUnit }) ||
+      amounts.some(
+        ({ value, unit }) => unit === displayUnit && isRoundingOf(displayQuantity, value),
+      );
+    return supported ? [] : [text.slice(index, index + length)];
+  });
+}
+
+const readNumber = (text: string): number => readLeadingNumber(text)?.value ?? Number.NaN;
+
 /** Oppgir teksten en vekt eller et volum («1 pack (10 oz)»)? */
 export function statesMassOrVolume(text: string): boolean {
   const normalized = normalizeQuantityText(text);
