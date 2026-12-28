@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RecipeIngredient } from "@etisk-mat/domain";
+import { measuredFormOf, RecipeIngredient } from "@etisk-mat/domain";
 import {
   buildAddedIngredientLine,
   buildEditedIngredientLine,
@@ -179,6 +179,17 @@ describe("buildEditedIngredientLine", () => {
     expect(
       buildEditedIngredientLine(original, pieces, { gramPerPiece: 900 }).edibleWeight,
     ).toBeUndefined();
+  });
+
+  it("en ny mengde ris er fortsatt målt kokt eller tørr (#932)", () => {
+    const edited = (source: string) => {
+      const rice = { ...gLine("ing-ris", 200), condition: "kokt", sourceLines: [source] };
+      const quantity = { displayQuantity: 250, displayUnit: "g" as const };
+      return measuredFormOf(buildEditedIngredientLine(rice as RecipeIngredient, quantity));
+    };
+    expect(edited("200 g rice, cooked")).toBe("dry");
+    expect(edited("200 g cooked rice")).toBe("cooked");
+    expect(edited("200 g day-old rice")).toBe("unknown");
   });
 
   it("en ny mengde mel er fortsatt panering (#869)", () => {

@@ -388,6 +388,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `correct_from_source` (bare for `source_deviation`, et avvik Dev har registrert, ADR 20261228-8nc8: `note`,
    `displayQuantity` med `displayUnit`, og/eller `steps`, samlet i ett forslag. Tallene må følge av kildens ord i
    problemets `context.sourceText`, ellers `not_in_source`)
+   `set_quantity` med `measuredAs` (`cooked` eller `dry`) og linjens mengde uendret for `uncertain_cooked_amount`: ris
+   eller pasta som kan være målt før eller etter koking (#932), ellers `measured_form_required`,
    eller `set_servings` (`servings`), pluss en `rationale`. Mengden må stå i oppskriftens tekst for linjen (mengden linjen har, notatet
    eller problemets kontekst); ellers avvises den med `quantity_not_in_source`, og oppgaven skal gis fra
    seg som `blocked` (et anslag er et menneskelig valg). Et problem av typen `missing_weight` (linjen har

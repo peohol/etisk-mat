@@ -9,6 +9,7 @@ import {
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
 import { LineCoating } from "./coating";
+import { MeasuredAs } from "./cookedForm";
 import { LineEdibleWeight } from "./edibleWeight";
 import { RecipeCategories, withoutCategoryTags } from "./recipeCategory";
 import { RecipeStep } from "./recipeStep";
@@ -158,6 +159,12 @@ export const RecipeIngredient = z
      * `set_coating`, aldri av en modell.
      */
     coating: LineCoating.optional(),
+    /**
+     * Om mengden er målt før eller etter koking (#932), når kildens ordlyd ikke avgjør det eller mengden er
+     * redigert. Settes av beslutningen `set_quantity` eller av redigeringen, aldri av en modell. Uten feltet
+     * gjelder regelen i `measuredFormOf`.
+     */
+    measuredAs: MeasuredAs.optional(),
   })
   .superRefine((ingredient, ctx) => {
     // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
@@ -392,7 +399,8 @@ export type Recipe = z.infer<typeof Recipe>;
  *    (ADR 0184), så en modell kan ikke godta sin egen mengdeløse linje;
  *  - `gramPerServing` settes bare av `planReviewResolutions` når koden har regnet ut en standardporsjon;
  *  - `confirmedIngredientId` settes bare av `planReviewResolutions` etter uavhengig kontroll (#713);
- *  - `edibleWeight` og `coating` settes bare av `planReviewResolutions` etter uavhengig kontroll (#868, #869);
+ *  - `edibleWeight`, `coating` og `measuredAs` settes av `planReviewResolutions` etter uavhengig kontroll
+ *    (#868, #869, #932);
  *  - om antallet porsjoner er et anslag, settes av `withServingsOrigin`, og et anslag godkjennes bare av
  *    `planReviewResolutions` etter uavhengig kontroll (#674);
  *  - hva som er tatt ut av oppskriften, settes av `planReviewResolutions`;
@@ -421,6 +429,7 @@ export function withoutModelDecisions(recipe: Recipe): Recipe {
         confirmedIngredientId: _confirmed,
         edibleWeight: _edibleWeight,
         coating: _coating,
+        measuredAs: _measuredAs,
         ...kept
       } = line;
       return kept;

@@ -75,3 +75,7 @@ vekt ([recipe-mass@1.6.0](../scoring/recipe-mass-1.6.0.md)), så det trengs inge
 Leseren ser «ris (kokt)» og «ca. 110 g tørr», og handlelisten viser den tørre varen. Et alternativ var en egen ingrediens
 «Kokt ris» med egen næring. Den måtte også hatt egen pris, eget klimatall og egne regler for hver vare, og hadde talt
 den samme varen to ganger.
+
+Avgjør ikke kildens ordlyd om mengden er målt før eller etter koking («2 cups day-old rice»), spør koden med saken
+`uncertain_cooked_amount` i stedet for å velge. Svaret lagres på linjen (`measuredAs`), og løses med `set_quantity`, så
+det trengs ingen ny handling i databasen.

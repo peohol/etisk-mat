@@ -11,6 +11,7 @@ import {
   RecipeIngredient,
   displayToCanonical,
   gramPerPieceFor,
+  measuredFormToKeep,
   minimumOfRange,
   type DisplayUnit,
   type GramPerPieceBySize,
@@ -262,6 +263,8 @@ export function buildEditedIngredientLine(
     ...(original.subRecipeId !== undefined ? { subRecipeId: original.subRecipeId } : {}),
     // Rollen i paneringen (#869) følger linjen. Hvor mye som fester seg, regnes ut på nytt av den nye mengden.
     ...(original.coating !== undefined ? { coating: original.coating } : {}),
+    // Kildens ordlyd gjelder den gamle mengden og følger ikke med. Var den målt kokt eller tørr, er den nye det også.
+    ...measuredFormToKeep(original),
     ...(keepsEdibleWeight && original.edibleWeight !== undefined
       ? { edibleWeight: original.edibleWeight }
       : {}),

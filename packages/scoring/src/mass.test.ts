@@ -283,8 +283,16 @@ describe("ris målt ferdig kokt (#932)", () => {
   });
 
   it("300 g kokt ris er 97 g tørr", () => {
-    const line = { ...makeLine("ris", "g", 300), condition: "kokt" };
+    const line = { ...cooked, ...makeLine("ris", "g", 300) };
     expect(resolveIngredientMassGrams(line, rice).grams).toBeCloseTo(97.08, 2);
+  });
+
+  it("er det ikke avgjort om risen er målt kokt, er vekten ukjent", () => {
+    const line = { ...cooked, sourceLines: ["2 cups day-old rice"] };
+    const undecided = { ok: false, reason: "undecided_measured_form" };
+    expect(resolveIngredientMassGrams(line, rice)).toMatchObject(undecided);
+    const decided = { ...line, measuredAs: "cooked" as const };
+    expect(resolveIngredientMassGrams(decided, rice).grams).toBeCloseTo(111.98, 2);
   });
 
   it("tørr ris er uendret", () => {

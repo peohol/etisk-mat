@@ -2,6 +2,7 @@ import type { Ingredient, MassAttribute, Recipe, RecipeIngredient } from "@etisk
 import {
   coatingFractions,
   cookedFormOfLine,
+  needsMeasuredFormDecision,
   gramPerPieceFor,
   isCoatingRole,
   isFishForCoating,
@@ -54,6 +55,8 @@ export type MassResolutionReason =
   | "unspecified_quantity"
   /** Vekten er med bein, skall eller væske, og ingen kilde sier hvor mye av den som spises (#868). */
   | "missing_edible_fraction"
+  /** Ris eller pasta der kilden ikke avgjør om mengden er målt før eller etter koking (#932). */
+  | "undecided_measured_form"
   /** Linjen er mel eller strø til panering, og det kan ikke regnes ut hvor mye som fester seg (#869). */
   | "missing_coating_amount";
 
@@ -207,12 +210,20 @@ function resolveEdibleMassGrams(
 
 /**
  * Massen linjen oppgir. Er en tørr vare målt ferdig kokt («2 cups cooked rice»), regnes den om til tørr vekt
- * (#932), for tallene per 100 g gjelder den tørre varen.
+ * (#932), for tallene per 100 g gjelder den tørre varen. Er det ikke avgjort, er massen ukjent.
  */
 function resolveStatedMassGrams(
   recipeIngredient: RecipeIngredient,
   ingredient: Ingredient,
 ): IngredientMassResult {
+  if (needsMeasuredFormDecision(recipeIngredient, ingredient)) {
+    return {
+      ingredientId: recipeIngredient.ingredientId,
+      ok: false,
+      reason: "undecided_measured_form",
+      assumptions: ["Det er ikke avgjort om mengden er målt før eller etter koking."],
+    };
+  }
   const cooked = cookedFormOfLine(recipeIngredient, ingredient);
   if (cooked === undefined) return resolveWeighedMassGrams(recipeIngredient, ingredient);
   const { densityGramPerMl, dryFraction } = cooked;

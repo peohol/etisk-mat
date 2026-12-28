@@ -120,6 +120,9 @@ export function formatIngredientLine(
     );
   }
   if (line.coating) extras.push(COATING_ROLE_LABELS_NB[line.coating.role]);
+  if (line.measuredAs) {
+    extras.push(line.measuredAs === "cooked" ? "målt ferdig kokt" : "målt før koking");
+  }
   if (line.optional) extras.push("valgfri");
   if (line.subRecipeId) extras.push(`underoppskrift ${line.subRecipeId}`);
   const suffix = extras.length > 0 ? ` (${extras.join(", ")})` : "";

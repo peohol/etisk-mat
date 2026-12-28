@@ -2,7 +2,7 @@
 
 Massen er et faktatall i gram, ikke en skår. 1.6.0 regner ris og pasta som er målt ferdig kokt, om til tørr vekt
 ([#932](https://github.com/peohol/etisk-mat/issues/932)). Resten er uendret fra [1.5.0](recipe-mass-1.5.0.md). Regelen er
-`lineIsMeasuredCooked` i [`packages/domain/src/cookedForm.ts`](../../packages/domain/src/cookedForm.ts), og parene står i
+`measuredFormOf` i [`packages/domain/src/cookedForm.ts`](../../packages/domain/src/cookedForm.ts), og parene står i
 [`packages/matvaretabellen/src/cookedForm.ts`](../../packages/matvaretabellen/src/cookedForm.ts).
 
 ## Formel
@@ -15,7 +15,10 @@ Massen er et faktatall i gram, ikke en skår. 1.6.0 regner ris og pasta som er m
 - Kaloriene er fra Matvaretabellen (`pnpm --filter @etisk-mat/matvaretabellen acquire-cooked-form`), og tettheten fra
   FAO/INFOODS.
 - Både tilstanden på linjen («kokt») og kildens ordlyd må si at mengden er målt kokt. «2 cups cooked rice» er kokt, mens
-  «1 cup rice, cooked» er målt tørr. Mangler ordlyden, gjelder tilstanden.
+  «1 cup rice, cooked» er målt tørr. Tyder noe på kokt uten at det er avgjort («2 cups day-old rice», «1 cup rice
+  (cooked)»), er vekten ukjent, og linjen får saken `uncertain_cooked_amount` før publisering. En agent svarer
+  `measuredAs`, og en annen kontrollerer.
+- Endrer redaktøren mengden, er den nye mengden målt på samme måte som den gamle.
 - En mengde koden har satt (standardporsjon, vanlig pakke), er alltid tørr vekt.
 - Gjelder ris (langkornet, basmati, jasmin, parboiled, naturris) og pasta (vanlig, fullkorn). Andre varer regnes som før.
 
