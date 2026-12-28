@@ -4,11 +4,15 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (omtrent 63) og etikk (omtrent 66) har 0 % sikkerhet. Tallene bygger på at torsken står for omtrent 38 % av kaloriene, og sier lite om hvordan fisken faktisk har hatt det. Det står i forklaringen."
+      "detail": "Dyrevelferd for challah bygger på at bare egget teller som animalsk. Andelen egg er anslått fra brioche, ikke fra challah, og er trolig litt for høy. Det kan gjøre dyrevelferd (omtrent 70) og etikk (omtrent 69) litt for lave."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Challah serveres til retten, men kilden oppgir ingen mengde, og brødet er ikke med i skårene. En vanlig porsjon ville gitt en merkbar del av kaloriene."
+      "detail": "Sikkerheten er 11 % for dyrevelferd og 30 % for etikk. De to skårene er bare foreløpige, og det står i forklaringen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ingen mengde challah. 160 g er anslått til én vanlig porsjon per person, med skivevekt lånt fra loff. Challah skjæres ofte tykkere, så mengden kan være litt lav. Beskjeden fra redaksjonen er fulgt, og notatet på linjen viser anslaget."
     },
     {
       "category": "skjult_usikkerhet",
@@ -20,7 +24,7 @@
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Potetene regnes med 55 g per stykk, 110 g til sammen. Kilden sier store bakepoteter, så den virkelige vekten er trolig flere ganger høyere."
+      "detail": "De store bakepotetene regnes med 100 g per stykk, det største målet kilden for vekter har. Den virkelige vekten er trolig høyere."
     },
     {
       "category": "enhetskonvertering",

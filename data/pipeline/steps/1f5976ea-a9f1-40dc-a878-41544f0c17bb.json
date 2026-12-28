@@ -65,7 +65,9 @@
             "recipeIngredientPosition": 11
           },
           {
-            "recipeIngredientPosition": 12
+            "recipeIngredientPosition": 12,
+            "displayQuantity": 160,
+            "displayUnit": "g"
           }
         ],
         "equipment": [],
@@ -242,7 +244,7 @@
         "id": "s-7",
         "order": 7,
         "kind": "measure",
-        "text": "Mål opp vannet i vannglasset og olivenoljen i oljeglasset.",
+        "text": "Mål opp vannet og olivenoljen i målebegeret. Hell vannet i vannglasset og olivenoljen i oljeglasset.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 9,
@@ -472,7 +474,9 @@
         "text": "Server gryten varm eller lunken med challah.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 12
+            "recipeIngredientPosition": 12,
+            "displayQuantity": 160,
+            "displayUnit": "g"
           }
         ],
         "equipment": [

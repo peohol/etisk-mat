@@ -1,6 +1,6 @@
 {
   "id": "1f5976ea-a9f1-40dc-a878-41544f0c17bb",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chraime_(Sephardic_Fish_and_Vegetable_Casserole)",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chraime_(sephardic_fish_and_vegetable_casserole)",
@@ -21,8 +21,12 @@
     "212f2774-b90f-4acc-a4c1-9252c315a747",
     "run-1798491259698-60f98ff7-0300-4216-9dbb-55f05a85db44",
     "run-1798491298631-00c6bbd9-ff50-434c-8ede-4eca1d10f4f6",
-    "run-1798491351844-4aa73e6c-ad45-4039-baa3-51c188454f84"
+    "run-1798491351844-4aa73e6c-ad45-4039-baa3-51c188454f84",
+    "51fa86ba-1ac7-40a9-9f7a-cb2fb6d2d0e7",
+    "run-1798494310858-245495ec-25d0-4f6d-8f4b-6de2d4740203",
+    "run-1798494312549-78c2f4d0-cd11-4722-9b2b-adb159918ede",
+    "run-1798494320863-6a278afb-8cbf-4dff-ba24-8d3eec10fd5e"
   ],
   "discoveredAt": "2026-12-28T19:15:30.095Z",
-  "statusChangedAt": "2026-12-28T20:55:52.079Z"
+  "statusChangedAt": "2026-12-28T21:45:21.092Z"
 }
