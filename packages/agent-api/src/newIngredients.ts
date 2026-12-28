@@ -21,6 +21,7 @@ import {
   isEarlier,
   type PendingProposal,
 } from "./ingredientDedup";
+import { databaseIngredientIdFor } from "./ingredientLookup";
 import type { AgentApiPorts } from "./ports";
 import {
   createTaskHolder,
@@ -143,22 +144,32 @@ function toProposal(task: AgentTask): PendingProposal | null {
 
 const DRAFT_UNUSED = "Ingen oppskrift bruker ingrediensen lenger, så det er ingenting å vurdere.";
 
-/** Utkastene verken fil-køen eller oppskriftene i databasen bruker. */
+/**
+ * Utkastene verken fil-køen, oppskriftene i databasen eller redaktørendringene bruker. Kan ikke
+ * redaktørendringene leses, regnes ingen som ubrukt.
+ */
 async function unusedDrafts(
   ports: AgentApiPorts,
   synced: PipelineIngredientSync | undefined,
 ): Promise<ReadonlySet<string>> {
   if (!synced?.ok || synced.unusedDraftIds.length === 0) return new Set();
-  const recipes = await ports.content.listRecipes();
-  const inDatabase = new Set(
-    recipes.flatMap(({ ingredients }) => ingredients.map(({ ingredientId }) => ingredientId)),
+  const [recipes, overrides] = await Promise.all([
+    ports.content.listRecipes(),
+    ports.content.listRecipeOverrides().catch(() => null),
+  ]);
+  if (overrides === null) return new Set();
+  const used = new Set(
+    [...recipes, ...overrides].flatMap(({ ingredients }) =>
+      ingredients.map(({ ingredientId }) => databaseIngredientIdFor(ports, ingredientId)),
+    ),
   );
-  return new Set(synced.unusedDraftIds.filter((id) => !inDatabase.has(id)));
+  return new Set(synced.unusedDraftIds.filter((id) => !used.has(id)));
 }
 
 /**
  * Avbryter oppgavene om utkast som er rettet bort fra oppskriftene, også de blokkerte: svaret de venter på,
- * trengs ikke lenger. Reserverte leverer agenten selv. Brukes utkastet igjen, lages en ny oppgave.
+ * trengs ikke lenger. Reserverte leses ikke her og leverer agenten selv; bare en oppgave som reserveres mellom
+ * lesingen og avbruddet, blir avbrutt likevel. Brukes utkastet igjen, lages en ny oppgave.
  */
 async function cancelUnusedDraftTasks(
   ports: AgentApiPorts,

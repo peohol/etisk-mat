@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Ingredient, IngredientReviewDecision, Recipe } from "@etisk-mat/domain";
+import type {
+  Ingredient,
+  IngredientReviewDecision,
+  Recipe,
+  RecipeOverride,
+} from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { dispatch } from "./dispatch";
 import {
@@ -54,6 +59,10 @@ function decision(
     updatedAt: "2026-07-01T00:00:00.000Z",
   };
 }
+
+/** En redaktørendring der ingrediensen står med id-en fra filene, slik admin lagrer den. */
+const editedWith = (ingredientId: string) =>
+  ({ recipeId: "oppskrift", ingredients: [{ ingredientId }] }) as unknown as RecipeOverride;
 
 describe("deterministisk dedup", () => {
   it("normaliserer store bokstaver, æøå, aksenter, tegnsetting og ordrekkefølge", () => {
@@ -365,6 +374,41 @@ describe("nye ingredienser gjennom agentkøen", () => {
     unusedDraftIds.length = 0;
     expect(await enqueue()).toMatchObject({ ok: true, data: { created: 2 } });
   });
+
+  it.each([
+    ["bare brukes i en redaktørendring", async () => [editedWith("ing-matolje")], 1],
+    [
+      "kanskje brukes i en redaktørendring som ikke kan leses",
+      () => Promise.reject(new Error("nede")),
+      0,
+    ],
+  ])(
+    "avbryter ikke oppgaven om et utkast som %s",
+    async (_name, listRecipeOverrides, cancelled) => {
+      const { ports, find } = setup();
+      await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+      const result = await dispatch(
+        {
+          ...ports,
+          content: { ...ports.content, listRecipes: async () => [], listRecipeOverrides },
+          newIngredients: {
+            ...ports.newIngredients,
+            syncFromPipeline: async () => ({
+              ok: true as const,
+              added: [],
+              conflicts: [],
+              remaining: 0,
+              unusedDraftIds: ["ing-matolje", "ing-kylling-2"].map(id),
+            }),
+          },
+        },
+        KEY_FOR.koordinator,
+        { action: "enqueue_new_ingredient_tasks" },
+      );
+      expect(result).toMatchObject({ ok: true, data: { cancelled, created: 0 } });
+      expect(find("review_ingredient", id("ing-matolje"))[0]!.status).toBe("pending");
+    },
+  );
 
   it("sier fra når overføringen ikke er mulig, i stedet for å melde tom kø", async () => {
     const { ports } = setup();
