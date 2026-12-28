@@ -17,8 +17,8 @@ på onsdag. Det er én matlaging og to måltider, også når tallene rettes elle
   kastet senere (`leftover_uses`). Er ett av tallene ukjent, er restene ukjente, og appen påstår ingenting.
 - **Rester på en dag er en egen rad i kalenderen som peker på retten** (`leftovers_of`). Den kan ikke registreres som
   laget, bytter ikke dag med andre retter, og følger med når retten byttes ut eller fjernes.
-- **Planen og det som skjedde, står hver for seg.** Registreringen starter med planens tall, og brukeren kan rette dem
-  på kvitteringen eller i kalenderen. Angres registreringen, gjelder planen igjen. Er det i mellomtiden lagt flere
+- **Planen og det som skjedde, står hver for seg.** Registreringen starter med planens tall, som databasen selv leser
+  med retten låst. Brukeren kan rette dem på kvitteringen eller i kalenderen. Angres registreringen, gjelder planen igjen. Er det i mellomtiden lagt flere
   rester på dager enn planen rommer, tar planen over tallene fra registreringen.
 - **Databasen håndhever regnestykket:** det kan aldri spises, kastes eller legges på dager mer enn det er laget.
   Porsjonene og alle dagene lagres samlet og bare hvis de er slik brukeren så dem (`set_dish_portions`).

@@ -60,7 +60,7 @@ describe("«Ferdig!» gjelder retten brukeren lagde", () => {
   it("registrerer den", async () => {
     find.mockResolvedValueOnce(DISH).mockResolvedValueOnce({ ...DISH, cooked: COOKED });
     expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toMatchObject({ cookedId: COOKED.id });
-    expect(save).toHaveBeenCalledWith(DISH, TODAY, "avtrykk-rec-falafel");
+    expect(save).toHaveBeenCalledWith(DISH.id, TODAY, "avtrykk-rec-falafel");
   });
 
   it("registrerer ingenting når retten er byttet ut på en annen enhet", async () => {

@@ -73,6 +73,8 @@ const OUTCOME_ERRORS: Readonly<Record<ChangeOutcome, string | null>> = {
   fixed: "Retten er låst eller alt laget, så den kan ikke endres.",
 };
 const LEFTOVERS_TOO_FAR = "Restene kan bare legges på de fire dagene etter at retten er laget.";
+const LEFTOVERS_TAKEN =
+  "Retten ligger alt på en av dagene, eller du har spist rester av den da. Velg en annen dag.";
 const NOT_COOKED = "Merk først retten som laget. Da kan restene registreres.";
 const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
@@ -205,7 +207,7 @@ export async function markCooked(
     const snapshot = recipeSnapshot(recipe);
     await saveRecipeSnapshot(admin, snapshot);
     const moved = await moveToCookingDay(calendar, dish, day.data);
-    if (!(await calendar.markCooked(dish, day.data, snapshot.fingerprint))) {
+    if (!(await calendar.markCooked(dishId, day.data, snapshot.fingerprint))) {
       return { error: DISH_GONE };
     }
     // Leses på nytt, for ved samtidige trykk kan det være den andre registreringen som står.
@@ -264,7 +266,8 @@ export async function setPortions(
     if (!leftovers.every(({ date }) => known.has(date) || days.includes(date))) {
       return { error: LEFTOVERS_TOO_FAR };
     }
-    return toResult(await calendar.setPortions(seen.data, portions.data));
+    const outcome = await calendar.setPortions(seen.data, portions.data);
+    return outcome === "taken" ? { error: LEFTOVERS_TAKEN } : toResult(outcome);
   });
 }
 

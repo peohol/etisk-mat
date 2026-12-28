@@ -262,10 +262,8 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
       ).rows.map(({ meal }) => meal);
     const cook = async () => {
       const { rows } = await client.query(
-        `insert into preparations
-           (user_id, planned_dish_id, cooked_on, recipe_fingerprint, made_servings, eaten_servings)
-         select user_id, id, planned_on, $1, servings, eating_servings from planned_dishes where id = $2
-         returning id`,
+        `insert into preparations (user_id, planned_dish_id, cooked_on, recipe_fingerprint)
+         select user_id, id, planned_on, $1 from planned_dishes where id = $2 returning id`,
         [FINGERPRINT, DISH],
       );
       return rows[0].id as string;
@@ -298,6 +296,17 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
       expect(await meals()).toEqual([`${SUNDAY} 3`, `${WEDNESDAY} 3`]);
     });
 
+    it("registrerer planens tall, også når appen sender gamle", async () => {
+      await client.query(
+        `insert into preparations
+           (user_id, planned_dish_id, cooked_on, recipe_fingerprint, made_servings, eaten_servings)
+         values ($1, $2, '2026-12-28', $3, 4, 4)`,
+        [ANNE, DISH, FINGERPRINT],
+      );
+      const { rows } = await client.query("select made_servings, eaten_servings from preparations");
+      expect(rows).toEqual([{ made_servings: 6, eaten_servings: 3 }]);
+    });
+
     it("går opp etter en retting, og blir aldri negativt", async () => {
       const cookedId = await cook();
       const FEWER = { servings: 6, eating: 4, leftovers: [{ date: WEDNESDAY, servings: 2 }] };
@@ -308,6 +317,9 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
       expect(await rejection(SET, set(seen, { servings: 5, eating: 4, leftovers: [] }))).toBe(
         "23514",
       );
+      expect(await rejection("update preparations set made_servings = 5")).toBe("23514");
+      await client.query("delete from leftover_uses");
+      // Også restene som bare er lagt på en dag, er opptatt.
       expect(await rejection("update preparations set made_servings = 5")).toBe("23514");
       expect(await rejection("update preparations set eaten_servings = null")).toBe("23514");
     });
@@ -381,6 +393,17 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
           [FINGERPRINT],
         ),
       ).toBe("23514");
+    });
+
+    it("legges ikke på en dag der noen av dem alt er spist", async () => {
+      const cookedId = await cook();
+      await client.query(EAT_PLANNED);
+      await client.query("update preparations set made_servings = 9");
+      const seen = { servings: 9, eating: 3, leftovers: [], cookedId };
+      for (const servings of [2, 3]) {
+        const more = { ...seen, leftovers: [{ date: WEDNESDAY, servings }] };
+        expect(await rejection(SET, set(seen, more))).toBe("23505");
+      }
     });
 
     it("er en annens rett uvedkommende", async () => {

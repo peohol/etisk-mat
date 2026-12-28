@@ -2948,6 +2948,12 @@ html.em-gate-locked body {
   font-size: 13px;
   color: var(--em-ink-2);
 }
+.emd-dish__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
 .emd-dish__cooked {
   font-weight: 600;
 }
@@ -3232,6 +3238,10 @@ html.em-gate-locked body {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+.emd-leftovers .em-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .emd-leftovers .emd-choice__name {
   flex: 0 1 auto;

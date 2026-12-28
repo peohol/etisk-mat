@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import {
   hasEstimatedQuantityNote,
+  MAX_SERVINGS,
   quantityText,
   recipeCategoryGroups,
   STEP_PHASES,
@@ -701,6 +702,7 @@ export function RecipeDetail({
                 text={`${servings} porsj.`}
                 value={servings}
                 min={1}
+                max={Math.max(MAX_SERVINGS, recipe.servings)}
                 size={30}
                 labels={{ fewer: "Færre porsjoner", more: "Flere porsjoner" }}
                 onChange={setServings}

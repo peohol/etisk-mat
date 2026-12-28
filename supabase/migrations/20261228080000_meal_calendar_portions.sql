@@ -102,15 +102,29 @@ create or replace function preparations_guard() returns trigger
 language plpgsql set search_path = '' as $$
 declare
   used integer;
+  dish public.planned_dishes;
 begin
-  if exists (
-    select from public.planned_dishes
-      where user_id = new.user_id and id = new.planned_dish_id and leftovers_of is not null
-  ) then
-    raise exception 'Rester lages ikke på nytt' using errcode = 'check_violation';
+  if tg_op = 'INSERT' then
+    -- Registreringen starter med planens tall. De leses her, med retten låst, så en endring av porsjonene i samme
+    -- øyeblikk aldri gir en registrering med gamle tall.
+    select * into dish from public.planned_dishes
+      where user_id = new.user_id and id = new.planned_dish_id for update;
+    -- Finnes den ikke, eller er den en annens, stopper fremmednøkkelen.
+    if not found then return new; end if;
+    if dish.leftovers_of is not null then
+      raise exception 'Rester lages ikke på nytt' using errcode = 'check_violation';
+    end if;
+    new.made_servings := dish.servings;
+    new.eaten_servings := dish.eating_servings;
   end if;
-  select coalesce(sum(servings), 0) into used from public.leftover_uses
-    where user_id = new.user_id and preparation_id = new.id;
+  -- Restene som er brukt, og de som er lagt på en dag.
+  select coalesce(sum(servings), 0) into used from (
+    select servings from public.leftover_uses where user_id = new.user_id and preparation_id = new.id
+    union all
+    select eating_servings from public.planned_dishes d
+      where user_id = new.user_id and leftovers_of = new.planned_dish_id
+        and not exists (select from public.leftover_uses u where u.user_id = d.user_id and u.planned_dish_id = d.id)
+  ) as portions;
   if coalesce(new.eaten_servings, 0) + used > coalesce(new.made_servings, 50)
      or (used > 0 and (new.made_servings is null or new.eaten_servings is null)) then
     raise exception 'Det er spist mer enn det er laget' using errcode = 'check_violation';
@@ -194,16 +208,6 @@ begin
     raise exception 'Det er spist mer enn det er laget' using errcode = 'check_violation';
   end if;
 
-  if cooked.id is null then
-    update public.planned_dishes
-      set servings = (portions->>'servings')::integer, eating_servings = (portions->>'eating')::integer
-      where user_id = me and id = dish.id;
-  else
-    update public.preparations
-      set made_servings = (portions->>'servings')::integer, eaten_servings = (portions->>'eating')::integer
-      where user_id = me and id = cooked.id;
-  end if;
-
   delete from public.planned_dishes d
     where user_id = me and leftovers_of = dish.id
       and not exists (select from public.leftover_uses u where u.user_id = me and u.planned_dish_id = d.id)
@@ -213,7 +217,8 @@ begin
   update public.planned_dishes d set eating_servings = w.servings
     from jsonb_to_recordset(portions->'leftovers') as w("date" date, servings integer)
     where d.user_id = me and d.leftovers_of = dish.id and d.planned_on = w."date"
-      and d.eating_servings <> w.servings;
+      and d.eating_servings <> w.servings
+      and not exists (select from public.leftover_uses u where u.user_id = me and u.planned_dish_id = d.id);
   insert into public.planned_dishes (user_id, planned_on, meal, recipe_id, eating_servings, leftovers_of)
     select me, w."date", dish.meal, dish.recipe_id, w.servings, dish.id
     from jsonb_to_recordset(portions->'leftovers') as w("date" date, servings integer)
@@ -222,6 +227,17 @@ begin
         where d.user_id = me and d.leftovers_of = dish.id and d.planned_on = w."date"
           and not exists (select from public.leftover_uses u where u.user_id = me and u.planned_dish_id = d.id)
     );
+
+  -- Til slutt, for `preparations_guard` teller restene som er lagt på dager.
+  if cooked.id is null then
+    update public.planned_dishes
+      set servings = (portions->>'servings')::integer, eating_servings = (portions->>'eating')::integer
+      where user_id = me and id = dish.id;
+  else
+    update public.preparations
+      set made_servings = (portions->>'servings')::integer, eaten_servings = (portions->>'eating')::integer
+      where user_id = me and id = cooked.id;
+  end if;
 end $$;
 
 do $$

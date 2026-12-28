@@ -35,8 +35,8 @@ export interface MealCalendarStore {
   setLocked(seen: SeenDish, locked: boolean): Promise<ChangeOutcome>;
   /** Porsjonene som lages og spises, og dagene restene skal spises. Alt eller ingenting. */
   setPortions(seen: SeenPortions, portions: Portions): Promise<ChangeOutcome>;
-  /** Porsjonene følger planen til brukeren retter dem. False når retten er tatt bort i mellomtiden. */
-  markCooked(dish: PlannedDish, cookedOn: IsoDate, fingerprint: string): Promise<boolean>;
+  /** Databasen henter porsjonene fra planen. False når retten er tatt bort i mellomtiden. */
+  markCooked(id: string, cookedOn: IsoDate, fingerprint: string): Promise<boolean>;
   /** Tar bort akkurat denne registreringen, aldri en nyere en for samme rett. */
   undoCooked(cookedId: string): Promise<void>;
   /** Registrerer rester som spist eller kastet. */
@@ -255,14 +255,12 @@ export function createMealCalendarStore(client: SupabaseClient, userId: string):
       return outcome("Lagring av porsjoner", error);
     },
 
-    async markCooked({ id, portions }, cookedOn, fingerprint) {
+    async markCooked(id, cookedOn, fingerprint) {
       const { error } = await client.from(PREPARATIONS).insert({
         user_id: userId,
         planned_dish_id: id,
         cooked_on: cookedOn,
         recipe_fingerprint: fingerprint,
-        made_servings: portions.servings,
-        eaten_servings: portions.eating,
       });
       if (error?.code === FOREIGN_KEY_VIOLATION) return false;
       if (error?.code !== UNIQUE_VIOLATION) check("Registrering av en laget rett", error);

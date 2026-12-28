@@ -111,7 +111,7 @@ export function PlannedDishRow({
         {portions || locked || (!doneOn && !leftoversOf && recipe?.totalTimeMinutes) ? (
           <span className="emd-dish__meta">
             {!doneOn && !leftoversOf && recipe?.totalTimeMinutes ? (
-              <span>
+              <span className="emd-dish__time">
                 <Icon name="clock" size={14} /> {recipe.totalTimeMinutes} min
               </span>
             ) : null}
