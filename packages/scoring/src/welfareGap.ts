@@ -145,3 +145,12 @@ export function welfareGapNotices(gap: WelfareGapResolution): string[] {
       `Vi mangler data om dyrevelferd for ${listNb.format(names)}. Skåren er lånt fra ${label}.`,
   );
 }
+
+/** Merknaden når hele varen teller som animalsk fordi andelen er ukjent (#928). Tom uten slike varer. */
+export function unknownAnimalShareNotice(ingredients: readonly Ingredient[]): string[] {
+  if (ingredients.length === 0) return [];
+  const names = listNb.format(new Set(ingredients.map(nameOf)));
+  return [
+    `Vi vet ikke hvor stor del av ${names} som er animalsk, så alt teller som animalsk. Skåren kan være for lav.`,
+  ];
+}
