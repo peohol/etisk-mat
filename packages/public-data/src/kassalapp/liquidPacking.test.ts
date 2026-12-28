@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { isCannedCategory, liquidPackingFromIngredients } from "./liquidPacking";
-import { productPricePerKg, withSharedPackageSize, type PricedProductInput } from "./price";
+import {
+  disputedPackageSizes,
+  productPricePerKg,
+  withSharedPackageSize,
+  type PricedProductInput,
+} from "./price";
 
 const categories = (...names: string[]) => names.map((name) => ({ name }));
 const CANNED = categories("Middagstilbehør", "Hermetisk grønt", "Hermetisk sopp");
@@ -178,6 +183,52 @@ describe("ferdig kraft prises etter hvor mye kraft pakningen gir (#871)", () => 
       ok: false,
       reason: "stock_yield_unknown",
     });
+  });
+
+  const EAN = "8585002445650";
+  const inStores = (...rows: Array<Partial<PricedProductInput>>) =>
+    withSharedPackageSize(EAN, rows.map(row));
+  const DL5 = { weight: 5, weight_unit: "dl" };
+
+  it("volumet av én terning eller et konsentrat gjelder aldri hele pakningen i en annen butikk", () => {
+    const cubes = { name: "Grønnsaksbuljong 80g" };
+    const perCube = { name: "Buljong 10 terninger à 5 dl", ...DL5 };
+    expect(pricesFor(inStores(cubes, perCube), STOCK)).toEqual(
+      Array(2).fill("stock_yield_unknown"),
+    );
+    // Raden selv sier ikke at tallet gjelder én terning, men det gjør den andre butikken.
+    const unlabelled = { name: "Buljong 10stk", ...DL5 };
+    expect(pricesFor(inStores(unlabelled, perCube), STOCK)).toEqual(
+      Array(2).fill("stock_yield_unknown"),
+    );
+    // Oppgir en butikk hele utbyttet, gjelder det: 21,90 / 5 = 4,38.
+    const whole = { name: "Buljong", weight: 5, weight_unit: "l" };
+    expect(pricesFor(inStores(perCube, whole), STOCK)).toEqual([4.38, 4.38]);
+
+    const bottle = { name: "Grønnsaksfond 1l", weight: 1, weight_unit: "l" };
+    const concentrate = { name: "Grønnsaksfond Konsentrert 1l", weight: 1, weight_unit: "l" };
+    expect(pricesFor(inStores(bottle, concentrate), STOCK)).toEqual(
+      Array(2).fill("stock_yield_unknown"),
+    );
+  });
+
+  it("er butikkene uenige om utbyttet, avvises varen, også når tørrvekten spriker", () => {
+    const names = { name: "Buljong" };
+    const rows = inStores(
+      { ...names, weight: 80 },
+      { ...names, weight: 120 },
+      { ...names, weight: 4, weight_unit: "l" },
+      { ...names, weight: 8, weight_unit: "l" },
+    );
+    expect(pricesFor(rows, STOCK)).toEqual(Array(4).fill("package_size_disputed"));
+    expect(disputedPackageSizes(rows[0]!, STOCK)).toMatchObject([{ weight: 4 }, { weight: 8 }]);
+    // Bare tørrvekten spriker: utbyttet er likevel kjent. 21,90 / 4 = 5,475.
+    expect(
+      pricesFor(
+        inStores(names, { ...names, weight: 120 }, { ...names, weight: 4, weight_unit: "l" }),
+        STOCK,
+      ),
+    ).toEqual([5.475, 5.475, 5.475]);
   });
 
   it("ferdig kraft på flaske prises som før", () => {

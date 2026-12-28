@@ -525,8 +525,17 @@ export interface PricedProductInput extends Partial<
   drainedWeightUnclear?: true;
   /** Varen ligger i væske ifølge en rad for strekkoden, med andelen når den er oppgitt. */
   sharedPacking?: LiquidPacking;
-  /** Volumet en annen rad for strekkoden oppgir, når noen oppgir vekt og andre volum («80 g» og «4 l»). */
-  sharedVolume?: ParsedWeight;
+  /** Hvor mye ferdig kraft pakningen gir ifølge alle radene for strekkoden. Brukes bare med `readyStock`. */
+  sharedYield?: SharedYield;
+}
+
+interface SharedYield {
+  /** Volumet radene er enige om. */
+  volume?: ParsedWeight;
+  /** To volum butikkene er klart uenige om. */
+  disputed?: readonly [ParsedWeight, ParsedWeight];
+  /** En av radene sier at volumet ikke er ferdig kraft fra hele pakningen. Da gjelder ingen av volumene. */
+  unusable?: true;
 }
 
 /** Det `withSharedPackageSize` legger til på hver rad. */
@@ -537,7 +546,7 @@ type SharedPackage = Pick<
   | "disputedSizes"
   | "drainedWeightUnclear"
   | "sharedPacking"
-  | "sharedVolume"
+  | "sharedYield"
 >;
 
 /** Pakkestørrelsen prisen ble delt på, og hvor den kom fra. */
@@ -601,16 +610,22 @@ const CONCENTRATE = /konsentr/iu;
 /** «10 terninger à 5 dl», «5 dl per terning»: volumet gjelder ikke hele pakningen. */
 const VOLUME_PER_PART = /(?<![\p{L}])(?:à|per|pr\.?)\s*(?:\d|terning|pose|beger)/iu;
 
-/** Hvor mye ferdig kraft pakningen gir: volumet raden selv oppgir, i feltet eller navnet, ellers en annen butikk. */
-function stockYield(product: PricedProductInput): ResolvedPackageWeight | undefined {
+/** Hvor mye ferdig kraft raden selv sier at pakningen gir, i feltet eller navnet. */
+function statedYield(product: PricedProductInput): ResolvedPackageWeight | undefined {
   if (CONCENTRATE.test(product.name) || VOLUME_PER_PART.test(product.name)) return undefined;
   const field = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit });
   if (field && baseSize(field)?.kind === "volume" && !conflictsWithName(field, product.name)) {
     return field;
   }
   const inName = volumeInName(product.name);
-  if (inName) return { ...inName, source: "name" };
-  return product.sharedVolume && { ...product.sharedVolume, source: "other_store" };
+  return inName && { ...inName, source: "name" };
+}
+
+/** Hvor mye ferdig kraft pakningen gir: volumet raden selv oppgir, ellers det de andre butikkene er enige om. */
+function stockYield(product: PricedProductInput): ResolvedPackageWeight | undefined {
+  const { volume, unusable } = product.sharedYield ?? {};
+  if (unusable) return undefined;
+  return statedYield(product) ?? (volume && { ...volume, source: "other_store" });
 }
 
 /** Prisen per kilo ferdig kraft (#871). */
@@ -625,6 +640,14 @@ function readyStockPricePerKg(
     ctx,
   );
   return { ...price, package: pkg };
+}
+
+/** De to størrelsene butikkene er klart uenige om. For ferdig kraft teller bare hvor mye kraft pakningen gir. */
+export function disputedPackageSizes(
+  product: PricedProductInput,
+  ctx: PricePerKgContext,
+): readonly [ParsedWeight, ParsedWeight] | undefined {
+  return ctx.readyStock ? product.sharedYield?.disputed : product.disputedSizes;
 }
 
 /**
@@ -648,9 +671,7 @@ export function productPricePerKg(
   ctx: PricePerKgContext = {},
 ): ProductPricePerKgResult {
   // Før alt annet: er pakningen omstridt, er også en anslått avrent vekt av den det.
-  if (product.disputedSizes && !(ctx.readyStock && !isVolume(product.disputedSizes[0]))) {
-    return { ok: false, reason: "package_size_disputed" };
-  }
+  if (disputedPackageSizes(product, ctx)) return { ok: false, reason: "package_size_disputed" };
   if (ctx.readyStock) return readyStockPricePerKg(product, ctx);
   const drained = statedDrainedWeight(product) ?? product.sharedDrained;
   const packing = product.sharedPacking ?? liquidPacking(product);
@@ -783,13 +804,13 @@ function sharedDrainedWeight(offers: readonly PricedProductInput[]): SharedPacka
 const hasPrice = (offer: PricedProductInput): boolean =>
   (offer.currentPrice ?? currentPriceNok(offer) ?? null) !== null;
 
-/**
- * Minste og største størrelse når butikkene med ferske priser er klart uenige, ellers undefined. Rader uten
- * pris og gamle rader kan gjelde en annen pakning.
- */
+/** Radene med fersk pris. Rader uten pris og gamle rader kan gjelde en annen pakning. */
+const freshOffers = (offers: readonly PricedProductInput[]): PricedProductInput[] =>
+  splitByFreshness(offers.filter(hasPrice), currentPriceDate).fresh;
+
+/** Minste og største størrelse når butikkene med ferske priser er klart uenige, ellers undefined. */
 function disputedSizesOf(offers: readonly PricedProductInput[]): SharedPackage["disputedSizes"] {
-  const { fresh } = splitByFreshness(offers.filter(hasPrice), currentPriceDate);
-  const sizes = fresh.flatMap((offer) => usableSize(offer) ?? []);
+  const sizes = freshOffers(offers).flatMap((offer) => usableSize(offer) ?? []);
   return clearlyDifferent(sizes) ?? differentThings(sizes);
 }
 
@@ -811,14 +832,32 @@ function differentThings(sizes: readonly ComparableSize[]): SharedPackage["dispu
     : undefined;
 }
 
-/** Volumet radene er enige om, når andre rader for samme strekkode oppgir vekt eller antall. */
-function sharedVolumeOf(
-  offers: readonly PricedProductInput[],
-): Pick<SharedPackage, "sharedVolume"> {
-  const sizes = offers.flatMap((offer) => usableSize(offer) ?? []);
-  const volumes = sizes.filter(({ base }) => base.kind === "volume");
-  const sharedVolume = volumes.length < sizes.length ? agreedSize(volumes) : undefined;
-  return sharedVolume ? { sharedVolume } : {};
+const comparableYield = (offer: PricedProductInput): ComparableSize[] => {
+  const size = statedYield(offer);
+  const base = size && baseSize(size);
+  return size && base ? [{ size: { weight: size.weight, unit: size.unit }, base }] : [];
+};
+
+/**
+ * Hvor mye ferdig kraft radene til sammen sier at pakningen gir:
+ *  - Kaller én butikk varen konsentrat, er utbyttet ukjent i alle.
+ *  - Oppgir én butikk volumet per terning, er det samme tallet hos en annen butikk heller ikke hele pakningen.
+ *  - Er butikkene klart uenige om volumet, er det omstridt, uansett hva de sier om vekten.
+ */
+function sharedYieldOf(offers: readonly PricedProductInput[]): SharedYield {
+  if (offers.some(({ name }) => CONCENTRATE.test(name))) return { unusable: true };
+  const volumes = offers.flatMap(comparableYield);
+  const parts = offers.flatMap(({ name }) => {
+    const part = VOLUME_PER_PART.test(name) ? volumeInName(name) : undefined;
+    return (part && baseSize(part)) ?? [];
+  });
+  if (volumes.some(({ base }) => parts.some((part) => isSameSize(base, part)))) {
+    return { unusable: true };
+  }
+  const disputed = clearlyDifferent(freshOffers(offers).flatMap(comparableYield));
+  if (disputed) return { disputed };
+  const volume = agreedSize(volumes);
+  return volume ? { volume } : {};
 }
 
 /** Hvor mye to oppgitte andeler kan avvike og fortsatt være den samme (avrunding). */
@@ -852,9 +891,9 @@ export function withSharedPackageSize<T extends PricedProductInput>(
   offers: readonly T[],
 ): Array<T & SharedPackage> {
   if (!isGlobalBarcode(ean?.trim() ?? "")) return [...offers];
-  const volume = sharedVolumeOf(offers);
+  const sharedYield = sharedYieldOf(offers);
   const forAll = (shared: SharedPackage) =>
-    offers.map((offer) => ({ ...offer, ...volume, ...shared }));
+    offers.map((offer) => ({ ...offer, sharedYield, ...shared }));
   const drained = sharedDrainedWeight(offers);
   if (drained) return forAll(drained);
   const disputedSizes = disputedSizesOf(offers);

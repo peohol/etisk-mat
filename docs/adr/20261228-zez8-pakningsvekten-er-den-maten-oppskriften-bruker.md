@@ -33,7 +33,8 @@ maten i oppskriften:
 
 4. **Ingredienser som er ferdig kraft, prises etter hvor mye kraft pakningen gir** (`isReadyStock` i
    `packages/domain`). Volumet hentes fra feltet, navnet eller en annen butikk med samme strekkode. Er bare vekten
-   kjent, eller gjelder volumet et konsentrat eller én terning, avvises varen (`stock_yield_unknown`).
+   kjent, eller gjelder volumet et konsentrat eller én terning, avvises varen (`stock_yield_unknown`). Det holder at
+   én butikk sier det. Er butikkene klart uenige om volumet, avvises varen (`package_size_disputed`).
 5. **Kilo og liter som ikke kan gjelde det samme, avvises for andre ingredienser** (`package_size_disputed`).
    Grensen er en faktor på 4. Matvarer veier fra omtrent 0,4 til 1,4 kg per liter, så vanlige varer rammes ikke.
 

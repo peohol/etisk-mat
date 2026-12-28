@@ -26,6 +26,7 @@ import {
 import type { IngredientCurrentPrice, PriceCandidate } from "@etisk-mat/agent-api";
 import { lookupMassFacts } from "./mass-facts";
 import {
+  disputedPackageSizes,
   computePriceBand,
   currentPriceDate,
   currentPriceNok,
@@ -291,6 +292,7 @@ export function toPriceCandidate(
   const typical = middle ?? priced[0]!;
   const ignored = new Set(outdated.map((offer) => offer.product));
   const { product, price } = typical;
+  const disputed = price.ok ? undefined : disputedPackageSizes(product, ctx);
   const ownCode = product.ean?.trim() || null;
   const ean = ownCode && isEan(ownCode) ? ownCode : null;
   return {
@@ -324,8 +326,8 @@ export function toPriceCandidate(
     notConvertibleReason: price.ok ? null : PRICE_PER_KG_REASON_TEXT[price.reason],
     flags: [
       ...candidateFlags(product),
-      ...(!price.ok && price.reason === "package_size_disputed" && product.disputedSizes
-        ? [`ulik pakningsvekt i butikkene (${product.disputedSizes.map(formatSize).join(" og ")})`]
+      ...(disputed
+        ? [`ulik pakningsvekt i butikkene (${disputed.map(formatSize).join(" og ")})`]
         : []),
       ...(isExpiredPrice(typical.priceDate, retrievedAt)
         ? [EXPIRED_PRICE_FLAG]
