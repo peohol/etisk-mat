@@ -2,7 +2,7 @@
   "steps": [
     {
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: olivenolje, hvitløk, fersk asparges, egg, melk, basilikum, salt, pepper og parmesan. Ha også frem brød og frukt til servering.",
+      "text": "Finn frem alt: olivenolje, hvitløk, fersk asparges, egg, melk, basilikum, salt, pepper og parmesan. Ha også frem brød til servering.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -52,10 +52,8 @@
         },
         {
           "recipeIngredientPosition": 9,
-          "note": "til servering"
-        },
-        {
-          "recipeIngredientPosition": 10,
+          "displayQuantity": 160,
+          "displayUnit": "g",
           "note": "til servering"
         }
       ],
@@ -84,6 +82,15 @@
       "order": 1
     },
     {
+      "kind": "preheat",
+      "text": "Sett ovnen på 175 °C, med grillelementet på.",
+      "equipment": [
+        "Ovn"
+      ],
+      "id": "s-2",
+      "order": 2
+    },
+    {
       "kind": "prep",
       "text": "Finhakk hvitløken, og ha den i hvitløksskålen.",
       "ingredientRefs": [
@@ -105,8 +112,8 @@
           "label": "hvitløksskål"
         }
       ],
-      "id": "s-2",
-      "order": 2
+      "id": "s-3",
+      "order": 3
     },
     {
       "kind": "prep",
@@ -130,8 +137,8 @@
           "label": "aspargesbolle"
         }
       ],
-      "id": "s-3",
-      "order": 3
+      "id": "s-4",
+      "order": 4
     },
     {
       "kind": "prep",
@@ -154,8 +161,8 @@
           "label": "osteskål"
         }
       ],
-      "id": "s-4",
-      "order": 4
+      "id": "s-5",
+      "order": 5
     },
     {
       "kind": "combine",
@@ -197,15 +204,6 @@
           "id": "eggebolle",
           "label": "eggebolle"
         }
-      ],
-      "id": "s-5",
-      "order": 5
-    },
-    {
-      "kind": "preheat",
-      "text": "Sett ovnen på 175 °C, med grillelementet på.",
-      "equipment": [
-        "Ovn"
       ],
       "id": "s-6",
       "order": 6
@@ -249,7 +247,7 @@
       },
       "sensoryCue": "til hvitløken dufter",
       "dependsOn": [
-        "s-2",
+        "s-3",
         "s-7"
       ],
       "id": "s-8",
@@ -276,7 +274,7 @@
       },
       "sensoryCue": "til aspargesen begynner å bli mør",
       "dependsOn": [
-        "s-3",
+        "s-4",
         "s-8"
       ],
       "id": "s-9",
@@ -314,7 +312,7 @@
       },
       "sensoryCue": "til det bobler i midten",
       "dependsOn": [
-        "s-5",
+        "s-6",
         "s-9"
       ],
       "id": "s-10",
@@ -341,8 +339,8 @@
       },
       "sensoryCue": "til frittataen har hevet seg og er brun på toppen",
       "dependsOn": [
-        "s-4",
-        "s-6",
+        "s-2",
+        "s-5",
         "s-10"
       ],
       "id": "s-11",
@@ -350,14 +348,12 @@
     },
     {
       "kind": "serve",
-      "text": "Ta stekepannen forsiktig ut av ovnen med grytekluter. Håndtaket er svært varmt. Skjær frittataen i trekanter, og server med en gang, med brød og frukt.",
+      "text": "Ta stekepannen forsiktig ut av ovnen med grytekluter. Skjær frittataen i trekanter, og server med en gang, med brød.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 9,
-          "note": "til servering"
-        },
-        {
-          "recipeIngredientPosition": 10,
+          "displayQuantity": 160,
+          "displayUnit": "g",
           "note": "til servering"
         }
       ],

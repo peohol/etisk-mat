@@ -437,241 +437,966 @@
   "adminEvidence": [],
   "reviewable": [
     {
-      "candidateId": "c86d972d-99db-40b7-ac27-abd03a4ee952",
+      "candidateId": "a8fca8dd-26fb-4aee-b5a1-78b77aa64f97",
       "recipe": {
-        "id": "recipe-frittata-med-asparges",
-        "title": "Frittata med asparges",
-        "slug": "frittata-med-asparges",
-        "description": "Tykk omelett med asparges, basilikum og parmesan, stekt i panne og gratinert i ovnen.",
+        "id": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
+        "title": "Italiensk kyllinggryte med tomat og sopp",
+        "slug": "italiensk-kyllinggryte-med-tomat-og-sopp",
+        "description": "Kylling langtidskokt i saktekoker med tomat, sopp, løk og urter.",
         "servings": 4,
         "ingredients": [
           {
-            "ingredientId": "ing-mvt-olivenolje",
-            "displayQuantity": 1,
-            "displayUnit": "ss",
-            "canonicalQuantity": 15,
+            "ingredientId": "ing-mvt-lok",
+            "displayQuantity": 360,
+            "displayUnit": "ml",
+            "canonicalQuantity": 360,
             "canonicalUnit": "ml",
-            "optional": false,
-            "sourceLines": [
-              "1 tablespoon olive oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-hvitlok",
-            "displayQuantity": 2,
-            "displayUnit": "stk",
-            "countedUnit": "fedd",
-            "optional": false,
-            "form": "finhakket",
-            "sourceLines": [
-              "2 garlic cloves, minced"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-asparges",
-            "displayQuantity": 1,
-            "displayUnit": "stk",
-            "countedUnit": "bunt",
             "optional": false,
             "form": "hakket",
-            "condition": "fersk",
             "sourceLines": [
-              "1 bunch of fresh asparagus, trimmed and chopped"
+              "1 ½ cups (360 ml), chopped onion"
             ]
           },
           {
-            "ingredientId": "ing-mvt-egg",
-            "displayQuantity": 8,
+            "ingredientId": "ing-kylling",
+            "displayQuantity": 1350,
+            "displayUnit": "g",
+            "canonicalQuantity": 1350,
+            "canonicalUnit": "g",
+            "note": "uten skinn",
+            "optional": false,
+            "form": "i deler",
+            "sourceLines": [
+              "3 lbs (1350 g), chicken parts with skin removed"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hermetiske-tomater",
+            "displayQuantity": 400,
+            "displayUnit": "g",
+            "canonicalQuantity": 400,
+            "canonicalUnit": "g",
+            "note": "1 boks, med væsken",
+            "optional": false,
+            "condition": "hermetisert",
+            "sourceLines": [
+              "14 oz (400 g) can of tomatoes with juice"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-tomatpure",
+            "displayQuantity": 155,
+            "displayUnit": "g",
+            "canonicalQuantity": 155,
+            "canonicalUnit": "g",
+            "note": "1 boks",
+            "optional": false,
+            "sourceLines": [
+              "5 ½ oz (155 g) can of tomato paste"
+            ]
+          },
+          {
+            "ingredientId": "ing-hermetisk-sopp",
+            "displayQuantity": 280,
+            "displayUnit": "g",
+            "canonicalQuantity": 280,
+            "canonicalUnit": "g",
+            "note": "1 boks, uten væsken",
+            "optional": false,
+            "form": "i biter",
+            "condition": "hermetisert",
+            "sourceLines": [
+              "10 oz (280 g) can of mushroom pieces, drained"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-laurbaerblad",
+            "displayQuantity": 1,
             "displayUnit": "stk",
-            "note": "store",
             "optional": false,
             "sourceLines": [
-              "8 large eggs"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-melk",
-            "displayQuantity": 3,
-            "displayUnit": "ts",
-            "canonicalQuantity": 15,
-            "canonicalUnit": "ml",
-            "note": "helst helmelk",
-            "optional": false,
-            "sourceLines": [
-              "3 teaspoons milk (whole fat milk is best, but part skim would be fine)"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-basilikum",
-            "displayQuantity": 2,
-            "displayUnit": "ts",
-            "canonicalQuantity": 10,
-            "canonicalUnit": "ml",
-            "note": "eller 1 ts tørket basilikum",
-            "optional": false,
-            "form": "hakket",
-            "condition": "fersk",
-            "sourceLines": [
-              "2 teaspoons chopped fresh basil or 1 teaspoon dried basil"
+              "1 bay leaf"
             ]
           },
           {
             "ingredientId": "ing-mvt-salt",
-            "unspecifiedQuantity": true,
-            "note": "en klype",
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
             "optional": false,
             "sourceLines": [
-              "1 pinch of salt"
+              "1 tsp salt"
             ]
           },
           {
             "ingredientId": "ing-mvt-pepper",
-            "unspecifiedQuantity": true,
-            "note": "en klype",
-            "optional": false,
-            "form": "malt",
-            "sourceLines": [
-              "1 pinch of ground black pepper"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-parmesan",
-            "displayQuantity": 3,
-            "displayUnit": "ss",
-            "canonicalQuantity": 45,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "canonicalQuantity": 1.25,
             "canonicalUnit": "ml",
             "optional": false,
-            "form": "revet",
             "sourceLines": [
-              "3 tablespoons grated Parmesan cheese"
+              "¼ tsp pepper"
             ]
           },
           {
-            "ingredientId": "ing-mvt-loff",
-            "unspecifiedQuantity": true,
-            "note": "til servering",
+            "ingredientId": "ing-mvt-hvitlokspulver",
+            "displayQuantity": 0.25,
+            "displayUnit": "ts",
+            "canonicalQuantity": 1.25,
+            "canonicalUnit": "ml",
             "optional": false,
-            "isGarnish": true,
             "sourceLines": [
-              "crusty bread"
+              "¼ tsp garlic powder"
             ]
           },
           {
-            "ingredientId": "ing-frukt",
-            "unspecifiedQuantity": true,
-            "note": "til servering",
+            "ingredientId": "ing-mvt-oregano",
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
             "optional": false,
-            "condition": "fersk",
-            "isGarnish": true,
+            "condition": "tørket",
             "sourceLines": [
-              "fresh fruit"
+              "1 tsp dried whole oregano"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-basilikum",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "condition": "tørket",
+            "sourceLines": [
+              "½ tsp dried sweet basil"
+            ]
+          },
+          {
+            "ingredientId": "ing-hvitvin",
+            "displayQuantity": 60,
+            "displayUnit": "ml",
+            "canonicalQuantity": 60,
+            "canonicalUnit": "ml",
+            "note": "eller kyllingkraft eller alkoholfri hvitvin",
+            "optional": false,
+            "sourceLines": [
+              "¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine"
+            ]
+          },
+          {
+            "ingredientId": "ing-sukkerkulor",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "note": "flytende",
+            "optional": false,
+            "sourceLines": [
+              "½ tsp liquid gravy browner"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-sukker",
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "1 tsp granulated sugar"
             ]
           }
         ],
         "equipment": [
-          "Ovnsfast stekepanne",
-          "Ovn",
-          "Stekespade",
-          "Visp",
-          "Rivjern",
+          "Saktekoker",
           "Kniv",
           "Skjærefjøl",
+          "Kjøkkenvekt",
+          "Målebeger",
           "Måleskjeer",
-          "2 grytekluter",
-          "Eggebolle",
-          "Hvitløksskål",
-          "Aspargesbolle",
-          "Osteskål"
+          "Dørslag",
+          "Sleiv",
+          "Løkbolle",
+          "Stor sausbolle"
         ],
         "preparationSteps": [
-          "Finhakk hvitløken, og hakk basilikumen.",
-          "Skjær bort de harde endene på aspargesen, og hakk resten."
+          "Hakk løken.",
+          "Hell væsken av soppen."
         ],
         "cookingSteps": [
-          "Visp sammen egg, melk, basilikum, salt og svart pepper i en bolle.",
-          "Sett ovnen på 175 °C, med grillelementet på.",
-          "Varm olivenoljen på middels varme i en stekepanne som tåler ovn.",
-          "Stek hvitløken i omtrent 1 minutt, til den dufter.",
-          "Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.",
-          "Hell eggeblandingen i pannen. Stek i omtrent 4 minutter, til det bobler i midten.",
-          "Dryss over parmesan, og sett pannen rett i ovnen.",
-          "Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.",
-          "Ta pannen forsiktig ut av ovnen, og skjær frittataen i trekanter.",
-          "Server med en gang, med brød og frukt."
+          "Legg løken og kyllingen i en saktekoker på 3,5 liter.",
+          "Bland hermetiske tomater, tomatpuré, sopp, laurbærblad, salt, pepper, hvitløkspulver, oregano, basilikum, hvitvin, sukkerkulør og sukker i en bolle.",
+          "Hell blandingen over kyllingen, så den er dekket.",
+          "Kok på lav varme i 6–8 timer eller på høy varme i 3–4 timer.",
+          "Ta ut laurbærbladet, og server."
         ],
         "steps": [
-          "Finhakk hvitløken, og hakk basilikumen.",
-          "Skjær bort de harde endene på aspargesen, og hakk resten.",
-          "Visp sammen egg, melk, basilikum, salt og svart pepper i en bolle.",
-          "Sett ovnen på 175 °C, med grillelementet på.",
-          "Varm olivenoljen på middels varme i en stekepanne som tåler ovn.",
-          "Stek hvitløken i omtrent 1 minutt, til den dufter.",
-          "Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.",
-          "Hell eggeblandingen i pannen. Stek i omtrent 4 minutter, til det bobler i midten.",
-          "Dryss over parmesan, og sett pannen rett i ovnen.",
-          "Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.",
-          "Ta pannen forsiktig ut av ovnen, og skjær frittataen i trekanter.",
-          "Server med en gang, med brød og frukt."
+          "Hakk løken.",
+          "Hell væsken av soppen.",
+          "Legg løken og kyllingen i en saktekoker på 3,5 liter.",
+          "Bland hermetiske tomater, tomatpuré, sopp, laurbærblad, salt, pepper, hvitløkspulver, oregano, basilikum, hvitvin, sukkerkulør og sukker i en bolle.",
+          "Hell blandingen over kyllingen, så den er dekket.",
+          "Kok på lav varme i 6–8 timer eller på høy varme i 3–4 timer.",
+          "Ta ut laurbærbladet, og server."
         ],
         "structuredSteps": [
           {
             "id": "s-0",
             "order": 0,
             "kind": "gather_ingredients",
-            "text": "Finn frem alt: olivenolje, hvitløk, fersk asparges, egg, melk, basilikum, salt, pepper og parmesan. Ha også frem brød og frukt til servering.",
+            "text": "Finn frem alt: kylling i deler uten skinn, løk, hermetiske tomater, tomatpuré, hermetisk sopp og hvitvin. Ta også frem laurbærblad, salt, pepper, hvitløkspulver, tørket oregano, tørket basilikum, sukkerkulør og sukker.",
             "ingredientRefs": [
               {
                 "recipeIngredientPosition": 0,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
+                "displayQuantity": 360,
+                "displayUnit": "ml"
               },
               {
                 "recipeIngredientPosition": 1,
-                "displayQuantity": 2,
-                "displayUnit": "stk",
-                "note": "fedd"
+                "displayQuantity": 1350,
+                "displayUnit": "g",
+                "note": "uten skinn"
               },
               {
                 "recipeIngredientPosition": 2,
-                "displayQuantity": 1,
-                "displayUnit": "stk",
-                "note": "bunt"
+                "displayQuantity": 400,
+                "displayUnit": "g",
+                "note": "1 boks, med væsken"
               },
               {
                 "recipeIngredientPosition": 3,
-                "displayQuantity": 8,
-                "displayUnit": "stk",
-                "note": "store"
+                "displayQuantity": 155,
+                "displayUnit": "g",
+                "note": "1 boks"
               },
               {
                 "recipeIngredientPosition": 4,
-                "displayQuantity": 3,
-                "displayUnit": "ts"
+                "displayQuantity": 280,
+                "displayUnit": "g",
+                "note": "1 boks"
               },
               {
                 "recipeIngredientPosition": 5,
-                "displayQuantity": 2,
-                "displayUnit": "ts"
+                "displayQuantity": 1,
+                "displayUnit": "stk"
               },
               {
                 "recipeIngredientPosition": 6,
-                "note": "en klype"
+                "displayQuantity": 1,
+                "displayUnit": "ts"
               },
               {
                 "recipeIngredientPosition": 7,
-                "note": "en klype"
+                "displayQuantity": 0.25,
+                "displayUnit": "ts"
               },
               {
                 "recipeIngredientPosition": 8,
+                "displayQuantity": 0.25,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 9,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 10,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 11,
+                "displayQuantity": 60,
+                "displayUnit": "ml",
+                "note": "eller kyllingkraft eller alkoholfri hvitvin"
+              },
+              {
+                "recipeIngredientPosition": 12,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 13,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-1",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyr: en saktekoker på 3,5 liter, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, dørslag, sleiv, en løkbolle og en stor sausbolle.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Saktekoker",
+              "Kniv",
+              "Skjærefjøl",
+              "Kjøkkenvekt",
+              "Målebeger",
+              "Måleskjeer",
+              "Dørslag",
+              "Sleiv",
+              "Løkbolle",
+              "Stor sausbolle"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-2",
+            "order": 2,
+            "kind": "prep",
+            "text": "Hakk løken, og ha den i løkbollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 360,
+                "displayUnit": "ml"
+              }
+            ],
+            "equipment": [
+              "Kniv",
+              "Skjærefjøl",
+              "Målebeger",
+              "Løkbolle"
+            ],
+            "introducesContainers": [
+              {
+                "id": "lokbolle",
+                "label": "løkbolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-3",
+            "order": 3,
+            "kind": "prep",
+            "text": "Hell soppen i dørslaget, og la væsken renne av.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 280,
+                "displayUnit": "g",
+                "note": "1 boks"
+              }
+            ],
+            "equipment": [
+              "Dørslag"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-4",
+            "order": 4,
+            "kind": "prep",
+            "text": "Ha soppen fra dørslaget i den store sausbollen. Mål opp og tilsett hermetiske tomater med væsken, tomatpuré, hvitvin, laurbærblad, salt, pepper, hvitløkspulver, oregano, basilikum, sukkerkulør og sukker, og rør sammen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 400,
+                "displayUnit": "g",
+                "note": "1 boks, med væsken"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 155,
+                "displayUnit": "g",
+                "note": "1 boks"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 280,
+                "displayUnit": "g",
+                "note": "1 boks"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "displayQuantity": 0.25,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 0.25,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 9,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 10,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 11,
+                "displayQuantity": 60,
+                "displayUnit": "ml",
+                "note": "eller kyllingkraft eller alkoholfri hvitvin"
+              },
+              {
+                "recipeIngredientPosition": 12,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 13,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
+              }
+            ],
+            "equipment": [
+              "Dørslag",
+              "Stor sausbolle",
+              "Målebeger",
+              "Måleskjeer",
+              "Sleiv"
+            ],
+            "introducesContainers": [
+              {
+                "id": "sausbolle",
+                "label": "stor sausbolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-3"
+            ]
+          },
+          {
+            "id": "s-5",
+            "order": 5,
+            "kind": "combine",
+            "text": "Legg løken fra løkbollen og kyllingen i saktekokeren.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 1
+              }
+            ],
+            "equipment": [
+              "Saktekoker",
+              "Løkbolle"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "lokbolle"
+            ],
+            "dependsOn": [
+              "s-2"
+            ]
+          },
+          {
+            "id": "s-6",
+            "order": 6,
+            "kind": "combine",
+            "text": "Hell blandingen fra den store sausbollen over kyllingen i saktekokeren, så den er dekket.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 3
+              },
+              {
+                "recipeIngredientPosition": 4
+              },
+              {
+                "recipeIngredientPosition": 5
+              },
+              {
+                "recipeIngredientPosition": 6
+              },
+              {
+                "recipeIngredientPosition": 7
+              },
+              {
+                "recipeIngredientPosition": 8
+              },
+              {
+                "recipeIngredientPosition": 9
+              },
+              {
+                "recipeIngredientPosition": 10
+              },
+              {
+                "recipeIngredientPosition": 11
+              },
+              {
+                "recipeIngredientPosition": 12
+              },
+              {
+                "recipeIngredientPosition": 13
+              }
+            ],
+            "equipment": [
+              "Saktekoker",
+              "Stor sausbolle"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "sausbolle"
+            ],
+            "dependsOn": [
+              "s-4",
+              "s-5"
+            ]
+          },
+          {
+            "id": "s-7",
+            "order": 7,
+            "kind": "cook",
+            "text": "Kok i saktekokeren på lav varme i 6–8 timer, eller på høy varme i 3–4 timer.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Saktekoker"
+            ],
+            "timer": {
+              "durationSeconds": 21600,
+              "label": "Kok på lav varme (6–8 timer)",
+              "optional": true
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-6"
+            ]
+          },
+          {
+            "id": "s-8",
+            "order": 8,
+            "kind": "serve",
+            "text": "Ta laurbærbladet ut av saktekokeren, og server.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 5
+              }
+            ],
+            "equipment": [
+              "Saktekoker"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-7"
+            ]
+          }
+        ],
+        "source": {
+          "id": "srcmeta-italiensk-kyllinggryte-med-tomat-og-sopp",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Chicken Cacciatore",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-12-28T04:20:00.052Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [
+          "italiensk"
+        ],
+        "categories": {
+          "meals": [
+            "middag"
+          ],
+          "servingRoles": [
+            "hovedrett"
+          ],
+          "dishTypes": [
+            "gryterett"
+          ]
+        },
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-12-28T04:21:58.541Z",
+        "updatedAt": "2026-12-28T05:13:38.125Z"
+      }
+    },
+    {
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "sourceRefetchedAt": "2026-12-28T04:51:46.030Z",
+      "recipe": {
+        "id": "recipe-kikertgryte-med-squash-og-peanottsmor",
+        "title": "Kikertgryte med squash og peanøttsmør",
+        "slug": "kikertgryte-med-squash-og-peanottsmor",
+        "description": "Krydret gryte med kikerter, tomat, squash og peanøttsmør, servert med ris.",
+        "servings": 6,
+        "ingredients": [
+          {
+            "ingredientId": "ing-mvt-kikerter",
+            "displayQuantity": 150,
+            "displayUnit": "g",
+            "canonicalQuantity": 150,
+            "canonicalUnit": "g",
+            "note": "eller 500 g kokte kikerter",
+            "optional": false,
+            "condition": "tørket",
+            "sourceLines": [
+              "150 g of dry or 500 g of cooked chickpeas"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-lok",
+            "displayQuantity": 3,
+            "displayQuantityMin": 2,
+            "displayUnit": "stk",
+            "note": "middels store",
+            "optional": false,
+            "form": "hakket",
+            "sourceLines": [
+              "2–3 ea. (2–3 cups) chopped medium onions"
+            ]
+          },
+          {
+            "ingredientId": "ing-gronnsakskraft",
+            "displayQuantity": 474,
+            "displayUnit": "ml",
+            "canonicalQuantity": 474,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "2 cups of vegetable broth"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-squash",
+            "displayQuantity": 711,
+            "displayQuantityMin": 474,
+            "displayUnit": "ml",
+            "canonicalQuantity": 711,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "form": "hakket",
+            "sourceLines": [
+              "2–3 cups chopped zucchini"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-tomat",
+            "displayQuantity": 8,
+            "displayQuantityMin": 6,
+            "displayUnit": "stk",
+            "note": "middels store, eller hermetiserte tomater",
+            "optional": false,
+            "form": "hakket",
+            "sourceLines": [
+              "6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-paprika-gronn",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "optional": false,
+            "form": "hakket",
+            "sourceLines": [
+              "1 green bell pepper, chopped"
+            ]
+          },
+          {
+            "ingredientId": "ing-chili",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "optional": false,
+            "form": "finhakket",
+            "sourceLines": [
+              "1 chile pepper, finely chopped"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hvitlok",
+            "displayQuantity": 6,
+            "displayQuantityMin": 4,
+            "displayUnit": "stk",
+            "countedUnit": "fedd",
+            "optional": false,
+            "form": "finhakket",
+            "sourceLines": [
+              "4–6 cloves garlic, minced"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-peanottsmor",
+            "displayQuantity": 4,
+            "displayUnit": "ss",
+            "canonicalQuantity": 60,
+            "canonicalUnit": "ml",
+            "note": "usøtet, med biter",
+            "optional": false,
+            "sourceLines": [
+              "4 Tbsp crunchy, unsweetened peanut butter"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-korianderfro",
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "form": "malt",
+            "sourceLines": [
+              "1 tsp coriander"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-gurkemeie",
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "form": "malt",
+            "sourceLines": [
+              "1 tsp turmeric"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-spisskummen",
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "form": "malt",
+            "sourceLines": [
+              "1 tsp cumin"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "½ tsp salt"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "displayQuantity": 0.5,
+            "displayUnit": "ts",
+            "canonicalQuantity": 2.5,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "½ tsp black pepper"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-soyasaus",
+            "displayQuantity": 1,
+            "displayUnit": "ts",
+            "canonicalQuantity": 5,
+            "canonicalUnit": "ml",
+            "note": "eller salt",
+            "optional": true,
+            "sourceLines": [
+              "1 tsp soy sauce (optional, can use salt)"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-koriander",
+            "displayQuantity": 2,
+            "displayUnit": "ss",
+            "canonicalQuantity": 30,
+            "canonicalUnit": "ml",
+            "note": "til pynt",
+            "optional": true,
+            "form": "finhakket",
+            "condition": "fersk",
+            "isGarnish": true,
+            "sourceLines": [
+              "2 Tbsp cilantro sprig, finely chopped (optional, for garnish)"
+            ]
+          },
+          {
+            "ingredientId": "ing-kokt-ris",
+            "unspecifiedQuantity": true,
+            "note": "til servering",
+            "optional": false,
+            "isGarnish": true,
+            "sourceLines": [
+              "rice"
+            ]
+          }
+        ],
+        "equipment": [
+          "Stor gryte",
+          "Kikertkjele",
+          "Riskjele",
+          "Valgfri trykkoker",
+          "Dørslag",
+          "Kniv",
+          "Skjærefjøl",
+          "Kjøkkenvekt",
+          "Målebeger",
+          "Måleskjeer",
+          "Sleiv",
+          "Kikertbolle",
+          "Løkbolle",
+          "Stor grønnsaksbolle",
+          "Krydderskål",
+          "Korianderskål"
+        ],
+        "preparationSteps": [
+          "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
+          "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+          "Hakk løken, squashen, tomatene og paprikaen.",
+          "Finhakk chilien, hvitløken og korianderen."
+        ],
+        "cookingSteps": [
+          "Kok løken i grønnsakskraften til den er myk.",
+          "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
+          "Sett risen til koking.",
+          "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
+          "La gryten småkoke i 5–10 minutter til.",
+          "Dryss over fersk koriander om du vil, og server gryten med risen."
+        ],
+        "steps": [
+          "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
+          "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+          "Hakk løken, squashen, tomatene og paprikaen.",
+          "Finhakk chilien, hvitløken og korianderen.",
+          "Kok løken i grønnsakskraften til den er myk.",
+          "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
+          "Sett risen til koking.",
+          "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
+          "La gryten småkoke i 5–10 minutter til.",
+          "Dryss over fersk koriander om du vil, og server gryten med risen."
+        ],
+        "structuredSteps": [
+          {
+            "id": "s-0",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem alt: tørkede kikerter, løk, squash, tomater, grønn paprika, chili og hvitløk. Ta også frem grønnsakskraft, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, pepper, soyasaus og ris, og fersk koriander om du vil ha pynt.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 150,
+                "displayUnit": "g",
+                "note": "tørkede"
+              },
+              {
+                "recipeIngredientPosition": 1,
                 "displayQuantity": 3,
+                "displayUnit": "stk",
+                "note": "2–3 middels store"
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 474,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 711,
+                "displayUnit": "ml",
+                "note": "2–3 kopper hakket"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 8,
+                "displayUnit": "stk",
+                "note": "6–8 middels store"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "displayQuantity": 6,
+                "displayUnit": "stk",
+                "note": "4–6 fedd"
+              },
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 4,
                 "displayUnit": "ss"
               },
               {
                 "recipeIngredientPosition": 9,
-                "note": "til servering"
+                "displayQuantity": 1,
+                "displayUnit": "ts"
               },
               {
                 "recipeIngredientPosition": 10,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 11,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 12,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 13,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 14,
+                "displayQuantity": 1,
+                "displayUnit": "ts",
+                "note": "valgfritt, eller salt"
+              },
+              {
+                "recipeIngredientPosition": 15,
+                "displayQuantity": 2,
+                "displayUnit": "ss",
+                "note": "valgfritt, til pynt"
+              },
+              {
+                "recipeIngredientPosition": 16,
                 "note": "til servering"
               }
             ],
@@ -684,22 +1409,25 @@
             "id": "s-1",
             "order": 1,
             "kind": "gather_equipment",
-            "text": "Finn frem utstyr: en ovnsfast stekepanne uten håndtak av plast eller tre, ovn, stekespade, visp, rivjern, kniv, skjærefjøl, måleskjeer, grytekluter, en eggebolle, en hvitløksskål, en aspargesbolle og en osteskål.",
+            "text": "Finn frem utstyr: en stor gryte, en kikertkjele (eller trykkoker), en riskjele, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en kikertbolle, en løkbolle, en stor grønnsaksbolle, en krydderskål og en korianderskål.",
             "ingredientRefs": [],
             "equipment": [
-              "Ovnsfast stekepanne",
-              "Ovn",
-              "Stekespade",
-              "Visp",
-              "Rivjern",
+              "Stor gryte",
+              "Kikertkjele",
+              "Riskjele",
+              "Valgfri trykkoker",
+              "Dørslag",
               "Kniv",
               "Skjærefjøl",
+              "Kjøkkenvekt",
+              "Målebeger",
               "Måleskjeer",
-              "2 grytekluter",
-              "Eggebolle",
-              "Hvitløksskål",
-              "Aspargesbolle",
-              "Osteskål"
+              "Sleiv",
+              "Kikertbolle",
+              "Løkbolle",
+              "Stor grønnsaksbolle",
+              "Krydderskål",
+              "Korianderskål"
             ],
             "introducesContainers": [],
             "usesContainerIds": [],
@@ -709,24 +1437,29 @@
             "id": "s-2",
             "order": 2,
             "kind": "prep",
-            "text": "Finhakk hvitløken, og ha den i hvitløksskålen.",
+            "text": "Skyll de tørkede kikertene i dørslaget, ha dem i kikertbollen med vann, og la dem ligge i 12 timer.",
             "ingredientRefs": [
               {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 2,
-                "displayUnit": "stk",
-                "note": "fedd"
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 150,
+                "displayUnit": "g",
+                "note": "tørkede"
               }
             ],
             "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Hvitløksskål"
+              "Dørslag",
+              "Kjøkkenvekt",
+              "Kikertbolle"
             ],
+            "timer": {
+              "durationSeconds": 43200,
+              "label": "Bløtlegg kikertene",
+              "optional": true
+            },
             "introducesContainers": [
               {
-                "id": "hvitloksskal",
-                "label": "hvitløksskål"
+                "id": "kikertbolle",
+                "label": "kikertbolle"
               }
             ],
             "usesContainerIds": [],
@@ -736,24 +1469,24 @@
             "id": "s-3",
             "order": 3,
             "kind": "prep",
-            "text": "Skjær bort de harde endene på aspargesen, hakk resten, og ha den i aspargesbollen.",
+            "text": "Hakk løken, og ha den i løkbollen.",
             "ingredientRefs": [
               {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 1,
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 3,
                 "displayUnit": "stk",
-                "note": "bunt"
+                "note": "2–3 middels store"
               }
             ],
             "equipment": [
               "Kniv",
               "Skjærefjøl",
-              "Aspargesbolle"
+              "Løkbolle"
             ],
             "introducesContainers": [
               {
-                "id": "aspargesbolle",
-                "label": "aspargesbolle"
+                "id": "lokbolle",
+                "label": "løkbolle"
               }
             ],
             "usesContainerIds": [],
@@ -763,23 +1496,46 @@
             "id": "s-4",
             "order": 4,
             "kind": "prep",
-            "text": "Riv parmesanen, og ha den i osteskålen.",
+            "text": "Hakk squashen, tomatene og paprikaen, og finhakk chilien og hvitløken. Ha alt i den store grønnsaksbollen.",
             "ingredientRefs": [
               {
-                "recipeIngredientPosition": 8,
-                "displayQuantity": 3,
-                "displayUnit": "ss"
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 711,
+                "displayUnit": "ml",
+                "note": "2–3 kopper hakket"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 8,
+                "displayUnit": "stk",
+                "note": "6–8 middels store"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "displayQuantity": 6,
+                "displayUnit": "stk",
+                "note": "4–6 fedd"
               }
             ],
             "equipment": [
-              "Rivjern",
-              "Måleskjeer",
-              "Osteskål"
+              "Kniv",
+              "Skjærefjøl",
+              "Stor grønnsaksbolle"
             ],
             "introducesContainers": [
               {
-                "id": "osteskal",
-                "label": "osteskål"
+                "id": "gronnsaksbolle",
+                "label": "stor grønnsaksbolle"
               }
             ],
             "usesContainerIds": [],
@@ -788,44 +1544,43 @@
           {
             "id": "s-5",
             "order": 5,
-            "kind": "combine",
-            "text": "Hakk basilikumen, og ha den i eggebollen. Tilsett egg, melk, en klype salt og en klype pepper, og visp alt sammen.",
+            "kind": "measure",
+            "text": "Mål opp malt koriander, gurkemeie, spisskummen, salt og pepper i krydderskålen.",
             "ingredientRefs": [
               {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 8,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 3,
+                "recipeIngredientPosition": 9,
+                "displayQuantity": 1,
                 "displayUnit": "ts"
               },
               {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 2,
+                "recipeIngredientPosition": 10,
+                "displayQuantity": 1,
                 "displayUnit": "ts"
               },
               {
-                "recipeIngredientPosition": 6,
-                "note": "en klype"
+                "recipeIngredientPosition": 11,
+                "displayQuantity": 1,
+                "displayUnit": "ts"
               },
               {
-                "recipeIngredientPosition": 7,
-                "note": "en klype"
+                "recipeIngredientPosition": 12,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
+              },
+              {
+                "recipeIngredientPosition": 13,
+                "displayQuantity": 0.5,
+                "displayUnit": "ts"
               }
             ],
             "equipment": [
-              "Kniv",
-              "Skjærefjøl",
               "Måleskjeer",
-              "Visp",
-              "Eggebolle"
+              "Krydderskål"
             ],
             "introducesContainers": [
               {
-                "id": "eggebolle",
-                "label": "eggebolle"
+                "id": "krydderskal",
+                "label": "krydderskål"
               }
             ],
             "usesContainerIds": [],
@@ -834,13 +1589,27 @@
           {
             "id": "s-6",
             "order": 6,
-            "kind": "preheat",
-            "text": "Sett ovnen på 175 °C, med grillelementet på.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Ovn"
+            "kind": "prep",
+            "text": "Finhakk den ferske korianderen om du vil ha pynt, og ha den i korianderskålen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 15,
+                "displayQuantity": 2,
+                "displayUnit": "ss",
+                "note": "valgfritt, til pynt"
+              }
             ],
-            "introducesContainers": [],
+            "equipment": [
+              "Kniv",
+              "Skjærefjøl",
+              "Korianderskål"
+            ],
+            "introducesContainers": [
+              {
+                "id": "korianderskal",
+                "label": "korianderskål"
+              }
+            ],
             "usesContainerIds": [],
             "dependsOn": []
           },
@@ -848,86 +1617,65 @@
             "id": "s-7",
             "order": 7,
             "kind": "cook",
-            "text": "Varm olivenoljen i stekepannen på middels varme.",
+            "text": "Hell bløtleggingsvannet av kikertene fra kikertbollen, og kok dem i nytt vann i kikertkjelen i 40–50 minutter, til de er møre. I trykkoker holder det med 8–10 minutter. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Hell kikertene i dørslaget når de er ferdige.",
             "ingredientRefs": [
               {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 1,
-                "displayUnit": "ss"
+                "recipeIngredientPosition": 0
               }
             ],
             "equipment": [
-              "Ovnsfast stekepanne",
-              "Måleskjeer"
+              "Kikertkjele",
+              "Valgfri trykkoker",
+              "Dørslag"
             ],
+            "timer": {
+              "durationSeconds": 2400,
+              "label": "Kok kikertene (40–50 minutter)",
+              "optional": true
+            },
             "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": [],
-            "sensoryCue": "til oljen er varm"
+            "usesContainerIds": [
+              "kikertbolle"
+            ],
+            "dependsOn": [
+              "s-2"
+            ],
+            "sensoryCue": "til kikertene er møre"
           },
           {
             "id": "s-8",
             "order": 8,
             "kind": "cook",
-            "text": "Ha hvitløken fra hvitløksskålen i stekepannen, og stek i omtrent 1 minutt, til den dufter.",
+            "text": "Mål opp grønnsakskraften, og hell den i den store gryten. Kok løken fra løkbollen i kraften til den er myk.",
             "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 474,
+                "displayUnit": "ml"
+              },
               {
                 "recipeIngredientPosition": 1
               }
             ],
             "equipment": [
-              "Ovnsfast stekepanne",
-              "Stekespade"
+              "Stor gryte",
+              "Målebeger",
+              "Løkbolle"
             ],
-            "timer": {
-              "durationSeconds": 60,
-              "label": "Stek hvitløken",
-              "optional": true
-            },
             "introducesContainers": [],
             "usesContainerIds": [
-              "hvitloksskal"
+              "lokbolle"
             ],
             "dependsOn": [
-              "s-2",
-              "s-7"
+              "s-3"
             ],
-            "sensoryCue": "til hvitløken dufter"
+            "sensoryCue": "til løken er myk"
           },
           {
             "id": "s-9",
             "order": 9,
             "kind": "cook",
-            "text": "Tilsett aspargesen fra aspargesbollen, og stek i omtrent 5 minutter, til den begynner å bli mør.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2
-              }
-            ],
-            "equipment": [
-              "Ovnsfast stekepanne",
-              "Stekespade"
-            ],
-            "timer": {
-              "durationSeconds": 300,
-              "label": "Stek aspargesen",
-              "optional": true
-            },
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "aspargesbolle"
-            ],
-            "dependsOn": [
-              "s-3",
-              "s-8"
-            ],
-            "sensoryCue": "til aspargesen begynner å bli mør"
-          },
-          {
-            "id": "s-10",
-            "order": 10,
-            "kind": "cook",
-            "text": "Hell eggeblandingen fra eggebollen i stekepannen. Stek i omtrent 4 minutter, til det bobler i midten.",
+            "text": "Tilsett grønnsakene fra den store grønnsaksbollen i den store gryten. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
             "ingredientRefs": [
               {
                 "recipeIngredientPosition": 3
@@ -946,96 +1694,158 @@
               }
             ],
             "equipment": [
-              "Ovnsfast stekepanne"
+              "Stor gryte",
+              "Stor grønnsaksbolle"
             ],
             "timer": {
-              "durationSeconds": 240,
-              "label": "Stek eggeblandingen",
+              "durationSeconds": 600,
+              "label": "Kok grønnsakene (10–15 minutter)",
               "optional": true
             },
             "introducesContainers": [],
             "usesContainerIds": [
-              "eggebolle"
+              "gronnsaksbolle"
             ],
             "dependsOn": [
-              "s-5",
-              "s-9"
+              "s-4",
+              "s-8"
             ],
-            "sensoryCue": "til det bobler i midten"
+            "sensoryCue": "til paprikaen og squashen er myke"
+          },
+          {
+            "id": "s-10",
+            "order": 10,
+            "kind": "cook",
+            "text": "Sett risen til koking i riskjelen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 16,
+                "note": "til servering"
+              }
+            ],
+            "equipment": [
+              "Riskjele"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
           },
           {
             "id": "s-11",
             "order": 11,
-            "kind": "bake",
-            "text": "Dryss parmesanen fra osteskålen over, og sett stekepannen rett i ovnen. Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.",
+            "kind": "combine",
+            "text": "Rør kikertene fra dørslaget, peanøttsmøret, krydderet fra krydderskålen og soyasausen inn i den store gryten.",
             "ingredientRefs": [
               {
-                "recipeIngredientPosition": 8
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 8,
+                "displayQuantity": 4,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 9
+              },
+              {
+                "recipeIngredientPosition": 10
+              },
+              {
+                "recipeIngredientPosition": 11
+              },
+              {
+                "recipeIngredientPosition": 12
+              },
+              {
+                "recipeIngredientPosition": 13
+              },
+              {
+                "recipeIngredientPosition": 14,
+                "displayQuantity": 1,
+                "displayUnit": "ts",
+                "note": "valgfritt, eller salt"
               }
             ],
             "equipment": [
-              "Ovnsfast stekepanne",
-              "Ovn"
+              "Stor gryte",
+              "Dørslag",
+              "Måleskjeer",
+              "Sleiv",
+              "Krydderskål"
             ],
-            "timer": {
-              "durationSeconds": 180,
-              "label": "Gratiner frittataen",
-              "optional": true
-            },
             "introducesContainers": [],
             "usesContainerIds": [
-              "osteskal"
+              "krydderskal"
             ],
             "dependsOn": [
-              "s-4",
-              "s-6",
-              "s-10"
-            ],
-            "sensoryCue": "til frittataen har hevet seg og er brun på toppen"
+              "s-5",
+              "s-7",
+              "s-9"
+            ]
           },
           {
             "id": "s-12",
             "order": 12,
-            "kind": "serve",
-            "text": "Ta stekepannen forsiktig ut av ovnen med grytekluter. Håndtaket er svært varmt. Skjær frittataen i trekanter, og server med en gang, med brød og frukt.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 9,
-                "note": "til servering"
-              },
-              {
-                "recipeIngredientPosition": 10,
-                "note": "til servering"
-              }
-            ],
+            "kind": "cook",
+            "text": "La retten småkoke i den store gryten i 5–10 minutter til.",
+            "ingredientRefs": [],
             "equipment": [
-              "Ovnsfast stekepanne",
-              "2 grytekluter",
-              "Kniv"
+              "Stor gryte"
             ],
+            "timer": {
+              "durationSeconds": 300,
+              "label": "Småkok (5–10 minutter)",
+              "optional": true
+            },
             "introducesContainers": [],
             "usesContainerIds": [],
             "dependsOn": [
               "s-11"
             ]
+          },
+          {
+            "id": "s-13",
+            "order": 13,
+            "kind": "serve",
+            "text": "Dryss over koriander fra korianderskålen om du vil, og server med risen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 15
+              },
+              {
+                "recipeIngredientPosition": 16
+              }
+            ],
+            "equipment": [
+              "Stor gryte",
+              "Riskjele",
+              "Korianderskål"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "korianderskal"
+            ],
+            "dependsOn": [
+              "s-6",
+              "s-10",
+              "s-12"
+            ]
           }
         ],
         "source": {
-          "id": "srcmeta-frittata-med-asparges",
+          "id": "srcmeta-kikertgryte-med-squash-og-peanottsmor",
           "sourceRecordId": "src-wikibooks-cookbook",
           "sourceType": "other",
-          "title": "Cookbook:Asparagus Frittata",
-          "url": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Frittata",
+          "title": "Cookbook:Chickpea Stew",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew",
           "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
-          "retrievedAt": "2026-12-28T04:20:01.471Z",
+          "retrievedAt": "2026-12-28T04:51:46.030Z",
           "retrievalMethod": "manual",
           "reliabilityTier": "medium",
           "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
         },
         "scores": [],
-        "tags": [
-          "italiensk"
-        ],
+        "tags": [],
         "categories": {
           "meals": [
             "lunsj",
@@ -1044,12 +1854,481 @@
           "servingRoles": [
             "hovedrett"
           ],
-          "dishTypes": []
+          "dishTypes": [
+            "gryterett"
+          ]
         },
         "status": "draft",
         "isExampleData": false,
-        "createdAt": "2026-12-28T04:22:02.958Z",
-        "updatedAt": "2026-12-28T04:25:30.127Z"
+        "createdAt": "2026-12-28T04:22:11.896Z",
+        "updatedAt": "2026-12-28T05:14:36.375Z"
+      }
+    },
+    {
+      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
+      "recipe": {
+        "id": "recipe-spro-ovnsbakt-laks-med-panko",
+        "title": "Sprø ovnsbakt laks med panko",
+        "slug": "spro-ovnsbakt-laks-med-panko",
+        "description": "Laksefilet vendt i mel, sitronsaft og panko, bakt i ovnen og brunet under grillen.",
+        "servings": 4,
+        "servingsNotInSource": true,
+        "ingredients": [
+          {
+            "ingredientId": "ing-laks",
+            "displayQuantity": 4,
+            "displayUnit": "stk",
+            "canonicalQuantity": 672,
+            "canonicalUnit": "g",
+            "countedUnit": "filet",
+            "note": "villaks uten skinn og bein",
+            "optional": false,
+            "sourceLines": [
+              "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
+            ]
+          },
+          {
+            "ingredientId": "ing-panko",
+            "displayQuantity": 237,
+            "displayUnit": "ml",
+            "canonicalQuantity": 237,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "1 cup panko breadcrumbs"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-olivenolje",
+            "unspecifiedQuantity": true,
+            "note": "til å dekke laksen med",
+            "optional": false,
+            "sourceLines": [
+              "Olive oil"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-hvetemel",
+            "displayQuantity": 237,
+            "displayUnit": "ml",
+            "canonicalQuantity": 237,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "1 cup all-purpose flour"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "displayQuantity": 1,
+            "displayUnit": "ss",
+            "canonicalQuantity": 15,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "sourceLines": [
+              "1 tbsp salt"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "displayQuantity": 1,
+            "displayUnit": "ss",
+            "canonicalQuantity": 15,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "form": "nykvernet",
+            "sourceLines": [
+              "1 tbsp freshly-ground black pepper"
+            ]
+          },
+          {
+            "ingredientId": "ing-mvt-sitronsaft",
+            "unspecifiedQuantity": true,
+            "note": "til å vende laksen i",
+            "optional": false,
+            "form": "nypresset",
+            "sourceLines": [
+              "Freshly-squeezed lemon juice"
+            ]
+          }
+        ],
+        "equipment": [
+          "Stekebrett",
+          "Ovn",
+          "Målebeger",
+          "Måleskjeer",
+          "Sleiv",
+          "2 grytekluter",
+          "Melform",
+          "Pankoform",
+          "Sitronsaftbolle"
+        ],
+        "preparationSteps": [
+          "Bland hvetemel, salt og svart pepper i en vid form.",
+          "Ha pankoen i en annen form, og sitronsaften i en stor bolle."
+        ],
+        "cookingSteps": [
+          "Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til det våte.",
+          "Dekk laksen med olivenolje, og legg den på et stekebrett.",
+          "Stek laksen midt i ovnen på 190 °C i 27 minutter, eller til den er nesten gjennomstekt.",
+          "Ta laksen ut, og slå på grillelementet i ovnen.",
+          "Sett laksen under grillen til den er godt brunet.",
+          "Server med en gang."
+        ],
+        "steps": [
+          "Bland hvetemel, salt og svart pepper i en vid form.",
+          "Ha pankoen i en annen form, og sitronsaften i en stor bolle.",
+          "Vend laksen først i melblandingen, så i sitronsaften og til slutt i pankoen. Bruk én hånd til det tørre og én til det våte.",
+          "Dekk laksen med olivenolje, og legg den på et stekebrett.",
+          "Stek laksen midt i ovnen på 190 °C i 27 minutter, eller til den er nesten gjennomstekt.",
+          "Ta laksen ut, og slå på grillelementet i ovnen.",
+          "Sett laksen under grillen til den er godt brunet.",
+          "Server med en gang."
+        ],
+        "structuredSteps": [
+          {
+            "id": "s-0",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem alt: laksefileter uten skinn og bein, panko, hvetemel, salt, nykvernet pepper, olivenolje og nypresset sitronsaft.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 4,
+                "displayUnit": "stk",
+                "note": "fileter"
+              },
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 237,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "note": "til å dekke laksen med"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 237,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 1,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 6,
+                "note": "til å vende laksen i"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-1",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyr: stekebrett, ovn, målebeger, måleskjeer, sleiv, grytekluter, en vid melform, en pankoform og en stor sitronsaftbolle.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Stekebrett",
+              "Ovn",
+              "Målebeger",
+              "Måleskjeer",
+              "Sleiv",
+              "2 grytekluter",
+              "Melform",
+              "Pankoform",
+              "Sitronsaftbolle"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-2",
+            "order": 2,
+            "kind": "prep",
+            "text": "Mål opp hvetemel, salt og pepper, og bland dem i melformen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 237,
+                "displayUnit": "ml"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 1,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 1,
+                "displayUnit": "ss"
+              }
+            ],
+            "equipment": [
+              "Målebeger",
+              "Måleskjeer",
+              "Sleiv",
+              "Melform"
+            ],
+            "introducesContainers": [
+              {
+                "id": "melform",
+                "label": "melform"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-3",
+            "order": 3,
+            "kind": "measure",
+            "text": "Mål opp pankoen, og ha den i pankoformen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 237,
+                "displayUnit": "ml"
+              }
+            ],
+            "equipment": [
+              "Målebeger",
+              "Pankoform"
+            ],
+            "introducesContainers": [
+              {
+                "id": "pankoform",
+                "label": "pankoform"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-4",
+            "order": 4,
+            "kind": "prep",
+            "text": "Ha sitronsaften i sitronsaftbollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 6
+              }
+            ],
+            "equipment": [
+              "Sitronsaftbolle"
+            ],
+            "introducesContainers": [
+              {
+                "id": "sitronsaftbolle",
+                "label": "sitronsaftbolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-5",
+            "order": 5,
+            "kind": "preheat",
+            "text": "Sett ovnen på 190 °C.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Ovn"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-6",
+            "order": 6,
+            "kind": "combine",
+            "text": "Vend laksen først i melblandingen i melformen, så i sitronsaften i sitronsaftbollen og til slutt i pankoen i pankoformen. Bruk én hånd til det tørre og én til det våte.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 3
+              },
+              {
+                "recipeIngredientPosition": 4
+              },
+              {
+                "recipeIngredientPosition": 5
+              },
+              {
+                "recipeIngredientPosition": 6
+              },
+              {
+                "recipeIngredientPosition": 1
+              }
+            ],
+            "equipment": [
+              "Melform",
+              "Sitronsaftbolle",
+              "Pankoform"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "melform",
+              "sitronsaftbolle",
+              "pankoform"
+            ],
+            "dependsOn": [
+              "s-2",
+              "s-3",
+              "s-4"
+            ]
+          },
+          {
+            "id": "s-7",
+            "order": 7,
+            "kind": "combine",
+            "text": "Dekk laksen med olivenolje, og legg den på stekebrettet.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 2
+              }
+            ],
+            "equipment": [
+              "Stekebrett"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-6"
+            ]
+          },
+          {
+            "id": "s-8",
+            "order": 8,
+            "kind": "bake",
+            "text": "Stek laksen midt i ovnen i 27 minutter, eller til den er nesten gjennomstekt.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              }
+            ],
+            "equipment": [
+              "Stekebrett",
+              "Ovn"
+            ],
+            "timer": {
+              "durationSeconds": 1620,
+              "label": "Stek laksen",
+              "optional": true
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-5",
+              "s-7"
+            ],
+            "sensoryCue": "til laksen er nesten gjennomstekt"
+          },
+          {
+            "id": "s-9",
+            "order": 9,
+            "kind": "bake",
+            "text": "Ta stekebrettet ut av ovnen med grytekluter, og slå på grillelementet i ovnen.",
+            "ingredientRefs": [],
+            "equipment": [
+              "Stekebrett",
+              "Ovn",
+              "2 grytekluter"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-8"
+            ]
+          },
+          {
+            "id": "s-10",
+            "order": 10,
+            "kind": "bake",
+            "text": "Sett stekebrettet under grillelementet i ovnen, og stek til laksen er godt brunet.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              }
+            ],
+            "equipment": [
+              "Stekebrett",
+              "Ovn"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-9"
+            ],
+            "sensoryCue": "til laksen er godt brunet"
+          },
+          {
+            "id": "s-11",
+            "order": 11,
+            "kind": "serve",
+            "text": "Ta stekebrettet ut av ovnen med grytekluter, og server laksen med en gang.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              }
+            ],
+            "equipment": [
+              "Stekebrett",
+              "2 grytekluter"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-10"
+            ]
+          }
+        ],
+        "source": {
+          "id": "srcmeta-spro-ovnsbakt-laks-med-panko",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Crispy Salmon",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Salmon",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-12-28T04:20:02.918Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [],
+        "categories": {
+          "meals": [
+            "middag"
+          ],
+          "servingRoles": [
+            "hovedrett"
+          ],
+          "dishTypes": [
+            "ovnsrett"
+          ]
+        },
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-12-28T04:22:05.108Z",
+        "updatedAt": "2026-12-28T05:12:10.927Z"
       }
     }
   ],
@@ -1066,6 +2345,7 @@
     "ing-lonnesirup",
     "ing-mozzarella",
     "ing-mvt-agurk",
+    "ing-mvt-asparges",
     "ing-mvt-avokado",
     "ing-mvt-bakepulver",
     "ing-mvt-balsamicoeddik",
@@ -1140,16 +2420,13 @@
   ],
   "pendingIngredientIds": [
     "ing-chili",
-    "ing-frukt",
     "ing-gronnsakskraft",
     "ing-hermetisk-sopp",
     "ing-hvitvin",
     "ing-kokt-ris",
     "ing-kylling",
     "ing-laks",
-    "ing-mvt-asparges",
     "ing-mvt-basilikum",
-    "ing-mvt-egg",
     "ing-mvt-gurkemeie",
     "ing-mvt-hermetiske-tomater",
     "ing-mvt-hvetemel",
@@ -1159,13 +2436,10 @@
     "ing-mvt-koriander",
     "ing-mvt-korianderfro",
     "ing-mvt-laurbaerblad",
-    "ing-mvt-loff",
     "ing-mvt-lok",
-    "ing-mvt-melk",
     "ing-mvt-olivenolje",
     "ing-mvt-oregano",
     "ing-mvt-paprika-gronn",
-    "ing-mvt-parmesan",
     "ing-mvt-peanottsmor",
     "ing-mvt-pepper",
     "ing-mvt-salt",

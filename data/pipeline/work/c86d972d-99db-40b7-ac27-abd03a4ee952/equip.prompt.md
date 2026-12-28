@@ -116,25 +116,38 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 7): Kilden sier «1 pinch of salt», altså en klype uten tall. Den avgjorte regelen om salt og pepper (6b54d4c1) tillater linjen uten mengde. Notatet «en klype» beholdes, så leseren ser kildens ord. Kontroll: Kilden sier «pinch of salt», uten tall. Reglene om salt og krydder uten mengde dekker det, og «en klype» beholdes.
+- Uklar/uspesifisert mengde (linje 8): Kilden sier «1 pinch of ground black pepper», altså en klype uten tall. Den avgjorte regelen om salt og pepper (6b54d4c1) tillater linjen uten mengde. Notatet «en klype» beholdes. Kontroll: Kilden sier «pinch» av malt svart pepper, uten tall. Reglene om krydder uten mengde dekker det, og «en klype» beholdes.
+- Usikker ingrediens-match (linje 10): Kildelinjen er «crusty bread»: lyst brød med sprø skorpe. Loff er det lyse brødet i korpuset og brukes for samme slags brød i bruschettaen. Pitabrød er flatt og mykt, og tortilla og grovbrød er andre varer. Koblingen bekreftes derfor. Kontroll: «Crusty bread» er vanligvis lyst brød med sprø skorpe. Loff er nærmeste ingrediens vi har, og samme valg er brukt i bruschettaen.
+- Mangler vekt (linje 3): Kilden sier «1 bunch of fresh asparagus» uten vekt. Den avgjorte regelen om hele salgsenheter (4e665527) gir vekten av den vanlige norske bunten prisen bygger på, med den spiselige delen. Varen er fersk grønn asparges i bunt på 250 g, altså typen kilden beskriver. Koden henter vekten. Kontroll: Kilden sier «1 bunch», uten vekt. Regelen 4e665527 gir vekten av den norske bunten: 250 g × 53 % spiselig = 132,5 g. Prisvaren er kontrollert først og er samme type (fersk, grønn, i bunt). Forbehold: amerikanske bunter er ofte større, så mengden er trolig i underkant.
+- Feil i forberedelser/tilbereding: Forvarmingen av ovnen flyttes først, fordi frittataen bare stekes i omtrent 10 minutter før den skal i varm ovn. Temperaturer, tider og de andre stegene er uendret. «Og frukt» tas ut av siste steg fordi fruktlinjen foreslås fjernet i en egen oppgave: kilden sier bare «fresh fruit», uten slag eller mengde. Utstyrslista er ikke endret. Kontroll: Kilden setter på ovnen før oljen varmes, så forvarmingen hører hjemme først. Tider, temperaturer og de andre stegene er uendret. «Og frukt» tas ut sammen med fruktlinjen, som kontrolleres i egen oppgave.
+- Uklar/uspesifisert mengde (linje 11): Kilden sier bare «fresh fruit» til servering, uten slag eller mengde. «Frukt» er ikke én matvare, så næring, klima og pris kan ikke hentes fra noen kilde uten å gjette hvilken frukt det er. Frukten er ikke del av selve retten, og ingen avgjort regel gir den en standardporsjon. Linjen foreslås fjernet, og siste steg rettes i forslaget om fremgangsmåten. Til kontrolløren: godkjenn helst denne sist, fordi fjerningen kan gjøre de andre forslagene på oppskriften utdaterte. Kontroll: «Fresh fruit» er et serveringsforslag uten slag eller mengde, og ikke del av selve frittataen. Ingen kilde kan gi tall uten at vi gjetter frukten. Siste steg er allerede godkjent uten «og frukt».
+- Uklar/uspesifisert mengde (linje 10): Samme forslag som før, levert på nytt fordi koblingen til loff på samme linje er godkjent i mellomtiden. Kilden serverer med «crusty bread» uten mengde. Den avgjorte regelen om tilbehør til servering (de91d7cf) gir loff én standardporsjon per person: 4 porsjoner × 1 skive à 40 g fra Matvaretabellen = 160 g, regnet av koden. Kontroll: Samme innhold som jeg har kontrollert før: 4 porsjoner i kilden × én skive loff på 40 g (Matvaretabellen 05.060) = 160 g, etter regel de91d7cf.
+
 ## Oppskrift: Frittata med asparges
 Ingredienser (posisjon i klammer):
   [0] 1 ss Olivenolje, kategori: fett_olje
   [1] 2 stk Hvitløk, kategori: grønnsak
-  [2] 1 stk Asparges, kategori: grønnsak
+  [2] 1 stk Asparges (vanlig norsk bunt, 133 g spiselig vekt), kategori: grønnsak
   [3] 8 stk Egg (store), kategori: egg
   [4] 3 ts Melk (helst helmelk), kategori: meieri
   [5] 2 ts Basilikum (eller 1 ts tørket basilikum), kategori: krydder_urter
   [6] Salt (en klype), kategori: krydder_urter
   [7] Pepper (en klype), kategori: krydder_urter
   [8] 3 ss Parmesan, kategori: meieri
-  [9] Loff (til servering), kategori: korn
-  [10] Frukt (til servering), kategori: frukt
+  [9] 160 g Loff (til servering), kategori: korn
+
+Tatt ut av oppskriften: Frukt. Fremgangsmåten under kan fortsatt
+nevne dem. Utelat dem fra alle steg, og la resten av steget stå.
 
 Fremgangsmåte (fritekst):
-  1. Finhakk hvitløken, og hakk basilikumen.
-  2. Skjær bort de harde endene på aspargesen, og hakk resten.
-  3. Visp sammen egg, melk, basilikum, salt og svart pepper i en bolle.
-  4. Sett ovnen på 175 °C, med grillelementet på.
+  1. Sett ovnen på 175 °C, med grillelementet på.
+  2. Finhakk hvitløken, og hakk basilikumen.
+  3. Skjær bort de harde endene på aspargesen, og hakk resten.
+  4. Visp sammen egg, melk, basilikum, salt og svart pepper i en bolle.
   5. Varm olivenoljen på middels varme i en stekepanne som tåler ovn.
   6. Stek hvitløken i omtrent 1 minutt, til den dufter.
   7. Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.
@@ -142,4 +155,4 @@ Fremgangsmåte (fritekst):
   9. Dryss over parmesan, og sett pannen rett i ovnen.
   10. Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.
   11. Ta pannen forsiktig ut av ovnen, og skjær frittataen i trekanter.
-  12. Server med en gang, med brød og frukt.
+  12. Server med en gang, med brød.

@@ -1,6 +1,6 @@
 {
   "id": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Crispy_Salmon",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:crispy_salmon",
@@ -12,9 +12,13 @@
     "run-1798431650668-11aa1b7e-72d1-40ce-bf03-3715b6c85598",
     "run-1798431725109-2591353c-b3c6-498b-86f5-26647067d11f",
     "run-1798431786077-41a9b964-1d93-43e7-a553-ddf5fa7eaef3",
-    "run-1798431880739-1f42072a-96dc-492d-b6a3-08f484710d0c"
+    "run-1798431880739-1f42072a-96dc-492d-b6a3-08f484710d0c",
+    "875c2ac6-1fef-44f1-9cc7-22cd6423e481",
+    "869d629f-56a6-4678-ae6e-8b14d5b471bc",
+    "run-1798434729591-02b63717-fa1b-4f65-b8fa-103eea37e953",
+    "run-1798434730926-39abe0d9-cc2c-4969-a7b1-ca8d6509871c",
+    "run-1798434732606-0e798172-01a2-42a0-8bb0-f22d023f7177"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Laks, Panko mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2026-12-28T04:20:02.918Z",
-  "statusChangedAt": "2026-12-28T04:24:42.576Z"
+  "statusChangedAt": "2026-12-28T05:12:12.700Z"
 }

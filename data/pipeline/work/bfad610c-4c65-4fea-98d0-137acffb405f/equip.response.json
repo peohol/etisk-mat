@@ -1,0 +1,502 @@
+{
+  "steps": [
+    {
+      "id": "s-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt: tørkede kikerter, løk, squash, tomater, grønn paprika, chili og hvitløk. Ta også frem grønnsakskraft, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, pepper, soyasaus og ris, og fersk koriander om du vil ha pynt.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 150,
+          "displayUnit": "g",
+          "note": "tørkede"
+        },
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 3,
+          "displayUnit": "stk",
+          "note": "2–3 middels store"
+        },
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 474,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 711,
+          "displayUnit": "ml",
+          "note": "2–3 kopper hakket"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 8,
+          "displayUnit": "stk",
+          "note": "6–8 middels store"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 6,
+          "displayUnit": "stk",
+          "note": "4–6 fedd"
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 4,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 13,
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 14,
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "note": "valgfritt, eller salt"
+        },
+        {
+          "recipeIngredientPosition": 15,
+          "displayQuantity": 2,
+          "displayUnit": "ss",
+          "note": "valgfritt, til pynt"
+        },
+        {
+          "recipeIngredientPosition": 16,
+          "note": "til servering"
+        }
+      ]
+    },
+    {
+      "id": "s-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyr: en stor gryte, en kikertkjele (eller trykkoker), en riskjele, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en kikertbolle, en løkbolle, en stor grønnsaksbolle, en krydderskål og en korianderskål.",
+      "equipment": [
+        "Stor gryte",
+        "Kikertkjele",
+        "Riskjele",
+        "Valgfri trykkoker",
+        "Dørslag",
+        "Kniv",
+        "Skjærefjøl",
+        "Kjøkkenvekt",
+        "Målebeger",
+        "Måleskjeer",
+        "Sleiv",
+        "Kikertbolle",
+        "Løkbolle",
+        "Stor grønnsaksbolle",
+        "Krydderskål",
+        "Korianderskål"
+      ]
+    },
+    {
+      "id": "s-2",
+      "order": 2,
+      "kind": "prep",
+      "text": "Skyll de tørkede kikertene i dørslaget, ha dem i kikertbollen med vann, og la dem ligge i 12 timer.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0,
+          "displayQuantity": 150,
+          "displayUnit": "g",
+          "note": "tørkede"
+        }
+      ],
+      "equipment": [
+        "Dørslag",
+        "Kjøkkenvekt",
+        "Kikertbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "kikertbolle",
+          "label": "kikertbolle"
+        }
+      ],
+      "timer": {
+        "durationSeconds": 43200,
+        "label": "Bløtlegg kikertene"
+      }
+    },
+    {
+      "id": "s-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Hakk løken, og ha den i løkbollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1,
+          "displayQuantity": 3,
+          "displayUnit": "stk",
+          "note": "2–3 middels store"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Løkbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "lokbolle",
+          "label": "løkbolle"
+        }
+      ]
+    },
+    {
+      "id": "s-4",
+      "order": 4,
+      "kind": "prep",
+      "text": "Hakk squashen, tomatene og paprikaen, og finhakk chilien og hvitløken. Ha alt i den store grønnsaksbollen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 711,
+          "displayUnit": "ml",
+          "note": "2–3 kopper hakket"
+        },
+        {
+          "recipeIngredientPosition": 4,
+          "displayQuantity": 8,
+          "displayUnit": "stk",
+          "note": "6–8 middels store"
+        },
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 6,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
+        },
+        {
+          "recipeIngredientPosition": 7,
+          "displayQuantity": 6,
+          "displayUnit": "stk",
+          "note": "4–6 fedd"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Stor grønnsaksbolle"
+      ],
+      "introducesContainers": [
+        {
+          "id": "gronnsaksbolle",
+          "label": "stor grønnsaksbolle"
+        }
+      ]
+    },
+    {
+      "id": "s-5",
+      "order": 5,
+      "kind": "measure",
+      "text": "Mål opp malt koriander, gurkemeie, spisskummen, salt og pepper i krydderskålen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 9,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 10,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 11,
+          "displayQuantity": 1,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 12,
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
+        },
+        {
+          "recipeIngredientPosition": 13,
+          "displayQuantity": 0.5,
+          "displayUnit": "ts"
+        }
+      ],
+      "equipment": [
+        "Måleskjeer",
+        "Krydderskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "krydderskal",
+          "label": "krydderskål"
+        }
+      ]
+    },
+    {
+      "id": "s-6",
+      "order": 6,
+      "kind": "prep",
+      "text": "Finhakk den ferske korianderen om du vil ha pynt, og ha den i korianderskålen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 15,
+          "displayQuantity": 2,
+          "displayUnit": "ss",
+          "note": "valgfritt, til pynt"
+        }
+      ],
+      "equipment": [
+        "Kniv",
+        "Skjærefjøl",
+        "Korianderskål"
+      ],
+      "introducesContainers": [
+        {
+          "id": "korianderskal",
+          "label": "korianderskål"
+        }
+      ]
+    },
+    {
+      "id": "s-7",
+      "order": 7,
+      "kind": "cook",
+      "text": "Hell bløtleggingsvannet av kikertene fra kikertbollen, og kok dem i nytt vann i kikertkjelen i 40–50 minutter, til de er møre. I trykkoker holder det med 8–10 minutter. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Hell kikertene i dørslaget når de er ferdige.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "Kikertkjele",
+        "Valgfri trykkoker",
+        "Dørslag"
+      ],
+      "usesContainerIds": [
+        "kikertbolle"
+      ],
+      "timer": {
+        "durationSeconds": 2400,
+        "label": "Kok kikertene (40–50 minutter)"
+      },
+      "sensoryCue": "til kikertene er møre",
+      "dependsOn": [
+        "s-2"
+      ]
+    },
+    {
+      "id": "s-8",
+      "order": 8,
+      "kind": "cook",
+      "text": "Mål opp grønnsakskraften, og hell den i den store gryten. Kok løken fra løkbollen i kraften til den er myk.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 474,
+          "displayUnit": "ml"
+        },
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Målebeger",
+        "Løkbolle"
+      ],
+      "usesContainerIds": [
+        "lokbolle"
+      ],
+      "sensoryCue": "til løken er myk",
+      "dependsOn": [
+        "s-3"
+      ]
+    },
+    {
+      "id": "s-9",
+      "order": 9,
+      "kind": "cook",
+      "text": "Tilsett grønnsakene fra den store grønnsaksbollen i den store gryten. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Stor grønnsaksbolle"
+      ],
+      "usesContainerIds": [
+        "gronnsaksbolle"
+      ],
+      "timer": {
+        "durationSeconds": 600,
+        "label": "Kok grønnsakene (10–15 minutter)"
+      },
+      "sensoryCue": "til paprikaen og squashen er myke",
+      "dependsOn": [
+        "s-4",
+        "s-8"
+      ]
+    },
+    {
+      "id": "s-10",
+      "order": 10,
+      "kind": "cook",
+      "text": "Sett risen til koking i riskjelen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 16,
+          "note": "til servering"
+        }
+      ],
+      "equipment": [
+        "Riskjele"
+      ]
+    },
+    {
+      "id": "s-11",
+      "order": 11,
+      "kind": "combine",
+      "text": "Rør kikertene fra dørslaget, peanøttsmøret, krydderet fra krydderskålen og soyasausen inn i den store gryten.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 8,
+          "displayQuantity": 4,
+          "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 9
+        },
+        {
+          "recipeIngredientPosition": 10
+        },
+        {
+          "recipeIngredientPosition": 11
+        },
+        {
+          "recipeIngredientPosition": 12
+        },
+        {
+          "recipeIngredientPosition": 13
+        },
+        {
+          "recipeIngredientPosition": 14,
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "note": "valgfritt, eller salt"
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Dørslag",
+        "Måleskjeer",
+        "Sleiv",
+        "Krydderskål"
+      ],
+      "usesContainerIds": [
+        "krydderskal"
+      ],
+      "dependsOn": [
+        "s-5",
+        "s-7",
+        "s-9"
+      ]
+    },
+    {
+      "id": "s-12",
+      "order": 12,
+      "kind": "cook",
+      "text": "La retten småkoke i den store gryten i 5–10 minutter til.",
+      "equipment": [
+        "Stor gryte"
+      ],
+      "timer": {
+        "durationSeconds": 300,
+        "label": "Småkok (5–10 minutter)"
+      },
+      "dependsOn": [
+        "s-11"
+      ]
+    },
+    {
+      "id": "s-13",
+      "order": 13,
+      "kind": "serve",
+      "text": "Dryss over koriander fra korianderskålen om du vil, og server med risen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 15
+        },
+        {
+          "recipeIngredientPosition": 16
+        }
+      ],
+      "equipment": [
+        "Stor gryte",
+        "Riskjele",
+        "Korianderskål"
+      ],
+      "usesContainerIds": [
+        "korianderskal"
+      ],
+      "dependsOn": [
+        "s-6",
+        "s-10",
+        "s-12"
+      ]
+    }
+  ],
+  "confidence": 0.86,
+  "status": "needs_review"
+}

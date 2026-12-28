@@ -1,0 +1,34 @@
+{
+  "status": "fail",
+  "criticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Panko er en av hovedingrediensene i retten, men 237 ml er ikke gjort om til gram, og pankoen er ikke med i noen av skårene. Sammen med olivenolje og sitronsaft uten mengde gjør det at skårene nesten bare bygger på laks og hvetemel."
+    }
+  ],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir villaks, og notatet i oppskriften sier det samme. Næring, miljø og dyrevelferd er hentet for oppdrettslaks. Forklaringen sier ikke dette, så leseren kan tro at tallene gjelder villaks."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Alt melet, saltet og pepperet regnes som spist, selv om noe av melblandingen blir igjen i formen etter vendingen. Bidraget fra mel og salt er derfor trolig for høyt."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (omtrent 51) og etikk (omtrent 51) har lav sikkerhet, 23 % og 42 %."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden oppgir ikke antall porsjoner. Fire porsjoner er utledet av fire fileter."
+    }
+  ],
+  "requiredActions": [
+    "Fastsett vekten av panko per volum fra en godkjent kilde, og regn skårene på nytt.",
+    "La det fremgå av notatet på lakselinjen at tallene gjelder oppdrettslaks."
+  ],
+  "publishBlockers": [
+    "Panko mangler vekt og er ikke med i skårene."
+  ]
+}
