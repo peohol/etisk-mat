@@ -7,6 +7,7 @@ import {
   FasitRecipeBasis,
   RecipeFasit,
   canonicalizeDataBorrows,
+  withCoatingRoles,
   type Recipe,
 } from "@etisk-mat/domain";
 import { FasitIngredientBasis } from "@etisk-mat/matvaretabellen";
@@ -85,8 +86,13 @@ function viewFor(fasit: RecipeFasit) {
       `Fant ikke den publiserte oppskriften «${fasit.recipeSlug}» i data/pipeline/. Er den avpublisert eller har den fått ny slug? Oppdater eller fjern fasitfila.`,
     );
   }
+  return viewOf(fasitRecipe(base, fasit));
+}
+
+/** Appens beregning med databasegrunnlaget. */
+function viewOf(recipe: Recipe) {
   return pipelineRecipeView(
-    fasitRecipe(base, fasit),
+    recipe,
     borrowExpansion,
     recipesById,
     undefined,
@@ -232,5 +238,95 @@ describe("sammenligningen mot fasit", () => {
     expect(compareWithFasit(view, fixed).deviations[0]!.message).toContain(
       "appen regner nå som fasiten",
     );
+  });
+});
+
+/*
+ * Kunnskaps uavhengige fasit for den panerte laksen, per porsjon (#869). Linjene er låst her. Olivenoljen og
+ * sitronsaften har ingen mengde ennå og er ikke med.
+ */
+describe("panert laks: bare det som fester seg, regnes som spist (#869)", () => {
+  const ml = (ingredientId: string, quantity: number) => ({
+    ingredientId,
+    displayQuantity: quantity,
+    displayUnit: "ml" as const,
+    canonicalQuantity: quantity,
+    canonicalUnit: "ml" as const,
+    optional: false,
+  });
+  const lines: Recipe["ingredients"] = [
+    {
+      ingredientId: "ing-laks",
+      displayQuantity: 672,
+      displayUnit: "g",
+      canonicalQuantity: 672,
+      canonicalUnit: "g",
+      optional: false,
+    },
+    ml("ing-mvt-hvetemel", 237),
+    ml("ing-mvt-salt", 15),
+    ml("ing-mvt-pepper", 15),
+    ml("ing-panko", 237),
+  ];
+  const view = (ingredients: Recipe["ingredients"]) =>
+    viewOf({
+      ...corpus[0]!,
+      id: "panert-laks",
+      slug: "panert-laks",
+      servings: 4,
+      ingredients,
+      structuredSteps: undefined,
+    });
+  const coated = view(
+    withCoatingRoles(lines, [
+      { position: 0, role: "coated" },
+      { position: 1, role: "flour" },
+      { position: 2, role: "flour_mix" },
+      { position: 3, role: "flour_mix" },
+      { position: 4, role: "crumb" },
+    ]),
+  );
+  const everything = view(lines);
+
+  it.each([
+    ["kcal", 548.6, 458.0],
+    ["g_protein", 39.34, 36.13],
+    ["g_fat", 28.59, 28.18],
+    ["g_saturated_fat", 4.109, 4.035],
+    ["g_carbohydrate", 31.94, 14.22],
+    ["g_fiber", 2.933, 1.249],
+    ["g_salt", 5.111, 1.428],
+  ])("%s: %d når alt telles, %d med regelen", (unit, before, after) => {
+    const amount = (from: typeof coated) =>
+      from.nutritionRows?.find((row) => row.sourceUnit === unit)?.amountPerServing;
+    expect(Math.abs(amount(everything)! / before - 1)).toBeLessThan(0.001);
+    expect(Math.abs(amount(coated)! / after - 1)).toBeLessThan(0.001);
+  });
+
+  it("klima følger det som spises, og prisen er den samme", () => {
+    const co2e = (from: typeof coated) =>
+      from.environmentRows?.find((row) => row.unit === "kg_co2e")?.amountPerServing;
+    expect(co2e(everything)).toBeCloseTo(2.364, 2);
+    expect(co2e(coated)).toBeCloseTo(2.325, 2);
+    for (const { pricePerServingNok, priceRangeLowNok, priceRangeHighNok } of [
+      everything,
+      coated,
+    ]) {
+      expect(pricePerServingNok).toBeCloseTo(62.68, 1);
+      expect(priceRangeLowNok).toBeCloseTo(39.61, 1);
+      expect(priceRangeHighNok).toBeCloseTo(69.21, 1);
+    }
+  });
+
+  it("leseren ser oppskriftens mengde, og et anslag for det som fester seg", () => {
+    const [, flour, salt, , panko] = coated.ingredients;
+    expect(flour).toMatchObject({ displayQuantity: 237, coating: { counted: "part" } });
+    // 672 g × 4,5 % = 30,24 g, og 19,5 g salt × 0,23199 = 4,524 g
+    expect(flour!.coating).toMatchObject({ grams: expect.closeTo(30.24, 2) });
+    expect(salt!.coating).toMatchObject({ grams: expect.closeTo(4.524, 2) });
+    expect(panko!.coating).toEqual({ counted: "all" });
+    expect(coated.ingredients[0]!.coating).toBeUndefined();
+    // Prisoppdelingen viser vekten man kjøper: 237 ml mel = 130,35 g
+    expect(coated.ingredientContributions[1]!.grams).toBeCloseTo(130.35, 1);
   });
 });

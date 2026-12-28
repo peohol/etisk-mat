@@ -172,6 +172,12 @@ describe("buildEditedIngredientLine", () => {
     ).toBeUndefined();
   });
 
+  it("en ny mengde mel er fortsatt panering (#869)", () => {
+    const flour = { ...gLine("ing-mel", 200), coating: { role: "flour" } } as RecipeIngredient;
+    const edited = buildEditedIngredientLine(flour, { displayQuantity: 100, displayUnit: "g" });
+    expect(edited).toMatchObject({ canonicalQuantity: 100, coating: { role: "flour" } });
+  });
+
   it("bevarer ikke-mengde-felt (pynt/form)", () => {
     const original = {
       ...gLine("ing-x", 50),

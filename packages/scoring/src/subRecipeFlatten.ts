@@ -1,6 +1,8 @@
 import {
+  isCoatingRole,
   lineEdibleWeight,
   RecipeIngredient,
+  withoutCoating,
   type Ingredient,
   type Recipe,
 } from "@etisk-mat/domain";
@@ -8,6 +10,7 @@ import {
   resolveIngredientMassGrams,
   resolveRecipeMassLines,
   weightFactUsed,
+  withCoatingShares,
   type RecipeMassLines,
   type UnresolvedMassLine,
 } from "./mass";
@@ -191,11 +194,13 @@ interface FlattenedLines {
 }
 
 function flattenLines(
-  recipe: Recipe,
+  source: Recipe,
   ctx: FlattenContext,
   visited: ReadonlySet<string>,
   depth: number,
 ): FlattenedLines {
+  // Paneringen regnes ut i oppskriften den står i, før linjene blandes med andre (#869).
+  const recipe = withCoatingShares(source, ctx.ingredientsById);
   const ingredients: RecipeIngredient[] = [];
   const origins: number[] = [];
   const expansions: SubRecipeExpansion[] = [];
@@ -264,16 +269,19 @@ function flattenLines(
     let injectedLineCount = 0;
     let unresolvedLineCount = 0;
 
-    effectiveSub.ingredients.forEach((subLine, subIndex) => {
+    effectiveSub.ingredients.forEach((source, subIndex) => {
+      // Maten som er panert her, er ikke panert i foreldreretten (#869).
+      const subLine = isCoatingRole(source.coating?.role) ? source : withoutCoating(source);
       const subGrams = gramsBySubLine.get(subIndex);
       if (subGrams !== undefined) {
         // Løst linje: injiser én masse-skalert gram-linje.
         // En vekt med bein eller skall beholdes slik den er oppgitt, med andelen som spises, så prisen
-        // fortsatt gjelder vekten man kjøper (#868).
+        // fortsatt gjelder vekten man kjøper (#868). Det samme gjelder panering som ikke fester seg (#869).
         const ingredient = ctx.ingredientsById.get(subLine.ingredientId);
         const weight = lineEdibleWeight(subLine, ingredient);
         const fraction = weight.basis === "gross" ? weight.fraction : undefined;
-        const grams = (subGrams * scaleFactor) / (fraction ?? 1);
+        const { coating } = subLine;
+        const grams = (subGrams * scaleFactor) / (fraction ?? 1) / (coating?.fraction ?? 1);
         ingredients.push(
           RecipeIngredient.parse({
             ingredientId: subLine.ingredientId,
@@ -284,6 +292,7 @@ function flattenLines(
             ...(fraction !== undefined
               ? { edibleWeight: { ...subLine.edibleWeight, fraction } }
               : {}),
+            ...(coating ? { coating } : {}),
           }),
         );
         origins.push(lineIndex);
@@ -310,6 +319,8 @@ function flattenLines(
             form: subLine.form,
             condition: subLine.condition,
             sourceLines: subLine.sourceLines,
+            // Panering der det ikke kan regnes ut hvor mye som fester seg, må også være ukjent.
+            coating: subLine.coating,
           }),
         );
       } else {
@@ -345,8 +356,8 @@ function flattenLines(
 
 /**
  * Bygger den effektive (flate) oppskriften for skåring. Underoppskrift-linjer (`subRecipeId`) erstattes
- * av underoppskriftens egne, masse-skalerte ingredienslinjer. Når ingen linje refererer en under-
- * oppskrift, returneres SAMME `recipe`-objekt uendret (referanse-likhet) – full bakoverkompatibilitet.
+ * av underoppskriftens egne, masse-skalerte ingredienslinjer, og panering får andelen som fester seg
+ * (`withCoatingShares`). Uten underoppskrift og panering returneres SAMME `recipe`-objekt uendret.
  *
  * `isExampleData` forplanter seg: er en utflatet underoppskrift eksempeldata, blir den effektive
  * oppskriften (og dermed rettens skår) eksempeldata. Resultatet er et beregningsobjekt og persisteres
@@ -355,7 +366,7 @@ function flattenLines(
 export function buildEffectiveRecipe(recipe: Recipe, ctx: FlattenContext): EffectiveRecipeResult {
   if (!recipe.ingredients.some((line) => line.subRecipeId !== undefined)) {
     return {
-      effectiveRecipe: recipe,
+      effectiveRecipe: withCoatingShares(recipe, ctx.ingredientsById),
       lineOrigins: recipe.ingredients.map((_, index) => index),
       expansions: [],
       caveats: [],

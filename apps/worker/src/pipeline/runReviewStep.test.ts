@@ -586,6 +586,70 @@ describe("runReviewStep", () => {
     });
   });
 
+  it("holder tilbake panert mat til det er avgjort hvilke linjer som er panering (#869)", async () => {
+    const byId = new Map([
+      ["ing-fisk", { ...ingredient("ing-fisk", "Torsk"), category: "fisk_skalldyr" as const }],
+      ["ing-mel", ingredient("ing-mel", "Hvetemel")],
+    ]);
+    const review = async (roles: readonly string[], fishLine: object = {}) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const lineOf = (ingredientId: string, index: number, quantity: number) => ({
+        ingredientId,
+        displayQuantity: quantity,
+        displayUnit: "g",
+        canonicalQuantity: quantity,
+        canonicalUnit: "g",
+        ...(roles[index] ? { coating: { role: roles[index] } } : {}),
+      });
+      const result = await runReviewStep(
+        candidate(),
+        Recipe.parse({
+          ...recipe(),
+          structuredSteps: undefined,
+          ingredients: [
+            { ...lineOf("ing-fisk", 0, 600), note: "filet uten bein", ...fishLine },
+            lineOf("ing-mel", 1, 200),
+          ],
+          equipment: [],
+          steps: ["Vend torsken i melet, og stek den."],
+        }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: (id: string) => Promise.resolve(byId.get(id)),
+          },
+        }),
+      );
+      const found = (issues.get("cand-1") ?? [])
+        .filter(({ kind }) => kind === "uncertain_coating" || kind === "missing_weight")
+        .map(({ kind, linePosition }) => `${kind} ${linePosition}`);
+      return { published: result.data?.published, found };
+    };
+    expect(await review([])).toEqual({ published: false, found: ["uncertain_coating 1"] });
+    expect(await review(["coated", "flour"])).toEqual({ published: true, found: [] });
+    expect(await review(["", "none"])).toEqual({ published: true, found: [] });
+    // Maten er tatt ut av avgjørelsen: spørsmålet stilles på nytt, og bare én gang.
+    expect(await review(["", "flour"])).toEqual({
+      published: false,
+      found: ["uncertain_coating 1"],
+    });
+    // Mangler fisken vekt, er det den saken som må løses, ikke en til på melet.
+    const withoutWeight = {
+      displayQuantity: 4,
+      displayUnit: "stk",
+      canonicalQuantity: undefined,
+      canonicalUnit: undefined,
+    };
+    expect(await review(["coated", "flour"], withoutWeight)).toEqual({
+      published: false,
+      found: ["missing_weight 0"],
+    });
+  });
+
   it("flagger missing_environment for en reell linje uten miljøbevis – kun når en miljøkilde er aktiv (source-active)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const issues = new Map<string, ReviewIssue[]>();

@@ -33,7 +33,9 @@ import {
   detectPrepCookInconsistencyReviewIssues,
   detectRemovedIngredientInStepsReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectUncertainCoatingReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
+  undecidedCoatingPosition,
   needsEdibleWeightDecision,
   detectUncertainIngredientMatchReviewIssues,
   detectSuspectedMismatchReviewIssues,
@@ -1977,7 +1979,9 @@ function missingWeightLines(
   { recipesById, ingredientsById }: ScoringBasis,
 ): MissingWeightLine[] {
   if (recipe.isExampleData) return [];
-  return unresolvedWeightLines(recipe, { recipesById, ingredientsById }).flatMap((line) => {
+  const unresolved = unresolvedWeightLines(recipe, { recipesById, ingredientsById });
+  const coatingUndecided = undecidedCoatingPosition(recipe, ingredientsById) !== undefined;
+  return unresolved.flatMap((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     if (line.negligible === true || ingredient === undefined) return [];
     // Mangler bare spiselig andel, og linjen får saken `uncertain_edible_weight`, trengs ikke én til. En
@@ -1987,6 +1991,17 @@ function missingWeightLines(
       line.reason === "missing_edible_fraction" &&
       own !== undefined &&
       needsEdibleWeightDecision(own, ingredient)
+    ) {
+      return [];
+    }
+    // Panering uten kjent mengde (#869): saken hører til linjen som mangler vekt, eller til paneringen selv.
+    if (
+      line.reason === "missing_coating_amount" &&
+      ((own !== undefined && coatingUndecided) ||
+        unresolved.some(
+          (other) =>
+            other.reason !== "missing_coating_amount" && other.subRecipeId === line.subRecipeId,
+        ))
     ) {
       return [];
     }
@@ -2258,6 +2273,12 @@ export async function runReviewStep(
       detectedAt,
     ),
     ...detectUncertainEdibleWeightReviewIssues(
+      candidate.id,
+      recipe,
+      scoringBasis.ingredientsById,
+      detectedAt,
+    ),
+    ...detectUncertainCoatingReviewIssues(
       candidate.id,
       recipe,
       scoringBasis.ingredientsById,

@@ -379,6 +379,10 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    `set_edible_weight` (bare for `uncertain_edible_weight`, ADR 20261228-7bss: `lookupKey` = `mvt:<kode>` for
    matvaren med samme stykningsdel når vekten er med bein eller skall, eller `allEdible: true` når alt spises;
    `nutrition_candidates` viser andelen i `ediblePercent`),
+   `set_coating` (bare for `uncertain_coating`, ADR 20261228-v9z5: linjenumrene for maten som paneres
+   (`coated`), melet (`flour`), det som er blandet i melet (`mixedInFlour`) og strøet (`crumbs`), eller
+   `notCoating: true`. Koden regner ut hvor mye som fester seg. For fisk kreves en avgjort regel med
+   `grants: ["coating_adherence"]`, ellers `no_rule`; for annen mat teller alt),
    `correct_from_source` (bare for `source_deviation`, et avvik Dev har registrert, ADR 20261228-8nc8: `note`,
    `displayQuantity` med `displayUnit`, og/eller `steps`, samlet i ett forslag. Tallene må følge av kildens ord i
    problemets `context.sourceText`, ellers `not_in_source`)

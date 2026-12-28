@@ -135,6 +135,18 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     expect(restored.ingredients[0]!.edibleWeight).toBeUndefined();
   });
 
+  it("lagrer rollen i en panering, men aldri en utregnet andel (#869)", () => {
+    const recipe = buildRecipe();
+    const [line] = recipe.ingredients;
+    const row = toRecipeIngredientRow({ ...line!, coating: { role: "flour", fraction: 0.2 } });
+    expect(row.coating_role).toBe("flour");
+    const [restored] = fromRecipeRow(toRecipeRow(recipe), [row], SOURCE).ingredients;
+    expect(restored!.coating).toEqual({ role: "flour" });
+    const { coating_role: _role, ...older } = row;
+    const [before] = fromRecipeRow(toRecipeRow(recipe), [older as typeof row], SOURCE).ingredients;
+    expect(before!.coating).toBeUndefined();
+  });
+
   it("round-trip bevarer alle visningsfelter", () => {
     const recipe = buildRecipe();
     const row = toRecipeRow(recipe);

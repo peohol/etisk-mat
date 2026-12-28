@@ -430,7 +430,7 @@ begin
       raise exception 'Mangler kolonnen recipes.% (ADR 0136)', t;
     end if;
   end loop;
-  foreach t in array array['counted_unit', 'form', 'edible_fraction', 'edible_fraction_food_id']
+  foreach t in array array['counted_unit', 'form', 'edible_fraction', 'edible_fraction_food_id', 'coating_role']
   loop
     if not exists (select 1 from pg_attribute
         where attrelid = 'recipe_ingredients'::regclass and attname = t and not attisdropped) then

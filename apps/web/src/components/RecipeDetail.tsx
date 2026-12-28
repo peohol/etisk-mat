@@ -502,6 +502,14 @@ export function RecipeDetail({
     }))
     .sort((a, b) => b.centralPerServing - a.centralPerServing);
 
+  const coatingLines = recipe.ingredients.filter((line) => line.coating !== undefined);
+  const coatingNote =
+    coatingLines.length === 0
+      ? undefined
+      : coatingLines.some((line) => line.coating?.counted === "all_unsourced")
+        ? "Panering: Vi har ingen kilde for hvor mye som fester seg på denne maten. Næring og miljø er derfor regnet av alt i oppskriften, også det som blir igjen, og kan være for høyt."
+        : "Panering: Næring, miljø, dyrevelferd og etikk er regnet av det som fester seg på maten. Det er et anslag, regnet ut fra panert fisk i Matvaretabellen. Prisen gjelder alt du trenger å kjøpe.";
+
   const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) =>
       scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -942,6 +950,17 @@ export function RecipeDetail({
                               · ca. {fmtQty(line.edible.grams * scale)} g {line.edible.without}
                             </span>
                           ) : null}
+                          {line.coating ? (
+                            <span className="em-faint" style={{ fontSize: 11 }}>
+                              {" "}
+                              ·{" "}
+                              {line.coating.counted === "part"
+                                ? `ca. ${fmtQty(line.coating.grams * scale)} g fester seg (anslag)`
+                                : line.coating.counted === "all"
+                                  ? "alt fester seg (anslag)"
+                                  : "alt er regnet med"}
+                            </span>
+                          ) : null}
                           {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
                           {line.substitutions ? (
                             <SubstitutionNote substitutions={line.substitutions} />
@@ -975,6 +994,11 @@ export function RecipeDetail({
                 ? " Der kilden oppgir et intervall («2–3»), er næring, miljø og pris regnet med høyeste verdi."
                 : null}
             </p>
+            {coatingNote ? (
+              <p className="em-faint" style={{ fontSize: 11.5 }}>
+                {coatingNote}
+              </p>
+            ) : null}
             <h3 className="em-ingsection">Allergener</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <AllergenInfo allergens={recipe.allergens} />

@@ -218,15 +218,16 @@ export const FORMULA_VERSIONS = {
    * hel butikkvare deles på matvarens spiselige andel. Før det var regelen uversjonert (1.0.0).
    * 1.2.0 justerer butikkpriser over 90 døgn med SSBs prisindeks og bruker ikke priser over tre år.
    * 1.3.0 (#868) priser vekten man kjøper når oppskriften oppgir den med bein eller skall. 1.4.0 (#886)
-   * regner med skinnet når kjøttet er uten skinn, men selges med. Se docs/scoring/recipe-price-1.4.0.md.
+   * regner med skinnet når kjøttet er uten skinn, men selges med. 1.5.0 (#869) regner prisen av all
+   * paneringen oppskriften oppgir, også det som ikke spises. Se docs/scoring/recipe-price-1.5.0.md.
    */
-  recipePrice: "recipe-price@1.4.0",
+  recipePrice: "recipe-price@1.5.0",
   /**
    * Massen til en oppskriftslinje (faktatall), grunnlaget for næring, klima, dyrevelferd og etikk. 1.1.0
    * (#868) regner en vekt oppgitt med bein eller skall om til spiselig vekt. Før det var regelen uversjonert
-   * (1.0.0). Se docs/scoring/recipe-mass-1.1.0.md.
+   * (1.0.0). 1.2.0 (#869) regner bare med panering som fester seg. Se docs/scoring/recipe-mass-1.2.0.md.
    */
-  recipeMass: "recipe-mass@1.1.0",
+  recipeMass: "recipe-mass@1.2.0",
 } as const;
 
 export type FormulaKey = keyof typeof FORMULA_VERSIONS;

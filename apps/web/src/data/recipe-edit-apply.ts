@@ -254,6 +254,8 @@ export function buildEditedIngredientLine(
     ...(original.isGarnish !== undefined ? { isGarnish: original.isGarnish } : {}),
     ...(original.section !== undefined ? { section: original.section } : {}),
     ...(original.subRecipeId !== undefined ? { subRecipeId: original.subRecipeId } : {}),
+    // Rollen i paneringen (#869) følger linjen. Hvor mye som fester seg, regnes ut på nytt av den nye mengden.
+    ...(original.coating !== undefined ? { coating: original.coating } : {}),
     ...(keepsEdibleWeight && original.edibleWeight !== undefined
       ? { edibleWeight: original.edibleWeight }
       : {}),
