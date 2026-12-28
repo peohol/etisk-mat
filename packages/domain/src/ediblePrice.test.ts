@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandItemForm, ediblePrice, lineWeightIncludesInedible } from "./ediblePrice";
-import { RecipeIngredient } from "./recipe";
-
-const line = (overrides: Record<string, unknown> = {}) =>
-  RecipeIngredient.parse({
-    ingredientId: "ing-reker",
-    displayQuantity: 500,
-    displayUnit: "g",
-    canonicalQuantity: 500,
-    canonicalUnit: "g",
-    optional: false,
-    ...overrides,
-  });
+import { bandItemForm, ediblePrice } from "./ediblePrice";
 
 describe("ediblePrice (issue #645)", () => {
   it("egg: per stykk rettes ikke, per kilo med skall deles på 0,88", () => {
@@ -69,41 +57,5 @@ describe("ediblePrice (issue #645)", () => {
   it("en stykkpris i spennet lagres som spiselig vekt", () => {
     expect(bandItemForm({ basis: "piece", itemForm: "whole" })).toBe("edible");
     expect(bandItemForm({ basis: "weight", itemForm: "whole" })).toBe("whole");
-  });
-});
-
-describe("lineWeightIncludesInedible", () => {
-  it.each([
-    { note: "med skall" },
-    { note: "veid med skallet på" },
-    { form: "uskrelt" },
-    { condition: "upillede" },
-    { sourceLines: ["500 g shrimp, shell-on"] },
-    { sourceLines: ["500 g bone-in chicken"] },
-    { note: "inkl. bein" },
-  ])("vekten er med det som ikke spises: %o", (overrides) => {
-    expect(lineWeightIncludesInedible(line(overrides))).toBe(true);
-  });
-
-  it.each([
-    {},
-    { note: "uten skall" },
-    { note: "med skallet fjernet" },
-    { condition: "pillede" },
-    { sourceLines: ["500 g peeled shrimp"] },
-    { note: "skrelt og i terninger" },
-  ])("vanlige linjer rettes: %o", (overrides) => {
-    expect(lineWeightIncludesInedible(line(overrides))).toBe(false);
-  });
-
-  it("gjelder bare oppgitt vekt eller volum, ikke antall", () => {
-    const pieces = line({
-      displayQuantity: 2,
-      displayUnit: "stk",
-      canonicalQuantity: undefined,
-      canonicalUnit: undefined,
-      note: "med skall",
-    });
-    expect(lineWeightIncludesInedible(pieces)).toBe(false);
   });
 });

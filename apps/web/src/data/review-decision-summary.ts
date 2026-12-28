@@ -29,6 +29,7 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   link_subrecipe: "Koblet til underoppskrift",
   edit_steps: "Fremgangsmåte rettet",
   add_ingredient: "Ingrediens lagt til",
+  set_edible_weight: "Vekt uten bein og skall avgjort",
 };
 
 function payloadString(
@@ -80,6 +81,13 @@ export function describeDecisionInput(
       if (id) lines.push(`Ny linje: ${nameOf(id)}, ${quantity ?? "?"} ${unit ?? ""}`.trim());
       const source = payloadString(payload, "sourceText");
       if (source) lines.push(`Kilden sier: «${source}»`);
+      break;
+    }
+    case "set_edible_weight": {
+      const fraction = payloadNumber(payload, "fraction");
+      if (fraction === 1) lines.push("Hele vekten spises");
+      else if (fraction !== undefined)
+        lines.push(`${Math.round(fraction * 100)} % av vekten spises (Matvaretabellen)`);
       break;
     }
     case "set_servings": {

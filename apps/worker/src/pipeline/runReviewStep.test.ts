@@ -494,6 +494,51 @@ describe("runReviewStep", () => {
     expect(ready).toMatchObject({ published: true, weightIssues: [] });
   });
 
+  it("holder tilbake kjøtt oppgitt i vekt til det er avgjort om vekten er med bein (#868)", async () => {
+    const review = async (edibleWeight?: { fraction: number; foodId?: string }) => {
+      const issues = new Map<string, ReviewIssue[]>();
+      const chicken = { ...ingredient("ing-x", "Kylling"), category: "kjøtt" as const };
+      const result = await runReviewStep(
+        candidate(),
+        Recipe.parse({
+          ...recipe(),
+          ingredients: [
+            {
+              ingredientId: "ing-x",
+              displayQuantity: 1350,
+              displayUnit: "g",
+              canonicalQuantity: 1350,
+              canonicalUnit: "g",
+              sourceLines: ["3 lbs (1350 g), chicken parts with skin removed"],
+              ...(edibleWeight ? { edibleWeight } : {}),
+            },
+          ],
+        }),
+        [score(0.8)],
+        explanation,
+        createStubModelClient(() => PASS),
+        storesWithIngredients({ candidates: [] }, issues, {
+          ingredients: {
+            listCanonical: () => Promise.resolve([]),
+            saveDraft: () => Promise.resolve(),
+            getById: () => Promise.resolve(chicken),
+          },
+        }),
+      );
+      const kinds = (issues.get("cand-1") ?? []).map(({ kind }) => kind);
+      return {
+        published: result.data?.published,
+        asked: kinds.includes("uncertain_edible_weight"),
+      };
+    };
+    expect(await review()).toEqual({ published: false, asked: true });
+    expect(await review({ fraction: 0.74, foodId: "03.332" })).toEqual({
+      published: true,
+      asked: false,
+    });
+    expect(await review({ fraction: 1 })).toEqual({ published: true, asked: false });
+  });
+
   it("flagger missing_environment for en reell linje uten miljøbevis – kun når en miljøkilde er aktiv (source-active)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const issues = new Map<string, ReviewIssue[]>();

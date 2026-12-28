@@ -951,6 +951,12 @@ export function RecipeDetail({
                               · {aside}
                             </span>
                           ) : null}
+                          {line.edible ? (
+                            <span className="em-faint" style={{ fontSize: 11 }}>
+                              {" "}
+                              · ca. {fmtQty(line.edible.grams * scale)} g {line.edible.without}
+                            </span>
+                          ) : null}
                           {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
                           {line.substitutions ? (
                             <SubstitutionNote substitutions={line.substitutions} />

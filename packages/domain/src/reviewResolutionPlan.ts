@@ -5,6 +5,7 @@ import {
   displayToCanonical,
   hasDeterministicConversion,
 } from "./units";
+import { LineEdibleWeight } from "./edibleWeight";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
@@ -93,6 +94,7 @@ export interface ReviewResolutionPlan {
 export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "requeue",
   "set_quantity",
+  "set_edible_weight",
   "accept_unspecified",
   "add_ingredient",
   "set_servings",
@@ -215,6 +217,7 @@ function buildQuantityLine(
   next.optional = false;
   next.displayQuantity = displayQuantity;
   delete next.displayQuantityMin; // settes på nytt fra kildelinjen under
+  delete next.edibleWeight; // gjaldt den forrige vekten og må avgjøres på nytt
   // En ny mengde er bare en standardporsjon per person når koden har regnet den ut slik.
   const gramPerServing = numberFrom(payload, "gramPerServing");
   if (gramPerServing === undefined) delete next.gramPerServing;
@@ -463,6 +466,40 @@ export function planReviewResolutions(
         outcomes.push({ issueId, action, applied: true });
         break;
       }
+      case "set_edible_weight": {
+        // Hvor mye av den oppgitte vekten som spises (#868). Andelen kommer fra Matvaretabellen, slått opp av
+        // koden da forslaget ble lagt frem. Næring, klima og pris endres, så retten skåres på nytt.
+        const linePosition = requireLine(issue);
+        const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        const { fraction, foodId } = resolution.structuredPayload ?? {};
+        const weight = LineEdibleWeight.safeParse({ fraction, foodId });
+        if (linePosition === undefined || existing?.canonicalUnit !== "g") {
+          skip(issueId, action, "set_edible_weight krever en linje med vekt i gram.");
+          break;
+        }
+        if (!weight.success || (weight.data.fraction < 1 && weight.data.foodId === undefined)) {
+          skip(
+            issueId,
+            action,
+            "set_edible_weight krever fraction (over 0, høyst 1), og foodId når andelen er under 1.",
+          );
+          break;
+        }
+        if (!matchChoiceAppliesTo(resolution.structuredPayload, existing)) {
+          skip(
+            issueId,
+            action,
+            "set_edible_weight: linjen er endret siden avgjørelsen, så den må vurderes på nytt.",
+          );
+          break;
+        }
+        nextIngredients[linePosition] = { ...existing, edibleWeight: weight.data };
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
       case "add_ingredient": {
         // Linjen legges alltid sist, så posisjonene til de andre linjene (og problemene som peker på dem)
         // står. Visningen grupperer etter del. Stegene lages på nytt, så de kan vise til den nye linjen.
@@ -624,6 +661,8 @@ export function planReviewResolutions(
           ingredientId: matchedIngredientId,
           confirmedIngredientId: matchedIngredientId,
         };
+        // Andelen som spises, gjaldt den forrige ingrediensen (#868).
+        if (!confirms) delete rekeyed.edibleWeight;
         // `stk`-masse er INGREDIENS-avhengig (standardvekt `gramPerPiece`): en kanonisk masse på linjen
         // er regnet for den FORRIGE ingrediensen. La den stå, og re-skåringen ville brukt den gamle
         // (f.eks. løk skåret med hvitløk-gram). Nullstill den for `stk` så `resolveIngredientMassGrams`

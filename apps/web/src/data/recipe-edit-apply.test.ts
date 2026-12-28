@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RecipeIngredient } from "@etisk-mat/domain";
+import { RecipeIngredient } from "@etisk-mat/domain";
 import {
   buildAddedIngredientLine,
   buildEditedIngredientLine,
@@ -148,6 +148,25 @@ describe("buildEditedIngredientLine", () => {
     expect(minimum(27, "g")).toBe(13.5);
     expect(minimum(3, "ss")).toBeUndefined();
     expect(minimum(30, "g")).toBeUndefined();
+  });
+
+  it("en ny vekt er fortsatt med bein, men ikke antall med kjent stykkvekt (#868)", () => {
+    const edibleWeight = { fraction: 0.74, foodId: "03.332" };
+    const original = RecipeIngredient.parse({
+      ingredientId: "ing-kylling",
+      displayQuantity: 1350,
+      displayUnit: "g",
+      canonicalQuantity: 1350,
+      canonicalUnit: "g",
+      edibleWeight,
+    });
+    expect(
+      buildEditedIngredientLine(original, { displayQuantity: 1000, displayUnit: "g" }).edibleWeight,
+    ).toEqual(edibleWeight);
+    const pieces = { displayQuantity: 1, displayUnit: "stk" as const };
+    expect(
+      buildEditedIngredientLine(original, pieces, { gramPerPiece: 900 }).edibleWeight,
+    ).toBeUndefined();
   });
 
   it("bevarer ikke-mengde-felt (pynt/form)", () => {

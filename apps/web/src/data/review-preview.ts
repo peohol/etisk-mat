@@ -79,6 +79,7 @@ export interface ResolutionPreview {
  */
 const RECIPE_RESCORE_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "set_quantity",
+  "set_edible_weight",
   "add_ingredient",
   "set_servings",
   "remove",
@@ -110,6 +111,9 @@ export function formatIngredientLine(
   }
   const extras: string[] = [];
   if (line.note) extras.push(line.note);
+  if (line.edibleWeight) {
+    extras.push(`${Math.round(line.edibleWeight.fraction * 100)} % av vekten spises`);
+  }
   if (line.optional) extras.push("valgfri");
   if (line.subRecipeId) extras.push(`underoppskrift ${line.subRecipeId}`);
   const suffix = extras.length > 0 ? ` (${extras.join(", ")})` : "";

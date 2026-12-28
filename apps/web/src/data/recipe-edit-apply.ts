@@ -184,6 +184,9 @@ export function buildEditedIngredientLine(
   let canonicalQuantity: number | undefined;
   let canonicalUnit: "g" | "ml" | undefined;
   let countedUnit: string | undefined;
+  // Er vekten med bein eller skall (#868), gjelder det også den nye vekten, men ikke en vekt regnet ut fra
+  // Matvaretabellens stykkvekt.
+  let keepsEdibleWeight = edit.displayUnit === "g";
 
   if (edit.displayUnit !== "stk") {
     const canonical = displayToCanonical(edit.displayQuantity, edit.displayUnit);
@@ -200,6 +203,7 @@ export function buildEditedIngredientLine(
       canonicalQuantity =
         original.canonicalQuantity! * (edit.displayQuantity / original.displayQuantity!);
       canonicalUnit = original.canonicalUnit;
+      keepsEdibleWeight = canonicalUnit === "g";
     }
   } else if (facts.gramPerPiece !== undefined) {
     canonicalQuantity = edit.displayQuantity * facts.gramPerPiece;
@@ -208,6 +212,7 @@ export function buildEditedIngredientLine(
     canonicalQuantity =
       original.canonicalQuantity! * (edit.displayQuantity / original.displayQuantity!);
     canonicalUnit = original.canonicalUnit;
+    keepsEdibleWeight = canonicalUnit === "g";
   }
   // `stk` uten oppløselig masse: ingen kanonisk mengde (telt vare, ADR 0029) – men kalleren har gatet
   // bort dette via isUnitUsableForLine, så det skjer i praksis ikke for en «umiddelbar» redigering.
@@ -248,6 +253,9 @@ export function buildEditedIngredientLine(
     ...(original.isGarnish !== undefined ? { isGarnish: original.isGarnish } : {}),
     ...(original.section !== undefined ? { section: original.section } : {}),
     ...(original.subRecipeId !== undefined ? { subRecipeId: original.subRecipeId } : {}),
+    ...(keepsEdibleWeight && original.edibleWeight !== undefined
+      ? { edibleWeight: original.edibleWeight }
+      : {}),
   });
 }
 

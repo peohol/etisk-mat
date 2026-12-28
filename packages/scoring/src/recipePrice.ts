@@ -1,6 +1,6 @@
 import {
   ediblePrice,
-  lineWeightIncludesInedible,
+  lineEdibleFraction,
   type EdiblePriceGap,
   type EdiblePriceInput,
   type EvidenceItem,
@@ -29,7 +29,8 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * Spiselig andel (issue #645, `recipe-price@1.1.0`): mengdene i oppskriften er spiselig vekt, så kiloprisen
  * for en hel butikkvare deles på matvarens spiselige andel (`ediblePrice` i domenet). Kan prisen ikke
  * rettes fordi andelen eller merket på varen mangler, brukes den som den er, og ingrediensen står i
- * `uncorrectedPriceIngredientIds`.
+ * `uncorrectedPriceIngredientIds`. Er vekten i oppskriften oppgitt med bein eller skall, prises vekten man
+ * kjøper (issue #868, `recipe-price@1.3.0`).
  *
  * Dekningsgate (ADR 20261214-0rc7): kr/porsjon gis bare når minst 90 % av rettens masse er løst og
  * minst 90 % av den løste massen har pris (samme gate som energigrunnlaget). Under terskelen er
@@ -158,7 +159,8 @@ export interface LinePrice {
 export function estimateLinePrice(input: {
   line: RecipeIngredient;
   grams: number;
-  ingredient: Pick<Ingredient, "edibleFraction"> | undefined;
+  ingredient:
+    Pick<Ingredient, "edibleFraction" | "gramPerPiece" | "gramPerCountedUnit"> | undefined;
   evidence: EvidenceItem[];
   price?: EdiblePriceInput;
 }): LinePrice | undefined {
@@ -166,10 +168,11 @@ export function estimateLinePrice(input: {
   const perGram = findPricePerGram(input.evidence, line.ingredientId);
   if (perGram === undefined) return undefined;
   const price: EdiblePriceInput = input.price ?? { nokPerKg: perGram * 1000, basis: "weight" };
-  // Er vekten i oppskriften med skall eller bein, er den lik butikkvekten: ingenting å rette.
+  // `grams` er spiselig vekt. Oppgir linjen vekten med bein, er den regnet om med linjens andel, og med
+  // samme andel i kiloprisen blir en hel vare priset etter vekten man kjøper (#868).
   const { nokPerKg, nokPerKgLow, nokPerKgHigh, gap } = ediblePrice(
     price,
-    lineWeightIncludesInedible(line) ? 1 : input.ingredient?.edibleFraction,
+    lineEdibleFraction(line, input.ingredient),
   );
   const kg = grams / 1000;
   return {

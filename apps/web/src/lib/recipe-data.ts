@@ -20,6 +20,7 @@ import {
   recipeAllergensOf,
   isFreshNote,
   recipeDietOf,
+  lineEdibleWeight,
 } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
@@ -349,6 +350,23 @@ export interface IngredientContribution {
   priceEstimatedFrom?: string;
 }
 
+/** Det som spises av en linje med vekt oppgitt med bein eller skall (#868). Tom for alle andre linjer. */
+function edibleView(
+  line: RecipeIngredient,
+  ingredient: Ingredient | undefined,
+): Pick<RecipeIngredientView, "edible"> {
+  if (ingredient === undefined || lineEdibleWeight(line, ingredient).basis === "edible") return {};
+  const { grams } = resolveIngredientMassGrams(line, ingredient);
+  if (grams === undefined) return {};
+  const without =
+    ingredient.category === "kjøtt"
+      ? "uten bein"
+      : ingredient.category === "fisk_skalldyr"
+        ? "uten bein og skall"
+        : "renset";
+  return { edible: { grams, without } };
+}
+
 /**
  * Bygger per-linje-bidrag aligned til `recipe.ingredients`-rekkefølgen, via de samme bevis-oppslagene
  * som de aggregerte estimatene (ingen divergens). Uløste linjer (uten masse/bevis) får tomme bidrag.
@@ -497,6 +515,11 @@ export interface RecipeIngredientView {
    */
   canonicalMl?: number;
   category: IngredientCategory;
+  /**
+   * Satt når vekten på linjen er med bein eller skall (#868): det som spises, i gram ved oppskriftens base,
+   * og hva som er trukket fra. Næring og klima er regnet av dette.
+   */
+  edible?: { grams: number; without: string };
   /**
    * Underoppskrift-sammensetning (ADR 0120): satt når linjen egentlig er en sammensatt rett
    * (`subRecipeId`). Viser at retten «inneholder underoppskrift X» og hvilke råvarer den flater ut til
@@ -1187,6 +1210,7 @@ export function pipelineRecipeView(
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
+      ...edibleView(line, ingredient),
       ...(subRecipe !== undefined ? { subRecipe } : {}),
       ...(substitutions !== undefined ? { substitutions } : {}),
     };

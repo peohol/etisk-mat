@@ -35,6 +35,7 @@ export * from "./foodCategory";
 export * from "./welfareSource";
 export * from "./welfareSourceRules";
 export * from "./ediblePrice";
+export * from "./edibleWeight";
 export * from "./priceAge";
 export * from "./priceLookup";
 export * from "./priceSnapshot";

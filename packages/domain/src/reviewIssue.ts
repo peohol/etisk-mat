@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDateTime, foldDiacritics } from "./common";
+import type { LineEdibleWeight } from "./edibleWeight";
 
 /**
  * Generalisert review-modell (ADR 0102).
@@ -43,6 +44,7 @@ export const ReviewIssueKind = z.enum([
   "missing_weight", // linjen har mengde, men den kan ikke regnes om til gram («1 pakke spinat»)
   "missing_servings", // kilden oppgir ikke antall porsjoner, så tallet er et anslag
   "missing_ingredient", // kilden eller et steg bruker en ingrediens som ikke står på listen (#769)
+  "uncertain_edible_weight", // vekten kan være med bein eller skall, som ikke spises (#868)
 ]);
 export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
 
@@ -256,14 +258,15 @@ const DECIDABLE_AFTER_PUBLICATION: ReadonlySet<ReviewIssueKind> = new Set<Review
   "missing_weight",
   "missing_ingredient",
   "uncertain_ingredient_match",
+  "uncertain_edible_weight",
 ]);
 
 /**
  * Kan et problem avgjøres nå, så oppskriften kjøres gjennom gaten på nytt? Ja når oppskriften venter på
  * vurdering. Noen problemer kan også avgjøres for en oppskrift som ble ferdig før regelen kom: manglende
  * porsjoner (holdes ute av katalogen til anslaget er godkjent, `hasUndecidedServings`, #674), en linje
- * uten mengde (stekefett, #728), en linje uten vekt («1 bunt persille», #582), og en feil ingrediens eller
- * manglende linje som oppdages etterpå (#769, #787). Ren funksjon.
+ * uten mengde (stekefett, #728), en linje uten vekt («1 bunt persille», #582), en vekt som kan være med
+ * bein (#868), og en feil ingrediens eller manglende linje som oppdages etterpå (#769, #787). Ren funksjon.
  */
 export function acceptsReviewDecision(
   candidateStatus: string | undefined,
@@ -286,6 +289,7 @@ export const ReviewResolutionAction = z.enum([
   "incorporate_subrecipe", // admin oppga en underoppskrift som skal flettes inn (composite_ingredient)
   "link_subrecipe", // admin koblet linjen til en publisert underoppskrift (composite_ingredient, ADR 0121)
   "edit_steps", // admin rettet steg/utstyr (unused_equipment, prep_cook_inconsistency)
+  "set_edible_weight", // avgjør hvor mye av den oppgitte vekten som spises (uncertain_edible_weight, #868)
   "add_ingredient", // legg til en linje kilden har, men som mangler (missing_ingredient, #769)
   "set_servings", // sett et anslått antall porsjoner når kilden ikke oppgir det (missing_servings, #674)
   "remove", // fjern den aktuelle linjen/ingrediensen
@@ -335,6 +339,7 @@ function refineResolutionPayload(
   const needsStructured: ReviewResolutionAction[] = [
     "choose_match",
     "set_quantity",
+    "set_edible_weight",
     "add_ingredient",
     "set_servings",
     "edit_steps",
@@ -368,6 +373,7 @@ function refineResolutionPayload(
  *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
  *  - porsjoner som ikke står i kilden: sett et anslag, kjør på nytt;
  *  - sammensatt ingrediens: flett inn underoppskrift (legges i innboksen), avvis, kjør på nytt;
+ *  - vekt som kan være med bein eller skall: avgjør hvor mye av den som spises;
  *  - manglende ingrediens: legg til linjen, rett steg, avvis, kjør på nytt;
  *  - usikker ingrediens-match: velg en annen ingrediens, eller bekreft den linjen har;
  *  - alt annet: kun avvis / kjør på nytt inntil deres egne
@@ -418,6 +424,9 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
       return ["set_quantity", "link_subrecipe", "requeue"];
     case "missing_ingredient":
       return ["add_ingredient", "edit_steps", "dismiss", "requeue"];
+    case "uncertain_edible_weight":
+      // En blokker: spises alt, sier avgjørelsen det (andel 1), så neste kjøring ikke spør igjen.
+      return ["set_edible_weight"];
     case "missing_servings":
       // En blokker: den kan ikke avvises. Et anslag settes med uavhengig kontroll og vises merket.
       return ["set_servings", "requeue"];
@@ -524,7 +533,7 @@ export function auditEntriesForIssue(
     });
 }
 
-/** Det et ingrediensvalg (`choose_match`) ble gjort for: linjens ingrediens da, og kildelinjene bak den. */
+/** Linjen et valg ble gjort for: ingrediensen den hadde da, og kildelinjene bak den. */
 const MatchChoiceLine = z.object({
   ingredientId: Id.optional(),
   sourceLines: z.array(z.string()).optional(),
@@ -547,9 +556,27 @@ export function matchChoicePayload(
   };
 }
 
+/** `structuredPayload` for `set_edible_weight`: avgjørelsen, bundet til linjen den ble tatt for. */
+export function edibleWeightPayload(
+  { fraction, foodId }: LineEdibleWeight,
+  { ingredientId, sourceLines }: MatchChoiceLine,
+): Record<string, unknown> {
+  return {
+    fraction,
+    ...(foodId !== undefined ? { foodId } : {}),
+    line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) },
+  };
+}
+
+/** Beslutninger som bare gjelder linjen de ble tatt for. */
+const LINE_BOUND_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
+  "choose_match",
+  "set_edible_weight",
+]);
+
 /**
- * Gjelder ingrediensvalget denne linjen? Issue-id-er bygger på linjens posisjon, så en fjernet linje
- * eller en ny kanonisering kan gi id-en til en annen linje. Da må koblingen vurderes på nytt (#713).
+ * Gjelder valget denne linjen? Issue-id-er bygger på linjens posisjon, så en fjernet linje
+ * eller en ny kanonisering kan gi id-en til en annen linje. Da må linjen vurderes på nytt (#713).
  * Kildelinjene sammenlignes når begge sider har dem; et valg uten linje (lagret før #713) gjelder.
  */
 export function matchChoiceAppliesTo(
@@ -595,7 +622,7 @@ export function resolutionAppliesToIssue(
   ) {
     return false;
   }
-  if (resolution.action !== "choose_match") return true;
+  if (!LINE_BOUND_ACTIONS.has(resolution.action)) return true;
   const context = MatchChoiceLine.safeParse(issue.context);
   return matchChoiceAppliesTo(resolution.structuredPayload, {
     ingredientId: issue.ingredientId,
