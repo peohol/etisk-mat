@@ -10,11 +10,11 @@
       "ingredientId": "ing-kokt-ris",
       "linePosition": 16,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T05:52:45.707Z",
       "context": {
         "reopenedAt": "2026-12-28T04:51:46.030Z"
-      }
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T05:52:45.707Z"
     },
     {
       "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-missing_environment-line10",
@@ -25,11 +25,11 @@
       "ingredientId": "ing-mvt-gurkemeie",
       "linePosition": 10,
       "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
-      "detectedAt": "2026-12-28T05:52:45.707Z",
       "context": {
         "reopenedAt": "2026-12-28T04:51:46.030Z"
-      }
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T05:52:45.707Z"
     },
     {
       "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-missing_price-line2",
@@ -40,11 +40,29 @@
       "ingredientId": "ing-gronnsakskraft",
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
-      "status": "open",
-      "detectedAt": "2026-12-28T05:52:45.707Z",
       "context": {
         "reopenedAt": "2026-12-28T04:51:46.030Z"
-      }
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T05:52:45.707Z"
+    },
+    {
+      "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-source_deviation-line2",
+      "kind": "source_deviation",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "ingredientId": "ing-gronnsakskraft",
+      "linePosition": 2,
+      "explanation": "Oppskriften bruker tørkede kikerter, og da skal bare halvparten av væsken være grønnsakskraft og resten kokevann fra kikertene. Ingredienslinjen har hele mengden som kraft, og stegene sier ikke at kokevannet skal spares og brukes. Notatet bør også si hva som gjelder for ferdigkokte kikerter.",
+      "context": {
+        "sourceText": "If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.",
+        "sourceLines": [
+          "2 cups of vegetable broth"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T06:25:25.109Z"
     }
   ]
 }

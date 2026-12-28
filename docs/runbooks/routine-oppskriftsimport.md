@@ -138,6 +138,33 @@ pnpm sync:reference                                 # commit den genererte fila 
 
 Id-ene og kriteriene står i `packages/domain/src/recipeCategory.ts`. Er noe i fila ugyldig, skrives ingenting.
 
+## Registrere avvik fra kilden
+
+Når en oppskrift avviker fra kilden uten at kjøringen har laget en sak om det, registrerer Dev avviket, og
+agentene retter det ([ADR 20261228-8nc8](../adr/20261228-8nc8-avvik-fra-kilden-registreres-av-dev-og-rettes-gjennom-agentk.md)).
+Kunnskap melder slike avvik i et Issue til Dev.
+
+```json
+[
+  {
+    "candidateId": "<kandidatens id>",
+    "linePosition": 2,
+    "sourceText": "kildens ord, ordrett",
+    "explanation": "hva som avviker, til agenten som skal rette det"
+  }
+]
+```
+
+`linePosition` teller fra 0 og utelates når avviket bare gjelder stegene. `sourceText` må stå på én linje i
+`data/pipeline/work/<id>/source.txt` eller i `extract.json`.
+
+```bash
+pnpm pipeline register-deviations <fil.json> --dry-run   # kontroller sitatene og linjene
+pnpm pipeline register-deviations <fil.json>             # legg sakene til i data/pipeline/issues/
+```
+
+Er noe i fila ugyldig, skrives ingenting. Når PR-en er ute, legger `advance_recipe_flow` sakene i agentkøen.
+
 ## Effektuere vurderinger av needs_review-oppskrifter (ADR 0082/0187)
 
 En forkasting (agentkontrollen eller admin) eller en overstyrt publisering (bare admin) lagres i

@@ -29,6 +29,7 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   link_subrecipe: "Koblet til underoppskrift",
   edit_steps: "Fremgangsmåte rettet",
   add_ingredient: "Ingrediens lagt til",
+  correct_from_source: "Rettet etter kilden",
   set_edible_weight: "Vekt uten bein og skall avgjort",
 };
 
@@ -72,6 +73,14 @@ export function describeDecisionInput(
       if (quantity !== undefined && unit) lines.push(`Ny mengde: ${quantity} ${unit}`);
       const note = payloadString(payload, "note");
       if (note) lines.push(`Notat på linjen: «${note}»`);
+      break;
+    }
+    case "correct_from_source": {
+      lines.push(...describeDecisionInput({ action: "set_quantity", structuredPayload: payload }));
+      if (payload?.note === "") lines.push("Notatet på linjen er fjernet");
+      lines.push(...describeDecisionInput({ action: "edit_steps", structuredPayload: payload }));
+      const source = payloadString(payload, "sourceText");
+      if (source) lines.push(`Kilden sier: «${source}»`);
       break;
     }
     case "add_ingredient": {

@@ -24,6 +24,24 @@
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
       "detectedAt": "2026-12-28T05:52:48.387Z"
+    },
+    {
+      "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-source_deviation-line0",
+      "kind": "source_deviation",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
+      "ingredientId": "ing-laks",
+      "linePosition": 0,
+      "explanation": "Notatet sier «villaks», men ingrediensen er vanlig laks, og næring, klima og dyrevelferd er regnet for oppdrettslaks. Leseren må få vite at kilden bruker villaks, og hva tallene gjelder. Mengden og stegene er riktige.",
+      "context": {
+        "sourceText": "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed",
+        "sourceLines": [
+          "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
+        ]
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T06:25:25.109Z"
     }
   ]
 }

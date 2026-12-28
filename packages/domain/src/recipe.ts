@@ -130,7 +130,8 @@ export const RecipeIngredient = z
     /**
      * Kildelinjene denne linjen bygger på, ordrett fra uthentingen (`sourceIngredientLines`). Brukes til
      * å oppdage at en mengde kilden oppgir, er falt bort (`lostSourceQuantities`). Utelates for en linje
-     * som ikke står i kildens ingrediensliste. Intern sporbarhet: vises ikke og lagres ikke i databasen.
+     * som ikke står i kildens ingrediensliste. Er mengden rettet etter andre ord i kilden, står de også her
+     * (`withSourceText`, #881). Intern sporbarhet: vises ikke og lagres ikke i databasen.
      */
     sourceLines: z.array(z.string().min(1)).min(1).optional(),
     /**

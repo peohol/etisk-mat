@@ -10,6 +10,7 @@ import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence
 import { isHttpUrl } from "./common";
 import { Recipe, RecipeIngredient, UnspecifiedQuantityNote } from "./recipe";
 import { hasUndecidedServings, withApprovedServingsEstimate } from "./recipeServings";
+import { checkSourceCorrection, SourceCorrection, withSourceText } from "./sourceCorrection";
 import { gramsForServings } from "./standardPortion";
 import { quantitiesNotHighestInRange, withSourceRange } from "./quantityCrossCheck";
 import {
@@ -95,6 +96,7 @@ export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new S
   "requeue",
   "set_quantity",
   "set_edible_weight",
+  "correct_from_source",
   "accept_unspecified",
   "add_ingredient",
   "set_servings",
@@ -305,6 +307,41 @@ function buildAddedLine(
   );
 }
 
+/**
+ * Bygger linjen for `correct_from_source` (#881). Bare det rettelsen oppgir, endres. Regner koden ut en andel
+ * av mengden, følger vekten av telte stykker med («4 stk, 672 g» → «2 stk, 336 g»).
+ */
+function buildCorrectedLine(
+  existing: RecipeIngredient,
+  { note, displayQuantity, displayUnit }: SourceCorrection,
+  sourceText: string,
+  share: number | undefined,
+  kind: ReviewIssueKind,
+  servings: number,
+): { line: RecipeIngredient } | { reason: string } {
+  const notePayload = note !== undefined ? { note } : {};
+  if (displayQuantity === undefined) {
+    const { note: previous, ...rest } = existing;
+    const next = note === undefined ? previous : note.trim() || undefined;
+    return { line: { ...rest, ...(next !== undefined ? { note: next } : {}) } };
+  }
+  const { canonicalQuantity, canonicalUnit } = existing;
+  const built = buildQuantityLine(
+    existing,
+    {
+      displayQuantity,
+      displayUnit,
+      ...notePayload,
+      ...(share !== undefined && canonicalQuantity !== undefined
+        ? { canonicalQuantity: canonicalQuantity * share, canonicalUnit }
+        : {}),
+    },
+    kind,
+    servings,
+  );
+  return "reason" in built ? built : { line: withSourceText(built.line, sourceText) };
+}
+
 /** Notatet med sorten kilden navngir, først («serrano, begynn med 3»), så den vises ved navnet. */
 function withVariety(note: string | undefined, variety: string | undefined): string | undefined {
   if (variety === undefined || note?.toLowerCase().includes(variety.toLowerCase())) return note;
@@ -494,6 +531,83 @@ export function planReviewResolutions(
           break;
         }
         nextIngredients[linePosition] = { ...existing, edibleWeight: weight.data };
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "correct_from_source": {
+        // Et avvik Dev har funnet mellom oppskriften og kilden (#881): notat, mengde og steg rettes samlet,
+        // etter kildens ord slik de er registrert på problemet. Reglene for tall står i `checkSourceCorrection`.
+        const sourceText = stringFrom(issue.context, "sourceText");
+        const correction = SourceCorrection.safeParse(resolution.structuredPayload);
+        if (issue.kind !== "source_deviation" || sourceText === undefined || !correction.success) {
+          skip(
+            issueId,
+            action,
+            "correct_from_source krever et registrert avvik med kildens ord, og et gyldig notat, mengde eller steg.",
+          );
+          break;
+        }
+        const linePosition = requireLine(issue);
+        const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        if (
+          (linePosition !== undefined && existing === undefined) ||
+          (existing !== undefined && !matchChoiceAppliesTo(resolution.structuredPayload, existing))
+        ) {
+          skip(
+            issueId,
+            action,
+            "correct_from_source: linjen er endret siden rettelsen, så den må vurderes på nytt.",
+          );
+          break;
+        }
+        const { steps } = correction.data;
+        const checked = checkSourceCorrection(
+          correction.data,
+          sourceText,
+          { ingredients: nextIngredients, steps: nextSteps },
+          existing,
+        );
+        if (!checked.ok) {
+          skip(issueId, action, checked.problem);
+          break;
+        }
+        if (existing !== undefined && linePosition !== undefined) {
+          const { quantity } = checked;
+          const built = buildCorrectedLine(
+            existing,
+            correction.data,
+            sourceText,
+            quantity?.method === "source_share" ? quantity.factor : undefined,
+            issue.kind,
+            recipe.servings,
+          );
+          if ("reason" in built) {
+            skip(issueId, action, built.reason);
+            break;
+          }
+          const notHighest = quantity
+            ? quantitiesNotHighestInRange(
+                nextIngredients.map((line, position) =>
+                  position === linePosition ? built.line : line,
+                ),
+              ).get(linePosition)
+            : undefined;
+          if (notHighest !== undefined) {
+            skip(issueId, action, notHighest.explanation);
+            break;
+          }
+          nextIngredients[linePosition] = built.line;
+        }
+        if (steps !== undefined) {
+          nextSteps = steps;
+          stepsEdited = true;
+        } else {
+          // De veiledede stegene kan gjengi notatet og mengden, så de lages på nytt.
+          stepsInvalidated = true;
+        }
         recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);

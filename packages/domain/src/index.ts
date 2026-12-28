@@ -38,6 +38,7 @@ export * from "./welfareSourceRules";
 export * from "./ediblePrice";
 export * from "./readyStock";
 export * from "./edibleWeight";
+export * from "./sourceCorrection";
 export * from "./priceAge";
 export * from "./priceLookup";
 export * from "./priceSnapshot";

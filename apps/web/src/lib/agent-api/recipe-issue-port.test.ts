@@ -786,6 +786,63 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     }
   });
 
+  it("retter et registrert avvik med kildens ord fra problemet, og venter når stegene alt skrives om (#881)", async () => {
+    const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
+    cpSync(FIXTURE_ROOT, copy, { recursive: true });
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
+    try {
+      const recipeFile = path.join(copy, "data", "pipeline", "recipes", "recipe-gazpacho.json");
+      const { recipe } = JSON.parse(readFileSync(recipeFile, "utf8")) as { recipe: Recipe };
+      const words = "use half and half of the peeled and the canned ones";
+      const deviation = (linePosition: number) => ({
+        id: issueId(`source_deviation-line${linePosition}`),
+        kind: "source_deviation",
+        severity: "blocker",
+        subjectType: "recipe_line",
+        candidateId: CANDIDATE,
+        linePosition,
+        ingredientId: recipe.ingredients[linePosition]!.ingredientId,
+        explanation: "Notatet avviker fra kilden.",
+        status: "open",
+        detectedAt: "2026-12-28T06:00:00.000Z",
+        context: { sourceText: words },
+      });
+      const issues = [deviation(0), deviation(1)];
+      writeFileSync(
+        path.join(copy, "data", "pipeline", "issues", `${CANDIDATE}.json`),
+        JSON.stringify({ candidateId: CANDIDATE, issues }),
+      );
+
+      const port = createWebRecipeIssuePort();
+      const proposal = (item: { id: string }) => ({
+        issueId: item.id,
+        action: "correct_from_source" as const,
+        structuredPayload: {
+          note: "halvparten hermetiske",
+          steps: [...recipe.steps, "Server."],
+          sourceText: "noe agenten fant på",
+        },
+      });
+      const first = await port.preview(proposal(issues[0]!));
+      const second = await port.preview(proposal(issues[1]!));
+      if (!first.ok || !second.ok) throw new Error("Forhåndsvisningen feilet");
+      const record = (item: { id: string }, fingerprint: string) =>
+        port.record({ ...proposal(item), fingerprint, notes: "n", reviewedBy: "Kontroll" });
+      expect(await record(issues[0]!, first.fingerprint)).toEqual({ ok: true });
+      expect(stored[0]?.structuredPayload).toMatchObject({
+        note: "halvparten hermetiske",
+        sourceText: words,
+        line: { ingredientId: issues[0]!.ingredientId },
+      });
+      // Den andre skriver også hele fremgangsmåten, så den må vente til den første er tatt i bruk.
+      expect(await record(issues[1]!, second.fingerprint)).toMatchObject({ ok: false });
+      expect(await port.preview(proposal(issues[1]!))).toMatchObject({ ok: false });
+    } finally {
+      cwd.mockReturnValue(FIXTURE_ROOT);
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
   it("en gjenåpnet linje i en publisert oppskrift må avgjøres igjen, og den gamle løsningen kjøres ikke (#728)", async () => {
     const copy = mkdtempSync(path.join(os.tmpdir(), "trinn-c-"));
     cpSync(FIXTURE_ROOT, copy, { recursive: true });

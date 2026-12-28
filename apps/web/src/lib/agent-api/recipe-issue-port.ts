@@ -9,6 +9,9 @@ import {
   matchChoicePayload,
   pendingReviewIssues,
   resolutionAppliesToIssue,
+  rewritesSteps,
+  SourceCorrection,
+  sourceCorrectionPayload,
   type Recipe,
   type RecipeReviewDecision,
   type ReviewIssue,
@@ -112,23 +115,27 @@ function candidateResolutions(
 /**
  * Hva i oppskriften et problem (og dermed løsningen på det) berører: antall porsjoner, én ingredienslinje,
  * eller stegene og utstyret. Løsninger på ulike linjer påvirker ikke hverandre; å fjerne en linje flytter derimot
- * posisjonene til alle linjene etter den.
+ * posisjonene til alle linjene etter den. Et avvik fra kilden kan rettes både på linjen og i stegene (#881).
  */
-function issueScope(issue: ReviewIssue | undefined): string {
-  if (issue?.kind === "missing_servings") return "servings";
-  return issue?.subjectType === "recipe_line" && issue.linePosition !== undefined
-    ? `line:${issue.linePosition}`
-    : "steps";
+function issueScopes(issue: ReviewIssue | undefined): string[] {
+  if (issue?.kind === "missing_servings") return ["servings"];
+  const line =
+    issue?.subjectType === "recipe_line" && issue.linePosition !== undefined
+      ? `line:${issue.linePosition}`
+      : undefined;
+  if (line === undefined) return ["steps"];
+  return issue?.kind === "source_deviation" ? [line, "steps"] : [line];
 }
 
 function conflicts(
   stored: ReviewResolution,
   storedIssue: ReviewIssue | undefined,
-  scope: string,
+  scopes: readonly string[],
 ): boolean {
-  const storedScope = issueScope(storedIssue);
-  if (storedScope === scope) return true;
-  return storedScope.startsWith("line:") && scope.startsWith("line:") && stored.action === "remove";
+  const storedScopes = issueScopes(storedIssue);
+  if (storedScopes.some((scope) => scopes.includes(scope))) return true;
+  const onLine = (scope: string) => scope.startsWith("line:");
+  return stored.action === "remove" && storedScopes.some(onLine) && scopes.some(onLine);
 }
 
 /**
@@ -146,9 +153,9 @@ function baselineFingerprint(
   const issuesById = new Map(
     loadReviewIssuesForCandidate(candidateId).map((item) => [item.id, item] as const),
   );
-  const scope = issueScope(issue);
+  const scopes = issueScopes(issue);
   const stored = candidateResolutions(candidateId, resolutions)
-    .filter((resolution) => conflicts(resolution, issuesById.get(resolution.issueId), scope))
+    .filter((resolution) => conflicts(resolution, issuesById.get(resolution.issueId), scopes))
     .map((resolution) => resolution.id)
     .sort();
   return createHash("sha256")
@@ -263,6 +270,17 @@ function normalize(
             { fraction, ...(typeof foodId === "string" ? { foodId } : {}) },
             line,
           ),
+        }
+      : null;
+  }
+  if (proposal.action === "correct_from_source") {
+    // Kildens ord kommer alltid fra det registrerte problemet, aldri fra forslaget.
+    const sourceText = issue.context?.sourceText;
+    const correction = SourceCorrection.safeParse(proposal.structuredPayload);
+    return typeof sourceText === "string" && correction.success
+      ? {
+          ...proposal,
+          structuredPayload: sourceCorrectionPayload(correction.data, sourceText, line),
         }
       : null;
   }
@@ -546,9 +564,13 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       // To fulle steglister på samme oppskrift ville overskrevet hverandre: vent til den lagrede er
       // tatt i bruk av en ny kjøring.
       if (
-        normalized.action === "edit_steps" &&
+        rewritesSteps(normalized) &&
         candidateResolutions(found.candidateId, found.resolutions).some(
-          (resolution) => resolution.action === "edit_steps",
+          (resolution) =>
+            rewritesSteps(resolution) &&
+            loadReviewIssuesForCandidate(found.candidateId).some(
+              (issue) => issue.id === resolution.issueId && issue.status === "open",
+            ),
         )
       ) {
         return {
