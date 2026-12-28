@@ -18,7 +18,7 @@ export function AllergenInfo({ allergens }: { allergens: RecipeAllergens }) {
         </div>
       ) : null}
       {notes.map((note) => (
-        <p key={note.text} style={{ fontSize: 13, lineHeight: 1.5 }}>
+        <p key={note.text} style={{ fontSize: 13 }}>
           <strong>{note.label}:</strong> {note.text}
         </p>
       ))}

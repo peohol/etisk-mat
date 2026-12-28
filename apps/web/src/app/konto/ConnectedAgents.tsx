@@ -36,7 +36,7 @@ export function ConnectedAgents({ agents }: { agents: ConnectedAgentView[] }) {
         <h2 className="em-display" style={{ fontSize: 17 }}>
           KI-assistenter
         </h2>
-        <p className="em-muted" style={{ fontSize: 13.5, marginTop: 4, lineHeight: 1.5 }}>
+        <p className="em-muted" style={{ fontSize: 13.5, marginTop: 4 }}>
           Disse kan lese preferansene dine og hva du har hjemme, for å hjelpe deg med å planlegge
           måltider. De kan ikke endre noe. «Logg ut på alle enheter» kobler dem ikke fra.
         </p>

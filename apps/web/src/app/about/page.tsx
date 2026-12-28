@@ -24,7 +24,7 @@ export default function AboutPage() {
           <h1 className="emd-h1" style={{ marginTop: 6 }}>
             Om prosjektet
           </h1>
-          <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
+          <p className="em-muted" style={{ fontSize: 16, marginTop: 10 }}>
             Etisk mat er en oppskriftsplattform som samler matoppskrifter, standardiserer dem til
             norsk bokmål og norske enheter, bygger en ingrediensdatabase, og beregner forklarbare
             skårer for helse, miljø, dyrevelferd, etikk og pris. Hvor god maten smaker, overlater vi
@@ -43,7 +43,6 @@ export default function AboutPage() {
               display: "flex",
               flexDirection: "column",
               gap: 6,
-              lineHeight: 1.55,
               color: "var(--em-ink-2)",
               fontSize: 14.5,
             }}

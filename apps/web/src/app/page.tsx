@@ -103,7 +103,7 @@ export default async function HomePage() {
                 <h3 className="em-cardtitle" style={{ marginBottom: 5 }}>
                   {card.title}
                 </h3>
-                <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
+                <p className="em-muted" style={{ fontSize: 14 }}>
                   {card.text}
                 </p>
               </div>

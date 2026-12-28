@@ -121,7 +121,7 @@ export function LoginForm({ next, passkeys }: { next?: string; passkeys: boolean
         <QrLogin next={next} onCancel={() => setShowQr(false)} />
       ) : sent ? (
         <form onSubmit={onSubmit} style={formStyle}>
-          <p style={{ fontSize: 14, margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, margin: 0 }}>
             Vi har sendt en kode til <strong>{sent.email}</strong>. Finner du den ikke, se i
             søppelposten.
           </p>
@@ -150,7 +150,7 @@ export function LoginForm({ next, passkeys }: { next?: string; passkeys: boolean
         </form>
       ) : (
         <form onSubmit={onSubmit} style={formStyle}>
-          <p style={{ fontSize: 14, margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, margin: 0 }}>
             Vi sender en engangskode til e-posten din. Har du ikke konto, blir den opprettet.
           </p>
           <label className="em-field">
@@ -186,7 +186,7 @@ export function LoginForm({ next, passkeys }: { next?: string; passkeys: boolean
         </form>
       )}
 
-      <p className="em-faint" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 12 }}>
+      <p className="em-faint" style={{ fontSize: 12, marginTop: 12 }}>
         Du holder deg innlogget på denne enheten til du logger ut. Vi lagrer bare e-postadressen
         din, ikke navn, adresse eller andre personopplysninger.
       </p>

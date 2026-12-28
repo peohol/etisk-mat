@@ -32,14 +32,14 @@ export function ApproveDevice({
 
   if (message) {
     return (
-      <p role="status" style={{ fontSize: 14.5, margin: 0, lineHeight: 1.5 }}>
+      <p role="status" style={{ fontSize: 14.5, margin: 0 }}>
         {message}
       </p>
     );
   }
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <p style={{ fontSize: 14.5, margin: 0, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 14.5, margin: 0 }}>
         <strong>{device}</strong> vil logge inn som <strong>{email}</strong>. Trykk på tallet som
         står på den skjermen.
       </p>
@@ -57,7 +57,7 @@ export function ApproveDevice({
           </button>
         ))}
       </div>
-      <p className="em-muted" style={{ fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+      <p className="em-muted" style={{ fontSize: 13, margin: 0 }}>
         Godkjenn bare hvis du selv sitter ved den andre enheten. Har noen sendt deg koden, avslår
         du.
       </p>

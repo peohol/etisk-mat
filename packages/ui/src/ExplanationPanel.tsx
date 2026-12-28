@@ -136,9 +136,7 @@ export function ExplanationPanel({
         />
       ) : (
         <>
-          <p style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.55 }}>
-            Dette forteller deg {explainer.what}
-          </p>
+          <p style={{ fontSize: 14, fontWeight: 500 }}>Dette forteller deg {explainer.what}</p>
 
           {described.length > 0 ? (
             <div>
@@ -151,7 +149,7 @@ export function ExplanationPanel({
                     <span className="em-factor__sign">
                       <Icon name="check" size={11} />
                     </span>
-                    <div style={{ fontSize: 13.5, fontWeight: 500, lineHeight: 1.5 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 500 }}>
                       {describeScoreFactor(dimension, factor, subjectKind)}
                     </div>
                   </div>

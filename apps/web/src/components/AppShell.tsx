@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Icon } from "@etisk-mat/ui";
+import { Icon, Wordmark } from "@etisk-mat/ui";
 import {
   EMPTY_SEARCH_PREVIEW,
   filterSearchPreview,
@@ -429,7 +429,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="emd-brand__mark">
               <BreathingLogo size={34} tone="clay" calm respectReducedMotion />
             </span>
-            <span className="emd-brand__name">Etisk mat</span>
+            <Wordmark className="em-wordmark" />
           </Link>
           <nav className="emd-nav">
             {nav.map((item) =>
@@ -473,7 +473,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <BreathingLogo size={30} tone="clay" calm respectReducedMotion />
         </Link>
         <Link href="/" className="em-mtopbar__title">
-          Etisk mat
+          <Wordmark className="em-wordmark" />
         </Link>
       </div>
 

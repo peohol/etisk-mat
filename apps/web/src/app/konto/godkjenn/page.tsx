@@ -43,7 +43,7 @@ export default async function GodkjennPage({
             choices={request.choices}
           />
         ) : (
-          <p style={{ fontSize: 14.5, margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14.5, margin: 0 }}>
             QR-koden er utløpt eller alt brukt. Lag en ny på PC-en og skann den.
           </p>
         )}
