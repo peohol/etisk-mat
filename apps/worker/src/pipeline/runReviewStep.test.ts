@@ -257,6 +257,32 @@ describe("runReviewStep", () => {
     expect(await review("resolved")).toEqual({ published: true, kept: "resolved" });
   });
 
+  it("et spørsmål som er åpnet på nytt, forsvinner ikke selv om kjøringen ikke finner det (#924)", async () => {
+    const reopened = ReviewIssue.parse({
+      id: "issue-cand-1-uncertain_coating-line0",
+      kind: "uncertain_coating",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 0,
+      ingredientId: "ing-x",
+      explanation: "Avgjør paneringen på nytt.",
+      detectedAt: TS,
+      context: { reopenedAt: TS },
+    });
+    const issues = new Map<string, ReviewIssue[]>([["cand-1", [reopened]]]);
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      [score(0.8)],
+      explanation,
+      createStubModelClient(() => PASS),
+      storesWithIngredients({ candidates: [] }, issues, {}),
+    );
+    expect(result.data?.published).toBe(false);
+    expect(issues.get("cand-1")?.map(({ id }) => id)).toContain(reopened.id);
+  });
+
   it("lav confidence ⇒ PUBLISERES med notat (ADR 0093/0094: «Ikke vurdert» + rangeres sist bærer ærligheten)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => PASS_WARN);
