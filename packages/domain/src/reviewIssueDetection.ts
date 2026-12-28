@@ -7,7 +7,7 @@ import {
   equipmentMentionedInText,
   isEquipmentMentioned,
 } from "./equipment";
-import { undecidedCoatingPosition } from "./coating";
+import { coatingContextLines, undecidedCoatingPosition } from "./coating";
 import { needsEdibleWeightDecision } from "./edibleWeight";
 import type { Ingredient } from "./ingredient";
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
@@ -299,7 +299,7 @@ export function detectUncertainCoatingReviewIssues(
     : undecidedCoatingPosition(recipe, ingredientsById);
   const line = linePosition === undefined ? undefined : recipe.ingredients[linePosition];
   if (linePosition === undefined || line === undefined) return [];
-  const { ingredientId, sourceLines } = line;
+  const { ingredientId } = line;
   const ingredientName = ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId;
   return [
     buildLineIssue({
@@ -311,7 +311,8 @@ export function detectUncertainCoatingReviewIssues(
         `Maten ser ut til å vendes i «${ingredientName}», og mye av paneringen blir igjen. Næring og klima ` +
         "regnes av det som fester seg, så det må avgjøres hvilke linjer som er maten, melet og strøet.",
       detectedAt,
-      context: { ingredientName, ...(sourceLines ? { sourceLines } : {}) },
+      // Alle linjene er med, så en avgjørelse kan bindes til dem den har roller for.
+      context: { ingredientName, lines: coatingContextLines(recipe.ingredients) },
     }),
   ];
 }

@@ -5,7 +5,12 @@ import {
   displayToCanonical,
   hasDeterministicConversion,
 } from "./units";
-import { CoatingAssignment, coatingProblem, withCoatingRoles } from "./coating";
+import {
+  CoatingAssignment,
+  coatingLinesUnchanged,
+  coatingProblem,
+  withCoatingRoles,
+} from "./coating";
 import { LineEdibleWeight } from "./edibleWeight";
 import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
 import { isHttpUrl } from "./common";
@@ -554,10 +559,7 @@ export function planReviewResolutions(
           break;
         }
         // Hver rolle gjelder linjen den ble valgt for. Er en linje endret imens, avgjøres alt på nytt.
-        const changed = roles.data.some(
-          ({ position, ingredientId }) => nextIngredients[position]?.ingredientId !== ingredientId,
-        );
-        if (changed) {
+        if (!coatingLinesUnchanged(roles.data, nextIngredients)) {
           skip(
             issueId,
             action,

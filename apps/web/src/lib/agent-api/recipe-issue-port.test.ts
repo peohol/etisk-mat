@@ -12,6 +12,7 @@ import {
   matchChoicePayload,
   Recipe,
   RecipeStep,
+  resolutionAppliesToIssue,
   type IngredientDataBorrow,
   type RecipeReviewDecision,
   type ReviewResolution,
@@ -781,8 +782,9 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
           { position: 0, ingredientId: food!.ingredientId, role: "coated" },
           { position: 1, ingredientId: flour!.ingredientId, role: "flour" },
         ],
-        line: { ingredientId: flour!.ingredientId },
       });
+      // Avgjørelsen gjelder problemet, så det kommer ikke tilbake i køen.
+      expect(resolutionAppliesToIssue(stored[0]!, uncertain!)).toBe(true);
     } finally {
       cwd.mockReturnValue(FIXTURE_ROOT);
       rmSync(copy, { recursive: true, force: true });

@@ -28,6 +28,8 @@ Kunnskap har regnet ut andeler for fisk fra Matvaretabellen og fått dem kontrol
 5. **Koden stiller spørsmålet, agentene svarer.** Sier trinnene at noe vendes i mel eller strø, får oppskriften saken
    `uncertain_coating` og holdes tilbake. Agenten svarer med `set_coating` og linjenumre, og en annen agent
    kontrollerer. Er det ikke panering, lagres det, så spørsmålet ikke kommer igjen.
+   Avgjørelsen gjelder bare så lenge alle linjene den har roller for, er de samme (ingrediens og kildelinjer). Er en
+   av dem byttet, fjernet eller flyttet, kommer saken tilbake i køen.
 6. **For fisk kreves en avgjort regel med tillatelsen `coating_adherence`.** Slik kan regelen avgrenses eller endres i
    avklaringene uten ny kode.
 7. **Leseren ser oppskriftens mengde og anslaget** på linjen: «237 ml hvetemel · ca. 30 g fester seg (anslag)».

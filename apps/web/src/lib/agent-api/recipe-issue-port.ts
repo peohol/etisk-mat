@@ -16,8 +16,8 @@ import {
   type RecipeReviewDecision,
   type ReviewIssue,
   type ReviewResolution,
+  bindCoatingRoles,
   CoatingAssignment,
-  coatingPayload,
 } from "@etisk-mat/domain";
 import type {
   ProposedRecipeResolution,
@@ -276,16 +276,10 @@ function normalize(
       : null;
   }
   if (proposal.action === "set_coating") {
-    // Rollene bindes til ingrediensene slik linjene er nå (#869).
+    // Rollene bindes til linjene slik de er nå (#869).
     const roles = CoatingAssignment.array().safeParse(proposal.structuredPayload?.assignments);
-    if (!line || !roles.success) return null;
-    const assignments = roles.data.flatMap(({ position, role }) => {
-      const ingredientId = recipe.ingredients[position]?.ingredientId;
-      return ingredientId === undefined ? [] : [{ position, ingredientId, role }];
-    });
-    return assignments.length === roles.data.length
-      ? { ...proposal, structuredPayload: coatingPayload(assignments, line) }
-      : null;
+    const assignments = roles.success ? bindCoatingRoles(recipe.ingredients, roles.data) : null;
+    return assignments ? { ...proposal, structuredPayload: { assignments } } : null;
   }
   if (proposal.action === "correct_from_source") {
     // Kildens ord kommer alltid fra det registrerte problemet, aldri fra forslaget.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bindCoatingRoles,
   coatingFractions,
   coatingMaterial,
   coatingProblem,
@@ -11,7 +12,12 @@ import {
 import { planReviewResolutions } from "./reviewResolutionPlan";
 import { Recipe, withoutModelDecisions } from "./recipe";
 import { detectUncertainCoatingReviewIssues } from "./reviewIssueDetection";
-import { coatingPayload, ReviewResolution } from "./reviewIssue";
+import {
+  matchChoicePayload,
+  pendingReviewIssues,
+  ReviewResolution,
+  type ReviewIssue,
+} from "./reviewIssue";
 
 /*
  * Uavhengig fasit fra issue #869, regnet for hånd:
@@ -138,6 +144,9 @@ describe("spørsmålet om panering (#869)", () => {
     "Dypp filetene i egg og deretter i panko.",
     "Rull bitene i griljermelet.",
     "Paner fisken og stek den i smør.",
+    "Vend fisken i en blanding av mel, salt og pepper.",
+    "Vend fisken i en blanding av salt, nykvernet pepper og mel.",
+    "Vend fisken i en dyp tallerken med hvetemel.",
   ])("stilles når trinnet sier «%s»", (step) => {
     expect(undecidedCoatingPosition(recipeWith([step]), NAMES)).toBe(1);
   });
@@ -148,6 +157,7 @@ describe("spørsmålet om panering (#869)", () => {
     "Bland mel, salt og vann i en bolle.",
     "Vend laksen i marinaden. Rør inn melet.",
     "Vend laksen i melken.",
+    "Vend laksen i en blanding av olje, salt og pepper. Bland mel og vann.",
   ])("stilles ikke når trinnet sier «%s»", (step) => {
     expect(undecidedCoatingPosition(recipeWith([step]), NAMES)).toBeUndefined();
   });
@@ -181,22 +191,28 @@ describe("spørsmålet om panering (#869)", () => {
 describe("avgjørelsen set_coating (#869)", () => {
   const recipe = recipeWith([STEP]);
   const [issue] = detectUncertainCoatingReviewIssues("kandidat", recipe, NAMES, TS);
-  const planFor = (assignments: Parameters<typeof coatingPayload>[0], target = recipe) =>
-    planReviewResolutions(
-      target,
-      [issue!],
-      [
-        ReviewResolution.parse({
-          id: "00000000-0000-4000-8000-000000000869",
-          issueId: issue!.id,
-          action: "set_coating",
-          structuredPayload: coatingPayload(assignments, { ingredientId: "mel" }),
-          createdAt: TS,
-          updatedAt: TS,
-        }),
-      ],
-      TS,
-    );
+  const decide = (
+    issueId: string,
+    action: ReviewResolution["action"],
+    structuredPayload?: Record<string, unknown>,
+  ) =>
+    ReviewResolution.parse({
+      id: crypto.randomUUID(),
+      issueId,
+      action,
+      structuredPayload,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+  const coat = (roles: Parameters<typeof bindCoatingRoles>[1], from = recipe) =>
+    decide(issue!.id, "set_coating", { assignments: bindCoatingRoles(from.ingredients, roles) });
+  const planFor = (roles: Parameters<typeof bindCoatingRoles>[1], target = recipe) =>
+    planReviewResolutions(target, [issue!], [coat(roles)], TS);
+  /** Sakene agentene får i køen når oppskriften er kjørt på nytt, med avgjørelsen fortsatt lagret. */
+  const pendingAfter = (after: Recipe, decision: ReviewResolution) =>
+    pendingReviewIssues(detectUncertainCoatingReviewIssues("kandidat", after, NAMES, TS), [
+      decision,
+    ]).map(({ kind }) => kind);
 
   it("lagrer bare rollene, og ber om ny skåring", () => {
     expect(issue).toMatchObject({
@@ -218,6 +234,66 @@ describe("avgjørelsen set_coating (#869)", () => {
     const swapped = recipeWith([STEP], [ingredient("torsk", 600), ...LINES.slice(1)]);
     expect(planFor([...ROLES], swapped).resolvedIssueIds).toEqual([]);
     expect(planFor([ROLES[0]]).resolvedIssueIds).toEqual([]);
+  });
+
+  it.each([
+    ["før", true, 0],
+    ["etter", false, 1],
+  ])(
+    "låser ikke oppskriften når en annen linje byttes %s paneringen i samme runde",
+    (_when, swapFirst, applied) => {
+      const swap = decide(
+        "bytt",
+        "choose_match",
+        matchChoicePayload("griljer", { ingredientId: "panko" }),
+      );
+      const crumbs: ReviewIssue = {
+        ...issue!,
+        id: "bytt",
+        kind: "uncertain_ingredient_match",
+        linePosition: 3,
+        ingredientId: "panko",
+      };
+      const decision = coat(ROLES);
+      const plan = planReviewResolutions(
+        recipe,
+        swapFirst ? [crumbs, issue!] : [issue!, crumbs],
+        swapFirst ? [swap, decision] : [decision, swap],
+        TS,
+      );
+      expect(plan.recipe.ingredients[3]?.ingredientId).toBe("griljer");
+      expect(plan.resolvedIssueIds.filter((id) => id === issue!.id)).toHaveLength(applied);
+      // Ble avgjørelsen hoppet over, må saken tilbake i køen. Ellers er den avgjort.
+      expect(pendingAfter(plan.recipe, decision)).toEqual(applied ? [] : ["uncertain_coating"]);
+      expect(pendingAfter(recipe, decision)).toEqual([]);
+    },
+  );
+
+  it("må avgjøres på nytt når en linje er fjernet", () => {
+    const decided = withCoatingRoles(recipe.ingredients, ROLES);
+    const without = (position: number, lines = decided) =>
+      recipeWith(
+        [STEP],
+        lines.filter((_line, index) => index !== position),
+      );
+    // Fisken er borte, så avgjørelsen er ufullstendig, og linjene har flyttet seg.
+    expect(pendingAfter(without(0), coat(ROLES))).toEqual(["uncertain_coating"]);
+    // Linjen ble fjernet før avgjørelsen ble tatt i bruk.
+    expect(pendingAfter(without(3, recipe.ingredients), coat(ROLES))).toEqual([
+      "uncertain_coating",
+    ]);
+  });
+
+  it("skiller to linjer med samme ingrediens på kildelinjen", () => {
+    const salt = (source: string) => ingredient("salt", 10, { sourceLines: [source] });
+    const [fish, flour, , crumbs] = LINES;
+    const twoSalts = [fish!, flour!, salt("1 ts salt til melet"), crumbs!, salt("Salt på fisken")];
+    const before = recipeWith([STEP], twoSalts);
+    const swapped = recipeWith([STEP], [fish!, flour!, twoSalts[4]!, crumbs!, twoSalts[2]!]);
+    const decision = coat(ROLES, before);
+    expect(pendingAfter(before, decision)).toEqual([]);
+    expect(pendingAfter(swapped, decision)).toEqual(["uncertain_coating"]);
+    expect(planReviewResolutions(swapped, [issue!], [decision], TS).resolvedIssueIds).toEqual([]);
   });
 
   it("kan aldri settes av en modell", () => {

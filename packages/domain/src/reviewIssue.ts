@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDateTime, foldDiacritics } from "./common";
-import type { CoatingAssignment } from "./coating";
+import { coatingDecisionApplies } from "./coating";
 import type { LineEdibleWeight } from "./edibleWeight";
 import type { SourceCorrection } from "./sourceCorrection";
 
@@ -587,14 +587,6 @@ export function edibleWeightPayload(
   };
 }
 
-/** `structuredPayload` for `set_coating`: rollene, hver bundet til ingrediensen den ble valgt for. */
-export function coatingPayload(
-  assignments: readonly CoatingAssignment[],
-  { ingredientId, sourceLines }: MatchChoiceLine,
-): Record<string, unknown> {
-  return { assignments, line: { ingredientId, ...(sourceLines ? { sourceLines } : {}) } };
-}
-
 /** `structuredPayload` for `correct_from_source`: rettelsen og kildens ord, bundet til linjen når det er en. */
 export function sourceCorrectionPayload(
   correction: SourceCorrection,
@@ -619,7 +611,6 @@ export function sourceCorrectionPayload(
 const LINE_BOUND_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
   "choose_match",
   "set_edible_weight",
-  "set_coating",
   "correct_from_source",
 ]);
 
@@ -681,6 +672,10 @@ export function resolutionAppliesToIssue(
     Date.parse(resolution.updatedAt) < Date.parse(issue.detectedAt)
   ) {
     return false;
+  }
+  // Rollene i en panering gjelder flere linjer, så alle må være de samme, ikke bare den problemet står på.
+  if (resolution.action === "set_coating") {
+    return coatingDecisionApplies(resolution.structuredPayload, issue.context);
   }
   if (!LINE_BOUND_ACTIONS.has(resolution.action)) return true;
   const context = MatchChoiceLine.safeParse(issue.context);

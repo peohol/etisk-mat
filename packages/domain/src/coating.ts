@@ -131,11 +131,11 @@ export function coatingMaterial(canonicalName: string): "flour" | "crumb" | null
 }
 
 /**
- * Sier et trinn at noe paneres: «vend laksen i melblandingen», «dypp i panko», «paner fisken»? «Vend inn
- * melet» og «vend melet i røren» er røring, ikke panering.
+ * Sier et trinn at noe paneres: «vend laksen i melblandingen», «dypp i panko», «vend fisken i en blanding av
+ * salt, pepper og mel», «paner fisken»? «Vend inn melet» og «vend melet i røren» er røring, ikke panering.
  */
 const COATS =
-  /(?<!\p{L})(?:paner\p{L}*|(?:vend|dypp|rull|trykk)(?:es?|er|t)?(?!\s+(?:inn|om)(?!\p{L}))[^.;:]*?(?<!\p{L})i\s+(?:\p{L}+\s+){0,2}?(?:\p{L}*mel(?:et|blandingen?)?|\p{L}*stivelsen?|panko\p{L}*|strø\p{L}*|griljer\p{L}*|kavring\p{L}*|\p{L}*smule(?:r|ne)?|cornflakes))(?!\p{L})/iu;
+  /(?<!\p{L})(?:paner\p{L}*|(?:vend|dypp|rull|trykk)(?:es?|er|t)?(?!\s+(?:inn|om)(?!\p{L}))[^.;:]*?(?<!\p{L})i\s+(?:(?:\p{L}+\s+){0,2}?|(?:\p{L}+\s+){1,4}?(?:av|med)\s+(?:\p{L}+,?\s+){0,6}?)(?:\p{L}*mel(?:et|blandingen?)?|\p{L}*stivelsen?|panko\p{L}*|strø\p{L}*|griljer\p{L}*|kavring\p{L}*|\p{L}*smule(?:r|ne)?|cornflakes))(?!\p{L})/iu;
 
 /**
  * Linjen spørsmålet om panering stilles på: den første med mel eller strø, når trinnene sier at noe paneres
@@ -160,10 +160,21 @@ export function undecidedCoatingPosition(
   return position === -1 ? undefined : position;
 }
 
-/** En linje og rollen den får i forslaget, bundet til ingrediensen den ble valgt for. */
-export const CoatingAssignment = z.object({
-  position: z.number().int().nonnegative(),
+/** Det som skiller en linje fra de andre: ingrediensen, og kildelinjene bak den. */
+const CoatedLine = z.object({
   ingredientId: z.string().min(1),
+  sourceLines: z.array(z.string()).optional(),
+});
+type CoatedLine = z.infer<typeof CoatedLine>;
+
+const lineIdentity = ({ ingredientId, sourceLines }: CoatedLine): CoatedLine => ({
+  ingredientId,
+  ...(sourceLines ? { sourceLines } : {}),
+});
+
+/** En linje og rollen den får i forslaget, bundet til linjen den ble valgt for. */
+export const CoatingAssignment = CoatedLine.extend({
+  position: z.number().int().nonnegative(),
   role: CoatingRole,
 });
 export type CoatingAssignment = z.infer<typeof CoatingAssignment>;
@@ -187,6 +198,54 @@ export function coatingProblem(assignments: readonly AssignedRole[]): string | n
   if (has("flour_mix") && !has("flour"))
     return "Noe kan bare være blandet i melet når melet er med.";
   return null;
+}
+
+/** Alle linjene i oppskriften, slik problemet bærer dem med seg (`context.lines`). */
+export const coatingContextLines = (ingredients: readonly CoatedLine[]): CoatedLine[] =>
+  ingredients.map(lineIdentity);
+
+/** Rollene bundet til linjene slik de er nå, eller `null` når en av linjene ikke finnes. */
+export function bindCoatingRoles(
+  ingredients: readonly CoatedLine[],
+  roles: readonly AssignedRole[],
+): CoatingAssignment[] | null {
+  const bound = roles.flatMap(({ position, role }) => {
+    const line = ingredients[position];
+    return line === undefined ? [] : [{ ...lineIdentity(line), position, role }];
+  });
+  return bound.length === roles.length ? bound : null;
+}
+
+/**
+ * Er alle linjene avgjørelsen har roller for, de samme som før? Er en av dem byttet, fjernet eller flyttet,
+ * må paneringen avgjøres på nytt. Samme regel når avgjørelsen tas i bruk, og når køen spør om den gjelder.
+ */
+export function coatingLinesUnchanged(
+  assignments: readonly CoatingAssignment[],
+  ingredients: readonly CoatedLine[],
+): boolean {
+  return assignments.every((assignment) => {
+    const line = ingredients[assignment.position];
+    return (
+      line !== undefined &&
+      JSON.stringify(lineIdentity(line)) === JSON.stringify(lineIdentity(assignment))
+    );
+  });
+}
+
+/** Gjelder den lagrede avgjørelsen fortsatt problemet, ut fra linjene problemet ble funnet med? */
+export function coatingDecisionApplies(
+  payload: Record<string, unknown> | undefined,
+  context: Record<string, unknown> | undefined,
+): boolean {
+  const assignments = CoatingAssignment.array().min(1).safeParse(payload?.["assignments"]);
+  const lines = CoatedLine.array().safeParse(context?.["lines"]);
+  return (
+    assignments.success &&
+    lines.success &&
+    coatingProblem(assignments.data) === null &&
+    coatingLinesUnchanged(assignments.data, lines.data)
+  );
 }
 
 /** Linjene med rollene fra forslaget. Tidligere roller faller bort. Ren funksjon. */
