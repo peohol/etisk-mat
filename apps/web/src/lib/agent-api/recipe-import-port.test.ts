@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as AgentApi from "@etisk-mat/agent-api";
 import type { RecipeSubmission } from "@etisk-mat/domain";
 
 vi.mock("server-only", () => ({}));
@@ -20,7 +21,7 @@ let failingUrl: string | undefined;
 const queued: Array<{ kind: string; subjectId: string }> = [];
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({}) }));
 vi.mock("@etisk-mat/agent-api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@etisk-mat/agent-api")>()),
+  ...(await importOriginal<typeof AgentApi>()),
   createSupabaseAgentApiPorts: () => ({
     queue: { enqueue: async (task: (typeof queued)[number]) => void queued.push(task) },
   }),
