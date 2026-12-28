@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Ingredient } from "./ingredient";
 import { hasPackageWeightNote } from "./packageWeightNote";
+import { gramPerPieceFor } from "./pieceSize";
 import type { RecipeIngredient } from "./recipe";
 
 /**
@@ -98,14 +99,17 @@ export const lineWeightIncludesLiquid = (line: RecipeIngredient): boolean =>
   !hasPackageWeightNote(line) &&
   statesWeightWithLiquid(line.sourceLines);
 
-type WeightFacts = Pick<Ingredient, "edibleFraction" | "gramPerPiece" | "gramPerCountedUnit">;
+export type WeightFacts = Pick<
+  Ingredient,
+  "edibleFraction" | "gramPerPiece" | "gramPerPieceBySize" | "gramPerCountedUnit"
+>;
 
 /** Er grammene regnet ut fra stykkvekten i Matvaretabellen? Den er alltid uten skall og bein. */
 function isFromPieceWeight(line: RecipeIngredient, facts: WeightFacts | undefined): boolean {
   if (line.displayUnit !== "stk" || line.canonicalUnit !== "g") return false;
   const perPiece =
     line.countedUnit === undefined
-      ? facts?.gramPerPiece
+      ? gramPerPieceFor(line, facts)
       : facts?.gramPerCountedUnit?.[line.countedUnit];
   const grams = (line.displayQuantity ?? 0) * (perPiece ?? 0);
   return grams > 0 && Math.abs(grams - (line.canonicalQuantity ?? 0)) < 1e-6 * grams;

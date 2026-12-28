@@ -1,6 +1,7 @@
 import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
 import {
   coatingFractions,
+  gramPerPieceFor,
   isCoatingRole,
   isFishForCoating,
   isWholeSpiceRemovedBeforeServing,
@@ -220,19 +221,21 @@ function resolveStatedMassGrams(
   // `assessMassProvenanceCoverage` forventer (gramPerPiece er kildebelagt fra porsjonsdata).
   // Gjelder KUN hele stykker: en linje som teller delenheter (`countedUnit`, f.eks. «fedd») hopper
   // over denne grenen, siden gramPerPiece er den hele varen og ville gitt kraftig overestimat (ADR 0099).
+  // Sier oppskriften at stykkene er store eller små, gjelder kildens vekt for størrelsen (#918).
+  const gramPerPiece = gramPerPieceFor(recipeIngredient, ingredient);
   if (
     canonicalQuantity === undefined &&
     displayUnit === "stk" &&
     recipeIngredient.countedUnit === undefined &&
     displayQuantity !== undefined &&
-    ingredient.gramPerPiece !== undefined
+    gramPerPiece !== undefined
   ) {
     return {
       ingredientId,
       ok: true,
-      grams: displayQuantity * ingredient.gramPerPiece,
+      grams: displayQuantity * gramPerPiece,
       assumptions: [
-        `Telt enhet: ${displayQuantity} stk × ${ingredient.gramPerPiece} g/stk (standardvekt).`,
+        `Telt enhet: ${displayQuantity} stk × ${gramPerPiece} g/stk (${gramPerPiece === ingredient.gramPerPiece ? "standardvekt" : "kildens vekt for størrelsen"}).`,
       ],
     };
   }
@@ -330,7 +333,7 @@ export function weightFactUsed(
   if (!mass.ok || mass.grams === undefined) return undefined;
   if (line.canonicalUnit === "ml") return "densityGramPerMl";
   if (line.displayUnit !== "stk" || line.countedUnit !== undefined) return undefined;
-  const byPiece = (line.displayQuantity ?? 0) * (ingredient.gramPerPiece ?? 0);
+  const byPiece = (line.displayQuantity ?? 0) * (gramPerPieceFor(line, ingredient) ?? 0);
   return byPiece > 0 && Math.abs(mass.grams - byPiece) < 1e-6 * byPiece
     ? "gramPerPiece"
     : undefined;

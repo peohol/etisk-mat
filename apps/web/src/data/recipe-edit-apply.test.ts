@@ -123,6 +123,15 @@ describe("buildEditedIngredientLine", () => {
     expect(line.canonicalQuantity).toBe(180);
   });
 
+  it("bruker kildens vekt for store stykker når notatet sier det (#918)", () => {
+    const facts = { gramPerPiece: 55, gramPerPieceBySize: { liten: 30, stor: 100 } };
+    const potatoes = bareStkLine("ing-potet", 2);
+    const edited = (note?: string) =>
+      buildEditedIngredientLine(potatoes, { displayQuantity: 3, displayUnit: "stk", note }, facts);
+    expect(edited("store").canonicalQuantity).toBe(300);
+    expect(edited().canonicalQuantity).toBe(165);
+  });
+
   it("skalerer eksisterende eksplisitt masse proporsjonalt ved stk-endring", () => {
     // feddLine: 2 fedd = 6 g (3 g/fedd implisitt). Uten gramPerCountedUnit-fakta skalerer vi massen.
     const line = buildEditedIngredientLine(feddLine("hvitlok", 2, 6), {

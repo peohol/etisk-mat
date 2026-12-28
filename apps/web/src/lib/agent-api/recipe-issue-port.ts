@@ -716,6 +716,7 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }
       return {
         ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+        ...(facts?.gramPerPieceBySize ? { gramPerPieceBySize: facts.gramPerPieceBySize } : {}),
         ...(gramPerCountedUnit ? { gramPerCountedUnit } : {}),
         ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
         ...(gramPerBreadSlice !== undefined ? { gramPerBreadSlice } : {}),

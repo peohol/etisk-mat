@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GramPerPieceBySize } from "./pieceSize";
 import { Allergen } from "./allergen";
 import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
 import { SourceMetadata } from "./source";
@@ -94,6 +95,11 @@ export const Ingredient = z
      * Faktatall som bør ha attributt-provenance (se AttributeProvenance). Valgfritt.
      */
     gramPerPiece: z.number().positive().optional(),
+    /**
+     * Kildens vekt for små og store stykker (potet: 30 og 100 g), når den har egne mål for størrelsene (#918).
+     * Leses med `gramPerPieceFor`, som velger etter hva oppskriften sier. Valgfritt og additivt.
+     */
+    gramPerPieceBySize: GramPerPieceBySize.optional(),
     /**
      * Kildebelagte standardvekter per TELT DELENHET (ADR 0099/0123), nøklet på delenhets-etiketten
      * (samme vokabular som `RecipeIngredient.countedUnit`, f.eks. «fedd»/«skive»/«båt»). Verdien er gram

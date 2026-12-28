@@ -38,6 +38,7 @@ To agenter avgjør svaret. Den ene velger butikkvaren, og den andre kontrollerer
 
 ## Versjoner
 
+- **[1.4.0](recipe-mass-1.4.0.md) (28.12.2026):** store og små stykker får kildens vekt for størrelsen.
 - **1.3.0 (28.12.2026):** væsken i hermetikk trekkes fra
   ([ADR 20261228-7bss](../adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md), tillegg).
 - **1.2.0 (28.12.2026):** bare panering som fester seg, regnes med.

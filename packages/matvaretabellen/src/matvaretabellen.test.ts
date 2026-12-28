@@ -140,6 +140,12 @@ describe("Mapping til Ingredient", () => {
     // gram-per-stykk fra ekte «stk»-porsjon: løk 160 g, gulrot 80 g, hvitløk 45 g (helt løk).
     expect(byId.get("ing-mvt-lok")?.gramPerPiece).toBe(160);
     expect(byId.get("ing-mvt-gulrot")?.gramPerPiece).toBe(80);
+    // Små og store stykker har egne mål bare for noen matvarer (#918).
+    expect(byId.get("ing-mvt-potet")).toMatchObject({
+      gramPerPiece: 55,
+      gramPerPieceBySize: { liten: 30, stor: 100 },
+    });
+    expect(byId.get("ing-mvt-lok")?.gramPerPieceBySize).toBeUndefined();
     expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBe(45);
     // ADR 0123: kildebelagt delenhets-standardvekt for hvitløk – «1 fedd = 3 g» fra porsjonsdataen
     // (samtidig som hel-vare-vekten på 45 g fortsatt utledes for hele løk).
@@ -345,7 +351,8 @@ describe("resolvePortionMassFacts: delenhets-standardvekter (ADR 0123)", () => {
 
 // Næringsbevis vs. masse-bevis (ADR 0060/0123): masse-faktatall (tetthet/gram-per-stykk/gram-per-
 // delenhet) er en egen bevistype uten dimension/value, blandet inn i de samme importarrayene.
-const isMassEvidence = (id: string): boolean => /-density$|-grampiece$|-countedunit-/.test(id);
+const isMassEvidence = (id: string): boolean =>
+  /-density$|-grampiece(?:-liten|-stor)?$|-countedunit-/.test(id);
 
 describe("Mapping til EvidenceItem", () => {
   const rowHashes = new Set(matvaretabellenTestSnapshot.rows.map((r) => r.snapshotHash));
@@ -449,6 +456,7 @@ describe("AttributeProvenance for importerte faktatall", () => {
       const isMass =
         attr.attribute === "densityGramPerMl" ||
         attr.attribute === "gramPerPiece" ||
+        attr.attribute.startsWith("gramPerPieceBySize.") ||
         attr.attribute.startsWith("gramPerCountedUnit.");
       expect(isNutrition || isMass).toBe(true);
       expect(attr.evidenceIds.length).toBe(1);

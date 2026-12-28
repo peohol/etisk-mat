@@ -1,3 +1,4 @@
+import { gramPerPieceFor, type GramPerPieceBySize, type PieceSizeText } from "./pieceSize";
 import { displayToCanonical } from "./units";
 
 /**
@@ -10,6 +11,8 @@ import { displayToCanonical } from "./units";
 /** Kildebelagte vekter for én enhet av ingrediensen (samme form som masse-faktaoppslaget gir). */
 export interface PortionMassFacts {
   gramPerPiece?: number;
+  /** Kildens vekt for små og store stykker (#918). */
+  gramPerPieceBySize?: GramPerPieceBySize;
   gramPerCountedUnit?: Record<string, number>;
   densityGramPerMl?: number;
   /** Kildens eget mål «porsjon», bare fra matvareraden ingrediensen selv bruker (#900). */
@@ -76,7 +79,7 @@ export function standardServingPortion(
  * kontrollert avgjørelse («1 brød» = 250 g, pkt. 14), går foran. Ren funksjon (ADR 0184 pkt. 9).
  */
 export function lineGrams(
-  line: {
+  line: PieceSizeText & {
     displayQuantity: number | null;
     displayUnit: string | null;
     countedUnit: string | null;
@@ -100,7 +103,7 @@ export function lineGrams(
       const perUnit =
         line.countedUnit !== null
           ? facts?.gramPerCountedUnit?.[line.countedUnit]
-          : facts?.gramPerPiece;
+          : gramPerPieceFor(line, facts);
       return perUnit !== undefined && perUnit > 0 ? quantity * perUnit : null;
     }
     default:

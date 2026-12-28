@@ -101,6 +101,8 @@ describe("relative mengder (ADR 0184 pkt. 9)", () => {
     expect(lineGrams(line, tomato)).toBe(95);
     expect(lineGrams({ ...line, displayQuantity: 3, countedUnit: "skive" }, tomato)).toBe(39);
     expect(lineGrams({ ...line, displayQuantity: 200, displayUnit: "g" }, null)).toBe(200);
+    const potato = { gramPerPiece: 55, gramPerPieceBySize: { liten: 30, stor: 100 } };
+    expect(lineGrams({ ...line, displayQuantity: 2, note: "store" }, potato)).toBe(200);
     expect(lineGrams({ ...line, displayUnit: "ss" }, { densityGramPerMl: 0.9 })).toBeCloseTo(13.5);
     expect(lineGrams({ ...line, displayUnit: "ss" }, {})).toBeNull();
     expect(lineGrams({ ...line, displayQuantity: null }, tomato)).toBeNull();
