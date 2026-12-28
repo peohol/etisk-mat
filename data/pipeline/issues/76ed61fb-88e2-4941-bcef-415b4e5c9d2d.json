@@ -1,41 +1,4 @@
 {
   "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
-  "issues": [
-    {
-      "id": "issue-76ed61fb-88e2-4941-bcef-415b4e5c9d2d-ill_defined_quantity-line8",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
-      "ingredientId": "ing-mvt-pepper",
-      "linePosition": 8,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T22:02:27.756Z"
-    },
-    {
-      "id": "issue-76ed61fb-88e2-4941-bcef-415b4e5c9d2d-ill_defined_quantity-line9",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
-      "ingredientId": "ing-mvt-salt",
-      "linePosition": 9,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T22:02:27.756Z"
-    },
-    {
-      "id": "issue-76ed61fb-88e2-4941-bcef-415b4e5c9d2d-ill_defined_quantity-line12",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
-      "ingredientId": "ing-mvt-dill",
-      "linePosition": 12,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T22:02:27.756Z"
-    }
-  ]
+  "issues": []
 }

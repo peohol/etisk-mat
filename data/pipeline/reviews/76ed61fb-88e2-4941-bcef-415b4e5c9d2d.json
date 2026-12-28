@@ -25,12 +25,8 @@
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 9)",
-      "Uklar/uspesifisert mengde (linje 10)",
-      "Uklar/uspesifisert mengde (linje 13)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Lav samlet confidence (0.25954602351180106 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."

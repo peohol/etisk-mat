@@ -1,6 +1,6 @@
 {
   "id": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salmon_Spaghetti",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:salmon_spaghetti",
@@ -17,8 +17,12 @@
     "4ba66c84-0f62-45a9-bcfd-5ec4c1dc7ef8",
     "run-1798495168213-142d9518-d260-4f35-a1f5-6cbab869b839",
     "run-1798495269804-e6590f81-1ff5-45cd-8123-6f964e1bad8d",
-    "run-1798495347756-192b4001-01aa-4b71-9bcd-f70418496def"
+    "run-1798495347756-192b4001-01aa-4b71-9bcd-f70418496def",
+    "b4bc8a15-6da8-4c67-8273-5bb53333820c",
+    "run-1798496331564-66b190be-4b71-413e-b1ee-e963c615eeb7",
+    "run-1798496343680-4a06dca3-08cf-472e-936e-603b26fae0fc",
+    "run-1798496365748-979894f7-bbcb-4f4a-8ec2-1d4d6cdb82b7"
   ],
   "discoveredAt": "2026-12-28T21:15:13.849Z",
-  "statusChangedAt": "2026-12-28T22:02:28.116Z"
+  "statusChangedAt": "2026-12-28T22:19:25.922Z"
 }
