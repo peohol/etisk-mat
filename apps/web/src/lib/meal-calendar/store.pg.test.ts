@@ -13,12 +13,20 @@ const MIGRATIONS = [
   "20261228040000_meal_calendar.sql",
   "20261228060000_meal_calendar_moves.sql",
   "20261228080000_meal_calendar_portions.sql",
+  "20261228100000_meal_calendar_feedback.sql",
 ].map((name) => new URL(`../../../../../supabase/migrations/${name}`, import.meta.url));
 const ANNE = "00000000-0000-4000-8000-00000000000a";
 const BO = "00000000-0000-4000-8000-00000000000b";
 const DISH = "00000000-0000-4000-8000-0000000000d1";
 const FINGERPRINT = "a".repeat(64);
-const PRIVATE_TABLES = ["planned_dishes", "preparations", "leftover_uses"];
+const PRIVATE_TABLES = [
+  "planned_dishes",
+  "preparations",
+  "leftover_uses",
+  "dish_feedback",
+  "dish_blocks",
+  "meal_calendar_settings",
+];
 const SERVER_TABLES = ["feature_switches", "recipe_snapshots"];
 
 const FAKE_AUTH = `
@@ -84,35 +92,48 @@ describe.skipIf(!DATABASE_URL)("måltidskalenderen mot ephemeral Postgres", () =
     await pool.end();
   });
 
-  /** To av tre rester fra den lagede retten er kastet, så alle de private tabellene har en rad. */
-  const useLeftovers = async () => {
+  const NOTE = `insert into dish_feedback (user_id, preparation_id, taste) values ($1, $2, 4)`;
+  /** Alle de private tabellene har en rad: rester er kastet, og Anne har notert og valgt. */
+  const fillTables = async () => {
     await client.query("update preparations set made_servings = 5, eaten_servings = 2");
     await client.query(
       `insert into leftover_uses (user_id, preparation_id, kind, used_on, servings)
        select $1, id, 'discarded', '2026-12-29', 2 from preparations`,
       [ANNE],
     );
+    const { rows } = await client.query("select id from preparations");
+    await client.query(NOTE, [ANNE, rows[0].id]);
+    await client.query("insert into dish_blocks (user_id, recipe_id) values ($1, 'rec-x')", [ANNE]);
+    await client.query("insert into meal_calendar_settings values ($1, true)", [ANNE]);
   };
 
   it("viser brukeren sine egne rader", async () => {
-    await useLeftovers();
+    await fillTables();
     for (const table of PRIVATE_TABLES) expect(await count(table)).toBe(1);
   });
 
   it("lar ingen annen lese, slette eller skrive i en annens navn", async () => {
-    await useLeftovers();
+    await fillTables();
     const { rows } = await client.query("select id from preparations");
     await as(BO);
     const use = `insert into leftover_uses (user_id, preparation_id, kind, used_on, servings)
                  values ($1, $2, 'eaten', '2026-12-29', 1)`;
     expect(await rejection(use, [BO, rows[0].id])).toBe("23503");
     expect(await rejection(use, [ANNE, rows[0].id])).toBe("42501");
+    expect(await rejection(NOTE, [BO, rows[0].id])).toBe("23503");
     for (const table of PRIVATE_TABLES) {
       expect(await count(table)).toBe(0);
       expect((await client.query(`delete from ${table}`)).rowCount).toBe(0);
     }
     expect(await rejection(PLAN, ["00000000-0000-4000-8000-0000000000d2", ANNE])).toBe("42501");
     expect(await rejection(COOK, [ANNE, DISH, FINGERPRINT])).toBe("42501");
+  });
+
+  it("sletter notatet når matlagingen angres, og lagrer aldri et tomt notat", async () => {
+    await fillTables();
+    expect(await rejection("update dish_feedback set taste = null")).toBe("23514");
+    await client.query("delete from preparations");
+    expect(await count("dish_feedback")).toBe(0);
   });
 
   it("lar ingen registrere en annens planlagte rett som sin egen", async () => {

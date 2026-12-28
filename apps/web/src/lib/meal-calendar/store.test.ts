@@ -26,6 +26,7 @@ const COOKED_ROW = {
   made_servings: null,
   eaten_servings: null,
   leftover_uses: [],
+  dish_feedback: null,
 };
 
 /** Kalenderen mot en database som svarer med `body`, og forespørslene den fikk. */
@@ -156,5 +157,31 @@ describe("lagringen av måltidskalenderen", () => {
       ...asSeen,
       locked: "eq.false",
     });
+  });
+
+  it("fører ingen statistikk før brukeren har slått det på", async () => {
+    const { calendar } = calendarWith([]);
+    expect(await calendar.settings()).toEqual({ tracksCooking: false, blockedRecipeIds: [] });
+  });
+
+  it("endrer bare notatet brukeren så, og sletter det når det tømmes", async () => {
+    const version = "00000000-0000-4000-8000-0000000000f1";
+    const { calendar, requests } = calendarWith([]);
+    const note = { minutes: 45, difficulty: null, taste: null };
+    expect(await calendar.saveFeedback(COOKED, version, note)).toMatchObject({
+      outcome: "changed",
+    });
+    const empty = { ...note, minutes: null };
+    expect(await calendar.saveFeedback(COOKED, version, empty)).toMatchObject({
+      outcome: "changed",
+    });
+    expect(requests.map(({ method }) => method)).toEqual(["PATCH", "DELETE"]);
+    for (const { url } of requests) {
+      expect(Object.fromEntries(url.searchParams)).toMatchObject({
+        user_id: `eq.${ANNE}`,
+        preparation_id: `eq.${COOKED}`,
+        version: `eq.${version}`,
+      });
+    }
   });
 });

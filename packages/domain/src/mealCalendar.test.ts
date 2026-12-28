@@ -7,6 +7,7 @@ import {
   canPlanOn,
   datesFrom,
   DEFAULT_MEAL,
+  feedbackKey,
   MealId,
   movesWhenCooked,
   reversedMoves,
@@ -63,7 +64,7 @@ describe("å flytte og bytte dag", () => {
     leftoversOf: null,
     ...change,
   });
-  const cooked = { id: "c", on: TUESDAY, used: 0 };
+  const cooked = { id: "c", on: TUESDAY, used: 0, feedback: null };
   const leftoversOf = { dishId: "gryte", date: TODAY, cooked: null, eaten: null };
   const pizza = dish("pizza", THURSDAY);
   const soup = dish("suppe", TUESDAY);
@@ -113,5 +114,19 @@ describe("å flytte og bytte dag", () => {
     expect(canMoveTo("2026-12-27", TODAY)).toBe(true);
     expect(canMoveTo("2026-11-26", TODAY)).toBe(false);
     expect(canMoveTo("2027-12-29", TODAY)).toBe(false);
+  });
+});
+
+describe("notatet etter matlagingen", () => {
+  const saved = { minutes: 30, difficulty: null, taste: null, version: "v1" };
+
+  it("starter på nytt når retten er registrert på nytt, endret eller tømt", () => {
+    const keys = [
+      feedbackKey("matlaging-1", null),
+      feedbackKey("matlaging-1", saved),
+      feedbackKey("matlaging-1", { ...saved, version: "v2" }),
+      feedbackKey("matlaging-2", null),
+    ];
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
