@@ -8,7 +8,12 @@ import {
 import { planReviewResolutions } from "./reviewResolutionPlan";
 import { numbersWithoutBasis } from "./quantityCrossCheck";
 import { Recipe } from "./recipe";
-import { checkSourceCorrection, sourceShare, type SourceCorrection } from "./sourceCorrection";
+import {
+  checkSourceCorrection,
+  isResolvedSourceShare,
+  sourceShare,
+  type SourceCorrection,
+} from "./sourceCorrection";
 
 const TS = "2026-12-28T06:00:00.000Z";
 const LATER = "2026-12-29T06:00:00.000Z";
@@ -164,6 +169,50 @@ const deviation = (linePosition: number, sourceText: string, extra: object = {})
     detectedAt: TS,
     ...extra,
   });
+
+describe("isResolvedSourceShare", () => {
+  const resolved = deviation(0, HALF_BROTH, { status: "resolved" });
+  const corrected = (displayQuantity: number, displayUnit = "ml") => ({
+    sourceLines: [...BROTH_LINE.sourceLines, HALF_BROTH],
+    displayQuantity,
+    displayUnit,
+  });
+
+  // 2 cups × 236,6 ml = 473 ml, og halvparten er 237 ml.
+  it("godtar halvparten av kildens mengde når avviket er løst", () => {
+    expect(isResolvedSourceShare(corrected(237), [resolved])).toBe(true);
+  });
+
+  it.each([
+    ["et annet tall", corrected(300)],
+    ["en fjerdedel, altså delt to ganger", corrected(118)],
+    ["samme tall i en annen enhet", corrected(237, "g")],
+    ["en linje uten kildens ord om andelen", { ...corrected(237), sourceLines: ["2 cups"] }],
+  ])("avviser %s", (_name, line) => {
+    expect(isResolvedSourceShare(line, [resolved])).toBe(false);
+  });
+
+  it("avviser riktig tall uten et løst avvik, så modellen ikke kan dele en mengde selv", () => {
+    expect(isResolvedSourceShare(corrected(237), [])).toBe(false);
+    expect(isResolvedSourceShare(corrected(237), [deviation(0, HALF_BROTH)])).toBe(false);
+    expect(
+      isResolvedSourceShare(corrected(237), [{ ...resolved, kind: "ill_defined_quantity" }]),
+    ).toBe(false);
+  });
+
+  // En tredjedel av 100 g er 33 g, og av 2 ss er 0,67 ss. Avrundingen skal ikke gjøre dem ukjente.
+  it.each([
+    ["100 g butter", 33, "g", true],
+    ["100 g butter", 34, "g", false],
+    ["2 tbsp butter", 0.67, "ss", true],
+    ["2 tbsp butter", 0.7, "ss", false],
+  ])("«%s» og «one third of»: %d %s gir %s", (source, displayQuantity, displayUnit, expected) => {
+    const words = "Use one third of the butter.";
+    const issue = { ...resolved, context: { sourceText: words, sourceLines: [source] } };
+    const line = { sourceLines: [source, words], displayQuantity, displayUnit };
+    expect(isResolvedSourceShare(line, [issue])).toBe(expected);
+  });
+});
 
 describe("correct_from_source i planen", () => {
   const plan = (

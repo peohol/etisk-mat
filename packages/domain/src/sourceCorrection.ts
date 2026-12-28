@@ -2,6 +2,7 @@ import { z } from "zod";
 import { numbersWithoutBasis, quantityFoundInText } from "./quantityCrossCheck";
 import { FRACTION_CHARS, readLeadingNumber } from "./quantityNotation";
 import type { RecipeIngredient } from "./recipe";
+import type { ReviewIssue } from "./reviewIssue";
 import { DisplayUnit } from "./units";
 
 /**
@@ -71,6 +72,13 @@ export type SourceQuantityBasis =
       displayUnit: string;
     };
 
+/** Gram og milliliter lagres som hele tall, andre enheter med to desimaler. */
+const roundsToWhole = (unit: string): boolean => unit === "g" || unit === "ml";
+
+/** Andelen av en mengde, avrundet slik den lagres på linjen. */
+const shareOf = (quantity: number, factor: number, unit: string): number =>
+  roundsToWhole(unit) ? Math.round(quantity * factor) : Number((quantity * factor).toFixed(2));
+
 /**
  * Følger den nye mengden av kildens ord? Enten står den der, eller så oppgir ordene en andel av mengden
  * linjen har nå, og forslaget er nøyaktig det koden regner ut. Linjens mengde må selv stå i kildelinjen, så
@@ -98,9 +106,7 @@ export function sourceQuantityBasis(
       problem: `Kildens ord oppgir en andel, men linjens mengde (${fromQuantity} ${displayUnit}) står ikke i kildelinjen, så andelen kan ikke regnes ut.`,
     };
   }
-  const exact = fromQuantity * share.factor;
-  const displayQuantity =
-    displayUnit === "g" || displayUnit === "ml" ? Math.round(exact) : Number(exact.toFixed(2));
+  const displayQuantity = shareOf(fromQuantity, share.factor, displayUnit);
   if (proposed.displayUnit !== displayUnit || proposed.displayQuantity !== displayQuantity) {
     return {
       problem: `Kilden sier «${share.words}», og ${fromQuantity} ${displayUnit} blir da ${displayQuantity} ${displayUnit}. Oppgi displayQuantity ${displayQuantity} og displayUnit ${displayUnit}.`,
@@ -164,9 +170,55 @@ export function checkSourceCorrection(
  * Linjen med kildens ord blant kildelinjene, når mengden bygger på dem. Da ser senere kontroller hvorfor
  * mengden ikke er kildelinjens egen. Ren funksjon.
  */
-export function withSourceText(line: RecipeIngredient, sourceText: string): RecipeIngredient {
+export function withSourceText<Line extends Pick<RecipeIngredient, "sourceLines">>(
+  line: Line,
+  sourceText: string,
+): Line {
   const sourceLines = line.sourceLines ?? [];
   return sourceLines.some((item) => item.includes(sourceText))
     ? line
     : { ...line, sourceLines: [...sourceLines, sourceText] };
+}
+
+/**
+ * Mengdene som kan ha gitt `displayQuantity` etter avrunding i {@link shareOf}: hele gram og milliliter,
+ * ellers kvarte («1,25 ss»).
+ */
+function quantitiesBeforeShare(displayQuantity: number, factor: number, unit: string): number[] {
+  const [step, rounding] = roundsToWhole(unit) ? [1, 0.5] : [0.25, 0.005];
+  const first = Math.ceil((displayQuantity - rounding) / factor / step);
+  const last = Math.floor((displayQuantity + rounding) / factor / step);
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => (first + i) * step).filter(
+    (quantity) => shareOf(quantity, factor, unit) === displayQuantity,
+  );
+}
+
+/** Det et registrert avvik sier om linjen: kildens ord, og kildelinjene slik de var før rettingen. */
+const RegisteredDeviation = z.object({ sourceText: z.string(), sourceLines: z.array(z.string()) });
+
+/**
+ * Er linjens mengde andelen koden regnet ut da et registrert avvik ble løst (#881)? «2 cups» og «half and
+ * half» gir 237 ml, som ikke står i noen av kildelinjene. Bare et løst avvik med de samme kildelinjene og
+ * ordene gir grunnlag: ellers kunne modellen delt en mengde på egen hånd uten kontroll. Ren funksjon.
+ */
+export function isResolvedSourceShare(
+  line: CorrectableLine,
+  issues: readonly Pick<ReviewIssue, "kind" | "status" | "context">[],
+): boolean {
+  const { displayQuantity, displayUnit } = line;
+  if (!displayQuantity || !displayUnit) return false;
+  return issues.some(({ kind, status, context }) => {
+    const deviation = RegisteredDeviation.safeParse(context);
+    if (kind !== "source_deviation" || status !== "resolved" || !deviation.success) return false;
+    const { sourceText, sourceLines } = deviation.data;
+    const corrected = withSourceText({ sourceLines }, sourceText).sourceLines;
+    const share = sourceShare(sourceText);
+    return (
+      share !== null &&
+      JSON.stringify(line.sourceLines) === JSON.stringify(corrected) &&
+      quantitiesBeforeShare(displayQuantity, share.factor, displayUnit).some((quantity) =>
+        quantityFoundInText(sourceLines, { displayQuantity: quantity, displayUnit }),
+      )
+    );
+  });
 }
