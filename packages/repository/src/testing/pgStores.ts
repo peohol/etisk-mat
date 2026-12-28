@@ -284,6 +284,8 @@ function toRecipeLine(row: RecipeIngredientDbRow): RecipeIngredientRow {
     sub_recipe_id: row.sub_recipe_id,
     counted_unit: row.counted_unit,
     form: row.form,
+    edible_fraction: row.edible_fraction,
+    edible_fraction_food_id: row.edible_fraction_food_id,
   };
 }
 

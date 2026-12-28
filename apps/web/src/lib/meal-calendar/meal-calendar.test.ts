@@ -31,6 +31,8 @@ describe("rettene i kalenderen", () => {
     recipeId: "rec-falafel",
     locked: false,
     cooked: null,
+    portions: { servings: null, eating: null, leftovers: [] },
+    leftoversOf: null,
   };
 
   it("sier fra når oppskriften ikke lenger er synlig, i stedet for å skjule retten", () => {
@@ -55,10 +57,12 @@ describe("kalenderen på forsiden", () => {
     recipeId: "rec-falafel",
     locked: false,
     cooked: null,
-    recipe: { slug: "falafel", title: "Falafel" },
+    portions: { servings: null, eating: null, leftovers: [] },
+    leftoversOf: null,
+    recipe: { slug: "falafel", title: "Falafel", servings: 4 },
     ...change,
   });
-  const cooked = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY };
+  const cooked = { id: "00000000-0000-4000-8000-0000000000c1", on: TODAY, used: 0 };
 
   it("har ingenting å vise uten en rett i dag eller en som gjenstår", () => {
     expect(frontPageDishes([], TODAY)).toBeNull();

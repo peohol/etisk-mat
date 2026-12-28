@@ -314,6 +314,8 @@ export interface GapPort {
           nutrientsPer100g: Record<string, number | null>;
           /** Kildens mål med vekt («1 dl = 55 g»). */
           portions: string[];
+          /** Hvor mange prosent av varen som spises. Null = ikke oppgitt. */
+          ediblePercent: number | null;
         }>;
       }
     | { ok: false; code: "unavailable"; message: string }

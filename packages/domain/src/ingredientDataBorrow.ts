@@ -2,7 +2,7 @@ import { canonicalizeIngredientRows, type IngredientIdentity } from "./ingredien
 import { z } from "zod";
 import { Id } from "./common";
 import type { EvidenceItem } from "./evidence";
-import { standInEdibleFraction } from "./ediblePrice";
+import { standInEdibleFraction } from "./edibleWeight";
 import { buildBorrowedNutritionEvidence, NutritionMatch } from "./enteredEvidence";
 
 /**

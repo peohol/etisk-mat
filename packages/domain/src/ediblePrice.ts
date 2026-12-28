@@ -1,13 +1,12 @@
 import { z } from "zod";
-import { hasPackageWeightNote } from "./packageWeightNote";
 import type { PriceObservation } from "./priceSnapshot";
-import type { RecipeIngredient } from "./recipe";
 
 /**
  * Pris per spiselig kilo (issue #645). Mengdene i oppskriftene er spiselig vekt, mens butikkprisen for en
  * hel vare også gjelder skall, stein, skrell og bein. Derfor deles kiloprisen for en hel vare på
  * matvarens spiselige andel fra Matvaretabellen. Regelen står bare her og brukes av prisberegningen,
- * nettsiden og agentenes prisoppslag.
+ * nettsiden og agentenes prisoppslag. Oppgir oppskriften vekten med bein eller skall, regnes den om til
+ * spiselig vekt først (`lineEdibleWeight`).
  */
 
 /**
@@ -45,15 +44,6 @@ export function ediblePriceFactor(input: {
   if (itemForm === undefined) return { factor: 1, gap: "missing_item_form" };
   if (edibleFraction === undefined) return { factor: 1, gap: "missing_edible_fraction" };
   return { factor: 1 / edibleFraction };
-}
-
-/**
- * Spiselig andel når matvaren er en stedfortreder for ingrediensen (datalån eller hentet rad). Andelen er
- * et forhold, som tettheten, og kan brukes. Unntaket er 100 %: en stedfortreder kan være en annen
- * bearbeiding (frossen, tørket, renset), og sier da ingenting om skall og stein på ingrediensen selv.
- */
-export function standInEdibleFraction(edibleFraction: number | undefined): number | undefined {
-  return edibleFraction === 1 ? undefined : edibleFraction;
 }
 
 /** Kilopris per spiselig kilo: hovedtall og typisk spenn. */
@@ -111,32 +101,4 @@ export function bandItemForm(
   item: Pick<PriceObservation, "basis" | "itemForm">,
 ): PriceItemForm | undefined {
   return item.basis === "piece" ? "edible" : item.itemForm;
-}
-
-/** Ord for det som ikke spises, på norsk og engelsk (kildelinjene kan være engelske). */
-const INEDIBLE_NB = "(?:skall|skrell|skinn|stein|bein|ben)(?:et|en|er|ene)?";
-const INEDIBLE_EN = "(?:shell|skin|bone|peel|rind)s?";
-const INCLUDES_INEDIBLE = new RegExp(
-  `(?<![\\p{L}])(?:${[
-    `(?:med|inkludert|inkl\\.?|i)\\s+${INEDIBLE_NB}`,
-    "u(?:skrelte?|pillede?|rensede?|renset)",
-    `(?:with|including|in)\\s+(?:the\\s+|their\\s+)?${INEDIBLE_EN}`,
-    `${INEDIBLE_EN}[-\\s]on`,
-    "bone[-\\s]in",
-    "unpeeled",
-  ].join("|")})(?![\\p{L}])(?!\\s+(?:er\\s+)?(?:fjernet|removed))`,
-  "iu",
-);
-
-/**
- * Sier oppskriften uttrykkelig at vekten er med skall, stein eller bein («1 kg reker med skall»)? Da er
- * vekten det man kjøper, og prisen skal ikke rettes. Gjelder bare linjer med oppgitt vekt eller volum;
- * «1 stk» regnes om med Matvaretabellens stykkvekt, og vekten av en vanlig norsk pakke er alltid spiselig
- * vekt, så de er uten skall.
- */
-export function lineWeightIncludesInedible(line: RecipeIngredient): boolean {
-  if (line.canonicalQuantity === undefined || hasPackageWeightNote(line)) return false;
-  return [line.note, line.form, line.condition, ...(line.sourceLines ?? [])].some(
-    (text) => text !== undefined && INCLUDES_INEDIBLE.test(text),
-  );
 }

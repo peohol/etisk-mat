@@ -66,5 +66,4 @@ består inntil web-appen er migrert; nye konsumenter skal bruke `recipeScoresV1`
 
 - Migrere web-appens oppskriftsvisning til `recipeScoresV1`.
 - Tilberedningskorreksjon via agentvurdering (med egen metodikk-godkjenning).
-- Spiselig andel (skall/bein) i masse-grunnlaget.
 - Pris/tilgjengelighet på rett-nivå (egne fakta-lag finnes; skår-metodikk ikke foreslått ennå).

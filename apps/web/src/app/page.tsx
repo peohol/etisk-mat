@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { addDays } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { CalendarNotices } from "@/components/calendar/CalendarNotices";
 import { TodaysDishes } from "@/components/calendar/TodaysDishes";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
-import { todayInNorway } from "@/lib/meal-calendar/dates";
+import { LEFTOVER_LOOKBACK_DAYS, todayInNorway } from "@/lib/meal-calendar/dates";
 import { frontPageDishes, loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
@@ -64,7 +66,7 @@ export default async function HomePage() {
     loadVisibleRecipeListItems(),
     isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
     loadPreferences(),
-    loadPlannedDishes(today, DAYS_SHOWN),
+    loadPlannedDishes(addDays(today, -LEFTOVER_LOOKBACK_DAYS), LEFTOVER_LOOKBACK_DAYS + DAYS_SHOWN),
   ]);
   const calendar = planned && frontPageDishes(toCalendarDishes(planned, items), today);
   // Alle synlige som listeelementer (med ekte vurderinger + allergener + miniatyrbilde), sortert
@@ -76,7 +78,12 @@ export default async function HomePage() {
   const serverInitial = toServerPreferences(userPrefs);
   return (
     <div className="emd-page">
-      {calendar ? <TodaysDishes {...calendar} today={today} /> : null}
+      {planned ? (
+        // Beskjeden må overleve at det siste i kalenderen er registrert og kortet forsvinner.
+        <CalendarNotices>
+          {calendar ? <TodaysDishes {...calendar} today={today} /> : null}
+        </CalendarNotices>
+      ) : null}
       <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
         <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>
         <p className="emd-hero__lede" style={{ maxWidth: 640 }}>

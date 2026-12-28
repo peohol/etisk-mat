@@ -7,6 +7,7 @@ import {
   equipmentMentionedInText,
   isEquipmentMentioned,
 } from "./equipment";
+import { needsEdibleWeightDecision } from "./edibleWeight";
 import type { CanonicalizationLineMatch } from "./ingredientCanonicalization";
 import type { Recipe, RecipeIngredient } from "./recipe";
 import { hasUndecidedServings, type ServingsOrigin } from "./recipeServings";
@@ -55,6 +56,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_weight: "Mangler vekt",
   missing_servings: "Kilden oppgir ikke antall porsjoner",
   missing_ingredient: "Ingrediens mangler på listen",
+  uncertain_edible_weight: "Uklart om vekten er med bein eller skall",
 };
 
 /** Kort, ferdig formulert grunn for publiseringsgatens blocker-liste (med linjenr. der relevant). */
@@ -236,6 +238,42 @@ export function detectMissingWeightReviewIssues(
           "Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
         ...(sourceLine !== undefined ? { context: { sourceLine } } : {}),
         detectedAt,
+      }),
+    ];
+  });
+}
+
+/**
+ * Vekter som kan være med bein eller skall (#868). Næring og klima gjelder det som spises, så en slik vekt
+ * må avgjøres før publisering: enten hvor mye av den som spises, eller at alt spises. En linje som alt er
+ * avgjort (`edibleWeight`), meldes ikke igjen. Eksempeldata publiseres aldri. Ren funksjon.
+ */
+export function detectUncertainEdibleWeightReviewIssues(
+  candidateId: string,
+  recipe: Pick<Recipe, "ingredients" | "isExampleData">,
+  ingredientsById: ReadonlyMap<string, Parameters<typeof needsEdibleWeightDecision>[1]>,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (recipe.isExampleData) return [];
+  return recipe.ingredients.flatMap((line, linePosition) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    if (ingredient === undefined || !needsEdibleWeightDecision(line, ingredient)) return [];
+    const { ingredientId, sourceLines } = line;
+    return [
+      buildLineIssue({
+        candidateId,
+        ingredientId,
+        linePosition,
+        kind: "uncertain_edible_weight",
+        explanation:
+          `Vekten av «${ingredient.canonicalName}» (${line.canonicalQuantity} g) kan være med bein eller skall. ` +
+          "Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
+        detectedAt,
+        context: {
+          ingredientName: ingredient.canonicalName,
+          statedGrams: line.canonicalQuantity,
+          ...(sourceLines ? { sourceLines } : {}),
+        },
       }),
     ];
   });

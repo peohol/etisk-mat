@@ -2,17 +2,25 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  assumedCookingDate,
   canHaveCookedOn,
   canMoveTo,
   canPlanOn,
+  cookingDay,
   DEFAULT_MEAL,
   DishMoves,
   MovedDishes,
   IsoDate,
   isUuid,
+  leftoverDays,
   movesWhenCooked,
+  Portions,
+  portionsAddUp,
   reversedMoves,
   SeenDish,
+  SeenPortions,
+  seenPortions,
+  usableLeftovers,
   type DishMove,
   type PlannedDish,
 } from "@etisk-mat/domain";
@@ -22,6 +30,7 @@ import { recipeSnapshot } from "@/lib/meal-calendar/snapshot";
 import {
   saveRecipeSnapshot,
   type ChangeOutcome,
+  type LeftoverUse,
   type MealCalendarStore,
 } from "@/lib/meal-calendar/store";
 import { publishedRecipeViews } from "@/lib/recipe-data";
@@ -36,8 +45,15 @@ export interface CalendarResult {
 /** Når det gikk bra: registreringen, så akkurat den kan angres. */
 export interface CookedResult extends CalendarResult {
   cookedId?: string;
+  /** Det som er registrert som laget og spist, så brukeren kan rette det. */
+  portions?: SeenPortions;
   /** Satt når retten var planlagt senere og ble flyttet til dagen den ble laget. */
   moved?: MovedWhenCooked;
+}
+
+/** Når det gikk bra: registreringen av restene, så den kan angres. */
+export interface LeftoverResult extends CalendarResult {
+  useId?: string;
 }
 
 export interface MovedWhenCooked {
@@ -56,6 +72,10 @@ const OUTCOME_ERRORS: Readonly<Record<ChangeOutcome, string | null>> = {
   taken: "Den samme retten ligger der alt.",
   fixed: "Retten er låst eller alt laget, så den kan ikke endres.",
 };
+const LEFTOVERS_TOO_FAR = "Restene kan bare legges på de fire dagene etter at retten er laget.";
+const LEFTOVERS_TAKEN =
+  "Retten ligger alt på en av dagene, eller du har spist rester av den da. Velg en annen dag.";
+const NOT_COOKED = "Merk først retten som laget. Da kan restene registreres.";
 const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
 
@@ -82,9 +102,15 @@ async function change<Result extends CalendarResult>(
   }
 }
 
-export async function planDish(slug: string, date: string): Promise<CalendarResult> {
+/** `servings` er med når brukeren har valgt et annet antall porsjoner enn oppskriften oppgir. */
+export async function planDish(
+  slug: string,
+  date: string,
+  servings?: number,
+): Promise<CalendarResult> {
   const day = IsoDate.safeParse(date);
-  if (!day.success) return { error: INVALID };
+  const chosen = Portions.shape.servings.safeParse(servings ?? null);
+  if (!day.success || !chosen.success) return { error: INVALID };
   return change(async (calendar) => {
     if (!canPlanOn(day.data, todayInNorway())) {
       return { error: "Velg en dag fra i dag og fremover." };
@@ -92,7 +118,7 @@ export async function planDish(slug: string, date: string): Promise<CalendarResu
     // Oppskriften slås opp blant dem brukeren kan se, så ingen andre id-er havner i kalenderen.
     const recipe = (await loadVisibleRecipeViews()).find((view) => view.slug === slug);
     if (!recipe) return { error: RECIPE_GONE };
-    await calendar.add({ date: day.data, meal: DEFAULT_MEAL, recipeId: recipe.id });
+    await calendar.add({ date: day.data, meal: DEFAULT_MEAL, recipeId: recipe.id, servings });
     return {};
   });
 }
@@ -115,7 +141,14 @@ export async function moveDishes(input: DishMove[]): Promise<CalendarResult> {
   if (!moves.success || !moves.data.every(({ to }) => canMoveTo(to, today))) {
     return { error: INVALID };
   }
-  return change(async (calendar) => toResult(await calendar.rearrange(moves.data)));
+  return change(async (calendar) => {
+    const [move, ...others] = moves.data;
+    const dish = others.length === 0 && move ? await calendar.find(move.id) : null;
+    if (move && dish?.leftoversOf && !leftoverDays(leftoverSourceDay(dish)).includes(move.to)) {
+      return { error: LEFTOVERS_TOO_FAR };
+    }
+    return toResult(await calendar.rearrange(moves.data));
+  });
 }
 
 /** Bytter ut retten med en annen oppskrift samme dag. */
@@ -165,8 +198,9 @@ export async function markCooked(
     const dish = await calendar.find(dishId);
     if (!dish) return { error: DISH_GONE };
     if (dish.recipeId !== recipeId) return { error: DISH_REPLACED };
+    if (dish.leftoversOf) return { error: INVALID };
     // Alt registrert, for eksempel fra en annen enhet: samme svar, og ingenting nytt lagres.
-    if (dish.cooked) return { cookedId: dish.cooked.id };
+    if (dish.cooked) return { cookedId: dish.cooked.id, portions: seenPortions(dish) };
     const recipe = (await publishedRecipeViews()).find((view) => view.id === dish.recipeId);
     const admin = createSupabaseAdminClient();
     if (!recipe || !admin) return { error: RECIPE_GONE };
@@ -184,7 +218,7 @@ export async function markCooked(
       await calendar.undoCooked(saved.cooked.id);
       return { error: DISH_REPLACED };
     }
-    return { cookedId: saved.cooked.id, moved };
+    return { cookedId: saved.cooked.id, portions: seenPortions(saved), moved };
   });
 }
 
@@ -198,6 +232,97 @@ export async function undoCooked(
   return change(async (calendar) => {
     await calendar.undoCooked(cookedId);
     if (moves.data.length > 0) await calendar.rearrange(reversedMoves(moves.data));
+    return {};
+  });
+}
+
+/** Dagen retten restene kommer fra, er laget eller skal lages. */
+const leftoverSourceDay = ({ leftoversOf, date }: PlannedDish): IsoDate =>
+  leftoversOf ? cookingDay(leftoversOf) : date;
+
+/** Lagrer hvor mye som lages og spises, og hvilke dager restene skal spises. */
+export async function setPortions(
+  seenInput: SeenPortions,
+  portionsInput: Portions,
+): Promise<CalendarResult> {
+  const seen = SeenPortions.safeParse(seenInput);
+  const portions = Portions.safeParse(portionsInput);
+  if (!seen.success || !portions.success) return { error: INVALID };
+  return change(async (calendar) => {
+    const dish = await calendar.find(seen.data.id);
+    if (!dish) return toResult("changed");
+    const used = dish.cooked?.used ?? 0;
+    const known = new Set(seen.data.leftovers.map(({ date }) => date));
+    const days = leftoverDays(cookingDay(dish));
+    const { leftovers } = portions.data;
+    if (
+      dish.leftoversOf ||
+      !portionsAddUp(portions.data, used) ||
+      new Set(leftovers.map(({ date }) => date)).size < leftovers.length
+    ) {
+      return { error: INVALID };
+    }
+    // Dagene brukeren alt hadde valgt, kan bli stående.
+    if (!leftovers.every(({ date }) => known.has(date) || days.includes(date))) {
+      return { error: LEFTOVERS_TOO_FAR };
+    }
+    const outcome = await calendar.setPortions(seen.data, portions.data);
+    return outcome === "taken" ? { error: LEFTOVERS_TAKEN } : toResult(outcome);
+  });
+}
+
+async function saveUse(calendar: MealCalendarStore, use: LeftoverUse): Promise<LeftoverResult> {
+  const { outcome, useId } = await calendar.useLeftovers(use);
+  // Alt registrert, for eksempel fra en annen enhet.
+  return outcome === "taken" ? {} : { ...toResult(outcome), useId };
+}
+
+/** Restene som lå på en dag, er spist. */
+export async function eatPlannedLeftovers(input: SeenDish): Promise<LeftoverResult> {
+  const seen = SeenDish.safeParse(input);
+  const today = todayInNorway();
+  if (!seen.success || !canHaveCookedOn(seen.data.date, today)) return { error: INVALID };
+  return change<LeftoverResult>(async (calendar) => {
+    const dish = await calendar.find(seen.data.id);
+    if (!dish?.leftoversOf || dish.date !== seen.data.date) return toResult("changed");
+    const { cooked, eaten } = dish.leftoversOf;
+    if (eaten) return {};
+    if (!cooked) return { error: NOT_COOKED };
+    // Ble retten laget senere enn restene var lagt på, er de spist i dag.
+    const on = dish.date < cooked.on ? today : assumedCookingDate(dish.date, today);
+    const servings = dish.portions.eating ?? 0;
+    return saveUse(calendar, { cookedId: cooked.id, dishId: dish.id, kind: "eaten", on, servings });
+  });
+}
+
+/** Rester som ikke var lagt på noen dag, er spist i dag eller kastet. `seenLeft` er antallet brukeren så. */
+export async function handleLeftovers(
+  dishId: string,
+  seenLeft: number,
+  kind: LeftoverUse["kind"],
+  servings: number,
+): Promise<LeftoverResult> {
+  if (
+    !isUuid(dishId) ||
+    !["eaten", "discarded"].includes(kind) ||
+    !Number.isInteger(servings) ||
+    servings < 1 ||
+    servings > seenLeft
+  ) {
+    return { error: INVALID };
+  }
+  return change<LeftoverResult>(async (calendar) => {
+    const today = todayInNorway();
+    const dish = await calendar.find(dishId);
+    if (!dish?.cooked || usableLeftovers(dish, today) !== seenLeft) return toResult("changed");
+    return saveUse(calendar, { cookedId: dish.cooked.id, kind, on: today, servings });
+  });
+}
+
+export async function undoLeftoverUse(useId: string): Promise<CalendarResult> {
+  if (!isUuid(useId)) return { error: INVALID };
+  return change(async (calendar) => {
+    await calendar.undoLeftoverUse(useId);
     return {};
   });
 }

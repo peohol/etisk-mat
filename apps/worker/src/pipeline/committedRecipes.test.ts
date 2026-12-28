@@ -5,7 +5,9 @@ import type { RecipeStep } from "@etisk-mat/domain";
 import {
   detectMissingServingsReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectUncertainEdibleWeightReviewIssues,
   ExtractedRecipe,
+  Ingredient,
   hasEstimatedQuantityNote,
   hasPackageWeightNote,
   inventedStepNumbers,
@@ -21,7 +23,7 @@ import {
   withoutEstimatedPieceMass,
   withSourceOptional,
 } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { ediblePartFor, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
 
@@ -32,19 +34,29 @@ import { describe, expect, it } from "vitest";
 const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.meta.url));
 
 /**
- * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: standardporsjon (pitabrød, loff), en andel
- * av en annen linje (mozzarella), og mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
+ * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: en andel av en annen linje (mozzarella), og
+ * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128). Standardporsjoner kjennes igjen av koden.
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-fersk-mozzarella",
-  "recipe-falafel: ing-mvt-pitabrod",
-  "recipe-gazpacho: ing-mvt-loff",
   "recipe-lasagne-etisk-mat: ing-mvt-miso",
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
 ];
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));
+
+/** Ingrediensene oppskriftene bruker: Matvaretabellen, og de pipelinen selv har opprettet. */
+const ingredientsById = new Map<string, Ingredient>([
+  ...matvaretabellenImport.ingredients.map((item) => [item.id, item] as const),
+  ...readdirSync(path.join(PIPELINE_DIR, "ingredients"))
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => {
+      const item = readJson(path.join(PIPELINE_DIR, "ingredients", file));
+      const parsed = Ingredient.parse(item);
+      return [parsed.id, parsed] as const;
+    }),
+]);
 
 const committed = readdirSync(path.join(PIPELINE_DIR, "recipes"))
   .filter((file) => file.endsWith(".json"))
@@ -112,7 +124,7 @@ describe("oppskriftene i køen (#674)", () => {
   });
 
   // En oppskrift som ble publisert før regelen kom, skal også ha saken, så agentene ser den og kan løse den.
-  it("har en åpen sak for hvert porsjonsanslag og hver linje uten mengde som ikke er avgjort", () => {
+  it("har en åpen sak for hvert porsjonsanslag og hver linje som ikke er avgjort", () => {
     const withoutCase = committed
       .filter(({ recipe }) => recipe.status === "published")
       .flatMap(({ candidateId, recipe, issues }) => {
@@ -121,11 +133,29 @@ describe("oppskriftene i køen (#674)", () => {
         return [
           ...detectMissingServingsReviewIssues(candidateId, recipe, detectedAt),
           ...detectRecipeShapeReviewIssues(candidateId, recipe.ingredients, detectedAt),
+          ...detectUncertainEdibleWeightReviewIssues(
+            candidateId,
+            recipe,
+            ingredientsById,
+            detectedAt,
+          ),
         ]
           .filter(({ id }) => !open.has(id))
           .map(({ kind, linePosition }) => `${recipe.id}: ${kind} ${linePosition ?? ""}`.trim());
       });
     expect(withoutCase).toEqual([]);
+  });
+
+  it("har bare spiselige andeler som står i Matvaretabellen (#868)", () => {
+    const wrong = committed.flatMap(({ recipe }) =>
+      recipe.ingredients.flatMap(({ ingredientId, edibleWeight }) => {
+        if (edibleWeight === undefined) return [];
+        const { foodId, fraction } = edibleWeight;
+        const expected = foodId === undefined ? 1 : ediblePartFor(foodId)?.fraction;
+        return expected === fraction ? [] : [`${recipe.id}: ${ingredientId}`];
+      }),
+    );
+    expect(wrong).toEqual([]);
   });
 
   it("viser linjer med mengde som valgfrie når kilden sier det (#769)", () => {
@@ -198,6 +228,8 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
         .map((position) => recipe.ingredients[position]!)
         // Anslått stekefett er regnet ut av koden etter en regel, og notatet sier det (ADR 0184 pkt. 13).
         .filter((line) => !hasEstimatedQuantityNote(line))
+        // Bare en godkjent løsning gir en standardporsjon, og skjemaet krever at mengden er porsjonen × antallet.
+        .filter((line) => line.gramPerServing === undefined)
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());

@@ -2439,3 +2439,75 @@ describe("feil ingrediens og manglende linje (#769, #787)", () => {
     expect(agentActionsForIssue(QUANTITY)).not.toContain("add_ingredient");
   });
 });
+
+describe("vekt oppgitt med bein (#868)", () => {
+  const BONE = issue("issue-bein", "uncertain_edible_weight");
+  const CHICKEN = {
+    ingredientId: "ing-kylling",
+    name: "Kylling",
+    displayQuantity: 1350,
+    displayUnit: "g",
+    canonicalGrams: 1350,
+    note: "uten skinn",
+    optional: false,
+    unspecifiedQuantity: false,
+    sourceLines: ["3 lbs (1350 g), chicken parts with skin removed"],
+  };
+  const start = (line: object = {}) => {
+    const context = setup({ ...CHICKEN, ...line }, [], [BONE]);
+    const propose = async (fields: object) => {
+      await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(BONE.issueId);
+      context.claim(task.id);
+      return dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_edible_weight", ...fields },
+          rationale: "Kilden sier «chicken parts», som selges med bein.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { ...context, propose, check };
+  };
+
+  it("koden slår opp andelen, og kontrolløren ser grammene før og etter", async () => {
+    const { propose, check, recorded } = start();
+    expect(agentActionsForIssue(BONE)).toEqual(["set_edible_weight"]);
+    expect(await propose({ lookupKey: "mvt:03.332" })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: { structuredPayload: { fraction: 0.74, foodId: "03.332" } },
+      // 1350 × 0,74 = 999
+      edibleWeight: { statedGrams: 1350, edibleGrams: 999, ediblePercent: 74 },
+    });
+    expect(recorded).toEqual([]);
+  });
+
+  it("vekten kan også være uten bein, så alt spises", async () => {
+    const { propose, check } = start();
+    expect(await propose({ allEdible: true })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: { structuredPayload: { fraction: 1 } },
+      edibleWeight: { edibleGrams: 1350 },
+    });
+  });
+
+  it("andelen må komme fra Matvaretabellen, og agenten kan ikke oppgi et tall", async () => {
+    const { propose, check } = start();
+    const refused: Array<[object, string]> = [
+      [{}, "invalid_input"],
+      [{ lookupKey: "mvt:03.332", allEdible: true }, "invalid_input"],
+      [{ lookupKey: "03.332" }, "invalid_lookup"],
+      [{ lookupKey: "mvt:99.999" }, "invalid_lookup"],
+      [{ lookupKey: "mvt:03.332", fraction: 0.9 }, "invalid_input"],
+    ];
+    for (const [fields, code] of refused) {
+      expect(await propose(fields)).toMatchObject({ ok: false, code });
+    }
+    expect(check()).toBeUndefined();
+    const withoutWeight = start({ canonicalGrams: undefined });
+    expect(await withoutWeight.propose({ allEdible: true })).toMatchObject({ code: "no_weight" });
+  });
+});

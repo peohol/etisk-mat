@@ -3,7 +3,10 @@
 import { useState } from "react";
 import {
   canPlanOn,
+  cookingDay,
   datesFrom,
+  leftoverDays,
+  leftoverTiming,
   moveTo,
   reversedMoves,
   swapDays,
@@ -17,25 +20,42 @@ import { lockDish, moveDishes, removeDish, replaceDish } from "@/app/kalender/ac
 import { formatDay, PLANNING_DAYS, relativeDay } from "@/lib/meal-calendar/dates";
 import type { CalendarDish } from "@/lib/meal-calendar/server";
 import { useCalendarEditor } from "./CalendarEditor";
+import { useAnnounce } from "./CalendarNotices";
+import { dishTitle } from "./dish-title";
 import { DishPicker, type DishChoice } from "./DishPicker";
+import { EditPortions } from "./EditPortions";
+import { CHECK_FIRST } from "./StorageAdvice";
 import { useCalendarAction } from "./useCalendarAction";
 
-type View = "menu" | "move" | "replace";
+type View = "menu" | "move" | "replace" | "portions";
 
-const TITLES: Readonly<Record<View, string>> = {
+type Titles = Readonly<Record<Exclude<View, "portions">, string>>;
+
+const TITLES: Titles = {
   menu: "Endre retten",
   move: "Når vil du lage retten?",
   replace: "Velg en annen rett",
 };
+const LEFTOVER_TITLES: Titles = {
+  ...TITLES,
+  menu: "Endre restene",
+  move: "Når vil du spise restene?",
+};
 
-const titleOf = (dish: CalendarDish) => dish.recipe?.title ?? "Retten";
-
-/** «Endre» på en planlagt rett: flytt den, bytt den ut, lås den eller ta den bort. */
+/** «Endre» på en planlagt rett: porsjoner, flytting, bytte og låsing. Rester kan bare flyttes og tas bort. */
 export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }) {
   const [view, setView] = useState<View | null>(null);
-  const { announce } = useCalendarEditor();
-  const { pending, error, run } = useCalendarAction();
+  const { usualEating } = useCalendarEditor();
+  const announce = useAnnounce();
+  const { pending, run } = useCalendarAction();
   const close = () => setView(null);
+  /** Er retten flyttet i mellomtiden, forsvinner arket med raden. Derfor vises feilen i beskjeden nederst. */
+  const onError = (text: string) => {
+    close();
+    announce({ text });
+  };
+  const { recipe, leftoversOf } = dish;
+  const title = dishTitle(dish);
   const seen: SeenDish = { id: dish.id, recipeId: dish.recipeId, date: dish.date };
 
   const move = (moves: DishMove[], text: string) =>
@@ -44,16 +64,18 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
         close();
         announce({ text, undo: () => moveDishes(reversedMoves(moves)) });
       },
+      onError,
     });
   const replace = (choice: DishChoice) =>
     run(() => replaceDish(seen, choice.id), {
       onSuccess: () => {
         close();
         announce({
-          text: `${titleOf(dish)} er byttet ut med ${choice.title}.`,
+          text: `${title} er byttet ut med ${choice.title}.`,
           undo: () => replaceDish({ ...seen, recipeId: choice.id }, dish.recipeId),
         });
       },
+      onError,
     });
 
   return (
@@ -61,25 +83,35 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
       <button
         type="button"
         className="em-linkbtn emd-dish__small"
-        aria-label={`Endre ${titleOf(dish)}`}
+        aria-label={`Endre ${title}`}
         onClick={() => setView("menu")}
       >
         Endre
       </button>
-      {view ? (
+      {view === "portions" && recipe ? (
+        <EditPortions
+          dish={{ ...dish, recipe }}
+          today={today}
+          usualEating={usualEating}
+          onClose={close}
+        />
+      ) : view && view !== "portions" ? (
         <Sheet
-          title={TITLES[view]}
-          subtitle={`${titleOf(dish)}, ${formatDay(dish.date)}`}
+          title={(leftoversOf ? LEFTOVER_TITLES : TITLES)[view]}
+          subtitle={`${title}, ${formatDay(dish.date)}`}
           onClose={close}
           centered={view !== "replace"}
         >
-          {error ? (
-            <p className="em-formerror" role="alert" style={{ marginBottom: 10 }}>
-              {error}
-            </p>
-          ) : null}
           {view === "menu" ? (
             <ul className="emd-choices" aria-busy={pending}>
+              {recipe && !leftoversOf ? (
+                <MenuItem
+                  icon="portions"
+                  label="Porsjoner og rester"
+                  disabled={pending}
+                  onClick={() => setView("portions")}
+                />
+              ) : null}
               {dish.locked ? null : (
                 <>
                   <MenuItem
@@ -88,7 +120,7 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
                     disabled={pending}
                     onClick={() => setView("move")}
                   />
-                  {canPlanOn(dish.date, today) ? (
+                  {canPlanOn(dish.date, today) && !leftoversOf ? (
                     <MenuItem
                       icon="swap"
                       label="Bytt ut med en annen rett"
@@ -98,23 +130,32 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
                   ) : null}
                 </>
               )}
-              <MenuItem
-                icon={dish.locked ? "restart" : "check"}
-                label={dish.locked ? "Lås opp" : "Lås til denne dagen"}
-                hint={
-                  dish.locked
-                    ? "Da kan retten flyttes, byttes ut og fjernes igjen."
-                    : "Retten blir liggende, også når du lager noe annet denne dagen."
-                }
-                disabled={pending}
-                onClick={() => run(() => lockDish(seen, !dish.locked), { onSuccess: close })}
-              />
+              {leftoversOf ? null : (
+                <MenuItem
+                  icon={dish.locked ? "restart" : "check"}
+                  label={dish.locked ? "Lås opp" : "Lås til denne dagen"}
+                  hint={
+                    dish.locked
+                      ? "Da kan retten flyttes, byttes ut og fjernes igjen."
+                      : "Retten blir liggende, også når du lager noe annet denne dagen."
+                  }
+                  disabled={pending}
+                  onClick={() =>
+                    run(() => lockDish(seen, !dish.locked), { onSuccess: close, onError })
+                  }
+                />
+              )}
               {dish.locked ? null : (
                 <MenuItem
                   icon="close"
                   label="Fjern fra kalenderen"
+                  hint={
+                    dish.portions.leftovers.length > 0
+                      ? "Restene du har lagt på andre dager, fjernes også."
+                      : undefined
+                  }
                   disabled={pending}
-                  onClick={() => run(() => removeDish(seen), { onSuccess: close })}
+                  onClick={() => run(() => removeDish(seen), { onSuccess: close, onError })}
                 />
               )}
             </ul>
@@ -175,10 +216,15 @@ function DayChoices({
   const { ahead } = useCalendarEditor();
   // En rett fra i går kan ikke bytte plass: dagen som har vært, skal ikke få en ny rett.
   const canSwap = canPlanOn(dish.date, today);
+  const { leftoversOf } = dish;
+  const cookedOn = leftoversOf && cookingDay(leftoversOf);
+  const days = cookedOn
+    ? leftoverDays(cookedOn).filter((date) => canPlanOn(date, today))
+    : datesFrom(today, PLANNING_DAYS);
 
   return (
     <ul className="emd-choices" aria-busy={pending}>
-      {datesFrom(today, PLANNING_DAYS)
+      {days
         .filter((date) => date !== dish.date)
         .map((date) => {
           const ofTheDay = ahead.filter((other) => other.date === date);
@@ -186,7 +232,7 @@ function DayChoices({
           const partner = canSwap ? swapPartner(dish, ofTheDay) : null;
           const day = relativeDay(date, today);
           const moveHere = () =>
-            onMove([moveTo(dish, date)], `${titleOf(dish)} er flyttet til ${day}.`);
+            onMove([moveTo(dish, date)], `${dishTitle(dish)} er flyttet til ${day}.`);
           return (
             <li key={date}>
               <button
@@ -198,14 +244,17 @@ function DayChoices({
                     ? () =>
                         onMove(
                           swapDays(dish, partner),
-                          `${titleOf(dish)} og ${titleOf(partner)} har byttet dag.`,
+                          `${dishTitle(dish)} og ${dishTitle(partner)} har byttet dag.`,
                         )
                     : moveHere
                 }
               >
                 <span className="emd-choice__name">
                   {day === formatDay(date) ? day : `${day}, ${formatDay(date)}`}
-                  {partner ? <small>Bytt dag med {titleOf(partner)}</small> : null}
+                  {partner ? <small>Bytt dag med {dishTitle(partner)}</small> : null}
+                  {cookedOn && leftoverTiming(cookedOn, date) === "check" ? (
+                    <small>{CHECK_FIRST}</small>
+                  ) : null}
                 </span>
                 {already ? (
                   <span className="em-faint">Ligger her</span>

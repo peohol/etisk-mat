@@ -4,7 +4,8 @@
  */
 export const USER_OWNED_TABLES = [
   // Nyest først: mangler en tabell fordi migreringen ikke er kjørt ennå, stopper slettingen før noe er borte.
-  // `preparations` peker på `planned_dishes`.
+  // `leftover_uses` peker på `preparations`, som peker på `planned_dishes`.
+  "leftover_uses",
   "preparations",
   "planned_dishes",
   "user_ratings",
