@@ -139,6 +139,8 @@ under (samme recipeIngredientId, ingen utelatt, ingen ekstra). Hver avgjørelse 
 - ing-chiliflak: Chiliflak
 - ing-dijonsennep: Dijonsennep
 - ing-fersk-mozzarella: Fersk mozzarella
+- ing-frukt: Frukt
+- ing-gronnsakskraft: Grønnsakskraft
 - ing-hermetisk-sopp: Hermetisk sopp
 - ing-hvitvin: Hvitvin
 - ing-italiensk-krydder: Italiensk krydder
@@ -147,12 +149,14 @@ under (samme recipeIngredientId, ingen utelatt, ingen ekstra). Hver avgjørelse 
 - ing-kokt-ris: Ris
 - ing-krydder-til-stekt-ris: Krydderblanding til stekt ris
 - ing-kylling: Kylling
+- ing-laks: Laks
 - ing-limesaft: Limesaft
 - ing-lonnesirup: Lønnesirup
 - ing-mozzarella: Mozzarella
 - ing-notter: Nøtter
 - ing-oksekjott: Oksekjøtt
 - ing-pak-choi: Pak choi
+- ing-panko: Panko
 - ing-pasta: Pasta
 - ing-rodlok: Rødløk
 - ing-sjomat: Sjømat (blandet)
