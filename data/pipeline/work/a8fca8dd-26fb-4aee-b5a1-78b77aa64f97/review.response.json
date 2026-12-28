@@ -1,0 +1,24 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Kilden sier kyllingdeler uten skinn, men ikke om de er med bein. Alle 1350 g er regnet som rent kjøtt. Er delene med bein, er energien per porsjon, klimaavtrykket og kyllingens andel i skårene for høye."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Sukkerkulør er ikke med i skårene fordi vekten mangler. Mengden er ½ ts til fire porsjoner, så det betyr nesten ingenting for tallene."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd (omtrent 56) og etikk (omtrent 59) har lav til middels sikkerhet, 26 % og 49 %. Dyrevelferden avhenger nesten bare av kyllingen."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Løken er oppgitt i volum, så vekten bygger på en omregning og avhenger av hvor fint den er hakket."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

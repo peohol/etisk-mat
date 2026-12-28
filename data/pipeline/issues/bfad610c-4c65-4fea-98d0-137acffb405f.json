@@ -1,0 +1,82 @@
+{
+  "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+  "issues": [
+    {
+      "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-missing_weight-line3",
+      "kind": "missing_weight",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "ingredientId": "ing-mvt-squash",
+      "linePosition": 3,
+      "explanation": "«Squash» er ikke med i skårene: mengden er «711 ml», og vi vet ikke hvor mye volumet veier. Vekten må komme fra oppskriftens kilde eller en godkjent kilde, og skal ikke anslås.",
+      "context": {
+        "sourceLine": "2–3 cups chopped zucchini",
+        "reopenedAt": "2026-12-28T04:51:46.030Z"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T05:14:47.626Z"
+    },
+    {
+      "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-ill_defined_quantity-line16",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "ingredientId": "ing-kokt-ris",
+      "linePosition": 16,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-12-28T05:14:47.626Z",
+      "context": {
+        "reopenedAt": "2026-12-28T04:51:46.030Z"
+      }
+    },
+    {
+      "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-missing_environment-line10",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "ingredientId": "ing-mvt-gurkemeie",
+      "linePosition": 10,
+      "explanation": "Ingrediensen på linje 11 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-12-28T05:14:47.626Z",
+      "context": {
+        "reopenedAt": "2026-12-28T04:51:46.030Z"
+      }
+    },
+    {
+      "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-missing_price-line2",
+      "kind": "missing_price",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "ingredientId": "ing-gronnsakskraft",
+      "linePosition": 2,
+      "explanation": "Ingrediensen på linje 3 mangler prisdata. Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+      "status": "open",
+      "detectedAt": "2026-12-28T05:14:47.626Z",
+      "context": {
+        "reopenedAt": "2026-12-28T04:51:46.030Z"
+      }
+    },
+    {
+      "id": "issue-bfad610c-4c65-4fea-98d0-137acffb405f-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "bfad610c-4c65-4fea-98d0-137acffb405f",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 15,
+        "resolvedLines": 15,
+        "unresolvedMassLines": 1,
+        "reopenedAt": "2026-12-28T04:51:46.030Z"
+      },
+      "status": "open",
+      "detectedAt": "2026-12-28T05:14:47.626Z"
+    }
+  ]
+}

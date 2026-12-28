@@ -1,6 +1,6 @@
 {
   "id": "bfad610c-4c65-4fea-98d0-137acffb405f",
-  "status": "blocked_on_ingredients",
+  "status": "needs_review",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chickpea_stew",
@@ -16,11 +16,15 @@
     "run-1798433522742-c33aa0e3-a389-44d8-92fb-f0b26932a765",
     "run-1798433529249-d83cac9b-97fa-425c-ac54-3c5dde53405d",
     "run-1798433534801-8e050366-7c81-4fb4-8206-b51f2b9bcba6",
-    "run-1798433566001-f15855d7-6909-48fc-bbde-7df75146100b"
+    "run-1798433566001-f15855d7-6909-48fc-bbde-7df75146100b",
+    "22ca41da-f29b-4ca4-9891-1d213bed0688",
+    "53bef300-7409-4947-98fb-bdbaf7ec8233",
+    "run-1798434846730-d47cfa56-f9d4-4de5-93b6-497407d23188",
+    "run-1798434876375-99a7090a-abcc-48ee-830d-7edc5604bac0",
+    "run-1798434887625-fe13f85a-5700-4858-a38d-886adf400ad7"
   ],
-  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Grønnsakskraft mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
   "discoveredAt": "2026-12-28T04:19:58.612Z",
   "sourceRefetchedAt": "2026-12-28T04:51:46.030Z",
   "sourceCheckedAt": "2026-12-28T04:51:46.030Z",
-  "statusChangedAt": "2026-12-28T04:52:53.418Z"
+  "statusChangedAt": "2026-12-28T05:14:47.774Z"
 }
