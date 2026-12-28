@@ -19,7 +19,10 @@
         "optional": false,
         "sourceLines": [
           "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
-        ]
+        ],
+        "coating": {
+          "role": "coated"
+        }
       },
       {
         "ingredientId": "ing-panko",
@@ -30,7 +33,10 @@
         "optional": false,
         "sourceLines": [
           "1 cup panko breadcrumbs"
-        ]
+        ],
+        "coating": {
+          "role": "crumb"
+        }
       },
       {
         "ingredientId": "ing-mvt-olivenolje",
@@ -50,7 +56,10 @@
         "optional": false,
         "sourceLines": [
           "1 cup all-purpose flour"
-        ]
+        ],
+        "coating": {
+          "role": "flour"
+        }
       },
       {
         "ingredientId": "ing-mvt-salt",
@@ -61,7 +70,10 @@
         "optional": false,
         "sourceLines": [
           "1 tbsp salt"
-        ]
+        ],
+        "coating": {
+          "role": "flour_mix"
+        }
       },
       {
         "ingredientId": "ing-mvt-pepper",
@@ -73,11 +85,15 @@
         "form": "nykvernet",
         "sourceLines": [
           "1 tbsp freshly-ground black pepper"
-        ]
+        ],
+        "coating": {
+          "role": "flour_mix"
+        }
       },
       {
         "ingredientId": "ing-mvt-sitronsaft",
         "unspecifiedQuantity": true,
+        "unspecifiedAccepted": true,
         "note": "til å vende laksen i",
         "optional": false,
         "form": "nypresset",
@@ -462,7 +478,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-12-28T04:22:05.108Z",
-    "updatedAt": "2026-12-28T10:20:58.862Z"
+    "updatedAt": "2026-12-28T11:11:22.862Z"
   },
   "sourceIngredientLines": [
     "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed",

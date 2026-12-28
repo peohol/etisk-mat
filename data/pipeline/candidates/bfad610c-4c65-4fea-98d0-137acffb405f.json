@@ -1,6 +1,6 @@
 {
   "id": "bfad610c-4c65-4fea-98d0-137acffb405f",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chickpea_stew",
@@ -29,10 +29,14 @@
     "be83f5b2-17e3-4eb5-b860-6c77df998859",
     "run-1798441652226-f1cad9b4-ae5f-43df-9ccc-a03a22a8fd3f",
     "run-1798441669411-04b5f7c1-b4e4-4128-81c7-c3f917608e54",
-    "run-1798441690057-9462b3a9-5714-499c-aa77-0cba5efc748a"
+    "run-1798441690057-9462b3a9-5714-499c-aa77-0cba5efc748a",
+    "0993c33c-7703-4d08-ac01-0e108a075b68",
+    "run-1798456323484-b8645b03-3898-4a5e-a25e-f6c5fd9ea2ac",
+    "run-1798456330542-a407bfc9-d54e-4105-b606-b6fa95219099",
+    "run-1798456340508-137080d0-f33b-489b-8aec-c5dd244e5de7"
   ],
   "discoveredAt": "2026-12-28T04:19:58.612Z",
   "sourceRefetchedAt": "2026-12-28T04:51:46.030Z",
   "sourceCheckedAt": "2026-12-28T04:51:46.030Z",
-  "statusChangedAt": "2026-12-28T07:08:10.220Z"
+  "statusChangedAt": "2026-12-28T11:12:20.723Z"
 }

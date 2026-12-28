@@ -6,18 +6,18 @@
       "subjectId": "recipe-spro-ovnsbakt-laks-med-panko",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 66.1681534971049,
-      "confidence": 0.5436139178736314,
+      "value": 68.37070410575387,
+      "confidence": 0.543887448969435,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-28T10:20:44.019Z",
+      "computedAt": "2026-12-28T11:11:01.652Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 17.269868200660035,
-            "value": 49.34248057331439,
+            "contribution": 15.46896224940489,
+            "value": 44.19703499829969,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-a0ecf047182b-g-fiber",
@@ -101,12 +101,12 @@
               "ev-mvt-12-022-µg-selenium",
               "ev-mvt-12-111-µg-selenium"
             ],
-            "note": "Delskår 49.3/100 (rettens profil per 100 g: fiber 1.3178294573643412 g/100 g → 22.0/100; fiber 0.53 g/100 kcal → 17.8/100; protein 7.17 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 57.6/100); renormalisert andel 35 %"
+            "note": "Delskår 44.2/100 (rettens profil per 100 g: fiber 0.6504970685207079 g/100 g → 10.8/100; fiber 0.27 g/100 kcal → 9.1/100; protein 7.89 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 56.9/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 25.42870432210455,
-            "value": 72.65344092029872,
+            "contribution": 29.11592993622453,
+            "value": 83.1883712463558,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-db-a0ecf047182b-g-salt",
@@ -130,12 +130,12 @@
               "ev-mvt-12-022-kcal",
               "ev-mvt-12-111-kcal"
             ],
-            "note": "Delskår 72.7/100 (rettens profil per 100 g: salt 2.2965958881024604 g/100 g → −68.9, salt 5.11 g/porsjon → −80.0; mettet fett 1.8464442197505895 g/100 g → −18.5; tilsatt sukker 0.013313110886417257 g/100 g → −0.1; energitetthet 246.55156723963597 kcal/100 g → 81.8/100); renormalisert andel 35 %"
+            "note": "Delskår 83.2/100 (rettens profil per 100 g: salt 0.743847223920774 g/100 g → −22.3, salt 1.43 g/porsjon → −42.9; mettet fett 2.1010512083792836 g/100 g → −21.0; tilsatt sukker 0.015427643786579447 g/100 g → −0.1; energitetthet 238.5142020572559 kcal/100 g → 83.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 15.827181243972934,
-            "value": 79.13590621986467,
+            "contribution": 15.723717558433737,
+            "value": 78.61858779216868,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-db-a0ecf047182b-g-carbohydrate",
@@ -164,15 +164,15 @@
               "ev-mvt-12-022-g-saturated-fat",
               "ev-mvt-12-111-g-saturated-fat"
             ],
-            "note": "Delskår 79.1/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 9.2 % → 45.9; sukker/karbo 0.6 % → 99.4); fettkvalitet (mettet/totalt fett 14.4 % → 85.6/100)); renormalisert andel 20 %"
+            "note": "Delskår 78.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 8.8 % → 43.9; sukker/karbo 0.8 % → 99.2); fettkvalitet (mettet/totalt fett 14.3 % → 85.7/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 7.642399730367375,
-            "value": 76.42399730367374,
+            "contribution": 8.062094361690706,
+            "value": 80.62094361690706,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 76.4/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 76.4/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 80.6/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 80.6/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -318,78 +318,78 @@
       "subjectId": "recipe-spro-ovnsbakt-laks-med-panko",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 42.10480837895711,
-      "confidence": 0.6729773540693665,
+      "value": 40.013913361964995,
+      "confidence": 0.6892535600515124,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-28T10:20:44.019Z",
+      "computedAt": "2026-12-28T11:11:01.652Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 7.8772797727766495,
-            "value": 28.358207181995937,
+            "contribution": 7.089694814860535,
+            "value": 25.522901333497927,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-laks",
               "ev-pn-co2e-ing-panko",
               "ev-pn-co2e-ing-mvt-hvetemel"
             ],
-            "note": "Delskår 28.4/100 (rettens massevektede intensitet: 10.976128 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 25.5/100 (rettens massevektede intensitet: 12.212714 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 8.475964902160339,
-            "value": 50.85578941296203,
+            "contribution": 8.267726402862802,
+            "value": 49.60635841717682,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-laks",
               "ev-pn-land-ing-panko",
               "ev-pn-land-ing-mvt-hvetemel"
             ],
-            "note": "Delskår 50.9/100 (rettens massevektede intensitet: 7.406546 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 49.6/100 (rettens massevektede intensitet: 7.874111 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 5.403806388083964,
-            "value": 48.63425749275568,
+            "contribution": 5.1634871964485365,
+            "value": 46.471384768036835,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-fb-ecotox-ing-laks",
               "ev-agb-fb-ecotox-ing-panko",
               "ev-agb-ecotox-ing-mvt-hvetemel"
             ],
-            "note": "Delskår 48.6/100 (rettens massevektede intensitet: 82.558078 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 46.5/100 (rettens massevektede intensitet: 91.65001 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 1.6009590471276784,
-            "value": 14.408631424149107,
+            "contribution": 1.548689177930664,
+            "value": 13.938202601375977,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-laks",
               "ev-pn-watersc-ing-panko",
               "ev-pn-watersc-ing-mvt-hvetemel"
             ],
-            "note": "Delskår 14.4/100 (rettens massevektede intensitet: 39770.691922 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 13.9/100 (rettens massevektede intensitet: 40610.114045 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 13.444753946146703,
-            "value": 60.50139275766016,
+            "contribution": 12.87510888740058,
+            "value": 57.937989993302615,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-laks",
               "ev-deduce-bio-ing-panko",
               "ev-deduce-bio-ing-mvt-hvetemel"
             ],
-            "note": "Delskår 60.5/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 60.5/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            "note": "Delskår 57.9/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 57.9/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 5.302044322661778,
-            "value": 47.718398903956,
+            "contribution": 5.069206882461878,
+            "value": 45.6228619421569,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-laks",
@@ -399,7 +399,7 @@
               "ev-pn-po4e-ing-panko",
               "ev-pn-po4e-ing-mvt-hvetemel"
             ],
-            "note": "Delskår 47.7/100 (rettens massevektede intensitet: snitt av 54.343872 g SO2e/kg → 100 − 15·log2(1 + v/10) og 184.9561 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 45.6/100 (rettens massevektede intensitet: snitt av 59.73317 g SO2e/kg → 100 − 15·log2(1 + v/10) og 208.330232 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -438,29 +438,29 @@
       "subjectId": "recipe-spro-ovnsbakt-laks-med-panko",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 54.85265411774104,
+      "value": 47.513534066891125,
       "confidence": 0.28571428571428575,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-28T10:20:44.019Z",
+      "computedAt": "2026-12-28T11:11:01.652Z",
       "explanation": {
-        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 68.3 % av kaloriene og trekker skåren til 54.9/100.",
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 81.8 % av kaloriene og trekker skåren til 47.5/100.",
         "factors": [
           {
             "label": "Plantebaserte ingredienser",
-            "contribution": 0.31714645630971744,
+            "contribution": 0.18202290110158342,
             "value": 100,
-            "weight": 0.317146,
+            "weight": 0.182023,
             "evidenceIds": [],
-            "note": "kaloriandel 31.7 % × velferdsverdi 1,0 (plantebasert)"
+            "note": "kaloriandel 18.2 % × velferdsverdi 1,0 (plantebasert)"
           },
           {
             "label": "Laks",
-            "contribution": 0.42347932043411857,
+            "contribution": 0.5072777159508833,
             "value": 38.46,
-            "weight": 0.682854,
+            "weight": 0.817977,
             "evidenceIds": [],
-            "note": "kaloriandel 68.3 % × √(velferd 38.5/100) = 0.4235 (welfare@1.0.0, confidence 0.40)"
+            "note": "kaloriandel 81.8 % × √(velferd 38.5/100) = 0.5073 (welfare@1.0.0, confidence 0.40)"
           }
         ],
         "evidenceIds": [
@@ -483,37 +483,37 @@
       "subjectId": "recipe-spro-ovnsbakt-laks-med-panko",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 52.89686991346797,
-      "confidence": 0.4676958456342021,
+      "value": 49.902343628227676,
+      "confidence": 0.4716953031565241,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-28T10:20:44.019Z",
+      "computedAt": "2026-12-28T11:11:01.652Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 66.1681534971049,
-            "value": 66.1681534971049,
+            "contribution": 68.37070410575387,
+            "value": 68.37070410575387,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "66.2/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "68.4/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 42.10480837895711,
-            "value": 42.10480837895711,
+            "contribution": 40.013913361964995,
+            "value": 40.013913361964995,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "42.1/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "40.0/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
-            "contribution": 54.85265411774104,
-            "value": 54.85265411774104,
+            "contribution": 47.513534066891125,
+            "value": 47.513534066891125,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "54.9/100 (welfare-recipe@2.1.0), eksponent 0.35"
+            "note": "47.5/100 (welfare-recipe@2.1.0), eksponent 0.35"
           }
         ],
         "evidenceIds": [],

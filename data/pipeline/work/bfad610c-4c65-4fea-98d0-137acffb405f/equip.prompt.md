@@ -120,6 +120,7 @@ RecipeStep-skjemaet.
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
 - Avviker fra kilden (linje 3): Kilden sier i merknadene: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, så av de 2 koppene (474 ml) er halvparten kraft, 237 ml, og resten kokevann. Nytt steg 3 ber leseren spare kokevannet, og steg 6 bruker begge deler. Ellers er stegene uendret. Notatet sier hva som gjelder for ferdigkokte kikerter, der kilden bruker bare kraft. Kokevannet er ikke en egen ingrediens: det er vann fra kikertene linjen alt har med. Kontroll: Lest mot kildeteksten: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, og 2 cups = 474 ml, så kraften blir 474 ÷ 2 = 237 ml og kokevannet like mye. Notatet for ferdigkokte kikerter (474 ml ren kraft) følger av samme setning. Stegene er sammenlignet med dagens ti steg: nytt steg 3 står etter kokingen og før hakkingen, steg 6 har fått «og kokevannet», og de andre ni er ordrett uendret. Inndelingen i forberedelser og tilbereding lages på nytt ved neste kjøring, så den må sjekkes da, sammen med at de veiledede stegene sier 237 ml og ber leseren spare kokevannet før kikertene helles av.
+- Uklar/uspesifisert mengde (linje 17): Kilden sier bare «rice», til servering, uten mengde. Peder har avgjort at ris til servering uten mengde får én standardporsjon per person fra Matvaretabellen (regel 797a9a19). Matvaretabellen 05.212, langkornet ris, tørr: 1 porsjon = 55 g. 6 porsjoner × 55 g = 330 g tørr ris. Ingrediensen er tørr ris, så mengden gjelder før koking. Kontrollert uavhengig i #900. Kontroll: Kilden nevner ris til servering uten mengde og oppgir 6 porsjoner. Matvaretabellen 05.212 (langkornet ris, tørr) har porsjon = 55 g, så 6 × 55 = 330 g tørr ris. Ingrediensens egen rad er 05.212, og næring, klima og pris gjelder tørr ris, så grunnlaget er det samme. Regel 797a9a19 dekker linjen, og mengden er merket som anslag. Lavere miljøskår er rimelig: ris har høyere klimagassutslipp per kilo (4,45 kg CO2e) enn resten av retten (ca. 1,2) og mye knapphetsvektet vann. Etikk regnet av de andre skårene: 84,4, som i forhåndsvisningen.
 
 ## Oppskrift: Kikertgryte med squash og peanøttsmør
 Ingredienser (posisjon i klammer):
@@ -139,7 +140,7 @@ Ingredienser (posisjon i klammer):
   [13] 0.5 ts Pepper, kategori: krydder_urter
   [14] 1 ts Soyasaus (eller salt), kategori: sauser_smakstilsetninger
   [15] 2 ss Koriander (til pynt), kategori: krydder_urter
-  [16] Ris (til servering), kategori: korn
+  [16] 330 g Ris (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering), kategori: korn
 
 Fremgangsmåte (fritekst):
   1. Skyll de tørkede kikertene, og legg dem i vann i 12 timer.

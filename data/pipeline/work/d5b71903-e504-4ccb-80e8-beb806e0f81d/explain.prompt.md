@@ -20,22 +20,22 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 Sprø ovnsbakt laks med panko (4 porsjoner, 7 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 66.2/100 (confidence 54 %, health-recipe@1.3.0)
+### health = 68.4/100 (confidence 54 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 17.3, vekt 35 %); Uheldig næringsbelastning (bidrag 25.4, vekt 35 %); Makroprofil/forholdstall (bidrag 15.8, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.6, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 15.5, vekt 35 %); Uheldig næringsbelastning (bidrag 29.1, vekt 35 %); Makroprofil/forholdstall (bidrag 15.7, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 8.1, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Olivenolje, Sitronsaft. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 42.1/100 (confidence 67 %, environment-recipe@1.1.0)
+### environment = 40.0/100 (confidence 69 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 7.9, vekt 28 %); Arealbeslag (bidrag 8.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.4, vekt 11 %); Vannbruk (bidrag 1.6, vekt 11 %); Biodiversitet og avskoging (bidrag 13.4, vekt 22 %); Eutrofiering og forsuring (bidrag 5.3, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 7.1, vekt 28 %); Arealbeslag (bidrag 8.3, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 5.2, vekt 11 %); Vannbruk (bidrag 1.5, vekt 11 %); Biodiversitet og avskoging (bidrag 12.9, vekt 22 %); Eutrofiering og forsuring (bidrag 5.1, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Olivenolje, Sitronsaft. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 54.9/100 (confidence 29 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 68.3 % av kaloriene og trekker skåren til 54.9/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.3, vekt 32 %); Laks (bidrag 0.4, vekt 68 %)
+### welfare = 47.5/100 (confidence 29 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 81.8 % av kaloriene og trekker skåren til 47.5/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.2, vekt 18 %); Laks (bidrag 0.5, vekt 82 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Olivenolje, Sitronsaft.
 
-### ethics = 52.9/100 (confidence 47 %, ethics-recipe@2.0.0)
+### ethics = 49.9/100 (confidence 47 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 66.2, vekt 30 %); Miljø (rett) (bidrag 42.1, vekt 35 %); Dyrevelferd (rett) (bidrag 54.9, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 68.4, vekt 30 %); Miljø (rett) (bidrag 40.0, vekt 35 %); Dyrevelferd (rett) (bidrag 47.5, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Olivenolje, Sitronsaft.

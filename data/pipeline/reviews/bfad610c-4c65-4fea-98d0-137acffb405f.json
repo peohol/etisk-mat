@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "annet",
-        "detail": "Redaksjonens beskjed er fulgt: Linjen har 237 ml grønnsakskraft, og notatet sier at like mye kokevann skal med, og hva som gjelder for ferdigkokte kikerter. De veiledede stegene ber leseren ta vare på 237 ml av kokevannet før kikertene helles av, og bruker det sammen med kraften når løken kokes."
+        "detail": "Redaksjonens beskjeder er fulgt: Linjen har 237 ml grønnsakskraft, og de veiledede stegene ber leseren ta vare på 237 ml av kokevannet før kikertene helles av. Risen har fått 330 g tørr vekt, som er én vanlig porsjon per person for 6 personer."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Ris til servering har ingen mengde. Kilden kaller retten et fullt måltid når den serveres med ris, så energien per porsjon er for lav uten den. At risen ikke er med, står i forklaringen."
+        "detail": "Mengden ris er et anslag, ikke kildens tall. Risen er med i alle skårene, og en annen porsjonsstørrelse flytter særlig miljøskåren. At mengden er anslått, står både i notatet og i forklaringen."
       },
       {
         "category": "skjult_usikkerhet",
@@ -21,16 +21,12 @@
         "detail": "Squashen er oppgitt i volum, og vekten er lånt fra en annen matvare. Den avhenger også av hvor fint squashen er hakket."
       }
     ],
-    "requiredActions": [
-      "Fastsett hvor mye ris som hører til retten, eller avgjør at den skal stå uten mengde."
-    ],
+    "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Uklar/uspesifisert mengde (linje 17)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]

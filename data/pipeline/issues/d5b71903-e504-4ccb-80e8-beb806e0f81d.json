@@ -2,65 +2,6 @@
   "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
   "issues": [
     {
-      "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-uncertain_coating-line1",
-      "kind": "uncertain_coating",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-      "ingredientId": "ing-panko",
-      "linePosition": 1,
-      "explanation": "Maten ser ut til å vendes i «Panko», og mye av paneringen blir igjen. Næring og klima regnes av det som fester seg, så det må avgjøres hvilke linjer som er maten, melet og strøet.",
-      "context": {
-        "ingredientName": "Panko",
-        "lines": [
-          {
-            "ingredientId": "ing-laks",
-            "sourceLines": [
-              "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
-            ]
-          },
-          {
-            "ingredientId": "ing-panko",
-            "sourceLines": [
-              "1 cup panko breadcrumbs"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "sourceLines": [
-              "Olive oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-hvetemel",
-            "sourceLines": [
-              "1 cup all-purpose flour"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-salt",
-            "sourceLines": [
-              "1 tbsp salt"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-pepper",
-            "sourceLines": [
-              "1 tbsp freshly-ground black pepper"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-sitronsaft",
-            "sourceLines": [
-              "Freshly-squeezed lemon juice"
-            ]
-          }
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T10:21:10.648Z"
-    },
-    {
       "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-ill_defined_quantity-line2",
       "kind": "ill_defined_quantity",
       "severity": "blocker",
@@ -70,19 +11,7 @@
       "linePosition": 2,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T10:21:10.648Z"
-    },
-    {
-      "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-ill_defined_quantity-line6",
-      "kind": "ill_defined_quantity",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "d5b71903-e504-4ccb-80e8-beb806e0f81d",
-      "ingredientId": "ing-mvt-sitronsaft",
-      "linePosition": 6,
-      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
-      "status": "open",
-      "detectedAt": "2026-12-28T10:21:10.648Z"
+      "detectedAt": "2026-12-28T11:11:36.363Z"
     },
     {
       "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-source_deviation-line0",
