@@ -41,6 +41,7 @@ import {
   isBread,
   lineGrams,
   relativeQuantityReference,
+  standardPortionNote,
   standardServingPortion,
   statesMassOrVolume,
   UnspecifiedQuantityNote,
@@ -1124,7 +1125,7 @@ async function deriveQuantity(
   line: RecipeIssueRecipe["ingredients"][number] | undefined,
   proposal: Pick<
     Extract<ResolutionFields, { action: "set_quantity" }>,
-    "displayQuantity" | "displayUnit" | "cookingFat" | "relativeToPosition"
+    "displayQuantity" | "displayUnit" | "note" | "cookingFat" | "relativeToPosition"
   >,
 ): Promise<
   ActionResult | { rule: RuleRef; derived: DerivedQuantity; linePayload?: Record<string, unknown> }
@@ -1268,7 +1269,10 @@ async function deriveQuantity(
   return {
     rule: ruleRef,
     derived: { method: "standard_portion", ...amounts, sourceFoodName },
-    linePayload: { gramPerServing: portion.gramPerServing },
+    linePayload: {
+      gramPerServing: portion.gramPerServing,
+      note: standardPortionNote(proposal.note ?? line.note, sourceFoodName),
+    },
   };
 }
 

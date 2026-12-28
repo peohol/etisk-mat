@@ -69,7 +69,8 @@ regnes med i skårene.
    **Leseren ser at det er et anslag (tillegg 2026-12-28, #770).** Linjen får notatet «anslått mengde (kilden
    oppgir ingen), én vanlig porsjon per person» (`standardPortionNote`), så mengden vises med «ca.» på
    oppskriftssiden, i matlagingsmodus og til brukerens egen KI-agent. Linjene som fantes, er rettet i filene
-   og med migrasjon 20261228140000.
+   og med migrasjon 20261228140000. Er porsjonen hentet fra en tørr vare (ris, pasta, linser), sier notatet
+   «veid tørr», for kokt ris veier omtrent tre ganger så mye.
 9. **Relative mengder (tillegg 2026-12-10).** Svaret «La systemet regne ut» på regel 52df4004 gir
    `grants: ["relative_quantity"]` (migrasjon 20261210010000). Agenten foreslår `set_quantity` i gram med
    `relativeToPosition` (linjen mengden er regnet fra; lagres ikke på linjen). Koden leser selv både
