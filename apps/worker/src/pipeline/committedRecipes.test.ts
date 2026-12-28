@@ -34,13 +34,11 @@ import { describe, expect, it } from "vitest";
 const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.meta.url));
 
 /**
- * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: standardporsjon (pitabrød, loff), en andel
- * av en annen linje (mozzarella), og mengder repo-eier har satt selv (tzatziki, miso i ADR 0128).
+ * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: en andel av en annen linje (mozzarella), og
+ * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128). Standardporsjoner kjennes igjen av koden.
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-fersk-mozzarella",
-  "recipe-falafel: ing-mvt-pitabrod",
-  "recipe-gazpacho: ing-mvt-loff",
   "recipe-lasagne-etisk-mat: ing-mvt-miso",
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
@@ -230,6 +228,8 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
         .map((position) => recipe.ingredients[position]!)
         // Anslått stekefett er regnet ut av koden etter en regel, og notatet sier det (ADR 0184 pkt. 13).
         .filter((line) => !hasEstimatedQuantityNote(line))
+        // Bare en godkjent løsning gir en standardporsjon, og skjemaet krever at mengden er porsjonen × antallet.
+        .filter((line) => line.gramPerServing === undefined)
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());
