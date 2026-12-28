@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "All oljen i paneringen (2 ss) regnes som spist, selv om bare omtrent en tredel av blandingen fester seg til fisken. Det gir anslagsvis 17 g olje for mye, rundt 75 kcal per person, og trekker trolig helseskåren litt ned."
+      "detail": "Hvor mye av paneringen som fester seg, er et anslag (omtrent en tredel). Oljen i paneringen regnes nå med i samme andel. Blir mer av blandingen spist, blir det mer fett og energi enn vist."
     },
     {
       "category": "skjult_usikkerhet",
@@ -16,11 +16,11 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Dyrevelferd (omtrent 69) har 6 % sikkerhet, og etikk (omtrent 63) har 22 %. Det står i forbeholdene."
+      "detail": "Dyrevelferd (omtrent 61) har 6 % sikkerhet, og etikk (omtrent 62) har 22 %. Det står i forbeholdene."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Vekten av brødsmulene er lånt fra kavring, og hvor mye av paneringen som fester seg, er et anslag. Persillen er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
+      "detail": "Vekten av brødsmulene er lånt fra kavring. Persillen er oppgitt i volum, så vekten avhenger av hvor fint den er hakket."
     }
   ],
   "requiredActions": [],

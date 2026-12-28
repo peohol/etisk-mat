@@ -1,0 +1,167 @@
+{
+  "recipe": {
+    "id": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+    "title": "Ovnsbakt laks med chilisaus, ris og grønnsaker",
+    "slug": "ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+    "description": "Laks bakt i ovnen under en saus av crème fraîche og chili, med jasminris, gulrot og erter.",
+    "servings": 3,
+    "ingredients": [
+      {
+        "ingredientId": "ing-laks",
+        "displayQuantity": 250,
+        "displayUnit": "g",
+        "canonicalQuantity": 250,
+        "canonicalUnit": "g",
+        "note": "fersk eller tint",
+        "optional": false,
+        "form": "filet",
+        "sourceLines": [
+          "250 g Atlantic salmon fillet (fresh or thawed)"
+        ]
+      },
+      {
+        "ingredientId": "ing-kokt-ris",
+        "displayQuantity": 300,
+        "displayUnit": "ml",
+        "canonicalQuantity": 300,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "condition": "tørr",
+        "sourceLines": [
+          "3 dl (300 ml) uncooked jasmine rice"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "displayQuantity": 575,
+        "displayUnit": "ml",
+        "canonicalQuantity": 575,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "5.75 dl (575 ml) water"
+        ]
+      },
+      {
+        "ingredientId": "ing-creme-fraiche",
+        "displayQuantity": 100,
+        "displayUnit": "ml",
+        "canonicalQuantity": 100,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "1 dl (100 ml) crème fraîche"
+        ]
+      },
+      {
+        "ingredientId": "ing-sterk-chilisaus",
+        "displayQuantity": 50,
+        "displayUnit": "ml",
+        "canonicalQuantity": 50,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "sourceLines": [
+          "0.5 dl (50 ml) hot sauce"
+        ]
+      },
+      {
+        "ingredientId": "ing-mvt-gulrot",
+        "displayQuantity": 100,
+        "displayUnit": "g",
+        "canonicalQuantity": 100,
+        "canonicalUnit": "g",
+        "optional": false,
+        "form": "i staver",
+        "sourceLines": [
+          "100 g carrots"
+        ]
+      },
+      {
+        "ingredientId": "ing-frosne-erter",
+        "displayQuantity": 100,
+        "displayUnit": "g",
+        "canonicalQuantity": 100,
+        "canonicalUnit": "g",
+        "optional": false,
+        "condition": "frossen",
+        "sourceLines": [
+          "100 g frozen peas"
+        ]
+      }
+    ],
+    "equipment": [],
+    "preparationSteps": [
+      "Er laksen frossen, legger du den i pakken i vann på 40 °C til den er tint.",
+      "Skyll risen i kaldt vann, og la vannet renne av i en sil.",
+      "Skyll og skrell gulrøttene.",
+      "Del gulrøttene i fire like lange biter, og del hver bit i to på langs.",
+      "Tin ertene i en sil under rennende vann."
+    ],
+    "cookingSteps": [
+      "Forvarm ovnen til 170 °C over- og undervarme.",
+      "Ha risen og vannet i en kjele, rør om, og legg på lokk.",
+      "Kok opp på høy varme. Følg med, og skru ned til lav varme når det koker.",
+      "Kok risen i 20 minutter, til vannet er trukket inn og risen er mør.",
+      "Hell væsken av laksen, og legg laksen i en ildfast form.",
+      "Rør crème fraîche og sterk chilisaus sammen til en jevn saus.",
+      "Hell sausen over laksen, så den er helt dekket.",
+      "Stek laksen i ovnen i 15 minutter.",
+      "Server laksen med ris, gulrøtter og erter."
+    ],
+    "steps": [
+      "Er laksen frossen, legger du den i pakken i vann på 40 °C til den er tint.",
+      "Skyll risen i kaldt vann, og la vannet renne av i en sil.",
+      "Skyll og skrell gulrøttene.",
+      "Del gulrøttene i fire like lange biter, og del hver bit i to på langs.",
+      "Tin ertene i en sil under rennende vann.",
+      "Forvarm ovnen til 170 °C over- og undervarme.",
+      "Ha risen og vannet i en kjele, rør om, og legg på lokk.",
+      "Kok opp på høy varme. Følg med, og skru ned til lav varme når det koker.",
+      "Kok risen i 20 minutter, til vannet er trukket inn og risen er mør.",
+      "Hell væsken av laksen, og legg laksen i en ildfast form.",
+      "Rør crème fraîche og sterk chilisaus sammen til en jevn saus.",
+      "Hell sausen over laksen, så den er helt dekket.",
+      "Stek laksen i ovnen i 15 minutter.",
+      "Server laksen med ris, gulrøtter og erter."
+    ],
+    "source": {
+      "id": "srcmeta-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Salmon with Rice and Sauce",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Salmon_with_Rice_and_Sauce",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-12-28T21:26:57.513Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "categories": {
+      "meals": [
+        "middag"
+      ],
+      "servingRoles": [
+        "hovedrett"
+      ],
+      "dishTypes": [
+        "ovnsrett"
+      ]
+    },
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-12-28T21:27:18.411Z",
+    "updatedAt": "2026-12-28T21:28:36.033Z"
+  },
+  "sourceIngredientLines": [
+    "250 g Atlantic salmon fillet (fresh or thawed)",
+    "3 dl (300 ml) uncooked jasmine rice",
+    "5.75 dl (575 ml) water",
+    "1 dl (100 ml) crème fraîche",
+    "0.5 dl (50 ml) hot sauce",
+    "100 g carrots",
+    "100 g frozen peas"
+  ],
+  "candidateId": "0db662c0-01bc-418d-8916-6e3c229e7e0d"
+}

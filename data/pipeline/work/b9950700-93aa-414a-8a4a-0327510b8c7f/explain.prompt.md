@@ -20,22 +20,22 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 Ovnsbakt lysing med urter og pinjekjerner (2 porsjoner, 10 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 71.9/100 (confidence 38 %, health-recipe@1.3.0)
+### health = 74.1/100 (confidence 38 %, health-recipe@1.3.0)
   Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).
-  Delskårer: Gunstig næringstetthet (bidrag 17.4, vekt 35 %); Uheldig næringsbelastning (bidrag 31.5, vekt 35 %); Makroprofil/forholdstall (bidrag 15.9, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.1, vekt 10 %)
+  Delskårer: Gunstig næringstetthet (bidrag 18.6, vekt 35 %); Uheldig næringsbelastning (bidrag 32.4, vekt 35 %); Makroprofil/forholdstall (bidrag 15.8, vekt 20 %); Kostråd-samsvar (matgruppe) (bidrag 7.2, vekt 10 %)
   Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Sitronsaft, Olivenolje, Salat. | Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium. | Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen. | Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.
 
-### environment = 52.3/100 (confidence 48 %, environment-recipe@1.1.0)
+### environment = 54.1/100 (confidence 47 %, environment-recipe@1.1.0)
   Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 11.9, vekt 28 %); Arealbeslag (bidrag 7.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.7, vekt 11 %); Vannbruk (bidrag 2.8, vekt 11 %); Biodiversitet og avskoging (bidrag 15.4, vekt 22 %); Eutrofiering og forsuring (bidrag 8.0, vekt 11 %)
+  Delskårer: Klimagassutslipp (bidrag 11.9, vekt 28 %); Arealbeslag (bidrag 8.5, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 6.7, vekt 11 %); Vannbruk (bidrag 3.8, vekt 11 %); Biodiversitet og avskoging (bidrag 15.0, vekt 22 %); Eutrofiering og forsuring (bidrag 8.1, vekt 11 %)
   Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Sitronsaft, Olivenolje, Salat. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### welfare = 69.2/100 (confidence 6 %, welfare-recipe@2.1.0)
-  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 38.1 % av kaloriene og trekker skåren til 69.2/100.
-  Delskårer: Plantebaserte ingredienser (bidrag 0.6, vekt 62 %); Lysing (bidrag 0.1, vekt 26 %); Egg (bidrag 0.1, vekt 12 %)
+### welfare = 61.3/100 (confidence 6 %, welfare-recipe@2.1.0)
+  Rettens dyrevelferd (welfare-recipe@2.1.0): kalorivektet potensmiddel (r = 0,5). Animalske ingredienser står for 49.1 % av kaloriene og trekker skåren til 61.3/100.
+  Delskårer: Plantebaserte ingredienser (bidrag 0.5, vekt 51 %); Lysing (bidrag 0.1, vekt 33 %); Egg (bidrag 0.1, vekt 16 %)
   Forbehold: Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5). | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Sitronsaft, Olivenolje, Salat.
 
-### ethics = 63.5/100 (confidence 22 %, ethics-recipe@2.0.0)
+### ethics = 62.1/100 (confidence 22 %, ethics-recipe@2.0.0)
   Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).
-  Delskårer: Helse (rett) (bidrag 71.9, vekt 30 %); Miljø (rett) (bidrag 52.3, vekt 35 %); Dyrevelferd (rett) (bidrag 69.2, vekt 35 %)
+  Delskårer: Helse (rett) (bidrag 74.1, vekt 30 %); Miljø (rett) (bidrag 54.1, vekt 35 %); Dyrevelferd (rett) (bidrag 61.3, vekt 35 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Uten mengde i oppskriften, og derfor ikke med i skåren: Salt, Pepper, Sitronsaft, Olivenolje, Salat.

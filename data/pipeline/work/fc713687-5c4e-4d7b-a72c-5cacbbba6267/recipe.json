@@ -1,0 +1,157 @@
+{
+  "id": "recipe-frikadeller-av-kalv-og-svin",
+  "title": "Frikadeller av kalv og svin",
+  "slug": "frikadeller-av-kalv-og-svin",
+  "description": "Danske kjøttkaker av kalvekjøtt og svinekjøtt, stekt i smør.",
+  "servings": 4,
+  "servingsNotInSource": true,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kalvekjott",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "optional": false,
+      "form": "kvernet",
+      "sourceLines": [
+        "250 grams (about 0.5 lb) ground veal"
+      ]
+    },
+    {
+      "ingredientId": "ing-svinekjott",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "optional": false,
+      "form": "kvernet",
+      "sourceLines": [
+        "250 grams ground pork"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-egg",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "stort",
+      "optional": false,
+      "sourceLines": [
+        "1 large egg"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "finhakket",
+      "sourceLines": [
+        "1 onion, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-brodsmuler",
+      "displayQuantity": 178,
+      "displayUnit": "ml",
+      "canonicalQuantity": 178,
+      "canonicalUnit": "ml",
+      "note": "omtrent 20 % av volumet",
+      "optional": false,
+      "sourceLines": [
+        "20% by volume (about ¾ cup) of bread crumbs"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Pepper to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "sourceLines": [
+        "Salt to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true,
+      "form": "finhakket",
+      "sourceLines": [
+        "Minced garlic (optional)"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-persille",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false,
+      "form": "malt",
+      "sourceLines": [
+        "Ground parsley to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-smor",
+      "unspecifiedQuantity": true,
+      "note": "rikelig, til steking",
+      "optional": false,
+      "sourceLines": [
+        "Butter"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Finhakk løken, og eventuelt hvitløken."
+  ],
+  "cookingSteps": [
+    "Bland kalvekjøtt, svinekjøtt, egg, løk, brødsmuler, pepper, salt, hvitløk og persille i en bolle.",
+    "Form blandingen til små, flate kaker.",
+    "Stek kakene i rikelig med smør i en varm stekepanne, til de er gjennomstekt."
+  ],
+  "steps": [
+    "Finhakk løken, og eventuelt hvitløken.",
+    "Bland kalvekjøtt, svinekjøtt, egg, løk, brødsmuler, pepper, salt, hvitløk og persille i en bolle.",
+    "Form blandingen til små, flate kaker.",
+    "Stek kakene i rikelig med smør i en varm stekepanne, til de er gjennomstekt."
+  ],
+  "source": {
+    "id": "srcmeta-frikadeller-av-kalv-og-svin",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Frikadeller (Danish Meatballs)",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-28T21:15:13.750Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [
+    "dansk"
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T21:17:38.312Z",
+  "updatedAt": "2026-12-28T21:20:24.696Z"
+}

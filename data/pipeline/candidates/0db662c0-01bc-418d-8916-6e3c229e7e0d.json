@@ -1,0 +1,20 @@
+{
+  "id": "0db662c0-01bc-418d-8916-6e3c229e7e0d",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salmon_with_Rice_and_Sauce",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:salmon_with_rice_and_sauce",
+  "recipeId": "recipe-ovnsbakt-laks-med-chilisaus-ris-og-gronnsaker",
+  "submissionId": "1ab630bd-93f1-5ddd-89b2-4b31d16f214c",
+  "sourceTitle": "Cookbook:Salmon with Rice and Sauce",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798493234919-b90afd08-3554-4e5f-b17e-e8173ef52714",
+    "run-1798493238412-2d9d79a8-e45d-4097-a6b8-234f3fc4fa75",
+    "run-1798493242617-9ef098b6-1af2-4d2c-a3b0-db3b2dfe3209",
+    "run-1798493316033-5e1c958a-510b-4e70-ae2c-3177a8802c65"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Crème fraîche, Frosne erter mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T21:26:57.513Z",
+  "statusChangedAt": "2026-12-28T21:28:49.042Z"
+}

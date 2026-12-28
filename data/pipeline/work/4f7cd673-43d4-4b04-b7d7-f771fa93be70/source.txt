@@ -1,0 +1,52 @@
+{{Recipe summary
+| Category = Rice recipes
+| Servings = 1–2
+| Difficulty = 2
+}}
+
+{{recipe}} | [[Cookbook:Vegan cuisine|Vegan Cuisine]]
+
+This recipe serves 1 person as a main dish and 2 people as a side dish.
+
+== Ingredients ==
+* ½ [[Cookbook:Cup|cup]] (120 [[Cookbook:Gram|g]]) Basmati [[Cookbook:Rice|rice]]
+* 1 cup (240 g) [[Cookbook:Dice|diced]] firm [[Cookbook:Tofu|tofu]]
+* 2 [[Cookbook:Tablespoon|tbsp]] [[Cookbook:Olive oil|olive oil]]
+* 2 tbsp blanched slivered [[Cookbook:Almond|almonds]]
+* 2 tbsp [[Cookbook:Chopping|chopped]] [[Cookbook:Cashew|cashews]]
+* 1 tbsp [[Cookbook:Raisin|raisins]]
+* 1 [[Cookbook:Bay Leaf|bay leaf]]
+* 4 [[Cookbook:Pepper|peppercorns]]
+* 1-inch piece [[Cookbook:Cinnamon|cinnamon]] stick
+* 2 whole [[Cookbook:Clove|cloves]]
+* 2 cups (480 [[Cookbook:Milliliter|ml]]) water
+* [[Cookbook:Salt|Salt]] to taste
+
+== Procedure ==
+# Wash the rice with several changes of cold water. Drain. 
+# Add the water, bay leaf, peppercorns, cinnamon, cloves and salt and bring to a [[Cookbook:Boiling|boil]]. 
+# Reduce heat to medium low and cook covered for about 12 minutes until all the water has evaporated and the rice grains are tender yet separate. 
+# Heat the oil in a pan. 
+# Add the tofu and shallow-[[Cookbook:Frying|fry]] until for a few minutes on each side. 
+# Scoop out of the oil and set aside. 
+# To the same oil, add the nuts and the raisins and shallow-fry until the nuts are golden brown and the raisins have plumped up.
+# Remove from heat.
+# Turn the rice into a serving bowl and fluff gently with a fork. 
+# Fold in the tofu and the nuts gently and mix well. 
+# Serve hot.
+
+== Notes, tips, and variations ==
+* The whole spices are intended to be discarded, not eaten.
+
+[[Category:Recipes using tofu]]
+[[Category:Recipes using nuts and seeds]]
+[[Category:Recipes using rice]]
+[[Category:Boiled recipes]]
+[[Category:Side dish recipes]]
+[[Category:Vegan recipes]]
+[[Category:Recipes_with_metric_units]]
+[[Category:Recipes using almond]]
+[[Category:Recipes using bay leaf]]
+[[Category:Recipes using cashew]]
+[[Category:Recipes using cinnamon stick]]
+[[Category:Recipes using clove]]

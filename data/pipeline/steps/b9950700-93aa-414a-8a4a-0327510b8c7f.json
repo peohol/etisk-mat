@@ -172,7 +172,7 @@
         "id": "s-5",
         "order": 5,
         "kind": "prep",
-        "text": "Pisk egget lett i en dyp tallerken til egg.",
+        "text": "Pisk egget lett med en gaffel i en dyp tallerken til egg.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 7,

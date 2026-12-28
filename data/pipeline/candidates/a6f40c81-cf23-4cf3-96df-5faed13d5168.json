@@ -1,0 +1,20 @@
+{
+  "id": "a6f40c81-cf23-4cf3-96df-5faed13d5168",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Koshary_(Egyptian_Pasta_Salad_with_Rice_and_Lentils)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:koshary_(egyptian_pasta_salad_with_rice_and_lentils)",
+  "recipeId": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
+  "submissionId": "31eb4e4f-1c2b-5782-8d77-6374c7fc949d",
+  "sourceTitle": "Cookbook:Koshary (Egyptian Pasta Salad with Rice and Lentils)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798492560563-b5558744-4e63-4d38-bdd2-6115b1009576",
+    "run-1798492658290-d56c0a98-0604-467e-bd55-608a73ddc410",
+    "run-1798492702559-3dc7ee37-01bf-4ce3-aa70-daf932b1be87",
+    "run-1798492819435-85af4c06-3431-4416-ad51-ed5adde042f2"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Brune linser mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T21:15:13.867Z",
+  "statusChangedAt": "2026-12-28T21:20:33.986Z"
+}

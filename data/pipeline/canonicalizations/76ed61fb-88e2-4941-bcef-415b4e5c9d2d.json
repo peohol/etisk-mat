@@ -1,0 +1,111 @@
+{
+  "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-laks",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Oppdrettslaks eller annen fersk laks treffer «Laks».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-hvitvin",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-kremflote",
+      "decision": "match_existing",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Kilden skriver bare «cream». Fløten skal koke inn til en tykk saus, og «Kremfløte» er nærmest.",
+      "reviewFlags": [
+        "Kilden oppgir ikke fettprosenten i fløten"
+      ]
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-creme-fraiche",
+      "decision": "create_new",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Syrnet fløte. Finnes ikke blant kandidatene, og er en annen vare enn «Kremfløte» og «Yoghurt naturell».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-dill",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-pepperrot",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 8,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Svart pepper treffer «Pepper».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 10,
+      "ingredientId": "ing-pasta",
+      "decision": "match_existing",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Spagetti er en pastaform og treffer «Pasta».",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 11,
+      "ingredientId": "ing-mvt-sitron",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 12,
+      "ingredientId": "ing-mvt-dill",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare.",
+      "reviewFlags": []
+    }
+  ]
+}

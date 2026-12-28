@@ -1,0 +1,87 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-kalvekjott",
+      "decision": "create_new",
+      "proposedNameNb": "Kalvekjøtt",
+      "categories": [
+        "kjøtt"
+      ],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kvernet kalvekjøtt. «Oksekjøtt» er fra voksent storfe og er en annen vare.",
+      "aliasesToAdd": [
+        "veal"
+      ],
+      "reviewFlags": [
+        "Kvernet kjøtt; fettinnholdet er ikke oppgitt i kilden"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-svinekjott",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-svinekjott",
+      "mergeConfidence": 0.92,
+      "mergeReason": "Kvernet svinekjøtt treffer «Svinekjøtt».",
+      "stateNormalization": "kvernet",
+      "reviewFlags": [
+        "Kvernet kjøtt; fettinnholdet er ikke oppgitt i kilden"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-egg",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-egg",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk»."
+    },
+    {
+      "recipeIngredientId": "ing-brodsmuler",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-brodsmuler",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Pepper treffer «Pepper», hel eller malt."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-persille",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-persille",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Persille treffer «Persille». Mengden er etter smak."
+    },
+    {
+      "recipeIngredientId": "ing-smor",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-smor",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

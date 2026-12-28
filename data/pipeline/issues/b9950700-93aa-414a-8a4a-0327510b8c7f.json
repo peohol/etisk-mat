@@ -11,7 +11,7 @@
       "linePosition": 9,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T20:56:03.574Z"
+      "detectedAt": "2026-12-28T21:22:41.529Z"
     },
     {
       "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-ill_defined_quantity-line10",
@@ -23,18 +23,7 @@
       "linePosition": 10,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T20:56:03.574Z"
-    },
-    {
-      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-unused_equipment-gaffel",
-      "kind": "unused_equipment",
-      "severity": "warning",
-      "subjectType": "equipment",
-      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
-      "equipmentName": "Gaffel",
-      "explanation": "Utstyret «Gaffel» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
-      "status": "dismissed",
-      "detectedAt": "2026-12-28T20:56:03.574Z"
+      "detectedAt": "2026-12-28T21:22:41.529Z"
     },
     {
       "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-missing_welfare-line6",
@@ -46,91 +35,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-28T20:56:03.574Z"
-    },
-    {
-      "id": "issue-b9950700-93aa-414a-8a4a-0327510b8c7f-uncertain_coating-line0",
-      "kind": "uncertain_coating",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "b9950700-93aa-414a-8a4a-0327510b8c7f",
-      "ingredientId": "ing-brodsmuler",
-      "linePosition": 0,
-      "explanation": "Paneringen ble avgjort før olje blandet i strøet kunne merkes. Oljen i urtepaneringen teller derfor fullt ut, selv om det meste av strøet blir igjen. Avgjør alle linjene i paneringen på nytt, også det som ifølge stegene er blandet i strøet.",
-      "context": {
-        "ingredientName": "Brødsmuler",
-        "lines": [
-          {
-            "ingredientId": "ing-brodsmuler",
-            "sourceLines": [
-              "1 cup breadcrumbs"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-persille",
-            "sourceLines": [
-              "½ cup chopped herbs (e.g. parsley, tarragon, etc.)"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-pinjekjerner",
-            "sourceLines": [
-              "1 tablespoon pine nuts"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "sourceLines": [
-              "2 tablespoons avocado oil or olive oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-salt",
-            "sourceLines": [
-              "Salt to taste"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-pepper",
-            "sourceLines": [
-              "Pepper to taste"
-            ]
-          },
-          {
-            "ingredientId": "ing-lysing",
-            "sourceLines": [
-              "2 ea. (200 g) hake fillets"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-egg",
-            "sourceLines": [
-              "1 egg, beaten"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-sitronsaft",
-            "sourceLines": [
-              "Lemon juice"
-            ]
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "sourceLines": [
-              "a little oil"
-            ]
-          },
-          {
-            "ingredientId": "ing-salat",
-            "sourceLines": [
-              "dressed salad"
-            ]
-          }
-        ],
-        "reopenedAt": "2026-12-28T21:03:42.000Z"
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T20:22:50.928Z"
+      "detectedAt": "2026-12-28T21:22:41.529Z"
     }
   ]
 }

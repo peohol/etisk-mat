@@ -1,0 +1,184 @@
+{
+  "id": "recipe-koshary-med-ris-linser-makaroni-og-tomatsaus",
+  "title": "Koshary med ris, linser, makaroni og tomatsaus",
+  "slug": "koshary-med-ris-linser-makaroni-og-tomatsaus",
+  "description": "Ris, linser, makaroni og kikerter i lag, med krydret tomatsaus og sprøstekt løk.",
+  "servings": 7,
+  "ingredients": [
+    {
+      "ingredientId": "ing-basmatiris",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "section": "Ris, linser og pasta",
+      "sourceLines": [
+        "1 cup basmati rice"
+      ]
+    },
+    {
+      "ingredientId": "ing-brune-linser",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "section": "Ris, linser og pasta",
+      "condition": "tørket",
+      "sourceLines": [
+        "1 cup brown lentils"
+      ]
+    },
+    {
+      "ingredientId": "ing-makaroni",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "section": "Ris, linser og pasta",
+      "note": "albuemakaroni",
+      "sourceLines": [
+        "1 cup elbow macaroni"
+      ]
+    },
+    {
+      "ingredientId": "ing-kikerter",
+      "displayQuantity": 118.5,
+      "displayUnit": "ml",
+      "canonicalQuantity": 118.5,
+      "canonicalUnit": "ml",
+      "section": "Ris, linser og pasta",
+      "condition": "tørket",
+      "sourceLines": [
+        "½ cup chickpeas"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "section": "Tomatsaus",
+      "form": "i terninger",
+      "sourceLines": [
+        "½ onion, diced"
+      ]
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "sourceLines": [
+        "2 tablespoons olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomatpure",
+      "displayQuantity": 168,
+      "displayUnit": "g",
+      "canonicalQuantity": 168,
+      "canonicalUnit": "g",
+      "section": "Tomatsaus",
+      "condition": "hermetisert",
+      "sourceLines": [
+        "6 oz canned tomato paste"
+      ]
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 237,
+      "displayUnit": "ml",
+      "canonicalQuantity": 237,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "sourceLines": [
+        "1 cup water"
+      ]
+    },
+    {
+      "ingredientId": "ing-spisskummen",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "sourceLines": [
+        "2 teaspoons cumin"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "form": "malt",
+      "note": "mer etter smak",
+      "sourceLines": [
+        "1 teaspoon ground black pepper, more to taste"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitvinseddik",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "note": "mer etter smak",
+      "sourceLines": [
+        "1 teaspoon white wine vinegar, more to taste"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Legg de tørkede kikertene og linsene i vann over natten.",
+    "Skjær løken i små terninger."
+  ],
+  "cookingSteps": [
+    "Kok ris, kikerter og linser til de er møre, og hell av vannet.",
+    "Kok makaronien al dente, og hell av vannet.",
+    "Legg ris, linser og makaroni lagvis i en boks med lokk, og ha kikertene øverst.",
+    "Stek løken i olivenoljen til den er sprø. Hell av overflødig olje om du vil, og sett løken til side.",
+    "Rør tomatpuré og vann sammen i en kjele.",
+    "Varm sausen på middels høy varme, og rør inn spisskummen, svart pepper og hvitvinseddik.",
+    "La sausen koke til det meste av væsken er borte.",
+    "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med stavmikser om du vil.",
+    "Legg omtrent 355 ml av risblandingen i hver skål, og hell saus over.",
+    "Topp hver porsjon med 1 ss av den stekte løken.",
+    "Smak til med hvitvinseddik og svart pepper, og server."
+  ],
+  "steps": [
+    "Legg de tørkede kikertene og linsene i vann over natten.",
+    "Skjær løken i små terninger.",
+    "Kok ris, kikerter og linser til de er møre, og hell av vannet.",
+    "Kok makaronien al dente, og hell av vannet.",
+    "Legg ris, linser og makaroni lagvis i en boks med lokk, og ha kikertene øverst.",
+    "Stek løken i olivenoljen til den er sprø. Hell av overflødig olje om du vil, og sett løken til side.",
+    "Rør tomatpuré og vann sammen i en kjele.",
+    "Varm sausen på middels høy varme, og rør inn spisskummen, svart pepper og hvitvinseddik.",
+    "La sausen koke til det meste av væsken er borte.",
+    "Spe sausen med varmt vann, og la den småkoke på lav varme. Kjør den jevn med stavmikser om du vil.",
+    "Legg omtrent 355 ml av risblandingen i hver skål, og hell saus over.",
+    "Topp hver porsjon med 1 ss av den stekte løken.",
+    "Smak til med hvitvinseddik og svart pepper, og server."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "pastarett",
+      "risrett"
+    ]
+  },
+  "tags": [
+    "egyptisk"
+  ]
+}

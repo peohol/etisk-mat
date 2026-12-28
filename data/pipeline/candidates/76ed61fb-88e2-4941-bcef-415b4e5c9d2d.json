@@ -1,0 +1,20 @@
+{
+  "id": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salmon_Spaghetti",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:salmon_spaghetti",
+  "recipeId": "recipe-spagetti-med-laks-flotesaus-og-dill",
+  "submissionId": "577b80d9-4e5e-5544-ae28-976b72887623",
+  "sourceTitle": "Cookbook:Salmon Spaghetti",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798492560761-afc6a252-4c09-4aa9-8fc8-b3b46d07119d",
+    "run-1798492658223-83382470-873b-4a44-bf3c-d7adcfe6e7c4",
+    "run-1798492698769-f262433a-ecd2-4a92-a59f-be246aa5e2cb",
+    "run-1798492803761-359f3130-115d-4a6f-bdea-b152286139f7"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Crème fraîche mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T21:15:13.849Z",
+  "statusChangedAt": "2026-12-28T21:20:33.753Z"
+}

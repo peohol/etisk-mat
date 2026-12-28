@@ -1,0 +1,97 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk»."
+    },
+    {
+      "recipeIngredientId": "ing-laks",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-laks",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Oppdrettslaks eller annen fersk laks treffer «Laks»."
+    },
+    {
+      "recipeIngredientId": "ing-hvitvin",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-hvitvin",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-kremflote",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kremflote",
+      "mergeConfidence": 0.88,
+      "mergeReason": "Kilden skriver bare «cream». Fløten skal koke inn til en tykk saus, og «Kremfløte» er nærmest.",
+      "reviewFlags": [
+        "Kilden oppgir ikke fettprosenten i fløten"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-creme-fraiche",
+      "decision": "create_new",
+      "proposedNameNb": "Crème fraîche",
+      "categories": [
+        "meieri"
+      ],
+      "mergeConfidence": 0.95,
+      "mergeReason": "Syrnet fløte. Finnes ikke blant kandidatene, og er en annen vare enn «Kremfløte» og «Yoghurt naturell».",
+      "aliasesToAdd": [
+        "creme fraiche"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-dill",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-dill",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-pepperrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepperrot",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Svart pepper treffer «Pepper»."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-spagetti",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-pasta",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Spagetti er en pastaform og treffer «Pasta»."
+    },
+    {
+      "recipeIngredientId": "ing-sitron",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sitron",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

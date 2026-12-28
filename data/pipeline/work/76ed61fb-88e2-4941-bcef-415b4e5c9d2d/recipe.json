@@ -1,0 +1,220 @@
+{
+  "id": "recipe-spagetti-med-laks-flotesaus-og-dill",
+  "title": "Spagetti med laks, fløtesaus og dill",
+  "slug": "spagetti-med-laks-flotesaus-og-dill",
+  "description": "Spagetti med laks i en fløtesaus med hvitvin, pepperrot og fersk dill.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tbsp olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "liten",
+      "optional": false,
+      "form": "hakket",
+      "sourceLines": [
+        "1 small onion, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-laks",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "note": "fersk, eller røkelaks",
+      "optional": false,
+      "form": "i biter",
+      "sourceLines": [
+        "250 g smoked or fresh salmon, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitvin",
+      "displayQuantity": 125,
+      "displayUnit": "ml",
+      "canonicalQuantity": 125,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "½ cup (125 ml) white wine"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-kremflote",
+      "displayQuantity": 250,
+      "displayUnit": "ml",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 cup (250 ml) cream"
+      ]
+    },
+    {
+      "ingredientId": "ing-creme-fraiche",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tbsp crème fraîche"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-dill",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "hakket",
+      "condition": "fersk",
+      "sourceLines": [
+        "1 tbsp fresh dill, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepperrot",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "nyrevet",
+      "condition": "fersk",
+      "sourceLines": [
+        "1 tsp horseradish, freshly grated"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "en klype",
+      "optional": false,
+      "form": "nykvernet",
+      "sourceLines": [
+        "1 pinch of black pepper, freshly ground"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "en klype",
+      "optional": false,
+      "sourceLines": [
+        "1 pinch of salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-pasta",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "optional": false,
+      "sourceLines": [
+        "9 oz (250 g) spaghetti"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-sitron",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "skive",
+      "note": "til pynt",
+      "optional": false,
+      "isGarnish": true,
+      "sourceLines": [
+        "a slice of lemon"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-dill",
+      "unspecifiedQuantity": true,
+      "note": "noen blader til pynt",
+      "optional": false,
+      "condition": "fersk",
+      "isGarnish": true,
+      "sourceLines": [
+        "some dill leaves"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Hakk løken.",
+    "Skjær laksen i biter.",
+    "Hakk dillen, og riv pepperroten."
+  ],
+  "cookingSteps": [
+    "Kok spagettien, og hell av vannet.",
+    "Varm olivenoljen i en stor stekepanne.",
+    "Fres løken forsiktig i omtrent 2 minutter, til den er blank.",
+    "Ha laksen i pannen, og stek i 3 minutter til.",
+    "Hell i hvitvinen, og vent i omtrent 1 minutt.",
+    "Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
+    "La sausen småkoke til den tykner.",
+    "Rør inn dillen til slutt, og smak til med svart pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+    "Fordel spagettien på to tallerkener, og hell sausen over.",
+    "Pynt med sitron og noen dillblader.",
+    "Server med en gang."
+  ],
+  "steps": [
+    "Hakk løken.",
+    "Skjær laksen i biter.",
+    "Hakk dillen, og riv pepperroten.",
+    "Kok spagettien, og hell av vannet.",
+    "Varm olivenoljen i en stor stekepanne.",
+    "Fres løken forsiktig i omtrent 2 minutter, til den er blank.",
+    "Ha laksen i pannen, og stek i 3 minutter til.",
+    "Hell i hvitvinen, og vent i omtrent 1 minutt.",
+    "Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
+    "La sausen småkoke til den tykner.",
+    "Rør inn dillen til slutt, og smak til med svart pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+    "Fordel spagettien på to tallerkener, og hell sausen over.",
+    "Pynt med sitron og noen dillblader.",
+    "Server med en gang."
+  ],
+  "source": {
+    "id": "srcmeta-spagetti-med-laks-flotesaus-og-dill",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Salmon Spaghetti",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Salmon_Spaghetti",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-28T21:15:13.849Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "pastarett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T21:17:38.222Z",
+  "updatedAt": "2026-12-28T21:20:03.761Z"
+}

@@ -1,0 +1,87 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-basmatiris",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-kokt-ris",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Basmati er en rissort. Kandidaten «Ris» gjelder tørr, hvit ris, og linjen er også veid tørr."
+    },
+    {
+      "recipeIngredientId": "ing-brune-linser",
+      "decision": "create_new",
+      "proposedNameNb": "Brune linser",
+      "categories": [
+        "belgfrukt"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "En annen linsesort enn «Røde linser», som er delt og avskallet. Finnes ikke blant kandidatene.",
+      "aliasesToAdd": [
+        "brown lentils"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-makaroni",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-pasta",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Makaroni er en pastaform og treffer «Pasta»."
+    },
+    {
+      "recipeIngredientId": "ing-kikerter",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-kikerter",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Tørkede kikerter treffer «Kikerter», ikke «Hermetiske kikerter»."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Vanlig matløk treffer «Løk»."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-tomatpure",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomatpure",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-spisskummen",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-spisskummen",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Svart pepper treffer «Pepper»."
+    },
+    {
+      "recipeIngredientId": "ing-hvitvinseddik",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-vineddik",
+      "mergeConfidence": 0.94,
+      "mergeReason": "Hvitvinseddik er en vineddik og treffer «Vineddik»."
+    }
+  ]
+}

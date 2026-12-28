@@ -1,0 +1,189 @@
+{
+  "id": "recipe-spagetti-med-laks-flotesaus-og-dill",
+  "title": "Spagetti med laks, fløtesaus og dill",
+  "slug": "spagetti-med-laks-flotesaus-og-dill",
+  "description": "Spagetti med laks i en fløtesaus med hvitvin, pepperrot og fersk dill.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "note": "liten",
+      "sourceLines": [
+        "1 small onion, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-laks",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "form": "i biter",
+      "note": "fersk, eller røkelaks",
+      "sourceLines": [
+        "250 g smoked or fresh salmon, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitvin",
+      "displayQuantity": 125,
+      "displayUnit": "ml",
+      "canonicalQuantity": 125,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ cup (125 ml) white wine"
+      ]
+    },
+    {
+      "ingredientId": "ing-kremflote",
+      "displayQuantity": 250,
+      "displayUnit": "ml",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 cup (250 ml) cream"
+      ]
+    },
+    {
+      "ingredientId": "ing-creme-fraiche",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tbsp crème fraîche"
+      ]
+    },
+    {
+      "ingredientId": "ing-dill",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "condition": "fersk",
+      "sourceLines": [
+        "1 tbsp fresh dill, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-pepperrot",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "nyrevet",
+      "condition": "fersk",
+      "sourceLines": [
+        "1 tsp horseradish, freshly grated"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "unspecifiedQuantity": true,
+      "note": "en klype",
+      "form": "nykvernet",
+      "sourceLines": [
+        "1 pinch of black pepper, freshly ground"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "en klype",
+      "sourceLines": [
+        "1 pinch of salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-spagetti",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "sourceLines": [
+        "9 oz (250 g) spaghetti"
+      ]
+    },
+    {
+      "ingredientId": "ing-sitron",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "skive",
+      "isGarnish": true,
+      "note": "til pynt",
+      "sourceLines": [
+        "a slice of lemon"
+      ]
+    },
+    {
+      "ingredientId": "ing-dill",
+      "unspecifiedQuantity": true,
+      "condition": "fersk",
+      "isGarnish": true,
+      "note": "noen blader til pynt",
+      "sourceLines": [
+        "some dill leaves"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Hakk løken.",
+    "Skjær laksen i biter.",
+    "Hakk dillen, og riv pepperroten."
+  ],
+  "cookingSteps": [
+    "Kok spagettien, og hell av vannet.",
+    "Varm olivenoljen i en stor stekepanne.",
+    "Fres løken forsiktig i omtrent 2 minutter, til den er blank.",
+    "Ha laksen i pannen, og stek i 3 minutter til.",
+    "Hell i hvitvinen, og vent i omtrent 1 minutt.",
+    "Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
+    "La sausen småkoke til den tykner.",
+    "Rør inn dillen til slutt, og smak til med svart pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+    "Fordel spagettien på to tallerkener, og hell sausen over.",
+    "Pynt med sitron og noen dillblader.",
+    "Server med en gang."
+  ],
+  "steps": [
+    "Hakk løken.",
+    "Skjær laksen i biter.",
+    "Hakk dillen, og riv pepperroten.",
+    "Kok spagettien, og hell av vannet.",
+    "Varm olivenoljen i en stor stekepanne.",
+    "Fres løken forsiktig i omtrent 2 minutter, til den er blank.",
+    "Ha laksen i pannen, og stek i 3 minutter til.",
+    "Hell i hvitvinen, og vent i omtrent 1 minutt.",
+    "Tilsett kremfløten, og rør inn crème fraîche og pepperrot.",
+    "La sausen småkoke til den tykner.",
+    "Rør inn dillen til slutt, og smak til med svart pepper og salt. Bruk lite salt hvis du har valgt røkelaks, for den er salt fra før.",
+    "Fordel spagettien på to tallerkener, og hell sausen over.",
+    "Pynt med sitron og noen dillblader.",
+    "Server med en gang."
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "pastarett"
+    ]
+  },
+  "tags": []
+}
