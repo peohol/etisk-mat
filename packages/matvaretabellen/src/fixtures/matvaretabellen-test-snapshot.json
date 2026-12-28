@@ -6,7 +6,7 @@
     "locale": "nb",
     "license": "Bruk tillatt med kildeangivelse (matvaretabellen.no/api); mellomlagring tillatt.",
     "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
-    "retrievedAt": "2026-12-28T19:20:10.660Z",
+    "retrievedAt": "2026-12-28T20:06:00.479Z",
     "snapshotHashAlgorithm": "sha256 over kanonisk JSON (rekursivt alfabetisk sorterte objektnøkler; konstituenter sortert på nutrientId) av hver rads `raw`-objekt, prefikset 'sha256:'. Reproduserbar via computeSnapshotHash i snapshotHash.ts.",
     "isFullImport": false,
     "sourceCodes": {
@@ -31,6 +31,7 @@
       "336": "Reksten, AM, Wiech, M, Aakre, I, Markhus, MW, Nøstbakken, OJ, Hannisdal, R, Madsen, L, Dahl, L. Exploring the nutrient composition of various shellfish available in Norway and their role in providing key nutrients. Journal of Food Composition and Analysis, 128 (2024). https://doi.org/10.1016/j.jfca.2024.106003",
       "602": "Pearson, M., Engman, J., Rundberg, B., von Malmborg, A., Wretling, S., Öhrvik V. Grönsaker och rotfrukter – analys av näringsämnen [Rapport 10-2013]. Livsmedelsverket, Uppsala, 2013. Nettversjon, http://www.livsmedelsverket.se/globalassets/rapporter/2013/2013_livsmedelsverket_10_gronsaker_och_rotfrukter_analys_av_naringsamnen.pdf",
       "610": "Public Health England. Nutrient analysis of fresh and processed fruit and vegetables with respect to fibre. Analytical report. Public Health England, London, 2017. Nettversjon, https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/603483/fruit_and_vegetable_survey_2015_analytical_report.pdf",
+      "613": "Department of Health. Nutrient analysis of fruit and vegetables. Summary report. Department of Health, London, 2013. Nettversjon, https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/167942/Nutrient_analysis_of_fruit_and_vegetables_-_Summary_Report.pdf",
       "614": "Axelsson, C., Sipinen, JP. Nötter, frön och gryn 2018 - analys av näringsämnen. Livsmedelsverket, Uppsala, 2018. Nettversjon, https://www.livsmedelsverket.se/globalassets/publikationsdatabas/pm/2020/pm-2020-notter-fron-och-gryn-2018.pdf",
       "616": "Jacobsen, J., Danielsen, M., Langwagen, M., Poulsen, A., Trolle, E. Næringsstofindhold i bælgfrukter. DTU Fødevareinstitutet, 2023. Nettversjon, https://www.food.dtu.dk/-/media/institutter/foedevareinstituttet/publikationer/pub-2023/naeringsstofindhold-i-baelgfrugter_070823.pdf",
       "618": "Jacobsen, J., Danielsen, M., Langwagen, M., Poulsen, A., Trolle, E. Næringsstofindhold i frugter. DTU Fødevareinstitutet, 2023. Nettversjon, https://www.food.dtu.dk/-/media/institutter/foedevareinstituttet/publikationer/pub-2023/rapport-naeringsstofindhold-i-frugter.pdf",
@@ -14973,6 +14974,167 @@
           "portionName": "teskje",
           "portionUnit": "stk",
           "quantity": 3,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-12-28T20:06:00.479Z",
+      "snapshotHash": "sha256:a6b6e194a1cbba1dd8430ed9b931fcf3e6ce809dbb8a32c2ea054720776c849f",
+      "raw": {
+        "foodId": "06.736",
+        "foodName": "Mais, hermetisk",
+        "foodGroupId": "6.6",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 372,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 88,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "613",
+            "quantity": 3,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "613",
+            "quantity": 0.3,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460e",
+            "quantity": 1.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "613",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "613",
+            "quantity": 45,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "325",
+            "quantity": 0.5,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "613",
+            "quantity": 158,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 15.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460e",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "613",
+            "quantity": 16,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 8.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "613",
+            "quantity": 2.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "613",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "331",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 2,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "460e",
+            "quantity": 2,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "613",
+            "quantity": 0.6,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "613",
+            "quantity": 0.4,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 13,
+          "unit": "g"
+        },
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 70,
           "unit": "g"
         }
       ]

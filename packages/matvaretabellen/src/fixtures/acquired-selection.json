@@ -574,5 +574,13 @@
     "canonicalName": "Karri",
     "category": "krydder_urter",
     "rationale": "Auto-hentet fra Matvaretabellen («Karri, malt», matvarekode 06.158). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.736",
+    "ingredientId": "ing-mvt-hermetisk-mais",
+    "slug": "hermetisk-mais",
+    "canonicalName": "Hermetisk mais",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Mais, hermetisk», matvarekode 06.736). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]
