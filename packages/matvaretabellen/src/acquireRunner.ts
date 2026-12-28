@@ -18,11 +18,13 @@ import { bestAutoMatch, type FoodMatch } from "./matchFood";
 import {
   buildAcquiredRow,
   driedHerbName,
+  findPipelineIngredient,
   findSelectionCollision,
   isDistinctVariantSegment,
   mergeSourceCodes,
   proposeSelection,
   rowSourceIds,
+  type PipelineIngredient,
 } from "./acquireFood";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -45,6 +47,11 @@ export interface NutritionAcquireResult {
 export interface NutritionAcquireOptions {
   /** Live Matvaretabellen-katalog (hentet av kalleren). */
   foods: ApiFood[];
+  /**
+   * Utkastene i fil-pipelinen. De har samme navnerom som korpuset (slugen er unik i databasen), så en
+   * vare som alt er et utkast, hentes ikke som en ny ingrediens. Påkrevd, så ingen kaller glemmer dem.
+   */
+  pipelineIngredients: readonly PipelineIngredient[];
   /** Navn å matche (når foodId ikke er gitt). */
   name?: string;
   /** Tilstanden oppskriften ber om («frossen», «tørket» …), så riktig variant velges. */
@@ -108,10 +115,17 @@ export async function runNutritionAcquire(
     };
   }
 
+  /** Beskriver ingrediensen som alt har id-en eller navnet, i korpuset eller blant utkastene. */
+  const findCollision = (proposed: IngredientSelection): string | undefined => {
+    const mapped = findSelectionCollision(proposed, combined);
+    if (mapped) return `matvare ${mapped.foodId} → ${mapped.ingredientId}`;
+    const draft = findPipelineIngredient(proposed.slug, opts.pipelineIngredients);
+    return draft && `utkastet ${draft.id}`;
+  };
   let selection = proposeSelection(food, {
     ...(opts.category ? { category: opts.category } : {}),
   });
-  let collision = findSelectionCollision(selection, combined);
+  let collision = findCollision(selection);
   if (collision) {
     // Andre forsøk (ADR 0153, Fase A-funn #5): utvid basisnavnet med variant-segmentet
     // («Pepper, cayenne, rød» → «pepper-cayenne») så varianten kan hentes som egen ingrediens
@@ -127,7 +141,7 @@ export async function runNutritionAcquire(
         ...(opts.category ? { category: opts.category } : {}),
         ...(driedName !== undefined ? { canonicalName: driedName } : { disambiguate: true }),
       });
-      const stillColliding = findSelectionCollision(disambiguated, combined);
+      const stillColliding = findCollision(disambiguated);
       if (disambiguated.slug !== selection.slug && !stillColliding) {
         selection = disambiguated;
         collision = undefined;
@@ -141,7 +155,7 @@ export async function runNutritionAcquire(
       foodName: food.foodName,
       message:
         `Matvare ${food.foodId} gir ingrediens-id «${selection.ingredientId}»/slug «${selection.slug}» ` +
-        `som allerede finnes (matvare ${collision.foodId} → ${collision.ingredientId}).`,
+        `som allerede finnes (${collision}).`,
     };
   }
 

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isStatedDuration, statedDurations, timesAndTemperaturesNotIn } from "./timeAndTemperature";
+import {
+  isStatedDuration,
+  statedDurations,
+  temperaturesNotInCelsius,
+  timesAndTemperaturesNotIn,
+} from "./timeAndTemperature";
 
 describe("statedDurations (#689)", () => {
   it.each([
@@ -88,6 +93,56 @@ describe("timesAndTemperaturesNotIn (#689)", () => {
     ["Stek på 350 °C.", "Preheat to 350°F", "350 °C"],
   ])("finner det oppdiktede tallet i «%s» når kilden sier «%s»", (text, source, invented) => {
     expect(timesAndTemperaturesNotIn([text], [source])).toEqual([invented]);
+  });
+});
+
+describe("gassmerke", () => {
+  // Fasit: tabellen i https://en.wikipedia.org/wiki/Gas_mark, avlest for hånd (celsius er avrundet der).
+  it.each([
+    ["¼", "110 °C"],
+    ["1/2", "120 °C"],
+    ["1", "140 °C"],
+    ["2", "150 °C"],
+    ["3", "160 °C"],
+    ["4", "180 °C"],
+    ["5", "190 °C"],
+    ["6", "200 °C"],
+    ["7", "220 °C"],
+    ["8", "230 °C"],
+  ])("gas mark %s er %s", (mark, celsius) => {
+    expect(
+      timesAndTemperaturesNotIn([`Stek på ${celsius}.`], [`Bake at gas mark ${mark}.`]),
+    ).toEqual([]);
+  });
+
+  it("leser intervaller og andre skrivemåter", () => {
+    const texts = ["Stek på 180–190 °C."];
+    expect(timesAndTemperaturesNotIn(texts, ["Bake at Gas Mark 4–5"])).toEqual([]);
+    expect(timesAndTemperaturesNotIn(["Stek på 200 °C."], ["Set to regulo 6"])).toEqual([]);
+  });
+
+  it("avviser en annen temperatur enn gassmerket gir", () => {
+    const source = ["Preheat the oven to gas mark 4."];
+    expect(timesAndTemperaturesNotIn(["Stek på 200 °C."], source)).toEqual(["200 °C"]);
+    expect(timesAndTemperaturesNotIn(["Stek på 4 °C."], source)).toEqual(["4 °C"]);
+  });
+
+  it("leser ikke gass uten merke som en temperatur", () => {
+    expect(
+      timesAndTemperaturesNotIn(["Stek på 180 °C."], ["Turn on the gas 4 min before"]),
+    ).toEqual(["180 °C"]);
+  });
+});
+
+describe("temperaturesNotInCelsius", () => {
+  it("finner gassmerke og Fahrenheit, men ikke celsius eller grader uten skala", () => {
+    expect(
+      temperaturesNotInCelsius([
+        "Forvarm ovnen til middels varme (gassmerke 4).",
+        "Stek på 350 °F.",
+        "Stek på 180 °C, eller 200 grader uten varmluft.",
+      ]),
+    ).toEqual(["gassmerke 4", "350 °F"]);
   });
 });
 
