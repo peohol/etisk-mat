@@ -116,6 +116,13 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Uklar/uspesifisert mengde (linje 9): Kilden sier «1 pinch of black pepper, freshly ground», og steget smaker til med pepper. En klype er ikke en målbar mengde. Regel 6b54d4c1 dekker pepper som smakes til, og en klype salt er tidligere godkjent under den. Kontroll: Kilden sier «1 pinch», og steget er å smake til med pepper. En klype er ingen målbar mengde, og bidraget er ubetydelig. Notatet beholder «en klype». Dekket av regel 6b54d4c1.
+- Uklar/uspesifisert mengde (linje 10): Kilden sier «1 pinch of salt», og steget smaker til med salt. Regel 6b54d4c1 lar salt som smakes til stå uten mengde. En klype salt er tidligere godkjent under den (pannekaker). Kontroll: Kilden sier «1 pinch of salt» og ber om å smake til forsiktig, særlig med røkelaks. En klype er ingen målbar mengde. Notatet beholder «en klype». Dekket av regel 6b54d4c1, som ved tidligere godkjent klype salt.
+- Uklar/uspesifisert mengde (linje 13): Kilden sier «some dill leaves», og steget bruker bladene bare som pynt. Regel 1170f1de lar friske urter til pynt stå uten mengde. Dillen i sausen (1 ss) er en egen linje med mengde. Kontroll: Kilden pynter tallerkenen med «some dill leaves» uten tall. Dillen i sausen (1 ss) står på egen linje med mengde, så dette er bare pynt og dekkes av regel 1170f1de.
+
 ## Oppskrift: Spagetti med laks, fløtesaus og dill
 Ingredienser (posisjon i klammer):
   [0] 1 ss Olivenolje, kategori: fett_olje
@@ -126,11 +133,11 @@ Ingredienser (posisjon i klammer):
   [5] 1 ss Crème fraîche, kategori: meieri
   [6] 1 ss Dill, kategori: krydder_urter
   [7] 1 ts Pepperrot, kategori: grønnsak
-  [8] Pepper (en klype), kategori: krydder_urter
-  [9] Salt (en klype), kategori: krydder_urter
+  [8] Pepper (etter smak, en klype), kategori: krydder_urter
+  [9] Salt (etter smak, en klype), kategori: krydder_urter
   [10] 250 g Pasta, kategori: korn
   [11] 1 stk Sitron (til pynt), kategori: frukt
-  [12] Dill (noen blader til pynt), kategori: krydder_urter
+  [12] Dill (til pynt, noen blader til pynt), kategori: krydder_urter
 
 Fremgangsmåte (fritekst):
   1. Hakk løken.

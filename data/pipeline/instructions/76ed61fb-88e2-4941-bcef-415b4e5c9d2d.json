@@ -1,0 +1,26 @@
+{
+  "candidateId": "76ed61fb-88e2-4941-bcef-415b4e5c9d2d",
+  "instructions": [
+    {
+      "issueId": "issue-76ed61fb-88e2-4941-bcef-415b4e5c9d2d-ill_defined_quantity-line8",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «1 pinch of black pepper, freshly ground», og steget smaker til med pepper. En klype er ikke en målbar mengde. Regel 6b54d4c1 dekker pepper som smakes til, og en klype salt er tidligere godkjent under den. Kontroll: Kilden sier «1 pinch», og steget er å smake til med pepper. En klype er ingen målbar mengde, og bidraget er ubetydelig. Notatet beholder «en klype». Dekket av regel 6b54d4c1.",
+      "context": "Uklar/uspesifisert mengde (linje 9)",
+      "recordedAt": "2026-12-28T22:15:37.871+00:00"
+    },
+    {
+      "issueId": "issue-76ed61fb-88e2-4941-bcef-415b4e5c9d2d-ill_defined_quantity-line9",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «1 pinch of salt», og steget smaker til med salt. Regel 6b54d4c1 lar salt som smakes til stå uten mengde. En klype salt er tidligere godkjent under den (pannekaker). Kontroll: Kilden sier «1 pinch of salt» og ber om å smake til forsiktig, særlig med røkelaks. En klype er ingen målbar mengde. Notatet beholder «en klype». Dekket av regel 6b54d4c1, som ved tidligere godkjent klype salt.",
+      "context": "Uklar/uspesifisert mengde (linje 10)",
+      "recordedAt": "2026-12-28T22:15:39.486+00:00"
+    },
+    {
+      "issueId": "issue-76ed61fb-88e2-4941-bcef-415b4e5c9d2d-ill_defined_quantity-line12",
+      "action": "accept_unspecified",
+      "instruction": "Kilden sier «some dill leaves», og steget bruker bladene bare som pynt. Regel 1170f1de lar friske urter til pynt stå uten mengde. Dillen i sausen (1 ss) er en egen linje med mengde. Kontroll: Kilden pynter tallerkenen med «some dill leaves» uten tall. Dillen i sausen (1 ss) står på egen linje med mengde, så dette er bare pynt og dekkes av regel 1170f1de.",
+      "context": "Uklar/uspesifisert mengde (linje 13)",
+      "recordedAt": "2026-12-28T22:15:41.002+00:00"
+    }
+  ]
+}

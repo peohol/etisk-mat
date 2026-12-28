@@ -73,8 +73,13 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Crème fraîche ← «1 tbsp crème fraîche»
 [6] Dill ← «1 tbsp fresh dill, chopped»
 [7] Pepperrot ← «1 tsp horseradish, freshly grated»
-[8] Pepper (en klype) ← «1 pinch of black pepper, freshly ground»
-[9] Salt (en klype) ← «1 pinch of salt»
+[8] Pepper (etter smak, en klype) ← «1 pinch of black pepper, freshly ground»
+[9] Salt (etter smak, en klype) ← «1 pinch of salt»
 [10] Pasta ← «9 oz (250 g) spaghetti»
 [11] Sitron (til pynt) ← «a slice of lemon»
-[12] Dill (noen blader til pynt) ← «some dill leaves»
+[12] Dill (til pynt, noen blader til pynt) ← «some dill leaves»
+
+Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
+- Uklar/uspesifisert mengde (linje 9): Kilden sier «1 pinch of black pepper, freshly ground», og steget smaker til med pepper. En klype er ikke en målbar mengde. Regel 6b54d4c1 dekker pepper som smakes til, og en klype salt er tidligere godkjent under den. Kontroll: Kilden sier «1 pinch», og steget er å smake til med pepper. En klype er ingen målbar mengde, og bidraget er ubetydelig. Notatet beholder «en klype». Dekket av regel 6b54d4c1.
+- Uklar/uspesifisert mengde (linje 10): Kilden sier «1 pinch of salt», og steget smaker til med salt. Regel 6b54d4c1 lar salt som smakes til stå uten mengde. En klype salt er tidligere godkjent under den (pannekaker). Kontroll: Kilden sier «1 pinch of salt» og ber om å smake til forsiktig, særlig med røkelaks. En klype er ingen målbar mengde. Notatet beholder «en klype». Dekket av regel 6b54d4c1, som ved tidligere godkjent klype salt.
+- Uklar/uspesifisert mengde (linje 13): Kilden sier «some dill leaves», og steget bruker bladene bare som pynt. Regel 1170f1de lar friske urter til pynt stå uten mengde. Dillen i sausen (1 ss) er en egen linje med mengde. Kontroll: Kilden pynter tallerkenen med «some dill leaves» uten tall. Dillen i sausen (1 ss) står på egen linje med mengde, så dette er bare pynt og dekkes av regel 1170f1de.
