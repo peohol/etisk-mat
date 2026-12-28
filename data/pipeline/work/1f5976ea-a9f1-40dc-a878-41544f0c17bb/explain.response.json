@@ -1,10 +1,12 @@
 {
   "subjectType": "recipe",
-  "shortText": "Fiskegryten kommer godt ut på helse og middels ut på miljø, dyrevelferd og etikk. Tallene for dyrevelferd og etikk er svært usikre. Salt og brødet ved siden av er ikke regnet med, fordi kilden ikke oppgir mengder.",
-  "technicalText": "Helse omtrent 78 av 100 (sikkerhet 65 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 61 av 100 (sikkerhet 37 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 63 av 100 (sikkerhet 0 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der torsken står for omtrent 38 % av kaloriene. Etikk omtrent 66 av 100 (sikkerhet 0 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).",
+  "shortText": "Fiskegryten kommer godt ut på helse og middels ut på miljø, dyrevelferd og etikk. Tallene for dyrevelferd og etikk er svært usikre. Brødet ved siden av er regnet med en anslått mengde, og saltet er ikke regnet med, fordi kilden ikke oppgir mengder.",
+  "technicalText": "Helse omtrent 79 av 100 (sikkerhet 68 %, health-recipe@1.3.0) bygger på massevektet næringsprofil per 100 g: gunstig næringstetthet (vekt 35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostrådsamsvar (10 %), med 100 av 100 vektpoeng dekket. Miljø omtrent 62 av 100 (sikkerhet 41 %, environment-recipe@1.1.0) er massevektet intensitet for klima (28 %), biodiversitet og avskoging (22 %), areal (17 %), økotoksisk belastning (11 %), vannbruk (11 %) og eutrofiering og forsuring (11 %), med 90 av 90 vektpoeng dekket. Dyrevelferd omtrent 63 av 100 (sikkerhet 7 %, welfare-recipe@2.1.0) er et kalorivektet potensmiddel (r = 0,5), der torsk (vekt omtrent 28 %) og challah (vekt omtrent 21 %) regnes som animalske og til sammen står for omtrent halvparten av kaloriene. Challah har ingen egen dyrevelferdsskår og bruker en lånt skår på omtrent 58 av 100, medianen av verpehøne, melkeku, sau og geit. Etikk omtrent 67 av 100 (sikkerhet 25 %, ethics-recipe@2.0.0) er et vektet geometrisk middel av helse (0,30), miljø (0,35) og dyrevelferd (0,35).",
   "caveats": [
-    "Sikkerheten for dyrevelferd og etikk er 0 %, så de to skårene er bare foreløpige.",
-    "Salt og challah har ingen mengde i kilden og er ikke med i skårene.",
+    "Sikkerheten er 7 % for dyrevelferd og 25 % for etikk, så de to skårene er bare foreløpige.",
+    "Dyrevelferdsskåren for challah er lånt fra andre dyreslag. Med lavest mulig velferd for det som mangler data, ville dyrevelferdsskåren falt med omtrent 34 % og etikkskåren med omtrent 14 %.",
+    "Mengden challah er anslått til én vanlig porsjon per person, fordi kilden ikke oppgir noen mengde.",
+    "Salt har ingen mengde i kilden og er ikke med i skårene.",
     "Helseskåren er beregnet fra rå råvarer og er en heuristisk vurdering, ikke en validert medisinsk vurdering.",
     "Norsk logistikk, sesong og kjølekjede er ikke vurdert i miljøskåren."
   ]

@@ -119,9 +119,7 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Uklar/uspesifisert mengde (linje 5): Kilden sier «Salt, to taste». Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier salt «to taste» uten mengde. Peders regel lar salt etter smak stå uten mengde, og linjen viser det.
-- Uklar/uspesifisert mengde (linje 12): Kilden sier «Coarse salt, to taste», og stegene sier at det strøs rikelig over. Det finnes ikke noe tall. Regelen 6b54d4c1 lar salt etter smak eller til dryssing stå uten mengde. Saltet regnes derfor ikke med i skårene, så saltinnholdet blir for lavt. Kontroll: Kilden sier «Coarse salt, to taste» uten mengde. Regelen lar det stå uten mengde. Saltet i retten blir derfor vist for lavt, som begrunnelsen også sier.
-- Kilden oppgir ikke antall porsjoner: Kilden (lest på nytt) oppgir ikke porsjoner. Den sier at gryten ofte er forrett, men også kan være hovedrett, og at den serveres med challah. Vi bruker den som middag. servingsBasis: 1724 g og 1420 kcal uten brødet. Delt på 4 blir det ca. 430 g og 355 kcal per person, med 170 g rå torsk (681 / 4), pluss brød til. Det er en vanlig middagsporsjon med fisk. Med 3 porsjoner blir det 227 g fisk og ca. 473 kcal, mye for en gryte med brød ved siden av. Med 6 blir det 114 g fisk og ca. 237 kcal, nærmere en forrett. Usikkert: potetene regnes med 55 g per stykk, mens kilden sier «large baking potatoes», så den virkelige gryten er noe større. Med 300 g mer potet blir det ca. 415 kcal per person ved 4, som fortsatt passer. Kontroll: Kilden oppgir ikke antall porsjoner. Mitt eget anslag før jeg så forslaget var også 4: 681 g fisk gir 170 g rå fisk per person. 431 g og 355 kcal per porsjon før brødet er rimelig for en middagsgryte. Når potetvekten blir rettet (to store bakepoteter er regnet som 110 g), øker energien noe, men 4 passer fortsatt.
+- Uklar/uspesifisert mengde (linje 13): Kilden serverer gryten med challah uten mengde. Regel 797a9a19 gir én standardporsjon per person for tilbehør til servering. Skivevekten er lånt fra «Loff, fint brød, kjøpt» (05.060), 40 g per skive, godkjent i kontroll 28.12.2026. Fire porsjoner (godkjent anslag) × 1 skive × 40 g = 160 g. Challah skjæres ofte tykkere, så mengden kan være litt lav. Kontroll: Kilden sier «Serve hot or warm with challah» uten mengde. Peders regel gir én standardporsjon per person: 4 porsjoner (godkjent anslag) × 1 skive × 40 g (godkjent lånt vekt) = 160 g. Notatet sier at mengden er anslått og at vekten er lånt.
 
 ## Oppskrift: Fiskegryte med potet, paprika og tomat
 Ingredienser (posisjon i klammer):
@@ -137,7 +135,7 @@ Ingredienser (posisjon i klammer):
   [9] 237 ml Vann, kategori: sauser_smakstilsetninger
   [10] 79 ml Olivenolje, kategori: fett_olje
   [11] Salt (etter smak, til å strø over), kategori: krydder_urter
-  [12] Challah (flettet hvetebrød, til servering), kategori: korn
+  [12] 160 g Challah (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person, vekten er lånt fra «Loff, fint brød (0-25 %), kjøpt»; flettet hvetebrød, til servering), kategori: korn
 
 Fremgangsmåte (fritekst):
   1. Skjær potetene i skiver.
