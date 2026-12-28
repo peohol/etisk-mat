@@ -16,6 +16,7 @@ tallene står bare i JSON-en.
 | Tzatziki | [tzatziki.json](tzatziki.json) | [tzatziki.md](tzatziki.md) | gram (Dev); næring, klima og pris per linje og porsjon (Kunnskap) |
 | Gresk salat med vannmelon og feta | [gresk-salat-med-vannmelon-og-feta.json](gresk-salat-med-vannmelon-og-feta.json) | [gresk-salat.md](gresk-salat.md) | alt (Kunnskap) |
 | Speilegg | [speilegg.json](speilegg.json) | [speilegg.md](speilegg.md) | alt (Kunnskap) |
+| Frittata med asparges | [frittata-med-asparges.json](frittata-med-asparges.json) | [frittata-med-asparges.md](frittata-med-asparges.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
