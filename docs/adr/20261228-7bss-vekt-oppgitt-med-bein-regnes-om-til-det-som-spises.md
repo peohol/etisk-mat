@@ -46,3 +46,24 @@ Korreksjon for spiselig andel er en del av vedtatt metode
 - Ordlista som utløser spørsmålet, er en heuristikk. Den kan spørre for mye, og en sjelden stykningsdel kan
   gå forbi den. Da må saken meldes til Dev.
 - Endres mengden eller ingrediensen på linjen, faller avgjørelsen bort og må tas på nytt.
+
+## Tillegg 28.12.2026: hermetikk oppgitt med væsken ([#910](https://github.com/peohol/etisk-mat/issues/910))
+
+«1 can (15 oz) black beans, drained» ble regnet som 420 g bønner, selv om vekten gjelder boksen med væsken. Prisen var
+alt per kilo uten væske ([ADR 20261228-zez8](20261228-zez8-pakningsvekten-er-den-maten-oppskriften-bruker.md)). At
+væsken ikke er mat, er dermed alt vedtatt, og regelen over utvides til mengden:
+
+1. Har kildelinjen en boks eller et glass med oppgitt vekt, og sier den at væsken helles av, får linjen saken
+   `uncertain_edible_weight`. Bare kildens egne ord teller, ikke notatet modellen har skrevet. Til saken er avgjort,
+   mangler linjen vekt.
+2. Agenten svarer med strekkoden til en vanlig norsk butikkvare av samme slag. Koden leser andelen, i samme rekkefølge
+   som prisen (ADR 0191), og en annen agent kontrollerer. Strekkoden lagres på linjen (`productEan`) ved siden av
+   andelen. USDAs minsteverdi brukes ikke, for den ville gitt en for lav mengde.
+3. Er vekten på boksen alt uten væske, svarer agenten at alt spises. Det gjelder soppen i kyllinggryten, som er
+   avgjort sammen med dette tillegget etter Kunnskaps vurdering i #910. Vurderingen er en tolkning av FDAs veiledning,
+   ikke et bevis.
+
+Vurdert og forkastet: en fast andel per matvare i koden (ville blitt en egen tabell ved siden av prisen, og andelen
+varierer mellom varer), og å la agenten skrive mengden (tall skal komme fra kilden, ikke fra en agent).
+
+Grense: står boksens vekt uten et ord for at væsken helles av («1 can (15 oz) chickpeas»), spør koden ikke.

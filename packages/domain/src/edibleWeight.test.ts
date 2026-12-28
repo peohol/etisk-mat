@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  lineEdibleFraction,
+  LineEdibleWeight,
   lineEdibleWeight,
   lineWeightIncludesInedible,
+  lineWeightIncludesLiquid,
   needsEdibleWeightDecision,
 } from "./edibleWeight";
 import type { Ingredient } from "./ingredient";
@@ -291,5 +294,89 @@ describe("avgjørelsen om vekt med bein (#868)", () => {
     const plan = decide(edibleWeightPayload(PARTS, recipe.ingredients[0]!), moved);
     expect(plan.outcomes[0]).toMatchObject({ applied: false });
     expect(plan.recipe).toEqual(moved);
+  });
+});
+
+describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
+  const BEANS = "1 can (15 oz) black beans, drained";
+  const beans = { canonicalName: "Svarte bønner", category: "belgfrukt" as const };
+  const can = (source: string, extra: object = {}) =>
+    line({ displayQuantity: 420, canonicalQuantity: 420, sourceLines: [source], ...extra });
+
+  it.each([
+    BEANS,
+    "1 can (15 oz / 400 g) chickpeas, drained",
+    "10 oz (280 g) can of mushroom pieces, drained",
+    "2 (14.5-oz.) cans black beans, rinsed and drained",
+    "1 (15½ oz) can chickpeas, drained and rinsed",
+    "1 boks (400 g) kikerter, avrent",
+    "1 boks svarte bønner på 0,4 kg, uten væsken",
+  ])("vekten er på boksen, og væsken helles av: %s", (source) => {
+    expect(lineWeightIncludesLiquid(can(source))).toBe(true);
+    expect(needsEdibleWeightDecision(can(source), beans)).toBe(true);
+    // Uten kjent andel er vekten ukjent, aldri nettovekten.
+    expect(lineEdibleWeight(can(source), { edibleFraction: 1 })).toEqual({ basis: "gross" });
+  });
+
+  it.each([
+    "2 cups (480 g) chickpeas, drained",
+    "¼ cup (45 g) sliced black olives, drained",
+    "1 can (14 oz) diced tomatoes with juice",
+    "1 can (15 oz) black beans, undrained",
+    "1 can (15 oz) black beans, not drained",
+    "1 can (10 oz drained weight) mushrooms, drained",
+    "400 g canned chickpeas, drained",
+    "1 can chickpeas, drained",
+  ])("målet gjelder maten, eller væsken er med i retten: %s", (source) => {
+    expect(lineWeightIncludesLiquid(can(source))).toBe(false);
+    expect(needsEdibleWeightDecision(can(source), beans)).toBe(false);
+  });
+
+  it("modellens eget notat avgjør ingenting", () => {
+    expect(lineWeightIncludesLiquid(line({ note: "1 boks (420 g), uten væsken" }))).toBe(false);
+  });
+
+  it("avgjørelsen gir andelen, og prisen rettes ikke en gang til", () => {
+    const decided = can(BEANS, { edibleWeight: { fraction: 0.61, productEan: "7035620045745" } });
+    expect(lineEdibleWeight(decided, {})).toEqual({ basis: "gross", fraction: 0.61 });
+    expect(needsEdibleWeightDecision(decided, beans)).toBe(false);
+    expect(lineEdibleFraction(decided, {}, new Map())).toBeUndefined();
+    expect(lineEdibleFraction(decided, { edibleFraction: 1 }, new Map())).toBe(1);
+  });
+
+  it("andelen har én kilde", () => {
+    const both = { fraction: 0.6, foodId: "06.001", productEan: "7035620045745" };
+    expect(LineEdibleWeight.safeParse(both).success).toBe(false);
+  });
+
+  it("saken navngir væsken, og løsningen overlever en ny kjøring", () => {
+    const recipe = recipeOf([can(BEANS, { ingredientId: "ing-bønner" })]);
+    const byId = new Map([["ing-bønner", beans as Ingredient]]);
+    const [issue] = detectUncertainEdibleWeightReviewIssues("kandidat", recipe, byId, TS);
+    expect(issue!.explanation).toContain("væsken i boksen");
+    const weight = { fraction: 0.61, productEan: "7035620045745" };
+    const plan = (structuredPayload: Record<string, unknown>) =>
+      planReviewResolutions(
+        recipe,
+        [issue!],
+        [
+          ReviewResolution.parse({
+            id: "res-1",
+            issueId: issue!.id,
+            action: "set_edible_weight",
+            structuredPayload,
+            createdAt: TS,
+            updatedAt: TS,
+          }),
+        ],
+        TS,
+      );
+    const payload = edibleWeightPayload(weight, recipe.ingredients[0]!);
+    const [first, second] = [plan(payload), plan(payload)];
+    expect(first.recipe.ingredients[0]!.edibleWeight).toEqual(weight);
+    expect(second.recipe).toEqual(first.recipe);
+    // En andel uten kilde godtas ikke.
+    const { productEan: _ean, ...unsourced } = payload;
+    expect(plan(unsourced).recipe.ingredients[0]!.edibleWeight).toBeUndefined();
   });
 });

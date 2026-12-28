@@ -515,21 +515,25 @@ export function planReviewResolutions(
         break;
       }
       case "set_edible_weight": {
-        // Hvor mye av den oppgitte vekten som spises (#868). Andelen kommer fra Matvaretabellen, slått opp av
-        // koden da forslaget ble lagt frem. Næring, klima og pris endres, så retten skåres på nytt.
+        // Hvor mye av den oppgitte vekten som spises (#868). Andelen kommer fra Matvaretabellen eller, for
+        // hermetikk, fra en butikkvare (#910), slått opp av koden da forslaget ble lagt frem. Næring, klima og pris endres, så retten skåres på nytt.
         const linePosition = requireLine(issue);
         const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
-        const { fraction, foodId } = resolution.structuredPayload ?? {};
-        const weight = LineEdibleWeight.safeParse({ fraction, foodId });
+        const { fraction, foodId, productEan } = resolution.structuredPayload ?? {};
+        const weight = LineEdibleWeight.safeParse({ fraction, foodId, productEan });
         if (linePosition === undefined || existing?.canonicalUnit !== "g") {
           skip(issueId, action, "set_edible_weight krever en linje med vekt i gram.");
           break;
         }
-        if (!weight.success || (weight.data.fraction < 1 && weight.data.foodId === undefined)) {
+        const hasSource =
+          weight.success &&
+          (weight.data.fraction === 1 ||
+            (weight.data.foodId ?? weight.data.productEan) !== undefined);
+        if (!weight.success || !hasSource) {
           skip(
             issueId,
             action,
-            "set_edible_weight krever fraction (over 0, høyst 1), og foodId når andelen er under 1.",
+            "set_edible_weight krever fraction (over 0, høyst 1), og foodId eller productEan når andelen er under 1.",
           );
           break;
         }

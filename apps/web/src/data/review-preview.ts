@@ -115,7 +115,9 @@ export function formatIngredientLine(
   const extras: string[] = [];
   if (line.note) extras.push(line.note);
   if (line.edibleWeight) {
-    extras.push(`${Math.round(line.edibleWeight.fraction * 100)} % av vekten spises`);
+    extras.push(
+      `${Math.round(line.edibleWeight.fraction * 100)} % av vekten ${line.edibleWeight.productEan ? "er uten væske" : "spises"}`,
+    );
   }
   if (line.coating) extras.push(COATING_ROLE_LABELS_NB[line.coating.role]);
   if (line.optional) extras.push("valgfri");

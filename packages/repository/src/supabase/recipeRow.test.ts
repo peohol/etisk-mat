@@ -135,6 +135,26 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     expect(restored.ingredients[0]!.edibleWeight).toBeUndefined();
   });
 
+  it("bevarer butikkvaren andelen uten væske er hentet fra (#910)", () => {
+    const recipe = buildRecipe();
+    const edibleWeight = { fraction: 0.61, productEan: "7035620045745" };
+    const row = toRecipeIngredientRow({
+      ...recipe.ingredients[0]!,
+      displayUnit: "g",
+      displayQuantity: 420,
+      canonicalQuantity: 420,
+      canonicalUnit: "g",
+      countedUnit: undefined,
+      edibleWeight,
+    });
+    expect(row).toMatchObject({
+      edible_fraction_food_id: null,
+      edible_fraction_ean: "7035620045745",
+    });
+    const restored = fromRecipeRow(toRecipeRow(recipe), [row], SOURCE).ingredients[0]!;
+    expect(restored.edibleWeight).toEqual(edibleWeight);
+  });
+
   it("lagrer rollen i en panering, men aldri en utregnet andel (#869)", () => {
     const recipe = buildRecipe();
     const [line] = recipe.ingredients;

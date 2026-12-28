@@ -377,7 +377,8 @@ Ingenting lagres før en uavhengig kontrollør har godkjent.
    fedd, skiver eller pakninger, valgfri `note` og `cookingFat`;
    ADR 20261226-csfr), `link_subrecipe` (`subRecipeId`), `dismiss`, `requeue`,
    `set_edible_weight` (bare for `uncertain_edible_weight`, ADR 20261228-7bss: `lookupKey` = `mvt:<kode>` for
-   matvaren med samme stykningsdel når vekten er med bein eller skall, eller `allEdible: true` når alt spises;
+   matvaren med samme stykningsdel når vekten er med bein eller skall, strekkoden til en vanlig norsk butikkvare av
+   samme slag når vekten er med væsken i boksen (#910), eller `allEdible: true` når alt spises;
    `nutrition_candidates` viser andelen i `ediblePercent`),
    `set_coating` (bare for `uncertain_coating`, ADR 20261228-v9z5: linjenumrene for maten som paneres
    (`coated`), melet (`flour`), det som er blandet i melet (`mixedInFlour`) og strøet (`crumbs`), eller

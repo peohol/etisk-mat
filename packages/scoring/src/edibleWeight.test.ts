@@ -205,3 +205,56 @@ describe("vekt oppgitt med bein (#868)", () => {
     expect(resolveIngredientMassGrams(bone, ingredient).ok).toBe(false);
   });
 });
+
+/*
+ * Uavhengig fasit for hermetikk oppgitt med væsken (#910), regnet for hånd:
+ *   svarte bønner 420 g × 0,61 = 256,2 g; kikerter 400 g × 0,60 = 240 g
+ *   Kiloprisen er alt uten væske, 50 kr/kg: 0,2562 × 50 = 12,81 kr
+ */
+describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
+  const can = (quantity: number, source: string, edibleWeight?: object) =>
+    grams(quantity, { sourceLines: [source], ...(edibleWeight ? { edibleWeight } : {}) });
+  const product = (fraction: number) => ({ fraction, productEan: "7035620045745" });
+  const canned = chicken({ edibleFraction: undefined, category: "belgfrukt" });
+
+  it.each([
+    [420, "1 can (15 oz) black beans, drained", 0.61, 256.2],
+    [400, "1 can (15 oz / 400 g) chickpeas, drained", 0.6, 240],
+  ])("%d g av «%s» er %d uten væske", (quantity, source, fraction, expected) => {
+    const line = recipeOf([can(quantity, source, product(fraction))]).ingredients[0]!;
+    expect(resolveIngredientMassGrams(line, canned).grams).toBeCloseTo(expected, 6);
+  });
+
+  it("uten kjent andel mangler vekten; med alt spist er den uendret", () => {
+    const source = "10 oz (280 g) can of mushroom pieces, drained";
+    const [unknown, whole] = recipeOf([
+      can(280, source),
+      can(280, source, { fraction: 1 }),
+    ]).ingredients;
+    expect(resolveIngredientMassGrams(unknown!, canned)).toMatchObject({
+      ok: false,
+      reason: "missing_edible_fraction",
+    });
+    expect(resolveIngredientMassGrams(whole!, canned).grams).toBe(280);
+  });
+
+  it("næring, klima og pris regnes av det samme, uten væsken", () => {
+    const recipe = recipeOf([can(420, "1 can (15 oz) black beans, drained", product(0.61))]);
+    const price: EdiblePriceInput = { nokPerKg: 50, basis: "weight", itemForm: "edible" };
+    const result = calculate(recipe, { ingredient: canned, price });
+    expect(result.nutrients.totalResolvedMassGrams).toBeCloseTo(256.2, 6);
+    expect(result.environment.totalResolvedMassGrams).toBeCloseTo(256.2, 6);
+    expect(result.price.price?.nokPerServing).toBeCloseTo(12.81, 6);
+    // Samme linje i en underoppskrift: halvparten av retten er 128,1 g og 6,405 kr.
+    const parent = recipeOf(
+      [{ ...grams(128.1), ingredientId: "sub", subRecipeId: recipe.id }],
+      "recipe-2",
+    );
+    const nested = calculate(parent, {
+      ingredient: canned,
+      price,
+      recipesById: new Map([[recipe.id, recipe]]),
+    });
+    expect(nested.price.price?.nokPerServing).toBeCloseTo(6.405, 6);
+  });
+});

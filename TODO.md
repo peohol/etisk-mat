@@ -83,6 +83,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Vekt oppgitt med bein eller skall regnes om til det som spises, likt i næring, klima, dyrevelferd og etikk,
       og prisen følger vekten man kjøper ([#868](https://github.com/peohol/etisk-mat/issues/868),
       [ADR 20261228-7bss](docs/adr/20261228-7bss-vekt-oppgitt-med-bein-regnes-om-til-det-som-spises.md)).
+- [x] Hermetikk oppgitt med boksens vekt regnes uten væsken, med andelen fra en butikkvare
+      ([#910](https://github.com/peohol/etisk-mat/issues/910), tillegg i samme ADR, `recipe-mass@1.3.0`). Pastaen med
+      svarte bønner og auberginepannen må kjøres på nytt etterpå.
 - [x] Av panering på fisk regnes bare det som fester seg, og prisen av alt
       ([#869](https://github.com/peohol/etisk-mat/issues/869),
       [ADR 20261228-v9z5](docs/adr/20261228-v9z5-av-panering-regnes-bare-det-som-fester-seg.md)). For kjøtt og

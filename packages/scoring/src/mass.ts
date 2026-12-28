@@ -48,7 +48,7 @@ export type MassResolutionReason =
   | "missing_ingredient"
   | "missing_canonical_mass"
   | "unspecified_quantity"
-  /** Vekten er med bein eller skall, og ingen kilde sier hvor mye av den som spises (#868). */
+  /** Vekten er med bein, skall eller væske, og ingen kilde sier hvor mye av den som spises (#868). */
   | "missing_edible_fraction"
   /** Linjen er mel eller strø til panering, og det kan ikke regnes ut hvor mye som fester seg (#869). */
   | "missing_coating_amount";
@@ -107,7 +107,7 @@ export interface RecipeMassEstimate {
 
 /**
  * Spiselig masse (gram) for én oppskriftslinje. Alle beregninger per 100 g gjelder det som spises, så en
- * vekt oppgitt med bein eller skall regnes om med den spiselige andelen (`lineEdibleWeight`, #868), og av
+ * vekt oppgitt med bein, skall eller væske regnes om med den spiselige andelen (`lineEdibleWeight`, #868), og av
  * mel og strø til panering teller bare det som fester seg (#869). Mangler andelen, er massen ukjent.
  *
  * Hvor mye som fester seg, avhenger av de andre linjene, så linjen må komme fra `withCoatingShares`.
@@ -187,7 +187,7 @@ function resolveEdibleMassGrams(
       reason: "missing_edible_fraction",
       assumptions: [
         ...stated.assumptions,
-        "Vekten er med bein eller skall, og spiselig andel mangler; kan ikke regnes om til spiselig vekt.",
+        "Vekten er med bein, skall eller væske, og spiselig andel mangler; kan ikke regnes om til spiselig vekt.",
       ],
     };
   }
@@ -196,7 +196,7 @@ function resolveEdibleMassGrams(
     grams: stated.grams * weight.fraction,
     assumptions: [
       ...stated.assumptions,
-      `Vekten er med bein eller skall: ${stated.grams} g × ${weight.fraction} spiselig andel.`,
+      `Vekten er med ${recipeIngredient.edibleWeight?.productEan ? "væske" : "bein eller skall"}: ${stated.grams} g × ${weight.fraction} spiselig andel.`,
     ],
   };
 }

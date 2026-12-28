@@ -305,7 +305,7 @@ export function estimateRecipeNutrientsPerServing(
     missing_ingredient: "mangler ingrediensdata",
     missing_density: "mangler tetthet (ml→g)",
     missing_canonical_mass: "telt enhet uten kjent standardvekt",
-    missing_edible_fraction: "vekt med bein eller skall uten kjent spiselig andel",
+    missing_edible_fraction: "vekt med bein, skall eller væske uten kjent spiselig andel",
     missing_coating_amount: "panering der det ikke kan regnes ut hvor mye som fester seg",
     unspecified_quantity: "bevisst mengdeløs («etter smak»)",
   };

@@ -35,7 +35,7 @@ export const DECISION_ACTION_LABEL: Record<ReviewResolutionAction, string> = {
   edit_steps: "Fremgangsmåte rettet",
   add_ingredient: "Ingrediens lagt til",
   correct_from_source: "Rettet etter kilden",
-  set_edible_weight: "Vekt uten bein og skall avgjort",
+  set_edible_weight: "Vekt uten bein, skall og væske avgjort",
   set_coating: "Panering avgjort",
 };
 
@@ -102,7 +102,9 @@ export function describeDecisionInput(
       const fraction = payloadNumber(payload, "fraction");
       if (fraction === 1) lines.push("Hele vekten spises");
       else if (fraction !== undefined)
-        lines.push(`${Math.round(fraction * 100)} % av vekten spises (Matvaretabellen)`);
+        lines.push(
+          `${Math.round(fraction * 100)} % av vekten spises (${payloadString(payload, "productEan") ? "butikkvaren, uten væske" : "Matvaretabellen"})`,
+        );
       break;
     }
     case "set_coating": {

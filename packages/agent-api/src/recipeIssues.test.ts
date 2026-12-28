@@ -8,6 +8,7 @@ import {
   type ProposedRecipeResolution,
   type RecipeIssueRecipe,
   type RecipeIssuePort,
+  type DrainedShareLookup,
   type PackageWeightLookup,
   type PackageWeightRequest,
   type RecipeIssueView,
@@ -2717,6 +2718,80 @@ describe("vekt oppgitt med bein (#868)", () => {
     expect(check()).toBeUndefined();
     const withoutWeight = start({ canonicalGrams: undefined });
     expect(await withoutWeight.propose({ allEdible: true })).toMatchObject({ code: "no_weight" });
+  });
+});
+
+describe("hermetikk oppgitt med væsken i boksen (#910)", () => {
+  const CAN = issue("issue-boks", "uncertain_edible_weight");
+  const BEANS = {
+    ingredientId: "ing-mvt-svarte-bonner",
+    name: "Svarte bønner",
+    displayQuantity: 420,
+    displayUnit: "g",
+    canonicalGrams: 420,
+    note: "1 boks, uten væsken",
+    optional: false,
+    unspecifiedQuantity: false,
+    sourceLines: ["1 can (15 oz) black beans, drained"],
+  };
+  const EAN = "7035620045745";
+  const start = (share: DrainedShareLookup | null) => {
+    const context = setup(BEANS, [], [CAN]);
+    context.ports.recipeIssues!.drainedShare = async () => share;
+    const propose = async (fields: object) => {
+      await dispatch(context.ports, KEY_FOR.koordinator, { action: "enqueue_recipe_issue_tasks" });
+      const task = context.resolveOne(CAN.issueId);
+      context.claim(task.id);
+      return dispatch(context.ports, KEY_FOR.kunnskap, {
+        action: "resolve_recipe_issue",
+        input: {
+          taskId: task.id,
+          claimToken: TOKEN,
+          resolution: { action: "set_edible_weight", ...fields },
+          rationale: "Kilden oppgir vekten på boksen, og væsken helles av.",
+        },
+      });
+    };
+    const check = () => [...context.tasks.values()].find((task) => task.kind === "quality_check");
+    return { propose, check };
+  };
+  const KNOWN: DrainedShareLookup = {
+    ok: true,
+    fraction: 0.61,
+    basis: "producer",
+    product: { name: "Bønner Sorte 380g", ean: EAN },
+  };
+
+  it("koden leser andelen av butikkvaren, og kontrolløren ser varen og grammene", async () => {
+    const { propose, check } = start(KNOWN);
+    expect(await propose({ lookupKey: EAN })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({
+      resolution: { structuredPayload: { fraction: 0.61, productEan: EAN } },
+      // 420 × 0,61 = 256,2
+      edibleWeight: {
+        statedGrams: 420,
+        edibleGrams: 256,
+        ediblePercent: 61,
+        source: expect.stringContaining("Bønner Sorte 380g"),
+      },
+    });
+  });
+
+  it("vekten på boksen kan alt være uten væske", async () => {
+    const { propose, check } = start(null);
+    expect(await propose({ allEdible: true })).toMatchObject({ ok: true });
+    expect(check()!.payload).toMatchObject({ edibleWeight: { edibleGrams: 420 } });
+  });
+
+  it("uten kjent andel godtas ingenting", async () => {
+    const unknown = start({ ok: false, message: "Andelen uten væske er ukjent." });
+    expect(await unknown.propose({ lookupKey: EAN })).toMatchObject({ code: "invalid_lookup" });
+    expect(await unknown.propose({ lookupKey: "mvt:06.001" })).toMatchObject({
+      code: "invalid_lookup",
+      message: expect.stringContaining("strekkoden"),
+    });
+    expect(unknown.check()).toBeUndefined();
+    expect(await start(null).propose({ lookupKey: EAN })).toMatchObject({ code: "unavailable" });
   });
 });
 

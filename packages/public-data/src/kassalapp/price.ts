@@ -877,6 +877,45 @@ function sharedPackingOf(offers: readonly PricedProductInput[]): LiquidPacking |
     : {};
 }
 
+/** Andelen av en butikkvare som er selve maten, uten væsken. */
+export type DrainedShare =
+  | {
+      ok: true;
+      fraction: number;
+      /** `stated`: oppgitt avrent vekt delt på nettovekten. `producer`: andelen i ingredienslisten. */
+      basis: "stated" | "producer";
+    }
+  | { ok: false; reason: "invalid_barcode" | "package_size_disputed" | "drained_weight_unknown" };
+
+/**
+ * Hvor stor del av pakningens nettovekt som er mat (#910), etter samme kilder og rekkefølge som kiloprisen
+ * (`productPricePerKg`): oppgitt avrent vekt først, så andelen produsenten oppgir. Standardens andel er en
+ * minsteverdi for pris (ADR 0191) og brukes ikke her. `offers` er samme strekkode i ulike butikker.
+ */
+export function drainedShareOf(ean: string, offers: readonly PricedProductInput[]): DrainedShare {
+  if (!isGlobalBarcode(ean.trim())) return { ok: false, reason: "invalid_barcode" };
+  const shared = sharedDrainedWeight(offers) ?? { disputedSizes: disputedSizesOf(offers) };
+  if (shared.disputedSizes) return { ok: false, reason: "package_size_disputed" };
+  if (shared.drainedWeightUnclear) return { ok: false, reason: "drained_weight_unknown" };
+  const drained = shared.sharedDrained && baseSize(shared.sharedDrained);
+  if (drained?.kind === "mass") {
+    // Noen butikker oppgir den avrente vekten som størrelse. Nettovekten er det de andre er enige om.
+    const netSizes = offers
+      .flatMap((offer) => usableSize(offer) ?? [])
+      .filter(({ base }) => base.kind === "mass" && !isSameSize(base, drained));
+    const agreed = agreedSize(netSizes);
+    const net = agreed && baseSize(agreed);
+    if (netSizes.length > 0 && !net) return { ok: false, reason: "package_size_disputed" };
+    if (net && net.amount > drained.amount) {
+      return { ok: true, fraction: drained.amount / net.amount, basis: "stated" };
+    }
+  }
+  const fraction = sharedPackingOf(offers)?.fraction;
+  return fraction === undefined
+    ? { ok: false, reason: "drained_weight_unknown" }
+    : { ok: true, fraction, basis: "producer" };
+}
+
 /**
  * Det radene for samme strekkode sier om pakningen til sammen:
  *  - Oppgir noen av dem avrent vekt, avgjør den for alle butikkene (#807, `sharedDrainedWeight`).

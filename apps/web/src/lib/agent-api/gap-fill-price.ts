@@ -11,6 +11,7 @@ import {
 } from "@etisk-mat/domain";
 import {
   PRICE_LOOKUP_KEY_RULE,
+  type DrainedShareLookup,
   type GapFillOutcome,
   type PackageWeightLookup,
   type PackageWeightRequest,
@@ -18,7 +19,9 @@ import {
   type PriceUpdateOutcome,
 } from "@etisk-mat/agent-api";
 import {
+  drainedShareOf,
   KASSALAPP_PRICE_DENYLIST,
+  PRICE_PER_KG_REASON_TEXT,
   productById,
   productsByEan,
   readApiToken,
@@ -202,6 +205,24 @@ export async function loadPackageWeight(
           }
         : null,
     };
+  } catch {
+    return null;
+  }
+}
+
+/** Andelen av en butikkvare som er uten væske (#910), lest fra alle butikkene som selger strekkoden. */
+export async function loadDrainedShare(ean: string): Promise<DrainedShareLookup | null> {
+  try {
+    const offers = await productsByEan(ean);
+    const [first] = offers;
+    if (!first) return { ok: false, message: `Fant ingen vare med strekkoden ${ean} i Kassalapp.` };
+    const share = drainedShareOf(ean, offers);
+    if (share.ok) return { ...share, product: { name: first.name, ean } };
+    const why =
+      share.reason === "invalid_barcode"
+        ? "strekkoden er butikkens egen, så den kan gjelde ulike varer"
+        : PRICE_PER_KG_REASON_TEXT[share.reason];
+    return { ok: false, message: `Andelen uten væske er ukjent for «${first.name}»: ${why}.` };
   } catch {
     return null;
   }
