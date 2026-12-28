@@ -4,7 +4,7 @@
   "noncriticalFindings": [
     {
       "category": "annet",
-      "detail": "Redaksjonens beskjed er fulgt: Notatet på laksen sier nå at kilden bruker villaks, og at næring, klima og dyrevelferd er regnet for oppdrettslaks. Forrige rundes innvending om dette er løst."
+      "detail": "Redaksjonens beskjed er fulgt: Notatet på laksen sier at kilden bruker villaks, og at næring, klima og dyrevelferd er regnet for oppdrettslaks."
     },
     {
       "category": "skjult_usikkerhet",
@@ -12,7 +12,7 @@
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Alt melet, saltet og pepperet og all pankoen regnes som spist, selv om noe blir igjen i formene etter vendingen. Bidraget fra mel, panko og salt er derfor trolig for høyt."
+      "detail": "Alt melet, saltet og pepperet og all pankoen regnes fortsatt som spist, selv om noe blir igjen i formene etter vendingen. Bidraget fra mel, panko og salt er derfor trolig for høyt til det er avgjort hvilke linjer som er panering."
     },
     {
       "category": "skjult_usikkerhet",
@@ -20,7 +20,7 @@
     }
   ],
   "requiredActions": [
-    "Fastsett hvor mye olivenolje og sitronsaft som trengs, og regn skårene på nytt."
+    "Fastsett hvor mye olivenolje og sitronsaft som trengs, avgjør hvilke linjer som er panering, og regn skårene på nytt."
   ],
   "publishBlockers": []
 }
