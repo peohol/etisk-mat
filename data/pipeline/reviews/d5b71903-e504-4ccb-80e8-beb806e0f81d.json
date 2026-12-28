@@ -6,32 +6,26 @@
     "noncriticalFindings": [
       {
         "category": "annet",
-        "detail": "Redaksjonens beskjed er fulgt: Notatet på laksen sier at kilden bruker villaks, og at næring, klima og dyrevelferd er regnet for oppdrettslaks."
+        "detail": "Redaksjonens beskjeder er fulgt: Notatet på laksen sier at kilden bruker villaks, og at tallene gjelder oppdrettslaks. Skårene stemmer med at bare paneringen som fester seg, er regnet med (laks omtrent 82 % av kaloriene, dyrevelferd omtrent 48 og etikk omtrent 50). Sitronsaften står uten mengde etter vedtatt regel."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Olivenoljen har ingen mengde, selv om laksen skal dekkes med den. Oljen kan gi en merkbar del av kaloriene, så energien per porsjon er trolig for lav, og helseskåren kan endre seg. Sitronsaften mangler også mengde, men betyr lite. Begge deler står i forklaringen."
+        "detail": "Olivenoljen har ingen mengde, selv om laksen skal dekkes med den. Oljen kan gi en merkbar del av kaloriene, så energien per porsjon er trolig for lav, og alle skårene kan endre seg. Det står i forbeholdene."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Alt melet, saltet og pepperet og all pankoen regnes fortsatt som spist, selv om noe blir igjen i formene etter vendingen. Bidraget fra mel, panko og salt er derfor trolig for høyt til det er avgjort hvilke linjer som er panering."
-      },
-      {
-        "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd (omtrent 55) og etikk (omtrent 53) har lav til middels sikkerhet, 29 % og 47 %."
+        "detail": "Dyrevelferd (omtrent 48) og etikk (omtrent 50) har lav til middels sikkerhet, 29 % og 47 %."
       }
     ],
     "requiredActions": [
-      "Fastsett hvor mye olivenolje og sitronsaft som trengs, avgjør hvilke linjer som er panering, og regn skårene på nytt."
+      "Fastsett hvor mye olivenolje som regnes med, og regn skårene på nytt."
     ],
     "publishBlockers": []
   },
   "decision": {
     "status": "hold",
     "blockers": [
-      "Uklart hvor mye av paneringen som spises (linje 2)",
-      "Uklar/uspesifisert mengde (linje 3)",
-      "Uklar/uspesifisert mengde (linje 7)"
+      "Uklar/uspesifisert mengde (linje 3)"
     ],
     "notes": [
       "Lav samlet confidence (0.28571428571428575 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",

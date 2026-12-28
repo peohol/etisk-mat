@@ -96,7 +96,9 @@
         },
         {
           "recipeIngredientPosition": 16,
-          "note": "til servering"
+          "note": "tørr, anslått mengde til servering",
+          "displayQuantity": 330,
+          "displayUnit": "g"
         }
       ]
     },
@@ -403,14 +405,17 @@
       "id": "s-10",
       "order": 10,
       "kind": "cook",
-      "text": "Sett risen til koking i riskjelen.",
+      "text": "Mål opp 330 g tørr ris, og sett den til koking i riskjelen.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 16,
-          "note": "til servering"
+          "displayQuantity": 330,
+          "displayUnit": "g",
+          "note": "tørr"
         }
       ],
       "equipment": [
+        "Kjøkkenvekt",
         "Riskjele"
       ]
     },
