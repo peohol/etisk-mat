@@ -17,11 +17,11 @@ import { fetchSourceCodes, type ApiFood } from "./api";
 import { bestAutoMatch, type FoodMatch } from "./matchFood";
 import {
   buildAcquiredRow,
-  driedHerbName,
   findPipelineIngredient,
   findSelectionCollision,
   isDistinctVariantSegment,
   mergeSourceCodes,
+  nameInOwnForm,
   proposeSelection,
   rowSourceIds,
   type PipelineIngredient,
@@ -133,13 +133,14 @@ export async function runNutritionAcquire(
     // ekte variant-/sortsnavn (Codex P2): tilstands-/opprinnelses-deskriptorer («importert»,
     // «rå», «norsk» …) gjør IKKE varen til en egen ingrediens – slike kollisjoner beholdes på
     // review-stien, så to Matvaretabellen-varianter av samme basisvare aldri blir to ingredienser.
-    // Unntaket er tørkede urter: «Basilikum, tørket» blir «Tørket basilikum» ved siden av den ferske (#887).
+    // Unntaket er tørkede urter og hermetikk: «Basilikum, tørket» blir «Tørket basilikum» (#887), og
+    // «Mais, hermetisk» blir «Hermetisk mais» (#913), ved siden av råvaren.
     const variantSegment = food.foodName.split(",")[1]?.trim();
-    const driedName = driedHerbName(food, selection.category);
-    if (driedName !== undefined || isDistinctVariantSegment(variantSegment)) {
+    const ownName = nameInOwnForm(food, selection.category);
+    if (ownName !== undefined || isDistinctVariantSegment(variantSegment)) {
       const disambiguated = proposeSelection(food, {
         ...(opts.category ? { category: opts.category } : {}),
-        ...(driedName !== undefined ? { canonicalName: driedName } : { disambiguate: true }),
+        ...(ownName !== undefined ? { canonicalName: ownName } : { disambiguate: true }),
       });
       const stillColliding = findCollision(disambiguated);
       if (disambiguated.slug !== selection.slug && !stillColliding) {

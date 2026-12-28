@@ -154,6 +154,7 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
     const foods = [
       food("06.151", "16", "Basilikum, tørket"),
       food("06.523", "13.2", "Aprikos, tørket"),
+      food("06.522", "13.3", "Aprikos, hermetisk, med sukkerlake"),
     ];
     const acquire = (foodId: string) =>
       runNutritionAcquire({ foods, foodId, dryRun: true, fixturesDir, pipelineIngredients: [] });
@@ -163,6 +164,12 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
       category: "krydder_urter",
     });
     expect((await acquire("06.523")).status).toBe("collision");
+    // En hermetisk vare er en egen ingrediens uansett kategori (#913).
+    expect(await acquire("06.522")).toMatchObject({
+      status: "acquired",
+      ingredientId: "ing-mvt-hermetisk-aprikos",
+      category: "annet",
+    });
   });
 
   it("regner utkastene i fil-pipelinen som opptatte navn, også skrevet i ett ord", async () => {

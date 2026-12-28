@@ -35,10 +35,10 @@
     },
     {
       "linePosition": 4,
-      "ingredientId": "ing-mvt-mais",
+      "ingredientId": "ing-mvt-hermetisk-mais",
       "decision": "match_existing",
       "mergeConfidence": 0.9,
-      "mergeReason": "Mais uten væske treffer «Mais».",
+      "mergeReason": "Hermetisk mais uten væske treffer «Hermetisk mais».",
       "reviewFlags": []
     },
     {

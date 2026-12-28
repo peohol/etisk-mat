@@ -1,4 +1,9 @@
-import { driedIngredientName, type Ingredient, type IngredientCategory } from "@etisk-mat/domain";
+import {
+  ingredientFormOf,
+  ingredientNameInForm,
+  type Ingredient,
+  type IngredientCategory,
+} from "@etisk-mat/domain";
 import { computeSnapshotHash } from "./snapshotHash";
 import { OPTIONAL_CONSTITUENT_IDS, REQUIRED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { RawFood, SnapshotRow, type RawConstituent, type RawPortion } from "./rawSchema";
@@ -219,22 +224,24 @@ export interface ProposeSelectionOptions {
    * hentes som egen ingrediens i stedet for å avvises.
    */
   disambiguate?: boolean;
-  /** Bruk dette navnet i stedet for basisnavnet, f.eks. «Tørket basilikum» (`driedHerbName`). */
+  /** Bruk dette navnet i stedet for basisnavnet, f.eks. «Tørket basilikum» (`nameInOwnForm`). */
   canonicalName?: string;
 }
 
 /**
- * Navnet på en tørket urt når den ferske alt er en egen ingrediens: «Basilikum, tørket» → «Tørket
- * basilikum». Tørket og fersk urt har ulik vekt per teskje, næring og pris (#887). Bare urter og krydder:
- * for andre varer er «tørket» en tilstand som skal vurderes.
+ * Navnet på en tørket urt eller en hermetisk vare når råvaren alt er en egen ingrediens: «Basilikum, tørket» →
+ * «Tørket basilikum» (#887), «Mais, hermetisk» → «Hermetisk mais» (#913). «Tørket» gjelder bare urter og
+ * krydder: for andre varer er det en tilstand som skal vurderes.
  */
-export function driedHerbName(
+export function nameInOwnForm(
   food: Pick<ApiFood, "foodName">,
   category: IngredientCategory,
 ): string | undefined {
   const [base, state] = food.foodName.split(",").map((segment) => segment.trim());
-  if (category !== "krydder_urter" || !base || state?.toLowerCase() !== "tørket") return undefined;
-  return driedIngredientName(base);
+  const form = ingredientFormOf(state);
+  if (!base || form === undefined) return undefined;
+  if (form === "dried" && category !== "krydder_urter") return undefined;
+  return ingredientNameInForm(base, form);
 }
 
 /**

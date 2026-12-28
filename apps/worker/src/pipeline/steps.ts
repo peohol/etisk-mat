@@ -1080,7 +1080,8 @@ export async function runCanonicalizeStep(
     }
   }
   // Avgjørelsen gjelder navnet, ikke linjen: «basilikum» er samme urt i en tørket og en fersk linje, men
-  // to ingredienser når begge finnes (#887). Tilstanden på linjen avgjør derfor hvilken av dem den får.
+  // to ingredienser når begge finnes (#887). Det samme gjelder fersk og hermetisk mais (#913). Tilstanden på
+  // linjen avgjør derfor hvilken av dem den får.
   const updatedRecipe = validateOrThrow(
     Recipe,
     {
