@@ -232,5 +232,11 @@
     "product": "Berries & Grapes",
     "label": "bringebaer (Berries & Grapes)",
     "rationale": "Auto-mappet til P&N-kategori «Berries & Grapes» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-asparges",
+    "product": "Other Vegetables",
+    "label": "asparges (Other Vegetables)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

@@ -1,0 +1,24 @@
+{
+  "id": "c86d972d-99db-40b7-ac27-abd03a4ee952",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Asparagus_Frittata",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:asparagus_frittata",
+  "recipeId": "recipe-frittata-med-asparges",
+  "submissionId": "bc41ea47-d980-5f0e-879e-6d717864a0d9",
+  "sourceTitle": "Cookbook:Asparagus Frittata",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798431649227-2b5cd7c4-6965-4a6a-8c16-3e954593920e",
+    "run-1798431722959-7f0ad166-63a2-46af-ad86-baa4315b9cdd",
+    "run-1798431779766-d1c88821-a608-49ab-bd29-8e76b1722273",
+    "run-1798431874556-3a2d30de-0b3f-46f4-baa6-332fd99707bc",
+    "9691dd56-2c93-4a21-aa14-0f966389c50f",
+    "c6025c18-4511-42c4-9417-a63d3091c45f",
+    "run-1798431907015-66dcd529-fbbc-4f75-8887-8def4bc1ca25",
+    "run-1798431930127-625dca82-b07b-4ec5-bdb6-4c2d8a731246",
+    "run-1798431952415-7b57169c-8836-42ba-89eb-729141b05ce0"
+  ],
+  "discoveredAt": "2026-12-28T04:20:01.471Z",
+  "statusChangedAt": "2026-12-28T04:25:52.558Z"
+}

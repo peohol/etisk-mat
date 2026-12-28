@@ -1,0 +1,12 @@
+{
+  "id": "ing-frukt",
+  "canonicalName": "Frukt",
+  "slug": "frukt",
+  "category": "frukt",
+  "description": "Kanoniseringsforbehold: Fruktsort er ikke oppgitt i kilden.",
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T04:24:34.556Z",
+  "updatedAt": "2026-12-28T04:24:34.556Z"
+}

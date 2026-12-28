@@ -1,0 +1,229 @@
+{
+  "id": "recipe-kikertgryte-med-squash-og-peanottsmor",
+  "title": "Kikertgryte med squash og peanøttsmør",
+  "slug": "kikertgryte-med-squash-og-peanottsmor",
+  "description": "Krydret gryte med kikerter, tomat, squash og peanøttsmør, servert med ris.",
+  "servings": 6,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kikerter",
+      "displayQuantity": 150,
+      "displayUnit": "g",
+      "canonicalQuantity": 150,
+      "canonicalUnit": "g",
+      "condition": "tørket",
+      "note": "eller 500 g kokte kikerter",
+      "sourceLines": [
+        "150 g of dry or 500 g of cooked chickpeas"
+      ]
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 3,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "note": "middels store",
+      "sourceLines": [
+        "2–3 ea. (2–3 cups) chopped medium onions"
+      ]
+    },
+    {
+      "ingredientId": "ing-gronnsakskraft",
+      "displayQuantity": 474,
+      "displayUnit": "ml",
+      "canonicalQuantity": 474,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "2 cups of vegetable broth"
+      ]
+    },
+    {
+      "ingredientId": "ing-squash",
+      "displayQuantity": 711,
+      "displayUnit": "ml",
+      "canonicalQuantity": 711,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "sourceLines": [
+        "2–3 cups chopped zucchini"
+      ]
+    },
+    {
+      "ingredientId": "ing-tomat",
+      "displayQuantity": 8,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "note": "middels store, eller hermetiserte tomater",
+      "sourceLines": [
+        "6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes"
+      ]
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "hakket",
+      "sourceLines": [
+        "1 green bell pepper, chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-chili",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "finhakket",
+      "sourceLines": [
+        "1 chile pepper, finely chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 6,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "form": "finhakket",
+      "sourceLines": [
+        "4–6 cloves garlic, minced"
+      ]
+    },
+    {
+      "ingredientId": "ing-peanottsmor",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "note": "usøtet, med biter",
+      "sourceLines": [
+        "4 Tbsp crunchy, unsweetened peanut butter"
+      ]
+    },
+    {
+      "ingredientId": "ing-malt-koriander",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "1 tsp coriander"
+      ]
+    },
+    {
+      "ingredientId": "ing-gurkemeie",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "1 tsp turmeric"
+      ]
+    },
+    {
+      "ingredientId": "ing-spisskummen",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "form": "malt",
+      "sourceLines": [
+        "1 tsp cumin"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ tsp salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "½ tsp black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-soyasaus",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": true,
+      "note": "eller salt",
+      "sourceLines": [
+        "1 tsp soy sauce (optional, can use salt)"
+      ]
+    },
+    {
+      "ingredientId": "ing-koriander",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "form": "finhakket",
+      "condition": "fersk",
+      "optional": true,
+      "isGarnish": true,
+      "note": "til pynt",
+      "sourceLines": [
+        "2 Tbsp cilantro sprig, finely chopped (optional, for garnish)"
+      ]
+    },
+    {
+      "ingredientId": "ing-ris",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "isGarnish": true,
+      "sourceLines": [
+        "rice"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
+    "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+    "Hakk løken, squashen, tomatene og paprikaen.",
+    "Finhakk chilien, hvitløken og korianderen."
+  ],
+  "cookingSteps": [
+    "Kok løken i grønnsakskraften til den er myk.",
+    "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
+    "Sett risen til koking.",
+    "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
+    "La gryten småkoke noen minutter til.",
+    "Dryss over fersk koriander om du vil, og server gryten med risen."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "tags": [],
+  "steps": [
+    "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
+    "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+    "Hakk løken, squashen, tomatene og paprikaen.",
+    "Finhakk chilien, hvitløken og korianderen.",
+    "Kok løken i grønnsakskraften til den er myk.",
+    "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
+    "Sett risen til koking.",
+    "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
+    "La gryten småkoke noen minutter til.",
+    "Dryss over fersk koriander om du vil, og server gryten med risen."
+  ]
+}

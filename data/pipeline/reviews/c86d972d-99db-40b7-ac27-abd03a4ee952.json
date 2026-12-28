@@ -1,0 +1,54 @@
+{
+  "candidateId": "c86d972d-99db-40b7-ac27-abd03a4ee952",
+  "skepticReview": {
+    "status": "fail",
+    "criticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Asparges er en hovedingrediens, men står som «1 bunt» uten vekt og er ikke med i noen av skårene. Skårene beskriver derfor i praksis bare egg, ost, melk, olje, hvitløk og basilikum."
+      }
+    ],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Frukt er en samlebetegnelse uten sort, mengde eller næringstall. Kilden nevner den bare som et serveringsforslag i siste trinn."
+      },
+      {
+        "category": "merge_identitet",
+        "detail": "Kilden sier brød med sprø skorpe. Loff er nærmeste brød i korpuset, men ikke nødvendigvis samme type. Linjen har ingen mengde og påvirker ikke skårene.",
+        "linePosition": 9
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (67) og etikk (58) har lav sikkerhet, 19 % og 39 %. Dyrevelferden regnes nesten bare av egg."
+      },
+      {
+        "category": "oversettelse",
+        "detail": "Kilden bruker ovn på 175 °C og grillelement om hverandre. Trinnet sier derfor begge deler, og tiden på 3 minutter forutsetter at grillelementet er på."
+      }
+    ],
+    "requiredActions": [
+      "Fastsett vekten av en vanlig bunt asparges fra en godkjent kilde, og regn skårene på nytt."
+    ],
+    "publishBlockers": [
+      "Hovedingrediensen asparges mangler vekt og er ikke med i skårene."
+    ]
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Skeptiker-agenten ga status 'fail'.",
+      "Skeptiker-agenten har åpne publiseringsblokkere.",
+      "Mangler vekt (linje 3)",
+      "Uklar/uspesifisert mengde (linje 7)",
+      "Uklar/uspesifisert mengde (linje 8)",
+      "Uklar/uspesifisert mengde (linje 10)",
+      "Uklar/uspesifisert mengde (linje 11)",
+      "Feil i forberedelser/tilbereding",
+      "Usikker ingrediens-match (linje 10)"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.18791104221409552 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist."
+    ]
+  }
+}

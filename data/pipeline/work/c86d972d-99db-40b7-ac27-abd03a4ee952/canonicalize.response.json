@@ -1,0 +1,87 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Ferske hvitløksfedd treffer «Hvitløk»."
+    },
+    {
+      "recipeIngredientId": "ing-asparges",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-asparges",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Fersk asparges treffer «Asparges»."
+    },
+    {
+      "recipeIngredientId": "ing-egg",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-egg",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-melk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-melk",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Kilden godtar flere typer melk."
+    },
+    {
+      "recipeIngredientId": "ing-basilikum",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-basilikum",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Fersk basilikum treffer «Basilikum»."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Salt treffer korpusets «Salt»."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Malt svart pepper er korpusets «Pepper»."
+    },
+    {
+      "recipeIngredientId": "ing-parmesan",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-parmesan",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-brod",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-loff",
+      "mergeConfidence": 0.75,
+      "mergeReason": "Crusty bread er lyst brød med sprø skorpe. «Loff» er nærmeste brød i korpuset, som for bruschetta."
+    },
+    {
+      "recipeIngredientId": "ing-frukt",
+      "decision": "create_new",
+      "proposedNameNb": "Frukt",
+      "categories": [
+        "frukt"
+      ],
+      "mergeConfidence": 0.7,
+      "mergeReason": "Kilden sier bare frisk frukt til servering, uten sort. Ingen av kandidatene er en samlebetegnelse for frukt.",
+      "reviewFlags": [
+        "Fruktsort er ikke oppgitt i kilden"
+      ]
+    }
+  ]
+}

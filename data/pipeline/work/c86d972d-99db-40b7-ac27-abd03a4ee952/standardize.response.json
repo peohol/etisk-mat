@@ -1,0 +1,163 @@
+{
+  "id": "recipe-frittata-med-asparges",
+  "title": "Frittata med asparges",
+  "slug": "frittata-med-asparges",
+  "description": "Tykk omelett med asparges, basilikum og parmesan, stekt i panne og gratinert i ovnen.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "sourceLines": [
+        "1 tablespoon olive oil"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "form": "finhakket",
+      "sourceLines": [
+        "2 garlic cloves, minced"
+      ]
+    },
+    {
+      "ingredientId": "ing-asparges",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "bunt",
+      "form": "hakket",
+      "condition": "fersk",
+      "sourceLines": [
+        "1 bunch of fresh asparagus, trimmed and chopped"
+      ]
+    },
+    {
+      "ingredientId": "ing-egg",
+      "displayQuantity": 8,
+      "displayUnit": "stk",
+      "note": "store",
+      "sourceLines": [
+        "8 large eggs"
+      ]
+    },
+    {
+      "ingredientId": "ing-melk",
+      "displayQuantity": 3,
+      "displayUnit": "ts",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "helst helmelk",
+      "sourceLines": [
+        "3 teaspoons milk (whole fat milk is best, but part skim would be fine)"
+      ]
+    },
+    {
+      "ingredientId": "ing-basilikum",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "form": "hakket",
+      "condition": "fersk",
+      "note": "eller 1 ts tørket basilikum",
+      "sourceLines": [
+        "2 teaspoons chopped fresh basil or 1 teaspoon dried basil"
+      ]
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "en klype",
+      "sourceLines": [
+        "1 pinch of salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-svart-pepper",
+      "unspecifiedQuantity": true,
+      "form": "malt",
+      "note": "en klype",
+      "sourceLines": [
+        "1 pinch of ground black pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-parmesan",
+      "displayQuantity": 3,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "form": "revet",
+      "sourceLines": [
+        "3 tablespoons grated Parmesan cheese"
+      ]
+    },
+    {
+      "ingredientId": "ing-brod",
+      "unspecifiedQuantity": true,
+      "note": "til servering",
+      "isGarnish": true,
+      "sourceLines": [
+        "crusty bread"
+      ]
+    },
+    {
+      "ingredientId": "ing-frukt",
+      "unspecifiedQuantity": true,
+      "condition": "fersk",
+      "note": "til servering",
+      "isGarnish": true,
+      "sourceLines": [
+        "fresh fruit"
+      ]
+    }
+  ],
+  "preparationSteps": [
+    "Finhakk hvitløken, og hakk basilikumen.",
+    "Skjær bort de harde endene på aspargesen, og hakk resten."
+  ],
+  "cookingSteps": [
+    "Visp sammen egg, melk, basilikum, salt og svart pepper i en bolle.",
+    "Sett ovnen på 175 °C, med grillelementet på.",
+    "Varm olivenoljen på middels varme i en stekepanne som tåler ovn.",
+    "Stek hvitløken i omtrent 1 minutt, til den dufter.",
+    "Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.",
+    "Hell eggeblandingen i pannen. Stek i omtrent 4 minutter, til det bobler i midten.",
+    "Dryss over parmesan, og sett pannen rett i ovnen.",
+    "Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.",
+    "Ta pannen forsiktig ut av ovnen, og skjær frittataen i trekanter.",
+    "Server med en gang, med brød og frukt."
+  ],
+  "categories": {
+    "meals": [
+      "lunsj",
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": []
+  },
+  "tags": [
+    "italiensk"
+  ],
+  "steps": [
+    "Finhakk hvitløken, og hakk basilikumen.",
+    "Skjær bort de harde endene på aspargesen, og hakk resten.",
+    "Visp sammen egg, melk, basilikum, salt og svart pepper i en bolle.",
+    "Sett ovnen på 175 °C, med grillelementet på.",
+    "Varm olivenoljen på middels varme i en stekepanne som tåler ovn.",
+    "Stek hvitløken i omtrent 1 minutt, til den dufter.",
+    "Tilsett aspargesen, og stek i omtrent 5 minutter, til den begynner å bli mør.",
+    "Hell eggeblandingen i pannen. Stek i omtrent 4 minutter, til det bobler i midten.",
+    "Dryss over parmesan, og sett pannen rett i ovnen.",
+    "Gratiner i omtrent 3 minutter, til frittataen har hevet seg og er brun på toppen.",
+    "Ta pannen forsiktig ut av ovnen, og skjær frittataen i trekanter.",
+    "Server med en gang, med brød og frukt."
+  ]
+}

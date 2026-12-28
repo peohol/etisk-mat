@@ -1,0 +1,20 @@
+{
+  "id": "bfad610c-4c65-4fea-98d0-137acffb405f",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Chickpea_Stew",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:chickpea_stew",
+  "recipeId": "recipe-kikertgryte-med-squash-og-peanottsmor",
+  "submissionId": "0ae645c2-1d2a-5483-99f3-a93c18033c71",
+  "sourceTitle": "Cookbook:Chickpea Stew",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1798431647704-369cfeb5-79fc-4991-abf1-66f34c482fb3",
+    "run-1798431731897-d910497c-4102-453d-9dc7-8f3709cb9320",
+    "run-1798431760950-b678b021-7502-461c-8a84-f3ff1590fb9a",
+    "run-1798431868372-51fb24dd-45a2-4ae0-8a89-c5a1620d25ad"
+  ],
+  "lastError": "HOLDT TILBAKE (ufullstendige ingredienser): Grønnsakskraft mangler næringsdata (tom ingrediensside). Agentkøen fyller næringsdata eller avklarer dem som «ikke aktuelt»; da går oppskriften videre i neste kjøring.",
+  "discoveredAt": "2026-12-28T04:19:58.612Z",
+  "statusChangedAt": "2026-12-28T04:24:30.544Z"
+}

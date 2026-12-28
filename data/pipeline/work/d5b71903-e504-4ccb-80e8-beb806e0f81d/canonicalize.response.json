@@ -1,0 +1,69 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-laks",
+      "decision": "create_new",
+      "proposedNameNb": "Laks",
+      "categories": [
+        "fisk_skalldyr"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Laks finnes ikke blant kandidatene. Kilden bruker filet av villaks uten skinn.",
+      "aliasesToAdd": [
+        "salmon"
+      ],
+      "stateNormalization": "rå filet uten skinn",
+      "reviewFlags": [
+        "Kilden oppgir villaks; vanlig laks i norske butikker er oppdrettet"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-panko",
+      "decision": "create_new",
+      "proposedNameNb": "Panko",
+      "categories": [
+        "korn"
+      ],
+      "mergeConfidence": 0.92,
+      "mergeReason": "Panko (japanske brødsmuler) finnes ikke blant kandidatene og skiller seg fra loff.",
+      "aliasesToAdd": [
+        "panko breadcrumbs"
+      ]
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    },
+    {
+      "recipeIngredientId": "ing-hvetemel",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvetemel",
+      "mergeConfidence": 0.98,
+      "mergeReason": "All-purpose flour er siktet hvetemel."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Salt treffer korpusets «Salt»."
+    },
+    {
+      "recipeIngredientId": "ing-svart-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Malt svart pepper er korpusets «Pepper»."
+    },
+    {
+      "recipeIngredientId": "ing-sitronsaft",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-sitronsaft",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Samme vare."
+    }
+  ]
+}

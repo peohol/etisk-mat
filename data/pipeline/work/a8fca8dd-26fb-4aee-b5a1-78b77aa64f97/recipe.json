@@ -1,0 +1,226 @@
+{
+  "id": "recipe-italiensk-kyllinggryte-med-tomat-og-sopp",
+  "title": "Italiensk kyllinggryte med tomat og sopp",
+  "slug": "italiensk-kyllinggryte-med-tomat-og-sopp",
+  "description": "Kylling langtidskokt i saktekoker med tomat, sopp, løk og urter.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 360,
+      "displayUnit": "ml",
+      "canonicalQuantity": 360,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "hakket",
+      "sourceLines": [
+        "1 ½ cups (360 ml), chopped onion"
+      ]
+    },
+    {
+      "ingredientId": "ing-kylling",
+      "displayQuantity": 1350,
+      "displayUnit": "g",
+      "canonicalQuantity": 1350,
+      "canonicalUnit": "g",
+      "note": "uten skinn",
+      "optional": false,
+      "form": "i deler",
+      "sourceLines": [
+        "3 lbs (1350 g), chicken parts with skin removed"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hermetiske-tomater",
+      "displayQuantity": 400,
+      "displayUnit": "g",
+      "canonicalQuantity": 400,
+      "canonicalUnit": "g",
+      "note": "1 boks, med væsken",
+      "optional": false,
+      "condition": "hermetisert",
+      "sourceLines": [
+        "14 oz (400 g) can of tomatoes with juice"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-tomatpure",
+      "displayQuantity": 155,
+      "displayUnit": "g",
+      "canonicalQuantity": 155,
+      "canonicalUnit": "g",
+      "note": "1 boks",
+      "optional": false,
+      "sourceLines": [
+        "5 ½ oz (155 g) can of tomato paste"
+      ]
+    },
+    {
+      "ingredientId": "ing-hermetisk-sopp",
+      "displayQuantity": 280,
+      "displayUnit": "g",
+      "canonicalQuantity": 280,
+      "canonicalUnit": "g",
+      "note": "1 boks, uten væsken",
+      "optional": false,
+      "form": "i biter",
+      "condition": "hermetisert",
+      "sourceLines": [
+        "10 oz (280 g) can of mushroom pieces, drained"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-laurbaerblad",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false,
+      "sourceLines": [
+        "1 bay leaf"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tsp salt"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "¼ tsp pepper"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlokspulver",
+      "displayQuantity": 0.25,
+      "displayUnit": "ts",
+      "canonicalQuantity": 1.25,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "¼ tsp garlic powder"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-oregano",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "tørket",
+      "sourceLines": [
+        "1 tsp dried whole oregano"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-basilikum",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "condition": "tørket",
+      "sourceLines": [
+        "½ tsp dried sweet basil"
+      ]
+    },
+    {
+      "ingredientId": "ing-hvitvin",
+      "displayQuantity": 60,
+      "displayUnit": "ml",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "note": "eller kyllingkraft eller alkoholfri hvitvin",
+      "optional": false,
+      "sourceLines": [
+        "¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine"
+      ]
+    },
+    {
+      "ingredientId": "ing-sukkerkulor",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "note": "flytende",
+      "optional": false,
+      "sourceLines": [
+        "½ tsp liquid gravy browner"
+      ]
+    },
+    {
+      "ingredientId": "ing-mvt-sukker",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "sourceLines": [
+        "1 tsp granulated sugar"
+      ]
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Hakk løken.",
+    "Hell væsken av soppen."
+  ],
+  "cookingSteps": [
+    "Legg løken og kyllingen i en saktekoker på 3,5 liter.",
+    "Bland hermetiske tomater, tomatpuré, sopp, laurbærblad, salt, pepper, hvitløkspulver, oregano, basilikum, hvitvin, sukkerkulør og sukker i en bolle.",
+    "Hell blandingen over kyllingen, så den er dekket.",
+    "Kok på lav varme i 6–8 timer eller på høy varme i 3–4 timer.",
+    "Ta ut laurbærbladet, og server."
+  ],
+  "steps": [
+    "Hakk løken.",
+    "Hell væsken av soppen.",
+    "Legg løken og kyllingen i en saktekoker på 3,5 liter.",
+    "Bland hermetiske tomater, tomatpuré, sopp, laurbærblad, salt, pepper, hvitløkspulver, oregano, basilikum, hvitvin, sukkerkulør og sukker i en bolle.",
+    "Hell blandingen over kyllingen, så den er dekket.",
+    "Kok på lav varme i 6–8 timer eller på høy varme i 3–4 timer.",
+    "Ta ut laurbærbladet, og server."
+  ],
+  "source": {
+    "id": "srcmeta-italiensk-kyllinggryte-med-tomat-og-sopp",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Chicken Cacciatore",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Cacciatore",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-12-28T04:20:00.052Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [
+    "italiensk"
+  ],
+  "categories": {
+    "meals": [
+      "middag"
+    ],
+    "servingRoles": [
+      "hovedrett"
+    ],
+    "dishTypes": [
+      "gryterett"
+    ]
+  },
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-12-28T04:21:58.541Z",
+  "updatedAt": "2026-12-28T04:24:22.222Z"
+}
