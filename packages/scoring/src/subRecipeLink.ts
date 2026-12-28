@@ -1,4 +1,5 @@
 import type { Recipe } from "@etisk-mat/domain";
+import { resolveIngredientMassGrams } from "./mass";
 import { buildEffectiveRecipe, type FlattenContext } from "./subRecipeFlatten";
 import { unresolvedWeightLines, type UnresolvedWeightLineRef } from "./unresolvedWeight";
 
@@ -67,11 +68,12 @@ export function checkSubRecipeLink(
   return {
     ok: true,
     grams: expansion.parentLineGrams,
-    components: effectiveRecipe.ingredients.flatMap(
-      ({ ingredientId, canonicalQuantity, canonicalUnit }) =>
-        canonicalUnit === "g" && canonicalQuantity !== undefined
-          ? [{ ingredientId, grams: canonicalQuantity }]
-          : [],
-    ),
+    components: effectiveRecipe.ingredients.flatMap((item) => {
+      const ingredient = context.ingredientsById.get(item.ingredientId);
+      const mass = ingredient && resolveIngredientMassGrams(item, ingredient);
+      return mass?.grams !== undefined
+        ? [{ ingredientId: item.ingredientId, grams: mass.grams }]
+        : [];
+    }),
   };
 }

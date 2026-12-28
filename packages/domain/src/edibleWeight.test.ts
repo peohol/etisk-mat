@@ -142,6 +142,9 @@ describe("needsEdibleWeightDecision (#868)", () => {
     "700 g svinekoteletter",
     "1 kg lamb shanks",
     "500 g chicken, cut into pieces",
+    "1 kylling (ca. 1200 g)",
+    "1 (3 lb) chicken, cut up",
+    "1 (3 lb) broiler-fryer chicken, cut up",
   ])("kan være med bein: %s", (source) => {
     expect(needsEdibleWeightDecision(from(source), meat)).toBe(true);
   });
@@ -154,15 +157,34 @@ describe("needsEdibleWeightDecision (#868)", () => {
     "400 g kjøttdeig",
     "500 g ground beef",
     "500 g chicken breast",
+    "2 chicken breasts (500 g)",
+    "400 g kylling",
     "500 g beef, cut into cubes",
     "500 g chopped bacon",
   ])("er uten bein, eller sier ingenting om det: %s", (source) => {
     expect(needsEdibleWeightDecision(from(source), meat)).toBe(false);
   });
 
-  it("fisk og skalldyr følger samme regel", () => {
-    expect(needsEdibleWeightDecision(from("1 kg blåskjell"), seafood)).toBe(true);
-    expect(needsEdibleWeightDecision(from("1 whole trout"), seafood)).toBe(true);
+  it.each([
+    "1 kg blåskjell",
+    "1 kg rensede blåskjell",
+    "1 kg blåskjell, renset og skrubbet",
+    "1 kg hel ørret, renset",
+    "1 whole trout",
+    "2 makrell (à 300 g)",
+    "500 g ferske reker",
+  ])("fisk og skalldyr kan være med bein eller skall: %s", (source) => {
+    expect(needsEdibleWeightDecision(from(source), seafood)).toBe(true);
+  });
+
+  it.each(["300 g pillede reker", "300 g reker uten skall", "400 g blåskjell uten skall"])(
+    "skallet er fjernet: %s",
+    (source) => {
+      expect(needsEdibleWeightDecision(from(source), seafood)).toBe(false);
+    },
+  );
+
+  it("filet uten bein må ikke avgjøres", () => {
     expect(
       needsEdibleWeightDecision(
         from("4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"),

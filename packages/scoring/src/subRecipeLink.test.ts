@@ -173,3 +173,13 @@ describe("weightFactsUsed: hvilke vekter om ingrediensene oppskriften bygger på
     expect([grams(16.5), grams(20)]).toEqual([1, 0]);
   });
 });
+
+it("viser kontrolløren det som spises av råvarene, ikke vekten med bein (#868)", () => {
+  const parts = line("avokado", 1350, "g", { edibleWeight: { fraction: 0.74, foodId: "03.332" } });
+  const sub = recipe("gryte-oppskrift", [parts]);
+  const link = checkSubRecipeLink(dip(line("salsa", 499.5, "g")), 1, sub.id, context(sub));
+  if (!link.ok) throw new Error(link.reason);
+  // Hele gryten er 1350 × 0,74 = 999 g, så 499,5 g er halvparten.
+  expect(link.components).toHaveLength(1);
+  expect(link.components[0]!.grams).toBeCloseTo(499.5, 6);
+});

@@ -45,6 +45,9 @@ describe("isUnitUsableForLine (Codex P2: kun oppløsbare enheter)", () => {
   it("ml/ts/ss krever tetthet", () => {
     expect(isUnitUsableForLine("ml", {}, gLine("x", 100))).toBe(false);
     expect(isUnitUsableForLine("ml", { densityGramPerMl: 1 }, gLine("x", 100))).toBe(true);
+    // En vekt med avgjort spiselig andel kan ikke byttes til volum: avgjørelsen gjelder gram (#868).
+    const decided = { ...gLine("x", 100), edibleWeight: { fraction: 0.74 } } as RecipeIngredient;
+    expect(isUnitUsableForLine("ml", { densityGramPerMl: 1 }, decided)).toBe(false);
     expect(isUnitUsableForLine("ts", { densityGramPerMl: 0.6 }, gLine("x", 100))).toBe(true);
   });
 

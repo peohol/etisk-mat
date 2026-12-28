@@ -54,7 +54,8 @@ export function isUnitUsableForLine(
     case "ml":
     case "ts":
     case "ss":
-      return facts.densityGramPerMl !== undefined;
+      // Avgjørelsen om hvor mye av vekten som spises (#868), gjelder gram og ville gått tapt.
+      return facts.densityGramPerMl !== undefined && original.edibleWeight === undefined;
     case "stk":
       if (original.countedUnit !== undefined) {
         return (

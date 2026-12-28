@@ -34,6 +34,7 @@ import {
   detectRemovedIngredientInStepsReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUncertainEdibleWeightReviewIssues,
+  needsEdibleWeightDecision,
   detectUncertainIngredientMatchReviewIssues,
   detectSuspectedMismatchReviewIssues,
   detectMissingFryingFatReviewIssues,
@@ -1950,9 +1951,16 @@ function missingWeightLines(
   return unresolvedWeightLines(recipe, { recipesById, ingredientsById }).flatMap((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     if (line.negligible === true || ingredient === undefined) return [];
-    // Vekt med bein uten kjent andel har sin egen sak (`uncertain_edible_weight`). En linje i en
-    // underoppskrift har ingen sak her, så den må fortsatt meldes.
-    if (line.reason === "missing_edible_fraction" && line.subRecipeId === undefined) return [];
+    // Mangler bare spiselig andel, og linjen får saken `uncertain_edible_weight`, trengs ikke én til. En
+    // linje i volum eller i en underoppskrift får ikke den saken, så den må meldes her.
+    const own = line.subRecipeId === undefined ? recipe.ingredients[line.linePosition] : undefined;
+    if (
+      line.reason === "missing_edible_fraction" &&
+      own !== undefined &&
+      needsEdibleWeightDecision(own, ingredient)
+    ) {
+      return [];
+    }
     return [
       {
         linePosition: line.linePosition,

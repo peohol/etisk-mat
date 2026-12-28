@@ -106,18 +106,26 @@ export function lineEdibleFraction(
   return weight.basis === "gross" ? weight.fraction : facts?.edibleFraction;
 }
 
+/** Dyr som selges hele, på norsk og engelsk. */
+const ANIMALS =
+  "kylling(?:er)?|høne|høns|and|gås|kalkun|kanin|ørret(?:er)?|makrell(?:er)?|sild|rødspetter?|" +
+  "chickens?|hens?|ducks?|goose|turkeys?|rabbits?|trouts?|mackerels?|herrings?";
+
 /** Stykningsdeler og hele dyr som vanligvis selges med bein eller skall, på norsk og engelsk. */
 const USUALLY_WITH_BONE = new RegExp(
   `(?<![\\p{L}])(?:${[
     // Norsk: siste ledd i sammensatte ord («kyllinglår», «lammeskank»).
     "\\p{L}*(?:lår|klubbe|vinge|kotelett|skank|ribbe|knoke|skrott|hale)(?:r|ne|ene|er|n|en|a)?",
     "(?:i\\s+)?deler|hel(?:e|t)?|pinnekjøtt|fårikålkjøtt",
+    // Hele dyr oppgitt i antall («1 kylling (ca. 1200 g)», «1 (3 lb) chicken»).
+    `(?<![\\d.,/–-])\\d+\\s+(?:\\([^)]*\\)\\s*)?(?:${ANIMALS})(?!\\s+(?:breasts?|tenders?|livers?|stock))`,
+    "reker?|rekene|shrimps?|prawns?",
     "(?:blå|o-?|kam|hjerte)?skjell|østers|(?:taske)?krabbe[rn]?|hummer(?:e|en)?|sjøkreps|kreps",
     // Engelsk.
     "parts|whole|thighs?|drumsticks?|drumettes?|legs?|wings?|quarters|(?:spare\\s?)?ribs?|chops|shanks?",
     "oxtails?|knuckles?|hocks?|trotters?|carcass(?:es)?|rack|t-bones?|cutlets?",
     "mussels?|clams?|oysters?|crabs?|lobsters?|crayfish|langoustines?",
-    "(?:chicken|poultry|duck|turkey|hen|rabbit)(?:\\s+\\p{L}+|,){0,3}\\s+pieces",
+    "(?:chicken|poultry|duck|turkey|hen|rabbit)(?:\\s+\\p{L}+|,){0,3}\\s+(?:pieces|up)",
   ].join("|")})(?![\\p{L}])`,
   "iu",
 );
@@ -133,7 +141,8 @@ const WITHOUT_BONE = new RegExp(
     "(?:bei?n|skall)(?:a|et|ene)?\\s+(?:er\\s+)?fjernet",
     "filet|fillet",
     "kjøttdeig|(?<!\\p{L})(?:kvernet|malt|minced)(?!\\p{L})|(?<!\\p{L})ground",
-    "(?<!\\p{L})(?:shelled|shucked|pillede?|rensede?|renset)",
+    // «Renset» er ikke med: rensede blåskjell har skallet på, og renset fisk er sløyd med bein.
+    "(?<!\\p{L})(?:shelled|shucked|peeled|pillede?|pilte?|pillet)(?!\\p{L})",
     "(?:krabbe|hummer|skjell)kjøtt|(?:crab|lobster|clam|picked)\\s?meat",
   ].join("|"),
   "iu",
@@ -153,6 +162,6 @@ export function needsEdibleWeightDecision(
   if (isFromPieceWeight(line, ingredient)) return false;
   if (lineWeightIncludesInedible(line)) return true;
   if (ingredient.category !== "kjøtt" && ingredient.category !== "fisk_skalldyr") return false;
-  const texts = [ingredient.canonicalName, ...lineTexts(line)].join(" ");
+  const texts = [ingredient.canonicalName, ...lineTexts(line)].join(" | ");
   return USUALLY_WITH_BONE.test(texts) && !WITHOUT_BONE.test(texts);
 }

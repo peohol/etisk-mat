@@ -495,9 +495,16 @@ describe("runReviewStep", () => {
   });
 
   it("holder tilbake kjøtt oppgitt i vekt til det er avgjort om vekten er med bein (#868)", async () => {
-    const review = async (edibleWeight?: { fraction: number; foodId?: string }) => {
+    const review = async (
+      edibleWeight?: { fraction: number; foodId?: string },
+      lineOverride: object = {},
+    ) => {
       const issues = new Map<string, ReviewIssue[]>();
-      const chicken = { ...ingredient("ing-x", "Kylling"), category: "kjøtt" as const };
+      const chicken = {
+        ...ingredient("ing-x", "Kylling"),
+        category: "kjøtt" as const,
+        densityGramPerMl: 1,
+      };
       const result = await runReviewStep(
         candidate(),
         Recipe.parse({
@@ -511,6 +518,7 @@ describe("runReviewStep", () => {
               canonicalUnit: "g",
               sourceLines: ["3 lbs (1350 g), chicken parts with skin removed"],
               ...(edibleWeight ? { edibleWeight } : {}),
+              ...lineOverride,
             },
           ],
         }),
@@ -529,14 +537,22 @@ describe("runReviewStep", () => {
       return {
         published: result.data?.published,
         asked: kinds.includes("uncertain_edible_weight"),
+        missingWeight: kinds.includes("missing_weight"),
       };
     };
-    expect(await review()).toEqual({ published: false, asked: true });
-    expect(await review({ fraction: 0.74, foodId: "03.332" })).toEqual({
-      published: true,
+    const ready = { published: true, asked: false, missingWeight: false };
+    expect(await review()).toEqual({ published: false, asked: true, missingWeight: false });
+    expect(await review({ fraction: 0.74, foodId: "03.332" })).toEqual(ready);
+    expect(await review({ fraction: 1 })).toEqual(ready);
+    // Oppgitt med bein og uten kjent andel: én sak når vekten er i gram, og manglende vekt når den er i volum.
+    const withBone = { note: "med bein" };
+    expect(await review(undefined, withBone)).toMatchObject({ asked: true, missingWeight: false });
+    const volume = { displayUnit: "ml", canonicalUnit: "ml", ...withBone };
+    expect(await review(undefined, volume)).toEqual({
+      published: false,
       asked: false,
+      missingWeight: true,
     });
-    expect(await review({ fraction: 1 })).toEqual({ published: true, asked: false });
   });
 
   it("flagger missing_environment for en reell linje uten miljøbevis – kun når en miljøkilde er aktiv (source-active)", async () => {

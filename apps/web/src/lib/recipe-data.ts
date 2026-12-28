@@ -1162,12 +1162,14 @@ export function pipelineRecipeView(
   effectiveRecipe.ingredients.forEach((effLine, k) => {
     const origin = lineOrigins[k] ?? k;
     if (recipe.ingredients[origin]?.subRecipeId === undefined) return;
-    if (effLine.canonicalUnit !== "g" || effLine.canonicalQuantity === undefined) return;
+    const ingredient = ingredientsById.get(effLine.ingredientId);
+    const grams = ingredient && resolveIngredientMassGrams(effLine, ingredient).grams;
+    if (grams === undefined) return;
     const list = subRecipeComponentsByOrigin.get(origin) ?? [];
     list.push({
       ingredientId: effLine.ingredientId,
-      name: ingredientsById.get(effLine.ingredientId)?.canonicalName ?? effLine.ingredientId,
-      grams: effLine.canonicalQuantity,
+      name: ingredient?.canonicalName ?? effLine.ingredientId,
+      grams,
     });
     subRecipeComponentsByOrigin.set(origin, list);
   });
