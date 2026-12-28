@@ -53,8 +53,12 @@ const WHOLE_FORMS_ON_LINE: readonly {
   },
 ];
 
-/** Malt eller knust krydder blir spist, og tas ikke ut. */
-const GROUND = /\b(?:malt|kvernet|knust|stott|ground|crushed|cracked|powder)/;
+/**
+ * Malt, knust eller revet krydder blir spist, og det samme gjør frøene uten kapselen. Ordene treffer også som
+ * siste ledd («nykvernet», «grovknust»).
+ */
+const EATEN =
+  /malt|kvernet|knust|stott|revet|ground|crushed|cracked|grated|powder|\bseeds?\b|\bfro(?:ene?)?\b/;
 
 const folded = (text: string | null | undefined): string =>
   foldDiacritics((text ?? "").toLowerCase()).replace(/-/g, " ");
@@ -78,7 +82,7 @@ export function isWholeSpiceRemovedBeforeServing(
   const forms = WHOLE_FORMS_ON_LINE.find((spice) => names.some((n) => spice.ingredient.test(n)));
   if (forms === undefined || line.displayUnit !== "stk") return false;
   const source = (line.sourceLines ?? []).map(folded);
-  if ([folded(line.form), folded(line.note), ...source].some((text) => GROUND.test(text))) {
+  if ([folded(line.form), folded(line.note), ...source].some((text) => EATEN.test(text))) {
     return false;
   }
   return (
