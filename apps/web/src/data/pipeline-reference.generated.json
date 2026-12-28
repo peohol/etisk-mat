@@ -473,13 +473,15 @@
           },
           {
             "ingredientId": "ing-gronnsakskraft",
-            "displayQuantity": 474,
+            "displayQuantity": 237,
             "displayUnit": "ml",
-            "canonicalQuantity": 474,
+            "canonicalQuantity": 237,
             "canonicalUnit": "ml",
+            "note": "sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du 474 ml kraft og ikke kokevann",
             "optional": false,
             "sourceLines": [
-              "2 cups of vegetable broth"
+              "2 cups of vegetable broth",
+              "If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth."
             ]
           },
           {
@@ -660,31 +662,21 @@
           "Måleskjeer",
           "Sleiv",
           "Kikertbolle",
+          "Kokevannsbolle",
           "Løkbolle",
           "Stor grønnsaksbolle",
           "Krydderskål",
           "Korianderskål"
         ],
-        "preparationSteps": [
-          "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
-          "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
-          "Hakk løken, squashen, tomatene og paprikaen.",
-          "Finhakk chilien, hvitløken og korianderen."
-        ],
-        "cookingSteps": [
-          "Kok løken i grønnsakskraften til den er myk.",
-          "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
-          "Sett risen til koking.",
-          "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
-          "La gryten småkoke i 5–10 minutter til.",
-          "Dryss over fersk koriander om du vil, og server gryten med risen."
-        ],
+        "preparationSteps": [],
+        "cookingSteps": [],
         "steps": [
           "Skyll de tørkede kikertene, og legg dem i vann i 12 timer.",
           "Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.",
+          "Hell av kikertene, og ta vare på 237 ml av kokevannet.",
           "Hakk løken, squashen, tomatene og paprikaen.",
           "Finhakk chilien, hvitløken og korianderen.",
-          "Kok løken i grønnsakskraften til den er myk.",
+          "Kok løken i grønnsakskraften og kokevannet til den er myk.",
           "Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.",
           "Sett risen til koking.",
           "Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.",
@@ -712,8 +704,9 @@
               },
               {
                 "recipeIngredientPosition": 2,
-                "displayQuantity": 474,
-                "displayUnit": "ml"
+                "displayQuantity": 237,
+                "displayUnit": "ml",
+                "note": "sammen med like mye kokevann fra kikertene"
               },
               {
                 "recipeIngredientPosition": 3,
@@ -799,7 +792,7 @@
             "id": "s-1",
             "order": 1,
             "kind": "gather_equipment",
-            "text": "Finn frem utstyr: en stor gryte, en kikertkjele (eller trykkoker), en riskjele, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en kikertbolle, en løkbolle, en stor grønnsaksbolle, en krydderskål og en korianderskål.",
+            "text": "Finn frem utstyr: en stor gryte, en kikertkjele (eller trykkoker), en riskjele, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, sleiv, en kikertbolle, en kokevannsbolle, en løkbolle, en stor grønnsaksbolle, en krydderskål og en korianderskål.",
             "ingredientRefs": [],
             "equipment": [
               "Stor gryte",
@@ -814,6 +807,7 @@
               "Måleskjeer",
               "Sleiv",
               "Kikertbolle",
+              "Kokevannsbolle",
               "Løkbolle",
               "Stor grønnsaksbolle",
               "Krydderskål",
@@ -1007,7 +1001,7 @@
             "id": "s-7",
             "order": 7,
             "kind": "cook",
-            "text": "Hell bløtleggingsvannet av kikertene fra kikertbollen, og kok dem i nytt vann i kikertkjelen i 40–50 minutter, til de er møre. I trykkoker holder det med 8–10 minutter. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Hell kikertene i dørslaget når de er ferdige.",
+            "text": "Hell bløtleggingsvannet av kikertene fra kikertbollen, og kok dem i nytt vann i kikertkjelen i 40–50 minutter, til de er møre. I trykkoker holder det med 8–10 minutter. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Når kikertene er ferdige, øser du 237 ml av kokevannet over i kokevannsbollen før du heller kikertene i dørslaget.",
             "ingredientRefs": [
               {
                 "recipeIngredientPosition": 0
@@ -1016,6 +1010,8 @@
             "equipment": [
               "Kikertkjele",
               "Valgfri trykkoker",
+              "Målebeger",
+              "Kokevannsbolle",
               "Dørslag"
             ],
             "timer": {
@@ -1023,7 +1019,12 @@
               "label": "Kok kikertene (40–50 minutter)",
               "optional": true
             },
-            "introducesContainers": [],
+            "introducesContainers": [
+              {
+                "id": "kokevannsbolle",
+                "label": "kokevannsbolle"
+              }
+            ],
             "usesContainerIds": [
               "kikertbolle"
             ],
@@ -1036,11 +1037,11 @@
             "id": "s-8",
             "order": 8,
             "kind": "cook",
-            "text": "Mål opp grønnsakskraften, og hell den i den store gryten. Kok løken fra løkbollen i kraften til den er myk.",
+            "text": "Mål opp 237 ml grønnsakskraft, og hell den i den store gryten sammen med kokevannet fra kokevannsbollen. Kok løken fra løkbollen i væsken til den er myk.",
             "ingredientRefs": [
               {
                 "recipeIngredientPosition": 2,
-                "displayQuantity": 474,
+                "displayQuantity": 237,
                 "displayUnit": "ml"
               },
               {
@@ -1050,14 +1051,17 @@
             "equipment": [
               "Stor gryte",
               "Målebeger",
+              "Kokevannsbolle",
               "Løkbolle"
             ],
             "introducesContainers": [],
             "usesContainerIds": [
+              "kokevannsbolle",
               "lokbolle"
             ],
             "dependsOn": [
-              "s-3"
+              "s-3",
+              "s-7"
             ],
             "sensoryCue": "til løken er myk"
           },
@@ -1251,7 +1255,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-28T04:22:11.896Z",
-        "updatedAt": "2026-12-28T05:51:58.384Z"
+        "updatedAt": "2026-12-28T07:07:49.411Z"
       }
     },
     {
@@ -1272,7 +1276,7 @@
             "canonicalQuantity": 672,
             "canonicalUnit": "g",
             "countedUnit": "filet",
-            "note": "villaks uten skinn og bein",
+            "note": "uten skinn og bein. Kilden bruker villaks, men næring, klima og dyrevelferd er regnet for oppdrettslaks",
             "optional": false,
             "sourceLines": [
               "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
@@ -1719,7 +1723,7 @@
         "status": "draft",
         "isExampleData": false,
         "createdAt": "2026-12-28T04:22:05.108Z",
-        "updatedAt": "2026-12-28T05:52:00.316Z"
+        "updatedAt": "2026-12-28T07:07:50.882Z"
       }
     }
   ],

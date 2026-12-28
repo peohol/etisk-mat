@@ -4,15 +4,11 @@
   "noncriticalFindings": [
     {
       "category": "annet",
-      "detail": "Redaksjonens beskjeder er fulgt: Pankoen har fått vekt (omtrent 59 g) og er med i skårene, og fire porsjoner er godkjent som anslag."
+      "detail": "Redaksjonens beskjed er fulgt: Notatet på laksen sier nå at kilden bruker villaks, og at næring, klima og dyrevelferd er regnet for oppdrettslaks. Forrige rundes innvending om dette er løst."
     },
     {
       "category": "skjult_usikkerhet",
       "detail": "Olivenoljen har ingen mengde, selv om laksen skal dekkes med den. Oljen kan gi en merkbar del av kaloriene, så energien per porsjon er trolig for lav, og helseskåren kan endre seg. Sitronsaften mangler også mengde, men betyr lite. Begge deler står i forklaringen."
-    },
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Kilden oppgir villaks, og notatet i oppskriften sier det samme. Ingrediensen er vanlig laks, som i norske butikker er oppdrettet. Forklaringen sier ikke dette, så leseren kan tro at skårene gjelder villaks."
     },
     {
       "category": "skjult_usikkerhet",
@@ -24,7 +20,7 @@
     }
   ],
   "requiredActions": [
-    "Fastsett hvor mye olivenolje som trengs til å dekke laksen, og regn skårene på nytt."
+    "Fastsett hvor mye olivenolje og sitronsaft som trengs, og regn skårene på nytt."
   ],
   "publishBlockers": []
 }

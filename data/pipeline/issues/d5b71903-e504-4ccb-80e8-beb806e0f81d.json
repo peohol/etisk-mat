@@ -11,7 +11,7 @@
       "linePosition": 2,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T05:52:48.387Z"
+      "detectedAt": "2026-12-28T07:08:12.318Z"
     },
     {
       "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-ill_defined_quantity-line6",
@@ -23,7 +23,7 @@
       "linePosition": 6,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-12-28T05:52:48.387Z"
+      "detectedAt": "2026-12-28T07:08:12.318Z"
     },
     {
       "id": "issue-d5b71903-e504-4ccb-80e8-beb806e0f81d-source_deviation-line0",
@@ -40,7 +40,7 @@
           "4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed"
         ]
       },
-      "status": "open",
+      "status": "resolved",
       "detectedAt": "2026-12-28T06:25:25.109Z"
     }
   ]

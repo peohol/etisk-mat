@@ -119,12 +119,11 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Kilden oppgir ikke antall porsjoner: Kilden oppgir ikke antall porsjoner, men «4 ea. (24 ounces) skinless wild salmon fillets», altså fire like porsjonsstykker. 672 g ÷ 4 = 168 g rå laks per person, en vanlig middagsporsjon av fisk (150–200 g). Tre porsjoner ville gitt 224 g og fem 134 g, og ingen av dem går opp med fire fileter. Leseren ser tallet som et anslag. Kontroll: Eget anslag først: kilden har fire fileter på til sammen 24 oz (ca. 680 g) og oppgir ikke antall porsjoner. Én filet per person gir ca. 170 g rå laks, en vanlig middagsporsjon. Forhåndsvisningen mangler kcal fordi flere linjer ikke har vekt ennå; mitt grove anslag er 450–550 kcal per porsjon med panering og olje, som er rimelig for en hovedrett. Kontrolleres på nytt når alle mengder er inne.
-- Mangler vekt (linje 2): Panko har fått lånt vekt etter uavhengig kontroll (25 g per dl fra 05.548), så 237 ml blir ca. 59 g. Linjen kan regnes om, og oppskriften må kjøres på nytt. Kontroll: Vekten for panko er godkjent (0,25 g/ml). 237 ml × 0,25 = 59 g. Ny kjøring er riktig løsning, og mengden i kilden («1 cup») er uendret.
+- Avviker fra kilden (linje 1): Kilden sier «skinless wild salmon fillets, pin bones removed». Notatet sa bare «villaks», mens ingrediensen er vanlig laks og alle tallene gjelder oppdrettslaks, som er det vanlige i norske butikker. Det nye notatet beholder kildens opplysninger og sier hva tallene gjelder. Mengde og steg er uendret. Kontroll: Lest mot kildelinjen: «4 ea. (24 ounces) skinless wild salmon fillets, pin bones removed». Notatet beholder uten skinn og bein, sier at kilden bruker villaks, og sier riktig at næring, klima og dyrevelferd gjelder oppdrettslaks. Mengde, steg og skårer er uendret i forhåndsvisningen.
 
 ## Oppskrift: Sprø ovnsbakt laks med panko
 Ingredienser (posisjon i klammer):
-  [0] 4 stk Laks (villaks uten skinn og bein), kategori: fisk_skalldyr
+  [0] 4 stk Laks (uten skinn og bein. Kilden bruker villaks, men næring, klima og dyrevelferd er regnet for oppdrettslaks), kategori: fisk_skalldyr
   [1] 237 ml Panko, kategori: korn
   [2] Olivenolje (til å dekke laksen med), kategori: fett_olje
   [3] 237 ml Hvetemel, kategori: tørrvarer_bakevarer

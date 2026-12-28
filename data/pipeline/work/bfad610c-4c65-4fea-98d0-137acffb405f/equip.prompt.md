@@ -119,13 +119,13 @@ RecipeStep-skjemaet.
 ## Beskjeder fra redaksjonen (FØLG DISSE)
 Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
 kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
-- Mangler vekt (linje 4): Squash har fått lånt vekt etter uavhengig kontroll (55 g per dl fra 06.010), så 711 ml blir ca. 391 g. Linjen kan regnes om. Selve kjøringen bestilles først når #870 og #871 er ute og risen er avklart. Kontroll: Vekten for squash er godkjent (0,55 g/ml). Kilden sier 2–3 cups, og høyeste verdi brukes: 3 × 237 = 711 ml, 711 × 0,55 = 391 g. Ny kjøring er riktig løsning.
+- Avviker fra kilden (linje 3): Kilden sier i merknadene: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, så av de 2 koppene (474 ml) er halvparten kraft, 237 ml, og resten kokevann. Nytt steg 3 ber leseren spare kokevannet, og steg 6 bruker begge deler. Ellers er stegene uendret. Notatet sier hva som gjelder for ferdigkokte kikerter, der kilden bruker bare kraft. Kokevannet er ikke en egen ingrediens: det er vann fra kikertene linjen alt har med. Kontroll: Lest mot kildeteksten: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, og 2 cups = 474 ml, så kraften blir 474 ÷ 2 = 237 ml og kokevannet like mye. Notatet for ferdigkokte kikerter (474 ml ren kraft) følger av samme setning. Stegene er sammenlignet med dagens ti steg: nytt steg 3 står etter kokingen og før hakkingen, steg 6 har fått «og kokevannet», og de andre ni er ordrett uendret. Inndelingen i forberedelser og tilbereding lages på nytt ved neste kjøring, så den må sjekkes da, sammen med at de veiledede stegene sier 237 ml og ber leseren spare kokevannet før kikertene helles av.
 
 ## Oppskrift: Kikertgryte med squash og peanøttsmør
 Ingredienser (posisjon i klammer):
   [0] 150 g Kikerter (eller 500 g kokte kikerter), kategori: belgfrukt
   [1] 3 stk Løk (middels store), kategori: grønnsak
-  [2] 474 ml Grønnsakskraft, kategori: annet
+  [2] 237 ml Grønnsakskraft (sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du 474 ml kraft og ikke kokevann), kategori: annet
   [3] 711 ml Squash, kategori: grønnsak
   [4] 8 stk Tomat (middels store, eller hermetiserte tomater), kategori: grønnsak
   [5] 1 stk Paprika, grønn, kategori: grønnsak
@@ -144,11 +144,12 @@ Ingredienser (posisjon i klammer):
 Fremgangsmåte (fritekst):
   1. Skyll de tørkede kikertene, og legg dem i vann i 12 timer.
   2. Kok kikertene møre i 40–50 minutter, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker.
-  3. Hakk løken, squashen, tomatene og paprikaen.
-  4. Finhakk chilien, hvitløken og korianderen.
-  5. Kok løken i grønnsakskraften til den er myk.
-  6. Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.
-  7. Sett risen til koking.
-  8. Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.
-  9. La gryten småkoke i 5–10 minutter til.
-  10. Dryss over fersk koriander om du vil, og server gryten med risen.
+  3. Hell av kikertene, og ta vare på 237 ml av kokevannet.
+  4. Hakk løken, squashen, tomatene og paprikaen.
+  5. Finhakk chilien, hvitløken og korianderen.
+  6. Kok løken i grønnsakskraften og kokevannet til den er myk.
+  7. Tilsett squash, tomater, paprika, chili og hvitløk. Kok i 10–15 minutter, til paprikaen og squashen er myke.
+  8. Sett risen til koking.
+  9. Rør inn kikerter, peanøttsmør, malt koriander, gurkemeie, spisskummen, salt, svart pepper og soyasaus.
+  10. La gryten småkoke i 5–10 minutter til.
+  11. Dryss over fersk koriander om du vil, og server gryten med risen.

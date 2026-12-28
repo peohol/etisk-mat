@@ -6,18 +6,18 @@
       "subjectId": "recipe-kikertgryte-med-squash-og-peanottsmor",
       "dimension": "health",
       "basis": "per_100g",
-      "value": 82.79261779416397,
-      "confidence": 0.7736356484264535,
+      "value": 84.06370466206063,
+      "confidence": 0.7736236258181682,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-12-28T05:51:10.776Z",
+      "computedAt": "2026-12-28T07:07:17.831Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
           {
             "label": "Gunstig næringstetthet",
-            "contribution": 28.090263102873276,
-            "value": 80.25789457963793,
+            "contribution": 28.387904771583635,
+            "value": 81.10829934738182,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-091-g-fiber",
@@ -274,12 +274,12 @@
               "ev-mvt-10-126-µg-selenium",
               "ev-mvt-06-121-µg-selenium"
             ],
-            "note": "Delskår 80.3/100 (rettens profil per 100 g: fiber 2.836810120618468 g/100 g → 47.3/100; fiber 5.79 g/100 kcal → 100.0/100; protein 5.05 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 73.8/100); renormalisert andel 35 %"
+            "note": "Delskår 81.1/100 (rettens profil per 100 g: fiber 3.132201078360386 g/100 g → 52.2/100; fiber 5.82 g/100 kcal → 100.0/100; protein 5.02 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 72.2/100); renormalisert andel 35 %"
           },
           {
             "label": "Uheldig næringsbelastning",
-            "contribution": 31.73744195264559,
-            "value": 90.67840557898741,
+            "contribution": 32.40093268553257,
+            "value": 92.57409338723592,
             "weight": 0.35,
             "evidenceIds": [
               "ev-mvt-06-091-g-salt",
@@ -347,12 +347,12 @@
               "ev-mvt-10-126-kcal",
               "ev-mvt-06-121-kcal"
             ],
-            "note": "Delskår 90.7/100 (rettens profil per 100 g: salt 0.39841984713383904 g/100 g → −12.0, salt 1.67 g/porsjon → −50.1; mettet fett 0.3882434398387934 g/100 g → −3.9; tilsatt sukker 0.1108586863442322 g/100 g → −0.4; energitetthet 49.00348421518411 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            "note": "Delskår 92.6/100 (rettens profil per 100 g: salt 0.3253658095084111 g/100 g → −9.8, salt 1.23 g/porsjon → −37.0; mettet fett 0.4286703971093756 g/100 g → −4.3; tilsatt sukker 0.11198937807989989 g/100 g → −0.4; energitetthet 53.79372842751998 kcal/100 g → 100.0/100); renormalisert andel 35 %"
           },
           {
             "label": "Makroprofil/forholdstall",
-            "contribution": 14.972932482000587,
-            "value": 74.86466241000294,
+            "contribution": 14.971338456868828,
+            "value": 74.85669228434413,
             "weight": 0.2,
             "evidenceIds": [
               "ev-mvt-06-091-g-carbohydrate",
@@ -436,15 +436,15 @@
               "ev-mvt-10-126-g-saturated-fat",
               "ev-mvt-06-121-g-saturated-fat"
             ],
-            "note": "Delskår 74.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 67.3 % → 100.0; sukker/karbo 58.1 % → 41.9); fettkvalitet (mettet/totalt fett 21.2 % → 78.8/100)); renormalisert andel 20 %"
+            "note": "Delskår 74.9/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 67.6 % → 100.0; sukker/karbo 57.9 % → 42.1); fettkvalitet (mettet/totalt fett 21.3 % → 78.7/100)); renormalisert andel 20 %"
           },
           {
             "label": "Kostråd-samsvar (matgruppe)",
-            "contribution": 7.991980256644521,
-            "value": 79.9198025664452,
+            "contribution": 8.303528748075612,
+            "value": 83.03528748075611,
             "weight": 0.1,
             "evidenceIds": [],
-            "note": "Delskår 79.9/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 79.9/100 (massedekning 100 %)); renormalisert andel 10 %"
+            "note": "Delskår 83.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 83.0/100 (massedekning 100 %)); renormalisert andel 10 %"
           }
         ],
         "evidenceIds": [
@@ -862,18 +862,18 @@
       "subjectId": "recipe-kikertgryte-med-squash-og-peanottsmor",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 76.8795784561304,
-      "confidence": 0.6747761254414005,
+      "value": 76.45967471269867,
+      "confidence": 0.6743495017423982,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-12-28T05:51:10.776Z",
+      "computedAt": "2026-12-28T07:07:17.831Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 21.647802324581942,
-            "value": 77.93208836849499,
+            "contribution": 21.409737511354592,
+            "value": 77.07505504087653,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-kikerter",
@@ -888,12 +888,12 @@
               "ev-agb-fb-co2e-ing-mvt-soyasaus",
               "ev-agb-fb-co2e-ing-mvt-koriander"
             ],
-            "note": "Delskår 77.9/100 (rettens massevektede intensitet: 1.148598 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 77.1/100 (rettens massevektede intensitet: 1.213374 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 12.8998475227284,
-            "value": 77.3990851363704,
+            "contribution": 12.709967651790354,
+            "value": 76.25980591074213,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-kikerter",
@@ -906,12 +906,12 @@
               "ev-pn-land-ing-mvt-hvitlok",
               "ev-pn-land-ing-mvt-peanottsmor"
             ],
-            "note": "Delskår 77.4/100 (rettens massevektede intensitet: 1.662086 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 76.3/100 (rettens massevektede intensitet: 1.796771 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 9.014465071343652,
-            "value": 81.13018564209287,
+            "contribution": 9.140264775214677,
+            "value": 82.26238297693209,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-kikerter",
@@ -926,12 +926,12 @@
               "ev-agb-fb-ecotox-ing-mvt-soyasaus",
               "ev-agb-fb-ecotox-ing-mvt-koriander"
             ],
-            "note": "Delskår 81.1/100 (rettens massevektede intensitet: 12.647682 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 82.3/100 (rettens massevektede intensitet: 11.563645 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
-            "contribution": 5.830930340536179,
-            "value": 52.47837306482562,
+            "contribution": 5.765802830640157,
+            "value": 51.89222547576142,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-kikerter",
@@ -946,12 +946,12 @@
               "ev-agb-fb-watersc-ing-mvt-soyasaus",
               "ev-agb-fb-watersc-ing-mvt-koriander"
             ],
-            "note": "Delskår 52.5/100 (rettens massevektede intensitet: 6835.914649 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 51.9/100 (rettens massevektede intensitet: 7037.439137 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
-            "contribution": 17.749670017111733,
-            "value": 79.8735150770028,
+            "contribution": 17.746726728478137,
+            "value": 79.86027027815162,
             "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-kikerter",
@@ -970,8 +970,8 @@
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 9.7368631798285,
-            "value": 87.6317686184565,
+            "contribution": 9.68717521522076,
+            "value": 87.18457693698684,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-kikerter",
@@ -993,7 +993,7 @@
               "ev-pn-po4e-ing-mvt-hvitlok",
               "ev-pn-po4e-ing-mvt-peanottsmor"
             ],
-            "note": "Delskår 87.6/100 (rettens massevektede intensitet: snitt av 10.531384 g SO2e/kg → 100 − 15·log2(1 + v/10) og 5.275998 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 87.2/100 (rettens massevektede intensitet: snitt av 10.964339 g SO2e/kg → 100 − 15·log2(1 + v/10) og 5.591781 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -1086,7 +1086,7 @@
       "confidence": 0.9411764705882353,
       "formulaVersion": "welfare-recipe@2.1.0",
       "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
-      "computedAt": "2026-12-28T05:51:10.776Z",
+      "computedAt": "2026-12-28T07:07:17.831Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
         "factors": [
@@ -1114,29 +1114,29 @@
       "subjectId": "recipe-kikertgryte-med-squash-og-peanottsmor",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 86.18492976950772,
-      "confidence": 0.7898628926105823,
+      "value": 86.41396122766515,
+      "confidence": 0.7896843896941,
       "formulaVersion": "ethics-recipe@2.0.0",
       "dataVersion": "ethics-recipe-composition@2.0.0",
-      "computedAt": "2026-12-28T05:51:10.776Z",
+      "computedAt": "2026-12-28T07:07:17.831Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
         "factors": [
           {
             "label": "Helse (rett)",
-            "contribution": 82.79261779416397,
-            "value": 82.79261779416397,
+            "contribution": 84.06370466206063,
+            "value": 84.06370466206063,
             "weight": 0.3,
             "evidenceIds": [],
-            "note": "82.8/100 (health-recipe@1.3.0), eksponent 0.3"
+            "note": "84.1/100 (health-recipe@1.3.0), eksponent 0.3"
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 76.8795784561304,
-            "value": 76.8795784561304,
+            "contribution": 76.45967471269867,
+            "value": 76.45967471269867,
             "weight": 0.35,
             "evidenceIds": [],
-            "note": "76.9/100 (environment-recipe@1.1.0), eksponent 0.35"
+            "note": "76.5/100 (environment-recipe@1.1.0), eksponent 0.35"
           },
           {
             "label": "Dyrevelferd (rett)",
