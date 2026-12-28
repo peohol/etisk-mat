@@ -20,6 +20,8 @@ tallene står bare i JSON-en.
 | Italiensk kyllinggryte med tomat og sopp | [italiensk-kyllinggryte-med-tomat-og-sopp.json](italiensk-kyllinggryte-med-tomat-og-sopp.json) | [italiensk-kyllinggryte-med-tomat-og-sopp.md](italiensk-kyllinggryte-med-tomat-og-sopp.md) | alt (Kunnskap) |
 | Kikertgryte med squash og peanøttsmør | [kikertgryte-med-squash-og-peanottsmor.json](kikertgryte-med-squash-og-peanottsmor.json) | [kikertgryte-med-squash-og-peanottsmor.md](kikertgryte-med-squash-og-peanottsmor.md) | alt (Kunnskap) |
 | Sprø ovnsbakt laks med panko | [spro-ovnsbakt-laks-med-panko.json](spro-ovnsbakt-laks-med-panko.json) | [spro-ovnsbakt-laks-med-panko.md](spro-ovnsbakt-laks-med-panko.md) | alt (Kunnskap) |
+| Karrigryte med potet og kikerter | [karrigryte-med-potet-og-kikerter.json](karrigryte-med-potet-og-kikerter.json) | [karrigryte-med-potet-og-kikerter.md](karrigryte-med-potet-og-kikerter.md) | alt (Kunnskap) |
+| Pasta med svarte bønner, mais og tacokrydder | [pasta-med-svarte-bonner-mais-og-tacokrydder.json](pasta-med-svarte-bonner-mais-og-tacokrydder.json) | [pasta-med-svarte-bonner-mais-og-tacokrydder.md](pasta-med-svarte-bonner-mais-og-tacokrydder.md) | alt (Kunnskap) |
 | Falafel | [falafel.json](falafel.json) | i fila | gram per linje (Dev) |
 | Rød linsesuppe | [rod-linsesuppe.json](rod-linsesuppe.json) | i fila | gram per linje (Dev) |
 
