@@ -1,6 +1,6 @@
 {
   "id": "fc713687-5c4e-4d7b-a72c-5cacbbba6267",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Frikadeller_(Danish_Meatballs)",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:frikadeller_(danish_meatballs)",
@@ -21,8 +21,12 @@
     "0838accc-6b6a-4e33-9414-d239fd13ec93",
     "run-1798497833679-b9a00bcb-3735-41af-bd84-8750b57c6fbe",
     "run-1798497876200-be0ae9bb-2654-49ad-9aba-c15c336aa89e",
-    "run-1798497890869-57f4bf55-d70b-4447-b375-a13727a35719"
+    "run-1798497890869-57f4bf55-d70b-4447-b375-a13727a35719",
+    "d36ea335-18ce-4856-86b0-08d18e68734a",
+    "run-1798498733928-d3dc7093-651d-49b8-9c22-06175ee14e75",
+    "run-1798498746139-7629f78a-9c92-4b34-adf6-1a421ba23bc5",
+    "run-1798498778575-06817881-a6a1-4c7e-a73e-f8493efc3c8c"
   ],
   "discoveredAt": "2026-12-28T21:15:13.750Z",
-  "statusChangedAt": "2026-12-28T22:44:50.991Z"
+  "statusChangedAt": "2026-12-28T22:59:38.731Z"
 }

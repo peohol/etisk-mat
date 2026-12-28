@@ -43,7 +43,9 @@
             "recipeIngredientPosition": 7
           },
           {
-            "recipeIngredientPosition": 8
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 29,
+            "displayUnit": "g"
           }
         ],
         "equipment": [],
@@ -227,13 +229,16 @@
             "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 8
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 29,
+            "displayUnit": "g"
           }
         ],
         "equipment": [
           "Stekepanne",
           "Stekespade",
-          "Fat"
+          "Fat",
+          "Kjøkkenvekt"
         ],
         "introducesContainers": [],
         "usesContainerIds": [

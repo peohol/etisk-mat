@@ -29,7 +29,11 @@
       "condition": "hermetisert",
       "sourceLines": [
         "15 ounce can black beans, drained"
-      ]
+      ],
+      "edibleWeight": {
+        "fraction": 0.61,
+        "productEan": "7035620045745"
+      }
     },
     {
       "ingredientId": "ing-mvt-hermetiske-tomater",
@@ -311,7 +315,463 @@
     "reliabilityTier": "medium",
     "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
   },
-  "scores": [],
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 88.8353514601018,
+      "confidence": 0.8449991848281724,
+      "formulaVersion": "health-recipe@1.3.0",
+      "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+      "computedAt": "2026-12-28T22:58:06.659Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Gunstig næringstetthet",
+            "contribution": 28.324586085384944,
+            "value": 80.92738881538556,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-db-c1fbf16009bd-g-fiber",
+              "ev-mvt-06-132-g-fiber",
+              "ev-mvt-06-070-g-fiber",
+              "ev-mvt-06-266-g-fiber",
+              "ev-mvt-db-c1fbf16009bd-kcal",
+              "ev-mvt-06-132-kcal",
+              "ev-mvt-06-070-kcal",
+              "ev-mvt-06-266-kcal",
+              "ev-mvt-db-c1fbf16009bd-g-protein",
+              "ev-mvt-06-132-g-protein",
+              "ev-mvt-06-070-g-protein",
+              "ev-mvt-06-266-g-protein",
+              "ev-mvt-db-c1fbf16009bd-mg-iron",
+              "ev-mvt-06-132-mg-iron",
+              "ev-mvt-06-070-mg-iron",
+              "ev-mvt-06-266-mg-iron",
+              "ev-mvt-db-c1fbf16009bd-mg-zinc",
+              "ev-mvt-06-132-mg-zinc",
+              "ev-mvt-06-070-mg-zinc",
+              "ev-mvt-06-266-mg-zinc",
+              "ev-mvt-db-c1fbf16009bd-mg-calcium",
+              "ev-mvt-06-132-mg-calcium",
+              "ev-mvt-06-070-mg-calcium",
+              "ev-mvt-06-266-mg-calcium",
+              "ev-mvt-db-c1fbf16009bd-mg-magnesium",
+              "ev-mvt-06-132-mg-magnesium",
+              "ev-mvt-06-070-mg-magnesium",
+              "ev-mvt-06-266-mg-magnesium",
+              "ev-mvt-db-c1fbf16009bd-mg-potassium",
+              "ev-mvt-06-132-mg-potassium",
+              "ev-mvt-06-070-mg-potassium",
+              "ev-mvt-06-266-mg-potassium",
+              "ev-mvt-db-c1fbf16009bd-µg-folate",
+              "ev-mvt-06-132-µg-folate",
+              "ev-mvt-06-070-µg-folate",
+              "ev-mvt-06-266-µg-folate",
+              "ev-mvt-db-c1fbf16009bd-µg-b12",
+              "ev-mvt-06-132-µg-b12",
+              "ev-mvt-06-070-µg-b12",
+              "ev-mvt-06-266-µg-b12",
+              "ev-mvt-db-c1fbf16009bd-µg-vitamin-d",
+              "ev-mvt-06-132-µg-vitamin-d",
+              "ev-mvt-06-070-µg-vitamin-d",
+              "ev-mvt-06-266-µg-vitamin-d",
+              "ev-mvt-06-132-mg-vitamin-c",
+              "ev-mvt-06-070-mg-vitamin-c",
+              "ev-mvt-06-266-mg-vitamin-c",
+              "ev-mvt-db-c1fbf16009bd-mg-vitamin-e",
+              "ev-mvt-06-132-mg-vitamin-e",
+              "ev-mvt-06-070-mg-vitamin-e",
+              "ev-mvt-06-266-mg-vitamin-e",
+              "ev-mvt-db-c1fbf16009bd-µg-vitamin-a-rae",
+              "ev-mvt-06-132-µg-vitamin-a-rae",
+              "ev-mvt-06-070-µg-vitamin-a-rae",
+              "ev-mvt-06-266-µg-vitamin-a-rae",
+              "ev-mvt-db-c1fbf16009bd-µg-iodine",
+              "ev-mvt-06-132-µg-iodine",
+              "ev-mvt-06-070-µg-iodine",
+              "ev-mvt-06-266-µg-iodine",
+              "ev-mvt-db-c1fbf16009bd-µg-selenium",
+              "ev-mvt-06-132-µg-selenium",
+              "ev-mvt-06-070-µg-selenium",
+              "ev-mvt-06-266-µg-selenium"
+            ],
+            "note": "Delskår 80.9/100 (rettens profil per 100 g: fiber 4.17788530318617 g/100 g → 69.6/100; fiber 4.32 g/100 kcal → 100.0/100; protein 4.48 g/100 kcal → 89.6/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 64.5/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Uheldig næringsbelastning",
+            "contribution": 34.17679855706769,
+            "value": 97.64799587733627,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-db-c1fbf16009bd-g-salt",
+              "ev-mvt-06-132-g-salt",
+              "ev-mvt-06-070-g-salt",
+              "ev-mvt-06-266-g-salt",
+              "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+              "ev-mvt-06-132-g-saturated-fat",
+              "ev-mvt-06-070-g-saturated-fat",
+              "ev-mvt-06-266-g-saturated-fat",
+              "ev-mvt-db-c1fbf16009bd-g-added-sugar",
+              "ev-mvt-06-132-g-added-sugar",
+              "ev-mvt-06-070-g-added-sugar",
+              "ev-mvt-06-266-g-added-sugar",
+              "ev-mvt-db-c1fbf16009bd-kcal",
+              "ev-mvt-06-132-kcal",
+              "ev-mvt-06-070-kcal",
+              "ev-mvt-06-266-kcal"
+            ],
+            "note": "Delskår 97.6/100 (rettens profil per 100 g: salt 0.2017616998651764 g/100 g → −6.1, salt 0.33 g/porsjon → −9.8; mettet fett 0.0995690168144473 g/100 g → −1.0; tilsatt sukker 0 g/100 g → −0.0; energitetthet 96.7622206888802 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Makroprofil/forholdstall",
+            "contribution": 17.921657446035578,
+            "value": 89.60828723017788,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-mvt-db-c1fbf16009bd-g-carbohydrate",
+              "ev-mvt-06-132-g-carbohydrate",
+              "ev-mvt-06-070-g-carbohydrate",
+              "ev-mvt-06-266-g-carbohydrate",
+              "ev-mvt-db-c1fbf16009bd-g-fiber",
+              "ev-mvt-06-132-g-fiber",
+              "ev-mvt-06-070-g-fiber",
+              "ev-mvt-06-266-g-fiber",
+              "ev-mvt-db-c1fbf16009bd-g-total-sugar",
+              "ev-mvt-06-132-g-total-sugar",
+              "ev-mvt-06-070-g-total-sugar",
+              "ev-mvt-06-266-g-total-sugar",
+              "ev-mvt-db-c1fbf16009bd-g-fat",
+              "ev-mvt-06-132-g-fat",
+              "ev-mvt-06-070-g-fat",
+              "ev-mvt-06-266-g-fat",
+              "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+              "ev-mvt-06-132-g-saturated-fat",
+              "ev-mvt-06-070-g-saturated-fat",
+              "ev-mvt-06-266-g-saturated-fat"
+            ],
+            "note": "Delskår 89.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 25.7 % → 100.0; sukker/karbo 11.1 % → 88.9); fettkvalitet (mettet/totalt fett 15.3 % → 84.7/100)); renormalisert andel 20 %"
+          },
+          {
+            "label": "Kostråd-samsvar (matgruppe)",
+            "contribution": 8.412309371613594,
+            "value": 84.12309371613593,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Delskår 84.1/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 84.1/100 (massedekning 100 %)); renormalisert andel 10 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-db-c1fbf16009bd-g-fiber",
+          "ev-mvt-06-132-g-fiber",
+          "ev-mvt-06-070-g-fiber",
+          "ev-mvt-06-266-g-fiber",
+          "ev-mvt-db-c1fbf16009bd-kcal",
+          "ev-mvt-06-132-kcal",
+          "ev-mvt-06-070-kcal",
+          "ev-mvt-06-266-kcal",
+          "ev-mvt-db-c1fbf16009bd-g-protein",
+          "ev-mvt-06-132-g-protein",
+          "ev-mvt-06-070-g-protein",
+          "ev-mvt-06-266-g-protein",
+          "ev-mvt-db-c1fbf16009bd-mg-iron",
+          "ev-mvt-06-132-mg-iron",
+          "ev-mvt-06-070-mg-iron",
+          "ev-mvt-06-266-mg-iron",
+          "ev-mvt-db-c1fbf16009bd-mg-zinc",
+          "ev-mvt-06-132-mg-zinc",
+          "ev-mvt-06-070-mg-zinc",
+          "ev-mvt-06-266-mg-zinc",
+          "ev-mvt-db-c1fbf16009bd-mg-calcium",
+          "ev-mvt-06-132-mg-calcium",
+          "ev-mvt-06-070-mg-calcium",
+          "ev-mvt-06-266-mg-calcium",
+          "ev-mvt-db-c1fbf16009bd-mg-magnesium",
+          "ev-mvt-06-132-mg-magnesium",
+          "ev-mvt-06-070-mg-magnesium",
+          "ev-mvt-06-266-mg-magnesium",
+          "ev-mvt-db-c1fbf16009bd-mg-potassium",
+          "ev-mvt-06-132-mg-potassium",
+          "ev-mvt-06-070-mg-potassium",
+          "ev-mvt-06-266-mg-potassium",
+          "ev-mvt-db-c1fbf16009bd-µg-folate",
+          "ev-mvt-06-132-µg-folate",
+          "ev-mvt-06-070-µg-folate",
+          "ev-mvt-06-266-µg-folate",
+          "ev-mvt-db-c1fbf16009bd-µg-b12",
+          "ev-mvt-06-132-µg-b12",
+          "ev-mvt-06-070-µg-b12",
+          "ev-mvt-06-266-µg-b12",
+          "ev-mvt-db-c1fbf16009bd-µg-vitamin-d",
+          "ev-mvt-06-132-µg-vitamin-d",
+          "ev-mvt-06-070-µg-vitamin-d",
+          "ev-mvt-06-266-µg-vitamin-d",
+          "ev-mvt-06-132-mg-vitamin-c",
+          "ev-mvt-06-070-mg-vitamin-c",
+          "ev-mvt-06-266-mg-vitamin-c",
+          "ev-mvt-db-c1fbf16009bd-mg-vitamin-e",
+          "ev-mvt-06-132-mg-vitamin-e",
+          "ev-mvt-06-070-mg-vitamin-e",
+          "ev-mvt-06-266-mg-vitamin-e",
+          "ev-mvt-db-c1fbf16009bd-µg-vitamin-a-rae",
+          "ev-mvt-06-132-µg-vitamin-a-rae",
+          "ev-mvt-06-070-µg-vitamin-a-rae",
+          "ev-mvt-06-266-µg-vitamin-a-rae",
+          "ev-mvt-db-c1fbf16009bd-µg-iodine",
+          "ev-mvt-06-132-µg-iodine",
+          "ev-mvt-06-070-µg-iodine",
+          "ev-mvt-06-266-µg-iodine",
+          "ev-mvt-db-c1fbf16009bd-µg-selenium",
+          "ev-mvt-06-132-µg-selenium",
+          "ev-mvt-06-070-µg-selenium",
+          "ev-mvt-06-266-µg-selenium",
+          "ev-mvt-db-c1fbf16009bd-g-salt",
+          "ev-mvt-06-132-g-salt",
+          "ev-mvt-06-070-g-salt",
+          "ev-mvt-06-266-g-salt",
+          "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+          "ev-mvt-06-132-g-saturated-fat",
+          "ev-mvt-06-070-g-saturated-fat",
+          "ev-mvt-06-266-g-saturated-fat",
+          "ev-mvt-db-c1fbf16009bd-g-added-sugar",
+          "ev-mvt-06-132-g-added-sugar",
+          "ev-mvt-06-070-g-added-sugar",
+          "ev-mvt-06-266-g-added-sugar",
+          "ev-mvt-db-c1fbf16009bd-kcal",
+          "ev-mvt-06-132-kcal",
+          "ev-mvt-06-070-kcal",
+          "ev-mvt-06-266-kcal",
+          "ev-mvt-db-c1fbf16009bd-g-carbohydrate",
+          "ev-mvt-06-132-g-carbohydrate",
+          "ev-mvt-06-070-g-carbohydrate",
+          "ev-mvt-06-266-g-carbohydrate",
+          "ev-mvt-db-c1fbf16009bd-g-fiber",
+          "ev-mvt-06-132-g-fiber",
+          "ev-mvt-06-070-g-fiber",
+          "ev-mvt-06-266-g-fiber",
+          "ev-mvt-db-c1fbf16009bd-g-total-sugar",
+          "ev-mvt-06-132-g-total-sugar",
+          "ev-mvt-06-070-g-total-sugar",
+          "ev-mvt-06-266-g-total-sugar",
+          "ev-mvt-db-c1fbf16009bd-g-fat",
+          "ev-mvt-06-132-g-fat",
+          "ev-mvt-06-070-g-fat",
+          "ev-mvt-06-266-g-fat",
+          "ev-mvt-db-c1fbf16009bd-g-saturated-fat",
+          "ev-mvt-06-132-g-saturated-fat",
+          "ev-mvt-06-070-g-saturated-fat",
+          "ev-mvt-06-266-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+          "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+          "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 66.27974130464878,
+      "confidence": 0.6651274410039786,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-12-28T22:58:06.659Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 18.34387535817707,
+            "value": 66.03795128943744,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-kokt-ris",
+              "ev-agb-fb-co2e-ing-mvt-svarte-bonner",
+              "ev-pn-co2e-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 66.0/100 (rettens massevektede intensitet: 2.244739 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 8.67459185347433,
+            "value": 52.04755112084599,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-kokt-ris",
+              "ev-pn-land-ing-mvt-svarte-bonner",
+              "ev-pn-land-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 52.0/100 (rettens massevektede intensitet: 6.983537 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 8.136578043030358,
+            "value": 73.22920238727323,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-fb-ecotox-ing-kokt-ris",
+              "ev-agb-fb-ecotox-ing-mvt-svarte-bonner",
+              "ev-agb-ecotox-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 73.2/100 (rettens massevektede intensitet: 21.891564 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 4.741644719968018,
+            "value": 42.67480247971216,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-kokt-ris",
+              "ev-agb-fb-watersc-ing-mvt-svarte-bonner",
+              "ev-pn-watersc-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 42.7/100 (rettens massevektede intensitet: 10982.232646 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 17.77777777777778,
+            "value": 80.00000000000001,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-kokt-ris",
+              "ev-deduce-bio-ing-mvt-svarte-bonner",
+              "ev-deduce-bio-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 8.60527355222124,
+            "value": 77.44746196999117,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-kokt-ris",
+              "ev-pn-so2e-ing-mvt-svarte-bonner",
+              "ev-pn-so2e-ing-mvt-hermetiske-tomater",
+              "ev-pn-po4e-ing-kokt-ris",
+              "ev-pn-po4e-ing-mvt-svarte-bonner",
+              "ev-pn-po4e-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 77.4/100 (rettens massevektede intensitet: snitt av 20.855091 g SO2e/kg → 100 − 15·log2(1 + v/10) og 16.053849 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-kokt-ris",
+          "ev-agb-fb-co2e-ing-mvt-svarte-bonner",
+          "ev-pn-co2e-ing-mvt-hermetiske-tomater",
+          "ev-pn-land-ing-kokt-ris",
+          "ev-pn-land-ing-mvt-svarte-bonner",
+          "ev-pn-land-ing-mvt-hermetiske-tomater",
+          "ev-agb-fb-ecotox-ing-kokt-ris",
+          "ev-agb-fb-ecotox-ing-mvt-svarte-bonner",
+          "ev-agb-ecotox-ing-mvt-hermetiske-tomater",
+          "ev-pn-watersc-ing-kokt-ris",
+          "ev-agb-fb-watersc-ing-mvt-svarte-bonner",
+          "ev-pn-watersc-ing-mvt-hermetiske-tomater",
+          "ev-deduce-bio-ing-kokt-ris",
+          "ev-deduce-bio-ing-mvt-svarte-bonner",
+          "ev-deduce-bio-ing-mvt-hermetiske-tomater",
+          "ev-pn-so2e-ing-kokt-ris",
+          "ev-pn-so2e-ing-mvt-svarte-bonner",
+          "ev-pn-so2e-ing-mvt-hermetiske-tomater",
+          "ev-pn-po4e-ing-kokt-ris",
+          "ev-pn-po4e-ing-mvt-svarte-bonner",
+          "ev-pn-po4e-ing-mvt-hermetiske-tomater"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 100,
+      "confidence": 1,
+      "formulaVersion": "welfare-recipe@2.1.0",
+      "dataVersion": "welfare-recipe-calorie-powermean@2.1.0",
+      "computedAt": "2026-12-28T22:58:06.659Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@2.1.0): helt plantebasert rett – ingen direkte dyrevelferdsbelastning fra animalske ingredienser, så skåren er en faktisk vurdert 100.",
+        "factors": [
+          {
+            "label": "Plantebasert rett",
+            "contribution": 100,
+            "value": 100,
+            "weight": 1,
+            "evidenceIds": [],
+            "note": "Ingen animalske ingredienser – ingen direkte dyrevelferdsbelastning (100/100)."
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Dyrevelferdsskåren uttrykker i hvilken grad retten unngår eller begrenser direkte dyrevelferdsbelastning fra animalske ingredienser. En helt plantebasert rett får 100. Animalske ingredienser trekker ned etter kaloriandel og vurdert produksjonsvelferd (kalorivektet potensmiddel, r = 0,5).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ris-med-svarte-bonner-tomat-og-chili",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 83.57166007126203,
+      "confidence": 0.8242777748119721,
+      "formulaVersion": "ethics-recipe@2.0.0",
+      "dataVersion": "ethics-recipe-composition@2.0.0",
+      "computedAt": "2026-12-28T22:58:06.659Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@2.0.0): vektet geometrisk middel av helse/miljø/dyrevelferd (0,30/0,35/0,35).",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 88.8353514601018,
+            "value": 88.8353514601018,
+            "weight": 0.3,
+            "evidenceIds": [],
+            "note": "88.8/100 (health-recipe@1.3.0), eksponent 0.3"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 66.27974130464878,
+            "value": 66.27974130464878,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "66.3/100 (environment-recipe@1.1.0), eksponent 0.35"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 100,
+            "value": 100,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "100.0/100 (welfare-recipe@2.1.0), eksponent 0.35"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ingen vesentlig animalsk andel: dyrevelferd = 100, så velferdsleddet i etikkformelen blir 1 (ingen velferds-cap)."
+        ]
+      },
+      "isExampleData": false
+    }
+  ],
   "tags": [],
   "categories": {
     "meals": [
@@ -325,8 +785,8 @@
       "risrett"
     ]
   },
-  "status": "draft",
+  "status": "published",
   "isExampleData": false,
   "createdAt": "2026-12-28T21:27:18.224Z",
-  "updatedAt": "2026-12-28T22:44:35.004Z"
+  "updatedAt": "2026-12-28T22:59:26.628Z"
 }

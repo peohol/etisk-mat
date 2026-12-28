@@ -1,40 +1,4 @@
 {
   "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
-  "issues": [
-    {
-      "id": "issue-7c10b4dd-d0ca-4830-b2fa-bfb4645dc107-uncertain_edible_weight-line1",
-      "kind": "uncertain_edible_weight",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
-      "ingredientId": "ing-mvt-svarte-bonner",
-      "linePosition": 1,
-      "explanation": "Vekten av «Svarte bønner» (420 g) kan være med væsken i boksen. Næring og klima regnes av det som spises, så det må avgjøres hvor mye av vekten det er.",
-      "context": {
-        "ingredientName": "Svarte bønner",
-        "statedGrams": 420,
-        "sourceLines": [
-          "15 ounce can black beans, drained"
-        ]
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T22:44:48.686Z",
-      "firstFoundAt": "2026-12-28T22:44:48.686Z"
-    },
-    {
-      "id": "issue-7c10b4dd-d0ca-4830-b2fa-bfb4645dc107-missing_kcal_scaling",
-      "kind": "missing_kcal_scaling",
-      "severity": "warning",
-      "subjectType": "recipe_candidate",
-      "candidateId": "7c10b4dd-d0ca-4830-b2fa-bfb4645dc107",
-      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 1 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
-      "context": {
-        "contributingLines": 3,
-        "resolvedLines": 3,
-        "unresolvedMassLines": 1
-      },
-      "status": "open",
-      "detectedAt": "2026-12-28T22:44:48.686Z"
-    }
-  ]
+  "issues": []
 }
