@@ -10,15 +10,17 @@ import {
 } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import { CalendarEditor } from "@/components/calendar/CalendarEditor";
+import type { DishChoice } from "@/components/calendar/DishPicker";
 import { PlannedDishRow } from "@/components/calendar/PlannedDishRow";
 import { LoginGate } from "@/components/LoginGate";
 import { partitionByExclusions } from "@/lib/exclusions";
-import { formatDay, relativeDay, todayInNorway } from "@/lib/meal-calendar/dates";
+import { formatDay, PLANNING_DAYS, relativeDay, todayInNorway } from "@/lib/meal-calendar/dates";
 import { loadPlannedDishes, toCalendarDishes } from "@/lib/meal-calendar/server";
 import type { RecipeListItem } from "@/lib/recipe-list";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { AddDish, type DishChoice } from "./AddDish";
+import { AddDish } from "./AddDish";
 
 export const metadata: Metadata = { title: "Kalender – Etisk mat" };
 
@@ -32,6 +34,7 @@ const isDinner = ({ categories }: RecipeListItem) =>
   categories.servingRoles.includes("hovedrett");
 
 const toChoice = (recipe: RecipeListItem): DishChoice => ({
+  id: recipe.id,
   slug: recipe.slug,
   title: recipe.title,
   searchText: recipe.searchText,
@@ -44,10 +47,13 @@ async function Days({
   first,
   today,
   planned,
+  ahead,
 }: {
   first: IsoDate;
   today: IsoDate;
   planned: readonly PlannedDish[];
+  /** Det som ligger på dagene man kan flytte til. */
+  ahead: readonly PlannedDish[];
 }) {
   const [recipes, preferences] = await Promise.all([
     loadVisibleRecipeListItems(),
@@ -61,43 +67,47 @@ async function Days({
   const dishes = toCalendarDishes(planned, recipes);
 
   return (
-    <ol className="emd-week">
-      {datesFrom(first, DAYS_SHOWN).map((date) => {
-        const ofTheDay = dishes.filter((dish) => dish.date === date);
-        const near = relativeDay(date, today);
-        const day = formatDay(date);
-        return (
-          <li
-            key={date}
-            className={[
-              "emd-day",
-              date === today && "is-today",
-              ofTheDay.length === 0 && "is-empty",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            <h2 className="emd-day__name">
-              {near === day ? null : <strong>{near}</strong>}
-              <span>{day}</span>
-            </h2>
-            {ofTheDay.map((dish) => (
-              <PlannedDishRow key={dish.id} dish={dish} today={today} removable />
-            ))}
-            {canPlanOn(date, today) ? (
-              <AddDish
-                date={date}
-                label={ofTheDay.length > 0 ? "Legg til en rett til" : "Legg til middag"}
-                choices={choices}
-                hiddenCount={hidden.length}
-              />
-            ) : ofTheDay.length === 0 ? (
-              <p className="em-faint emd-day__empty">Ingenting planlagt</p>
-            ) : null}
-          </li>
-        );
-      })}
-    </ol>
+    <CalendarEditor
+      choices={choices}
+      hiddenCount={hidden.length}
+      ahead={toCalendarDishes(ahead, recipes)}
+    >
+      <ol className="emd-week">
+        {datesFrom(first, DAYS_SHOWN).map((date) => {
+          const ofTheDay = dishes.filter((dish) => dish.date === date);
+          const near = relativeDay(date, today);
+          const day = formatDay(date);
+          return (
+            <li
+              key={date}
+              className={[
+                "emd-day",
+                date === today && "is-today",
+                ofTheDay.length === 0 && "is-empty",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <h2 className="emd-day__name">
+                {near === day ? null : <strong>{near}</strong>}
+                <span>{day}</span>
+              </h2>
+              {ofTheDay.map((dish) => (
+                <PlannedDishRow key={dish.id} dish={dish} today={today} editable />
+              ))}
+              {canPlanOn(date, today) ? (
+                <AddDish
+                  date={date}
+                  label={ofTheDay.length > 0 ? "Legg til en rett til" : "Legg til middag"}
+                />
+              ) : ofTheDay.length === 0 ? (
+                <p className="em-faint emd-day__empty">Ingenting planlagt</p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </CalendarEditor>
   );
 }
 
@@ -109,7 +119,12 @@ export default async function CalendarPage({
   const today = todayInNorway();
   const [{ fra }, user] = await Promise.all([searchParams, getAuthenticatedUser()]);
   const first = IsoDate.catch(today).parse(fra);
-  const planned = user ? await loadPlannedDishes(first, DAYS_SHOWN) : null;
+  const [planned, ahead] = user
+    ? await Promise.all([
+        loadPlannedDishes(first, DAYS_SHOWN),
+        loadPlannedDishes(today, PLANNING_DAYS),
+      ])
+    : [null, null];
 
   return (
     <div className="emd-page">
@@ -140,8 +155,8 @@ export default async function CalendarPage({
           body="Legg en rett på en dag, og finn den igjen på forsiden når du skal lage mat."
           next="/kalender"
         />
-      ) : planned ? (
-        <Days first={first} today={today} planned={planned} />
+      ) : planned && ahead ? (
+        <Days first={first} today={today} planned={planned} ahead={ahead} />
       ) : (
         <p className="em-muted" style={{ fontSize: 14 }}>
           Kalenderen er ikke tilgjengelig akkurat nå. Det du har planlagt, er ikke borte. Prøv igjen

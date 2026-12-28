@@ -49,7 +49,7 @@ export const plannedDishFor = (
   });
 
 /** En planlagt rett slik den vises. */
-export interface CalendarDish extends Pick<PlannedDish, "id" | "date" | "cooked"> {
+export interface CalendarDish extends PlannedDish {
   /** Null når oppskriften ikke lenger er synlig. */
   recipe: Pick<RecipeListItem, "slug" | "title" | "imageUrl" | "totalTimeMinutes"> | null;
 }
@@ -59,12 +59,10 @@ export function toCalendarDishes(
   recipes: readonly RecipeListItem[],
 ): CalendarDish[] {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-  return dishes.map(({ id, date, cooked, recipeId }) => {
-    const recipe = byId.get(recipeId);
+  return dishes.map((dish) => {
+    const recipe = byId.get(dish.recipeId);
     return {
-      id,
-      date,
-      cooked,
+      ...dish,
       recipe: recipe
         ? {
             slug: recipe.slug,

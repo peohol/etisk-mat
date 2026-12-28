@@ -3,10 +3,15 @@ import {
   addDays,
   assumedCookingDate,
   canHaveCookedOn,
+  canMoveTo,
   canPlanOn,
   datesFrom,
   DEFAULT_MEAL,
   MealId,
+  movesWhenCooked,
+  reversedMoves,
+  swapPartner,
+  type PlannedDish,
 } from "./mealCalendar";
 
 const TODAY = "2026-12-28";
@@ -41,5 +46,64 @@ describe("måltidskalenderen", () => {
 
   it("bruker et måltid oppskriftene har", () => {
     expect(MealId.options).toContain(DEFAULT_MEAL);
+  });
+});
+
+describe("å flytte og bytte dag", () => {
+  const TUESDAY = "2026-12-29";
+  const THURSDAY = "2026-12-31";
+  const dish = (id: string, date: string, change: Partial<PlannedDish> = {}): PlannedDish => ({
+    id,
+    date,
+    meal: "middag",
+    recipeId: `rec-${id}`,
+    locked: false,
+    cooked: null,
+    ...change,
+  });
+  const cooked = { id: "c", on: TUESDAY };
+  const pizza = dish("pizza", THURSDAY);
+  const soup = dish("suppe", TUESDAY);
+
+  it("bytter torsdagens rett med tirsdagens når den lages på tirsdag, og kan angre", () => {
+    const moves = movesWhenCooked(pizza, TUESDAY, [soup]);
+    expect(moves).toEqual([
+      { id: "pizza", from: THURSDAY, to: TUESDAY },
+      { id: "suppe", from: TUESDAY, to: THURSDAY },
+    ]);
+    expect(reversedMoves(moves)).toEqual([
+      { id: "pizza", from: TUESDAY, to: THURSDAY },
+      { id: "suppe", from: THURSDAY, to: TUESDAY },
+    ]);
+  });
+
+  it.each<[string, PlannedDish[]]>([
+    ["dagen er tom", []],
+    ["retten der er låst", [dish("suppe", TUESDAY, { locked: true })]],
+    ["retten der er laget", [dish("suppe", TUESDAY, { cooked })]],
+    ["det ligger to retter der", [soup, dish("salat", TUESDAY)]],
+    ["det bare ligger en frokost der", [dish("graut", TUESDAY, { meal: "frokost" })]],
+  ])("flytter bare retten selv når %s", (_, ofTheDay) => {
+    expect(movesWhenCooked(pizza, TUESDAY, ofTheDay)).toEqual([
+      { id: "pizza", from: THURSDAY, to: TUESDAY },
+    ]);
+  });
+
+  it("lar en låst rett ligge, og en rett som lages på dagen sin eller senere", () => {
+    expect(movesWhenCooked({ ...pizza, locked: true }, TUESDAY, [soup])).toEqual([]);
+    expect(movesWhenCooked(pizza, THURSDAY, [])).toEqual([]);
+    expect(movesWhenCooked(pizza, "2027-01-01", [])).toEqual([]);
+  });
+
+  it("flytter ikke til en dag som alt har samme rett", () => {
+    const same = dish("annen", TUESDAY, { recipeId: pizza.recipeId });
+    expect(movesWhenCooked(pizza, TUESDAY, [same])).toEqual([]);
+    expect(swapPartner(pizza, [same])).toBeNull();
+  });
+
+  it("tillater dager som har vært, så en flytting kan angres", () => {
+    expect(canMoveTo("2026-12-27", TODAY)).toBe(true);
+    expect(canMoveTo("2026-11-26", TODAY)).toBe(false);
+    expect(canMoveTo("2027-12-29", TODAY)).toBe(false);
   });
 });
