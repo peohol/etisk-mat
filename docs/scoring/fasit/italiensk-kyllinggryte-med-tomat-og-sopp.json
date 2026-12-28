@@ -785,16 +785,19 @@
           "calculation": "0,5 g × 0,2 ÷ 100 = 0,001 g"
         },
         "nok": {
-          "missing": true,
-          "reason": "prisen på tørket basilikum er ikke valgt ennå (#887)"
+          "value": 1.35357,
+          "source": "DB-prisrad (ingredient_price_snapshots 309b3d48, Kassalapp 28.12.2026): «Basilikum 14g glass Hindu», Joker, 37,9 kr (2707,14 kr/kg)",
+          "calculation": "0,5 g × 2707,14 kr/kg ÷ 1000 = 1,35357 kr"
         },
         "nok_low": {
-          "missing": true,
-          "reason": "prisen på tørket basilikum er ikke valgt ennå (#887)"
+          "value": 0.598,
+          "source": "DB-prisrad (ingredient_price_snapshots 309b3d48, Kassalapp 28.12.2026): nedre spenn i prisraden (1196 kr/kg)",
+          "calculation": "0,5 g × 1196 kr/kg ÷ 1000 = 0,598 kr"
         },
         "nok_high": {
-          "missing": true,
-          "reason": "prisen på tørket basilikum er ikke valgt ennå (#887)"
+          "value": 1.35357,
+          "source": "DB-prisrad (ingredient_price_snapshots 309b3d48, Kassalapp 28.12.2026): øvre spenn i prisraden (2707,14 kr/kg)",
+          "calculation": "0,5 g × 2707,14 kr/kg ÷ 1000 = 1,35357 kr"
         }
       }
     },
@@ -1042,19 +1045,19 @@
       "calculation": "(0,099 + 9,86013 + 0,836 + 0,32395 + 0,1484 + 0,000708 + 0,1074 + 0,005204 + 0,003357) ÷ 4 porsjoner = 2,846037 kg CO2e"
     },
     "nok": {
-      "value": 61.95389336,
+      "value": 62.29228586,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 11,4 + 1,019028 + 0,17055) ÷ 4 porsjoner = 61,953893 kr"
+      "calculation": "(7,352258 + 173,904545 + 16,307692 + 10,960714 + 24,298738 + 0,10985 + 0,455769 + 0,256429 + 1,58 + 1,35357 + 11,4 + 1,019028 + 0,17055) ÷ 4 porsjoner = 62,292286 kr"
     },
     "nok_low": {
-      "value": 57.11575576,
+      "value": 57.26525576,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 6,3198 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,115756 kr"
+      "calculation": "(7,352258 + 173,904545 + 8,104 + 10,960714 + 19,5272 + 0,10985 + 0,213218 + 0,16566 + 0,636 + 0,598 + 6,3198 + 1,019028 + 0,15075) ÷ 4 porsjoner = 57,265256 kr"
     },
     "nok_high": {
-      "value": 85.40441978,
+      "value": 85.74281228,
       "source": "Sum av linjebidragene (se linjene)",
-      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 11,4 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,40442 kr"
+      "calculation": "(10,362 + 242,413364 + 25,9 + 22,3975 + 24,298738 + 0,215605 + 0,536415 + 0,34204 + 2,54444 + 1,35357 + 11,4 + 1,019028 + 0,18855) ÷ 4 porsjoner = 85,742812 kr"
     }
   },
   "completeness": {
@@ -1069,9 +1072,9 @@
     "Salt, pepper, oregano, tørket basilikum og laurbærblad har ikke klimatall; det er «ikke aktuelt» for salt og tørket krydder (regel a76136bb).",
     "Sukkerkulør: næring er «ikke aktuelt» i smaksmengder (regel efd46982). Vekten er lånt fra soyasaus.",
     "Hermetisk sopp: klimatallet er for grønnsaker generelt og er trolig for lavt for sopp. Prisen er per kilo sopp uten væske.",
-    "Tørket basilikum: egen ingrediens siden 28.12.2026 (#887). Før ble linjen regnet som fersk basilikum (0,125 g). Klima er «ikke aktuelt», og prisen mangler til den er valgt.",
+    "Tørket basilikum: egen ingrediens siden 28.12.2026 (#887). Før ble linjen regnet som fersk basilikum (0,125 g). Klima er «ikke aktuelt».",
     "Hvitvin: næringen gjelder vanlig vin med alkohol. Alkoholen koker delvis bort, så energien er litt for høy. Prisen gjelder alkoholfri vin og er justert fra mai til november 2026 med SSBs prisindeks.",
     "Hvitløkspulver: fasiten brukte først skjemålet i Matvaretabellen (1 ts = 4 g). Etter reglene i README går FAO-tettheten foran, så linjen ble rettet fra 1 g til 0,4 g etter sammenligningen med appen.",
-    "Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt og tørket basilikum mangler pris. Klima er fullstendig."
+    "Fullstendighet: næring og pris er delsummer fordi laurbærbladet mangler vekt. Klima er fullstendig."
   ]
 }
