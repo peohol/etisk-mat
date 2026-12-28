@@ -1,5 +1,5 @@
 import "server-only";
-import { REFETCH_ORDER_PREFIX } from "@etisk-mat/domain";
+import { refetchOrderId } from "@etisk-mat/domain";
 import type { PipelineRunPort, PipelineRunView, RecipeImportView } from "@etisk-mat/agent-api";
 import { loadCandidateRecipe } from "@/data/recipe-review";
 import { triggerPipelineRun, type TriggerPipelineResult } from "@/lib/pipeline-trigger";
@@ -177,6 +177,8 @@ export interface PipelineRunTargets {
   candidateIds?: readonly string[];
   /** Oppskrifter som skal leses på nytt fra kilden (ADR 20261226-n31x). */
   refetchIds?: readonly string[];
+  /** Les dem på nytt også når kildesiden er uendret (#862). */
+  rereadUnchanged?: boolean;
   submissionIds?: readonly string[];
 }
 
@@ -189,7 +191,12 @@ export interface PipelineRunOutcome {
 
 /** Ber om ÉN kjøring for oppskriftene og innsendingene. Kaster ved lagringsfeil før noe er bestilt. */
 export async function requestPipelineRun(
-  { candidateIds: rerunIds = [], refetchIds = [], submissionIds = [] }: PipelineRunTargets,
+  {
+    candidateIds: rerunIds = [],
+    refetchIds = [],
+    rereadUnchanged = false,
+    submissionIds = [],
+  }: PipelineRunTargets,
   reason: string,
   requestedBy: string,
 ): Promise<PipelineRunOutcome> {
@@ -204,7 +211,9 @@ export async function requestPipelineRun(
   // så en samtidig forespørsel for det samme ikke får dem. Radene vi har sett, er fra ferdige kjøringer; en
   // rad som er kommet til etterpå, er nyere og blir stående.
   const rows = [
-    ...candidateIds.flatMap((id) => recipeLockRows(id, refetch.has(id))),
+    ...candidateIds.flatMap((id) =>
+      recipeLockRows(id, { refetch: refetch.has(id), rereadUnchanged }),
+    ),
     ...submissionIds.map(submissionLockRow),
   ];
   const store = getRecipeRerunRequestStore();
@@ -228,7 +237,7 @@ export async function requestPipelineRun(
     }
   };
   // Tok en samtidig bestilling oppskriften, skal den ikke få med seg vår bestilling av ny henting.
-  const lost = new Set(alreadyRunning.map((id) => `${REFETCH_ORDER_PREFIX}${id}`));
+  const lost = new Set(alreadyRunning.map((id) => refetchOrderId(id, rereadUnchanged)));
   await releaseLocks(claimed.filter((row) => lost.has(row.candidateId)));
   if (toRun.size === 0) return { outcome: "already_running", alreadyRunning };
 

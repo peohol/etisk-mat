@@ -389,7 +389,10 @@ describe("oppskriftsproblemer for agentkøen (web)", () => {
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(copy);
     try {
       const port = createWebRecipeIssuePort();
-      await port.requestRerun([], "Siden er endret.", [CANDIDATE]);
+      await port.requestRerun([], "Siden er endret.", {
+        refetchIds: [CANDIDATE],
+        rereadUnchanged: false,
+      });
       expect(await port.listRerunsInProgress()).toHaveLength(1);
       const file = path.join(copy, "data", "pipeline", "candidates", `${CANDIDATE}.json`);
       const candidate = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;

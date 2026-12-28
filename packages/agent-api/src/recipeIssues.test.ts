@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Clarification } from "@etisk-mat/domain";
+import { refetchOrderId, type Clarification } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import type { ClarificationPort } from "./clarification";
 import { dispatch } from "./dispatch";
@@ -153,9 +153,12 @@ function setup(
         : [],
     checkCodeFix: checkCandidates,
     checkRefetch: checkCandidates,
-    requestRerun: async (candidateIds, _reason, refetchIds = []) => {
+    requestRerun: async (candidateIds, _reason, refetch) => {
       running = true;
-      reruns.push([...candidateIds, ...refetchIds.map((id) => `refetch:${id}`)]);
+      reruns.push([
+        ...candidateIds,
+        ...(refetch?.refetchIds ?? []).map((id) => refetchOrderId(id, refetch?.rereadUnchanged)),
+      ]);
       return { outcome: "sent" };
     },
   };
@@ -253,6 +256,20 @@ describe("ny henting av kilden", () => {
       data: { outcome: "nothing_to_run" },
     });
     expect(reruns).toEqual([[`refetch:${CANDIDATE}`]]);
+  });
+
+  it("leser en uendret side på nytt når koden som leser kilden, er rettet (#862)", async () => {
+    const { ports, reruns } = setup();
+    expect(
+      await dispatch(ports, KEY_FOR.koordinator, {
+        action: "request_recipe_reruns",
+        input: { refetchSource: { candidateIds: [CANDIDATE], codeFixPullRequest: 863 } },
+      }),
+    ).toMatchObject({
+      ok: true,
+      data: { recipes: [{ candidateId: CANDIDATE, refetchSource: true, codeFix: 863 }] },
+    });
+    expect(reruns).toEqual([[`refetch:reread:${CANDIDATE}`]]);
   });
 
   it("bestiller ingenting når en av kildene ikke kan hentes", async () => {

@@ -118,10 +118,15 @@ describe("én vei til en ny pipelinekjøring", () => {
   });
 
   it("slipper bare én av en vanlig kjøring og en ny henting som bestilles samtidig (#786)", async () => {
-    for (const refetchFirst of [true, false]) {
+    for (const [refetchFirst, rereadUnchanged] of [
+      [true, false],
+      [false, false],
+      [true, true],
+      [false, true],
+    ] as const) {
       locks.length = 0;
       triggers.length = 0;
-      const orders = [{ refetchIds: [CANDIDATE] }, { candidateIds: [CANDIDATE] }];
+      const orders = [{ refetchIds: [CANDIDATE], rereadUnchanged }, { candidateIds: [CANDIDATE] }];
       const outcomes = await Promise.all(
         (refetchFirst ? orders : orders.reverse()).map((targets) =>
           requestPipelineRun(targets, "Test.", "t"),
@@ -131,7 +136,9 @@ describe("én vei til en ny pipelinekjøring", () => {
       expect(triggers).toHaveLength(1);
       // Taperen legger ikke igjen en bestilling av ny henting i den andre kjøringen.
       expect(locks.map((lock) => lock.candidateId)).toEqual(
-        refetchFirst ? [CANDIDATE, `refetch:${CANDIDATE}`] : [CANDIDATE],
+        refetchFirst
+          ? [CANDIDATE, `refetch:${rereadUnchanged ? "reread:" : ""}${CANDIDATE}`]
+          : [CANDIDATE],
       );
     }
   });

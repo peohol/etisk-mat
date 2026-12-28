@@ -1,4 +1,4 @@
-import { canRescoreCandidate, REFETCH_ORDER_PREFIX, type RecipeCandidate } from "@etisk-mat/domain";
+import { canRescoreCandidate, refetchOrderId, type RecipeCandidate } from "@etisk-mat/domain";
 import { createSupabaseServerClient } from "@etisk-mat/repository";
 import type { CliResult } from "./pipelineCli";
 import {
@@ -100,6 +100,17 @@ export async function loadLatestOrders({
   }
 }
 
+/** Når ny henting av kilden sist ble bestilt for oppskriften, og om den skal leses også når siden er uendret. */
+export function latestRefetchOrder(
+  orderedAt: ReadonlyMap<string, number>,
+  candidateId: string,
+): { requestedAt: number; rereadUnchanged: boolean } | undefined {
+  const ifChanged = orderedAt.get(refetchOrderId(candidateId)) ?? 0;
+  const always = orderedAt.get(refetchOrderId(candidateId, true)) ?? 0;
+  const requestedAt = Math.max(ifChanged, always);
+  return requestedAt > 0 ? { requestedAt, rereadUnchanged: always >= ifChanged } : undefined;
+}
+
 export async function handleOrderedReruns(
   baseDir: string,
   options: OrderedRerunsOptions = {},
@@ -111,7 +122,7 @@ export async function handleOrderedReruns(
   // bestilling av ny henting låser også oppskriften, men skal ikke skåre den på nytt når siden er uendret.
   const rerunOrderedAt = (id: string) => {
     const at = orderedAt.get(id) ?? 0;
-    return at > (orderedAt.get(`${REFETCH_ORDER_PREFIX}${id}`) ?? 0) ? at : 0;
+    return at > (latestRefetchOrder(orderedAt, id)?.requestedAt ?? 0) ? at : 0;
   };
   const waiting = (await listCandidates(baseDir)).filter(
     (candidate) =>

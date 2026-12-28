@@ -421,7 +421,8 @@ hele kontrollen. Svarer handlingen `not_refetchable`, står grunnen i meldingen:
 oppskrift, en kilde crawleren ikke kan hente, eller en redaktørendring som må fjernes først, eller en
 beslutning om oppskriften som en vanlig kjøring må ta i bruk først. Tidligere løsninger
 og beslutninger på oppskriften gjelder ikke lenger, så nye spørsmål må avgjøres på nytt. Er siden uendret, endres
-ingenting. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
+ingenting, med mindre `codeFixPullRequest` er oppgitt i `refetchSource`: PR-en som rettet en feil i koden som leser
+kilden (#862). Da leses oppskriften på nytt uansett. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
 
 ## Oppskrifter til vurdering (trinn D)
 

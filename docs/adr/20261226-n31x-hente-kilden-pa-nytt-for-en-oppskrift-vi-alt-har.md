@@ -58,3 +58,11 @@ starte på nytt er sletting av innhold, bryter lenker og koblinger, og tar dagen
   selv om redaktøren så den gamle. En godkjenning gitt mellom bestillingen og hentingen slutter å gjelde. Det
   første gjelder også vanlige kjøringer.
 - Ingenting sier fra av seg selv når en kildeside endres. Det må oppdages og bestilles.
+
+## Tillegg 28.12.2026: lese en uendret side på nytt (#862)
+
+En feil i koden som leser kilden, kan gjøre at oppskriften mister noe som står der: tidskontrollen leste ikke
+«5–10 more minutes», og kikertgryten mistet tiden. Når koden er rettet, er siden uendret, og punkt 1 leste den
+ikke på nytt. Koordinatoren kan derfor oppgi PR-en med rettelsen (`codeFixPullRequest` i `refetchSource`). Da går
+oppskriften gjennom de samme stegene også når siden er uendret. Bestillingen lagres med prefikset
+`refetch:reread:`. Alt annet i beslutningen gjelder likt, også at gamle løsninger må avgjøres på nytt.

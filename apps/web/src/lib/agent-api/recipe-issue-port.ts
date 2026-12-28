@@ -704,8 +704,8 @@ export function createWebRecipeIssuePort(): RecipeIssuePort {
       }));
     },
 
-    requestRerun: (candidateIds, reason, refetchIds) =>
-      requestPipelineRun({ candidateIds, refetchIds }, reason, "Agentkøen (request_recipe_reruns)"),
+    requestRerun: (candidateIds, reason, refetch) =>
+      requestPipelineRun({ candidateIds, ...refetch }, reason, "Agentkøen (request_recipe_reruns)"),
 
     async checkCodeFix(candidateIds) {
       const edited = await editedRecipeIds();
