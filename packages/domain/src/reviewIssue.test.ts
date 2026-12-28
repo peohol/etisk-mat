@@ -11,6 +11,8 @@ import {
   matchChoicePayload,
   openBlockerIssues,
   carryOverDismissedWarnings,
+  decidedBeforeReopening,
+  inheritReopenedAt,
   carryOverReopenedIssues,
   holdsPublication,
   openReviewIssues,
@@ -696,6 +698,20 @@ describe("carryOverReopenedIssues (#919, #924)", () => {
     expect(carry(reopened, { detected: [{ ...reopened, id: "issue-2" }] })).toEqual([]);
     expect(carry(reopened, { refetched: "2026-12-29T00:00:00.000Z" })).toEqual([]);
     expect(carry(reopened, { refetched: "2026-12-27T00:00:00.000Z" })).toEqual([reopened]);
+  });
+
+  it("finner kjøringen spørsmålet selv, er den gamle avgjørelsen fortsatt vraket", () => {
+    const EARLIER = "2026-12-28T20:00:00.000Z";
+    const LATER = "2026-12-28T22:00:00.000Z";
+    const found = (context: Record<string, unknown> = {}) =>
+      inheritReopenedAt([issue("open", context)], [reopened])[0]!;
+    expect(decidedBeforeReopening({ updatedAt: EARLIER }, found())).toBe(true);
+    expect(decidedBeforeReopening({ updatedAt: LATER }, found())).toBe(false);
+    // Det seneste tidspunktet gjelder, og et annet spørsmål arver ingenting.
+    expect(found({ reopenedAt: LATER }).context?.["reopenedAt"]).toBe(LATER);
+    expect(found({ reopenedAt: EARLIER }).context?.["reopenedAt"]).toBe(REOPENED);
+    const other = { ...issue("open", {}), id: "issue-2" };
+    expect(inheritReopenedAt([other], [reopened])).toEqual([other]);
   });
 
   it("følger linjen når den er flyttet, og blir stående når den er borte", () => {

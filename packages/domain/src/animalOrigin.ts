@@ -99,6 +99,24 @@ const ANIMAL_RENNET: NameRule = {
 
 const HONEY: NameRule = { keywords: ["honning"], excludePrefixes: ["honningmelon"] };
 
+/** Varer utenfor de animalske kategoriene som bare er animalske, så hele varen teller i dyrevelferden. */
+const WHOLLY_ANIMAL: NameRule = {
+  keywords: [
+    ...HONEY.keywords,
+    "gelatin",
+    "smult",
+    "talg",
+    "spekk",
+    "andefett",
+    "gåsefett",
+    "margbein",
+    "kraft",
+    "tran",
+    "fiskesaus",
+  ],
+  excludePrefixes: ["honningsennep"],
+};
+
 type AnimalOriginInput = Pick<
   Ingredient,
   "canonicalName" | "category" | "allergens" | "animalOrigin" | "diet"
@@ -154,6 +172,18 @@ export function strictestAnimalOrigin(a: AnimalOrigin, b: AnimalOrigin): AnimalO
 export function isWelfareRelevant(ingredient: AnimalOriginInput): boolean {
   const origin = animalOriginOf(ingredient);
   return origin !== "none" && origin !== "varies";
+}
+
+/**
+ * Er varen satt sammen av noe animalsk og noe annet, som brød med egg? Da skal bare den animalske delen telle
+ * i dyrevelferden (#756), og leseren må få vite det når delen er ukjent (#928).
+ */
+export function isPartlyAnimal(ingredient: AnimalOriginInput): boolean {
+  return (
+    !isAnimalCategory(ingredient.category) &&
+    isWelfareRelevant(ingredient) &&
+    !matchesNameRule(WHOLLY_ANIMAL, contentTokens(ingredient.canonicalName))
+  );
 }
 
 export type RecipeDiet = "vegansk" | "vegetarisk";

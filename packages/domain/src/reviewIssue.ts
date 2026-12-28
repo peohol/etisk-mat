@@ -775,6 +775,25 @@ export function carryOverDismissedWarnings(
   );
 }
 
+/**
+ * Finner kjøringen selv et spørsmål som er åpnet på nytt, arver funnet tidspunktet. Ellers ville den gamle,
+ * vrakede avgjørelsen blitt gyldig igjen (`decidedBeforeReopening`). Det seneste tidspunktet gjelder.
+ */
+export function inheritReopenedAt(
+  detected: readonly ReviewIssue[],
+  previous: readonly ReviewIssue[],
+): ReviewIssue[] {
+  const reopenedAtOf = (issue: ReviewIssue | undefined) =>
+    IsoDateTime.safeParse(issue?.context?.["reopenedAt"]).data;
+  const previousById = new Map(previous.map((issue) => [issue.id, issue]));
+  return detected.map((issue) => {
+    const before = reopenedAtOf(previousById.get(issue.id));
+    const own = reopenedAtOf(issue);
+    if (before === undefined || (own && Date.parse(own) >= Date.parse(before))) return issue;
+    return { ...issue, context: { ...issue.context, reopenedAt: before } };
+  });
+}
+
 /** Problemer som registreres for hånd. Kjøringen finner dem ikke, så de må bæres videre. */
 const REGISTERED_ISSUE_KINDS: ReadonlySet<ReviewIssueKind> = new Set<ReviewIssueKind>([
   "source_deviation",

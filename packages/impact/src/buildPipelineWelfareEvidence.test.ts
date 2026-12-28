@@ -18,11 +18,17 @@ describe("buildPipelineWelfareEvidence", () => {
     expect(map.get("ing-mvt-cheddar")?.length ?? 0).toBeGreaterThan(0);
   });
 
-  it("hopper over ikke-ing-mvt-ingredienser (kun pipeline-korpuset)", () => {
+  it("gjelder også ingredienser utenfor Matvaretabellen (#928)", () => {
     const map = buildPipelineWelfareEvidence([
-      { ingredientId: "ing-eksempel-egg", sourceAnimal: "verpehøne", rationale: "egg" },
+      { ingredientId: "ing-kjernemelk", sourceAnimal: "melkeku", rationale: "kumelkprodukt" },
+      { ingredientId: "ing-challah", sourceAnimal: "verpehøne", rationale: "egg i brødet" },
     ]);
-    expect(map.size).toBe(0);
+    const units = (id: string) => map.get(id)?.map(({ valueUnit }) => valueUnit) ?? [];
+    expect(units("ing-kjernemelk")).toContain("wq_health");
+    expect(units("ing-kjernemelk")).not.toContain("animal_calorie_share");
+    expect(units("ing-challah")).toEqual(
+      expect.arrayContaining(["wq_health", "animal_calorie_share"]),
+    );
   });
 
   it("union (DB vinner) endrer avledningen: DB-kildedyr overstyrer seedet", () => {

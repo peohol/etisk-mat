@@ -57,6 +57,7 @@ import {
   normalizeTitleKey,
   reviewIssueGateLabel,
   carryOverDismissedWarnings,
+  inheritReopenedAt,
   carryOverRegisteredIssues,
   carryOverReopenedIssues,
   openBlockerIssues,
@@ -509,7 +510,7 @@ async function withRegisteredIssues(
   const previous = await reviewIssues.listFor(candidate.id);
   const { sourceRefetchedAt } = candidate;
   return [
-    ...carryOverDismissedWarnings(detected, previous),
+    ...inheritReopenedAt(carryOverDismissedWarnings(detected, previous), previous),
     ...carryOverRegisteredIssues(previous, recipe.ingredients, sourceRefetchedAt),
     ...carryOverReopenedIssues(previous, detected, recipe.ingredients, sourceRefetchedAt),
   ];

@@ -1,5 +1,5 @@
 /**
- * Henter kalorier og protein for matvarene i `COMPOSITE_FOODS` fra det godkjente Matvaretabellen-API-et og
+ * Henter kalorier og sporstoffer for matvarene i `COMPOSITE_FOODS` fra det godkjente Matvaretabellen-API-et og
  * skriver tabellen `animalShare.ts` leser. Kjøres på nytt når en vare legges til, eller når Matvaretabellen
  * oppdateres (årlig, i januar):
  *
