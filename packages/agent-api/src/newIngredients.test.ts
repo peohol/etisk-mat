@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Ingredient, IngredientReviewDecision } from "@etisk-mat/domain";
+import type { Ingredient, IngredientReviewDecision, Recipe } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { dispatch } from "./dispatch";
 import {
@@ -306,7 +306,13 @@ describe("nye ingredienser gjennom agentkøen", () => {
           ...ports.newIngredients,
           syncFromPipeline: async () => {
             inDatabase.push(ingredient("ing-lonnesirup", "Lønnesirup", "draft"));
-            return { ok: true, added: ["Lønnesirup"], conflicts: [], remaining: 0 };
+            return {
+              ok: true,
+              added: ["Lønnesirup"],
+              conflicts: [],
+              remaining: 0,
+              unusedDraftIds: [],
+            };
           },
         },
       },
@@ -317,6 +323,47 @@ describe("nye ingredienser gjennom agentkøen", () => {
       ok: true,
       data: { created: 1, fromPipeline: { added: ["Lønnesirup"], remaining: 0 } },
     });
+  });
+
+  it("avbryter oppgaver om utkast ingen oppskrift bruker lenger, også blokkerte, og lager dem ikke igjen", async () => {
+    const { ports, find } = setup();
+    await dispatch(ports, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    const statusOf = (fixtureId: string) =>
+      find("review_ingredient", id(fixtureId)).map((task) => task.status);
+    find("review_ingredient", id("ing-matolje"))[0]!.status = "blocked";
+    find("review_ingredient", id("ing-tofu-2"))[0]!.status = "claimed";
+    // Fil-køen bruker ingen av de fire, men en oppskrift i databasen bruker rødløken.
+    const unusedDraftIds = ["ing-matolje", "ing-kylling-2", "ing-tofu-2", "ing-rodlok"].map(id);
+    const withUnused = {
+      ...ports,
+      content: {
+        ...ports.content,
+        listRecipes: async () =>
+          [{ ingredients: [{ ingredientId: id("ing-rodlok") }] }] as unknown as Recipe[],
+      },
+      newIngredients: {
+        ...ports.newIngredients,
+        syncFromPipeline: async () => ({
+          ok: true as const,
+          added: [],
+          conflicts: [],
+          remaining: 0,
+          unusedDraftIds,
+        }),
+      },
+    };
+    const enqueue = () =>
+      dispatch(withUnused, KEY_FOR.koordinator, { action: "enqueue_new_ingredient_tasks" });
+    expect(await enqueue()).toMatchObject({ ok: true, data: { cancelled: 2, created: 0 } });
+    expect(statusOf("ing-matolje")).toEqual(["cancelled"]);
+    expect(statusOf("ing-kylling-2")).toEqual(["cancelled"]);
+    expect(statusOf("ing-tofu-2")).toEqual(["claimed"]);
+    expect(statusOf("ing-rodlok")).toEqual(["pending"]);
+    expect(await enqueue()).toMatchObject({ ok: true, data: { cancelled: 0, created: 0 } });
+
+    // Tas utkastet i bruk igjen, får det en ny oppgave.
+    unusedDraftIds.length = 0;
+    expect(await enqueue()).toMatchObject({ ok: true, data: { created: 2 } });
   });
 
   it("sier fra når overføringen ikke er mulig, i stedet for å melde tom kø", async () => {
