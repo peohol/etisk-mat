@@ -45,7 +45,7 @@ const LEFTOVER_TITLES: Titles = {
 /** «Endre» på en planlagt rett: porsjoner, flytting, bytte og låsing. Rester kan bare flyttes og tas bort. */
 export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }) {
   const [view, setView] = useState<View | null>(null);
-  const { usualEating } = useCalendarEditor();
+  const { usualEating, choices } = useCalendarEditor();
   const announce = useAnnounce();
   const { pending, run } = useCalendarAction();
   const close = () => setView(null);
@@ -56,6 +56,7 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
   };
   const { recipe, leftoversOf } = dish;
   const title = dishTitle(dish);
+  const blocked = choices.some((choice) => choice.id === dish.recipeId && choice.blocked);
   const seen: SeenDish = { id: dish.id, recipeId: dish.recipeId, date: dish.date };
 
   const move = (moves: DishMove[], text: string) =>
@@ -157,7 +158,7 @@ export function EditDish({ dish, today }: { dish: CalendarDish; today: IsoDate }
                   }
                 />
               )}
-              {recipe && !leftoversOf ? (
+              {recipe && !leftoversOf && !blocked ? (
                 <MenuItem
                   icon="ban"
                   label="Ikke foreslå igjen"

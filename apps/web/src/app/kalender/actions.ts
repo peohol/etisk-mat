@@ -25,6 +25,7 @@ import {
   Uuid,
   type DishMove,
   type PlannedDish,
+  type SavedFeedback,
 } from "@etisk-mat/domain";
 import { todayInNorway } from "@/lib/meal-calendar/dates";
 import { mealCalendar } from "@/lib/meal-calendar/server";
@@ -49,6 +50,8 @@ export interface CookedResult extends CalendarResult {
   cookedId?: string;
   /** Det som er registrert som laget og spist, så brukeren kan rette det. */
   portions?: SeenPortions;
+  /** Notatet som alt er lagret for matlagingen. */
+  feedback?: SavedFeedback | null;
   /** Satt når retten var planlagt senere og ble flyttet til dagen den ble laget. */
   moved?: MovedWhenCooked;
 }
@@ -84,7 +87,7 @@ const LEFTOVERS_TAKEN =
   "Retten ligger alt på en av dagene, eller du har spist rester av den da. Velg en annen dag.";
 const NOT_COOKED = "Merk først retten som laget. Da kan restene registreres.";
 const FEEDBACK_CHANGED =
-  "Notatet er endret på en annen enhet, eller matlagingen er angret. Lukk og prøv igjen.";
+  "Notatet er endret på en annen enhet, eller matlagingen er angret. Åpne det på nytt fra kalenderen.";
 const DISH_REPLACED = "Retten er byttet ut i kalenderen, så den ble ikke registrert.";
 const DISH_GONE = "Retten er tatt bort fra kalenderen, så den ble ikke registrert.";
 
@@ -193,6 +196,11 @@ async function moveToCookingDay(
   return { moves, ...(title ? { swappedWith: { title, date: dish.date } } : {}) };
 }
 
+const registered = (
+  dish: PlannedDish,
+  { id, feedback }: NonNullable<PlannedDish["cooked"]>,
+): CookedResult => ({ cookedId: id, portions: seenPortions(dish), feedback });
+
 /** `recipeId` er oppskriften brukeren lagde. Er retten byttet ut imens, registreres den ikke. */
 export async function markCooked(
   dishId: string,
@@ -209,7 +217,7 @@ export async function markCooked(
     if (dish.recipeId !== recipeId) return { error: DISH_REPLACED };
     if (dish.leftoversOf) return { error: INVALID };
     // Alt registrert, for eksempel fra en annen enhet: samme svar, og ingenting nytt lagres.
-    if (dish.cooked) return { cookedId: dish.cooked.id, portions: seenPortions(dish) };
+    if (dish.cooked) return registered(dish, dish.cooked);
     const recipe = (await publishedRecipeViews()).find((view) => view.id === dish.recipeId);
     const admin = createSupabaseAdminClient();
     if (!recipe || !admin) return { error: RECIPE_GONE };
@@ -227,7 +235,7 @@ export async function markCooked(
       await calendar.undoCooked(saved.cooked.id);
       return { error: DISH_REPLACED };
     }
-    return { cookedId: saved.cooked.id, portions: seenPortions(saved), moved };
+    return { ...registered(saved, saved.cooked), moved };
   });
 }
 

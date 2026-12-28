@@ -176,6 +176,19 @@ describe("statistikk og forslag", () => {
 
   beforeEach(() => vi.resetAllMocks());
 
+  it("gir notatet tilbake når retten alt er registrert, og ingenting for en ny registrering", async () => {
+    const { find, markCooked: register } = vi.mocked(calendar as unknown as MealCalendarStore);
+    const saved = { ...feedback, version: VERSION };
+    find.mockResolvedValueOnce({ ...DISH, cooked: { ...COOKED, feedback: saved } });
+    expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toMatchObject({ feedback: saved });
+    expect(register).not.toHaveBeenCalled();
+
+    // Angret og registrert på nytt: notatet ble slettet med den forrige matlagingen.
+    register.mockResolvedValue(true);
+    find.mockResolvedValueOnce(DISH).mockResolvedValueOnce({ ...DISH, cooked: COOKED });
+    expect(await markCooked(DISH.id, "rec-falafel", TODAY)).toMatchObject({ feedback: null });
+  });
+
   it("overskriver ikke et nyere notat", async () => {
     save.mockResolvedValue({ outcome: "changed", version: null });
     expect(await saveFeedback(COOKED.id, VERSION, feedback)).toEqual({

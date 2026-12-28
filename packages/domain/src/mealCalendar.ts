@@ -61,6 +61,10 @@ export const hasFeedback = ({ minutes, difficulty, taste }: DishFeedback): boole
 export const SavedFeedback = DishFeedback.extend({ version: Uuid });
 export type SavedFeedback = z.infer<typeof SavedFeedback>;
 
+/** Skiller notatene fra hverandre: nytt for hver matlaging og hver lagring, og når notatet er tømt. */
+export const feedbackKey = (cookedId: string, saved: SavedFeedback | null): string =>
+  `${cookedId}:${saved?.version ?? ""}`;
+
 const Registration = z.object({ id: Uuid, on: IsoDate });
 
 export const PlannedDish = z.object({
