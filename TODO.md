@@ -89,6 +89,8 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       Laksen og kikertgryten er registrert.
 - [x] Kylling uten skinn prises etter varen man kjøper, med skinn
       ([#886](https://github.com/peohol/etisk-mat/issues/886), `recipe-price@1.4.0`).
+- [x] Næring «ikke aktuelt» for sauser og smakstilsetninger gjelder bare opptil 1 ss per oppskrift
+      ([#890](https://github.com/peohol/etisk-mat/issues/890)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes
       ([#887](https://github.com/peohol/etisk-mat/issues/887)). Prisen velges i agentkøen.
 - [x] Koordinatoren sender inn lenker til oppskrifter repo-eier har bestilt, bare fra godkjente kilder

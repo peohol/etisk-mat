@@ -17,7 +17,7 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  *
  * «Ikke aktuelt» (ADR 0178, #884): en linje uten næringstall der næring er avgjort «ikke aktuelt», bidrar 0
  * og teller som dekket, som for miljø og pris. Den er ikke «mangler», så de andre linjene skaleres ikke opp
- * for å dekke den.
+ * for å dekke den. For sauser og smakstilsetninger gjelder det bare smaksmengder (`isTasteAmount`, #890).
  *
  * Se ADR 0021: dette er det faktabaserte steget (strategi C) før en eventuell normalisert
  * per-porsjon-skår.
@@ -82,7 +82,8 @@ export interface RecipeNutrientsInput {
   recipesById?: ReadonlyMap<string, Recipe>;
   /**
    * Ingredienser der næring er avgjort «ikke aktuelt». En slik linje uten næringstall teller som dekket
-   * (bidrag 0), og en slik linje uten masse hindrer ikke `complete`. Uten settet er alt som før.
+   * (bidrag 0), og en slik linje uten masse hindrer ikke `complete`. Sauser og smakstilsetninger teller bare
+   * slik i smaksmengder. Uten settet er alt som før.
    */
   notApplicableIngredientIds?: ReadonlySet<string>;
 }
@@ -168,6 +169,30 @@ export function findNutrientValue(
 }
 
 /**
+ * Repo-eiers regel efd46982 sier «ikke aktuelt» om smakstilsetninger «brukt i teskjemengder». Grensen er
+ * 1 ss per oppskrift (15 ml eller 15 g), foreslått av Kunnskap i #890.
+ */
+const MAX_TASTE_AMOUNT = 15;
+
+/**
+ * Er ingrediensen brukt i smaksmengde i hele oppskriften? Linjer uten mengde («etter smak») teller som 0.
+ * En oppgitt mengde vi ikke kan måle, som en telt vare uten vekt, er ikke vist å være liten.
+ */
+function isTasteAmount(
+  lines: Recipe["ingredients"],
+  gramsByLineIndex: ReadonlyMap<number, number>,
+  ingredientId: string,
+): boolean {
+  const total = lines.reduce((sum, line, index) => {
+    if (line.ingredientId !== ingredientId || line.unspecifiedQuantity) return sum;
+    const isMeasured = line.canonicalUnit === "g" || line.canonicalUnit === "ml";
+    const amount = isMeasured ? line.canonicalQuantity : gramsByLineIndex.get(index);
+    return sum + (amount ?? Infinity);
+  }, 0);
+  return total <= MAX_TASTE_AMOUNT;
+}
+
+/**
  * Estimerer næringsmengder per porsjon for en oppskrift. Kaster aldri – manglende masse/bevis gir
  * delsummer og forklarende `caveats`, og senker dekningen.
  */
@@ -175,7 +200,6 @@ export function estimateRecipeNutrientsPerServing(
   input: RecipeNutrientsInput,
 ): RecipeNutrientsPerServing {
   const { ingredientsById, evidenceByIngredientId } = input;
-  const notApplicable = input.notApplicableIngredientIds ?? new Set<string>();
   // Underoppskrift-utflating (ADR 0120): flat ut subRecipeId-linjer FØR næringen summeres.
   const flattened = input.recipesById
     ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
@@ -192,6 +216,14 @@ export function estimateRecipeNutrientsPerServing(
     resolvedLines,
     totalResolvedMassGrams,
   } = massLines;
+  const gramsByLineIndex = new Map(resolvedMassLines.map((l) => [l.lineIndex, l.grams]));
+  const notApplicable = new Set(
+    [...(input.notApplicableIngredientIds ?? [])].filter(
+      (id) =>
+        ingredientsById.get(id)?.category !== "sauser_smakstilsetninger" ||
+        isTasteAmount(recipe.ingredients, gramsByLineIndex, id),
+    ),
+  );
   const coverageBasis = withoutNotApplicableLines(massLines, notApplicable);
   const massComplete = coverageBasis.unresolvedMassLines.length === 0;
   const estimatedServingMassGrams = servings > 0 ? totalResolvedMassGrams / servings : 0;

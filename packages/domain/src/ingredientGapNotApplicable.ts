@@ -8,6 +8,7 @@ import { IngredientGapDimension } from "./ingredientGap";
  * agent hullet som «ikke aktuelt» med en begrunnelse, og en uavhengig kontrollør godkjenner eller
  * forkaster merkingen. En godkjent merking lukker hullet i arbeidslista og teller som dekket med
  * bidrag 0 i summene for energi, næring, klima og pris (ADR 20261214-0rc7, #884). Den endrer ALDRI skårene.
+ * Næring for sauser og smakstilsetninger teller bare slik i smaksmengder (#890).
  * At data mangler eller ikke finnes i kildene, er derfor ikke grunn nok: manglende er aldri 0.
  */
 

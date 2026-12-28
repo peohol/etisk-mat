@@ -290,6 +290,8 @@ se «Mandat og godkjenning» i AGENTS.md).
 Hull der bidraget er null eller ubetydelig (klima for salt i spormengder, dyrevelferd eller pris for vann)
 merkes «ikke aktuelt» i stedet for å stå åpne (ADR 0178). Når merkingen er godkjent, teller ingrediensen som
 dekket med bidrag 0 i summene for energi, næring, klima og pris, og summen vises som fullstendig (#884).
+For sauser og smakstilsetninger gjelder det næring bare opptil 1 ss (15 ml eller 15 g) per oppskrift; over
+det vises næringen som ufullstendig (#890).
 Skårene endres ikke. Merkingen kan derfor bare brukes når dette gjelder i alle oppskriftene ingrediensen
 brukes i. At data mangler eller ikke finnes i kildene, er ikke grunn nok: da skal hullet stå åpent.
 
