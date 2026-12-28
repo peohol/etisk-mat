@@ -1,5 +1,6 @@
 import type { EvidenceItem, EvidenceValueUnit, Ingredient, Recipe } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type UnresolvedMassLine } from "./mass";
+import { withoutNotApplicableLines, type MassCoverageBasis } from "./massCoverage";
 import { MICRONUTRIENT_UNITS } from "./healthV2";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
@@ -13,6 +14,10 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * Per ingrediens med løst masse: `bidrag = (massGrams / 100) × evidenceValue` per næringsstoff;
  * summer over oppskriften og del på `servings`. Manglende masse eller manglende bevis kaster ikke –
  * det gir delsummer/ufullstendig dekning med tydelige `caveats`.
+ *
+ * «Ikke aktuelt» (ADR 0178, #884): en linje uten næringstall der næring er avgjort «ikke aktuelt», bidrar 0
+ * og teller som dekket, som for miljø og pris. Den er ikke «mangler», så de andre linjene skaleres ikke opp
+ * for å dekke den.
  *
  * Se ADR 0021: dette er det faktabaserte steget (strategi C) før en eventuell normalisert
  * per-porsjon-skår.
@@ -75,6 +80,11 @@ export interface RecipeNutrientsInput {
    * oppslaget (eller uten subRecipeId-linjer) er oppførselen identisk som før.
    */
   recipesById?: ReadonlyMap<string, Recipe>;
+  /**
+   * Ingredienser der næring er avgjort «ikke aktuelt». En slik linje uten næringstall teller som dekket
+   * (bidrag 0), og en slik linje uten masse hindrer ikke `complete`. Uten settet er alt som før.
+   */
+  notApplicableIngredientIds?: ReadonlySet<string>;
 }
 
 export interface NutrientPerServing {
@@ -82,7 +92,7 @@ export interface NutrientPerServing {
   gramsPerServing: number;
   /** Antall masse-løste linjer som bidro med bevis for dette næringsstoffet. */
   contributingLines: number;
-  /** True hvis alle masse-løste linjer hadde bevis for dette næringsstoffet. */
+  /** True hvis alle masse-løste linjer hadde bevis for dette næringsstoffet eller er «ikke aktuelt». */
   complete: boolean;
 }
 
@@ -90,9 +100,11 @@ export interface EnergyPerServing {
   /** Energi per porsjon i enhetens mål (kcal eller kJ). Delsum hvis ikke alle linjer hadde bevis. */
   amountPerServing: number;
   contributingLines: number;
+  /** Antall masse-løste linjer uten bevis der næring er «ikke aktuelt» (bidrag 0, regnet som dekket). */
+  notApplicableLines: number;
   complete: boolean;
   /**
-   * Samlet løst masse (gram) for linjene som faktisk bidro med energibevis. Brukes til å måle
+   * Samlet løst masse (gram) for linjene med energibevis og linjene der næring er «ikke aktuelt». Brukes til å måle
    * energidekningen etter masse (`coveredMassGrams / totalResolvedMassGrams`) – grunnlaget for å
    * justere en delsum opp til et fullt anslag i `energyBaseForScaling` (kcal-skalering). Additivt.
    */
@@ -119,6 +131,10 @@ export interface RecipeNutrientsPerServing {
   resolvedLines: number;
   totalLines: number;
   unresolvedMassLines: UnresolvedMassLine[];
+  /** Massegrunnlaget dekningen måles mot: uten linjer der næring er «ikke aktuelt» og masse mangler. */
+  coverageBasis: MassCoverageBasis;
+  /** True når alle linjer uten masse er «ikke aktuelt» for næring (ellers er hver sum et minstemål). */
+  massComplete: boolean;
   /** Per-porsjon-mengde per gram-næringsstoff som minst én linje hadde bevis for. */
   nutrientsPerServing: Partial<Record<NutrientUnit, NutrientPerServing>>;
   /** Per-porsjon-energi (kcal/kJ) som minst én linje hadde bevis for. Påvirker ikke `complete`. */
@@ -128,7 +144,7 @@ export interface RecipeNutrientsPerServing {
    * (mikronæring er supplerende/sparsomt dekket; manglende stoff antas ALDRI å være 0).
    */
   micronutrientsPerServing: Partial<Record<MicronutrientUnit, MicronutrientPerServing>>;
-  /** True bare hvis ALL masse er løst OG alle KJERNE-næringsstoff er fullt dekket. */
+  /** True bare hvis `massComplete` OG alle KJERNE-næringsstoff er fullt dekket. */
   complete: boolean;
   caveats: string[];
 }
@@ -159,6 +175,7 @@ export function estimateRecipeNutrientsPerServing(
   input: RecipeNutrientsInput,
 ): RecipeNutrientsPerServing {
   const { ingredientsById, evidenceByIngredientId } = input;
+  const notApplicable = input.notApplicableIngredientIds ?? new Set<string>();
   // Underoppskrift-utflating (ADR 0120): flat ut subRecipeId-linjer FØR næringen summeres.
   const flattened = input.recipesById
     ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
@@ -167,52 +184,24 @@ export function estimateRecipeNutrientsPerServing(
   const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
+  const massLines = resolveRecipeMassLines(recipe, ingredientsById);
   const {
     resolvedMassLines,
     unresolvedMassLines,
     totalLines,
     resolvedLines,
     totalResolvedMassGrams,
-  } = resolveRecipeMassLines(recipe, ingredientsById);
+  } = massLines;
+  const coverageBasis = withoutNotApplicableLines(massLines, notApplicable);
+  const massComplete = coverageBasis.unresolvedMassLines.length === 0;
   const estimatedServingMassGrams = servings > 0 ? totalResolvedMassGrams / servings : 0;
   const massCoverage = totalLines === 0 ? 0 : resolvedLines / totalLines;
 
-  const nutrientsPerServing: Partial<Record<NutrientUnit, NutrientPerServing>> = {};
-  let allNutrientsComplete = resolvedLines > 0;
-
-  for (const unit of NUTRIENT_UNITS) {
+  /** Summen for ett stoff, eller undefined når ingen linje har bevis for det. */
+  const sumUnit = (unit: NutrientUnit | EnergyUnit | MicronutrientUnit) => {
     let total = 0;
     let contributingLines = 0;
-    for (const l of resolvedMassLines) {
-      const value = findNutrientValue(
-        evidenceByIngredientId.get(l.ingredientId) ?? [],
-        l.ingredientId,
-        unit,
-      );
-      if (value === undefined) continue;
-      total += (l.grams / 100) * value;
-      contributingLines += 1;
-    }
-    const isCore = CORE_UNIT_SET.has(unit);
-    if (contributingLines === 0) {
-      // Bare kjernenæringsstoff påvirker `complete`; supplerende makroer er valgfrie.
-      if (isCore) allNutrientsComplete = false;
-      continue;
-    }
-    const complete = contributingLines === resolvedLines;
-    if (isCore && !complete) allNutrientsComplete = false;
-    nutrientsPerServing[unit] = {
-      gramsPerServing: servings > 0 ? total / servings : 0,
-      contributingLines,
-      complete,
-    };
-  }
-
-  // Energi summeres separat (eget felt, ikke gram) og påvirker ikke `complete`.
-  const energyPerServing: Partial<Record<EnergyUnit, EnergyPerServing>> = {};
-  for (const unit of ENERGY_UNITS) {
-    let total = 0;
-    let contributingLines = 0;
+    let notApplicableLines = 0;
     let coveredMassGrams = 0;
     for (const l of resolvedMassLines) {
       const value = findNutrientValue(
@@ -220,18 +209,44 @@ export function estimateRecipeNutrientsPerServing(
         l.ingredientId,
         unit,
       );
-      if (value === undefined) continue;
-      total += (l.grams / 100) * value;
-      contributingLines += 1;
+      if (value !== undefined) {
+        total += (l.grams / 100) * value;
+        contributingLines += 1;
+      } else if (notApplicable.has(l.ingredientId)) {
+        notApplicableLines += 1;
+      } else {
+        continue;
+      }
       coveredMassGrams += l.grams;
     }
-    if (contributingLines === 0) continue;
-    energyPerServing[unit] = {
-      amountPerServing: servings > 0 ? total / servings : 0,
+    if (contributingLines === 0) return undefined;
+    return {
+      perServing: servings > 0 ? total / servings : 0,
       contributingLines,
-      complete: contributingLines === resolvedLines,
+      notApplicableLines,
       coveredMassGrams,
+      complete: contributingLines + notApplicableLines === resolvedLines,
     };
+  };
+
+  const nutrientsPerServing: Partial<Record<NutrientUnit, NutrientPerServing>> = {};
+  let allNutrientsComplete = resolvedLines > 0;
+  for (const unit of NUTRIENT_UNITS) {
+    const sum = sumUnit(unit);
+    // Bare kjernenæringsstoff påvirker `complete`; supplerende makroer er valgfrie.
+    if (CORE_UNIT_SET.has(unit) && sum?.complete !== true) allNutrientsComplete = false;
+    if (sum === undefined) continue;
+    const { perServing, contributingLines, complete } = sum;
+    nutrientsPerServing[unit] = { gramsPerServing: perServing, contributingLines, complete };
+  }
+
+  // Energi summeres separat (eget felt, ikke gram) og påvirker ikke `complete`.
+  const energyPerServing: Partial<Record<EnergyUnit, EnergyPerServing>> = {};
+  for (const unit of ENERGY_UNITS) {
+    const sum = sumUnit(unit);
+    if (sum === undefined) continue;
+    const { perServing, ...rest } = sum;
+    energyPerServing[unit] = { amountPerServing: perServing, ...rest };
   }
 
   // Mikronæring (mg/µg) summeres separat (eget felt) og påvirker IKKE `complete` – den er supplerende
@@ -239,26 +254,14 @@ export function estimateRecipeNutrientsPerServing(
   const micronutrientsPerServing: Partial<Record<MicronutrientUnit, MicronutrientPerServing>> = {};
   let anyMicronutrientPartial = false;
   for (const unit of MICRONUTRIENT_UNITS) {
-    let total = 0;
-    let contributingLines = 0;
-    for (const l of resolvedMassLines) {
-      const value = findNutrientValue(
-        evidenceByIngredientId.get(l.ingredientId) ?? [],
-        l.ingredientId,
-        unit,
-      );
-      if (value === undefined) continue;
-      total += (l.grams / 100) * value;
-      contributingLines += 1;
-    }
-    if (contributingLines === 0) continue;
-    const complete = contributingLines === resolvedLines;
-    if (!complete) anyMicronutrientPartial = true;
+    const sum = sumUnit(unit);
+    if (sum === undefined) continue;
+    if (!sum.complete) anyMicronutrientPartial = true;
     micronutrientsPerServing[unit] = {
-      amountPerServing: servings > 0 ? total / servings : 0,
+      amountPerServing: sum.perServing,
       physicalUnit: micronutrientPhysicalUnit(unit),
-      contributingLines,
-      complete,
+      contributingLines: sum.contributingLines,
+      complete: sum.complete,
     };
   }
 
@@ -320,10 +323,12 @@ export function estimateRecipeNutrientsPerServing(
     resolvedLines,
     totalLines,
     unresolvedMassLines,
+    coverageBasis,
+    massComplete,
     nutrientsPerServing,
     energyPerServing,
     micronutrientsPerServing,
-    complete: unresolvedMassLines.length === 0 && allNutrientsComplete,
+    complete: massComplete && allNutrientsComplete,
     caveats,
   };
 }

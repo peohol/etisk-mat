@@ -34,7 +34,8 @@ relevant» (gap hint `dismissed`) er en menneskelig knapp uten begrunnelse eller
    betyr ikke at bidraget settes til null. Om et godkjent «ikke aktuelt» senere skal påvirke for
    eksempel dekningsvisningen på ingredienssiden, er en faglig beslutning for Kunnskap.
    Endret for klima av ADR 20261214-0rc7: salt, vann og tørket krydder (regel a76136bb) teller som
-   dekket i klimasummen. Merkingene i tabellen er fortsatt bare arbeidsflyt; regelen ligger i koden.
+   dekket i klimasummen. Endret 28.12.2026 (tillegget samme sted, #884): godkjente merkinger teller som dekket
+   med bidrag 0 i summene for energi, næring, klima og pris. Skårene endres fortsatt ikke.
 6. Etterprøvbarhet: tabellen `ingredient_gap_not_applicable` lagrer hvem som merket (nøkkelens navn og
    id, aldri nøkkelen), når, grunn og begrunnelse, og for godkjente også kontrollør, tidspunkt og
    kontrollørens begrunnelse. Forkastede merkinger finnes i kontrolloppgavens resultat og i den

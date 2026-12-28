@@ -53,22 +53,26 @@ export function energyBaseForScaling(
   nutrients: RecipeNutrientsPerServing,
   options?: EnergyBaseForScalingOptions,
 ): EnergyBaseForScaling | null {
+  const { coverageBasis } = nutrients;
   const energy = nutrients.energyPerServing.kcal;
   if (energy === undefined) return null;
   if (!Number.isFinite(energy.amountPerServing) || energy.amountPerServing <= 0) return null;
 
-  // Fullt kildebelagt: all masse løst OG alle masse-løste linjer hadde kcal-bevis. Bruk basen direkte.
-  const fullyComplete = energy.complete && nutrients.unresolvedMassLines.length === 0;
+  // Fullt dekket: all masse løst OG alle masse-løste linjer har kcal-bevis, eller næring er avgjort «ikke
+  // aktuelt» for dem (bidrag 0, ADR 0178). Bruk basen direkte.
+  const fullyComplete = energy.complete && nutrients.massComplete;
   if (fullyComplete) {
     return { baseKcalPerServing: energy.amountPerServing, isEstimate: false };
   }
 
   // Samme dekningsgate som pris (ADR 20261214-0rc7): løst masse etter vekt OG energi etter masse.
-  if (!meetsMassDataCoverage(nutrients, energy.coveredMassGrams, options?.minCoverage)) return null;
+  if (!meetsMassDataCoverage(coverageBasis, energy.coveredMassGrams, options?.minCoverage)) {
+    return null;
+  }
 
   // Anti-overdriv: løft delsummen opp til et fullt anslag for den løste massen.
   const baseKcalPerServing =
-    energy.amountPerServing / dataMassCoverage(nutrients, energy.coveredMassGrams);
+    energy.amountPerServing / dataMassCoverage(coverageBasis, energy.coveredMassGrams);
   if (!Number.isFinite(baseKcalPerServing) || baseKcalPerServing <= 0) return null;
   return { baseKcalPerServing, isEstimate: true };
 }

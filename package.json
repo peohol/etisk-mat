@@ -25,6 +25,7 @@
     "inspect:dev-corpus": "pnpm --filter @etisk-mat/repository run inspect:dev-corpus",
     "fasit:prisgrunnlag": "pnpm --filter @etisk-mat/repository run fasit:prisgrunnlag",
     "fasit:klimagrunnlag": "pnpm --filter @etisk-mat/repository run fasit:klimagrunnlag",
+    "fasit:ingrediensgrunnlag": "pnpm --filter @etisk-mat/repository run fasit:ingrediensgrunnlag",
     "fasit:oppskriftsgrunnlag": "pnpm --filter @etisk-mat/repository run fasit:oppskriftsgrunnlag",
     "fasit:sjekk": "pnpm --filter @etisk-mat/repository run fasit:sjekk",
     "backup:storage": "pnpm --filter @etisk-mat/repository run backup:storage",

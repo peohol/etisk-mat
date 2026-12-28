@@ -61,6 +61,9 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
       havsalt, som på nettstedet. `get_recipe` viser oppskriften med redaktørendringer, og fasittesten
       krever at linjene er de leseren får (`pnpm fasit:sjekk`,
       [#649](https://github.com/peohol/etisk-mat/issues/649)). Kunnskap har prøvd testen og lukket saken.
+      Testen bruker også næring, vekt og «ikke aktuelt» fra databasen (`pnpm fasit:ingrediensgrunnlag`), og
+      «ikke aktuelt» teller som dekket med bidrag 0 i energi, næring, klima og pris
+      ([#884](https://github.com/peohol/etisk-mat/issues/884)).
 - [x] Fullfør adminavviklingen ([#607](https://github.com/peohol/etisk-mat/issues/607), middels).
       Spørsmålskort, innebakte forslag og hull-hint er fjernet (ADR 20261226-14sp), og den gamle
       Routinen er avslått. «Ny oppskrift» tar imot lenke til Wikibooks Cookbook

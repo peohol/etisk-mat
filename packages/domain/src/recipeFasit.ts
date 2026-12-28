@@ -195,7 +195,7 @@ export type FasitPriceBasis = z.infer<typeof FasitPriceBasis>;
 
 /**
  * Forskjellen mellom et committet grunnlag og databasen, per nøkkel (ingrediens-id for pris og klima,
- * slug for oppskrifter).
+ * slug for oppskrifter, slag og ingrediens-id for ingrediensgrunnlaget).
  */
 export interface FasitBasisDiff {
   /** Har kommet til siden eksporten. */
@@ -207,7 +207,7 @@ export interface FasitBasisDiff {
 }
 
 /** Sammenligner versjonen per nøkkel. Tom diff = grunnlaget er gjeldende. */
-function diffVersions(
+export function diffFasitVersions(
   before: ReadonlyMap<string, string>,
   after: ReadonlyMap<string, string>,
 ): FasitBasisDiff {
@@ -227,7 +227,7 @@ export function diffFasitPriceBasis(
 ): FasitBasisDiff {
   const versions = (rows: readonly IngredientPriceSnapshot[]) =>
     new Map(rows.map((row) => [row.ingredientId, row.id] as const));
-  return diffVersions(versions(committed), versions(current));
+  return diffFasitVersions(versions(committed), versions(current));
 }
 
 /** Bygger et prisgrunnlag fra gjeldende rader, sortert så samme rader alltid gir samme fil. */
@@ -303,7 +303,7 @@ export function diffFasitClimateBasis(
         ([ingredientId, own]) => [ingredientId, stableJson(own)] as const,
       ),
     );
-  return diffVersions(versions(committed), versions(dbEvidence));
+  return diffFasitVersions(versions(committed), versions(dbEvidence));
 }
 
 /** Bygger et klimagrunnlag fra alle DB-bevisene (bevis skåringen ikke bruker, tas ikke med). */
@@ -386,5 +386,5 @@ export function diffFasitRecipeBasis(
 ): FasitBasisDiff {
   const versions = (recipes: readonly FasitSiteRecipe[]) =>
     new Map(recipes.map((recipe) => [recipe.slug, stableJson(recipe)] as const));
-  return diffVersions(versions(committed), versions(current));
+  return diffFasitVersions(versions(committed), versions(current));
 }

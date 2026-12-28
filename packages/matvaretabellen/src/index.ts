@@ -22,6 +22,7 @@ export * from "./acquireFood";
 export * from "./foodNutrients";
 export * from "./acquireRunner";
 export * from "./dbSnapshot";
+export * from "./fasitIngredientBasis";
 export * from "./ediblePart";
 export * from "./animalShare";
 export { parseIngredientName } from "./ingredientNameParser";
