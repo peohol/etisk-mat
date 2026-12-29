@@ -1074,6 +1074,20 @@ describe("detectRemovedIngredientInStepsReviewIssues", () => {
     ]);
   });
 
+  it("melder ikke et serveringstips, men fortsatt en ingrediens som brukes", () => {
+    const tip = "Del frittataen i trekanter, og server med en gang med brød og gjerne frisk frukt.";
+    const fruit = [{ ingredientId: "ing-frukt", name: "Frukt" }];
+    expect(detect([tip], fruit)).toEqual([]);
+    expect(detect(["Topp salaten med f.eks. oliven eller ruccola."])).toEqual([]);
+    for (const used of [
+      "Server salaten med oliven.",
+      "Tilsett gjerne oliven.",
+      "Bland inn olivenene, og server gjerne med brød.",
+      "Server gjerne med ris. Dryss over oliven.",
+    ])
+      expect(detect([used]), used).toHaveLength(1);
+  });
+
   it("melder ikke et annet ord som begynner likt, eller en ingrediens som fortsatt er med", () => {
     expect(detect(["Rør olivenolje inn i bulguren."])).toEqual([]);
     expect(
