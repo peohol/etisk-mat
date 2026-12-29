@@ -504,11 +504,41 @@ export function detectUnusedIngredientReviewIssues(
   return issues;
 }
 
+/** Serveringstips i en foldet setning: «server med brød og gjerne frisk frukt», «topp gjerne med for eksempel oliven». */
+const SERVING_TIP =
+  /(?<![a-z])(?:server|topp|pynt)(?:es)?(?![a-z]).*?(?<![a-z])(?:gjerne|for eksempel)(?![a-z])/;
+
+/**
+ * Der tipset slutter og en ny instruks begynner: «…, og topp salaten med oliven», «… og dryss over oliven». Et komma foran
+ * «og» regnes alltid som ny instruks, så tvil gir en sak og ikke en oversett ingrediens.
+ */
+const NEXT_INSTRUCTION =
+  /[;,] (?:og|sa) | og (?=(?:bland|bruk|dryss|dryp|drypp|fordel|gi|ha|hakk|hell|kok|legg|pynt|riv|ror|server|skjaer|smak|spe|sett|stek|stro|ta|tilsett|topp|varm|vend)(?![a-z]))/;
+
+/** Bruker teksten ingrediensen, utover å foreslå den som tilbehør? Et forslag krever ikke at den står på lista. */
+function usesIngredient(foldedText: string, pattern: RegExp): boolean {
+  return foldedText
+    .replaceAll("f.eks.", "for eksempel")
+    .split(/(?<=[.!?])\s+/)
+    .some((sentence) => {
+      const tip = SERVING_TIP.exec(sentence);
+      if (!tip) return pattern.test(sentence);
+      const tipStart = tip.index + tip[0].length;
+      const rest = sentence.slice(tipStart);
+      const next = rest.search(NEXT_INSTRUCTION);
+      return (
+        pattern.test(sentence.slice(0, tipStart)) ||
+        (next !== -1 && usesIngredient(rest.slice(next + 1), pattern))
+      );
+    });
+}
+
 /**
  * Steg som fortsatt nevner en ingrediens som er tatt ut av oppskriften (oliven i tabbouleh). Leseren får da
  * en instruks om noe som ikke står på lista. `warning`: ordet kan bety noe annet i teksten («smør formen»),
  * så funnet kan avvises, men det holder publisering tilbake til noen har sett på det (ADR 0193). Navn som
- * også passer på en ingrediens som er igjen («paprika» og «rød paprika»), hoppes over. Ren funksjon.
+ * også passer på en ingrediens som er igjen («paprika» og «rød paprika»), hoppes over, og det gjør også et rent
+ * serveringstips. Ren funksjon.
  */
 export function detectRemovedIngredientInStepsReviewIssues(
   candidateId: string,
@@ -525,7 +555,7 @@ export function detectRemovedIngredientInStepsReviewIssues(
     if (stem.length === 0) return [];
     const pattern = norwegianStemPattern(stem);
     if (remaining.some((other) => pattern.test(fold(other.name)))) return [];
-    const step = stepTexts.find((text) => pattern.test(fold(text)));
+    const step = stepTexts.find((text) => usesIngredient(fold(text), pattern));
     if (step === undefined) return [];
     const kind = "removed_ingredient_in_steps" as const;
     return [
