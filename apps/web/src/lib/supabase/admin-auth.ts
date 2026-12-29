@@ -23,20 +23,26 @@ import {
 
 export { adminEmailAllowlist };
 
-/** Er den nåværende forespørselen fra en autorisert admin? Kaster aldri. */
-export async function isCurrentUserAdmin(): Promise<boolean> {
+async function isAdminRequest(): Promise<boolean> {
   if (!isSupabaseDeployment()) return true;
-  // Skårverkstedet viser siden slik leserne ser den. Dette kan bare ta bort tilgang, aldri gi den.
-  if (process.env.VERCEL_ENV !== "production" && (await cookies()).has(READER_VIEW_COOKIE)) {
-    return false;
-  }
   const user = await getAuthenticatedUser();
   return isAdminEmail(user?.email);
 }
 
+/** Er den nåværende forespørselen fra en autorisert admin? Kaster aldri. */
+export async function isCurrentUserAdmin(): Promise<boolean> {
+  if (!isSupabaseDeployment()) return true;
+  // Skårverkstedet viser sidene slik leserne ser dem. Dette kan bare ta bort tilgang, aldri gi den, og
+  // vaktene under ser bort fra det, så admin-sider i andre faner virker som før.
+  if (process.env.VERCEL_ENV !== "production" && (await cookies()).has(READER_VIEW_COOKIE)) {
+    return false;
+  }
+  return isAdminRequest();
+}
+
 /** Side-/layout-vakt: send ikke-admin til innlogging. Bruk øverst i admin-layouten. */
 export async function requireAdminPage(): Promise<void> {
-  if (await isCurrentUserAdmin()) return;
+  if (await isAdminRequest()) return;
   redirect("/konto?neste=/admin");
 }
 
@@ -45,6 +51,6 @@ export async function requireAdminPage(): Promise<void> {
  * Server Actions er selvstendige POST-endepunkter, så de må sjekkes uavhengig av side-vakten.
  */
 export async function assertAdminAction(): Promise<void> {
-  if (await isCurrentUserAdmin()) return;
+  if (await isAdminRequest()) return;
   throw new Error("Ikke autorisert: handlingen krever admin-tilgang.");
 }

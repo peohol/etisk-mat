@@ -17,7 +17,7 @@ import {
   withSetting,
 } from "./settings";
 import { colorsAt, contrast, PALETTES, type Palette } from "./viz/colors";
-import { rankFactors } from "./viz/explanation";
+import { rankFactors, shareOf } from "./viz/explanation";
 import { lanes } from "./viz/graphics";
 import { BAND_STARTS, BANDS, readScore } from "./viz/reading";
 
@@ -180,6 +180,12 @@ describe("«Hvorfor?»", () => {
     ]);
     expect(ranked.map(({ label }) => label)).toEqual(["tung", "lett"]);
     expect(heaviest?.label).toBe("tung");
+  });
+  it("oppgir andelen av delene som finnes, når en del mangler", () => {
+    const factors = [factor("a", 50, 0.35), factor("b", 70, 0.3), factor("c", undefined, 0.35)];
+    // 35 av 65 = 54 %, ikke 35 %. Kaloriandelen i dyrevelferd er den samme uansett.
+    expect(shareOf("health", factors[0]!, factors)).toBeCloseTo(0.538, 3);
+    expect(shareOf("welfare", factors[0]!, factors)).toBe(0.35);
   });
   it("peker ikke ut noe når delene er nesten like", () => {
     expect(rankFactors("health", [factor("a", 60, 0.5), factor("b", 62, 0.5)]).heaviest).toBeNull();

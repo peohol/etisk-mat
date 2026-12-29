@@ -14,9 +14,7 @@ import {
   Icon,
   Sheet,
   Tooltip,
-  displayedScoreValue,
   scaleColor,
-  scoreState,
 } from "@etisk-mat/ui";
 import { MinScoreSlider as WorkshopMinScoreSlider } from "@/app/skarverksted/viz";
 import { RecipeCard } from "@/components/RecipeCard";
@@ -282,8 +280,9 @@ function FilterFields({
             key={key}
             {...props}
             dimension={dimension}
-            values={items.map(({ scores }) =>
-              displayedScoreValue(scoreState(scores.find((s) => s.dimension === dimension))),
+            // Uavrundet, som i filteret selv. Ellers telles 64,6 med når grensen er 65.
+            values={items.map(
+              ({ scores }) => scores.find((s) => s.dimension === dimension)?.value ?? null,
             )}
             today={<MinScoreSlider {...props} />}
           />

@@ -45,6 +45,24 @@ export function rankFactors(dimension: ScoreDimension, factors: readonly Factor[
   };
 }
 
+/**
+ * Hvor stor andel av skåren en del faktisk står for. Mangler en del av helsen eller miljøet, fordeles
+ * vekten på delene som er igjen. For dyrevelferd er vekten andelen av kaloriene, og den endres ikke.
+ */
+export function shareOf(
+  dimension: ScoreDimension,
+  factor: Factor,
+  factors: readonly Factor[],
+): number | null {
+  if (factor.weight == null) return null;
+  if (dimension !== "health" && dimension !== "environment") return factor.weight;
+  const available = factors.reduce(
+    (sum, { value, weight }) => (value == null ? sum : sum + (weight ?? 0)),
+    0,
+  );
+  return available > 0 ? factor.weight / available : null;
+}
+
 const WEIGHT_TEXT: Partial<Record<ScoreDimension, (percent: number) => string>> = {
   health: (percent) => `Teller ${percent} % av helseskåren`,
   environment: (percent) => `Teller ${percent} % av miljøskåren`,
@@ -113,7 +131,7 @@ export function ScoreFactors({
         const [name, description] =
           split > 0 ? [text.slice(0, split), text.slice(split + 2)] : [factor.label, text];
         const reading = readScore(dimension, { value: factor.value!, confidence: 1 }, small, name);
-        const share = factor.weight != null ? Math.round(factor.weight * 100) : null;
+        const share = Math.round((shareOf(dimension, factor, factors) ?? 0) * 100);
         return (
           <li key={factor.label} className={styles.factor}>
             <span className={styles.factorName}>
@@ -131,7 +149,7 @@ export function ScoreFactors({
             </span>
             <span className={styles.factorText}>
               {description.charAt(0).toUpperCase() + description.slice(1)}
-              {share !== null && share > 0 && subjectKind === "recipe" && WEIGHT_TEXT[dimension] ? (
+              {share > 0 && subjectKind === "recipe" && WEIGHT_TEXT[dimension] ? (
                 <span> {WEIGHT_TEXT[dimension]!(share)}.</span>
               ) : null}
             </span>
