@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -72,6 +77,14 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [4] Vaniljeekstrakt ← «1 tsp vanilla»
 [5] Salt (en klype) ← «1 pinch of salt»
 [6] Rapsolje (anslått mengde ut fra pommes frites; til frityrsteking) ← «Oil for deep frying»
+
+Fremgangsmåten slik leseren ser den:
+1. Skjær søtpotetene i tynne staver. Dekk dem med vann i en kjele, og kok dem møre.
+2. Rør sammen lønnesirup og vaniljeekstrakt i en stor kjele, og sett den til side. Bland brunt sukker, kanel og en klype salt i en liten bolle.
+3. Hell av vannet, og avkjøl søtpotetene i isvann. La dem renne av seg, og tørk dem godt, så oljen ikke spruter.
+4. Varm oljen til 190 °C i en gryte, og frityrstek søtpotetene i flere omganger til de er gylne og sprø. La dem renne av seg på en rist.
+5. Dryss sukkerblandingen over når alle søtpotetene er stekt.
+6. Varm sirupsblandingen på lav varme, vend inn søtpotetene, og server.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 7): Kilden sier bare «Oil for deep frying», uten mengde. Regel 57c79a60 (avgjort 26.12.2026): koden regner ut oljen maten tar opp, og nærmeste lignende rett brukes som stedfortreder. Godkjent stedfortreder er Matvaretabellen 06.738 «Pommes frites, gatekjøkken», regnet om til rå vekt med det fettfrie tørrstoffet: 20,9 / 44,8 × 16,2 − 0,1 = 7,5 g olje per 100 g rå søtpotet (#751). Bare søtpoteten legges i oljen (steg 7). Lønnesirup, vanilje, brunt sukker, kanel og salt tilsettes etterpå (steg 8–10). Søtpotet: 4 stk × 130 g = 520 g. 520 × 0,075 = 39 g rapsolje. Usikkerhet: retten er potet og ikke søtpotet, og stavene her er tynne og kokt først, så opptaket kan være høyere. Kontroll: Kontrollert mot kilden (Wikibooks, Crispy Sweet Potato Fries, lest 26.12.2026). Kilden sier bare «Oil for deep frying», uten mengde. Bare søtpoteten går i oljen (steg 4 i kilden). Sukker, kanel og salt drysses på etterpå, og sirup og vanilje vendes inn til slutt. friedLines og notCounted stemmer med det. Egen utregning via rå potet gir 7,46 g per 100 g rå (#751), og 520 g × 0,075 = 39 g. Pommes frites er en rimelig stedfortreder og er merket i notatet. Usikkerheten er stor: målinger av søtpotetfries gir ca. 4–14 g per 100 g, så mengden må vises som anslag.

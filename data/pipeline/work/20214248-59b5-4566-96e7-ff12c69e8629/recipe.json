@@ -93,35 +93,31 @@
     }
   ],
   "equipment": [
-    "Kjøkkenvekt",
-    "Skreller",
-    "Kniv",
-    "Skjærefjøl",
-    "Måleskjeer",
-    "Sleiv",
-    "Stor gryte",
-    "Stavmikser",
-    "Stor bolle",
-    "Middels bolle",
-    "2 målebegre",
-    "Liten skål",
-    "Målebeger"
+    "kjøkkenvekt",
+    "potetskreller",
+    "kniv",
+    "skjærefjøl",
+    "stor gryte",
+    "måleskjeer",
+    "sleiv",
+    "målebeger",
+    "stavmikser"
   ],
   "preparationSteps": [],
   "cookingSteps": [],
   "steps": [
-    "Skrell gulrøttene og del dem i grove biter. Hakk løken grovt og finhakk hvitløken.",
-    "Surr løk og hvitløk i olivenolje i en gryte på middels varme til de er blanke og myke.",
-    "Tilsett gulrøttene og vannet, og kok opp. La suppen småkoke i ca. 20 minutter til gulrøttene er møre.",
-    "Bruk en stavmikser til å kjøre suppen helt glatt.",
-    "Rør inn matfløten og varm suppen opp igjen. Smak til med salt og pepper."
+    "Skrell gulrøttene, og del dem i grove biter. Hakk løken grovt, og finhakk hvitløken.",
+    "Fres løk og hvitløk i olivenoljen i en stor gryte på middels varme til de er blanke.",
+    "Tilsett gulrøttene og vannet, og kok opp. La suppen småkoke i omtrent 20 minutter, til gulrøttene er møre.",
+    "Kjør suppen helt glatt med en stavmikser.",
+    "Rør inn matfløten, og varm opp suppen igjen. Smak til med salt og pepper."
   ],
   "structuredSteps": [
     {
-      "id": "s-0",
+      "id": "gather-ingredients",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: gulrøtter, løk og hvitløk, olivenolje, vann, matfløte, salt og pepper.",
+      "text": "Finn frem ingrediensene.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -136,8 +132,7 @@
         {
           "recipeIngredientPosition": 2,
           "displayQuantity": 2,
-          "displayUnit": "stk",
-          "note": "fedd"
+          "displayUnit": "stk"
         },
         {
           "recipeIngredientPosition": 3,
@@ -171,177 +166,34 @@
       "dependsOn": []
     },
     {
-      "id": "s-1",
+      "id": "gather-equipment",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyr: kjøkkenvekt, skreller, kniv, skjærefjøl, måleskjeer, sleiv, en stor gryte, en stavmikser, en stor bolle til gulrøttene, en middels bolle til løk og hvitløk, to målebegre til vann og matfløte, og en liten skål til salt og pepper.",
+      "text": "Finn frem utstyret.",
       "ingredientRefs": [],
       "equipment": [
-        "Kjøkkenvekt",
-        "Skreller",
-        "Kniv",
-        "Skjærefjøl",
-        "Måleskjeer",
-        "Sleiv",
-        "Stor gryte",
-        "Stavmikser",
-        "Stor bolle",
-        "Middels bolle",
-        "2 målebegre",
-        "Liten skål"
+        "kjøkkenvekt",
+        "potetskreller",
+        "kniv",
+        "skjærefjøl",
+        "stor gryte",
+        "måleskjeer",
+        "sleiv",
+        "målebeger",
+        "stavmikser"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
       "dependsOn": []
     },
     {
-      "id": "s-2",
+      "id": "s-0",
       "order": 2,
       "kind": "prep",
-      "text": "Skrell gulrøttene, del dem i grove biter og ha dem i den store bollen.",
+      "text": "Skrell gulrøttene, og del dem i grove biter. Hakk løken grovt, og finhakk hvitløken.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 800,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Kjøkkenvekt",
-        "Skreller",
-        "Kniv",
-        "Skjærefjøl",
-        "Stor bolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "gulrotbolle",
-          "label": "stor bolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Hakk løken grovt og finhakk hvitløken. Ha begge deler i den middels store bollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 2,
-          "displayUnit": "stk",
-          "note": "fedd"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Middels bolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "lokbolle",
-          "label": "middels bolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "measure",
-      "text": "Mål opp vannet i det ene målebegeret.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 1000,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Målebeger"
-      ],
-      "introducesContainers": [
-        {
-          "id": "vannbeger",
-          "label": "målebeger med vann"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-5",
-      "order": 5,
-      "kind": "measure",
-      "text": "Mål opp matfløten i det andre målebegeret.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 200,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Målebeger"
-      ],
-      "introducesContainers": [
-        {
-          "id": "flotebeger",
-          "label": "målebeger med matfløte"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "measure",
-      "text": "Mål opp salt og pepper i den lille skålen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 1,
-          "displayUnit": "ts"
-        },
-        {
-          "recipeIngredientPosition": 7,
-          "displayQuantity": 0.5,
-          "displayUnit": "ts"
-        }
-      ],
-      "equipment": [
-        "Måleskjeer",
-        "Liten skål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "krydderskal",
-          "label": "liten skål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-7",
-      "order": 7,
-      "kind": "cook",
-      "text": "Ha olivenoljen i den store gryten på middels varme. Tilsett løken og hvitløken fra den middels store bollen, og surr til de er blanke og myke.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 1,
-          "displayUnit": "ss"
+          "recipeIngredientPosition": 0
         },
         {
           "recipeIngredientPosition": 1
@@ -351,122 +203,89 @@
         }
       ],
       "equipment": [
-        "Stor gryte",
-        "Måleskjeer",
-        "Sleiv"
+        "kjøkkenvekt",
+        "potetskreller",
+        "kniv",
+        "skjærefjøl"
       ],
       "introducesContainers": [],
-      "usesContainerIds": [
-        "lokbolle"
-      ],
-      "dependsOn": [
-        "s-3"
-      ],
-      "sensoryCue": "til løken og hvitløken er blanke og myke"
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
-      "id": "s-8",
-      "order": 8,
+      "id": "s-1",
+      "order": 3,
       "kind": "cook",
-      "text": "Tilsett gulrøttene fra den store bollen og vannet fra målebegeret i den store gryten, og kok opp.",
+      "text": "Fres løk og hvitløk i olivenoljen i en stor gryte på middels varme til de er blanke.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        }
+      ],
+      "equipment": [
+        "stor gryte",
+        "måleskjeer",
+        "sleiv"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-2",
+      "order": 4,
+      "kind": "cook",
+      "text": "Tilsett gulrøttene og vannet, og kok opp. La suppen småkoke i omtrent 20 minutter, til gulrøttene er møre.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
         },
         {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 1000,
-          "displayUnit": "ml"
+          "recipeIngredientPosition": 4
         }
       ],
       "equipment": [
-        "Stor gryte"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "gulrotbolle",
-        "vannbeger"
-      ],
-      "dependsOn": [
-        "s-2",
-        "s-4",
-        "s-7"
-      ],
-      "sensoryCue": "til suppen koker"
-    },
-    {
-      "id": "s-9",
-      "order": 9,
-      "kind": "wait",
-      "text": "La suppen småkoke i den store gryten i ca. 20 minutter, til gulrøttene er møre.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "Stor gryte"
+        "stor gryte",
+        "målebeger"
       ],
       "timer": {
         "durationSeconds": 1200,
-        "label": "Småkoking",
-        "optional": false
+        "label": "Småkok suppen (omtrent 20 minutter)",
+        "optional": true
       },
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-8"
-      ],
-      "sensoryCue": "til gulrøttene er møre"
+      "dependsOn": []
     },
     {
-      "id": "s-10",
-      "order": 10,
+      "id": "s-3",
+      "order": 5,
       "kind": "combine",
-      "text": "Kjør suppen helt glatt med stavmikseren i den store gryten.",
+      "text": "Kjør suppen helt glatt med en stavmikser.",
       "ingredientRefs": [],
       "equipment": [
-        "Stor gryte",
-        "Stavmikser"
+        "stor gryte",
+        "stavmikser"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-9"
-      ],
-      "sensoryCue": "til suppen er helt glatt"
+      "dependsOn": []
     },
     {
-      "id": "s-11",
-      "order": 11,
+      "id": "s-4",
+      "order": 6,
       "kind": "cook",
-      "text": "Rør inn matfløten fra målebegeret, og varm opp suppen igjen i den store gryten.",
+      "text": "Rør inn matfløten, og varm opp suppen igjen. Smak til med salt og pepper.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 200,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Stor gryte",
-        "Sleiv"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "flotebeger"
-      ],
-      "dependsOn": [
-        "s-5",
-        "s-10"
-      ]
-    },
-    {
-      "id": "s-12",
-      "order": 12,
-      "kind": "serve",
-      "text": "Smak til suppen med salt og pepper fra den lille skålen, og server.",
-      "ingredientRefs": [
+          "recipeIngredientPosition": 5
+        },
         {
           "recipeIngredientPosition": 6
         },
@@ -475,17 +294,14 @@
         }
       ],
       "equipment": [
-        "Stor gryte",
-        "Sleiv"
+        "stor gryte",
+        "målebeger",
+        "måleskjeer",
+        "sleiv"
       ],
       "introducesContainers": [],
-      "usesContainerIds": [
-        "krydderskal"
-      ],
-      "dependsOn": [
-        "s-6",
-        "s-11"
-      ]
+      "usesContainerIds": [],
+      "dependsOn": []
     }
   ],
   "source": {
@@ -1217,5 +1033,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-30T05:00:36.540Z",
-  "updatedAt": "2026-12-26T17:44:36.289Z"
+  "updatedAt": "2026-12-29T10:35:51.476Z"
 }

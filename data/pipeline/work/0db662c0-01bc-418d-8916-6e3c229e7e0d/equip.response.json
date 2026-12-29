@@ -3,348 +3,120 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem alt: laks, frosne erter, gulrøtter, crème fraîche, sterk chilisaus, ris og vann.",
+      "kind": "prep",
+      "text": "Er laksen frossen, tiner du den først i kjøleskapet, eller i tett emballasje i kaldt, rennende vann.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 250,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 300,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 575,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 100,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 50,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 100,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 100,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 0
         }
-      ]
+      ],
+      "equipment": []
     },
     {
       "id": "s-1",
       "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem utstyret: målebeger, sil, risbolle, kjøkkenvekt, grønnsaksskreller, kniv, skjærefjøl, gulrotbolle, ertebolle, ildfast form, ovn, skje, sausbolle, kjele med lokk og sleiv.",
+      "kind": "preheat",
+      "text": "Forvarm ovnen til 170 °C over- og undervarme.",
+      "ingredientRefs": [],
       "equipment": [
-        "Målebeger",
-        "Sil",
-        "Risbolle",
-        "Kjøkkenvekt",
-        "Grønnsaksskreller",
-        "Kniv",
-        "Skjærefjøl",
-        "Gulrotbolle",
-        "Ertebolle",
-        "Ildfast form",
-        "Ovn",
-        "Skje",
-        "Sausbolle",
-        "Kjele med lokk",
-        "Sleiv"
+        "ovn"
       ]
     },
     {
       "id": "s-2",
       "order": 2,
-      "kind": "prep",
-      "text": "Er laksen frossen, legger du den i pakken i vann på 40 °C i oppvaskkummen til den er tint.",
+      "kind": "cook",
+      "text": "Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk. Kok opp på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
         }
       ],
-      "sensoryCue": "til laksen er tint"
+      "equipment": [
+        "sil",
+        "målebeger",
+        "kjele med lokk",
+        "sleiv"
+      ],
+      "timer": {
+        "durationSeconds": 1200,
+        "label": "Kok risen",
+        "optional": true
+      }
     },
     {
       "id": "s-3",
       "order": 3,
       "kind": "prep",
-      "text": "Mål opp risen i målebegeret. Skyll den i silen med kaldt vann, la vannet renne av, og ha risen i risbollen.",
+      "text": "Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Tilbered ertene som det står på pakken.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 300,
-          "displayUnit": "ml"
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
         }
       ],
       "equipment": [
-        "Målebeger",
-        "Sil",
-        "Risbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "risbolle",
-          "label": "risbolle"
-        }
+        "potetskreller",
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt",
+        "liten kjele"
       ]
     },
     {
       "id": "s-4",
       "order": 4,
-      "kind": "prep",
-      "text": "Skyll gulrøttene, og skrell dem med grønnsaksskrelleren. Del dem i fire like lange biter, del hver bit i to på langs, og ha dem i gulrotbollen.",
+      "kind": "combine",
+      "text": "Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Rør crème fraîche og chilisaus sammen til en jevn saus, og hell den over, så laksen er helt dekket.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 100,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
         }
       ],
       "equipment": [
-        "Kjøkkenvekt",
-        "Grønnsaksskreller",
-        "Kniv",
-        "Skjærefjøl",
-        "Gulrotbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "gulrotbolle",
-          "label": "gulrotbolle"
-        }
+        "kjøkkenvekt",
+        "ildfast form",
+        "målebeger",
+        "liten bolle",
+        "skje"
       ]
     },
     {
       "id": "s-5",
       "order": 5,
-      "kind": "prep",
-      "text": "Tin ertene i silen under rennende vann, og ha dem i ertebollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 100,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Kjøkkenvekt",
-        "Sil",
-        "Ertebolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "ertebolle",
-          "label": "ertebolle"
-        }
-      ]
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "prep",
-      "text": "Hell væsken av laksen, og legg laksen i en ildfast form.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 250,
-          "displayUnit": "g"
-        }
-      ],
-      "equipment": [
-        "Ildfast form"
-      ],
-      "dependsOn": [
-        "s-2"
-      ]
-    },
-    {
-      "id": "s-7",
-      "order": 7,
-      "kind": "preheat",
-      "text": "Forvarm ovnen til 170 °C over- og undervarme.",
-      "equipment": [
-        "Ovn"
-      ]
-    },
-    {
-      "id": "s-8",
-      "order": 8,
-      "kind": "combine",
-      "text": "Mål opp crème fraîche og sterk chilisaus i målebegeret, og rør dem sammen med en skje til en jevn saus i sausbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 100,
-          "displayUnit": "ml"
-        },
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 50,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Målebeger",
-        "Skje",
-        "Sausbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "sausbolle",
-          "label": "sausbolle"
-        }
-      ]
-    },
-    {
-      "id": "s-9",
-      "order": 9,
-      "kind": "combine",
-      "text": "Mål opp vannet i målebegeret. Ha risen fra risbollen og vannet i en kjele med lokk, rør om, og legg på lokket.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 575,
-          "displayUnit": "ml"
-        }
-      ],
-      "equipment": [
-        "Kjele med lokk",
-        "Målebeger",
-        "Risbolle",
-        "Sleiv"
-      ],
-      "usesContainerIds": [
-        "risbolle"
-      ],
-      "dependsOn": [
-        "s-3"
-      ]
-    },
-    {
-      "id": "s-10",
-      "order": 10,
-      "kind": "cook",
-      "text": "Kok opp på høy varme. Følg med på kjelen, og skru ned til lav varme når det koker.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
-        }
-      ],
-      "equipment": [
-        "Kjele med lokk"
-      ],
-      "dependsOn": [
-        "s-9"
-      ],
-      "sensoryCue": "til vannet koker"
-    },
-    {
-      "id": "s-11",
-      "order": 11,
-      "kind": "cook",
-      "text": "Kok risen i kjelen i 20 minutter, til vannet er trukket inn og risen er mør.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 2
-        }
-      ],
-      "equipment": [
-        "Kjele med lokk"
-      ],
-      "dependsOn": [
-        "s-10"
-      ],
-      "timer": {
-        "durationSeconds": 1200,
-        "label": "Kok risen"
-      },
-      "sensoryCue": "til vannet er trukket inn og risen er mør"
-    },
-    {
-      "id": "s-12",
-      "order": 12,
-      "kind": "combine",
-      "text": "Hell sausen fra sausbollen over laksen i den ildfaste formen, så laksen er helt dekket.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 3
-        },
-        {
-          "recipeIngredientPosition": 4
-        }
-      ],
-      "equipment": [
-        "Ildfast form",
-        "Sausbolle"
-      ],
-      "usesContainerIds": [
-        "sausbolle"
-      ],
-      "dependsOn": [
-        "s-8",
-        "s-6"
-      ]
-    },
-    {
-      "id": "s-13",
-      "order": 13,
       "kind": "bake",
       "text": "Stek laksen i ovnen i 15 minutter.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
-        },
-        {
-          "recipeIngredientPosition": 3
-        },
-        {
-          "recipeIngredientPosition": 4
         }
       ],
       "equipment": [
-        "Ovn",
-        "Ildfast form"
-      ],
-      "dependsOn": [
-        "s-7",
-        "s-12"
+        "ildfast form",
+        "ovn"
       ],
       "timer": {
         "durationSeconds": 900,
-        "label": "Stek laksen"
+        "label": "Stek laksen",
+        "optional": true
       }
     },
     {
-      "id": "s-14",
-      "order": 14,
+      "id": "s-6",
+      "order": 6,
       "kind": "serve",
-      "text": "Server laksen med risen fra kjelen, gulrøttene fra gulrotbollen og ertene fra ertebollen.",
+      "text": "Server laksen med ris, gulrøtter og erter.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -359,24 +131,9 @@
           "recipeIngredientPosition": 6
         }
       ],
-      "equipment": [
-        "Ildfast form",
-        "Kjele med lokk",
-        "Gulrotbolle",
-        "Ertebolle"
-      ],
-      "usesContainerIds": [
-        "gulrotbolle",
-        "ertebolle"
-      ],
-      "dependsOn": [
-        "s-11",
-        "s-13",
-        "s-4",
-        "s-5"
-      ]
+      "equipment": []
     }
   ],
-  "confidence": 0.88,
+  "confidence": 0.9,
   "status": "needs_review"
 }

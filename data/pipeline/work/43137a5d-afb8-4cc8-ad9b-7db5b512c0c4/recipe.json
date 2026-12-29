@@ -13,8 +13,9 @@
       "displayUnit": "g",
       "canonicalQuantity": 480,
       "canonicalUnit": "g",
-      "note": "tørre, bløtlagt over natten",
+      "note": "bløtlagt over natten",
       "optional": false,
+      "condition": "tørket",
       "sourceLines": [
         "2 cups (480 g) chickpeas, drained"
       ]
@@ -134,46 +135,42 @@
     }
   ],
   "equipment": [
-    "Foodprosessor",
-    "Stekepanne",
-    "Dørslag",
-    "Kniv",
-    "Skjærefjøl",
-    "Kjøkkenvekt",
-    "Målebeger",
-    "Måleskjeer",
-    "Stekespade",
-    "Kikertbolle",
-    "Grønnsaksbolle",
-    "Krydderskål",
-    "Melskål",
-    "Tallerken",
-    "Husholdningspapir"
+    "kjøkkenvekt",
+    "stor bolle",
+    "dørslag",
+    "kjøkkenpapir",
+    "kniv",
+    "skjærefjøl",
+    "måleskjeer",
+    "foodprosessor eller blender",
+    "slikkepott",
+    "tallerken",
+    "middels stor stekepanne",
+    "målebeger",
+    "stekespade"
   ],
   "preparationSteps": [],
   "cookingSteps": [],
   "steps": [
-    "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle over natten. Hell av, skyll og tørk dem før bruk.",
-    "Skjær hvitløken i skiver, del løken i biter og hakk persillen med kniv på en skjærefjøl.",
-    "Kjør kikertene til en puré i en foodprosessor eller blender.",
-    "Tilsett resten av ingrediensene unntatt oljen, og kjør til alt er godt blandet.",
+    "Kvelden før: Legg kikertene i en bolle, og dekk dem godt med vann. De sveller mye, så vannet bør stå minst 5 cm over.",
+    "Hell av vannet, og skyll og tørk kikertene.",
+    "Skjær hvitløken i skiver, del løken i biter og hakk persillen.",
+    "Kjør kikertene til en puré i en foodprosessor eller blender. Tilsett hvitløk, løk, persille, korianderfrø, spisskummen, kajennepepper, bakepulver og hvetemel, og kjør til alt er godt blandet.",
     "Form massen til baller på omtrent 1 ss hver.",
-    "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider. Snu dem med en stekespade.",
-    "La ballene renne av på en tallerken med husholdningspapir.",
-    "Server med pitabrød."
+    "Varm oljen i en middels stor stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.",
+    "La falafelen renne av seg på kjøkkenpapir, og server med pitabrød."
   ],
   "structuredSteps": [
     {
-      "id": "s-0",
+      "id": "gather-ingredients",
       "order": 0,
       "kind": "gather_ingredients",
-      "text": "Finn frem alt: tørre kikerter, hvitløk, løk og persille, krydderne korianderfrø, spisskummen og kajennepepper, bakepulver og hvetemel, solsikkeolje til steking og pitabrød til servering. Kikertene må ligge i vann over natten, så begynn kvelden før.",
+      "text": "Finn frem ingrediensene.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
           "displayQuantity": 480,
-          "displayUnit": "g",
-          "note": "tørre"
+          "displayUnit": "g"
         },
         {
           "recipeIngredientPosition": 1,
@@ -181,14 +178,14 @@
           "displayUnit": "stk"
         },
         {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        },
-        {
           "recipeIngredientPosition": 2,
           "displayQuantity": 4,
           "displayUnit": "ss"
+        },
+        {
+          "recipeIngredientPosition": 3,
+          "displayQuantity": 1,
+          "displayUnit": "stk"
         },
         {
           "recipeIngredientPosition": 4,
@@ -221,9 +218,7 @@
           "displayUnit": "ml"
         },
         {
-          "recipeIngredientPosition": 10,
-          "displayQuantity": 450,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 10
         }
       ],
       "equipment": [],
@@ -232,27 +227,61 @@
       "dependsOn": []
     },
     {
-      "id": "s-1",
+      "id": "gather-equipment",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyr: foodprosessor, stekepanne, dørslag, kniv, skjærefjøl, kjøkkenvekt, målebeger, måleskjeer, stekespade, en kikertbolle til bløtlegging, en grønnsaksbolle, en liten krydderskål, en liten melskål og en tallerken med husholdningspapir til avrenning.",
+      "text": "Finn frem utstyret.",
       "ingredientRefs": [],
       "equipment": [
-        "Foodprosessor",
-        "Stekepanne",
-        "Dørslag",
-        "Kniv",
-        "Skjærefjøl",
-        "Kjøkkenvekt",
-        "Målebeger",
-        "Måleskjeer",
-        "Stekespade",
-        "Kikertbolle",
-        "Grønnsaksbolle",
-        "Krydderskål",
-        "Melskål",
-        "Tallerken",
-        "Husholdningspapir"
+        "kjøkkenvekt",
+        "stor bolle",
+        "dørslag",
+        "kjøkkenpapir",
+        "kniv",
+        "skjærefjøl",
+        "måleskjeer",
+        "foodprosessor eller blender",
+        "slikkepott",
+        "tallerken",
+        "middels stor stekepanne",
+        "målebeger",
+        "stekespade"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-0",
+      "order": 2,
+      "kind": "wait",
+      "text": "Kvelden før: Legg kikertene i en bolle, og dekk dem godt med vann. De sveller mye, så vannet bør stå minst 5 cm over.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "stor bolle"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-1",
+      "order": 3,
+      "kind": "prep",
+      "text": "Hell av vannet, og skyll og tørk kikertene.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        }
+      ],
+      "equipment": [
+        "dørslag",
+        "kjøkkenpapir"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
@@ -260,184 +289,38 @@
     },
     {
       "id": "s-2",
-      "order": 2,
+      "order": 4,
       "kind": "prep",
-      "text": "Kvelden før: legg kikertene i kikertbollen, dekk godt med vann og la dem svelle over natten.",
+      "text": "Skjær hvitløken i skiver, del løken i biter og hakk persillen.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 480,
-          "displayUnit": "g",
-          "note": "tørre"
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
-        "Kjøkkenvekt",
-        "Kikertbolle"
+        "kniv",
+        "skjærefjøl",
+        "måleskjeer"
       ],
-      "introducesContainers": [
-        {
-          "id": "kikertbolle",
-          "label": "kikertbolle"
-        }
-      ],
+      "introducesContainers": [],
       "usesContainerIds": [],
       "dependsOn": []
     },
     {
       "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Hell av vannet i dørslaget, og skyll og tørk kikertene. Ha dem tilbake i kikertbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "Dørslag",
-        "Kikertbolle"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "kikertbolle"
-      ],
-      "dependsOn": [
-        "s-2"
-      ]
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "prep",
-      "text": "Skjær hvitløken i skiver, del løken i biter og hakk persillen. Ha alt i grønnsaksbollen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 4,
-          "displayUnit": "stk",
-          "note": "i skiver"
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "i biter"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 4,
-          "displayUnit": "ss",
-          "note": "hakket"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Måleskjeer",
-        "Grønnsaksbolle"
-      ],
-      "introducesContainers": [
-        {
-          "id": "gronnsaksbolle",
-          "label": "grønnsaksbolle"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-5",
       "order": 5,
-      "kind": "measure",
-      "text": "Mål opp korianderfrø, spisskummen og kajennepepper i krydderskålen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 4,
-          "displayQuantity": 1,
-          "displayUnit": "ts"
-        },
-        {
-          "recipeIngredientPosition": 5,
-          "displayQuantity": 1,
-          "displayUnit": "ts"
-        },
-        {
-          "recipeIngredientPosition": 6,
-          "displayQuantity": 1,
-          "displayUnit": "ts"
-        }
-      ],
-      "equipment": [
-        "Måleskjeer",
-        "Krydderskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "krydderskal",
-          "label": "krydderskål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-6",
-      "order": 6,
-      "kind": "measure",
-      "text": "Mål opp bakepulver og hvetemel i melskålen.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 7,
-          "displayQuantity": 1,
-          "displayUnit": "ts"
-        },
-        {
-          "recipeIngredientPosition": 8,
-          "displayQuantity": 6,
-          "displayUnit": "ss"
-        }
-      ],
-      "equipment": [
-        "Måleskjeer",
-        "Melskål"
-      ],
-      "introducesContainers": [
-        {
-          "id": "melskal",
-          "label": "melskål"
-        }
-      ],
-      "usesContainerIds": [],
-      "dependsOn": []
-    },
-    {
-      "id": "s-7",
-      "order": 7,
       "kind": "combine",
-      "text": "Ha de bløtlagte kikertene fra kikertbollen i foodprosessoren, og kjør dem til en puré.",
+      "text": "Kjør kikertene til en puré i en foodprosessor eller blender. Tilsett hvitløk, løk, persille, korianderfrø, spisskummen, kajennepepper, bakepulver og hvetemel, og kjør til alt er godt blandet.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
-        }
-      ],
-      "equipment": [
-        "Foodprosessor"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [
-        "kikertbolle"
-      ],
-      "dependsOn": [
-        "s-3"
-      ]
-    },
-    {
-      "id": "s-8",
-      "order": 8,
-      "kind": "combine",
-      "text": "Tilsett innholdet i grønnsaksbollen, krydderskålen og melskålen i foodprosessoren, og kjør til alt er godt blandet.",
-      "ingredientRefs": [
+        },
         {
           "recipeIngredientPosition": 1
         },
@@ -464,93 +347,64 @@
         }
       ],
       "equipment": [
-        "Foodprosessor"
+        "foodprosessor eller blender",
+        "måleskjeer",
+        "slikkepott"
       ],
       "introducesContainers": [],
-      "usesContainerIds": [
-        "gronnsaksbolle",
-        "krydderskal",
-        "melskal"
-      ],
-      "dependsOn": [
-        "s-4",
-        "s-5",
-        "s-6",
-        "s-7"
-      ],
-      "sensoryCue": "til alt er godt blandet"
+      "usesContainerIds": [],
+      "dependsOn": []
     },
     {
-      "id": "s-9",
-      "order": 9,
-      "kind": "combine",
+      "id": "s-4",
+      "order": 6,
+      "kind": "prep",
       "text": "Form massen til baller på omtrent 1 ss hver.",
       "ingredientRefs": [],
-      "equipment": [],
+      "equipment": [
+        "måleskjeer",
+        "tallerken"
+      ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-8"
-      ]
+      "dependsOn": []
     },
     {
-      "id": "s-10",
-      "order": 10,
+      "id": "s-5",
+      "order": 7,
       "kind": "cook",
-      "text": "Varm oljen i stekepannen på middels til høy varme, og stek ballene til de er gyllenbrune på alle sider.",
+      "text": "Varm oljen i en middels stor stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 9,
-          "displayQuantity": 118,
-          "displayUnit": "ml"
+          "recipeIngredientPosition": 9
         }
       ],
       "equipment": [
-        "Stekepanne",
-        "Målebeger",
-        "Stekespade"
+        "middels stor stekepanne",
+        "målebeger",
+        "stekespade"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-9"
-      ],
-      "sensoryCue": "til ballene er gyllenbrune på alle sider"
+      "dependsOn": []
     },
     {
-      "id": "s-11",
-      "order": 11,
-      "kind": "rest",
-      "text": "La ballene renne av på tallerkenen med husholdningspapir.",
-      "ingredientRefs": [],
-      "equipment": [
-        "Tallerken",
-        "Husholdningspapir"
-      ],
-      "introducesContainers": [],
-      "usesContainerIds": [],
-      "dependsOn": [
-        "s-10"
-      ]
-    },
-    {
-      "id": "s-12",
-      "order": 12,
+      "id": "s-6",
+      "order": 8,
       "kind": "serve",
-      "text": "Server falafelen med pitabrød.",
+      "text": "La falafelen renne av seg på kjøkkenpapir, og server med pitabrød.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 10,
-          "displayQuantity": 450,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 10
         }
       ],
-      "equipment": [],
+      "equipment": [
+        "tallerken",
+        "kjøkkenpapir"
+      ],
       "introducesContainers": [],
       "usesContainerIds": [],
-      "dependsOn": [
-        "s-11"
-      ]
+      "dependsOn": []
     }
   ],
   "source": {
@@ -1447,5 +1301,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-07-01T12:14:05.321Z",
-  "updatedAt": "2026-12-26T17:44:40.562Z"
+  "updatedAt": "2026-12-29T10:35:51.552Z"
 }

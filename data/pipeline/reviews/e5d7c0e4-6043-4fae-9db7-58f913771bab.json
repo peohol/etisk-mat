@@ -19,6 +19,10 @@
       {
         "category": "oversettelse",
         "detail": "Kilden skriver hvit pepper, mens oppskriften bare sier pepper. Det påvirker ikke skårene nevneverdig, men sorten kunne stått i notatet."
+      },
+      {
+        "category": "annet",
+        "detail": "Agurken kan salte og renne av mens yoghurtblandingen står kaldt i en time. Stegene sier det ikke, så noen vil vente lenger enn nødvendig."
       }
     ],
     "requiredActions": [],

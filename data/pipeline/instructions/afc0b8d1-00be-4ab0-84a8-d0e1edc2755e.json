@@ -7,13 +7,6 @@
       "instruction": "Falsk alarm. Saksen brukes i steget «Klipp til 4 ark aluminiumsfolie på omtrent 50 cm», men sjekken leter etter ordet «saks». Utstyrslisten og stegene er riktige. Kontroll: Steget «Klipp til 4 ark aluminiumsfolie» krever saks, så utstyret brukes. Falsk alarm, og ingenting i oppskriften skal endres.",
       "context": "Ubrukt utstyr/beholder: Saks",
       "recordedAt": "2026-12-28T20:49:29.39+00:00"
-    },
-    {
-      "issueId": "issue-afc0b8d1-00be-4ab0-84a8-d0e1edc2755e-missing_weight-line6",
-      "action": "set_quantity",
-      "instruction": "Kilden oppgir 4 kyllingfileter uten vekt. Regel 9591d72f (Peder 29.12.2026) gir 195 g per hele filet, porsjonen for rå filet uten skinn i Matvaretabellen (03.205). Antallet er uendret, og 4 × 195 g = 780 g, som er 195 g per person. Kontroll: Kilden sier «4 skinless boneless chicken breast halves, thinly sliced crosswise», uten vekt noe sted. Et «breast half» er det norske butikker selger som én hel filet, så antallet 4 er riktig, og skivene skjæres av hele fileter. Rådata fra Matvaretabellen 03.205 oppgir porsjon 195 g for rå filet uten skinn: 4 × 195 = 780 g, 195 g per person ved 4 porsjoner. Regel 9591d72f stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026, og notatet sier «anslått vekt». Tallet kan være noe høyt, slik kortet også sa.",
-      "context": "Mangler vekt (linje 7)",
-      "recordedAt": "2026-12-29T09:30:12.839+00:00"
     }
   ]
 }

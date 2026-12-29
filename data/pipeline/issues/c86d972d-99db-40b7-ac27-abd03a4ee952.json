@@ -1,4 +1,16 @@
 {
   "candidateId": "c86d972d-99db-40b7-ac27-abd03a4ee952",
-  "issues": []
+  "issues": [
+    {
+      "id": "issue-c86d972d-99db-40b7-ac27-abd03a4ee952-ing-frukt-removed_ingredient_in_steps",
+      "kind": "removed_ingredient_in_steps",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "c86d972d-99db-40b7-ac27-abd03a4ee952",
+      "ingredientId": "ing-frukt",
+      "explanation": "«Frukt» er tatt ut av oppskriften, men et steg nevner den fortsatt: «Ta pannen ut med grytekluter, for skaftet er varmt. Del frittataen i trekanter, og server med en gang med brød og gjerne frisk frukt.» Rett steget, eller avvis hvis ordet betyr noe annet her.",
+      "status": "open",
+      "detectedAt": "2026-12-29T10:36:08.724Z"
+    }
+  ]
 }

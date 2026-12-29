@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -78,6 +83,15 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [10] Olivenolje ← «⅓ cup olive oil»
 [11] Salt (etter smak, til å strø over) ← «Coarse salt, to taste»
 [12] Challah (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person, vekten er lånt fra «Loff, fint brød (0-25 %), kjøpt»; flettet hvetebrød, til servering) ← «challah»
+
+Fremgangsmåten slik leseren ser den:
+1. Skjær potetene i skiver, og legg dem i bunnen av en stor gryte som tåler høy varme.
+2. Fjern frøene fra paprikaene, og skjær dem i båter på omtrent 1 cm. Skrell og knus hvitløken. Del jalapeñoen i fire, og fjern frøene. Fordel alt over potetene, og strø på litt salt.
+3. Grovhakk tomatene, og hakk korianderen.
+4. Legg torsken i gryten, og dryss over paprikapulver og litt salt. Fordel tomatene og korianderen over.
+5. Hell vannet i langs kanten av gryten. Hell olivenoljen over, og strø på rikelig med grovt salt.
+6. Legg på lokk, og kok opp på høy varme. Skru ned, og la gryten småkoke i 25–30 minutter, til grønnsakene er møre og torsken er gjennomkokt. Se til den etter 20 minutter, og ta av lokket resten av tiden hvis det er mye væske.
+7. Server gryten varm eller lunken med challah.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 13): Kilden serverer gryten med challah uten mengde. Regel 797a9a19 gir én standardporsjon per person for tilbehør til servering. Skivevekten er lånt fra «Loff, fint brød, kjøpt» (05.060), 40 g per skive, godkjent i kontroll 28.12.2026. Fire porsjoner (godkjent anslag) × 1 skive × 40 g = 160 g. Challah skjæres ofte tykkere, så mengden kan være litt lav. Kontroll: Kilden sier «Serve hot or warm with challah» uten mengde. Peders regel gir én standardporsjon per person: 4 porsjoner (godkjent anslag) × 1 skive × 40 g (godkjent lånt vekt) = 160 g. Notatet sier at mengden er anslått og at vekten er lånt.

@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -66,9 +71,18 @@ Forbehold: Miljøskåren og dyrevelferdsskåren har lav sikkerhet. | Helseskåre
 
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Laks (fersk eller tint) ← «250 g Atlantic salmon fillet (fresh or thawed)»
-[1] Ris ← «3 dl (300 ml) uncooked jasmine rice»
+[1] Ris (jasminris) ← «3 dl (300 ml) uncooked jasmine rice»
 [2] Vann ← «5.75 dl (575 ml) water»
 [3] Crème fraîche ← «1 dl (100 ml) crème fraîche»
 [4] Sterk chilisaus ← «0.5 dl (50 ml) hot sauce»
 [5] Gulrot ← «100 g carrots»
 [6] Frosne erter ← «100 g frozen peas»
+
+Fremgangsmåten slik leseren ser den:
+1. Er laksen frossen, tiner du den først i kjøleskapet, eller i tett emballasje i kaldt, rennende vann.
+2. Forvarm ovnen til 170 °C over- og undervarme.
+3. Skyll risen i en sil med kaldt vann, og la den renne av. Ha risen og vannet i en kjele, rør om, og legg på lokk. Kok opp på høy varme, skru ned til lav varme, og kok i 20 minutter, til vannet er trukket inn og risen er mør.
+4. Skrell gulrøttene, del dem i fire like lange biter, og del hver bit i to på langs. Tilbered ertene som det står på pakken.
+5. Hell væsken av laksen, og legg den i en ildfast form. Vask hendene. Rør crème fraîche og chilisaus sammen til en jevn saus, og hell den over, så laksen er helt dekket.
+6. Stek laksen i ovnen i 15 minutter.
+7. Server laksen med ris, gulrøtter og erter.

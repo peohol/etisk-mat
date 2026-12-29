@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -34,7 +39,7 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 - 'fail': minst ett kritisk funn ELLER én publiseringsblokker. Røde flagg MÅ gi 'fail'.
 
 ## Subjekt (oppskrift)
-Gazpacho (4 porsjoner, 12 ulike ingredienser).
+Gazpacho (4 porsjoner, 13 ulike ingredienser).
 
 ## Evidenspakke
 Kilde: Cookbook:Gazpacho (src-wikibooks-cookbook).
@@ -73,15 +78,25 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Løk (mild) ← «½ mild Spanish onion, chopped»
 [6] Vineddik (hvit eller rød) ← «1 tbsp white or red wine vinegar»
 [7] Olivenolje ← «2 tbsp olive oil»
-[8] Chilipepper (¼ chili) ← «¼ chile pepper, seeds removed (optional)»
+[8] Chilipepper ← «¼ chile pepper, seeds removed (optional)»
 [9] Vann ← «⅓ pt (2.4 dl) iced water»
-[10] Salt (havsalt, etter smak) ← «Sea salt»
-[11] Pepper (sort, etter smak) ← «Black pepper»
+[10] Salt (etter smak, havsalt) ← «Sea salt»
+[11] Pepper (etter smak, sort) ← «Black pepper»
 [12] Tomat ← «1 tomato, skinned and diced fine»
 [13] Paprika, grønn ← «½ green bell pepper, diced fine»
 [14] Agurk ← «¼ peeled cucumber, diced fine»
-[15] Loff ← «bread»
+[15] Loff (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person) ← «bread»
 [16] Olivenolje (anslått mengde; til steking av brødet) ← kildelinjen er ikke registrert [koblingen er kontrollert]
+[17] Koriander ← «Cilantro (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Bruker du brød i suppen, river du det i biter og legger det i vann i 30 minutter. Klem det tørt.
+2. Legg alle tomatene, også den til garnityret, kort i kokende vann og så i kaldt vann, og dra av skallet. Del tomatene til suppen i båter. Fjern frø og stilk fra paprikaen, skrell agurken og del den i biter, og hakk løken. Bruker du chili, fjerner du frøene.
+3. Ha brødet, grønnsakene til suppen, hvitløk, vineddik, olivenolje og iskaldt vann i en blender, og eventuelt chili og koriander. Kjør det grovt, så suppen fortsatt har tydelige grønnsaksbiter.
+4. Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.
+5. Skjær brødet til garnityret i terninger, og stek dem sprø i olivenoljen til garnityret.
+6. Skrell agurken til garnityret, og skjær den i fine terninger sammen med tomaten og paprikaen. Ha brødterningene og grønnsakene i hver sin lille skål.
+7. Server suppen kald, og la hver enkelt strø over garnityr.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Ingrediens mangler på listen: Kildens trinn for garnityret sier «Dice the bread, and fry it in a little olive oil until brown». Oljen står ikke i kildens ingrediensliste, og kilden oppgir ingen mengde. Linje 7 (2 ss olivenolje) er oljen som kjøres i blenderen med suppen, og går ikke i stekepannen. Derfor trengs en egen linje i garnityret. Regel ede46865 gir 3 g fett per 100 g stekt mat. Bare brødet i garnityret (linje 15, 160 g) stekes. Brødet i suppen (linje 0) bløtlegges, og grønnsakene i garnityret serveres rå. Regnet for hånd: 160 g × 3 % = 4,8 g, altså 5 g. Brødmengden er selv en standardporsjon (40 g × 4 porsjoner), så oljen er også et anslag. Kontroll: Lest mot Cookbook:Gazpacho 26.12.2026: «Dice the bread, and fry it in a little olive oil until brown» står bare under Garnish. Kildens 2 ss olivenolje står under Soup og kjøres i blenderen (linje 7), så stekeoljen er ikke med fra før. Bare garnityrbrødet (linje 15, 160 g) stekes; brødet i suppen bløtlegges, og grønnsakene i garnityret er rå. Kilden oppgir ingen mengde. Regel ede46865: 160 g × 3 % = 4,8 g fett / 0,99 = 4,8 g olje, avrundet 5 g. Linjen legges sist, så de andre posisjonene endres ikke. Etikk regnet for hånd fra forhåndsvisningens helse og miljø: 83,1, stemmer. Mengden er merket som anslag.

@@ -3,10 +3,10 @@
   "result": {
     "steps": [
       {
-        "id": "s-0",
+        "id": "gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: kalvekjøtt og svinekjøtt, begge kvernet, egg, løk, brødsmuler og smør. Ta også frem pepper, salt og persille.",
+        "text": "Finn frem ingrediensene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -43,9 +43,10 @@
             "recipeIngredientPosition": 7
           },
           {
-            "recipeIngredientPosition": 8,
-            "displayQuantity": 29,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 8
+          },
+          {
+            "recipeIngredientPosition": 9
           }
         ],
         "equipment": [],
@@ -54,102 +55,67 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret: kniv, skjærefjøl, løkbolle, målebeger, smulebolle, stor bolle, kjøkkenvekt, sleiv, fat, stekepanne og stekespade.",
+        "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Løkbolle",
-          "Målebeger",
-          "Smulebolle",
-          "Stor bolle",
-          "Kjøkkenvekt",
-          "Sleiv",
-          "Fat",
-          "Stekepanne",
-          "Stekespade"
+          "kniv",
+          "skjærefjøl",
+          "stor bolle",
+          "kjøkkenvekt",
+          "målebeger",
+          "sleiv",
+          "fat",
+          "stekepanne",
+          "stekespade"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Finhakk løken, og ha den i løkbollen.",
+        "text": "Finhakk løken og eventuelt hvitløken.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 9
           }
         ],
         "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Løkbolle"
+          "kniv",
+          "skjærefjøl"
         ],
-        "introducesContainers": [
-          {
-            "id": "lokbolle",
-            "label": "løkbolle"
-          }
-        ],
+        "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-3",
+        "id": "s-1",
         "order": 3,
-        "kind": "measure",
-        "text": "Mål opp brødsmulene i målebegeret, og ha dem i smulebollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 178,
-            "displayUnit": "ml"
-          }
-        ],
-        "equipment": [
-          "Målebeger",
-          "Smulebolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "smulebolle",
-            "label": "smulebolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-4",
-        "order": 4,
         "kind": "combine",
-        "text": "Bland kalvekjøttet, svinekjøttet, egget, innholdet i løkbollen og brødsmulene fra smulebollen med pepper, salt og persille i en stor bolle.",
+        "text": "Bland kalvekjøttet, svinekjøttet, egget, løken, eventuell hvitløk og brødsmulene med pepper, salt og persille i en stor bolle.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 250,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 0
           },
           {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 250,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 2
           },
           {
             "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 9
           },
           {
             "recipeIngredientPosition": 4
@@ -165,89 +131,45 @@
           }
         ],
         "equipment": [
-          "Stor bolle",
-          "Kjøkkenvekt",
-          "Sleiv",
-          "Løkbolle",
-          "Smulebolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "stor-bolle",
-            "label": "stor bolle"
-          }
-        ],
-        "usesContainerIds": [
-          "lokbolle",
-          "smulebolle"
-        ],
-        "dependsOn": [
-          "s-2",
-          "s-3"
-        ]
-      },
-      {
-        "id": "s-5",
-        "order": 5,
-        "kind": "combine",
-        "text": "Form blandingen fra den store bollen til små, flate kaker, og legg dem på et fat.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0
-          },
-          {
-            "recipeIngredientPosition": 1
-          }
-        ],
-        "equipment": [
-          "Stor bolle",
-          "Fat"
-        ],
-        "introducesContainers": [
-          {
-            "id": "fat",
-            "label": "fat"
-          }
-        ],
-        "usesContainerIds": [
-          "stor-bolle"
-        ],
-        "dependsOn": [
-          "s-4"
-        ]
-      },
-      {
-        "id": "s-6",
-        "order": 6,
-        "kind": "cook",
-        "text": "Stek kakene fra fatet i rikelig med smør i en varm stekepanne, til de er gjennomstekt.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0
-          },
-          {
-            "recipeIngredientPosition": 1
-          },
-          {
-            "recipeIngredientPosition": 8,
-            "displayQuantity": 29,
-            "displayUnit": "g"
-          }
-        ],
-        "equipment": [
-          "Stekepanne",
-          "Stekespade",
-          "Fat",
-          "Kjøkkenvekt"
+          "stor bolle",
+          "kjøkkenvekt",
+          "målebeger",
+          "sleiv"
         ],
         "introducesContainers": [],
-        "usesContainerIds": [
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "prep",
+        "text": "Form farsen til små, flate kaker, og legg dem på et fat.",
+        "ingredientRefs": [],
+        "equipment": [
           "fat"
         ],
-        "dependsOn": [
-          "s-5"
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "cook",
+        "text": "Stek kakene i rikelig med smør i en varm stekepanne til de er gjennomstekt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 8
+          }
         ],
-        "sensoryCue": "til kakene er gjennomstekt"
+        "equipment": [
+          "stekepanne",
+          "stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
       }
     ],
     "confidence": 0.9,

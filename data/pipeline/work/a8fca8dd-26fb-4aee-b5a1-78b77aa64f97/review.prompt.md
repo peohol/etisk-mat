@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -79,6 +84,13 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [11] Hvitvin (eller kyllingkraft eller alkoholfri hvitvin) ← «¼ cup (60 ml) of white wine, chicken broth, or alcohol-free white wine»
 [12] Sukkerkulør (flytende) ← «½ tsp liquid gravy browner»
 [13] Sukker ← «1 tsp granulated sugar»
+
+Fremgangsmåten slik leseren ser den:
+1. Hakk løken, og legg den i en saktekoker på 3,5 liter sammen med kyllingen.
+2. Hell væsken av soppen. Rør soppen sammen med resten av ingrediensene i en bolle.
+3. Hell blandingen over kyllingen, så den er dekket, og legg på lokket.
+4. Kok på lav varme i 6–8 timer eller på høy varme i 3–4 timer.
+5. Ta ut laurbærbladet, og server.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklart om vekten er med bein eller skall (linje 2): Kilden sier «3 lbs (1350 g), chicken parts with skin removed». «Chicken parts» er vanligvis oppdelt kylling med bein, og kilden sier uttrykkelig bare at skinnet er fjernet, ikke beina («boneless» står ikke). Stegene sier heller ikke at kjøttet skal tas av beina før koking. Vekten er derfor med bein og uten skinn. Valgt matvare: 03.332, kylling, lår uten skinn, rå, 74 % spiselig, som gir 999 g kjøtt, ca. 250 g per porsjon. Vurderte 03.292, hel uten skinn (66 %, 891 g): den regner med ryggskroget, som vanligvis ikke er med i stykker. Vurderte også 03.334, underlår (66 %), 03.333, overlår (82 %), og 03.205, filet (100 %, uten bein). Lår passer best til stykker som koker lenge i saktekoker, og andelen ligger midt mellom overlår og underlår. Usikkert: kilden sier ikke hvilke stykker det er. Kontroll: Kilden lest: «chicken parts with skin removed», ingen omtale av beinfritt, og stegene har kyllingen rett i saktekokeren. Vekten er derfor med bein, uten skinn. Eget anslag før begrunnelsen ble lest: blandede stykker uten skinn ca. 70–80 % kjøtt (Matvaretabellen: overlår 82, underlår 66, lår 74, hel med skrog 66). Andelene for rader uten skinn gjelder vekt uten skinn (hel: 785 g uten skinn mot 990 g med), så skinnet trekkes ikke fra to ganger. 74 % gir 999 g kjøtt, ca. 250 g per porsjon. 66 % ville regnet med ryggskrog og gitt 891 g, 11 % lavere. Usikkert hvilke stykker kilden mener.

@@ -11,7 +11,12 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-12-26T17:44:32.053Z"
+      "detectedAt": "2026-12-29T10:35:47.099Z",
+      "context": {
+        "sourceLines": [
+          "1 teaspoon honey or sugar (optional)"
+        ]
+      }
     }
   ]
 }

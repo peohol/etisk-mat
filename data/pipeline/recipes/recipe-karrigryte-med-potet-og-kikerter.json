@@ -107,50 +107,30 @@
       }
     ],
     "equipment": [
-      "Kniv",
-      "Skjærefjøl",
-      "Løkbolle",
-      "Potetbolle",
-      "Dørslag",
-      "Kikertbolle",
-      "Måleskjeer",
-      "Liten krydderskål",
-      "Kjøkkenvekt",
-      "Kjele",
-      "Sleiv",
-      "Lokk",
-      "Riskjele"
+      "kniv",
+      "skjærefjøl",
+      "gryte eller kjele med lokk",
+      "sleiv",
+      "måleskjeer",
+      "dørslag",
+      "kjele"
     ],
-    "preparationSteps": [
-      "Hakk løken, og finhakk hvitløken.",
-      "Skjær potetene i biter.",
-      "Hell væsken av kikertene."
-    ],
-    "cookingSteps": [
-      "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
-      "Tilsett karri, og stek i et par minutter til.",
-      "Tilsett kokosmelk og poteter.",
-      "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
-      "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
-      "Server med basmatiris."
-    ],
+    "preparationSteps": [],
+    "cookingSteps": [],
     "steps": [
-      "Hakk løken, og finhakk hvitløken.",
-      "Skjær potetene i biter.",
-      "Hell væsken av kikertene.",
+      "Hakk løken, finhakk hvitløken, og skjær potetene i biter.",
       "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
-      "Tilsett karri, og stek i et par minutter til.",
-      "Tilsett kokosmelk og poteter.",
-      "Legg på lokk, og la gryten småkoke i omtrent 20 minutter.",
-      "Tilsett kikertene, og la gryten småkoke i omtrent 20 minutter til, eller til potetene er møre.",
-      "Server med basmatiris."
+      "Tilsett karrien, og stek i et par minutter til.",
+      "Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.",
+      "Hell væsken av kikertene, og tilsett dem. La gryten småkoke i omtrent 20 minutter til, eller til potetene er møre. Kok risen imens.",
+      "Server gryten med risen."
     ],
     "structuredSteps": [
       {
-        "id": "s-0",
+        "id": "gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: løk, hvitløk, poteter, hermetiske kikerter og kokosmelk. Ta også frem karri og olivenolje, og basmatiris til servering.",
+        "text": "Finn frem ingrediensene.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -163,9 +143,7 @@
             "displayUnit": "stk"
           },
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 5,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 2
           },
           {
             "recipeIngredientPosition": 3,
@@ -188,9 +166,7 @@
             "displayUnit": "stk"
           },
           {
-            "recipeIngredientPosition": 7,
-            "displayQuantity": 275,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 7
           }
         ],
         "equipment": [],
@@ -199,142 +175,29 @@
         "dependsOn": []
       },
       {
-        "id": "s-1",
+        "id": "gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret: kniv, skjærefjøl, løkbolle, potetbolle, dørslag, kikertbolle, måleskjeer, liten krydderskål, kjøkkenvekt, kjele, sleiv, lokk og riskjele.",
+        "text": "Finn frem utstyret.",
         "ingredientRefs": [],
         "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Løkbolle",
-          "Potetbolle",
-          "Dørslag",
-          "Kikertbolle",
-          "Måleskjeer",
-          "Liten krydderskål",
-          "Kjøkkenvekt",
-          "Kjele",
-          "Sleiv",
-          "Lokk",
-          "Riskjele"
+          "kniv",
+          "skjærefjøl",
+          "gryte eller kjele med lokk",
+          "sleiv",
+          "måleskjeer",
+          "dørslag",
+          "kjele"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-2",
+        "id": "s-0",
         "order": 2,
         "kind": "prep",
-        "text": "Hakk løken, og finhakk hvitløken. Ha begge deler i løkbollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
-          },
-          {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 2,
-            "displayUnit": "stk"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Løkbolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "lokbolle",
-            "label": "løkbolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-3",
-        "order": 3,
-        "kind": "prep",
-        "text": "Skjær potetene i biter, og ha dem i potetbollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 3,
-            "displayUnit": "stk"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Potetbolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "potetbolle",
-            "label": "potetbolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-4",
-        "order": 4,
-        "kind": "prep",
-        "text": "Hell kikertene i dørslaget, så væsken renner av, og ha dem i kikertbollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
-          }
-        ],
-        "equipment": [
-          "Dørslag",
-          "Kikertbolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "kikertbolle",
-            "label": "kikertbolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-5",
-        "order": 5,
-        "kind": "measure",
-        "text": "Mål opp karrien i en liten krydderskål.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 1,
-            "displayUnit": "ss"
-          }
-        ],
-        "equipment": [
-          "Måleskjeer",
-          "Liten krydderskål"
-        ],
-        "introducesContainers": [
-          {
-            "id": "liten-krydderskal",
-            "label": "liten krydderskål"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-6",
-        "order": 6,
-        "kind": "cook",
-        "text": "Fres løken og hvitløken fra løkbollen i olivenolje i en kjele i omtrent 5 minutter.",
+        "text": "Hakk løken, finhakk hvitløken, og skjær potetene i biter.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -343,175 +206,132 @@
             "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 5,
-            "displayUnit": "g"
-          }
-        ],
-        "equipment": [
-          "Kjøkkenvekt",
-          "Kjele",
-          "Sleiv",
-          "Løkbolle"
-        ],
-        "timer": {
-          "durationSeconds": 300,
-          "label": "Fres løk og hvitløk",
-          "optional": true
-        },
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "lokbolle"
-        ],
-        "dependsOn": [
-          "s-2"
-        ]
-      },
-      {
-        "id": "s-7",
-        "order": 7,
-        "kind": "cook",
-        "text": "Tilsett karrien fra krydderskålen, og stek i et par minutter til.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 3
-          }
-        ],
-        "equipment": [
-          "Kjele",
-          "Sleiv",
-          "Liten krydderskål"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "liten-krydderskal"
-        ],
-        "dependsOn": [
-          "s-5",
-          "s-6"
-        ]
-      },
-      {
-        "id": "s-8",
-        "order": 8,
-        "kind": "combine",
-        "text": "Tilsett kokosmelken og potetene fra potetbollen i kjelen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 1,
-            "displayUnit": "stk"
-          },
-          {
             "recipeIngredientPosition": 5
           }
         ],
         "equipment": [
-          "Kjele",
-          "Potetbolle"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "potetbolle"
-        ],
-        "dependsOn": [
-          "s-3",
-          "s-7"
-        ]
-      },
-      {
-        "id": "s-9",
-        "order": 9,
-        "kind": "cook",
-        "text": "Legg lokk på kjelen, og la det småkoke i omtrent 20 minutter.",
-        "ingredientRefs": [],
-        "equipment": [
-          "Kjele",
-          "Lokk"
-        ],
-        "timer": {
-          "durationSeconds": 1200,
-          "label": "Småkok med lokk",
-          "optional": true
-        },
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": [
-          "s-8"
-        ]
-      },
-      {
-        "id": "s-10",
-        "order": 10,
-        "kind": "cook",
-        "text": "Tilsett kikertene fra kikertbollen, og la det småkoke i omtrent 20 minutter til, eller til potetene er møre.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 6
-          },
-          {
-            "recipeIngredientPosition": 5
-          }
-        ],
-        "equipment": [
-          "Kjele",
-          "Kikertbolle"
-        ],
-        "timer": {
-          "durationSeconds": 1200,
-          "label": "Småkok med kikerter",
-          "optional": true
-        },
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "kikertbolle"
-        ],
-        "dependsOn": [
-          "s-4",
-          "s-9"
-        ],
-        "sensoryCue": "til potetene er møre"
-      },
-      {
-        "id": "s-11",
-        "order": 11,
-        "kind": "cook",
-        "text": "Kok basmatirisen i riskjelen, så den er klar til servering.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 7,
-            "displayQuantity": 275,
-            "displayUnit": "g"
-          }
-        ],
-        "equipment": [
-          "Kjøkkenvekt",
-          "Riskjele"
+          "kniv",
+          "skjærefjøl"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-12",
-        "order": 12,
-        "kind": "serve",
-        "text": "Server med risen.",
+        "id": "s-1",
+        "order": 3,
+        "kind": "cook",
+        "text": "Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.",
         "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "gryte eller kjele med lokk",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 300,
+          "label": "Fres løk og hvitløk (omtrent 5 minutter)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 4,
+        "kind": "cook",
+        "text": "Tilsett karrien, og stek i et par minutter til.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "gryte eller kjele med lokk",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 5,
+        "kind": "cook",
+        "text": "Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "gryte eller kjele med lokk",
+          "sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Småkok med lokk (omtrent 20 minutter)",
+          "optional": true
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 6,
+        "kind": "cook",
+        "text": "Hell væsken av kikertene, og tilsett dem. La gryten småkoke i omtrent 20 minutter til, eller til potetene er møre. Kok risen imens.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
           {
             "recipeIngredientPosition": 7
           }
         ],
         "equipment": [
-          "Kjele",
-          "Riskjele"
+          "dørslag",
+          "gryte eller kjele med lokk",
+          "kjele"
         ],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Småkok med kikertene (omtrent 20 minutter)",
+          "optional": true
+        },
         "introducesContainers": [],
         "usesContainerIds": [],
-        "dependsOn": [
-          "s-10",
-          "s-11"
-        ]
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 7,
+        "kind": "serve",
+        "text": "Server gryten med risen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
       }
     ],
     "source": {
@@ -1238,7 +1058,7 @@
     "status": "published",
     "isExampleData": false,
     "createdAt": "2026-12-28T19:18:22.897Z",
-    "updatedAt": "2026-12-28T20:56:06.800Z"
+    "updatedAt": "2026-12-29T10:36:12.510Z"
   },
   "sourceIngredientLines": [
     "1 small onion",

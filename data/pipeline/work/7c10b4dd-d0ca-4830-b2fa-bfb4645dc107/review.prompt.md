@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -69,6 +74,10 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [1] Svarte bønner (1 boks, uten væsken) ← «15 ounce can black beans, drained»
 [2] Hermetiske tomater (1 boks, med grønn chili) ← «10 ounce can tomatoes and green chiles»
 [3] Spisskummen ← «½ tsp cumin»
+
+Fremgangsmåten slik leseren ser den:
+1. Hell væsken av bønnene. Ha dem i en middels stor kjele sammen med tomatene og spisskummenen, og varm til alt er gjennomvarmt.
+2. Server over varm, ferdigkokt ris.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklart om vekten er med bein, skall eller væske (linje 2): Kilden: «15 ounce can black beans, drained», og første steg er å helle av væsken. 15 oz (420 g) er vekten på boksen med væske, så bare bønnene skal regnes med. Samme vare (7035620045745) og samme andel som er godkjent for pastaen med svarte bønner og mais, som har samme kildelinje: ca. 61 % uten væske, altså ca. 256 g eller 64 g per porsjon. Tre norske varer lå på 60–61 % (#910), så andelen varierer lite. Tomatene på linje 2 brukes med væsken og skal ikke endres. Kontroll: Kilden: «15 ounce can black beans, drained», altså boksens vekt med væske, og steg 1 heller av væsken. Hermetiske svarte bønner i lake er samme slags vare som oppskriften bruker, og andelen 61 % er den samme som er godkjent for pastaen med samme kildelinje. 420 × 0,61 = 256 g, 64 g per porsjon. Tomatlinjen brukes med væsken og er riktig latt i fred.

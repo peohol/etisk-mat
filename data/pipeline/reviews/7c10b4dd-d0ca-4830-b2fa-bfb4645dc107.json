@@ -6,7 +6,7 @@
     "noncriticalFindings": [
       {
         "category": "enhetskonvertering",
-        "detail": "Oppskriften viser 420 g svarte bønner med merknaden «1 boks, uten væsken», men 420 g er vekten med væske. Skårene regner med omtrent 256 g bønner (61 %). Skårene er riktige, men merknaden kan misforstås. Kjent fra sak #910."
+        "detail": "420 g svarte bønner er vekten av boksen med væske, og steg 1 sier at væsken helles av. Skårene regner med omtrent 256 g bønner (61 %), så de er riktige. Notatet i dataene sier fortsatt «uten væsken», som kan misforstås. Kjent fra sak #910."
       },
       {
         "category": "enhetskonvertering",

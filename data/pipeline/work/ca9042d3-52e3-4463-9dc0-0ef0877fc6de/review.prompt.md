@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -70,7 +75,12 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [2] Fersk mozzarella (ca. ¾ av tomatens vekt) ← «about ¾ the weight of Mozzarella cheese as the tomato, sliced»
 [3] Olivenolje (anslått mengde; til dryssing) ← «Olive oil»
 [4] Balsamicoeddik (til dryssing) ← «Balsamic vinegar»
-[5] Italiensk krydder (etter smak, eller oregano og pepper) ← «Italian seasoning or oregano and pepper (optional)»
+[5] Italiensk krydder (eller oregano og pepper) ← «Italian seasoning or oregano and pepper (optional)»
+
+Fremgangsmåten slik leseren ser den:
+1. Skjær tomaten i omtrent 5 skiver, og skjær mozzarellaen i skiver.
+2. Legg en skive mozzarella på hver tomatskive, og legg et basilikumblad oppå.
+3. Dryss eventuelt over krydder. Drypp over olivenolje og balsamicoeddik uten å blande dem på forhånd, og server med en gang.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 4): Oljen dryppes over den ferdige salaten i siste steg («Drizzle some vinegar and olive oil on top»), og kilden oppgir ingen mengde, verken i ingredienslista («Olive oil») eller i stegene. Lest i kilden 26.12.2026. Da gjelder regel 92d106c8: 5 g olje per porsjon, vist som anslag. Kilden oppgir «1–2» porsjoner. Etter regel 4e3b0f5f regnes det med midten, 1,5, rundet opp til 2, og oppskriften har 2. 2 × 5 g = 10 g. Oljen stekes ikke og går ikke på brød, så reglene for stekefett og brød gjelder ikke. Balsamicoeddiken står fortsatt uten mengde, som regelen tillater. Kontroll: Kilden er lest på nytt (Wikibooks, Caprese Salad, 26.12.2026). Den sier bare «Olive oil» i ingredienslista og «Drizzle some vinegar and olive oil on top» i steg 6, uten mengde. Oljen dryppes over den ferdige salaten, ikke på brød, til steking eller i en dressing (eddik og olje skal ikke blandes). Regel 92d106c8 gjelder derfor: 5 g per porsjon. Ingen annen olje eller annet fett dryppes over. Kilden oppgir «1–2» porsjoner, som blir 2 etter regel 4e3b0f5f, og 2 × 5 g = 10 g. Skårene er regnet på nytt med nettstedets beregning og er like forhåndsvisningen: helse 63,1, miljø 39,8, dyrevelferd 73,8, etikk 56,7. Etterregnet for hånd: energien øker med ca. 89 kcal i hele oppskriften, og dyrevelferd blir (0,399 + 0,601 × √0,585)² = 73,8 fordi en større del av kaloriene er plantebasert. Eddiken kan stå uten mengde.

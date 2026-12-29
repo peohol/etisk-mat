@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -75,6 +80,15 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [7] Spinat ← «4 cups firmly packed torn fresh spinach leaves (about 8 ounces)»
 [8] Pepper (etter smak) ← «pepper»
 
+Fremgangsmåten slik leseren ser den:
+1. Forvarm ovnen til 205 °C med et stort stekebrett inni.
+2. Finhakk dillen og hvitløken, og riv skallet av appelsinen. Bland alt med saltet i en middels stor bolle, og smak til med pepper.
+3. Del cherrytomatene i to. Bland dem med olivenoljen og 1 ts av dillblandingen i en liten bolle.
+4. Klipp til 4 ark aluminiumsfolie på omtrent 50 cm. Riv spinaten i biter, og fordel den på arkene.
+5. Skjær kyllingfiletene på tvers i tynne skiver, og vend dem i resten av dillblandingen.
+6. Legg kyllingen oppå spinaten og tomatblandingen øverst. Vask hendene, brett folien over, og klem kantene godt sammen, så pakkene er tette.
+7. Legg pakkene i ett lag på det varme stekebrettet, og stek i omtrent 15 minutter, til kyllingen akkurat er gjennomstekt.
+8. Legg maten på tallerkener, og la den hvile i 5 minutter før servering. Server gjerne med ris.
+
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Ubrukt utstyr/beholder: Saks: Falsk alarm. Saksen brukes i steget «Klipp til 4 ark aluminiumsfolie på omtrent 50 cm», men sjekken leter etter ordet «saks». Utstyrslisten og stegene er riktige. Kontroll: Steget «Klipp til 4 ark aluminiumsfolie» krever saks, så utstyret brukes. Falsk alarm, og ingenting i oppskriften skal endres.
-- Mangler vekt (linje 7): Kilden oppgir 4 kyllingfileter uten vekt. Regel 9591d72f (Peder 29.12.2026) gir 195 g per hele filet, porsjonen for rå filet uten skinn i Matvaretabellen (03.205). Antallet er uendret, og 4 × 195 g = 780 g, som er 195 g per person. Kontroll: Kilden sier «4 skinless boneless chicken breast halves, thinly sliced crosswise», uten vekt noe sted. Et «breast half» er det norske butikker selger som én hel filet, så antallet 4 er riktig, og skivene skjæres av hele fileter. Rådata fra Matvaretabellen 03.205 oppgir porsjon 195 g for rå filet uten skinn: 4 × 195 = 780 g, 195 g per person ved 4 porsjoner. Regel 9591d72f stemmer med kortet Peder svarte «Ja, alle tre» på 29.12.2026, og notatet sier «anslått vekt». Tallet kan være noe høyt, slik kortet også sa.

@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -73,6 +78,12 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Vann ← «3 pints water»
 [6] Loff ← «1 slice of bread, toasted and buttered»
 [7] Smør (anslått mengde; til brødskiven) ← «1 slice of bread, toasted and buttered»
+
+Fremgangsmåten slik leseren ser den:
+1. Skrell poteten, og rens løken, nepen, gulroten og stangsellerien. Del grønnsakene i biter.
+2. Kok grønnsakene møre i vannet i en stor kjele.
+3. Rist brødskiven, smør den, og legg den i en suppebolle.
+4. Hell suppen over brødet, og server.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 8): Regel ede46865: smør på brød regnes med 5 g per skive. Kildelinjen sier «1 slice of bread, toasted and buttered», altså én skive smurt med smør, uten mengde. Linje 6 er 1 skive loff, så 1 × 5 g = 5 g. Tallet er målet «pr brødskive» for smør i Matvaretabellen (08.005). Skiven ristes i brødrister og smøres etterpå (steg 3), så smøret er pålegg og ikke stekefett. Det er ikke annet fett i oppskriften. Kontroll: Godkjent. Kildelinjen «1 slice of bread, toasted and buttered» gir én smurt skive uten mengde smør. Regel ede46865 sier 5 g per skive, så 1 × 5 g = 5 g. Smøret er pålegg: skiven ristes først og smøres etterpå (steg 3), og ingenting stekes i oppskriften. Det er ikke annet fett i retten. Kilden: Wikibooks svarte ikke på direkte oppslag i dag (for mange forespørsler). En lagret kopi av siden bekreftet stegene (grønnsakene kokes i vann, brødet legges i bollen, suppen helles over), men viste ikke ingredienslista. Mengden bygger derfor på kildelinjen som er lagret i oppskriften.

@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -71,9 +76,15 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [3] Salt ← «½ teaspoon salt»
 [4] Limesaft (nypresset) ← «2 teaspoons freshly squeezed lime juice»
 [5] Pepper ← «1 teaspoon ground black pepper»
-[6] Jalapeño ← «1 ½ tablespoons stemmed, seeded, and minced jalapeño or other chiles»
+[6] Jalapeño (uten frø, eller annen chili) ← «1 ½ tablespoons stemmed, seeded, and minced jalapeño or other chiles»
 [7] Hvitløk (lite) ← «1 small clove of garlic, minced»
 [8] Sterk chilisaus (etter behov) ← «Hot sauce, to taste»
+
+Fremgangsmåten slik leseren ser den:
+1. Skyll grønnsakene og korianderen. Fjern frøene fra tomatene og jalapeñoen.
+2. Hakk tomat, løk og koriander, og finhakk jalapeño og hvitløk. Ha alt i en bolle.
+3. Rør inn salt, pepper og limesaft, og smak til med chilisaus.
+4. La salsaen stå i 30 minutter, så smakene setter seg.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 9): Kilden (Cookbook:Pico_de_Gallo, lest 26.12.2026) sier «Hot sauce, to taste», uten mengde. Regel 5d1e12a3 lar sauser og smakstilsetninger stå uten mengde når kilden sier «etter smak» uten tall.

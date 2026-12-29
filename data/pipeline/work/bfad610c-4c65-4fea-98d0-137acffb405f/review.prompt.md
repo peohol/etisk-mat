@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -67,7 +72,7 @@ Forbehold: Mengden ris er et anslag på én vanlig porsjon per person. Kilden op
 Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingrediensen er den kilden mener:
 [0] Kikerter (eller 500 g kokte kikerter) ← «150 g of dry or 500 g of cooked chickpeas»
 [1] Løk (middels store) ← «2–3 ea. (2–3 cups) chopped medium onions»
-[2] Grønnsakskraft (sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du 474 ml kraft og ikke kokevann) ← «2 cups of vegetable broth», «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.»
+[2] Grønnsakskraft (sammen med like mye kokevann fra kikertene. Bruker du ferdigkokte kikerter, tar du dobbelt så mye kraft og ikke kokevann) ← «2 cups of vegetable broth», «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.»
 [3] Squash ← «2–3 cups chopped zucchini»
 [4] Tomat (middels store, eller hermetiserte tomater) ← «6–8 medium tomatoes, chopped, or 2–3 cups of canned tomatoes»
 [5] Paprika, grønn ← «1 green bell pepper, chopped»
@@ -81,8 +86,17 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [13] Pepper ← «½ tsp black pepper»
 [14] Soyasaus (eller salt) ← «1 tsp soy sauce (optional, can use salt)»
 [15] Koriander (til pynt) ← «2 Tbsp cilantro sprig, finely chopped (optional, for garnish)»
-[16] Ris (anslått mengde (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← «rice»
+[16] Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering) ← «rice»
+
+Fremgangsmåten slik leseren ser den:
+1. Skyll de tørkede kikertene, og la dem ligge i rikelig med vann i 12 timer. Bruker du ferdigkokte kikerter, begynner du med å hakke grønnsakene.
+2. Hell av vannet, og kok kikertene i nytt vann i 40–50 minutter, til de er møre, eller i 8–10 minutter i trykkoker. La trykkokeren kjøle seg ned av seg selv, så kikertene ikke sprekker. Ta vare på like mye kokevann som du skal bruke av kraften, og hell av resten.
+3. Hakk løken, squashen, tomatene og paprikaen, og finhakk chilien og hvitløken.
+4. Kok løken myk i grønnsakskraften og eventuelt kokevannet i en stor gryte.
+5. Sett risen til koking.
+6. Tilsett squash, tomater, paprika, chili og hvitløk, og kok i 10–15 minutter, til paprikaen og squashen er myke.
+7. Rør inn kikertene, peanøttsmøret, korianderfrø, gurkemeie, spisskummen, salt, pepper og eventuelt soyasaus. La gryten småkoke i 5–10 minutter til.
+8. Dryss over fersk koriander om du vil, og server med risen.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Avviker fra kilden (linje 3): Kilden sier i merknadene: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, så av de 2 koppene (474 ml) er halvparten kraft, 237 ml, og resten kokevann. Nytt steg 3 ber leseren spare kokevannet, og steg 6 bruker begge deler. Ellers er stegene uendret. Notatet sier hva som gjelder for ferdigkokte kikerter, der kilden bruker bare kraft. Kokevannet er ikke en egen ingrediens: det er vann fra kikertene linjen alt har med. Kontroll: Lest mot kildeteksten: «If you used dry chickpeas, use the cooking water and broth half and half, instead of pure broth.» Oppskriften bruker 150 g tørkede kikerter, og 2 cups = 474 ml, så kraften blir 474 ÷ 2 = 237 ml og kokevannet like mye. Notatet for ferdigkokte kikerter (474 ml ren kraft) følger av samme setning. Stegene er sammenlignet med dagens ti steg: nytt steg 3 står etter kokingen og før hakkingen, steg 6 har fått «og kokevannet», og de andre ni er ordrett uendret. Inndelingen i forberedelser og tilbereding lages på nytt ved neste kjøring, så den må sjekkes da, sammen med at de veiledede stegene sier 237 ml og ber leseren spare kokevannet før kikertene helles av.
-- Uklar/uspesifisert mengde (linje 17): Kilden sier bare «rice», til servering, uten mengde. Peder har avgjort at ris til servering uten mengde får én standardporsjon per person fra Matvaretabellen (regel 797a9a19). Matvaretabellen 05.212, langkornet ris, tørr: 1 porsjon = 55 g. 6 porsjoner × 55 g = 330 g tørr ris. Ingrediensen er tørr ris, så mengden gjelder før koking. Kontrollert uavhengig i #900. Kontroll: Kilden nevner ris til servering uten mengde og oppgir 6 porsjoner. Matvaretabellen 05.212 (langkornet ris, tørr) har porsjon = 55 g, så 6 × 55 = 330 g tørr ris. Ingrediensens egen rad er 05.212, og næring, klima og pris gjelder tørr ris, så grunnlaget er det samme. Regel 797a9a19 dekker linjen, og mengden er merket som anslag. Lavere miljøskår er rimelig: ris har høyere klimagassutslipp per kilo (4,45 kg CO2e) enn resten av retten (ca. 1,2) og mye knapphetsvektet vann. Etikk regnet av de andre skårene: 84,4, som i forhåndsvisningen.

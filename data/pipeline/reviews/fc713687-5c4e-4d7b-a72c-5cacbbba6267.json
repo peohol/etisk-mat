@@ -21,8 +21,8 @@
         "detail": "Brødsmulene er oppgitt som omtrent 20 % av volumet eller ¾ cup, og egg og løk i stykk, så vektene er omtrentlige."
       },
       {
-        "category": "formell_inkonsistens",
-        "detail": "Hvitløken er tatt ut av ingrediensene og de veiledede stegene, men den eldre fritekstversjonen av fremgangsmåten nevner den fortsatt. Kjent fra sak #773."
+        "category": "skjult_usikkerhet",
+        "detail": "Hvitløk er satt inn igjen som valgfri ingrediens uten mengde, slik kilden har den. Den er ikke med i skårene, og forklaringen nevner bare pepper, salt og persille."
       }
     ],
     "requiredActions": [],

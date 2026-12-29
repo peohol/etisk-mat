@@ -17,6 +17,10 @@
     {
       "category": "skjult_usikkerhet",
       "detail": "Dyrevelferd har bare 15 % sikkerhet, etikk 35 % og helse 43 %. Skårene må vises som foreløpige. Det står i forklaringen."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden skjærer også et lite snitt i hver skive før basilikumen legges på. Det er utelatt i stegene, og salaten blir like god uten."
     }
   ],
   "requiredActions": [],

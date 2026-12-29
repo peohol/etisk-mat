@@ -13,6 +13,10 @@
     {
       "category": "enhetskonvertering",
       "detail": "Ris, crème fraîche og chilisaus er oppgitt i ml, så vekten bygger på omregning fra volum."
+    },
+    {
+      "category": "annet",
+      "detail": "Kilden tiner laksen i 40 °C varmt vann. Stegene sier kjøleskap eller kaldt, rennende vann, som er tryggere for fisk. Kilden tiner bare ertene i vann, mens stegene følger pakken. Begge avvikene er til det bedre, og skårene påvirkes ikke."
     }
   ],
   "requiredActions": [],

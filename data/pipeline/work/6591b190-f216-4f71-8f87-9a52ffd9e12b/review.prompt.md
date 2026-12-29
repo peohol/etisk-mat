@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -77,6 +82,13 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [9] Tacokrydder ← «1 ½ tbsp taco seasoning mix»
 [10] Salt (etter smak) ← «Salt, to taste»
 [11] Pepper (etter smak) ← «Pepper, to taste»
+
+Fremgangsmåten slik leseren ser den:
+1. Kok opp omtrent 1 liter lettsaltet vann i en stor kjele. Hakk løken og paprikaen imens.
+2. Kok pastaen i 8–10 minutter, til den er al dente, og hell av vannet.
+3. Varm olivenoljen i en stor stekepanne på middels varme mens pastaen koker. Stek løk og paprika i omtrent 10 minutter, til de er lett brunet.
+4. Hell væsken av maisen, de svarte bønnene og olivenene. Rør dem inn i pannen sammen med tomatene med væsken, salsaen, tacokrydderet, salt og pepper. Varm i omtrent 5 minutter, til alt er gjennomvarmt.
+5. Vend grønnsakene godt inn i pastaen. Server varm eller kald.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Uklar/uspesifisert mengde (linje 11): Kilden sier «Salt, to taste». Regelen 6b54d4c1 lar salt etter smak stå uten mengde. Kontroll: Kilden sier «Salt, to taste» uten mengde. Peders regel lar det stå uten mengde.

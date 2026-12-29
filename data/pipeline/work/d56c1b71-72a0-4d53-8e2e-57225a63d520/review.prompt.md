@@ -1,4 +1,4 @@
-# Oppgave (versjon skeptic-review@0.2.0)
+# Oppgave (versjon skeptic-review@0.3.0)
 Du er en skeptisk kvalitetsrevisor. Angrip evidenspakken for denne oppskriften og let etter svakheter.
 Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
 
@@ -21,6 +21,11 @@ Produser JSON som validerer mot SkepticReview-skjemaet i @etisk-mat/domain.
   linePosition = tallet i klammer. Bruk linePosition bare til dette. Meld ikke linjer merket som
   kontrollert, og ikke at ingrediensen er mer generell enn kilden når sorten står i notatet. At kildelinjen
   ikke er registrert, er ikke en feil; meld bare linjen når noe annet viser at den er feil.
+- en fremgangsmåte som ikke holder. Spør: «Ville en erfaren hjemmekokk som ønsker å lage denne retten så enkelt og effektivt som mulig, faktisk ha fulgt fremgangsmåten slik den er beskrevet?» Se etter steg som mangler, står på feil plass
+  eller ikke kan gjøres, opplysninger om trygg mat som er borte, unødvendige steg og boller, gjentakelser og
+  tungt språk. Meld det med category 'annet'. Det er kritisk bare når maten blir feil eller utrygg av å følge
+  stegene. Vanlig redskap som ikke er nevnt, ingredienser som går rett i retten uten egen bolle, og hakking
+  underveis er ikke feil, og fett uten mengde skal ikke veies.
 - ugyldige enhetskonverteringer
 - overtolkning av observasjonelle studier
 - skjult usikkerhet og confidence som er høyere enn dekningen tilsier
@@ -73,6 +78,14 @@ Ingredienslinjene (posisjon i klammer) med kildelinjen – kontroller at ingredi
 [5] Potet ← «3 potatoes, chopped (Yukon gold are good, but use whatever you like)»
 [6] Hermetiske kikerter (vanlig norsk boks, 228 g avrent; helst usaltede) ← «1 can chickpeas (unsalted, if available)»
 [7] Ris (anslått mengde, veid tørr (kilden oppgir ingen), én vanlig porsjon per person; til servering, eller annet tilbehør) ← «basmati rice»
+
+Fremgangsmåten slik leseren ser den:
+1. Hakk løken, finhakk hvitløken, og skjær potetene i biter.
+2. Fres løk og hvitløk i olivenolje i en kjele i omtrent 5 minutter.
+3. Tilsett karrien, og stek i et par minutter til.
+4. Tilsett kokosmelken og potetene, legg på lokk, og la det småkoke i omtrent 20 minutter.
+5. Hell væsken av kikertene, og tilsett dem. La gryten småkoke i omtrent 20 minutter til, eller til potetene er møre. Kok risen imens.
+6. Server gryten med risen.
 
 Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:
 - Mangler vekt (linje 5): Kilden sier bare én boks kokosmelk, uten størrelse. Regelen 553684c7 sier at «1 boks» da regnes med vekten av butikkvaren prisen bygger på. Mengden er uendret, og koden henter vekten. Originalen kan ha ment en annen størrelse. Kontroll: Kilden sier «1 can coconut milk» uten størrelse, så regelen om vanlig norsk pakke gjelder. Kokosmelk på boks, 400 ml (380 g), er samme slags vare, vanlig og ikke lett. Alt innholdet går i gryten.

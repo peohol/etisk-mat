@@ -3,90 +3,8 @@
     {
       "id": "s-0",
       "order": 0,
-      "kind": "gather_ingredients",
-      "text": "Finn frem alt: en middels stor tomat, 71 g fersk mozzarella, noen basilikumblader, ca. 10 g olivenolje og litt balsamicoeddik til dryssing, og italiensk krydder etter smak.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1,
-          "displayUnit": "stk"
-        },
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 71,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 1
-        },
-        {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 10,
-          "displayUnit": "g"
-        },
-        {
-          "recipeIngredientPosition": 4
-        },
-        {
-          "recipeIngredientPosition": 5
-        }
-      ]
-    },
-    {
-      "id": "s-1",
-      "order": 1,
-      "kind": "gather_equipment",
-      "text": "Finn frem utstyr: kniv, skjærefjøl, kjøkkenvekt og et serveringsfat.",
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Kjøkkenvekt",
-        "Serveringsfat"
-      ]
-    },
-    {
-      "id": "s-2",
-      "order": 2,
       "kind": "prep",
-      "text": "Skjær tomaten i omtrent 5 skiver, og legg dem utover serveringsfatet.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 1,
-          "displayUnit": "stk",
-          "note": "i skiver"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Serveringsfat"
-      ]
-    },
-    {
-      "id": "s-3",
-      "order": 3,
-      "kind": "prep",
-      "text": "Skjær den ferske mozzarellaen i skiver.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 2,
-          "displayQuantity": 71,
-          "displayUnit": "g",
-          "note": "i skiver"
-        }
-      ],
-      "equipment": [
-        "Kniv",
-        "Skjærefjøl",
-        "Kjøkkenvekt"
-      ]
-    },
-    {
-      "id": "s-4",
-      "order": 4,
-      "kind": "combine",
-      "text": "Legg en skive fersk mozzarella oppå hver tomatskive på serveringsfatet.",
+      "text": "Skjær tomaten i omtrent 5 skiver, og skjær mozzarellaen i skiver.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0
@@ -96,58 +14,52 @@
         }
       ],
       "equipment": [
-        "Serveringsfat"
+        "kniv",
+        "skjærefjøl",
+        "kjøkkenvekt"
       ]
     },
     {
-      "id": "s-5",
-      "order": 5,
+      "id": "s-1",
+      "order": 1,
       "kind": "combine",
-      "text": "Skjær et vannrett snitt halvveis inn i hver skive på serveringsfatet, og legg et basilikumblad oppå hver.",
+      "text": "Legg en skive mozzarella på hver tomatskive, og legg et basilikumblad oppå.",
       "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
         {
           "recipeIngredientPosition": 1
         }
       ],
       "equipment": [
-        "Kniv",
-        "Serveringsfat"
+        "serveringsfat"
       ]
     },
     {
-      "id": "s-6",
-      "order": 6,
-      "kind": "combine",
-      "text": "Dryss italiensk krydder over skivene etter smak.",
+      "id": "s-2",
+      "order": 2,
+      "kind": "serve",
+      "text": "Dryss eventuelt over krydder. Drypp over olivenolje og balsamicoeddik uten å blande dem på forhånd, og server med en gang.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 5
-        }
-      ],
-      "equipment": [
-        "Serveringsfat"
-      ]
-    },
-    {
-      "id": "s-7",
-      "order": 7,
-      "kind": "serve",
-      "text": "Drypp ca. 10 g olivenolje og litt balsamicoeddik over toppen uten å blande dem sammen, og server salaten fersk.",
-      "ingredientRefs": [
-        {
-          "recipeIngredientPosition": 4
         },
         {
-          "recipeIngredientPosition": 3,
-          "displayQuantity": 10,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
         }
       ],
       "equipment": [
-        "Serveringsfat"
+        "serveringsfat"
       ]
     }
   ],
-  "confidence": 0.6,
+  "confidence": 0.9,
   "status": "needs_review"
 }
