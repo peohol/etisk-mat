@@ -4,11 +4,11 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Sterk chilisaus mangler næringstall, men retten har 50 ml. Saltet i sausen er derfor ikke med i helseskåren, og saltinnholdet er trolig for lavt."
+      "detail": "Miljøskåren har bare 39 % sikkerhet og dyrevelferdsskåren 36 %. Det står i forbeholdene, og skårene bør leses som grove anslag."
     },
     {
-      "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren har bare 39 % sikkerhet og dyrevelferdsskåren 35 %. Det står i forbeholdene, og skårene bør leses som grove anslag."
+      "category": "kildevalg",
+      "detail": "Næringstallene for sterk chilisaus er fra USDA og gjelder en amerikansk vare. Sauser i norske butikker kan ha et annet saltinnhold, og sausen gir det meste av saltet i retten."
     },
     {
       "category": "enhetskonvertering",
