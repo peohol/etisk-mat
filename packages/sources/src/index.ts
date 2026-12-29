@@ -23,11 +23,14 @@ import { SourceRecord } from "@etisk-mat/domain";
 // Rike vurderingsfelter (review-dato, caveats, confidence, lisensnotater) ligger i admin-laget
 // (`SourceAssessment`), ikke i domenet – se docs/source-policy/source-approval-policy.md.
 
+/** Repo-eierens egne oppskrifter. Eieren har skrevet teksten, og kan rette den med et svar (#978). */
+export const OWN_RECIPES_SOURCE_ID = "src-etisk-mat-egne-oppskrifter";
+
 const TS = "2026-06-08T00:00:00.000Z";
 
 const rawSourceRecords = [
   {
-    id: "src-etisk-mat-egne-oppskrifter",
+    id: OWN_RECIPES_SOURCE_ID,
     title: "Etisk Mat – egne oppskrifter",
     sourceType: "manual_entry",
     publisher: "Etisk Mat (repo-eier)",
@@ -578,7 +581,7 @@ export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => Sourc
 
 /** Reelle, menneskelig godkjente kilder (id-er). Test-only-fixtures er holdt utenfor. */
 export const APPROVED_REAL_SOURCE_IDS = [
-  "src-etisk-mat-egne-oppskrifter",
+  OWN_RECIPES_SOURCE_ID,
   "src-admin-manual-entry",
   "src-wikibooks-cookbook",
   "src-matvaretabellen",
@@ -637,7 +640,7 @@ export interface SourceAssessment {
 
 export const sourceAssessments: SourceAssessment[] = [
   {
-    sourceRecordId: "src-etisk-mat-egne-oppskrifter",
+    sourceRecordId: OWN_RECIPES_SOURCE_ID,
     geographicRelevance: "Norge",
     relevantDimensions: ["recipe"],
     licenseNotes:

@@ -90,7 +90,8 @@ pnpm pipeline refetch-ordered --dry-run   # vis hvilke sider som ville hentes
 pnpm pipeline refetch-ordered             # hent, og sett endrede oppskrifter tilbake til ekstraksjon
 ```
 
-- Bare Wikibooks Cookbook, med crawlerens robots-regler og pauser, høyst ti sider per kjøring.
+- Bare Wikibooks Cookbook, med crawlerens robots-regler og pauser, høyst ti sider per kjøring. Eierens egne
+  oppskrifter leses i stedet fra svarene i `data/pipeline/own-recipes/` ([egne oppskrifter](egne-oppskrifter.md)).
 - Er teksten endret, leses oppskriften på nytt med samme kandidat, id og adresse. Gamle svar, løsninger og
   beslutninger brukes ikke. Oppskriftsfila og resultatene står urørt til den nye versjonen er godkjent i dedup.
 - Er siden uendret, leses den bare på nytt når bestillingen sier det (en feil i koden som leser kilden, er rettet).

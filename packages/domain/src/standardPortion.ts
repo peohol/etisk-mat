@@ -64,6 +64,26 @@ export function isGreenSalad(name: string): boolean {
   );
 }
 
+/**
+ * Serveres varen ved siden av retten? Det må stå på linjen («til servering»), eller et trinn må si at retten
+ * serveres med den. Ellers er den en del av retten, og én porsjon per person sier ikke hvor mye som går med (#978).
+ */
+export function isServedAlongside(
+  name: string,
+  lineTexts: readonly string[],
+  steps: readonly string[],
+): boolean {
+  const serving = /(?<!\p{L})(?:server\p{L}*|serve[ds]?|serving|tilbehør)(?!\p{L})/iu;
+  const words = name.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+  return (
+    lineTexts.some((text) => serving.test(text)) ||
+    steps.some((step) => {
+      const text = step.toLowerCase();
+      return serving.test(text) && words.some((word) => text.includes(word));
+    })
+  );
+}
+
 /** Er salaten bare pynt? Da er en hel porsjon for mye. */
 export function mentionsDecoration(texts: readonly string[]): boolean {
   return texts.some((text) => /(?<!\p{L})(?:pynt|dekor|garnish|decorat)/iu.test(text));

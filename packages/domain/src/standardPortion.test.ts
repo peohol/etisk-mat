@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isGreenSalad,
+  isServedAlongside,
   lineGrams,
   mentionsDecoration,
   sideSaladNote,
@@ -143,5 +144,21 @@ describe("salat som tilbehør (#957)", () => {
       `${portion}; med dressing; porsjonen er fra Helsedirektoratet, og dressingen er ikke regnet med`,
     );
     expect(sideSaladNote(dressed)).toBe(dressed);
+  });
+});
+
+describe("isServedAlongside", () => {
+  it("kjenner igjen tilbehør på linjen eller i trinnet", () => {
+    expect(isServedAlongside("Ris", ["ris til servering"], [])).toBe(true);
+    expect(isServedAlongside("Loff", ["loff"], ["Server med loff."])).toBe(true);
+    expect(isServedAlongside("Rice", ["rice"], ["Serve over rice."])).toBe(true);
+  });
+
+  it("regner ikke det som går i retten som tilbehør (#978)", () => {
+    const steps = [
+      "Legg på lasagneplater og saus.",
+      "La kjøle seg ned i 20 minutter før servering.",
+    ];
+    expect(isServedAlongside("Lasagneplater", ["lasagneplater"], steps)).toBe(false);
   });
 });

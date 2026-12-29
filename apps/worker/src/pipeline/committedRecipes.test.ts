@@ -35,6 +35,8 @@ import {
 } from "@etisk-mat/matvaretabellen";
 import { resolveIngredientMassGrams } from "@etisk-mat/scoring";
 import { describe, expect, it } from "vitest";
+import { loadCandidate } from "./fileStores";
+import { listOwnRecipeIds, readOwnRecipeText } from "./ownRecipes";
 
 /*
  * Oppskriftene i køen følger samme regler som nye (#674): et antall porsjoner kilden ikke oppgir er
@@ -44,11 +46,10 @@ const PIPELINE_DIR = fileURLToPath(new URL("../../../../data/pipeline", import.m
 
 /**
  * Mengder kilden ikke oppgir, men som bygger på en avgjørelse: en andel av en annen linje (mozzarella), og
- * mengder repo-eier har satt selv (tzatziki, miso i ADR 0128). Standardporsjoner kjennes igjen av koden.
+ * mengder repo-eier har satt selv (tzatziki). Svar som ligger i `own-recipes/`, er en del av kilden. Standardporsjoner kjennes igjen av koden.
  */
 const DECIDED_QUANTITIES = [
   "recipe-caprese-salat: ing-fersk-mozzarella",
-  "recipe-lasagne-etisk-mat: ing-mvt-miso",
   "recipe-tzatziki: ing-mvt-salt",
   "recipe-tzatziki: ing-mvt-pepper",
 ];
@@ -240,8 +241,8 @@ describe("oppskriftene i køen (#674)", () => {
 });
 
 describe("tall i alle importerte oppskrifter (#689)", () => {
-  const imported = committed.flatMap(({ recipe, extract, source, issues }) =>
-    extract === undefined ? [] : [{ recipe, extract, source, issues }],
+  const imported = committed.flatMap(({ candidateId, recipe, extract, source, issues }) =>
+    extract === undefined ? [] : [{ candidateId, recipe, extract, source, issues }],
   );
 
   it("har samlet tid bare når kilden oppgir den", () => {
@@ -295,8 +296,18 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("har bare mengder kilden oppgir, utenom dem som er avgjort", () => {
-    const wrong = imported.flatMap(({ recipe, extract, issues }) =>
+  it("har bare mengder kilden oppgir, utenom dem som er avgjort", async () => {
+    const answered = new Map<string, string[]>();
+    for (const id of await listOwnRecipeIds(PIPELINE_DIR)) {
+      const own = await readOwnRecipeText(PIPELINE_DIR, await loadCandidate(PIPELINE_DIR, id));
+      if (own && "text" in own) answered.set(id, own.text.split("\n"));
+    }
+    /** Linjen slik eieren har skrevet den, når et svar har gitt den en mengde. */
+    const ownerLines = (candidateId: string, sourceLines: readonly string[] = []) =>
+      (answered.get(candidateId) ?? []).filter((text) =>
+        sourceLines.some((line) => text.includes(line)),
+      );
+    const wrong = imported.flatMap(({ candidateId, recipe, extract, issues }) =>
       [...quantitiesNotInSource(recipe.ingredients, extract.steps).keys()]
         .map((position) => recipe.ingredients[position]!)
         // Anslått stekefett er regnet ut av koden etter en regel, og notatet sier det (ADR 0184 pkt. 13).
@@ -305,6 +316,13 @@ describe("tall i alle importerte oppskrifter (#689)", () => {
         .filter((line) => line.gramPerServing === undefined)
         // «2 cups» og «half and half» gir halvparten, når avviket fra kilden er registrert og løst (#881).
         .filter((line) => !isResolvedSourceShare(line, issues))
+        .filter(
+          (line) =>
+            quantitiesNotInSource(
+              [{ ...line, sourceLines: ownerLines(candidateId, line.sourceLines) }],
+              [],
+            ).size > 0,
+        )
         .map((line) => `${recipe.id}: ${line.ingredientId}`),
     );
     expect(wrong.sort()).toEqual([...DECIDED_QUANTITIES].sort());

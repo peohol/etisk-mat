@@ -389,6 +389,54 @@ describe("handleOrderedRefetches", () => {
     expect(interrupted).toBe(6);
   });
 
+  describe("eierens egne oppskrifter (#978)", () => {
+    const OWN_URL = "https://www.etiskmat.no/egne-oppskrifter/potetmos";
+    const own = async (becomes: string, sourceRecordId = "src-etisk-mat-egne-oppskrifter") => {
+      await writeJson(`candidates/${ID}.json`, {
+        ...(await loadCandidate(baseDir, ID)),
+        sourceRecordId,
+        sourceUrl: OWN_URL,
+        fingerprint: "url:etiskmat.no/egne-oppskrifter/potetmos",
+      });
+      await writeJson(`own-recipes/${ID}.json`, {
+        candidateId: ID,
+        originalText: ["Potetmos", "* Smør"],
+        answers: [
+          {
+            statedOn: "2026-12-29",
+            reference: "Svar i saken",
+            quote: "jeg bruker 50 g smør",
+            changes: [{ line: "* Smør", becomes: [becomes] }],
+          },
+        ],
+      });
+      return source(null);
+    };
+
+    it("leser teksten på nytt med eierens svar, uten å hente noe fra nettet", async () => {
+      const { fetchImpl, calls } = await own("* 50 g smør");
+      expect((await order(null, { fetchImpl })).message).toContain("ny tekst hentet");
+      expect(await read(`work/${ID}/source.txt`)).toBe("Potetmos\n* 50 g smør\n");
+      expect(await loadCandidate(baseDir, ID)).toMatchObject({
+        status: "prefiltered",
+        sourceRefetchedAt: NOW,
+        sourceCheckedAt: NOW,
+      });
+      expect((await order(null, { fetchImpl })).message).toContain("Ingen bestilte oppskrifter");
+      expect(calls).toEqual([]);
+    });
+
+    it("stopper når tallet ikke står i svaret, eller oppskriften ikke er eierens egen", async () => {
+      const before = await read(`work/${ID}/source.txt`);
+      await own("* 60 g smør");
+      expect((await order(null)).message).toContain("kan ikke brukes");
+      await own("* 50 g smør", "src-wikibooks-cookbook");
+      expect((await order(null)).message).toContain("Bare eierens egne oppskrifter");
+      expect(await read(`work/${ID}/source.txt`)).toBe(before);
+      expect((await loadCandidate(baseDir, ID)).status).toBe("published");
+    });
+  });
+
   it("kvitterer ikke ut et avbrutt bytte når siden er borte ved neste forsøk", async () => {
     await writeJson(`candidates/${ID}.json`, {
       ...(await loadCandidate(baseDir, ID)),

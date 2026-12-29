@@ -111,6 +111,11 @@ Sist gjennomgått i sin helhet: 2026-12-13 ([#605](https://github.com/peohol/eti
 - [x] Hele kyllingfileter, salat som tilbehør og urter i blader kan regnes eller vises uten vekt i kilden
       (ADR 0184 pkt. 19, [#957](https://github.com/peohol/etisk-mat/issues/957)). Kunnskap registrerer reglene og
       løser de tre linjene.
+- [x] Mengder repo-eier oppgir til egne oppskrifter, retter kildeteksten
+      ([#978](https://github.com/peohol/etisk-mat/issues/978),
+      [ADR 20261229-tgz1](docs/adr/20261229-tgz1-svar-fra-eieren-retter-teksten-til-egne-oppskrifter.md)).
+- [ ] Lasagnen kjøres på nytt med svarene når vekten på lasagneplatene er avklart
+      ([#978](https://github.com/peohol/etisk-mat/issues/978)).
 - [ ] Kunnskap fyller sterk chilisaus med `fdc:174527`
       ([#941](https://github.com/peohol/etisk-mat/issues/941)).
 - [x] Tørket basilikum er en egen ingrediens, og linjer med «tørket» bruker den når den finnes

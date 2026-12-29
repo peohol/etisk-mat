@@ -464,6 +464,9 @@ og beslutninger på oppskriften gjelder ikke lenger, så nye spørsmål må avgj
 ingenting, med mindre `codeFixPullRequest` er oppgitt i `refetchSource`: PR-en som rettet en feil i koden som leser
 kilden (#862). Da leses oppskriften på nytt uansett. Dagens versjon på nettstedet står til en redaktør gjør den nye synlig.
 
+**Eieren har svart på en egen oppskrift (#978, ADR 20261229-tgz1).** Svaret skal ikke løses i køen. Det legges inn i
+kildeteksten, og den samme `refetchSource` tar det i bruk. Slik gjøres det: [egne oppskrifter](egne-oppskrifter.md).
+
 **Bare nye steg (ADR 20261229-st09).** `stepsOnly: { candidateIds }` i `request_recipe_reruns` skriver fremgangsmåten og
 utstyret på nytt uten ny skåring, gjerne fra et ferdig utkast. Slik gjøres det: [stegutkast](stegutkast.md).
 

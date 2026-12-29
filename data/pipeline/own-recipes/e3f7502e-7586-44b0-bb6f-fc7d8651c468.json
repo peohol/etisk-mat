@@ -1,0 +1,136 @@
+{
+  "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+  "originalText": [
+    "Lasagne",
+    "4 porsjoner",
+    "",
+    "Sett ovnen på 225 °C.",
+    "",
+    "Tomatsaus",
+    "",
+    "* 1 pakke vegansk kjøttdeig",
+    "* 1 løk",
+    "* 2 hvitløksfedd",
+    "* 1 gulrot",
+    "* 400 g hermetiske tomater",
+    "* 2 ss tomatpuré",
+    "* 4 ss misopaste",
+    "* 2 dl vann",
+    "* Masse basilikum",
+    "* Salt etter behov",
+    "* ½ teskje pepper",
+    "* Olivenolje til steking",
+    "",
+    "1. Hakk løk og hvitløk. Riv gulrot.",
+    "2. Stek “kjøttdeig” for seg selv i litt olivenolje, og overfør til en beholder.",
+    "3. Stek løken i olivenolje. Fortsett å steke til den har fått mye farge, ca. 5 minutter.",
+    "4. Tilsett hvitløken og stek i et minutt til.",
+    "5. Tilsett tomatpuréen og stek i et minutt til.",
+    "6. Tilsett resten. La alt småkoke i 10 minutter, til den begynner å tykne.",
+    "",
+    "Hvit saus",
+    "",
+    "* 2 ss smør",
+    "* 3 ss hvetemel",
+    "* 6 dl melk",
+    "* 5 ss revet parmesan",
+    "* 1 ts salt",
+    "* 0.5 ts pepper",
+    "* 0.5 ts muskattnøtt",
+    "",
+    "1. Riv parmesanost og muskattnøtt, og mal pepper. Smelt smør og rør inn mel. Ikke la det brunes.",
+    "2. Tilsett en liten mengde melk under omrøring og rør til det blir en jevn paste.",
+    "3. Tilsett ⅓ av den resterende melken og rør til konsistensen blir jevn.",
+    "4. Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
+    "5. Tilsett ost og krydder.",
+    "",
+    "Avsluttende tilbereding",
+    "",
+    "1. Start og slutt med et lag hvit saus.",
+    "2. Legg på lasagneplater, rød saus, hvit saus, lasgneplater osv.",
+    "3. Dryss ost oppå det siste laget med hvit saus.",
+    "4. Stek i 25 minutter, midt i ovnen på over- og undervarme.",
+    "5. La kjøle seg ned i 20 minutter før servering.",
+    ""
+  ],
+  "answers": [
+    {
+      "statedOn": "2026-06-29",
+      "reference": "Repo-eiers valg, gjengitt i docs/adr/0128-water-corpus-ingredient-lasagne.md",
+      "quote": "4 ss ≈ 70 g; repo-eier-valg",
+      "changes": [
+        {
+          "line": "* 4 ss misopaste",
+          "becomes": [
+            "* 4 ss misopaste (70 g)"
+          ]
+        }
+      ]
+    },
+    {
+      "statedOn": "2026-12-29",
+      "reference": "Repo-eier kl. 18:00 UTC, gjengitt i https://github.com/peohol/etisk-mat/issues/978",
+      "quote": "Lasagne: jeg bruker 16 lasagneplater.",
+      "changes": [
+        {
+          "line": "Avsluttende tilbereding",
+          "becomes": [
+            "Avsluttende tilbereding",
+            "",
+            "* 16 lasagneplater"
+          ]
+        }
+      ]
+    },
+    {
+      "statedOn": "2026-12-29",
+      "reference": "Repo-eier kl. 18:04 UTC, gjengitt i https://github.com/peohol/etisk-mat/issues/978#issuecomment-8195039447",
+      "quote": "200 g revet mozzarella, 50 ml olivenolje, 1 bunt med basilikum, 300 g vegansk kjøttdeig. Jeg vil anslå 1/2 ts salt i den hvite sausen og 1/2 i den røde sausen.",
+      "changes": [
+        {
+          "line": "* 1 pakke vegansk kjøttdeig",
+          "becomes": [
+            "* 300 g vegansk kjøttdeig"
+          ]
+        },
+        {
+          "line": "* Masse basilikum",
+          "becomes": [
+            "* 1 bunt basilikum"
+          ]
+        },
+        {
+          "line": "* Salt etter behov",
+          "becomes": [
+            "* 1/2 ts salt"
+          ]
+        },
+        {
+          "line": "* Olivenolje til steking",
+          "becomes": [
+            "* 50 ml olivenolje til steking"
+          ]
+        },
+        {
+          "line": "* 1 ts salt",
+          "becomes": [
+            "* 1/2 ts salt"
+          ]
+        },
+        {
+          "line": "* 16 lasagneplater",
+          "becomes": [
+            "* 16 lasagneplater",
+            "* 200 g revet mozzarella"
+          ]
+        },
+        {
+          "line": "3. Dryss ost oppå det siste laget med hvit saus.",
+          "becomes": [
+            "3. Dryss revet mozzarella oppå det siste laget med hvit saus."
+          ]
+        }
+      ]
+    }
+  ]
+}
